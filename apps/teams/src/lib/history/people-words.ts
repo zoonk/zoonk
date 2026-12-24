@@ -37,33 +37,165 @@ type Kind =
   | "takeOutPerson"
   | "undoPeopleList";
 
-/** The company, its people and its teams. */
-export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind>> {
+type Names = Readonly<Record<string, string>>;
+
+/** What somebody is there, as a line names it. */
+async function getRoleNames(locale: SupportedLocale): Promise<Names> {
+  const t = await getExtracted({ locale, namespace: "history" });
+
+  return {
+    learns: t({
+      description:
+        "A role, in the middle of a line of a company's history, as in “from “learns” to “writes””: they only learn there.",
+      message: "learns",
+    }),
+    owns: t({
+      description: "A role, in the middle of a line of a company's history: they own the company.",
+      message: "owns it",
+    }),
+    runs: t({
+      description: "A role, in the middle of a line of a company's history: they run its training.",
+      message: "runs it",
+    }),
+    writes: t({
+      description:
+        "A role, in the middle of a line of a company's history: they write its courses.",
+      message: "writes",
+    }),
+  };
+}
+
+/** The parts of a company's page, as a line names them. */
+async function getFieldNames(locale: SupportedLocale): Promise<Names> {
+  const t = await getExtracted({ locale, namespace: "history" });
+
+  return {
+    city: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "the city",
+    }),
+    color: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "the color",
+    }),
+    country: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "the country",
+    }),
+    languages: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "the languages",
+    }),
+    name: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "the name",
+    }),
+    region: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "the state",
+    }),
+    size: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "how many people work there",
+    }),
+    timeZone: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "the time zone",
+    }),
+    wordsItAvoids: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "words we never use",
+    }),
+    wordsItUses: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "words we use",
+    }),
+    work: t({
+      description:
+        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
+      message: "what the company has",
+    }),
+  };
+}
+
+/** What a list did, and what somebody said about a new person. */
+async function getListAndAnswerWords(
+  locale: SupportedLocale,
+): Promise<Said<"answerForWhoTheyLead" | "applyPeopleList">> {
   const [t, format] = await Promise.all([
     getExtracted({ locale, namespace: "history" }),
     getFormatter({ locale }),
   ]);
 
-  const roles: Readonly<Record<string, string>> = {
-    learns: t("learns"),
-    owns: t("owns it"),
-    runs: t("runs it"),
-    writes: t("writes"),
-  };
+  return {
+    answerForWhoTheyLead: ({ about, after }) =>
+      after.answer === "yes"
+        ? t({
+            description:
+              "A line of a company's history, in the past: asked if a new person is ready, somebody said yes. {title} is the question.",
+            message: "ticked “{title}” for {name}",
+            values: { name: about ?? "", title: toText(after.title) },
+          })
+        : t({
+            description:
+              "A line of a company's history, in the past: asked if a new person is ready, somebody said not yet. {title} is the question.",
+            message: "put “{title}” off for {name}",
+            values: { name: about ?? "", title: toText(after.title) },
+          }),
+    applyPeopleList: ({ after }) => {
+      const [added, changed, left] = [after.added, after.changed, after.left].map(Number);
 
-  const fields: Readonly<Record<string, string>> = {
-    city: t("the city"),
-    color: t("the color"),
-    country: t("the country"),
-    languages: t("the languages"),
-    name: t("the name"),
-    region: t("the state"),
-    size: t("how many people work there"),
-    timeZone: t("the time zone"),
-    wordsItAvoids: t("words we never use"),
-    wordsItUses: t("words we use"),
-    work: t("what the company has"),
+      const parts = [
+        added
+          ? t({
+              description:
+                "In a company's history, after “added a list”: how many people the list added.",
+              message: "{count} new",
+              values: { count: String(added) },
+            })
+          : null,
+        changed
+          ? t({
+              description:
+                "In a company's history, after “added a list”: how many people the list changed.",
+              message: "{count} changed",
+              values: { count: String(changed) },
+            })
+          : null,
+        left
+          ? t({
+              description:
+                "In a company's history, after “added a list”: how many people left the company. Never how many remain.",
+              message: "{count} left",
+              values: { count: String(left) },
+            })
+          : null,
+      ].filter((part) => part !== null);
+
+      return t("added a list: {what}", { what: format.list(parts, { type: "unit" }) });
+    },
   };
+}
+
+/** The company, its people and its teams. */
+export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind>> {
+  const [t, format, fields, listAndAnswers, roles] = await Promise.all([
+    getExtracted({ locale, namespace: "history" }),
+    getFormatter({ locale }),
+    getFieldNames(locale),
+    getListAndAnswerWords(locale),
+    getRoleNames(locale),
+  ]);
 
   const toDay = (day: unknown) =>
     formatIsoDate({ isoDate: toText(day), locale, role: "sentence", today: toText(day) });
@@ -77,22 +209,14 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
   };
 
   return {
-    answerForWhoTheyLead: ({ about, after }) =>
-      after.answer === "yes"
-        ? t("ticked “{title}” for {name}", { name: about ?? "", title: toText(after.title) })
-        : t("put “{title}” off for {name}", { name: about ?? "", title: toText(after.title) }),
-    applyPeopleList: ({ after }) => {
-      const [added, changed, left] = [after.added, after.changed, after.left].map(Number);
-
-      const parts = [
-        added ? t("{count} new", { count: String(added) }) : null,
-        changed ? t("{count} changed", { count: String(changed) }) : null,
-        left ? t("{count} left", { count: String(left) }) : null,
-      ].filter((part) => part !== null);
-
-      return t("added a list: {what}", { what: format.list(parts, { type: "unit" }) });
-    },
-    approvePeople: ({ after }) => t("let {names} in", { names: format.list(toNames(after.names)) }),
+    ...listAndAnswers,
+    approvePeople: ({ after }) =>
+      t({
+        description:
+          "A line of a company's history, in the past: somebody said yes to people who asked to join.",
+        message: "let {names} in",
+        values: { names: format.list(toNames(after.names)) },
+      }),
     bringBackPerson: ({ about }) => t("brought {name} back", { name: about ?? "" }),
     changeBuddy: ({ about, after }) =>
       after.buddy
@@ -116,7 +240,14 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       }
 
       const parts = [
-        into ? t("put {who} in {team}", { team: into, who: came }) : null,
+        into
+          ? t({
+              description:
+                "A line of a company's history, in the past: somebody added people to a team.",
+              message: "put {who} in {team}",
+              values: { team: into, who: came },
+            })
+          : null,
         outOf ? t("took {who} out of {team}", { team: outOf, who: went }) : null,
       ].filter((part) => part !== null);
 

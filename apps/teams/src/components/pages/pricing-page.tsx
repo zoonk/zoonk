@@ -49,7 +49,7 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
         description:
           "Answers “How much is the AI?” {lesson}, {call} and {chat} are prices, such as $0.60.",
         message:
-          "A lesson that’s already written costs nothing. A new one is about {lesson}, once, however many people take it. A 4-minute practice call is about {call} and a chat about {chat}. Your bill shows each kind.",
+          "A lesson that’s already written costs nothing. A new one is about {lesson}, once, however many people take it. A 4-minute practice call is about {call} and a chat about {chat}.",
         values: { call: price(call), chat: price(chat), lesson: price(lesson) },
       }),
       question: t({
@@ -71,7 +71,8 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
     {
       answer: t({
         description: "Answers “Can the AI bill run away?”",
-        message: "Set a monthly limit, any amount. It never stops what somebody already started.",
+        message:
+          "Set a monthly limit, any amount. Only practice with a date, or something already started, can go past it.",
       }),
       question: t({
         description: "A company worried that the AI could cost far more than it expects.",
@@ -83,7 +84,7 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
         description:
           "Answers “Are Zoonk’s courses extra?” {person} is the price of each person, such as $5.",
         message:
-          "No. They’re in the {person}. You choose who can use them: everyone, some teams or nobody.",
+          "No. They’re included in the {person}. You choose who can use them: everyone, some teams or nobody.",
         values: { person: price(person) },
       }),
       question: t({
@@ -95,7 +96,7 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
       answer: t({
         description: "Answers “What do I get by myself?”",
         message:
-          "Every mandatory course to read, one course for your team, and one practice. Bring in a second person and everything opens.",
+          "Every mandatory course to read, one new course written for you, and one practice. When you bring in a second person, you add a card and everything opens.",
       }),
       question: t({
         description:
@@ -118,11 +119,11 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
       answer: t({
         description: "Answers “Do we keep our records if we leave?”",
         message:
-          "Yes. Download them any day: your courses, and who finished what and when. After you close your account, the proof a law asks you to keep stays here for you to read, at no cost.",
+          "Yes. Download them any day: your courses, and who finished what and when. After you close your company here, you can still read and download all of it, at no cost, until you delete it.",
       }),
       question: t({
         description:
-          "A company asking what happens to its courses and training records after it stops paying.",
+          "A company asking what happens to its courses and training records after it stops using us.",
         message: "Do we keep our records if we leave?",
       }),
     },

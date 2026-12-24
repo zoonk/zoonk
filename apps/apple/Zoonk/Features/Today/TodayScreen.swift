@@ -100,6 +100,7 @@ private struct TodayStartGoal: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
+  @Environment(SettingsStore.self) private var settings
   @State private var goal = SentGoal(words: "")
   @State private var composer = MaterialComposer()
 
@@ -113,10 +114,10 @@ private struct TodayStartGoal: View {
       GoalStartEntry(
         keepsTitle: hasExplanation || showsPractice,
         notesFreeStart: isVisitor || learner.summary.value?.identity.isAnonymous == true,
-        goal: $goal, composer: composer)
+        goal: $goal, composer: composer, coveredBy: settings.allowance.value?.coveredBy)
     }
     .lonePage()
-    .loads(onboarding.resume, refreshable: false)
+    .loads(onboarding.resume, settings.allowance, refreshable: false)
     .onDisappear { composer.leave() }
   }
 

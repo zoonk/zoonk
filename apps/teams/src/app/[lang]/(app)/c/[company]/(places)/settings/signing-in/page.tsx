@@ -17,7 +17,7 @@ type Props = PageProps<"/[lang]/c/[company]/settings/signing-in">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Signing in") };
+  return { title: t("Logging in") };
 }
 
 type Way = { icon: LucideIcon; line?: string; name: string };
@@ -78,7 +78,7 @@ export default async function SigningInPage({ params }: Props) {
           <JoinLinks company={address} links={await getJoinLinks(address)} />
         </>
       )}
-      title={t("Signing in")}
+      title={t("Logging in")}
     />
   );
 }

@@ -28,7 +28,14 @@ async function findShown({ params }: Pick<Props, "params">) {
 
 async function Title({ params }: Pick<Props, "params">) {
   const [t, { answer, to }] = await Promise.all([getExtracted(), findShown({ params })]);
-  return answer ? t("{name} answered you", { name: to }) : t("Shown to {name}", { name: to });
+
+  return answer
+    ? t("{name} answered you", { name: to })
+    : t({
+        description: "Title of a practice the reader showed a colleague. {name} is the colleague.",
+        message: "Shown to {name}",
+        values: { name: to },
+      });
 }
 
 async function Shown({ params }: Pick<Props, "params">) {

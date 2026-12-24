@@ -190,7 +190,7 @@ export function Results({
             description:
               "Where a table of what each team knows will be. It leaves out small teams.",
             message:
-              "What each team knows shows here on a Monday, once five people of a team finish the same course.",
+              "What each team knows shows here on Mondays, once enough people in a team take the same course.",
           })}
         </p>
       )}

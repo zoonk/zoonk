@@ -51,7 +51,14 @@ async function Given({ company, given }: { company: string; given: Found["given"
   return [...givers].map(([giver, practices]) => (
     <PageSection key={giver ?? ""}>
       <PageSectionTitle>
-        {giver ? t("From {name}", { name: giver }) : t("For you")}
+        {giver
+          ? t({
+              description:
+                "Title over a practice somebody was given. {name} is the colleague who gave it.",
+              message: "From {name}",
+              values: { name: giver },
+            })
+          : t("For you")}
       </PageSectionTitle>
       <ListGroup>
         {practices.map(({ dueOn, person, situationId, title, workId }) => (
@@ -118,7 +125,12 @@ async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
             <ListRowLink
               end={
                 <ListRowTrailing>
-                  {row.answered && t("Answered")}
+                  {row.answered &&
+                    t({
+                      description:
+                        "Beside a practice somebody showed: the colleague who saw it wrote back.",
+                      message: "Answered",
+                    })}
                   <RowChevron />
                 </ListRowTrailing>
               }
@@ -161,7 +173,10 @@ async function Shown({ company }: { company: string }) {
           name: by,
           title,
         }))}
-        title={t("Shown to you")}
+        title={t({
+          description: "Title over practices colleagues picked to show the reader.",
+          message: "Shown to you",
+        })}
       />
       <ShownRows
         rows={shownByMe.map(({ answer, id, to, words }) => ({
@@ -171,7 +186,10 @@ async function Shown({ company }: { company: string }) {
           name: to,
           title: words.title,
         }))}
-        title={t("You’re showing")}
+        title={t({
+          description: "Title over the reader's own practices that a colleague can read now.",
+          message: "You’re showing",
+        })}
       />
     </>
   );
@@ -201,13 +219,29 @@ async function Practices({ params }: Pick<Props, "params">) {
       <Given company={company.address} given={given} />
       {open.length > 0 && !writes && (
         <PageSection>
-          <PageSectionTitle>{t("Whenever you like")}</PageSectionTitle>
+          <PageSectionTitle>
+            {t({
+              description:
+                "Title over conversations anybody at the company can practice without being given them.",
+              message: "Whenever you like",
+            })}
+          </PageSectionTitle>
           <ListGroup>
             {open.map(({ id, isDone, title }) => (
               <ListRowLink
                 end={
                   <ListRowTrailing>
-                    <GoalMark isDone={isDone} label={isDone ? t("Practiced") : t("Not yet")} />
+                    <GoalMark
+                      isDone={isDone}
+                      label={
+                        isDone
+                          ? t({
+                              description: "Beside a conversation the reader practiced already.",
+                              message: "Practiced",
+                            })
+                          : t("Not yet")
+                      }
+                    />
                   </ListRowTrailing>
                 }
                 href={getCompanyPath(company.address, `/practice/${id}`)}

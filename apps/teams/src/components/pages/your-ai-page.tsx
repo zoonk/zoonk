@@ -41,7 +41,8 @@ function AskField() {
     }),
     t({
       description: "An example of what someone writes to their company's AI assistant, in quotes.",
-      message: "“Read last month’s tickets and make three situations out of what went wrong.”",
+      message:
+        "“Read last month’s tickets and make three conversations to practice out of what went wrong.”",
     }),
     t({
       description: "An example of what someone writes to their company's AI assistant, in quotes.",

@@ -15,7 +15,8 @@ struct GoalStartScreen: View {
   var body: some View {
     GoalStartFlow(
       sentGoal: onboarding.sentGoal, prefill: goal, draftID: draftID, needsAccount: needsAccount,
-      limit: settings.allowance.value?.goalStartLimit
+      limit: settings.allowance.value?.goalStartLimit,
+      coveredBy: settings.allowance.value?.coveredBy
     )
     .loads(settings.allowance, refreshable: false)
   }
@@ -108,6 +109,7 @@ private enum DraftState {
 
 private struct GoalStartFlow: View {
   let limit: GoalLimitReason?
+  let coveredBy: String?
   let accountGate: Bool?
   @State private var needsAccount: Bool?
 
@@ -133,9 +135,10 @@ private struct GoalStartFlow: View {
 
   init(
     sentGoal: SentGoal?, prefill: String?, draftID: String?, needsAccount: Bool?,
-    limit: GoalLimitReason?
+    limit: GoalLimitReason?, coveredBy: String?
   ) {
     self.limit = limit
+    self.coveredBy = coveredBy
     accountGate = needsAccount
     _needsAccount = State(initialValue: needsAccount)
     _words = State(initialValue: sentGoal?.words ?? prefill ?? "")
@@ -254,7 +257,7 @@ private struct GoalStartFlow: View {
 
             GoalEntrySections(
               words: $words, sendsFromBar: true, error: error, composer: composer,
-              onSubmit: submit)
+              coveredBy: coveredBy, onSubmit: submit)
 
             if composer.items.isEmpty {
               GoalExamples(isDisabled: composer.isSending) { example in

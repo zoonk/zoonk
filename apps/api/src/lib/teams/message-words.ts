@@ -183,12 +183,12 @@ export const MESSAGE_WRITERS: Writers = {
         ? t({
             description:
               "Small print of an email that signs somebody in. {from} invited them, {name} is who it's for.",
-            message: "From {from}, for {name}. This link signs you in and works once, for 14 days.",
+            message: "From {from}, for {name}. The link works once, in the next 14 days.",
             values: { from, name: personName },
           })
         : t({
             description: "Small print of an email that signs somebody in. {name} is who it's for.",
-            message: "For {name}. This link signs you in and works once, for 14 days.",
+            message: "For {name}. The link works once, in the next 14 days.",
             values: { name: personName },
           }),
       subject: t({
@@ -249,7 +249,7 @@ export const MESSAGE_WRITERS: Writers = {
       lines: [
         t({
           description: "Email about what a company sees of somebody who learns there.",
-          message: "They see what you finish. Never what you got wrong.",
+          message: "They see when you start and finish. Never what you got wrong.",
         }),
       ],
       subject: hasReadBefore

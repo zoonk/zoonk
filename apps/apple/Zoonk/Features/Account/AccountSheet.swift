@@ -564,6 +564,7 @@ private struct SettingsHubView: View {
       Section {
         AccountSubscriptionRow(
           subscription: account?.account.subscription,
+          hasPlus: learner.summary.value?.tier == .plus,
           sectionOpen: sectionOpen)
 
         contactRow(
@@ -702,9 +703,11 @@ private func makeDeletionDestination(_ account: CurrentAccount) -> AccountDeleti
     subscription: account.account.subscription)
 }
 
-/// A subscriber's row shows the plain value "Plus"; a free learner's shows nothing.
+/// The row of somebody with Plus, bought or paid for by their company, shows the plain value "Plus";
+/// a free learner's shows nothing.
 private struct AccountSubscriptionRow: View {
   let subscription: AccountSubscription?
+  let hasPlus: Bool
   let sectionOpen: AccountSectionOpen?
 
   var body: some View {
@@ -715,7 +718,7 @@ private struct AccountSubscriptionRow: View {
       ) {
         RowSymbol("sparkles")
       } trailing: {
-        if subscription != nil {
+        if hasPlus || subscription != nil {
           Text(
             "Plus", tableName: "Account",
             comment:

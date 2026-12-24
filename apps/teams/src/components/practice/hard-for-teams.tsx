@@ -73,7 +73,14 @@ export async function HardForTeams({ company, mayWrite }: { company: string; may
   return found.data.hard.map(({ group, topics }) => (
     <PageSection key={group}>
       <PageSectionHeader>
-        <PageSectionTitle>{t("Hard for {team}", { team: group })}</PageSectionTitle>
+        <PageSectionTitle>
+          {t({
+            description:
+              "Title over what most of a team doesn't do yet when they practice. {team} is the team.",
+            message: "Hard for {team}",
+            values: { team: group },
+          })}
+        </PageSectionTitle>
         <span className="text-muted-foreground text-sm">{t("New on Mondays")}</span>
       </PageSectionHeader>
       <ListGroup as="ol">

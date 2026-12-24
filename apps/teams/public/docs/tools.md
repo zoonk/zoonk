@@ -37,4 +37,4 @@ Nothing here gives anybody anything. A person [approves it first](/docs/approvin
 | Ask to give something to your teams, for a person to approve | `ask_for_team` | `team ask` | `POST /requests` |
 | Take back a request nobody decided yet | `withdraw_request` | `team request withdraw` | `POST /requests/{requestId}/withdraw` |
 
-What can change: courses, chapters, lessons and their screens, and the questions asked later. `describe_changes` says how. `ask_for_team` is for the rest: giving something to a team, a conversation to practice, or a message to whoever still has something to do.
+What can change: courses, chapters, lessons and their screens, and the questions asked later. `describe_changes` says how. `ask_for_team` is for the rest: giving something to a team, a first month for new people, a conversation to practice, or a message to whoever still has something to do.

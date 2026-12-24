@@ -151,21 +151,15 @@
         }
       }
     },
-    "A certificate for every course and level you finish" : {
-
-    },
-    "A study plan for your goal" : {
-
-    },
+    "A certificate for every course and level you finish" : {},
+    "A study plan for your goal" : {},
     "Active" : {
       "comment" : "Status for an active subscription"
     },
     "Added by Zoonk" : {
       "comment" : "On the subscription page, labels Plus that Zoonk added to the learner's account for free."
     },
-    "An AI study buddy whenever you’re stuck" : {
-
-    },
+    "An AI study buddy whenever you’re stuck" : {},
     "An AI study buddy: %lld messages a day" : {
       "comment" : "Free plan: the study buddy's daily messages",
       "localizations" : {
@@ -252,12 +246,8 @@
     "Calls need a free account" : {
       "comment" : "A guest can't call"
     },
-    "Can I get a refund?" : {
-
-    },
-    "Cancel anytime." : {
-
-    },
+    "Can I get a refund?" : {},
+    "Cancel anytime." : {},
     "Code runs" : {
       "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
     },
@@ -294,9 +284,7 @@
     "Goals at once" : {
       "comment" : "On the Free card of the subscription page, names how many goals a learner can follow at the same time."
     },
-    "Is Plus really unlimited?" : {
-
-    },
+    "Is Plus really unlimited?" : {},
     "Keep going with a free account" : {
       "comment" : "A guest took the lessons they can try without an account; an account lets them go on"
     },
@@ -306,9 +294,7 @@
     "Limit reached" : {
       "comment" : "On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back."
     },
-    "Log in again" : {
-
-    },
+    "Log in again" : {},
     "Log in to the Zoonk account that bought it, or write to us at hello@zoonk.com." : {
       "comment" : "Recovery guidance when an App Store purchase belongs to another Zoonk account"
     },
@@ -318,9 +304,7 @@
     "Manage" : {
       "comment" : "At the end of the “Through the website” row: opens the website, where Plus bought there is changed."
     },
-    "Manage on the website" : {
-
-    },
+    "Manage on the website" : {},
     "Messages" : {
       "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
     },
@@ -330,30 +314,22 @@
     "Monthly" : {
       "comment" : "[billing-period] Paying every month, beside “Yearly”."
     },
-    "more **later today**" : {
-
-    },
-    "more **tomorrow**" : {
-
-    },
+    "more **later today**" : {},
+    "more **tomorrow**" : {},
     "More later today, or subscribe to keep going." : {
       "comment" : "The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back."
     },
     "More later today." : {
       "comment" : "The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back."
     },
-    "more on **%@**" : {
-
-    },
+    "more on **%@**" : {},
     "More on %@, or subscribe to keep going." : {
       "comment" : "The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: the day more comes back. {date} is a day and its month, such as \"November 22\" in English."
     },
     "More on %@." : {
       "comment" : "The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: the day more comes back. {date} is a day and its month, such as \"November 22\" in English."
     },
-    "More speaking practice calls" : {
-
-    },
+    "More speaking practice calls" : {},
     "More tomorrow, or subscribe to keep going." : {
       "comment" : "Under a limit a free learner reached: it comes back tomorrow"
     },
@@ -369,15 +345,11 @@
     "No active subscription found" : {
       "comment" : "Title shown when restored App Store purchases do not currently provide Plus"
     },
-    "No card needed." : {
-
-    },
+    "No card needed." : {},
     "No more calls today" : {
       "comment" : "The plan's call time is used"
     },
-    "No more code runs today" : {
-
-    },
+    "No more code runs today" : {},
     "No more early lessons today" : {
       "comment" : "Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons."
     },
@@ -387,9 +359,7 @@
     "No more explanations today" : {
       "comment" : "The learner asked for all the answer explanations they can today"
     },
-    "No more material today" : {
-
-    },
+    "No more material today" : {},
     "No more messages today" : {
       "comment" : "The learner sent all the messages to their buddy they can today"
     },
@@ -402,18 +372,14 @@
     "No more new mind maps today" : {
       "comment" : "The learner made all the new mind maps they can today"
     },
-    "No more questions today" : {
-
-    },
+    "No more questions today" : {},
     "No purchases found" : {
       "comment" : "Title shown when restore finds no eligible App Store purchases"
     },
     "None of your App Store purchases include Plus right now." : {
       "comment" : "Explains that restored App Store purchases do not grant an active subscription"
     },
-    "Not enough free lessons for this map yet" : {
-
-    },
+    "Not enough free lessons for this map yet" : {},
     "OK" : {
       "comment" : "Dismisses a subscription status message"
     },
@@ -471,21 +437,15 @@
     "save %@" : {
       "comment" : "Beside the yearly plan: how much less a year costs than twelve months"
     },
-    "Speaking practice calls" : {
-
-    },
-    "Speaking practice calls, fewer than with Plus" : {
-
-    },
+    "Speaking practice calls" : {},
+    "Speaking practice calls, fewer than with Plus" : {},
     "Still unsure? %@." : {
       "comment" : "Under the pricing questions' title; the argument is the link “Ask us”"
     },
     "Subscribe" : {
       "comment" : "Opens the subscription from a feature or limit that needs one"
     },
-    "Subscription" : {
-
-    },
+    "Subscription" : {},
     "Take a short break. You can try again in %lld minutes." : {
       "comment" : "The line of a notice that the learner sent too many requests in a short time, such as questions to their study buddy, and must wait before the next one. It counts down every minute until they can try again.",
       "localizations" : {
@@ -541,9 +501,7 @@
     "This chapter has more lessons than you get for free." : {
       "comment" : "Under the title of a notice on a chapter's mind map: making the map needs every lesson of its chapter, and this chapter has more lessons than a free learner can start."
     },
-    "This map needs a subscription" : {
-
-    },
+    "This map needs a subscription" : {},
     "This needs a free account" : {
       "comment" : "A guest tried something that needs a signed-up account"
     },
@@ -607,45 +565,27 @@
     "We couldn’t load what the free plan includes." : {
       "comment" : "The free plan's limits failed to load on the Plus screen"
     },
-    "What happens if I cancel?" : {
-
-    },
+    "What happens if I cancel?" : {},
     "What you have now" : {
       "comment" : "On the Free card, for a learner who doesn't have Plus: it tells them this card is what they have today. Don't call it a “plan” or use your language's word for the learner's study plan."
     },
     "What’s free?" : {
       "comment" : "A pricing question"
     },
-    "What’s included" : {
-
-    },
-    "Without Plus, you get:" : {
-
-    },
+    "What’s included" : {},
+    "Without Plus, you get:" : {},
     "Write to us" : {
       "comment" : "Opens Zoonk's Help page"
     },
     "Write to us at hello@zoonk.com and we’ll look into it." : {
       "comment" : "Recovery guidance after StoreKit transaction verification fails\nRecovery guidance when Zoonk cannot accept a verified App Store purchase"
     },
-    "Yearly" : {
-
-    },
-    "You already have Plus through Google Play." : {
-
-    },
-    "You already have Plus through the App Store." : {
-
-    },
-    "You already have Plus through the Zoonk website." : {
-
-    },
-    "You already have Plus." : {
-
-    },
-    "You can create this map now" : {
-
-    },
+    "Yearly" : {},
+    "You already have Plus through Google Play." : {},
+    "You already have Plus through the App Store." : {},
+    "You already have Plus through the Zoonk website." : {},
+    "You already have Plus." : {},
+    "You can create this map now" : {},
     "You can try %lld lessons with no account. With a free account, you get:" : {
       "comment" : "Leads the free list for someone without an account",
       "localizations" : {
@@ -690,51 +630,25 @@
     "You’ve reached today’s limit" : {
       "comment" : "The learner used today's AI checks, clips and similar"
     },
-    "You’ve reached your limit" : {
-
-    },
-    "You’ve started all the new goals you can" : {
-
-    },
-    "You’ve used your call time" : {
-
-    },
-    "You’ve used your code runs" : {
-
-    },
+    "You’ve reached your limit" : {},
+    "You’ve started all the new goals you can" : {},
+    "You’ve used your call time" : {},
+    "You’ve used your code runs" : {},
     "You’ve used your early lessons" : {
       "comment" : "Early lessons are a topic's lessons got ready before the plan reaches it, from a topic far ahead; not the cap on new lessons."
     },
-    "You’ve used your explanations" : {
-
-    },
-    "You’ve used your free lessons" : {
-
-    },
-    "You’ve used your messages" : {
-
-    },
-    "You’ve used your mind maps" : {
-
-    },
-    "You’ve used your questions" : {
-
-    },
-    "You’ve used your quick explanations" : {
-
-    },
-    "You’ve used your uploads" : {
-
-    },
+    "You’ve used your explanations" : {},
+    "You’ve used your free lessons" : {},
+    "You’ve used your messages" : {},
+    "You’ve used your mind maps" : {},
+    "You’ve used your questions" : {},
+    "You’ve used your quick explanations" : {},
+    "You’ve used your uploads" : {},
     "Your call time is back" : {
       "comment" : "The title over \"You can try again now.\" once a call the learner's call time stopped can be made again."
     },
-    "Your last renewal payment failed." : {
-
-    },
-    "Your next free lesson is ready" : {
-
-    },
+    "Your last renewal payment failed." : {},
+    "Your next free lesson is ready" : {},
     "Your own study material: %lld files a day" : {
       "comment" : "Without Plus, a learner can add files of their own (notes, a syllabus) for a goal to study from; the argument is how many a day",
       "localizations" : {
@@ -767,8 +681,15 @@
     "Your purchase went through" : {
       "comment" : "Title shown when Zoonk couldn't record a verified App Store purchase yet"
     },
-    "Your whole study plan, with no monthly limit on lessons" : {
-
+    "Your whole study plan, with no monthly limit on lessons" : {},
+    "%@ pays for this and can’t see it" : {
+      "comment" : "Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. The argument is that company."
+    },
+    "New lessons are back" : {},
+    "New lessons are paused for now" : {},
+    "This is paused for now" : {},
+    "This page didn’t load" : {
+      "comment" : "The subscription page didn't load"
     }
   },
   "version" : "1.0"

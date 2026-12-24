@@ -192,7 +192,7 @@ function PrivacyQuestions() {
       answer: t({
         description: "Answers “What happens when someone leaves?”",
         message:
-          "Your courses close for them the day you take them off the list, and you keep the day they finished each one. Their certificates go with them, and so does anything they learned for themselves.",
+          "Your courses close for them the day you take them out, and you keep the day they finished each one. Their certificates go with them, and so does anything they learned for themselves.",
       }),
       question: t({
         description: "A company asking about a person who stops working there.",

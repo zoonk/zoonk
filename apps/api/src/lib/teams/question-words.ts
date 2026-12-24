@@ -20,8 +20,9 @@ export async function writeQuestion({
       question,
       answerBy &&
         t({
-          description: "Email. {day} is a date, such as January 8.",
-          message: "They were told they’ll hear from you by {day}.",
+          description:
+            "Email to somebody a colleague asked a question. “They” is that colleague. {day} is a date, such as January 8.",
+          message: "They expect your answer by {day}.",
           values: { day: writeDay(answerBy, locale) },
         }),
     ]),

@@ -57,6 +57,10 @@ struct SubscriptionView: View {
       case .offer:
         if let unpaid {
           UnpaidPlusView(web: unpaid)
+        } else if session.account != nil, settings.allowance.value == nil {
+          allowanceWait
+        } else if let company = settings.allowance.value?.coveredBy {
+          CoveredPlusView(company: company)
         } else {
           offer
         }
@@ -66,7 +70,7 @@ struct SubscriptionView: View {
     }
     // Plus bought elsewhere since the account was read must show as the plan, not as an offer to
     // pay twice.
-    .loads(settings.webPlus, refreshable: false)
+    .loads(settings.webPlus, settings.allowance, refreshable: false)
     .onChange(of: session.account?.user.id) {
       isPaymentPending = false
     }
@@ -104,6 +108,25 @@ struct SubscriptionView: View {
       }
     }
     .reportsShownFailure(.change, when: subscriptions.alert?.isFailure == true)
+  }
+
+  /// Their company may pay for Plus already, so the offer waits until that's known.
+  @ViewBuilder private var allowanceWait: some View {
+    if case .failed = settings.allowance.state {
+      PageLoadFailure {
+        Label {
+          Text(
+            "This page didn’t load", tableName: "Subscriptions",
+            comment: "The subscription page didn't load")
+        } icon: {
+          Image(systemName: "wifi.exclamationmark")
+        }
+      } retry: {
+        await settings.allowance.refresh()
+      }
+    } else {
+      PageLoading()
+    }
   }
 
   /// Without Plus, a website renewal that couldn't be charged replaces the offer, as on main.
@@ -152,7 +175,7 @@ struct SubscriptionView: View {
       AccountSheet(signsIn: true)
         .zoonkSheet()
     }
-    .loads(settings.allowance, settings.freePlan, settings.plusPlans, refreshable: false)
+    .loads(settings.freePlan, settings.plusPlans, refreshable: false)
     .toolbar {
       if viewer == .free || viewer == .subscribed {
         ToolbarItem(placement: restorePlacement) {
@@ -746,6 +769,84 @@ struct PlusBenefits: View {
   }
 }
 
+private struct PlusNameRow: View {
+  let state: PlanStatus.State
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Text("Plus", tableName: "Subscriptions", comment: "Zoonk Plus, the plan's name")
+        .typeStyle(.section)
+        .accessibilityAddTraits(.isHeader)
+
+      Spacer(minLength: 0)
+
+      PlanStatus(state: state)
+    }
+  }
+}
+
+private struct PlusIncludedRow: View {
+  @Binding var isOpen: Bool
+
+  var body: some View {
+    Button {
+      isOpen = true
+    } label: {
+      ListRow(Text("What’s included", tableName: "Subscriptions")) {
+        RowSymbol("checklist")
+      } trailing: {
+        Text(verbatim: "\(PlusBenefits.count)")
+          .typeStyle(.data)
+      }
+      .disclosureChevron()
+    }
+    .foregroundStyle(.primary)
+  }
+}
+
+extension View {
+  fileprivate func plusIncludedSheet(isPresented: Binding<Bool>) -> some View {
+    sheet(isPresented: isPresented) {
+      DetailsSheet(title: Text("What’s included", tableName: "Subscriptions")) {
+        Section {
+          PlusBenefits()
+            .listRowSeparator(.hidden)
+        }
+      }
+    }
+  }
+}
+
+/// Main's `CoveredPlan`: Plus somebody's company pays for, which isn't theirs to buy, change or
+/// cancel.
+private struct CoveredPlusView: View {
+  let company: String
+
+  @State private var isShowingIncluded = false
+
+  var body: some View {
+    ZoonkList {
+      Section {
+        SubscriptionHeader()
+      }
+
+      Section {
+        VStack(alignment: .leading, spacing: 20) {
+          PlusNameRow(state: .active)
+          PaidByNote(company: company)
+        }
+        .padding(.vertical, 8)
+        .layoutBlock(.readout)
+      }
+
+      Section {
+        PlusIncludedRow(isOpen: $isShowingIncluded)
+      }
+    }
+    .plusIncludedSheet(isPresented: $isShowingIncluded)
+  }
+}
+
 /// Main's current plan. A website plan shows its own state: under a store purchase it's a section
 /// of its own, since the store's controls can't change it.
 struct PlusStatusView: View {
@@ -785,15 +886,7 @@ struct PlusStatusView: View {
 
       Section {
         VStack(alignment: .leading, spacing: 20) {
-          HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("Plus", tableName: "Subscriptions", comment: "Zoonk Plus, the plan's name")
-              .typeStyle(.section)
-              .accessibilityAddTraits(.isHeader)
-
-            Spacer(minLength: 0)
-
-            PlanStatus(state: state)
-          }
+          PlusNameRow(state: state)
 
           if refusesPurchase, let alreadyHasPlus {
             alreadyHasPlus
@@ -818,28 +911,10 @@ struct PlusStatusView: View {
           WebsiteRow(web: web, besideStore: !isWebsite)
         }
 
-        Button {
-          isShowingIncluded = true
-        } label: {
-          ListRow(Text("What’s included", tableName: "Subscriptions")) {
-            RowSymbol("checklist")
-          } trailing: {
-            Text(verbatim: "\(PlusBenefits.count)")
-              .typeStyle(.data)
-          }
-          .disclosureChevron()
-        }
-        .foregroundStyle(.primary)
+        PlusIncludedRow(isOpen: $isShowingIncluded)
       }
     }
-    .sheet(isPresented: $isShowingIncluded) {
-      DetailsSheet(title: Text("What’s included", tableName: "Subscriptions")) {
-        Section {
-          PlusBenefits()
-            .listRowSeparator(.hidden)
-        }
-      }
-    }
+    .plusIncludedSheet(isPresented: $isShowingIncluded)
     .loads(settings.webPlus, refreshable: false)
     .refreshable {
       await reloadPlan()
@@ -990,7 +1065,13 @@ private struct PlanStatus: View {
   let state: State
 
   var body: some View {
-    Label {
+    HStack(alignment: .firstTextBaseline, spacing: 6) {
+      Image(
+        systemName: state == .active
+          ? "checkmark.circle" : state == .ending ? "pause.circle" : "exclamationmark.circle"
+      )
+      .accessibilityHidden(true)
+
       switch state {
       case .active:
         Text("Active", tableName: "Subscriptions", comment: "Status for an active subscription")
@@ -1002,12 +1083,7 @@ private struct PlanStatus: View {
           comment:
             "Beside Plus on the subscription page when the last renewal payment didn't go through.")
       }
-    } icon: {
-      Image(
-        systemName: state == .active
-          ? "checkmark.circle" : state == .ending ? "pause.circle" : "exclamationmark.circle")
     }
-    .labelStyle(.titleAndIcon)
     .typeStyle(.meta.weight(.medium))
     .foregroundStyle(state == .active ? Color(.foreground) : Color.warningText)
   }

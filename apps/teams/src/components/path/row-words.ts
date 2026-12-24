@@ -123,7 +123,7 @@ export function usePathRefusals(): Readonly<Record<string, string>> {
     }),
     everyoneIsTheirs: t({
       description: "Whoever leads a team can't give something to the whole company.",
-      message: "Only whoever runs the company gives to everyone.",
+      message: "Only whoever runs training can give to everyone.",
     }),
     givenAlready: t({
       description: "Somebody gives a first month to a team or a person who has it.",

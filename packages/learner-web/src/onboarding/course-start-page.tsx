@@ -50,6 +50,7 @@ const LIMIT_REASONS = new Set<string>([
   "guest",
   "monthlyExplanations",
   "monthlyGoals",
+  "paused",
   "signUpRequired",
   "slowDown",
 ]);

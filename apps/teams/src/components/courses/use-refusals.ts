@@ -14,7 +14,7 @@ export function useCourseRefusals() {
   return {
     badAddress: t("Nobody outside your network can open that address."),
     documentGone: t("One of those documents isn’t there anymore."),
-    documentUnread: t("That document hasn’t been read whole yet."),
+    documentUnread: t("Some pages of that document aren’t read. Open it in Documents."),
     freeUsed: t({
       description: "Somebody trying it alone already used what's free.",
       message: "You used your free course. Bring your team in to write more.",
@@ -32,8 +32,8 @@ export function useCourseRefusals() {
     }),
     notReady: t("Say it’s ready first."),
     notTested: t("Its practice changed. Test it again first."),
-    openPoints: t("Something your document says is still open."),
-    openQuestions: t("A question is still open."),
+    openPoints: t("Your document says something the course doesn’t. Decide on that first."),
+    openQuestions: t("A question still needs an answer."),
     paused: t({
       description: "A company used all the AI we let it use before it pays its first bill.",
       message: "AI is paused until your first bill is paid.",

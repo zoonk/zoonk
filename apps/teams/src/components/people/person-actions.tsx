@@ -151,7 +151,12 @@ export function PersonActions({
               onClick={() =>
                 change(() => inviteAgainAction(company, person.id), {
                   onReady: () => showSuccessToast(t("They get a new invitation")),
-                  refusals: { alreadyIn: t("They’re already in.") },
+                  refusals: {
+                    alreadyIn: t({
+                      description: "Somebody was invited again who already joined the company.",
+                      message: "They’re already in.",
+                    }),
+                  },
                 })
               }
             >

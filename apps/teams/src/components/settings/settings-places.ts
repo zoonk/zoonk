@@ -31,7 +31,7 @@ export function useSettingsPlaces({ role }: Pick<MyCompany, "role">): SettingsPl
       label: t({ description: "Setting: which role each person has.", message: "Who does what" }),
       path: ROLES_PATH,
     },
-    { icon: LogInIcon, label: t("Signing in"), path: "/settings/signing-in" },
+    { icon: LogInIcon, label: t("Logging in"), path: "/settings/signing-in" },
     {
       icon: ClockIcon,
       label: t({

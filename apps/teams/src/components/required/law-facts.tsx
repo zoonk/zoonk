@@ -61,7 +61,10 @@ export function LawFacts({
       value: readWords(card.who.people, locale),
     },
     {
-      name: t({ description: "How often people take a training a law asks for.", message: "When" }),
+      name: t({
+        description: "How often people take a training a law asks for.",
+        message: "How often",
+      }),
       value: often({ everyMonths, isCompanysChoice }),
     },
     { name: t("Languages"), value: languages },

@@ -192,7 +192,7 @@ class StartGoalFlowTest {
     private fun usedGuestAllowance(): AllowanceResponse =
         ApiJson.decodeFromString(
             """
-            {"tier":"guest","activeGoals":{"limit":null,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,
+            {"tier":"guest","activeGoals":{"limit":null,"used":0},"coveredBy":null,"examPrep":{"includesMockExams":false},"generatedLessons":null,
              "resets":{"day":"2026-10-29T00:00:00Z"},"items":[{"kind":"goal","dailyLimit":null,"rollingLimit":null,"totalLimit":1,
              "usedToday":1,"usedLast30Days":1,"usedTotal":1,"fairUseDailyLimit":null,"remaining":null,"availableAt":null}]}
             """.trimIndent(),

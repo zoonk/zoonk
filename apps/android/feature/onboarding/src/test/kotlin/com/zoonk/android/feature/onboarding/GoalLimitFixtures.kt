@@ -11,7 +11,7 @@ internal val AT_THE_LIMIT: AllowanceResponse =
     ApiJson.decodeFromString(
         """
         {"tier":"free","activeGoals":{"limit":3,"used":3},
-         "examPrep":{"includesMockExams":false},"generatedLessons":null,
+         "coveredBy":null,"examPrep":{"includesMockExams":false},"generatedLessons":null,
          "resets":{"day":"2026-10-29T00:00:00Z"},
          "items":[{"kind":"goal","dailyLimit":null,"rollingLimit":3,"totalLimit":null,"usedToday":0,"usedLast30Days":1,
            "usedTotal":1,"fairUseDailyLimit":null,"remaining":null,"availableAt":null}]}

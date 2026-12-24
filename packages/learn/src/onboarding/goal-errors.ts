@@ -28,13 +28,14 @@ function useNewGoalTitles() {
 
   return {
     day: t("No more new goals today"),
+    paused: t("This is paused for now"),
     rolling: t("You’ve started all the new goals you can"),
   };
 }
 
 /**
- * What a goal refused at its start says, as a cap's title and line. Only a free learner meets the
- * caps over the last 30 days; a day's cap on new goals offers no subscription, since Plus has one too.
+ * What a goal refused at its start says, as a cap's title and line. Only a free learner uses
+ * up the caps over the last 30 days; a day's cap on new goals offers no subscription, since Plus has one too.
  */
 export function useGoalLimitWords() {
   const t = useExtracted("goalErrors");
@@ -69,6 +70,8 @@ export function useGoalLimitWords() {
         return { cap: rolling, title: t("You’ve used your quick explanations") };
       case "monthlyGoals":
         return { cap: rolling, title: newGoals.rolling };
+      case "paused":
+        return { cap: { ...rolling, tier: "plus" }, title: newGoals.paused };
       case "signUpRequired":
         return { line: t("This needs a free account.") };
       case "slowDown":
@@ -87,7 +90,10 @@ function useUnderstandingLimit() {
     cap.tier === "guest"
       ? { message: t("No more new goals today without an account."), needsAccount: true }
       : {
-          message: toCapWords(cap, { day: newGoals.day, rolling: newGoals.rolling }),
+          message: toCapWords(cap, {
+            day: newGoals.day,
+            rolling: cap.tier === "plus" ? newGoals.paused : newGoals.rolling,
+          }),
           needsAccount: false,
         };
 }

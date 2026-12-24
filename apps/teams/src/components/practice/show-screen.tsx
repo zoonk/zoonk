@@ -40,7 +40,11 @@ export function ShowScreen({
             busy={send.isBusy}
             onClick={() => send.run(() => showAction({ company, runId, toId: to.id }))}
           >
-            {t("Show it to {name}", { name: to.name })}
+            {t({
+              description: "[button] Shows one practice to a colleague. {name} is the colleague.",
+              message: "Show it to {name}",
+              values: { name: to.name },
+            })}
           </TaskMainButton>
         )
       }
@@ -49,7 +53,14 @@ export function ShowScreen({
       <h1 className="text-title text-balance">{t("Show this one")}</h1>
 
       {to ? (
-        <div aria-label={t("To")} className="flex flex-wrap gap-2" role="radiogroup">
+        <div
+          aria-label={t({
+            description: "Names a choice, for screen readers: which colleague reads a practice.",
+            message: "Who sees it",
+          })}
+          className="flex flex-wrap gap-2"
+          role="radiogroup"
+        >
           {people.map((person) => (
             <button
               aria-checked={person.id === toId}
@@ -77,7 +88,12 @@ export function ShowScreen({
             {t("Only {name} reads it, for 30 days. You can take it back", { name: to.name })}
           </QuietLine>
           <section className="flex flex-col gap-4">
-            <PageSectionTitle>{t("What they get")}</PageSectionTitle>
+            <PageSectionTitle>
+              {t({
+                description: "Title over the lines of a practice a colleague will read.",
+                message: "What they get",
+              })}
+            </PageSectionTitle>
             <ShownWords answerLine={null} lines={lines.filter(({ isDropped }) => !isDropped)} />
           </section>
         </>

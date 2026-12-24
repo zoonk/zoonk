@@ -38,7 +38,7 @@ export async function writeBill({
         description:
           "Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.",
         message:
-          "You set {limit} a month. New practice and new lessons wait for next month. What has a date still starts, and what people already started goes on.",
+          "You set {limit} a month. New lessons, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on.",
         values: { limit },
       }),
       subject: t({

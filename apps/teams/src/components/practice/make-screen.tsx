@@ -44,14 +44,23 @@ export function MakeScreen({ company }: { company: string }) {
       exitHref={getCompanyPath(company, "/practice")}
       footer={
         <TaskMainButton busy={make.isBusy} disabled={description.trim() === ""} onClick={send}>
-          {t("Make it")}
+          {t({
+            description:
+              "[button] Has a conversation to practice written from what somebody typed.",
+            message: "Make it",
+          })}
         </TaskMainButton>
       }
       headerTitle={t("Practice")}
     >
       <section className="flex flex-col gap-3">
         <h1 className="text-title text-balance">
-          <label htmlFor={fieldId}>{t("What should your team be ready for?")}</label>
+          <label htmlFor={fieldId}>
+            {t({
+              description: "Over a field: the difficult conversation a team should practice.",
+              message: "What should your team be ready for?",
+            })}
+          </label>
         </h1>
         <Textarea
           autoFocus
