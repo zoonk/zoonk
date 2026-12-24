@@ -317,27 +317,37 @@ describe("a school our team sells to", () => {
 
     await expect(invite()).resolves.toMatchObject({ invited: codes.map((code) => ({ code })) });
 
-    // Another address gets another code, and another person ends what the first one had.
-    const change = (person: object) =>
-      withApproval(key, (approval) =>
-        inviteSchoolLeaders({ approval, sent: [{ ...people[1], ...person }] }),
+    // Another address, the old one again, paper and another person each get their own code.
+    const other = `${randomUUID()}@example.test`;
+
+    const changes = [
+      { email: other },
+      { email: people[1]?.email },
+      { email: `${randomUUID()}@example.test` },
+      { email: null },
+      { name: "Ivo Sampaio" },
+    ];
+
+    const dead = [codes[1]];
+
+    for (const change of changes) {
+      // oxlint-disable-next-line no-await-in-loop -- Each follows the last.
+      const answer = await withApproval(key, (approval) =>
+        inviteSchoolLeaders({ approval, sent: [{ ...people[1], ...change }] }),
       );
 
-    const moved = await change({ email: `${randomUUID()}@example.test` });
-    const other = await change({ name: "Ivo Sampaio" });
-    const [again, instead] = [moved, other].map(
-      (answer) => "invited" in answer && answer.invited[0],
-    );
+      dead.push("invited" in answer ? answer.invited[0]?.code : "");
+    }
 
-    const dead = [codes[1], again && again.code];
+    const now = dead.pop();
 
-    expect(new Set([...dead, instead && instead.code]).size).toBe(3);
+    expect(new Set([...dead, now]).size).toBe(changes.length + 1);
 
     await signInToSchool(await userFixture());
 
-    for (const old of dead) {
+    for (const code of dead) {
       // oxlint-disable-next-line no-await-in-loop -- One account, one try at a time.
-      await expect(joinSchool({ code: old || "" })).resolves.toStrictEqual({ status: "ended" });
+      await expect(joinSchool({ code: code ?? "" })).resolves.toStrictEqual({ status: "ended" });
     }
 
     const office = await userFixture({ name: "Nair Bastos" });

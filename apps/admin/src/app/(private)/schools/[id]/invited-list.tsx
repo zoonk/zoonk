@@ -15,13 +15,13 @@ export function InvitedList({ invited }: { invited: readonly InvitedLeader[] }) 
   return (
     <ul className="divide-y">
       {invited.map(({ code, name, school, sent }) => (
-        <li className="flex items-center gap-4 py-3" key={school.id}>
+        <li className="flex items-center gap-4 py-3 text-sm" key={school.id}>
           <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-sm font-medium">{name}</span>
+            <span className="truncate font-medium">{name}</span>
             <span className="text-muted-foreground truncate text-xs">{school.name}</span>
           </div>
           <StateMark state={SENT[sent].state}>{SENT[sent].words}</StateMark>
-          <span className="font-mono text-sm">{showCode(code)}</span>
+          <span className="font-mono">{showCode(code)}</span>
         </li>
       ))}
     </ul>

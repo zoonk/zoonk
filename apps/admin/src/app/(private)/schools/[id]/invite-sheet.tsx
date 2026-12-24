@@ -49,27 +49,18 @@ export function InviteButton({
   );
 }
 
-function PersonFields({
-  onChange,
-  person: { email, name, place },
-  showsPlace,
-}: {
-  onChange: (change: Partial<ToInvite>) => void;
-  person: ToInvite;
-  showsPlace: boolean;
-}) {
+type FieldsProps = { onChange: (change: Partial<ToInvite>) => void; person: ToInvite };
+
+function OnePerson({ onChange, person: { email, name } }: FieldsProps) {
   return (
-    <fieldset className="grid gap-3 sm:grid-cols-2">
-      {showsPlace && (
-        <legend className="mb-2 text-sm font-semibold sm:col-span-2">{place.name}</legend>
-      )}
+    <div className="grid gap-3 sm:grid-cols-2">
       <LabeledField label="Name">
         {(id) => (
           <Input
             autoComplete="off"
             id={id}
             onChange={(event) => onChange({ name: event.target.value })}
-            required={!showsPlace || email !== ""}
+            required
             value={name}
           />
         )}
@@ -86,6 +77,33 @@ function PersonFields({
           />
         )}
       </LabeledField>
+    </div>
+  );
+}
+
+/** A town's schools under each other, a line each. One left empty waits for another day. */
+function PersonRow({ onChange, person: { email, name, place } }: FieldsProps) {
+  return (
+    <fieldset className="grid grid-cols-2 items-center gap-x-3 gap-y-1.5 sm:grid-cols-[1fr_1fr_1fr]">
+      <legend className="contents">
+        <span className="col-span-2 truncate text-sm font-medium sm:col-span-1">{place.name}</span>
+      </legend>
+      <Input
+        aria-label="Name"
+        autoComplete="off"
+        onChange={(event) => onChange({ name: event.target.value })}
+        placeholder="Name"
+        required={email !== ""}
+        value={name}
+      />
+      <Input
+        aria-label="Email"
+        autoComplete="off"
+        onChange={(event) => onChange({ email: event.target.value })}
+        placeholder="Email, or none"
+        type="email"
+        value={email}
+      />
     </fieldset>
   );
 }
@@ -130,17 +148,20 @@ function InviteForm({
       }}
     >
       <input name="people" type="hidden" value={JSON.stringify(sent)} />
-      <DrawerContent className="flex flex-col gap-6 pt-3">
-        {people.map((person, index) => (
-          <PersonFields
-            key={person.place.id}
-            onChange={(change) =>
-              setPeople(people.map((one, at) => (at === index ? { ...one, ...change } : one)))
-            }
-            person={person}
-            showsPlace={people.length > 1}
-          />
-        ))}
+      <DrawerContent className="flex flex-col gap-4 pt-3">
+        {people.map((person, index) => {
+          const Fields = people.length > 1 ? PersonRow : OnePerson;
+
+          return (
+            <Fields
+              key={person.place.id}
+              onChange={(change) =>
+                setPeople(people.map((one, at) => (at === index ? { ...one, ...change } : one)))
+              }
+              person={person}
+            />
+          );
+        })}
       </DrawerContent>
       <DrawerFooter
         note={

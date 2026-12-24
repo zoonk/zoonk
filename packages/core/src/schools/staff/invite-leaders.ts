@@ -90,8 +90,8 @@ async function addLeader({ db, kind, language, name }: NewPerson) {
 }
 
 /**
- * The last address we were given is where their school finds them. Says whether it's another one, since what
- * went to the old one is in somebody else's mailbox.
+ * The address we were given last is the only one their school keeps, or none for a printed code. Says whether
+ * it changed: a code is only for whom it went to, so another address, or paper, gets another.
  */
 async function keepEmail({
   db,
@@ -99,23 +99,33 @@ async function keepEmail({
   personId,
 }: {
   db: SchoolsDb;
-  email: string;
+  email: string | null;
   personId: string;
 }): Promise<boolean> {
-  const own = { channel: "email", personId, stoppedAt: null } as const;
+  const own = { channel: "email", personId } as const;
 
-  if ((await db.contact.count({ where: { ...own, address: email } })) > 0) {
+  const live = await db.contact.findMany({
+    select: { address: true },
+    where: { ...own, stoppedAt: null },
+  });
+
+  if (live.length <= 1 && (live[0]?.address ?? null) === email) {
     return false;
   }
 
-  const { count } = await db.contact.updateMany({ data: { stoppedAt: new Date() }, where: own });
-
-  await db.contact.createMany({
-    data: { address: email, channel: "email", personId },
-    skipDuplicates: true,
+  await db.contact.updateMany({
+    data: { stoppedAt: new Date() },
+    where: { ...own, stoppedAt: null },
   });
 
-  return count > 0;
+  if (email) {
+    await db.contact.createMany({ data: { ...own, address: email }, skipDuplicates: true });
+
+    // One they had before comes back.
+    await db.contact.updateMany({ data: { stoppedAt: null }, where: { ...own, address: email } });
+  }
+
+  return true;
 }
 
 /** Whoever we invited before somebody else: their code opens nothing, and they run nothing. */
@@ -192,7 +202,7 @@ async function makeLeader(leader: Leader): Promise<Made | null> {
     const person = findKnown(people, name) ?? (await addLeader(added));
 
     await takeBack({ db, now, people: people.filter(({ id }) => id !== person.id) });
-    const isNew = email !== null && (await keepEmail({ db, email, personId: person.id }));
+    const isNew = await keepEmail({ db, email, personId: person.id });
     const [invitation] = await makeInvitations({ db, isNew, now, people: [person] });
 
     if (!invitation) {
