@@ -23,14 +23,7 @@ import { copyBankQuestions } from "../work/practice-questions";
 import { pickStage } from "../work/practice-to-give";
 import { pickRoomItems } from "./pick-room-items";
 import { toRoomQuestions } from "./plan-questions";
-import {
-  type RoomQuestion,
-  fitsCard,
-  fitsChalk,
-  listAsked,
-  sealRoomSet,
-  toRoomQuestion,
-} from "./room-set";
+import { fitsCard, fitsChalk, listAsked, sealRoomSet, toRoomQuestion } from "./room-set";
 import { roomViewSchema, seeRoom } from "./see-room";
 
 const RECENT_LESSONS = 6;
@@ -50,7 +43,7 @@ const roomToAskSchema = roomViewSchema
     /** Null when no skill of the class has a question a card can answer. */
     set: z
       .object({
-        questions: z.array(shaped<RoomQuestion>("RoomQuestion")),
+        questions: z.array(shaped("RoomQuestion")),
         /** Goes back as it is with what the room answered. */
         sealed: z.string(),
         /** The skill it's on, or the planned class whose check it is. */

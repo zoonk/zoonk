@@ -166,7 +166,13 @@ describe("a room that answers together", () => {
 
     await school.within(async (db) => {
       const roll = await db.attendanceRoll.create({
-        data: { classId: school.classId("6A"), day: toDate(day), slot: 1, takenAt: new Date(AT) },
+        data: {
+          classId: school.classId("6A"),
+          day: toDate(day),
+          expected: [ANA, BO, CY].map((name) => school.enrollmentId(name)),
+          slot: 1,
+          takenAt: new Date(AT),
+        },
       });
 
       await db.attendanceMark.createMany({

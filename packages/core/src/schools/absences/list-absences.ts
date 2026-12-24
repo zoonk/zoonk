@@ -1,46 +1,79 @@
 import "server-only";
-import { type AbsenceWhereInput, AnyNull } from "@zoonk/db";
+import { type Absence, type AbsenceWhereInput, type MessageDelivery } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { getSchoolDay, openOn } from "../access/school-day";
-import { seal, unseal } from "../access/seal";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { getSchoolDay } from "../access/school-day";
+import { unseal } from "../access/seal";
+import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { showAddress } from "../imports/read-contacts";
-import { readAnswer } from "../messages/message-asks";
-import { listPersonIds } from "../people/person-ids";
+import { mayOpenSickNotes } from "../messages/may-answer";
+import { readAsks } from "../messages/message-asks";
 import { findPlace } from "../places/find-place";
-import { readStory } from "./absence-story";
+import { type StoryStep, readStory } from "./absence-story";
 import { NEXT_PERSON_MS } from "./plan-alarm";
-import { addToStory, closeAbsence, holdAbsence } from "./settle-absence";
+import { WITH_MESSAGES } from "./who-heard";
 
-const MAX_WORDS = 1000;
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
 const PHONES = new Set(["call", "text", "whatsapp"]);
 
 const waitingSchema = z.object({
   absenceId: z.string(),
-  /** When the family said they didn't know. */
-  alarmedAt: z.iso.datetime().nullable(),
   /** Whoever said they're calling. */
   calling: z.string().nullable(),
   className: z.string().nullable(),
-  /** What somebody of the family wrote or said, without a tap that says which it is. */
+  /** The school day it's about. */
+  day: z.iso.date(),
+  /** Everything the family said, in order. */
   heard: z.array(
-    z.object({ deliveryId: z.string(), hasVoice: z.boolean(), words: z.string().nullable() }),
+    z.object({
+      at: z.iso.datetime(),
+      choice: z.enum(["later", "other", "sick", "unknown"]).nullable(),
+      deliveryId: z.string().nullable(),
+      hasFile: z.boolean(),
+      hasVoice: z.boolean(),
+      /** They wrote it that day, and it may be about something else. */
+      isUnsure: z.boolean(),
+      name: z.string().nullable(),
+      /** Its place in the story, which opens the recording. */
+      step: z.int(),
+      words: z.string().nullable(),
+    }),
   ),
   initials: z.string(),
+  /** When a class last had them, for someone who was at school that day and then wasn't. */
+  lastSeenAt: z.iso.datetime().nullable(),
   name: z.string(),
   personId: z.string(),
   /** Whom to call, in the order the school wrote them. */
   phones: z.array(
-    z.object({ name: z.string(), number: z.string(), relation: z.string(), shown: z.string() }),
+    z.object({
+      adultId: z.string(),
+      /** Somebody at school talked with them about it. */
+      isReached: z.boolean(),
+      name: z.string(),
+      number: z.string(),
+      relation: z.string(),
+      shown: z.string(),
+    }),
   ),
   /**
-   * How far the message got: `alarm`, words of the family's that a person has to read, nobody to tell, on its way,
-   * sent, opened, or that the family said they're coming later and they aren't here yet.
+   * How far the message got: `alarm`, words of the family's that a person has to read, nobody to tell, a day
+   * nobody asked about in time, on its way, sent, opened, or that the family said they're coming later and they
+   * aren't here yet.
    */
-  state: z.enum(["alarm", "later", "nobody", "opened", "sent", "toRead", "unreached", "waiting"]),
+  state: z.enum([
+    "alarm",
+    "later",
+    "nobody",
+    "notAsked",
+    "opened",
+    "sent",
+    "toRead",
+    "unreached",
+    "waiting",
+  ]),
 });
 export type WaitingAbsence = z.output<typeof waitingSchema>;
 
@@ -59,29 +92,31 @@ const ORDER: State[] = [
   "sent",
   "waiting",
   "later",
+  "notAsked",
 ];
 
+type Copy = Pick<MessageDelivery, "openedAt" | "personId" | "state">;
+
 function readState({
-  absence,
+  absence: { state },
   copies,
+  isToday,
 }: {
-  absence: { state: string };
-  copies: readonly { answer: unknown; openedAt: Date | null; state: string }[] | null;
+  absence: Pick<Absence, "state">;
+  /** Null before anybody was asked. */
+  copies: readonly Copy[] | null;
+  isToday: boolean;
 }): State {
-  if (absence.state === "alarm") {
-    return "alarm";
+  if (state === "alarm" || state === "toRead") {
+    return state;
   }
 
-  if (copies?.some(({ answer }) => readAnswer(answer)?.choice === null)) {
-    return "toRead";
-  }
-
-  if (absence.state === "explained") {
+  if (state === "explained") {
     return "later";
   }
 
   if (copies === null) {
-    return "waiting";
+    return isToday ? "waiting" : "notAsked";
   }
 
   if (copies.length === 0) {
@@ -92,29 +127,74 @@ function readState({
     return "opened";
   }
 
-  if (copies.some(({ state }) => state === "sent" || state === "sending")) {
+  if (copies.some((copy) => copy.state === "sent" || copy.state === "sending")) {
     return "sent";
   }
 
-  return copies.every(({ state }) => state === "unreached" || state === "stopped")
+  return copies.every((copy) => copy.state === "unreached" || copy.state === "stopped")
     ? "unreached"
     : "waiting";
 }
 
+/** Each adult's newest question. Null before anybody was asked. */
+function listCopies(
+  messages: readonly { asks: unknown; deliveries: readonly Copy[] }[],
+): Copy[] | null {
+  const questions = messages.filter(({ asks }) => readAsks(asks)?.kind === "absence");
+  const copies = questions.flatMap(({ deliveries }) => deliveries);
+
+  return questions.length === 0
+    ? null
+    : [...new Map(copies.map((copy) => [copy.personId, copy])).values()];
+}
+
 /**
- * What a family says without a tap may be "she's ill" or "I don't know where she is", so it settles nothing: it
- * stays, whatever day it's from, until a person at school closes it.
+ * What waits for somebody at school: today's absences nobody explained, and from any day an alarm, what a family
+ * said that a person has to read, and what reached us too late to ask about.
  */
-const TO_READ = {
-  message: {
-    deliveries: {
-      some: { answer: { equals: AnyNull, path: ["choice"] }, answeredAt: { not: null } },
+function listWaiting(today: Date) {
+  return {
+    // One whose story was deleted is about a child nobody here looks for anymore.
+    NOT: { story: { equals: [] } },
+    OR: [
+      { state: { in: ["alarm", "toRead"] } },
+      { day: today, state: "asked" },
+      { day: { lt: today }, messages: { none: {} }, state: "asked" },
+    ],
+  } satisfies AbsenceWhereInput;
+}
+
+const WITH_CLASS = {
+  include: {
+    enrollments: {
+      include: { schoolClass: { select: { name: true } } },
+      where: { endsOn: null, kind: "main" },
     },
   },
-  state: { in: ["asked", "explained"] },
-} satisfies AbsenceWhereInput;
+} as const;
 
-/** The children nobody has heard about today, and any alarm still open from before. */
+function listHeard({ nameOf, story }: { nameOf: ReadonlyMap<string, string>; story: StoryStep[] }) {
+  return story.flatMap(
+    ({ at, choice, deliveryId, file, isUnsure = false, personId, step, voice, words }, index) =>
+      step === "answered" || step === "announced"
+        ? [
+            {
+              at: at.toISOString(),
+              choice: choice ?? null,
+              deliveryId: deliveryId ?? null,
+              hasFile: Boolean(file),
+              hasVoice: Boolean(voice),
+              isUnsure,
+              name: nameOf.get(personId ?? "") ?? null,
+              step: index,
+              words: words ? unseal(words) : null,
+            },
+          ]
+        : [],
+  );
+}
+
+/** The children nobody has heard about, with everything their families said. */
 export const seeAbsences = defineSchoolRead({
   area: "attendance",
   input: inSchool,
@@ -123,115 +203,94 @@ export const seeAbsences = defineSchoolRead({
     absences: z.array(waitingSchema),
     /** Whom the country says to call when a child can't be found. */
     help: z.array(z.object({ name: z.string(), phone: z.string() })),
+    /** Whether they open a paper that came with an answer. */
+    mayOpenFiles: z.boolean(),
     timeZone: z.string(),
+    today: z.iso.date(),
   }),
   run: async ({ db, may, now, school }) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
     const absences = await db.absence.findMany({
-      include: {
-        message: { include: { deliveries: { orderBy: { createdAt: "asc" } } } },
-        person: {
-          include: {
-            enrollments: {
-              include: { schoolClass: { select: { name: true } } },
-              where: { AND: openOn({ now, schools: [school] }), kind: "main" },
-            },
-          },
-        },
-      },
-      orderBy: { createdAt: "asc" },
-      where: {
-        OR: [
-          { state: "alarm" },
-          TO_READ,
-          { startsOn: today, state: "asked" },
-          { reason: "later", startsOn: today, state: "explained" },
-        ],
-      },
+      include: { ...WITH_MESSAGES, person: WITH_CLASS },
+      orderBy: [{ day: "desc" }, { createdAt: "asc" }],
+      where: { OR: [listWaiting(today), { day: today, reason: "later", state: "explained" }] },
     });
+
+    const personIds = absences.map(({ personId }) => personId);
 
     const guardians = may("see", "contacts")
       ? await db.guardian.findMany({
-          include: { adult: { include: { contacts: { orderBy: { createdAt: "asc" } } } } },
+          include: {
+            adult: { include: { contacts: { orderBy: { createdAt: "asc" } } } },
+            child: { select: { id: true, mergedIntoId: true } },
+          },
           orderBy: { createdAt: "asc" },
           where: {
-            child: {
-              OR: [
-                { id: { in: absences.map(({ personId }) => personId) } },
-                { mergedIntoId: { in: absences.map(({ personId }) => personId) } },
-              ],
-            },
+            child: { OR: [{ id: { in: personIds } }, { mergedIntoId: { in: personIds } }] },
             getsMessages: true,
           },
         })
       : [];
 
-    const joined = new Map<string, string[]>();
-
-    for (const { personId } of absences) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      joined.set(personId, await listPersonIds(db, personId));
-    }
-
-    const callers = new Map(
-      absences.map(({ id, story }) => [
-        id,
-        readStory(story).findLast(({ step }) => step === "calling")?.personId,
-      ]),
-    );
+    const stories = new Map(absences.map(({ id, story }) => [id, readStory(story)]));
 
     const people = await db.schoolPerson.findMany({
-      where: { id: { in: [...callers.values()].flatMap((id) => id ?? []) } },
+      where: {
+        id: {
+          in: [...stories.values()].flatMap((story) =>
+            story.flatMap(({ personId }) => personId ?? []),
+          ),
+        },
+      },
     });
 
     const nameOf = new Map(people.map((person) => [person.id, getFullName(person)]));
 
-    const waiting = absences.map(({ message, person, ...absence }): WaitingAbsence => {
-      const copies = message?.deliveries ?? null;
-      const ids = joined.get(person.id) ?? [person.id];
+    const waiting = absences.map(({ messages, person, ...absence }): WaitingAbsence => {
+      const story = stories.get(absence.id) ?? [];
+      const calling = story.findLast(({ step }) => step === "calling")?.personId;
+      const away = story.findLast(({ step }) => step === "away");
+      const reached = new Set(story.map(({ adultId }) => adultId));
 
       return {
         absenceId: absence.id,
-        alarmedAt: absence.alarmedAt?.toISOString() ?? null,
-        calling: nameOf.get(callers.get(absence.id) ?? "") ?? null,
+        calling: nameOf.get(calling ?? "") ?? null,
         className: person.enrollments[0]?.schoolClass.name ?? null,
-        heard: (copies ?? []).flatMap(({ answer: stored, id }) => {
-          const answer = readAnswer(stored);
-
-          return answer && (answer.words || answer.voice)
-            ? [
-                {
-                  deliveryId: id,
-                  hasVoice: answer.voice !== null,
-                  words: answer.words ? unseal(answer.words) : null,
-                },
-              ]
-            : [];
-        }),
+        day: toDay(absence.day),
+        heard: listHeard({ nameOf, story }),
         initials: getInitials(person),
+        lastSeenAt: away?.lastSeenAt?.toISOString() ?? null,
         name: getFullName(person),
         personId: person.id,
         phones: guardians
-          .filter(({ childId }) => ids.includes(childId))
+          .filter(({ child }) => (child.mergedIntoId ?? child.id) === person.id)
           .flatMap(({ adult, relation }) => {
             const phones = adult.contacts.filter(({ channel }) => PHONES.has(channel));
 
             return [...new Set(phones.map(({ address }) => address))].map((number) => ({
+              adultId: adult.id,
+              isReached: reached.has(adult.id),
               name: getFullName(adult),
               number,
               relation,
               shown: showAddress({ address: number, place: school.place }),
             }));
           }),
-        state: readState({ absence, copies }),
+        state: readState({
+          absence,
+          copies: listCopies(messages),
+          isToday: absence.day.getTime() === today.getTime(),
+        }),
       };
     });
 
     return {
       absences: waiting.toSorted((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state)),
       help: findPlace({ code: school.place }).childMissing ?? [],
+      mayOpenFiles: mayOpenSickNotes(may),
       timeZone: school.timeZone,
+      today: toDay(today),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -261,22 +320,16 @@ export const seeAlarms = defineSchoolRead({
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
     const alarms = await db.absence.findMany({
-      include: {
-        person: {
-          include: {
-            enrollments: {
-              include: { schoolClass: { select: { name: true } } },
-              where: { AND: openOn({ now, schools: [school] }), kind: "main" },
-            },
-          },
-        },
-      },
-      orderBy: { alarmedAt: "asc" },
-      where: { state: "alarm" },
+      include: { person: WITH_CLASS },
+      orderBy: { day: "desc" },
+      where: { AND: listWaiting(today), state: "alarm" },
     });
 
+    // A child missing since yesterday is one child.
+    const byChild = [...new Map(alarms.toReversed().map((one) => [one.personId, one])).values()];
+
     return {
-      alarms: alarms.map(({ id, person, story }) => {
+      alarms: byChild.map(({ id, person, story }) => {
         const calling = readStory(story).findLast(({ step }) => step === "calling");
 
         return {
@@ -289,68 +342,9 @@ export const seeAlarms = defineSchoolRead({
         };
       }),
       waiting: await db.absence.count({
-        where: { OR: [TO_READ, { startsOn: today, state: "asked" }] },
+        where: { AND: listWaiting(today), state: { not: "alarm" } },
       }),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
-});
-
-const onAbsence = z.strictObject({ absenceId: uuidSchema(), personId: uuidSchema() });
-const target = ({ personId }: { personId: string }) => ({ person: personId });
-
-/** "I'm calling": the others stop hearing of it, and the family sees who. */
-export const callFamily = defineSchoolChange({
-  alsoChanges: ["messages"],
-  area: "attendance",
-  input: onAbsence,
-  name: "callFamily",
-  output: z.object({}),
-  run: async ({ actor, db, now }, { absenceId, personId }) => {
-    const absence = await holdAbsence(db, absenceId);
-
-    if (absence?.personId !== personId || absence.state === "closed") {
-      return refuse("notFound");
-    }
-
-    const step = { at: now, personId: actor.personId, step: "calling" as const };
-
-    await db.absence.update({
-      data: { story: addToStory(absence, step) },
-      where: { id: absenceId },
-    });
-
-    return { after: { calling: true }, before: null, output: {} };
-  },
-  target,
-});
-
-/**
- * Where the child is, in somebody's own words. It's the only thing that ends an alarm, besides the class
- * seeing them, and it closes an absence a person settled by phone.
- */
-export const sayWhereTheyAre = defineSchoolChange({
-  alsoChanges: ["messages"],
-  area: "attendance",
-  input: onAbsence.extend({ words: z.string().trim().min(1).max(MAX_WORDS) }),
-  name: "sayWhereTheyAre",
-  output: z.object({}),
-  run: async ({ actor, db, now, school }, { absenceId, personId, words }) => {
-    const absence = await holdAbsence(db, absenceId);
-
-    if (absence?.personId !== personId || absence.state === "closed") {
-      return refuse("notFound");
-    }
-
-    const sealed = seal(words);
-    const by = actor.personId;
-    await closeAbsence({ absence, by, db, now, school, step: "found", words: sealed });
-
-    return {
-      after: { state: "closed", words: sealed },
-      before: { state: absence.state },
-      output: {},
-    };
-  },
-  target,
 });

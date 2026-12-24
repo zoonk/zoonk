@@ -18,12 +18,20 @@ export const roomSchema = z.object({ has: z.array(roomThingSchema).optional() })
  * What one subject follows in each grade of its class. A grade that isn't here follows the year's own
  * choice, and `course` is a plain id.
  */
+/** What one grade of a subject learns from. */
+const heldCourseSchema = z.strictObject({
+  course: uuidSchema().optional(),
+  wantsCourse: z.literal(true).optional().describe("It was given before anybody wrote it"),
+});
+
 export const subjectGradesSchema = z.array(
-  z.strictObject({
-    course: uuidSchema().optional(),
+  heldCourseSchema.extend({
     curriculum: z.string().optional().describe("The publisher's id of an official curriculum"),
+    /** The press that gave it what it has, and what it had before. The next change of it writes over this. */
+    gift: z
+      .strictObject({ id: uuidSchema(), isNewSubject: z.boolean(), was: heldCourseSchema })
+      .optional(),
     grade: z.string(),
-    wantsCourse: z.literal(true).optional().describe("It was given before anybody wrote it"),
   }),
 );
 export type SubjectGrades = z.infer<typeof subjectGradesSchema>;

@@ -31,8 +31,7 @@ async function Absences({ searchParams }: Pick<Props, "searchParams">) {
     return <SignInGate next={`/absences?school=${schoolId}`} />;
   }
 
-  const { absences, help } = readyOrMissing(answer);
-  return <AbsenceList absences={absences} help={help} />;
+  return <AbsenceList {...readyOrMissing(answer)} />;
 }
 
 export default async function AbsencesPage({ searchParams }: Props) {

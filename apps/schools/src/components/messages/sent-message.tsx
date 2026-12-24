@@ -14,9 +14,10 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { LanguagesIcon, PaperclipIcon, TriangleAlertIcon } from "lucide-react";
+import { LanguagesIcon, TriangleAlertIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { Face } from "../class/face";
+import { TheirFile } from "./their-file";
 
 type Seen = Extract<Awaited<ReturnType<typeof getSentMessage>>, { status: "ready" }>["data"];
 type Family = Seen["families"][number];
@@ -74,15 +75,9 @@ async function FamilyRow({ choices, family }: { choices: Seen["choices"]; family
           <ListRowTitle>{format.list(children)}</ListRowTitle>
           <ListRowDescription>{name}</ListRowDescription>
         </ListRowContent>
-        <a
-          className="hit-area flex items-center gap-1.5 text-sm font-medium"
-          href={getAnswerFilePath(deliveryId, "file")}
-          rel="noreferrer"
-          target="_blank"
-        >
-          <PaperclipIcon aria-hidden="true" className="size-4" />
-          {t("Their file")}
-        </a>
+        <span className="text-sm font-medium">
+          <TheirFile href={getAnswerFilePath(deliveryId, "file")} />
+        </span>
       </ListRow>
     );
   }

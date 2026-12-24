@@ -91,11 +91,11 @@ async function schoolWithAbsence() {
 
     await db.absence.create({
       data: {
-        endsOn: today,
+        day: today,
         id: ids.absence,
         personId: ids.child,
-        startsOn: today,
         state: "asked",
+        story: [{ at: new Date().toISOString(), personId: null, step: "away" }],
       },
     });
 
@@ -126,7 +126,6 @@ describe(schoolMessagesWorkflow, () => {
 
       await db.absence.update({
         data: {
-          alarmedAt: at,
           state: "alarm",
           story: [{ at: at.toISOString(), personId: ids.mother, step: "alarm" }],
         },

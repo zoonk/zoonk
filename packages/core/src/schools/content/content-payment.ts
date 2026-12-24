@@ -1,8 +1,8 @@
 import "server-only";
-import { type ContentPiece } from "@zoonk/db";
 import { findOwnTrial, findPlanSize } from "../../contracts/find-plans";
-import { type ContentPayment } from "../../library/official-units/claim-writing";
+import { type ContentPayment, type ItemPiece } from "../../library/official-units/claim-writing";
 import { type SchoolFacts, listSchoolsOfItsPeople } from "../access/school-facts";
+import { hasLessons } from "../plans/school-plan";
 import { getAloneLimits, getPlanLimit, getTrialsPot, isInTrialsPot } from "./content-limits";
 
 /** Null while its plan is over: what's owed waits for the next one. */
@@ -42,6 +42,6 @@ export async function findPayment({
 }
 
 /** Lessons are for a plan that has them. Any other gets what a teacher gives without one. */
-export function listPieces({ plan }: Pick<SchoolFacts, "plan">): ContentPiece[] {
-  return plan.name === "schoolAndLessons" ? ["classPlan", "lessons"] : ["classPlan"];
+export function listPieces({ plan }: Pick<SchoolFacts, "plan">): ItemPiece[] {
+  return hasLessons(plan) ? ["classPlan", "lessons"] : ["classPlan"];
 }

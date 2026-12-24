@@ -7,6 +7,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory, storedAt } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
+import { startCase } from "../absences/hold-absence";
 import { changeSchool } from "../access/run-school-capability";
 import { readSchoolFacts } from "../access/school-facts";
 import { seal, unseal } from "../access/seal";
@@ -142,7 +143,13 @@ async function writeFamily(world: SchoolWorld, word: string) {
     });
 
     await db.absence.create({
-      data: { endsOn: DAY, personId, startsOn: DAY, state: "explained", words: seal(word) },
+      data: {
+        day: DAY,
+        personId,
+        ...startCase([
+          { at: DAY, choice: "sick", personId: adultId, step: "answered", words: seal(word) },
+        ]),
+      },
     });
 
     await db.mastery.create({ data: { personId, skillId } });

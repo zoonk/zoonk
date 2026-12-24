@@ -1,14 +1,16 @@
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
+import { WITH_MESSAGES, isStillNews } from "../absences/who-heard";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
+import { readLooks } from "../attendance/read-seen";
 import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
 import { readAsks, readTranslations, showsMarks } from "../messages/message-asks";
-import { pickLanguage } from "../messages/read-message";
+import { getPastDay, pickLanguage } from "../messages/read-message";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
@@ -50,23 +52,22 @@ const childSchema = z.object({
 });
 export type FamilyChild = z.output<typeof childSchema>;
 
-type Mark = { meaning: string } | undefined;
+type Said = Parameters<typeof readLooks>[0][number];
 
-function readToday(rolls: readonly { mark: Mark; takenAt: Date }[]) {
-  const [last] = rolls.toSorted((a, b) => b.takenAt.getTime() - a.takenAt.getTime());
+function readToday(said: readonly Said[]) {
+  const { isHere, last } = readLooks(said);
 
   if (!last) {
     return { at: null, state: "unknown" as const };
   }
 
-  const isAway = last.mark?.meaning === "excused" || last.mark?.meaning === "unexcused";
   const at = last.takenAt.toISOString();
 
-  if (isAway) {
+  if (!isHere) {
     return { at, state: "away" as const };
   }
 
-  return { at, state: last.mark?.meaning === "late" ? ("late" as const) : ("here" as const) };
+  return { at, state: last.meaning === "late" ? ("late" as const) : ("here" as const) };
 }
 
 /**
@@ -90,11 +91,13 @@ export const listChildren = defineSchoolList({
   name: "listChildren",
   output: z.array(childSchema),
   run: async ({ now, reach, schools }) => {
-    const enrollments = await reach.enrollment.findMany({
+    const places = await reach.enrollment.findMany({
       include: { person: true, schoolClass: { include: { year: true } } },
       orderBy: [{ person: { birthDate: "asc" } }, { person: { givenName: "asc" } }],
-      where: { AND: openOn({ now, schools }), kind: "main" },
+      where: { AND: openOn({ now, schools }) },
     });
+
+    const enrollments = places.filter(({ kind }) => kind === "main");
 
     const until = new Date(now.getTime() + AHEAD_DAYS * MS_PER_DAY);
 
@@ -122,14 +125,22 @@ export const listChildren = defineSchoolList({
         const today = toDay(date);
         const last = toDay(new Date(date.getTime() + AHEAD_DAYS * MS_PER_DAY));
 
+        const own = places.filter(({ personId }) => personId === person.id);
+        const ids = own.map((place) => place.id);
+
         // The rolls themselves name a whole class, so a family's child is read by their own marks.
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
         const rolls = await reach.attendanceRoll.findMany({
           select: {
-            marks: { select: { meaning: true }, where: { enrollmentId: id } },
+            marks: { select: { meaning: true }, where: { enrollmentId: { in: ids } } },
+            slot: true,
             takenAt: true,
           },
-          where: { classId, day: date, expected: { has: id } },
+          where: {
+            classId: { in: own.map((place) => place.classId) },
+            day: date,
+            expected: { hasSome: ids },
+          },
         });
 
         const calendar = buildCalendar({ grade: gradeKey, rules });
@@ -174,7 +185,13 @@ export const listChildren = defineSchoolList({
             day: today,
             ...(isOff && rolls.length === 0
               ? { at: null, state: "noClasses" as const }
-              : readToday(rolls.map(({ marks, takenAt }) => ({ mark: marks[0], takenAt })))),
+              : readToday(
+                  rolls.map(({ marks, slot, takenAt }) => ({
+                    meaning: marks[0]?.meaning ?? "present",
+                    slot,
+                    takenAt,
+                  })),
+                )),
           },
         });
       }
@@ -195,7 +212,7 @@ const questionSchema = z.object({
 });
 export type FamilyQuestion = z.output<typeof questionSchema>;
 
-/** What waits for this family's answer, in every school, the one about a missing child first. */
+/** What waits for this family's answer, in every school, the one about a child missing today first. */
 export const listQuestions = defineSchoolList({
   area: "messages",
   audiences: ["family"],
@@ -206,7 +223,7 @@ export const listQuestions = defineSchoolList({
   run: async ({ now, personIds, reach, schools }) => {
     const rows = await reach.messageDelivery.findMany({
       include: {
-        message: { include: { absence: { select: { state: true } }, sender: true } },
+        message: { include: { absence: { include: WITH_MESSAGES }, sender: true } },
         person: { include: { contacts: { select: { language: true } } } },
       },
       orderBy: { createdAt: "desc" },
@@ -226,7 +243,9 @@ export const listQuestions = defineSchoolList({
       children.map(({ calledName, givenName, id }) => [id, calledName ?? givenName]),
     );
 
-    const waiting = rows.flatMap(({ childIds, id, message, person, schoolId }) => {
+    const waiting = rows.flatMap((copy) => {
+      const { childIds, id, message, person, schoolId } = copy;
+      const { absence } = message;
       const asks = readAsks(message.asks);
       const school = schools.find((one) => one.id === schoolId);
 
@@ -235,26 +254,38 @@ export const listQuestions = defineSchoolList({
         asks.kind !== "arrived" &&
         asks.kind !== "readingAloud" &&
         !showsMarks(asks) &&
-        (message.absence === null || message.absence.state === "asked");
+        (absence === null || isStillNews({ absence, asks, copy }));
 
       if (!isAsked || !school) {
         return [];
       }
+
+      const past = getPastDay({ absence, now, timeZone: school.timeZone });
 
       const { choices, language, title, words } = composeMessage({
         asks,
         children: childIds.flatMap((childId) => names.get(childId) ?? []),
         language: pickLanguage({ contacts: person.contacts, person, school }),
         original: { language: message.language, words: message.words },
+        past,
         teacher: message.sender ? getFullName(message.sender) : "",
         translations: readTranslations(message.translations),
       });
 
       return [
-        { choices, deliveryId: id, kind: asks.kind, language, schoolId, title, words } as const,
+        {
+          choices,
+          deliveryId: id,
+          isFirst: asks.kind === "absence" && past === null,
+          kind: asks.kind,
+          language,
+          schoolId,
+          title,
+          words,
+        },
       ];
     });
 
-    return waiting.toSorted((a, b) => Number(b.kind === "absence") - Number(a.kind === "absence"));
+    return waiting.toSorted((a, b) => Number(b.isFirst) - Number(a.isFirst));
   },
 });

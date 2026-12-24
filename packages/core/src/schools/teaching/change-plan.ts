@@ -1,12 +1,22 @@
 import "server-only";
-import { type ClassSession, DbNull } from "@zoonk/db";
+import { type ClassSession } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { getSharedPlan } from "../library/shared-items";
+import { getSharedPlan, listItemPlans } from "../library/shared-items";
 import { swapText } from "../library/store-unit";
 import { toJson } from "../work/to-json";
-import { type OwnClass, ownClassSchema, readOwnPlan, stepBack, stepOwnPlan } from "./own-plan";
+import { findNewer } from "./newer-plan";
+import {
+  type OwnClass,
+  clearOwnPlan,
+  moveOn,
+  ownClassSchema,
+  readOwnPlan,
+  stepBack,
+  stepOwnPlan,
+} from "./own-plan";
+import { findPinnedPlan } from "./pin-plan";
 import { aboutPlan, lockPlan, onPlan } from "./plan-place";
 import { seePlan } from "./see-plan";
 
@@ -30,10 +40,16 @@ export const changeClassPlan = defineSchoolChange({
   notOnPhone: "step",
   output: z.object({ revision: z.int() }),
   run: async ({ db }, { content, revision, said, sessionId }) => {
-    const { ownPlan, planId } = await lockPlan(db, sessionId);
-    const next = stepOwnPlan({ content, own: checkSeen({ ownPlan, revision }), planId, said });
+    const session = await lockPlan(db, sessionId);
+    const own = checkSeen({ ownPlan: session.ownPlan, revision });
+    const planId = await findPinnedPlan({ db, session });
+    const next = stepOwnPlan({ content, own, planId, said });
 
-    await db.classSession.update({ data: { ownPlan: toJson(next) }, where: { id: sessionId } });
+    await db.classSession.update({
+      data: { ownPlan: toJson(next), planId, seenPlanId: session.seenPlanId ?? planId },
+      where: { id: sessionId },
+    });
+
     return { after: { said }, before: null, output: { revision: next.revision } };
   },
   target: aboutPlan,
@@ -87,6 +103,13 @@ function correctOwn({
   return corrects.reduce((value, swap) => swapText({ swap, value }) ?? value, own);
 }
 
+/** The version they answer, with every one there is of what it teaches. */
+async function loadNewer({ planId }: { planId: string }) {
+  const latest = await getSharedPlan(planId);
+  const [itemId] = latest?.itemIds ?? [];
+  return latest && itemId ? { latest, plans: await listItemPlans(itemId) } : null;
+}
+
 /**
  * Answers a newer version: takes it, or stays with what was planned, and isn't asked about it again. One
  * that only puts a mistake right keeps what the teacher changed; any other replaces it, and undo brings it back.
@@ -94,14 +117,14 @@ function correctOwn({
 export const answerNewerPlan = defineSchoolChange({
   area: "teaching",
   input: onPlan.extend({ ...seen, planId: uuidSchema(), take: z.boolean() }),
-  load: ({ planId }) => getSharedPlan(planId),
+  load: loadNewer,
   name: "answerNewerPlan",
   output: z.object({}),
   run: async ({ db, loaded }, { planId, revision, sessionId, take }) => {
     const row = await db.classSession.findUniqueOrThrow({ where: { id: sessionId } });
 
     // What was taught stays as it was, and a mistake in it can still be read and put away.
-    if (!loaded || !row.itemIds.some((id) => loaded.itemIds.includes(id))) {
+    if (!loaded || !row.itemIds.some((id) => loaded.latest.itemIds.includes(id))) {
       return refuse("notThere");
     }
 
@@ -110,20 +133,23 @@ export const answerNewerPlan = defineSchoolChange({
       return { after: { taken: false }, before: null, output: {} };
     }
 
-    const { ownPlan, planId: before } = await lockPlan(db, sessionId);
+    const { ownPlan, planId: before, seenPlanId } = await lockPlan(db, sessionId);
     const own = checkSeen({ ownPlan, revision });
+    const mine = loaded.plans.find(({ id }) => id === before) ?? null;
+
+    // Every mistake put right since theirs, as the page told it, and not only the last version's.
+    const { corrects = [] } = findNewer({ ...loaded, mine, seenPlanId }) ?? {};
 
     const content =
-      own.content && loaded.corrects.length > 0
-        ? correctOwn({ corrects: loaded.corrects, own: own.content })
-        : null;
+      own.content && corrects.length > 0 ? correctOwn({ corrects, own: own.content }) : null;
 
     await db.classSession.update({
       data: {
-        ownPlan:
+        ownPlan: toJson(
           before === null
-            ? DbNull
-            : toJson(stepOwnPlan({ content, own, planId: before, said: null })),
+            ? moveOn(clearOwnPlan(own))
+            : stepOwnPlan({ content, own, planId: before, said: null }),
+        ),
         planId,
         seenPlanId: planId,
       },

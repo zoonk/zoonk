@@ -21,10 +21,14 @@ export async function giveToClassAction(sent: Unchecked<ToClass>) {
   return runChange(giveCourseToClass, sent);
 }
 
-export async function takeFromGradeAction(sent: Unchecked<ToGrade>) {
+export async function takeFromGradeAction(
+  sent: Unchecked<z.input<typeof takeCourseFromGrade.input>>,
+) {
   return runChange(takeCourseFromGrade, sent);
 }
 
-export async function takeFromClassAction(sent: Unchecked<ToClass>) {
+export async function takeFromClassAction(
+  sent: Unchecked<z.input<typeof takeCourseFromClass.input>>,
+) {
   return runChange(takeCourseFromClass, sent);
 }

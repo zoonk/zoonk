@@ -4,10 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool } from "../_test-utils/sign-in";
 import { readStory } from "../absences/absence-story";
-import { TELL_WORK } from "../absences/tell-absence";
+import { startCase } from "../absences/hold-absence";
+import { TELL_WORK } from "../absences/settle-absence";
 import { changeByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { unseal } from "../access/seal";
+import { toDate, toDay } from "../day/day-date";
 import { oweSchoolWork } from "../due/school-due";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
 import { runSchoolWork } from "../messages/_test-utils/run-school-work";
@@ -20,7 +22,6 @@ const channels = vi.hoisted(() => ({ open: new Map() }));
 
 vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
 
-const TODAY = new Date("2026-09-08");
 const DAY = 86_400_000;
 
 type Name = readonly [string, string];
@@ -69,7 +70,11 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
   const markAway = (school: School, child: Name) =>
     school.within(async (db) => {
       const { id } = await db.absence.create({
-        data: { endsOn: TODAY, personId: school.personId(child), startsOn: TODAY, state: "asked" },
+        data: {
+          day: toDate(toDay(new Date())),
+          personId: school.personId(child),
+          ...startCase([{ at: new Date(), personId: null, step: "away" }]),
+        },
       });
 
       await oweSchoolWork(db, { dueAt: new Date(), kind: TELL_WORK, rowId: id });
@@ -206,7 +211,7 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       const links = [...words.matchAll(/#(?<link>\S+)/gu)].map(({ groups }) => groups?.link);
 
       expect(address).toBe(phone);
-      expect(words).toMatch(/Liv.*Hill School: Leo.*River School: Ana/su);
+      expect(words).toMatch(/Liv.*Hill School: Leo.*River School: Tuesday: Ana/su);
       expect(links).toHaveLength(3);
 
       const deliveryId = readDeliveryLink(links[2] ?? "", new Date())?.deliveryId ?? "";

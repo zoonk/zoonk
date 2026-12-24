@@ -38,7 +38,7 @@ const plannedCurriculumSchema = z.object({
       text: z.string(),
     }),
   ),
-  parts: z.array(z.object({ asks: z.string(), code: z.string() })),
+  parts: z.array(z.object({ asks: z.string(), code: z.string(), example: z.string().nullish() })),
   things: z.array(z.object({ look: z.string(), name: z.string() })).optional(),
   verdicts: z
     .array(

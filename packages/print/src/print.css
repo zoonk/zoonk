@@ -194,6 +194,11 @@
     margin-bottom: 6mm;
   }
 
+  > li[data-after-line] {
+    border-top: var(--rule);
+    padding-top: 6mm;
+  }
+
   img {
     display: block;
     margin-top: 3mm;

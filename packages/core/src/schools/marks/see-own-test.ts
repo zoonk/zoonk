@@ -22,10 +22,8 @@ import { readSavedAnswer } from "../work/saved-answer";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
 
-type ShownQuestion = ReturnType<typeof showQuestion>;
-
 const questionSchema = z.object({
-  asked: shaped<ShownQuestion>("ShownQuestion"),
+  asked: shaped("ShownQuestion"),
   /** Its key was wrong, so the point is everyone's, whatever they said. */
   everyoneGot: z.boolean(),
   id: z.string(),

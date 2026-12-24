@@ -69,6 +69,19 @@ export async function oweSchoolWorks(
   });
 }
 
+/** The same for what can't wait anymore: one that was to be looked at later is taken now. */
+export async function hurrySchoolWorks(
+  db: SchoolsDb,
+  { dueAt, kind, rowIds }: { dueAt: Date; kind: SchoolDueKind; rowIds: readonly string[] },
+): Promise<void> {
+  await oweSchoolWorks(db, { dueAt, kind, rowIds });
+
+  await db.schoolDue.updateMany({
+    data: { dueAt, tries: 0 },
+    where: { dueAt: { gt: dueAt }, kind, rowId: { in: [...rowIds] } },
+  });
+}
+
 /** In the transaction that did the work, or that found there was nothing left to do. False when nobody owed it anymore. */
 export async function finishSchoolWork(db: SchoolsDb, work: Work): Promise<boolean> {
   const { count } = await db.schoolDue.deleteMany({ where: work });

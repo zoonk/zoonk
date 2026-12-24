@@ -9,7 +9,7 @@ import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
 import { answerChoiceSchema } from "./answer-choice";
 import { composeMessage } from "./compose-message";
-import { isStillHere, listHeard } from "./may-answer";
+import { isStillHere, listHeard, mayOpenSickNotes } from "./may-answer";
 import {
   type MessageAnswer,
   readAnswer,
@@ -18,7 +18,7 @@ import {
   showsMarks,
 } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
-import { pickLanguage } from "./read-message";
+import { getPastDay, pickLanguage } from "./read-message";
 
 const answerSchema = z
   .object({
@@ -26,16 +26,22 @@ const answerSchema = z
     /** The paper or the recording they sent, each opened by its own route. */
     hasFile: z.boolean(),
     hasVoice: z.boolean(),
+    /** False for a paper about a child's health, which a teacher only hears of. */
+    mayOpenFile: z.boolean(),
     words: z.string().nullable(),
   })
   .meta({ id: "FamilyAnswer" });
 
-function toAnswer(answer: MessageAnswer | null): z.output<typeof answerSchema> | null {
+function toAnswer(
+  answer: MessageAnswer | null,
+  mayOpenFile = true,
+): z.output<typeof answerSchema> | null {
   return (
     answer && {
       choice: answer.choice,
       hasFile: answer.file !== null,
       hasVoice: answer.voice !== null,
+      mayOpenFile,
       words: answer.words ? unseal(answer.words) : null,
     }
   );
@@ -67,7 +73,7 @@ const said = z.object({
 export type SaidMessage = z.output<typeof said>;
 
 const include = {
-  message: { include: { sender: true } },
+  message: { include: { absence: { select: { day: true } }, sender: true } },
   person: { include: { contacts: { select: { language: true } } } },
 } satisfies MessageDeliveryInclude;
 
@@ -129,7 +135,7 @@ export const seeThread = defineSchoolRead({
     schoolId: z.string(),
     timeZone: z.string(),
   }),
-  run: async ({ actor, db, now, school }, { deliveryId }) => {
+  run: async ({ actor, db, may, now, school }, { deliveryId }) => {
     const { adultId, first, rows: all } = await readTalk(db, deliveryId);
     const isFamily = actor.personId === adultId;
     const theirs = isFamily ? await keepTheirs(db, { adultId, rows: all }) : null;
@@ -184,6 +190,7 @@ export const seeThread = defineSchoolRead({
           children: names,
           language: isMine ? message.language : reader,
           original: { language: message.language, words: message.words },
+          past: getPastDay({ absence: message.absence, now, timeZone: school.timeZone }),
           teacher: message.sender ? getFullName(message.sender) : "",
           translations: readTranslations(message.translations),
         });
@@ -191,7 +198,10 @@ export const seeThread = defineSchoolRead({
         const isTranslated = composed.words !== message.words && message.words !== "";
 
         return {
-          answer: toAnswer(readAnswer(row.answer)),
+          answer: toAnswer(
+            readAnswer(row.answer),
+            message.absenceId === null || mayOpenSickNotes(may),
+          ),
           at: message.createdAt.toISOString(),
           choices: composed.choices,
           deliveryId: row.id,

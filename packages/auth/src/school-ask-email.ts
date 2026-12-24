@@ -42,7 +42,7 @@ export async function sendSchoolAsk({ email, language, school, url }: ToTeam): P
   });
 }
 
-/** To the office, when a family didn't know their child wasn't at school. It names no student either. */
+/** To the office, when nobody knows where a child is. It names no student either. */
 export async function sendSchoolAlarm({ email, language, school, url }: ToTeam): Promise<void> {
   const t = await getTranslation(language);
   const fill = (text: string) => text.replace("{school}", () => school);

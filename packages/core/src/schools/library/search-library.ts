@@ -2,12 +2,14 @@ import "server-only";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { readSharedLibrary } from "../access/shared-library";
 import { type ItemIndex, buildItemIndex } from "../curricula/find-items";
+import { type Credit } from "./library-contract";
 import { type SearchedItem } from "./list-own-items";
+import { getTitleCredit } from "./shared-items";
 
 /** A country's whole curriculum is a few megabytes, and a server rarely serves more than a few countries. */
 const MOST_KEPT = 12;
 
-type Index = ItemIndex<SearchedItem & { hidesText: boolean }>;
+type Index = ItemIndex<SearchedItem & { credit: Credit | null; hidesText: boolean }>;
 type Kept = { index: Promise<Index>; stamp: string };
 
 /** Made once by each server and kept, since a curriculum never changes between two loads of it. */
@@ -16,7 +18,11 @@ const kept = new Map<string, Kept>();
 async function readIndex(frameworkId: string): Promise<Index> {
   const rows = await readSharedLibrary((db) =>
     db.curriculumItem.findMany({
-      include: { framework: { select: { publisherId: true, textUse: true } } },
+      include: {
+        framework: {
+          select: { credit: true, license: true, publisherId: true, source: true, textUse: true },
+        },
+      },
       orderBy: { position: "asc" },
       where: { frameworkId, schoolId: SHARED_LIBRARY },
     }),
@@ -25,6 +31,7 @@ async function readIndex(frameworkId: string): Promise<Index> {
   return buildItemIndex(
     rows.map((row) => ({
       code: row.code,
+      credit: getTitleCredit(row),
       curriculum: row.framework.publisherId,
       grades: row.gradeKeys,
       hidesText: row.framework.textUse === "ownWords",

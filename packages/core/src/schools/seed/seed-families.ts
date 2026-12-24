@@ -2,6 +2,7 @@ import "server-only";
 import { type SchoolMessageCreateManyInput } from "@zoonk/db";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { startCase } from "../absences/hold-absence";
 import { workInSchool } from "../access/work-in-school";
 import { toDate } from "../day/day-date";
 import { cutIntoTimes } from "../meetings/meeting-times";
@@ -66,11 +67,10 @@ export async function seedFamilies({
 
     await db.absence.createMany({
       data: {
-        endsOn: toDate(today),
+        day: toDate(today),
         id: absenceId,
         personId: personId(away),
-        startsOn: toDate(today),
-        state: "asked",
+        ...startCase([{ at: ago(1), personId: personId(teacher), step: "away" }]),
       },
       skipDuplicates: true,
     });
@@ -123,7 +123,7 @@ export async function seedFamilies({
       {
         aboutId: personId(away),
         absenceId,
-        asks: toJson({ kind: "absence" }),
+        asks: toJson({ kind: "absence", news: null }),
         createdAt: ago(1),
         id: messageId("absence"),
         isUrgent: true,

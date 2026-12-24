@@ -1,6 +1,7 @@
 import "server-only";
-import { type ContentPiece, type ContentStage, type ContentWritingState } from "@zoonk/db";
+import { type ContentStage, type ContentWritingState } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
+import { type ItemPiece } from "../../library/official-units/claim-writing";
 import { listReadyLessons } from "../../library/official-units/ready-lessons";
 import { listClaimed } from "../../library/official-units/writing-rows";
 import { readSharedLibrary } from "../access/shared-library";
@@ -8,7 +9,7 @@ import { READY_PLAN } from "../library/plan-content";
 
 /** `none`: nobody has written it and nobody is. */
 type PieceState = ContentWritingState | "none";
-export type ItemState = Record<ContentPiece, PieceState>;
+export type ItemState = Record<ItemPiece, PieceState>;
 
 export type AskedState = { itemIds: string[]; language: string; stage: ContentStage | null };
 
@@ -38,7 +39,7 @@ async function listStored({ itemIds, language, stage }: AskedState) {
   return {
     classPlan: new Set(plans.flatMap((plan) => plan.itemIds)),
     lessons: new Set(links.flatMap((link) => (ready.has(link.lessonId) ? [link.itemId] : []))),
-  } satisfies Record<ContentPiece, Set<string>>;
+  } satisfies Record<ItemPiece, Set<string>>;
 }
 
 /** How far each item is, for one age and language: what's stored, then what somebody is writing. */
@@ -48,10 +49,10 @@ export async function readContentState(asked: AskedState): Promise<Map<string, I
 
   return new Map(
     itemIds.map((itemId) => {
-      const claimed = (piece: ContentPiece) =>
+      const claimed = (piece: ItemPiece) =>
         rows.find((row) => row.itemId === itemId && row.piece === piece)?.state;
 
-      const has = (piece: ContentPiece) => (stored[piece].has(itemId) ? "written" : undefined);
+      const has = (piece: ItemPiece) => (stored[piece].has(itemId) ? "written" : undefined);
 
       return [
         itemId,
