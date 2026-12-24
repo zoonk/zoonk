@@ -171,6 +171,13 @@ enum PlanDate {
     TimeZone(identifier: identifier)?.localizedName(for: .generic, locale: .appLanguage)
   }
 
+  /// "GMT-4", for times from places that don't keep the same one.
+  static func zoneOffset(_ identifier: String, at moment: Date) -> String? {
+    guard let zone = TimeZone(identifier: identifier) else { return nil }
+    return TimeZone(secondsFromGMT: zone.secondsFromGMT(for: moment))?.localizedName(
+      for: .shortStandard, locale: .appLanguage)
+  }
+
   /// "0:52", or "1:02:05" from an hour: a clock of minutes and seconds (main's `formatClock`).
   static func clock(seconds: Int) -> String {
     let seconds = max(seconds, 0)
