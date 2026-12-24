@@ -14,6 +14,7 @@ import {
   CertificateOwnerActions,
   CertificatePaper,
   CertificateVerified,
+  SchoolCertificateActions,
 } from "@zoonk/learn/certificates/certificate-page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { saveCertificateNameAction } from "@zoonk/learner-web/components/learn/certificate-actions";
@@ -111,6 +112,7 @@ export function CertificateView({
             {ownerActions && (
               <CertificateOwnerActions facts={facts} links={links} owner={ownerActions} />
             )}
+            {facts.school && <SchoolCertificateActions links={links} />}
             <CertificateDetails facts={facts} links={links} owner={ownerActions} />
           </div>
         </div>

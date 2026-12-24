@@ -19,6 +19,15 @@ function useMeaning(facts: CertificateFacts): string[] {
     ];
   }
 
+  if (facts.school) {
+    return [
+      t(
+        "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing.",
+      ),
+      `${t("A record of completion on Zoonk, not academic credit.")} ${nameNote}`,
+    ];
+  }
+
   return [
     facts.courseLevel
       ? t("For finishing every lesson and quiz of this level.")
