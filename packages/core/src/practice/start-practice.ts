@@ -10,6 +10,7 @@ import { payForRun } from "./may-practice";
 import { startMood } from "./mood";
 import { countTimes, pickNextScene } from "./next-scene";
 import { type PracticeRun, type RunLine, type RunPage, lockRun } from "./practice-run";
+import { pickScene } from "./scene";
 
 type Copied = {
   fromId: string;
@@ -136,6 +137,8 @@ export const startPractice = defineOwnChange({
     }
 
     const timesBefore = await countTimes(db, situationId);
+    const { language } = situation;
+    const page = practicePageSchema.parse(situation.page);
 
     return openRun({
       actor,
@@ -144,12 +147,12 @@ export const startPractice = defineOwnChange({
       now,
       page: {
         isHard,
-        language: situation.language,
-        scene: pickNextScene({
-          language: situation.language,
-          page: practicePageSchema.parse(situation.page),
-          timesBefore,
-        }),
+        language,
+        // Two phones each open their own, so together both keep the one name the page has.
+        scene:
+          channel === "colleague"
+            ? pickScene({ page, timesBefore })
+            : pickNextScene({ language, page, timesBefore }),
       },
       tx,
     });

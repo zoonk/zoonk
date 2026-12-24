@@ -116,6 +116,8 @@ export const seeSituation = defineOwnRead({
     title: z.string(),
     /** Who gave it and asked to be shown one. */
     whoAsked: z.string().nullable(),
+    /** Who it is with a colleague: the page's own, the same on both phones. */
+    withColleague: z.string(),
   }),
   run: async ({ db }, { situationId, workId }) => {
     const [company, situation, timesBefore, whoAsked] = await Promise.all([
@@ -129,12 +131,19 @@ export const seeSituation = defineOwnRead({
       return notThere();
     }
 
-    const { goals, offer, person, story, title } = pickNextScene({
-      language: situation.language,
-      page: practicePageSchema.parse(situation.page),
-      timesBefore,
-    });
+    const { language } = situation;
+    const page = practicePageSchema.parse(situation.page);
+    const { goals, offer, person, story, title } = pickNextScene({ language, page, timesBefore });
 
-    return { canChat: company?.chatsOn ?? false, goals, offer, person, story, title, whoAsked };
+    return {
+      canChat: company?.chatsOn ?? false,
+      goals,
+      offer,
+      person,
+      story,
+      title,
+      whoAsked,
+      withColleague: page.person.name,
+    };
   },
 });

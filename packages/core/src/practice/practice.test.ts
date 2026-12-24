@@ -214,6 +214,14 @@ describe("a practice", () => {
 
     await expect(as("priya").say(runId, RUDE)).resolves.toStrictEqual(gone);
     await expect(as("noah").say(runId, RUDE)).resolves.toStrictEqual(gone);
+
+    const second = await as("noah").open({ channel: "colleague" });
+
+    // Two phones open one each, so whoever they play has the same name on both.
+    await expect(as("noah").see(second)).resolves.toMatchObject({
+      person: { name: sofaArrivedTorn.page.person.name },
+    });
+
     await expect(as("noah").see(runId)).resolves.toMatchObject({ lines: [] });
     expect(markPracticeLine).not.toHaveBeenCalled();
   });
@@ -259,7 +267,7 @@ describe("a practice", () => {
     const copy = await writer.see(back.data.runId);
 
     expect(copy.lines.map(({ words }) => words)).toStrictEqual([
-      expect.stringContaining("Diane Foster"),
+      expect.stringContaining("ripped corner"),
       "When do you need it?",
       "To: When do you need it?",
     ]);
@@ -547,7 +555,11 @@ describe("a practice", () => {
 
     const isFound = async () => {
       const seen = await edited.as("nina", () =>
-        runOwn({ capability: seeSituation, company: edited.address, sent: { situationId } }),
+        runOwn({
+          capability: seeSituation,
+          company: edited.address,
+          sent: { situationId, workId: null },
+        }),
       );
 
       return seen.status === "ready";

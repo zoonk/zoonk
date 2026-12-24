@@ -26,7 +26,7 @@ async function Choice({ params, searchParams }: Props) {
   return (
     <ColleagueChoice
       company={company}
-      person={found.data.person.name}
+      person={found.data.withColleague}
       situationId={situationId}
       title={found.data.title}
       workId={workId}

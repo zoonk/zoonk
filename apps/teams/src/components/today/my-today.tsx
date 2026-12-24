@@ -18,6 +18,13 @@ function useNothingWords(companyName: string): string {
   });
 }
 
+type Rows = Pick<Props, "answers" | "comingBack" | "returns" | "toShow">;
+
+/** Whether anything besides what they were given is on the page. */
+function hasRows({ answers, comingBack, returns, toShow }: Rows): boolean {
+  return answers.length > 0 || comingBack.length > 0 || returns > 0 || toShow.length > 0;
+}
+
 /** One thing to do now, then what's next, then the way to what's theirs. */
 export function MyToday({ company, companyName, open, today, ...rest }: Props) {
   const nothing = useNothingWords(companyName);
@@ -25,12 +32,15 @@ export function MyToday({ company, companyName, open, today, ...rest }: Props) {
 
   return (
     <>
-      {now ? (
-        <TodayNow company={company} item={now} today={today} />
-      ) : (
-        <p className="text-title text-balance">{nothing}</p>
-      )}
-      <MyRows company={company} items={next} today={today} {...rest} />
+      {now && <TodayNow company={company} item={now} today={today} />}
+      {!now && !hasRows(rest) && <p className="text-title text-balance">{nothing}</p>}
+      <MyRows
+        company={company}
+        items={next}
+        title={now ? undefined : null}
+        today={today}
+        {...rest}
+      />
       <OwnZoonkRow />
     </>
   );
@@ -51,12 +61,7 @@ export function MyTodayAfterHome({
   const t = useExtracted();
   const nothing = useNothingWords(companyName);
 
-  const hasNone =
-    open.length === 0 &&
-    rest.answers.length === 0 &&
-    rest.comingBack.length === 0 &&
-    rest.returns === 0 &&
-    rest.toShow.length === 0;
+  const hasNone = open.length === 0 && !hasRows(rest);
 
   return (
     <>
@@ -87,11 +92,9 @@ function MyRows({
   today,
 }: Pick<Props, "answers" | "comingBack" | "company" | "returns" | "toShow" | "today"> & {
   items: Props["open"];
-  title?: string;
+  title?: string | null;
 }) {
-  const hasPractice = comingBack.length > 0 || toShow.length > 0;
-
-  return items.length > 0 || answers.length > 0 || returns > 0 || hasPractice ? (
+  return items.length > 0 || hasRows({ answers, comingBack, returns, toShow }) ? (
     <TodayNext
       answers={
         <>
