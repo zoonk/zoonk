@@ -1,5 +1,5 @@
 /** Thrown when a read or a write that names one row finds none. */
-export class RowNotFoundError extends Error {
+class RowNotFoundError extends Error {
   override name = "RowNotFoundError";
 }
 

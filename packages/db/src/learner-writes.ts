@@ -1,7 +1,5 @@
 import { type TransactionClient, sql } from "./index";
 
-export type LearnerWriteTransaction = TransactionClient;
-
 export async function markLockedPlanInputsChanged(
   tx: TransactionClient,
   { planIds }: { planIds: readonly string[] },

@@ -3,7 +3,7 @@ import { readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { request } from "@playwright/test";
-import { closeDatabase, db, foundRow } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -54,10 +54,6 @@ test.describe("Exam choices API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("requires authentication", async () => {

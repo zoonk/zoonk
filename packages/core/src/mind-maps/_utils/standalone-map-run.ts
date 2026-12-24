@@ -51,7 +51,7 @@ export async function resolveStandaloneMap(map: MindMap, releaseEnded = false): 
 }
 
 export async function releaseEndedDrawing(
-  where: { id: string } | { languageIdentity: { identityKey: string; language: string } },
+  where: { id: string } | { identityKey: string; language: string },
 ) {
   const map = await db.query.mindMaps.findFirst({ where: { ...where, status: "running" } });
 

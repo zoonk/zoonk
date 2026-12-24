@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { closeDatabase, db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { examResultResponseSchema, examViewResponseSchema } from "../src/lib/openapi/schemas/exams";
@@ -36,10 +36,6 @@ test.describe("Exams API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("requires authentication", async () => {

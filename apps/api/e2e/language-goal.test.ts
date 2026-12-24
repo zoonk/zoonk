@@ -8,7 +8,7 @@ import {
 import { languageConversationSetupSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { languageLevelTestViewSchema } from "@zoonk/core/language/level-test/level-test-contract";
 import { getAlphabetIdentityKey } from "@zoonk/core/library/language/alphabet/alphabet-identity";
-import { type Filter, closeDatabase, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -79,10 +79,6 @@ test.describe("Language goal API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("requires authentication", async () => {

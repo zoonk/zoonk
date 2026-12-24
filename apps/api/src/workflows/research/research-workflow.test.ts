@@ -1854,7 +1854,7 @@ describe(researchWorkflow, () => {
         }),
         db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ]),
-    ).resolves.toMatchObject([null, { researchUploadReason: "unverified" }]);
+    ).resolves.toMatchObject([undefined, { researchUploadReason: "unverified" }]);
   });
 
   it("reads the material a learner gave at onboarding instead of asking for it again", async () => {

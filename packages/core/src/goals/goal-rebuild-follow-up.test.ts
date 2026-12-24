@@ -198,7 +198,7 @@ describe("a goal rebuild's owed work", () => {
       const row = await db.query.followUps.findFirst({ where: { id: owed.id } });
       const failedRow = expect.objectContaining({ failedAt: expect.any(Date) });
 
-      expect(row).toStrictEqual(state === "saved" ? null : failedRow);
+      expect(row).toStrictEqual(state === "saved" ? undefined : failedRow);
     },
   );
 

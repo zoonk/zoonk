@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { pathOnboardingViewSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
-import { closeDatabase, db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -88,10 +88,6 @@ test.describe("Learner model API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("requires authentication for every learner-model resource", async () => {

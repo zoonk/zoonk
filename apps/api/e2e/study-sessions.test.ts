@@ -3,7 +3,7 @@ import { request } from "@playwright/test";
 import { MAX_MATCH_MISSES } from "@zoonk/core/sessions/answer-limits";
 import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { skippedStopSchema, startedStopSchema } from "@zoonk/core/stops/stop-action-contract";
-import { closeDatabase, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import {
   goalFixture,
@@ -41,10 +41,6 @@ test.describe("Study sessions API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("requires authentication for every session resource", async () => {

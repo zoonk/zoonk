@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { closeDatabase, db, foundRow } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
@@ -14,10 +14,6 @@ test.describe("Freshness commands API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("is for admins only", async () => {

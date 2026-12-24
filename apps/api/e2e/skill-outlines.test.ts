@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { skillOutlineSchema } from "@zoonk/core/lookahead/skill-outline-contract";
-import { closeDatabase, db } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -54,10 +54,6 @@ test.describe("Far topics' lesson plans API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("requires authentication and hides other learners' goals", async () => {

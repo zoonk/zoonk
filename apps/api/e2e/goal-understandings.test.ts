@@ -5,7 +5,7 @@ import {
   pathOnboardingDraftViewSchema,
   startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
-import { closeDatabase, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -19,10 +19,6 @@ test.describe("Goal understandings API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("requires a session", async () => {

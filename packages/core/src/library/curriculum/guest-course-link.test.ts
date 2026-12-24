@@ -277,8 +277,8 @@ describe("guest linking during private curriculum persistence", () => {
     expect(linked).toMatchObject([{ status: "fulfilled" }]);
 
     expect(written).toMatchObject([
-      { reason: { code: "P2003" }, status: "rejected" },
-      { reason: { code: "P2003" }, status: "rejected" },
+      { reason: { cause: { code: "23503" } }, status: "rejected" },
+      { reason: { cause: { code: "23503" } }, status: "rejected" },
     ]);
 
     await expect(
@@ -289,7 +289,9 @@ describe("guest linking during private curriculum persistence", () => {
       db.$count(tables.chapters, eq(tables.chapters.identityKey, identityKey)),
     ).resolves.toBe(0);
 
-    await expect(createPrivateCourse(guest.guestId)).rejects.toMatchObject({ code: "P2003" });
+    await expect(createPrivateCourse(guest.guestId)).rejects.toMatchObject({
+      cause: { code: "23503" },
+    });
   });
 
   it("allows simultaneous and repeated links of one guest without deleting an account", async () => {

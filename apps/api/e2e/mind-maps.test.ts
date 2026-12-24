@@ -8,7 +8,7 @@ import {
   goalMindMapsSchema,
   savedMindMapStateSchema,
 } from "@zoonk/core/mind-maps/mind-map-contract";
-import { closeDatabase, db, eq, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -82,10 +82,6 @@ test.describe("Mind maps API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("requires authentication and hides other learners' goals", async () => {

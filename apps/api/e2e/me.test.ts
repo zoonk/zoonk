@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type APIResponse, request } from "@playwright/test";
 import { NAME_MAX_LENGTH } from "@zoonk/auth/name-rules";
-import { closeDatabase, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -97,10 +97,6 @@ test.describe("Current User API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("refuses reads, updates and deletion without a session", async () => {

@@ -3,7 +3,7 @@ import { replacementGoalResponseSchema } from "@/lib/openapi/schemas/goals";
 import { request } from "@playwright/test";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
 import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-contract";
-import { type PlanItemStatus, closeDatabase, db, eq, foundRow, tables } from "@zoonk/db";
+import { type PlanItemStatus, db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -84,10 +84,6 @@ test.describe("Goal maps API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("requires authentication and hides other learners' goals", async () => {

@@ -257,7 +257,7 @@ describe(dailySweepsWorkflow, () => {
         db.query.verifications.findFirst({ where: { id: oldCode.id } }),
         db.query.verifications.findFirst({ where: { id: expiredCode.id } }),
       ]),
-    ).resolves.toStrictEqual([null, expect.objectContaining({ id: expiredCode.id })]);
+    ).resolves.toStrictEqual([undefined, expect.objectContaining({ id: expiredCode.id })]);
 
     expect(start).toHaveBeenCalledWith(
       freshnessWorkflow,

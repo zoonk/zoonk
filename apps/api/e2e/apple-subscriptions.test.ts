@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type APIResponse, request } from "@playwright/test";
-import { closeDatabase, db } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
@@ -51,10 +51,6 @@ async function expectApiError({
 }
 
 test.describe("Apple subscription API", () => {
-  test.afterAll(async () => {
-    await closeDatabase();
-  });
-
   test("persists an authenticated App Store purchase and exposes it through /me", async ({
     baseURL,
   }) => {

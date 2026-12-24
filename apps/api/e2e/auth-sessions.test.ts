@@ -1,5 +1,5 @@
 import { request } from "@playwright/test";
-import { closeDatabase, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -44,8 +44,6 @@ test.describe("Native session API", () => {
       ...TEST_EMAILS.map((email) => cleanupVerifications(email)),
       db.delete(tables.users).where(matching.users({ email: { in: [...TEST_EMAILS] } })),
     ]);
-
-    await closeDatabase();
   });
 
   test("creates, authorizes, and deletes a bearer session", async () => {

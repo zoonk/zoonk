@@ -184,7 +184,7 @@ export async function admitRequest({
       ownerId: viewer.userId,
     });
 
-    await releaseEndedDrawing({ languageIdentity: { identityKey, language: sent.language } });
+    await releaseEndedDrawing({ identityKey, language: sent.language });
   }
 
   const admitted = await writeLearnerChange<

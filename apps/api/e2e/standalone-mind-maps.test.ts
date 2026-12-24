@@ -9,7 +9,7 @@ import {
   sharedMindMapSchema,
 } from "@zoonk/core/mind-maps/own-map-contract";
 import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
-import { closeDatabase, db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -100,10 +100,6 @@ test.describe("Standalone mind maps API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await closeDatabase();
   });
 
   test("opens a public map made under the very words typed, once per submit, and lists, opens and deletes it", async () => {

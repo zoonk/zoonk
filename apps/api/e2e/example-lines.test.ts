@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { closeDatabase, db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -17,10 +17,6 @@ const content = {
 
 test.describe("Personal example lines", () => {
   const baseURL = process.env.E2E_BASE_URL ?? "";
-
-  test.afterAll(async () => {
-    await closeDatabase();
-  });
 
   test("requires authentication for reads and requests", async () => {
     const api = await request.newContext({ baseURL });

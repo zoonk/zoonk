@@ -9,7 +9,7 @@ export async function learningProfileFixture(attrs: LearningProfileAttrs) {
   return db
     .insert(tables.userLearningProfiles)
     .values({ ...data, userId })
-    .onConflictDoUpdate({ set: data, target: tables.userLearningProfiles.userId })
+    .onConflictDoUpdate({ set: { ...data, userId }, target: tables.userLearningProfiles.userId })
     .returning()
     .then(foundRow);
 }

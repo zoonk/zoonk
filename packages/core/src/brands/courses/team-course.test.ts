@@ -156,7 +156,7 @@ describe(startTeamCourse, () => {
         .where(eq(tables.courses.id, answer.courseId))
         .returning()
         .then(foundRow),
-    ).rejects.toThrow("courses_team_teaches_no_language");
+    ).rejects.toMatchObject({ cause: { constraint: "courses_team_teaches_no_language" } });
   });
 
   it("opens for its members only", async () => {

@@ -185,7 +185,13 @@ describe(buildAcademy, () => {
     const second = foundRow(
       await db
         .insert(tables.products)
-        .values({ ...product, name: "Second", normalizedName: randomUUID(), slug: randomUUID() })
+        .values({
+          ...product,
+          id: randomUUID(),
+          name: "Second",
+          normalizedName: randomUUID(),
+          slug: randomUUID(),
+        })
         .returning(),
     );
 

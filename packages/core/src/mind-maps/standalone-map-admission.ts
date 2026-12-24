@@ -239,7 +239,7 @@ export async function admitMindMapRequest({
         ? getMindMapIdentityKey(target.reading.title)
         : getPrivateMindMapIdentityKey({ inputHash, ownerId: userId });
 
-    await releaseEndedDrawing({ languageIdentity: { identityKey, language: request.language } });
+    await releaseEndedDrawing({ identityKey, language: request.language });
   }
 
   const admission = await writeLearnerChange<MindMapAdmission>({ userId }, async (transaction) => {

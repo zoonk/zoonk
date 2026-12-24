@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { languageConversationViewSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { studyBlockCompletionSchema } from "@zoonk/core/sessions/completion-contract";
-import { closeDatabase, db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -101,10 +101,6 @@ async function createLanguageBoss(userId: string) {
 
 test.describe("Checkpoints API", () => {
   const baseURL = process.env.E2E_BASE_URL ?? "";
-
-  test.afterAll(async () => {
-    await closeDatabase();
-  });
 
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
