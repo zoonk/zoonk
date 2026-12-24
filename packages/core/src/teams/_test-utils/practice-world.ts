@@ -59,10 +59,10 @@ export async function makePractices({
   });
 
   const shown = await db.teamsShownPractice.createManyAndReturn({
-    data: practiced.map((persona) => ({
+    data: [...practiced, "carla" as const].map((persona) => ({
       personId: people[persona].id,
       situationId: situation.id,
-      toId: people.leo.id,
+      toId: persona === "carla" ? people.elena.id : people.leo.id,
       until: new Date("2099-01-01"),
       words: {
         how: "personLeft",
@@ -119,7 +119,7 @@ export async function makePractices({
       unwrittenRunOf: (persona: Persona) =>
         unwritten.find(({ userId }) => userId === people[persona].userId)?.id ?? "",
     },
-    /** One practice each of Support chose to show Leo. */
+    /** One practice each of Support chose to show Leo, and Carla to show Elena. */
     shownBy: (persona: Persona) =>
       shown.find(({ personId }) => personId === people[persona].id)?.id ?? "",
   };

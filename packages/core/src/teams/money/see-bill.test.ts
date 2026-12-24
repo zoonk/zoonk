@@ -116,13 +116,15 @@ describe(finishWithoutPractice, () => {
     });
 
     await db.teamsTraining.updateMany({
-      data: { situationId: situation.id },
+      data: { mark: null, situationId: situation.id },
       where: { id: refunds.trainingId },
     });
 
+    await db.teamsEdition.deleteMany({ where: { trainingId: refunds.trainingId } });
+
     const workId = refunds.workOf("noah");
 
-    // Taught in person, it waits for nothing but the practice.
+    // With no lessons and taught in person, it waits for nothing but the practice.
     await db.teamsWork.updateMany({ data: { taughtOn: new Date() }, where: { id: workId } });
 
     const readDone = async () => {

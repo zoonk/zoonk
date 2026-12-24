@@ -1,0 +1,146 @@
+import "server-only";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineTeamsRead } from "../access/define-teams-capability";
+import { readTopics } from "./_utils/read-topics";
+import { toState, workStateSchema } from "./_utils/work-state";
+
+const MOST_THINGS = 3;
+const RECENT_DAYS = 45;
+
+/** A team is read whole, and one of hundreds is read course by course. */
+const MOST_PEOPLE = 60;
+
+const personSchema = z.object({ id: uuidSchema(), name: z.string() });
+
+/** One state for each of the page's things, in order. Null for whoever it wasn't given to. */
+const rowSchema = personSchema.extend({ states: z.array(workStateSchema.nullable()) });
+
+const thingSchema = z.object({
+  /** The training's or the situation's. */
+  id: uuidSchema(),
+  isRequired: z.boolean(),
+  kind: z.enum(["situation", "training"]),
+  title: z.string(),
+});
+
+const shownSchema = z.object({ from: z.string(), id: uuidSchema(), title: z.string().nullable() });
+
+/** Read in thirty seconds: who still has the nearest thing, then one line for each person. */
+export const seeMyTeam = defineTeamsRead({
+  input: z.strictObject({}),
+  name: "seeMyTeam",
+  needs: "leads",
+  output: z.object({
+    hard: z.string().nullable(),
+    /** More people than this page lists. */
+    more: z.int(),
+    /** The nearest thing somebody still has, and who. Null when nothing is open. */
+    now: thingSchema
+      .extend({
+        dueOn: z.date().nullable(),
+        minutes: z.int().nullable(),
+        people: z.array(personSchema),
+      })
+      .nullable(),
+    people: z.array(rowSchema),
+    /** Whoever wants to show them a practice. */
+    shown: z.array(shownSchema),
+    things: z.array(thingSchema),
+    today: z.date(),
+  }),
+  reach: "people",
+  run: async ({ actor, db, now }) => {
+    const since = new Date(now.getTime() - RECENT_DAYS * MS_PER_DAY);
+
+    const [people, total, works, topics, shown, company] = await Promise.all([
+      db.teamsPerson.findMany({
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+        select: { id: true, name: true },
+        take: MOST_PEOPLE,
+        where: { id: { not: actor.personId }, leftOn: null },
+      }),
+      db.teamsPerson.count({ where: { id: { not: actor.personId }, leftOn: null } }),
+      db.teamsWork.findMany({
+        include: {
+          person: { select: { id: true, name: true } },
+          situation: { select: { id: true, title: true } },
+          training: { select: { cardId: true, id: true, title: true } },
+        },
+        orderBy: [{ dueOn: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }, { id: "asc" }],
+        where: {
+          OR: [{ doneOn: null }, { doneOn: { gte: since } }],
+          kind: { in: ["situation", "training"] },
+          person: { leftOn: null },
+          personId: { not: actor.personId },
+        },
+      }),
+      readTopics(db, { actor, trainingId: null }),
+      db.teamsShownPractice.findMany({
+        include: { person: { select: { id: true, name: true } }, situation: true },
+        orderBy: [{ createdAt: "asc" }],
+        where: { answeredAt: null, until: { gt: now } },
+      }),
+      db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } }),
+    ]);
+
+    const byThing = Map.groupBy(
+      works,
+      ({ situationId, trainingId }) => trainingId ?? situationId ?? "",
+    );
+
+    // What somebody still has comes first, the nearest day before the others.
+    const ordered = [...byThing]
+      .map(([id, given]) => ({ given, id, open: given.filter(({ doneOn }) => !doneOn) }))
+      .toSorted((a, b) => Number(b.open.length > 0) - Number(a.open.length > 0));
+
+    const toThing = ({ given, id }: { given: typeof works; id: string }) => {
+      const [first] = given;
+
+      return {
+        id,
+        isRequired: Boolean(first?.training?.cardId),
+        kind: first?.trainingId ? ("training" as const) : ("situation" as const),
+        title: first?.training?.title ?? first?.situation?.title ?? "",
+      };
+    };
+
+    const things = ordered.slice(0, MOST_THINGS);
+    const nearest = ordered.find(({ open }) => open.length > 0);
+    const dueOn = nearest?.open[0]?.dueOn ?? null;
+
+    return {
+      hard: topics.hard[0] ?? null,
+      more: Math.max(0, total - people.length),
+      now: nearest
+        ? {
+            ...toThing(nearest),
+            dueOn,
+            minutes:
+              nearest.open.find(({ plannedMinutes }) => plannedMinutes)?.plannedMinutes ?? null,
+            people: nearest.open
+              .map(({ person }) => person)
+              .toSorted((a, b) => a.name.localeCompare(b.name)),
+          }
+        : null,
+      people: people.map(({ id, name }) => ({
+        id,
+        name,
+        states: things.map(({ given }) => {
+          const theirs = given.filter(({ personId }) => personId === id);
+          return theirs.length > 0 ? toState(theirs) : null;
+        }),
+      })),
+      shown: shown.map(({ id, person, situation }) => ({
+        from: person.name,
+        id,
+        title: situation?.title ?? null,
+      })),
+      things: things.map((thing) => toThing(thing)),
+      today: getDateInTimeZone({ date: now, timeZone: company.timeZone }),
+    };
+  },
+  tool: false,
+});
