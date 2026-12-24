@@ -21,6 +21,7 @@ import { startDraftingComments } from "@zoonk/core/schools/marks/draft-comment";
 import { closeClassYear } from "@zoonk/core/schools/marks/papers";
 import { draftComments, saveComment, seeReports } from "@zoonk/core/schools/marks/reports";
 import { saveMarks } from "@zoonk/core/schools/marks/save-marks";
+import { shareYear, takeBackYear } from "@zoonk/core/schools/marks/share-year";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type z } from "zod";
 
@@ -101,4 +102,12 @@ export async function closeClassYearAction(sent: Unchecked<z.input<typeof closeC
 
 export async function changeCalmTimeAction(sent: Unchecked<z.input<typeof changeCalmTime.input>>) {
   return runChange(changeCalmTime, sent);
+}
+
+export async function shareYearAction(sent: Unchecked<z.input<typeof shareYear.input>>) {
+  return runChange(shareYear, sent);
+}
+
+export async function takeBackYearAction(sent: Unchecked<z.input<typeof takeBackYear.input>>) {
+  return runChange(takeBackYear, sent);
 }

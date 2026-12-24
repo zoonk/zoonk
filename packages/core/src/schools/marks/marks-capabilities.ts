@@ -14,6 +14,7 @@ import { draftComments, saveComment, seeReports } from "./reports";
 import { saveMarks } from "./save-marks";
 import { seeGrades } from "./see-grades";
 import { seeOwnTest } from "./see-own-test";
+import { shareYear, takeBackYear } from "./share-year";
 import { seeSharedMarks } from "./shared-marks";
 
 /** Marks, comments, the council and report cards. */
@@ -39,5 +40,7 @@ export const MARKS_CAPABILITIES = [
   seeReports,
   seeSharedMarks,
   shareTerm,
+  shareYear,
   takeBackTerm,
+  takeBackYear,
 ] as const satisfies readonly SchoolCapability[];

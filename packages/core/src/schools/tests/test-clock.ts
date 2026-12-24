@@ -11,21 +11,27 @@ const GRACE_MS = MS_PER_MINUTE;
 export type TestClock = {
   /** How long nobody was there in all, for whoever reads the test. */
   awayMs: number;
+  /** How much more of that can still be given back: at first, as long as the test itself. */
+  backMs: number;
   /** When it stops. Null for a test with no clock and no last day. */
   endsAt: Date | null;
   seenAt: Date;
 };
 
 /** `Work.place` of a test on a screen: when its page was last heard from. */
-const placeSchema = z.object({ awayMs: z.number().default(0), seenAt: z.coerce.date() });
+const placeSchema = z.object({
+  awayMs: z.number().default(0),
+  backMs: z.number().default(0),
+  seenAt: z.coerce.date(),
+});
 
 export function readClock({
   endsAt,
   place,
   startedAt,
 }: Pick<Work, "endsAt" | "place" | "startedAt">): TestClock {
-  const { awayMs = 0, seenAt = startedAt } = placeSchema.safeParse(place).data ?? {};
-  return { awayMs, endsAt, seenAt };
+  const { awayMs = 0, backMs = 0, seenAt = startedAt } = placeSchema.safeParse(place).data ?? {};
+  return { awayMs, backMs, endsAt, seenAt };
 }
 
 export function startClock({
@@ -38,14 +44,15 @@ export function startClock({
   minutes: number | null;
   now: Date;
 }): TestClock {
-  const own = minutes === null ? null : new Date(now.getTime() + minutes * MS_PER_MINUTE);
-  return { awayMs: 0, endsAt: earliest(own, closesAt), seenAt: now };
+  const lasts = (minutes ?? 0) * MS_PER_MINUTE;
+  const own = minutes === null ? null : new Date(now.getTime() + lasts);
+  return { awayMs: 0, backMs: lasts, endsAt: earliest(own, closesAt), seenAt: now };
 }
 
 /**
  * The clock when the page is heard from again. Time nobody was there is given back, so a power cut costs a
- * student a minute and not the test, but never past the moment it closes for everyone. How long it was is
- * kept for the teacher, since a clock that waits can also be made to wait.
+ * student a minute and not the test. In all it gives back as much as the test lasts, and never goes past the
+ * moment it closes for everyone: beyond that a teacher gives more time. How long it was is kept for them.
  */
 export function moveClock({
   clock,
@@ -56,15 +63,27 @@ export function moveClock({
   closesAt: Date | null;
   now: Date;
 }): TestClock {
-  const { awayMs, endsAt, seenAt } = clock;
+  const { awayMs, backMs, endsAt, seenAt } = clock;
   const away = now.getTime() - seenAt.getTime();
 
   if (!endsAt || away <= AWAY_AFTER_MS || seenAt > endsAt) {
-    return { awayMs, endsAt, seenAt: now };
+    return { awayMs, backMs, endsAt, seenAt: now };
   }
 
-  const back = new Date(endsAt.getTime() + away - AWAY_AFTER_MS);
-  return { awayMs: awayMs + away, endsAt: earliest(back, closesAt), seenAt: now };
+  const given = Math.min(away - AWAY_AFTER_MS, backMs);
+  const back = new Date(endsAt.getTime() + given);
+
+  return {
+    awayMs: awayMs + away,
+    backMs: backMs - given,
+    endsAt: earliest(back, closesAt),
+    seenAt: now,
+  };
+}
+
+/** When a try is over for good, once its last minute of grace has passed too. */
+export function getLastMoment(endsAt: Date): Date {
+  return new Date(endsAt.getTime() + GRACE_MS + 1);
 }
 
 export function isTimeUp({ endsAt }: Pick<TestClock, "endsAt">, now: Date): boolean {

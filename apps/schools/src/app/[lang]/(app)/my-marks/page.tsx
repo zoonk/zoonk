@@ -30,7 +30,7 @@ async function Marks({ back }: { back: { href: string; label: string } }) {
 
   return (
     <PlaceChildPage back={back} title={words?.myMarks}>
-      <MyMarks marks={readyOrMissing(answer)} />
+      <MyMarks marks={readyOrMissing(answer)} words={words} />
     </PlaceChildPage>
   );
 }

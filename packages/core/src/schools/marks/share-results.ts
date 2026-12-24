@@ -5,8 +5,17 @@ import { type SchoolFacts } from "../access/school-facts";
 import { oweReportWords } from "../families/tell-report";
 import { type Sharing, getFamilyTime, planSharing } from "./plan-sharing";
 
-/** One test's answers, or a subject's closed term. */
-type Shared = { assignmentId: string } | { classSubjectId: string; termKey: string };
+/** One test's answers, a subject's closed term, or how a whole class ended its year. */
+type Shared =
+  | { assignmentId: string }
+  | { classSubjectId: string; termKey: string }
+  | { yearOfClassId: string };
+
+function toRows(shared: Exclude<Shared, { assignmentId: string }>) {
+  return "yearOfClassId" in shared
+    ? { classId: shared.yearOfClassId, classSubjectId: null, termKey: null }
+    : shared;
+}
 
 async function readShownAt(db: SchoolsDb, shared: Shared): Promise<Date | null> {
   if ("assignmentId" in shared) {
@@ -21,7 +30,7 @@ async function readShownAt(db: SchoolsDb, shared: Shared): Promise<Date | null> 
   const first = await db.termResult.findFirst({
     orderBy: { studentSeesAt: "asc" },
     select: { studentSeesAt: true },
-    where: { ...shared, studentSeesAt: { not: null } },
+    where: { ...toRows(shared), studentSeesAt: { not: null } },
   });
 
   return first?.studentSeesAt ?? null;
@@ -45,7 +54,12 @@ async function writeShownAt(
       familySeesAt: sharing?.familySeesAt ?? null,
       studentSeesAt: sharing?.studentSeesAt ?? null,
     },
-    where: { ...shared, closedAt: { not: null } },
+    where: {
+      ...toRows(shared),
+      closedAt: { not: null },
+      // Whoever's year was put right and shared again keeps the hour that gave them.
+      ...("yearOfClassId" in shared && sharing && { studentSeesAt: null }),
+    },
   });
 }
 
@@ -66,9 +80,11 @@ export async function shareResults({
 }): Promise<Sharing> {
   const earlier = await readShownAt(db, shared);
 
-  const sharing = earlier
-    ? { familySeesAt: getFamilyTime(earlier), studentSeesAt: earlier }
-    : planSharing({ now, school });
+  // Someone whose year was closed after the others' was shared still gets it at a calm hour.
+  const sharing =
+    earlier && !("yearOfClassId" in shared)
+      ? { familySeesAt: getFamilyTime(earlier), studentSeesAt: earlier }
+      : planSharing({ now, school });
 
   await writeShownAt(db, { shared, sharing });
 

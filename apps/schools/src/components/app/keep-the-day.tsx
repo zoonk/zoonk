@@ -34,7 +34,7 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
 
     const unread = await sendWaitingSheets();
 
-    new Set(unread.map(({ className }) => className)).forEach((name) => {
+    new Set(unread.map(({ sheet }) => sheet.className)).forEach((name) => {
       showErrorToast(t("Some tests of {name} couldn’t be saved. Read them again.", { name }));
     });
 

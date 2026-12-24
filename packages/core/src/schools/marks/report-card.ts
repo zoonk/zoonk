@@ -133,6 +133,21 @@ function listColumns(sheet: Sheet): Column[] {
   ];
 }
 
+/** How a year ended, in the place's own words. Null where only credits count. */
+export function nameOutcome(
+  outcome: NonNullable<PaperStudent["outcome"]>,
+  words: PaperFacts["words"],
+): string | null {
+  return {
+    credits: null,
+    failed: words.stays,
+    passed: words.passed,
+    passedByCouncil: words.passedByCouncil,
+    plan: words.plan,
+    recovery: words.recovery,
+  }[outcome];
+}
+
 /** What isn't a subject's: attendance, the mark to pass and how the year ended. */
 function listFacts(sheet: Sheet): ReportCardContent["facts"] {
   const {
@@ -148,15 +163,6 @@ function listFacts(sheet: Sheet): ReportCardContent["facts"] {
   // Straight As that end in "Stays in the grade" say nothing to a family without the days missed.
   const showsAttendance = shows.has("attendance") || (isYearOver && outcome === "failed");
 
-  const outcomes = {
-    credits: null,
-    failed: words.stays,
-    passed: words.passed,
-    passedByCouncil: words.passedByCouncil,
-    plan: words.plan,
-    recovery: words.recovery,
-  };
-
   const shown = {
     [words.absences]:
       shows.has("absences") && !hasOwnAbsences(sheet) && absences !== null
@@ -165,7 +171,7 @@ function listFacts(sheet: Sheet): ReportCardContent["facts"] {
     [words.attendance]: showsAttendance && attendance !== null ? percent.format(attendance) : null,
     [words.passMark]:
       shows.has("pass-mark") && isMarked(scale) ? sayValue(sheet, getPassMark(scale)).whole : null,
-    [words.result]: isYearOver && outcome ? outcomes[outcome] : null,
+    [words.result]: isYearOver && outcome ? nameOutcome(outcome, words) : null,
   };
 
   return [words.attendance, words.absences, words.passMark, words.result].flatMap((label) => {

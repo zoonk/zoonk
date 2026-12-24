@@ -61,7 +61,10 @@ function hideWords(set: GivenQuestion["set"]): GivenQuestion["set"] {
   );
 }
 
-/** The question as one version asks it, with nothing that gives its answer away. */
+/**
+ * The question as one version asks it, with nothing that gives its answer away. Not the bank's own id either:
+ * elsewhere in Zoonk that id is enough to ask about the question.
+ */
 export function showQuestion({
   choices,
   question,
@@ -73,7 +76,6 @@ export function showQuestion({
     ...NO_EXTRAS,
     ...toView(question, choices),
     citation: question.citation,
-    itemId: question.itemId,
     points: question.points,
     questionId: question.id,
     set: hideWords(question.set),

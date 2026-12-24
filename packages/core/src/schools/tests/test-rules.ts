@@ -48,6 +48,20 @@ const testRulesSchema = z.object({
       }),
     )
     .default([]),
+  /**
+   * Keys of ours that we found wrong once the test's term was closed. Nothing changed: its teacher sees whose
+   * mark would move, and someone above them decides.
+   */
+  found: z
+    .array(
+      z.object({
+        at: z.iso.datetime(),
+        questionId: uuidSchema(),
+        /** As `fixKey` takes it. */
+        right: z.int().min(0).nullable(),
+      }),
+    )
+    .default([]),
   /** The year's first: it says where to start and is never a mark. */
   isFirst: z.boolean().default(false),
   /** How hard each question of the year's first test is, which decides what a screen asks next. */

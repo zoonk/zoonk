@@ -2,11 +2,10 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
 import { isMarked, toNumber } from "../places/scale-values";
 import { toJson } from "../work/to-json";
 import { writeBroughtMark } from "./brought-marks";
-import { addUpCells } from "./cell";
+import { closeAgain, toClosedTerm, whySchema } from "./close-again";
 import { findTerm, holdSubject, isTermClosed, saveResult } from "./hold-subject";
 import { type BookStudent, type MarkBook } from "./read-mark-book";
 import {
@@ -18,11 +17,11 @@ import {
   sayTyped,
   writeMarks,
 } from "./save-marks";
+import { settleYear } from "./settle-year";
 import { shareResults, takeBackResults } from "./share-results";
 import { isTermEnding } from "./term-days";
 import { isSameMark, toTypedMark, typedMarkSchema } from "./typed-mark";
 
-const MAX_WHY = 300;
 const ofTerm = z.strictObject({ classSubjectId: uuidSchema(), termKey: z.string() });
 
 type Place = { subjectKey: string; termKey: string };
@@ -64,13 +63,13 @@ export const closeTerm = defineSchoolChange({
     }
 
     for (const { enrollmentId, personId } of book.students) {
-      const { isOurs, value, where } = book.termOf(personId, place);
+      const { isOurs, parts, value, where } = book.termOf(personId, place);
 
       if (isOurs && where === "here") {
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
         await saveResult(db, {
           classId: book.classId,
-          data: { calculated: { value }, closedAt: now },
+          data: { calculated: toClosedTerm({ parts, value }), closedAt: now },
           place: { classSubjectId, enrollmentId, termKey },
         });
       }
@@ -85,35 +84,6 @@ export const closeTerm = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-/** Works a closed term out again for one student, on the marks as they are now. */
-async function closeAgain({
-  book,
-  classSubjectId,
-  db,
-  student: { enrollmentId, personId, scale },
-  ...place
-}: Place & {
-  book: MarkBook;
-  classSubjectId: string;
-  db: SchoolsDb;
-  student: BookStudent;
-}): Promise<number | null> {
-  const { parts } = book.termOf(personId, place);
-
-  const { value } = addUpCells({
-    cells: parts.map(({ cell, column }) => ({ cell, weight: column.weight })),
-    scale,
-  });
-
-  await saveResult(db, {
-    classId: book.classId,
-    data: { calculated: { value } },
-    place: { classSubjectId, enrollmentId, termKey: place.termKey },
-  });
-
-  return value;
-}
-
 /**
  * A mark in a term that's closed. It takes someone above the teacher, a reason and a second step, and both
  * values stay in the history.
@@ -121,9 +91,7 @@ async function closeAgain({
 export const changeClosedMark = defineSchoolChange({
   alsoChanges: ["results"],
   area: "marks",
-  input: ofTerm
-    .omit({ termKey: true })
-    .extend({ mark: markToSaveSchema, why: z.string().trim().min(1).max(MAX_WHY) }),
+  input: ofTerm.omit({ termKey: true }).extend({ mark: markToSaveSchema, why: whySchema }),
   name: "changeClosedMark",
   needsSecondStep: () => true,
   output: z.object({}),
@@ -159,7 +127,9 @@ export const changeClosedMark = defineSchoolChange({
 
     const result = column.isRecovery
       ? old
-      : await closeAgain({ book: await read(), classSubjectId, db, student, ...place });
+      : await closeAgain({ book: await read(), column, db, student, ...place });
+
+    await settleYear({ classId, db, now, personIds: [student.personId], school });
 
     return {
       after: { result, student: student.name.full, value: sayTyped(student.scale, typed), why },

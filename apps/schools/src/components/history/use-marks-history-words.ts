@@ -50,7 +50,9 @@ export function useMarksHistoryWords(): Partial<Record<string, string>> {
     saveMarks: t("Grades changed"),
     shareTerm: shared,
     shareTest: shared,
+    shareYear: shared,
     takeBackTerm: stopped,
     takeBackTest: stopped,
+    takeBackYear: stopped,
   };
 }

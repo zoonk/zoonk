@@ -85,6 +85,10 @@ function SharingBar({
     </LearnLink>
   );
 
+  if (term.shown?.isOut) {
+    return reports && <BottomBar>{reports}</BottomBar>;
+  }
+
   if (term.shown) {
     return (
       <BottomBar note={sayShown(term.shown)}>

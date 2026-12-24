@@ -213,7 +213,14 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
       return marks?.terms[0]?.subjects[0]?.value ?? null;
     };
 
+    const readIsOut = async () => {
+      await signInToSchool(teacher);
+      const { terms } = await ready(askSchool(seeGrades, { classSubjectId }));
+      return terms[0]?.shown?.isOut;
+    };
+
     await expect(readAs("student")).resolves.toBeNull();
+    await expect(readIsOut()).resolves.toBe(false);
 
     setNow("2027-01-21T01:01:00Z");
 
@@ -224,7 +231,8 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
 
     await expect(readAs("family")).resolves.toBe(88);
 
-    await signInToSchool(teacher);
+    // Nobody can hold it back anymore, so the page stops offering it.
+    await expect(readIsOut()).resolves.toBe(true);
 
     await expect(changeSchool(takeBackTerm, shared)).resolves.toStrictEqual({
       reason: "alreadySeen",

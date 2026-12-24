@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type SchoolsDb } from "../access/in-schools";
+import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import {
   type SeededClass,
@@ -48,6 +49,9 @@ export async function makeOneSchool({
     schoolId,
     /** Its principal again, after someone else. */
     signIn: () => signInToSchool(account),
+    /** The same, having just shown it's them. */
+    signInAgain: async () =>
+      recordSecondStep({ sessionId: await signInToSchool(account), userId: account.id }),
     subjectId: (name: string, subject: string) => seededSubjectId(key, { name, subject }),
     /** Reads or writes the school's rows with no person behind it. */
     within: async <T>(run: (db: SchoolsDb) => Promise<T>): Promise<T> => {

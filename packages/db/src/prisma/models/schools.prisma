@@ -997,6 +997,8 @@ model TermResult {
   /// The student sees it first, then the family.
   studentSeesAt  DateTime?     @map("student_sees_at")
   familySeesAt   DateTime?     @map("family_sees_at")
+  /// The hour a student first had it, once it's shared again. Never cleared.
+  firstSeenAt    DateTime?     @map("first_seen_at")
   createdAt      DateTime      @default(now()) @map("created_at")
   updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at")
 

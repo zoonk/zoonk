@@ -5,18 +5,26 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { listExpectedStudents } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
+import { showShown, shownSchema } from "../marks/plan-sharing";
 import { findPlace } from "../places/find-place";
 import { fitsCard } from "../room/room-set";
+import { type GivenQuestion } from "../work/assignment-content";
 import { listAskedItems } from "../work/class-place";
 import { toSchoolDay } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { readTest } from "./hold-test";
-import { sharingSchema, showSharing } from "./share-test";
 import { listBlanks, toTallied } from "./tallied-answer";
-import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
+import {
+  type TalliedAnswer,
+  findMostMissed,
+  scoreStudent,
+  tallyQuestion,
+  tallySkills,
+  weighFirst,
+} from "./tally-test";
 import { isLeftOver } from "./test-clock";
-import { TEST_WAYS } from "./test-rules";
+import { TEST_WAYS, type TestRules } from "./test-rules";
 
 const AWAY = ["excused", "unexcused"] as const;
 
@@ -36,6 +44,8 @@ const questionSchema = z.object({
   fitsCard: z.boolean(),
   /** When its key was found wrong and everyone got its points. */
   fixedAt: z.iso.datetime().nullable(),
+  /** We found its key wrong once the term was closed: the right one, and whose score would move. */
+  found: z.object({ moves: z.array(z.string()), right: z.int().nullable() }).nullable(),
   id: z.string(),
   itemId: z.string().nullable(),
   language: z.string(),
@@ -76,7 +86,7 @@ const testSchema = z.object({
   questions: z.array(questionSchema),
   schoolId: z.string(),
   /** When students and then families see what they got. Null until its teacher shares it. */
-  shown: sharingSchema.extend({ isOut: z.boolean() }).nullable(),
+  shown: shownSchema.nullable(),
   skills: z.array(skillSchema),
   students: z.array(
     z.object({
@@ -103,6 +113,38 @@ const testSchema = z.object({
 });
 
 export type SeenTest = z.output<typeof testSchema>;
+
+function showFound({
+  all,
+  question: { id, points },
+  rules,
+  students,
+}: {
+  all: readonly TalliedAnswer[];
+  question: GivenQuestion;
+  rules: TestRules;
+  students: readonly { enrollmentId: string; name: { short: string } }[];
+}) {
+  const found = rules.found.find(({ questionId }) => questionId === id);
+
+  if (!found) {
+    return null;
+  }
+
+  // Everyone gets the points of a question whose key was wrong, so whoever missed any moves up.
+  const lost = new Set(
+    all.flatMap((answer) =>
+      answer.questionId === id && (answer.points ?? 0) < points ? [answer.enrollmentId] : [],
+    ),
+  );
+
+  return {
+    moves: students.flatMap(({ enrollmentId, name }) =>
+      lost.has(enrollmentId) ? [name.short] : [],
+    ),
+    right: found.right,
+  };
+}
 
 /** A test, from its first draft to what its class answered. */
 export const seeTest = defineSchoolRead({
@@ -207,6 +249,7 @@ export const seeTest = defineSchoolRead({
           choices,
           fitsCard: fitsCard(question),
           fixedAt: rules.fixed.find(({ questionId }) => questionId === question.id)?.at ?? null,
+          found: showFound({ all, question, rules, students }),
           id: question.id,
           itemId: question.itemId,
           language: question.language,
@@ -218,7 +261,7 @@ export const seeTest = defineSchoolRead({
         };
       }),
       schoolId: school.id,
-      shown: row.resultsAt && { ...showSharing(row.resultsAt), isOut: row.resultsAt <= now },
+      shown: row.resultsAt && showShown({ now, studentSeesAt: row.resultsAt }),
       skills: tallySkills({ questions, tallies }).map(({ skillId, ...skill }) => {
         const ids = new Set(questions.flatMap((one) => (one.skillId === skillId ? [one.id] : [])));
 

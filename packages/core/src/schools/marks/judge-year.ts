@@ -25,8 +25,11 @@ export type SavedYear = {
   /** What the rules said when the year was closed. Null before that. */
   calculated: (typeof OUTCOMES)[number] | null;
   decided: YearDecision | null;
+  /** Their family sees it after them. Both are null until the class's year is shared. */
+  familySeesAt: Date | null;
   id: string;
   present: string[];
+  studentSeesAt: Date | null;
   why: string | null;
 };
 
@@ -40,17 +43,24 @@ export async function readSavedYears(
   });
 
   return new Map(
-    rows.map(({ calculated, decided, enrollmentId, id, present, why }) => [
+    rows.map(({ calculated, decided, enrollmentId, id, ...row }) => [
       enrollmentId,
       {
         calculated: calculatedSchema.safeParse(calculated).data?.outcome ?? null,
         decided: decidedSchema.safeParse(decided).data?.outcome ?? null,
+        familySeesAt: row.familySeesAt,
         id,
-        present,
-        why,
+        present: row.present,
+        studentSeesAt: row.studentSeesAt,
+        why: row.why,
       },
     ]),
   );
+}
+
+/** What goes on record for a year that's closed. */
+export function toClosedYear({ because, outcome, subjects }: YearResult) {
+  return { because, outcome, subjects };
 }
 
 function addCounts(counts: readonly AttendanceCount[]): AttendanceCount | null {

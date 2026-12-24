@@ -104,19 +104,26 @@ export function AlsoWaiting({
             </ListRowContent>
           </ListRowLink>
         ))}
-        {fixedTests.map(({ assignmentId, className, title }) => (
+        {fixedTests.map(({ assignmentId, className, isWaiting, title }) => (
           <ListRowLink href={getTestPath(assignmentId)} key={assignmentId}>
             <ListRowIcon>
               <KeyRoundIcon />
             </ListRowIcon>
             <ListRowContent>
               <ListRowTitle>
-                {t({
-                  description:
-                    "A question of a test had a wrong answer key, and every student got its point. {title} is the test and {name} the class.",
-                  message: "We corrected a question in “{title}”, {name}",
-                  values: { name: className, title },
-                })}
+                {isWaiting
+                  ? t({
+                      description:
+                        "A question of a test in a closed term has a wrong answer key, and somebody has to decide. {title} is the test and {name} the class.",
+                      message: "A question in “{title}” has a wrong answer key, {name}",
+                      values: { name: className, title },
+                    })
+                  : t({
+                      description:
+                        "A question of a test had a wrong answer key, and every student got its point. {title} is the test and {name} the class.",
+                      message: "We corrected a question in “{title}”, {name}",
+                      values: { name: className, title },
+                    })}
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>
