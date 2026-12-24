@@ -1,6 +1,8 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { keepUploadedBlob } from "../../library/sources/upload-blob";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
@@ -86,6 +88,7 @@ export async function addDocumentFile({
     await dropPassedOver({ documentId, pathname: passedOver });
   }
 
+  revalidateCacheTags([brandTeamTag(organizationId)]);
   return documentId ? { documentId, status: "added" } : { status: "notFound" };
 }
 

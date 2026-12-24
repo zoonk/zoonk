@@ -30,11 +30,9 @@ export type BrandSite = {
   description?: string | null;
   /** The registrable domain the home page's fetch ended at. */
   domain: string;
-  iconUrl: string | null;
   /** What the pages say, as one text the tasks read and the claims are checked against. */
   pages: string;
   siteName: string | null;
-  themeColor: string | null;
   url: string;
 };
 
@@ -150,12 +148,10 @@ export async function readBrandSite(address: string): Promise<BrandSiteReading> 
   const site = {
     description: home.tags.heading.description || null,
     domain,
-    iconUrl: home.tags.iconUrl,
     pages: found
       .map((page, index) => describePage({ ...page, text: texts[index] ?? "" }))
       .join("\n\n"),
     siteName: home.tags.siteName,
-    themeColor: home.tags.themeColor,
     url: home.url,
   };
 
@@ -185,12 +181,10 @@ export async function searchForBrandSite({
 
   return {
     domain,
-    iconUrl: null,
     pages: own
       .map((page, index) => [`# ${page.url}`, page.title, texts[index]].filter(Boolean).join("\n"))
       .join("\n\n"),
     siteName: null,
-    themeColor: null,
     url: `https://${domain}/`,
   };
 }

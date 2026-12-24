@@ -1,3 +1,4 @@
+import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -8,7 +9,7 @@ const PAGE_SIZE = 50;
 const fieldsSchema = z.record(z.string(), z.json());
 
 const entrySchema = z.object({
-  /** What it's about, by the name it has now: a person, a team, a course or a practice. */
+  /** What it's about, by the name it has now: a person, a team, a course, a practice or a document. */
   about: z.string().nullable(),
   after: fieldsSchema,
   at: z.date(),
@@ -29,7 +30,7 @@ export const readHistory = defineTeamsRead({
   needs: "runs",
   output: z.object({ entries: z.array(entrySchema), next: uuidSchema().nullable() }),
   reach: "people",
-  run: async ({ db }, { after }) => {
+  run: async ({ actor: { organizationId }, db }, { after }) => {
     const found = await db.teamsHistory.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: PAGE_SIZE + 1,
@@ -46,11 +47,15 @@ export const readHistory = defineTeamsRead({
 
     const about = { where: { id: { in: ids } } };
 
-    const [people, groups, trainings, situations, given] = await Promise.all([
+    const [people, groups, trainings, situations, documents, given] = await Promise.all([
       db.teamsPerson.findMany({ select: { id: true, name: true }, ...about }),
       db.teamsGroup.findMany({ select: { id: true, name: true }, ...about }),
       db.teamsTraining.findMany({ select: { id: true, title: true }, ...about }),
       db.teamsSituation.findMany({ select: { id: true, title: true }, ...about }),
+      prisma.brandDocument.findMany({
+        select: { id: true, title: true },
+        where: { id: { in: ids }, organizationId },
+      }),
       db.teamsAssignment.findMany({
         select: {
           id: true,
@@ -64,7 +69,7 @@ export const readHistory = defineTeamsRead({
 
     const nameOf = new Map([
       ...[...people, ...groups].map(({ id, name }) => [id, name] as const),
-      ...[...trainings, ...situations].map(({ id, title }) => [id, title] as const),
+      ...[...trainings, ...situations, ...documents].map(({ id, title }) => [id, title] as const),
     ]);
 
     const toOf = new Map(

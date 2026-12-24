@@ -1,4 +1,4 @@
-import { type WorkState } from "@zoonk/core/teams/results/work-state";
+import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
 import { getCompanyPath } from "./company-paths";
 
 /** What whoever leads somebody sees of them. */

@@ -2,6 +2,8 @@ import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { type ContentFixStatus, type ContentFixUnit, type Sql, prisma, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { cacheTag } from "next/cache";
+import { brandTeamTag } from "../../cache/tags";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { type CompanyAuthor, getCompanyEditor } from "../../companies/get-company-editor";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
@@ -126,6 +128,8 @@ export async function listBrandChanges({
   organizationId?: string;
   show: "history" | "waiting";
 }): Promise<BrandRefusal | { changes: BrandChangeRow[]; next: string | null; status: "ready" }> {
+  "use cache: private";
+
   const actor = await getCompanyEditor({
     organizationId,
     role: "member",
@@ -135,6 +139,8 @@ export async function listBrandChanges({
   if (actor.status !== "ready") {
     return actor;
   }
+
+  cacheTag(brandTeamTag(actor.organizationId));
 
   const company = actor.organizationId;
   const found = await findShown(actor, { after, show });

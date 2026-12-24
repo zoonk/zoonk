@@ -335,7 +335,9 @@ private struct OwnMindMapPage: View {
     }
 
     if let slug = map.slug, !map.isPrivate {
-      ShareLink(item: MindMapLinks.publicMap(slug: slug)) {
+      ShareLink(
+        item: MindMapLinks.publicMap(slug: slug), preview: SharePreview(link: map.shownTitle)
+      ) {
         label.frame(maxWidth: .infinity)
       }
     } else {

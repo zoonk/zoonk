@@ -346,6 +346,28 @@ msgctxt "AaZazU"
 msgid "The plan to get ready for it, ending in a practice interview."
 msgstr "İş ilanına hazırlık planı ve sonunda bir deneme mülakatı."
 
+#: src/components/making-page.tsx
+msgctxt "websiteBox.sGPi0j"
+msgid "Making your page"
+msgstr "Sayfanı hazırlıyoruz"
+
+#. On a page we made for a company from its website, which opens only from its private link.
+#: src/components/making-page.tsx
+msgctxt "websiteBox.LBBI_l"
+msgid "Only people with this link can see this page"
+msgstr "Bu sayfayı yalnızca bu bağlantıya sahip kişiler görebilir"
+
+#. The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.
+#: src/components/making-page.tsx
+msgctxt "websiteBox.l2xfg6"
+msgid "Your page’s question"
+msgstr "Sayfanın sorusu"
+
+#: src/components/making-page.tsx
+msgctxt "websiteBox.exNObQ"
+msgid "Your first course"
+msgstr "İlk kursun"
+
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
 msgctxt "ejEGdx"

@@ -81,8 +81,11 @@ export async function readIconColor(icon: Uint8Array): Promise<string | null> {
     : null;
 }
 
-/** The icon's shorter side in pixels; a vector one draws at any size. */
-export async function readIconEdge(icon: Uint8Array): Promise<number> {
-  const { format, height, width } = await sharp(icon, { limitInputPixels: MAX_PIXELS }).metadata();
-  return format === "svg" ? Number.POSITIVE_INFINITY : Math.min(height, width);
+const THEME_COLOR = /^#(?<red>[\da-f]{2})(?<green>[\da-f]{2})(?<blue>[\da-f]{2})$/iu;
+
+/** The color a site declares for a browser's bar, unless it's a black, white or gray. */
+export function readThemeColor(value: string | null): string | null {
+  const { blue = "", green = "", red = "" } = THEME_COLOR.exec(value ?? "")?.groups ?? {};
+  const channels = [red, green, blue].map((channel) => Number.parseInt(channel, HEX));
+  return red && toPixel(channels) ? value : null;
 }

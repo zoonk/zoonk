@@ -143,6 +143,7 @@ describe("a company's data", () => {
   it("leaves a contract for our team to end", async () => {
     // It comes with a contract.
     const world = await makeTeamsWorld();
+
     await expect(world.as("victor", () => closeCompany(world.address))).resolves.toStrictEqual({
       reason: "contract",
       status: "refused",

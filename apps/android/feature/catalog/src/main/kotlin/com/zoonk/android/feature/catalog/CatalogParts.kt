@@ -296,7 +296,9 @@ internal fun StartActions(
             }
         }
 
-        (note ?: visitorNote)?.let { LineWithIcon(R.drawable.ic_play_circle, it, style = MaterialTheme.typography.bodySmall) }
+        (note ?: visitorNote)?.let {
+            ReadingText(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
