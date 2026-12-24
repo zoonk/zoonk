@@ -2,6 +2,7 @@ import "server-only";
 import { getListedCourseWhere, prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
+import { WITH_READY_LESSON } from "../library/official-units/place-course";
 
 /** Zoonk's own catalog is written for grown readers. Younger grades get what's written for their curriculum. */
 const GROWN_READERS_FROM = 15;
@@ -46,6 +47,7 @@ export async function listOfficialCourses({
   const courses = await prisma.course.findMany({
     select: { curriculumId: true, gradeKey: true, id: true, subjectKey: true, ...withLessons },
     where: {
+      ...WITH_READY_LESSON,
       curriculumId: { in: curriculumIds },
       gradeKey,
       language,

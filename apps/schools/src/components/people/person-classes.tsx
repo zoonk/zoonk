@@ -1,6 +1,11 @@
 "use client";
 
-import { leaveSchoolAction, moveStudentAction, undoEnrollmentAction } from "@/lib/people-actions";
+import {
+  changeGradeAction,
+  leaveSchoolAction,
+  moveStudentAction,
+  undoEnrollmentAction,
+} from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
 import { type ClassChoice } from "@zoonk/core/schools/people/class-choices";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
@@ -16,14 +21,19 @@ import { useFormatIsoDate, useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { useLocalName } from "../setup/use-local-name";
 import { ClassFields, useClassPick } from "./class-fields";
 import { FormSheet } from "./form-sheet";
 import { usePersonReasons } from "./use-person-reasons";
 
 type Place = SeenPerson["enrollments"][number];
+
+/** Grades come with the names their own place gives them. */
+const NO_OTHERS: readonly string[] = [];
 
 function useUndo(personId: string) {
   const t = useExtracted();
@@ -161,6 +171,55 @@ function LeaveForm({
   );
 }
 
+/** Their grade in a class of several. Picking another changes it at once, and Undo puts it back. */
+function PlaceGrade({
+  canChange,
+  person,
+  place,
+}: {
+  canChange: boolean;
+  person: SeenPerson;
+  place: Place;
+}) {
+  const t = useExtracted();
+  const toName = useLocalName(NO_OTHERS);
+  const { change, pending } = useChange(usePersonReasons());
+  const { className, gradeKey, grades, id: enrollmentId } = place;
+  const names = new Map(grades.map(({ key, name }) => [key, toName(name)]));
+
+  const pick = (next: string, was: string, onDone?: () => void) =>
+    change(() => changeGradeAction({ enrollmentId, gradeKey: next, was }), { onDone });
+
+  if (!canChange) {
+    return <span className="text-muted-foreground text-sm">{names.get(gradeKey)}</span>;
+  }
+
+  return (
+    <NativeSelect
+      aria-label={t("{name}’s grade in {class}", { class: className, name: person.givenName })}
+      disabled={pending}
+      onChange={(event) => {
+        const next = event.target.value;
+
+        pick(next, gradeKey, () =>
+          showSuccessToast(
+            t("{name} is in {grade}", { grade: names.get(next) ?? "", name: person.givenName }),
+            { label: t("Undo"), onClick: () => pick(gradeKey, next) },
+          ),
+        );
+      }}
+      size="sm"
+      value={gradeKey}
+    >
+      {[...names].map(([key, name]) => (
+        <NativeSelectOption key={key} value={key}>
+          {name}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
+  );
+}
+
 /** Where they are and where they've been. Leaving and moving keep everything they did. */
 export function PersonClasses({ classes, person }: { classes: ClassChoice[]; person: SeenPerson }) {
   const t = useExtracted();
@@ -185,7 +244,7 @@ export function PersonClasses({ classes, person }: { classes: ClassChoice[]; per
       {person.enrollments.length > 0 && (
         <ListGroup>
           {person.enrollments.map((row) => (
-            <ListRow key={row.id}>
+            <ListRow className="items-center" key={row.id}>
               <ListRowContent>
                 <ListRowTitle
                   className={row.endsOn && row.endsOn < today ? "text-muted-foreground" : undefined}
@@ -193,6 +252,13 @@ export function PersonClasses({ classes, person }: { classes: ClassChoice[]; per
                   {row.className}
                 </ListRowTitle>
               </ListRowContent>
+              {row.grades.length > 1 && (
+                <PlaceGrade
+                  canChange={!row.endsOn || row.endsOn >= today}
+                  person={person}
+                  place={row}
+                />
+              )}
               <ListRowTrailing>{toSpan(row)}</ListRowTrailing>
             </ListRow>
           ))}

@@ -1,16 +1,29 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import {
+  courseChapterFixture,
+  libraryChapterFixture,
+} from "@zoonk/testing/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { afterEach, describe, expect, it } from "vitest";
 import { endWriting } from "../../library/official-units/writing-rows";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { classAt } from "../_test-utils/math-teacher";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { writePlan } from "../_test-utils/written-item";
+import { changeSharedLibrary } from "../access/shared-library";
 import { workInSchool } from "../access/work-in-school";
 import { toDate } from "../day/day-date";
 import { type TakenWork, oweSchoolWork } from "../due/school-due";
+import { listItemLessons } from "../library/item-lessons";
 import { listItemPlans } from "../library/shared-items";
-import { getItemWait } from "./get-item-wait";
+import { readContentState } from "./content-state";
+import { getItemWait, hasLessonsToCome } from "./get-item-wait";
 import { claimOwedContent } from "./take-content-work";
 import { beginWriting } from "./writing-run";
 
@@ -126,29 +139,31 @@ describe("content schools need", () => {
     ]);
 
     const framework = await prisma.contentWriting.findFirstOrThrow({ where: { itemId: unit[0] } });
-    const { curriculumId = "" } = (await beginWriting(framework)) ?? {};
+    const { place } = (await beginWriting(framework)) ?? {};
 
-    const { id: organizationId } = await prisma.organization.upsert({
-      create: { kind: "brand", name: "Zoonk AI", slug: "ai" },
-      update: {},
-      where: { slug: "ai" },
-    });
+    const course = await courseFixture({ ...place, stage: "youngTeens" });
 
-    const course = await prisma.course.create({
-      data: {
-        curriculumId,
-        gradeKey: "6",
-        language: "en",
-        normalizedTitle: curriculum,
-        organizationId,
-        slug: curriculum,
-        stage: "youngTeens",
-        subjectKey: "math",
-        title: "Math, Grade 6",
-      },
-    });
+    const [{ id: chapterId }, lesson] = await Promise.all([
+      libraryChapterFixture(),
+      libraryLessonFixture({ contentStatus: "running" }),
+    ]);
 
+    await Promise.all([
+      courseChapterFixture({ chapterId, courseId: course.id }),
+      chapterLessonFixture({ chapterId, lessonId: lesson.id }),
+    ]);
+
+    // A course whose first lesson is still being written has nothing to open.
     await finishAll(unit);
+    await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
+
+    await expect(Promise.all(schools.map((school) => readDue(school)))).resolves.toMatchObject([
+      [{ kind: "writeCourse" }],
+      [{ kind: "writeCourse" }],
+    ]);
+
+    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
+
     await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
 
     for (const school of schools) {
@@ -380,6 +395,48 @@ describe("content schools need", () => {
     });
 
     await expect(ask({ isAsked: true })).resolves.toStrictEqual({ kind: "noneLeft" });
+  });
+
+  it("never calls an item's lessons written while one of them isn't, and lets the others be used", async () => {
+    const { curriculum, itemIds } = await curriculumOf();
+    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
+    const classSubjectId = await followCurriculum(school, { curriculum });
+    const [itemId = ""] = itemIds;
+    await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
+    await claimRuns({ now: NOW, owed: [await owe(school, { kind: "writeItem", rowId: itemId })] });
+
+    const lesson = await libraryLessonFixture({
+      contentStatus: "completed",
+      language: "en",
+      stage: "youngTeens",
+    });
+
+    await libraryStepFixture({ lessonId: lesson.id });
+
+    await changeSharedLibrary((db) =>
+      db.curriculumItemLesson.create({
+        data: { checkedAt: NOW, itemId, lessonId: lesson.id, parts: ["one half"] },
+      }),
+    );
+
+    const read = async () => {
+      const state = await readContentState({
+        itemIds: [itemId],
+        language: "en",
+        stage: "youngTeens",
+      });
+
+      return state.get(itemId)?.lessons;
+    };
+
+    await expect(read()).resolves.toBe("writing");
+    await expect(hasLessonsToCome({ age: 11, itemId, language: "en" })).resolves.toBe(true);
+    await expect(listItemLessons(itemId)).resolves.toMatchObject([{ id: lesson.id }]);
+
+    const rows = await readRows([itemId]);
+    await endWriting({ ids: rows.map(({ id }) => id), state: "stopped" });
+
+    await expect(read()).resolves.toBe("stopped");
   });
 
   it("stops waiting for a class once somebody wrote it, or when it's from a school's own curriculum", async () => {

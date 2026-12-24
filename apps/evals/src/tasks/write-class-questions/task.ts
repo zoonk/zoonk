@@ -10,9 +10,9 @@ import { type QuestionsExpected, TEST_CASES } from "./test-cases";
 
 const checkQuestions: TaskCodeChecks<QuestionsExpected> = ({ output, testCase }) => {
   const questions = JSON.parse(output) as ClassQuestions;
-  const { parts } = testCase.userInput as WriteClassQuestionsParams;
+  const { parts, stage } = testCase.userInput as WriteClassQuestionsParams;
   const text = output.toLowerCase();
-  const problems = findQuestionsProblems({ partCount: parts.length, questions });
+  const problems = findQuestionsProblems({ partCount: parts.length, questions, stage });
 
   const checks = [
     { passed: problems.length === 0, problem: problems.map(({ problem }) => problem).join(" ") },
@@ -48,14 +48,14 @@ export const writeClassQuestionsTask: Task<
     TEACHES_ITEM_CRITERION,
     FITS_STUDENTS_CRITERION,
   ],
-  description: "Write a class's quick check for answer cards and its worksheet with the key",
+  description: "Write a class's quick check and its worksheet with the key",
   generate: writeClassQuestions,
   id: "write-class-questions",
   name: "Write a class's questions",
   priorities: {
     distribution: "shared",
     first: "quality",
-    reads: "Students answer them on cards and paper; the teacher reads the key",
+    reads: "Students answer them in class and on paper; the teacher reads the key",
     reason: "A wrong key reaches every class that uses it",
     waits: "Nobody: units are written ahead of the class",
   },
