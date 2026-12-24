@@ -32,6 +32,18 @@ struct RollTests {
     #expect(again.input.marks == ["ana": "A", "bo": "A"])
   }
 
+  @Test func whatTheDeviceKeepsHoldsNoFamilyName() throws {
+    var ava = roll(["ava"])
+    ava.students = [
+      Roll.Student(
+        id: "ava", personID: "p",
+        name: ShownName(full: "Ava Miles", initials: "AM", kept: "Ava M. · 3", short: "Ava Miles"))
+    ]
+    let kept = try #require(RollBase(ava, waiting: nil).taking(["ava": "A"], at: .now))
+    #expect(!String(decoding: try JSONEncoder().encode(kept), as: UTF8.self).contains("Miles"))
+    #expect(kept.students.map(\.name) == ["Ava M. · 3"])
+  }
+
   @Test func aColleaguesWordOnTheSameStudentWaitsForTheTeacherToChoose() throws {
     let mine = try #require(
       RollBase(roll(["ana", "bo", "cy"]), waiting: nil).taking(["ana": "A", "cy": "A"], at: .now))

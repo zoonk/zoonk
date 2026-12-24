@@ -168,7 +168,8 @@ public struct RollBase: Equatable, Sendable {
         by: roll.seenBy, classID: roll.classID, classSubjectID: slot.classSubjectID,
         day: roll.day, slot: slot.slot, takenAt: now, marks: marks, seen: seen),
       codes: roll.codes, languages: roll.languages,
-      students: roll.students.map { RollOnDevice.Person(id: $0.id, name: $0.name.short) },
+      // Two children with one name can need their family's to be told apart, which a device never keeps.
+      students: roll.students.map { RollOnDevice.Person(id: $0.id, name: $0.name.kept) },
       here: roll.countHere(marks))
   }
 }
