@@ -164,7 +164,7 @@ export function ChosenWay({ fileNames, ...props }: ChosenProps) {
             <ListRowIcon>
               <Icon />
             </ListRowIcon>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle className="text-base">{title}</ListRowTitle>
               {description && <ListRowDescription>{description}</ListRowDescription>}
             </ListRowContent>

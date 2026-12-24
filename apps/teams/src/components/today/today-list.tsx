@@ -114,7 +114,7 @@ function TodayRow({ company, item, today }: OnToday) {
       <ListRowIcon>
         <GivenIcon isRequired={item.isRequired} kind={item.kind} />
       </ListRowIcon>
-      <ListRowContent className={item.waitsForPerson ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>{titleOf(item)}</ListRowTitle>
         {item.waitsForPerson && (
           <ListRowDescription>

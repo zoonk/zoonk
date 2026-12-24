@@ -48,14 +48,11 @@ function StartBar({
   return (
     <TaskActions>
       {canCall && canChat ? (
-        <Button busy={chat.isBusy} onClick={startChat} size="xl" variant="outline">
+        <Button busy={chat.isBusy} onClick={startChat} variant="outline">
           {t("By chat")}
         </Button>
       ) : (
-        <LearnLink
-          className={buttonVariants({ size: "xl", variant: "outline" })}
-          href={colleagueHref}
-        >
+        <LearnLink className={buttonVariants({ variant: "outline" })} href={colleagueHref}>
           {t("With a colleague")}
         </LearnLink>
       )}

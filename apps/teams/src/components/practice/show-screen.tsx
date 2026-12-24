@@ -2,10 +2,10 @@
 
 import { getCompanyPath } from "@/lib/company-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
+import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { cn } from "@zoonk/ui/lib/utils";
 import { EyeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -53,31 +53,23 @@ export function ShowScreen({
       <h1 className="text-title text-balance">{t("Who can read this?")}</h1>
 
       {to ? (
-        <div
-          aria-label={t({
+        <RadioChips
+          label={t({
             description: "Names a choice, for screen readers: which colleague reads a practice.",
             message: "Who sees it",
           })}
-          className="flex flex-wrap gap-2"
-          role="radiogroup"
-        >
-          {people.map((person) => (
-            <button
-              aria-checked={person.id === toId}
-              className={cn(
-                "ring-border flex min-h-11 items-center gap-2 rounded-full py-1 pr-4 pl-1.5 text-sm font-medium ring-1 outline-none ring-inset focus-visible:ring-[3px]",
-                person.id === toId && "ring-foreground ring-2",
-              )}
-              key={person.id}
-              onClick={() => setToId(person.id)}
-              role="radio"
-              type="button"
-            >
-              <PersonAvatar person={person} />
-              {person.name}
-            </button>
-          ))}
-        </div>
+          onPick={setToId}
+          options={people.map((person) => ({
+            label: (
+              <>
+                <PersonAvatar person={person} />
+                {person.name}
+              </>
+            ),
+            value: person.id,
+          }))}
+          value={toId}
+        />
       ) : (
         <p>{t("Nobody leads your team here yet")}</p>
       )}

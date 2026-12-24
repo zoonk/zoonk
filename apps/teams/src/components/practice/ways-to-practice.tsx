@@ -22,7 +22,7 @@ export async function WaysToPractice({ company, hasOwn }: { company: string; has
           <ListRowIcon>
             <MessageCircleIcon />
           </ListRowIcon>
-          <ListRowContent className="py-2.5">
+          <ListRowContent>
             <ListRowTitle>{t("Practice a conversation of your own")}</ListRowTitle>
             <ListRowDescription>
               {t({

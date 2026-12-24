@@ -52,7 +52,7 @@ async function Canceled() {
   ]);
 
   return (
-    <SettingsPage bar={<SubscribeBar />} className="gap-9" title={t("Subscription canceled")}>
+    <SettingsPage bar={<SubscribeBar />} title={t("Subscription canceled")}>
       <PublicAddress address={`${company.slug}.zoonk.app`} />
       <Suspense fallback={null}>
         <InvoiceList />
@@ -69,7 +69,7 @@ async function PastDue({ month, sponsorEndsAt }: Pick<Bill, "month"> & { sponsor
   const t = await getExtracted();
 
   return (
-    <SettingsPage bar={<UpdatePaymentBar />} className="gap-9" title={t("Billing")}>
+    <SettingsPage bar={<UpdatePaymentBar />} title={t("Billing")}>
       <PaymentFailed sponsorEndsAt={sponsorEndsAt} />
       {month && (
         <>
@@ -89,7 +89,7 @@ async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
   const endsAt = plan.status === "canceling" ? new Date(plan.endsAt) : null;
 
   return (
-    <SettingsPage bar={endsAt && <SubscribeBar resumes />} className="gap-9" title={t("Billing")}>
+    <SettingsPage bar={endsAt && <SubscribeBar resumes />} title={t("Billing")}>
       {endsAt && (
         <p className="text-sm">
           {t(

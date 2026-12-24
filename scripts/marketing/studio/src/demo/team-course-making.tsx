@@ -35,10 +35,10 @@ export function CourseStart() {
       <SayBox
         file={t({ description: "A file's name.", message: "Refund policy 2027.pdf" })}
         go={t("Make it")}
-        label={t("Our team needs to")}
+        label={t("Our team needs")}
         typed={t({
-          description: "Ends the sentence “Our team needs to …”.",
-          message: "handle refunds after 30 days the new way",
+          description: "Ends the sentence “Our team needs …”.",
+          message: "to handle refunds after 30 days the new way",
         })}
       />
       <PageSection>

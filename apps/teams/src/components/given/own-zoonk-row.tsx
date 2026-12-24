@@ -21,12 +21,9 @@ export function OwnZoonkRow() {
     <ListGroup>
       <ListRowLink href={open.ownZoonkUrl} prefetch={false}>
         <ListRowLeading>
-          <PersonAvatar
-            size="default"
-            person={{ image: open.account.image, name: open.current.personName }}
-          />
+          <PersonAvatar person={{ image: open.account.image, name: open.current.personName }} />
         </ListRowLeading>
-        <ListRowContent className="py-2.5">
+        <ListRowContent>
           <ListRowTitle>
             {t({
               description:

@@ -97,8 +97,8 @@ function GiveIt({ company, required }: Shown) {
         }),
         what: { thing: { kind: "training", trainingId: id }, title },
       }}
+      isMain={!required.isGiven}
       today={today}
-      variant={required.isGiven ? "outline" : "default"}
     />
   );
 }

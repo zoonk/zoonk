@@ -25,9 +25,9 @@ export function TriedPractice({
 
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-      <section className="bg-foreground text-background flex flex-col items-center gap-6 rounded-3xl p-6 text-center sm:p-9">
+      <section className="bg-foreground text-background dark:bg-card dark:text-card-foreground flex flex-col items-center gap-6 rounded-3xl p-6 text-center sm:p-9">
         <PersonAvatar
-          className="[&_span]:bg-background/15 [&_span]:text-background size-20 [&_span]:text-2xl!"
+          className="size-20 [&_span]:bg-current/15 [&_span]:text-2xl! [&_span]:text-inherit"
           person={{ name: person.name }}
           size="default"
         />
@@ -40,14 +40,12 @@ export function TriedPractice({
               values: { name },
             })}
           </h2>
-          <p className="text-background/70 text-sm text-balance">{story}</p>
+          {story && <p className="text-sm text-balance opacity-70">{story}</p>}
         </div>
-        <p className="bg-background/15 w-full rounded-2xl p-4 text-start leading-relaxed">
-          {opening}
-        </p>
+        <p className="w-full rounded-2xl bg-current/15 p-4 text-start leading-relaxed">{opening}</p>
         <Button
           busy={answer.isBusy}
-          className="bg-background text-foreground hover:bg-background/90 w-full"
+          className="bg-background text-foreground hover:bg-background/90 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 w-full"
           onClick={() => answer.run(() => answerThemAction({ locale, readyId }))}
           size="xl"
         >

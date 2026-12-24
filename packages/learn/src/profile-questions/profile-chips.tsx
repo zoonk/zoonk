@@ -1,31 +1,12 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { Toggle } from "@zoonk/ui/components/toggle";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { CHOICE_CHIP_CLASS, ChoiceChip, PICKED_CHIP_CLASS } from "../_components/choice-chips";
 
 type ChipOption = { id: string; label: string; pressed: boolean };
-
-const CHIP_CLASS = "text-reading min-h-control h-auto rounded-lg px-3.5 py-2 text-left";
-
-function ProfileChip({
-  label,
-  onToggle,
-  pressed,
-}: Omit<ChipOption, "id"> & { onToggle: () => void }) {
-  return (
-    <Toggle
-      className={cn(CHIP_CLASS, "aria-pressed:text-foreground whitespace-normal")}
-      onPressedChange={onToggle}
-      pressed={pressed}
-      variant="outline"
-    >
-      {label}
-    </Toggle>
-  );
-}
 
 export function ProfileChips({
   label,
@@ -42,12 +23,13 @@ export function ProfileChips({
 
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
-          <ProfileChip
+          <ChoiceChip
             key={option.id}
-            label={option.label}
-            onToggle={() => onToggle(option.id)}
+            onPressedChange={() => onToggle(option.id)}
             pressed={option.pressed}
-          />
+          >
+            {option.label}
+          </ChoiceChip>
         ))}
       </div>
     </fieldset>
@@ -70,7 +52,7 @@ export function SuggestionChips({
       <div className="flex flex-wrap gap-2">
         {suggestions.map((suggestion) => (
           <Button
-            className={cn(CHIP_CLASS, "whitespace-normal")}
+            size="lg"
             icon={<PlusIcon aria-hidden="true" />}
             key={suggestion}
             onClick={() => onPick(suggestion)}
@@ -99,10 +81,7 @@ export function TypedChips({
     <ul className="flex flex-wrap gap-2">
       {items.map((item) => (
         <li
-          className={cn(
-            CHIP_CLASS,
-            "bg-selected-tint text-foreground contrast-more:border-input flex max-w-full items-center gap-1 border border-transparent py-0 pr-1 forced-colors:border-[Highlight]",
-          )}
+          className={cn(CHOICE_CHIP_CLASS, PICKED_CHIP_CLASS, "max-w-full gap-1 py-0 pr-1")}
           key={item}
         >
           <span className="min-w-0 py-2 wrap-break-word">{item}</span>

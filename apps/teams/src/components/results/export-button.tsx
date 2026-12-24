@@ -13,7 +13,7 @@ export function ExportButton() {
 
   return open ? (
     <a
-      className={buttonVariants({ variant: "outline" })}
+      className={buttonVariants({ size: "sm", variant: "outline" })}
       download
       href={getFilePath(open.current.address, "training")}
     >

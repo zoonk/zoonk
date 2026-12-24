@@ -7,9 +7,8 @@ import { getMyCompany } from "@/lib/my-company";
 import { getSituationPage } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
 import { getDraftPath } from "@/lib/training-paths";
-import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -62,7 +61,7 @@ async function Situation({ params, searchParams }: Props) {
       bar={
         (canGive || canCall || costs.chatsOn) && (
           <BottomBar>
-            <TaskActions>
+            <BottomBarActions>
               {(canCall || costs.chatsOn) && (
                 <TryButton
                   byPhone={canCall}
@@ -75,12 +74,11 @@ async function Situation({ params, searchParams }: Props) {
                 <GiveSituation
                   company={company}
                   situation={{ id: situationId, title: given.title }}
-                  size="xl"
+                  isMain
                   today={today}
-                  variant="default"
                 />
               )}
-            </TaskActions>
+            </BottomBarActions>
           </BottomBar>
         )
       }

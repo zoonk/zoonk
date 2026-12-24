@@ -39,6 +39,7 @@ async function Back({ children, params }: { children: React.ReactNode } & Pick<P
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/settings"), label: t("Settings") }}
+      measure="column"
       title={t("Artificial intelligence")}
     >
       {children}

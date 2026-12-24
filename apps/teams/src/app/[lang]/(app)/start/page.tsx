@@ -1,10 +1,11 @@
 import { StepPage } from "@/components/steps/step-page";
 import { AskNeed } from "@/components/try/ask-need";
-import { GiveBar } from "@/components/try/give-bar";
+import { GiveBar, GivePrice } from "@/components/try/give-bar";
 import { TeamsHome } from "@/components/try/teams-home";
 import { TriedCourse } from "@/components/try/tried-course";
 import { TriedLanguage } from "@/components/try/tried-language";
 import { TriedPractice } from "@/components/try/tried-practice";
+import { findGivingCompany } from "@/lib/giving-company";
 import { NEED_PARAM } from "@/lib/site-paths";
 import { findVisit } from "@/lib/visit";
 import { type SeenTry, seeTried } from "@zoonk/core/teams/try/see-tried";
@@ -56,14 +57,17 @@ async function Start({ searchParams }: Pick<Props, "searchParams">) {
     return <AskNeed need={need} />;
   }
 
+  const company = await findGivingCompany();
+
   return (
     <StepPage
-      bar={<GiveBar isSecond={seen.kind === "practice"} need={need} />}
+      bar={<GiveBar company={company} isSecond={seen.kind === "practice"} need={need} />}
       mark={<TeamsHome />}
       title={seen.kind === "course" ? seen.title : toTitle(need)}
       wide={seen.kind === "practice"}
     >
       <Tried {...seen} />
+      {!company && <GivePrice />}
     </StepPage>
   );
 }

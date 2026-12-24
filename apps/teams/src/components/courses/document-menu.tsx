@@ -72,8 +72,9 @@ export function DocumentMenu({
                 values: { title },
               })}
               busy={pending}
+              edge="end"
               icon={<EllipsisIcon aria-hidden="true" />}
-              size="icon"
+              size="icon-sm"
               variant="ghost"
             />
           }

@@ -32,7 +32,7 @@ export async function StillRightRows({ params }: { params: Promise<{ company: st
             <ListRowIcon>
               <RefreshCwIcon aria-hidden="true" />
             </ListRowIcon>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
               <ListRowDescription>
                 {t({

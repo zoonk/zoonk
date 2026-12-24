@@ -24,7 +24,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MessageCircleIcon, MessagesSquareIcon } from "lucide-react";
@@ -65,12 +64,6 @@ async function Given({ company, given }: { company: string; given: Found["given"
       <ListGroup>
         {practices.map(({ dueOn, person, situationId, title, workId }) => (
           <ListRowLink
-            end={
-              <ListRowTrailing>
-                {dueOn && <DueDay isoDate={getIsoDay({ now: dueOn, timeZone: "UTC" })} />}
-                <RowChevron />
-              </ListRowTrailing>
-            }
             href={getCompanyPath(company, `/practice/${situationId}?work=${workId}`)}
             key={workId}
           >
@@ -81,6 +74,9 @@ async function Given({ company, given }: { company: string; given: Found["given"
               <ListRowTitle>{title}</ListRowTitle>
               <ListRowDescription>{person.name}</ListRowDescription>
             </ListRowContent>
+            <ListRowTrailing>
+              {dueOn && <DueDay isoDate={getIsoDay({ now: dueOn, timeZone: "UTC" })} />}
+            </ListRowTrailing>
           </ListRowLink>
         ))}
       </ListGroup>
@@ -131,21 +127,7 @@ async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
         <PageSectionTitle>{title}</PageSectionTitle>
         <ListGroup>
           {rows.map((row) => (
-            <ListRowLink
-              end={
-                <ListRowTrailing>
-                  {row.answered &&
-                    t({
-                      description:
-                        "Beside a practice somebody showed: the colleague who saw it wrote back.",
-                      message: "Answered",
-                    })}
-                  <RowChevron />
-                </ListRowTrailing>
-              }
-              href={row.href}
-              key={row.id}
-            >
+            <ListRowLink href={row.href} key={row.id}>
               {row.name === null ? (
                 <ListRowIcon>
                   <MessageCircleIcon />
@@ -159,6 +141,14 @@ async function ShownRows({ rows, title }: { rows: ShownRow[]; title: string }) {
                 <ListRowTitle>{row.title}</ListRowTitle>
                 {row.name !== null && <ListRowDescription>{row.name}</ListRowDescription>}
               </ListRowContent>
+              <ListRowTrailing>
+                {row.answered &&
+                  t({
+                    description:
+                      "Beside a practice somebody showed: the colleague who saw it wrote back.",
+                    message: "Answered",
+                  })}
+              </ListRowTrailing>
             </ListRowLink>
           ))}
         </ListGroup>
@@ -248,31 +238,26 @@ async function Practices({ params }: Pick<Props, "params">) {
           </PageSectionTitle>
           <ListGroup>
             {open.map(({ id, isDone, title }) => (
-              <ListRowLink
-                end={
-                  <ListRowTrailing>
-                    <GoalMark
-                      isDone={isDone}
-                      label={
-                        isDone
-                          ? t({
-                              description: "Beside a conversation the reader practiced already.",
-                              message: "Practiced",
-                            })
-                          : t("Not yet")
-                      }
-                    />
-                  </ListRowTrailing>
-                }
-                href={getCompanyPath(company.address, `/practice/${id}`)}
-                key={id}
-              >
+              <ListRowLink href={getCompanyPath(company.address, `/practice/${id}`)} key={id}>
                 <ListRowIcon>
                   <MessageCircleIcon />
                 </ListRowIcon>
                 <ListRowContent>
                   <ListRowTitle>{title}</ListRowTitle>
                 </ListRowContent>
+                <ListRowTrailing>
+                  <GoalMark
+                    isDone={isDone}
+                    label={
+                      isDone
+                        ? t({
+                            description: "Beside a conversation the reader practiced already.",
+                            message: "Practiced",
+                          })
+                        : t("Not yet")
+                    }
+                  />
+                </ListRowTrailing>
               </ListRowLink>
             ))}
           </ListGroup>

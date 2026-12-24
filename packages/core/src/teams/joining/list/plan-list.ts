@@ -1,4 +1,5 @@
 import { normalizeHeader } from "./column-words";
+import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
 import { type ListedPerson } from "./read-people";
 
 /** Somebody of a list, once for however many lines they're on. */
@@ -27,7 +28,15 @@ export type KnownPerson = {
 type Side = { name: string; team: string | null };
 
 /** Two that may be one person. Nobody's joined to somebody else on a name alone. */
-type Doubt = { first: Side; id: string; second: Side };
+type Doubt = {
+  first: Side;
+  id: string;
+  /** Whoever the company has already, when the first is one of them. */
+  knownId: string | null;
+  /** The line that joins the other one when they are. */
+  row: number;
+  second: Side;
+};
 
 export type PersonChange = {
   after: Partial<
@@ -42,13 +51,20 @@ export type ListPlan = {
   added: PlannedPerson[];
   changed: PersonChange[];
   doubts: Doubt[];
-  /** On an earlier list and not on this one. They stay unless somebody says otherwise. */
+  /** Nobody is there yet but whoever opened the company. */
+  isFirst: boolean;
+  /** On an earlier list and not on this one, when this one is of everybody. They stay unless somebody says otherwise. */
   missing: { id: string; name: string }[];
-  people: number;
+  /** The teams it makes, by name. */
+  newTeams: string[];
   same: number;
-  teams: string[];
-  withoutEmail: number;
+  teamDoubts: TeamDoubt[];
 };
+
+/** The first of the lines somebody is on. */
+export function firstRowOf({ rows }: { rows: readonly number[] }): number {
+  return rows[0] ?? 0;
+}
 
 /** What somebody answered to each doubt: whether it's the same person. */
 export type Answers = Readonly<Record<string, boolean>>;
@@ -130,7 +146,7 @@ function toSide({ name, teams }: { name: string; teams: readonly string[] }): Si
 }
 
 function lineDoubtId(a: PlannedPerson, b: PlannedPerson): string {
-  return `${a.rows[0]}-${b.rows[0]}`;
+  return `${firstRowOf(a)}-${firstRowOf(b)}`;
 }
 
 type Joined = { doubts: Doubt[]; people: PlannedPerson[] };
@@ -147,7 +163,18 @@ function addPerson({ doubts, people }: Joined, person: PlannedPerson, answers: A
 
   const id = lineDoubtId(other, person);
 
-  const asked = sure === -1 ? [{ first: toSide(other), id, second: toSide(person) }] : [];
+  const asked =
+    sure === -1
+      ? [
+          {
+            first: toSide(other),
+            id,
+            knownId: null,
+            row: firstRowOf(person),
+            second: toSide(person),
+          },
+        ]
+      : [];
 
   if (sure !== -1 || answers[id] === true) {
     return {
@@ -191,7 +218,7 @@ function joinLines(listed: readonly ListedPerson[], answers: Answers): Joined {
   return {
     doubts: joined.doubts,
     people: [...alone.map((person) => toPlanned(person)), ...joined.people].toSorted(
-      (a, b) => (a.rows[0] ?? 0) - (b.rows[0] ?? 0),
+      (a, b) => firstRowOf(a) - firstRowOf(b),
     ),
   };
 }
@@ -214,10 +241,16 @@ function findKnown(
     return { doubt: null, known: null };
   }
 
-  const id = `${maybe.id}-${person.rows[0]}`;
+  const id = `${maybe.id}-${firstRowOf(person)}`;
 
   return {
-    doubt: { first: toSide(maybe), id, second: toSide(person) },
+    doubt: {
+      first: toSide(maybe),
+      id,
+      knownId: maybe.id,
+      row: firstRowOf(person),
+      second: toSide(person),
+    },
     known: answers[id] === true ? maybe : null,
   };
 }
@@ -254,17 +287,26 @@ function findChange(person: PlannedPerson, known: KnownPerson): PersonChange {
 /**
  * What a list would do: who's new, who changes, who's on an earlier one and not here, and only the doubts. The
  * same function answers the page and does the import, so nothing happens that wasn't shown.
+ *
+ * A file is taken to be of everybody, and a few pasted names aren't, unless they hold most of the ones listed before.
  */
 export function planList({
   answers = {},
+  isFile = true,
   known,
   listed,
+  teams: hadTeams = [],
 }: {
   answers?: Answers;
+  isFile?: boolean;
   known: readonly KnownPerson[];
   listed: readonly ListedPerson[];
+  /** The company's own, by name. */
+  teams?: readonly string[];
 }): ListPlan {
-  const { doubts, people } = joinLines(listed, answers);
+  const teamDoubts = findTeamDoubts(listed, { teams: hadTeams });
+  const lines = joinTeams(listed, { answers, doubts: teamDoubts });
+  const { doubts, people } = joinLines(lines, answers);
   const matched = people.map((person) => ({ ...findKnown(person, { answers, known }), person }));
   const found = new Set(matched.flatMap((match) => (match.known ? [match.known.id] : [])));
 
@@ -286,20 +328,30 @@ export function planList({
     ({ after, teams }) => Object.keys(after).length > 0 || teams.length > 0,
   );
 
+  const added = matched.flatMap((match) =>
+    match.known ? [] : [withoutIdsOf(match.person, known)],
+  );
+
+  const before = known.filter(({ fromList }) => fromList);
+  const missing = before.filter(({ id }) => !found.has(id));
+  const isOfEverybody = isFile || missing.length * 2 < before.length;
+
+  const teams = [
+    ...new Map(
+      people.flatMap((person) => person.teams).map((team) => [normalizeHeader(team), team]),
+    ).values(),
+  ];
+
+  const had = new Set(hadTeams.map((team) => normalizeHeader(team)));
+
   return {
-    added: matched.flatMap((match) => (match.known ? [] : [withoutIdsOf(match.person, known)])),
+    added,
     changed,
     doubts: [...doubts, ...matched.flatMap(({ doubt }) => (doubt ? [doubt] : []))],
-    missing: known
-      .filter(({ fromList, id }) => fromList && !found.has(id))
-      .map(({ id, name }) => ({ id, name })),
-    people: people.length,
+    isFirst: known.length <= 1,
+    missing: isOfEverybody ? missing.map(({ id, name }) => ({ id, name })) : [],
+    newTeams: teams.filter((team) => !had.has(normalizeHeader(team))),
     same: changes.length - changed.length,
-    teams: [
-      ...new Map(
-        people.flatMap(({ teams }) => teams).map((team) => [normalizeHeader(team), team]),
-      ).values(),
-    ],
-    withoutEmail: people.filter(({ email }) => email === null).length,
+    teamDoubts,
   };
 }

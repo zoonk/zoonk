@@ -74,7 +74,7 @@ export function PracticePage({ currency }: { currency: BillCurrency }) {
         lead={t({
           description: "Under “The hard call, before the hard call.”",
           message:
-            "Support, sales, or a hard talk with someone on the team. They practice with an AI that hides things and can hang up. Nobody else hears it.",
+            "On Zoonk, your team practices support, sales and hard talks with an AI that hides things and can hang up. Nobody else hears it.",
         })}
       >
         <a className="st-button teams-start" href={getStartHref({ locale, need })}>

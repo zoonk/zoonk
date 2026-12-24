@@ -10,7 +10,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { MessagesSquareIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { PracticePrice } from "./practice-price";
@@ -35,38 +34,34 @@ async function SituationRow({
   const { done, given } = practiced ?? { done: 0, given: 0 };
 
   return (
-    <ListRowLink
-      end={
-        <ListRowTrailing>
-          {given > 0 && (
-            <>
-              <Meter as="span" className="hidden w-28 sm:block">
-                <MeterFill as="span" className="bg-success" share={done / given} />
-              </Meter>
-              {t({
-                description:
-                  "How many people practiced a conversation, of everybody who was given it: 9 of 12.",
-                message: "{done, number} of {given, number}",
-                values: { done, given },
-              })}
-            </>
-          )}
-          {isDraft &&
-            t({
-              description: "Beside a conversation to practice that isn't ready to give yet.",
-              message: "Draft",
-            })}
-          <RowChevron />
-        </ListRowTrailing>
-      }
-      href={getCompanyPath(company, `/practice/situation/${id}`)}
-    >
+    <ListRowLink href={getCompanyPath(company, `/practice/situation/${id}`)}>
       <ListRowIcon>
         <MessagesSquareIcon />
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
       </ListRowContent>
+      {given > 0 && (
+        <ListRowTrailing>
+          <Meter as="span" className="hidden w-28 sm:block">
+            <MeterFill as="span" className="bg-success" share={done / given} />
+          </Meter>
+          {t({
+            description:
+              "How many people practiced a conversation, of everybody who was given it: 9 of 12.",
+            message: "{done, number} of {given, number}",
+            values: { done, given },
+          })}
+        </ListRowTrailing>
+      )}
+      {isDraft && (
+        <ListRowTrailing>
+          {t({
+            description: "Beside a conversation to practice that isn't ready to give yet.",
+            message: "Draft",
+          })}
+        </ListRowTrailing>
+      )}
     </ListRowLink>
   );
 }

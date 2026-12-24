@@ -32,7 +32,7 @@ export async function TaughtPage({
   ]);
 
   return (
-    <PlaceChildPage back={{ href: back, label: required.title }} className="gap-9" title={title}>
+    <PlaceChildPage back={{ href: back, label: required.title }} title={title}>
       <FreshVisit>
         <RecordTaught
           back={back}

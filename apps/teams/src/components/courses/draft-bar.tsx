@@ -228,9 +228,8 @@ function NextStep({ company, training }: { company: string; training: SeenTraini
       <Give
         company={company}
         from={{ what: { thing: { kind: "training", trainingId }, title } }}
-        size="lg"
+        isMain
         today={today}
-        variant="default"
       >
         {t({ description: "[button] Gives a course to people.", message: "Give it" })}
       </Give>

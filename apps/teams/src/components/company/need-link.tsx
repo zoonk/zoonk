@@ -19,8 +19,7 @@ export function NeedLink({
     <LearnLink
       className={buttonVariants({ size, variant })}
       href={href}
-      // That page's own sentence already ends in "to".
-      onClick={() => carryNeed(need.replace(/^to\s+/iu, ""))}
+      onClick={() => carryNeed(need)}
     >
       {children}
     </LearnLink>

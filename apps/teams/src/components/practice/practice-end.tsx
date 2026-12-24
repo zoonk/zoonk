@@ -105,12 +105,7 @@ export function PracticeEndScreen({
       exitHref={exitHref}
       footer={
         <TaskActions>
-          <Button
-            busy={again.isBusy}
-            onClick={() => startAgain(isWon || isHard)}
-            size="xl"
-            variant="outline"
-          >
+          <Button busy={again.isBusy} onClick={() => startAgain(isWon || isHard)} variant="outline">
             {isWon && (situationId || tryOf) ? t("Make it harder") : t("Start again")}
           </Button>
           {isWon || moment === undefined ? (

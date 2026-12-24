@@ -69,7 +69,7 @@ async function Add({ params }: Pick<Props, "params">) {
 
   return (
     <LearnLink
-      className={buttonVariants({ variant: "outline" })}
+      className={buttonVariants({ size: "sm", variant: "outline" })}
       href={getRequiredPath(address, "/library")}
     >
       <PlusIcon aria-hidden="true" data-icon="inline-start" />
@@ -89,7 +89,6 @@ export default async function RequiredPage({ params }: Props) {
           <Add params={params} />
         </Suspense>
       }
-      className="gap-10"
       title={await getRequiredTitle()}
     >
       <Suspense fallback={<RowsSkeleton />}>

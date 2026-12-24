@@ -6,7 +6,7 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { ListRowsSkeleton } from "../people/list-rows-skeleton";
 
-type Page = Omit<React.ComponentProps<typeof PlaceChildPage>, "back" | "children">;
+type Page = Omit<React.ComponentProps<typeof PlaceChildPage>, "back" | "children" | "measure">;
 
 async function Loaded({
   back,
@@ -31,6 +31,7 @@ async function Loaded({
           label: t("Settings"),
         }
       }
+      measure="column"
       {...page}
     >
       {await render(company)}
@@ -38,14 +39,12 @@ async function Loaded({
   );
 }
 
-/** One of the settings, whose way back is the list of them. */
+/** One of the settings, whose way back is the list of them. All of them are one column wide, so its end never jumps. */
 export function SettingsPage(props: React.ComponentProps<typeof Loaded>) {
-  const { measure, title } = props;
-
   return (
     <Suspense
       fallback={
-        <PlaceChildPage back={{ href: "", label: "" }} measure={measure} title={title}>
+        <PlaceChildPage back={{ href: "", label: "" }} measure="column" title={props.title}>
           <ListRowsSkeleton face={false} />
         </PlaceChildPage>
       }

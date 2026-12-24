@@ -4,11 +4,11 @@ import { useChange } from "@/components/use-change";
 import { sayStillRightAction } from "@/lib/actions/keep-right-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getDraftPath } from "@/lib/training-paths";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { useExtracted } from "next-intl";
 
 /** Yes, or on to changing it for whoever writes. */
@@ -31,7 +31,7 @@ export function StillRightBar({
         secondary={
           canChange && (
             <LearnLink
-              className={buttonVariants({ size: "xl", variant: "outline" })}
+              className={buttonVariants({ variant: "outline" })}
               href={getDraftPath({ company, trainingId })}
             >
               {t({
@@ -49,7 +49,6 @@ export function StillRightBar({
               onReady: () => router.push(getCompanyPath(company)),
             })
           }
-          size="xl"
         >
           {t({
             description: "[button] What a course teaches is still true.",

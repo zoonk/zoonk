@@ -9,10 +9,7 @@ export function toDay(date: Date | null): string | null {
 }
 
 /** `isFixed`: an owner's own name, email and number change by an owner's hand alone, whoever brings the list. */
-export async function readKnown(
-  db: PeopleDb,
-  { role }: Pick<TeamsActor, "role">,
-): Promise<KnownPerson[]> {
+async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Promise<KnownPerson[]> {
   const people = await db.teamsPerson.findMany({
     include: { groups: { include: { group: { select: { name: true } } } } },
     where: { approvedAt: { not: null }, leftOn: null },
@@ -32,6 +29,16 @@ export async function readKnown(
     place: person.place,
     teams: groups.map(({ group }) => group.name),
   }));
+}
+
+/** What the company has, for a list to be read against. */
+export async function readWhatsThere(db: PeopleDb, actor: Pick<TeamsActor, "role">) {
+  const [known, groups] = await Promise.all([
+    readKnown(db, actor),
+    db.teamsGroup.findMany({ orderBy: [{ name: "asc" }, { id: "asc" }], select: { name: true } }),
+  ]);
+
+  return { known, teams: groups.map(({ name }) => name) };
 }
 
 export async function findOpenList(db: PeopleDb, listId: string) {

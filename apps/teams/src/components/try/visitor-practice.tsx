@@ -92,7 +92,6 @@ export function VisitorPractice({
             <Button
               busy={back.isBusy}
               onClick={() => back.run(() => goBackTryAction({ position: moment, readyId, runId }))}
-              size="xl"
               variant="outline"
             >
               {t("Go back to it")}

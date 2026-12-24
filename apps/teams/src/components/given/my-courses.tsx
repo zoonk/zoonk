@@ -45,7 +45,7 @@ function CourseRow({
       <ListRowIcon>
         {isDone ? <DoneMark /> : <GivenIcon isRequired={isRequired} kind="training" />}
       </ListRowIcon>
-      <ListRowContent className={isGiven ? "py-2.5" : undefined}>
+      <ListRowContent>
         <ListRowTitle>
           {title}
           {isDone && (

@@ -240,7 +240,7 @@ async function GateActions({ gate }: { gate: Gate }) {
   return (
     <BottomBarActions>
       {gate.kind === "login" && (
-        <Link className={buttonVariants({ size: "xl", variant: "outline" })} href="/start">
+        <Link className={buttonVariants({ variant: "outline" })} href="/start">
           {t("Build my plan")}
         </Link>
       )}

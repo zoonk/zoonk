@@ -413,6 +413,10 @@ A row, card, tab or button for a paid feature looks like its free neighbors: no 
 - **Check.** No row, chip or card says a feature is paid, and one gate shows (`zoonk/no-plus-badge`, `R4 one subscription gate`; `pnpm verify:catalog` fails the web's words). Whether a gate shows before the learner asked for the feature is the reader's to judge.
 - **Usual break.** A badge on the row and a notice on the page it opens. A card that announces the limit above a button that will show the gate anyway.
 
+### A choice and a list
+
+Chips are `ChoiceChip` for several, `RadioChips` for one; another view of one content is a tab. A list's rows size a person, set a value's face and draw the chevron. `PageSectionLink` opens the rest of a section.
+
 ## The craft read
 
 The questions of [the craft read](checks.md#the-craft-read), answered for one screenshot after [the scan](show-first.md#the-scan), in order, each with "fine" or a finding you can point at:

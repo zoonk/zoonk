@@ -157,7 +157,7 @@ function RequiredRow({
   const { all, cardId, changesOn, done, id, isWaiting, title } = training;
 
   return (
-    <ListRowLink end={<span className="hidden" />} href={getRequirementPath(company, id)}>
+    <ListRowLink href={getRequirementPath(company, id)}>
       <ListRowIcon>
         <LawIcon cardId={cardId} />
       </ListRowIcon>
@@ -175,24 +175,24 @@ function RequiredRow({
             : originOf(training)}
         </ListRowDescription>
       </ListRowContent>
-      <ListRowTrailing>
-        {isWaiting || all === 0 ? (
-          <span className="font-sans text-sm">
-            {isWaiting
-              ? t({
-                  description:
-                    "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
-                  message: "Needs your part",
-                })
-              : t({
-                  description: "Beside a course the company set up and gave to nobody.",
-                  message: "Not given yet",
-                })}
-          </span>
-        ) : (
+      {isWaiting || all === 0 ? (
+        <ListRowTrailing>
+          {isWaiting
+            ? t({
+                description:
+                  "Beside a law's course that can't be given yet, since the company has to say something first, such as its policy.",
+                message: "Needs your part",
+              })
+            : t({
+                description: "Beside a course the company set up and gave to nobody.",
+                message: "Not given yet",
+              })}
+        </ListRowTrailing>
+      ) : (
+        <ListRowTrailing>
           <Covered all={all} done={done} />
-        )}
-      </ListRowTrailing>
+        </ListRowTrailing>
+      )}
     </ListRowLink>
   );
 }

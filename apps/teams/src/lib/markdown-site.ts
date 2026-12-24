@@ -18,7 +18,7 @@ function getPriceFacts(currency: BillCurrency): MarkdownPage["facts"] {
     ...Object.fromEntries(
       Object.entries(TEAM_PRICES).map(([code, { call, chat, lesson, person }]) => [
         `prices ${code}`,
-        `${code.toUpperCase()}: ${person / CENTS} a month for each person; AI about ${lesson / CENTS} a new lesson, ${call / CENTS} a 4-minute practice call, ${chat / CENTS} a practice chat`,
+        `${code.toUpperCase()}: ${person / CENTS} a month for each person; about ${lesson / CENTS} a new lesson, ${call / CENTS} a 4-minute practice call, ${chat / CENTS} a practice chat`,
       ]),
     ),
   });

@@ -1,6 +1,7 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { PeopleFound } from "@/components/people/people-found";
 import { StepSkeleton } from "@/components/steps/step-page";
+import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -25,7 +26,10 @@ async function Found({ params }: Pick<Props, "params">) {
     getAppLocale(),
   ]);
 
-  const answer = await getPeopleList({ company: company.address, listId });
+  const [answer, offer] = await Promise.all([
+    getPeopleList({ company: company.address, listId }),
+    getOffer(params),
+  ]);
 
   // Somebody added it already, and the list of people says how far it got.
   if (answer.status === "refused") {
@@ -34,7 +38,7 @@ async function Found({ params }: Pick<Props, "params">) {
 
   return (
     <FreshVisit>
-      <PeopleFound company={company} list={readyOrMissing(answer)} />
+      <PeopleFound company={company} list={readyOrMissing(answer)} offer={offer} />
     </FreshVisit>
   );
 }

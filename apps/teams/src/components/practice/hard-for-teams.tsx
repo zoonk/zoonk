@@ -10,7 +10,7 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowLeading,
+  ListRowNumber,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -46,8 +46,8 @@ async function TeachIt({
       href={getCompanyPath(company, NEW_COURSE_PATH)}
       need={t({
         description:
-          "Already typed after “Our team needs to” in the box that makes a course. {title} is a conversation people practiced, such as The sofa arrived torn, and {goal} what most of them don't do, such as Find out what she needs.",
-        message: "do better at “{title}”: {goal}",
+          "Already typed after “Our team needs” in the box that makes a course. {title} is a conversation people practiced, such as The sofa arrived torn, and {goal} what most of them don't do, such as Find out what she needs.",
+        message: "to do better at “{title}”: {goal}",
         values: { goal, title },
       })}
       size="sm"
@@ -87,9 +87,7 @@ export async function HardForTeams({ company, mayWrite }: { company: string; may
         {topics.map((topic, index) => (
           <li key={topic.title + topic.goal}>
             <ListRow className="items-center">
-              <ListRowLeading className="text-muted-foreground font-mono text-xs">
-                {index + 1}
-              </ListRowLeading>
+              <ListRowNumber>{index + 1}</ListRowNumber>
               <ListRowContent>
                 <ListRowTitle>{topic.goal}</ListRowTitle>
                 <ListRowDescription>{topic.title}</ListRowDescription>

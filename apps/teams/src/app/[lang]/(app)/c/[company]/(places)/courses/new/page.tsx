@@ -65,7 +65,6 @@ async function NewCoursePart({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      className="gap-10"
       title={t("New course")}
     >
       <Suspense fallback={<RowsSkeleton />}>

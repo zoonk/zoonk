@@ -1,7 +1,7 @@
 "use client";
 
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { useExtracted } from "next-intl";
 
 /** Any browser turns the page into a PDF or paper by itself. */
@@ -19,7 +19,7 @@ export function PrintBar({
     <div className="contents print:hidden">
       <BottomBar>
         <BottomBarActions secondary={back}>
-          <EnterButton onClick={() => globalThis.print()} size="xl">
+          <EnterButton onClick={() => globalThis.print()}>
             {label ??
               t({
                 description:

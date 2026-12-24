@@ -47,7 +47,7 @@ export function HomeQuestions({ currency }: { currency: BillCurrency }) {
     {
       answer: t({
         description:
-          "Answers “How much will the AI cost?” {lesson} and {call} are prices, such as $0.60.",
+          "Answers “How much are new lessons and practice?” {lesson} and {call} are prices, such as $0.60.",
         message:
           "Nothing for a lesson that’s already written. About {lesson} for a new one, once, and about {call} for a 4-minute practice call. You can turn calls off or set a monthly limit.",
         values: {
@@ -56,8 +56,8 @@ export function HomeQuestions({ currency }: { currency: BillCurrency }) {
         },
       }),
       question: t({
-        description: "A company asking about the AI on its bill.",
-        message: "How much will the AI cost?",
+        description: "A company asking about what it pays for besides each person.",
+        message: "How much are new lessons and practice?",
       }),
     },
     {

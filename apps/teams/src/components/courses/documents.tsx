@@ -69,7 +69,7 @@ function DocumentRow({ company, document }: { company: string; document: Documen
         {!isReading && problem && <CircleAlertIcon className="text-warning" />}
         {!isReading && !problem && <Icon />}
       </ListRowIcon>
-      <ListRowContent className="py-2.5">
+      <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         <ListRowDescription>{line}</ListRowDescription>
       </ListRowContent>

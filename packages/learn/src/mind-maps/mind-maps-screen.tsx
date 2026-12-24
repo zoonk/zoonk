@@ -4,12 +4,7 @@ import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import {
-  DETAIL_PRIMARY_CLASS,
-  DetailAside,
-  DetailContent,
-  DetailLayout,
-} from "../_components/detail-page";
+import { DetailAside, DetailContent, DetailLayout } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
 import { ListGroup } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
@@ -72,11 +67,7 @@ function StudyLink({ goalId, study, view }: { goalId: string; study: string; vie
   const place = useMindMapPlace({ goalId, view });
 
   return (
-    <EnterLink
-      className={DETAIL_PRIMARY_CLASS}
-      href={buildStudyHref({ place, study, view })}
-      size="lg"
-    >
+    <EnterLink href={buildStudyHref({ place, study, view })}>
       {t({
         description: "Button on the Mind maps page that starts studying its maps.",
         message: "Study maps",

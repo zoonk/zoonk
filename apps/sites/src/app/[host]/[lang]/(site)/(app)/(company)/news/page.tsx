@@ -51,11 +51,7 @@ async function News() {
       <NewsList highlight news={news} />
       <BottomBar>
         <BottomBarActions>
-          <EnterLink
-            className="w-full lg:w-auto"
-            href={`/products/${newest.product.slug}`}
-            size="lg"
-          >
+          <EnterLink href={`/products/${newest.product.slug}`}>
             {t({
               description:
                 "Opens the newest thing a company released, from its list of what's new.",

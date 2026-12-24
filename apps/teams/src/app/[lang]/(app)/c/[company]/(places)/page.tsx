@@ -26,23 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
-async function readDayOne(params: Props["params"]) {
-  const company = await getMyPlace({ params, place: "today" });
-  const day = hasSettings(company) ? await getDayOne(company.address) : null;
-  return { company, day };
-}
-
-/** A company's first day says it's open, and somebody's own says welcome. After that, this is Today. */
+/** Somebody's own first day says welcome. After that, this is Today. */
 async function Title({ params }: Pick<Props, "params">) {
-  const [t, { company, day }] = await Promise.all([getExtracted(), readDayOne(params)]);
-
-  if (day) {
-    return t({
-      description: "Title of a new company's page, on its first day.",
-      message: "{company} is open",
-      values: { company: company.name },
-    });
-  }
+  const [t, company] = await Promise.all([getExtracted(), getMyPlace({ params, place: "today" })]);
 
   const mine = await getToday(company.address);
 
@@ -60,7 +46,8 @@ async function Title({ params }: Pick<Props, "params">) {
  * everybody's.
  */
 async function Today({ params }: Pick<Props, "params">) {
-  const { company, day } = await readDayOne(params);
+  const company = await getMyPlace({ params, place: "today" });
+  const day = hasSettings(company) ? await getDayOne(company.address) : null;
 
   if (day) {
     return <DayOne company={company} day={day} offer={await getOffer(params)} />;
@@ -89,7 +76,6 @@ async function Today({ params }: Pick<Props, "params">) {
 export default function TodayPage({ params }: Props) {
   return (
     <CompanyRootPage
-      className="gap-10"
       title={
         <Suspense fallback={<Skeleton className="h-10 w-40" />}>
           <Title params={params} />

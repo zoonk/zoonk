@@ -90,7 +90,6 @@ export function WorkEmail({
                 <Button
                   disabled={reading}
                   onClick={() => onFound(null)}
-                  size="xl"
                   type="button"
                   variant="outline"
                 >

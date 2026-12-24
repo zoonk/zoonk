@@ -2,6 +2,7 @@ import { readWords } from "@/lib/laws";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type seeLawChange } from "@zoonk/core/teams/required/law-changes";
 import {
+  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
   ListRowContent,
@@ -124,7 +125,7 @@ export function LawChanged({
         <ListGroup>
           {card.texts.map(({ id, name, readOn, url }) => (
             <a
-              className="hover:bg-muted/50 flex min-h-11 items-center gap-3 rounded-lg"
+              className={LIST_ROW_INTERACTIVE_CLASS}
               href={url}
               key={id}
               rel="noreferrer"

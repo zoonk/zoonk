@@ -240,7 +240,7 @@ function KeepGoing({ keepGoing }: { keepGoing: NonNullable<FinishedLesson["keepG
         href={toOwnZoonk(open.ownZoonkUrl, getOwnCoursePath(keepGoing))}
         prefetch={false}
       >
-        <ListRowContent className="py-2.5">
+        <ListRowContent>
           <ListRowTitle>
             {t({
               description:

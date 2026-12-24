@@ -101,7 +101,7 @@ export function Paths({ company, paths }: { company: string; paths: readonly Pat
                 <ListRowIcon>
                   <CalendarDaysIcon aria-hidden="true" />
                 </ListRowIcon>
-                <ListRowContent className={words ? "py-2.5" : undefined}>
+                <ListRowContent>
                   <ListRowTitle>{title}</ListRowTitle>
                   {words && <ListRowDescription>{words}</ListRowDescription>}
                 </ListRowContent>
