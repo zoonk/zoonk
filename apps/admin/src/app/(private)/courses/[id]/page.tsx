@@ -45,12 +45,20 @@ async function CourseContent({ params }: Pick<PageProps<"/courses/[id]">, "param
     <>
       <AdminDetailHeader
         actions={
-          <CourseEditButton course={{ id: course.id, slug: course.slug, title: course.title }} />
+          <CourseEditButton
+            course={{
+              id: course.id,
+              isTraining: course.isTraining,
+              slug: course.slug,
+              title: course.title,
+            }}
+          />
         }
         facts={[
           languagePairName(course),
           course.isPublished ? "Published" : "Hidden from learners",
           course.visibility === "private" && "Private",
+          course.isTraining && "Offered to teachers",
         ]}
         parents={COURSE_PARENTS}
         title={course.title}
