@@ -448,7 +448,7 @@ msgstr "Ton nom"
 #: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Nom sur tes certificats"
+msgstr "Nom sur les certificats"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -1554,7 +1554,7 @@ msgstr "Impossible d’envoyer un code. Réessaie."
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Attends une minute, puis demande un nouveau code."
+msgstr "Il faut attendre une minute avant de demander un nouveau code."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -6500,12 +6500,12 @@ msgstr "Impossible d’envoyer un code. Réessaie."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Attends une minute, puis demande un nouveau code."
+msgstr "Il faut attendre une minute avant de demander un nouveau code."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Nous t’avons renvoyé un e-mail."
+msgstr "Un nouvel e-mail est parti."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
@@ -6530,7 +6530,7 @@ msgstr "Trop de tentatives incorrectes."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Ce code n’est pas valide. Réessaie."
+msgstr "Ce n’est pas le bon code. Il faut réessayer."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.zx7CKB"

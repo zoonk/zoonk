@@ -512,7 +512,7 @@ msgstr "Trop de tentatives. Réessaie dans quelque temps."
 #: src/components/keep-going-button.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
-msgstr "Une erreur s’est produite. Réessaie dans un instant."
+msgstr "Une erreur s’est produite. Il faut réessayer dans un instant."
 
 #: src/components/address-field.tsx
 msgctxt "2WLaH7"

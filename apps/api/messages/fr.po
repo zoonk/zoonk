@@ -91,13 +91,13 @@ msgstr "Connexion à Zoonk"
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"
 msgid "{company} gets your name, email, questions and progress, and can email you."
-msgstr "{company} connaît ton nom, ton adresse e-mail, tes questions et ta progression, et peut t’envoyer des e-mails."
+msgstr "{company} reçoit le nom, l’adresse e-mail, les questions et la progression, et peut envoyer des e-mails."
 
 #. Title of sign-up for someone who already has a plan and would lose it.
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "5K4tT1"
 msgid "Save your plan"
-msgstr "Garder ton plan"
+msgstr "Garder le plan"
 
 #: src/app/auth/[locale]/login/company/page.tsx
 #: src/app/auth/[locale]/login/login-screen.tsx
@@ -279,22 +279,22 @@ msgstr "Retour à {company}"
 #: src/components/code-entry-form.tsx
 msgctxt "53BU5b"
 msgid "We couldn’t send a new code. Try again."
-msgstr "Nous n’avons pas pu envoyer de nouveau code. Réessaie."
+msgstr "Le nouveau code n’est pas parti. Il faut réessayer."
 
 #: src/components/code-entry-form.tsx
 msgctxt "QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Attends une minute, puis demande un nouveau code."
+msgstr "Il faut attendre une minute avant de demander un nouveau code."
 
 #: src/components/code-entry-form.tsx
 msgctxt "eHPJeo"
 msgid "We emailed you again."
-msgstr "Nous t’avons renvoyé un e-mail."
+msgstr "Un nouvel e-mail est parti."
 
 #: src/components/code-entry-form.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
-msgstr "Une erreur s’est produite. Réessaie dans un instant."
+msgstr "Une erreur s’est produite. Il faut réessayer dans un instant."
 
 #: src/components/code-entry-form.tsx
 msgctxt "ldhOgu"
@@ -309,7 +309,7 @@ msgstr "Trop de tentatives incorrectes."
 #: src/components/code-entry-form.tsx
 msgctxt "egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Ce code n’est pas valide. Réessaie."
+msgstr "Ce n’est pas le bon code. Il faut réessayer."
 
 #: src/components/code-entry-form.tsx
 msgctxt "5UeJRL"

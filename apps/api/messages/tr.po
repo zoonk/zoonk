@@ -91,13 +91,13 @@ msgstr "Zoonk’a giriş yap"
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"
 msgid "{company} gets your name, email, questions and progress, and can email you."
-msgstr "{company}; adını, e-posta adresini, sorularını ve ilerlemeni görür, sana e-posta gönderebilir."
+msgstr "{company}; adı, e-posta adresini, soruları ve ilerlemeyi görür, e-posta gönderebilir."
 
 #. Title of sign-up for someone who already has a plan and would lose it.
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "5K4tT1"
 msgid "Save your plan"
-msgstr "Planını koru"
+msgstr "Planı koru"
 
 #: src/app/auth/[locale]/login/company/page.tsx
 #: src/app/auth/[locale]/login/login-screen.tsx
@@ -279,22 +279,22 @@ msgstr "{company} sayfasına dön"
 #: src/components/code-entry-form.tsx
 msgctxt "53BU5b"
 msgid "We couldn’t send a new code. Try again."
-msgstr "Yeni bir kod gönderemedik. Tekrar dene."
+msgstr "Yeni kod gönderilemedi. Tekrar denemek gerekiyor."
 
 #: src/components/code-entry-form.tsx
 msgctxt "QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Bir dakika bekle, sonra yeni bir kod iste."
+msgstr "Yeni bir kod istemek için bir dakika beklemek gerekiyor."
 
 #: src/components/code-entry-form.tsx
 msgctxt "eHPJeo"
 msgid "We emailed you again."
-msgstr "Sana tekrar e-posta gönderdik."
+msgstr "Yeni bir e-posta gönderildi."
 
 #: src/components/code-entry-form.tsx
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
-msgstr "Bir sorun oluştu. Birazdan tekrar dene."
+msgstr "Bir sorun oluştu. Birazdan tekrar denemek gerekiyor."
 
 #: src/components/code-entry-form.tsx
 msgctxt "ldhOgu"
@@ -309,7 +309,7 @@ msgstr "Çok fazla hatalı deneme yapıldı."
 #: src/components/code-entry-form.tsx
 msgctxt "egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Bu kod geçerli değil. Tekrar dene."
+msgstr "Bu kod doğru değil. Tekrar denemek gerekiyor."
 
 #: src/components/code-entry-form.tsx
 msgctxt "5UeJRL"
