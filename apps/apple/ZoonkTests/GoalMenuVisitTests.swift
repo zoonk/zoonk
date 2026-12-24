@@ -33,6 +33,11 @@ final class GoalMenuVisitTests: XCTestCase {
     try await waitForTestCondition("Plan kept the catalog over the new goal's plan") {
       menu.router.path(for: .plan).wrappedValue.isEmpty
     }
+
+    menu.router.select(.plan)
+    // The tab could still write back the pages it had.
+    try await Task.sleep(for: .milliseconds(500))
+    XCTAssertTrue(menu.router.path(for: .plan).wrappedValue.isEmpty, "The catalog came back")
   }
 }
 

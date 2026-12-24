@@ -325,18 +325,13 @@ internal data class ShownLearner(
     }
 }
 
-/** The goal the window last showed, saved with it. */
-internal data class ShownGoal(
-    val accountId: String? = null,
-    val goalId: String? = null,
+/** The active goal the window last read, saved with it: a learner can have none, unlike one whose goals aren't read yet. */
+private data class ShownGoal(
+    val isRead: Boolean = false,
+    val id: String? = null,
 ) {
-    constructor(summary: LearnerSummary) : this(summary.identity.userId.toString(), summary.activeGoalId?.toString())
-
-    /** A learner's first read or another account isn't a change of goal: signing in keeps the page open. */
-    fun changesTo(next: ShownGoal): Boolean = accountId == next.accountId && goalId != next.goalId
-
     companion object {
-        val Saver = listSaver<ShownGoal, Any?>({ listOf(it.accountId, it.goalId) }, { ShownGoal(it[0] as String?, it[1] as String?) })
+        val Saver = listSaver<ShownGoal, Any?>({ listOf(it.isRead, it.id) }, { ShownGoal(it[0] as Boolean, it[1] as String?) })
     }
 }
 
@@ -347,11 +342,11 @@ private fun FollowsActiveGoal(
     summary: LearnerSummary?,
 ) {
     var shown by rememberSaveable(stateSaver = ShownGoal.Saver) { mutableStateOf(ShownGoal()) }
-    val current = summary?.let(::ShownGoal)
+    val current = summary?.let { ShownGoal(isRead = true, id = it.activeGoalId?.toString()) }
 
     LaunchedEffect(navigator, current) {
         if (current == null) return@LaunchedEffect
-        if (shown.changesTo(current)) navigator.activeGoalChanged()
+        if (shown.isRead && shown != current) navigator.activeGoalChanged()
         shown = current
     }
 }
