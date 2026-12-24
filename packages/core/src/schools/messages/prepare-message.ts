@@ -39,8 +39,10 @@ async function listMissing({
     return [];
   }
 
-  const { aboutId, deliveries, fromFamily } = message;
-  const childIds = fromFamily ? deliveries.flatMap((delivery) => delivery.childIds) : [];
+  const { aboutId, deliveries, fromFamily, threadId } = message;
+  // Only what goes to many at once is about no child. Between a family and a teacher, it's about each of theirs.
+  const isToMany = !aboutId && !fromFamily && !threadId;
+  const childIds = isToMany ? [] : deliveries.flatMap((delivery) => delivery.childIds);
 
   if (!(await mayAiReadMessage({ aboutId, childIds, db, school }))) {
     return [];

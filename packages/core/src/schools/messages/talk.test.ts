@@ -4,7 +4,9 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, addSession, asSomeone } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
+import { sayAiChoice } from "../ai/family-no";
 import { answerMessage } from "./answer-message";
+import { listLanguagesToWrite } from "./prepare-message";
 import { seeThread } from "./see-thread";
 import { sendMessage, writeInTalk } from "./send-message";
 
@@ -145,6 +147,46 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     );
 
     await expect(names()).resolves.toStrictEqual(["Ana"]);
+  });
+
+  it("asks no model about a talk with a family that said no for one of its two children", async () => {
+    await ask();
+    await reply("rosa", "yes", "Both will come.");
+    const [copy] = await listCopies(ROSA);
+
+    await school.within((db) =>
+      db.contact.updateMany({
+        data: { language: "pt" },
+        where: { personId: school.personId(ROSA) },
+      }),
+    );
+
+    await as("ida", () =>
+      changeSchool(writeInTalk, { deliveryId: copy?.id ?? "", words: "Bring lunch for both." }),
+    );
+
+    const { id: rowId } = await school.within((db) =>
+      db.schoolMessage.findFirstOrThrow({ where: { words: "Bring lunch for both." } }),
+    );
+
+    const listLanguages = () =>
+      listLanguagesToWrite({ rowId, schoolId: school.schoolId, tries: 1 });
+
+    await expect(listLanguages()).resolves.toStrictEqual(["pt"]);
+
+    const say = (child: readonly [string, string], mayUse: boolean) =>
+      as("rosa", () => changeSchool(sayAiChoice, { mayUse, personId: school.personId(child) }));
+
+    for (const child of [ANA, LEO]) {
+      // oxlint-disable-next-line no-await-in-loop -- One child after the other, alone.
+      await say(child, false);
+
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await expect(listLanguages()).resolves.toStrictEqual([]);
+
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await say(child, true);
+    }
   });
 
   it("takes no more words from a family whose child left", async () => {
