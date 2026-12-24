@@ -32,7 +32,7 @@
 		<string>GeistMono-Italic[wght].ttf</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Zoonk reads the card you hold up. Nothing the camera sees is kept.</string>
+	<string>Zoonk reads the cards and tests you hold up, and takes the photos you choose to send.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Zoonk hears you in music lessons. What you play or sing is never recorded.</string>
 	<key>UIApplicationSceneManifest</key>
