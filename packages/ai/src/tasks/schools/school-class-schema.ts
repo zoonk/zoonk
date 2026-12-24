@@ -108,6 +108,6 @@ export const classQuestionsSchema = z.object({
 /** One class, ready to give in a room with a chalkboard and one phone. */
 export type SchoolClass = z.infer<typeof schoolClassSchema>;
 export type ClassFigure = z.infer<typeof figureSchema>;
-/** The quick check the room answers with cards, and the worksheet with its key. */
+/** The quick check the whole room answers at once, and the worksheet with its key. */
 export type ClassQuestions = z.infer<typeof classQuestionsSchema>;
 export type CheckQuestion = z.infer<typeof checkQuestionSchema>;

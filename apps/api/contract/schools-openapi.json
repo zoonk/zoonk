@@ -34749,6 +34749,9 @@
               "$ref": "#/components/schemas/WrittenLesson"
             }
           },
+          "moreLessons": {
+            "type": "boolean"
+          },
           "others": {
             "type": "array",
             "items": {
@@ -34799,6 +34802,7 @@
         "required": [
           "item",
           "lessons",
+          "moreLessons",
           "others",
           "plan",
           "planned",

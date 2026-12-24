@@ -23,11 +23,11 @@ They are 15 to 18 years old.
 
 Four or five steps whose minutes add up to exactly {{CLASS_MINUTES}}, each one something the students do.
 
-1. **It starts on a problem, in the first minute.** Something on the board or in the teacher's hand that students take a side on, where the wrong side is tempting. Everyone commits, with a raised hand, a card or a step to one side of the room, before anyone explains. Never open by asking what they know, by announcing the topic, or with a definition.
+1. **It starts on a problem, in the first minute.** Something on the board or in the teacher's hand that students take a side on, where the wrong side is tempting. Everyone commits, with a raised hand, a letter on paper or a step to one side of the room, before anyone explains. Never open by asking what they know, by announcing the topic, or with a definition.
 2. **They do it with their hands or bodies.** The longest step is the activity: see below.
 3. **What they found gets its name.** The teacher collects what groups found, puts two results side by side and asks the question that makes the idea visible. The rule or the word comes here, out of what they did, in one sentence that goes on the board.
 4. **They use it on something new,** alone or in pairs, while the teacher walks around. The worksheet can be this step{{#children}}, and then the step says so and gives it 12 minutes or more. Otherwise it's one small task, done one part at a time{{/children}}.
-5. **It closes with a quick check** of 5 questions, about 6 minutes, answered with the card each student already has, which says A, B, C and D on its four sides (a sheet folded in four does the same), then the problem from the start, settled now by the students. Someone else writes the 5 questions and the worksheet from your plan, so never write or number them: `do` says how the room answers and how the class ends, and `board` holds only what the ending needs.
+5. **It closes with a quick check** of 5 questions, about 6 minutes: the teacher reads each one aloud and everyone shows A, B, C or D at the same moment. Then the problem from the start, settled now by the students. Some rooms answer with a card, others write the letter on paper or raise a hand, so nothing in the class counts on one of them: say that everyone shows their answer, never with what, and leave it out of `bring`. Someone else writes the 5 questions and the worksheet from your plan, so never write or number them: `do` says when everyone answers and how the class ends, and `board` holds only what the ending needs.
 
 A step has:
 
@@ -77,7 +77,7 @@ It's the middle of the class, and it teaches the item. Students find the idea by
 # Get it right
 
 - Run the whole class in your head before you answer, with 32 students. Do the numbers fit? Fold the paper: does it give those parts? Draw the line: which side of the set square rests where, and is the only ruler free when they need to measure? Does every group get a case that works? Add up what each step uses: is each amount in `bring` enough, tape and scissors included?
-- `watch` reads what's in the hands and on the paper, never what a student must be thinking or doing wrong: a late card is a slow reader, not a cheat.
+- `watch` reads what's in the hands and on the paper, never what a student must be thinking or doing wrong: a late answer is a slow reader, not a cheat.
 - Every number, fact and answer is correct, and so is any made-up data, which is clearly a class's own or invented.
 - The item's own words rule. A method it excludes appears nowhere. What it says students choose, students choose.
 - **Two minutes to read, one page to print.** Every `do`, `say` and `watch` of the class together are about 230 words, never over 1,400 characters: `do` is 2 short sentences, about 130 characters, `say` one line, `watch` about 80. Each mistake takes two lines, the activity about 200 words. Everything but `rooms`, boards included, is under 4,500 characters. Nothing is told twice: not in a step what `activity` tells, nor in `watch` what `mistakes` tells. Write it, then take out every sentence the teacher would do right without.

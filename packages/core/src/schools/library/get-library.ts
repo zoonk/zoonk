@@ -4,7 +4,7 @@ import { z } from "zod";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { getItemWait } from "../content/get-item-wait";
+import { getItemWait, hasLessonsToCome } from "../content/get-item-wait";
 import { defineSchoolTask } from "../phone/define-school-task";
 import {
   type Teaching,
@@ -160,6 +160,8 @@ function pickTrack({
 const libraryPageSchema = z.object({
   item: libraryItemSchema,
   lessons: z.array(writtenLessonSchema),
+  /** Some of its lessons aren't ready, and the ones here can be used meanwhile. */
+  moreLessons: z.boolean(),
   /** Another class of theirs that follows it too. */
   others: z.array(trackSchema),
   plan: sharedPlanSchema.nullable(),
@@ -214,7 +216,8 @@ export async function getLibraryPage({
   const school = schools.find(({ id }) => id === track?.schoolId);
 
   const language = getTeachingLanguage(school?.languages ?? [item.language]);
-  const plan = pickPlan({ age: track?.age ?? null, language, plans });
+  const age = track?.age ?? null;
+  const plan = pickPlan({ age, language, plans });
 
   const own = await listWrittenLessons(
     made.status === "ready"
@@ -228,19 +231,16 @@ export async function getLibraryPage({
 
   const wait = plan
     ? null
-    : await getItemWait({
-        age: track?.age ?? null,
-        isAsked,
-        isShared: item.isShared,
-        itemId,
-        language,
-        schoolId,
-      });
+    : await getItemWait({ age, isAsked, isShared: item.isShared, itemId, language, schoolId });
+
+  // Somebody writing its class says the same.
+  const saysMore = shared.length > 0 && wait?.kind !== "writing";
 
   return {
     data: {
       item,
       lessons: [...own, ...shared],
+      moreLessons: saysMore && (await hasLessonsToCome({ age, itemId, language })),
       others,
       plan,
       planned:
