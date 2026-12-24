@@ -1,10 +1,10 @@
 import "server-only";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
+import { readToday } from "../people/_utils/read-today";
 import { toIsoDay } from "../required/_utils/today";
 import { givenBySchema } from "./_utils/give-contract";
 import { nameSome, readGiving, readTheirs } from "./_utils/read-giving";
@@ -19,9 +19,9 @@ export async function checkDay(
     return null;
   }
 
-  const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
+  const { today } = await readToday(db, now);
   const dueOn = new Date(day);
-  return dueOn < getDateInTimeZone({ date: now, timeZone }) ? refuse("dayPassed") : dueOn;
+  return dueOn < today ? refuse("dayPassed") : dueOn;
 }
 
 /** By when something given is, for everybody who still has it open and whoever gets it later. */

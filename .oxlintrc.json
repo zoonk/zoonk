@@ -586,6 +586,7 @@
         "packages/core/src/teams/company/open-company.ts",
         "packages/core/src/teams/documents/changed-document.ts",
         "packages/core/src/teams/documents/link-picked-documents.ts",
+        "packages/core/src/teams/giving/give-and-tell.ts",
         "packages/core/src/teams/giving/give-out.ts",
         "packages/core/src/teams/giving/give-what-waited.ts",
         "packages/core/src/teams/is-alone.ts",

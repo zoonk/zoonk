@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../teams/access/define-teams-capability";
-import { readToday } from "../teams/results/_utils/read-today";
+import { readToday } from "../teams/people/_utils/read-today";
 import { hardTopicsSchema } from "./hard-topics";
 
 const hardTopicSchema = hardTopicsSchema.element.extend({
@@ -27,7 +27,7 @@ export const seeTeamPractice = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }) => {
-    const [works, topics, trainings, today] = await Promise.all([
+    const [works, topics, trainings, { today }] = await Promise.all([
       db.teamsWork.findMany({
         include: { situation: { select: { title: true } } },
         where: { kind: "situation" },

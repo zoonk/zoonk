@@ -5,8 +5,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type TeamsActor } from "../access/teams-actor";
+import { readToday } from "../people/_utils/read-today";
 import { getEdition } from "../trainings/get-edition";
-import { readToday } from "./_utils/read-today";
 import { readTopics } from "./_utils/read-topics";
 import { toState, workStateSchema } from "./_utils/work-state";
 
@@ -74,7 +74,7 @@ export const seeMyTeam = defineTeamsRead({
   run: async ({ actor, db, now }) => {
     const since = new Date(now.getTime() - RECENT_DAYS * MS_PER_DAY);
 
-    const [people, total, works, topics, shown, today] = await Promise.all([
+    const [people, total, works, topics, shown, { today }] = await Promise.all([
       db.teamsPerson.findMany({
         orderBy: [{ name: "asc" }, { id: "asc" }],
         select: { id: true, name: true },

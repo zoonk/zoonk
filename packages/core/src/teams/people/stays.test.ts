@@ -135,6 +135,11 @@ describe("somebody who comes and goes", () => {
       before: { outOf: ["Support"], who: ["Nina Park", "Noah Fischer"] },
     });
 
+    // One message each, however much the new team brings.
+    const told = await db.teamsMessage.findMany({ where: { kind: "given" } });
+
+    expect(told.map(({ personId }) => personId).toSorted()).toStrictEqual(both.toSorted());
+
     // Nobody else moved, and whoever leads each team still does.
     const others = await db.teamsGroupPerson.findMany({
       where: { personId: { in: [people.leo.id, people.elena.id] } },
@@ -189,6 +194,35 @@ describe("somebody who comes and goes", () => {
     expect(link?.stoppedAt).not.toBeNull();
     expect(stay?.toDay).not.toBeNull();
     expect(works).toStrictEqual([]);
+  });
+
+  it("hands over what only they answered about, whichever of the two they were", async () => {
+    const { db, people, refunds } = world;
+    const { trainingId } = refunds;
+
+    const other = await db.teamsTraining.create({
+      data: { otherAnswererId: people.nina.id, state: "ready", title: "Our woods" },
+    });
+
+    await db.teamsTraining.updateMany({
+      data: { answererId: people.nina.id },
+      where: { id: trainingId },
+    });
+
+    await expect(run(takeOutPerson, { personId: people.nina.id })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(
+      db.teamsTraining.findMany({
+        orderBy: { createdAt: "asc" },
+        select: { answererId: true, otherAnswererId: true },
+        where: { id: { in: [trainingId, other.id] } },
+      }),
+    ).resolves.toStrictEqual([
+      { answererId: people.leo.id, otherAnswererId: null },
+      { answererId: null, otherAnswererId: people.leo.id },
+    ]);
   });
 
   it("is back the same day as one day on the bill, with their list as it was", async () => {

@@ -1,5 +1,5 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { addDays } from "../teams/work/_utils/days";
 import { type PracticeRun, runResultSchema } from "./practice-run";
 
 /** Long enough to have forgotten the words, and not what worked. */
@@ -11,10 +11,6 @@ const SUNDAY = 0;
 type Run = Pick<PracticeRun, "channel" | "createdAt" | "ending" | "result" | "situationId">;
 
 type ComesBack = { day: Date; situationId: string };
-
-function addDays(day: Date, days: number): Date {
-  return new Date(day.getTime() + days * MS_PER_DAY);
-}
 
 function skipWeekend(day: Date): Date {
   const extra = { [SATURDAY]: 2, [SUNDAY]: 1 }[day.getUTCDay()] ?? 0;

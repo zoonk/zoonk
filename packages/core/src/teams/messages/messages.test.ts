@@ -213,6 +213,52 @@ describe("messages of a company", () => {
     await expect(readMessages(world)).resolves.toStrictEqual([]);
   });
 
+  it("still counts whoever has a leave ahead, and not whoever is on it", async () => {
+    const world = await makeTeamsWorld();
+    const { leo, marcus, nina } = world.people;
+    const monday = "2026-06-01";
+
+    const { id: assignmentId } = await world.db.teamsAssignment.create({
+      data: { kind: "task", words: "Read the new price list" },
+    });
+
+    await world.db.teamsWork.create({
+      data: { assignmentId, dueOn: new Date("2026-06-05"), kind: "task", personId: nina.id },
+    });
+
+    const takeWith = async (awayFrom: string) => {
+      await world.db.teamsPerson.updateMany({
+        data: { awayFrom: new Date(awayFrom), buddyId: marcus.id },
+        where: { id: nina.id },
+      });
+
+      await prisma.$transaction(async (tx) => {
+        const week = { notBefore: WORKING };
+        await oweMessage(tx, { ...week, about: monday, kind: "leadWeek", personId: leo.id });
+        await oweMessage(tx, { ...week, about: nina.id, kind: "buddy", personId: marcus.id });
+      });
+
+      const messages = await world.db.teamsMessage.findMany({
+        orderBy: { kind: "asc" },
+        where: { sentAt: null },
+      });
+
+      const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: WORKING })));
+      await world.db.teamsMessage.deleteMany({ where: {} });
+      return JSON.stringify(taken.map((message) => message?.facts ?? null));
+    };
+
+    const ahead = await takeWith("2026-07-01");
+
+    expect(ahead).toContain("Read the new price list");
+    expect(ahead).toContain("Nina Park");
+
+    const now = await takeWith("2026-06-02");
+
+    expect(now).not.toContain("Read the new price list");
+    expect(now).not.toContain("Nina Park");
+  });
+
   it("names to a lead only who waits for their own team, and nobody once they lost it", async () => {
     const world = await makeTeamsWorld();
     const { elena, leo, waiting } = world.people;

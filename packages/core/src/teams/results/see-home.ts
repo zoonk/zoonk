@@ -5,9 +5,9 @@ import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { hereOn } from "../people/_utils/is-away";
+import { readToday } from "../people/_utils/read-today";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { countLearners } from "./_utils/count-learners";
-import { readToday } from "./_utils/read-today";
 import { countStates } from "./_utils/work-state";
 
 const WEEKS = 8;
@@ -161,7 +161,7 @@ export const seeHome = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ actor: { personId }, db, now }) => {
-    const today = await readToday(db, now);
+    const { today } = await readToday(db, now);
     const until = new Date(today.getTime() + STARTS_WITHIN_DAYS * MS_PER_DAY);
 
     const [decisions, starting, weeks, people, trainings] = await Promise.all([
