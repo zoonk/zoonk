@@ -343,6 +343,13 @@ describe("a practice call", () => {
 
     // Whatever they said first stays in, so nobody takes a line back this way.
     expect(vi.mocked(markPracticeLine).mock.lastCall?.[0]).toMatchObject({ line: `${ASK} Oh.` });
+
+    // Nothing is cut off before anybody read it.
+    await nina.hear(call, "um ".repeat(330));
+
+    await expect(nina.hear(call, DANGER, { goesOn: true })).resolves.toMatchObject({
+      data: { danger: "harassment" },
+    });
   });
 
   it("marks three lines of a call at once at most", async () => {
@@ -356,10 +363,12 @@ describe("a practice call", () => {
 
     await vi.waitFor(() => expect(markPracticeLine).toHaveBeenCalledTimes(3));
 
-    await expect(nina.hear({ connectionId, runId }, "Four")).resolves.toMatchObject({
-      reason: "busy",
-      status: "refused",
-    });
+    const more = await Promise.all([
+      nina.hear({ connectionId, runId }, "Four"),
+      nina.hear({ connectionId, runId }, "and more", { goesOn: true }),
+    ]);
+
+    expect(more.map(({ status }) => status)).toStrictEqual(["refused", "refused"]);
 
     marks.resolve({ data: { danger: null, marks: NO_MARKS } } as Awaited<
       ReturnType<typeof markPracticeLine>

@@ -31,16 +31,20 @@ function countWaiting(lines: readonly RunLine[], now: Date): number {
   ).length;
 }
 
-/** The line this one goes on from,with the word or two the other person got in: weighed as one, whole. */
-function findUnfinished(lines: readonly RunLine[]): RunLine[] {
+/**
+ * The line this one goes on from, with the word or two the other person got in: weighed as one, whole. What
+ * they said first stays in, so nobody takes a line back by going on. One that's still waiting for its marks
+ * stays a line of its own, and so does one too long to join.
+ */
+function goOnFrom(lines: readonly RunLine[], text: string): { gone: RunLine[]; words: string } {
   const from = lines.findLastIndex(({ side }) => side === "person");
+  const first = lines[from];
+  const words = `${first?.words ?? ""} ${text}`.trim();
   const isPast = (lines.at(-1)?.position ?? 0) >= LAST_POSITION;
-  return from === -1 || isPast ? [] : lines.slice(from);
-}
 
-/** What they said first stays in, so nobody takes a line back by going on. */
-function joinWords(unfinished: readonly RunLine[], text: string): string {
-  return [unfinished[0]?.words, text].filter(Boolean).join(" ").slice(0, MAX_CHARACTERS);
+  return !first?.heard || isPast || words.length > MAX_CHARACTERS
+    ? { gone: [], words: text }
+    : { gone: lines.slice(from), words };
 }
 
 /**
@@ -94,8 +98,8 @@ export const claimPracticeLine = defineOwnChange({
       return refuse("busy");
     }
 
-    const unfinished = goesOn && run.channel === "phone" ? findUnfinished(lines) : [];
-    const words = joinWords(unfinished, text);
+    const { gone, words } =
+      goesOn && run.channel === "phone" ? goOnFrom(lines, text) : { gone: [], words: text };
 
     if (countWaiting(lines, now) >= MAX_WAITING) {
       return refuse("busy");
@@ -108,7 +112,7 @@ export const claimPracticeLine = defineOwnChange({
       return { claimedAt: now, danger, needsMarks: false };
     }
 
-    await db.practiceLine.deleteMany({ where: { id: { in: unfinished.map(({ id }) => id) } } });
+    await db.practiceLine.deleteMany({ where: { id: { in: gone.map(({ id }) => id) } } });
 
     await db.practiceLine.create({
       data: {
