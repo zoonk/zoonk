@@ -47,7 +47,6 @@ import {
   seeStaffToInvite,
 } from "./invitations/invite";
 import {
-  listLockedOut,
   makeClassCards,
   openClassCode,
   openClassPictures,
@@ -55,6 +54,7 @@ import {
   openStudentPictures,
   seeClassKeys,
 } from "./keys/class-keys";
+import { listLockedOut } from "./keys/locked-out";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
 import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";

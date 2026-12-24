@@ -147,7 +147,7 @@ describe("an invitation", () => {
     expect(third).toMatchObject({ data: { invited: [{ name: "Nell Vale" }] }, status: "ready" });
   });
 
-  it("joins a teacher's own record when they're also a parent there, and keeps both", async () => {
+  it("joins a teacher's own record when the school wrote their address on both, and keeps both", async () => {
     const { classId, personId, schoolId } = world.home;
     const account = world.accounts.mathTeacher;
     const teacherId = world.staffId("mathTeacher");
@@ -156,6 +156,7 @@ describe("an invitation", () => {
       db.schoolPerson.create({
         data: {
           children: { create: { childId: personId, maySee: true, relation: "mother" } },
+          contacts: { create: { address: account.email.toLowerCase(), channel: "email" } },
           givenName: "Marina",
           searchName: "marina",
         },
@@ -191,9 +192,61 @@ describe("an invitation", () => {
 
     expect(rows).toMatchObject({ children: 1, merged: { mergedIntoId: teacherId }, roles: 1 });
 
+    // The child's own history says who became their adult, where custody is read.
+    const moved = await workInSchool(schoolId, ({ db }) =>
+      db.schoolHistory.findFirst({
+        where: { area: "custody", capability: "joinSchool", personId },
+      }),
+    );
+
+    expect(moved).toMatchObject({ actorId: teacherId });
+
     await expect(
       prisma.schoolLogin.count({ where: { schoolId, userId: account.id } }),
     ).resolves.toBe(1);
+  });
+
+  it("gives nobody already there somebody else's children, and stays open for whom it's for", async () => {
+    const { classId, personId, schoolId } = world.home;
+
+    const mother = await workInSchool(schoolId, ({ db }) =>
+      db.schoolPerson.create({
+        data: {
+          children: { create: { childId: personId, maySee: true, relation: "mother" } },
+          givenName: "Hana",
+          searchName: "hana",
+        },
+      }),
+    );
+
+    const motherId = mother?.id ?? "";
+
+    const letters = await world.as("office", () =>
+      changeSchool(inviteFamilies, { classId, isNew: false, personIds: [motherId] }),
+    );
+
+    const link = letters.status === "ready" ? (letters.data.invited[0]?.link ?? "") : "";
+
+    // Her letter, opened by a teacher who found it.
+    await signInToSchool(world.accounts.mathTeacher);
+
+    await expect(seeInvitation({ link })).resolves.toStrictEqual({ status: "otherPerson" });
+    await expect(joinSchool({ link })).resolves.toStrictEqual({ status: "otherPerson" });
+
+    const rows = await workInSchool(schoolId, async ({ db }) => ({
+      adults: await db.guardian.count({ where: { adultId: motherId, childId: personId } }),
+      person: await db.schoolPerson.findUnique({ where: { id: motherId } }),
+    }));
+
+    expect(rows).toMatchObject({ adults: 1, person: { mergedIntoId: null } });
+
+    const hana = await signInNew();
+
+    await expect(joinSchool({ link })).resolves.toStrictEqual({ schoolId, status: "ready" });
+
+    await expect(
+      prisma.schoolLogin.findMany({ where: { userId: hana.id } }),
+    ).resolves.toMatchObject([{ personId: motherId }]);
   });
 
   it("for a parent who works there is made only by someone who may change families", async () => {

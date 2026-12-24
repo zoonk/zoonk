@@ -10,9 +10,8 @@ import {
   runSchoolCapability,
 } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { ASKED, WROTE } from "./ask-reasons";
 import {
-  ASKED,
-  WROTE,
   askForPerson,
   countAsks,
   goToStudent,

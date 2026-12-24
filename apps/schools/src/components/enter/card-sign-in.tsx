@@ -40,7 +40,6 @@ function CardCamera({ isOn, onCard }: { isOn: boolean; onCard: (link: string) =>
         </p>
       ) : (
         <div className="bg-muted relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-3xl">
-          {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- A live picture with no sound. */}
           <video
             aria-label={t("What the camera sees")}
             className="size-full object-cover"

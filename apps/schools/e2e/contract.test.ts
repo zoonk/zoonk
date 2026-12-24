@@ -60,7 +60,7 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   await teacherPage.goto("/settings/contract");
 
   await expect(teacherPage.getByRole("heading", { name: "Page not found" })).toBeVisible();
-  await expect(teacherPage.getByRole("link", { name: "Riverbend School" })).toBeVisible();
+  await expect(teacherPage.getByRole("button", { name: /Riverbend School/u })).toBeVisible();
   await expect(teacherPage.getByText("$4,800")).toHaveCount(0);
 
   await teacher.close();

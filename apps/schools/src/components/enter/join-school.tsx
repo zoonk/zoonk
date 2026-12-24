@@ -6,6 +6,7 @@ import {
   type InvitationProof,
   type SeenInvitation,
 } from "@zoonk/core/schools/invitations/join-school";
+import { INVITATION_LENGTH } from "@zoonk/core/schools/keys/key-code";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { tabStorage } from "@zoonk/learn/_utils/device-storage";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -21,7 +22,14 @@ import { useEffect, useState, useTransition } from "react";
 import { InvitationCard } from "./invitation-card";
 import { LetterCode } from "./letter-code";
 
-export type JoinProblem = "ended" | "failed" | "notFound" | "signedOut" | "tooMany" | "used";
+export type JoinProblem =
+  | "ended"
+  | "failed"
+  | "notFound"
+  | "otherPerson"
+  | "signedOut"
+  | "tooMany"
+  | "used";
 
 /** Kept in this tab alone while someone logs in, and gone once they joined or it wasn't theirs. */
 const KEPT = "zoonk-invitation";
@@ -54,6 +62,9 @@ function useProblemWords(): Record<Exclude<JoinProblem, "signedOut">, string> {
     ended: t("This invitation ended. Ask your school for a new one."),
     failed: t("That didn’t work. Try again."),
     notFound: t("That code isn’t right. Try again."),
+    otherPerson: t(
+      "You’re already at this school under another record. Ask the office to join both.",
+    ),
     tooMany: t("Too many tries today. Try again tomorrow."),
     used: t("Someone already used this code. Ask your school for a new one."),
   };
@@ -83,6 +94,7 @@ function CodeStep({
           disabled={isLooking}
           isWrong={shown === "notFound"}
           label={t("The code on your invitation")}
+          length={INVITATION_LENGTH}
           onChange={(typed) => {
             setCode(typed);
             setIsTyping(true);

@@ -19,7 +19,6 @@ type Profile = { email?: string; verified_primary_email?: string[] };
 
 async function signIn(profile: Profile) {
   const { mapProfileToUser } = await loadProvider();
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The rest isn't read.
   return mapProfileToUser(profile as Parameters<typeof mapProfileToUser>[0]);
 }
 

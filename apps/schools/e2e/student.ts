@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type BrowserContext } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import {
   SCHOOL_SESSION_COOKIE,
   digestToken,
@@ -22,8 +23,24 @@ export async function signInStudent({
 }): Promise<void> {
   const token = randomUUID();
 
+  const card = await asSchool(schoolId, async (db) => {
+    const { id } = await db.enrollment.findFirstOrThrow({ where: { endsOn: null, personId } });
+
+    return db.schoolKey.create({
+      data: { digest: randomUUID(), enrollmentId: id, kind: "card" },
+      select: { id: true },
+    });
+  });
+
   await prisma.schoolSession.create({
-    data: { endsAt: FAR, kind: "student", personId, schoolId, tokenDigest: digestToken(token) },
+    data: {
+      endsAt: FAR,
+      keyId: card.id,
+      kind: "student",
+      personId,
+      schoolId,
+      tokenDigest: digestToken(token),
+    },
   });
 
   await context.addCookies([
