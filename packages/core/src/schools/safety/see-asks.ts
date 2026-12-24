@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
@@ -128,7 +129,7 @@ export const seeAsks = defineSchoolRead({
       include: {
         enrollments: {
           include: { schoolClass: { select: { name: true } } },
-          where: { endsOn: null, kind: "main" },
+          where: { AND: openOn({ now, schools: [school] }), kind: "main" },
         },
       },
       where: { id: { in: concerns.map(({ personId }) => personId) } },

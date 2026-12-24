@@ -9,8 +9,10 @@ import { listPersonIds } from "./person-ids";
 const NAMES = { calledName: true, familyName: true, givenName: true, id: true } as const;
 
 const enrollmentSchema = z.object({
+  classId: z.string(),
   className: z.string(),
   endsOn: z.iso.date().nullable(),
+  gradeKey: z.string(),
   id: z.string(),
   kind: z.enum(["extra", "main"]),
   number: z.number().nullable(),
@@ -91,8 +93,10 @@ export const seePerson = defineSchoolRead({
         relation,
       })),
       enrollments: enrollments.map((row) => ({
+        classId: row.classId,
         className: row.schoolClass.name,
         endsOn: toIsoDay(row.endsOn),
+        gradeKey: row.gradeKey,
         id: row.id,
         kind: row.kind,
         number: row.number,

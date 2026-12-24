@@ -3,7 +3,7 @@ import { type AbsenceWhereInput, AnyNull } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
+import { getSchoolDay, openOn } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
 import { showAddress } from "../imports/read-contacts";
@@ -135,7 +135,7 @@ export const seeAbsences = defineSchoolRead({
           include: {
             enrollments: {
               include: { schoolClass: { select: { name: true } } },
-              where: { endsOn: null, kind: "main" },
+              where: { AND: openOn({ now, schools: [school] }), kind: "main" },
             },
           },
         },
@@ -266,7 +266,7 @@ export const seeAlarms = defineSchoolRead({
           include: {
             enrollments: {
               include: { schoolClass: { select: { name: true } } },
-              where: { endsOn: null, kind: "main" },
+              where: { AND: openOn({ now, schools: [school] }), kind: "main" },
             },
           },
         },

@@ -1,4 +1,5 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -13,7 +14,7 @@ import { leaveSchool, moveStudent } from "../people/enrollments";
 import { buildCalendar } from "../places/calendar";
 import { VELDORA_RULES } from "../seed/invented-country";
 import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./change-days";
-import { setSchoolCycle, splitYear } from "./change-year";
+import { setSchoolCycle, setYearDates, splitYear } from "./change-year";
 import { makeNextYear, seeNextYear } from "./next-year";
 import { closeSchoolYear, dropDraftYear, openSchoolYear } from "./open-and-close";
 import { readYear } from "./saved-year";
@@ -513,6 +514,48 @@ describe("a school's year", () => {
       ["Ava", "7A", null],
       ["Ben", "6A", "left"],
     ]);
+  });
+
+  it("has everyone in class on the first day, when next year starts earlier than it was planned", async () => {
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+    });
+
+    const classId = school.classId("6A");
+
+    const { yearId } = await ready(
+      changeSchool(makeNextYear, {
+        groups: [{ classId, gradeKey: "6", to: "new" }],
+        yearId: school.yearId,
+      }),
+    );
+
+    const { rules } = await school.within((db) => readYear(db, yearId));
+    const starts = addIsoDays({ day: rules.starts, days: -7 });
+
+    await ready(
+      changeSchool(setYearDates, {
+        ends: rules.ends,
+        starts,
+        terms: rules.terms.map(({ ends, key, starts: first }, index) => ({
+          ends,
+          key,
+          starts: index === 0 ? starts : first,
+        })),
+        yearId,
+      }),
+    );
+
+    setToday(starts);
+    await ready(changeSchool(openSchoolYear, { yearId }));
+
+    const there = await school.within((db) =>
+      db.enrollment.count({
+        where: { endsOn: null, schoolClass: { yearId }, startsOn: { lte: new Date(starts) } },
+      }),
+    );
+
+    expect(there).toBe(1);
   });
 
   it("moves a weekly class to a timetable of two weeks, and splits the year in quarters", async () => {

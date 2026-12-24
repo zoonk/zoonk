@@ -66,12 +66,14 @@ export const addStudent = defineSchoolChange({
   input: z.strictObject({
     classId: uuidSchema(),
     facts: factsSchema,
+    /** Asked for in a class of several grades. */
+    gradeKey: z.string().optional(),
     schoolId: uuidSchema(),
     startsOn: z.iso.date(),
   }),
   name: "addStudent",
   output: z.object({ personId: z.string() }),
-  run: async ({ db, school }, { classId, facts, startsOn }) => {
+  run: async ({ db, school }, { classId, facts, gradeKey, startsOn }) => {
     const row = toRow(facts, { isStaff: false, keepsRecords: school.keepsRecords });
 
     if (row.officialNumberDigest) {
@@ -85,7 +87,14 @@ export const addStudent = defineSchoolChange({
     }
 
     const person = await db.schoolPerson.create({ data: row });
-    await enroll({ classId, db, personId: person.id, startsOn: new Date(`${startsOn}T00:00:00Z`) });
+
+    await enroll({
+      classId,
+      db,
+      gradeKey,
+      personId: person.id,
+      startsOn: new Date(`${startsOn}T00:00:00Z`),
+    });
 
     return {
       after: { ...toFields(person), classId, personId: person.id, startsOn },

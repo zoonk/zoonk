@@ -1,7 +1,9 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { getSchoolDay } from "../access/school-day";
 import { getFullName } from "../day/shown-name";
+import { inClassFrom } from "../people/enroll";
 import { listHelpers } from "../safety/helpers";
 
 const firstDaySchema = z.object({
@@ -61,7 +63,9 @@ export const seeFirstDay = defineSchoolRead({
       needsRest: Boolean(
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),
-      students: await db.enrollment.count({ where: { endsOn: null } }),
+      students: await db.enrollment.count({
+        where: inClassFrom(db, getSchoolDay({ now, timeZone: school.timeZone })),
+      }),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),

@@ -34,26 +34,20 @@ async function moveIn(db: SchoolsDb, { id, rules }: Pick<SavedYear, "id" | "rule
   });
 
   if (last) {
-    const inLast = { schoolClass: { yearId: last.id } };
-
-    // They left after this year was planned.
-    await db.enrollment.deleteMany({
-      where: {
-        ...planned,
-        person: {
-          enrollments: {
-            none: { ...inLast, OR: [{ endsOn: null }, { whyEnded: YEAR_ENDED }] },
-            some: { ...inLast, whyEnded: "left" },
-          },
-        },
-      },
-    });
-
     await db.enrollment.updateMany({
       data: { endsOn: last.endsOn, whyEnded: YEAR_ENDED },
-      where: { ...inLast, endsOn: null },
+      where: {
+        // Someone who leaves in the middle of the new one is only in that one from here on.
+        OR: [{ endsOn: null }, { endsOn: { gte: new Date(rules.starts) } }],
+        schoolClass: { yearId: last.id },
+      },
     });
   }
+
+  // Planned for someone who left, or for another class, before the year began.
+  await db.enrollment.deleteMany({
+    where: { endsOn: { lt: db.enrollment.fields.startsOn }, schoolClass: { yearId: id } },
+  });
 
   await db.enrollment.updateMany({ data: { endsOn: null }, where: planned });
 }

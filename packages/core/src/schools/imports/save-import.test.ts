@@ -519,6 +519,30 @@ async function openWith(list: string) {
   return schoolId;
 }
 
+describe("a year that closed", () => {
+  it("gets nobody from a list, and loses nobody one had brought", async () => {
+    const schoolId = await openWith("Name,Class\nAva Lind,3A\nBen Ito,3A");
+
+    const [saved] = await inSchools({ read: [schoolId] }, (db) => db.schoolImport.findMany());
+    const before = await readSchool(schoolId);
+    const importId = await bring(schoolId, "Name,Class\nClara Costa,7A\nMaria Cruz,7A");
+
+    await workInSchool(schoolId, ({ db }) =>
+      db.schoolYear.updateMany({ data: { state: "closed" } }),
+    );
+
+    const refused = { reason: "yearClosed", status: "refused" };
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toStrictEqual(refused);
+
+    await expect(
+      changeSchool(undoImport, { importId: saved?.id ?? "", schoolId }),
+    ).resolves.toStrictEqual(refused);
+
+    await expect(readSchool(schoolId)).resolves.toStrictEqual(before);
+  });
+});
+
 describe("a child another list names", () => {
   it("never gets another child's name or mother", async () => {
     const schoolId = await openWith(`${IDS}\nAna,11111,6A,4/9/2014\nJill Ray,22222,6A,11/30/2014`);

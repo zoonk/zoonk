@@ -215,7 +215,8 @@ describe("how a school works, before its first day", () => {
   it("changes what only the school knows, and opens its year with it once", async () => {
     await expect(
       changeSchool(changeSchoolStart, {
-        dates: { ends: "2027-12-18", starts: "2027-02-08" },
+        // Not the year running, nor the next one.
+        dates: { ends: "2029-12-18", starts: "2029-02-08" },
         grades: { first: "1", last: "9" },
         schoolId,
         terms: 3,
@@ -233,7 +234,7 @@ describe("how a school works, before its first day", () => {
     const start = await read(schoolId);
 
     expect(start).toMatchObject({ isDone: true, terms: 3, town: "Serra Clara, BA" });
-    expect(start.starts.slice(5)).toBe("02-08");
+    expect([start.starts, start.ends]).toStrictEqual(["2029-02-08", "2029-12-18"]);
     expect(start.grades).toHaveLength(9);
 
     await expect(changeSchool(changeSchoolStart, { schoolId, terms: 2 })).resolves.toStrictEqual({

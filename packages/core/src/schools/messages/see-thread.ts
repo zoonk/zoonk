@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { openOn } from "../access/school-day";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
 import { composeMessage } from "./compose-message";
@@ -143,7 +144,7 @@ export const seeThread = defineSchoolRead({
       include: {
         enrollments: {
           include: { schoolClass: { select: { name: true } } },
-          where: { endsOn: null, kind: "main" },
+          where: { AND: openOn({ now, schools: [school] }), kind: "main" },
         },
       },
       where: { id: { in: childIds } },

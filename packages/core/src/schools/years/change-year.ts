@@ -22,6 +22,25 @@ const toDates = ({ ends, starts, terms }: Pick<YearRules, "ends" | "starts" | "t
   terms: terms.map((term) => ({ ends: term.ends, key: term.key, starts: term.starts })),
 });
 
+/** Whoever was in a class for the whole year is there for the whole of it still. A day somebody chose stays. */
+async function movePlaces(
+  db: SchoolsDb,
+  { from, id, to }: { from: YearRules; id: string; to: YearRules },
+): Promise<void> {
+  const schoolClass = { yearId: id };
+
+  await db.enrollment.updateMany({
+    data: { startsOn: new Date(to.starts) },
+    where: { schoolClass, startsOn: new Date(from.starts) },
+  });
+
+  // Only a draft's places have a last day and no reason for it.
+  await db.enrollment.updateMany({
+    data: { endsOn: new Date(to.ends) },
+    where: { endsOn: new Date(from.ends), schoolClass, whyEnded: null },
+  });
+}
+
 /** The first and last day of the year and of each of its terms. */
 export const setYearDates = defineSchoolChange({
   alsoChanges: DAY_AREAS,
@@ -42,6 +61,7 @@ export const setYearDates = defineSchoolChange({
     });
 
     const after = await saveYearRules(db, { id, rules: { ...rules, ends, starts, terms: moved } });
+    await movePlaces(db, { from: rules, id, to: after });
     return { after: toDates(after), before: toDates(rules), output: {} };
   },
   target: yearOf,

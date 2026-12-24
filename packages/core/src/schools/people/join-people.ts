@@ -1,8 +1,10 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
-import { isEnrollmentUsed, openAgain } from "./enroll";
+import { holdYears } from "../years/saved-year";
+import { endPlaces, holdPerson, holdPlaces, isEnrollmentUsed, restoreEnd } from "./enroll";
 
 const alsoChanges = ["attendance", "classes", "contacts", "custody", "learning", "marks"] as const;
 
@@ -40,33 +42,27 @@ export const joinPeople = defineSchoolChange({
     }
 
     const today = getSchoolDay({ now, timeZone: school.timeZone });
-    const open = await db.enrollment.findMany({ where: { endsOn: null, personId: otherId } });
-    const own = await db.enrollment.count({ where: { endsOn: null, kind: "main", personId } });
+    const own = await holdPlaces({ day: today, db, kind: "main", personId });
+    const theirs = await holdPlaces({ day: today, db, personId: otherId });
+    const has = new Set(own.map(({ schoolClass }) => schoolClass.year.id));
 
-    for (const { id, startsOn } of open) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.enrollment.update({
-        data: { endsOn: startsOn > today ? startsOn : today, updatedAt: now, whyEnded: "joined" },
-        where: { id },
-      });
-    }
+    await endPlaces({ day: today, db, now, places: theirs, why: "joined" });
 
-    const main = open.find(({ kind }) => kind === "main");
-
-    // The only class they're in was the other record's, so it's theirs now.
-    if (own === 0 && main) {
-      await db.enrollment.create({
-        data: {
-          classId: main.classId,
+    // In a year where only the other record had a class, that class is theirs now.
+    await db.enrollment.createMany({
+      data: theirs
+        .filter(({ kind, schoolClass }) => kind === "main" && !has.has(schoolClass.year.id))
+        .map(({ classId, endsOn, gradeKey, number, startsOn, whyEnded }) => ({
+          classId,
           createdAt: now,
-          gradeKey: main.gradeKey,
-          number: main.number,
+          endsOn,
+          gradeKey,
+          number,
           personId,
-          startsOn: today > main.startsOn ? today : main.startsOn,
-          whyEnded: null,
-        },
-      });
-    }
+          startsOn: today > startsOn ? today : startsOn,
+          whyEnded,
+        })),
+    });
 
     await db.schoolPerson.update({ data: { mergedIntoId: personId }, where: { id: otherId } });
 
@@ -78,6 +74,18 @@ export const joinPeople = defineSchoolChange({
   },
   target: ({ personId }) => ({ person: personId }),
 });
+
+/** The class the join itself gave, at that very moment, unless something was written there since. */
+async function takeBackLent(
+  db: SchoolsDb,
+  lent: { classId: string; createdAt: Date; personId: string },
+): Promise<void> {
+  const row = await db.enrollment.findFirst({ where: lent });
+
+  if (row && !(await isEnrollmentUsed(db, row.id))) {
+    await db.enrollment.delete({ where: { id: row.id } });
+  }
+}
 
 /** They were two people after all: the other gets its record and its classes back. */
 export const splitPeople = defineSchoolChange({
@@ -100,24 +108,31 @@ export const splitPeople = defineSchoolChange({
       return refuse("notFound");
     }
 
+    await holdPerson(db, personId);
+
     const ended = await db.enrollment.findMany({
+      include: { schoolClass: { select: { year: true } } },
       where: { personId: otherId, whyEnded: "joined" },
     });
 
-    const main = ended.find(({ kind }) => kind === "main");
+    const states = await holdYears(db, [...new Set(ended.map((row) => row.schoolClass.year.id))]);
 
-    // The class the join itself put this one in, at that very moment, unless something was written there since.
-    const lent =
-      main &&
-      (await db.enrollment.findFirst({
-        where: { classId: main.classId, createdAt: main.updatedAt, endsOn: null, personId },
-      }));
+    for (const { classId, id, schoolClass, updatedAt } of ended) {
+      const { year } = schoolClass;
+      const state = states.get(year.id);
 
-    if (lent && !(await isEnrollmentUsed(db, lent.id))) {
-      await db.enrollment.delete({ where: { id: lent.id } });
+      if (state !== "closed") {
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        await takeBackLent(db, { classId, createdAt: updatedAt, personId });
+
+        // oxlint-disable-next-line no-await-in-loop -- The same connection.
+        await restoreEnd(db, {
+          endsOn: state === "draft" ? year.endsOn : null,
+          id,
+          whyEnded: null,
+        });
+      }
     }
-
-    await openAgain(db, ended);
 
     return {
       after: { mergedIntoId: null, otherId },
