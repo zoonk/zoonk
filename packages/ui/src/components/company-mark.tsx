@@ -10,7 +10,8 @@ function inkOn(color: string) {
   return `oklch(from ${color} clamp(0, (0.71 - l) * 1000, 1) 0 0)`;
 }
 
-function toInitials(name: string, count: number): string {
+/** For a mark drawn outside a page, such as on paper. */
+export function toInitials(name: string, count: number): string {
   return name
     .split(/[\s\-_/]+/u)
     .flatMap((word) => {
