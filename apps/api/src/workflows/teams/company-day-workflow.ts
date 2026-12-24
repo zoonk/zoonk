@@ -79,7 +79,7 @@ export async function companyDayWorkflow({
 
   await bringBackWhoIsDueStep(company);
 
-  const lots = await listRenewalLotsStep(organizationId);
+  const lots = await listRenewalLotsStep(company);
 
   await inTurns(
     "teamsRenewals",

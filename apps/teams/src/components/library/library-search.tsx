@@ -12,6 +12,7 @@ import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { FoundChapters, FoundLanguage } from "./found-chapters";
+import { SHELF_GRID_CLASS, SHELF_NAME_CLASS, SHELF_TILE_CLASS } from "./shelf-tile";
 
 const PAUSE_MS = 350;
 const LEAST_LETTERS = 2;
@@ -72,14 +73,8 @@ function useLibrarySearch(company: string) {
 
 function ShelfTile({ course, onPick }: { course: ShelfCourse; onPick: () => void }) {
   return (
-    <button
-      className="bg-muted/70 hover:bg-muted focus-visible:ring-ring/50 flex aspect-1.25/1 min-h-full flex-col justify-between rounded-2xl p-4 text-start transition-colors outline-none focus-visible:ring-[3px] sm:p-5 [&>img]:h-auto [&>img]:w-20 [&>img]:self-end [&>img[data-slot=language-flag]]:w-16"
-      onClick={onPick}
-      type="button"
-    >
-      <span className="text-sm leading-5 font-semibold tracking-tight text-balance sm:text-base">
-        {course.name}
-      </span>
+    <button className={SHELF_TILE_CLASS} onClick={onPick} type="button">
+      <span className={SHELF_NAME_CLASS}>{course.name}</span>
       <CourseArt art={course.art} />
     </button>
   );
@@ -89,10 +84,13 @@ function ShelfTile({ course, onPick }: { course: ShelfCourse; onPick: () => void
 export function LibrarySearch({
   company,
   mayGive,
+  subject,
   today,
 }: {
   company: string;
   mayGive: boolean;
+  /** A course of a shelf that somebody pressed on another page. */
+  subject?: string;
   today: Date;
 }) {
   const t = useExtracted();
@@ -109,6 +107,17 @@ export function LibrarySearch({
     globalThis.scrollTo({ top: 0 });
     input.current?.focus({ preventScroll: true });
   };
+
+  const isPicked = useRef(false);
+
+  useEffect(() => {
+    const course = shelves.flatMap(({ courses }) => courses).find(({ name }) => name === subject);
+
+    if (course && !isPicked.current) {
+      isPicked.current = true;
+      pick(course);
+    }
+  });
 
   return (
     <>
@@ -146,7 +155,7 @@ export function LibrarySearch({
         shelves.map(({ courses, name }) => (
           <PageSection key={name}>
             <PageSectionTitle>{name}</PageSectionTitle>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            <div className={SHELF_GRID_CLASS}>
               {courses.map((course) => (
                 <ShelfTile course={course} key={course.name} onPick={() => pick(course)} />
               ))}

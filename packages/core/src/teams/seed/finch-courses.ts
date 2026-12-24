@@ -4,6 +4,7 @@ import { prisma } from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { readChanges, submitChanges } from "../../brands/changes/_utils/submit-changes";
 import { type CompanyAuthor } from "../../companies/get-company-editor";
+import { PAGE_BREAK } from "../../library/sources/source-contract";
 import { openLessonsProposal, proposeToTeam } from "../proposals/propose";
 import { toBrief } from "../trainings/brief";
 import { hashText } from "../trainings/points/point-pages";
@@ -13,12 +14,12 @@ type Course = Awaited<ReturnType<CompanyWriter["addCourse"]>>;
 
 const TOOL = { clientId: "seed-claude", name: "Claude" };
 
-/** A file somebody sent, read already. Its lines are what courses teach. */
+/** A file somebody sent, read already. What its pages say is what courses teach. */
 async function addDocument(
   { organizationId }: CompanyWriter,
-  { lines, title }: { lines: readonly string[]; title: string },
+  { pages, title }: { pages: readonly string[]; title: string },
 ) {
-  const text = lines.join("\n");
+  const text = pages.join(PAGE_BREAK);
   const id = randomUUID();
 
   const document = await prisma.brandDocument.create({
@@ -40,7 +41,7 @@ async function addDocument(
               language: "en",
               mimeType: "application/pdf",
               organizationId,
-              structure: { images: 0, pages: 6, topic: "product" },
+              structure: { images: 0, pages: pages.length, topic: "product" },
               title,
               visibility: "private",
             },
@@ -70,7 +71,9 @@ const PACKING = [
 /** Written from the packing guide, with two of its rules in no lesson and a question only they can answer. */
 async function writeDraft(finch: CompanyWriter, course: Course): Promise<void> {
   const { documentId, sourceId } = await addDocument(finch, {
-    lines: PACKING.map(({ words }) => words),
+    pages: [...Map.groupBy(PACKING, ({ page }) => page).values()].map((rules) =>
+      rules.map(({ words }) => words).join("\n"),
+    ),
     title: "Packing guide.pdf",
   });
 
@@ -114,7 +117,7 @@ async function changeGuide(finch: CompanyWriter, course: Course): Promise<void> 
   const words = "Write back by 2 the same day.";
 
   const { documentId, sourceId } = await addDocument(finch, {
-    lines: [words, "The answer goes first, with a day in it."],
+    pages: ["The answer goes first, with a day in it.", words],
     title: "Answering customers 2027.pdf",
   });
 
@@ -273,7 +276,7 @@ export async function seedFinchCourses(
   await changeGuide(finch, answering);
 
   await addDocument(finch, {
-    lines: ["Grade 7 earns 91,400 a year."],
+    pages: ["Grade 7 earns 91,400 a year."],
     title: "Pay scales 2027.pdf",
   });
 

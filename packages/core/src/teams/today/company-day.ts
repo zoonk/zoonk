@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { everyCompanyDb, systemDb } from "../access/system-db";
+import { hasLateLanguage } from "../languages/language-on-its-way";
 import { oweMessages } from "../messages/owe-message";
 import { readToday } from "../people/_utils/read-today";
 import { comeBack } from "../people/away";
@@ -63,12 +64,16 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
   );
 }
 
-/** Everybody, in lots, when something here comes around again. Nobody when nothing does. */
-export async function listRenewalLots(organizationId: string): Promise<string[][]> {
+/**
+ * Everybody, in lots, when something here comes around again, or a language they waited for isn't there yet.
+ * Nobody when neither does.
+ */
+export async function listRenewalLots({ now, organizationId }: OneCompany): Promise<string[][]> {
   const db = systemDb(prisma, organizationId);
 
-  const [again, people] = await Promise.all([
+  const [again, isLate, people] = await Promise.all([
     db.teamsAssignment.count({ where: { everyMonths: { not: null }, stoppedAt: null } }),
+    hasLateLanguage(db, now),
     db.teamsPerson.findMany({
       orderBy: { id: "asc" },
       select: { id: true },
@@ -76,7 +81,7 @@ export async function listRenewalLots(organizationId: string): Promise<string[][
     }),
   ]);
 
-  if (again === 0) {
+  if (again === 0 && !isLate) {
     return [];
   }
 

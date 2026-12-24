@@ -56,25 +56,16 @@ export function MyToday({ company, companyName, month, open, today, ...rest }: P
 /** The same things for whoever runs it, after what waits for them to decide: rows, and nothing when there are none. */
 export function MyTodayAfterHome({
   company,
-  companyName,
-  isEmpty,
   month,
   open,
   today,
   ...rest
-}: Props & {
-  /** Nothing waits for them to decide either. */
-  isEmpty: boolean;
-}) {
+}: Omit<Props, "companyName">) {
   const t = useExtracted();
-  const nothing = useNothingWords(companyName);
-
-  const hasNone = open.length === 0 && !month && !hasRows(rest);
 
   return (
     <>
       {month && <MonthToday company={company} month={month} today={today} />}
-      {isEmpty && hasNone && <p className="text-title text-balance">{nothing}</p>}
       <MyRows
         company={company}
         items={open}

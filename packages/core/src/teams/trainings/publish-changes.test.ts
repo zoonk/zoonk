@@ -10,7 +10,10 @@ import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
+import { give } from "../giving/give";
+import { previewGiving } from "../giving/preview-giving";
 import { addLanguage, updateLanguage } from "../languages/add-language";
+import { hasLateLanguage } from "../languages/language-on-its-way";
 import {
   findUntold,
   finishLanguage,
@@ -289,6 +292,73 @@ describe("a course in one more language", () => {
     await expect(
       prisma.lesson.count({ where: { homeChapter: { homeCourseId: course.courseId } } }),
     ).resolves.toBe(2);
+  });
+
+  it("reaches whoever reads it once it's there, and nobody begins it in another one meanwhile", async () => {
+    const ready = await readyCourse();
+    const { trainingId, world } = ready;
+    const { nina, noah } = world.people;
+    mockTold("taught");
+
+    await Promise.all([
+      world.db.teamsEdition.updateMany({
+        data: { readyAt: new Date() },
+        where: { language: "en", trainingId },
+      }),
+      world.db.teamsPerson.updateMany({ data: { language: "pt" }, where: { id: nina.id } }),
+    ]);
+
+    const to = { kind: "some", personIds: [nina.id, noah.id] };
+    const what = { kind: "training", trainingId };
+
+    await expect(ask(world, previewGiving, { to, what })).resolves.toMatchObject({
+      data: {
+        languages: [
+          { language: "en", state: "ready" },
+          { language: "pt", state: "missing" },
+        ],
+        lessonsToWrite: 2,
+      },
+    });
+
+    // Leo leads them and doesn't write courses.
+    await expect(ask(world, previewGiving, { to, what }, "leo")).resolves.toMatchObject({
+      data: { lessonsToWrite: null },
+    });
+
+    const { course, writeAll } = await addPortuguese(ready);
+
+    await expect(ask(world, previewGiving, { to, what })).resolves.toMatchObject({
+      data: { languages: [{ state: "ready" }, { language: "pt", state: "onItsWay" }] },
+    });
+
+    await ask(world, give, { by: null, everyMonths: null, to, what, whoeverJoins: false });
+
+    const whoHasIt = async () => {
+      const works = await world.db.teamsWork.findMany({ where: { kind: "training", trainingId } });
+      return works.map(({ personId }) => personId);
+    };
+
+    await expect(whoHasIt()).resolves.toStrictEqual([noah.id]);
+
+    // Somebody waits a day at most, and then the main language is theirs.
+    const tomorrow = new Date(Date.now() + 25 * 60 * 60 * 1000);
+
+    await expect(hasLateLanguage(world.db, new Date())).resolves.toBe(false);
+    await expect(hasLateLanguage(world.db, tomorrow)).resolves.toBe(true);
+
+    await nameLanguage({ ...run, course });
+    await writeAll();
+    await finishLanguage({ course, untold: [] });
+    await finishLanguage({ course, untold: [] });
+
+    const given = await whoHasIt();
+
+    expect(given.toSorted()).toStrictEqual([nina.id, noah.id].toSorted());
+
+    await expect(
+      world.db.teamsMessage.count({ where: { kind: "given", personId: nina.id } }),
+    ).resolves.toBe(1);
   });
 
   it("waits for somebody who speaks it when a rule got lost on the way", async () => {

@@ -3,6 +3,7 @@ import { type TeamsWork, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
+import { findLanguagesOnTheirWay } from "../languages/language-on-its-way";
 import { pickWorkingHours } from "../messages/working-hours";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
@@ -11,6 +12,7 @@ import {
   type MovedWork,
   type PlannedAssignment,
   type PlannedPerson,
+  type WorkPlan,
   planWorks,
 } from "./_utils/plan-works";
 
@@ -115,6 +117,42 @@ async function mayGive(
   return there <= 1;
 }
 
+/**
+ * Without the courses still being written in the language somebody reads. They get theirs once it's there, instead
+ * of beginning it in another one.
+ */
+async function withoutWaiting(
+  db: SystemDb,
+  {
+    missing,
+    now,
+    people,
+  }: {
+    missing: WorkPlan["create"];
+    now: Date;
+    people: readonly { id: string; language: string | null }[];
+  },
+): Promise<WorkPlan["create"]> {
+  const languages = await findLanguagesOnTheirWay(db, {
+    now,
+    trainingIds: [
+      ...new Set(
+        missing.flatMap(({ kind, trainingId }) =>
+          kind === "training" && trainingId ? [trainingId] : [],
+        ),
+      ),
+    ],
+  });
+
+  const waited = new Set(languages.map(({ language, trainingId }) => `${trainingId}:${language}`));
+  const reads = new Map(people.map(({ id, language }) => [id, language]));
+
+  return missing.filter(
+    ({ kind, personId, trainingId }) =>
+      kind !== "training" || !waited.has(`${trainingId}:${reads.get(personId)}`),
+  );
+}
+
 async function moveWork(db: SystemDb, { id, ...data }: MovedWork): Promise<void> {
   await db.teamsWork.updateMany({ data, where: { doneOn: null, id } });
 }
@@ -144,8 +182,8 @@ export async function giveMissing(
 
   const db = systemDb(tx, organizationId);
 
-  const { closedAt, timeZone, workingHours } = await db.teamsCompany.findFirstOrThrow({
-    select: { closedAt: true, timeZone: true, workingHours: true },
+  const { closedAt, languages, timeZone, workingHours } = await db.teamsCompany.findFirstOrThrow({
+    select: { closedAt: true, languages: true, timeZone: true, workingHours: true },
   });
 
   const today = getDateInTimeZone({ date: now, timeZone });
@@ -208,7 +246,11 @@ export async function giveMissing(
 
   await Promise.all(plans.flatMap(({ move }) => move.map((work) => moveWork(db, work))));
 
-  const missing = plans.flatMap(({ create }) => create);
+  const missing = await withoutWaiting(db, {
+    missing: plans.flatMap(({ create }) => create),
+    now,
+    people: people.map(({ id, language }) => ({ id, language: language ?? languages[0] ?? null })),
+  });
 
   return missing.length > 0 && (await mayGive(tx, { closedAt, now, organizationId }))
     ? db.teamsWork.createManyAndReturn({ data: missing, skipDuplicates: true })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type PersonScores, findHardest, findSteps } from "./same-without-anyone";
+import { type PersonScores, findHardest, findSharedDay, findSteps } from "./same-without-anyone";
 
 const scores = (refunds: number, products: number, lifting?: number): PersonScores =>
   new Map([
@@ -19,6 +19,26 @@ const TEAM = [
 ];
 
 const without = (left: number) => TEAM.filter((_, index) => index !== left);
+
+const day = (date: number) => new Date(Date.UTC(2026, 3, date));
+
+const finishes = (...days: readonly [date: number, people: string][]) =>
+  days.flatMap(([date, people]) =>
+    people.split("").map((personId) => ({ day: day(date), personId })),
+  );
+
+describe("the days whose words a company may read", () => {
+  it("end where five people finished, and whoever comes after waits for four more", () => {
+    expect(findSharedDay(finishes([1, "abc"], [2, "d"]))).toBeNull();
+    expect(findSharedDay(finishes([1, "abc"], [2, "de"]))).toStrictEqual(day(2));
+    expect(findSharedDay(finishes([1, "abcde"], [3, "f"]))).toStrictEqual(day(1));
+    expect(findSharedDay(finishes([1, "abcde"], [3, "f"], [4, "ghij"]))).toStrictEqual(day(4));
+  });
+
+  it("count somebody who took it twice once", () => {
+    expect(findSharedDay(finishes([1, "abcd"], [2, "a"]))).toBeNull();
+  });
+});
 
 describe("what's hard for a team", () => {
   it("doesn't change whoever is taken out, and stops where one person decided the order", () => {

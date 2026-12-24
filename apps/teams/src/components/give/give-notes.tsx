@@ -1,9 +1,15 @@
 "use client";
 
+import { useCourseRefusals } from "@/components/courses/use-refusals";
+import { type WritingCost, useWritingPrice } from "@/components/courses/writing-price";
 import { useLanguageName } from "@/components/given/given-title";
+import { useChange } from "@/components/use-change";
+import { addLanguageAction } from "@/lib/actions/training-actions";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { Button } from "@zoonk/ui/components/button";
+import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { formatMoney } from "@zoonk/utils/math-answer";
 import {
   BanknoteIcon,
@@ -13,6 +19,7 @@ import {
   UserCheckIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type Thing } from "./giving";
 import { type Preview } from "./use-preview";
 
 const CENTS = 100;
@@ -60,11 +67,132 @@ function PracticeNote({ currency, people, practice }: Preview) {
   );
 }
 
-/** What it does, said before anybody presses. */
-export function GiveNotes({ hasDate, preview }: { hasDate: boolean; preview: Preview | null }) {
+type Asking = {
+  company: string;
+  /** What writing costs, for whoever may have it done. */
+  cost: WritingCost | null;
+  /** Reads again what giving it does, once a language is on its way. */
+  onAsked: () => Promise<void>;
+  thing: Thing;
+};
+
+/** Has it written in a language some of them read, at the price beside the button. They get it once it's there. */
+function WriteLanguage({
+  company,
+  cost,
+  language,
+  lessons,
+  onAsked,
+  trainingId,
+}: Omit<Asking, "cost" | "thing"> & {
+  cost: WritingCost;
+  language: SupportedLocale;
+  lessons: number;
+  trainingId: string;
+}) {
   const t = useExtracted();
   const nameOf = useLanguageName();
-  const missing = preview?.languages.filter(({ isReady }) => !isReady) ?? [];
+  const toPrice = useWritingPrice(cost);
+  const refusals = useCourseRefusals();
+  const { change, pending } = useChange();
+
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <Button
+        busy={pending}
+        onClick={() =>
+          change(
+            async () => {
+              const asked = await addLanguageAction(company, {
+                language,
+                requestId: crypto.randomUUID(),
+                trainingId,
+              });
+
+              await onAsked();
+              return asked;
+            },
+            { refusals },
+          )
+        }
+        size="sm"
+        variant="outline"
+      >
+        {t({
+          description:
+            "[button] Has a course written in a language some people read. {language} is that language.",
+          message: "Write it in {language}",
+          values: { language: nameOf(language) },
+        })}
+      </Button>
+      {toPrice(lessons)}
+    </span>
+  );
+}
+
+function MissingLanguage({
+  cost,
+  language: { language, people, state },
+  lessons,
+  thing,
+  ...asking
+}: Asking & { language: Preview["languages"][number]; lessons: number | null }) {
+  const t = useExtracted();
+  const nameOf = useLanguageName();
+  const name = nameOf(language);
+
+  if (state === "onItsWay") {
+    return (
+      <Note icon={LanguagesIcon}>
+        {t({
+          description:
+            "A course is being written in {language}, a language some people read. They get it then.",
+          message:
+            "Being written in {language}. {count, plural, one {# person gets} other {# people get}} it once it’s ready",
+          values: { count: people, language: name },
+        })}
+      </Note>
+    );
+  }
+
+  const canWrite =
+    cost?.kind === "company" &&
+    lessons !== null &&
+    thing.kind === "training" &&
+    isValidLocale(language);
+
+  return (
+    <Note icon={LanguagesIcon}>
+      <span className="flex flex-col items-start gap-2">
+        {t({
+          description:
+            "A course isn't written in a language some people read. {language} is that language.",
+          message:
+            "Not in {language} yet, which {count, plural, one {# person reads} other {# people read}}",
+          values: { count: people, language: name },
+        })}
+        {canWrite && (
+          <WriteLanguage
+            {...asking}
+            cost={cost}
+            language={language}
+            lessons={lessons}
+            trainingId={thing.trainingId}
+          />
+        )}
+      </span>
+    </Note>
+  );
+}
+
+/** What it does, said before anybody presses. */
+export function GiveNotes({
+  hasDate,
+  preview,
+  ...asking
+}: Asking & { hasDate: boolean; preview: Preview | null }) {
+  const t = useExtracted();
+  const missing = preview?.languages.filter(({ state }) => state !== "ready") ?? [];
 
   return (
     <ul className="text-muted-foreground flex flex-col gap-3 text-sm empty:hidden">
@@ -76,16 +204,13 @@ export function GiveNotes({ hasDate, preview }: { hasDate: boolean; preview: Pre
           })}
         </Note>
       )}
-      {missing.map(({ language, people }) => (
-        <Note icon={LanguagesIcon} key={language}>
-          {t({
-            description:
-              "A course isn't written in a language some people read. {language} is that language.",
-            message:
-              "Not in {language} yet, which {count, plural, one {# person reads} other {# people read}}",
-            values: { count: people, language: nameOf(language) },
-          })}
-        </Note>
+      {missing.map((language) => (
+        <MissingLanguage
+          key={language.language}
+          {...asking}
+          language={language}
+          lessons={preview?.lessonsToWrite ?? null}
+        />
       ))}
       {preview && preview.whoHaveIt > 0 && (
         <Note icon={UserCheckIcon}>
