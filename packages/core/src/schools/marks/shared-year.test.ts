@@ -3,23 +3,33 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { signInWithSchoolSession } from "../_test-utils/sign-in";
 import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
+import { askByLink } from "../access/run-by-link";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
+import { runSchoolWork } from "../messages/_test-utils/run-school-work";
+import { seeMessage } from "../messages/see-message";
+import { readDeliveryLink } from "../sessions/delivery-link";
 import { readYear } from "../years/saved-year";
 import { changeClosedMark, shareTerm } from "./close-term";
 import { decideYear } from "./council";
-import { closeClassYear } from "./papers";
+import { closeClassYear, seePapers } from "./papers";
 import { saveComment } from "./reports";
 import { saveMarks } from "./save-marks";
 import { shareYear, takeBackYear } from "./share-year";
 import { seeSharedMarks } from "./shared-marks";
 
+const channels = vi.hoisted(() => ({ open: new Map() }));
+
+vi.mock("../messages/channels/open-channels", () => ({ openChannels: () => channels.open }));
+
 const QUENTIN = ["Quentin", "Shaw"] as const;
 const MOTHER = ["Maya", "Shaw"] as const;
+const FATHER = ["Frank", "Shaw"] as const;
 const A_DAY_MS = 24 * 60 * 60_000;
 /** Four terms close one after another, and then the year. */
 const A_WHOLE_YEAR_MS = 60_000;
 
-const NOTHING = { outcome: null, year: null };
+const NOTHING = { isForTeacher: false, outcome: null, year: null };
 
 function passTime(ms: number): void {
   vi.setSystemTime(new Date(Date.now() + ms));
@@ -31,18 +41,40 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
   let classSubjectId: string;
   let recoveryId: string;
   let termKeys: string[];
+  let mail: FakeChannel;
 
   // Quentin averages 5 where 6 passes, so there's a second exam and then the teachers' council.
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
+    mail = makeFakeChannel("email");
+    channels.open = new Map([["email", mail.channel]]);
 
     school = await makeOneSchool({
       classes: [{ grade: "6", name: "6A", students: [QUENTIN], subjects: ["math"] }],
-      families: [{ children: [{ maySee: true, name: QUENTIN }], name: MOTHER, relation: "mother" }],
+      families: [
+        {
+          children: [{ maySee: true, name: QUENTIN }],
+          email: "mother@example.com",
+          name: MOTHER,
+          relation: "mother",
+        },
+        {
+          // He hears about absences, and may not see how his child is doing.
+          children: [{ maySee: false, name: QUENTIN }],
+          email: "father@example.com",
+          name: FATHER,
+          relation: "father",
+        },
+      ],
       place: "BR",
       // Students sign in only where two people are named to answer them.
       staff: [{ name: ["Carl", "Yoon"], role: "counselor" }],
       year: 2026,
+    });
+
+    await school.within(async (db) => {
+      await db.contact.updateMany({ data: { language: "en" } });
+      await db.guardian.updateMany({ data: { getsMessages: true } });
     });
 
     classId = school.classId("6A");
@@ -100,12 +132,23 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
       expect(marks.terms).toHaveLength(termKeys.length);
 
       const [student] = marks.paper.students;
-      return { outcome: student?.outcome, year: student?.subjects[0]?.year };
+
+      return {
+        isForTeacher: marks.isYearForTeacher,
+        outcome: student?.outcome,
+        year: student?.subjects[0]?.year,
+      };
     };
 
     const seen = { family: await readAs("family"), student: await readAs("student") };
     await school.signIn();
     return seen;
+  };
+
+  /** What families were told of the year by now. */
+  const readTitles = async () => {
+    await runSchoolWork(school.schoolId);
+    return mail.sent.flatMap(({ title }) => (title.includes("year") ? [title] : []));
   };
 
   const takeSecondExam = (value: number) =>
@@ -165,7 +208,7 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     await expect(read()).resolves.toStrictEqual(nobody);
 
-    const ended = { outcome: "passedByCouncil", year: 5.5 };
+    const ended = { isForTeacher: false, outcome: "passedByCouncil", year: 5.5 };
     vi.setSystemTime(new Date(studentSeesAt));
 
     await expect(read()).resolves.toStrictEqual({ family: NOTHING, student: ended });
@@ -216,9 +259,10 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     passTime(A_DAY_MS);
 
+    // An eleven-year-old reads that their teacher will talk to them, and the family what happened.
     await expect(read()).resolves.toMatchObject({
       family: { outcome: "failed" },
-      student: { outcome: "failed" },
+      student: { isForTeacher: true, outcome: null, year: null },
     });
 
     // The second exam had been added up wrong: he passes by the rules, and nobody's word is needed.
@@ -243,6 +287,93 @@ describe("how a year ended", { timeout: A_WHOLE_YEAR_MS }, () => {
     const { student } = await read();
 
     expect(student.outcome).toBe("passed");
+  });
+
+  it("tells the family it's there, and again once it's put right, and never what it says", async () => {
+    const readToTalkTo = async () => {
+      const { year } = await ready(askSchool(seePapers, { classId }));
+      return year.toTalkTo;
+    };
+
+    await ready(takeSecondExam(5.5));
+    await ready(decide("failed"));
+    await ready(changeSchool(closeClassYear, { classId }));
+
+    await expect(readToTalkTo()).resolves.toStrictEqual([school.enrollmentId(QUENTIN)]);
+
+    await ready(changeSchool(shareYear, { classId }));
+    await ready(changeSchool(takeBackYear, { classId }));
+    passTime(A_DAY_MS);
+
+    await expect(readTitles()).resolves.toStrictEqual([]);
+
+    await school.signIn();
+    const { familySeesAt, studentSeesAt } = await ready(changeSchool(shareYear, { classId }));
+    vi.setSystemTime(new Date(studentSeesAt));
+
+    await expect(readTitles()).resolves.toStrictEqual([]);
+
+    vi.setSystemTime(new Date(familySeesAt));
+    const first = "Quentin’s result for the year is here";
+
+    await expect(readTitles()).resolves.toStrictEqual([first]);
+    await expect(readTitles()).resolves.toStrictEqual([first]);
+
+    const told = mail.sent.find(({ title }) => title === first);
+
+    expect(told).toMatchObject({ choices: [], words: "" });
+
+    const link = told?.url.slice(told.url.indexOf("#") + 1) ?? "";
+    const deliveryId = readDeliveryLink(link, new Date())?.deliveryId ?? "";
+    const open = () => askByLink(link, seeMessage, { deliveryId });
+
+    await expect(open()).resolves.toMatchObject({ data: { kind: "year", lines: [], words: "" } });
+
+    await school.signInAgain();
+
+    await expect(readToTalkTo()).resolves.toStrictEqual([]);
+
+    await ready(decide("passed", { isShared: true }));
+
+    await expect(readTitles()).resolves.toStrictEqual([first]);
+
+    passTime(A_DAY_MS);
+    const both = [first, "Quentin’s result for the year was corrected"];
+
+    await expect(readTitles()).resolves.toStrictEqual(both);
+
+    expect(mail.to("father@example.com")).toStrictEqual([]);
+
+    // Put right once more, and by its hour she may no longer see him.
+    await school.signInAgain();
+    await ready(decide("failed", { isShared: true }));
+    await school.within((db) => db.guardian.updateMany({ data: { maySee: false } }));
+    passTime(A_DAY_MS);
+
+    await expect(readTitles()).resolves.toStrictEqual(both);
+    await expect(open()).resolves.toMatchObject({ status: "notFound" });
+  });
+
+  it("tells them once the page has it, when a term is shared after the year", async () => {
+    const last = { classSubjectId, termKey: termKeys.at(-1) ?? "" };
+
+    await school.within((db) =>
+      db.termResult.updateMany({ data: { familySeesAt: null, studentSeesAt: null }, where: last }),
+    );
+
+    await ready(takeSecondExam(8));
+    await ready(changeSchool(closeClassYear, { classId }));
+    await ready(changeSchool(shareYear, { classId }));
+    passTime(A_DAY_MS);
+
+    await expect(readTitles()).resolves.toStrictEqual([]);
+
+    await school.signIn();
+    await ready(changeSchool(shareTerm, last));
+    // Past the night, when nothing goes to a phone.
+    passTime(1.5 * A_DAY_MS);
+
+    await expect(readTitles()).resolves.toStrictEqual(["Quentin’s result for the year is here"]);
   });
 
   it("asks for the same to change a comment that was shared", async () => {

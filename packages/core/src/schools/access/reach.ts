@@ -1,5 +1,6 @@
 import "server-only";
 import { DbNull } from "@zoonk/db";
+import { MARKS_KINDS } from "../messages/message-asks";
 import { ASKED, WROTE } from "../safety/ask-reasons";
 import { type SchoolArea } from "./areas";
 import { type Grant } from "./grants";
@@ -131,9 +132,12 @@ function ownClassIds({ own }: Scope): string[] {
   return own.map(({ classId }) => classId);
 }
 
-/** Everything but a report. Most messages ask nothing, and a missing kind isn't unequal to one in SQL. */
+/** Everything but how a child is doing. Most messages ask nothing, and a missing kind isn't unequal to one in SQL. */
 const WITHOUT_MARKS = {
-  OR: [{ asks: { equals: DbNull } }, { NOT: { asks: { equals: "report", path: ["kind"] } } }],
+  OR: [
+    { asks: { equals: DbNull } },
+    { NOT: MARKS_KINDS.map((kind) => ({ asks: { equals: kind, path: ["kind"] } })) },
+  ],
 };
 
 /**

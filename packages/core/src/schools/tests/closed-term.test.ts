@@ -186,8 +186,10 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     await expect(termOf(ANA)).resolves.toBe(67);
     await expect(outcomeOf(ANA)).resolves.toBe("failed");
 
+    // At her age somebody tells her first.
     await expect(seeOwn(ANA)).resolves.toMatchObject({
-      paper: { students: [{ outcome: "failed" }] },
+      isYearForTeacher: true,
+      paper: { students: [{ outcome: null }] },
     });
 
     const fix = { assignmentId, questionId: await findMissed(assignmentId), right: null };
@@ -223,6 +225,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     vi.setSystemTime(new Date(new Date(familySeesAt).getTime() + 24 * 60 * 60_000));
 
     await expect(seeOwn(ANA)).resolves.toMatchObject({
+      isYearForTeacher: false,
       paper: { students: [{ outcome: "passed" }] },
     });
 

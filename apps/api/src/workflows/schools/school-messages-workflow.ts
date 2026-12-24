@@ -12,6 +12,7 @@ import {
   tellNewContactStep,
   tellSchoolAbsenceStep,
   tellSchoolReportStep,
+  tellSchoolYearStep,
   translateSchoolMessageStep,
 } from "./steps/school-message-steps";
 
@@ -122,6 +123,13 @@ export async function schoolMessagesWorkflow({ at }: { at?: string } = {}): Prom
   await settle(
     "tellSchoolReport",
     reports.map((report) => tellSchoolReportStep(report)),
+  );
+
+  const years = await takeDueMessagesStep("years");
+
+  await settle(
+    "tellSchoolYear",
+    years.map((year) => tellSchoolYearStep(year)),
   );
 
   const messages = await takeDueMessagesStep("messages");

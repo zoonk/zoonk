@@ -2,6 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { oweYearWords } from "../families/tell-year";
 import { toJson } from "../work/to-json";
 import { judgeYear, readYearAttendance, toClosedYear } from "./judge-year";
 import { planSharing } from "./plan-sharing";
@@ -28,19 +29,26 @@ export async function shareYearAgain({
     },
   });
 
+  const sharing = planSharing({ now, school });
+
   for (const { firstSeenAt, id, studentSeesAt } of shared) {
     const wasSeen = studentSeesAt && studentSeesAt <= now;
 
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
     await db.termResult.update({
       data: {
-        ...planSharing({ now, school }),
+        ...sharing,
         // What somebody read once can't be taken back while it waits for its new hour.
         firstSeenAt: firstSeenAt ?? (wasSeen ? studentSeesAt : null),
       },
       where: { id },
     });
   }
+
+  await oweYearWords(db, {
+    dueAt: sharing.familySeesAt,
+    enrollmentIds: shared.map(({ enrollmentId }) => enrollmentId),
+  });
 }
 
 /**
