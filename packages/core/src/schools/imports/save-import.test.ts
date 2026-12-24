@@ -10,6 +10,8 @@ import { unseal } from "../access/seal";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { changePerson } from "../people/change-person";
+import { seeContacts } from "../people/family";
+import { seePerson } from "../people/see-person";
 import { findPlace } from "../places/find-place";
 import { openSchool } from "../schools/open-school";
 import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
@@ -616,6 +618,34 @@ describe("a child another list names", () => {
       "Ana Garcia 6A 1",
       "Jill 6A 2",
     ]);
+  });
+});
+
+describe("the language a family is written to in", () => {
+  it("is the one the list says when we know it, and the school's own when we don't", async () => {
+    const schoolId = await openWith(
+      [
+        "Student Name,Home Language,Homeroom,Mother,Mother phone",
+        "Eve Moss,Português,6A,Rosa Moss,(503) 555-0123",
+        "Sarah Fox,Spanish and English,6A,Lena Fox,(503) 555-0147",
+      ].join("\n"),
+    );
+
+    const { people } = await readSchool(schoolId);
+
+    const see = async (givenName: string) => {
+      const personId = people.find((person) => person.givenName === givenName)?.id ?? "";
+      const person = await askSchool(seePerson, { personId });
+      const contacts = await askSchool(seeContacts, { personId });
+
+      return [
+        person.status === "ready" && person.data.languages,
+        contacts.status === "ready" && contacts.data.adults[0]?.contacts[0]?.language,
+      ];
+    };
+
+    await expect(see("Eve")).resolves.toStrictEqual([["Português"], "pt"]);
+    await expect(see("Sarah")).resolves.toStrictEqual([["Spanish and English"], "en"]);
   });
 });
 

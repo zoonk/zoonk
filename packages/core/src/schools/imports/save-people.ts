@@ -5,6 +5,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type SchoolsDb } from "../access/in-schools";
 import { toNameFields, toNumberFields } from "../people/person-fields";
+import { findLanguage } from "../people/read-language";
 import { type Filled } from "./import-content";
 import { type ListAdult, type ListStaff, type ListStudent } from "./list-contract";
 import { namePractice } from "./practice-names";
@@ -162,21 +163,27 @@ export async function savePeople({
 export async function saveContacts({
   adults,
   ids,
-  saving: { db, keepsRecords, list, place },
+  saving: { db, keepsRecords, list },
 }: {
   adults: ListAdult[];
   ids: Ids;
   saving: Saving;
 }): Promise<string[]> {
-  const [language] = place.languages;
+  // What a child speaks at home is what their family reads, when nobody said it of each adult.
+  const homeLanguages = new Map(
+    list.students.flatMap(({ adults: own, languages }) =>
+      own.map(({ adultId }) => [adultId, languages] as const),
+    ),
+  );
+
   const people = keepsRecords ? [...list.staff, ...adults, ...list.students] : list.staff;
 
-  const rows = people.flatMap(({ contacts, id }) =>
+  const rows = people.flatMap(({ contacts, id, languages }) =>
     contacts.map(({ address, channel }) => ({
       address,
       channel,
       id: randomUUIDv7(),
-      language,
+      language: findLanguage([...languages, ...(homeLanguages.get(id) ?? [])]),
       personId: ids.get(id) ?? id,
     })),
   );

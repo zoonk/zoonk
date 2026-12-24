@@ -6,6 +6,8 @@ import { numbersSchema, toNameFields, toNumberFields } from "./person-fields";
 
 const MAX_NAME = 120;
 const MAX_LANGUAGES = 5;
+/** A list says it in its own words, and so does whoever opens the form to change something else. */
+const MAX_LANGUAGE = 80;
 const name = z.string().trim().min(1).max(MAX_NAME);
 
 const factsSchema = z.strictObject({
@@ -13,7 +15,7 @@ const factsSchema = z.strictObject({
   calledName: name.nullable().default(null),
   familyName: name.nullable().default(null),
   givenName: name,
-  languages: z.array(z.string().min(2).max(10)).max(MAX_LANGUAGES).default([]),
+  languages: z.array(z.string().trim().min(1).max(MAX_LANGUAGE)).max(MAX_LANGUAGES).default([]),
   numbers: numbersSchema.default([]),
 });
 
