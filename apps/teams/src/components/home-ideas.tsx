@@ -183,7 +183,7 @@ export function FileIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "The course, with what the file says and the course leaves out.",
+              message: "A course, with two things from the file that aren’t in it.",
             })}
             at={[280, 200, 330, 4]}
             cut={640}
