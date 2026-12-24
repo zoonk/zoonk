@@ -44,10 +44,13 @@ function showAskedColumn(scroller: Element | null) {
   }
 }
 
-/** A turn opens at its top, and what a press lit stays in sight. */
+/**
+ * A turn opens at its top, and what a press lit stays in sight. With no sentence to read first, what
+ * it asks about is in sight from the start.
+ */
 export function useSceneInView({ presses, turn }: GuidePlay) {
-  const pressCount = presses.length;
   const shown = useRef("");
+  const lit = presses.length > 0 || turn.tell === null ? `${turn.id}:${presses.length}` : null;
 
   useLayoutEffect(() => {
     if (shown.current !== turn.id) {
@@ -59,6 +62,6 @@ export function useSceneInView({ presses, turn }: GuidePlay) {
 
   useEffect(() => {
     const scroller = lessonScroller();
-    return pressCount > 0 && scroller ? keepLitInView(scroller) : undefined;
-  }, [pressCount]);
+    return lit !== null && scroller ? keepLitInView(scroller) : undefined;
+  }, [lit]);
 }
