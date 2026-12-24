@@ -24,31 +24,31 @@ export async function ClassPage({
 
   return (
     <PlaceChildPage
-      actions={
-        may.seeAttendance && (
-          <LearnLink
-            className={buttonVariants({ size: "bar", variant: "outline" })}
-            href={getAttendancePath(id)}
-          >
-            <ClipboardCheckIcon aria-hidden="true" data-icon="inline-start" />
-            {t("Attendance")}
-          </LearnLink>
-        )
-      }
       back={{ href: "/today", label: t("Today") }}
       readout={
-        may.giveWork && (
-          <LearnLink
-            className={buttonVariants({ size: "lg", variant: "outline" })}
-            href={getGivePath({ classId: id, subjectId })}
-          >
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            {t({
-              description: "[button] A teacher gives a class something to do.",
-              message: "Give work",
-            })}
-          </LearnLink>
-        )
+        <div className="flex shrink-0 gap-2">
+          {may.seeAttendance && (
+            <LearnLink
+              className={buttonVariants({ size: "lg", variant: "outline" })}
+              href={getAttendancePath(id)}
+            >
+              <ClipboardCheckIcon aria-hidden="true" />
+              <span className="max-sm:sr-only">{t("Attendance")}</span>
+            </LearnLink>
+          )}
+          {may.giveWork && (
+            <LearnLink
+              className={buttonVariants({ size: "lg", variant: "outline" })}
+              href={getGivePath({ classId: id, subjectId })}
+            >
+              <PlusIcon aria-hidden="true" data-icon="inline-start" />
+              {t({
+                description: "[button] A teacher gives a class something to do.",
+                message: "Give work",
+              })}
+            </LearnLink>
+          )}
+        </div>
       }
       title={name}
     >

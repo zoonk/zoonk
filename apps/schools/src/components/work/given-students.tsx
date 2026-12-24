@@ -1,5 +1,6 @@
 "use client";
 
+import { getCheckPath, getStudentPath } from "@/lib/school-paths";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import {
   ListGroup,
@@ -83,33 +84,56 @@ function StateMark({ state, wasAway }: Pick<Student, "state" | "wasAway">) {
   }
 }
 
+/** Handed in whole, so there's one thing of theirs to open. */
+function isHandIn({ kind }: Pick<NamedAssignment, "kind">): boolean {
+  return kind === "file" || kind === "writing";
+}
+
+/** Opens what they did: their paper, their answers to read, or their own page. */
+function getHref({ given, student }: { given: NamedAssignment; student: Student }) {
+  const { personId, state } = student;
+  const hasPaper = state === "toCheck" || (state === "done" && isHandIn(given));
+  return given.mayCheck && hasPaper ? getCheckPath(given.id, personId) : getStudentPath(personId);
+}
+
+function StudentRow({ given, student }: { given: NamedAssignment; student: Student }) {
+  const { enrollmentId, name, right, state, wasAway, wrong } = student;
+
+  const content = (
+    <>
+      <ListRowContent className="min-h-13">
+        <ListRowTitle>{name.full}</ListRowTitle>
+      </ListRowContent>
+      <ListRowTrailing className="font-sans">
+        <Tally right={right} wrong={wrong} />
+        <StateMark state={state} wasAway={wasAway} />
+      </ListRowTrailing>
+    </>
+  );
+
+  const hasNothingIn = state === "notYet" || state === "started" || state === "again";
+
+  return given.mayHandInFor && hasNothingIn ? (
+    <HandInForStudent assignmentId={given.id} enrollmentId={enrollmentId} name={name.full}>
+      {content}
+    </HandInForStudent>
+  ) : (
+    <ListRowLink className="min-w-0 flex-1" href={getHref({ given, student })}>
+      {content}
+    </ListRowLink>
+  );
+}
+
 /** Everyone it's for, in the class's own order. Who hasn't done it is only the row with nothing in it. */
-export function GivenStudents({
-  given: { id, mayHandInFor, students },
-  hrefOf,
-}: {
-  given: NamedAssignment;
-  hrefOf: (personId: string) => string;
-}) {
+export function GivenStudents({ given }: { given: NamedAssignment }) {
   const t = useExtracted();
 
   return (
     <ListGroup aria-label={t("Students")}>
-      {students.map(({ enrollmentId, name, personId, right, state, wasAway, wrong }) => (
-        <div className="flex items-center gap-3" key={enrollmentId}>
-          <Face initials={name.initials} />
-          <ListRowLink className="min-w-0 flex-1" href={hrefOf(personId)}>
-            <ListRowContent className="min-h-13">
-              <ListRowTitle>{name.full}</ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing className="font-sans">
-              <Tally right={right} wrong={wrong} />
-              <StateMark state={state} wasAway={wasAway} />
-            </ListRowTrailing>
-          </ListRowLink>
-          {mayHandInFor && (state === "notYet" || state === "started" || state === "again") && (
-            <HandInForStudent assignmentId={id} enrollmentId={enrollmentId} name={name.full} />
-          )}
+      {given.students.map((student) => (
+        <div className="flex items-center gap-3" key={student.enrollmentId}>
+          <Face initials={student.name.initials} />
+          <StudentRow given={given} student={student} />
         </div>
       ))}
     </ListGroup>

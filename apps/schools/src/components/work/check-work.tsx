@@ -194,12 +194,14 @@ export function CheckWork({
         </BottomBar>
       }
       readout={
-        <span className="text-muted-foreground font-mono text-sm tabular-nums">
-          <span aria-hidden="true">{`${index + 1}/${total}`}</span>
-          <span className="sr-only">
-            {t("{current, number} of {total, number}", { current: index + 1, total })}
+        total > 1 && (
+          <span className="text-muted-foreground font-mono text-sm tabular-nums">
+            <span aria-hidden="true">{`${index + 1}/${total}`}</span>
+            <span className="sr-only">
+              {t("{current, number} of {total, number}", { current: index + 1, total })}
+            </span>
           </span>
-        </span>
+        )
       }
       title={item.name.full}
     >

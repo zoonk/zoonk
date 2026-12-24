@@ -28,6 +28,8 @@ export type SeededAdult = {
   name: SeededName;
   place?: RolePlace;
   role?: ReadyRole;
+  /** Where students find them. */
+  room?: string;
 };
 
 export type SeededFamily = SeededAdult & {
@@ -106,7 +108,15 @@ function toRole(key: string, { endedAt, name, place, role }: SeededAdult) {
 
 async function writeSchoolRow(school: SeededSchool): Promise<string> {
   const id = seededId(school.key, "school");
-  const helpers = school.staff.filter(({ role }) => role === "principal" || role === "counselor");
+
+  // Whoever students talk to first, then who stands in.
+  const helpers = (["counselor", "principal"] as const).flatMap((kind) =>
+    school.staff.filter(({ role }) => role === kind),
+  );
+
+  const helperPlaces = helpers.flatMap(({ name, room }) =>
+    room ? [[seededPersonId(school.key, name), room] as const] : [],
+  );
 
   await prisma.organization.createMany({
     data: { id, kind: "school", name: school.name, slug: `school-${id}` },
@@ -123,6 +133,7 @@ async function writeSchoolRow(school: SeededSchool): Promise<string> {
       parentId: school.parentKey && seededId(school.parentKey, "school"),
       place: school.place,
       settings: {
+        helperPlaces: Object.fromEntries(helperPlaces),
         helpers: helpers.map(({ name }) => seededPersonId(school.key, name)),
         place: school.rules,
       },

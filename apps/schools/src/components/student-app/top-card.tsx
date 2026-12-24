@@ -6,6 +6,9 @@ import { type DayItem } from "@zoonk/core/schools/student/plan-day";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { SubjectLabel } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CardFrame } from "../today/card-frame";
 import { useOpenItem } from "./use-open-item";
@@ -25,7 +28,9 @@ function Card({
     <CardFrame>
       <div className="flex min-w-0 flex-col gap-3">
         {children}
-        <h2 className="text-readout wrap-anywhere">{title}</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-balance wrap-anywhere">
+          {title}
+        </h2>
         {detail && <span className="text-muted-foreground font-mono text-xs">{detail}</span>}
       </div>
       {action}
@@ -67,15 +72,36 @@ export function TopCard({ item, languages }: { item: DayItem; languages: string[
 }
 
 /** For whoever was away: one door to all of it, in the order the class did it. */
-export function CatchUpCard({ days }: { days: string }) {
+export function CatchUpCard({
+  days,
+  isFirst,
+}: {
+  days: string;
+  /** Nothing the class has open right now comes before it. */
+  isFirst: boolean;
+}) {
   const t = useExtracted();
+
+  const start = t({
+    description: "[button] Begins a lesson, a practice or a task.",
+    message: "Start",
+  });
 
   return (
     <Card
       action={
-        <EnterLink className="shrink-0" href="/catch-up" size="lg">
-          {t({ description: "[button] Begins a lesson, a practice or a task.", message: "Start" })}
-        </EnterLink>
+        isFirst ? (
+          <EnterLink className="shrink-0" href="/catch-up" size="lg">
+            {start}
+          </EnterLink>
+        ) : (
+          <LearnLink
+            className={cn(buttonVariants({ size: "lg", variant: "outline" }), "shrink-0")}
+            href="/catch-up"
+          >
+            {start}
+          </LearnLink>
+        )
       }
       detail={days}
       title={t("While you were away")}

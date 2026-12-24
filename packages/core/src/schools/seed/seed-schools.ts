@@ -105,7 +105,7 @@ const RIVERBEND: SeededSchool = {
     { email: at("dana"), name: ["Dana", "Cole"], role: "principal" },
     { email: at("cora"), name: ["Cora", "Bell"], role: "coordinator" },
     { email: at("rita"), name: ["Rita", "Alvarez"], role: "office" },
-    { email: at("nadia"), name: ["Nadia", "Yoon"], role: "counselor" },
+    { email: at("nadia"), name: ["Nadia", "Yoon"], role: "counselor", room: "Room 12" },
     { email: at("fay"), name: ["Fay", "Ortiz"], role: "finance" },
     { email: at("grace"), name: ["Grace", "Lin"], place: { inClass: "6A" }, role: "teacher" },
     {

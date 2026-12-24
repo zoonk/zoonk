@@ -35,7 +35,9 @@ async function OwnPractice({ params }: Props) {
 export default function PracticePage(props: Props) {
   return (
     <Suspense fallback={<LessonPlayerSkeleton />}>
-      <OwnPractice {...props} />
+      <main className="bg-background flex min-h-dvh flex-col">
+        <OwnPractice {...props} />
+      </main>
     </Suspense>
   );
 }

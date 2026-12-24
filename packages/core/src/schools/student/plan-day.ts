@@ -40,6 +40,8 @@ export type StudentDay = {
   /** What the class did on the days they weren't here, in order. Null when nothing is left of it. */
   catchUp: { day: string; items: DayItem[] }[] | null;
   due: DayItem[];
+  /** A teacher has the class open on `top` right now, so it comes before anything they missed. */
+  isInClass: boolean;
   /** The next lesson of each subject, when there's nothing else to do. */
   next: DayItem[];
   replies: DayItem[];
@@ -255,7 +257,15 @@ function findTop({ mine, open }: { mine: MyWork; open: readonly Given[] }): Give
   );
 }
 
-const NOTHING: StudentDay = { catchUp: null, due: [], next: [], replies: [], tests: [], top: null };
+const NOTHING: StudentDay = {
+  catchUp: null,
+  due: [],
+  isInClass: false,
+  next: [],
+  replies: [],
+  tests: [],
+  top: null,
+};
 
 /** A student's day, from what they were given and where the class is. */
 export function planDay({ library, mine }: { library: Library; mine: MyWork }): StudentDay {
@@ -307,6 +317,7 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
   return {
     catchUp: missed.length > 0 ? missed : null,
     due: show(rest),
+    isInClass: mine.subjects.some(({ id, isOpen }) => isOpen && id === top?.classSubjectId),
     next,
     replies: show(
       mine.work.filter(

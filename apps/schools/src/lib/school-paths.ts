@@ -93,9 +93,9 @@ export function getGivenPath(assignmentId: string) {
   return `/given/${assignmentId}` as const;
 }
 
-/** What only a teacher can read of it, one at a time. */
-export function getCheckPath(assignmentId: string) {
-  return `/given/${assignmentId}/check` as const;
+/** What only a teacher can read of it, one at a time, or what one student handed in. */
+export function getCheckPath(assignmentId: string, personId?: string) {
+  return `/given/${assignmentId}/check${personId ? (`?for=${personId}` as const) : ""}` as const;
 }
 
 /** A student's own page of something they hand in, or that their teacher wrote back about. */

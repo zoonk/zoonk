@@ -159,7 +159,7 @@ export async function seedClassWork({
   const questions = copied.map(({ question }) => question);
   const classId = seededClassId(key, className);
   const { grade = "", students = [] } = classes.find(({ name }) => name === className) ?? {};
-  const here = students.filter((name) => name !== away);
+  const here = students.filter((name) => name.join(" ") !== away.join(" "));
   const id = (work: string) => seededId(key, "assignment", className, work);
   const subject = (name: string) => seededSubjectId(key, { name: className, subject: name });
 

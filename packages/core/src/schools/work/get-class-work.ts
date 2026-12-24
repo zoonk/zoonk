@@ -58,8 +58,9 @@ export type NamedAssignment = Extract<
   { status: "ready" }
 >["data"];
 
-export async function getToCheck({ assignmentId }: { assignmentId: string }) {
+/** `personId` for one student's alone. */
+export async function getToCheck(given: { assignmentId: string; personId?: string }) {
   "use cache: private";
 
-  return askSchool(seeToCheck, { assignmentId });
+  return askSchool(seeToCheck, given);
 }

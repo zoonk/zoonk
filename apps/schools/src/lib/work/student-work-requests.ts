@@ -33,8 +33,9 @@ type Changes = {
 export function changeOwnWork<Name extends keyof Changes>(
   name: Name,
   body: z.input<Changes[Name]["input"]>,
+  { keepalive }: { keepalive?: boolean } = {},
 ): Promise<SchoolAnswer<z.output<Changes[Name]["output"]>> | null> {
-  return noteAppWrite(postToApp({ body, path: `/api/student-work/${name}` }));
+  return noteAppWrite(postToApp({ body, keepalive, path: `/api/student-work/${name}` }));
 }
 
 type Stored =

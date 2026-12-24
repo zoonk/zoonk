@@ -16,13 +16,22 @@ export function Face({ className, initials }: { className?: string; initials: st
   );
 }
 
-/** Several students at once, each over the last. */
+const MOST_FACES = 5;
+
+/** Several students at once, each over the last. Past a handful, the rest are a number. */
 export function FaceStack({ people }: { people: readonly { initials: string; key: string }[] }) {
+  const rest = people.length - MOST_FACES;
+
   return (
-    <span aria-hidden="true" className="flex flex-wrap gap-y-1 ps-2">
-      {people.map(({ initials, key }) => (
+    <span aria-hidden="true" className="flex shrink-0 ps-2">
+      {people.slice(0, MOST_FACES).map(({ initials, key }) => (
         <Face className="ring-background -ms-2 size-9 ring-2" initials={initials} key={key} />
       ))}
+      {rest > 0 && (
+        <span className="text-muted-foreground flex items-center ps-1.5 font-mono text-xs">
+          {`+${rest}`}
+        </span>
+      )}
     </span>
   );
 }

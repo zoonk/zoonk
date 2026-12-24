@@ -5,6 +5,7 @@ import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
+import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { readSubjectGrades } from "../work/class-course";
 import { toSchoolDay } from "../work/given-rows";
@@ -144,23 +145,25 @@ export const listMyWork = defineSchoolList({
       isYearOpen: main.schoolClass.year.state === "open",
       languages: rules.languages,
       now: now.toISOString(),
-      subjects: subjects.map(({ classId, grades: follows, id, mayGoAhead, subjectKey }) => {
-        const gradeKey = gradeOf.get(classId) ?? "";
-        const own = sessions.filter(({ classSubjectId }) => classSubjectId === id);
+      subjects: orderSubjects(subjects, rules).map(
+        ({ classId, grades: follows, id, mayGoAhead, subjectKey }) => {
+          const gradeKey = gradeOf.get(classId) ?? "";
+          const own = sessions.filter(({ classSubjectId }) => classSubjectId === id);
 
-        return {
-          age: grades.find(({ key }) => key === gradeKey)?.age ?? null,
-          courseId: readSubjectGrades(follows).get(gradeKey) ?? null,
-          id,
-          isOpen: own.some(({ openUntil }) => openUntil !== null && openUntil > now),
-          key: subjectKey,
-          mayGoAhead,
-          name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
-          taught: own.flatMap(({ day, state, taughtItemIds }) =>
-            state === "taught" ? [{ day: toDay(day), itemIds: taughtItemIds }] : [],
-          ),
-        };
-      }),
+          return {
+            age: grades.find(({ key }) => key === gradeKey)?.age ?? null,
+            courseId: readSubjectGrades(follows).get(gradeKey) ?? null,
+            id,
+            isOpen: own.some(({ openUntil }) => openUntil !== null && openUntil > now),
+            key: subjectKey,
+            mayGoAhead,
+            name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
+            taught: own.flatMap(({ day, state, taughtItemIds }) =>
+              state === "taught" ? [{ day: toDay(day), itemIds: taughtItemIds }] : [],
+            ),
+          };
+        },
+      ),
       today: toDay(today),
       work: assignments.map((row) => {
         const tries = triesOf.get(row.id) ?? [];
