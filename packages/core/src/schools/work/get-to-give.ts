@@ -7,6 +7,7 @@ import {
   toIdKey,
 } from "../../library/_utils/shared-rows";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
+import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getCourseUnits } from "../student/get-my-day";
@@ -105,6 +106,21 @@ export type ToGive = GiveRoom & {
     | null;
 };
 
+/** Only what `giveWork` would take: a lesson someone keeps to themselves has no name here. */
+async function findLessonToGive({ age, lessonId }: { age: number; lessonId: string }) {
+  const [isShared, stage] = await Promise.all([
+    isSharedLesson(lessonId),
+    readLessonStage(lessonId),
+  ]);
+
+  if (!isShared || !isOldEnough({ age, stage })) {
+    return null;
+  }
+
+  const [lesson] = await getLessonNameRows([lessonId]);
+  return lesson ?? null;
+}
+
 /** One lesson, or practice on one skill, ready to give with a press. */
 export async function getToGive({
   classSubjectId,
@@ -136,19 +152,17 @@ export async function getToGive({
     };
   }
 
-  const [lesson] = lessonId ? await getLessonNameRows([lessonId]) : [];
+  const lesson = lessonId && age !== null ? await findLessonToGive({ age, lessonId }) : null;
 
   return {
     data: {
       ...toRoom(room),
-      what: lesson
-        ? {
-            kind: "lesson",
-            lessonId: lesson.id,
-            minutes: lesson.estimatedMinutes,
-            title: lesson.title,
-          }
-        : null,
+      what: lesson && {
+        kind: "lesson",
+        lessonId: lesson.id,
+        minutes: lesson.estimatedMinutes,
+        title: lesson.title,
+      },
     },
     status: "ready",
   };
