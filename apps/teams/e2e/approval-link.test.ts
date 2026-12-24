@@ -22,7 +22,7 @@ async function askToGive({
   trainingId,
   userId,
 }: {
-  baseURL: string;
+  baseURL: string | undefined;
   group: string;
   organizationId: string;
   trainingId: string;
@@ -88,7 +88,7 @@ async function holdPasskey(page: Page, userId: string): Promise<void> {
 }
 
 test("the link an AI gives opens what it asked for, signed out too, and a passkey there says yes", async ({
-  baseURL = "",
+  baseURL,
   browser,
   context,
   page,
