@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const NAMING_FILES = [".agents/skills/zoonk-design"];
@@ -39,7 +39,7 @@ function sourceFiles(root: string): string[] {
     .split("\0")
     .filter(Boolean)
     .map((file) => join(root, file))
-    .filter((path) => existsSync(path));
+    .filter((path) => statSync(path, { throwIfNoEntry: false })?.isFile());
 }
 
 /** One read of each file, until every name turned up: `git grep` searches the code once per name. */
