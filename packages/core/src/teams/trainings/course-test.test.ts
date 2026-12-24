@@ -84,6 +84,7 @@ describe("the test at the end of a company's own course", () => {
     await db.teamsEdition.create({ data: { courseId, language: "es", trainingId } });
 
     await expect(findCourseTest(prisma, { courseId, organizationId })).resolves.toBeNull();
+
     await openStaleLessons({ courseId, organizationId, trainingId });
 
     await expect(findCourseTest(prisma, { courseId, organizationId })).resolves.toMatchObject({
