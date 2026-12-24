@@ -10,7 +10,7 @@ msgstr ""
 #: src/api/auth-callback-route.ts
 msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
-msgstr "Impossible de te connecter."
+msgstr "La connexion n’a pas marché."
 
 #: src/api/auth-callback-route.ts
 #: src/company/request-actions.tsx
@@ -999,7 +999,7 @@ msgstr "Page introuvable"
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
 msgid "Check your connection and try again."
-msgstr "Vérifie ta connexion et réessaie."
+msgstr "Il faut vérifier la connexion et réessayer."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.moTYVb"
@@ -1221,7 +1221,7 @@ msgstr "Rechercher"
 #: src/frame/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
 msgid "Send feedback"
-msgstr "Donner ton avis"
+msgstr "Donner un avis"
 
 #: src/frame/learn-sidebar.tsx
 msgctxt "JZy6jo"

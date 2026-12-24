@@ -552,12 +552,12 @@ msgstr "Nous vérifions à qui elle appartient. Nous t’enverrons un e-mail."
 #: src/components/claim-client.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
-msgstr "Consulte tes e-mails"
+msgstr "Code envoyé par e-mail"
 
 #: src/components/claim-client.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
-msgstr "Saisis le code que nous avons envoyé à <address>{email}</address>."
+msgstr "Le code a été envoyé à <address>{email}</address>."
 
 #: src/components/claim-client.tsx
 msgctxt "ChATeO"

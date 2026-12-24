@@ -60,7 +60,7 @@ msgstr "bug, problème, signalement, signaler, idée, suggestion, demande de fon
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "G5YSJR"
 msgid "Send feedback"
-msgstr "Donner ton avis"
+msgstr "Donner un avis"
 
 #. Words people type to find Keyboard shortcuts in the search, never shown. Add the words people use in this language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
@@ -604,7 +604,7 @@ msgstr "Enregistré."
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Utilise au maximum 150 caractères."
+msgstr "150 caractères au maximum."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "jvo0vs"
@@ -895,7 +895,7 @@ msgstr "Le paiement de ton dernier renouvellement a échoué."
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Pose une question, signale un problème ou partage une idée. Nous te répondons par e-mail."
+msgstr "Une question, un problème ou une idée ? Nous répondons par e-mail."
 
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
 msgctxt "KnyiLt"
@@ -2313,7 +2313,7 @@ msgstr "Gérer les rappels"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Ça n’a pas été enregistré. Réessaie."
+msgstr "Ça n’a pas été enregistré. Il faut réessayer."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ih9a17"
@@ -6520,7 +6520,7 @@ msgstr "Ce code a expiré."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Trop de tentatives. Réessaie dans une minute."
+msgstr "Trop de tentatives. Il faut attendre une minute."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.Ginhup"
@@ -6535,7 +6535,7 @@ msgstr "Ce code n’est pas valide. Réessaie."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.zx7CKB"
 msgid "Check your email"
-msgstr "Consulte tes e-mails"
+msgstr "Code envoyé par e-mail"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.kMLWBg"

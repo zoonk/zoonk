@@ -5418,7 +5418,7 @@ msgstr "A rejoint l’école"
 #: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "N’est plus à l’école"
+msgstr "A quitté l’école"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
