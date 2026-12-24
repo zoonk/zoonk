@@ -21,6 +21,26 @@ const HAS_STUDENTS = [
   "substitute",
 ] as const;
 
+const WHOLE = ["coordinator", "counselor", "office", "principal"] as const;
+
+const SEES_CLASS = {
+  can: ["coordinator", "counselor", "homeroom", "mathTeacher", "office", "principal", "substitute"],
+  canElsewhere: WHOLE,
+} as const;
+
+const HAS_CLASS = {
+  can: [...SEES_CLASS.can, "townOffice"],
+  canElsewhere: [...WHOLE, "townOffice"],
+} as const;
+
+const ATTENDANCE_OF = {
+  by: "class",
+  classIds: [],
+  from: "2026-09-01",
+  gradeKeys: [],
+  to: "2026-12-01",
+};
+
 /** What's about a whole school, for whoever has all of it. */
 export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
   addToTalk: {
@@ -32,12 +52,43 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ kinds: [{ isSerious: false, key: "helped" }], schoolId }),
   },
+  countAttendanceBy: {
+    ...SEES_CLASS,
+    input: ({ classId, schoolId }) => ({ ...ATTENDANCE_OF, classId, schoolId }),
+  },
+  countStudentsBy: {
+    ...HAS_CLASS,
+    input: ({ classId, schoolId }) => ({
+      by: "class",
+      classId,
+      classIds: [],
+      gradeKeys: [],
+      schoolId,
+    }),
+  },
   countToTalk: {
     can: SEES_TALKS,
     canElsewhere: SEES_TALKS,
     input: ({ schoolId }) => ({ schoolId }),
   },
   endTalk: { ...TALKS_ABOUT, input: ({ personId }) => ({ isOver: true, personId }) },
+  exportAnswer: {
+    can: ["office", "principal"],
+    canElsewhere: ["office", "principal"],
+    input: ({ schoolId }) => ({
+      query: {
+        by: "whole",
+        classIds: [],
+        gradeKeys: [],
+        number: "students",
+        point: null,
+        subjectKeys: [],
+        termKey: null,
+        when: null,
+      },
+      schoolId,
+    }),
+  },
   exportResults: {
     can: ["office", "principal"],
     canElsewhere: ["office", "principal"],
@@ -67,6 +118,11 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
     can: ["finance", "office", "principal", "townOffice"],
     canElsewhere: ["finance", "office", "principal", "townOffice"],
     input: ({ schoolId }) => ({ schoolId }),
+  },
+  seeOwnResults: {
+    can: ["coordinator", "homeroom", "mathTeacher", "office", "principal"],
+    canElsewhere: ["coordinator", "office", "principal"],
+    input: ({ classSubjectId }) => ({ classSubjectId, measure: "marks", termKey: null }),
   },
   seeResultSkills: {
     can: SEES_RESULTS,

@@ -1,10 +1,11 @@
 import { useSettingsPages } from "@/components/settings/use-settings-pages";
-import { canKeepClasses, canOpenSettings, canSeeContract } from "@/lib/can-open";
+import { canAsk, canKeepClasses, canOpenSettings, canSeeContract } from "@/lib/can-open";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type MySchool, type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import {
   BookOpenIcon,
   CalendarDaysIcon,
+  ChartColumnIcon,
   ClockIcon,
   EarIcon,
   FileSpreadsheetIcon,
@@ -233,6 +234,20 @@ export function usePageTasks({
   ];
 
   const named = [
+    ...(canAsk(areas)
+      ? [
+          {
+            href: "/ask",
+            icon: ChartColumnIcon,
+            isPlace: false,
+            label: t({
+              description:
+                "The field for a question about a school's own numbers, such as attendance.",
+              message: "Ask about your school",
+            }),
+          },
+        ]
+      : []),
     ...listed.map((place) => ({ ...place, isPlace: true })),
     ...settings.map((page) => ({ ...page, isPlace: false })),
   ].map(({ href, icon, isPlace, label }) => ({

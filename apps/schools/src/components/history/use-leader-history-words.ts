@@ -18,6 +18,7 @@ export function useLeaderHistoryWords(): Partial<Record<string, string>> {
       message: "Request to join answered",
     }),
     endTalk: talk,
+    exportAnswer: t("Answer downloaded"),
     exportResults: t("Results downloaded"),
     planTalk: talk,
     sayItHelped: talk,

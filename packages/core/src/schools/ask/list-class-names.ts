@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { isAiToolOn } from "../ai/ai-tools";
 import { nameCourses } from "../classes/name-courses";
 import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
@@ -43,6 +44,8 @@ export const listClassNames = defineSchoolList({
   // `openSearch` has it, with what this person may do in each.
   notOnPhone: "step",
   output: z.object({
+    /** Whether the school lets a model read somebody's question. */
+    asks: z.boolean(),
     classes: z.array(classSchema),
     grades: z.array(namedSchema),
     languages: z.array(z.string()),
@@ -64,7 +67,7 @@ export const listClassNames = defineSchoolList({
     const year = pickCurrentYear({ day, years: years.map((row) => row.year) });
 
     if (!year) {
-      return { classes: [], grades: [], languages: [], terms: [], today };
+      return { asks: false, classes: [], grades: [], languages: [], terms: [], today };
     }
 
     const rules = yearRulesSchema.parse(year.rules);
@@ -81,6 +84,7 @@ export const listClassNames = defineSchoolList({
     });
 
     return {
+      asks: school !== undefined && isAiToolOn(school.settings, "questions"),
       classes: classes
         .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
         .map(({ gradeKeys, id, name, subjects }) => ({

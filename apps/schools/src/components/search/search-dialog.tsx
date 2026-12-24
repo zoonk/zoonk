@@ -1,10 +1,9 @@
 "use client";
 
-import { keepHelpDraft } from "@/lib/help-draft";
+import { canAsk } from "@/lib/can-open";
 import { type FoundPerson } from "@zoonk/core/schools/ask/find-people";
 import { useTodayInZone } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import {
   Command,
@@ -15,11 +14,9 @@ import {
   CommandGroup,
   CommandGroupLabel,
   CommandInput,
-  CommandItem,
   CommandKeyHints,
   CommandList,
 } from "@zoonk/ui/components/command";
-import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
@@ -37,6 +34,7 @@ import { useOwnPages } from "./use-own-pages";
 import { usePageTasks } from "./use-page-tasks";
 import { type Known, useSearchStart } from "./use-search-start";
 import { useTopics } from "./use-topics";
+import { WordsOption, type WordsRow } from "./words-option";
 
 const SHORTEST = 2;
 const PAUSE_MS = 120;
@@ -45,9 +43,8 @@ const LONG_MS = 600;
 const SENTENCE_WORDS = 3;
 const MAX_TYPED = 200;
 
-type HelpRow = { id: string; kind: "help"; words: string };
-type Row = HelpRow | SearchRow;
-type Group = { id: SearchGroup["id"] | "help"; rows: Row[] };
+type Row = SearchRow | WordsRow;
+type Group = { id: SearchGroup["id"] | WordsRow["kind"]; rows: Row[] };
 type Results = { failed: boolean; people: readonly FoundPerson[]; typed: string };
 
 const NOBODY: readonly FoundPerson[] = [];
@@ -59,6 +56,10 @@ function useGroupNames(): Record<Group["id"], string> {
   const t = useExtracted();
 
   return {
+    ask: t({
+      description: "The field for a question about a school's own numbers, such as attendance.",
+      message: "Ask about your school",
+    }),
     classes: t({ description: "The groups of students a school teaches.", message: "Classes" }),
     help: t({
       description: "Over what somebody typed, to send it to the people who make the app.",
@@ -70,6 +71,35 @@ function useGroupNames(): Record<Group["id"], string> {
     subjects: t("Subjects"),
     work: t({ description: "What a class was given to do.", message: "Work" }),
   };
+}
+
+const isWordsRow = (row: Row): row is WordsRow => row.kind === "ask" || row.kind === "help";
+
+/** A sentence, or what nothing answers, may be for our own numbers or for our team. */
+function addWordsRows({
+  groups,
+  isAsking,
+  isUnknown,
+  text,
+}: {
+  groups: Group[];
+  /** Whether this person may ask about the school's numbers. */
+  isAsking: boolean;
+  isUnknown: boolean;
+  text: string;
+}): Group[] {
+  const isSentence = text.split(/\s+/u).length >= SENTENCE_WORDS;
+
+  if (text.length < SHORTEST || !(isUnknown || isSentence)) {
+    return groups;
+  }
+
+  const kinds: WordsRow["kind"][] = isAsking && isSentence ? ["ask", "help"] : ["help"];
+
+  return [
+    ...groups,
+    ...kinds.map((kind) => ({ id: kind, rows: [{ id: kind, kind, words: text }] })),
+  ];
 }
 
 function useSearchGroups({
@@ -118,27 +148,12 @@ function useSearchGroups({
     today,
   });
 
-  const isSentence = text.split(/\s+/u).length >= SENTENCE_WORDS;
-
-  return text.length >= SHORTEST && ((groups.length === 0 && !topics.isLooking) || isSentence)
-    ? [...groups, { id: "help", rows: [{ id: "help", kind: "help", words: text }] }]
-    : groups;
-}
-
-function HelpOption({ onOpen, row }: { onOpen: () => void; row: HelpRow }) {
-  return (
-    <CommandItem
-      onClick={() => {
-        keepHelpDraft(row.words);
-        onOpen();
-      }}
-      render={<LearnLink href="/help" />}
-      value={row}
-    >
-      <SendIcon aria-hidden="true" />
-      <span className="min-w-0 flex-1 truncate">{row.words}</span>
-    </CommandItem>
-  );
+  return addWordsRows({
+    groups,
+    isAsking: staff?.asks === true && canAsk(menu.areas ?? {}),
+    isUnknown: groups.length === 0 && !topics.isLooking,
+    text,
+  });
 }
 
 /**
@@ -273,8 +288,8 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
               <CommandGroupLabel>{picked ? t("Which class?") : names[id]}</CommandGroupLabel>
               <CommandCollection>
                 {(row: Row) =>
-                  row.kind === "help" ? (
-                    <HelpOption key={row.id} onOpen={close} row={row} />
+                  isWordsRow(row) ? (
+                    <WordsOption key={row.id} onOpen={close} row={row} />
                   ) : (
                     <SearchOption
                       key={row.id}

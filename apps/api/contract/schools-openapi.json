@@ -1254,6 +1254,78 @@
         }
       }
     },
+    "/schools/answerAboutSchool": {
+      "post": {
+        "operationId": "answerAboutSchool",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Answer about school",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerAboutSchoolInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AnswerAboutSchoolOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/answerFamilyRequest": {
       "post": {
         "operationId": "answerFamilyRequest",
@@ -1720,6 +1792,78 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/AnswerTestOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/askAboutSchool": {
+      "post": {
+        "operationId": "askAboutSchool",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Ask about school",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskAboutSchoolInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AskAboutSchoolOutput"
                     }
                   },
                   "required": [
@@ -21072,6 +21216,50 @@
         ],
         "additionalProperties": false
       },
+      "AnswerAboutSchoolInput": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "pt",
+              "fr",
+              "de",
+              "it",
+              "ja",
+              "ko",
+              "tr",
+              "pl"
+            ]
+          },
+          "query": {
+            "$ref": "#/components/schemas/SchoolQuery"
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "language",
+          "query",
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "AnswerAboutSchoolOutput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SchoolQueryAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/SchoolQuestionRefused"
+          }
+        ]
+      },
       "AnswerChoice": {
         "type": "object",
         "properties": {
@@ -21608,6 +21796,52 @@
           "stepId"
         ],
         "additionalProperties": false
+      },
+      "AskAboutSchoolInput": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "pt",
+              "fr",
+              "de",
+              "it",
+              "ja",
+              "ko",
+              "tr",
+              "pl"
+            ]
+          },
+          "said": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "language",
+          "said",
+          "schoolId"
+        ],
+        "additionalProperties": false
+      },
+      "AskAboutSchoolOutput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/SchoolQueryAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/SchoolQuestionRefused"
+          }
+        ]
       },
       "AskForAdultInput": {
         "type": "object",
@@ -36287,6 +36521,9 @@
       "OpenSearchOutput": {
         "type": "object",
         "properties": {
+          "asks": {
+            "type": "boolean"
+          },
           "classes": {
             "type": "array",
             "items": {
@@ -36344,6 +36581,7 @@
           }
         },
         "required": [
+          "asks",
           "classes",
           "words"
         ],
@@ -57324,6 +57562,279 @@
         "additionalProperties": {
           "$ref": "#/components/schemas/SchoolAreaAction"
         }
+      },
+      "SchoolQuery": {
+        "type": "object",
+        "properties": {
+          "by": {
+            "$ref": "#/components/schemas/SchoolSplit"
+          },
+          "classIds": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "gradeKeys": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "number": {
+            "type": "string",
+            "enum": [
+              "attendance",
+              "away",
+              "grades",
+              "questionsRight",
+              "students"
+            ]
+          },
+          "point": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "fell",
+              "highest",
+              "lowest",
+              "rose"
+            ]
+          },
+          "subjectKeys": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "termKey": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 40
+          },
+          "when": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "lastMonth",
+              "lastWeek",
+              "thisMonth",
+              "thisWeek",
+              "today",
+              "year",
+              "yesterday"
+            ]
+          }
+        },
+        "required": [
+          "by",
+          "classIds",
+          "gradeKeys",
+          "number",
+          "point",
+          "subjectKeys",
+          "termKey",
+          "when"
+        ],
+        "additionalProperties": false
+      },
+      "SchoolQueryAnswer": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "is": {
+                "type": "string",
+                "enum": [
+                  "answer"
+                ]
+              },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "before": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "value": {
+                      "nullable": true,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "before",
+                    "key",
+                    "name",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "period": {
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "pointKey": {
+                "nullable": true,
+                "type": "string"
+              },
+              "query": {
+                "$ref": "#/components/schemas/SchoolQuery"
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "term": {
+                "nullable": true,
+                "type": "string"
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "count",
+                  "share"
+                ]
+              }
+            },
+            "required": [
+              "is",
+              "parts",
+              "period",
+              "pointKey",
+              "query",
+              "scope",
+              "term",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "query": {
+                      "$ref": "#/components/schemas/SchoolQuery"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "name",
+                    "query"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gap": {
+                "type": "string",
+                "enum": [
+                  "number",
+                  "subject",
+                  "when",
+                  "where"
+                ]
+              },
+              "is": {
+                "type": "string",
+                "enum": [
+                  "askBack"
+                ]
+              }
+            },
+            "required": [
+              "choices",
+              "gap",
+              "is"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "type": "object"
+      },
+      "SchoolQuestionRefused": {
+        "type": "object",
+        "properties": {
+          "is": {
+            "type": "string",
+            "enum": [
+              "refused"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "enum": [
+              "future",
+              "other",
+              "person",
+              "private",
+              "notHere"
+            ]
+          }
+        },
+        "required": [
+          "is",
+          "why"
+        ],
+        "additionalProperties": false
+      },
+      "SchoolSplit": {
+        "type": "string",
+        "enum": [
+          "class",
+          "day",
+          "grade",
+          "month",
+          "subject",
+          "whole"
+        ]
       },
       "ScreenPicture": {
         "nullable": true,

@@ -5,6 +5,11 @@ export function usePageWords(): Partial<Record<string, string>> {
   const t = useExtracted();
 
   return {
+    "/ask": t({
+      description:
+        "[search-words] What people at a school type to find the page where they ask about its numbers. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+      message: "ask question, how many, numbers, compare, trend",
+    }),
     "/classes": t({
       description:
         "[search-words] What people at a school type to find the list of its classes. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
