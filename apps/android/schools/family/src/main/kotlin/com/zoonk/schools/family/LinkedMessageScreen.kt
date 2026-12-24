@@ -53,7 +53,12 @@ class LinkedMessageViewModel(
     var hasFailed by mutableStateOf(false)
         private set
 
-    init {
+    private var isOpened = false
+
+    /** It's in front of them now, which the school sees. */
+    fun opened() {
+        if (isOpened) return
+        isOpened = true
         viewModelScope.launch { linked.opened() }
     }
 
@@ -115,6 +120,7 @@ private fun OpenedMessage(
     val messages = model.linked.messages
     val answers = answerModel(messages, message.id)
     VisitOf(answers.visit)
+    LaunchedEffect(model) { model.opened() }
     LaunchedEffect(model.isStopped) {
         if (!model.isStopped) return@LaunchedEffect
         val result = app.snackbars.showForResult(R.string.school_family_stopped, ZoonkR.string.plan_undo)
