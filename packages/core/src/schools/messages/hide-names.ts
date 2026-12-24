@@ -75,8 +75,10 @@ export function hideNames(text: string, words: Iterable<string>): HiddenText {
 
 /** Which of these a text uses, found the way they'd be taken out of it. */
 export function listNamesIn(text: string, words: readonly string[]): Set<string> {
-  const without = hideNames(text, []).text;
-  return new Set(words.filter((word) => hideNames(text, [word]).text !== without));
+  // Accents typed apart are put together on the way, which alone would look like a name was found.
+  const plain = text.normalize("NFC");
+  const without = hideNames(plain, []).text;
+  return new Set(words.filter((word) => hideNames(plain, [word]).text !== without));
 }
 
 /** Puts the names back where a translation moved them. Null when it lost one or made one up. */

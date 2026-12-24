@@ -48,6 +48,8 @@ describe(hideNames, () => {
 
   it("finds a name a text uses only as a word of its own, however it's written", () => {
     expect(listNamesIn("O joao e os animais de Omaro", SCHOOL)).toStrictEqual(new Set(["João"]));
+    expect(listNamesIn("Quantas ações há?".normalize("NFD"), SCHOOL)).toStrictEqual(new Set());
+    expect(listNamesIn("What is 4 \u2126 plus 2 \u2126?", SCHOOL)).toStrictEqual(new Set());
   });
 
   it("can't be fooled by brackets somebody typed", () => {
