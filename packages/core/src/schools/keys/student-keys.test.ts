@@ -14,7 +14,6 @@ import { moveStudent } from "../people/enrollments";
 import { getMySchools } from "../schools/my-schools";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import {
-  listLockedOut,
   makeClassCards,
   openClassCode,
   openStudentCard,
@@ -23,6 +22,7 @@ import {
 } from "./class-keys";
 import { CODE_LETTERS, INVITATION_LENGTH, readTypedCode, showCode } from "./key-code";
 import { KEY_PICTURES } from "./key-pictures";
+import { listLockedOut } from "./locked-out";
 import { findSignInClass, signInWithCard, signInWithNumber } from "./sign-in-student";
 
 const WRONG_TRIES = 5;
@@ -239,6 +239,7 @@ describe("how a student gets in", () => {
 
     await wrong();
     await wrong();
+
     await expect(right()).resolves.toMatchObject({ status: "ready" });
 
     // As if both were yesterday's.
@@ -285,13 +286,16 @@ describe("how a student gets in", () => {
 
     // The first of today, which is what dates the count.
     await tap(code, AVA, others(pictures));
+
     await expect(seeGuessed()).resolves.toStrictEqual([]);
 
     await guessAfter(MANY_TRIES);
+
     await expect(seeGuessed()).resolves.toStrictEqual([{ classId, className: "6A" }]);
     await expect(findSignInClass(code)).resolves.not.toBeNull();
 
     await guessAfter(CLASS_TRIES);
+
     await expect(findSignInClass(code)).resolves.toBeNull();
     await expect(seeGuessed()).resolves.toStrictEqual([{ classId, className: "6A" }]);
 
@@ -311,14 +315,13 @@ describe("how a student gets in", () => {
     });
 
     const { schoolId, signIn } = school;
+
     const printCard = async (enrollmentId: string) =>
       ready(await changeSchool(openStudentCard, { enrollmentId, isLost: false })).card.link;
 
-    const enter = (link: string) => signInWithCard({ isSharedDevice: true, link });
-
     const old = await printCard(school.enrollmentId(LIA));
     signOutOfSchool();
-    const { session } = await enter(old);
+    const { session } = await signInWithCard({ isSharedDevice: true, link: old });
 
     const asLia = () =>
       vi
@@ -328,6 +331,7 @@ describe("how a student gets in", () => {
         );
 
     asLia();
+
     await expect(getMySchools()).resolves.toMatchObject({ current: { id: schoolId } });
 
     await signIn();
@@ -343,10 +347,15 @@ describe("how a student gets in", () => {
     const next = await printCard(enrollmentId);
     signOutOfSchool();
 
-    await expect(enter(old)).resolves.toMatchObject({ session: { status: "notFound" } });
-    await expect(enter(next)).resolves.toMatchObject({ session: { status: "ready" } });
+    const [left, now] = [
+      await signInWithCard({ isSharedDevice: true, link: old }),
+      await signInWithCard({ isSharedDevice: true, link: next }),
+    ];
+
+    expect([left.session.status, now.session.status]).toStrictEqual(["notFound", "ready"]);
 
     asLia();
+
     await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
   });
 
@@ -512,6 +521,7 @@ describe("what opened a class whose year is over", () => {
 
     // Nor does whoever was already in with it stay.
     vi.mocked(headers).mockResolvedValue(new Headers({ [SCHOOL_SESSION_HEADER]: token }));
+
     await expect(getMySchools()).resolves.toMatchObject({ current: null, schools: [] });
   });
 });
