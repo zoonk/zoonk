@@ -6,10 +6,10 @@ import { toIdKey } from "../../library/_utils/shared-rows";
 import { findFollowed } from "../classes/find-followed";
 import { listExamAsks, listItemsOfSkills } from "../library/exam-lists";
 import { creditSchema } from "../library/library-contract";
-import { findPlace } from "../places/find-place";
-import { rulesFor } from "../places/rule-for";
 import { type YearRules } from "../places/year-schema";
+import { type GivenQuestion } from "../work/assignment-content";
 import { type ReadTest } from "./hold-test";
+import { type QuestionTally } from "./tally-test";
 
 /** A test's results by an official list: the curriculum the class follows, or what an exam asks. */
 export const skillListSchema = z
@@ -40,17 +40,45 @@ export type SkillList = z.output<typeof skillListSchema>;
 
 type Tally = { of: number; right: number; skillId: string };
 
+/** What the class did by each code of the exam its questions were picked for. Its name comes with the list's. */
+function tallyAsks({
+  questions,
+  tallies,
+}: {
+  questions: readonly GivenQuestion[];
+  tallies: readonly QuestionTally[];
+}): SkillList["rows"] {
+  const asks = Map.groupBy(
+    questions.filter(({ askId, everyoneGetsPoints }) => askId && !everyoneGetsPoints),
+    ({ askId }) => askId ?? "",
+  );
+
+  return [...asks].map(([itemId, own]) => {
+    const ids = new Set(own.map(({ id }) => id));
+    const counted = tallies.filter(({ questionId }) => ids.has(questionId));
+
+    return {
+      code: null,
+      credit: null,
+      itemId,
+      of: counted.reduce((sum, { of }) => sum + of, 0),
+      right: counted.reduce((sum, { right }) => sum + right, 0),
+      title: "",
+    };
+  });
+}
+
 /**
- * The lists a class's results could be read by, with nothing in them yet. The one the test was made from goes
- * first. An exam a class sits in a later year is read by that year's list.
+ * The lists a class's results could be read by: the exam's the test was made from, first, and the curriculum's. An
+ * exam's codes are about less than the topics of the curriculum they come from, so only a question picked for one
+ * says anything of it, and any other test is never read by an exam's list.
  */
 export function findSkillLists({
-  place,
-  test: { isGiven, row, rules },
+  tallies,
+  test: { content, isGiven, row, rules },
   yearRules,
 }: {
-  /** The school's. */
-  place: string;
+  tallies: readonly QuestionTally[];
   test: ReadTest;
   yearRules: YearRules;
 }): SkillList[] {
@@ -61,32 +89,22 @@ export function findSkillLists({
   const { exam } = rules;
   const { classSubject } = row;
   const { subjectKey } = classSubject;
-  const [gradeKey = ""] = classSubject.schoolClass.gradeKeys;
+  const [firstGrade = ""] = classSubject.schoolClass.gradeKeys;
+  const gradeKey = exam?.gradeKey ?? firstGrade;
   const curriculum = findFollowed({ gradeKey, rules: yearRules, subject: classSubject });
-  const { exams, stages } = findPlace({ code: place });
-  const grades = stages.flatMap((stage) => stage.grades.map(({ key }) => key));
-  const ahead = grades.slice(Math.max(0, grades.indexOf(gradeKey)));
   const empty = { examBlueprintId: null, framework: null, gradeKey, rows: [], subjectKey };
 
-  const ofExams = exams.flatMap((one): SkillList[] => {
-    if (one.kind !== "listed") {
-      return [];
-    }
-
-    const papers = one.papers.filter(({ subjects }) => subjects.includes(subjectKey));
-    const sitsIn = ahead.find((grade) => rulesFor({ grade, rules: papers, stages }).length > 0);
-
-    return sitsIn ? [{ ...empty, framework: one.framework, gradeKey: sitsIn, name: one.name }] : [];
-  });
-
-  const own = exam?.examBlueprintId
-    ? [{ ...empty, examBlueprintId: exam.examBlueprintId, name: exam.name }]
-    : ofExams.filter(({ framework }) => framework === exam?.framework);
+  const own = exam && {
+    ...empty,
+    examBlueprintId: exam.examBlueprintId,
+    framework: exam.framework,
+    name: exam.name,
+    rows: tallyAsks({ questions: content.questions, tallies }),
+  };
 
   return [
-    ...own,
+    ...(own ? [own] : []),
     ...(curriculum ? [{ ...empty, framework: curriculum, name: null }] : []),
-    ...ofExams.filter((list) => !own.includes(list)),
   ];
 }
 
@@ -97,7 +115,7 @@ type Asked = Pick<SkillList["rows"][number], "code" | "credit" | "title"> & {
 
 async function readAsked({
   language,
-  list: { examBlueprintId, framework, gradeKey, name, subjectKey },
+  list: { examBlueprintId, framework },
   skillIds,
 }: {
   language: string;
@@ -117,13 +135,22 @@ async function readAsked({
     }));
   }
 
-  if (!framework) {
-    return [];
-  }
+  return framework ? listItemsOfSkills({ framework, skillIds }) : [];
+}
 
-  return name === null
-    ? listItemsOfSkills({ framework, skillIds })
-    : listExamAsks({ framework, gradeKey, subjectKey });
+/** An exam's codes that questions were picked for, named and in its own order. */
+async function nameAsks({
+  framework,
+  gradeKey,
+  rows,
+  subjectKey,
+}: Omit<SkillList, "framework"> & { framework: string }): Promise<SkillList["rows"]> {
+  const asks = await listExamAsks({ framework, gradeKey, subjectKey });
+
+  return asks.flatMap(({ code, credit, id, title }) => {
+    const row = rows.find(({ itemId }) => itemId === id);
+    return row ? [{ ...row, code, credit, title }] : [];
+  });
 }
 
 /** Each list with what the class did by it. One that says nothing about these questions is left out. */
@@ -141,6 +168,12 @@ export async function fillSkillLists({
 
   const filled = await Promise.all(
     lists.map(async (list) => {
+      const { framework, name } = list;
+
+      if (framework && name !== null) {
+        return { ...list, rows: await nameAsks({ ...list, framework }) };
+      }
+
       const asked = await readAsked({ language: getBaseLanguage(language), list, skillIds });
 
       const rows = asked.flatMap(({ code, credit, id, skillIds: own, title }) => {

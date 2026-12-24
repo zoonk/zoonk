@@ -48,7 +48,13 @@ export const draftTest = defineSchoolChange({
   input: z.strictObject({
     classSubjectId: uuidSchema(),
     /** The official exam it was drafted from, with its clock. */
-    exam: madeFromExamSchema.extend({ minutes: z.int().min(1).max(MOST_MINUTES) }).optional(),
+    exam: madeFromExamSchema
+      .extend({
+        /** By question of the bank, the exam's own code it was picked for. */
+        askOf: z.record(z.string(), uuidSchema()),
+        minutes: z.int().min(1).max(MOST_MINUTES),
+      })
+      .optional(),
     isFirst: z.boolean(),
     itemIds: z.array(uuidSchema()).max(MOST_QUESTIONS),
     title: titleSchema,
@@ -76,7 +82,11 @@ export const draftTest = defineSchoolChange({
     refuseTooOld(copied, getYoungestInClass(given));
 
     const id = randomUUIDv7();
-    const questions = copied.map(({ question }) => question);
+
+    const questions = copied.map(({ question }) => {
+      const askId = question.itemId ? exam?.askOf[question.itemId] : undefined;
+      return askId ? { ...question, askId } : question;
+    });
 
     await db.assignment.create({
       data: {
@@ -151,7 +161,14 @@ function changeQuestions({
       return [...questions, ...copied.map(({ question }) => question)];
     case "swap":
       return questions.flatMap((one) =>
-        one.id === change.questionId ? copied.map(({ question }) => question) : [one],
+        one.id === change.questionId
+          ? copied.map(({ question }) =>
+              // Another on the same skill stands for the same code of the exam.
+              one.askId && question.skillId === one.skillId
+                ? { ...question, askId: one.askId }
+                : question,
+            )
+          : [one],
       );
     case "drop":
       return questions.filter(({ id }) => id !== change.questionId);
