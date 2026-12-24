@@ -20,6 +20,9 @@ struct LessonAppViews {
     self.report = report
   }
 
+  /// Nobody but Zoonk reads a learner's answer.
+  nonisolated static var waitingVerdict: LessonVerdict? { nil }
+
   /// A saved lesson tells its story, whose bar holds only the way out and its dots.
   var endIsStory: Bool { true }
   /// A host's end titles the screen with the lesson's own name.

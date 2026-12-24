@@ -12,6 +12,7 @@ protocol CheckResultPayload {
   var savedMistake: Bool { get }
   var score: Double? { get }
   var spelling: String? { get }
+  var waitsForTeacher: Bool? { get }
   var resultCorrections: [LessonStepResult.Correction] { get }
   var resultKeyPoints: [LessonStepResult.KeyPoint]? { get }
 }
@@ -75,6 +76,7 @@ extension LessonStepResult {
       practiceFeedback = .init(kind: kind, quote: note.quote, explanation: note.explanation)
     }
     checked = payload.checked
+    waitsForTeacher = payload.waitsForTeacher == true
     corrections = payload.resultCorrections
     keyPoints = payload.resultKeyPoints
     score = payload.score

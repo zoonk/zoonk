@@ -202,7 +202,7 @@ extension ShownVerdict {
   /// A reply shows its right reply alone: the learner just goes on.
   var uncheckedReason: LocalizedStringResource? {
     guard let result, !result.checked, !result.isSampleAnswer, !result.isDisputed,
-      step.kind != .reply || result.correctAnswer == nil
+      !result.waitsForTeacher, step.kind != .reply || result.correctAnswer == nil
     else {
       return nil
     }
@@ -778,6 +778,10 @@ extension LessonVerdict {
 
     if result.isDisputed {
       return LessonVerdict(title: SpokenTakeDispute.notCounted, tone: .neutral, name: "notCounted")
+    }
+
+    if result.waitsForTeacher, let waiting = LessonAppViews.waitingVerdict {
+      return waiting
     }
 
     // Counted neither way, so never read as wrong: main's `unchecked`.
