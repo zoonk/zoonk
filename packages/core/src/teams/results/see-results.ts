@@ -9,7 +9,6 @@ import { knowsTopicsSchema, teamStepSchema } from "./_utils/topics-contract";
 
 const MONTH_DAYS = 30;
 const MOST_COURSES = 12;
-const MINUTES_PER_HOUR = 60;
 
 const rowSchema = z.object({
   steps: z.array(teamStepSchema.nullable()),
@@ -23,9 +22,9 @@ export const seeResults = defineTeamsRead({
   name: "seeResults",
   needs: "runs",
   output: z.object({
-    /** Of what a law or the company's own date asked, done in the last 30 days. */
-    hours: z.int(),
     learned: z.int(),
+    /** Planned, of what a law or the company's own date asked, done in the last 30 days. */
+    minutes: z.int(),
     /** Courses down, teams across. Null where there's nothing sure to say of that team. */
     rows: z.array(rowSchema),
     teams: z.array(z.object({ id: uuidSchema(), name: z.string() })),
@@ -76,9 +75,9 @@ export const seeResults = defineTeamsRead({
     });
 
     return {
-      // oxlint-disable-next-line no-underscore-dangle -- Prisma's own name for a sum.
-      hours: Math.round((paid._sum.plannedMinutes ?? 0) / MINUTES_PER_HOUR),
       learned,
+      // oxlint-disable-next-line no-underscore-dangle -- Prisma's own name for a sum.
+      minutes: paid._sum.plannedMinutes ?? 0,
       rows: courses.map(({ id, title }) => ({
         steps: teams.map(
           ({ steps }) => steps.find(({ trainingId }) => trainingId === id)?.step ?? null,

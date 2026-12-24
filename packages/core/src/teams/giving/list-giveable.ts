@@ -2,8 +2,9 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { isTested } from "./_utils/is-tested";
 
-/** Every course and conversation somebody said yes to, for a sheet opened from a person or a team. */
+/** Every course and conversation ready for people to take, for a sheet opened from a person or a team. */
 export const listGiveable = defineTeamsRead({
   input: z.strictObject({}),
   name: "listGiveable",
@@ -20,17 +21,17 @@ export const listGiveable = defineTeamsRead({
     };
 
     const [trainings, situations] = await Promise.all([
-      db.teamsTraining.findMany({ ...ready, select: { cardId: true, id: true, title: true } }),
-      db.teamsSituation.findMany({ ...ready, select: { id: true, title: true } }),
+      db.teamsTraining.findMany({ ...ready, include: { situation: true } }),
+      db.teamsSituation.findMany(ready),
     ]);
 
     return {
-      situations,
-      trainings: trainings.map(({ cardId, id, title }) => ({
-        id,
-        isRequired: cardId !== null,
-        title,
-      })),
+      situations: situations
+        .filter((situation) => isTested(situation))
+        .map(({ id, title }) => ({ id, title })),
+      trainings: trainings
+        .filter(({ situation }) => !situation || isTested(situation))
+        .map(({ cardId, id, title }) => ({ id, isRequired: cardId !== null, title })),
     };
   },
   tool: false,

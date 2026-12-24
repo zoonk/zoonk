@@ -15,6 +15,7 @@ import {
   givenThingSchema,
   givenToSchema,
 } from "./_utils/give-contract";
+import { isTested } from "./_utils/is-tested";
 import { checkTargets } from "./_utils/reach-people";
 import { countWhoWorksThere, giveOut } from "./give-out";
 
@@ -27,7 +28,11 @@ async function readThing(
 ): Promise<{ row: object; title: string | null }> {
   if (thing.kind === "training") {
     const { trainingId } = thing;
-    const training = await db.teamsTraining.findFirst({ where: { id: trainingId } });
+
+    const training = await db.teamsTraining.findFirst({
+      include: { situation: true },
+      where: { id: trainingId },
+    });
 
     if (!training) {
       return notThere();
@@ -37,7 +42,13 @@ async function readThing(
       training.state === "ready" &&
       (await getEdition({ language: null, organizationId, trainingId }, tx));
 
-    return isReady ? { row: { trainingId }, title: training.title } : refuse("notReady");
+    if (!isReady) {
+      return refuse("notReady");
+    }
+
+    return training.situation && !isTested(training.situation)
+      ? refuse("notTested")
+      : { row: { trainingId }, title: training.title };
   }
 
   if (thing.kind === "situation") {
@@ -46,6 +57,10 @@ async function readThing(
 
     if (!situation) {
       return notThere();
+    }
+
+    if (!isTested(situation)) {
+      return refuse("notTested");
     }
 
     return situation.state === "ready"
