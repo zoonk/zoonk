@@ -7,7 +7,6 @@ import {
 import { ExternalLinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** A tool, or a guide to it, that opens outside the dashboard. */
 export function OutsideToolRow({
   href,
   icon,
