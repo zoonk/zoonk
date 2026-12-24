@@ -529,6 +529,12 @@ msgctxt "8vWw5H"
 msgid "This needs a free account"
 msgstr "Você precisa de uma conta grátis para isso"
 
+#: src/_components/cap-words.ts
+#: src/language/conversation/call-limit-message.tsx
+msgctxt "4_RbDS"
+msgid "This is paused for now"
+msgstr "Isso está em pausa por enquanto"
+
 #: src/_components/help-limit-notice.tsx
 msgctxt "oT5H08"
 msgid "That’s all you can try without an account"
@@ -608,6 +614,16 @@ msgstr "Continue com uma conta grátis"
 msgctxt "YfDe19"
 msgid "You’ve used your free lessons"
 msgstr "Você usou todas as suas aulas grátis"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "05Jnek"
+msgid "New lessons are paused for now"
+msgstr "As novas aulas estão em pausa por enquanto"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "0ruHIx"
+msgid "New lessons are back"
+msgstr "As novas aulas estão de volta"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "5SLMld"
@@ -9389,6 +9405,11 @@ msgid "No more new goals today"
 msgstr "Você atingiu o limite diário de novos objetivos"
 
 #: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.4_RbDS"
+msgid "This is paused for now"
+msgstr "Isso está em pausa por enquanto"
+
+#: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.CHYPYI"
 msgid "You’ve started all the new goals you can"
 msgstr "Você atingiu o limite de novos objetivos"
@@ -9520,6 +9541,12 @@ msgstr "Primeiros passos"
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
 msgstr "Quanto você já sabe?"
+
+#. Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. {company} is that company.
+#: src/onboarding/paid-by-note.tsx
+msgctxt "M1_s5d"
+msgid "{company} pays for this and can’t see it"
+msgstr "{company} paga por isso, mas não consegue ver"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "iPwPtj"
