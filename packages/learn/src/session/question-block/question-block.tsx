@@ -162,6 +162,7 @@ export function QuestionBlock({
   detail: given,
   exitHref,
   end,
+  hasNoHelp,
   lessonHref = null,
   menu,
   renderSayIt,
@@ -174,6 +175,8 @@ export function QuestionBlock({
   exitHref: string;
   /** The host's own end, for when `finish` answers with no moment to tell. */
   end?: React.ReactNode;
+  /** Nobody to ask here: no panel beside the question, and what explains an answer opens over it. */
+  hasNoHelp?: boolean;
   lessonHref?: LessonHref | null;
   /** The host's own menu, in place of skipping the block and reporting its question. */
   menu?: React.ReactNode;
@@ -206,6 +209,7 @@ export function QuestionBlock({
   const isIdea = blockDrill.stage === "idea";
 
   const aside = useBlockAside({
+    hasNoHelp,
     question: isIdea ? null : bankQuestion,
     tutor: item ? tutor : null,
   });

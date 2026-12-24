@@ -20,7 +20,7 @@ async function StudentLesson({ params }: Pick<Props, "params">) {
   const given = await getStudentLesson({ assignmentId });
 
   if (given.status === "signedOut") {
-    return <LessonSignIn next={`/lesson/${assignmentId}`} />;
+    return <LessonSignIn next={null} />;
   }
 
   return given.status === "ready" ? (

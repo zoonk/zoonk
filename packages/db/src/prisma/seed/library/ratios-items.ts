@@ -13,12 +13,12 @@ export const ratiosItems: readonly SeedItem[] = [
         ),
         bankOption(
           en("4 lemons in 5 cups"),
-          en("Two more of each isn't the same: 2 more cups is too little water for 2 more lemons."),
+          en("Two more of each isn’t the same: 2 more cups is too little water for 2 more lemons."),
           en("Adds the same number to both amounts"),
         ),
         bankOption(
           en("3 lemons in 2 cups"),
-          en("That's the other way around, and much more sour."),
+          en("That’s the other way around, and much more sour."),
           en("Swaps the two amounts"),
         ),
       ],
@@ -89,7 +89,7 @@ export const ratiosItems: readonly SeedItem[] = [
           en("Compares one amount and forgets the other"),
         ),
         bankOption(
-          en("They're the same"),
+          en("They’re the same"),
           en("Double A and you get 6 spoons in 8 cups. B has 5."),
           en("Thinks close amounts are equal ratios"),
         ),

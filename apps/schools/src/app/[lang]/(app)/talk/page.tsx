@@ -1,8 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { readTalk } from "@/components/safety/read-talk";
 import { Talk } from "@/components/safety/talk";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
-import { getMe } from "@zoonk/core/schools/student/me";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
@@ -16,13 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function OwnTalk() {
-  const [me, mine] = await Promise.all([getMe(), getMySchools()]);
+  const [me, mine] = await Promise.all([getMyName(), getMySchools()]);
 
   if (!mine) {
-    return <SignInGate next="/talk" />;
+    return <SignInGate isStudents next="/talk" />;
   }
 
-  const talk = me && (await readTalk(me.personId));
+  const talk = me?.isStudent && (await readTalk(me.personId));
   return talk ? <Talk first={talk} /> : notFound();
 }
 
