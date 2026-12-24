@@ -3,7 +3,7 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SchoolChanges } from "../places/place-schema";
-import { VELDORA_RULES } from "../seed/invented-country";
+import { VELDORA_RULES } from "../seed/invented-rules";
 import { type SeededName } from "../seed/seeded-ids";
 import { changeGrading } from "../settings/grading";
 import { makeNextYear } from "../years/next-year";
