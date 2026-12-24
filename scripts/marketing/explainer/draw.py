@@ -13,7 +13,7 @@ from scipy.ndimage import sobel, zoom
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 FRAME = 1 / FPS
 REPO = Path(__file__).resolve().parents[3]
-GEIST = REPO / "apps/apple/Zoonk/Resources/Fonts"
+GEIST = REPO / "apps/apple/ZoonkShared/Resources/Fonts"
 # Variable fonts by the name `outline` takes. A style adds its own.
 FACES = {"sans": GEIST / "Geist[wght].ttf", "mono": GEIST / "GeistMono[wght].ttf"}
 # Settings of a font besides its weight, such as {"display": {"opsz": 14}}.

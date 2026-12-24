@@ -95,6 +95,12 @@ test("the CLI reports warnings but fails for errors and allows the shared module
     const rules = path.join(temporary, "scripts/formatting-rules.mts");
     const source = readFileSync(new URL("formatting-rules.mts", import.meta.url), "utf8");
     writeFileSync(checker, readFileSync(new URL("check-formatting.mts", import.meta.url)));
+
+    writeFileSync(
+      path.join(temporary, "scripts/app-sources.mts"),
+      readFileSync(new URL("app-sources.mts", import.meta.url)),
+    );
+
     const severity = /[=] "(?:warning|error)";/u;
     writeFileSync(rules, source.replace(severity, '= "warning";'));
     writeFileSync(path.join(temporary, "Zoonk/Screen.swift"), "DateFormatter()");

@@ -97,6 +97,7 @@
         },
       ],
     },
+    { "kind": "folder", "path": "ZoonkShared", "target-membership": [ "Zoonk" ] },
     { "kind": "folder", "path": "ZoonkTests", "target-membership": [ "ZoonkTests" ] },
     { "kind": "folder", "path": "ZoonkUITests", "target-membership": [ "ZoonkUITests" ] },
     {
