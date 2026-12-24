@@ -1,26 +1,15 @@
 import "server-only";
-import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
-import { mediaResponse } from "@zoonk/utils/media-response";
-import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
 import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { teamRowsVisibleTo } from "../library/_utils/content-organization";
 import { opensHere } from "../library/_utils/opens-here";
 import { givenTo } from "../library/sources/own-sources";
 import { unexpiredTakesWhere } from "../spoken-takes/_utils/kept-recordings";
+import { type PrivateFile, readPrivateFile } from "./private-file";
 
-export type OwnFile =
-  | { status: "unauthorized" }
-  | { status: "notFound" }
-  | { etag: string; status: "notModified" }
-  | { contentType: string; etag: string; status: "ready"; stream: ReadableStream<Uint8Array> };
-
-type ServedOwnFile = Extract<OwnFile, { status: "notModified" | "ready" }>;
-
-/** Private files may be cached only by the browser, which must revalidate with the owner's session. */
-const OWN_FILE_CACHE_CONTROL = "private, no-cache";
+export type OwnFile = PrivateFile | { status: "unauthorized" };
 
 type FileRequest = LearnerScope & { pathname: string };
 
@@ -167,51 +156,5 @@ export async function readOwnFile({
     return { status: "notFound" };
   }
 
-  const result = await get(pathname, {
-    access: "private",
-    ifNoneMatch: ifNoneMatch ?? undefined,
-    ...getPrivateBlobStore(),
-  });
-
-  if (!result) {
-    return { status: "notFound" };
-  }
-
-  if (result.stream === null) {
-    return { etag: result.blob.etag, status: "notModified" };
-  }
-
-  return {
-    contentType: result.blob.contentType,
-    etag: result.blob.etag,
-    status: "ready",
-    stream: result.stream,
-  };
-}
-
-/** `range` is the request's `Range` header, which a media element sends to play a clip. */
-export function toOwnFileResponse({
-  file,
-  range,
-}: {
-  file: ServedOwnFile;
-  range: string | null;
-}): Promise<Response> | Response {
-  if (file.status === "notModified") {
-    return new Response(null, {
-      headers: { "Cache-Control": OWN_FILE_CACHE_CONTROL, ETag: file.etag },
-      status: 304,
-    });
-  }
-
-  return mediaResponse({
-    contentType: file.contentType,
-    headers: {
-      "Cache-Control": OWN_FILE_CACHE_CONTROL,
-      ETag: file.etag,
-      "X-Content-Type-Options": "nosniff",
-    },
-    range,
-    stream: file.stream,
-  });
+  return readPrivateFile({ ifNoneMatch, pathname });
 }

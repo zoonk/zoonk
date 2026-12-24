@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { readToday } from "../results/_utils/read-today";
 
 const FACES = 5;
 
@@ -35,10 +36,11 @@ export const seeGroup = defineTeamsRead({
     leads: z.array(personSchema),
     name: z.string(),
     people: z.int(),
+    today: z.date(),
   }),
   reach: "people",
-  run: async ({ db }, { groupId }) => {
-    const [group, assignments] = await Promise.all([
+  run: async ({ db, now }, { groupId }) => {
+    const [group, assignments, today] = await Promise.all([
       db.teamsGroup.findFirst({
         include: {
           people: {
@@ -60,6 +62,7 @@ export const seeGroup = defineTeamsRead({
           stoppedAt: null,
         },
       }),
+      readToday(db, now),
     ]);
 
     if (!group) {
@@ -80,6 +83,7 @@ export const seeGroup = defineTeamsRead({
       leads: here.filter(({ leads }) => leads).map((member) => toPerson(member)),
       name: group.name,
       people: here.length,
+      today,
     };
   },
   tool: false,

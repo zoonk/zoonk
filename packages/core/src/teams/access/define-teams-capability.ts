@@ -36,7 +36,7 @@ type DbFor<Reach extends Access["reach"]> = Reach extends "people" ? PeopleDb : 
 
 type Given<Reach extends Access["reach"]> = { actor: TeamsActor; db: DbFor<Reach>; now: Date };
 
-export type Changed<Output> = {
+type Changed<Output> = {
   /** The one thing it's about, for the history of a person, a course or a team. */
   aboutId?: string | null;
   after: HistoryFields | null;
@@ -65,8 +65,8 @@ type ChangeSpec<
   Shape<Input, Output> &
   Extract<Access, { reach: Reach }> & {
     /**
-     * It changes who works there or who may do what. The company is held before whoever asks is read, so
-     * nobody acts with a role somebody else just took away.
+     * It changes who works there or who may do what, so nothing else changes in the company while it runs.
+     * Every other change runs beside the rest.
      */
     changesPeople?: boolean;
     run: (

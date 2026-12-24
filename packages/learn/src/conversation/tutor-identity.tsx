@@ -1,6 +1,7 @@
 "use client";
 
 import { Message, MessageContent } from "@zoonk/ui/components/message";
+import { MessageCircleQuestionIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy, resolveLearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
@@ -15,6 +16,8 @@ export type TutorIdentity = {
   avatar: React.ReactNode;
   buddy: LearnBuddy | null;
   figure: React.ReactNode;
+  /** Plain help, where nothing has a character: a question mark, and words with nobody's name in them. */
+  isHelp?: boolean;
   name: string;
 };
 
@@ -31,6 +34,22 @@ export function useTutorIdentity(buddy: LearnBuddy | null | undefined): TutorIde
         figure: <BuddyArt buddy={resolved} className="[--buddy-height:--spacing(24)]" fit="ink" />,
         name,
       };
+}
+
+/** Help with no buddy, for a lesson a company gives. */
+export function useHelpIdentity(): TutorIdentity {
+  const t = useExtracted();
+
+  return {
+    avatar: <MessageCircleQuestionIcon className="size-6 stroke-[1.75]" />,
+    buddy: null,
+    figure: <MessageCircleQuestionIcon className="size-10 stroke-[1.5]" />,
+    isHelp: true,
+    name: t({
+      description: "Name of the help inside a lesson, on its button and its panel.",
+      message: "Help",
+    }),
+  };
 }
 
 export function TutorMessage({

@@ -14,7 +14,9 @@ import { skipSteps } from "./_utils/lesson-flow";
 import { revealGuess } from "./_utils/lesson-results";
 import { addHeldAnswers, resumeLesson } from "./_utils/lesson-resume";
 import {
+  LEARNER_RULES,
   LessonPlayerConfigContext,
+  type LessonPlayerRules,
   LessonPlayerRuntimeContext,
   type LessonPlayerSlots,
 } from "./lesson-player-context";
@@ -142,7 +144,7 @@ export type LessonPlayerProviderProps = {
   resume?: LessonRunAnswers;
   saved?: boolean;
   routes: LessonPlayerRoutes;
-  showsStreak?: boolean;
+  rules?: LessonPlayerRules;
   slots?: LessonPlayerSlots;
   soundsEnabled?: boolean;
   track?: TrackEvent;
@@ -173,7 +175,7 @@ export function LessonPlayerProvider({
   resume = NO_ANSWERS,
   saved = false,
   routes,
-  showsStreak,
+  rules = LEARNER_RULES,
   slots = NO_SLOTS,
   soundsEnabled = false,
   takeNavigationStart,
@@ -240,7 +242,7 @@ export function LessonPlayerProvider({
   const kept = use(KeptChoicesContext);
 
   const onOpen = useEffectEvent(() => {
-    if (isChosenToday(CANT_WRITE_TODAY, kept)) {
+    if (!rules.asksEverything && isChosenToday(CANT_WRITE_TODAY, kept)) {
       dispatch({ opening: true, type: "skipWriting" });
     }
 
@@ -283,10 +285,10 @@ export function LessonPlayerProvider({
       outline,
       practiceTakes,
       routes,
+      rules,
       saved,
       savingSounds: sounds.isSaving,
       setSoundsEnabled: sounds.change,
-      showsStreak,
       slots,
       soundsEnabled: sounds.isOn,
       track,
@@ -302,7 +304,7 @@ export function LessonPlayerProvider({
       practiceTakes,
       saved,
       routes,
-      showsStreak,
+      rules,
       slots,
       sounds.change,
       sounds.isOn,

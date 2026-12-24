@@ -35,10 +35,10 @@ export async function readCoursePoints({ analytics, course }: PointsInput): Prom
   });
 
   await linkPickedDocumentsStep(run);
-  const { batches, isWhole } = await listPointBatchesStep(course.courseId);
+  const { batches, isWhole, unchanged } = await listPointBatchesStep(course);
   const found = await Promise.all(batches.map((batch) => readPointBatchStep({ ...run, batch })));
 
-  await savePointsStep({ course, found: found.flat(), isWhole });
+  await savePointsStep({ course, found: found.flat(), isWhole, unchanged });
 }
 
 /** What the documents leave open, asked once the rules are known. */

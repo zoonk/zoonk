@@ -1,0 +1,39 @@
+"use client";
+
+import { useExtracted } from "next-intl";
+
+/** What a change to a course says when it can't be done, by the reason core gives. */
+export function useCourseRefusals(): Readonly<Record<string, string>> {
+  const t = useExtracted();
+
+  const limitFull = t({
+    description: "Why nothing was written: the company set a limit for AI each month.",
+    message: "Your limit on AI for this month is full.",
+  });
+
+  return {
+    badAddress: t("Nobody outside your network can open that address."),
+    documentGone: t("One of those documents isn’t there anymore."),
+    freeUsed: t({
+      description: "Somebody trying it alone already used what's free.",
+      message: "You used your free course. Bring your team in to write more.",
+    }),
+    keeperOnly: t({
+      description:
+        "Somebody who writes courses can't write to people. Whoever runs the company or keeps the course can.",
+      message: "Ask whoever keeps this course to tell people.",
+    }),
+    languageTaken: t("It’s already in that language."),
+    limitFull,
+    noPlan: t({
+      description: "The company has no plan, so nothing new is written.",
+      message: "Your company needs a plan to write more.",
+    }),
+    notReady: t("Say it’s ready first."),
+    openPoints: t("Something your document says is still open."),
+    openQuestions: t("A question is still open."),
+    tooMany: t("That’s a lot for one day. Try again tomorrow."),
+    unread: t("Open every lesson first."),
+    unwritten: t("Some lessons are still being written."),
+  };
+}

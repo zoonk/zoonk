@@ -2,7 +2,8 @@ import { errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { ownFilePathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { readPathParams } from "@/lib/request-input";
-import { readOwnFile, toOwnFileResponse } from "@zoonk/core/files/read-own-file";
+import { toPrivateFileResponse } from "@zoonk/core/files/private-file";
+import { readOwnFile } from "@zoonk/core/files/read-own-file";
 import { type NextRequest } from "next/server";
 
 async function getOwnFileRoute(
@@ -26,7 +27,7 @@ async function getOwnFileRoute(
     return errors.notFound("File not found");
   }
 
-  return toOwnFileResponse({ file, range: request.headers.get("range") });
+  return toPrivateFileResponse({ file, range: request.headers.get("range") });
 }
 
 export const GET = withApiErrorBoundary("/v1/files/[folder]/[ownerId]/[name]", getOwnFileRoute);

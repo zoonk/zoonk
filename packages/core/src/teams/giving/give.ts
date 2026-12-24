@@ -8,6 +8,7 @@ import { type HistoryFields, defineTeamsChange } from "../access/define-teams-ca
 import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { getEdition } from "../trainings/get-edition";
+import { findGivingProblem } from "../trainings/whats-left";
 import {
   type GivenThing,
   everyMonthsSchema,
@@ -15,6 +16,7 @@ import {
   givenThingSchema,
   givenToSchema,
 } from "./_utils/give-contract";
+import { isTested } from "./_utils/is-tested";
 import { checkTargets } from "./_utils/reach-people";
 import { countWhoWorksThere, giveOut } from "./give-out";
 
@@ -27,17 +29,29 @@ async function readThing(
 ): Promise<{ row: object; title: string | null }> {
   if (thing.kind === "training") {
     const { trainingId } = thing;
-    const training = await db.teamsTraining.findFirst({ where: { id: trainingId } });
+
+    const training = await db.teamsTraining.findFirst({
+      include: { situation: true },
+      where: { id: trainingId },
+    });
 
     if (!training) {
       return notThere();
     }
 
-    const isReady =
-      training.state === "ready" &&
-      (await getEdition({ language: null, organizationId, trainingId }, tx));
+    const problem = await findGivingProblem(tx, { organizationId, trainingId });
 
-    return isReady ? { row: { trainingId }, title: training.title } : refuse("notReady");
+    if (problem) {
+      return refuse(problem);
+    }
+
+    if (!(await getEdition({ language: null, organizationId, trainingId }, tx))) {
+      return refuse("notReady");
+    }
+
+    return training.situation && !isTested(training.situation)
+      ? refuse("notTested")
+      : { row: { trainingId }, title: training.title };
   }
 
   if (thing.kind === "situation") {
@@ -46,6 +60,10 @@ async function readThing(
 
     if (!situation) {
       return notThere();
+    }
+
+    if (!isTested(situation)) {
+      return refuse("notTested");
     }
 
     return situation.state === "ready"

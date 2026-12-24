@@ -99,6 +99,18 @@ export const usShopViolenceNewYork: Requirement = {
     },
   ],
   basis: "law",
+  changes: [
+    {
+      for: { people: { at: "region", min: 500 } },
+      from: [law("5(a), from January 1, 2027")],
+      inLessons: false,
+      since: "2027-01-01",
+      words: {
+        en: "New York asks big shops for silent buttons from January 1, 2027",
+        es: "Nueva York pide botones silenciosos a las tiendas grandes desde el 1 de enero de 2027",
+      },
+    },
+  ],
   check: [],
   id: "us-shop-violence-new-york",
   languages: ["es"],

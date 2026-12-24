@@ -99,6 +99,16 @@ export type LessonPlayerSlots = {
   uncheckedReason?: string;
 };
 
+/** How lessons that aren't a learner's own differ from theirs. */
+export type LessonPlayerRules = {
+  /** Every screen is answered: nothing is skipped, and nobody ends it by knowing it already. */
+  asksEverything?: boolean;
+  /** Right answers in a row, beside a verdict. A host that ranks nobody leaves it out. */
+  showsStreak?: boolean;
+};
+
+export const LEARNER_RULES: LessonPlayerRules = {};
+
 type LessonPlayerConfig = {
   practiceTakes?: Map<string, Recording & { id: string }>;
   showWritingAlternatives?: boolean;
@@ -115,8 +125,7 @@ type LessonPlayerConfig = {
   routes: LessonPlayerRoutes;
   savingSounds?: boolean;
   setSoundsEnabled: (enabled: boolean) => void;
-  /** Right answers in a row, beside a verdict. A host that ranks nobody leaves it out. */
-  showsStreak?: boolean;
+  rules?: LessonPlayerRules;
   slots: LessonPlayerSlots;
   soundsEnabled: boolean;
   track: TrackEvent;
@@ -141,6 +150,12 @@ export function useLessonPlayerConfig(): LessonPlayerConfig {
   }
 
   return config;
+}
+
+/** Whether somebody may leave a question that asks for writing. */
+export function useShowsWritingAlternatives(): boolean {
+  const { rules, showWritingAlternatives = true } = useLessonPlayerConfig();
+  return showWritingAlternatives && !rules?.asksEverything;
 }
 
 export function useLessonPlayer(): LessonPlayerRuntime {

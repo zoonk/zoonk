@@ -14,14 +14,27 @@ const RULES = "It has to say each of these, with its number, its condition and i
 const SAME_LESSON =
   "This is the same lesson as one that's already written in another language. Teach exactly what it teaches, screen by screen: the same facts, numbers, cases, questions and right answers, in words somebody at work would use. All of it, in its own language:";
 
-/** The rules somebody wants in this lesson, or that it was seen to teach and has to keep teaching. */
+const GONE =
+  "The company doesn't do these anymore. Nothing in the lesson says or implies them, not even as what used to be:";
+
+function toList(rules: readonly (string | null)[]): string[] {
+  return rules.flatMap((words) => (words ? [`- ${words.replaceAll(/\s+/gu, " ")}`] : []));
+}
+
+/**
+ * The rules somebody wants in this lesson, or that it was seen to teach and has to keep teaching, and what its
+ * document said before it changed.
+ */
 async function listRules({ id, organizationId }: { id: string; organizationId: string }) {
   const points = await systemDb(prisma, organizationId).teamsPoint.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { lessonId: id, state: { in: ["open", "taught"] }, words: { not: "" } },
+    where: { OR: [{ state: { in: ["open", "taught"] } }, { words: "" }], lessonId: id },
   });
 
-  return points.map(({ words }) => `- ${words.replaceAll(/\s+/gu, " ")}`);
+  return {
+    gone: toList(points.map(({ earlierWords }) => earlierWords)),
+    said: toList(points.map(({ words }) => words)),
+  };
 }
 
 /** The lesson at the same place in the training's first language, whole. */
@@ -79,13 +92,14 @@ export async function readTeamLessonBrief({
 
   const id = readWaitedLessonId({ identityKey, organizationId }) ?? writtenId;
 
-  const [rules, twin] = await Promise.all([
+  const [{ gone, said }, twin] = await Promise.all([
     listRules({ id, organizationId }),
     readFirstLanguage({ courseId, id, organizationId }),
   ]);
 
   const parts = [
-    rules.length > 0 && [RULES, ...rules].join("\n"),
+    said.length > 0 && [RULES, ...said].join("\n"),
+    gone.length > 0 && [GONE, ...gone].join("\n"),
     twin && [SAME_LESSON, twin].join("\n"),
   ].filter((part) => typeof part === "string");
 

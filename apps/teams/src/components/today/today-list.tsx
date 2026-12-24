@@ -195,12 +195,14 @@ export function TodayNext({
   company,
   items,
   returns,
+  title,
   today,
 }: {
   answers: React.ReactNode;
   company: string;
   items: readonly TodayItem[];
   returns: number;
+  title?: string;
   today: Date;
 }) {
   const t = useExtracted();
@@ -208,7 +210,8 @@ export function TodayNext({
   return (
     <PageSection>
       <PageSectionTitle>
-        {t({ description: "Title of the rows under the first thing to do.", message: "Next" })}
+        {title ??
+          t({ description: "Title of the rows under the first thing to do.", message: "Next" })}
       </PageSectionTitle>
       <ListGroup>
         {answers}

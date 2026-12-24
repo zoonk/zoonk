@@ -5,6 +5,7 @@ import { type z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
+import { shareOwnStay } from "../people/_utils/lock-company";
 import { type OwnCapability, type OwnChange, type OwnRead } from "./define-teams-capability";
 import { findCompanyId } from "./find-company";
 import { type OwnDb, ownDb } from "./own-db";
@@ -78,7 +79,10 @@ async function runChange(
 
   const run = await prepared.run();
 
-  return prisma.$transaction((tx) => runWith({ caller, capability, db: tx, now: new Date(), run }));
+  return prisma.$transaction(async (tx) => {
+    await shareOwnStay(tx, caller);
+    return runWith({ caller, capability, db: tx, now: new Date(), run });
+  });
 }
 
 /** One of a person's own capabilities, for themselves. Only somebody signed in passes, never an AI. */

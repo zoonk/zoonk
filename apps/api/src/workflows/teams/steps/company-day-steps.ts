@@ -9,6 +9,7 @@ import {
 } from "@zoonk/core/teams/results/make-topics";
 import {
   bringBackWhoIsDue,
+  closeLastDays,
   findMonday,
   listRenewalLots,
   oweLeadNotes,
@@ -17,6 +18,11 @@ import {
 } from "@zoonk/core/teams/today/company-day";
 
 type Company = { now: Date; organizationId: string };
+
+export async function closeLastDaysStep(company: Company) {
+  "use step";
+  await closeLastDays(company);
+}
 
 export async function bringBackWhoIsDueStep(company: Company) {
   "use step";

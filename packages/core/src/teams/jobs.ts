@@ -49,6 +49,14 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     payer: payerSchema,
     requestId: uuidSchema(),
   }),
+  /** Says a course in one more language, or brings that language up to date. */
+  z.object({
+    courseId: uuidSchema(),
+    holdId: uuidSchema().nullable(),
+    job: z.literal("writeLanguage"),
+    payer: payerSchema,
+    requestId: uuidSchema(),
+  }),
   z.object({
     /** They're written already, and each keeps the screens it has until the new ones are there. */
     again: z.boolean().default(false),
@@ -74,6 +82,7 @@ export function getTeamsJobKey(job: TeamsJob): string {
     case "giveToAll":
       return `${job.job}:${job.assignmentId}`;
     case "writeCourse":
+    case "writeLanguage":
       return `${job.job}:${job.courseId}`;
     case "writeLessons":
       return `${job.job}:${job.requestId}`;

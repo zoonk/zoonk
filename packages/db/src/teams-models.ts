@@ -17,7 +17,7 @@ export type TeamsModel = TeamsCompanyModel | TeamsOwnModel;
 
 const ownNames: ReadonlySet<string> = new Set(TEAMS_OWN_MODELS);
 
-export function isTeamsOwnModel(name: string): name is TeamsOwnModel {
+function isTeamsOwnModel(name: string): name is TeamsOwnModel {
   return ownNames.has(name);
 }
 

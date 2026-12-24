@@ -8,7 +8,12 @@ import { toCents } from "../../brands/billing/_utils/bill-amounts";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
-import { countPeople, findOwnerName, listTeamsBillSettings } from "./_utils/teams-bill-settings";
+import {
+  countPeople,
+  countWaitingForPlan,
+  findOwnerName,
+  listTeamsBillSettings,
+} from "./_utils/teams-bill-settings";
 
 /** What's said before a company starts paying, to its owner or to whoever has to ask one. */
 export const seeOffer = defineTeamsRead({
@@ -25,14 +30,17 @@ export const seeOffer = defineTeamsRead({
     ownerName: z.string().nullable(),
     people: z.int().nonnegative(),
     personCents: z.int().positive(),
+    /** Whoever is on its list and gets in once it pays. */
+    waiting: z.int().nonnegative(),
   }),
   reach: "company",
   run: async ({ actor: { organizationId, role }, now }) => {
-    const [[company], isPaying, people, ownerName] = await Promise.all([
+    const [[company], isPaying, people, ownerName, waiting] = await Promise.all([
       listTeamsBillSettings(prisma, [organizationId]),
       hasLivePlan(organizationId, { now }),
       countPeople(prisma, organizationId),
       findOwnerName(prisma, organizationId),
+      countWaitingForPlan(prisma, organizationId),
     ]);
 
     if (!company) {
@@ -51,6 +59,7 @@ export const seeOffer = defineTeamsRead({
       ownerName,
       people,
       personCents: TEAM_PRICES[currency].person,
+      waiting: isPaying ? 0 : waiting,
     };
   },
   tool: false,

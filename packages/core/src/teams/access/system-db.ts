@@ -23,7 +23,7 @@ export function systemDb(tx: TransactionClient, organizationId: string): SystemD
   return Object.fromEntries(tables) as SystemDb;
 }
 
-export type EveryCompanyDb = { [Model in TeamsModel as Uncapitalize<Model>]: TeamsReads<Model> };
+type EveryCompanyDb = { [Model in TeamsModel as Uncapitalize<Model>]: TeamsReads<Model> };
 
 /** The same tables of every company, to read what a sweep has to do. Each change then opens its own company. */
 export function everyCompanyDb(tx: TransactionClient): EveryCompanyDb {

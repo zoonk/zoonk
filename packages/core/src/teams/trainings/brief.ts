@@ -23,9 +23,13 @@ const briefSchema = z.object({
   aside: z.array(z.string()).default([]),
   /** The documents somebody picked. Nothing else of the company's is read for this course. */
   documentIds: z.array(uuidSchema()).default([]),
+  /** How many lessons were written again, or after a failure, on our cost. */
+  freeLessons: z.int().default(0),
   questions: z.array(questionSchema).default([]),
   /** When every page of them was read for rules. Null while some wasn't, so nobody can say yes yet. */
   readAt: z.iso.datetime().nullable().default(null),
+  /** The rules another language of the course doesn't say, by its language: their keys. */
+  untold: z.record(z.string(), z.array(z.string())).default({}),
   /** What people should be able to do, as somebody typed it. */
   words: z.string().default(""),
 });

@@ -1,13 +1,13 @@
 import "server-only";
 import { type BrandDocument, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { sourceStructureSchema } from "../../library/sources/source-contract";
 import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
 import { type DocumentUse, toDocumentUse } from "./contract";
+import { readAgain, skipUnread } from "./register-document";
 
 export type DocumentSummary = Pick<
   BrandDocument,
@@ -190,34 +190,11 @@ export async function readDocumentAgain({
 
   const { organizationId, userId } = actor;
 
-  const started = isUuid(documentId)
-    ? await prisma.$transaction(async (tx) => {
-        const { count } = await tx.brandDocument.updateMany({
-          data: { state: "owed" },
-          where: {
-            archivedAt: null,
-            id: documentId,
-            organizationId,
-            origin: { not: "upload" },
-            state: { in: ["failed", "ready"] },
-          },
-        });
+  const isTheirs =
+    isUuid(documentId) &&
+    (await prisma.$transaction((tx) => readAgain(tx, { documentId, organizationId, userId })));
 
-        if (count > 0) {
-          await oweFollowUps({
-            db: tx,
-            followUps: [{ input: { documentId }, kind: "readBrandDocument" }],
-            userId,
-          });
-        }
-
-        return tx.brandDocument.count({
-          where: { archivedAt: null, id: documentId, organizationId, origin: { not: "upload" } },
-        });
-      })
-    : 0;
-
-  return started > 0 ? { status: "started" } : { status: "notFound" };
+  return isTheirs ? { status: "started" } : { status: "notFound" };
 }
 
 /** Uses a file without the pages that couldn't be read, which a person decides knowing which they are. */
@@ -238,28 +215,7 @@ export async function skipUnreadPages({
 
   const isStarted =
     isUuid(documentId) &&
-    (await prisma.$transaction(async (tx) => {
-      const { count } = await tx.brandDocument.updateMany({
-        data: { state: "owed" },
-        where: {
-          archivedAt: null,
-          id: documentId,
-          organizationId,
-          state: "failed",
-          unreadPages: { isEmpty: false },
-        },
-      });
-
-      if (count > 0) {
-        await oweFollowUps({
-          db: tx,
-          followUps: [{ input: { documentId, skipUnread: true }, kind: "readBrandDocument" }],
-          userId,
-        });
-      }
-
-      return count > 0;
-    }));
+    (await prisma.$transaction((tx) => skipUnread(tx, { documentId, organizationId, userId })));
 
   return { status: isStarted ? "started" : "notFound" };
 }

@@ -1,11 +1,11 @@
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { countLearners } from "./_utils/count-learners";
+import { readToday } from "./_utils/read-today";
 import { countStates } from "./_utils/work-state";
 
 const WEEKS = 8;
@@ -52,6 +52,7 @@ export type Decision = z.output<typeof decisionSchema>;
 
 async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
   const works = await db.teamsWork.findMany({
+    orderBy: [{ dueOn: "asc" }, { training: { title: "asc" } }, { id: "asc" }],
     select: {
       doneOn: true,
       dueOn: true,
@@ -68,7 +69,7 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
   });
 
   return [...Map.groupBy(works, ({ training }) => training?.id ?? "").values()].flatMap((them) => {
-    const [first] = them.toSorted((a, b) => Number(a.dueOn) - Number(b.dueOn));
+    const [first] = them;
 
     return first?.training && first.dueOn
       ? [
@@ -84,7 +85,10 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
   });
 }
 
-async function readDecisions(db: PeopleDb, today: Date): Promise<Decision[]> {
+async function readDecisions(
+  { db, personId }: { db: PeopleDb; personId: string },
+  today: Date,
+): Promise<Decision[]> {
   const [waiting, proposals, trainings, notes, due] = await Promise.all([
     db.teamsPerson.findMany({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -97,7 +101,10 @@ async function readDecisions(db: PeopleDb, today: Date): Promise<Decision[]> {
       orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
       where: { OR: [{ state: "draft" }, { askKeeperOn: { lte: today }, state: "ready" }] },
     }),
-    db.teamsNote.findMany({ orderBy: { createdAt: "asc" }, where: { answeredAt: null } }),
+    db.teamsNote.findMany({
+      orderBy: { createdAt: "asc" },
+      where: { answeredAt: null, toId: personId },
+    }),
     readDue(db, today),
   ]);
 
@@ -111,7 +118,7 @@ async function readDecisions(db: PeopleDb, today: Date): Promise<Decision[]> {
       ? [{ kind: "join" as const, names: waiting.map(({ name }) => name) }]
       : []),
     ...(proposals > 0 ? [{ count: proposals, kind: "proposals" as const }] : []),
-    ...due.toSorted((a, b) => Number("dueOn" in a && a.dueOn) - Number("dueOn" in b && b.dueOn)),
+    ...due,
     ...trainings.map(({ id, keeper, state, title }): Decision =>
       state === "draft"
         ? { id, kind: "draft", title }
@@ -146,13 +153,12 @@ export const seeHome = defineTeamsRead({
     weeks: z.array(z.int()),
   }),
   reach: "people",
-  run: async ({ db, now }) => {
-    const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
-    const today = getDateInTimeZone({ date: now, timeZone });
+  run: async ({ actor: { personId }, db, now }) => {
+    const today = await readToday(db, now);
     const until = new Date(today.getTime() + STARTS_WITHIN_DAYS * MS_PER_DAY);
 
     const [decisions, starting, weeks, people, trainings] = await Promise.all([
-      readDecisions(db, today),
+      readDecisions({ db, personId }, today),
       db.teamsPerson.findMany({
         orderBy: [{ firstDay: "asc" }, { name: "asc" }],
         select: { firstDay: true, id: true, name: true },

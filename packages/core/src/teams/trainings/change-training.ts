@@ -3,8 +3,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
+import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findTeachableCourse } from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
+import { publishWaitingLessons } from "./publish-waiting-lessons";
 import { findNotYet, findWhatsLeft } from "./whats-left";
 
 const MAX_TITLE = 80;
@@ -106,13 +108,23 @@ export const approveEdition = defineTeamsChange({
     const lessons = course?.lessons ?? [];
     const read = new Set(edition.readLessonIds);
 
-    if (lessons.length === 0 || lessons.some(({ isWritten }) => !isWritten)) {
+    const waiting = await listWaitingLessons(tx, {
+      lessonIds: lessons.map(({ id }) => id),
+      organizationId,
+    });
+
+    if (lessons.length === 0 || [...lessons, ...waiting].some(({ isWritten }) => !isWritten)) {
       return refuse("unwritten");
     }
 
-    if (lessons.some(({ id }) => !read.has(id))) {
+    const waitedFor = new Set(waiting.map(({ lessonId }) => lessonId));
+    const toRead = [...lessons.filter(({ id }) => !waitedFor.has(id)), ...waiting];
+
+    if (toRead.some(({ id }) => !read.has(id))) {
       return refuse("unread");
     }
+
+    await publishWaitingLessons(tx, { edition, waiting });
 
     const { behindSince, language, readyAt } = edition;
 
@@ -150,17 +162,25 @@ export const markLessonRead = defineTeamsChange({
     });
 
     const found = await Promise.all(
-      editions.map(async (edition) => ({
-        course: await findTeachableCourse(tx, { ...edition, organizationId }),
-        edition,
-      })),
+      editions.map(async (edition) => {
+        const course = await findTeachableCourse(tx, { ...edition, organizationId });
+        const lessonIds = course?.lessons.map(({ id }) => id) ?? [];
+
+        return {
+          course,
+          edition,
+          waiting: await listWaitingLessons(tx, { lessonIds, organizationId }),
+        };
+      }),
     );
 
     const place =
       situationId === lessonId
         ? found[0]
-        : found.find(({ course }) =>
-            course?.lessons.some(({ id, isWritten }) => id === lessonId && isWritten),
+        : found.find(({ course, waiting }) =>
+            [...(course?.lessons ?? []), ...waiting].some(
+              ({ id, isWritten }) => id === lessonId && isWritten,
+            ),
           );
 
     if (!place) {

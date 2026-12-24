@@ -8,6 +8,7 @@ import {
 import { reportFailure } from "@zoonk/utils/logger";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { SCENARIO_STATES, seedPath as seed, seedPathPersonaCopy } from "../src/seed/seed";
+import { seedBigCompany } from "../src/teams/seed/big-company";
 
 function isPersonaName(value: string): value is SeedPersonaName {
   return SEED_PERSONA_NAMES.some((name) => name === value);
@@ -86,10 +87,17 @@ async function serveCopies() {
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { serve: { type: "boolean" } } });
+  const { values } = parseArgs({
+    options: { big: { type: "boolean" }, serve: { type: "boolean" } },
+  });
 
   if (values.serve) {
     await serveCopies();
+    return;
+  }
+
+  if (values.big) {
+    await seedBigCompany(new Date());
     return;
   }
 

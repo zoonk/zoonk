@@ -7,10 +7,10 @@ import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { lockCompany } from "../people/_utils/lock-company";
 import { getCompanyDay, toIsoDay } from "../required/_utils/today";
 import { toRequirementFacts } from "../required/law-facts";
 import { addMonths } from "../work/_utils/days";
+import { lockProof } from "../work/_utils/lock-people";
 import { getKeepUntil } from "../work/_utils/write-proof";
 import { giveMissing } from "../work/give-missing";
 
@@ -79,8 +79,7 @@ export const correctProof = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db, now, tx }, { changes, proofId, why }) => {
     const { organizationId } = actor;
-    // The person may be off the list by now, so it's the company that's held: a record is corrected once.
-    await lockCompany(tx, organizationId);
+    await lockProof(tx, { organizationId, proofId });
 
     const [proof, correction, company] = await Promise.all([
       db.teamsProof.findFirst({ where: { id: proofId } }),

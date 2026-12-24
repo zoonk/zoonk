@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { readToday } from "./_utils/read-today";
 import { toState, workStateSchema } from "./_utils/work-state";
 
 const KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
@@ -37,11 +38,12 @@ export const seePerson = defineTeamsRead({
     name: z.string(),
     /** The practices they picked to show to whoever is asking. */
     shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
+    today: z.date(),
     works: z.array(workSchema),
   }),
   reach: "people",
   run: async ({ db, now }, { personId }) => {
-    const [person, works, shown, proofs] = await Promise.all([
+    const [person, works, shown, proofs, today] = await Promise.all([
       db.teamsPerson.findFirst({
         include: { groups: { include: { group: { select: { id: true, name: true } } } } },
         where: { id: personId, leftOn: null },
@@ -69,6 +71,7 @@ export const seePerson = defineTeamsRead({
           source: { in: ["elsewhere", "inPerson"] },
         },
       }),
+      readToday(db, now),
     ]);
 
     if (!person) {
@@ -83,6 +86,7 @@ export const seePerson = defineTeamsRead({
       isAway: person.awayFrom !== null && person.awayFrom <= now,
       name: person.name,
       shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
+      today,
       works: works.map(({ assignment, id, kind, result, situation, training, ...work }) => ({
         doneOn: work.doneOn,
         dueOn: work.dueOn,

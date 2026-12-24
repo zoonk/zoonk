@@ -1,8 +1,15 @@
 import { CompanyRootPage } from "@/components/app/company-page";
-import { MyToday } from "@/components/today/my-today";
+import { DayOne } from "@/components/company/day-one";
+import { Home } from "@/components/results/home";
+import { MyToday, MyTodayAfterHome } from "@/components/today/my-today";
+import { getOffer } from "@/lib/billing";
+import { getHome } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
 import { getToday } from "@/lib/my-learning";
+import { hasSettings } from "@/lib/places";
+import { getDayOne } from "@/lib/reads";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -15,22 +22,71 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
-async function Today({ params }: Pick<Props, "params">) {
-  const { address, name } = await getMyPlace({ params, place: "today" });
-  const seen = await getToday(address);
+async function readDayOne(params: Props["params"]) {
+  const company = await getMyPlace({ params, place: "today" });
+  const day = hasSettings(company) ? await getDayOne(company.address) : null;
+  return { company, day };
+}
 
-  if (seen.status !== "ready") {
+/** A company's first day says it's open. From the first thing it gives on, this is Today. */
+async function Title({ params }: Pick<Props, "params">) {
+  const [t, { company, day }] = await Promise.all([getExtracted(), readDayOne(params)]);
+
+  return day
+    ? t({
+        description: "Title of a new company's page, on its first day.",
+        message: "{company} is open",
+        values: { company: company.name },
+      })
+    : t("Today");
+}
+
+/**
+ * A new company's first day, then what waits for whoever runs it, and what was given to them after that, like
+ * everybody's.
+ */
+async function Today({ params }: Pick<Props, "params">) {
+  const { company, day } = await readDayOne(params);
+
+  if (day) {
+    return <DayOne company={company} day={day} offer={await getOffer(params)} />;
+  }
+
+  const { address, name, role } = company;
+  const runs = role === "runs" || role === "owns";
+  const [home, mine] = await Promise.all([runs ? getHome(address) : null, getToday(address)]);
+
+  if (mine.status !== "ready" || (home && home.status !== "ready")) {
     notFound();
   }
 
-  return <MyToday company={address} companyName={name} {...seen.data} />;
-}
-
-export default async function TodayPage({ params }: Props) {
-  const t = await getExtracted();
+  if (!home) {
+    return <MyToday company={address} companyName={name} {...mine.data} />;
+  }
 
   return (
-    <CompanyRootPage className="gap-10" title={t("Today")}>
+    <>
+      <Home company={address} {...home.data} />
+      <MyTodayAfterHome
+        company={address}
+        companyName={name}
+        isEmpty={home.data.decisions.length === 0 && !home.data.newPeople}
+        {...mine.data}
+      />
+    </>
+  );
+}
+
+export default function TodayPage({ params }: Props) {
+  return (
+    <CompanyRootPage
+      className="gap-10"
+      title={
+        <Suspense fallback={<Skeleton className="h-10 w-40" />}>
+          <Title params={params} />
+        </Suspense>
+      }
+    >
       <Suspense fallback={<RowsSkeleton />}>
         <Today params={params} />
       </Suspense>

@@ -1,7 +1,6 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
-import { NEED_PARAM } from "@/lib/site-paths";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
 import { type CompanySite } from "@zoonk/core/teams/company/read-company-site";
@@ -111,12 +110,9 @@ export function NewCompany({
   return (
     <CheckCompany
       found={step.found}
+      need={need}
       onBack={() => setStep({ name: "email" })}
-      onOpened={(address) =>
-        router.push(
-          `${getCompanyPath(address, "/people/add")}?new=1${need ? `&${NEED_PARAM}=${encodeURIComponent(need)}` : ""}`,
-        )
-      }
+      onOpened={(address) => router.push(`${getCompanyPath(address, "/people/add")}?new=1`)}
       personName={start.personName}
     />
   );

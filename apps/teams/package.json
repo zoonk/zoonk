@@ -28,6 +28,7 @@
     "@zoonk/learner-web": "workspace:*",
     "@zoonk/page-markdown": "workspace:*",
     "@zoonk/player": "workspace:*",
+    "@zoonk/review": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "lucide-react": "catalog:",

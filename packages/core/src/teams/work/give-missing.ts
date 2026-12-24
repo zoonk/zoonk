@@ -2,6 +2,7 @@ import "server-only";
 import { type TeamsWork, type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { hasLivePlan } from "../has-live-plan";
 import { lockPeople } from "./_utils/lock-people";
 import {
   type MovedWork,
@@ -69,6 +70,23 @@ async function listPeople(
   );
 }
 
+/** Nothing new comes from a company that's closed or doesn't pay, but for somebody who's there alone. */
+async function mayGive(
+  tx: TransactionClient,
+  { closedAt, now, organizationId }: { closedAt: Date | null; now: Date; organizationId: string },
+): Promise<boolean> {
+  if (closedAt) {
+    return false;
+  }
+
+  if (await hasLivePlan(organizationId, { db: tx, now })) {
+    return true;
+  }
+
+  const there = await systemDb(tx, organizationId).teamsStay.count({ where: { toDay: null } });
+  return there <= 1;
+}
+
 async function moveWork(db: SystemDb, { id, ...data }: MovedWork): Promise<void> {
   await db.teamsWork.updateMany({ data, where: { doneOn: null, id } });
 }
@@ -97,7 +115,11 @@ export async function giveMissing(
   await lockPeople(tx, { organizationId, personIds: ids });
 
   const db = systemDb(tx, organizationId);
-  const { timeZone } = await db.teamsCompany.findFirstOrThrow({ select: { timeZone: true } });
+
+  const { closedAt, timeZone } = await db.teamsCompany.findFirstOrThrow({
+    select: { closedAt: true, timeZone: true },
+  });
+
   const today = getDateInTimeZone({ date: now, timeZone });
   const people = await listPeople(db, { personIds: ids, today });
 
@@ -140,10 +162,11 @@ export async function giveMissing(
 
   await Promise.all(plans.flatMap(({ move }) => move.map((work) => moveWork(db, work))));
 
-  return db.teamsWork.createManyAndReturn({
-    data: plans.flatMap(({ create }) => create),
-    skipDuplicates: true,
-  });
+  const missing = plans.flatMap(({ create }) => create);
+
+  return missing.length > 0 && (await mayGive(tx, { closedAt, now, organizationId }))
+    ? db.teamsWork.createManyAndReturn({ data: missing, skipDuplicates: true })
+    : [];
 }
 
 /** Everybody something given reaches today, to give it to them or to tidy their lists when it stops. */

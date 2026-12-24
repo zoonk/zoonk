@@ -10,7 +10,7 @@ import {
 import { type OwnScope } from "./own-db";
 import { type TeamsReach } from "./reach";
 
-export type TeamsRole = TeamsPerson["role"];
+type TeamsRole = TeamsPerson["role"];
 
 /** What a capability asks for. Leading a team is a mark on that team, and whoever runs the company leads all. */
 export type TeamsNeed = "leads" | Exclude<TeamsRole, "learns">;

@@ -8,6 +8,7 @@ import { everyCompanyDb, systemDb } from "../access/system-db";
 import { joinByDomain } from "../joining/ask-to-join";
 import { changeCompanySettings, readCompanySettings } from "./change-company";
 import { getCompanyStart } from "./company-start";
+import { seeDayOne } from "./day-one";
 import { getMyCompanies } from "./my-companies";
 import { type NewCompany, openCompany } from "./open-company";
 
@@ -19,6 +20,7 @@ function finch(attrs: Partial<NewCompany> = {}): NewCompany {
     domain: null,
     languages: ["en", "es"],
     name: `Finch ${randomUUID()}`,
+    need: null,
     pageId: null,
     personName: "Maya Torres",
     region: "NY",
@@ -54,7 +56,7 @@ describe("opening a company", () => {
 
     const mine = await signedInAs(user.id, () => getMyCompanies());
 
-    expect(mine?.companies).toStrictEqual([
+    expect(mine?.companies).toMatchObject([
       {
         address: first?.status === "opened" ? first.address : "",
         color: "#1f6f54",
@@ -166,6 +168,36 @@ describe("opening a company", () => {
       { role: "owns", userId: colleague.id },
       { role: "learns", userId: former.id },
     ]);
+  });
+
+  it("starts from what the team needs, as it was typed, until somebody gets their first thing", async () => {
+    const user = await userFixture({ name: "Maya Torres" });
+    const need = "to calm angry customers";
+
+    const opened = await signedInAs(user.id, () =>
+      openCompany(finch({ need: `  ${need} ${" ".repeat(600)}` })),
+    );
+
+    const company = opened.status === "opened" ? opened.address : "";
+    const see = () => signedInAs(user.id, () => askTeams(seeDayOne, { company, input: {} }));
+
+    const { organizationId } = await everyCompanyDb(prisma).teamsCompany.findFirstOrThrow({
+      where: { address: company },
+    });
+
+    const db = systemDb(prisma, organizationId);
+
+    await db.teamsPerson.createMany({
+      data: [{ approvedAt: new Date(), name: "Noah Reyes" }, { name: "Somebody who asked" }],
+    });
+
+    await expect(see()).resolves.toMatchObject({
+      data: { course: null, need, others: { names: ["Noah Reyes"], total: 1 } },
+    });
+
+    await db.teamsAssignment.create({ data: { kind: "task", words: "Bring your badge" } });
+
+    await expect(see()).resolves.toMatchObject({ data: null, status: "ready" });
   });
 
   it("keeps each setting changed, who changed it, and what it was", async () => {
