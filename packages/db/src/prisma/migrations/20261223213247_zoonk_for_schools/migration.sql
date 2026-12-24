@@ -1098,7 +1098,7 @@ CREATE INDEX "guardians_asked_idx" ON "guardians"("school_id") WHERE (asked IS N
 CREATE UNIQUE INDEX "guardians_child_id_adult_id_key" ON "guardians"("child_id", "adult_id");
 
 -- CreateIndex
-CREATE INDEX "contacts_school_id_address_idx" ON "contacts"("school_id", "address");
+CREATE INDEX "contacts_address_school_id_idx" ON "contacts"("address", "school_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "contacts_school_id_id_key" ON "contacts"("school_id", "id");
@@ -1813,6 +1813,16 @@ END $$;
 
 REVOKE EXECUTE ON FUNCTION move_school_skill(UUID, UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION move_school_skill(UUID, UUID) TO SESSION_USER;
+
+-- A family that types the phone or email their school has comes with no school. The ordinary connection can't
+-- open a school's contacts, so this says only which schools have that very address, and never whose it is.
+CREATE FUNCTION find_schools_with_address(typed TEXT) RETURNS SETOF UUID
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT DISTINCT school_id FROM contacts WHERE address = typed;
+$$;
+
+REVOKE EXECUTE ON FUNCTION find_schools_with_address(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION find_schools_with_address(TEXT) TO SESSION_USER;
 
 RESET ROLE;
 
