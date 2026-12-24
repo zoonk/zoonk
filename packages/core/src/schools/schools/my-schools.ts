@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
 import { checkOpen } from "../access/check-open";
 import { givesArea, reaches } from "../access/covers";
-import { type Grant, listGrants } from "../access/grants";
+import { type Grant, HELPER_ROLE, listGrants } from "../access/grants";
 import { openSchools } from "../access/in-schools";
 import { getSchoolReader } from "../access/reader";
 import { type SchoolFacts } from "../access/school-facts";
@@ -65,7 +65,12 @@ async function getMyGrants(): Promise<Grant[]> {
 function toMyPlace(school: SchoolFacts, grants: readonly Grant[]): MyPlace {
   const here = grants.filter(({ schoolId }) => schoolId === school.id);
 
-  const roles = new Set(here.flatMap((grant) => (grant.audience === "staff" ? [grant.role] : [])));
+  // Being who students ask for comes with a job here and isn't one, so it has no name to show.
+  const roles = new Set(
+    here.flatMap((grant) =>
+      grant.audience === "staff" && grant.role !== HELPER_ROLE ? [grant.role] : [],
+    ),
+  );
 
   return {
     isFamily: here.some(({ audience }) => audience === "family"),
