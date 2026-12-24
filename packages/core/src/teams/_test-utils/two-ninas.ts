@@ -4,12 +4,15 @@ import { TEAMS_COMPANY_MODELS } from "@zoonk/db/teams-models";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { toDelegateName } from "../access/door-table";
-import { type TeamsWorld } from "./teams-world";
+import { runOwnCapability } from "../access/run-own-capability";
+import { loadToPlay } from "../lessons/_utils/given-content";
+import { sayItHelped } from "../lessons/say-it-helped";
+import { makeCourseTopics, makeTeamTopics } from "../results/make-topics";
+import { answerScreen } from "./answer-screen";
+import { placeAt, playAs } from "./given-course";
+import { type Persona, type TeamsWorld } from "./teams-world";
 
 const DONE = new Date("2026-04-08");
-const LESSONS = 3;
-const SCREENS = 4;
-const SECONDS = { awful: 2400, perfect: 180 } as const;
 const TRIES = { awful: 3, perfect: 1 } as const;
 const MOOD = { awful: -3, perfect: 3 } as const;
 
@@ -32,52 +35,87 @@ async function liveHerOwnLife(world: TeamsWorld) {
   await prisma.learnerCondition.create({ data: { condition: "adhd", userId } });
 }
 
+/** A right or a wrong pick on each question of a lesson, and its end. */
+async function playLesson(
+  world: TeamsWorld,
+  {
+    index,
+    isRight,
+    persona,
+    round,
+  }: { index: number; isRight: boolean; persona: Persona; round: number },
+) {
+  const { refunds } = world;
+  const lesson = refunds.lessons[index];
+  const loaded = lesson && (await loadToPlay({ lessonId: lesson.id, version: 1 }));
+
+  const { answer, finish } = playAs(world, persona, {
+    givenId: refunds.workOf(persona),
+    lessonId: lesson?.id ?? "",
+    round,
+  });
+
+  await (loaded?.lesson.steps ?? []).reduce<Promise<unknown>>(async (earlier, step) => {
+    await earlier;
+    const picked = answerScreen(step)[isRight ? "right" : "wrong"];
+    return picked && answer({ answer: picked, attemptId: randomUUID(), stepId: step.id });
+  }, Promise.resolve());
+
+  return finish(placeAt(loaded?.lesson.steps.at(-1)?.id ?? ""));
+}
+
+/** Everybody else in Support did the course the same way, so what's said of the team is there to compare. */
+const TEAMMATES = ["leo", "marcus", "noah", "priya", "writer"] as const;
+
+async function playCourse(world: TeamsWorld, nina: Nina): Promise<void> {
+  const isRight = nina === "perfect";
+
+  const teach = (persona: Persona, index: number, right: boolean) =>
+    playLesson(world, { index, isRight: right, persona, round: 1 });
+
+  await Promise.all(
+    TEAMMATES.map(async (persona) => {
+      await teach(persona, 0, false);
+      await teach(persona, 1, true);
+    }),
+  );
+
+  await teach("nina", 0, isRight);
+  await teach("nina", 1, isRight);
+
+  await Array.from({ length: TRIES[nina] }).reduce<Promise<unknown>>(async (earlier, _, index) => {
+    await earlier;
+    const round = index + 1;
+    return playLesson(world, { index: 2, isRight: round === TRIES[nina], persona: "nina", round });
+  }, Promise.resolve());
+
+  await world.as("nina", () =>
+    runOwnCapability({
+      capability: sayItHelped,
+      company: world.organizationId,
+      sent: { givenId: world.refunds.workOf("nina"), helped: isRight },
+    }),
+  );
+
+  const { organizationId, refunds } = world;
+  const week = { organizationId, week: new Date("2099-01-05") };
+
+  await Promise.all([
+    makeCourseTopics({ ...week, trainingId: refunds.trainingId }),
+    makeTeamTopics({ ...week, groupId: world.groupId("Support") }),
+  ]);
+}
+
 /**
  * The same course, finished the same day, by one of two people. Every lane adds what its own screens keep of
  * somebody, the good and the bad, so what the company gets can be compared.
  */
 export async function playNina(world: TeamsWorld, nina: Nina): Promise<void> {
   const isAwful = nina === "awful";
-  const { db, refunds } = world;
+  const { db } = world;
   const { userId } = world.people.nina;
-  const workId = refunds.workOf("nina");
 
-  const parts = await db.teamsOwnPart.createManyAndReturn({
-    data: Array.from({ length: LESSONS }, (_, position) => ({
-      doneAt: DONE,
-      isCheck: position === LESSONS - 1,
-      language: "en",
-      lessonId: randomUUID(),
-      lessonVersion: 1,
-      place: {
-        atMap: false,
-        examples: [],
-        guesses: [],
-        missing: [],
-        samples: [],
-        stepId: randomUUID(),
-      },
-      position,
-      seconds: SECONDS[nina],
-      trainingId: refunds.trainingId,
-      tries: TRIES[nina],
-      userId,
-      workId,
-    })),
-  });
-
-  await db.teamsOwnAnswer.createMany({
-    data: parts.flatMap(({ id: partId }) =>
-      Array.from({ length: SCREENS }, () => ({
-        answer: { option: isAwful ? 2 : 0 },
-        id: randomUUID(),
-        partId,
-        score: isAwful ? 0 : 1,
-        stepId: randomUUID(),
-        userId,
-      })),
-    ),
-  });
+  await playCourse(world, nina);
 
   const run = await db.practiceRun.create({
     data: {
@@ -104,11 +142,6 @@ export async function playNina(world: TeamsWorld, nina: Nina): Promise<void> {
   if (isAwful) {
     await liveHerOwnLife(world);
   }
-
-  await db.teamsWork.updateMany({
-    data: { doneOn: DONE, result: "passed", startedOn: DONE },
-    where: { id: workId },
-  });
 }
 
 function toText(_: string, item: unknown): unknown {

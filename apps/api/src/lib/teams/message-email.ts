@@ -77,8 +77,20 @@ function writeMessage(message: TeamsEmail): Promise<MessageWords> {
     case "bill":
       return MESSAGE_WRITERS.bill(message);
 
+    case "dueSoon":
+      return MESSAGE_WRITERS.dueSoon(message);
+
+    case "given":
+      return MESSAGE_WRITERS.given(message);
+
     case "invite":
       return MESSAGE_WRITERS.invite(message);
+
+    case "leadWeek":
+      return MESSAGE_WRITERS.leadWeek(message);
+
+    case "nudge":
+      return MESSAGE_WRITERS.nudge(message);
 
     default:
       return message satisfies never;

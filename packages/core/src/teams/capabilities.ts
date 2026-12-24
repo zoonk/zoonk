@@ -10,11 +10,23 @@ import { settlePracticeLine } from "../practice/settle-line";
 import { startPractice } from "../practice/start-practice";
 import { type OwnCapability, type TeamsCapability } from "./access/define-teams-capability";
 import { changeCompanySettings, readCompanySettings } from "./company/change-company";
+import { give } from "./giving/give";
+import { listTargets, previewGiving } from "./giving/preview-giving";
+import { seeGroup } from "./giving/see-group";
+import { stopGiving } from "./giving/stop-giving";
 import { approvePeople, declinePeople, listWaitingPeople } from "./joining/answer-people";
 import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
+import { countAlone } from "./lessons/count-alone";
+import { finishLesson } from "./lessons/finish-lesson";
+import { answerLesson, keepClock, keepPlace, openLesson } from "./lessons/play-lesson";
+import { answerReturn, seeReturns } from "./lessons/returns";
+import { sayItHelped } from "./lessons/say-it-helped";
+import { seeCourse } from "./lessons/see-course";
+import { seeLesson } from "./lessons/see-lesson";
+import { changeWorkingHours, seeWorkingHours } from "./messages/change-working-hours";
 import { setAiLimit, switchUse } from "./money/change-ai";
 import { seeAi, seeBill } from "./money/see-bill";
 import { changeGroupPeople } from "./people/change-group-people";
@@ -30,6 +42,16 @@ import { listRequired } from "./required/list-required";
 import { readRequired } from "./required/read-required";
 import { addSignedSheet, recordTaught } from "./required/record-taught";
 import { saveLawPart, setUpLaws } from "./required/set-up-laws";
+import { listEverythingGiven, listPaidMinutes } from "./results/files";
+import { seeHome } from "./results/see-home";
+import { seeMyTeam } from "./results/see-my-team";
+import { openPerson, seePerson } from "./results/see-person";
+import { listProgress, seeProgress } from "./results/see-progress";
+import { seeResults } from "./results/see-results";
+import { writeToPeople } from "./results/write-to-people";
+import { seeAnswer, startLanguage, tickWork } from "./today/do-it";
+import { seeMyCourses } from "./today/see-my-courses";
+import { seeToday } from "./today/see-today";
 import { seeMyWork } from "./work/see-my-work";
 
 /**
@@ -45,16 +67,24 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   changeCompanySettings,
   changeGroupPeople,
   changeRole,
+  changeWorkingHours,
   declinePeople,
   excusePerson,
+  give,
+  listEverythingGiven,
   listGroups,
   listJoinLinks,
+  listPaidMinutes,
   listPeople,
   listPeopleLists,
+  listProgress,
   listRequired,
+  listTargets,
   listWaitingPeople,
   makeGroup,
   makeJoinLink,
+  openPerson,
+  previewGiving,
   readCompanySettings,
   readLawList,
   readPeopleList,
@@ -64,30 +94,55 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   saveLawPart,
   seeAi,
   seeBill,
+  seeGroup,
+  seeHome,
+  seeMyTeam,
+  seePerson,
+  seeProgress,
   seeProofFolder,
+  seeResults,
+  seeWorkingHours,
   setAiLimit,
   setUpLaws,
   switchUse,
   startPeopleList,
+  stopGiving,
   stopJoinLink,
   takeOutPerson,
   undoPeopleList,
+  writeToPeople,
 ];
 
 /** Everything somebody can see or do of their own at a company. */
 export const OWN_CAPABILITIES: readonly OwnCapability[] = [
+  answerLesson,
+  answerReturn,
   claimPracticeLine,
   claimPracticeReview,
+  countAlone,
   dropPracticeLine,
   endPractice,
+  finishLesson,
   goBackInPractice,
+  keepClock,
+  keepPlace,
+  openLesson,
   readPracticeForModel,
   savePracticeAnswer,
   savePracticeReview,
+  sayItHelped,
+  seeAnswer,
+  seeCourse,
+  seeLesson,
+  seeMyCourses,
   seeMyPlace,
   seeMyProofFolder,
   seeMyWork,
   seePractice,
+  seeReturns,
+  seeToday,
   settlePracticeLine,
+  startLanguage,
   startPractice,
+  tickWork,
 ];
