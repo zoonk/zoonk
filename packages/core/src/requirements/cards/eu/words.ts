@@ -12,7 +12,7 @@ export const EVERYBODY: Words = {
   fr: "Tout le monde",
   it: "Tutti",
   pl: "Wszyscy",
-  pt: "Todo mundo",
+  pt: "Todas as pessoas",
 };
 
 export const LAW_SETS_NO_HOURS: Words = {
