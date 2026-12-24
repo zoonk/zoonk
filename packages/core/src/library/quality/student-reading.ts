@@ -32,12 +32,28 @@ function describeActivity({ content }: Extract<WrittenScreen, { kind: "activity"
   ].join("\n");
 }
 
-/** A screen as someone who only sees words gets it, without telling which answer is right. */
-function describeScreen(screen: WrittenScreen): string {
-  if (screen.kind === "activity") {
-    return describeActivity(screen);
-  }
+/** What the screen shows besides its words: a student looks at it, so what's in it isn't missing. */
+function describeShown(screen: Exclude<WrittenScreen, { kind: "activity" }>): string | null {
+  const picture = "image" in screen && screen.image ? screen.image.alt : null;
+  const drawing = "visual" in screen && screen.visual ? JSON.stringify(screen.visual) : null;
 
+  const numbers =
+    screen.kind === "mathCheck"
+      ? `answers to pick from, and in place of each {name} its number from ${JSON.stringify(screen.math)}`
+      : null;
+
+  const shown = [picture, drawing, numbers].filter(Boolean).join("; ");
+  return shown ? `[I see: ${shown}]` : null;
+}
+
+function describeScreen(screen: WrittenScreen): string {
+  return screen.kind === "activity"
+    ? describeActivity(screen)
+    : [describeShown(screen), describeWords(screen)].filter(Boolean).join("\n");
+}
+
+/** A screen's words, without telling which answer is right. */
+function describeWords(screen: Exclude<WrittenScreen, { kind: "activity" }>): string {
   if (screen.kind === "hookText") {
     return `(The opening. It leaves a question open, with nothing to answer yet.)\n${screen.text}`;
   }

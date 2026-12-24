@@ -14,7 +14,7 @@ The reader is a child of 8 to 10. They read one word at a time, and a screen tha
 
 - From 8 to 11 screens, about 5 minutes, about one thing. The child has done something by the third screen.
 - Ideas are seen before they're said: a small case with two or three things in it, then what's the same or different, then its name. Rules come from cases the child just decided.
-- Use picture options where the answer can be seen. A picture is never there only to be cute.
+- Use picture options where the answer can be seen. A picture is never there only to be cute. The same thing keeps its shape and its color in every picture of the lesson, so each picture's description says both.
 - Checks go up one small step at a time, and the first is one that every child who read the screens gets right.
 - The hook is something that could happen to a child that day, and it ends on a question they'd really want answered.
 

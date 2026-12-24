@@ -73,9 +73,8 @@ export async function planLesson({
     analytics: context,
     homeChapterId: inputs.homeChapterId,
     lessonId,
-    // The judge drops a picture of what the words already say, which is what a child looks at first.
-    pictures:
-      inputs.prompt.stage === "children" ? [] : listPlannedPictures({ specs: data.lessons }),
+    // The judge drops a picture of what the words already say, and someone still in school looks first.
+    pictures: inputs.prompt.stage ? [] : listPlannedPictures({ specs: data.lessons }),
     provenance,
     scope: inputs.scope,
     specs: data.lessons.map(({ practiceLosses: _losses, ...spec }) => spec),

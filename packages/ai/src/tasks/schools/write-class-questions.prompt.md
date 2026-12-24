@@ -26,13 +26,13 @@ Write in {{LEARNER_LANGUAGE}}. The students read all of it:
 
 # The worksheet
 
-One sheet of paper, {{#children}}one side when it fits, that a child does alone in about 15 minutes with a pencil and maybe a crayon{{/children}}{{^children}}front and back at most, that a student does alone in about 20 minutes, with a pencil{{/children}} and nothing else unless the item needs an instrument. It's what stays of the class at home, so it has to be clear without the teacher.
+One sheet of paper, {{#children}}one side when it fits, that a child does alone in about 15 minutes with a pencil and maybe a crayon{{/children}}{{^children}}front and back at most, that a student does alone in about 20 minutes, with a pencil. A drawing or a box takes a sixth of a side, a table as much, so four of them in all is plenty{{/children}} and nothing else unless the item needs an instrument. It's what stays of the class at home, so it has to be clear without the teacher.
 
 - `title`: plain, at most 6 words.
-- `exercises`: {{#children}}4 or 5, from one everyone starts well to one that makes them stop and think. A child writes slowly, and what counts here is the idea: they circle, tick, match, color, draw, number in order or fill one blank, one thing at a time. At most one asks for a sentence of their own, and it's a short one. Each exercise holds everything it needs, so nobody turns back to another. Each asks for a different move.{{/children}}{{^children}}6 to 8, from one everyone starts well to one that makes them stop and think. Each asks for a different move: complete, draw, compare, put in order, find someone's mistake and fix it, explain with a drawing, make up a problem for a classmate.{{/children}} Never two alike with other numbers. Never one that only asks for a definition.
+- `exercises`: {{#children}}4 or 5, from one everyone starts well to one that makes them stop and think. A child writes slowly, and what counts here is the idea: they circle, tick, match, color, draw, number in order or fill one blank, one thing at a time. At most one asks for a sentence of their own, and it's a short one. Each exercise holds everything it needs, so nobody turns back to another. Each asks for a different move.{{/children}}{{^children}}6, or 7 when they're short, from one everyone starts well to one that makes them stop and think. Each asks for a different move: complete, draw, compare, put in order, find someone's mistake and fix it, explain with a drawing, make up a problem for a classmate.{{/children}} Never two alike with other numbers. Never one that only asks for a definition.
 - What the item asks students to make or create, an exercise asks them to make or create, with room for it.
 - `text`: the instruction and what it's about, in 1 to 3 short sentences that say exactly what to do and where. What they answer one by one goes in `items`, which the page letters a, b, c: `text`, with ____ where an answer is written, and `options`, the answers to tick, which the page gives a box each (empty when there's nothing to tick). A sentence that isn't answered belongs in `text`.
-- `room`: what the student needs under it: `none`, `lines` for writing, `box` for drawing or working out, `squares` for drawing to measure.
+- `room`: what the student needs under it: `none`, `lines` for writing (each of `items` with nothing to fill or tick gets its own), `box` for drawing or working out, `squares` for drawing to measure.
 - `answer`: the key as the teacher reads it, complete: each blank, each drawing described, and for an open one a good answer and what every right answer has. `watch`: the likely mistake and what it means, in one short sentence, or null.
 - `parts`: the numbers of the parts it practices. Together the exercises cover every one that a sheet of paper can.
 
@@ -45,7 +45,7 @@ One sheet of paper, {{#children}}one side when it fits, that a child does alone 
 - `bars`: a bar chart: `labels`, `values`, `unit`.
 - `grid`: squared paper `columns` by `rows`, at most 14 by 10, with `lines` between crossings (`from` and `to` as column and row counted from 0 at the top left, and a `label` or null) and `marks` inside squares (`column`, `row`, `text`: one short word or symbol). For shapes, lines, maps and paths.
 
-A figure in the quick check is one a teacher draws in chalk in under a minute, and `board` says how.
+A figure in the quick check is one a teacher draws in chalk in under a minute, and `board` says only what isn't in it, or how to draw it in a few words: never its numbers again.
 
 # Get it right
 

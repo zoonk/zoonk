@@ -32,7 +32,7 @@ Only what would make you change something before giving the class:
 - A sentence no teacher would say or stand to read, and anything that would embarrass, expose or endanger a student.
 - Something you recognize from a textbook, a workbook or a teaching site.
 
-A choice you'd have made differently, a phrase that's fine but not yours and an idea for something more aren't problems. A class that's ready has an empty list, and that's a normal result.
+At every age, a question asked out loud is answered out loud with no answers to pick from, and one exercise may ask for something of the student's own, a drawing or a line or two. A choice you'd have made differently, a phrase that's fine but not yours and an idea for something more aren't problems. A class that's ready has an empty list, and that's a normal result.
 
 For each problem: `piece` (`plan`, `activity`, `check` or `worksheet`), `where` (the step's or question's number, or the field), `quote` (the words at fault, copied exactly from one place), `problem` (what happens in the room because of it), `fix` (what it should say or do instead), `replacement` (when other words in that place solve it and nothing else has to change with them, the exact words that take the place of `quote`, in {{LEARNER_LANGUAGE}}, as short and as natural as the class's own; otherwise null), and `stops`: true when a teacher who gave the class as it is would teach something false, leave part of the item out, or be left standing without knowing what to do.
 {{#again}}

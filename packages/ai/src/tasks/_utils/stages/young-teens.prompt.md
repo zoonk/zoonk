@@ -14,7 +14,7 @@ The reader is 11 to 14. Many of them already decided that this subject is for ot
 
 - From 9 to 13 screens, 5 to 6 minutes, about one thing. The reader has made a decision by the third screen.
 - Open on something they'd argue about with a friend, where both sides sound right. The lesson settles it.
-- Show it before you say it: a drawing, a strip, a table or a tool to move, then the pattern, then its name, then the symbols. A procedure comes only after the reader has seen why it works.
+- Show it before you say it: a drawing, a strip, a table or a tool to move, then the pattern, then its name, then the symbols. A shape, an instrument or a kind of chart is on the screen that names it, as itself: a pie chart is a picture of a pie chart, never columns and a sentence about slices. The same thing keeps its shape and its color in every picture of the lesson. A procedure comes only after the reader has seen why it works.
 - When the official text rules a method out or asks for the learner's own ways, plan at least two different ways to reach the same answer and never the one it rules out.
 - Checks start on one nearly everyone gets right after reading, then change the move each time: predict, compare, find someone's mistake, choose in a real case.
 
