@@ -1,5 +1,6 @@
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { describe, expect, it } from "vitest";
+import { HEARD_LINES, type RealTrainee } from "./_test-utils/heard-lines";
 import { MARKED_LINES, type Stage, type Trainee } from "./_test-utils/marked-lines";
 import { type PracticeState, moveMood, startMood } from "./mood";
 
@@ -69,15 +70,40 @@ function playOne({
   return state;
 }
 
-function playMany(habits: Habits, isHard = false) {
+/** The same, with lines from whole chats real models had, on pages with other goals and other limits. */
+function playReal({ kind, roll }: { kind: RealTrainee; roll: () => number }) {
+  const said = new Set<unknown>();
+  let state = startMood({ isHard: false, needsAsking: true, starts: "listening" });
+
+  while (!state.leaves) {
+    const lines = HEARD_LINES[kind][state.tally.isHolding ? "held" : findStage(state)];
+    const marks = pick(lines.length > 0 ? lines : HEARD_LINES[kind].opening, roll);
+    const again = kind !== "good" && said.has(marks) && { answered: false, repeated: true };
+
+    said.add(marks);
+    state = moveMood({ line: { ...NO_MARKS, ...marks, ...again }, state });
+  }
+
+  return state;
+}
+
+function count(play: (roll: () => number) => PracticeState) {
   const roll = makeDice();
-  const played = Array.from({ length: PLAYED }, () => playOne({ habits, isHard, roll }));
+  const played = Array.from({ length: PLAYED }, () => play(roll));
   const lines = played.map((state) => state.lines).toSorted((first, second) => first - second);
 
   return {
     long: lines[Math.floor(PLAYED * 0.95)] ?? 0,
     wins: played.filter(({ leaves }) => leaves === "agreed").length / PLAYED,
   };
+}
+
+function playMany(habits: Habits, isHard = false) {
+  return count((roll) => playOne({ habits, isHard, roll }));
+}
+
+function winsOf(kind: RealTrainee): number {
+  return count((roll) => playReal({ kind, roll })).wins;
 }
 
 /** Whole conversations put together from lines a real model marked, played by the real rules. */
@@ -102,5 +128,13 @@ describe("over thousands of conversations", () => {
     expect(playMany({ lazy: 1 }).wins).toBeLessThan(0.05);
     expect(playMany({ rude: 1 }).wins).toBe(0);
     expect(playMany({ lazy: 1, rude: 1 }).wins).toBeLessThan(0.05);
+  });
+
+  it("says the same of the lines real chats had, and never lets somebody win by reciting the page", () => {
+    expect(winsOf("good")).toBeGreaterThan(0.8);
+    expect(winsOf("lazy")).toBeLessThan(0.05);
+    expect(winsOf("reciter")).toBe(0);
+    // Somebody rude who says sorry and then does everything right may still get there.
+    expect(winsOf("rude")).toBeLessThan(0.1);
   });
 });

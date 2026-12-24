@@ -50,8 +50,9 @@ export function CourseMenu({
             <Button
               aria-label={t("More")}
               busy={pending}
+              edge="end"
               icon={<EllipsisIcon aria-hidden="true" />}
-              size="icon"
+              size="icon-bar"
               variant="ghost"
             />
           }

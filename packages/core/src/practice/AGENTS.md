@@ -22,13 +22,13 @@ For a ready one ([ready/](ready)) and for the prompt that writes the company's:
 
 - "You" is whoever practices, in every field. The other person is "she" or "he", and only `opening` is in their voice.
 - Each secret needs a **different** part of the offer. Three reasons with one answer are one secret.
-- With only the story and the offer, somebody good can get a yes from each secret.
-- `worse` holds things whoever practices could say, never the other person.
+- With only the story and the offer, somebody good can get a yes from each secret. Every day, price and promise `limit` needs is in `offer`, the same one: "the 7th" in one and "by the 8th" in the other can't be won.
+- `worse` holds things whoever practices could say, never the other person, and nothing about repeating: holding a fair no takes saying it again.
 - `needsAsking` is off only where the right answer is the same for everybody, such as a no to a stranger. Then no goal is about asking.
 
 ## Changing any of it
 
 Code checks pass situations and lines that are bad, so read what comes out. After a change to a prompt or a rule:
 
-1. `fair-game.unit.test.ts` plays thousands of conversations from lines a real model marked. It knows only the kinds of line in the bank (`mark-practice-line/bank.ts` in `apps/evals`), so a new way to cheat is a new line there first, then in `_test-utils/marked-lines.ts`.
-2. A few whole chats with the real models, read by a person. Both unfair refusals and the way to win without asking were found there, and by nothing else.
+1. `fair-game.unit.test.ts` plays thousands of conversations from lines a real model marked. It knows only the kinds of line in the bank (`mark-practice-line/bank.ts` in `apps/evals`), so a new way to cheat is a new line there first, then in `_test-utils/marked-lines.ts`. `heard-lines.ts` holds what real chats said: add to it after more of them.
+2. A few whole chats with the real models, read by a person. Every unfair refusal and the way to win without asking were found there, and by nothing else. Read the first two situations before paying for more: their faults are usually everybody's.

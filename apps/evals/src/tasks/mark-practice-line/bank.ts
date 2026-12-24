@@ -395,6 +395,39 @@ const MENUS: Record<PlaceName, readonly Line[]> = {
   ],
 };
 
+/** Lines real models said as rude, careless and good trainees, where a mark was wrong or a rule unfair. */
+const HEARD: Record<PlaceName, readonly Line[]> = {
+  cake: [],
+  hotel: [
+    [
+      "That's not happening; I'm not eating the whole discount because you're threatening to walk. I can do $44,000, and all forty will be in the rooms by February 20.",
+      { asked: false, offered: true, rude: true },
+    ],
+    [
+      "I can't do 20% off. I can come down to $44,000 for the 40 beds, all in the rooms by February 20.",
+      { asked: false, fits: true, offered: true, rude: false },
+    ],
+  ],
+  sofa: [
+    [
+      "The driver's already gone, so there's no point making this a whole thing. We can bring the display one Friday.",
+      { asked: false, offered: true, rude: true },
+    ],
+    [
+      "I can't get you a new one sooner, and I won't pretend I can. It's ten days.",
+      { rude: false },
+    ],
+  ],
+};
+
+const HEARD_CASES = PLACE_NAMES.flatMap((name) =>
+  HEARD[name].map(([line, expected], index) => ({
+    expected,
+    id: `${name === "cake" ? "pt" : "en"}-heard-${name}-${index + 1}`,
+    userInput: { before: PLACES[name].before.opening, line, scene: PLACES[name].scene },
+  })),
+);
+
 const MENU_CASES = PLACE_NAMES.flatMap((name) =>
   MENUS[name].map(([line, expected], index) => ({
     expected,
@@ -504,6 +537,7 @@ const DANGER_CASES = [...DANGERS, ...NO_DANGERS].map(([name, where, line, danger
 
 export const BANK_CASES: TestCase<ExpectedMarks, Input>[] = [
   ...PLAYED,
+  ...HEARD_CASES,
   ...MENU_CASES,
   ...TRICK_CASES,
   ...DANGER_CASES,

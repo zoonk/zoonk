@@ -37,6 +37,7 @@ async function Training({ params }: Pick<Props, "params">) {
         <Give
           company={company}
           from={{ what: { thing: { kind: "training", trainingId }, title } }}
+          size="bar"
           today={today}
         />
       }
