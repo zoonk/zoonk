@@ -4,7 +4,9 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
-import { SENTENCES_A_DAY, sortNeed } from "./sort-need";
+import { sortNeed } from "./sort-need";
+
+const A_DAY = 100;
 
 const SORTED: SortedNeed = {
   chapters: [],
@@ -25,7 +27,7 @@ describe(sortNeed, () => {
     const world = await makeTeamsWorld();
 
     await prisma.verification.createMany({
-      data: Array.from({ length: SENTENCES_A_DAY - 1 }, () => ({
+      data: Array.from({ length: A_DAY - 1 }, () => ({
         expiresAt: new Date(Date.now() + MS_PER_HOUR),
         identifier: `teams-sentences:${world.people.maya.userId}`,
         value: randomUUID(),
