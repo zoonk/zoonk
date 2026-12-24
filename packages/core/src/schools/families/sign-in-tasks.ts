@@ -5,7 +5,7 @@ import { sixDigitsSchema } from "../access/sent-code";
 import { type TaskAnswer, defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { startedSessionSchema, toStartedSession } from "../sessions/session-contract";
 import { askFamilyCode, passFamilyCode } from "./family-code";
-import { askAtFamilyDoor, passFamilyDoor } from "./family-door";
+import { askAtFamilyDoor, passFamilyDoor, takesPhones } from "./family-door";
 import { type FamilyCodeAnswer } from "./open-family-page";
 
 const MAX_LINK = 120;
@@ -67,6 +67,18 @@ const typedCodeSchema = typedAddressSchema.extend({
 
 /** A code with what it was asked for by: a message's link, or a phone or email. */
 export const familyCodeSchema = z.union([linkCodeSchema, typedCodeSchema]);
+
+/** What to ask a family for before anybody is signed in. */
+export const seeFamilyDoor = defineSchoolTask({
+  beforeSignIn: true,
+  input: z.strictObject({}),
+  name: "seeFamilyDoor",
+  output: z.object({
+    /** False asks only for an email: no code goes to a phone yet. */
+    takesPhones: z.boolean(),
+  }),
+  run: async () => ({ data: { takesPhones: takesPhones() }, status: "ready" }),
+});
 
 /** Ready for an address no school has too, so a screen says "if your school has it". */
 export const askForCodeByAddress = defineSchoolTask({

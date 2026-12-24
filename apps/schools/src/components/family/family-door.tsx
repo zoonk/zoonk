@@ -126,7 +126,7 @@ function TypedCode({
   );
 }
 
-function Door({ kept }: { kept: Asked | null }) {
+function Door({ kept, takesPhones }: { kept: Asked | null; takesPhones: boolean }) {
   const t = useExtracted();
   const [asked, setAsked] = useState(kept);
   const [isTyping, setIsTyping] = useState(kept === null);
@@ -173,7 +173,9 @@ function Door({ kept }: { kept: Asked | null }) {
   const words: Partial<Record<AskedStatus, string>> = {
     cantReach: t("We can’t send a code to that phone. Type your email."),
     tooMany: t("Too many tries today. Try again tomorrow."),
-    unreadable: t("Write an email address, or a phone with its area code."),
+    unreadable: takesPhones
+      ? t("Write an email address, or a phone with its area code.")
+      : t("Write an email address."),
   };
 
   const start = async (address: string) => {
@@ -189,18 +191,29 @@ function Door({ kept }: { kept: Asked | null }) {
       action={t("Send me a code")}
       autoComplete="email"
       busy={isAsking}
+      inputMode={takesPhones ? undefined : "email"}
       onNext={(address) => void start(address)}
       problem={problem}
       start={asked?.address}
-      title={t("Which email or phone does the school have for you?")}
+      title={
+        takesPhones
+          ? t("Which email or phone does the school have for you?")
+          : t("Which email does the school have for you?")
+      }
     />
   );
 }
 
-/** A family's way in with no message at hand: the phone or email their school has, and the code sent there. */
-export function FamilyDoor() {
+/** A family's way in with no message at hand: the address their school has, and the code sent there. */
+export function FamilyDoor({ takesPhones }: { takesPhones: boolean }) {
   const kept = useBrowserValue(readAsked, () => null);
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only `keepAsked` writes it.
-  return <Door kept={kept ? (JSON.parse(kept) as Asked) : null} key={kept ? "kept" : "new"} />;
+  return (
+    <Door
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only `keepAsked` writes it.
+      kept={kept ? (JSON.parse(kept) as Asked) : null}
+      key={kept ? "kept" : "new"}
+      takesPhones={takesPhones}
+    />
+  );
 }

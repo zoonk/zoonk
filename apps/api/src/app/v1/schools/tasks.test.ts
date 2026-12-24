@@ -208,6 +208,7 @@ const CASES: Record<string, TaskCase> = {
     ...TEACHER,
     input: (world) => ({ ...inSchool(world), place: "US-TX", typed: "river" }),
   },
+  seeFamilyDoor: {},
   sendAnswerFile: {
     ...MOTHER,
     files: [new File([], "empty.txt")],

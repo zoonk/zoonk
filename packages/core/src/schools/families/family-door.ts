@@ -115,6 +115,12 @@ async function sendToWhoeverHasIt({ address, code }: { address: string; code: st
   }
 }
 
+/** Whether a code can go to a phone today. Until a text or WhatsApp account exists, only an email is asked for. */
+export function takesPhones(): boolean {
+  const channels = openChannels();
+  return channels.has("text") || channels.has("whatsapp");
+}
+
 export type AskedAtDoor = { status: "cantReach" | "sent" | "tooMany" | "unreadable" };
 
 /** `sent` says only that whoever has this address at a school gets a code. */
@@ -125,13 +131,9 @@ export async function askAtFamilyDoor({ address: typed, attemptId }: Typed): Pro
     return { status: "unreadable" };
   }
 
-  const channels = openChannels();
-
   // Which school has it is never said, so this is about any phone: none gets a code until an account sends them.
   const reachable = read.filter(({ channel }) =>
-    channel === "text"
-      ? channels.has("text") || channels.has("whatsapp")
-      : channel === "email" && channels.has("email"),
+    channel === "text" ? takesPhones() : channel === "email" && openChannels().has("email"),
   );
 
   if (reachable.length === 0) {
