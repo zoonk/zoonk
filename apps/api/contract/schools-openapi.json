@@ -64557,6 +64557,20 @@
                 "enrollmentId": {
                   "type": "string"
                 },
+                "found": {
+                  "nullable": true,
+                  "type": "object",
+                  "properties": {
+                    "words": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "words"
+                  ],
+                  "additionalProperties": false
+                },
                 "name": {
                   "$ref": "#/components/schemas/ShownName"
                 },
@@ -64588,6 +64602,7 @@
                 "alerts",
                 "code",
                 "enrollmentId",
+                "found",
                 "name",
                 "number",
                 "personId",
