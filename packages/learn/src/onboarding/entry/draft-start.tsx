@@ -3,7 +3,7 @@
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useState } from "react";
-import { SignUpMainLink } from "../../_components/subscribe-gate";
+import { SignUpLinks } from "../../_components/subscribe-gate";
 import { type GoalError } from "../goal-errors";
 import { GoalOverview, type GoalOverviewPress } from "../goal-overview";
 import { type GoalLimit, type OnboardingActions } from "../onboarding-actions";
@@ -36,7 +36,7 @@ function overviewBar({
 
   return cardError?.needsAccount ? (
     <OnboardingBar>
-      <SignUpMainLink href={signUpHref} />
+      <SignUpLinks href={signUpHref} />
     </OnboardingBar>
   ) : undefined;
 }

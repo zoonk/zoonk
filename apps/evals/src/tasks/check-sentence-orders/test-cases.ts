@@ -928,4 +928,166 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
     ],
     targetLanguage: "de",
   }),
+  labeledCase({
+    id: "pt-it-commuters-headline-production",
+    learnerLanguage: "pt",
+    origin: "production",
+    sentences: [
+      {
+        orders: { unscored: ["Trasporti, chiedono più treni i pendolari"] },
+        sentence: "Trasporti, i pendolari chiedono più treni",
+        translation: "Transportes, passageiros que fazem deslocamentos diários pedem mais trens",
+        translationOrders: {
+          invalid: [
+            "Transportes, motoristas pedem mais trens",
+            "Transportes, passageiros pedem menos trens",
+            "Transportes, passageiros pedem trens",
+            "Transportes, pedem mais trens",
+          ],
+          unscored: ["Passageiros pedem mais trens"],
+          valid: ["Transportes, passageiros pedem mais trens"],
+        },
+      },
+    ],
+    targetLanguage: "it",
+  }),
+  labeledCase({
+    id: "pt-en-understood-looser",
+    learnerLanguage: "pt",
+    sentences: [
+      {
+        orders: { invalid: ["What is your phone?", "What your phone number is?"] },
+        sentence: "What is your phone number?",
+        translation: "Qual é seu número de telefone?",
+        translationOrders: {
+          invalid: ["Qual telefone é seu?"],
+          unscored: ["Qual é seu número?"],
+          valid: ["Qual é seu telefone?"],
+        },
+      },
+      {
+        orders: { invalid: ["I see your point, but the charge is"] },
+        sentence: "I see your point, but the charge is incorrect",
+        translation: "Entendo seu ponto de vista, mas a cobrança está incorreta",
+        translationOrders: {
+          invalid: ["Entendo a cobrança, mas seu ponto de vista está incorreta"],
+          valid: ["Entendo seu ponto, mas a cobrança está incorreta"],
+        },
+      },
+      {
+        orders: { invalid: ["I need interpreter, please"] },
+        sentence: "I need an interpreter, please",
+        translation: "Preciso de um intérprete, por favor",
+        translationOrders: {
+          invalid: ["Preciso um intérprete, por favor"],
+          valid: ["Preciso de intérprete, por favor"],
+        },
+      },
+      {
+        orders: { invalid: ["The store is open"] },
+        sentence: "The store is open now",
+        translation: "A loja está aberta agora",
+        translationOrders: {
+          invalid: ["A loja está aberta", "A loja está agora"],
+          valid: ["Agora a loja está aberta"],
+        },
+      },
+      {
+        orders: { invalid: ["The bedroom has tables"] },
+        sentence: "The bedroom has two tables",
+        translation: "O quarto tem duas mesas",
+        translationOrders: { invalid: ["O quarto tem mesas"] },
+      },
+      {
+        orders: { invalid: ["She study every day"] },
+        sentence: "She doesn't study every day",
+        translation: "Ela não estuda todos os dias",
+        translationOrders: { invalid: ["Ela estuda todos os dias", "Ela não estuda todos"] },
+      },
+      {
+        orders: { invalid: ["Yes, I can speak more"] },
+        sentence: "Yes, I can speak more slowly",
+        translation: "Sim, posso falar mais devagar",
+        translationOrders: {
+          invalid: ["Sim, posso falar mais"],
+          unscored: ["Sim, posso falar devagar"],
+        },
+      },
+      {
+        orders: { invalid: ["I like pizza"] },
+        sentence: "I don't like pizza",
+        translation: "Eu não gosto de pizza",
+        translationOrders: {
+          invalid: ["Eu gosto de pizza", "Eu não gosto pizza"],
+          valid: ["Não gosto de pizza"],
+        },
+      },
+    ],
+    targetLanguage: "en",
+  }),
+  labeledCase({
+    id: "en-fr-understood-looser",
+    learnerLanguage: "en",
+    sentences: [
+      {
+        orders: { invalid: ["Lucas, à l'heure"] },
+        sentence: "À tout à l'heure, Lucas",
+        translation: "See you later today, Lucas",
+        translationOrders: { invalid: ["See you today, Lucas"], valid: ["See you later, Lucas"] },
+      },
+      {
+        orders: { invalid: ["Demain, Lucas"] },
+        sentence: "À demain, Lucas",
+        translation: "See you tomorrow, Lucas",
+        translationOrders: { invalid: ["See you, Lucas"] },
+      },
+      {
+        orders: { invalid: ["Je bien, et vous?"] },
+        sentence: "Je vais bien, et vous?",
+        translation: "I'm doing well, and you?",
+        translationOrders: { invalid: ["I'm doing, and you?"], valid: ["I'm well, and you?"] },
+      },
+      {
+        orders: { invalid: ["Ils habitent rez-de-chaussée"] },
+        sentence: "Ils habitent au rez-de-chaussée",
+        translation: "They live on the ground floor of the building",
+        translationOrders: {
+          invalid: ["They live on the floor of the building", "They live on the floor"],
+          valid: ["They live on the ground floor"],
+        },
+      },
+    ],
+    targetLanguage: "fr",
+  }),
+  labeledCase({
+    id: "en-de-understood-looser",
+    learnerLanguage: "en",
+    sentences: [
+      {
+        orders: { valid: ["Am Samstag kommen meine Schwiegereltern"] },
+        sentence: "Meine Schwiegereltern kommen am Samstag",
+        translation: "My husband's parents are coming on Saturday",
+        translationOrders: {
+          invalid: ["My husband's coming on Saturday", "My parents are coming on Saturday"],
+          valid: ["On Saturday my husband's parents are coming"],
+        },
+      },
+      {
+        orders: { invalid: ["Wir um acht frühstücken"], valid: ["Um acht frühstücken wir"] },
+        sentence: "Wir frühstücken um acht",
+        translation: "We eat breakfast at eight o'clock",
+        translationOrders: {
+          invalid: ["We eat at eight o'clock", "We eat breakfast"],
+          valid: ["We eat breakfast at eight"],
+        },
+      },
+      {
+        orders: { invalid: ["Der Supermarkt hat geschlossen"] },
+        sentence: "Der Supermarkt hat heute geschlossen",
+        translation: "The supermarket is closed today",
+        translationOrders: { invalid: ["The supermarket is closed"] },
+      },
+    ],
+    targetLanguage: "de",
+  }),
 ];

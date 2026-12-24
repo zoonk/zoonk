@@ -185,7 +185,7 @@ class StartGoalFlowTest {
         api.resume = ApiJson.decodeFromString<OnboardingResume>("""{"resume":{"kind":"goal","goalId":"$GOAL_ID","title":"Statistics"}}""")
         show(caps = usedGuestAllowance())
 
-        rule.onNodeWithText(appString(R.string.onboarding_guest_gate_title)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.onboarding_understood_free_account_title)).assertIsDisplayed()
         rule.runOnIdle { assertFalse(navigator.currentRoute is AppRoute.GoalSetup) }
     }
 

@@ -8,7 +8,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { SignUpMainLink } from "@zoonk/learn/_components/subscribe-gate";
+import { LogInLink, SignUpLinks, SignUpMainLink } from "@zoonk/learn/_components/subscribe-gate";
 import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
@@ -66,7 +66,7 @@ export function CourseScreen({
 
   const problem = error && <GoalErrorMessage error={error} />;
 
-  const drawAction = (className: string) => {
+  const drawAction = (className: string, inBar: boolean) => {
     if (tryHref) {
       return (
         <Link className={cn(buttonVariants({ size: "lg" }), className)} href={tryHref}>
@@ -75,10 +75,18 @@ export function CourseScreen({
       );
     }
 
-    // Where a plan needs an account, creating one is the only way on, so it takes Start's place.
-    return error?.needsAccount ? (
-      <SignUpMainLink href={signUpHref} />
-    ) : (
+    if (error?.needsAccount) {
+      return inBar ? (
+        <SignUpLinks href={signUpHref} />
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <SignUpMainLink href={signUpHref} />
+          <LogInLink href={signUpHref} />
+        </div>
+      );
+    }
+
+    return (
       <Button busy={busy} className={className} onClick={start} size="lg">
         {words}
       </Button>
@@ -91,7 +99,7 @@ export function CourseScreen({
         tryHref !== null && (
           <div className="contents lg:hidden">
             <BottomBar note={problem}>
-              <BottomBarActions>{drawAction("w-full")}</BottomBarActions>
+              <BottomBarActions>{drawAction("w-full", true)}</BottomBarActions>
             </BottomBar>
           </div>
         )
@@ -111,7 +119,7 @@ export function CourseScreen({
         </div>
         {tryHref !== null && (
           <div className="flex flex-col items-start gap-4 max-lg:hidden">
-            {drawAction("px-8")}
+            {drawAction("px-8", false)}
             {problem}
           </div>
         )}

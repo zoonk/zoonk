@@ -28,6 +28,7 @@ import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockSummaryRow
 import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.subscription.GateWords
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.writing.choiceAction
 import com.zoonk.android.feature.writing.gradingReturnsLine
 import com.zoonk.android.navigation.AppNavigator
@@ -183,7 +184,12 @@ internal fun PracticeChooser(
 
                 else -> null
             },
-        bar = { TaskActions { main -> action(main) } },
+        bar = {
+            TaskActions { main ->
+                if (signUp && !gated) LogInAction(onClick = { navigator.open(AppRoute.Login) })
+                action(main)
+            }
+        },
         aside = lastMock,
     ) { asideBeside ->
         item(key = "hero", contentType = "hero") {

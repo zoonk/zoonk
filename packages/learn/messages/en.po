@@ -275,6 +275,12 @@ msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "Create a free account"
 
+#: src/_components/create-account-link.tsx
+#: src/_components/subscribe-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Log in"
+
 #. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
@@ -703,7 +709,6 @@ msgstr "In your plan"
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -3728,7 +3733,6 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {In # day} other {In # days}}"
 
 #: src/exam/exam-hero.tsx
-#: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
@@ -5896,21 +5900,6 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "Review"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "PmDjV5"
-msgid "Your calls"
-msgstr "Your calls"
-
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Call again"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -5925,6 +5914,11 @@ msgstr "Call again, or end the call to get feedback on what you said."
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "Leave call"
+
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Call again"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -5985,11 +5979,6 @@ msgstr "This mock has no score"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "Try another one when you’re ready."
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "Try another mock"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6368,6 +6357,12 @@ msgstr "Call now"
 msgctxt "XUZ7Mj"
 msgid "Earlier units"
 msgstr "Earlier units"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Your calls"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"
@@ -9236,11 +9231,12 @@ msgid "We can’t teach {instrument} yet"
 msgstr "We can’t teach {instrument} yet"
 
 #: src/onboarding/entry/guest-goal-gate.tsx
-msgctxt "lMKRgM"
-msgid "Create a free account to start another goal"
-msgstr "Create a free account to start another goal"
+#: src/onboarding/understood/understood-screen.tsx
+msgctxt "XR04oI"
+msgid "More goals at once come with a free account"
+msgstr "More goals at once come with a free account"
 
-#. Creating an account keeps the plan and progress the learner made as a guest.
+#. The plan and progress a guest made come with them, whether they create an account or log in to one.
 #: src/onboarding/entry/guest-goal-gate.tsx
 msgctxt "LCl_qZ"
 msgid "Without an account, you can follow one goal. Your plan and progress come with you."
@@ -9401,9 +9397,9 @@ msgid "No more quick explanations today"
 msgstr "No more quick explanations today"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2aNqX-"
-msgid "Without an account, you study one goal. Create a free account to start another."
-msgstr "Without an account, you study one goal. Create a free account to start another."
+msgctxt "goalErrors.VsBcXM"
+msgid "Without an account, you study one goal."
+msgstr "Without an account, you study one goal."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.9i5-dN"
@@ -10196,11 +10192,6 @@ msgstr "More goals at once need a subscription"
 msgctxt "TwH3p9"
 msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
 msgstr "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
-
-#: src/onboarding/understood/understood-screen.tsx
-msgctxt "XR04oI"
-msgid "More goals at once come with a free account"
-msgstr "More goals at once come with a free account"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "An59dM"

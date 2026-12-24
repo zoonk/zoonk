@@ -7,7 +7,13 @@ import {
 } from "./hold-unfinished-handoff.mts";
 
 function pr(overrides: Partial<ThreadPr> & { number: number }): ThreadPr {
-  return { running: [], unresolvedThreads: 0, watching: false, ...overrides };
+  return {
+    running: [],
+    unresolvedThreads: 0,
+    url: `https://github.com/zoonk/zoonk/pull/${overrides.number}`,
+    watching: false,
+    ...overrides,
+  };
 }
 
 function hold(prs: ThreadPr[], continued = false): string | null {
@@ -26,6 +32,7 @@ test("holds the turn for an unwatched PR with work running and says how to wait"
   ]);
 
   expect(reason).toContain("PR #2 still has work running: e2e-main (required, not reported yet).");
+  expect(reason).toContain('{ "url": "https://github.com/zoonk/zoonk/pull/2", "until": "checks" }');
   expect(reason).not.toContain("PR #1");
   expect(reason).toContain("watch_pull_request");
   expect(reason).toContain("pnpm pr:status");

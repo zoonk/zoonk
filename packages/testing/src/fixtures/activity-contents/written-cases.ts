@@ -244,7 +244,7 @@ export const letter = {
     passages: [
       {
         id: "quiet",
-        miss: "That tells how the house is, not what he does.",
+        miss: "That's how the house sounds. It says nothing about her.",
         text: "The house is quiet now.",
       },
       {

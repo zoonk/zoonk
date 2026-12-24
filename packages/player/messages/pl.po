@@ -3519,7 +3519,7 @@ msgstr "Wyślij"
 #: src/guide/guide-screen.tsx
 msgctxt "3eR8iC"
 msgid "Show me"
-msgstr ""
+msgstr "Pokaż mi"
 
 #. Button in a lesson's practice: plays the sound the screen is about.
 #: src/guide/guide-screen.tsx
@@ -3600,12 +3600,6 @@ msgid "Create a free account"
 msgstr "Załóż bezpłatne konto"
 
 #: src/lesson/access/lesson-access-screen.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Zaloguj się"
-
-#: src/lesson/access/lesson-access-screen.tsx
 msgctxt "KFO_vV"
 msgid "Everything you learned comes with you."
 msgstr "Zachowasz wszystkie postępy w nauce."
@@ -3635,6 +3629,12 @@ msgstr "Link może być nieaktualny lub zawierać literówkę."
 msgctxt "jRli8g"
 msgid "This lesson isn’t available"
 msgstr "Ta lekcja jest niedostępna"
+
+#: src/lesson/access/lesson-access-screen.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Zaloguj się"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "_bnFyB"

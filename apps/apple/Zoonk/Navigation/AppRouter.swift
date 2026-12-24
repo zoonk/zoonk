@@ -39,7 +39,13 @@ enum BuddyRequest: Equatable {
 @MainActor
 @Observable
 final class AppRouter {
-  var selectedTab = AppTab.today
+  var selectedTab = AppTab.today {
+    didSet {
+      if selectedTab != oldValue, stacks[oldValue]?.isFromEarlierGoal == true {
+        stacks[oldValue] = nil
+      }
+    }
+  }
   /// The places the window's sidebar lists, where opening one marks its own row (main's
   /// `getActiveTab`); none where the window has no sidebar. A place opened before the sidebar listed
   /// it, such as by a link the app starts with, moves to its own row once it does, under whatever
@@ -60,8 +66,6 @@ final class AppRouter {
   var showsUpdate = false
   /// The speaking paper's open task in this window, as main's `/speaking?task=`.
   var speakingTask: String?
-  /// Speaking opens at the learner's calls, as main's `/speaking#calls`.
-  var speakingShowsCalls = false
   /// The Buddy conversation open in this window, as main's `/buddy/{id}`.
   var buddyConversation: BuddyOpenConversation?
   /// What a link or search asked the Buddy tab to open, taken as it shows.
@@ -403,6 +407,14 @@ final class AppRouter {
     parked = nil
   }
 
+  /// The tabs show another goal now, started or switched to, so a page opened before it, such as
+  /// the catalog it was found in, doesn't come back in place of its plan. The page the learner is
+  /// on stays until they leave its tab.
+  func activeGoalChanged() {
+    stacks = stacks.filter { $0.key == selectedTab }
+    stacks[selectedTab]?.isFromEarlierGoal = true
+  }
+
   /// Signing in keeps a visitor's place, and a guest's: their plan and progress move to the account.
   /// Any other change leaves what was open, which belongs to no one now. The server ends a guest's
   /// session while they sign in (`isSigningIn`), before the account's arrives.
@@ -484,6 +496,8 @@ struct TabStack: Equatable {
   private(set) var path = NavigationPath()
   /// The routes at the top of `path`, as far down as they're known.
   private(set) var top: [AppRoute] = []
+  /// Its pages were open before the active goal changed.
+  var isFromEarlierGoal = false
 
   init(_ routes: [AppRoute] = []) {
     path = NavigationPath(routes)
@@ -496,11 +510,13 @@ struct TabStack: Equatable {
   }
 
   mutating func append(_ route: AppRoute) {
+    startOverAtRoot()
     path.append(route)
     top.append(route)
   }
 
   mutating func push(_ value: some Hashable) {
+    startOverAtRoot()
     path.append(value)
     top = []
   }
@@ -518,8 +534,16 @@ struct TabStack: Equatable {
       kept.removeLast(path.count - shown.count)
     }
 
+    startOverAtRoot()
     top = kept.path == shown ? kept.top : []
     path = shown
+  }
+
+  /// A page opened from the root belongs to the goal the root shows.
+  private mutating func startOverAtRoot() {
+    if path.isEmpty {
+      isFromEarlierGoal = false
+    }
   }
 }
 

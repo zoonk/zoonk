@@ -273,10 +273,9 @@ private val CALL_RESULT =
 
 private fun completed(conversation: LanguageConversation): CompletedLanguageConversation {
     val json = conversationJson(conversation.id, conversation.locked, conversation.kind, CALL_RESULT)
-    return ApiJson
-        .decodeFromString<CompletedLanguageConversation>(
-            json.dropLast(1) + ""","ceremony":null,"certificates":[],"missionMoment":null,"reached":{"energy":null,"level":null}}""",
-        ).copy(unit = conversation.unit, goalId = conversation.goalId)
+    return ApiJson.decodeFromString<CompletedLanguageConversation>(
+        json.dropLast(1) + ""","ceremony":null,"certificates":[],"missionMoment":null,"reached":{"energy":null,"level":null}}""",
+    )
 }
 
 private fun conversationJson(

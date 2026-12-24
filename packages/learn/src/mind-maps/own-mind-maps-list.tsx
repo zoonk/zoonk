@@ -91,7 +91,7 @@ function NewMapSheet({ maker }: { maker: React.ReactNode }) {
       </Button>
 
       <Drawer onOpenChange={setOpen} open={open}>
-        <DrawerPopup data-slot="new-mind-map">
+        <DrawerPopup>
           <SheetHeader>
             <DrawerTitle>{title}</DrawerTitle>
           </SheetHeader>

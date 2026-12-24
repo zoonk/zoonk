@@ -2,15 +2,16 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { gfm } from "micromark-extension-gfm";
 import { publicTextProblem } from "../agents/public-text.mts";
-import { blogPreviewProblem } from "./blog-preview.mts";
+import { type FileFacts, blogPreviewProblem, readFileFacts } from "./blog-preview.mts";
 import { marketingPagesProblem } from "./marketing-pages.mts";
-import { type PrFacts, gh, readPrFacts, repositoryOf } from "./pr-facts.mts";
+import { type PrFacts, readPrFacts, repositoryOf } from "./pr-facts.mts";
+import { gh } from "./pr-query.mts";
 import { type ReviewGrowth, readReviewGrowth } from "./review-growth.mts";
 import { titleProblem } from "./title.mts";
 // oxlint-disable-next-line import/consistent-type-specifier-style -- `mdast` is types only: Node's type stripping keeps an import of inline type specifiers, which then fails to load.
 import type { Nodes } from "mdast";
 
-export type PrProgress = { failed: string[]; problems: string[]; running: string[] };
+type PrProgress = { failed: string[]; problems: string[]; running: string[] };
 
 const SHOWN_NAMES = 8;
 const NAME_LENGTH = 80;
@@ -100,16 +101,21 @@ export function namesReleaseTrigger(body: string): boolean {
   return !WAITS_FOR_RELEASE.test(prose(tree)) || NAMES_TRIGGER.test(text(tree));
 }
 
-export function prProgress(facts: PrFacts): PrProgress {
+/** What still runs on the PR's head commit: its checks, its workflows and its AI reviewers. */
+export function runningWork(facts: PrFacts): string[] {
+  const runningWorkflows = facts.runs
+    .filter((run) => run.status !== "completed")
+    .map((run) => run.name);
+
   const reported = new Set(facts.checks.map((check) => check.name));
   const runningChecks = facts.checks.filter((check) => check.outcome === "running");
   const workflowsWithRunningChecks = new Set(runningChecks.map((check) => check.workflow));
 
-  const running = [
+  return [
     ...facts.requiredChecks
       .filter((name) => !reported.has(name))
       .map((name) => `${name} (required, not reported yet)`),
-    ...(facts.checks.length === 0 && facts.runningWorkflows.length === 0
+    ...(facts.checks.length === 0 && runningWorkflows.length === 0
       ? ["CI (nothing has reported on this commit yet)"]
       : []),
     ...facts.reviewersWorking.map((reviewer) => `${reviewer} review`),
@@ -117,11 +123,13 @@ export function prProgress(facts: PrFacts): PrProgress {
       ? facts.reviewersNotStarted.map((reviewer) => `${reviewer} review (not started yet)`)
       : []),
     ...runningChecks.map((check) => check.name),
-    ...facts.runningWorkflows
+    ...runningWorkflows
       .filter((name) => !workflowsWithRunningChecks.has(name))
       .map((name) => `workflow "${name}"`),
   ];
+}
 
+function prProgress(facts: FileFacts & PrFacts): PrProgress {
   const failed = facts.checks
     .filter((check) => check.outcome === "failed")
     .map((check) => check.name);
@@ -164,7 +172,7 @@ export function prProgress(facts: PrFacts): PrProgress {
       : []),
   ];
 
-  return { failed, problems, running };
+  return { failed, problems, running: runningWork(facts) };
 }
 
 /**
@@ -192,7 +200,7 @@ export function summarize(names: string[]): string {
 }
 
 function report(
-  facts: PrFacts,
+  facts: FileFacts & PrFacts,
   growth: ReviewGrowth | null,
 ): { lines: string[]; settled: boolean } {
   const { failed, problems, running } = prProgress(facts);
@@ -220,7 +228,7 @@ function report(
       ...notes,
       ...(running.length > 0
         ? [
-            "Keep the PR watched (T3 Code's `watch_pull_request`) and end your turn; run this again on the next wake.",
+            `Keep the PR watched (T3 Code's \`watch_pull_request\` with \`{ "url": "${facts.url}", "until": "checks" }\`) and end your turn; run this again on the next wake.`,
           ]
         : []),
     ],
@@ -228,23 +236,25 @@ function report(
   };
 }
 
+/** The growth note is advice, so a failed read leaves it out instead of the PR's status. */
+async function readGrowth(facts: PrFacts, repository: string): Promise<ReviewGrowth | null> {
+  try {
+    return facts.isDraft ? null : await readReviewGrowth({ ...facts, gh, repository });
+  } catch {
+    return null;
+  }
+}
+
 if (import.meta.main) {
   const facts = await readPrFacts(process.argv[2]);
+  const repository = repositoryOf(facts.url);
 
-  // The growth note is advice, so a failed read leaves it out instead of the PR's status.
-  const growth = facts.isDraft
-    ? null
-    : await readReviewGrowth({
-        baseRef: facts.baseRef,
-        gh,
-        headRef: facts.headRef,
-        headSha: facts.headSha,
-        number: facts.number,
-        readyAt: facts.readyAt,
-        repository: repositoryOf(facts.url),
-      }).catch(() => null);
+  const [files, growth] = await Promise.all([
+    readFileFacts({ ...facts, gh, repository }),
+    readGrowth(facts, repository),
+  ]);
 
-  const { lines, settled } = report(facts, growth);
+  const { lines, settled } = report({ ...facts, ...files }, growth);
   process.stdout.write(`${lines.join("\n")}\n`);
   process.exitCode = settled ? 0 : 1;
 }
