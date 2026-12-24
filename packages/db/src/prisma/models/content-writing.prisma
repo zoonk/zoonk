@@ -5,6 +5,8 @@ enum ContentPiece {
   lessons
   /// One lesson from a teacher's own file, only for their school. `itemId` is the lesson's.
   ownLesson
+  /// A text for students to write, for an item that's about writing.
+  writingTask
 }
 
 /// Whose money it is.

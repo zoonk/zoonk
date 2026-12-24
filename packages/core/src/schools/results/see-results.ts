@@ -95,8 +95,8 @@ const PERCENT = 100;
 /** A whole percent, as it's shown: a finer number says more about who's in the group than about how it is. */
 const toWhole = (share: number) => Math.round(share * PERCENT) / PERCENT;
 
-/** Adds up rows that are one group, as one share of the best there could be. */
-function toShareOf({
+/** Adds up rows that are one group, as one share of the best there could be. Null for a handful of students. */
+export function toShareOf({
   measure: by,
   rows,
   rules,

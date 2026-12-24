@@ -42,12 +42,14 @@ export type ChangeSchoolClassParams = SchoolTaskOptions & {
   /** What the class lasts on its day. */
   minutes: number;
   room: readonly string[];
+  /** How many it's given to. */
+  students: number;
   subject: string;
 };
 
 /** Says only what changes, so what a teacher already read stays word for word. `applyClassChange` makes the class. */
 export function changeSchoolClass(params: ChangeSchoolClassParams) {
-  const { asked, class: given, grade, item, minutes, room, subject } = params;
+  const { asked, class: given, grade, item, minutes, room, students, subject } = params;
 
   return runSchoolTask<ClassChange>({
     analytics: params.analytics,
@@ -66,6 +68,7 @@ export function changeSchoolClass(params: ChangeSchoolClassParams) {
       `GRADE: ${grade}`,
       formatOfficialItems([item]),
       `MINUTES: ${minutes}`,
+      `STUDENTS: ${students}`,
       `ROOM: ${room.length > 0 ? room.join(", ") : "nothing else"}`,
       `CLASS:\n${JSON.stringify(given, null, 1)}`,
       `ASKED: ${asked}`,

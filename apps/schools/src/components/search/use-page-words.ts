@@ -5,10 +5,20 @@ export function usePageWords(): Partial<Record<string, string>> {
   const t = useExtracted();
 
   return {
+    "/ask": t({
+      description:
+        "[search-words] What people at a school type to find the page where they ask about its numbers. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+      message: "ask question, how many, numbers, compare, trend",
+    }),
     "/classes": t({
       description:
         "[search-words] What people at a school type to find the list of its classes. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
       message: "classes, groups, homeroom, sections",
+    }),
+    "/help": t({
+      description:
+        "[search-words] What people at a school type to write to the people who make the app. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+      message: "help, support, contact, problem, not working, bug, suggestion",
     }),
     "/library": t({
       description:
@@ -30,7 +40,8 @@ export function usePageWords(): Partial<Record<string, string>> {
     "/results": t({
       description:
         "[search-words] What principals type to find how the whole school is doing. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
-      message: "results, performance, school average, statistics, charts, reports, compare grades",
+      message:
+        "results, performance, school average, statistics, charts, reports, compare grades, marks",
     }),
     "/settings": t({
       description:
@@ -52,12 +63,12 @@ export function usePageWords(): Partial<Record<string, string>> {
       description:
         "[search-words] What principals type to find which official curriculum the school follows and how it grades. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
       message:
-        "curriculum, standards, passing grade, grade scale, letters, weights, how we grade, minimum attendance",
+        "curriculum, standards, passing grade, grade scale, marks, mark scale, letters, weights, how we grade, minimum attendance",
     }),
     "/settings/history": t({
       description:
         "[search-words] What principals type to find who saw or changed something in the school's records. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
-      message: "history, log, audit, who changed, who saw, changed grade, deleted",
+      message: "history, log, audit, who changed, who saw, changed grade, changed mark, deleted",
     }),
     "/settings/messages": t({
       description:
@@ -82,7 +93,7 @@ export function usePageWords(): Partial<Record<string, string>> {
     "/settings/students": t({
       description:
         "[search-words] What principals type to choose how each grade's students log in: with a card, pictures or a password. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
-      message: "choose cards, choose pictures, login settings, password settings",
+      message: "choose cards, choose pictures, login settings, sign in settings, password settings",
     }),
     "/settings/talk": t({
       description:

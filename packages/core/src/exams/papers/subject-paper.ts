@@ -1,14 +1,15 @@
 import { type ItemFormat } from "@zoonk/db";
-import { getItemFormatKey, getMockFormatMix } from "../mocks/mock-format-mix";
+import { getMockFormatMix, getShapeFormatKey } from "../mocks/mock-format-mix";
 import { planOptionMock } from "../mocks/mock-option-plan";
 import { type MockOption, findAreaSubject, listMockOptions } from "../mocks/mock-options";
 import { type SharedExam } from "./shared-exam";
 
 type Candidate = {
-  content: unknown;
   difficulty: number | null;
+  entry?: unknown;
   format: ItemFormat;
   id: string;
+  options: number | null;
   skillId: string;
 };
 
@@ -60,8 +61,8 @@ export function pickSubjectPaper({
   const areas = new Map(skills.map(({ skillId, subject }) => [skillId, subject]));
 
   const plan = planOptionMock({
-    candidates: candidates.flatMap(({ difficulty, id, skillId, ...item }) => {
-      const format = getItemFormatKey({ item, mix });
+    candidates: candidates.flatMap(({ difficulty, id, skillId, ...shape }) => {
+      const format = getShapeFormatKey({ mix, shape });
 
       return format === null
         ? []
@@ -71,7 +72,7 @@ export function pickSubjectPaper({
               area: areas.get(skillId) ?? null,
               difficulty,
               format,
-              itemFormat: item.format,
+              itemFormat: shape.format,
               itemId: id,
               skillId,
             },

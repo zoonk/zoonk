@@ -4,6 +4,7 @@ import { storedItemSchema } from "../../library/items/item-content";
 import { itemImageSchema } from "../../library/items/item-image";
 import { itemSetViewSchema } from "../../library/items/item-set-view";
 import { stepsSchema } from "../writing/rubric-point";
+import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { askedQuestionSchema } from "./asked-question";
 import { FILE_ANSWERS } from "./file-answers";
 import { countChoices } from "./question-choices";
@@ -101,6 +102,8 @@ const writingSchema = z.strictObject({
   prompt: z.string(),
   /** Empty when the teacher reads without one. */
   rubric: z.array(rubricRowSchema),
+  /** What they read before they write. */
+  texts: z.array(textToReadFirstSchema).default([]),
 });
 
 const readAloudSchema = z.strictObject({

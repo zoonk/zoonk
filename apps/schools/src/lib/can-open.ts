@@ -17,6 +17,10 @@ export const canOpenSettings = (areas: SchoolAreas) =>
   areas.roles !== undefined ||
   areas.history !== undefined;
 
+/** Whether there's any number of the school they may hear. */
+export const canAsk = ({ attendance, marks, people, results }: SchoolAreas) =>
+  [attendance, people, results].some(Boolean) || marks === "change";
+
 /** A family has two pages, and nothing on them to look for. */
 export const canSearch = ({
   areas = {},

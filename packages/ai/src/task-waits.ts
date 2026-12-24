@@ -135,11 +135,13 @@ export const TASK_WAITS = {
   "read-job-posting": "later",
   "read-product-pages": "learner",
   /** The teacher may open it in the same class it was written in. */
+  "read-school-question": "learner",
   "read-student-writing": "soon",
   "read-subject-topics": "learner",
   "read-written-grading": "learner",
   "research-plan": "soon",
   "review-school-class": "later",
+  "review-writing-task": "later",
   "rewrite-lesson-line": "learner",
   "search-brand-site": "learner",
   "sketch-feedback": "learner",
@@ -180,5 +182,6 @@ export const TASK_WAITS = {
   "write-team-path": "learner",
   "write-test-question": "learner",
   "write-writing-prompt": "soon",
+  "write-writing-task": "later",
   "writing-feedback": "learner",
 } as const satisfies Record<string, CallWait>;

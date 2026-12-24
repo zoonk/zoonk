@@ -20,7 +20,8 @@ function step(kind: Step["kind"], minutes: number): Step {
 const GIVEN: SchoolClass = {
   activity: {
     answer: "They match.",
-    groups: "Pairs",
+    groupSize: 2,
+    groups: "One folds, the other marks.",
     prepare: null,
     question: "What matches?",
     safety: null,
@@ -30,7 +31,10 @@ const GIVEN: SchoolClass = {
   },
   ahead: "Try eighths.",
   behind: "Fold the first one for them.",
-  bring: ["26 paper strips", "Chalk"],
+  bring: [
+    { thing: "Chalk", who: "class" },
+    { thing: "1 paper strip", who: "pair" },
+  ],
   goal: "Say which of two folds is bigger.",
   mistakes: [],
   rooms: {
@@ -59,7 +63,7 @@ describe(applyClassChange, () => {
     const applied = applyClassChange({
       change: {
         ...SAME,
-        bring: ["Chalk"],
+        bring: [{ thing: "Chalk", who: "class" }],
         hasWorksheet: false,
         steps: [
           { minutes: 5, was: 1, words: null },
@@ -78,7 +82,7 @@ describe(applyClassChange, () => {
       minutes: 35,
       plan: {
         ...GIVEN,
-        bring: ["Chalk"],
+        bring: [{ thing: "Chalk", who: "class" }],
         rooms: { projector: [{ change: "Show the strip.", step: 3 }], tablets: [] },
         steps: [start, check, { ...activity, minutes: 22 }],
       },

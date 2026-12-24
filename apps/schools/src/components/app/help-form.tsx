@@ -1,7 +1,7 @@
 "use client";
 
 import { askZoonkAction } from "@/lib/help-actions";
-import { dropHelpDraft, listenForHelpDraft, readHelpDraft } from "@/lib/help-draft";
+import { helpDraft } from "@/lib/typed-drafts";
 import {
   type ContentFeedbackAdapters,
   ContentFeedbackProvider,
@@ -11,9 +11,9 @@ import { useEffect, useMemo, useState } from "react";
 
 /** What someone writes to our team, who answer by email. */
 export function HelpForm({ email, schoolId }: { email: string; schoolId: string | null }) {
-  const [draft, setDraft] = useState(readHelpDraft);
+  const [draft, setDraft] = useState(helpDraft.read);
 
-  useEffect(() => listenForHelpDraft(setDraft), []);
+  useEffect(() => helpDraft.listen(setDraft), []);
 
   const adapters = useMemo(
     (): ContentFeedbackAdapters => ({
@@ -32,7 +32,7 @@ export function HelpForm({ email, schoolId }: { email: string; schoolId: string 
         defaultEmail={email}
         defaultMessage={draft}
         key={draft}
-        onSent={dropHelpDraft}
+        onSent={helpDraft.drop}
         topics
       />
     </ContentFeedbackProvider>

@@ -2,7 +2,9 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { isAiToolOn } from "../ai/ai-tools";
 import { nameCourses } from "../classes/name-courses";
+import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
@@ -11,15 +13,20 @@ import { pickCurrentYear } from "../years/current-year";
 const subjectSchema = z.object({ id: z.string(), key: z.string(), name: localizedSchema });
 
 const classSchema = z.object({
+  gradeKeys: z.array(z.string()),
   id: z.string(),
   name: z.string(),
   subjects: z.array(subjectSchema),
 });
 
-/** This year's classes by name with their subjects, for the search box, which asks for them as it opens. */
+const namedSchema = z.object({ key: z.string(), name: localizedSchema });
+
+const termSchema = namedSchema.extend({ ends: z.iso.date(), starts: z.iso.date() });
+
+/** This year's classes by name with their subjects, for the search box and for a question about them. */
 export const listClassNames = defineSchoolList({
   area: "classes",
-  complete: async ({ classes, languages }) => {
+  complete: async ({ classes, ...rest }) => {
     const subjects = await nameCourses(classes.flatMap((one) => one.subjects));
     const named = new Map(subjects.map((subject) => [subject.id, subject]));
 
@@ -28,7 +35,7 @@ export const listClassNames = defineSchoolList({
         ...one,
         subjects: one.subjects.map((subject) => named.get(subject.id) ?? subject),
       })),
-      languages,
+      ...rest,
     };
   },
   from: ({ schoolId }) => ({ school: schoolId }),
@@ -36,9 +43,20 @@ export const listClassNames = defineSchoolList({
   name: "listClassNames",
   // `openSearch` has it, with what this person may do in each.
   notOnPhone: "step",
-  output: z.object({ classes: z.array(classSchema), languages: z.array(z.string()) }),
+  output: z.object({
+    /** Whether the school lets a model read somebody's question. */
+    asks: z.boolean(),
+    classes: z.array(classSchema),
+    grades: z.array(namedSchema),
+    languages: z.array(z.string()),
+    /** The ones that began, first to last. */
+    terms: z.array(termSchema),
+    today: z.iso.date(),
+  }),
   run: async ({ now, reach, schools }) => {
     const [school] = schools;
+    const day = getSchoolDay({ now, timeZone: school?.timeZone ?? "UTC" });
+    const today = toDay(day);
 
     const years = await reach.schoolClass.findMany({
       distinct: ["yearId"],
@@ -46,29 +64,31 @@ export const listClassNames = defineSchoolList({
       where: { year: { state: "open" } },
     });
 
-    const year =
-      school &&
-      pickCurrentYear({
-        day: getSchoolDay({ now, timeZone: school.timeZone }),
-        years: years.map((row) => row.year),
-      });
+    const year = pickCurrentYear({ day, years: years.map((row) => row.year) });
 
     if (!year) {
-      return { classes: [], languages: [] };
+      return { asks: false, classes: [], grades: [], languages: [], terms: [], today };
     }
 
     const rules = yearRulesSchema.parse(year.rules);
     const names = new Map(rules.subjects.map(({ key, name }) => [key, name]));
 
     const classes = await reach.schoolClass.findMany({
-      select: { id: true, name: true, subjects: { select: { id: true, subjectKey: true } } },
+      select: {
+        gradeKeys: true,
+        id: true,
+        name: true,
+        subjects: { select: { id: true, subjectKey: true } },
+      },
       where: { yearId: year.id },
     });
 
     return {
+      asks: school !== undefined && isAiToolOn(school.settings, "questions"),
       classes: classes
         .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-        .map(({ id, name, subjects }) => ({
+        .map(({ gradeKeys, id, name, subjects }) => ({
+          gradeKeys,
           id,
           name,
           subjects: orderSubjects(subjects, rules).map((subject) => ({
@@ -77,7 +97,15 @@ export const listClassNames = defineSchoolList({
             name: names.get(subject.subjectKey) ?? { en: subject.subjectKey },
           })),
         })),
+      grades: rules.stages
+        .flatMap(({ grades }) => grades)
+        .filter(({ key }) => classes.some(({ gradeKeys }) => gradeKeys.includes(key)))
+        .map(({ key, name }) => ({ key, name })),
       languages: rules.languages,
+      terms: rules.terms
+        .filter(({ starts }) => starts <= today)
+        .map(({ ends, key, name, starts }) => ({ ends, key, name, starts })),
+      today,
     };
   },
 });

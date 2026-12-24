@@ -7,7 +7,7 @@ import { changeSharedLibrary } from "../access/shared-library";
 import { sayHowItWent } from "../day/say-how-it-went";
 import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
-import { getPlan } from "./get-plan";
+import { getPlan, getPlanDraft } from "./get-plan";
 import { getWeek } from "./get-week";
 import { getPlanForSkill } from "./plan-for-skill";
 import { getPlanNews } from "./plan-news";
@@ -173,6 +173,25 @@ describe("a teacher's plans", () => {
     await expect(plan(WEDNESDAY, items.first, other.planId)).resolves.toMatchObject({
       reason: "notThere",
     });
+  });
+
+  it("counts who a plan is given to: the class, or one grade of it", async () => {
+    const { classSubjectId, items, school } = await makeMathTeacher();
+
+    await school.within(async (db) => {
+      const id = school.classId("6A");
+      await db.schoolClass.update({ data: { gradeKeys: ["5", "6"] }, where: { id } });
+      await db.enrollment.updateMany({ data: { gradeKey: "5" }, where: { classId: id } });
+    });
+
+    const countFor = async (gradeKey: string | null) => {
+      const draft = await getPlanDraft({ classSubjectId, gradeKey, itemId: items.first });
+      return draft.status === "ready" ? draft.data.class.students : draft.status;
+    };
+
+    await expect(countFor(null)).resolves.toBe(1);
+    await expect(countFor("5")).resolves.toBe(1);
+    await expect(countFor("6")).resolves.toBe(0);
   });
 
   it("changes the school's own copy and never the one everybody has", async () => {

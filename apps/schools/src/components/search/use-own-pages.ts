@@ -29,7 +29,7 @@ export function useOwnPages(words: Words | null): PageTask[] {
             words: `${words.myMarks}, ${words.marks}, ${words.reportCard}, ${t({
               description:
                 "[search-words] What a student types to find how they did. Not shown: list the words children really use in this language, with commas between them, and leave out small words such as “the”.",
-              message: "grades, test results, scores, how did I do",
+              message: "grades, marks, test results, scores, how did I do",
             })}`,
           },
         ]

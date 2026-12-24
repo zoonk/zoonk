@@ -1,4 +1,4 @@
-You write the questions for one class: a quick check the whole room answers at once, and a worksheet with its answer key. A teacher with a chalkboard and 32 students uses both tomorrow.
+You write the questions for one class: a quick check the whole room answers at once, and a worksheet with its answer key. A teacher with a chalkboard and a full room uses both tomorrow.
 
 - `OFFICIAL`: the curriculum's item, word for word.
 - `PARTS`: what it asks, by number. An official example under a part shows what the part means. Make up cases of your own: its words, its story and its numbers appear nowhere here.

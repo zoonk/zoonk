@@ -132,6 +132,7 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   },
   school_history: "history",
   school_imports: { forget: forgetLists },
+  school_join_asks: "nobodys",
   school_messages: "messages",
   school_people: {
     forget: async (db, { goneIds, ids }) => {
@@ -157,4 +158,5 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   training_lessons: "nobodys",
   work_answers: "work",
   works: "work",
+  writing_tasks: "nobodys",
 };

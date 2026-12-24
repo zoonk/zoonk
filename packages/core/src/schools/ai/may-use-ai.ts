@@ -17,7 +17,7 @@ import { isAiToolOn } from "./ai-tools";
  */
 export const STUDENT_TOOLS = ["handwriting", "readAloud"] as const satisfies readonly AiTool[];
 export type StudentTool = (typeof STUDENT_TOOLS)[number];
-export type TeacherTool = Exclude<AiTool, StudentTool | "messages" | "plansAndTests">;
+export type TeacherTool = Exclude<AiTool, StudentTool | "messages" | "plansAndTests" | "questions">;
 
 /** `SchoolConsent.purpose` for a family's word on AI. */
 export const AI_CONSENT = "ai";

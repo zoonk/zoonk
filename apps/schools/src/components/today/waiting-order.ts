@@ -4,6 +4,7 @@ export type LineKind =
   | "families"
   | "goneHelper"
   | "guessedAt"
+  | "joinAsk"
   | "late"
   | "lockedOut"
   | "missing"
@@ -28,6 +29,7 @@ export const WAITING_ORDER = {
     "late",
     "plansToRead",
     "families",
+    "joinAsk",
     "goneHelper",
   ],
   lead: [
@@ -41,6 +43,7 @@ export const WAITING_ORDER = {
     "families",
     "talk",
     "plansToRead",
+    "joinAsk",
     "goneHelper",
   ],
   office: [
@@ -54,6 +57,7 @@ export const WAITING_ORDER = {
     "notTaken",
     "talk",
     "plansToRead",
+    "joinAsk",
     "goneHelper",
   ],
 } as const satisfies Record<string, readonly LineKind[]>;

@@ -25,6 +25,8 @@ const searchClassSchema = z.object({
 export type SearchClass = z.output<typeof searchClassSchema>;
 
 const searchStartSchema = z.object({
+  /** Whether a question about the school may be asked here. */
+  asks: z.boolean(),
   classes: z.array(searchClassSchema),
   /** What the school's place calls its grades, terms and papers. */
   words: wordsSchema.nullable(),
@@ -51,11 +53,12 @@ export async function readSearchStart({
     return answer;
   }
 
-  const { classes, languages } = answer.data;
+  const { asks, classes, languages } = answer.data;
   const rights = await getMyClassAreas({ classIds: classes.map(({ id }) => id), schoolId });
 
   return {
     data: {
+      asks,
       classes: classes.map(({ id, name, subjects }) => {
         const { areas = {}, subjectIds = [] } = rights[id] ?? {};
 

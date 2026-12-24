@@ -21,7 +21,7 @@ import {
   textToReadSchema,
 } from "../reading/reading-texts";
 import { getCourseUnits } from "../student/get-my-day";
-import { draftExams, examToGiveSchema } from "../tests/official-exams";
+import { examToGiveSchema, listExamsToGive } from "../tests/official-exams";
 import { seeRubrics } from "../writing/see-rubrics";
 import { STAGES, isOldEnough } from "./old-enough";
 import { getPracticeToGive, practiceToGiveSchema } from "./practice-to-give";
@@ -133,7 +133,7 @@ export async function getGiveMenu({
   const skillIds = toIdKey(taught.map(({ skillId }) => skillId));
 
   const [exams, names, askable] = await Promise.all([
-    draftExams(room),
+    listExamsToGive(room),
     getSkillNameRows(skillIds),
     age === null
       ? new Set<string>()
@@ -148,7 +148,7 @@ export async function getGiveMenu({
   return {
     data: {
       ...toRoom(room),
-      exams: exams.map((exam) => examToGiveSchema.parse(exam)),
+      exams,
       hasCourse: room.courses.length > 0,
       lessons: [
         ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),

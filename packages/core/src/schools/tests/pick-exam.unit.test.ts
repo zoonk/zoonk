@@ -51,10 +51,10 @@ function makeItems({
   skillId: string;
 }) {
   return Array.from({ length: count }, (_, index) => ({
-    content: choices > 0 ? { options: Array.from({ length: choices }), select: 1 } : {},
     difficulty: index % 3,
     format: choices > 0 ? ("multipleChoice" as const) : ("numeric" as const),
     id: `${skillId}-${choices}-${index}`,
+    options: choices > 0 ? choices : null,
     skillId,
   }));
 }

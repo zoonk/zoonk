@@ -65,7 +65,7 @@ export const planChecksSchema = z.object({
 });
 
 /** Only what its readers let through. */
-export const READY_PLAN = { checks: { equals: "ready", path: ["status"] } } as const;
+export const IS_READY = { checks: { equals: "ready", path: ["status"] } } as const;
 
 /** The items one plan answers, as the one text its versions share. */
 export function toItemsKey(itemIds: readonly string[]): string {

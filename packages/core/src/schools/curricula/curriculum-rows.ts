@@ -45,6 +45,7 @@ export function toItemRow({
     frameworkId,
     gradeKeys: item.grades,
     isTeachable: item.teachable,
+    isWriting: item.isWriting ?? false,
     kind: item.kind,
     otherCodes: item.otherCodes,
     parentId: (item.parent && ids.get(item.parent)) || null,

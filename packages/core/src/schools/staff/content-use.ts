@@ -33,7 +33,7 @@ type Row = Pick<ContentWriting, keyof typeof ROW_FIELDS>;
 
 /** What one grade of one subject had written on a plan, in dollars. */
 export type ContentCourse = {
-  /** Classes written at the batch price, for about half. Only one nobody needs that week can be. */
+  /** Written at the batch price, for about half. Only what nobody needs that week can be. */
   batched: number;
   classesUsd: number;
   items: number;
@@ -103,7 +103,7 @@ function toCourses({
     return [
       {
         batched: own.filter(({ id }) => batched.has(id)).length,
-        classesUsd: sumPiece(own, "classPlan"),
+        classesUsd: sumPiece(own, "classPlan") + sumPiece(own, "writingTask"),
         items: new Set(own.map(({ itemId }) => itemId)).size,
         key,
         lessonsUsd: sumPiece(own, "lessons") + sumPiece(own, "ownLesson"),

@@ -1,5 +1,6 @@
 "use client";
 
+import { type WritingTaskContent } from "@zoonk/core/schools/library/writing-task-content";
 import { type ToGive } from "@zoonk/core/schools/work/get-to-give";
 import { type giveWork } from "@zoonk/core/schools/work/give-work";
 import { type Rubrics } from "@zoonk/core/schools/writing/see-rubrics";
@@ -13,6 +14,7 @@ import { useState } from "react";
 import { type z } from "zod";
 import { TextPreview } from "../reading/text-preview";
 import { RubricFields } from "../writing/rubric-fields";
+import { TextsFirstFields } from "../writing/texts-first-fields";
 import { DueChoices, type Receivers, WhoChoices } from "./give-choices";
 import { type OwnWork, OwnWorkFields } from "./own-work-fields";
 import { useGiveWork } from "./use-give-work";
@@ -39,14 +41,46 @@ function toWork({ own, what }: { own: OwnWork | null; what: ToGive["what"] }): W
     return null;
   }
 
-  const { accepts, make, prompt, rubric, title } = own;
+  const { accepts, make, prompt, rubric, texts, title } = own;
 
   if (make === "writing") {
     const points = rubric.filter(({ criterion }) => criterion.trim());
-    return { kind: "writing", prompt, rubric: points, title };
+
+    return {
+      kind: "writing",
+      prompt,
+      rubric: points,
+      // An author's words are the library's to say, so only which one it is goes back.
+      texts: texts
+        .filter(({ text }) => text.trim())
+        .map(({ text, textId, title: name }) => (textId ? { textId } : { text, title: name })),
+      title,
+    };
   }
 
   return accepts.length > 0 ? { accepts, kind: "file", prompt, title } : null;
+}
+
+/** What the form starts with: nothing, or what the library wrote for a code about writing. */
+function startOwn({
+  make,
+  rubrics,
+  task,
+}: {
+  make: OwnWork["make"];
+  rubrics: Rubrics | null;
+  task: WritingTaskContent | null;
+}): OwnWork {
+  const ready = rubrics?.ready.find(({ kind }) => kind === task?.kind);
+
+  return {
+    accepts: ["photo", "text"],
+    make,
+    prompt: task?.request ?? "",
+    rubric: ready?.points ?? [],
+    texts: task?.texts ?? [],
+    title: task?.title ?? "",
+  };
 }
 
 /** What practice will ask, for the teacher who wants to look first. */
@@ -72,6 +106,34 @@ function PracticeQuestions({
   );
 }
 
+/** What a teacher asks for in their own words, or in ours for them to change. */
+function OwnParts({
+  initialKind,
+  onChange,
+  own,
+  rubrics,
+}: {
+  initialKind: WritingTaskContent["kind"];
+  onChange: (change: Partial<OwnWork>) => void;
+  own: OwnWork;
+  rubrics: Rubrics | null;
+}) {
+  return (
+    <>
+      <OwnWorkFields onChange={onChange} work={own} />
+      <TextsFirstFields onChange={(texts) => onChange({ texts })} texts={own.texts} />
+      {rubrics && (
+        <RubricFields
+          initialKind={initialKind}
+          onChange={(rubric) => onChange({ rubric })}
+          points={own.rubric}
+          rubrics={rubrics}
+        />
+      )}
+    </>
+  );
+}
+
 /** Who and by when, both already answered the way they usually are, then one press. */
 export function GiveWork({
   back,
@@ -81,6 +143,7 @@ export function GiveWork({
   given,
   make,
   rubrics,
+  task,
 }: {
   back: { href: string; label: string };
   classId: string;
@@ -91,6 +154,8 @@ export function GiveWork({
   make: OwnWork["make"] | null;
   /** What a text could be read for. Null for anything else. */
   rubrics: Rubrics | null;
+  /** What the library has for a class to write, to start from. */
+  task: WritingTaskContent | null;
 }) {
   const t = useExtracted();
   const { give, isGiving, problem } = useGiveWork(classId);
@@ -107,9 +172,7 @@ export function GiveWork({
 
   const [dueOn, setDueOn] = useState<string | null>(dueDays[0] ?? null);
 
-  const [own, setOwn] = useState<OwnWork | null>(
-    make && { accepts: ["photo", "text"], make, prompt: "", rubric: [], title: "" },
-  );
+  const [own, setOwn] = useState<OwnWork | null>(make && startOwn({ make, rubrics, task }));
 
   const work = toWork({ own, what });
   const isReady = work !== null && (receivers.kind === "all" || receivers.ids.length > 0);
@@ -148,11 +211,11 @@ export function GiveWork({
     >
       {what?.kind === "practice" && <PracticeQuestions questions={what.questions} />}
       {what?.kind === "readAloud" && <TextPreview text={what} />}
-      {own && <OwnWorkFields onChange={(change) => setOwn({ ...own, ...change })} work={own} />}
-      {own && rubrics && (
-        <RubricFields
-          onChange={(rubric) => setOwn({ ...own, rubric })}
-          points={own.rubric}
+      {own && (
+        <OwnParts
+          initialKind={task?.kind ?? null}
+          onChange={(change) => setOwn({ ...own, ...change })}
+          own={own}
           rubrics={rubrics}
         />
       )}

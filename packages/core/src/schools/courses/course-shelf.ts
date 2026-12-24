@@ -4,11 +4,11 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { subjectGradesSchema } from "../classes/class-shape";
-import { listPieces } from "../content/content-payment";
 import { findCurriculum } from "../places/curricula-for";
 import { localizedSchema } from "../places/place-schema";
 import { rulesFor } from "../places/rule-for";
 import { yearRulesSchema } from "../places/year-schema";
+import { hasLessons } from "../plans/school-plan";
 import { pickCurrentYear } from "../years/current-year";
 
 const named = z.object({ key: z.string(), name: localizedSchema });
@@ -105,7 +105,7 @@ export const listCourseGrades = defineSchoolList({
           ),
         })),
       languages: rules.languages,
-      writesLessons: listPieces(school).includes("lessons"),
+      writesLessons: hasLessons(school.plan),
     };
   },
 });

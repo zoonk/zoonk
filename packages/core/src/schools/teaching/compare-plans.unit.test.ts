@@ -20,6 +20,7 @@ function toPlan(steps: Step[], more: Partial<SchoolClass> = {}): { plan: SchoolC
     plan: {
       activity: {
         answer: "",
+        groupSize: 2,
         groups: "",
         prepare: null,
         question: "",
@@ -30,7 +31,7 @@ function toPlan(steps: Step[], more: Partial<SchoolClass> = {}): { plan: SchoolC
       },
       ahead: "",
       behind: "",
-      bring: ["Chalk"],
+      bring: [{ thing: "Chalk", who: "class" }],
       goal: "",
       mistakes: [],
       rooms: { projector: [], tablets: [] },
@@ -44,13 +45,18 @@ function toPlan(steps: Step[], more: Partial<SchoolClass> = {}): { plan: SchoolC
 describe(comparePlans, () => {
   it("says which steps got shorter, which are new and which are gone", () => {
     const changes = comparePlans({
-      after: toPlan([step("Fold", 10), step("Run", 5)], { bring: ["Chalk", "String"] }),
+      after: toPlan([step("Fold", 10), step("Run", 5)], {
+        bring: [
+          { thing: "Chalk", who: "class" },
+          { thing: "1 string", who: "pair" },
+        ],
+      }),
       before: toPlan([step("Fold", 15), step("Write", 10), step("Close", 5)]),
     });
 
     expect(changes).toStrictEqual({
       activity: false,
-      bring: ["String"],
+      bring: [{ thing: "1 string", who: "pair" }],
       gone: [
         { minutes: 10, title: "Write" },
         { minutes: 5, title: "Close" },

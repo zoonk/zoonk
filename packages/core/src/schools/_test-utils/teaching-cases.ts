@@ -46,6 +46,7 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
         plan: {
           activity: {
             answer: "",
+            groupSize: null,
             groups: "",
             prepare: null,
             question: "",

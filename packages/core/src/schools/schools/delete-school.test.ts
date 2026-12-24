@@ -1,17 +1,23 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
 import { workInSchool } from "../access/work-in-school";
 import { oweSchoolWork } from "../due/school-due";
-import { DELETED_IN_ORDER, deleteSchool } from "./delete-school";
+import { deleteSchool } from "./delete-school";
+import { DELETED_IN_ORDER } from "./deleted-in-order";
 
 const DAY = new Date("2026-09-01");
 
 /** One row in every table that the world leaves empty. */
 async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId }: WorldPlace) {
+  const { id: userId } = await userFixture();
+
   await workInSchool(schoolId, async ({ db }) => {
+    await db.schoolJoinAsk.create({ data: { userId } });
+
     const about = { personId };
     const place = { classId, classSubjectId };
     const enrollment = { classId, enrollmentId };
@@ -119,6 +125,10 @@ async function fill({ classId, classSubjectId, enrollmentId, personId, schoolId 
 
     await db.teachingPlan.create({
       data: { checks: {}, content: {}, itemsKey: "own", language: "en", version: 1 },
+    });
+
+    await db.writingTask.create({
+      data: { checks: {}, content: {}, itemId: randomUUID(), language: "en", version: 1 },
     });
 
     await db.ownLesson.create({

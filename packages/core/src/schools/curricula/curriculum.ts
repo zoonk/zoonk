@@ -35,6 +35,7 @@ export const curriculumItemSchema = z.strictObject({
     .describe("For an exam's: the publisher's ids of the curriculum's items it asks about"),
   grades: z.array(z.string()).describe("Grade keys of the place"),
   id: z.string().min(1).describe("The publisher's own id, which stays the same when it's updated"),
+  isWriting: z.boolean().optional().describe("Its list puts it among what students write"),
   kind: z.string().describe("The publisher's word for this kind of item"),
   order: z.int().nonnegative(),
   otherCodes: z.array(z.string()),

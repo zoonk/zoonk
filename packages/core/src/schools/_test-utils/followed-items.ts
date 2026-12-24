@@ -4,12 +4,18 @@ import { listGradeItems } from "../library/shared-items";
 import { classAt } from "./math-teacher";
 import { type makeOneSchool } from "./one-school";
 
-/** A curriculum nobody has written from, with this many items in grade 6 math. */
+/** A curriculum nobody has written from, with this many items in grade 6 math, all about writing or none. */
 export async function makeCurriculum({
+  isWriting = false,
   items = 12,
   place = null,
   textUse = "show",
-}: { items?: number; place?: string | null; textUse?: "own-words" | "show" } = {}) {
+}: {
+  isWriting?: boolean;
+  items?: number;
+  place?: string | null;
+  textUse?: "own-words" | "show";
+} = {}) {
   const curriculum = randomUUID();
 
   await loadCurriculum({
@@ -31,6 +37,7 @@ export async function makeCurriculum({
       code: null,
       grades: ["6"],
       id: `${curriculum}.${order}`,
+      isWriting,
       kind: "standard",
       order,
       otherCodes: [],
