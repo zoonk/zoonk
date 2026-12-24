@@ -70,14 +70,14 @@ export function useTypedReplies({
       }
 
       updateTurns(addTypedReply(turnsRef.current, text));
+      // First, so a reply too late for another question goes with the note that says so.
+      onSent();
 
       if (script && session) {
         session.reply(toTypedReplyCue(script, text));
       } else {
         waiting.current = [...waiting.current, text];
       }
-
-      onSent();
     },
     [isConnecting, onSent, script, session, turnsRef, updateTurns],
   );

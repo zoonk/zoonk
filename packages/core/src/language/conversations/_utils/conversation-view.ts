@@ -215,7 +215,14 @@ export function getLiveCallBuilder({
   readingScript?: ReadingScript | null;
   row: Pick<
     LanguageConversation,
-    "kind" | "language" | "level" | "scenario" | "status" | "targetLanguage" | "targetRegion"
+    | "kind"
+    | "language"
+    | "level"
+    | "minutes"
+    | "scenario"
+    | "status"
+    | "targetLanguage"
+    | "targetRegion"
   >;
 }): ((continuesCall: boolean) => LiveCall) | null {
   const data = inReaderScript(readSavedScenario(row), {
@@ -255,6 +262,7 @@ export function getLiveCallBuilder({
       exam: role.kind !== "unit",
       examiner,
       language: getLiveConversationLanguageName(params),
+      minutes: row.minutes,
       openingLine: data.openingLine,
       variety: hasLiveCallVariety(params),
     }),

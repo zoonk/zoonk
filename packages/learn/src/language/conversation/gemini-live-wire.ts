@@ -86,7 +86,8 @@ export function createGeminiLiveWire(): LiveCallWire {
       learnerSpeaking = getString(event, "source") === "user";
     }
 
-    if (type === "interaction.status_update" && getString(event, "status") === "idle") {
+    // Their words are in, so the character is answering them.
+    if (type === "output.transcript.stop") {
       learnerSpeaking = false;
     }
 

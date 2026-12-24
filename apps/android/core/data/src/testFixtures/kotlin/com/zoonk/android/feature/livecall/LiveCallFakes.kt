@@ -38,7 +38,7 @@ val SCRIPT =
                 quietGoodbyeMs = 50_000,
                 quietHintMs = 12_000,
             ),
-        wrapUp = LiveCallWrapUp(goodbyeMs = 8000, roundMs = 20_000),
+        wrapUp = LiveCallWrapUp(goodbyeMs = 8000, roundMs = 22_000),
     )
 
 /** [talkSeconds] of talk, then the hard stop [seconds] after the answer; [continuesCall] when the call dropped and was called again. */

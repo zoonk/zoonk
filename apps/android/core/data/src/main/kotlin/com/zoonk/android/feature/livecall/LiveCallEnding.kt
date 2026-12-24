@@ -134,12 +134,14 @@ data class LiveCallEnding private constructor(
     val sayingGoodbye get() = saidGoodbye || (goodbyeNext && characterSpeaking)
 
     /** Past this, one more question would leave no time for its answer and the goodbye. */
-    private val wrapUpAt: Long
-        get() {
-            val expected = wrapUp.roundMs ?: return talkEndsAt
-            val roundMs = if (rounds.count > 0) rounds.totalMs / rounds.count else expected
-            return talkEndsAt - roundMs - wrapUp.goodbyeMs
-        }
+    private fun wrapUpAt(at: Long): Long {
+        val least = wrapUp.roundMs ?: return talkEndsAt
+        val measuredMs = if (rounds.count > 0) rounds.totalMs / rounds.count else at - turnEndedAt
+        return talkEndsAt - maxOf(least, measuredMs) - wrapUp.goodbyeMs
+    }
+
+    /** The goodbye still fits before the hard stop, and nothing the learner does holds it anymore. */
+    private fun isLastCall(at: Long) = at >= hardStopAt - 2 * wrapUp.goodbyeMs
 
     fun quietHint(at: Long) = quietFor(at) >= timing.quietHintMs
 
@@ -176,7 +178,7 @@ data class LiveCallEnding private constructor(
 
     private fun evaluate(at: Long): CallEndingStep {
         if (at >= hardStopAt) return hangUp(null)
-        val silence = (if (at >= wrapUpAt) arm(EndingReason.Time, at) else this).stepSilence(at)
+        val silence = (if (at >= wrapUpAt(at)) arm(EndingReason.Time, at) else this).stepSilence(at)
         val lastReply = silence.state.stepLastReply()
         val goodbye = lastReply.state.stepGoodbye(at)
         val listening = goodbye.state.stepListening(at)
@@ -203,8 +205,7 @@ data class LiveCallEnding private constructor(
     }
 
     private fun stepListening(at: Long): CallEndingStep {
-        val due = at >= hardStopAt - 2 * wrapUp.goodbyeMs
-        if (!due || !listening || !learnerSpeaking || saidGoodbye) return CallEndingStep(this, emptyList())
+        if (!isLastCall(at) || !listening || !learnerSpeaking || saidGoodbye) return CallEndingStep(this, emptyList())
         return CallEndingStep(copy(listening = false), listOf(CallEndingCommand.StopListening))
     }
 
@@ -216,6 +217,7 @@ data class LiveCallEnding private constructor(
 
     /** The learner's next words get the goodbye as their answer; this is for a learner who stays quiet. */
     private fun isGoodbyeDue(at: Long): Boolean {
+        if (goodbye == null && !inTurn && isLastCall(at)) return true
         if (!canSendCue(at)) return false
         if (goodbye == null) return gaveUpAnswer(at)
         val unanswered = at - maxOf(goodbye.sentAt, activityAt) >= timing.goodbyeRetryMs
@@ -237,14 +239,24 @@ data class LiveCallEnding private constructor(
         val at = event.at
         return when (event) {
             is CallEndingEvent.TurnStarted -> copy(activityAt = at, inTurn = true)
+
             is CallEndingEvent.CharacterSpoke -> copy(activityAt = at, characterSpeaking = true, greeted = true, wordsAt = at)
-            is CallEndingEvent.LastReplyNext -> copy(goodbyeNext = true)
+
+            // What it was saying before it knew isn't the goodbye.
+            is CallEndingEvent.LastReplyNext -> copy(characterSpeaking = false, goodbyeNext = true)
+
             is CallEndingEvent.TurnEnded -> endTurn(at)
+
             is CallEndingEvent.Speech -> hearSpeech(at, event.speaking)
+
             is CallEndingEvent.LearnerHeard -> learnerActed(at).copy(spokeOutLoud = true, wordsAt = at)
+
             is CallEndingEvent.Typing -> learnerActed(at).copy(typingAt = at, wordsAt = at)
+
             is CallEndingEvent.Sent -> learnerActed(at).copy(typingAt = null, wordsAt = at)
+
             is CallEndingEvent.Checked -> check(event)
+
             is CallEndingEvent.Tick -> this
         }
     }

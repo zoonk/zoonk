@@ -260,7 +260,7 @@ describe("live calls", () => {
   });
 
   it.each([
-    { kind: "practice", pace: "conversation", roundMs: 20_000 },
+    { kind: "practice", pace: "conversation", roundMs: 22_000 },
     { kind: "examSpeaking", pace: "exam", roundMs: null },
   ] as const)(
     "waits for a thinking learner as a $kind call needs, and never cuts an exam's time for its goodbye",

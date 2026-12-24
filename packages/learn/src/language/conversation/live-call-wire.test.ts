@@ -36,6 +36,9 @@ const EXCHANGE = [
   { event_type: "interaction.status_update", status: "idle" },
 ];
 
+/** The learner's words are in, and the character's first ones aren't yet. */
+const ANSWER_STARTS = 5;
+
 /** What each side of a GPT-Live call does, at its time on the clock. */
 type GptLiveStep = {
   at: number;
@@ -166,7 +169,7 @@ describe("the Gemini Live wire", () => {
     expect(answering.lastReply("Say goodbye next.").replies).toHaveLength(1);
 
     const answered = createLiveCallWire("gemini-live");
-    answered.read(JSON.stringify({ events: EXCHANGE }), 0);
+    answered.read(JSON.stringify({ events: EXCHANGE.slice(0, ANSWER_STARTS) }), 0);
 
     expect(answered.lastReply("Say goodbye next.").replies).toHaveLength(0);
   });

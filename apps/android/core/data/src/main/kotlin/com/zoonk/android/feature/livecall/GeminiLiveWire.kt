@@ -43,7 +43,9 @@ class GeminiLiveWire : LiveCallWire {
         val heard = WireStep(listOfNotNull(readEvent(event)))
         when (event.string("event_type")) {
             "output.transcript.start" -> learnerSpeaking = event.string("source") == "user"
-            "interaction.status_update" -> if (event.string("status") == "idle") learnerSpeaking = false
+
+            // Their words are in, so the character is answering them.
+            "output.transcript.stop" -> learnerSpeaking = false
         }
         return if (learnerSpeaking) heard + sendWithNote() else heard
     }

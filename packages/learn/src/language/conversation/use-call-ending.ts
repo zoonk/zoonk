@@ -114,8 +114,9 @@ export function useCallEnding({
       setElapsedSeconds(Math.floor((at - from) / MS_PER_SECOND));
       setView(getCallEndingView(start.state, at));
       run(call, start.commands);
+      dispatch({ at, type: "tick" });
     },
-    [run],
+    [dispatch, run],
   );
 
   const checked = useCallback(

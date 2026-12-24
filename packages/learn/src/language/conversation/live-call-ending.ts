@@ -81,13 +81,18 @@ function isLearnerSpeaking(state: CallEndingState, at: number) {
 }
 
 /** Past this, one more question would leave no time for its answer and the goodbye. */
-function getWrapUpAt({ rounds, talkEndsAt, wrapUp }: CallEndingState) {
+function getWrapUpAt({ rounds, talkEndsAt, turnEndedAt, wrapUp }: CallEndingState, at: number) {
   if (wrapUp.roundMs === null) {
     return talkEndsAt;
   }
 
-  const roundMs = rounds.count > 0 ? rounds.totalMs / rounds.count : wrapUp.roundMs;
-  return talkEndsAt - roundMs - wrapUp.goodbyeMs;
+  const measuredMs = rounds.count > 0 ? rounds.totalMs / rounds.count : at - turnEndedAt;
+  return talkEndsAt - Math.max(wrapUp.roundMs, measuredMs) - wrapUp.goodbyeMs;
+}
+
+/** The goodbye still fits before the hard stop, and nothing the learner does holds it anymore. */
+function isLastCall(state: CallEndingState, at: number) {
+  return at >= state.hardStopAt - 2 * state.wrapUp.goodbyeMs;
 }
 
 /** The character's last question still gets its answer, for as long as there's talk time. */
@@ -135,6 +140,10 @@ function stepSilence(state: CallEndingState, at: number): Step {
 function isGoodbyeDue(state: CallEndingState, at: number) {
   const { goodbye, timing } = state;
 
+  if (!goodbye && !state.inTurn && isLastCall(state, at)) {
+    return true;
+  }
+
   if (!canSendCue(state, at)) {
     return false;
   }
@@ -169,9 +178,7 @@ function stepGoodbye(state: CallEndingState, at: number): Step {
 }
 
 function stepListening(state: CallEndingState, at: number): Step {
-  const lastCall = state.hardStopAt - 2 * state.wrapUp.goodbyeMs;
-
-  return at >= lastCall && state.listening && state.learnerSpeaking && !state.saidGoodbye
+  return isLastCall(state, at) && state.listening && state.learnerSpeaking && !state.saidGoodbye
     ? { commands: [{ type: "stopListening" }], state: { ...state, listening: false } }
     : { commands: [], state };
 }
@@ -195,7 +202,7 @@ function evaluate(state: CallEndingState, at: number): Step {
     return hangUp(state, "hardStop");
   }
 
-  const silence = stepSilence(at >= getWrapUpAt(state) ? arm(state, "time", at) : state, at);
+  const silence = stepSilence(at >= getWrapUpAt(state, at) ? arm(state, "time", at) : state, at);
   const lastReply = stepLastReply(silence.state);
   const goodbye = stepGoodbye(lastReply.state, at);
   const listening = stepListening(goodbye.state, at);
@@ -283,7 +290,8 @@ function reduce(
     case "characterSpoke":
       return { ...state, activityAt: at, characterSpeaking: true, greeted: true, wordsAt: at };
     case "lastReplyNext":
-      return { ...state, goodbyeNext: true };
+      // What it was saying before it knew isn't the goodbye.
+      return { ...state, characterSpeaking: false, goodbyeNext: true };
     case "turnEnded":
       return endTurn(state, at);
     case "speech":

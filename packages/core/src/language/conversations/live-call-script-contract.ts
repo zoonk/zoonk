@@ -56,7 +56,7 @@ export const liveCallScriptSchema = z
           .nullable()
           .meta({
             description:
-              "How long the learner's answer and the character's next question take together, until the call has rounds of its own to average. `cues.lastReply` is due once the talk time left can't hold one more round and `goodbyeMs`. Null when only the end of the talk time makes it due, as in an exam",
+              "The least a round takes: the learner's answer and the character's next question. The call's own rounds, averaged, or the first one so far, count when they're longer. `cues.lastReply` is due once the talk time left can't hold one more round and `goodbyeMs`. Null when only the end of the talk time makes it due, as in an exam",
           }),
       })
       .meta({ id: "LiveCallWrapUp" }),

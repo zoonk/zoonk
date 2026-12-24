@@ -19,7 +19,8 @@ const TIMING: LiveCallTiming = {
 
 /** An exam's part keeps its whole time. */
 const EXAM = { goodbyeMs: 8000, roundMs: null };
-const PRACTICE = { goodbyeMs: 8000, roundMs: 20_000 };
+const ONE_MINUTE = { goodbyeMs: 8000, roundMs: 7000 };
+const TWO_MINUTES = { goodbyeMs: 8000, roundMs: 22_000 };
 
 const TICK_MS = 250;
 const HANGOVER_MS = 1000;
@@ -141,33 +142,33 @@ describe("the last question that fits", () => {
       events: [...GREETING, ...learnerSays(25_000, 45_000), ...characterSays(46_500, 51_000)],
       talkSeconds: 60,
       until: 60_000,
-      wrapUp: PRACTICE,
+      wrapUp: ONE_MINUTE,
     });
 
     expect(goodbyes).toHaveLength(0);
     expect(hangUp).toStrictEqual({ at: 54_000, reason: "time", type: "hangUp" });
   });
 
-  it("times this call's rounds: 24 s ones end a 2-minute call about 20 s early, 10 s ones 10 s", () => {
+  it("asks nothing new in a 2-minute call's last 30 s, or in more when its rounds take longer", () => {
     const slow = play({
       events: [...GREETING, ...rounds(4, 24_000)],
       talkSeconds: 120,
       until: 130_000,
-      wrapUp: PRACTICE,
+      wrapUp: TWO_MINUTES,
     });
 
     const quick = play({
-      events: [...GREETING, ...rounds(11, 10_000)],
+      events: [...GREETING, ...rounds(10, 10_000)],
       talkSeconds: 120,
       until: 130_000,
-      wrapUp: PRACTICE,
+      wrapUp: TWO_MINUTES,
     });
 
     // 120 s, less one of the call's rounds and 8 s for the goodbye.
     expect(slow.lastReplyAt).toBe(88_000);
     expect(slow.hangUp?.at).toBe(102_000);
-    expect(quick.lastReplyAt).toBe(102_000);
-    expect(quick.hangUp?.at).toBe(116_000);
+    expect(quick.lastReplyAt).toBe(90_000);
+    expect(quick.hangUp?.at).toBe(106_000);
   });
 
   it("still gives the question already asked its time", () => {
@@ -175,11 +176,37 @@ describe("the last question that fits", () => {
       events: [...GREETING, ...characterSays(18_000, 22_000)],
       talkSeconds: 45,
       until: 46_000,
-      wrapUp: PRACTICE,
+      wrapUp: TWO_MINUTES,
     });
 
-    expect(lastReplyAt).toBe(17_000);
+    expect(lastReplyAt).toBe(15_000);
     expect(goodbyes).toStrictEqual([45_000]);
+  });
+
+  it("doesn't take a question for the goodbye when the note came after its words", () => {
+    const { hangUp } = play({
+      events: [
+        ...GREETING,
+        ...characterSays(18_000, 22_000),
+        { at: 21_950, type: "lastReplyNext" },
+      ],
+      talkSeconds: 45,
+      until: 44_000,
+      wrapUp: TWO_MINUTES,
+    });
+
+    expect(hangUp).toBeUndefined();
+  });
+
+  it("says goodbye over a reply that is typed without end", () => {
+    const { goodbyes } = play({
+      events: [...GREETING, ...learnerTypes(7000, 53_000)],
+      seconds: 55,
+      talkSeconds: 10,
+      until: 45_000,
+    });
+
+    expect(goodbyes).toStrictEqual([39_000]);
   });
 
   it("stops listening to an answer with no end, in time to say goodbye", () => {

@@ -100,6 +100,11 @@ class LiveCallWireTest {
         val answering = liveCallWire(Protocol.GEMINI_LIVE)
         answering.read(speaks("user"), 0)
         assertEquals(listOf(listOf(note)), answering.lastReply(note).replies.map(::texts))
+
+        val answered = liveCallWire(Protocol.GEMINI_LIVE)
+        answered.read(speaks("user"), 0)
+        answered.read("""{"event_type":"output.transcript.stop"}""", 0)
+        assertEquals(WireStep(), answered.lastReply(note))
     }
 
     @Test

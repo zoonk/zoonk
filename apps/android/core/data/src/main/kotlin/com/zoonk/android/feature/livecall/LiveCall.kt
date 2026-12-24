@@ -198,9 +198,10 @@ class LiveCall(
         unread = true
         val cues = setup?.script?.cues
         if (phase == LiveCallPhase.Live && cues != null) {
+            // First, so a reply too late for another question goes with the note that says so.
+            now()?.let { dispatch(CallEndingEvent.Sent(it)) }
             transport?.reply(cues.replying(trimmed))
             gaps.cueSent()
-            now()?.let { dispatch(CallEndingEvent.Sent(it)) }
         } else {
             waitingReplies += trimmed
         }
@@ -421,6 +422,7 @@ class LiveCall(
             ),
             now,
         )
+        dispatch(CallEndingEvent.Tick(now))
         waitingReplies.forEach { transport?.reply(setup.script.cues.replying(it)) }
         waitingReplies.clear()
         startClock(zeroAt)

@@ -98,30 +98,44 @@ class LiveCallEndingTest {
     @Test
     fun aOneMinuteCallsLearnerWhoFinishesAt45SecondsIsAnsweredWithAGoodbye() {
         val events = greeting + learnerSays(25_000, 45_000) + characterSays(46_500, 51_000)
-        val played = play(events, talkSeconds = 60, until = 60_000, wrapUp = SCRIPT.wrapUp)
+        val played = play(events, talkSeconds = 60, until = 60_000, wrapUp = LiveCallWrapUp(goodbyeMs = 8000, roundMs = 7000))
 
         assertTrue(played.goodbyes.isEmpty())
         assertEquals(54_000L to HangUp(EndingReason.Time), played.hangUp)
     }
 
     @Test
-    fun theCallTimesItsRoundsToFindTheLastQuestionThatFits() {
+    fun aTwoMinuteCallAsksNothingNewInItsLast30SecondsOrMoreWhenItsRoundsTakeLonger() {
         val slow = play(greeting + rounds(4, 24_000), talkSeconds = 120, until = 130_000, wrapUp = SCRIPT.wrapUp)
-        val quick = play(greeting + rounds(11, 10_000), talkSeconds = 120, until = 130_000, wrapUp = SCRIPT.wrapUp)
+        val quick = play(greeting + rounds(10, 10_000), talkSeconds = 120, until = 130_000, wrapUp = SCRIPT.wrapUp)
 
         // 120 s, less one of the call's rounds and 8 s for the goodbye.
         assertEquals(88_000L, slow.lastReplyAt)
         assertEquals(102_000L, slow.hangUp?.first)
-        assertEquals(102_000L, quick.lastReplyAt)
-        assertEquals(116_000L, quick.hangUp?.first)
+        assertEquals(90_000L, quick.lastReplyAt)
+        assertEquals(106_000L, quick.hangUp?.first)
     }
 
     @Test
     fun theQuestionAlreadyAskedStillGetsItsTime() {
         val played = play(greeting + characterSays(18_000, 22_000), talkSeconds = 45, until = 46_000, wrapUp = SCRIPT.wrapUp)
 
-        assertEquals(17_000L, played.lastReplyAt)
+        assertEquals(15_000L, played.lastReplyAt)
         assertEquals(listOf(45_000L), played.goodbyes)
+    }
+
+    @Test
+    fun aQuestionWhoseWordsCameBeforeTheNoteIsntTheGoodbye() {
+        val events = greeting + characterSays(18_000, 22_000) + CallEndingEvent.LastReplyNext(21_950)
+
+        assertNull(play(events, talkSeconds = 45, until = 44_000, wrapUp = SCRIPT.wrapUp).hangUp)
+    }
+
+    @Test
+    fun aReplyTypedWithoutEndStillGetsAGoodbye() {
+        val played = play(greeting + learnerTypes(7000, 53_000), seconds = 55, talkSeconds = 10, until = 45_000)
+
+        assertEquals(listOf(39_000L), played.goodbyes)
     }
 
     @Test

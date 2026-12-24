@@ -151,6 +151,7 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
     exam: call.kind === "speakingMock",
     examiner: call.kind === "speakingMock",
     language: getLiveConversationLanguageName(call),
+    minutes: 2,
     openingLine: call.scenario.openingLine,
     variety: hasLiveCallVariety(call),
   });
