@@ -353,13 +353,18 @@
 .teams-law-texts {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 16px;
+  margin-top: 10px;
 
+  /* The room around each line is its own, for a finger or a mouse. */
   & a {
+    padding-block: 6px;
     text-decoration: underline;
     text-underline-offset: 4px;
     text-wrap: pretty;
+
+    @media (width < 64rem) {
+      padding-block: 10px;
+    }
   }
 }
 
