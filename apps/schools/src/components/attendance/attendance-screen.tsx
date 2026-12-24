@@ -129,7 +129,7 @@ function AttendanceBar({
               student={picked}
             />
           )}
-          {isFull && (
+          {!picked && (isFull || !isTaken) && (
             <span className="text-muted-foreground text-sm">
               {isTaken ? t("Everyone’s here") : t("Not taken yet")}
             </span>
