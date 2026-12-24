@@ -1,5 +1,4 @@
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInStudent } from "./student";
@@ -104,16 +103,6 @@ test("a student's answers outlive a lost connection and a closed page, and reach
   await page.getByRole("button", { exact: true, name: "Give it" }).click();
 
   await expect(page.getByRole("button", { exact: true, name: "Give it" })).toBeHidden();
-
-  // Students are in once two people are named to answer them.
-  await asSchool(schoolId, async (db) => {
-    const people = await db.schoolPerson.findMany({ select: { id: true }, take: 2 });
-
-    await prisma.school.update({
-      data: { settings: { helpers: people.map(({ id }) => id) } },
-      where: { id: schoolId },
-    });
-  });
 
   const tablet = await browser.newContext({ baseURL });
 
