@@ -3,6 +3,7 @@
 import { openNextLesson } from "@/lib/lesson/student-lesson-requests";
 import {
   getLessonPath,
+  getOwnTestPath,
   getOwnWorkPath,
   getPracticePath,
   getReadPath,
@@ -15,8 +16,16 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 
 function getHref({ hasWords, kind, opens }: DayItem): string | null {
+  if ("resultsOf" in opens) {
+    return getOwnTestPath(opens.resultsOf);
+  }
+
   if (!("assignmentId" in opens)) {
     return null;
+  }
+
+  if (kind === "test") {
+    return getTestToTakePath(opens.assignmentId);
   }
 
   if (hasWords || kind === "file" || kind === "writing") {
@@ -25,10 +34,6 @@ function getHref({ hasWords, kind, opens }: DayItem): string | null {
 
   if (kind === "readAloud") {
     return getReadPath(opens.assignmentId);
-  }
-
-  if (kind === "test") {
-    return getTestToTakePath(opens.assignmentId);
   }
 
   return kind === "practice"
@@ -49,7 +54,7 @@ export function useOpenItem(item: DayItem): {
 
   const open = () =>
     startOpening(async () => {
-      if ("assignmentId" in opens) {
+      if (!("lessonId" in opens)) {
         return;
       }
 
