@@ -127,8 +127,9 @@ The app a school uses. Its readers are teachers, principals, the office, student
 - “agreement” on a school's data: “termo”; “trial”: “teste grátis”; “plan” a school pays for: “plano”
 - “log in”: “entrar”; “log out”: “sair”; “login”: “acesso”
 - “call” a family: “ligar”, never “conversar”, which is our own practice calls
+- A job beside a person's name says the area, never “professor” or “substituto”, which need a gender: “teacher”: “docência”; “substitute”: “substituição”, like “direção” and “secretaria”. “Professor” stays for teachers in general and in sentences without a name
 - “device”: “aparelho”; “phone”: “celular”; “record” of a person, when two are the same one: “cadastro”
-- “class teacher”: “professor regente” (“{name}, regente da turma”); a subject a student carries to the next year: “dependência”
+- “class teacher”: “regente da turma”; a subject a student carries to the next year: “dependência”
 - When a class is at school: “turno”, never “período”, which is a term
 - “question” of a test: “questão”; one a person asks: “pergunta”
 - “to talk about” (students the staff look out for): “para acompanhar”; “private”: “reservado”

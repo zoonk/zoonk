@@ -12,7 +12,7 @@ msgstr ""
 #: src/components/search/use-page-tasks.ts
 msgctxt "N2hxSk"
 msgid "Not here"
-msgstr "Faltou"
+msgstr "Quem faltou"
 
 #. The day's page, where the app opens.
 #: src/app/[lang]/(app)/absences/page.tsx
@@ -1895,7 +1895,7 @@ msgstr "Telão"
 #: src/components/search/use-class-tasks.ts
 msgctxt "206h46"
 msgid "Ask everyone"
-msgstr "Perguntar para todo mundo"
+msgstr "Perguntar à turma"
 
 #: src/app/[lang]/(task)/classes/[classId]/show/[lessonId]/page.tsx
 #: src/components/room/room-start.tsx
@@ -2067,7 +2067,7 @@ msgstr "Onde está?"
 #: src/components/absences/absence-list.tsx
 msgctxt "I0Xzdz"
 msgid "Found"
-msgstr "Já sei onde está"
+msgstr "Encontrei"
 
 #. [button] Ends what a person was doing and closes it.
 #. [button] Leaves a finished lesson for the Today page.
@@ -3042,7 +3042,7 @@ msgstr "Alguém precisa atribuir a você a função de professor desta turma."
 #: src/components/classes/class-facts.tsx
 msgctxt "P7HmfN"
 msgid "Class teacher"
-msgstr "Professor regente"
+msgstr "Regente da turma"
 
 #. A class that has no teacher for everything.
 #: src/components/classes/class-facts.tsx
@@ -3262,12 +3262,10 @@ msgctxt "qVrDuQ"
 msgid "The school’s"
 msgstr "Da escola"
 
-#. A job at a school.
 #: src/components/classes/subject-sheet.tsx
-#: src/components/people/role-name.ts
-msgctxt "u7E3Yk"
-msgid "Teacher"
-msgstr "Professor"
+msgctxt "nP26i8"
+msgid "Who teaches it"
+msgstr "Quem dá aula"
 
 #: src/components/classes/subject-sheet.tsx
 msgctxt "5lWynl"
@@ -3338,7 +3336,7 @@ msgstr "{course} adicionado. Estamos criando as primeiras aulas."
 #: src/components/plan/not-written.tsx
 msgctxt "wnrcyP"
 msgid "Not written yet"
-msgstr "Ainda não foi criada"
+msgstr "Ainda não está pronto"
 
 #. For screen readers: the classes already have this course.
 #: src/components/courses/course-card.tsx
@@ -3755,7 +3753,7 @@ msgstr "Entrar"
 #: src/components/enter/invitation-card.tsx
 msgctxt "lNg-rE"
 msgid "Log in to join"
-msgstr "Entre para participar"
+msgstr "Entrar e participar"
 
 #: src/components/enter/invitation-card.tsx
 #: src/components/family/family-code.tsx
@@ -6049,14 +6047,12 @@ msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# pergunta} other {# perguntas}}"
 
 #. A text for students to write.
-#. How students answer a question.
 #: src/components/library/ready-list.tsx
-#: src/components/tests/own-question-form.tsx
 #: src/components/work/give-menu.tsx
 #: src/components/work/give-work.tsx
-msgctxt "GoReDj"
-msgid "Writing"
-msgstr "Escrita"
+msgctxt "8GmupS"
+msgid "Something to write"
+msgstr "Produção de texto"
 
 #. What students write about this topic is still being written by us.
 #: src/components/library/ready-list.tsx
@@ -7461,7 +7457,13 @@ msgstr "Direção"
 #: src/components/people/role-name.ts
 msgctxt "rgyqO4"
 msgid "Substitute"
-msgstr "Professor substituto"
+msgstr "Substituição"
+
+#. A job at a school.
+#: src/components/people/role-name.ts
+msgctxt "u7E3Yk"
+msgid "Teacher"
+msgstr "Docência"
 
 #. A job over a town's schools.
 #: src/components/people/role-name.ts
@@ -11177,6 +11179,12 @@ msgctxt "H9AXsq"
 msgid "Picking one"
 msgstr "Escolher uma"
 
+#. How students answer a question.
+#: src/components/tests/own-question-form.tsx
+msgctxt "I3ACMm"
+msgid "Writing it"
+msgstr "Escrever"
+
 #: src/components/tests/own-question-form.tsx
 msgctxt "AIaZfU"
 msgid "A good answer, for when you check"
@@ -11724,7 +11732,7 @@ msgstr "Nenhuma turma está com a chamada atrasada"
 #: src/components/today/school-picture.tsx
 msgctxt "LR7Njq"
 msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
-msgstr "{count, plural, =1 {aqui, na única turma contada até agora} one {aqui, em # turmas contadas até agora} other {aqui, nas # turmas contadas até agora}}"
+msgstr "{count, plural, =1 {vieram, na única turma com chamada até agora} one {vieram, em # turma com chamada até agora} other {vieram, nas # turmas com chamada até agora}}"
 
 #: src/components/today/teacher-day.tsx
 msgctxt "rqvrlJ"
@@ -11782,7 +11790,7 @@ msgstr "{count, plural, one {# aluno precisa de você} other {# alunos precisam 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "OwCgQe"
 msgid "Not here, and nobody said why"
-msgstr "Faltaram e ninguém avisou o motivo"
+msgstr "Falta sem aviso"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "d_sMKK"
@@ -11974,7 +11982,7 @@ msgstr "{current, number} de {total, number}"
 #: src/components/work/class-work-list.tsx
 msgctxt "WyFVT8"
 msgid "Nothing given yet"
-msgstr "Nada foi passado ainda"
+msgstr "Nenhuma tarefa ainda"
 
 #. When work is due. {day} is a weekday or a date.
 #: src/components/work/class-work-list.tsx

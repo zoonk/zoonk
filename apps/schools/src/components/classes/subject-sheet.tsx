@@ -137,7 +137,7 @@ export function SubjectSheet({
       <HoursField cycle={cycle} onChange={setText} read={read} text={text} />
       {!isAlone && (
         <Field>
-          <FieldLabel htmlFor={teacherId}>{t("Teacher")}</FieldLabel>
+          <FieldLabel htmlFor={teacherId}>{t("Who teaches it")}</FieldLabel>
           <NativeSelect
             className="w-full"
             id={teacherId}

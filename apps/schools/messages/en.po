@@ -3262,12 +3262,10 @@ msgctxt "qVrDuQ"
 msgid "The school’s"
 msgstr "The school’s"
 
-#. A job at a school.
 #: src/components/classes/subject-sheet.tsx
-#: src/components/people/role-name.ts
-msgctxt "u7E3Yk"
-msgid "Teacher"
-msgstr "Teacher"
+msgctxt "nP26i8"
+msgid "Who teaches it"
+msgstr "Who teaches it"
 
 #: src/components/classes/subject-sheet.tsx
 msgctxt "5lWynl"
@@ -6049,14 +6047,12 @@ msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# question} other {# questions}}"
 
 #. A text for students to write.
-#. How students answer a question.
 #: src/components/library/ready-list.tsx
-#: src/components/tests/own-question-form.tsx
 #: src/components/work/give-menu.tsx
 #: src/components/work/give-work.tsx
-msgctxt "GoReDj"
-msgid "Writing"
-msgstr "Writing"
+msgctxt "8GmupS"
+msgid "Something to write"
+msgstr "Something to write"
 
 #. What students write about this topic is still being written by us.
 #: src/components/library/ready-list.tsx
@@ -7462,6 +7458,12 @@ msgstr "Principal"
 msgctxt "rgyqO4"
 msgid "Substitute"
 msgstr "Substitute"
+
+#. A job at a school.
+#: src/components/people/role-name.ts
+msgctxt "u7E3Yk"
+msgid "Teacher"
+msgstr "Teacher"
 
 #. A job over a town's schools.
 #: src/components/people/role-name.ts
@@ -11176,6 +11178,12 @@ msgstr "They answer by"
 msgctxt "H9AXsq"
 msgid "Picking one"
 msgstr "Picking one"
+
+#. How students answer a question.
+#: src/components/tests/own-question-form.tsx
+msgctxt "I3ACMm"
+msgid "Writing it"
+msgstr "Writing it"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "AIaZfU"

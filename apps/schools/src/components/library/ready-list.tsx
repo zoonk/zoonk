@@ -176,7 +176,7 @@ export function ReadyList({
             size={
               task.content.kind
                 ? kindNames[task.content.kind]
-                : t({ description: "A text for students to write.", message: "Writing" })
+                : t({ description: "A text for students to write.", message: "Something to write" })
             }
           />
         )}

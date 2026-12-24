@@ -151,7 +151,7 @@ export function OwnQuestionForm({
           size="lg"
           variant="outline"
         >
-          {t({ description: "How students answer a question.", message: "Writing" })}
+          {t({ description: "How students answer a question.", message: "Writing it" })}
         </Toggle>
       </Choices>
       {draft.kind === "choice" ? (
