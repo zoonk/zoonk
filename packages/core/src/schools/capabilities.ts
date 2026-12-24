@@ -34,7 +34,6 @@ import { seeClass } from "./day/see-class";
 import { seeClassLearning } from "./day/see-class-learning";
 import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
 import { FAMILY_CAPABILITIES } from "./families/family-capabilities";
-import { seeHistory } from "./history/see-history";
 import {
   answerImport,
   fillImport,
@@ -105,6 +104,7 @@ import { changeGrading, previewGrading, seeGrading } from "./settings/grading";
 import { listMyWork } from "./student/list-my-work";
 import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
 import { TEST_CAPABILITIES } from "./tests/test-capabilities";
+import { LEADER_CAPABILITIES } from "./today/leader-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { HAND_IN_CAPABILITIES } from "./work/hand-in-capabilities";
@@ -262,7 +262,6 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   saveRole,
   seeClassKeys,
   seeFamiliesToInvite,
-  seeHistory,
   seeRoles,
   seeSignInSettings,
   seeStaffToInvite,
@@ -303,4 +302,5 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...TEACHING_CAPABILITIES,
   ...TEST_CAPABILITIES,
   ...WRITING_CAPABILITIES,
+  ...LEADER_CAPABILITIES,
 ];

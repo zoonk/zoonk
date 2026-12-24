@@ -2,6 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { useFamilyHistoryWords } from "./use-family-history-words";
+import { useLeaderHistoryWords } from "./use-leader-history-words";
 import { useMarksHistoryWords } from "./use-marks-history-words";
 import { useRecordsHistoryWords } from "./use-records-history-words";
 
@@ -12,6 +13,7 @@ import { useRecordsHistoryWords } from "./use-records-history-words";
 export function useHistoryWords(): Partial<Record<string, string>> {
   const t = useExtracted();
   const families = useFamilyHistoryWords();
+  const leader = useLeaderHistoryWords();
   const marks = useMarksHistoryWords();
   const records = useRecordsHistoryWords();
 
@@ -28,6 +30,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
 
   return {
     ...families,
+    ...leader,
     ...marks,
     ...records,
     acceptAgreement: t("Agreement accepted"),

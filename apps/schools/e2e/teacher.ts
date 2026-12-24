@@ -31,10 +31,13 @@ function openEveryDay() {
 export async function signInTeacher({
   baseURL,
   context,
+  isPrincipal = false,
   students = 3,
 }: {
   baseURL: string | undefined;
   context: BrowserContext;
+  /** Has the whole school instead, and teaches nobody. */
+  isPrincipal?: boolean;
   students?: number;
 }) {
   const [{ id: userId }, schoolClass] = await Promise.all([
@@ -55,7 +58,11 @@ export async function signInTeacher({
     const person = await db.schoolPerson.create({
       data: {
         givenName: "Grace",
-        roles: { create: { classId, reach: "schoolClass", role: "teacher" } },
+        roles: {
+          create: isPrincipal
+            ? { reach: "school", role: "principal" }
+            : { classId, reach: "schoolClass", role: "teacher" },
+        },
         searchName: "grace",
       },
     });

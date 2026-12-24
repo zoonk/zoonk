@@ -86,6 +86,13 @@ The library, its classes and its lessons are everyone's, so a unit is written on
 - **It's put right by a content fix,** never by hand: a short title, a lesson that doesn't teach its item, or words in a class, which become a new version every class hears about. A teacher's report reaches our team without any name (`reportContent`), and `pnpm zoonk staff school-content <itemId>` lists the ids a fix needs.
 - **`library/` knows no school.** What writes official content takes a payer's id and a row to charge, and never reads a school's table.
 
+## What whoever leads a school sees
+
+- **Who to talk about is found by rules anyone can read** ([notice-rules.ts](attention/notice-rules.ts)), never by a model or a score. What a rule sees is worked out as the list is read, and no row is written about a child until somebody does something. Whoever gets a next step reads the step and the name, never why.
+- **A list nobody can finish is a list nobody opens.** Before changing a rule, count who comes up each week in a simulated year: about ten new names in a school of 400.
+- **Results are never a ranking of a person** ([see-results.ts](results/see-results.ts)): classes come by name, nobody who teaches is named, and fewer than five students are never a number, nor one that can be worked out from the numbers beside it.
+- **Time a read of a whole school on the made-up town** (`db:town`), and check it against a count written another way. Row security hides from the planner how few rows are a school's, so start from its classes and look the rest up one by one.
+
 ## What a family hears
 
 Two mistakes hurt a child here: a message to an adult who may no longer hear about them, and a child nobody looked for.

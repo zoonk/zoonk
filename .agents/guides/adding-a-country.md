@@ -9,7 +9,8 @@ A country, or a region with rules of its own, is one file in [places/files](../.
 3. **A rule with a source is a floor.** A school can ask for more attendance, more days or a higher pass mark, never less, and `openYear` refuses the rest. `ai` is a ceiling, read from today's file on every use and never copied into a year.
 4. **`privacy` waits for the country's privacy law.** Until someone reads it and fills it, a school there keeps no student records.
 5. **`words` are whole labels, as they stand alone on a screen,** in each language the place needs. Never put one inside a sentence: "Close the {term}" is wrong in every language with genders. A phrase that needs the noun is a word of its own (`closeTerm`). Names of terms are whole too, with `{n}` for the number.
-6. **List the file** in [index.ts](../../packages/core/src/schools/places/files/index.ts).
+6. **`absenceNotice` is only for a law that makes the school tell an authority** about a student who missed too much. Without it, no screen offers the letter.
+7. **List the file** in [index.ts](../../packages/core/src/schools/places/files/index.ts).
 
 ## The curriculum
 

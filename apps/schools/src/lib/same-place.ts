@@ -8,6 +8,7 @@ const OPENS: Record<string, (areas: SchoolAreas) => boolean> = {
   "/classes": ({ classes }) => classes !== undefined,
   "/people": ({ people }) => people === "change",
   "/people/invite": ({ roles }) => roles === "change",
+  "/results": ({ results }) => results !== undefined,
   "/settings": canOpenSettings,
   "/settings/ai": canChangeRules,
   "/settings/contract": canSeeContract,

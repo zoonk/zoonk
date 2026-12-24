@@ -87,13 +87,12 @@ test("a planned class moves to another day with the keyboard alone", async ({
   const name = await first.innerText();
   await first.press("Enter");
 
-  await expect(page.getByRole("dialog")).toBeHidden();
+  const weekday = name.slice(0, "Mon".length);
+  const moved = page.getByRole("link", { name: new RegExp(`^${weekday}.*Item 1`, "u") });
+
+  await expect(moved).toBeVisible();
 
   await page.reload();
 
-  const weekday = name.slice(0, "Mon".length);
-
-  await expect(
-    page.getByRole("link", { name: new RegExp(`^${weekday}.*Item 1`, "u") }),
-  ).toBeVisible();
+  await expect(moved).toBeVisible();
 });

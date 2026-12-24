@@ -1,5 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
+import { toDay } from "../day/day-date";
 import { type AttendanceCount, countAttendance } from "../places/attendance";
 import { type YearRules } from "../places/year-schema";
 
@@ -7,9 +8,11 @@ export type CountedAttendance = {
   /** Each subject's own, where attendance is taken by lesson. */
   bySubject: ReadonlyMap<string, AttendanceCount>;
   all: AttendanceCount;
+  /** The first day anybody said if they were here, which may be long after the year began. */
+  since: string;
 };
 
-type Taken = { classSubjectId: string | null; enrollmentId: string; taken: number };
+type Taken = { classSubjectId: string | null; enrollmentId: string; since: Date; taken: number };
 
 /** What each student of these classes was here for and missed, up to a day. Nobody without a roll is in it. */
 export async function readAttendanceCounts({
@@ -25,7 +28,8 @@ export async function readAttendanceCounts({
   until?: string | null;
 }): Promise<Map<string, CountedAttendance>> {
   const taken = await db.$queryRaw<Taken[]>`
-    SELECT due.id AS "enrollmentId", rolls.class_subject_id AS "classSubjectId", count(*)::int AS taken
+    SELECT due.id AS "enrollmentId", rolls.class_subject_id AS "classSubjectId", count(*)::int AS taken,
+      min(rolls.day) AS since
     FROM attendance_rolls rolls CROSS JOIN LATERAL unnest(rolls.expected) AS due(id)
     WHERE rolls.class_id = ANY(${[...classIds]}::uuid[]) AND (${until}::date IS NULL OR rolls.day <= ${until}::date)
     GROUP BY due.id, rolls.class_subject_id`;
@@ -65,7 +69,9 @@ export async function readAttendanceCounts({
           : [],
       );
 
-      return [enrollmentId, { all: count(rows, own), bySubject: new Map(bySubject) }];
+      const [since = ""] = rows.map((row) => toDay(row.since)).toSorted();
+
+      return [enrollmentId, { all: count(rows, own), bySubject: new Map(bySubject), since }];
     }),
   );
 }

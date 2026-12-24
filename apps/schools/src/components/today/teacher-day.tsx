@@ -29,18 +29,17 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { SavedOnPhone } from "../attendance/saved-on-phone";
 import { SchoolCrest } from "../class/school-crest";
+import { AlsoWaiting } from "./also-waiting";
 import { ClassCard, NextClassCard } from "./class-card";
-import { getStep, overlaps, pickNow } from "./pick-now";
-import { ToCheck } from "./to-check";
+import { getMeetingKey, getStep, hasBegun, overlaps, pickNow } from "./pick-now";
 import { useNow } from "./use-now";
+import { type WaitingLine, type WaitingSchool, useWaitingLines } from "./use-waiting-lines";
+import { WaitingCard } from "./waiting-card";
 
 type School = Today["schools"][number];
 
 const NOTHING: readonly never[] = [];
-
-function toKey({ classId, classSubjectId, day, starts }: TodayMeeting): string {
-  return `${classId}:${classSubjectId}:${day}:${starts}`;
-}
+const NO_SCHOOLS: readonly WaitingSchool[] = [];
 
 /** The day with what this phone took since it was read, sent or not. */
 function useOwnRolls(meetings: TodayMeeting[]): TodayMeeting[] {
@@ -78,7 +77,7 @@ function MeetingRow({
   clashes,
   clock,
   isKept,
-  meeting: { classId, className, day, languages, plans, roll, starts, subjectKey, subjectName },
+  meeting: { classId, className, day, languages, roll, starts, subjectKey, subjectName },
   school,
 }: {
   clashes: boolean;
@@ -101,10 +100,9 @@ function MeetingRow({
         <SubjectGlyph subject={getSchoolSubject(subjectKey)} />
       </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle>{plans[0]?.title ?? className}</ListRowTitle>
+        <ListRowTitle>{className}</ListRowTitle>
       </ListRowContent>
       <ListRowTrailing className="font-sans">
-        {plans[0]?.title && <span>{className}</span>}
         {clashes && (
           <>
             <CircleAlertIcon aria-hidden="true" className="text-warning size-4" />
@@ -120,31 +118,78 @@ function MeetingRow({
   );
 }
 
+/** After the day's last class: the next one, whenever it is. */
+function ComingClass({
+  meeting,
+  next,
+  now,
+  school,
+  schools,
+}: {
+  meeting: NonNullable<Today["next"]>;
+  next: NextPlan | null;
+  now: number;
+  school: School | null;
+  schools: readonly School[];
+}) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const timeZone = schools.find(({ id }) => id === meeting.schoolId)?.timeZone ?? "UTC";
+  const today = getIsoDay({ now: new Date(now), timeZone });
+
+  return (
+    <NextClassCard
+      day={
+        meeting.day === addIsoDays({ day: today, days: 1 })
+          ? t("Tomorrow")
+          : showComingDay({ day: meeting.day, locale, today })
+      }
+      meeting={meeting}
+      next={next}
+      school={school}
+    />
+  );
+}
+
+/** Nobody finishes a class before a child who can't be found, or who asked for them. */
+const CANT_WAIT = new Set<WaitingLine["kind"]>(["ask", "missing"]);
+
+function splitLines({ isOn, lines }: { isOn: boolean; lines: readonly WaitingLine[] }) {
+  const [first] = lines;
+  const top = first && (CANT_WAIT.has(first.kind) || !isOn) ? first : null;
+  return { others: lines.filter((line) => line !== top), top };
+}
+
 /** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
 export function TeacherDay({
+  counts = null,
+  hasMore = false,
   isKept = false,
   news = NOTHING,
   nextPlans = NOTHING,
+  schools = NO_SCHOOLS,
   today,
-  toRead = 0,
 }: {
+  counts?: Parameters<typeof useWaitingLines>[0]["counts"];
+  /** Something else on the page is to do, so an empty day says nothing. */
+  hasMore?: boolean;
   /** Drawn from what this phone kept, so attendance is all there is to open. */
   isKept?: boolean;
   news?: readonly PlanNews[];
   /** What each class would do the next time it's free. */
   nextPlans?: readonly NextPlan[];
+  /** What waits for them besides their classes. */
+  schools?: readonly WaitingSchool[];
   today: Today;
-  /** How many plans wait for this person. */
-  toRead?: number;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const now = useNow(today.asOf);
+  const lines = useWaitingLines({ counts, now, schools });
   const { waiting } = usePhoneRolls();
   const [said, setSaid] = useState<readonly string[]>([]);
 
   const meetings = useOwnRolls(today.meetings).map((meeting) =>
-    said.includes(toKey(meeting)) ? { ...meeting, state: "taught" as const } : meeting,
+    said.includes(getMeetingKey(meeting)) ? { ...meeting, state: "taught" as const } : meeting,
   );
 
   const { current, later, untaken } = pickNow({ meetings, now });
@@ -162,29 +207,30 @@ export function TeacherDay({
       (one) => one.classSubjectId === classSubjectId && one.day === day && one.slot === sessionSlot,
     ) ?? null;
 
-  const toCheck =
-    untaken.length + today.newcomers.length + today.fixedTests.length + news.length + toRead;
-
-  const { next } = today;
+  const { fixedTests, newcomers, next } = today;
   const clocks = getClockNames(today);
-  const nextZone = today.schools.find(({ id }) => id === next?.schoolId)?.timeZone ?? "UTC";
-  const nextToday = getIsoDay({ now: new Date(now), timeZone: nextZone });
-  const isTomorrow = next?.day === addIsoDays({ day: nextToday, days: 1 });
-  const hasMore = later.length + toCheck > 0;
+  const { others, top } = splitLines({ isOn: current.some((one) => hasBegun(one, now)), lines });
+
+  const toCheck = untaken.length + newcomers.length + fixedTests.length + news.length;
+  const isEmpty = current.length + later.length + toCheck === 0;
+
+  const isNothing = isEmpty && lines.length === 0 && next === null && !hasMore;
 
   return (
     <div className="flex flex-col gap-10">
       {waiting.some(({ tried }) => tried) && <SavedOnPhone />}
+
+      {top && <WaitingCard line={top} />}
 
       {current.length > 0 && (
         <div className="flex flex-col gap-3">
           {current.map((meeting) => (
             <ClassCard
               isKept={isKept}
-              key={toKey(meeting)}
+              key={getMeetingKey(meeting)}
               meeting={meeting}
               next={findNext(meeting)}
-              onSaidHowItWent={() => setSaid((earlier) => [...earlier, toKey(meeting)])}
+              onSaidHowItWent={() => setSaid((earlier) => [...earlier, getMeetingKey(meeting)])}
               school={schoolOf(meeting)}
               step={getStep({ meeting, now })}
             />
@@ -193,20 +239,18 @@ export function TeacherDay({
       )}
 
       {current.length === 0 && next && !isKept && (
-        <NextClassCard
-          day={
-            isTomorrow ? t("Tomorrow") : showComingDay({ day: next.day, locale, today: nextToday })
-          }
+        <ComingClass
           meeting={next}
           next={findNext(next)}
+          now={now}
           school={schoolOf(next)}
+          schools={today.schools}
         />
       )}
 
-      {current.length === 0 && !next && !hasMore && (
-        // Not under somebody who needs them: that is something to do.
-        <p className="text-muted-foreground text-sm [:is([data-slot=asks-card],[data-slot=absences-card],[data-slot=family-requests])~*_&]:hidden">
-          {today.hasClasses ? t("No classes coming up") : t("Nothing to do today")}
+      {isNothing && (
+        <p className="text-muted-foreground text-sm">
+          {today.hasClasses ? t("No classes coming up") : t("Nothing waiting for you")}
         </p>
       )}
 
@@ -219,7 +263,7 @@ export function TeacherDay({
                 isKept={isKept}
                 clock={clocks[meeting.schoolId]}
                 clashes={meetings.some((other) => other !== meeting && overlaps(other, meeting))}
-                key={toKey(meeting)}
+                key={getMeetingKey(meeting)}
                 meeting={meeting}
                 school={schoolOf(meeting)}
               />
@@ -228,15 +272,14 @@ export function TeacherDay({
         </PageSection>
       )}
 
-      {toCheck > 0 && (
-        <ToCheck
-          fixedTests={today.fixedTests}
-          newcomers={today.newcomers}
-          news={news}
-          toRead={toRead}
-          untaken={untaken}
-        />
-      )}
+      <AlsoWaiting
+        fixedTests={fixedTests}
+        isAlone={!top}
+        lines={others}
+        newcomers={newcomers}
+        news={news}
+        untaken={untaken}
+      />
     </div>
   );
 }

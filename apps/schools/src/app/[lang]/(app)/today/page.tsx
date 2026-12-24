@@ -1,21 +1,20 @@
-import { OfficeDay } from "@/components/absences/office-day";
 import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { FamilyDay } from "@/components/family/family-day";
-import { LockedOut } from "@/components/keys/locked-out";
-import { AsksForMe } from "@/components/safety/asks-for-me";
 import { StudentToday } from "@/components/student-app/student-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
+import { MySteps } from "@/components/today/my-steps";
+import { readWaiting } from "@/components/today/read-waiting";
+import { SchoolPicture } from "@/components/today/school-picture";
 import { TeacherDay } from "@/components/today/teacher-day";
-import { canKeepClasses, canSeeContract } from "@/lib/can-open";
+import { canSeeContract } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getToday } from "@zoonk/core/schools/day/get-day";
 import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { listNextPlans } from "@zoonk/core/schools/teaching/get-plan-list";
-import { getPlansToRead } from "@zoonk/core/schools/teaching/get-plans-to-read";
 import { getPlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -40,22 +39,16 @@ export async function generateMetadata(): Promise<Metadata> {
 /** What's left to set up, for whoever sets this school up. */
 async function readFirstDay({ areas, school }: CurrentSchool) {
   const answer = areas.settings === "change" ? await getFirstDay({ schoolId: school.id }) : null;
-  return answer?.status === "ready" && hasFirstDay(answer.data) ? answer.data : null;
+  return answer?.status === "ready" ? answer.data : null;
 }
 
-/** Plans waiting for whoever looks after the school's classes, where somebody reads them first. */
-async function countPlansToRead({ areas, school }: CurrentSchool): Promise<number> {
-  const answer = canKeepClasses(areas) ? await getPlansToRead({ schoolId: school.id }) : null;
-  return answer?.status === "ready" ? answer.data.length : 0;
-}
-
-/** Only a teacher has a week to look at. */
+/** Only someone with classes has a week to look at. */
 async function WeekLink() {
-  const current = await getCurrentSchool();
-  const t = await getExtracted();
+  const [t, today] = await Promise.all([getExtracted(), getToday()]);
 
   return (
-    current?.areas.teaching === "change" && (
+    today.status === "ready" &&
+    today.data.hasClasses && (
       <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/week">
         <CalendarDaysIcon aria-hidden="true" data-icon="inline-start" />
         {t({ description: "[noun] A teacher's classes of one week.", message: "Week" })}
@@ -81,46 +74,54 @@ async function Today() {
   // A teacher's own children come under their day, from whichever school they go to.
   return (
     <div className="flex flex-col gap-12">
-      <StaffToday />
+      <StaffToday mine={mine} />
       {hasFamily && <FamilyDay isOnly={false} />}
     </div>
   );
 }
 
-async function StaffToday() {
+async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchools>> }) {
   const [answer, current] = await Promise.all([getToday(), getCurrentSchool()]);
 
   if (answer.status !== "ready") {
     return <SignInGate next="/today" />;
   }
 
-  if (!current) {
+  if (!current || !mine) {
     return <NoSchool />;
   }
 
-  const [firstDay, nextPlans, news, toRead] = await Promise.all([
-    readFirstDay(current),
+  const facts = await readFirstDay(current);
+  const paysFor = canSeeContract(current.areas);
+  const firstDay = facts && hasFirstDay({ facts, paysFor }) ? facts : null;
+
+  const [{ counts, day, schools, steps }, nextPlans, news] = await Promise.all([
+    readWaiting({
+      goneHelper: facts?.needsHelperFor ?? null,
+      mine,
+      ownClassIds: new Set(
+        answer.data.meetings.flatMap(({ classId, roll }) => (roll ? [classId] : [])),
+      ),
+    }),
     answer.data.hasClasses ? listNextPlans() : [],
     answer.data.hasClasses ? getPlanNews() : [],
-    countPlansToRead(current),
   ]);
+
+  const own = { news, nextPlans, schools, today: answer.data };
+
+  const isNew = firstDay !== null && !answer.data.hasClasses;
 
   // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
     <div className="flex flex-col gap-10">
       <LeftSchool />
-      <LockedOut />
-      <OfficeDay schoolId={current.school.id} />
-      {(answer.data.hasClasses || !firstDay) && (
-        <TeacherDay news={news} nextPlans={nextPlans} toRead={toRead} today={answer.data} />
-      )}
-      {firstDay && (
-        <FirstDay
-          facts={firstDay}
-          paysFor={canSeeContract(current.areas)}
-          schoolId={current.school.id}
-        />
-      )}
+      {/* What's kept shows at once, and what never is joins it a moment later. */}
+      <Suspense fallback={<TeacherDay hasMore {...own} />}>
+        <TeacherDay counts={counts} hasMore={isNew || steps.length > 0} {...own} />
+      </Suspense>
+      <MySteps steps={steps} />
+      {firstDay && <FirstDay facts={firstDay} paysFor={paysFor} schoolId={current.school.id} />}
+      {day && <SchoolPicture day={day} />}
     </div>
   );
 }
@@ -179,9 +180,6 @@ export default async function TodayPage() {
       }
       title={t("Today")}
     >
-      <Suspense fallback={null}>
-        <AsksForMe />
-      </Suspense>
       <Suspense fallback={<TodaySkeleton />}>
         <Today />
       </Suspense>
