@@ -27,7 +27,7 @@ const YEARS_OVER = 1;
 const YEARS_UNDER = 4;
 
 /** Which texts suit an age, by how hard each one measured. */
-export function isRightLevel({ age, level }: { age: number; level: number }): boolean {
+function isRightLevel({ age, level }: { age: number; level: number }): boolean {
   const year = age - FIRST_YEAR_AGE + 1;
   return level <= year + YEARS_OVER && level > year - YEARS_UNDER;
 }

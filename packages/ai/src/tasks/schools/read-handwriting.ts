@@ -16,8 +16,6 @@ const defaultModel = "google/gemini-3.8-flash";
 
 const schema = z.object({ text: z.string() });
 
-export type HandwritingSchema = z.infer<typeof schema>;
-
 export type HandwritingParams = {
   analytics?: AiGenerationContext;
   image: { data: Uint8Array; mediaType: string };
