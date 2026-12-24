@@ -52,7 +52,8 @@ What else to measure
   --no-prefetch           with --nav, block the next pages' prefetches, so each tap waits on the network
   --early                 with --nav, tap right after a cold load shows content, before its code is ready
   --press                 press every control that stays on the page, on a phone, a tablet and a laptop,
-                          with every write aborted; fails on what a press moves or draws over text
+                          with every write aborted; fails on what a press moves or draws over text,
+                          and pictures every sheet, dialog and menu a button or a menu row opens
   --baseline <dir>        compare each page's medians (LCP, FCP, blocking, CLS, server CPU, JS) and
                           words with an earlier run's folder, show its screenshots beside the new ones,
                           and list what a learner can read on one side only
@@ -77,5 +78,6 @@ What it writes in --out
   alignment.json          the shared pieces' relationships; the last printed line is their verdict
   <page>/screens.png      every screen in each scheme
   <page>/paints.png       every paint of each load, by its time in ms
+  <page>/opened.png       with --press, everything a press opened, to look at
   <page>/<screen>-frames/ each load's paints; a full-page screenshot draws fixed bars where the
                           viewport ended`;

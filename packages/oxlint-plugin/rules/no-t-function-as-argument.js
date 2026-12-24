@@ -1,5 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
-import { isTranslationIdentifier } from "../utils/translation-bindings.js";
+import { bindsTranslations, isTranslationIdentifier } from "../utils/translation-bindings.js";
 
 function checkObjectProperty(prop, context) {
   if (prop.type !== "Property") {
@@ -18,6 +18,9 @@ function checkObjectProperty(prop, context) {
 export default defineRule({
   createOnce(context) {
     return {
+      before() {
+        return bindsTranslations(context.sourceCode);
+      },
       CallExpression(node) {
         const callee = node.callee.type === "MemberExpression" ? node.callee.object : node.callee;
 

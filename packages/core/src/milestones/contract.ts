@@ -6,7 +6,10 @@ export const weeklyRecapInputSchema = z
   .object({
     goalId: uuidSchema()
       .optional()
-      .meta({ description: "Adds the goal's stages completed that week and next week's focus" }),
+      .meta({
+        description:
+          "Counts only what was studied in this goal, and adds its stages completed that week and what comes next. Without it, everything the learner studied",
+      }),
     timeZone: answerTimeZoneSchema,
     weekStart: z.iso
       .date()

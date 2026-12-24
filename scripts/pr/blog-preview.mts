@@ -9,16 +9,14 @@ const prFileSchema = z.object({ path: z.string(), status: z.string() });
 
 type PrFile = z.infer<typeof prFileSchema>;
 
-export const workflowRunSchema = z.object({
-  conclusion: z.string().nullable(),
-  createdAt: z.string(),
-  databaseId: z.number(),
-  event: z.string(),
-  name: z.string(),
-  status: z.string(),
-});
-
-export type WorkflowRun = z.infer<typeof workflowRunSchema>;
+export type WorkflowRun = {
+  conclusion: string | null;
+  createdAt: string;
+  databaseId: number;
+  event: string;
+  name: string;
+  status: string;
+};
 
 type PreviewStatus = "failed" | "missing" | "passed" | "running";
 
@@ -97,21 +95,50 @@ function blogPreviewUrlOf(log: string): string | null {
   return url ? new URL(url).origin : null;
 }
 
-export async function readBlogPreviewFacts({
-  filesOutput,
+const FILES_PER_PAGE = 100;
+
+/** Pages side by side: read one after another, a PR of 3,000 files takes 15 seconds. */
+async function readFiles({
+  count,
   gh,
+  number,
+  repository,
+}: {
+  count: number;
+  gh: (args: string[]) => Promise<string>;
+  number: number;
+  repository: string;
+}): Promise<PrFile[]> {
+  const pages = await Promise.all(
+    Array.from({ length: Math.ceil(count / FILES_PER_PAGE) }, (_, index) =>
+      gh([
+        "api",
+        `repos/${repository}/pulls/${number}/files?per_page=${FILES_PER_PAGE}&page=${index + 1}`,
+        "--jq",
+        "[.[] | {path: .filename, status}]",
+      ]),
+    ),
+  );
+
+  return pages.flatMap((page) => z.array(prFileSchema).parse(JSON.parse(page)));
+}
+
+export type FileFacts = { blogPosts: string[]; blogPreview: BlogPreview; changedPaths: string[] };
+
+export async function readFileFacts({
+  changedFiles,
+  gh,
+  number,
   repository,
   runs,
 }: {
-  filesOutput: string;
+  changedFiles: number;
   gh: (args: string[], options?: { maxBuffer?: number }) => Promise<string>;
+  number: number;
   repository: string;
   runs: WorkflowRun[];
-}): Promise<{ blogPosts: string[]; blogPreview: BlogPreview; changedPaths: string[] }> {
-  const files = filesOutput
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => prFileSchema.parse(JSON.parse(line)));
+}): Promise<FileFacts> {
+  const files = await readFiles({ count: changedFiles, gh, number, repository });
 
   const blogPosts = blogPostRoutesOf(files);
   const preview = previewRunOf(runs);

@@ -3519,7 +3519,7 @@ msgstr "보내기"
 #: src/guide/guide-screen.tsx
 msgctxt "3eR8iC"
 msgid "Show me"
-msgstr ""
+msgstr "대신 해 보기"
 
 #. Button in a lesson's practice: plays the sound the screen is about.
 #: src/guide/guide-screen.tsx
@@ -3600,12 +3600,6 @@ msgid "Create a free account"
 msgstr "무료 계정 만들기"
 
 #: src/lesson/access/lesson-access-screen.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "로그인"
-
-#: src/lesson/access/lesson-access-screen.tsx
 msgctxt "KFO_vV"
 msgid "Everything you learned comes with you."
 msgstr "지금까지의 진도는 모두 그대로 유지돼요."
@@ -3635,6 +3629,12 @@ msgstr "오래된 링크이거나 주소가 잘못 입력되었을 수 있어요
 msgctxt "jRli8g"
 msgid "This lesson isn’t available"
 msgstr "이 레슨은 이용할 수 없어요"
+
+#: src/lesson/access/lesson-access-screen.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "로그인"
 
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "_bnFyB"

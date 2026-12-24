@@ -12,7 +12,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
-import { LogInIcon, UserPlusIcon } from "lucide-react";
+import { LogInIcon, type LucideIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { CurrentPageLoginLink } from "../components/current-page-login-link";
@@ -48,6 +48,7 @@ function useAskedClass(): string {
 export function SettingsAccountButton({ status }: { status: "guest" | "visitor" }) {
   const t = useExtracted();
   const askedClass = useAskedClass();
+  const isHub = usePathname() === "/settings";
   const className = buttonVariants({ className: askedClass, size: "bar", variant: "outline" });
 
   // From `lg` the sidebar ends with its own "Log in".
@@ -63,34 +64,53 @@ export function SettingsAccountButton({ status }: { status: "guest" | "visitor" 
   }
 
   return (
-    <CurrentPageLoginLink className={className} icon={<UserPlusIcon aria-hidden="true" />}>
-      {t("Create a free account")}
-    </CurrentPageLoginLink>
+    <>
+      <CurrentPageLoginLink
+        className={buttonVariants({
+          className: cn(askedClass, "max-md:hidden"),
+          size: "bar",
+          variant: "ghost",
+        })}
+      >
+        {t("Log in")}
+      </CurrentPageLoginLink>
+      <CurrentPageLoginLink
+        className={cn(className, isHub && "max-md:hidden")}
+        icon={<UserPlusIcon aria-hidden="true" />}
+      >
+        {t("Create a free account")}
+      </CurrentPageLoginLink>
+    </>
   );
 }
 
-/**
- * A guest's row at the top of the Settings list on a phone, where an account holder's row with
- * their name is: there the bar has no row of its own to hold the button.
- */
-export function SettingsAccountRow() {
-  const t = useExtracted();
+function AccountRow({ children, icon: Icon }: { children: React.ReactNode; icon: LucideIcon }) {
   const locale = useAppLocale();
 
   return (
+    <DocumentLink
+      className={cn(LIST_ROW_INTERACTIVE_CLASS, "min-h-14")}
+      href={getLoginPath({ locale, next: "/settings" })}
+    >
+      <span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center self-center rounded-full">
+        <Icon aria-hidden="true" className="size-4" />
+      </span>
+      <ListRowContent>
+        <ListRowTitle>{children}</ListRowTitle>
+      </ListRowContent>
+      <RowChevron />
+    </DocumentLink>
+  );
+}
+
+/** A guest's ways into an account on a phone, where an account holder's row with their name is. */
+export function SettingsAccountRows() {
+  const t = useExtracted();
+
+  return (
     <ListGroup>
-      <DocumentLink
-        className={cn(LIST_ROW_INTERACTIVE_CLASS, "min-h-14")}
-        href={getLoginPath({ locale, next: "/settings" })}
-      >
-        <span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center self-center rounded-full">
-          <UserPlusIcon aria-hidden="true" className="size-4" />
-        </span>
-        <ListRowContent>
-          <ListRowTitle>{t("Create a free account")}</ListRowTitle>
-        </ListRowContent>
-        <RowChevron />
-      </DocumentLink>
+      <AccountRow icon={UserPlusIcon}>{t("Create a free account")}</AccountRow>
+      <AccountRow icon={LogInIcon}>{t("Log in")}</AccountRow>
     </ListGroup>
   );
 }

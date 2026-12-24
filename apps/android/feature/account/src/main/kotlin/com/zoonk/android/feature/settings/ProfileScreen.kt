@@ -3,6 +3,7 @@ package com.zoonk.android.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -25,6 +26,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.feature.account.ProfileFields
 import com.zoonk.android.feature.account.ProfileFormViewModel
 import com.zoonk.android.feature.account.ProfileSaveFailure
+import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -99,9 +101,12 @@ fun ProfileScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodyLarge,
                             )
-                            Button(
-                                onClick = { navigator.open(AppRoute.Login) },
-                            ) { Text(stringResource(R.string.account_menu_create_account)) }
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = { navigator.open(AppRoute.Login) },
+                                ) { Text(stringResource(R.string.account_menu_create_account)) }
+                                LogInAction(onClick = { navigator.open(AppRoute.Login) })
+                            }
                         }
                     }
 

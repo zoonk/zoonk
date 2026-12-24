@@ -136,6 +136,8 @@ struct WritingStartView: View {
       }
     }
     .bottomBar {
+      LimitLogIn(limit: .signUpRequired)
+
       LimitWayOn(limit: .signUpRequired)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)

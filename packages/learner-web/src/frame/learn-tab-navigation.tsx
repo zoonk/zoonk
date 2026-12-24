@@ -164,7 +164,7 @@ function BottomTabs({ learner }: { learner: LearnerSummaryState }) {
 
   if (learner.status !== "ready") {
     return (
-      <div className="signed-in:contents hidden">
+      <div className="signed-in:contents hidden" data-signed-in-only>
         <LearnerBottomTabs learner={learner} />
       </div>
     );

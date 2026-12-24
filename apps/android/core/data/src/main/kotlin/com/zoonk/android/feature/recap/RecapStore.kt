@@ -9,7 +9,7 @@ import kotlinx.datetime.LocalDate
 import java.util.UUID
 
 fun interface RecapApi {
-    /** The week that holds [day], in the device's [timeZone], with [goalId]'s finished stages. */
+    /** The week that holds [day], in the device's [timeZone], as studied in [goalId]. */
     suspend fun weeklyRecap(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -23,7 +23,7 @@ class RecapStore(
     cache: AppCache,
     timeZone: () -> String,
 ) {
-    /** By goal, whose finished stages it holds, and a day of the week. */
+    /** By the goal it counts and a day of the week. */
     val weeklyRecap =
         cache.keyed<Pair<UUID, LocalDate>, WeeklyRecap>(
             Audience.SignedIn,

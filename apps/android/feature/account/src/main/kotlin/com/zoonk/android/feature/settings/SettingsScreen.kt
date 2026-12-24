@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.settings
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,13 +41,11 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.look
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -61,7 +60,7 @@ internal fun <T : Any> Resource<T>.accountSetting(session: SessionState): LoadSt
 
 /**
  * Main's settings hub: the account, then Preferences, Reminders, About you and Privacy, then Subscription and Help, and
- * Log out. A guest is offered an account instead of logging out, which would lose their plan.
+ * Log out. A guest is offered a new account or the one they have instead of logging out, which would lose their plan.
  */
 @Composable
 fun SettingsScreen(
@@ -77,22 +76,6 @@ fun SettingsScreen(
         onBack = { navigator.back() },
         title = { Text(stringResource(R.string.account_menu_settings)) },
         columnWidth = SETTINGS_COLUMN_WIDTH,
-        actions = {
-            when {
-                session is SessionState.SignedOut -> {
-                    TextButton(
-                        onClick = { navigator.open(AppRoute.Login) },
-                        edge = ButtonEdge.End,
-                    ) { Text(stringResource(R.string.gate_log_in)) }
-                }
-
-                signedIn?.isGuest == true -> {
-                    TextButton(onClick = { navigator.open(AppRoute.Login) }, edge = ButtonEdge.End) {
-                        Text(stringResource(R.string.account_menu_create_account))
-                    }
-                }
-            }
-        },
     ) { padding ->
         val learner = app.learnerSummary.summary.accountSetting(session)
         val reminder = app.reminders.reminder.accountSetting(session)
@@ -133,6 +116,8 @@ fun SettingsScreen(
                         highlighted = navigator.currentRoute == AppRoute.Profile,
                         onClick = { open(AppRoute.Profile) },
                     )
+                } else if (session.isResolved) {
+                    AccountRows(guest = signedIn != null) { navigator.open(AppRoute.Login) }
                 }
 
                 val current = navigator.currentRoute
@@ -235,6 +220,34 @@ internal class SettingsPage(
     val selected: Boolean = current == route,
     val value: (@Composable () -> Unit)? = null,
 )
+
+/** Main's `SettingsAccountRows`: a guest's plan needs an account, new or already made; a visitor has nothing to keep yet. */
+@Composable
+private fun AccountRows(
+    guest: Boolean,
+    onAccount: () -> Unit,
+) {
+    Column {
+        if (guest) {
+            AccountRow(R.string.account_menu_create_account, R.drawable.ic_person_add, onAccount)
+            ListDivider()
+        }
+        AccountRow(R.string.gate_log_in, R.drawable.ic_login, onAccount)
+    }
+}
+
+@Composable
+private fun AccountRow(
+    @StringRes title: Int,
+    @DrawableRes mark: Int,
+    onClick: () -> Unit,
+) {
+    ListRow(
+        headline = { WholeWordsText(stringResource(title), LocalTextStyle.current) },
+        leading = { MarkIcon(mark, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        onClick = onClick,
+    )
+}
 
 /** Main's `SettingsGroup`: its pages with hairlines between them, gone beside the page shown. */
 @Composable

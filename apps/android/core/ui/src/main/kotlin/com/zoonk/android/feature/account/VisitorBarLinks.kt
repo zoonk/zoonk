@@ -19,9 +19,10 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.TextButton
 
 /**
- * What someone without a session can use from a bar, as main's: the catalog, the prices and the way
+ * What someone without an account can use from a bar, as main's: the catalog, the prices and the way
  * in. The drawer lists the catalog and the prices where it shows, and a bar short of room keeps
- * "Log in" and lets them go; [beside] is the room the bar's other items need. Nothing for a learner.
+ * "Log in" and lets them go; [beside] is the room the bar's other items need. A guest gets "Log in" alone, since their
+ * account may already be made, and a learner with an account nothing.
  */
 @Composable
 fun VisitorBarLinks(
@@ -30,13 +31,14 @@ fun VisitorBarLinks(
     beside: Dp = 0.dp,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
-    if (session !is SessionState.SignedOut) return
+    val guest = (session as? SessionState.SignedIn)?.isGuest == true
+    if (session !is SessionState.SignedOut && !guest) return
 
     val inDrawer = LocalNavigationSuiteType.current == NavigationSuiteType.NavigationDrawer
 
     Layout(
         content = {
-            if (!inDrawer) {
+            if (!guest && !inDrawer) {
                 TextButton(onClick = { navigator.open(AppRoute.Catalog()) }) { Text(stringResource(R.string.navigation_courses)) }
                 TextButton(onClick = { navigator.open(AppRoute.Subscription) }) { Text(stringResource(R.string.account_menu_pricing)) }
             }

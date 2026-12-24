@@ -1,6 +1,6 @@
 "use client";
 
-import { SignUpMainLink, SubscribeMainLink } from "@zoonk/learn/_components/subscribe-gate";
+import { SignUpLinks, SubscribeMainLink } from "@zoonk/learn/_components/subscribe-gate";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
 import { useGoalLimitText } from "@zoonk/learn/onboarding/goal-errors";
@@ -125,7 +125,7 @@ export function CourseStartBlockedAction({ failure }: { failure: CourseStartFail
   const t = useExtracted();
 
   if (getCourseStartRemedy(failure) === "signUp") {
-    return <SignUpMainLink />;
+    return <SignUpLinks />;
   }
 
   return (

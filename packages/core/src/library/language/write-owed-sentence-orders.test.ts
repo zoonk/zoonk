@@ -37,11 +37,13 @@ function candidatesFor({
   otherOrders,
   otherTranslationOrders,
   sentenceId,
+  translation = PAY.sentenceTranslation,
 }: {
   lessonId: string;
   otherOrders: string[];
   otherTranslationOrders: string[];
   sentenceId: string;
+  translation?: string;
 }) {
   return writeCheckedSentenceOrders({
     candidates: {
@@ -52,7 +54,7 @@ function candidatesFor({
           distractors: ["are", "many"],
           sentence: PAY.sentenceText,
           sentenceId,
-          translation: PAY.sentenceTranslation,
+          translation,
           translationDistractors: ["renda", "custa"],
         },
       ],
@@ -60,6 +62,33 @@ function candidatesFor({
     },
     lessonId,
   });
+}
+
+async function missListening({
+  arrangedWords,
+  lessonId,
+  stepId,
+  userId,
+}: {
+  arrangedWords: string[];
+  lessonId: string;
+  stepId: string;
+  userId: string;
+}) {
+  const run = await lessonRunFixture({ lessonId, userId });
+  mockSession(userId);
+
+  await checkLessonStep({
+    input: {
+      answer: { arrangedWords, kind: "listening" },
+      durationMs: 8000,
+      runId: run.id,
+      timeZone: "UTC",
+    },
+    stepId,
+  });
+
+  return prisma.mistake.findFirstOrThrow({ where: { stepId, userId } });
 }
 
 describe(writeCheckedSentenceOrders, () => {
@@ -72,25 +101,19 @@ describe(writeCheckedSentenceOrders, () => {
 
     const stepId = steps.find((step) => step.kind === "listening")!.id;
 
-    const miss = async (userId: string, arrangedWords: string[]) => {
-      const run = await lessonRunFixture({ lessonId: lesson.id, userId });
-      mockSession(userId);
+    const accepted = await missListening({
+      arrangedWords: ["pago", "o", "aluguel"],
+      lessonId: lesson.id,
+      stepId,
+      userId: right.id,
+    });
 
-      await checkLessonStep({
-        input: {
-          answer: { arrangedWords, kind: "listening" },
-          durationMs: 8000,
-          runId: run.id,
-          timeZone: "UTC",
-        },
-        stepId,
-      });
-
-      return prisma.mistake.findFirstOrThrow({ where: { stepId, userId } });
-    };
-
-    const accepted = await miss(right.id, ["pago", "o", "aluguel"]);
-    const missed = await miss(wrong.id, ["pago", "o", "renda"]);
+    const missed = await missListening({
+      arrangedWords: ["pago", "o", "renda"],
+      lessonId: lesson.id,
+      stepId,
+      userId: wrong.id,
+    });
 
     expect([accepted.status, missed.status]).toStrictEqual(["open", "open"]);
 
@@ -116,6 +139,53 @@ describe(writeCheckedSentenceOrders, () => {
       status: "open",
       stepId,
     });
+  });
+
+  it("clears a saved mistake whose answer the corrected translation accepts, and leaves the others' copies alone", async () => {
+    const [right, wrong, { lesson, sentence, steps }] = await Promise.all([
+      userFixture(),
+      userFixture(),
+      languageLessonFixture(PAY),
+    ]);
+
+    const stepId = steps.find((step) => step.kind === "listening")!.id;
+
+    const accepted = await missListening({
+      arrangedWords: ["pago", "o", "aluguel"],
+      lessonId: lesson.id,
+      stepId,
+      userId: right.id,
+    });
+
+    const missed = await missListening({
+      arrangedWords: ["pago", "o", "renda"],
+      lessonId: lesson.id,
+      stepId,
+      userId: wrong.id,
+    });
+
+    await prisma.lessonSentence.update({
+      data: { translation: "Pago o aluguel" },
+      where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
+    });
+
+    await oweOrders({ lessonId: lesson.id, sentenceId: sentence.id });
+
+    await candidatesFor({
+      lessonId: lesson.id,
+      otherOrders: [],
+      otherTranslationOrders: [],
+      sentenceId: sentence.id,
+      translation: "Pago o aluguel",
+    });
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: accepted.id } }),
+    ).resolves.toMatchObject({ fixedAt: expect.any(Date), status: "fixed" });
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: missed.id } }),
+    ).resolves.toMatchObject({ snapshot: missed.snapshot, status: "open" });
   });
 
   it("keeps a right answer an earlier run found when a new run misses it", async () => {

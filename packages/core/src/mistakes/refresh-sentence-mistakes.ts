@@ -25,38 +25,54 @@ export type WrittenSentenceAnswers = ArrangeBankSentence & {
 
 const BANK_FIELDS = ["distractors", "sentence", "translation", "translationDistractors"] as const;
 
-/** The saved screen with the sentence's new answers, or null when it shows another sentence or bank. */
+type RefreshedStep = { sameBank: boolean; step: PlayableLibraryStep };
+
+/** The saved screen with the sentence as the lesson writes it now, or null when it shows another sentence. */
 function withAnswers(
   step: PlayableLibraryStep,
   written: ReadonlyMap<string, WrittenSentenceAnswers>,
-): PlayableLibraryStep | null {
-  const refresh = (exercise: SerializedStep | null): SerializedStep | null => {
+): RefreshedStep | null {
+  const refresh = (exercise: SerializedStep | null) => {
     const sentence = exercise?.sentence;
     const current = sentence ? written.get(sentence.id) : undefined;
 
-    if (
-      !exercise ||
-      !sentence ||
-      !current ||
-      BANK_FIELDS.some((field) => !isDeepStrictEqual(sentence[field], current[field]))
-    ) {
+    if (!exercise || !sentence || !current) {
       return null;
     }
 
+    const { distractors, translation, translationDistractors } = current;
+
     return {
-      ...exercise,
-      sentence: { ...sentence, ...serializeSentenceOrders(current), ordersPending: false },
+      exercise: {
+        ...exercise,
+        sentence: {
+          ...sentence,
+          ...serializeSentenceOrders(current),
+          distractors,
+          ordersPending: false,
+          sentence: current.sentence,
+          translation,
+          translationDistractors,
+        },
+      },
+      sameBank: BANK_FIELDS.every((field) => isDeepStrictEqual(sentence[field], current[field])),
     };
   };
 
   if ("exercise" in step) {
-    const exercise = refresh(step.exercise);
-    return exercise ? { ...step, exercise } : null;
+    const refreshed = refresh(step.exercise);
+
+    return refreshed
+      ? { sameBank: refreshed.sameBank, step: { ...step, exercise: refreshed.exercise } }
+      : null;
   }
 
   if (step.kind === "spokenAnswer") {
-    const listening = refresh(step.listening);
-    return listening ? { ...step, listening } : null;
+    const refreshed = refresh(step.listening);
+
+    return refreshed
+      ? { sameBank: refreshed.sameBank, step: { ...step, listening: refreshed.exercise } }
+      : null;
   }
 
   return null;
@@ -71,13 +87,14 @@ async function refreshMistake(
   written: ReadonlyMap<string, WrittenSentenceAnswers>,
 ): Promise<RefreshedMistake | null> {
   const saved = readMistakeReplay(mistake.snapshot);
-  const step = saved?.kind === "lesson" ? withAnswers(saved.lesson.step, written) : null;
+  const refreshed = saved?.kind === "lesson" ? withAnswers(saved.lesson.step, written) : null;
 
-  if (saved?.kind !== "lesson" || !step) {
+  if (saved?.kind !== "lesson" || !refreshed) {
     return null;
   }
 
-  const replay = toReplay(saved, step);
+  const { sameBank } = refreshed;
+  const replay = toReplay(saved, refreshed.step);
   const answer = readRecordedAnswer(mistake.attempt);
 
   const verdict = answer
@@ -90,11 +107,17 @@ async function refreshMistake(
       })
     : null;
 
+  const fixed = verdict?.isCorrect ?? false;
+
+  if (!sameBank && !fixed) {
+    return null;
+  }
+
   return {
-    fixed: verdict?.isCorrect ?? false,
+    fixed,
     id: mistake.id,
     movedToStepId: null,
-    snapshot: { ...readMistakeSnapshot(mistake.snapshot), replay },
+    snapshot: { ...readMistakeSnapshot(mistake.snapshot), replay: sameBank ? replay : saved },
   };
 }
 
@@ -102,7 +125,8 @@ async function refreshMistake(
  * Open mistakes keep a copy of the word bank the learner missed, with the answers it accepted then.
  * In the transaction that writes a lesson's accepted answers again, each copy of an unchanged bank
  * takes the new answers, and a recorded answer they now accept, such as one that left out a subject
- * pronoun, leaves the notebook: it was never a mistake.
+ * pronoun, leaves the notebook: it was never a mistake. A copy whose translation or tiles changed
+ * since keeps the bank its learner saw, unless the corrected sentence accepts their answer.
  */
 export async function refreshSentenceMistakes(
   tx: TransactionClient,

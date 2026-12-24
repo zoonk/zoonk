@@ -52,36 +52,75 @@ function getLiveTickets(directory: string): string[] {
  */
 export function joinLine({ directory, label }: { directory: string; label?: string }) {
   mkdirSync(directory, { recursive: true });
-  const ticket = [Date.now(), process.pid, label].filter(Boolean).join("-");
-  const path = join(directory, ticket);
-  writeFileSync(path, "");
+  const state = { ticket: "", time: 0 };
+  const pathOf = (ticket: string) => join(directory, ticket);
 
-  const heartbeat = setInterval(() => writeFileSync(path, ""), HEARTBEAT_MS);
+  /**
+   * Every place in line gets a file name of its own. A process that read the line a moment ago can
+   * still remove a name it saw disappear, so a name used again could lose the ticket of a running job.
+   */
+  function takeLastPlace(): void {
+    const left = state.ticket;
+    state.time = Math.max(Date.now(), state.time + 1);
+    state.ticket = [state.time, process.pid, label].filter(Boolean).join("-");
+    writeFileSync(pathOf(state.ticket), "");
+
+    if (left) {
+      rmSync(pathOf(left), { force: true });
+    }
+  }
+
+  takeLastPlace();
+  const heartbeat = setInterval(() => writeFileSync(pathOf(state.ticket), ""), HEARTBEAT_MS);
   heartbeat.unref();
 
-  function getAhead(): string[] | undefined {
-    if (!existsSync(path)) {
-      writeFileSync(path, "");
+  function getPlace(): { ahead: string[]; behind: string[] } | undefined {
+    if (!existsSync(pathOf(state.ticket))) {
+      writeFileSync(pathOf(state.ticket), "");
     }
 
     const tickets = getLiveTickets(directory);
-    const position = tickets.indexOf(ticket);
-    return position === -1 ? undefined : tickets.slice(0, position);
+    const position = tickets.indexOf(state.ticket);
+
+    return position === -1
+      ? undefined
+      : { ahead: tickets.slice(0, position), behind: tickets.slice(position + 1) };
   }
 
   return {
-    getAhead,
+    getAhead: () => getPlace()?.ahead,
     leave(): void {
       clearInterval(heartbeat);
-      rmSync(path, { force: true });
+      rmSync(pathOf(state.ticket), { force: true });
     },
-    ticket,
-    async waitSeconds(canStart: (ahead: string[]) => boolean): Promise<number> {
+    get ticket() {
+      return state.ticket;
+    },
+    /**
+     * `stepsBack` sends a waiting ticket to the end of the line. Its new place is again the moment
+     * it appeared, so every process still reads one order, whichever version of this file it runs.
+     */
+    async waitSeconds(
+      canStart: (ahead: string[]) => boolean,
+      stepsBack?: (line: { behind: string[]; waited: number }) => boolean,
+    ): Promise<number> {
       const started = performance.now();
 
       const isTurn = () => {
-        const ahead = getAhead();
-        return ahead !== undefined && canStart(ahead);
+        const place = getPlace();
+
+        if (place && canStart(place.ahead)) {
+          return true;
+        }
+
+        if (
+          place &&
+          stepsBack?.({ behind: place.behind, waited: (performance.now() - started) / 1000 })
+        ) {
+          takeLastPlace();
+        }
+
+        return false;
       };
 
       while (!isTurn()) {

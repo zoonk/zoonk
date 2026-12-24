@@ -38,13 +38,7 @@ export type ConversationActions = LiveCallActions & {
   ) => Promise<ConversationCompletion>;
 };
 
-export type ConversationHrefs = {
-  replay?: string;
-  history?: string;
-  exit: string;
-  next: string;
-  nextTask?: (task: string) => string;
-};
+export type ConversationHrefs = { exit: string; next: string; nextTask?: (task: string) => string };
 
 type RunStart = "call" | "intro";
 
@@ -258,8 +252,6 @@ export function ConversationScreen({
           exitHref={hrefs.exit}
           feedback={result.feedback?.kind === "speakingMock" ? result.feedback : null}
           nextHref={hrefs.next}
-          replayHref={hrefs.replay}
-          historyHref={hrefs.history}
         />
       </CelebrationScope>
     );
@@ -279,8 +271,6 @@ export function ConversationScreen({
           nextTaskHref={
             view.examTask.nextTask && hrefs.nextTask ? hrefs.nextTask(view.examTask.nextTask) : null
           }
-          replayHref={hrefs.replay}
-          historyHref={hrefs.history}
         />
       </CelebrationScope>
     );
@@ -297,8 +287,6 @@ export function ConversationScreen({
           exitHref={hrefs.exit}
           nextHref={hrefs.next}
           result={result}
-          replayHref={hrefs.replay}
-          historyHref={hrefs.history}
         />
       </CelebrationScope>
     );
