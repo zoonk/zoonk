@@ -19,6 +19,7 @@ import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { CourseQuestion } from "./course-question";
+import { OpenPointsWords } from "./open-points-words";
 
 export type SeenTraining = z.output<typeof seeTraining.output>;
 export type SeenEdition = SeenTraining["editions"][number];
@@ -93,15 +94,14 @@ function Naming({ hasDocuments }: { hasDocuments: boolean }) {
   return (
     <p className="flex items-center gap-3 font-medium" role="status">
       <Spinner aria-hidden="true" />
-      {hasDocuments ? t("Reading your documents…") : t("Planning the lessons…")}
+      {hasDocuments ? t("Reading your files…") : t("Planning the lessons…")}
     </p>
   );
 }
 
 /** What's still open before anybody gets it: what its documents say that it doesn't, and what only they know. */
 function StillOpen({ company, training }: { company: string; training: SeenTraining }) {
-  const t = useExtracted();
-  const { id: trainingId, left, questions } = training;
+  const { documents, id: trainingId, left, questions } = training;
   const open = questions.filter(({ answer }) => answer === null);
 
   if (left.openPoints === 0 && open.length === 0) {
@@ -118,13 +118,7 @@ function StillOpen({ company, training }: { company: string; training: SeenTrain
             </ListRowIcon>
             <ListRowContent className="py-3">
               <ListRowTitle className="text-base">
-                {t({
-                  description:
-                    "Row that opens what a company's documents say that its new course doesn't.",
-                  message:
-                    "{count, plural, one {# thing in your documents isn’t in the course} other {# things in your documents aren’t in the course}}",
-                  values: { count: left.openPoints },
-                })}
+                <OpenPointsWords count={left.openPoints} files={documents.length} />
               </ListRowTitle>
             </ListRowContent>
           </ListRowLink>

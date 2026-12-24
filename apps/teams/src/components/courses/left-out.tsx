@@ -74,7 +74,7 @@ function OpenPoint({
       <ListRowLeading>
         <StatusMark status="todo" />
       </ListRowLeading>
-      <ListRowContent className="basis-56 py-3">
+      <ListRowContent className="basis-56 py-3 max-sm:pb-0">
         <ListRowTitle>
           {earlierWords && <s className="text-muted-foreground font-normal">{earlierWords}</s>}
           {earlierWords && !isGone && " "}
@@ -82,7 +82,7 @@ function OpenPoint({
         </ListRowTitle>
         <ListRowDescription>{toPlace(point)}</ListRowDescription>
       </ListRowContent>
-      <span className="flex items-center gap-2 self-center py-2">
+      <span className="flex items-center gap-2 self-center max-sm:basis-full max-sm:ps-7 max-sm:pb-3 sm:py-2">
         <Button disabled={isBusy || pending} onClick={() => setIsLeaving(true)} variant="outline">
           {isGone
             ? t({
@@ -279,13 +279,11 @@ export function LeftOut({
               disabled={cost.kind === "noPlan"}
               onClick={() => add(about)}
             >
-              {about.length === 1
-                ? t({ description: "Puts something a document says in a course.", message: "Add" })
-                : t({
-                    description: "Puts everything a document says that a course doesn't in it.",
-                    message: "Add all {count}",
-                    values: { count: String(about.length) },
-                  })}
+              {t({
+                description: "Puts everything a document says that a course doesn't in it.",
+                message: "{count, plural, one {Add} =2 {Add both} other {Add all #}}",
+                values: { count: about.length },
+              })}
             </EnterButton>
           ) : (
             <EnterLink href={getDraftPath({ company, trainingId })}>

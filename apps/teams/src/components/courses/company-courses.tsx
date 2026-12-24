@@ -213,7 +213,11 @@ export async function CompanyCourses({ company }: { company: string }) {
             {t({ description: "Title over the courses a company has.", message: "Yours" })}
           </PageSectionTitle>
           <LearnLink
-            className={buttonVariants({ size: "sm", variant: "ghost" })}
+            className={buttonVariants({
+              className: "edge -me-(--edge-pull)",
+              size: "sm",
+              variant: "ghost",
+            })}
             href={getCompanyPath(company, DOCUMENTS_PATH)}
           >
             {t("Documents")}
