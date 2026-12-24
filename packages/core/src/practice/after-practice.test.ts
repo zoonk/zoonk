@@ -124,6 +124,7 @@ describe("after a practice", () => {
     const [lead, member] = [await today("leo"), await today("nina")];
 
     expect(lead.toShow).toStrictEqual([]);
+
     expect(member.toShow).toContainEqual(
       expect.objectContaining({
         to: "Leo Martins",
