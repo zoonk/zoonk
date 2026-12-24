@@ -130,7 +130,7 @@ export function getYearResult({ attendance, grade, rules, subjects }: Student): 
   const { stages } = rules;
   const isBySkill = ruleFor({ grade, rules: rules.reportCard.bySkill, stages }) !== null;
 
-  // Nothing adds up where each skill has its level, so who stays in the grade is for people to say.
+  // Nothing adds up where each skill has its level, so no rule holds anybody back. Who repeats is for the office.
   const passing = isBySkill
     ? ({ kind: "always" } as const)
     : ruleFor({ grade, rules: rules.passing, stages });
