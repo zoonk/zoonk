@@ -44,7 +44,6 @@ import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
-import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.factsLine
@@ -67,6 +66,7 @@ import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.ui.CodeBoxes
 import com.zoonk.schools.ui.CodeKind
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.cursorHere
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.UUID
@@ -448,7 +448,7 @@ private fun ContactSheet(
         if (sentTo == null) {
             OutlinedTextField(
                 state = model.address,
-                modifier = Modifier.fillMaxWidth().focusOnShow(),
+                modifier = Modifier.fillMaxWidth().cursorHere(),
                 readOnly = model.busy != null,
                 label = stringResource(R.string.school_enter_address),
                 maxLength = MAX_ADDRESS,
@@ -490,7 +490,7 @@ private fun AdultSheet(
         val names = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
         OutlinedTextField(
             state = model.givenName,
-            modifier = Modifier.fillMaxWidth().focusOnShow(),
+            modifier = Modifier.fillMaxWidth().cursorHere(),
             label = stringResource(R.string.school_family_first_name),
             maxLength = MAX_NAME,
             keyboardOptions = names,
@@ -532,7 +532,7 @@ private fun AlertSheet(
     ) {
         OutlinedTextField(
             state = model.alert,
-            modifier = Modifier.fillMaxWidth().focusOnShow().semantics { contentDescription = title },
+            modifier = Modifier.fillMaxWidth().cursorHere().semantics { contentDescription = title },
             maxLength = MAX_WORDS,
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 8),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

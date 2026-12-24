@@ -32,7 +32,6 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -41,7 +40,6 @@ import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
-import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
@@ -60,6 +58,7 @@ import com.zoonk.schools.data.ChildDetails
 import com.zoonk.schools.data.FamilyStore
 import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.shownName
 import kotlinx.coroutines.launch
@@ -129,7 +128,7 @@ fun ChildScreen(
                 }
 
                 is LoadState.Failed -> {
-                    LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }, inBar = false)
+                    DidNotLoad(onRetry = { scope.launch { resource.refresh() } })
                 }
 
                 else -> {
@@ -241,7 +240,7 @@ private fun WriteSheet(
     ) {
         OutlinedTextField(
             state = model.words,
-            modifier = Modifier.fillMaxWidth().focusOnShow().semantics { contentDescription = label },
+            modifier = Modifier.fillMaxWidth().cursorHere().semantics { contentDescription = label },
             readOnly = model.busy != null,
             maxLength = MAX_WORDS,
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 4, maxHeightInLines = 8),

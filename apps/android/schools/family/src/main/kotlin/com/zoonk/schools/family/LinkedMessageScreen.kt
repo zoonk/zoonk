@@ -1,7 +1,10 @@
 package com.zoonk.schools.family
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -13,12 +16,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
@@ -27,8 +32,8 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.InlineFailure
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.schools.R
@@ -101,12 +106,16 @@ fun LinkedMessageScreen(
         return
     }
     val message = state.value
-    StepPage(title = null, onBack = onClose, school = message?.school?.let { ShownSchool(it.name, it.color, it.crestUrl) }) {
-        when {
-            message != null -> OpenedMessage(app, model, message, onSeeMore = { onSeeMore(message, it) })
-            state is LoadState.Failed -> LoadFailedMessage(onRetry = { scope.launch { linked.message.refresh() } }, inBar = false)
-            else -> PageLoading(Modifier.padding(vertical = 48.dp))
+    Box(Modifier.fillMaxSize()) {
+        StepPage(title = null, onBack = onClose, school = message?.school?.let { ShownSchool(it.name, it.color, it.crestUrl) }) {
+            when {
+                message != null -> OpenedMessage(app, model, message, onSeeMore = { onSeeMore(message, it) })
+                state is LoadState.Failed -> DidNotLoad(onRetry = { scope.launch { linked.message.refresh() } })
+                else -> PageLoading(Modifier.padding(vertical = 48.dp))
+            }
         }
+        // Nobody signed in, so the app's own frame, which says these elsewhere, isn't here.
+        SnackbarHost(LocalSnackbarHostState.current, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
 }
 
@@ -133,7 +142,7 @@ private fun OpenedMessage(
         val words = MaterialTheme.typography.titleSmall.writtenIn(message.language)
         TextButton(onClick = { onSeeMore(null) }, edge = ButtonEdge.Start) { Text(message.ours.allChildren, style = words) }
         TextButton(onClick = { model.stop(true) }, enabled = !model.isStopped && !model.isStopping, edge = ButtonEdge.Start) {
-            Text(message.ours.stop, style = words)
+            Text(message.ours.stop, color = MaterialTheme.colorScheme.onSurfaceVariant, style = words)
         }
         if (model.hasFailed) InlineFailure(stringResource(R.string.school_family_not_sent))
     }

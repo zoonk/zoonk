@@ -3,7 +3,6 @@ package com.zoonk.schools.family
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.Bundle
@@ -16,6 +15,7 @@ import android.print.PrintDocumentInfo
 import android.print.PrintManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.scrollBy
@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +49,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -119,7 +121,7 @@ private fun File.drawPages(): List<ImageBitmap> =
     PdfRenderer(ParcelFileDescriptor.open(this, ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
         List(pdf.pageCount) { index ->
             pdf.openPage(index).use { page ->
-                val drawn = Bitmap.createBitmap(DRAWN_WIDTH, DRAWN_WIDTH * page.height / page.width, Bitmap.Config.ARGB_8888)
+                val drawn = createBitmap(DRAWN_WIDTH, DRAWN_WIDTH * page.height / page.width)
                 drawn.eraseColor(Color.WHITE)
                 page.render(drawn, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                 drawn.asImageBitmap()
@@ -212,6 +214,8 @@ private fun Pages(
         Column(
             Modifier
                 .fillMaxSize()
+                // White paper needs a page that isn't.
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .transformable(pinch, canPan = { false })
                 .pointerInput(Unit) { detectTapGestures(onDoubleTap = toggle) }
                 .horizontalScroll(across)

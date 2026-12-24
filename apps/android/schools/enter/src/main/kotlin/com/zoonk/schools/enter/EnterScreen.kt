@@ -55,7 +55,6 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dividedRows
-import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
@@ -68,6 +67,7 @@ import com.zoonk.schools.ui.CodeBoxes
 import com.zoonk.schools.ui.CodeKind
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.StepPage
+import com.zoonk.schools.ui.cursorHere
 import com.zoonk.android.R as ZoonkR
 
 /** The way in, whoever it is. [onLeave] closes it over an app somebody is signed in to; null when there's nothing behind it. */
@@ -242,7 +242,7 @@ private fun FamilyAddressStep(
             OutlinedTextField(
                 state = model.address,
                 modifier =
-                    Modifier.fillMaxWidth().focusOnShow().semantics {
+                    Modifier.fillMaxWidth().cursorHere().semantics {
                         contentType = if (takesPhones) ContentType.EmailAddress + ContentType.PhoneNumber else ContentType.EmailAddress
                         if (problem != null) error(problem)
                     },
