@@ -1,7 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { NewCompany } from "@/components/company/new-company";
 import { StepPage } from "@/components/steps/step-page";
-import { NEW_COMPANY_PATH } from "@/lib/company-paths";
 import { getRequestPlace } from "@/lib/request-place";
 import { NEED_PARAM } from "@/lib/site-paths";
 import { getVisit } from "@/lib/visit";
@@ -34,11 +33,7 @@ async function Start({ searchParams }: Pick<Props, "searchParams">) {
   const need = typeof typed === "string" ? typed : (visit?.need ?? null);
 
   if (!start) {
-    return (
-      <SignInGate
-        next={{ pathname: NEW_COMPANY_PATH, query: need ? { [NEED_PARAM]: need } : {} }}
-      />
-    );
+    return <SignInGate />;
   }
 
   return <NewCompany language={locale} need={need} place={place} start={start} />;

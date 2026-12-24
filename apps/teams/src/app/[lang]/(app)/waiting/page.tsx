@@ -1,7 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
-import { MY_COMPANY_PATH, NEW_COMPANY_PATH, WAITING_PATH } from "@/lib/company-paths";
+import { MY_COMPANY_PATH, NEW_COMPANY_PATH } from "@/lib/company-paths";
 import { type MyCompanies, getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -62,7 +62,7 @@ async function Waits() {
   const [t, mine] = await Promise.all([getExtracted(), getMyCompanies()]);
 
   if (!mine) {
-    return <SignInGate next={WAITING_PATH} />;
+    return <SignInGate />;
   }
 
   const [first] = mine.waiting;
