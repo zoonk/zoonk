@@ -130,6 +130,7 @@ test("an owner answers a customer first, then has it in their group chat and see
   await expect(
     page.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
   ).toBeVisible();
+
   await page.getByRole("textbox", { name: "How many are you, with you?" }).fill("3");
 
   await expect(page.getByText("3 people, with you: $15 a month")).toBeVisible();
