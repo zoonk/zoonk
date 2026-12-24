@@ -1,5 +1,6 @@
 import { BoxLink } from "@/components/app/box-link";
 import { getCompanyPath } from "@/lib/company-paths";
+import { LIBRARY_PATH } from "@/lib/library-paths";
 import { getNotes, getProposals, getTrainings } from "@/lib/my-trainings";
 import {
   DOCUMENTS_PATH,
@@ -26,6 +27,7 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import {
   BookOpenIcon,
   FlagIcon,
+  LibraryIcon,
   type LucideIcon,
   RefreshCwIcon,
   ShieldCheckIcon,
@@ -192,6 +194,21 @@ export async function CompanyCourses({ company }: { company: string }) {
   return (
     <>
       <CourseBox company={company} />
+      <ListGroup>
+        <ListRowLink href={getCompanyPath(company, LIBRARY_PATH)}>
+          <ListRowIcon>
+            <LibraryIcon />
+          </ListRowIcon>
+          <ListRowContent>
+            <ListRowTitle>
+              {t({
+                description: "The page of the courses zoonk.com has, for a company to give.",
+                message: "Zoonk’s courses",
+              })}
+            </ListRowTitle>
+          </ListRowContent>
+        </ListRowLink>
+      </ListGroup>
       {toRead.length > 0 && (
         <PageSection>
           <PageSectionTitle>

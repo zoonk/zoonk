@@ -203,6 +203,8 @@ export const seeToday = defineOwnRead({
   name: "seeToday",
   output: z.object({
     answers: z.array(answerSchema),
+    /** Their last day, once somebody set it. */
+    leavesOn: z.date().nullable(),
     open: z.array(itemSchema),
     /** Questions they missed on another day, a few at a time. */
     returns: z.int(),
@@ -214,14 +216,16 @@ export const seeToday = defineOwnRead({
   run: async ({ actor, db, now }) => {
     const timeZone = await readTimeZone(db);
 
-    const [answers, open, returns] = await Promise.all([
+    const [answers, open, returns, person] = await Promise.all([
       readAnswersWaiting(db),
       readOpenWork(db, { ...actor, now }),
       readReturns(db, { now, timeZone }),
+      db.teamsPerson.findFirst(),
     ]);
 
     return {
       answers,
+      leavesOn: person?.leavesOn ?? null,
       open,
       returns: returns.due.length,
       returnsLater: returns.laterToo,

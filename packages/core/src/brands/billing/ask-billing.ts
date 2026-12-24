@@ -7,6 +7,7 @@ import { type BillingAsk, billingAnswerSchema } from "./billing-ask";
 const TIMEOUT_MS: Record<BillingAsk["ask"], number> = {
   cancelTeamsPlan: 20_000,
   confirmCheckout: 20_000,
+  endTeamsCard: 20_000,
   hasUnsavedCheckout: 5000,
   listInvoices: 10_000,
   openTeamsCheckout: 20_000,

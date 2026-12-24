@@ -100,6 +100,7 @@ function toOwnedCall(row: LanguageConversation, userId: string): OwnedCall<Study
     prepareBrief: ({ now, transaction }) => prepareBrief({ now, row, transaction, userId }),
     refuse: ({ tier }) =>
       isPlusOnlyLiveCall(row) && tier !== "plus" ? { status: "plusRequired" } : null,
+    subject: { goalId: row.goalId, language: row.targetLanguage },
   };
 }
 

@@ -94,7 +94,7 @@ export async function listGoalPreparation({
 }): Promise<GoalPreparation> {
   const [goal, tier] = await Promise.all([
     prisma.goal.findUnique({ where: { id: goalId, userId } }),
-    getLearnerTier(userId),
+    getLearnerTier({ goalId, userId }),
   ]);
 
   const facts = goal?.status === "active" ? await loadPathFacts({ goal, now: new Date() }) : null;

@@ -19,15 +19,20 @@ import { type GiveFrom, type NamedThing } from "./giving";
  * Opened from a course it asks who, and from a person or a team it asks what.
  */
 export function Give({
+  busy = false,
   children,
   company,
+  disabled = false,
   from,
   today,
   variant = "outline",
 }: {
+  /** What it gives is still being made. */
+  busy?: boolean;
   /** The button's words, in place of "Give". */
   children?: React.ReactNode;
   company: string;
+  disabled?: boolean;
   from: GiveFrom;
   today: Date;
   variant?: React.ComponentProps<typeof Button>["variant"];
@@ -52,9 +57,21 @@ export function Give({
     showErrorToast(t("Something went wrong. Try again."));
   };
 
+  const press = () => {
+    if (!from.take) {
+      void open();
+      return;
+    }
+
+    from.take((made) => {
+      setPicked(made);
+      void open();
+    });
+  };
+
   return (
     <>
-      <Button onClick={() => void open()} variant={variant}>
+      <Button busy={busy} disabled={disabled} onClick={press} variant={variant}>
         {children ?? (
           <>
             <PlusIcon aria-hidden="true" data-icon="inline-start" />
@@ -75,7 +92,7 @@ export function Give({
               choices={choices}
               company={company}
               from={from}
-              onBack={from.what ? undefined : () => setPicked(null)}
+              onBack={from.what || from.take ? undefined : () => setPicked(null)}
               onDone={() => {
                 setIsOpen(false);
                 setPicked(null);

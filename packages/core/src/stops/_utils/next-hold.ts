@@ -41,19 +41,25 @@ function toHeldStart({
 
 async function loadAllowance({
   client,
+  goalId,
   now,
   userId,
 }: {
   client: StopClient;
+  goalId: string;
   now: Date;
   userId: string;
 }): Promise<Allowance | null> {
-  const [viewer, totals] = await Promise.all([
-    getEntitlementViewerFor(userId, client),
-    loadUsageTotals({ client, now, userId }),
-  ]);
+  const viewer = await getEntitlementViewerFor(userId, client, { goalId });
 
-  return viewer && toAllowance({ now, tier: viewer.tier, totals });
+  return (
+    viewer &&
+    toAllowance({
+      now,
+      tier: viewer.tier,
+      totals: await loadUsageTotals({ client, now, sponsorId: viewer.payerId, userId }),
+    })
+  );
 }
 
 /**
@@ -92,7 +98,10 @@ export async function loadLessonHolds({
 
   const paidIds = new Set(paid.map(({ id }) => id));
   const ownIds = lessonIds.filter((id) => !paidIds.has(id));
-  const allowance = ownIds.length > 0 ? await loadAllowance({ client, now, userId }) : null;
+
+  const allowance =
+    ownIds.length > 0 ? await loadAllowance({ client, goalId: goal.id, now, userId }) : null;
+
   const cap = allowance && getReachedCap({ allowance, kind: "lessonStart" });
 
   if (!allowance || !cap) {

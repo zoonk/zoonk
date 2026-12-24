@@ -1,7 +1,8 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
-import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import { type EntitlementViewer, forSubject } from "../../entitlements/_utils/entitlement-viewer";
+import { type ClaimSubject } from "../../entitlements/_utils/find-sponsor";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { type LiveCallRefusal, type LiveCallReservationResult } from "../live-call-contract";
 import {
@@ -23,7 +24,12 @@ const SECONDS_PER_MINUTE = 60;
  */
 const MAX_HELD_CALLS = 1;
 
-type RequestedCall = { reconnect: boolean; seconds: number };
+type RequestedCall = {
+  /** The company that pays for the call a reconnect goes on with. */
+  payerId?: string;
+  reconnect: boolean;
+  seconds: number;
+};
 
 /**
  * A call that connected finishes, so a reconnect keeps what's left of its talk window, whatever the
@@ -58,7 +64,8 @@ async function requestCall({
     windowEndsAt === null ? 0 : Math.floor((windowEndsAt - now.getTime()) / MS_PER_SECOND);
 
   if (left > 0) {
-    return { reconnect: true, seconds: left };
+    const payerId = connected.at(-1)?.payerOrganizationId ?? undefined;
+    return { payerId, reconnect: true, seconds: left };
   }
 
   if (windowEndsAt !== null && call.afterItsTime === "ends") {
@@ -130,7 +137,7 @@ export async function reserveLiveCall({
   owner,
   provider,
   transaction,
-  viewer,
+  viewer: asked,
 }: {
   now: Date;
   owner: LiveCallOwner<unknown>;
@@ -148,6 +155,8 @@ export async function reserveLiveCall({
     return { status: "conversationEnded" };
   }
 
+  const { subject } = call;
+  const viewer = await forSubject(transaction, asked, subject);
   const refused = call.refuse(viewer);
 
   if (refused) {
@@ -179,24 +188,37 @@ export async function reserveLiveCall({
     return { status: "conversationEnded" };
   }
 
-  return holdCallTime({ ...requested, now, ownerId: owner.id, provider, transaction, viewer });
+  return holdCallTime({
+    ...requested,
+    now,
+    ownerId: owner.id,
+    provider,
+    subject,
+    transaction,
+    viewer,
+  });
 }
 
 async function holdCallTime({
   now,
   ownerId,
+  payerId,
   provider,
   reconnect,
   seconds,
+  subject,
   transaction,
-  viewer,
+  viewer: asked,
 }: RequestedCall & {
   now: Date;
   ownerId: string;
   provider: LiveCallProvider;
+  subject: ClaimSubject;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<LiveCallReservationResult> {
+  // A call goes on with whoever pays for it, even once their month is full or the person left.
+  const viewer = reconnect ? { ...asked, covers: undefined, payerId } : asked;
   const id = await newConnectionId(transaction);
   const costMicros = getLiveCallReservationMicros(seconds);
 
@@ -207,6 +229,7 @@ async function holdCallTime({
     kind: "conversation",
     now,
     seconds,
+    subject,
     targetId: id,
     transaction,
     viewer,
@@ -216,6 +239,8 @@ async function holdCallTime({
     return decision;
   }
 
+  const { holdId } = decision;
+
   const connection = await transaction.liveCallConnection.create({
     data: {
       continuesCall: reconnect,
@@ -224,8 +249,10 @@ async function holdCallTime({
       createdAt: now,
       deadlineAt: new Date(now.getTime() + (seconds + LIVE_CALL_WRAP_UP_SECONDS) * MS_PER_SECOND),
       heldSeconds: seconds,
+      holdId,
       id,
       liveModel: provider.model,
+      payerOrganizationId: holdId ? viewer.payerId : null,
       userId: viewer.userId,
     },
   });

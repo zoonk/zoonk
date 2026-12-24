@@ -1,4 +1,5 @@
 import "server-only";
+import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { type Said, toNames, toText } from "./history-entry";
@@ -9,8 +10,10 @@ type Kind =
   | "bringBackPerson"
   | "changeCompanySettings"
   | "changeGroupPeople"
+  | "changeLastDay"
   | "changeNoticeLine"
   | "changeRole"
+  | "changeWhoLearnsAlone"
   | "changeWorkingHours"
   | "declinePeople"
   | "inviteAgain"
@@ -72,6 +75,18 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         things: format.list(Object.keys(after).map((key) => fields[key] ?? key)),
       }),
     changeGroupPeople: ({ about }) => t("changed who’s in {team}", { team: about ?? "" }),
+    changeLastDay: ({ about, after }) =>
+      after.day
+        ? t("said {name}’s last day is {day}", {
+            day: formatIsoDate({
+              isoDate: toText(after.day),
+              locale,
+              role: "sentence",
+              today: toText(after.day),
+            }),
+            name: about ?? "",
+          })
+        : t("said {name} stays", { name: about ?? "" }),
     changeNoticeLine: () => t("changed what people are told"),
     changeRole: ({ about, after, before }) =>
       t("changed what {name} does: from “{before}” to “{after}”", {
@@ -79,6 +94,7 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         before: roles[toText(before.role)] ?? "",
         name: about ?? "",
       }),
+    changeWhoLearnsAlone: () => t("changed who can learn anything they want"),
     changeWorkingHours: ({ about }) =>
       about
         ? t("changed when messages may reach {team}", { team: about })

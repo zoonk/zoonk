@@ -20,11 +20,11 @@ import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
 import { readClaimEvents } from "./claim-events";
 import { readAdmittedGoal } from "./owned-goal";
+import { readPlus, toPayerId } from "./plus";
 import { readPracticeMistakes } from "./practice-mistakes";
 import { readPreparationInputs } from "./preparation-inputs";
 import { getRequestInstant } from "./request-instant";
 import { readSavedPlan } from "./saved-plan";
-import { readActiveSubscription } from "./subscription";
 import { readUsageTotals } from "./usage-totals";
 
 function tagGoalDay(userId: string) {
@@ -71,14 +71,11 @@ async function readGoalPathContext(userId: string, goalId: string, timeZone: str
 
   const goal = { ...saved, timezone: timeZone };
 
-  const [path, subscription] = await Promise.all([
-    readPathItems(userId, goalId),
-    readActiveSubscription(userId),
-  ]);
+  const [path, plus] = await Promise.all([readPathItems(userId, goalId), readPlus(userId, goalId)]);
 
   const facts = await loadPathFacts({
     goal,
-    known: { path, plan, subscribed: subscription !== null },
+    known: { path, plan, subscribed: plus !== null },
     now,
     readBlueprint: () => readGoalBlueprint(goal),
     timeZone,
@@ -150,8 +147,8 @@ export async function readGoalMissionPicks(userId: string, goalId: string, timeZ
     now,
     readItems: () => readPathItems(userId, goalId),
     readMistakes: () => readPracticeMistakes(userId, goalId),
+    readPlus,
     readPreparation: () => readPreparationInputs(userId, goalId),
-    readSubscription: () => readActiveSubscription(userId),
-    readUsage: () => readUsageTotals(userId),
+    readUsage: async () => readUsageTotals(userId, toPayerId(await readPlus(userId, goalId))),
   });
 }

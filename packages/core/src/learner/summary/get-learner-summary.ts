@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type Subscription, prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getActiveSubscription } from "../../auth/subscription";
@@ -19,6 +19,7 @@ import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
 import { type PlanNextFacts, loadPlanNextFacts } from "../../goals/_utils/plan-next-facts";
 import { hasReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { type Plus } from "../../plus/find-plus";
 import { countMissions } from "../../sessions/missions";
 import { toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalAgenda } from "../../stops/goal-next-contract";
@@ -28,6 +29,7 @@ import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { readGoalMissionPicks, readGoalStops } from "../facts/goal-next";
 import { readLearnerGoals, readLearningProfile, readSelection } from "../facts/learning-profile";
+import { readPlus } from "../facts/plus";
 import { readReadingScripts } from "../facts/reading-scripts";
 import { readRecentCountries } from "../facts/recent-countries";
 import { getRequestInstant } from "../facts/request-instant";
@@ -47,18 +49,12 @@ function getSavedTimeZone(goal: Goal | null): string | null {
   return goal?.timezone && isValidTimeZone(goal.timezone) ? goal.timezone : null;
 }
 
-function getTier({
-  isAnonymous,
-  subscription,
-}: {
-  isAnonymous: boolean;
-  subscription: Subscription | null;
-}): LearnerTier {
+function getTier({ isAnonymous, plus }: { isAnonymous: boolean; plus: Plus | null }): LearnerTier {
   if (isAnonymous) {
     return "guest";
   }
 
-  return subscription ? "plus" : "free";
+  return plus ? "plus" : "free";
 }
 
 function getAnalyticsGoal({
@@ -147,6 +143,18 @@ async function loadSummaryGoals({
   return { listed, nextFacts };
 }
 
+const NO_PLUS = { plus: null, subscription: null };
+
+/** Whether they have Plus for the goal they're on, and what they bought themselves. */
+async function loadPlus({ activeGoalId, userId }: { activeGoalId: string | null; userId: string }) {
+  const [plus, subscription] = await Promise.all([
+    readPlus(userId, activeGoalId ?? undefined),
+    getActiveSubscription(),
+  ]);
+
+  return { plus, subscription };
+}
+
 const NO_PROGRESS = { currentEnergy: null, lastActiveAt: null, totalBrainPower: null };
 
 /**
@@ -207,13 +215,14 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
   const timeZone = await getStudyTimeZone({ goal: activeGoal, now, timeZone: deviceZone });
   const localDate = getDateInTimeZone({ date: now, timeZone });
 
-  const [subscription, everywhere, { listed, nextFacts }, day, mistakes] = await Promise.all([
-    isAnonymous || session.site ? null : getActiveSubscription(),
-    loadLearnerFacts(userId, toIsoDate(localDate)),
-    loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
-    loadSummaryDay({ goal: activeGoal, timeZone }),
-    hasReadyMistakes({ goalId: activeGoal?.id, userId }),
-  ]);
+  const [{ plus, subscription }, everywhere, { listed, nextFacts }, day, mistakes] =
+    await Promise.all([
+      isAnonymous || session.site ? NO_PLUS : loadPlus({ activeGoalId, userId }),
+      loadLearnerFacts(userId, toIsoDate(localDate)),
+      loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
+      loadSummaryDay({ goal: activeGoal, timeZone }),
+      hasReadyMistakes({ goalId: activeGoal?.id, userId }),
+    ]);
 
   const ownGoalIds = new Set(goals.map((goal) => goal.id));
 
@@ -224,7 +233,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
       })
     : everywhere;
 
-  const tier = getTier({ isAnonymous, subscription });
+  const tier = getTier({ isAnonymous, plus });
 
   const waitingGoals = session.site
     ? []

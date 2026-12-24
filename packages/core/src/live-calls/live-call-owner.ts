@@ -1,6 +1,7 @@
 import { type LiveCallPurpose } from "@zoonk/ai/tasks/live-calls/live-call-purpose";
 import { type TransactionClient } from "@zoonk/db";
 import { type EntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
+import { type ClaimSubject } from "../entitlements/_utils/find-sponsor";
 import { type LiveCallScript } from "./live-call-script-contract";
 
 /** What the character is, whichever provider plays it. */
@@ -32,6 +33,8 @@ export type OwnedCall<Refusal = never> = {
   }) => Promise<(input: { continuesCall: boolean; delegates: boolean }) => LiveCallBrief>;
   /** Whether this person may start it now. */
   refuse: (viewer: EntitlementViewer) => { status: "plusRequired" } | null;
+  /** What it's for, which decides who pays. */
+  subject: ClaimSubject;
 };
 
 /**

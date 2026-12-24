@@ -9,6 +9,7 @@ import { type LessonPlace, lessonPlaceSchema } from "../../lesson-player/lesson-
 import { defineOwnChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
+import { findKeepGoing } from "../library/find-keep-going";
 import { finishWork } from "../work/finish-work";
 import { keepText } from "../work/texts";
 import { WORK_NEEDS } from "../work/work-facts";
@@ -18,13 +19,15 @@ import { toLessonWords } from "./_utils/lesson-words";
 import { readSavedAnswer } from "./_utils/own-answers";
 import { type HeldPart, countTime, readPlace, readRound } from "./_utils/own-part";
 import { toJson } from "./_utils/to-json";
-import { type GivenLesson, isStrict } from "./given";
+import { type GivenLesson, type OpenedLesson, isStrict } from "./given";
 import { inRound, openForChange } from "./play-lesson";
 import { holdOpenedPart } from "./start-course";
 
 const PASS_EVERYTHING = 100;
 
 const finishedSchema = z.object({
+  /** Once a course of zoonk.com's is done: where it goes on, on their own Zoonk. */
+  keepGoing: z.object({ chapterId: uuidSchema().nullable(), courseId: uuidSchema() }).nullable(),
   /** What they got wrong the first time, with the lesson's own answer. Theirs alone. */
   missed: z.array(z.object({ answer: z.string().nullable(), question: z.string() })),
   /** The course's next lesson they haven't done. */
@@ -66,6 +69,29 @@ function findNext(lessons: readonly GivenLesson[], done: GivenLesson) {
   const at = lessons.findIndex(({ id }) => id === done.id);
   const others = [...lessons.slice(at + 1), ...lessons.slice(0, at)];
   return others.find(({ part }) => !part?.doneAt) ?? null;
+}
+
+/** Only once their whole course is done, which a work knows and an open course doesn't. */
+async function whereNext(
+  { actor: { userId }, db, tx }: Parameters<typeof openForChange>[0],
+  {
+    answer,
+    now,
+    opened: { language, training, work },
+    ...lesson
+  }: {
+    answer: { status: string } | null;
+    next: GivenLesson | null;
+    now: Date;
+    opened: OpenedLesson;
+    passed: boolean | null;
+  },
+) {
+  const isDone = work ? answer?.status === "done" : lesson.passed !== false && lesson.next === null;
+
+  return isDone
+    ? findKeepGoing({ db, tx }, { language, now, trainingId: training.id, userId })
+    : null;
 }
 
 /**
@@ -146,9 +172,11 @@ export const finishLesson = defineOwnChange({
       : null;
 
     const next = findNext(lessons, lesson);
+    const keepGoing = await whereNext(asking, { answer, next, now, opened, passed });
 
     return {
       finished: {
+        keepGoing,
         missed: listMissed(held, loaded),
         next: answer?.status === "done" ? null : next,
         passed,

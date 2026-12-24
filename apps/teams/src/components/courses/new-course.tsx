@@ -1,5 +1,6 @@
 "use client";
 
+import { readCarriedNeed } from "@/components/library/carried-need";
 import { useChange } from "@/components/use-change";
 import { sortNeedAction, startCourseAction } from "@/lib/actions/training-actions";
 import { getDraftPath } from "@/lib/training-paths";
@@ -41,7 +42,7 @@ export function NewCourse({
   const { change, pending } = useChange();
   const [found, setFound] = useState<Found | null>(null);
   // The form resets to these as it sends, so words that don't go stay in the box.
-  const [heldWords, setHeldWords] = useState("");
+  const [heldWords, setHeldWords] = useState(readCarriedNeed);
   const requestId = useMemo(() => crypto.randomUUID(), []);
 
   const sort = (words: string) => {

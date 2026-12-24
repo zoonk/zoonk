@@ -1,6 +1,7 @@
 import "server-only";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { seeGroup } from "@zoonk/core/teams/giving/see-group";
+import { seePlace } from "@zoonk/core/teams/leaving/change-last-day";
 import { seeWorkingHours } from "@zoonk/core/teams/messages/change-working-hours";
 import { seeHome } from "@zoonk/core/teams/results/see-home";
 import { seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
@@ -22,6 +23,12 @@ export async function getMyTeam(company: string) {
 export async function getPerson({ company, personId }: { company: string; personId: string }) {
   "use cache: private";
   return askTeams(seePerson, { company, input: { personId } });
+}
+
+/** For whoever runs the company, about somebody's place there. */
+export async function getPlace({ company, personId }: { company: string; personId: string }) {
+  "use cache: private";
+  return askTeams(seePlace, { company, input: { personId } });
 }
 
 export async function getGroup({ company, groupId }: { company: string; groupId: string }) {

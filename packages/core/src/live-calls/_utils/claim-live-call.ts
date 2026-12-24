@@ -20,7 +20,6 @@ export async function claimLiveCall(input: {
 
       const viewer = await refreshLiveCallViewer({
         isGuest: input.viewer.isGuest,
-        now: input.now,
         transaction,
         userId: input.viewer.userId,
       });

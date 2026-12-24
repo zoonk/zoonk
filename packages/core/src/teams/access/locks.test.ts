@@ -1,7 +1,8 @@
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
+import { holdLock } from "../../_test-utils/learner-lock";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { actWhileDeciding, holdOpen } from "../_test-utils/while-deciding";
+import { actWhileDeciding } from "../_test-utils/while-deciding";
 import { changeWorkingHours } from "../messages/change-working-hours";
 import { shareCompany } from "../people/_utils/lock-company";
 import { changeRole } from "../people/change-role";
@@ -137,7 +138,8 @@ describe("changes that leave who may do what alone", () => {
         : { capability: changeWorkingHours, sent: { groupId: null, hours } };
 
     // One that never ends while they run.
-    const slow = await holdOpen((tx) => shareCompany(tx, world.organizationId));
+    const slow = holdLock({ lock: (tx) => shareCompany(tx, world.organizationId) });
+    await slow.pid;
 
     const answers = await world.as("victor", () =>
       Promise.all(
@@ -147,7 +149,8 @@ describe("changes that leave who may do what alone", () => {
       ),
     );
 
-    await slow.letGo();
+    slow.release();
+    await slow.done;
 
     expect(answers.filter(({ status }) => status !== "ready")).toStrictEqual([]);
   });

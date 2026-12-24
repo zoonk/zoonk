@@ -4,6 +4,8 @@ import {
   bringBackWhoIsDueStep,
   closeLastDaysStep,
   findMondayStep,
+  issueCoveredCertificatesStep,
+  listLockedCertificateOwnersStep,
   listRenewalLotsStep,
   listTopicsToMakeStep,
   makeCourseTopicsStep,
@@ -52,8 +54,8 @@ async function openWeek({
 
 /**
  * What a company's morning brings before anybody starts: who's out, who's back, next year's round of what comes around,
- * and who has something due in a week or in two days. A closed one only has who's out. Run twice the same day, it
- * changes nothing.
+ * the certificates people earned alone before it covered them, and who has something due in a week or in two days. A
+ * closed one only has who's out. Run twice the same day, it changes nothing.
  */
 export async function companyDayWorkflow({
   isClosed,
@@ -80,6 +82,13 @@ export async function companyDayWorkflow({
   await inTurns(
     "teamsRenewals",
     lots.map((personIds) => () => renewStep({ ...company, personIds })),
+  );
+
+  const owners = await listLockedCertificateOwnersStep(organizationId);
+
+  await inTurns(
+    "teamsCertificates",
+    owners.map((userId) => () => issueCoveredCertificatesStep(userId)),
   );
 
   await oweRemindersStep(company);

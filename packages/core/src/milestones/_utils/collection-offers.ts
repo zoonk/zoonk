@@ -226,10 +226,15 @@ const ALWAYS_OFFERED: Offers = {
 export async function loadCollectionOffers({
   goal,
   owned,
+  sponsorId,
   tier,
   userId,
-}: Pick<GoalScope, "owned" | "tier" | "userId"> & { goal: Goal | null }): Promise<Offers> {
-  const [now, usage] = await Promise.all([getRequestInstant(), readUsageTotals(userId)]);
+}: Pick<GoalScope, "owned" | "tier" | "userId"> & {
+  goal: Goal | null;
+  /** The company that pays for what they do, whose uses count. */
+  sponsorId?: string;
+}): Promise<Offers> {
+  const [now, usage] = await Promise.all([getRequestInstant(), readUsageTotals(userId, sponsorId)]);
 
   const canUse: CanUse = (kind, required = 1, seconds = 0) =>
     evaluateUsage({

@@ -196,6 +196,19 @@ export async function cancelTeamsPlan(organizationId: string): Promise<Managed> 
   return DONE;
 }
 
+/** Today, because the company is closing. Its last bill is for the days so far. */
+export async function endTeamsCard(organizationId: string): Promise<Managed> {
+  const plan = await findCardPlan(organizationId);
+
+  if (!plan?.stripeSubscriptionId) {
+    return REFUSED;
+  }
+
+  await stripeClient.subscriptions.cancel(plan.stripeSubscriptionId, { prorate: false });
+  await syncCompanySubscription(plan.stripeSubscriptionId);
+  return DONE;
+}
+
 /** Changed their mind while the month they canceled still runs. */
 export async function resumeTeamsPlan(organizationId: string): Promise<Managed> {
   const plan = await findCardPlan(organizationId);

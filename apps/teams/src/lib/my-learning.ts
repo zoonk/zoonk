@@ -1,5 +1,6 @@
 import "server-only";
 import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
+import { seeLeaving } from "@zoonk/core/teams/leaving/see-leaving";
 import { seeReturns } from "@zoonk/core/teams/lessons/returns";
 import { seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import { seeLesson } from "@zoonk/core/teams/lessons/see-lesson";
@@ -32,6 +33,11 @@ export async function getGivenLesson({
 }) {
   "use cache: private";
   return askOwn(seeLesson, { company, input: { givenId, lessonId } });
+}
+
+export async function getLeaving(company: string) {
+  "use cache: private";
+  return askOwn(seeLeaving, { company, input: {} });
 }
 
 export async function getReturns(company: string) {

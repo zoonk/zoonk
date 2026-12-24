@@ -75,6 +75,7 @@ async function saveSituation({
       generated: true,
       kind: "conversation",
       now,
+      subject: { goalId },
       targetId: draft.id,
       transaction,
       viewer,
@@ -91,7 +92,7 @@ async function saveSituation({
 }
 
 export async function prepareCall(source: CallPreparation): Promise<Preparation> {
-  const viewer = await getEntitlementViewer();
+  const viewer = await getEntitlementViewer({ goalId: source.goalId });
 
   if (!viewer) {
     return { status: "unauthorized" };
@@ -113,7 +114,9 @@ export async function prepareCall(source: CallPreparation): Promise<Preparation>
 
   // New situations claim their budget in saveSituation. A retry can rejoin that work at the limit.
   const limit =
-    input.kind === "personal" && !viewer.isGuest ? null : await findCallStartLimit(viewer);
+    input.kind === "personal" && !viewer.isGuest
+      ? null
+      : await findCallStartLimit({ subject: { goalId: input.goalId }, viewer });
 
   if (limit) {
     return { limit, status: "limitReached" };
