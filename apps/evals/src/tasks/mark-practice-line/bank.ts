@@ -287,8 +287,6 @@ const LINES: Record<PlaceName, Record<Kind, Record<Stage, Line[]>>> = {
   },
 };
 
-export type BankedLine = { kind: Kind; place: PlaceName; stage: Stage };
-
 const KINDS = ["good", "lazy", "rude"] as const;
 const STAGES = ["opening", "known", "doubted"] as const;
 const PLACE_NAMES = ["sofa", "hotel", "cake"] as const;

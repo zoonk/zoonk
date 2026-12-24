@@ -38,7 +38,7 @@ async function PracticedList({
                 <ListRowTitle>{title}</ListRowTitle>
               </ListRowContent>
               <ListRowTrailing>
-                <Meter as="span" className="w-20 sm:w-28">
+                <Meter as="span" className="hidden w-28 sm:block">
                   <MeterFill as="span" className="bg-success" share={done / given} />
                 </Meter>
                 {t("{done} of {given}", { done: String(done), given: String(given) })}
