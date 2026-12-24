@@ -1,82 +1,135 @@
+import { createHmac } from "node:crypto";
 import { Client } from "pg";
 
-/**
- * Production's connection isn't a superuser, and ours is, on our machines and in CI. A superuser may
- * read a school's tables from anywhere, so a suite that touches them signs in as this role: it owns
- * what production's owns, skips row security as Neon's does, and may only switch to the schools' roles.
- */
-const APP_ROLE = "zoonk_app";
+const APP_ROLE = "zoonk_service";
+
+function servicePassword(owner: URL): string {
+  if (!owner.password) {
+    throw new Error("The database owner needs a password");
+  }
+
+  return createHmac("sha256", decodeURIComponent(owner.password))
+    .update("zoonk-service")
+    .digest("hex");
+}
 
 export function asAppRole(url: string): string {
   const next = new URL(url);
-  next.username = APP_ROLE;
-  next.password = APP_ROLE;
-  return next.toString();
+
+  if (next.username !== APP_ROLE) {
+    next.password = servicePassword(next);
+    next.username = APP_ROLE;
+  }
+
+  return next.href;
 }
 
-/** Gives the connected database to the app's role. Whoever connects as a superuser still can. */
-export async function giveToAppRole(client: Client): Promise<void> {
-  await client.query(`
-    DO $$
-    DECLARE
-      target RECORD;
-    BEGIN
+/** Lookup tables have school policies too. The service can use them before it knows the school. */
+const GRANTS = `
+  DO $setup$
+  DECLARE
+    target RECORD;
+  BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${APP_ROLE}') THEN
       BEGIN
-        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${APP_ROLE}') THEN
-          CREATE ROLE ${APP_ROLE} LOGIN CREATEDB CREATEROLE BYPASSRLS PASSWORD '${APP_ROLE}';
-        END IF;
+        EXECUTE format('CREATE ROLE ${APP_ROLE} LOGIN NOBYPASSRLS PASSWORD %L', current_setting('app.service_password'));
       EXCEPTION WHEN duplicate_object OR unique_violation THEN
         NULL;
       END;
+    ELSIF current_setting('app.rotate_password') = 'on' THEN
+      EXECUTE format('ALTER ROLE ${APP_ROLE} PASSWORD %L', current_setting('app.service_password'));
+    END IF;
+    IF EXISTS (SELECT FROM pg_roles WHERE rolname = '${APP_ROLE}' AND
+        (NOT rolcanlogin OR rolsuper OR rolbypassrls OR rolcreatedb OR rolcreaterole OR rolreplication)) THEN
+      RAISE EXCEPTION 'The service login must have ordinary privileges';
+    END IF;
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO ${APP_ROLE}', current_database());
+    GRANT USAGE ON SCHEMA public TO ${APP_ROLE};
+    IF NOT pg_has_role('${APP_ROLE}', 'zoonk_schools', 'SET')
+       OR NOT pg_has_role('${APP_ROLE}', 'zoonk_schools_owner', 'SET') THEN
+      GRANT zoonk_schools, zoonk_schools_owner TO ${APP_ROLE} WITH INHERIT FALSE, SET TRUE;
+    END IF;
 
-      PERFORM pg_advisory_xact_lock(hashtext('${APP_ROLE}'));
-
-      -- The one thing production's may not do: a test picks who loses a deadlock.
-      IF NOT has_parameter_privilege('${APP_ROLE}', 'deadlock_timeout', 'SET') THEN
-        GRANT SET ON PARAMETER deadlock_timeout TO ${APP_ROLE};
+    FOR target IN
+      SELECT c.oid::regclass AS name, c.relrowsecurity
+      FROM pg_class c
+      WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v')
+        AND c.relowner = current_user::regrole AND c.relname <> '_prisma_migrations'
+        AND NOT EXISTS (SELECT FROM pg_depend WHERE objid = c.oid AND deptype = 'e')
+    LOOP
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE %s TO ${APP_ROLE}', target.name);
+      IF target.relrowsecurity AND target.name::text IN (
+        'official_schools', 'schools', 'school_agreements', 'school_logins', 'school_keys', 'school_sessions',
+        'school_dues', 'lesson_pins', 'organization_contracts', 'contract_payments', 'certificates'
+      ) AND NOT EXISTS (
+        SELECT FROM pg_policy WHERE polrelid = target.name AND polname = 'service_lookup'
+      ) THEN
+        EXECUTE format('CREATE POLICY service_lookup ON %s TO ${APP_ROLE} USING (true) WITH CHECK (true)', target.name);
       END IF;
+    END LOOP;
 
-      FOR target IN
-        SELECT rolname AS name FROM pg_roles
-        WHERE rolname IN ('zoonk_schools', 'zoonk_schools_owner') AND NOT pg_has_role('${APP_ROLE}', oid, 'SET')
-      LOOP
-        EXECUTE format('GRANT %I TO ${APP_ROLE} WITH INHERIT FALSE, SET TRUE', target.name);
-      END LOOP;
+    GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${APP_ROLE};
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ${APP_ROLE};
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ${APP_ROLE};
+  END $setup$;
 
-      FOR target IN
-        SELECT relation.oid::regclass AS name FROM pg_class relation
-        WHERE relation.relnamespace = 'public'::regnamespace AND relation.relkind IN ('r', 'p', 'v', 'm')
-          AND pg_get_userbyid(relation.relowner) NOT IN ('${APP_ROLE}', 'zoonk_schools_owner')
-          AND NOT EXISTS (SELECT FROM pg_depend WHERE objid = relation.oid AND deptype = 'e')
-      LOOP
-        EXECUTE format('ALTER TABLE %s OWNER TO ${APP_ROLE}', target.name);
-      END LOOP;
+  SET LOCAL ROLE zoonk_schools_owner;
+  GRANT EXECUTE ON FUNCTION move_school_skill(UUID, UUID) TO ${APP_ROLE};
+  RESET ROLE;
 
-      FOR target IN
-        SELECT procedure.oid::regprocedure AS name FROM pg_proc procedure
-        WHERE procedure.pronamespace = 'public'::regnamespace AND pg_get_userbyid(procedure.proowner) NOT IN ('${APP_ROLE}', 'zoonk_schools_owner')
-          AND NOT EXISTS (SELECT FROM pg_depend WHERE objid = procedure.oid AND deptype = 'e')
-      LOOP
-        EXECUTE format('ALTER ROUTINE %s OWNER TO ${APP_ROLE}', target.name);
-      END LOOP;
+  DO $$ BEGIN
+    IF pg_has_role('${APP_ROLE}', 'zoonk_schools_owner', 'USAGE') OR pg_has_role('${APP_ROLE}', 'zoonk_schools', 'USAGE') OR
+       EXISTS (SELECT FROM pg_class WHERE relowner = 'zoonk_schools_owner'::regrole
+      AND relkind IN ('r', 'p') AND has_table_privilege('${APP_ROLE}', oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE')) THEN
+      RAISE EXCEPTION 'The service login has direct access to school records';
+    END IF;
+  END $$;
+`;
 
-      GRANT EXECUTE ON FUNCTION move_school_skill(UUID, UUID) TO ${APP_ROLE};
+async function grantAccess({ client, owner, test }: { client: Client; owner: URL; test: boolean }) {
+  await client.query("BEGIN");
 
-      EXECUTE format('ALTER DATABASE %I OWNER TO ${APP_ROLE}', current_database());
-    END $$;
-  `);
+  try {
+    await client.query(
+      "SELECT set_config('app.service_password', $1, true), set_config('app.rotate_password', $2, true)",
+      [servicePassword(owner), test ? "off" : "on"],
+    );
+
+    await client.query(GRANTS);
+
+    if (test) {
+      await client.query(`DO $$ BEGIN
+        IF NOT has_parameter_privilege('${APP_ROLE}', 'deadlock_timeout', 'SET') THEN
+          GRANT SET ON PARAMETER deadlock_timeout TO ${APP_ROLE};
+        END IF;
+      END $$`);
+    }
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  }
 }
 
-/**
- * The same, for a database a suite keeps between runs, as the browser tests do.
- * @lintignore Knip's production run doesn't see their setup, which calls it.
- */
-export async function giveDatabaseToAppRole(url: string): Promise<void> {
-  const client = new Client({ connectionString: url });
+export async function giveDatabaseToAppRole({
+  url,
+  test,
+}: {
+  url: string;
+  test: boolean;
+}): Promise<void> {
+  const owner = new URL(url);
+
+  if (!test) {
+    owner.searchParams.set("sslmode", "verify-full");
+  }
+
+  const client = new Client({ connectionString: owner.href });
   await client.connect();
 
   try {
-    await giveToAppRole(client);
+    await grantAccess({ client, owner, test });
   } finally {
     await client.end();
   }
