@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "./_utils/read-today";
 import { toState, workStateSchema } from "./_utils/work-state";
 
@@ -97,7 +98,7 @@ export const seePerson = defineTeamsRead({
       groups: person.groups.map(({ group }) => group),
       hasMonth: works.some(({ assignment }) => assignment.pathId !== null),
       id: person.id,
-      isAway: person.awayFrom !== null && person.awayFrom <= now,
+      isAway: isAwayOn(today, person),
       name: person.name,
       shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
       today,
