@@ -58,6 +58,11 @@ struct LiveCallWireTests {
 
     #expect(spoken.lastReply(note) == .init())
     #expect(spoken.read(speaks("model"), at: 1000).replies.isEmpty)
+    // An exchange that came whole was answered without the note.
+    let parts = [speaks("user"), Data(#"{"event_type":"output.transcript.stop"}"#.utf8)]
+      .compactMap { JSONValue(message: $0) }
+    let whole = JSONValue.object(["events": .array(parts)]).message
+    #expect(spoken.read(whole, at: 2000) == .init())
 
     let heard = spoken.read(speaks("user"), at: 5000)
     #expect(heard.events == [.lastReplyNext])

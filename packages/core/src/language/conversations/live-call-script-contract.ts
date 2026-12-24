@@ -50,7 +50,7 @@ export const liveCallScriptSchema = z
       .object({
         goodbyeMs: millisecondsSchema.meta({
           description:
-            "How long the character takes to answer the learner and say goodbye. Twice this long before the call's `seconds` run out, a goodbye still not said needs the learner's audio stopped, since the character answers once it hears them stop",
+            "How long the character's goodbye takes, from the learner's last word to its own. Twice this long before the call's `seconds` run out, a goodbye still not said needs the learner's audio stopped, since the character answers once it hears them stop",
         }),
         roundMs: millisecondsSchema
           .nullable()

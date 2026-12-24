@@ -154,6 +154,8 @@ describe("the Gemini Live wire", () => {
 
     expect(wire.lastReply("Say goodbye next.")).toStrictEqual({ events: [], replies: [] });
     expect(wire.read(speaks("model"), 1000).replies).toHaveLength(0);
+    // An exchange that came whole was answered without the note.
+    expect(wire.read(JSON.stringify({ events: EXCHANGE }), 2000).replies).toHaveLength(0);
 
     const heard = wire.read(speaks("user"), 5000);
 

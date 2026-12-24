@@ -30,24 +30,28 @@ struct GeminiLiveWire: LiveCallWire {
       return .init()
     }
 
-    guard case .array(let events) = body["events"] else {
-      return step(body)
+    var all = [body]
+
+    if case .array(let events) = body["events"] {
+      all = events
     }
 
-    return events.reduce(into: .init()) { all, event in
-      let next = step(event)
-      all.events += next.events
-      all.replies += next.replies
+    let heard = all.compactMap { read($0) }
+
+    for event in all {
+      hearTurn(event)
     }
+
+    var step = isLearnerSpeaking ? sendWithNote() : .init()
+    step.events = heard + step.events
+    return step
   }
 
   func tick(at now: Int) -> LiveCallWireStep {
     .init()
   }
 
-  private mutating func step(_ event: JSONValue) -> LiveCallWireStep {
-    let heard = read(event)
-
+  private mutating func hearTurn(_ event: JSONValue) {
     switch event.string("event_type") {
     case "output.transcript.start":
       isLearnerSpeaking = event.string("source") == "user"
@@ -57,10 +61,6 @@ struct GeminiLiveWire: LiveCallWire {
     default:
       break
     }
-
-    var step = isLearnerSpeaking ? sendWithNote() : .init()
-    step.events = [heard].compactMap(\.self) + step.events
-    return step
   }
 
   /// The note goes as part of what the learner is saying, or of what they typed.

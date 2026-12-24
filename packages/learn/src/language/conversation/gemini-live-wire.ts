@@ -79,7 +79,7 @@ export function createGeminiLiveWire(): LiveCallWire {
     };
   };
 
-  const hearTurn = (event: unknown): WireStep => {
+  const hearTurn = (event: unknown) => {
     const type = getString(event, "event_type");
 
     if (type === "output.transcript.start") {
@@ -90,8 +90,6 @@ export function createGeminiLiveWire(): LiveCallWire {
     if (type === "output.transcript.stop") {
       learnerSpeaking = false;
     }
-
-    return learnerSpeaking ? sendWithNote() : { events: [], replies: [] };
   };
 
   return {
@@ -105,16 +103,16 @@ export function createGeminiLiveWire(): LiveCallWire {
       const body: unknown = JSON.parse(message);
       const all = isJsonObject(body) && Array.isArray(body.events) ? body.events : [body];
 
-      const steps = all.map((event) => {
-        const heard = readEvent(event, speakers);
-        const { events, replies } = hearTurn(event);
-        return { events: heard ? [heard, ...events] : events, replies };
-      });
+      for (const event of all) {
+        hearTurn(event);
+      }
 
-      return {
-        events: steps.flatMap((step) => step.events),
-        replies: steps.flatMap((step) => step.replies),
-      };
+      const events = all
+        .map((event) => readEvent(event, speakers))
+        .filter((event) => event !== null);
+
+      const noted = learnerSpeaking ? sendWithNote() : { events: [], replies: [] };
+      return { ...noted, events: [...events, ...noted.events] };
     },
     reply: (text) => sendWithNote(text),
     say: toInput,

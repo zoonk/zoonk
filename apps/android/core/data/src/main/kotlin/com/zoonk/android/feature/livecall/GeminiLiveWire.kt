@@ -34,20 +34,21 @@ class GeminiLiveWire : LiveCallWire {
     ): WireStep {
         val body = parseEvent(message) ?: return WireStep()
         val events: List<JsonElement> = body["events"] as? JsonArray ?: listOf(body)
-        return events.filterIsInstance<JsonObject>().fold(WireStep()) { all, event -> all + step(event) }
+        val all = events.filterIsInstance<JsonObject>()
+        all.forEach(::hearTurn)
+        val heard = WireStep(all.mapNotNull(::readEvent))
+        return if (learnerSpeaking) heard + sendWithNote() else heard
     }
 
     override fun tick(at: Long) = WireStep()
 
-    private fun step(event: JsonObject): WireStep {
-        val heard = WireStep(listOfNotNull(readEvent(event)))
+    private fun hearTurn(event: JsonObject) {
         when (event.string("event_type")) {
             "output.transcript.start" -> learnerSpeaking = event.string("source") == "user"
 
             // Their words are in, so the character is answering them.
             "output.transcript.stop" -> learnerSpeaking = false
         }
-        return if (learnerSpeaking) heard + sendWithNote() else heard
     }
 
     /** The note goes as part of what the learner is saying, or of what they typed. */

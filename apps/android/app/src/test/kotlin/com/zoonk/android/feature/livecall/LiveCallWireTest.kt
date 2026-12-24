@@ -86,6 +86,8 @@ class LiveCallWireTest {
 
         assertEquals(WireStep(), spoken.lastReply(note))
         assertTrue(spoken.read(speaks("model"), 1000).replies.isEmpty())
+        // An exchange that came whole was answered without the note.
+        assertTrue(spoken.read("""{"events":[${exchange.joinToString(",")}]}""", 2000).replies.isEmpty())
 
         val heard = spoken.read(speaks("user"), 5000)
         assertEquals(listOf(LiveCallEvent.LastReplyNext), heard.events)
