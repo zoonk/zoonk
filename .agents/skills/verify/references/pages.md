@@ -41,6 +41,7 @@ When the report says the machine was busy, measure on a runner of its own: `gh w
 - **POST without a click**: A Server Action or POST before a tap, named from the build's manifest. A read costs a round trip after paint; a write or a model call on load breaks the rule that only a learner's click starts work.
 - **Client data fetch**: Data the server could have rendered with the page: read it in a Server Component through `@zoonk/core`.
 - **Layout shift**: Names each element that moved. Reserve the space from the first paint, render the content with the page instead of after hydration, or put late UI where it pushes nothing.
+- **Main button moved**: The sticky bar's row changed place after it first showed, which the browser leaves out of its layout shifts. Hold the place of what arrives under or in it (the tab bar, a second action) from the first paint.
 - **Late change, never settled**: Something changed after the page looked done (client-only UI after hydration, a client fetch, a late image, an animation), or keeps changing (a poll, a loop, an endless animation). Open the frames.
 - **Blocking time**: Long main-thread tasks after first paint, counted until the page settled: too much JS or hydration work, or heavy work in an effect.
 - **LCP, content, FCP**: Large HTML or JS, render-blocking work, or content waiting on data. Compare the KB column; `next-bundle-optimizer`.
