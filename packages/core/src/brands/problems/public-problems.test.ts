@@ -5,13 +5,12 @@ import { payingCompany } from "../../_test-utils/company-learner";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { getBrandChangeReview } from "../changes/get-brand-change-review";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
-import { getSitePage } from "../sites/get-site";
-import { getSiteProduct, searchSite } from "../sites/site-content";
+import { searchSite } from "../sites/site-content";
 import { getBrandProblem } from "./get-brand-problem";
 
 /** A company whose only problem, with its course written, came from someone outside its team. */
 async function visitorProblem() {
-  const { answer, organizationId, owner, problem, product } = await payingCompany();
+  const { answer, organizationId, owner, problem } = await payingCompany();
   await prisma.brandProblem.update({ data: { starterPosition: null }, where: { id: problem.id } });
   const [first] = answer.lessons;
 

@@ -376,9 +376,9 @@ test("someone logged in who hasn't accepted what a company sees is asked to, ins
   // This suite has no zoonk.com, where the notice is.
   const asked = page.waitForRequest((request) => new URL(request.url()).pathname === "/login");
   await page.getByRole("button", { name: "Start" }).click();
-  const login = new URL((await asked).url());
+  const request = await asked;
 
-  expect(login.searchParams.get("next")).toBe(path);
+  expect(new URL(request.url()).searchParams.get("next")).toBe(path);
 
   await expect(
     prisma.goal.count({ where: { organizationId: company.organizationId } }),

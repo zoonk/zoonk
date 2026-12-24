@@ -36,8 +36,7 @@ import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources
 import { parseStepContent } from "../../library/steps/contract/step-contract";
 import { listGoalPreparation } from "../../lookahead/goal-preparation";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { getSitePage } from "../sites/get-site";
-import { getSiteProduct, searchSite } from "../sites/site-content";
+import { searchSite } from "../sites/site-content";
 import {
   PROVENANCE,
   answerInSteps,
@@ -792,8 +791,7 @@ describe("the plan it leads to", () => {
 
   it("shows a visitor's problem to nobody else, and still answers the next one who has it", async () => {
     const { answer, brand, problemId, user } = await planned();
-    const { organizationId, product } = brand;
-    const place = { language: "en", organizationId };
+    const place = { language: "en", organizationId: brand.organizationId };
 
     const lesson = await prisma.lesson.update({
       data: { contentStatus: "completed" },
