@@ -2,10 +2,13 @@
 
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
+import { cn } from "@zoonk/ui/lib/utils";
 import { type GradingScale, type NumberScale } from "./grading-view";
 
 const LIGHTEST = 14;
 const DARKEST = 92;
+/** From here on, a dark screen's band is light enough that its letter has to be dark. */
+const TURNS_LIGHT = 60;
 /** A narrow band still has room for its letter. */
 const NARROWEST = 0.12;
 
@@ -83,21 +86,32 @@ function Parts({ parts }: { parts: readonly Part[] }) {
 
   return (
     <div className="flex gap-1">
-      {parts.map(({ from, key, label, width }, index) => (
-        <span className="flex min-w-0 basis-0 flex-col gap-2" key={key} style={{ flexGrow: width }}>
+      {parts.map(({ from, key, label, width }, index) => {
+        const fill = LIGHTEST + step * index;
+
+        return (
           <span
-            className="flex h-14 min-w-0 items-center justify-center rounded-lg px-1 text-center text-sm leading-tight font-semibold text-balance"
-            style={{
-              background: `color-mix(in oklab, var(--success) ${LIGHTEST + step * index}%, var(--background))`,
-            }}
+            className="flex min-w-0 basis-0 flex-col gap-2"
+            key={key}
+            style={{ flexGrow: width }}
           >
-            {label}
+            <span
+              className={cn(
+                "flex h-14 min-w-0 items-center justify-center rounded-lg px-1 text-center text-sm leading-tight font-semibold text-balance",
+                fill > TURNS_LIGHT && "dark:text-background",
+              )}
+              style={{
+                background: `color-mix(in oklab, var(--success) ${fill}%, var(--background))`,
+              }}
+            >
+              {label}
+            </span>
+            {from && (
+              <span className="text-muted-foreground font-mono text-xs tabular-nums">{from}</span>
+            )}
           </span>
-          {from && (
-            <span className="text-muted-foreground font-mono text-xs tabular-nums">{from}</span>
-          )}
-        </span>
-      ))}
+        );
+      })}
     </div>
   );
 }

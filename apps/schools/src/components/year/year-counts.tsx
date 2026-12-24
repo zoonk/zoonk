@@ -28,7 +28,7 @@ function useCountWords() {
   };
 }
 
-function LegalCount({ count }: { count: Count }) {
+function LegalCount({ canMakeUp, count }: { canMakeUp: boolean; count: Count }) {
   const t = useExtracted();
   const format = useFormatNumber();
   const toWords = useCountWords();
@@ -36,7 +36,7 @@ function LegalCount({ count }: { count: Count }) {
   return (
     <div className="flex flex-col gap-1">
       <BigQuantity>{toWords(count)}</BigQuantity>
-      {count.daysToMakeUp > 0 ? (
+      {canMakeUp && count.daysToMakeUp > 0 ? (
         <span className="flex items-center gap-1.5 text-sm font-medium">
           <CircleAlertIcon aria-hidden="true" className="text-warning size-4 shrink-0" />
           {t("{days, plural, one {# day to make up} other {# days to make up}}", {
@@ -63,14 +63,21 @@ function LegalCount({ count }: { count: Count }) {
 }
 
 /** What the law counts and what this year gives, or its days with class where nothing is asked. */
-export function YearCounts({ calendar: { classDays, counts } }: { calendar: YearCalendar }) {
+export function YearCounts({
+  calendar: { classDays, counts },
+  canMakeUp,
+}: {
+  calendar: YearCalendar;
+  /** A closed year is what it was. */
+  canMakeUp: boolean;
+}) {
   const t = useExtracted();
   const toWords = useCountWords();
 
   return (
     <div className="flex flex-wrap items-start gap-x-14 gap-y-6">
       {counts.map((count) => (
-        <LegalCount count={count} key={count.unit} />
+        <LegalCount canMakeUp={canMakeUp} count={count} key={count.unit} />
       ))}
       {counts.length === 0 && (
         <div className="flex flex-col gap-1">

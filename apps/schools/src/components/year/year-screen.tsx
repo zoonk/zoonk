@@ -44,7 +44,7 @@ export function YearScreen({
               </TabsList>
             </Tabs>
           )}
-          <YearCounts calendar={calendar} />
+          <YearCounts calendar={calendar} canMakeUp={canChange} />
           <MonthsLegend days={calendar.days} />
           <YearMonths days={calendar.days} />
         </div>

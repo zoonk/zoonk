@@ -67,10 +67,15 @@ function SubjectRow({
         )}
       </ListRowContent>
       <ListRowTrailing className="max-w-1/2 text-end">
-        {meets.length > 0 && writeHours({ cycle, language: locale, meets })}
+        {meets.length > 0 && keepTimesWhole(writeHours({ cycle, language: locale, meets }))}
       </ListRowTrailing>
     </ListRowButton>
   );
+}
+
+/** "9:00–9:50 AM" goes to the next line whole. */
+function keepTimesWhole(hours: string): string {
+  return hours.replaceAll("–", "\u2060–\u2060").replaceAll(/\s(?=[AP]M)/gu, "\u00A0");
 }
 
 function AddSubject({ schoolClass: { canAdd, id } }: Pick<Props, "schoolClass">) {
