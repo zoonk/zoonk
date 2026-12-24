@@ -207,7 +207,7 @@ export const PATTERNS: readonly Pattern[] = [
     ],
     id: "route",
     summary:
-      "The public course family's line (`@zoonk/learn/_components/route-line`): a pale line in the subject's color through the course's real order.",
+      "The public course family's line (`route-line`, beside this page): a pale line in the subject's color through the course's real order.",
     title: "Route's line",
   },
   {

@@ -17,7 +17,7 @@ export function TeamAccess({ allowed }: { allowed: boolean }) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-4">
       <span className="text-sm font-medium" id={labelId}>
-        {t("Let your tools see team-only courses and docs")}
+        {t("Let your tools see team-only courses and sources")}
       </span>
       <Switch
         aria-labelledby={labelId}
@@ -39,9 +39,9 @@ export function TeamAccess({ allowed }: { allowed: boolean }) {
           message: "Let them see it",
         })}
         description={t({
-          description: "Under “Let your AI tools see team-only courses and docs?”.",
+          description: "Under “Let your AI tools see team-only courses and sources?”.",
           message:
-            "Everything in those courses and docs can then reach the companies that make the tools.",
+            "Everything in those courses and sources can then reach the companies that make the tools.",
         })}
         onConfirm={() =>
           run(
@@ -51,7 +51,7 @@ export function TeamAccess({ allowed }: { allowed: boolean }) {
         }
         onOpenChange={setAsking}
         open={asking}
-        title={t("Let your AI tools see team-only courses and docs?")}
+        title={t("Let your AI tools see team-only courses and sources?")}
       />
     </div>
   );

@@ -99,7 +99,7 @@ export const brandOpeningListSchema = z
 
 const MAX_TIME_ZONE_LENGTH = 200;
 
-export const openingPlanInputSchema = z
+const companyPlanInputSchema = z
   .object({
     agreed: planAgreedSchema,
     language: z
@@ -111,5 +111,23 @@ export const openingPlanInputSchema = z
       }),
     timeZone: z.string().max(MAX_TIME_ZONE_LENGTH).optional(),
   })
-  .strict()
-  .meta({ id: "OpeningPlanInput" });
+  .strict();
+
+export const openingPlanInputSchema = companyPlanInputSchema.meta({ id: "OpeningPlanInput" });
+
+export const academyCoursePlanInputSchema = companyPlanInputSchema.meta({
+  id: "AcademyCoursePlanInput",
+});
+
+export const brandCoursePathParamsSchema = brandPathParamsSchema
+  .extend({
+    courseSlug: z
+      .string()
+      .min(1)
+      .meta({ description: "The course's `slug`, in any language it's written in" }),
+  })
+  .meta({ id: "BrandCoursePathParams" });
+
+export const academyCoursePathParamsSchema = brandPathParamsSchema
+  .extend({ courseId: uuidSchema().meta({ description: "A course on the company's page" }) })
+  .meta({ id: "AcademyCoursePathParams" });

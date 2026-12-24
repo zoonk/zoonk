@@ -11,6 +11,7 @@ const PROOF = {
   dns: "Proved by DNS",
   email: "Proved by email",
   file: "Proved by a file on the site",
+  link: "Linked with its website",
   tag: "Proved by a tag on the site",
 } as const;
 

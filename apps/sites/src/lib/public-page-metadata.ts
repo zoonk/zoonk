@@ -11,15 +11,21 @@ import { getSiteLanguages } from "./site";
  * names the company.
  */
 export async function getPublicPageMetadata({
+  course,
   description,
   fullTitle = false,
   path,
+  paths,
   site,
   title,
 }: {
+  /** The slug of the course its share picture names, instead of the company's page. */
+  course?: string;
   description?: string;
   fullTitle?: boolean;
   path: string;
+  /** Where the page is in each language that has it, for one whose address changes with the language. */
+  paths?: Record<string, string>;
   site: LiveSite;
   title: string;
 }): Promise<Metadata> {
@@ -30,11 +36,11 @@ export async function getPublicPageMetadata({
   }
 
   const locale = await getAppLocale();
-  const languages = getSiteLanguages(site);
+  const languages = getSiteLanguages(site).filter((language) => !paths || paths[language]);
   const [main = locale] = languages;
 
   const at = (language: string) =>
-    `https://${site.canonicalHost}${getPathname({ href: path, locale: language })}`;
+    `https://${site.canonicalHost}${getPathname({ href: paths?.[language] ?? path, locale: language })}`;
 
   return {
     alternates: {
@@ -51,7 +57,11 @@ export async function getPublicPageMetadata({
         {
           alt: site.name,
           height: 630,
-          url: getPathname({ forcePrefix: true, href: "/share-card", locale }),
+          url: getPathname({
+            forcePrefix: true,
+            href: { pathname: "/share-card", query: course ? { course } : {} },
+            locale,
+          }),
           width: 1200,
         },
       ],

@@ -180,6 +180,21 @@ export async function getBrandActor({
   return toActor(tool ?? (await getPersonCaller(organizationId)), role);
 }
 
+/**
+ * Internal workflow bridge. The company's first owner, for what the team asked for and a run finishes
+ * without them.
+ */
+export async function getOwnerActor(organizationId: string): Promise<ActorResult> {
+  const owner = await prisma.member.findFirst({
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    where: { organizationId, role: "owner" },
+  });
+
+  return owner
+    ? toActor({ clientId: DASHBOARD_CLIENT, organizationId, userId: owner.userId }, "owner")
+    : { status: "notFound" };
+}
+
 /** The same, for a request only an AI tool or our command line makes. */
 export async function getBrandToolActor({
   organizationId,

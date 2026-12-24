@@ -3,7 +3,7 @@ import { prisma, sql } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { headers } from "next/headers";
-import { findLiveSite } from "../sites/get-site";
+import { findTeamSite } from "../sites/get-site";
 import { requestSiteHost } from "../sites/request";
 import { startPages } from "./start-pages";
 
@@ -19,7 +19,7 @@ const LANGUAGE_TRIES = 3 * MS_PER_DAY;
 export async function resumeBrandPage(): Promise<void> {
   const request = await headers();
   const host = requestSiteHost(request);
-  const site = host ? await findLiveSite(host, request) : null;
+  const site = host ? await findTeamSite(host, request) : null;
 
   if (site?.state === "reading") {
     await startPages([

@@ -9,7 +9,7 @@ import { type Row } from "./layout";
 
 const MARK_CLASS = cn(
   CHOICE_MARK_LINE_CLASS,
-  "mt-1 grid size-4 shrink-0 place-items-center rounded-full border aria-checked:border-transparent",
+  "grid size-4 shrink-0 place-items-center rounded-full border",
 );
 
 /** Which answer is right, or which step holds the mistake: a press marks another one. */
@@ -40,7 +40,11 @@ export function RowMark({
 
   if (!canEdit) {
     return (
-      <span aria-label={isOn ? label : undefined} className={look} role={isOn ? "img" : undefined}>
+      <span
+        aria-label={isOn ? label : undefined}
+        className={cn(look, "mt-1")}
+        role={isOn ? "img" : undefined}
+      >
         {glyph}
       </span>
     );
@@ -50,15 +54,20 @@ export function RowMark({
     <button
       aria-checked={isOn}
       aria-label={name ? `${label}: ${name}` : label}
-      className={cn(
-        look,
-        "hit-area focus-visible:ring-ring/50 relative outline-none focus-visible:ring-[3px]",
-      )}
+      // The line beside it is pressed from 2px after the circle, so its 44px reach the other way.
+      className="group/mark -ms-6.5 -me-0.5 -mt-2.5 -mb-3.5 flex size-11 shrink-0 items-center justify-end pe-0.5 outline-none"
       onClick={() => onEdit(toggle)}
       role={isMany ? "checkbox" : "radio"}
       type="button"
     >
-      {glyph}
+      <span
+        className={cn(
+          look,
+          "group-focus-visible/mark:ring-ring/50 group-focus-visible/mark:ring-[3px]",
+        )}
+      >
+        {glyph}
+      </span>
     </button>
   );
 }

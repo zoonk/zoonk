@@ -57,6 +57,7 @@ filter:
     - createAppleSession
     - createAppleSubscription
     - createAreaPractice
+    - createBrandCourseGoal
     - createBrandNewsView
     - createBrandOpeningGoal
     - createBrandRequest
@@ -129,6 +130,7 @@ filter:
     - followBrand
     - getBaseMap
     - getBrand
+    - getBrandCourse
     - getBrandFollow
     - getBrandOpening
     - getBrandRequest

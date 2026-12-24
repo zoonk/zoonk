@@ -36,11 +36,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     alternates: { canonical: getLocalizedUrl({ href: `/b/${brand.slug}`, language }) },
-    description: t(
-      "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free.",
-      { brand: brand.name },
-    ),
-    robots: { follow: true, index: brand.kind === "zoonk" || brand.question !== null },
+    description:
+      brand.line ??
+      t(
+        "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free.",
+        { brand: brand.name },
+      ),
+    robots: { follow: true, index: brand.kind === "zoonk" || brand.example !== null },
     title: t({
       description: "A search result's title for a brand's page. {brand} is its name.",
       message: "Learn to use {brand}",

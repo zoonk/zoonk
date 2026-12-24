@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { translateAcademy } from "@zoonk/ai/tasks/brands/translate-academy";
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
@@ -7,10 +8,11 @@ import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { BRAND_LIST_CACHE_TAG } from "../../cache/tags";
 import { getSitePage } from "../sites/get-site";
-import { type Save, assessPage, beginPage, publishWords } from "./generation";
+import { type PageToPublish, assessPage, beginPage, publishPage } from "./generation";
 import { removeBrandPage, setBrandLanguage } from "./manage";
 import { readBrandSite } from "./read-brand-site";
 import { requestBrandPage } from "./request-page";
+import { publishTranslatedPage, translatePage } from "./translate-page";
 
 vi.mock("@zoonk/ai/tasks/brands/brand-site-kind", () => ({
   judgeBrandSite: vi.fn(async ({ pages }: { pages: string }) => ({ kind: pages, language: "pt" })),
@@ -22,7 +24,7 @@ vi.mock("../../staff/staff-write-approval", () => ({
   approveStaffWrite: vi.fn(async () => ({ status: "ready" })),
 }));
 
-async function page(): Promise<Save> {
+async function page(): Promise<PageToPublish> {
   const domain = `fern${randomUUID()}.com`;
   const request = await requestBrandPage({ locale: "en", website: domain });
 
@@ -37,32 +39,19 @@ async function page(): Promise<Save> {
   return {
     kind: "business",
     language: "pt",
+    name: "Fern",
     organizationId,
-    page: {
-      customersKnow: "They speak on a podcast.",
-      example: "gravar uma entrevista à distância",
-      lessons: [],
-      name: "Fern",
-      problems: ["Gravar um podcast"],
-      products: [
-        {
-          customersKnow: "They have a microphone.",
-          line: "Grave seu podcast.",
-          name: "Fern Studio",
-          uses: ["Gravar"],
-        },
-      ],
-      question: "O que você quer gravar?",
-    },
+    products: [
+      { customersKnow: "They have a microphone.", line: "Grave seu podcast.", name: "Fern Studio" },
+    ],
     provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId },
     runId,
-    site: { domain, pages: "business", siteName: null, url: `https://${domain}/` },
-    translation: false,
+    site: { domain, linked: [], pages: "business", siteName: null, url: `https://${domain}/` },
   };
 }
 
 describe("Making a company page", () => {
-  it("publishes the words in the site's language, reuses evidence for other languages and keeps the company's edits", async () => {
+  it("puts the page up with its products, owes their courses, and follows it in other languages", async () => {
     const first = await page();
     const { organizationId } = first;
 
@@ -70,13 +59,24 @@ describe("Making a company page", () => {
       language: "pt",
     });
 
-    await publishWords(first);
+    await expect(publishPage(first)).resolves.toBe(true);
+    // The step that ran again after its page committed.
+    await expect(publishPage(first)).resolves.toBe(true);
+
+    const [product] = await prisma.product.findMany({
+      include: { academyWrites: true },
+      where: { organizationId },
+    });
+
+    expect(product).toMatchObject({
+      academyWrites: [{ language: "pt", status: "pending" }],
+      customersKnow: "They have a microphone.",
+    });
 
     await expect(getSitePage(first)).resolves.toMatchObject({
-      example: first.page.example,
-      piece: null,
-      question: first.page.question,
-      starters: [{ title: first.page.problems[0] }],
+      example: "",
+      line: null,
+      productLines: [{ line: "Grave seu podcast.", productId: product?.id }],
     });
 
     const owner = await userFixture();
@@ -85,48 +85,61 @@ describe("Making a company page", () => {
     await prisma.brandSite.update({ data: { claimedAt: new Date() }, where: { organizationId } });
     const next = { language: "en", organizationId, runId: randomUUID() };
 
+    await expect(translatePage(next)).resolves.toBeNull();
+
     await expect(
       setBrandLanguage({ language: "en", on: true, organizationId }),
     ).resolves.toMatchObject({ jobs: [{ language: "en", organizationId }] });
 
-    await expect(beginPage(next)).resolves.toMatchObject({
-      site: { pages: "business" },
-      translation: true,
+    await expect(beginPage(next)).resolves.toBeNull();
+
+    vi.mocked(translateAcademy).mockImplementation(
+      async ({ lines }) =>
+        ({
+          data: { lines: lines.map(({ text }) => `EN ${text}`) },
+          provenance: first.provenance,
+        }) as unknown as Awaited<ReturnType<typeof translateAcademy>>,
+    );
+
+    const translated = await translatePage(next);
+
+    if (!translated) {
+      throw new Error("The page wasn't translated.");
+    }
+
+    await publishTranslatedPage({ ...next, translated });
+
+    await expect(getSitePage(next)).resolves.toMatchObject({
+      productLines: [{ line: "EN Grave seu podcast.", productId: product?.id }],
     });
 
-    const translated = {
-      ...first,
-      ...next,
-      page: {
-        ...first.page,
-        products: first.page.products.map((product) => ({
-          ...product,
-          customersKnow: "They run a studio.",
-        })),
-        question: "What would you like to record?",
-      },
-      translation: true,
-    };
-
-    await publishWords(translated);
-
-    // One fact a product, whatever language its page is written in next.
-    await expect(prisma.product.findMany({ where: { organizationId } })).resolves.toMatchObject([
-      { customersKnow: "They speak on a podcast. They have a microphone." },
-    ]);
+    await expect(
+      prisma.academyWrite.count({ where: { product: { organizationId }, status: "pending" } }),
+    ).resolves.toBe(2);
 
     await prisma.brandPage.updateMany({
-      data: { editedAt: new Date(), question: "Edited" },
+      data: { editedAt: new Date(), example: "Edited" },
       where: { language: "en", organizationId },
     });
 
-    await expect(publishWords(translated)).resolves.toBeNull();
-    await expect(getSitePage(next)).resolves.toMatchObject({ question: "Edited" });
+    await publishTranslatedPage({ ...next, translated });
+
+    await expect(getSitePage(next)).resolves.toMatchObject({ example: "Edited" });
 
     await setBrandLanguage({ language: "en", on: false, organizationId });
 
     await expect(getSitePage(next)).resolves.toBeNull();
-    await expect(getSitePage(first)).resolves.toMatchObject({ question: first.page.question });
+    await expect(getSitePage(first)).resolves.not.toBeNull();
+  });
+
+  it("puts no page up for a site that names nothing anyone can buy", async () => {
+    const empty = await page();
+
+    await expect(publishPage({ ...empty, products: [] })).resolves.toBe(false);
+
+    await expect(
+      prisma.brandSite.findUnique({ where: { organizationId: empty.organizationId } }),
+    ).resolves.toMatchObject({ state: "unreadable" });
   });
 
   it("stops at proof for a person, rejects a scam and never resurrects a page during takedown", async () => {
@@ -145,7 +158,7 @@ describe("Making a company page", () => {
       prisma.brandSite.findUnique({ where: { organizationId: scam.organizationId } }),
     ).resolves.toMatchObject({ state: "refused" });
 
-    await expect(publishWords(removed)).resolves.toBeNull();
+    await expect(publishPage(removed)).resolves.toBe(false);
 
     await expect(
       requestBrandPage({ locale: "en", website: removed.site.domain }),

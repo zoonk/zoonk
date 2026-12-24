@@ -67,7 +67,7 @@ test("anyone finds subscribed companies and brands Zoonk wrote about, never a pr
     schema: brandProfileSchema,
   });
 
-  expect(profile.question).toBe("What's slowing down your invoices?");
+  expect(profile).toMatchObject({ kind: "company", shelves: [] });
 
   const [hidden, signedOut] = await Promise.all([
     visitor.get(`/v1/brands/${preview.organization.slug}?${LANGUAGE}`),

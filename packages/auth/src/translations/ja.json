@@ -1,4 +1,10 @@
 {
+  "brandClaimCodeDisclaimer": "お心当たりがない場合は、このメールを無視し、コードを誰にも教えないでください。",
+  "brandClaimCodeExpiry": "有効期限は10分です。",
+  "brandClaimCodeIntro": "{domain}のページを自分のものにするためのコード",
+  "brandClaimCodeSignsIn": "Zoonkへのログインにも使われます。",
+  "brandClaimCodeSubject": "{code}は{domain}のコードです",
+  "brandWebsiteCodeIntro": "{domain}があなたのサイトだと示すためのコード",
   "checkoutMonthlyRenewal": "Plusは解約するまで毎月自動更新されます。設定の「サブスクリプション」からいつでも解約できます。",
   "checkoutYearlyRenewal": "Plusは解約するまで毎年自動更新されます。設定の「サブスクリプション」からいつでも解約できます。",
   "otpDisclaimer": "このコードに心当たりがない場合は、このメールを無視してください。",

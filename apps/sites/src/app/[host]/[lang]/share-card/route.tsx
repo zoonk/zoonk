@@ -1,5 +1,7 @@
-import { getCompanySite, toCompany } from "@/lib/site";
-import { getSitePage } from "@zoonk/core/brands/sites/get-site";
+import { getAcademyName } from "@/lib/academy-name";
+import { toCompany } from "@/lib/site";
+import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
+import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
 import { getOpenGraphTextSize } from "@zoonk/learner-web/lib/open-graph/text-size";
 import {
@@ -10,6 +12,7 @@ import { toInitials } from "@zoonk/ui/components/company-mark";
 import { getCompanyInk } from "@zoonk/ui/lib/company-ink";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
+import { type NextRequest } from "next/server";
 
 const SIZE = { height: 630, width: 1200 };
 const INK = "#111113";
@@ -49,26 +52,30 @@ function Mark({ color, logo, name }: { color: string | null; logo: string | null
   );
 }
 
-/** The company's mark, its question and its address: what a shared link shows of its page. */
+/** What a shared link shows: the company's mark, its academy or one of its courses, and its address. */
 export async function GET(
-  _request: Request,
+  request: NextRequest,
   { params }: RouteContext<"/[host]/[lang]/share-card">,
 ) {
-  const [site, { lang }] = await Promise.all([getCompanySite(), params]);
+  const [site, { lang }] = await Promise.all([getRequestSite(), params]);
 
-  if (!site.claimed) {
+  if (!site?.claimed) {
     return new Response(null, { status: 404 });
   }
 
   const { color, logo, name } = toCompany(site);
   const language = getSupportedLocaleFromLanguage(lang);
 
-  const [page, picture] = await Promise.all([
-    getSitePage({ language, organizationId: site.organizationId }),
+  const { organizationId } = site;
+  const slug = request.nextUrl.searchParams.get("course");
+
+  const [academy, course, picture] = await Promise.all([
+    getAcademyName({ company: name, locale: language }),
+    slug ? getAcademyCourse({ language, organizationId, slug }) : null,
     readLogo(logo),
   ]);
 
-  const title = page?.question ?? name;
+  const title = course?.title ?? academy;
 
   return new ImageResponse(
     <div
@@ -85,7 +92,7 @@ export async function GET(
     >
       <div style={{ alignItems: "center", display: "flex", gap: 24 }}>
         <Mark color={color} logo={picture} name={name} />
-        {page && <div style={{ fontSize: 40 }}>{name}</div>}
+        <div style={{ fontSize: 40 }}>{course ? academy : name}</div>
       </div>
       <div
         style={{

@@ -2300,9 +2300,9 @@ msgid "Not everything is sent yet"
 msgstr "まだ送信が終わっていません"
 
 #: src/components/app/account-menu.tsx
-msgctxt "84R3sg"
-msgid "What you did with {names} is only on this phone. Logging out deletes it."
-msgstr "{names}で記録した内容は、このスマホにしかありません。ログアウトすると消えます。"
+msgctxt "RQp1pn"
+msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
+msgstr "{names}で記録した内容は、このスマホにしかありません。2日以内にここでもう一度ログインすると送信されます。"
 
 #: src/components/app/account-menu.tsx
 msgctxt "r5QD8t"
@@ -11895,8 +11895,8 @@ msgid "To {name}"
 msgstr "{name}さん宛て"
 
 #: src/components/today/first-day.tsx
-msgctxt "6g-RkT"
-msgid "Invite your team"
+msgctxt "Qhftfg"
+msgid "Invite your staff"
 msgstr "先生や職員を招待する"
 
 #: src/components/today/first-day.tsx
@@ -11929,12 +11929,6 @@ msgstr "名簿を取り込む"
 msgctxt "UcqipR"
 msgid "Your school is confirmed. Bring your whole list."
 msgstr "学校の確認が終わりました。名簿をすべて取り込めます。"
-
-#. Opens the agreement on how a school's student records are kept.
-#: src/components/today/first-day.tsx
-msgctxt "JQ7FYn"
-msgid "Read it"
-msgstr "読む"
 
 #: src/components/today/first-day.tsx
 msgctxt "3pUEC8"

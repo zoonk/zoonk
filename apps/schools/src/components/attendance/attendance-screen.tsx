@@ -180,7 +180,7 @@ export function AttendanceScreen({
       key: crypto.randomUUID(),
       languages,
       names: Object.fromEntries(
-        students.map(({ enrollmentId, name }) => [enrollmentId, name.short]),
+        students.map(({ enrollmentId, name }) => [enrollmentId, name.kept]),
       ),
       of: students.length,
       theirs: null,

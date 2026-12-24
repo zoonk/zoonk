@@ -2,8 +2,8 @@ import { AdminJson } from "@/components/admin-json";
 import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-content-fix";
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
+import { type CompanyChange, CompanyRowChange, isCompanyChange } from "./company-row-change";
 import { CollectionChange } from "./content-fix-collection";
-import { type CompanyChange, CompanyRowChange, isCompanyChange } from "./content-fix-company";
 import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type ReviewPictures } from "./content-fix-media-item";
 import { PlanChange } from "./content-fix-plan";
@@ -16,6 +16,8 @@ import { type FieldChange, FieldChanges, type Names } from "./content-fix-values
 type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
 
 const MODEL_LABELS: Record<StoredChange["model"], string> = {
+  AcademyCourse: "Course on the page",
+  AcademyShelf: "Group of courses",
   AnswerExplanation: "Answer explanation",
   BrandDocument: "Document",
   BrandOpening: "Job opening",
@@ -60,6 +62,18 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   WritingTask: "School writing task",
 };
 
+const ORDERED: ReadonlySet<string> = new Set(["setChapters", "setLessons"]);
+
+const PICTURE_WORDS = {
+  attachPicture: "Puts the picture back on this screen.",
+  detachPicture: "Takes the picture off this screen. Other screens that show it keep it.",
+};
+
+const PRACTICE_WORDS = {
+  retire: "Takes this question out of new practice.",
+  unretire: "Puts this question back in new practice.",
+};
+
 function ChangeBody({
   change,
   compact,
@@ -78,6 +92,12 @@ function ChangeBody({
         merge is permanent.
       </p>
     );
+  }
+
+  if (change.op === "setCourses") {
+    return change.fields.map((field) => (
+      <CollectionChange field={field} isOrdered key={field.field} names={names} />
+    ));
   }
 
   if (isCompanyChange(change)) {
@@ -117,7 +137,7 @@ function OperationChange({
 }: {
   change: Exclude<
     FieldsChange,
-    CompanyChange | SchoolChange | { model: "ItemSet" } | { op: "mergeInto" }
+    CompanyChange | SchoolChange | { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }
   >;
   compact: boolean;
   names: Names;
@@ -138,15 +158,13 @@ function OperationChange({
     case "setChapters":
     case "setLessons":
     case "setSkills":
-    case "setPrerequisites":
+    case "setPrerequisites": {
+      const isOrdered = ORDERED.has(change.op);
+
       return change.fields.map((field) => (
-        <CollectionChange
-          field={field}
-          isOrdered={change.op === "setChapters" || change.op === "setLessons"}
-          key={field.field}
-          names={names}
-        />
+        <CollectionChange field={field} isOrdered={isOrdered} key={field.field} names={names} />
       ));
+    }
     case "linkEdition":
     case "unlinkEdition":
     case "setCategories":
@@ -177,26 +195,17 @@ function OperationChange({
         </p>
       );
     case "retire":
-      return <p className="text-sm">Takes this question out of new practice.</p>;
     case "unretire":
-      return <p className="text-sm">Puts this question back in new practice.</p>;
+      return <p className="text-sm">{PRACTICE_WORDS[change.op]}</p>;
     case "revoice":
       return <p className="text-sm">Records a new clip of “{change.text}”.</p>;
     case "restoreClip":
       return <Restored change={change} />;
+    case "attachPicture":
     case "detachPicture":
       return (
         <>
-          <p className="text-sm">
-            Takes the picture off this screen. Other screens that show it keep it.
-          </p>
-          <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
-        </>
-      );
-    case "attachPicture":
-      return (
-        <>
-          <p className="text-sm">Puts the picture back on this screen.</p>
+          <p className="text-sm">{PICTURE_WORDS[change.op]}</p>
           <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
         </>
       );

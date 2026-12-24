@@ -72,6 +72,13 @@
 /* A list row's mark (`ListRowLeading` in `@zoonk/learn`) beside three lines or more: a title and two descriptions. */
 @custom-variant beside-three-lines (&:has(~ [data-slot=list-row-content] > :nth-child(3), ~ [data-slot=list-row-body] > [data-slot=list-row-content] > :nth-child(3)));
 
+/* Japanese has no spaces to break at, so a title or a button breaks between phrases, never inside a word. */
+@utility text-balance {
+  &:lang(ja) {
+    word-break: auto-phrase;
+  }
+}
+
 /* A list row's first line (`ListRowContent`'s top room and a 14px label's own line): a lead or mark centered in this box is level with that line's capitals. */
 @utility row-first-line {
   align-self: flex-start;

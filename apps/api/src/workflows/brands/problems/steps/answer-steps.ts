@@ -1,15 +1,15 @@
 import {
   claimAnswer,
   ensureAnswerCourse,
-  findCourseTarget,
-  findGoalAnswer,
   finishAnswerCourse,
   planAnswerChapter,
 } from "@zoonk/core/brands/problems/answer-course";
+import { findCourseTarget, findGoalAnswer } from "@zoonk/core/brands/problems/find-answer";
 import {
   countUnreadDocuments,
   pickAnswerPages,
 } from "@zoonk/core/brands/problems/pick-answer-pages";
+import { saveAcademyLessons } from "@zoonk/core/brands/problems/save-academy-lessons";
 import {
   findCultureTarget,
   listPlacedLessons,
@@ -64,6 +64,11 @@ export async function writeAnswerStep(input: Parameters<typeof writeAnswer>[0]) 
 export async function planAnswerChapterStep(input: Parameters<typeof planAnswerChapter>[0]) {
   "use step";
   return planAnswerChapter(input);
+}
+
+export async function saveAcademyLessonsStep(input: Parameters<typeof saveAcademyLessons>[0]) {
+  "use step";
+  return collectCourseContentTags(() => saveAcademyLessons(input));
 }
 
 export async function attachAnswerChapterStep({

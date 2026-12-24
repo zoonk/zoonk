@@ -53,6 +53,7 @@ export type BackgroundTask = Exclude<
       | "settleTestOutPlans"
       | "reviewAlphabetLesson"
       | "rewriteLessons"
+      | "writeAcademy"
       | "writeLesson"
       | "writeSecondTake"
       | "writeSentenceOrders"

@@ -12,6 +12,7 @@ fun EntryProviderScope<NavKey>.brandsEntries(
 ) {
     entry<AppRoute.Brands> { BrandsScreen(app, navigator) }
     entry<AppRoute.Brand> { route -> BrandScreen(route.slug, app, navigator) }
+    entry<AppRoute.BrandCourse> { route -> BrandCourseScreen(route.brandSlug, route.slug, app, navigator) }
     entry<AppRoute.Job> { route -> JobScreen(BrandJob(route.brandSlug, route.slug), app, navigator) }
     entry<AppRoute.Ask> { route -> AskScreen(route.requestId, app, navigator) }
 }

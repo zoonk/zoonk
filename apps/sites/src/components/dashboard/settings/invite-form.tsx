@@ -12,7 +12,9 @@ import { ROLES, useRoleWords } from "./role-words";
 
 const EXAMPLE = "leo@example.com";
 
-/** Whoever is invited joins the list above. Inviting an owner opens zoonk.com for a passkey. */
+const INVITE_AS = { admin: "inviteAdmin", member: "inviteMember", owner: "inviteOwner" } as const;
+
+/** Whoever is invited joins the list above. All but a member's opens zoonk.com for a passkey. */
 export function InviteForm() {
   const t = useExtracted();
   const roles = useRoleWords();
@@ -29,12 +31,7 @@ export function InviteForm() {
         onSubmit={(event) => {
           event.preventDefault();
 
-          run(
-            role === "owner"
-              ? { input: { email }, kind: "inviteOwner" }
-              : { input: { email, role }, kind: "inviteMember" },
-            { onDone: () => setEmail("") },
-          );
+          run({ input: { email }, kind: INVITE_AS[role] }, { onDone: () => setEmail("") });
         }}
       >
         <Input

@@ -1,8 +1,8 @@
 import { AIIdea } from "@/components/home-ai-idea";
 import { HomeExamples } from "@/components/home-examples";
 import {
+  CoursesIdea,
   DocsIdea,
-  DoingIdea,
   HiringIdea,
   PeopleIdea,
   ProblemIdea,
@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t({
       description: "The companies' site in search results: what it is and what a company gets.",
       message:
-        "Type your company’s website and get a page where customers bring a problem and learn to solve it with your products. See it before you pay.",
+        "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay.",
     }),
     href: "/",
     title: {
@@ -69,10 +69,10 @@ export default async function HomePage() {
         <WebsiteBox id={WEBSITE_ID} />
       </CenterHero>
       <div className="scroll-mt-10" id={HOW_ID}>
+        <CoursesIdea />
         <ProblemIdea />
-        <AIIdea />
         <DocsIdea />
-        <DoingIdea />
+        <AIIdea />
         <StuckIdea />
         <PeopleIdea />
         <HiringIdea />

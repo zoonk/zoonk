@@ -10,6 +10,8 @@ public protocol BrandsAPIClient: Sendable {
   /// A page of every brand, or of those `query` finds by their name or a product's.
   func list(language: String, query: String?, cursor: String?) async throws -> BrandListPage
   func profile(slug: String, language: String) async throws -> BrandProfile
+  /// The course at an address on a company's page, in `language` when it's written in it.
+  func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse
   /// The jobs a company takes applications for now.
   func jobs(slug: String) async throws -> [BrandJobSummary]
   func job(slug: String, brandSlug: String, language: String) async throws -> BrandJob

@@ -3,7 +3,7 @@ import { type TakeAttendance } from "@zoonk/core/schools/attendance/take-attenda
 import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { forget, forgetEverything, keep, readKept } from "./kept-store";
+import { forget, keep, readKept } from "./kept-store";
 
 type Marks = TakeAttendance["marks"];
 
@@ -75,7 +75,9 @@ function getName({ classId, day, slot }: RollPlace): string {
 async function putRoll(roll: WaitingRoll): Promise<void> {
   show({ waiting: [...rolls.waiting.filter(({ input }) => !isSameRoll(input, roll.input)), roll] });
 
-  const { error } = await safeAsync(() => keep(getName(roll.input), roll));
+  const { error } = await safeAsync(() =>
+    keep({ isUnsent: true, name: getName(roll.input), value: roll }),
+  );
 
   if (error) {
     logWarning("Attendance is only in this page's memory:", error);
@@ -263,14 +265,4 @@ export async function answerRoll(roll: WaitingRoll, marks: Marks): Promise<strin
 /** The classes that would be lost if this phone forgot everything now. */
 export function listWaitingClasses(): string[] {
   return rolls.waiting.map(({ className }) => className);
-}
-
-/** For signing out: nothing of this person stays, here or on the page. */
-export async function forgetPerson(): Promise<void> {
-  show(NO_ROLLS);
-  const { error } = await safeAsync(forgetEverything);
-
-  if (error) {
-    logWarning("This phone kept what it had, for two days at most:", error);
-  }
 }

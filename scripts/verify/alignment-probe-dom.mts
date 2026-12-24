@@ -7,7 +7,9 @@ import { installPageHelpers } from "./page-helpers.mts";
 /** jsdom has no layout: each element's box comes from its `data-box` (x, y, width, height). */
 function box(element: Element) {
   const [left = 0, top = 0, width = 0, height = 0] = (
-    element instanceof HTMLElement ? (element.dataset.box ?? "") : ""
+    element instanceof HTMLElement || element instanceof SVGElement
+      ? (element.dataset.box ?? "")
+      : ""
   )
     .split(",")
     .map(Number);
@@ -58,6 +60,12 @@ export function setUpProbeDom(
         },
       });
     }
+
+    // jsdom has no SVG geometry either: a glyph draws its box.
+    Object.defineProperties(SVGElement.prototype, {
+      getBBox: { configurable: true, value: () => ({ height: 1, width: 1, x: 0, y: 0 }) },
+      getScreenCTM: { configurable: true, value: () => ({}) },
+    });
 
     Object.defineProperty(HTMLElement.prototype, "innerText", {
       configurable: true,
