@@ -2,7 +2,7 @@ import "server-only";
 import { type WorkAnswer } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type StudyAnswerResult, studyAnswerInputSchema } from "../../sessions/contract";
+import { studyAnswerInputSchema } from "../../sessions/contract";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { shaped } from "../access/shaped";
@@ -18,12 +18,8 @@ const STUDENT = ["student"] as const;
 /** Longer than anyone looks at one question. */
 const LONGEST_ANSWER_MS = 3_600_000;
 
-type ShownPracticeQuestion = ReturnType<typeof showQuestion> & {
-  answered: { isCorrect: boolean } | null;
-};
-
 const practiceSchema = z.object({
-  questions: z.array(shaped<ShownPracticeQuestion>("PracticeQuestion")),
+  questions: z.array(shaped("PracticeQuestion")),
   title: z.string(),
   /** Null before they start. */
   workId: uuidSchema().nullable(),
@@ -123,8 +119,6 @@ export const startPractice = defineSchoolChange({
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
 
-type Feedback = Extract<StudyAnswerResult, { status: "ready" }>["feedback"];
-
 /** Saved once however often it's sent. The verdict is of what was saved, with the right answer and why. */
 export const answerPractice = defineSchoolChange({
   area: "learning",
@@ -138,7 +132,7 @@ export const answerPractice = defineSchoolChange({
   }),
   isOwnWork: true,
   name: "answerPractice",
-  output: z.object({ feedback: shaped<Feedback>("PracticeFeedback").nullable() }),
+  output: z.object({ feedback: shaped("PracticeFeedback").nullable() }),
   run: async ({ db, now, school }, { answer, durationMs, questionId, submissionId, workId }) => {
     const held = await holdWork(db, workId);
     const practice = held && (await readPractice(db, held.assignment.id));

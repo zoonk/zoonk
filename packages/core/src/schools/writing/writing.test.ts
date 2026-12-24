@@ -28,8 +28,13 @@ const TEXT =
   "We put one plant in the light and one in a dark box for two weeks. Both plants got the same water, so the light was the only thing we changed. The plant in the light grew 6 cm. This proves plants eat light.";
 
 const RUBRIC = [
-  { code: null, criterion: "A fair test", description: "Says what changed and what didn’t." },
-  { code: null, criterion: "The why", description: "Explains what the result means." },
+  {
+    code: null,
+    criterion: "A fair test",
+    description: "Says what changed and what didn’t.",
+    steps: null,
+  },
+  { code: null, criterion: "The why", description: "Explains what the result means.", steps: null },
 ];
 
 const NOTE =
@@ -104,13 +109,8 @@ function goodRead([test = "", why = ""]: string[]): StudentWritingSchema {
     canRead: true,
     note: NOTE,
     points: [
-      {
-        id: test,
-        level: 4,
-        quote: "Both plants got the same water",
-        reason: "Same water for both",
-      },
-      { id: why, level: 2, quote: "This proves plants eat light.", reason: "Light isn’t food" },
+      { id: test, quote: "Both plants got the same water", reason: "Same water for both" },
+      { id: why, quote: "This proves plants eat light.", reason: "Light isn’t food" },
     ],
   };
 }
@@ -194,8 +194,8 @@ describe("a text a student hands in", () => {
       firstRead: "ready",
       note: NOTE,
       points: [
-        { id: ids[0], level: 4, reason: "Same water for both" },
-        { id: ids[1], level: 2, span: { end: TEXT.length, start: TEXT.indexOf("This proves") } },
+        { id: ids[0], level: null, reason: "Same water for both" },
+        { id: ids[1], level: null, span: { end: TEXT.length, start: TEXT.indexOf("This proves") } },
       ],
     });
 
@@ -224,7 +224,7 @@ describe("a text a student hands in", () => {
     const work = await inSchool(({ db }) => db.work.findUniqueOrThrow({ where: { id: workId } }));
 
     expect(work?.decision).toMatchObject({ again: true, points });
-    expect(work?.firstRead).toMatchObject({ points: [{ level: 4 }, { level: 2 }] });
+    expect(work?.firstRead).toMatchObject({ points: [{ id: ids[0] }, { id: ids[1] }] });
     expect(JSON.stringify(work?.firstRead)).not.toMatch(/water|light|food/u);
 
     const answered = await seeAsStudent(assignmentId);
@@ -287,6 +287,41 @@ describe("a text a student hands in", () => {
     );
 
     expect(mine.work.find(({ id }) => id === assignmentId)?.repliedAt).not.toBeNull();
+  });
+
+  it("goes out graded on every point, or only written about, and a child gets all of what was written", async () => {
+    const { assignmentId, ids } = await give({
+      grade: "3",
+      rubric: [...RUBRIC, { code: null, criterion: "Spelling", description: "", steps: null }],
+    });
+
+    const { workId } = await send(assignmentId);
+    const written = ids.map((id, index) => ({ id, reason: `Why ${index}`, span: null }));
+
+    const check = (levels: (number | null)[]) =>
+      world.as("mathTeacher", () =>
+        changeSchool(checkWork, {
+          points: written.map((point, index) => ({ ...point, level: levels[index] ?? null })),
+          result: "done",
+          words: "",
+          workId,
+        }),
+      );
+
+    await expect(check([4, null, 2])).resolves.toMatchObject({
+      reason: "pointsMissing",
+      status: "refused",
+    });
+
+    ready(await check([]));
+
+    const seen = await seeAsStudent(assignmentId);
+
+    expect(seen.reply?.points).toMatchObject([
+      { level: null, reason: "Why 0" },
+      { level: null, reason: "Why 1" },
+      { level: null, reason: "Why 2" },
+    ]);
   });
 
   it("says to read it yourself when a passage isn't in the text, or the model can't tell", async () => {

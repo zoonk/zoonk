@@ -12,7 +12,7 @@ import { toJson } from "../work/to-json";
 import { findLatestTry } from "../work/work-decision";
 import { endTry } from "./end-try";
 import { readTest } from "./hold-test";
-import { type ShownTestQuestion, findNextFirst, showOpen, testAnswerSchema } from "./own-questions";
+import { findNextFirst, showOpen, testAnswerSchema } from "./own-questions";
 import { findOwnTestState } from "./own-state";
 import { findOwnTest, toVariant } from "./own-test";
 import {
@@ -127,7 +127,7 @@ const beatSchema = z.object({
   isOver: z.boolean(),
   leftMs: z.number().nullable(),
   /** What the year's first test asks after this answer. Null when that was the last, and for any other. */
-  next: shaped<ShownTestQuestion>("TestQuestion").nullable(),
+  next: shaped("TestQuestion").nullable(),
   now: z.iso.datetime(),
 });
 

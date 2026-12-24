@@ -87,7 +87,15 @@ export function AiToolSwitches({
   const ofTeachers: ToolRow[] = [
     { icon: <FileTextIcon />, label: t("Drafts plans and tests"), tool: "plansAndTests" },
     { icon: <MessageSquareTextIcon />, label: t("Drafts report comments"), tool: "comments" },
-    { icon: <PenLineIcon />, label: t("Reads students’ writing first"), tool: "writing" },
+    {
+      description: t({
+        description: "Under the switch that lets AI read students' writing before their teacher.",
+        message: "Points at passages and suggests what to say. The teacher grades.",
+      }),
+      icon: <PenLineIcon />,
+      label: t("Reads students’ writing first"),
+      tool: "writing",
+    },
     {
       icon: <ChartColumnIcon />,
       label: t({

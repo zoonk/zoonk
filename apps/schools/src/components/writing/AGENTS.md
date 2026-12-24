@@ -1,5 +1,6 @@
 # A text and its points
 
-- Levels are bars and never a number. A child of 10 or less sees words without them.
-- Blue is what works and amber is what's next, and a passage always has its point beside it.
-- What a first read suggests stays the teacher's to change, and nothing of it reaches the student before they send it.
+- Levels are bars and never a number, and only the teacher sets one: each step says in words what it looks like, one tap sets it and the next point opens. A child of 10 or less sees words without them.
+- A text is sent graded on every point, or on none when the teacher only writes. The point left out says so in its own place.
+- Blue is what works, amber is what's next and gray isn't graded yet, and a passage always has its point beside it.
+- A first read suggests passages and words, never a level. They stay the teacher's to change, and nothing of it reaches the student before they send it.

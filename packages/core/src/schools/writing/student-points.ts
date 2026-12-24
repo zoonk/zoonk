@@ -18,7 +18,8 @@ const NO_LEVEL = 0;
 
 /**
  * What a student sees of what their teacher sent, what works first. A child gets two things and no levels:
- * what works best, and the one to work on.
+ * what works best, and the one to work on. When the teacher only wrote, nothing says which those are, so
+ * they get all of it.
  */
 export function toStudentPoints({
   age,
@@ -41,5 +42,10 @@ export function toStudentPoints({
   }
 
   const [best, ...others] = said.filter(({ reason }) => reason !== "");
+
+  if (said.every(({ level }) => level === null)) {
+    return said;
+  }
+
   return [best, others.at(-1)].flatMap((point) => (point ? [{ ...point, level: null }] : []));
 }
