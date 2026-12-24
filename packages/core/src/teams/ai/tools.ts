@@ -48,7 +48,7 @@ async function ask<Input extends z.ZodObject, Output extends z.ZodType>(
 }
 
 export const getWorkplace = defineCapability({
-  command: "workplace",
+  command: "show",
   description:
     "The company this connection works for: what it does, its teams with their ids and how many people, the words it uses and avoids, and how much waits for a person's yes. Start here. Nobody's name is ever here: ask for teams, never for people.",
   effect: "read",
@@ -135,7 +135,7 @@ export const getPoints = defineCapability({
 });
 
 export const getWorkDocuments = defineCapability({
-  command: "work-documents",
+  command: "documents",
   description:
     "The files, sites and folders the company's courses are written from, and which courses each one has. A course reads only the ones a person picked for it.",
   effect: "read",
@@ -205,7 +205,7 @@ export const getResults = defineCapability({
 });
 
 export const getTeamBill = defineCapability({
-  command: "team-bill",
+  command: "bill",
   description:
     "What the company pays this month: its people and the AI it used. An owner changes the plan and the limit in Zoonk; no tool does.",
   effect: "read",

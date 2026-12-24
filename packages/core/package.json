@@ -212,6 +212,7 @@
     "./checkpoints/get-challenge": "./src/checkpoints/get-challenge.ts",
     "./checkpoints/get-checkpoint": "./src/checkpoints/get-checkpoint.ts",
     "./checkpoints/start-challenge": "./src/checkpoints/start-challenge.ts",
+    "./companies/get-company-editor": "./src/companies/get-company-editor.ts",
     "./companies/money/save-exchange-rates": "./src/companies/money/save-exchange-rates.ts",
     "./completed-lessons/contract": "./src/completed-lessons/contract.ts",
     "./completed-lessons/list-current-user-completed-lessons": "./src/completed-lessons/list-current-user-completed-lessons.ts",
