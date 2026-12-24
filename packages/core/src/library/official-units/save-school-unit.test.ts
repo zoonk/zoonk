@@ -43,8 +43,8 @@ function toUnit(): { input: SchoolUnitInput; place: CoursePlace; unit: PlannedUn
         {
           code: "M6.1",
           parts: [
-            { asks: "Compare fractions", inClass: true, lesson: 1 },
-            { asks: "read a fraction as a division", inClass: false, lesson: 2 },
+            { asks: "Compare fractions", example: null, inClass: true, lesson: 1 },
+            { asks: "read a fraction as a division", example: null, inClass: false, lesson: 2 },
           ],
           skills: [compare, divide],
         },
@@ -96,8 +96,8 @@ describe(saveSchoolUnit, () => {
     );
 
     expect(saved.lessons.map(({ curriculum }) => curriculum.parts)).toStrictEqual([
-      [{ asks: "Compare fractions", code: "M6.1" }],
-      [{ asks: "read a fraction as a division", code: "M6.1" }],
+      [{ asks: "Compare fractions", code: "M6.1", example: null }],
+      [{ asks: "read a fraction as a division", code: "M6.1", example: null }],
     ]);
 
     const lessons = await prisma.lesson.findMany({

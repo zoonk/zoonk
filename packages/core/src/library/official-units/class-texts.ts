@@ -18,7 +18,7 @@ function describeFigure(figure: ClassFigure | null): string {
 
 /** What the class sees on the board while a question is read aloud. */
 export function describeSetup({ board, figure }: Pick<CheckQuestion, "board" | "figure">): string {
-  return [board && `On the board: ${board}`, describeFigure(figure)].filter(Boolean).join("\n");
+  return [board && `${HEARD.board}${board}`, describeFigure(figure)].filter(Boolean).join("\n");
 }
 
 /** Every thing the class's figures draw. */
@@ -28,6 +28,21 @@ export function listClassLooks({ check, worksheet }: ClassQuestions): string[] {
   return figures.flatMap((figure) =>
     figure.kind === "grid" ? figure.marks.flatMap(({ look }) => look ?? []) : [],
   );
+}
+
+/** Who says it or where it is, before each text a student reader gets. It's ours, and never the class's. */
+const HEARD = {
+  asked: "The teacher asks: ",
+  board: "On the board: ",
+  read: "The teacher reads aloud: ",
+  said: "The teacher says: ",
+  sheet: "On the worksheet: ",
+} as const;
+
+/** A reader's words as the class would hold them. They copy what stood before a text along with it. */
+export function withoutHeard(text: string): string {
+  const before = Object.values(HEARD).find((words) => text.startsWith(words));
+  return before ? text.slice(before.length) : text;
 }
 
 type StudentPiece = { piece: Piece; text: string };
@@ -41,7 +56,7 @@ export function listStudentPieces({
   questions: ClassQuestions;
 }): StudentPiece[] {
   const said = plan.steps.flatMap(({ board, say }) => {
-    const text = [say && `The teacher says: ${say}`, board && `On the board: ${board}`]
+    const text = [say && `${HEARD.said}${say}`, board && `${HEARD.board}${board}`]
       .filter(Boolean)
       .join("\n");
 
@@ -51,7 +66,7 @@ export function listStudentPieces({
   const asked = questions.check.map((question) => ({
     piece: "check" as const,
     text: [
-      `The teacher reads aloud: ${question.question}`,
+      `${HEARD.read}${question.question}`,
       describeSetup(question),
       ...question.options.map(({ text }, index) => `${LETTERS[index] ?? ""}) ${text}`),
     ]
@@ -62,7 +77,7 @@ export function listStudentPieces({
   const printed = questions.worksheet.exercises.map(({ figure, items, text }) => ({
     piece: "worksheet" as const,
     text: [
-      `On the worksheet: ${text}`,
+      `${HEARD.sheet}${text}`,
       describeFigure(figure),
       ...items.map((item) =>
         [item.text, ...item.options.map((option) => `( ) ${option}`)].join(" "),
@@ -74,7 +89,7 @@ export function listStudentPieces({
 
   return [
     ...said,
-    { piece: "activity" as const, text: `The teacher asks: ${plan.activity.question}` },
+    { piece: "activity" as const, text: `${HEARD.asked}${plan.activity.question}` },
     ...asked,
     ...printed,
   ];

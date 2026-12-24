@@ -138,8 +138,8 @@ export async function getPlan({
 
   const { class: schoolClass } = seen;
   const latest = pickFor({ plans, schoolClass });
-  // Planned before anybody wrote it, it shows what's there now.
-  const shared = mine ?? latest;
+  // Planned before anybody wrote it, it shows what's there now, and once it's taught nothing else becomes it.
+  const shared = mine ?? (seen.state === "taught" ? null : latest);
 
   return {
     data: {
@@ -152,7 +152,11 @@ export async function getPlan({
       otherLanguages: listOtherLanguages({ plans, shared }),
       seen,
       shared,
-      wait: await readWait({ isAsked: true, item: item.data, schoolClass, shared }),
+      // A class that was taught waits for nothing.
+      wait:
+        seen.state === "taught"
+          ? null
+          : await readWait({ isAsked: true, item: item.data, schoolClass, shared }),
     },
     status: "ready",
   };

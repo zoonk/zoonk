@@ -18,7 +18,9 @@ export function toLessonCurriculum({
   unit: SchoolUnit;
 }): LessonCurriculum {
   const parts: CurriculumPart[] = unit.items.flatMap(({ code, parts: asked }) =>
-    asked.filter((part) => part.lesson === lesson + 1).map(({ asks }) => ({ asks, code })),
+    asked
+      .filter((part) => part.lesson === lesson + 1)
+      .map(({ asks, example }) => ({ asks, code, example })),
   );
 
   const codes = new Set(parts.map(({ code }) => code));
@@ -29,7 +31,7 @@ export function toLessonCurriculum({
 export function toTaughtParts({ code, unit }: { code: string; unit: SchoolUnit }): TaughtPart[] {
   const item = unit.items.find((entry) => entry.code === code);
 
-  return (item?.parts ?? []).map(({ asks, inClass, lesson }) => ({ asks, code, inClass, lesson }));
+  return (item?.parts ?? []).map((part) => ({ ...part, code }));
 }
 
 function coversAll({

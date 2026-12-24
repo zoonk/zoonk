@@ -6,6 +6,7 @@ import { reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
 import {
   findAtHomeProblems,
   findClassProblems,
+  findLateParts,
   findLongTexts,
   findQuestionsProblems,
 } from "@zoonk/ai/tasks/schools/school-class-checks";
@@ -14,8 +15,9 @@ import { findKeyMismatch } from "../items/key-mismatch";
 import { findCopiedRuns, listOfficialTexts } from "../sources/copied-words";
 import { type ClassInput, toClassContext } from "./class-context";
 import { type DraftedClass } from "./class-draft";
-import { describeSetup, listClassTexts, listStudentPieces } from "./class-texts";
+import { describeSetup, listClassTexts, listStudentPieces, withoutHeard } from "./class-texts";
 import { type PlanFinding, type TaughtProof } from "./school-unit-contract";
+import { type SwappedClass, swapWords } from "./swap-words";
 
 type Judged = { draft: DraftedClass; input: ClassInput };
 
@@ -52,15 +54,31 @@ export function checkClass({ draft, input }: Judged): PlanFinding[] {
     swap: null,
   }));
 
-  const long = findLongTexts(plan).map((problem) => ({
-    piece: "plan" as const,
-    problem,
-    reviewer: "code" as const,
-    stops: false,
-    swap: null,
-  }));
+  // Worth writing again once, and never a reason to keep a good class from its teacher.
+  const better = [
+    ...findLongTexts(plan).map((problem) => ({ piece: "plan" as const, problem })),
+    ...findLateParts(questions).map((problem) => ({ piece: "worksheet" as const, problem })),
+  ].map((problem) => ({ ...problem, reviewer: "code" as const, stops: false, swap: null }));
 
-  return [...found, ...long];
+  return [...found, ...better];
+}
+
+function countStops(judged: Judged): number {
+  return checkClass(judged).filter(({ stops }) => stops).length;
+}
+
+/** A reader's words go in by the same rules as the writer's: ones that break one leave the class as it was. */
+export function swapCheckedWords({
+  draft,
+  findings,
+  input,
+}: Judged & { findings: readonly PlanFinding[] }): SwappedClass {
+  return swapWords({
+    draft,
+    findings,
+    keeps: ({ after, before }) =>
+      countStops({ draft: after, input }) <= countStops({ draft: before, input }),
+  });
 }
 
 function toSolvable(question: CheckQuestion): SolvableItem {
@@ -116,7 +134,7 @@ function toSwap({
   quote: string;
   replacement: string | null;
 }): PlanFinding["swap"] {
-  return replacement === null ? null : { from: quote, to: replacement };
+  return replacement === null ? null : { from: withoutHeard(quote), to: withoutHeard(replacement) };
 }
 
 type TeacherReading = { findings: PlanFinding[]; proofs: TaughtProof[] };

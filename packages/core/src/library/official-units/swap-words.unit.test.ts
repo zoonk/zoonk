@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DraftedClass } from "./class-draft";
+import { withoutHeard } from "./class-texts";
 import { type PlanFinding } from "./school-unit-contract";
 import { swapWords } from "./swap-words";
 
@@ -18,6 +19,7 @@ describe(swapWords, () => {
     const { draft: swapped, left } = swapWords({
       draft,
       findings: [toFinding({ from: "Everyone is thinking.", to: "Three equal parts." })],
+      keeps: () => true,
     });
 
     expect(left).toStrictEqual([]);
@@ -35,6 +37,25 @@ describe(swapWords, () => {
       toFinding(null),
     ];
 
-    expect(swapWords({ draft, findings })).toStrictEqual({ draft, left: findings });
+    expect(swapWords({ draft, findings, keeps: () => true })).toStrictEqual({
+      draft,
+      left: findings,
+    });
+  });
+
+  it("keeps the old words when the new ones break a rule", () => {
+    const findings = [toFinding({ from: "Everyone is thinking.", to: "Three equal parts." })];
+
+    expect(swapWords({ draft, findings, keeps: () => false })).toStrictEqual({
+      draft,
+      left: findings,
+    });
+  });
+});
+
+describe(withoutHeard, () => {
+  it("takes out who we said was speaking, which a reader copies into its own words", () => {
+    expect(withoutHeard("The teacher asks: How far in 1 second?")).toBe("How far in 1 second?");
+    expect(withoutHeard("How far in 1 second?")).toBe("How far in 1 second?");
   });
 });

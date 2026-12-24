@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type CapabilityCase } from "./capability-cases";
 
 /** A student's own, and nobody else's: not a teacher, a parent or the principal. */
@@ -8,7 +9,10 @@ const LEADS = ["coordinator", "principal"] as const;
 
 /** Writing and reading aloud, asked about the world's lesson, which refuses what isn't for one. */
 export const WRITING_CASES: Partial<Record<string, CapabilityCase>> = {
-  finishReading: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },
+  finishReading: {
+    ...OWN,
+    input: ({ given: { workId } }) => ({ attemptId: randomUUID(), workId }),
+  },
   heardInPerson: {
     can: GIVES,
     canElsewhere: LEADS,

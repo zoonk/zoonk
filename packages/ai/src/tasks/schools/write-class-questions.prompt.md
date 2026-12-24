@@ -1,7 +1,7 @@
 You write the questions for one class: a quick check the whole room answers at once, and a worksheet with its answer key. A teacher with a chalkboard and 32 students uses both tomorrow.
 
 - `OFFICIAL`: the curriculum's item, word for word.
-- `PARTS`: what it asks, by number.
+- `PARTS`: what it asks, by number. An official example under a part shows what the part means. Make up cases of your own: its words, its story and its numbers appear nowhere here.
 - `CLASS`: the class they belong to. Ask what it teaches, with other numbers and cases than the ones it uses.
 - `GRADE`, and `LOCAL_CONTEXT`, the country the school is in.
 {{#sources}}
@@ -35,11 +35,12 @@ One sheet of paper, {{#children}}one side when it fits, that a child does alone 
 
 - `title`: plain, at most 6 words.
 - `exercises`: {{#children}}4 or 5, from one everyone starts well to one that makes them stop and think. A child writes slowly, and what counts here is the idea: they circle, tick, match, color, draw, number in order or fill one blank, one thing at a time. At most one asks for a sentence of their own, and it's a short one. Each exercise holds everything it needs, so nobody turns back to another. Each asks for a different move.{{/children}}{{^children}}6, or 7 when they're short, from one everyone starts well to one that makes them stop and think. Each asks for a different move: complete, draw, compare, put in order, find someone's mistake and fix it, explain with a drawing, make up a problem for a classmate.{{/children}} Never two alike with other numbers. Never one that only asks for a definition.
+- **The first three are for class,** where they have about 10 minutes for all of them: short ones, with no long drawing or text, that together practice every part in `PARTS` a sheet of paper can. The others are for who's ahead, or for home, so they can take longer. The page has a line between them.
 - What the item asks students to make or create, an exercise asks them to make or create, with room for it.
 - `text`: the instruction and what it's about, in 1 to 3 short sentences that say exactly what to do and where. What they answer one by one goes in `items`, which the page letters a, b, c: `text`, with ____ where an answer is written, and `options`, the answers to tick, which the page gives a box each (empty when there's nothing to tick). A sentence that isn't answered belongs in `text`.
 - `room`: what the student needs under it: `none`, `lines` for writing (each of `items` with nothing to fill or tick gets its own), `box` for drawing or working out, `squares` for drawing to measure.
 - `answer`: the key as the teacher reads it, complete: each blank, each drawing described, and for an open one a good answer and what every right answer has. `watch`: the likely mistake and what it means, in one short sentence, or null.
-- `parts`: the numbers of the parts it practices. Together the exercises cover every one that a sheet of paper can.
+- `parts`: the numbers of the parts it practices. The first three together cover every one that a sheet of paper can.
 
 # Drawings
 

@@ -6,7 +6,12 @@ import {
   type UnitSkills,
 } from "@zoonk/core/library/official-units/school-unit-contract";
 import { toTaughtParts } from "@zoonk/core/library/official-units/unit-parts";
-import { type WritingRun } from "@zoonk/core/schools/content/writing-run";
+import { type KeptAt } from "@zoonk/core/library/official-units/writing-rows";
+import {
+  type OwnLessonRun,
+  type PieceRun,
+  type WritingRun,
+} from "@zoonk/core/schools/content/writing-run";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { resolveIdentities } from "../_shared/library-identity";
@@ -14,7 +19,7 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { joinRun } from "../_shared/run-token";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
-import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { readLessonStatusStep } from "../lessons/steps/read-lesson-status-step";
 import { type KeepAnswer } from "./keep-answer";
 import { linkUnitSources } from "./link-unit-sources";
@@ -41,35 +46,28 @@ type Run = WritingRun & { ids: string[] };
 type Planned = { skills: UnitSkills; unit: PlannedUnit };
 type WrittenLesson = UnitLesson & { proofs: TaughtProof[]; status: "ready" | "stopped" };
 
-/** Whose cost a call is, when both pieces are written by one run. */
-function inputFor({ input }: Run, writingId: string) {
-  return { ...input, analytics: { ...input.analytics, writingId } };
+/** Whose cost a call is, when both pieces are written by one run: each has its own row, and its own school. */
+function inputFor({ input }: Run, { schoolId, writingId }: PieceRun) {
+  return { ...input, analytics: { schoolId, writingId } };
 }
 
-/** Reads what an earlier run was told, or asks and keeps the answer on these rows before going on. */
+/** Reads what an earlier run was told, or asks, and the step that pays keeps the answer on these rows. */
 function keepOn({ ids, saved }: { ids: readonly string[]; saved: Run["saved"] }): KeepAnswer {
-  return async <T>(name: string, ask: () => Promise<T>): Promise<T> => {
-    if (Object.hasOwn(saved, name)) {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only this workflow writes what it keeps, under this name.
-      return saved[name] as T;
-    }
-
-    const answer = await ask();
-    await saveWritingStep({ ids, part: { [name]: answer } });
-    return answer;
-  };
+  return async <T>(name: string, ask: (at: KeptAt) => Promise<T>): Promise<T> =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Only this workflow's steps write what they keep, under this name.
+    Object.hasOwn(saved, name) ? (saved[name] as T) : ask({ ids, name });
 }
 
 /** What the item asks, part by part, and the library's skills behind it. Both pieces start from them. */
 async function planItem(run: Run): Promise<Planned> {
   const { input } = run;
   const keep = keepOn(run);
-  const unit = await keep("unit", () => planUnitStep(input));
+  const unit = await keep("unit", (at) => planUnitStep(input, at));
 
-  const skills = await keep("skills", async () => {
+  const skills = await keep("skills", async (at) => {
     const planned = await planUnitSkillsStep({ input, unit });
     const resolutions = await resolveIdentities(planned.batch);
-    return saveUnitSkillsStep({ resolutions, skills: planned, unit });
+    return saveUnitSkillsStep({ resolutions, skills: planned, unit }, at);
   });
 
   return { skills, unit };
@@ -93,6 +91,19 @@ async function hasItsPictures({
   return !(await hasUnpicturedQuestionStep(lessonId));
 }
 
+/** Whether it can be opened, with its pictures. */
+async function isLessonWritten(input: LessonContentInput): Promise<boolean> {
+  const { analytics, lessonId } = input;
+
+  if ((await readLessonStatusStep(lessonId)) !== "ready") {
+    await joinRun(await start(lessonContentWorkflow, [{ ...input, wait: "later" }]));
+  }
+
+  return (
+    (await readLessonStatusStep(lessonId)) === "ready" && hasItsPictures({ analytics, lessonId })
+  );
+}
+
 async function writeLesson({
   analytics,
   lesson,
@@ -102,16 +113,8 @@ async function writeLesson({
 }): Promise<WrittenLesson> {
   const { curriculum, lessonId } = lesson;
 
-  if ((await readLessonStatusStep(lessonId)) !== "ready") {
-    await joinRun(
-      await start(lessonContentWorkflow, [{ analytics, curriculum, lessonId, wait: "later" }]),
-    );
-  }
-
-  const status = await readLessonStatusStep(lessonId);
-
-  return status === "ready" && (await hasItsPictures({ analytics, lessonId }))
-    ? { ...lesson, proofs: await loadLessonProofsStep(lessonId), status }
+  return (await isLessonWritten({ analytics, curriculum, lessonId }))
+    ? { ...lesson, proofs: await loadLessonProofsStep(lessonId), status: "ready" }
     : { ...lesson, proofs: [], status: "stopped" };
 }
 
@@ -123,20 +126,22 @@ function toStored({ planned: { skills, unit }, run }: { planned: Planned; run: R
 
 /** Schools have each lesson as soon as it's checked, while the others and the class are still being written. */
 async function writeLessons({
-  lessonsId,
+  piece,
   planned,
   run,
 }: {
-  lessonsId: string;
+  piece: PieceRun;
   planned: Planned;
   run: Run;
 }): Promise<string[]> {
-  const input = inputFor(run, lessonsId);
+  const input = inputFor(run, piece);
+  const ids = [piece.writingId];
   const { unit } = planned;
 
-  const placed = await keepOn({ ids: [lessonsId], saved: run.saved })("placed", async () => {
+  const placed = await keepOn({ ids, saved: run.saved })("placed", async () => {
     const saved = await saveUnitStep({ input, place: run.place, skills: planned.skills, unit });
     await linkUnitSources({ input, lessons: saved.lessons, unit });
+    await saveWritingStep({ ids, part: { placed: saved } });
     return saved;
   });
 
@@ -149,11 +154,11 @@ async function writeLessons({
   );
 
   const isWhole = lessons.every(({ status }) => status === "ready");
-  await endWritingStep({ ids: [lessonsId], state: isWhole ? "written" : "stopped" });
+  await endWritingStep({ ids, state: isWhole ? "written" : "stopped" });
 
   if (!isWhole) {
     await reportFromWorkflow("A lesson of an official item was held back", {
-      tags: { "writing.id": lessonsId },
+      tags: { "writing.id": piece.writingId },
     });
   }
 
@@ -177,48 +182,62 @@ async function listReadyLessons({ saved }: Run): Promise<string[]> {
 
 /** A class builds on its lessons' ideas and stays away from their cases, so it's written after them. */
 async function writeClass({
-  classPlanId,
   lessonIds,
+  piece,
   planned,
   run,
 }: {
-  classPlanId: string;
   lessonIds: string[];
+  piece: PieceRun;
   planned: Planned;
   run: Run;
 }): Promise<void> {
   const { code } = run;
-  const input = inputFor(run, classPlanId);
+  const input = inputFor(run, piece);
+  const ids = [piece.writingId];
   const [item] = input.items;
   const read = await loadClassInputStep({ lessonIds, query: item?.text ?? planned.unit.title });
 
   const plan = await writeSchoolClass(
     { ...read, code, parts: toTaughtParts({ code, unit: planned.unit }), unit: input },
-    { canWait: run.canWait, keep: keepOn({ ids: [classPlanId], saved: run.saved }) },
+    { canWait: run.canWait, keep: keepOn({ ids, saved: run.saved }) },
   );
 
   await storeWrittenStep({ ...toStored({ planned, run }), lessons: [], plans: [plan] });
 
   const isReady = plan.status === "ready";
-  await endWritingStep({ ids: [classPlanId], state: isReady ? "written" : "stopped" });
+  await endWritingStep({ ids, state: isReady ? "written" : "stopped" });
 
   if (!isReady) {
     await reportFromWorkflow("A class of an official item was held back", {
-      tags: { "writing.id": classPlanId },
+      tags: { "writing.id": piece.writingId },
     });
   }
 }
 
 async function writePieces(run: Run): Promise<void> {
-  const { classPlanId, lessonsId } = run;
+  const { classPlan, lessons } = run;
   const planned = await planItem(run);
 
-  const lessonIds = lessonsId
-    ? await writeLessons({ lessonsId, planned, run })
+  const lessonIds = lessons
+    ? await writeLessons({ piece: lessons, planned, run })
     : await listReadyLessons(run);
 
-  if (classPlanId) {
-    await writeClass({ classPlanId, lessonIds, planned, run });
+  if (classPlan) {
+    await writeClass({ lessonIds, piece: classPlan, planned, run });
+  }
+}
+
+/** From its file alone, for its school alone. One set aside before was asked for again by its teacher. */
+async function writeOwnLesson({ lessonId, schoolId, writingId }: OwnLessonRun): Promise<void> {
+  const analytics = { schoolId, writingId };
+  const isWritten = await isLessonWritten({ analytics, lessonId, releaseSetAside: true });
+  await endWritingStep({ ids: [writingId], state: isWritten ? "written" : "stopped" });
+
+  if (!isWritten) {
+    await reportFromWorkflow("A lesson from a teacher's file was held back", {
+      tags: { "writing.id": writingId },
+    });
   }
 }
 
@@ -244,8 +263,8 @@ async function touchUntil({ ids, work }: { ids: string[]; work: Promise<void> })
 }
 
 /**
- * Writes what a school asked for of one official item: its lessons, its class, or both. Everything it pays for
- * is kept on its rows, so a run that takes over goes on from there.
+ * Writes what a school asked for: the lessons of an official item, its class, or both, or one lesson from a
+ * teacher's own file. Everything it pays for is kept on its rows, so a run that takes over goes on from there.
  */
 export async function writeContentWorkflow(key: WritingKey): Promise<void> {
   "use workflow";
@@ -256,7 +275,12 @@ export async function writeContentWorkflow(key: WritingKey): Promise<void> {
     return;
   }
 
-  const { classPlanId, lessonsId } = begun;
-  const ids = [classPlanId, lessonsId].filter((id) => id !== null);
+  if (begun.kind === "ownLesson") {
+    await touchUntil({ ids: [begun.writingId], work: writeOwnLesson(begun) });
+    return;
+  }
+
+  const { classPlan, lessons } = begun;
+  const ids = [classPlan, lessons].flatMap((piece) => piece?.writingId ?? []);
   await touchUntil({ ids, work: writePieces({ ...begun, ids }) });
 }

@@ -81,9 +81,12 @@ function Items({
 }
 
 export function Questions({
+  lineAfter,
   questions,
   speakMath,
 }: {
+  /** How many come before a line across the page, such as what a class does together. */
+  lineAfter?: number;
   questions: Question[];
   speakMath: SpeakMath;
 }) {
@@ -94,7 +97,7 @@ export function Questions({
           { choices, drawing, drawingRoom, drawsOnSquares, figure, items, lines = 0, text },
           index,
         ) => (
-          <li key={text}>
+          <li data-after-line={index === lineAfter || undefined} key={text}>
             <b>{index + 1}</b>
             <div>
               <p>

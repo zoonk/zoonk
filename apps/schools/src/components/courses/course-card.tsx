@@ -77,30 +77,27 @@ export function CourseCard({
   const isWritten = courseId !== null;
 
   function give(to: ClassHas | null) {
-    const ids = to ? { classId: to.classId } : null;
+    const classId = to?.classId;
 
-    const takeBack = () =>
-      change(() =>
-        ids
-          ? takeFromClassAction({ ...course, ...ids })
-          : takeFromGradeAction({ ...course, schoolId }),
+    const takeBack = (giftId: string) =>
+      change<object>(() =>
+        classId
+          ? takeFromClassAction({ classId, giftId })
+          : takeFromGradeAction({ giftId, schoolId }),
       );
 
-    change(
-      async () => {
-        const { status } = await (ids
-          ? giveToClassAction({ ...course, ...ids })
-          : giveToGradeAction({ ...course, schoolId }));
-
-        return { data: {}, status };
-      },
+    change<{ giftId: string }>(
+      () =>
+        classId
+          ? giveToClassAction({ ...course, classId })
+          : giveToGradeAction({ ...course, schoolId }),
       {
-        onDone: () =>
+        onDone: ({ giftId }) =>
           showSuccessToast(
             isWritten
               ? t("{course} added", { course: title })
               : t("{course} added. We’re writing its first lessons.", { course: title }),
-            { label: t("Undo"), onClick: takeBack },
+            { label: t("Undo"), onClick: () => takeBack(giftId) },
           ),
       },
     );

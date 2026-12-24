@@ -7,6 +7,8 @@ import { type SchoolTaskOptions, runSchoolTask } from "./run-school-task";
  * On 4 texts, two of them with planted adult words or a cruel answer (23 Dec 2026, 1 run each),
  * Flash, Luna and Haiku 5.5 all stopped where they should and nowhere else, at $3.28, $0.49 and
  * $0.90 per 1k: too easy to choose by. Flash stays for whole lessons, the only one tried on them.
+ * Less thinking isn't cheaper for what it's for (24 Dec 2026, two classes): `low` doesn't think at all and
+ * missed a question nobody could do with what the class had taught, and `medium` found it once in two runs.
  */
 const CHAIN = ["google/gemini-3.8-flash", "openai/gpt-6.1-sol"] as const;
 

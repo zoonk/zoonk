@@ -3,6 +3,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { oweNextUnit } from "../content/owe-content";
+import { findPinnedPlan } from "../teaching/pin-plan";
 import { toDate } from "./day-date";
 
 const MAX_WORDS = 1000;
@@ -37,14 +38,21 @@ export const sayHowItWent = defineSchoolChange({
 
     // What was planned becomes what the diary says was taught, for each grade of the class.
     const planned = await db.classSession.findMany({
-      select: { id: true, itemIds: true },
       where: { classSubjectId, day: date, itemIds: { isEmpty: false }, slot },
     });
 
-    for (const { id: plannedId, itemIds } of planned) {
-      const taughtItemIds = state === "taught" && isFinished ? itemIds : [];
+    for (const one of planned) {
+      const taughtItemIds = state === "taught" && isFinished ? one.itemIds : [];
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await db.classSession.update({ data: { state, taughtItemIds }, where: { id: plannedId } });
+      const planId = state === "taught" ? await findPinnedPlan({ db, session: one }) : one.planId;
+
+      const seenPlanId = one.seenPlanId ?? planId;
+
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await db.classSession.update({
+        data: { planId, seenPlanId, state, taughtItemIds },
+        where: { id: one.id },
+      });
     }
 
     await oweNextUnit(db, { classSubjectId, now });

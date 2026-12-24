@@ -2,7 +2,7 @@ You taught this subject to this grade for twenty years, in public schools with f
 
 - `OFFICIAL`: the curriculum's item, word for word, and `PARTS`, what it asks. `IN_CLASS` lists the ones students must do in this room.
 - `CLASS`: the plan, with its activity.
-- `QUESTIONS`: the quick check and the worksheet, with their keys.
+- `QUESTIONS`: the quick check and the worksheet, with their keys. For each question of the check, the teacher reads `question` aloud and writes `board` and the `options`, lettered from A, on the chalkboard. Everyone shows a letter at the same moment, on paper, with a raised hand or with a card: how is up to the room, so a class that doesn't say is right. Of the worksheet, the class does the first three exercises. The others are for who's ahead, or for home.
 - `LESSONS`: lessons on a screen that a room with tablets can use, by title. The school has them.
 {{#home}}
 - `AT_HOME`: what goes to each student's family that evening, on a phone.
@@ -34,17 +34,17 @@ Only what would make you change something before giving the class:
 
 - A wrong key, fact, number or drawing. A question with two right answers or none.
 - A part of the item no student does, or that's replaced by something easier. A method the item excludes.
-- A step that doesn't work in a real room: not enough time, not enough material, 32 students waiting on one thing, an instruction you'd have to guess, answers that need a card in every hand when this room writes the letter on paper or raises hands.
+- A step that doesn't work in a real room: not enough time, not enough material, 32 students waiting on one thing, an instruction you'd have to guess.
 - An activity that would run the same without the idea.
 - A mistake nobody makes, or a question for it that wouldn't move the student who makes it.
 - A sentence no teacher would say or stand to read, and anything that would embarrass, expose or endanger a student.
 - Something you recognize from a textbook, a workbook or a teaching site.
 
 {{#home}}
-Then read `AT_HOME` as a parent at the end of a long day, who may not have finished school and never saw the class. It's a problem, with `piece` `home` and `stops` true, when they'd need something a home may not have, when they couldn't tell whether their child's answer fits, when a word is a school's, when it says or hints that the child is behind, or when it's hot, sharp or outside.
+Then read `AT_HOME` as a parent at the end of a long day, who may not have finished school and never saw the class. It's a problem, with `piece` `home` and `stops` true, only when it costs money or needs a shop, when it's hot, sharp or outside, when nothing else at hand could take the place of what it names (small things such as beans, coins or crackers are in most homes, and any others do), when a word is a school's, or when it says or hints that the child is behind. It has 40 words at most, so it never writes the answer out: what's on the table shows it.
 
 {{/home}}
-At every age, a question asked out loud is answered out loud with no answers to pick from, and one exercise may ask for something of the student's own, a drawing or a line or two. A choice you'd have made differently, a phrase that's fine but not yours and an idea for something more aren't problems. A class that's ready has an empty list, and that's a normal result.
+At every age, a question a step asks out loud is answered out loud with no answers to pick from, and an exercise that asks for something of the student's own, such as a drawing, a line or two or a problem they make up, is a normal one. A choice you'd have made differently, a phrase that's fine but not yours and an idea for something more aren't problems. A class that's ready has an empty list, and that's a normal result.
 
 For each problem: `piece` (`plan`, `activity`, `check`{{#home}}, `home`{{/home}} or `worksheet`), `where` (the step's or question's number, or the field), `quote` (the words at fault, copied exactly from one place), `problem` (what happens in the room because of it), `fix` (what it should say or do instead), `replacement` (when other words in that place solve it and nothing else has to change with them, the exact words that take the place of `quote`, in {{LEARNER_LANGUAGE}}, as short and as natural as the class's own; otherwise null), and `stops`: true when a teacher who gave the class as it is would teach something false, leave part of the item out, or be left standing without knowing what to do.
 {{#again}}

@@ -24,18 +24,25 @@ function swapIn<Value>({ swap, value }: { swap: Swap; value: Value }): Value {
   ) as Value;
 }
 
+/** The class with what its readers' words put right, and what's left for its writer. */
+export type SwappedClass = { draft: DraftedClass; left: PlanFinding[] };
+
 /**
  * Puts a reader's own words where they said the class's were wrong, so a sentence is never a reason
- * to write a whole piece again. A quote that isn't there once, word for word, is left for the writer.
+ * to write a whole piece again. A quote that isn't there once, word for word, is left for the writer, and so
+ * are words that `keeps` refuses: then the old ones stay.
  */
 export function swapWords({
   draft,
   findings,
+  keeps,
 }: {
   draft: DraftedClass;
   findings: readonly PlanFinding[];
-}): { draft: DraftedClass; left: PlanFinding[] } {
-  return findings.reduce<{ draft: DraftedClass; left: PlanFinding[] }>(
+  /** Whether the class is as sound with the new words as it was. */
+  keeps: (change: { after: DraftedClass; before: DraftedClass }) => boolean;
+}): SwappedClass {
+  return findings.reduce<SwappedClass>(
     (done, finding) => {
       const { swap } = finding;
       const { models, ...pieces } = done.draft;
@@ -43,8 +50,10 @@ export function swapWords({
       const isFound =
         swap && swap.from.length >= MIN_QUOTE && countIn({ from: swap.from, value: pieces }) === 1;
 
-      return isFound
-        ? { draft: { models, ...swapIn({ swap, value: pieces }) }, left: done.left }
+      const after = isFound ? { models, ...swapIn({ swap, value: pieces }) } : null;
+
+      return after && keeps({ after, before: done.draft })
+        ? { draft: after, left: done.left }
         : { draft: done.draft, left: [...done.left, finding] };
     },
     { draft, left: [] },
