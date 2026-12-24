@@ -1406,7 +1406,7 @@ msgstr "Anwesenheit erfassen: Angetippt wird nur, wer fehlt."
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "gYKbHs"
 msgid "Point at the pile. <em>See what to teach again.</em>"
-msgstr "Handy auf den Stapel richten. <em>Sehen, was noch nicht sitzt.</em>"
+msgstr "Handy auf den Stapel. <em>Sehen, was nicht sitzt.</em>"
 
 #. Under “Point at the pile. See what to teach again.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -1464,7 +1464,7 @@ msgstr "Eine Stunde, Minute für Minute geplant und fertig zum Drucken."
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "A8JYwI"
 msgid "Your plan is ready. <em>So is the worksheet.</em>"
-msgstr "Ihre Stunde ist geplant. <em>Das Arbeitsblatt ist fertig.</em>"
+msgstr "Stunde geplant. <em>Arbeitsblatt fertig.</em>"
 
 #. The schools' site in search results: what it is and what a school gets.
 #: src/app/[lang]/(site)/page.tsx
@@ -1936,7 +1936,7 @@ msgstr "Für die Anwesenheit und für Fragen und Tests auf Papier braucht es nur
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "zPsZow"
 msgid "Send your lists. <em>We’ll do the rest.</em>"
-msgstr "Schicken Sie Ihre Listen. <em>Wir machen den Rest.</em>"
+msgstr "Listen schicken. <em>Wir machen den Rest.</em>"
 
 #. Under “Send your lists. We’ll do the rest.”
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -6515,7 +6515,7 @@ msgstr "Nicht mehr da"
 #: src/components/marks/my-marks.tsx
 msgctxt "BosXKt"
 msgid "See why"
-msgstr "Warum? Ansehen"
+msgstr "Erklärung ansehen"
 
 #. A student's page of marks before their teacher shared any.
 #: src/components/marks/my-marks.tsx
