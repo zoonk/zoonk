@@ -411,60 +411,62 @@ private fun ColumnScope.Entry(
 
     val shown = followedChips(store.sources, composer.chips, vm.gone)
     val hasMaterial = composer.chips.isNotEmpty()
-    GoalBox(
-        state = vm.words,
-        onSubmit = { typed -> if (!canAttach && hasMaterial) actions.createAccount() else vm.submit(typed, language) },
-        canSubmitEmpty = hasMaterial,
-        submitLabel = stringResource(R.string.onboarding_continue),
-        hiddenLabel = if (hasMaterial) stringResource(R.string.goal_box_label) else null,
-        buttonBeside = false,
-        isSubmitting = vm.heldGoal != null || vm.isRegistering,
-        focusRequester = words,
-        pinSubmit = { button -> OnboardingActions { TaskActions(content = button) } },
-        leading =
-            if (showsPaperclip) {
-                {
-                    AttachButton(
-                        onFile = { file, preview ->
-                            vm.addFile(file, language, preview)
-                            returnToBox = true
-                        },
-                        modifier = Modifier.focusMoveTarget(paperclip),
-                        enabled = !composer.isFull,
-                        onSignUp = vm::askSignUp.takeUnless { canAttach },
-                        openAtStart = vm.opensAttach,
-                    )
-                }
-            } else {
-                null
-            },
-        attachments =
-            if (shown.isNotEmpty()) {
-                {
-                    Box {
-                        MaterialChips(
-                            shown,
-                            onRemove = remove,
-                            onOpen = { openText = it },
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        GoalBox(
+            state = vm.words,
+            onSubmit = { typed -> if (!canAttach && hasMaterial) actions.createAccount() else vm.submit(typed, language) },
+            canSubmitEmpty = hasMaterial,
+            submitLabel = stringResource(R.string.onboarding_continue),
+            hiddenLabel = if (hasMaterial) stringResource(R.string.goal_box_label) else null,
+            buttonBeside = false,
+            isSubmitting = vm.heldGoal != null || vm.isRegistering,
+            focusRequester = words,
+            pinSubmit = { button -> OnboardingActions { TaskActions(content = button) } },
+            leading =
+                if (showsPaperclip) {
+                    {
+                        AttachButton(
+                            onFile = { file, preview ->
+                                vm.addFile(file, language, preview)
+                                returnToBox = true
+                            },
+                            modifier = Modifier.focusMoveTarget(paperclip),
+                            enabled = !composer.isFull,
+                            onSignUp = vm::askSignUp.takeUnless { canAttach },
+                            openAtStart = vm.opensAttach,
                         )
-                        ComposerAnnouncements(composer)
                     }
-                }
-            } else {
-                null
-            },
-        onPasteMaterial = { vm.paste(it, canAttach, canUpload, language) },
-        onReceiveFiles = { uris -> vm.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canAttach, canUpload, language) },
-    )
+                } else {
+                    null
+                },
+            attachments =
+                if (shown.isNotEmpty()) {
+                    {
+                        Box {
+                            MaterialChips(
+                                shown,
+                                onRemove = remove,
+                                onOpen = { openText = it },
+                            )
+                            ComposerAnnouncements(composer)
+                        }
+                    }
+                } else {
+                    null
+                },
+            onPasteMaterial = { vm.paste(it, canAttach, canUpload, language) },
+            onReceiveFiles = { uris -> vm.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canAttach, canUpload, language) },
+        )
 
-    vm.heldGoal?.let { held ->
-        // Sent once the material on its way is added, so the goal carries it.
-        if (!composer.isAdding) LaunchedEffect(held) { vm.sendHeld(language) }
+        vm.heldGoal?.let { held ->
+            // Sent once the material on its way is added, so the goal carries it.
+            if (!composer.isAdding) LaunchedEffect(held) { vm.sendHeld(language) }
+        }
+
+        ComposerNotes(composer, uploads, canAttach, vm.signUpAsked, actions.createAccount, actions.subscribe)
+        UnreadableNote(shown)
+        coveredBy?.let { PaidByNote(it) }
     }
-
-    ComposerNotes(composer, uploads, canAttach, vm.signUpAsked, actions.createAccount, actions.subscribe)
-    UnreadableNote(shown)
-    coveredBy?.let { PaidByNote(it) }
     MaterialSyncNotice(vm)
 
     GoalErrorAlert(vm.replacementError ?: vm.entryError, actions.createAccount, actions.openPlan, actions.subscribe)
