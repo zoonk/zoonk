@@ -20,17 +20,11 @@ export function Paper({
         FRAME_GUTTER_CLASS,
       )}
     >
-      {back && (
+      <main className="mx-auto w-full max-w-5xl flex-1 pb-10 print:max-w-none print:pb-0">
+        {/* Inside the paper's own width, so the way back starts where its title does. */}
         <div className="contents print:hidden">
-          <PageTopBar back={<PlaceBack {...back} />} />
+          {back ? <PageTopBar back={<PlaceBack {...back} />} /> : <div className="h-10" />}
         </div>
-      )}
-      <main
-        className={cn(
-          "mx-auto w-full max-w-5xl flex-1 pb-10 print:max-w-none print:py-0",
-          !back && "pt-10",
-        )}
-      >
         {children}
       </main>
       {bar}
