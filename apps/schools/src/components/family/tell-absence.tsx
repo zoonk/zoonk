@@ -92,7 +92,9 @@ export function TellAbsence({
           </Choices>
           <div className="grid grid-cols-2 gap-3">
             <Field>
-              <FieldLabel htmlFor={from}>{t("First day")}</FieldLabel>
+              <FieldLabel htmlFor={from}>
+                {t({ description: "The day a child's absence starts.", message: "From" })}
+              </FieldLabel>
               <Input
                 id={from}
                 min={today}
@@ -107,7 +109,9 @@ export function TellAbsence({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor={to}>{t("Last day")}</FieldLabel>
+              <FieldLabel htmlFor={to}>
+                {t({ description: "The day a child's absence ends.", message: "Until" })}
+              </FieldLabel>
               <Input
                 id={to}
                 max={startsOn && last}
