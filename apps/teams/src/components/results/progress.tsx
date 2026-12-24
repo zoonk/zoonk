@@ -134,14 +134,14 @@ export function HardSubjects({
       <ListGroup as="ol">
         {hard.map((subject, index) => (
           <li key={subject}>
-            <ListRow>
+            <ListRow className="items-center">
               <ListRowLeading className="text-muted-foreground font-mono text-xs">
                 {index + 1}
               </ListRowLeading>
               <ListRowContent>
                 <ListRowTitle>{subject}</ListRowTitle>
               </ListRowContent>
-              {index === 0 && action}
+              {index === 0 && action && <div className="py-1">{action}</div>}
             </ListRow>
           </li>
         ))}
