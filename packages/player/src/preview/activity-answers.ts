@@ -146,7 +146,10 @@ function missedScene(answer: Extract<ActivityAnswer, { kind: "scene" }>): Activi
 }
 
 function missedInteraction(
-  answer: Exclude<ActivityAnswer, { kind: "played" | "scene" | "sketch" | "sketchPhoto" }>,
+  answer: Exclude<
+    ActivityAnswer,
+    { kind: "played" | "scene" | "sketch" | "sketchPhoto" | "turns" }
+  >,
 ): ActivityAnswer | null {
   switch (answer.kind) {
     case "timeline":
@@ -264,7 +267,11 @@ export function missedActivity(content: ActivityStepContent): ActivityAnswer | n
     return missedScene(right);
   }
 
-  return right && right.kind !== "played" && right.kind !== "sketch" && right.kind !== "sketchPhoto"
+  return right &&
+    right.kind !== "played" &&
+    right.kind !== "sketch" &&
+    right.kind !== "sketchPhoto" &&
+    right.kind !== "turns"
     ? missedInteraction(right)
     : null;
 }

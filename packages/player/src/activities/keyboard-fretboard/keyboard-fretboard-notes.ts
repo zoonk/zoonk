@@ -1,14 +1,12 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { type ActivityExpected } from "@zoonk/core/library/activities/activity-expected-answer";
 import {
-  type ChordQuality,
+  type NoteTarget,
   chordPitchClasses,
   isKeyboardMelody,
   noteToMidi,
   notesPitchClasses,
-  pitchClassName,
   sortedUnique,
-  spellChord,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { type NoteMarkKind } from "../_components/note-mark";
 import { expectedInteraction } from "../_utils/activity-expected";
@@ -26,10 +24,6 @@ const OCTAVE = 12;
 
 export const KEYBOARD_FROM = 60;
 export const KEYBOARD_TO = 71;
-
-export type NoteTarget =
-  | { kind: "chord"; quality: ChordQuality; root: string }
-  | { kind: "notes"; notes: string[] };
 
 export function targetPitches(target?: NoteTarget): number[] {
   if (!target) {
@@ -56,30 +50,6 @@ export function changesOneHalfStep(start: readonly number[], target: readonly nu
 
   const distance = Math.abs(from - to);
   return distance === 1 || distance === OCTAVE - 1;
-}
-
-export function targetSpelling(target: NoteTarget | undefined): string[] {
-  if (!target) {
-    return [];
-  }
-
-  return target.kind === "chord"
-    ? spellChord(target.root, target.quality)
-    : target.notes.map((note) => note.replace(/\d$/u, ""));
-}
-
-export function pitchSpelling(targets: readonly (NoteTarget | undefined)[]) {
-  const spelled = new Map(
-    targets
-      .toReversed()
-      .flatMap((target) => targetSpelling(target))
-      .flatMap((name) => {
-        const pitch = notesPitchClasses([name])?.[0];
-        return pitch === undefined ? [] : [[pitch, name] as const];
-      }),
-  );
-
-  return (pitch: number): string => spelled.get(pitch % OCTAVE) ?? pitchClassName(pitch);
 }
 
 export function samePitches(a: readonly number[], b: readonly number[]): boolean {

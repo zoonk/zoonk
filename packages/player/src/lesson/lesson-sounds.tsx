@@ -1,5 +1,6 @@
 "use client";
 
+import { playedTurns } from "@zoonk/core/lesson-player/lesson-run";
 import { playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
 import { useEffect, useRef } from "react";
 import { isSolution } from "./_utils/lesson-steps";
@@ -12,10 +13,10 @@ export function LessonSounds() {
   const missedTry = state.missedTry !== null;
   const stepId = screen.step?.id;
   const answer = stepId ? state.answers[stepId] : undefined;
-  const revealed = isSolution(answer);
+  const isSilent = isSolution(answer) || playedTurns(answer) !== null;
 
   const isCorrect =
-    stepId && !revealed && !(screen.practice && !state.results[stepId]?.checked)
+    stepId && !isSilent && !(screen.practice && !state.results[stepId]?.checked)
       ? state.results[stepId]?.isCorrect
       : undefined;
 

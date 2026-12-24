@@ -375,7 +375,9 @@ msgctxt "zG-cZG"
 msgid "Run again"
 msgstr "Executar de novo"
 
+#. Button in a lesson's practice: runs the program on the screen.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+#: src/guide/guide-screen.tsx
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "Executar"
@@ -2530,6 +2532,7 @@ msgstr "Microfone desligado"
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
+#: src/guide/guide-screen.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
@@ -3045,7 +3048,9 @@ msgctxt "4O8gKs"
 msgid "Two sources to compare: {first} and {second}."
 msgstr "Duas fontes para comparar: {first} e {second}."
 
+#. Chip over the first screen of a lesson's practice.
 #: src/activities/speak/speak-activity.tsx
+#: src/guide/guide-screen.tsx
 #: src/lesson/steps/activity-step-view.tsx
 msgctxt "m3JTpF"
 msgid "In practice"
@@ -3520,6 +3525,27 @@ msgctxt "e7WNdK"
 msgid "Word bank"
 msgstr "Banco de palavras"
 
+#. Button beside a short field in a lesson's practice: sends what was typed.
+#: src/guide/guide-answer.tsx
+#: src/questions/lesson-question-composer.tsx
+msgctxt "9WRlF4"
+msgid "Send"
+msgstr "Enviar"
+
+#. Button that appears when the learner is stuck in a lesson's practice: the app does this step for them.
+#: src/guide/guide-screen.tsx
+msgctxt "3eR8iC"
+msgid "Show me"
+msgstr ""
+
+#. Button in a lesson's practice: plays the sound the screen is about.
+#: src/guide/guide-screen.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "Ouvir"
+
 #: src/lesson/_components/lesson-citation.tsx
 msgctxt "ZpW6Fg"
 msgid "From your material: {source}"
@@ -3769,12 +3795,6 @@ msgstr "{met} de {total, plural, =0 {# pontos principais} one {# ponto principal
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "Como falar {word}"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "Ouvir"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "BvZ66J"
@@ -4329,11 +4349,6 @@ msgstr "A gente não conseguiu enviar sua última pergunta. Tente de novo."
 msgctxt "zMPwOt"
 msgid "Retry last question"
 msgstr "Tentar a última pergunta de novo"
-
-#: src/questions/lesson-question-composer.tsx
-msgctxt "9WRlF4"
-msgid "Send"
-msgstr "Enviar"
 
 #: src/questions/lesson-question-composer.tsx
 msgctxt "iPfRms"

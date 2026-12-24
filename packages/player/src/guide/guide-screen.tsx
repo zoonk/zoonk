@@ -1,0 +1,285 @@
+"use client";
+
+import { type GuideTurn } from "@zoonk/core/library/activities/guide/guide-contract";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { QuestionTitle } from "@zoonk/learn/_components/question-title";
+import { TaskActionBar, TaskActionLabel } from "@zoonk/learn/_components/task-layout";
+import {
+  VerdictBar,
+  VerdictBarHeader,
+  VerdictBarReason,
+  VerdictBarVerdict,
+} from "@zoonk/learn/_components/verdict-bar";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
+import { PlayIcon, Volume2Icon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId } from "react";
+import { InteractiveStepLayout } from "../components/step-layouts";
+import { LessonStepPicture } from "../lesson/_components/lesson-pictures";
+import { LessonBody } from "../lesson/_components/lesson-step-text";
+import { LESSON_PRIMARY_ID, focusLessonAfterTurn } from "../lesson/_utils/lesson-focus";
+import { LessonStepActions } from "../lesson/lesson-step-actions";
+import { NO_TAPS, type Tappable } from "./blocks/guide-block";
+import { type FreeWork, type ToolControl } from "./blocks/tool-block";
+import { GuideAnswer } from "./guide-answer";
+import { GuideScene } from "./guide-scene";
+import { type GuidedStep } from "./guide-work";
+import { KeyboardSound } from "./keyboard-sound";
+import { type GuidePlay } from "./use-guide";
+import { useIdleHelp } from "./use-idle-help";
+import { useRestingValue } from "./use-resting-value";
+
+/** Answered in the bar on a phone, and right under the drawing where the screen is wide. */
+const ASKS_IN_BAR = new Set<GuideTurn["move"]["kind"]>(["build", "pick", "type"]);
+
+/** Nothing to be right about. */
+const UNJUDGED = new Set<GuideTurn["move"]["kind"]>(["look", "tool"]);
+
+function useTaps(play: GuidePlay, isNudged: boolean): Tappable {
+  const { isPast, presses, progress, turn } = play;
+  const { move } = turn;
+
+  if (move.kind !== "tap") {
+    return NO_TAPS;
+  }
+
+  const isLive = !progress.isDone && !isPast;
+  const places = new Set(move.places.map(({ id }) => id));
+
+  return {
+    canTap: (id) => isLive && places.has(id) && !progress.placed.includes(id),
+    found: progress.placed,
+    isLive,
+    isNudged,
+    onTap: (id) => play.press(id),
+    presses: presses.length,
+    wrong: progress.missed ? (presses.at(-1) ?? null) : null,
+  };
+}
+
+function useControl(play: GuidePlay): ToolControl | null {
+  const { isPast, presses, progress, turn, typing } = play;
+  const { move } = turn;
+
+  useRestingValue(play);
+
+  if (move.kind !== "set") {
+    return null;
+  }
+
+  const value = presses.at(-1) ?? typing;
+
+  return {
+    name: move.control,
+    onMove: (next) => {
+      if (!isPast && !progress.isDone) {
+        play.type(String(next));
+      }
+    },
+    value: value === "" ? null : Number(value),
+  };
+}
+
+function Verdict({ play }: { play: GuidePlay }) {
+  const { isDone, line, missed } = play.progress;
+  const right = play.shown ? ("guess" as const) : ("correct" as const);
+
+  return (
+    <VerdictBar tone={getTone(play)}>
+      <VerdictBarHeader>
+        <VerdictBarVerdict verdict={isDone && !missed ? right : "incorrect"} />
+      </VerdictBarHeader>
+      {line && (
+        <VerdictBarReason>
+          <LessonRichText text={line} />
+        </VerdictBarReason>
+      )}
+    </VerdictBar>
+  );
+}
+
+function getTone({ progress, shown }: GuidePlay) {
+  if (progress.missed) {
+    return "wrong" as const;
+  }
+
+  return shown ? ("neutral" as const) : ("right" as const);
+}
+
+function ShowMe({ className, onPress }: { className?: string; onPress: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <Button
+      className={cn("bg-background animate-in fade-in-0 motion-reduce:animate-none", className)}
+      data-slot="guide-show-me"
+      onClick={onPress}
+      variant="outline"
+    >
+      {t({
+        description:
+          "Button that appears when the learner is stuck in a lesson's practice: the app does this step for them.",
+        message: "Show me",
+      })}
+    </Button>
+  );
+}
+
+const PRESS_ICON = { continue: null, listen: <Volume2Icon />, run: <PlayIcon /> } as const;
+
+function Forward({ isBusy, play }: { isBusy: boolean; play: GuidePlay }) {
+  const t = useExtracted();
+  const { progress, turn } = play;
+  const press = turn.move.kind === "look" && !progress.isDone ? turn.move.press : "continue";
+
+  const labels = {
+    continue: t("Continue"),
+    listen: t({
+      description: "Button in a lesson's practice: plays the sound the screen is about.",
+      message: "Listen",
+    }),
+    run: t({
+      description: "Button in a lesson's practice: runs the program on the screen.",
+      message: "Run",
+    }),
+  };
+
+  return (
+    <EnterButton
+      busy={isBusy}
+      disabled={press === "continue" && !progress.isDone}
+      id={LESSON_PRIMARY_ID}
+      onClick={() => {
+        if (press === "continue") {
+          play.next();
+          focusLessonAfterTurn();
+        } else {
+          play.press(press);
+        }
+      }}
+    >
+      {PRESS_ICON[press]}
+      <TaskActionLabel>{labels[press]}</TaskActionLabel>
+    </EnterButton>
+  );
+}
+
+/** The words over the drawing: what's told, and what's asked when the drawing itself answers it. */
+function TurnWords({ id, isFirst, turn }: { id: string; isFirst: boolean; turn: GuideTurn }) {
+  const t = useExtracted();
+  const asksOnTop = turn.ask !== null && !ASKS_IN_BAR.has(turn.move.kind);
+
+  if (!turn.tell && !asksOnTop) {
+    return (
+      <p hidden id={id}>
+        {turn.ask}
+      </p>
+    );
+  }
+
+  return (
+    // Two lines' room, so a drawing stays put between a turn told in one line and in two.
+    <div className="flex min-h-13 flex-col gap-3" id={id}>
+      {isFirst && (
+        <Eyebrow>
+          {t({
+            description: "Chip over the first screen of a lesson's practice.",
+            message: "In practice",
+          })}
+        </Eyebrow>
+      )}
+      {turn.tell && <LessonBody>{turn.tell}</LessonBody>}
+      {asksOnTop && <QuestionTitle text={turn.ask ?? ""} />}
+    </div>
+  );
+}
+
+type Turn = { canShow: boolean; isNudged: boolean; isWaiting: boolean; play: GuidePlay };
+
+/** On a phone the answers sit in the bar, and what comes next takes their place. */
+function TurnBar({ canShow, isBusy, isNudged, isWaiting, play }: Turn & { isBusy: boolean }) {
+  const { isPast, progress, turn } = play;
+  const isAnswered = progress.isDone && !UNJUDGED.has(turn.move.kind);
+  const isJudged = progress.missed || isAnswered;
+
+  return (
+    <TaskActionBar
+      arrives={!isPast}
+      band={isJudged && <Verdict play={play} />}
+      tone={isJudged ? getTone(play) : undefined}
+    >
+      {canShow && (
+        <div className="absolute inset-e-(--page-gutter) bottom-full pb-4 lg:hidden">
+          <ShowMe onPress={play.showMe} />
+        </div>
+      )}
+      {isWaiting && ASKS_IN_BAR.has(turn.move.kind) && (
+        <GuideAnswer className="w-full lg:hidden" isNudged={isNudged} play={play} />
+      )}
+      <div className={cn("w-full", isWaiting && "max-lg:hidden")}>
+        <LessonStepActions backEnabled onBack={play.back} secondary={null}>
+          <Forward isBusy={isBusy} play={play} />
+        </LessonStepActions>
+      </div>
+    </TaskActionBar>
+  );
+}
+
+export function GuideScreen({
+  freeWork,
+  isBusy,
+  play,
+  step,
+}: {
+  freeWork: FreeWork;
+  isBusy: boolean;
+  play: GuidePlay;
+  step: GuidedStep;
+}) {
+  const labelId = useId();
+  const { isPast, presses, progress, turn, typing } = play;
+  const isWaiting = !isPast && !progress.isDone && turn.move.kind !== "look";
+  const since = `${turn.id}:${presses.length}:${typing}`;
+  const help = useIdleHelp({ help: step.guide.help, isWaiting, since });
+  const isNudged = help !== "none";
+  const canShow = help === "show";
+  const taps = useTaps(play, isNudged);
+  const control = useControl(play);
+
+  return (
+    <>
+      <div className="flex flex-1 flex-col" data-slot="lesson-screen">
+        <InteractiveStepLayout className="gap-5">
+          <TurnWords id={labelId} isFirst={play.index === 0} turn={turn} />
+
+          <GuideScene
+            content={step.content}
+            control={control}
+            free={turn.move.kind === "tool" ? freeWork : null}
+            labelId={labelId}
+            picture={<LessonStepPicture asks hero step={step} />}
+            scene={progress.scene}
+            taps={taps}
+          />
+
+          {ASKS_IN_BAR.has(turn.move.kind) && (
+            <GuideAnswer className="max-lg:hidden" isNudged={isNudged} play={play} />
+          )}
+          {canShow && <ShowMe className="self-start max-lg:hidden" onPress={play.showMe} />}
+          {step.content.template === "keyboardFretboard" && <KeyboardSound play={play} />}
+        </InteractiveStepLayout>
+      </div>
+
+      <TurnBar
+        canShow={canShow}
+        isBusy={isBusy}
+        isNudged={isNudged}
+        isWaiting={isWaiting}
+        play={play}
+      />
+    </>
+  );
+}

@@ -14,6 +14,7 @@ import { writtenFractionDigits } from "@zoonk/utils/localized-number";
 import { useExtracted } from "next-intl";
 import { ActivityCanvas } from "../_components/activity-canvas";
 import { type ActivityPractice } from "../_utils/define-activity-renderer";
+import { useWrongPart } from "../_utils/wrong-part";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { useBaseMapLabels, useRegionPositions } from "./use-base-map-words";
 
@@ -201,13 +202,14 @@ export function RegionPractice({
   const positions = useRegionPositions();
   const format = useFormatNumber();
   const editable = !preview && phase === "answering";
+  const wrong = useWrongPart();
 
   const {
     readings: { picked, correct },
   } = readRegions({ answer, baseMapId, target });
 
   const legend = useLegend(target);
-  const marked = new Set(checked ? [...correct, ...picked] : picked);
+  const marked = new Set(checked ? [...correct, ...picked] : [...picked, wrong]);
 
   function change(ids: string[]) {
     onAnswerChange(ids.length > 0 ? { ids, kind: "selection" } : null);
@@ -230,6 +232,10 @@ export function RegionPractice({
   function fill({ id }: Region) {
     if (!names.has(id)) {
       return "fill-muted";
+    }
+
+    if (id === wrong) {
+      return "fill-destructive/20";
     }
 
     if (!checked) {
@@ -277,7 +283,7 @@ export function RegionPractice({
                 d={path}
                 className={cn(
                   "pointer-events-none fill-none",
-                  !checked && "stroke-viz-accent",
+                  !checked && (id === wrong ? "stroke-destructive-text" : "stroke-viz-accent"),
                   checked &&
                     (correct.includes(id) ? "stroke-success-text" : "stroke-destructive-text"),
                 )}

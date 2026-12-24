@@ -145,7 +145,8 @@ function MapCanvas({
   content,
   drawing,
   labelId,
-}: Pick<MapExplorerProps, "content" | "labelId"> & { drawing: BaseMapDrawing }) {
+  preview = false,
+}: Pick<MapExplorerProps, "content" | "labelId" | "preview"> & { drawing: BaseMapDrawing }) {
   const t = useExtracted();
   const format = useFormatNumber();
   const labelText = useBaseMapLabels();
@@ -186,12 +187,14 @@ function MapCanvas({
     <ActivityCanvas labelId={labelId}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <p className="text-sm font-medium">{name}</p>
-        <ActivityCanvasLabel className="max-w-full min-w-0 tabular-nums">
-          {t("{count} of {total} clues found", {
-            count: format(visited.length),
-            total: format(fields.places.length),
-          })}
-        </ActivityCanvasLabel>
+        {!preview && (
+          <ActivityCanvasLabel className="max-w-full min-w-0 tabular-nums">
+            {t("{count} of {total} clues found", {
+              count: format(visited.length),
+              total: format(fields.places.length),
+            })}
+          </ActivityCanvasLabel>
+        )}
       </div>
 
       <MapFrame ref={ref}>
@@ -248,7 +251,7 @@ function MapUnavailable({ labelId }: { labelId: string }) {
 }
 
 export function MapExplorerActivity(props: MapExplorerProps) {
-  const { content, labelId } = props;
+  const { content, labelId, preview } = props;
   const { drawing, retry } = usePracticeMap(content.fields.baseMapId);
   const t = useExtracted();
 
@@ -273,7 +276,7 @@ export function MapExplorerActivity(props: MapExplorerProps) {
   }
 
   return drawing ? (
-    <MapCanvas content={content} drawing={drawing} labelId={labelId} />
+    <MapCanvas content={content} drawing={drawing} labelId={labelId} preview={preview} />
   ) : (
     <MapUnavailable labelId={labelId} />
   );

@@ -1,4 +1,4 @@
-import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
+import { isAnswerableStep, isRetryStep, playedTurns } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { hasAttemptAt } from "./lesson-attempts";
@@ -284,6 +284,7 @@ export function resolveCheck(
     !state.quickCheck &&
     step &&
     isRetryStep(step) &&
+    !playedTurns(state.answers[stepId]) &&
     ![...state.retried, ...state.unavailableStepIds].includes(stepId);
 
   return {

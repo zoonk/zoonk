@@ -9,6 +9,7 @@ import {
   type TeachingStepKind,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { getActivityAnswerRules } from "@zoonk/core/library/activities/activity-answers";
+import { buildPracticeGuide } from "@zoonk/core/library/activities/guide/build-practice-guide";
 import { scorePlay } from "@zoonk/core/library/instruments/score-play";
 import { type StepMarks } from "@zoonk/core/library/marks/step-marks-contract";
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
@@ -107,16 +108,20 @@ export function diagramPicture(content: ActivityContent): PlayableStepImage | nu
 /** An activity screen, its diagram drawn unless `image` is null. */
 export function activityStep({
   content,
+  language = "en",
   ...options
-}: StepOptions & { content: ActivityContent }): PlayableActivityStep {
+}: StepOptions & { content: ActivityContent; language?: string }): PlayableActivityStep {
   const step = contentStep("activity", {
     content,
     ...options,
     image: options.image === undefined ? diagramPicture(content) : options.image,
   });
 
+  const guide = buildPracticeGuide({ content: step.content, language, seed: step.id });
+
   return {
     ...step,
+    ...(guide && { guide }),
     ...getActivityAnswerRules(step.content),
     ...(step.content.template === "play" && { score: scorePlay(step.content.fields) ?? undefined }),
   };

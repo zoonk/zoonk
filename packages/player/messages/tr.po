@@ -375,7 +375,9 @@ msgctxt "zG-cZG"
 msgid "Run again"
 msgstr "Tekrar çalıştır"
 
+#. Button in a lesson's practice: runs the program on the screen.
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+#: src/guide/guide-screen.tsx
 msgctxt "KiXNvz"
 msgid "Run"
 msgstr "Çalıştır"
@@ -2530,6 +2532,7 @@ msgstr "Mikrofon kapalı"
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
+#: src/guide/guide-screen.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
@@ -3045,7 +3048,9 @@ msgctxt "4O8gKs"
 msgid "Two sources to compare: {first} and {second}."
 msgstr "Karşılaştırılacak iki kaynak: {first} ve {second}."
 
+#. Chip over the first screen of a lesson's practice.
 #: src/activities/speak/speak-activity.tsx
+#: src/guide/guide-screen.tsx
 #: src/lesson/steps/activity-step-view.tsx
 msgctxt "m3JTpF"
 msgid "In practice"
@@ -3520,6 +3525,27 @@ msgctxt "e7WNdK"
 msgid "Word bank"
 msgstr "Kelime havuzu"
 
+#. Button beside a short field in a lesson's practice: sends what was typed.
+#: src/guide/guide-answer.tsx
+#: src/questions/lesson-question-composer.tsx
+msgctxt "9WRlF4"
+msgid "Send"
+msgstr "Gönder"
+
+#. Button that appears when the learner is stuck in a lesson's practice: the app does this step for them.
+#: src/guide/guide-screen.tsx
+msgctxt "3eR8iC"
+msgid "Show me"
+msgstr ""
+
+#. Button in a lesson's practice: plays the sound the screen is about.
+#: src/guide/guide-screen.tsx
+#: src/lesson/feedback/lesson-spoken-words.tsx
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "Dinle"
+
 #: src/lesson/_components/lesson-citation.tsx
 msgctxt "ZpW6Fg"
 msgid "From your material: {source}"
@@ -3769,12 +3795,6 @@ msgstr "{met} / {total, plural, =0 {# önemli nokta} other {# önemli nokta}}"
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "{word} nasıl söylenir"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "Dinle"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "BvZ66J"
@@ -4329,11 +4349,6 @@ msgstr "Son sorunu gönderemedik. Tekrar dene."
 msgctxt "zMPwOt"
 msgid "Retry last question"
 msgstr "Son sorunu tekrar gönder"
-
-#: src/questions/lesson-question-composer.tsx
-msgctxt "9WRlF4"
-msgid "Send"
-msgstr "Gönder"
 
 #: src/questions/lesson-question-composer.tsx
 msgctxt "iPfRms"

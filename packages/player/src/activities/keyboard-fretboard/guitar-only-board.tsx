@@ -4,6 +4,7 @@ import { MAX_ANSWER_ITEMS } from "@zoonk/core/library/activities/answer-limits";
 import {
   isKeyboardMelody,
   noteToMidi,
+  pitchSpelling,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { Button } from "@zoonk/ui/components/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -28,7 +29,6 @@ import {
   initialPitches,
   keyboardHeading,
   melodySound,
-  pitchSpelling,
   samePitches,
   targetPitches,
   targetSound,

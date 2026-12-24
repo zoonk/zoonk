@@ -19,11 +19,15 @@ export function useScreenTurns({ keepFocus = false }: { keepFocus?: boolean } = 
   forward: () => boolean;
 } {
   const { actions, screen } = useLessonPlayer();
-  const { isPaused } = useLessonInteraction();
+  const { getOwnTurns, isPaused } = useLessonInteraction();
   const turn = keepFocus ? turnKeepingFocus : run;
 
   return {
     back: () => {
+      if (!isPaused && getOwnTurns()?.back()) {
+        return true;
+      }
+
       if (isPaused || !screen.canGoBack) {
         return false;
       }
@@ -32,6 +36,12 @@ export function useScreenTurns({ keepFocus = false }: { keepFocus?: boolean } = 
       return true;
     },
     forward: () => {
+      const own = getOwnTurns();
+
+      if (!isPaused && own) {
+        return own.forward();
+      }
+
       if (isPaused || !screen.canGoForward) {
         return false;
       }

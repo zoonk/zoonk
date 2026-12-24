@@ -1,15 +1,21 @@
 "use client";
 
-import { createContext, use, useMemo, useState } from "react";
+import { createContext, use, useMemo, useRef, useState } from "react";
 import { PlayerInteractionContext } from "../player-context";
 import { useTutorBuddy } from "../questions/tutor-buddy";
 import { useLessonPlayer } from "./lesson-player-context";
 
+/** A screen with screens of its own (a practice's turns) goes through them before the lesson moves. */
+type OwnTurns = { back: () => boolean; forward: () => boolean };
+
 type LessonInteraction = {
+  /** The turns of the screen in view, when it has its own. */
+  getOwnTurns: () => OwnTurns | null;
   /** Explain is open on this screen's checked answer. */
   explaining: boolean;
   isPaused: boolean;
   setExplaining: (explaining: boolean) => void;
+  setOwnTurns: (turns: OwnTurns | null) => void;
   setPaused: (isPaused: boolean) => void;
 };
 
@@ -20,6 +26,7 @@ export function LessonInteractionProvider({ children }: { children: React.ReactN
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const { screen, state } = useLessonPlayer();
   const [explained, setExplained] = useState<string | null>(null);
+  const ownTurns = useRef<OwnTurns | null>(null);
   const isPaused = isSheetOpen || Boolean(buddy?.drawerOpen);
   const shown = `${state.position}:${screen.step?.id ?? ""}`;
 
@@ -31,8 +38,12 @@ export function LessonInteractionProvider({ children }: { children: React.ReactN
   const interaction = useMemo(
     () => ({
       explaining: explained === shown,
+      getOwnTurns: () => ownTurns.current,
       isPaused,
       setExplaining: (explaining: boolean) => setExplained(explaining ? shown : null),
+      setOwnTurns: (turns: OwnTurns | null) => {
+        ownTurns.current = turns;
+      },
       setPaused: setIsSheetOpen,
     }),
     [explained, isPaused, shown],

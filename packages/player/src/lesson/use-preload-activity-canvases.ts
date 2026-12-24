@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { activityRenderers } from "../activities/activity-registry";
+import { lessonGuide } from "../guide/load-lesson-guide";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 import { practiceView } from "./steps/activity-step-view";
 
@@ -26,6 +27,10 @@ export function preloadActivityCanvas(step: PlayableLibraryStep) {
 
   const renderer = activityRenderers[template];
   void renderer.load();
+
+  if (step.kind === "activity" && step.guide) {
+    void lessonGuide.load();
+  }
 
   if (step.kind === "activity" && step.content.practice) {
     void practiceView.load();

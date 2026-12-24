@@ -175,7 +175,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
       return;
     }
 
-    const serverOnly = needsPrivateCheck(step);
+    const serverOnly = needsPrivateCheck(step, answer);
     const graded = serverOnly ? null : gradeStepAnswer({ answer, language: lesson.language, step });
 
     if (step.kind === "activity" && step.content.practice && !graded && !serverOnly) {

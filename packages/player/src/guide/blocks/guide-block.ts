@@ -1,0 +1,46 @@
+import {
+  type GuideBlock,
+  type GuidePartState,
+} from "@zoonk/core/library/activities/guide/guide-contract";
+
+export type BlockOf<TKind extends GuideBlock["kind"]> = Extract<GuideBlock, { kind: TKind }>;
+
+/** The parts of a drawing the learner can press now, by their ids. */
+export type Tappable = {
+  canTap: (id: string) => boolean;
+  /** Pressed already, and right. */
+  found: readonly string[];
+  /** The turn is about pressing a part of the drawing. */
+  isLive: boolean;
+  isNudged: boolean;
+  onTap: (id: string) => void;
+  presses: number;
+  /** The last press, when it didn't fit. */
+  wrong: string | null;
+};
+
+export const NO_TAPS: Tappable = {
+  canTap: () => false,
+  found: [],
+  isLive: false,
+  isNudged: false,
+  onTap: () => null,
+  presses: 0,
+  wrong: null,
+};
+
+export const TAPPABLE_CLASS =
+  "press ring-foreground/70 cursor-pointer rounded-lg ring-[1.5px] outline-none ring-inset focus-visible:ring-ring focus-visible:ring-[3px]";
+
+/** What can be pressed swells once when nothing has been pressed for a while. */
+export const NUDGE_CLASS = "animate-pop [--pop-to:1.04]";
+
+export const WRONG_CLASS = "ring-destructive bg-destructive/9";
+
+export function shownState(id: string, state: GuidePartState, taps: Tappable): GuidePartState {
+  if (taps.wrong === id) {
+    return "wrong";
+  }
+
+  return state === "plain" && taps.found.includes(id) ? "done" : state;
+}

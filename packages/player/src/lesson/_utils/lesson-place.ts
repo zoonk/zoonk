@@ -111,7 +111,9 @@ export function practicePlace(
 
   const entered = prior?.stepId === step.id && prior.view !== "bridge" && prior.view !== undefined;
 
-  return { round, view: started || entered || round > 0 ? "exercise" : "bridge" };
+  // A guide opens on its first turn, which tells the story a bridge used to.
+  const isOpen = started || entered || round > 0 || step.guide !== undefined;
+  return { round, view: isOpen ? "exercise" : "bridge" };
 }
 
 export function getScreenPlace(

@@ -1,7 +1,10 @@
 "use client";
 
 import { MAX_ANSWER_ITEMS } from "@zoonk/core/library/activities/answer-limits";
-import { isKeyboardMelody } from "@zoonk/core/library/activities/templates/_utils/music";
+import {
+  isKeyboardMelody,
+  pitchSpelling,
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { useExtracted } from "next-intl";
 import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
@@ -12,6 +15,7 @@ import { together } from "../_utils/sound-events";
 import { useInstrument } from "../_utils/use-instrument";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { usePracticeState } from "../_utils/use-practice-state";
+import { useWrongPart } from "../_utils/wrong-part";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ByEarChoice } from "./by-ear-choice";
 import { GuitarMirror } from "./guitar-mirror";
@@ -26,7 +30,6 @@ import {
   initialPitches,
   keyboardHeading,
   melodySound,
-  pitchSpelling,
   pitchesToNotes,
   samePitches,
   targetPitches,
@@ -64,9 +67,15 @@ function PianoBoard(props: KeyboardFretboardProps) {
   const shown = showAnswer ? expectedPitches(expected, target) : pressed;
   const notes = pressed.map((pitch) => spell(pitch));
 
+  const wrong = useWrongPart();
+
   const marks: Map<number, NoteMarkKind> = showAnswer
     ? checkedMarks({ expected: shown, pressed: check.kind === "interaction" ? pressed : shown })
     : answeringMarks({ pressed, start });
+
+  if (wrong !== null) {
+    marks.set(KEYBOARD_FROM + Number(wrong), "wrong");
+  }
 
   function update(next: number[]) {
     setPressed(next);

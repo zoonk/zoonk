@@ -692,7 +692,7 @@
 
 @keyframes pop {
   40% {
-    scale: 1.12;
+    scale: var(--pop-to, 1.12);
   }
 }
 

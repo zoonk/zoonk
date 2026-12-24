@@ -3,6 +3,7 @@ import { type QuestionAction } from "@zoonk/learn/_components/question-actions";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { partSegments, readPlayWork } from "../activities/play/play-progress";
+import { guideSegments } from "../guide/guide-work";
 import { showAttemptAt } from "./_utils/lesson-attempts";
 import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
@@ -289,6 +290,10 @@ export function getHeaderSegments(
       state.queue.indexOf(step.id) !== index
     ) {
       return segment;
+    }
+
+    if (step.guide) {
+      return guideSegments(step.guide, { draft: exerciseDraft(state, step.id)?.work, segment });
     }
 
     const exercise = exerciseSegments(state, step, segment);

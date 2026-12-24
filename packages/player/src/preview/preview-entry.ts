@@ -24,7 +24,17 @@ function previewId(entryId: string): string {
   return `preview-${entryId}`;
 }
 
+/** Every press of a guided practice is judged as it's made, so it has no check of its own. */
+function isGuided(screen: PlayableLibraryStep): boolean {
+  const last = screen.kind === "activity" ? screen.guide?.turns.at(-1)?.move : null;
+  return Boolean(last) && !(last?.kind === "tool" && last.hasGoal);
+}
+
 function statesOf(screen: PlayableLibraryStep): readonly PreviewState[] {
+  if (isGuided(screen)) {
+    return ["answering"];
+  }
+
   if (rightAnswer(screen)) {
     return missedAnswer(screen) ? ["answering", "checked", "missed"] : ["answering", "checked"];
   }

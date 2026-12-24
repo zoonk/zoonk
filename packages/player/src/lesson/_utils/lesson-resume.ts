@@ -1,5 +1,5 @@
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
+import { isAnswerableStep, isRetryStep, playedTurns } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-player-types";
 import { finishScreens, isAtEnd } from "./lesson-end";
@@ -76,6 +76,7 @@ function getMissedOnce({
       tries.length === 1 &&
       (tries[0]?.counted ?? tries[0]?.result.checked) &&
       !tries[0].isCorrect &&
+      !playedTurns(tries[0].answer) &&
       !(step.kind === "activity" && tries[0].result.isCorrect)
     );
   });

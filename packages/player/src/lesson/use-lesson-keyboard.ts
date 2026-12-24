@@ -15,13 +15,14 @@ export function useLessonKeyboard() {
   const { state, screen } = useLessonPlayer();
   const primary = useLessonPrimary();
   const runPrimary = useRunPrimary();
-  const { isPaused } = useLessonInteraction();
+  const { getOwnTurns, isPaused } = useLessonInteraction();
   const buddy = useTutorBuddy();
   const turns = useScreenTurns({ keepFocus: true });
 
   useEnterKey(() => {
     if (
       (screen.step?.kind === "activity" && OWN_ENTER_TEMPLATES.has(screen.step.content.template)) ||
+      getOwnTurns() ||
       isPaused ||
       state.phase === "completed"
     ) {

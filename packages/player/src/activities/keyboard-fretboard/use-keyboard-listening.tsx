@@ -1,11 +1,14 @@
 "use client";
 
+import {
+  type NoteTarget,
+  targetSpelling,
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useListeningOption } from "../../components/use-listening-option";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { type ActivityPhase } from "../activity-renderer";
-import { type NoteTarget, targetSpelling } from "./keyboard-fretboard-notes";
 
 export function useKeyboardListening({
   byEar,
