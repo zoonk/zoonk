@@ -130,8 +130,8 @@ function countProblems({
 /**
  * Counts what customers ask, before paying. What's sent is read here and dropped: only problems in
  * general words and their counts stay. A later file's counts replace the earlier one's, since two
- * exports usually share tickets; typed questions add to them. `read` of `total` is how many it
- * looked at.
+ * exports usually share tickets, unless there's nothing in it. Typed questions add to them and stay.
+ * `read` of `total` is how many it looked at.
  */
 export async function importBrandTickets({
   organizationId: id,
@@ -184,11 +184,12 @@ export async function importBrandTickets({
       where: { id: importId },
     });
 
-    if (!isTyped) {
-      await tx.brandProblem.updateMany({
-        data: { ticketCount: 0 },
-        where: { language, organizationId, ticketCount: { gt: 0 } },
-      });
+    if (!isTyped && counts.size > 0) {
+      await tx.$executeRaw`
+        UPDATE brand_problems SET ticket_count = typed_count
+        WHERE organization_id = ${organizationId}::uuid AND language = ${language}
+          AND ticket_count > typed_count
+      `;
     }
 
     const selected = await Promise.all(
@@ -203,9 +204,13 @@ export async function importBrandTickets({
             summary: title,
             ticketCount: count,
             title,
+            typedCount: isTyped ? count : 0,
           },
           select: { id: true, identityKey: true, title: true },
-          update: { ticketCount: isTyped ? { increment: count } : count },
+          update: {
+            ticketCount: { increment: count },
+            ...(isTyped && { typedCount: { increment: count } }),
+          },
           where: { organizationLanguageIdentity: key },
         });
       }),

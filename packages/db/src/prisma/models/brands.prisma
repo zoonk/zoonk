@@ -198,6 +198,8 @@ model BrandProblem {
   publishedAt      DateTime?             @map("published_at") @ignore
   /// Support tickets the company imported about it.
   ticketCount      Int                   @default(0) @map("ticket_count")
+  /// How many of those the company typed itself, which a file it sends later never replaces.
+  typedCount       Int                   @default(0) @map("typed_count")
   model            String?
   promptVersion    String?               @map("prompt_version")
   runId            String?               @map("run_id")

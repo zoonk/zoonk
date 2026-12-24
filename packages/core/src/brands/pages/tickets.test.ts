@@ -127,5 +127,39 @@ describe("Ticket imports", () => {
     await expect(
       prisma.brandProblem.findUnique({ where: { id: problem.id } }),
     ).resolves.toMatchObject({ ticketCount: 7 });
+
+    const provenance = {
+      generatedAt: new Date(),
+      model: "test",
+      promptVersion: "one",
+      runId: "run",
+    };
+
+    const send = () => importBrandTickets({ csv: "subject\nWhere is my order", organizationId });
+
+    group
+      .mockResolvedValueOnce({ data: { groups: [] }, provenance })
+      .mockResolvedValueOnce({
+        data: { groups: [{ existing: null, tickets: [0], title: "Follow my order" }] },
+        provenance,
+      });
+
+    // A file with nothing to use changes nothing, and one that has something replaces the last file.
+    await send();
+
+    await expect(
+      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+    ).resolves.toMatchObject({ ticketCount: 7 });
+
+    await prisma.verification.updateMany({
+      data: { expiresAt: new Date(0) },
+      where: { identifier: { contains: organizationId } },
+    });
+
+    await expect(send()).resolves.toMatchObject({ status: "imported" });
+
+    await expect(
+      prisma.brandProblem.findUnique({ where: { id: problem.id } }),
+    ).resolves.toMatchObject({ ticketCount: 3 });
   });
 });
