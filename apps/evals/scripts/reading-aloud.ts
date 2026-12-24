@@ -6,6 +6,7 @@ import { REAL_VOICE_CASES, REAL_VOICE_DIR } from "@/tasks/assess-pronunciation/r
 import { STUDENT_TRANSCRIBER } from "@zoonk/ai/_utils/ai-exit";
 // oxlint-disable-next-line eslint/no-restricted-imports -- Public recordings, sent the way a student's voice is: only to a provider that keeps nothing.
 import { runWithAiOpen } from "@zoonk/ai/ai-lock";
+import { checkLocalBudget } from "@zoonk/ai/local-spend/local-budget";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { followReading, listTextWords } from "@zoonk/core/schools/reading/follow-reading";
 import { chunk } from "@zoonk/utils/chunk";
@@ -13,6 +14,8 @@ import { chunk } from "@zoonk/utils/chunk";
 /** Only what our texts are in. Everyone in these is an adult: no recording here says how a child is heard. */
 const LANGUAGES = new Set(["en", "pt"]);
 const AT_ONCE = 8;
+/** A sentence of a few seconds, rounded up. */
+const USD_A_RECORDING = 0.0002;
 
 const { values } = parseArgs({
   options: {
@@ -47,6 +50,12 @@ async function hear({ file, language }: (typeof cases)[number]): Promise<string>
 }
 
 if (!values["dry-run"]) {
+  const overBudget = await checkLocalBudget({ needUsd: missing.length * USD_A_RECORDING });
+
+  if (overBudget) {
+    throw new Error(overBudget);
+  }
+
   await mkdir(path.dirname(values.heard), { recursive: true });
 
   for (const group of chunk(missing, AT_ONCE)) {
