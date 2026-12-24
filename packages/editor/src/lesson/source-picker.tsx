@@ -1,6 +1,7 @@
 "use client";
 
 import { type LessonSourceChoice } from "@zoonk/core/brands/courses/find-lesson-sources";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -191,9 +192,9 @@ export function SourcePicker({
         {(picked ?? beside.source) && (
           <DrawerFooter>
             {picked ? (
-              <Button onClick={() => choose(picked, page)} size="lg">
+              <EnterButton onClick={() => choose(picked, page)} size="lg">
                 {t({ description: "Shows the picked source under the screen.", message: "Use it" })}
-              </Button>
+              </EnterButton>
             ) : (
               <Button
                 onClick={() => {

@@ -6,6 +6,7 @@ import { type BrandPageWords } from "@zoonk/core/brands/pages/get-brand-page";
 import { MAX_BAR_LABEL, PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { FormulaModelExplore } from "@zoonk/player/activities/formula-model/formula-model-explore";
 import { Button } from "@zoonk/ui/components/button";
@@ -271,14 +272,14 @@ export function PieceForm({
           ))}
         </fieldset>
         <div className="flex justify-between gap-3">
-          <Button
+          <EnterButton
             busy={publishing}
             disabled={!isChanged || drawn.status !== "drawn"}
             size="lg"
             type="submit"
           >
             {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
-          </Button>
+          </EnterButton>
           <Button
             disabled={publishing}
             onClick={() =>

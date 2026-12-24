@@ -1,6 +1,7 @@
 "use client";
 
 import { TextField } from "@zoonk/editor/changes/text-field";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListRowButton,
   ListRowContent,
@@ -41,9 +42,9 @@ function StartCourseForm({ onClose }: { onClose: () => void }) {
               message: "Team only",
             })}
           </Toggle>
-          <Button busy={adding} disabled={!isComplete} size="lg" type="submit">
+          <EnterButton busy={adding} disabled={!isComplete} size="lg" type="submit">
             {t("Start writing")}
-          </Button>
+          </EnterButton>
         </div>
       }
       onClose={onClose}
