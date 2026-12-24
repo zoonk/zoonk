@@ -5,8 +5,6 @@ import { hostnameOf, isPlatformHost, siteAddress } from "./host";
 
 export const PREVIEW_HEADER = "x-zoonk-site-preview";
 export const PREVIEW_COOKIE = "zoonk-site-preview";
-/** On a private link Admin opens for staff, so their look isn't taken for the company's. */
-export const STAFF_VIEW_PARAM = "staff";
 const SITE_HEADER = "x-zoonk-site";
 const PROOF_HEADER = "x-zoonk-site-proof";
 /** What a site's server passes on when it asks the API for the person it serves. */
@@ -43,19 +41,4 @@ export function requestSiteHost(headers: Headers) {
   }
 
   return matchesSharedSecret(proof(forwarded), headers.get(PROOF_HEADER)) ? forwarded : "";
-}
-
-/** The private link a request came with, from its own cookie or what a site's server passed on. */
-export function readPreviewKey(request: Headers): string | undefined {
-  const prefix = `${PREVIEW_COOKIE}=`;
-
-  return (
-    request.get(PREVIEW_HEADER) ??
-    request
-      .get("cookie")
-      ?.split(";")
-      .map((part) => part.trim())
-      .find((part) => part.startsWith(prefix))
-      ?.slice(prefix.length)
-  );
 }

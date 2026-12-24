@@ -2,6 +2,7 @@ import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { cacheTag } from "next/cache";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
 import { getBrandActor } from "../_utils/brand-actor";
 import { askBilling } from "./ask-billing";
@@ -53,5 +54,10 @@ export async function confirmCheckout(): Promise<boolean> {
     organizationId: actor.organizationId,
   });
 
-  return !isUnsaved;
+  if (isUnsaved) {
+    return false;
+  }
+
+  revalidateCacheTags([brandTeamTag(actor.organizationId)]);
+  return true;
 }

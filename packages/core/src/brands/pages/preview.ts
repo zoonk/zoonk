@@ -1,8 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { headers } from "next/headers";
-import { readPreviewKey } from "../sites/request";
 import { siteUrl } from "../sites/site-url";
+
+/** On a private link Admin opens for staff, so their look isn't taken for the company's. */
+export const STAFF_VIEW_PARAM = "staff";
 
 export async function checkBrandPreview({
   slug,
@@ -33,10 +34,4 @@ export async function findPrivatePage(previewKey: string): Promise<string | null
     site &&
     siteUrl({ path: site.claimedAt ? "/" : `/open/${previewKey}`, slug: site.organization.slug })
   );
-}
-
-/** Where this browser's private link leads when the page isn't at the address it opened, or null. */
-export async function findMovedPrivatePage(): Promise<string | null> {
-  const key = readPreviewKey(await headers());
-  return key ? findPrivatePage(key) : null;
 }

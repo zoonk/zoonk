@@ -4,7 +4,7 @@ import { closeChangesAction } from "@/lib/dashboard/change-actions";
 import { ReviewBar } from "@zoonk/review/review-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { untilShownAgain } from "@zoonk/ui/hooks/use-leave-page";
+import { untilStillHere } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
@@ -67,7 +67,7 @@ export function ChangeDecision({
               label: t({ description: "Agrees to publish a proposed change.", message: "Approve" }),
               run: async () => {
                 globalThis.location.assign(approveUrl);
-                await untilShownAgain();
+                await untilStillHere();
                 return null;
               },
             }

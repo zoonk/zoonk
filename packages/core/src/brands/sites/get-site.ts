@@ -9,7 +9,7 @@ import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
 import { PUBLIC_PROBLEM } from "../problems/_utils/answered-problem";
 import { siteAddress } from "./host";
-import { readPreviewKey, requestSiteHost } from "./request";
+import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
 
 export function siteHostTag(hostname: string) {
@@ -114,7 +114,16 @@ async function visible(site: Site, request?: Headers) {
     return site;
   }
 
-  const previewKey = request && readPreviewKey(request);
+  const prefix = `${PREVIEW_COOKIE}=`;
+
+  const previewKey =
+    request?.get(PREVIEW_HEADER) ??
+    request
+      ?.get("cookie")
+      ?.split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(prefix))
+      ?.slice(prefix.length);
 
   return previewKey && !site.custom && (await checkBrandPreview({ previewKey, slug: site.slug }))
     ? site
