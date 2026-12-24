@@ -14,6 +14,7 @@ const NOT_LOOKED_FOR = new Set([
   "/settings/grading/curriculum",
   "/settings/year/next",
   "/today/families",
+  "/today/late",
   "/today/not-taken",
 ]);
 
