@@ -19,6 +19,7 @@ import { getCourseCacheTag } from "../../cache/tags";
 import { searchCatalog } from "../../catalog/search-catalog";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
+import { getSource } from "../../library/sources/get-source";
 import { getAcademy } from "../academy/get-academy";
 import { openBillingPortal, subscribeCompany } from "../billing/billing-actions";
 import { chargeHold } from "../billing/charges";
@@ -458,7 +459,7 @@ describe("a page given to someone else", () => {
   });
 
   it("takes along what a team gave a page only it could see, and brings it back when staff undo it", async () => {
-    const [{ organization, product }, winner] = await Promise.all([
+    const [{ organization, owner, product }, winner] = await Promise.all([
       brandSiteFixture({ site: { state: "draft" } }),
       userFixture(),
     ]);
@@ -484,6 +485,12 @@ describe("a page given to someone else", () => {
       }),
       prisma.brandProblem.updateMany({ data: { ticketCount: 4 }, where: { organizationId } }),
     ]);
+
+    const readFile = await sourceFixture({ kind: "upload", organizationId, title: file.title });
+
+    await prisma.brandDocumentSource.create({
+      data: { documentId: file.id, sourceId: readFile.id },
+    });
 
     const read = async () => {
       const [lesson, question, site, documents, courses, asked, writes] = await Promise.all([
@@ -528,7 +535,15 @@ describe("a page given to someone else", () => {
       getPlayableLibraryLesson({ lessonId: written?.lesson.id ?? "" }),
     ).resolves.toBeNull();
 
+    await expect(getSource({ sourceId: readFile.id })).resolves.toBeNull();
+
     await expect(undoHandover({ disputeId })).resolves.toStrictEqual({ status: "undone" });
+
+    await signInAs(owner);
+
+    await expect(getSource({ sourceId: readFile.id })).resolves.toMatchObject({
+      title: file.title,
+    });
 
     await expect(read()).resolves.toMatchObject({
       courses: [course.id],

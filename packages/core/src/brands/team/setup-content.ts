@@ -13,6 +13,17 @@ type Move = { from: string; to: string };
 async function moveMaterial(tx: TransactionClient, { from, to }: Move): Promise<string[]> {
   const data = { organizationId: to };
   await tx.brandDocument.updateMany({ data, where: { isMain: false, organizationId: from } });
+
+  // The team's own files move with their keys, in `moveTeamContent`.
+  await tx.source.updateMany({
+    data,
+    where: {
+      brandDocuments: { some: { document: { organizationId: to, origin: "upload" } } },
+      organizationId: from,
+      visibility: "public",
+    },
+  });
+
   await tx.academyShelf.updateMany({ data, where: { organizationId: from } });
 
   const courses = await tx.$queryRaw<{ id: string }[]>`
