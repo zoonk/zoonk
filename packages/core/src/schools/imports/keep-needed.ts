@@ -81,7 +81,9 @@ function keepCell({
     return cell;
   }
 
-  if (column.meaning.of !== "person" || !NAMES.has(what) || what === "calledName") {
+  const isKept = column.meaning.of === "person" || column.meaning.of === "teacher";
+
+  if (!isKept || !NAMES.has(what) || what === "calledName") {
     return "";
   }
 
@@ -155,9 +157,10 @@ export function keepAnswers(answers: Partial<ListAnswers>, place: Place): Partia
   const language = getListLanguage(place);
 
   const rows = Object.entries(answers.rows ?? {}).map(
-    ([id, { name, skip }]): [string, ListAnswers["rows"][string]] => [
+    ([id, { gradeKey, name, skip }]): [string, ListAnswers["rows"][string]] => [
       id,
       {
+        gradeKey,
         skip,
         ...(name && {
           name: shorten({ firstNames: new Set(), isFamilyFirst: false, language, text: name }),

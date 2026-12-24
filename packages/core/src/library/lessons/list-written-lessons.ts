@@ -12,6 +12,17 @@ export type WrittenLesson = {
   title: string;
 };
 
+/** The same lessons in the order their chapters teach them, and whatever is in none at the end. */
+export async function sortByTeaching(lessonIds: readonly string[]): Promise<string[]> {
+  const placed = await prisma.chapterLesson.findMany({
+    orderBy: [{ chapter: { createdAt: "asc" } }, { position: "asc" }],
+    select: { lessonId: true },
+    where: { lessonId: { in: [...lessonIds] } },
+  });
+
+  return [...new Set([...placed.map(({ lessonId }) => lessonId), ...lessonIds])];
+}
+
 /** The lessons of these that can be opened, in the order given. */
 export async function listWrittenLessons(lessonIds: string[]): Promise<WrittenLesson[]> {
   "use cache";

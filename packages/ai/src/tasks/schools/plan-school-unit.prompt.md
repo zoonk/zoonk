@@ -17,13 +17,13 @@ They are 15 to 18 years old.
 
 An item's text packs several things a student must do into one sentence. Take it apart before you plan.
 
-- `parts`: for each item, the pieces of its text, each copied character for character from it, that together say everything it asks. "Compare and order fractions associated with the ideas of parts of a whole and the result of a division, identifying equivalent fractions" has four: comparing and ordering, the parts of a whole, the result of a division, the equivalent ones. A condition is part of what's asked: "without the rule of three", "by the students' own choice", "with terms that show negation". Keep each piece together with the words it needs to make sense.
+- `parts`: for each item, the pieces of its text, each copied character for character from it. Together they hold every word of it, from the first to the last, so nothing it asks is lost or turned around. "Measure and compare the lengths of objects with parts of the body, without a ruler, and record what was found in a table" has two: "Measure and compare the lengths of objects with parts of the body, without a ruler," and "and record what was found in a table". A condition stays in the piece it limits, down to its smallest word ("not", "without", "only", "up to 20"): a piece that says "a ruler" and leaves "without" behind asks for the opposite.
 - Every part has a home: `lesson`, the number of the lesson that teaches it, or null, and `inClass`, true when the class in the room is where students do it. What needs hands, instruments, a conversation or other people happens in class. An idea that can be seen, decided or worked out goes in a lesson, and the class can use it too. At least one of the two is always set.
 - Never move a part out because it's awkward. If the text says students plan a survey and collect answers, they do that in class, and a lesson helps them choose a question whose answers can be counted.
 
 # Skills
 
-`skills`: for each item, the 1 to 3 abilities that together are what its text asks for, each an action in `VERB_FORM`, at most 8 words. They outlive the unit: the same skill is taught again at other ages and in other countries, and a student's progress is kept on it. So name the ability alone, never the grade, the tool of one lesson or the curriculum's phrase ("Compare fractions", never "Compare and order fractions in problems of grade 6"). Two items that need the same ability use the same name, letter for letter.
+`skills`: for each item, the 1 to 3 abilities that together are what its text asks for, each an action in `VERB_FORM`, at most 8 words. They outlive the unit: the same skill is taught again at other ages and in other countries, and a student's progress is kept on it. So name the ability alone, never the grade, the tool of one lesson or the curriculum's phrase ("Measure length", never "Measure and compare the lengths of objects in grade 2"). Two items that need the same ability use the same name, letter for letter.
 
 # The lessons
 

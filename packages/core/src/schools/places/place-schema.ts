@@ -281,6 +281,9 @@ const keepSchema = z.strictObject({
 export const placeFileSchema = schoolChangesSchema.extend({
   absenceNotice: z
     .strictObject({
+      counted: localizedSchema.describe(
+        "What the numbers are of: on how many days attendance was taken, with {from} and {to}",
+      ),
       done: localizedSchema.describe("Heads what the school did before writing"),
       law: z.string().min(1).describe("As the letter names it"),
       source: sourceSchema,

@@ -2,6 +2,7 @@ import "server-only";
 import { type ContentPiece, type ContentStage } from "@zoonk/db";
 import { SHARED_LIBRARY } from "@zoonk/db/school-models";
 import { type WritingKey } from "../../library/official-units/claim-writing";
+import { type CoursePlace } from "../../library/official-units/place-course";
 import { type SchoolUnitInput } from "../../library/official-units/school-unit-contract";
 import { takeWriting } from "../../library/official-units/writing-rows";
 import { readSharedLibrary } from "../access/shared-library";
@@ -15,14 +16,13 @@ export type WritingRun = {
   classPlanId: string | null;
   /** The code its input names, with the item it stands for. */
   code: string;
-  curriculumId: string;
-  gradeKey: string;
   input: SchoolUnitInput;
   itemId: string;
   lessonsId: string | null;
+  /** The course its lessons go in. */
+  place: CoursePlace;
   /** What an earlier run paid for, whichever piece it was for. */
   saved: Record<string, unknown>;
-  subjectKey: string;
 };
 
 async function readItem(itemId: string) {
@@ -94,12 +94,14 @@ export async function beginWriting(key: WritingKey): Promise<WritingRun | null> 
     canWait: open.every((row) => row.canWait),
     classPlanId: idOf("classPlan"),
     code: item.code ?? String(item.position),
-    curriculumId: item.framework.id,
-    gradeKey: first.gradeKey,
     input: toInput({ id: first.id, item, language: key.language, row: first }),
     itemId: key.itemId,
     lessonsId: idOf("lessons"),
+    place: {
+      curriculumId: item.framework.id,
+      gradeKey: first.gradeKey,
+      subjectKey: first.subjectKey,
+    },
     saved: Object.fromEntries(rows.flatMap(({ saved }) => Object.entries(saved ?? {}))),
-    subjectKey: first.subjectKey,
   };
 }

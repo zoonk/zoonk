@@ -62,6 +62,31 @@ describe("the letter about a student who missed too much", () => {
     ).toStrictEqual([["Caio Sá", ["awayOften"]]]);
   });
 
+  it("says which days its numbers are of", async () => {
+    // Two lessons of one day are one day.
+    await school.within((db) =>
+      db.attendanceRoll.create({
+        data: {
+          classId: school.classId("6A"),
+          day: toDate("2026-10-26"),
+          expected: [school.enrollmentId(CAIO)],
+          slot: 2,
+          takenAt: new Date(),
+        },
+      }),
+    );
+
+    await expect(
+      openSchoolRecord(seeAbsenceNotice, { personId: school.personId(CAIO) }),
+    ).resolves.toMatchObject({
+      data: {
+        absences: { value: 12 },
+        counted: { days: DAYS.length, from: "2026-10-05", to: "2026-10-26" },
+      },
+      status: "ready",
+    });
+  });
+
   it("tells only what was done about absences this year", async () => {
     const now = new Date();
     const personId = school.personId(ANA);

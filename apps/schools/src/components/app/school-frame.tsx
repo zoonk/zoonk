@@ -1,13 +1,15 @@
-import { canOpenSettings } from "@/lib/can-open";
+import { canOpenSettings, canSearch } from "@/lib/can-open";
 import { getCurrentSchool } from "@/lib/current-school";
 import { getAlarms } from "@zoonk/core/schools/absences/get-absences";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
 import { Suspense } from "react";
 import { AlarmBar } from "../absences/alarm-bar";
+import { SchoolSearch } from "../search/school-search";
+import { SearchButton } from "../search/search-button";
 import { SchoolSideAccount } from "./school-account";
 import { SchoolIdentity } from "./school-identity";
-import { SchoolSideNavigation, SchoolTabBar } from "./school-navigation";
+import { type SchoolMenu, SchoolSideNavigation, SchoolTabBar } from "./school-navigation";
 import { SettingsSideLink } from "./settings-link";
 
 async function Settings() {
@@ -15,11 +17,11 @@ async function Settings() {
   return current && canOpenSettings(current.areas) && <SettingsSideLink />;
 }
 
-async function Navigation({ at }: { at: "side" | "tabs" }) {
+async function getMenu(): Promise<SchoolMenu> {
   const [current, mine] = await Promise.all([getCurrentSchool(), getMySchools()]);
   const hasFamily = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
 
-  const menu = {
+  return {
     areas: current?.areas,
     hasMessages:
       hasFamily || (current?.school.keepsRecords && current.areas.messages !== undefined),
@@ -27,8 +29,26 @@ async function Navigation({ at }: { at: "side" | "tabs" }) {
     hasResults: current?.areas.results !== undefined && current.school.kind !== "network",
     isStudent: mine?.kind === "student",
   };
+}
 
+async function Navigation({ at }: { at: "side" | "tabs" }) {
+  const menu = await getMenu();
   return at === "side" ? <SchoolSideNavigation {...menu} /> : <SchoolTabBar {...menu} />;
+}
+
+async function SideSearch() {
+  return canSearch(await getMenu()) && <SearchButton />;
+}
+
+async function Search() {
+  const [current, menu] = await Promise.all([getCurrentSchool(), getMenu()]);
+
+  if (!current || !canSearch(menu)) {
+    return null;
+  }
+
+  const { id, keepsRecords, kind, name, timeZone } = current.school;
+  return <SchoolSearch menu={menu} school={{ id, keepsRecords, kind, name, timeZone }} />;
 }
 
 /** Every school this person answers for, whichever one their menu shows: a missing child can't wait for a tab. */
@@ -65,6 +85,12 @@ export function SchoolFrame({ children }: { children: React.ReactNode }) {
           <Navigation at="side" />
         </Suspense>
       }
+      search={
+        // Its field's own room, so the places under it don't move when it comes.
+        <Suspense fallback={<div className="h-9" />}>
+          <SideSearch />
+        </Suspense>
+      }
       tabs={
         <Suspense fallback={null}>
           <Navigation at="tabs" />
@@ -73,6 +99,9 @@ export function SchoolFrame({ children }: { children: React.ReactNode }) {
     >
       <Suspense fallback={null}>
         <Alarms />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Search />
       </Suspense>
       {children}
     </PlaceFrame>

@@ -15,6 +15,13 @@ const ABOUT_PARENTS = new Set<HeadingMeaning | undefined>([
   "relation",
 ]);
 
+const NAMES = new Set<HeadingMeaning | undefined>([
+  "familyName",
+  "givenName",
+  "name",
+  "nameFamilyFirst",
+]);
+
 /** More children than this in one list, and a "guardian" is the form's teacher. */
 const MOST_CHILDREN = 12;
 const FEWEST_READ = 0.5;
@@ -138,7 +145,10 @@ export function settleColumns({
     const { meaning } = column;
     const of = isStaff && meaning?.of === "teacher" ? "person" : meaning?.of;
     const what = settleName(table.columns, column);
-    const isOurs = of === "person" || (!isStaff && of !== "teacher" && ABOUT_PARENTS.has(what));
+    const isParent = of !== "person" && of !== "teacher" && ABOUT_PARENTS.has(what);
+    // Who teaches a class isn't brought from its children's list, and tells one "Red" from another.
+    const isTheirTeacher = of === "teacher" && NAMES.has(what);
+    const isOurs = of === "person" || (!isStaff && (isParent || isTheirTeacher));
 
     return {
       ...column,
@@ -150,7 +160,8 @@ export function settleColumns({
   });
 
   const leftOut = columns.filter(
-    ({ heading, index, meaning }) => heading && !meaning && getValues(table, index).length > 0,
+    ({ heading, index, meaning }) =>
+      heading && (!meaning || meaning.of === "teacher") && getValues(table, index).length > 0,
   );
 
   return {

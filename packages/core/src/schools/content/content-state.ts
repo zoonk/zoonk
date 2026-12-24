@@ -46,15 +46,21 @@ export async function readContentState(asked: AskedState): Promise<Map<string, I
   const { itemIds } = asked;
   const [stored, rows] = await Promise.all([listStored(asked), listClaimed(asked)]);
 
-  const stateOf = (itemId: string, piece: ContentPiece): PieceState =>
-    stored[piece].has(itemId)
-      ? "written"
-      : (rows.find((row) => row.itemId === itemId && row.piece === piece)?.state ?? "none");
-
   return new Map(
-    itemIds.map((itemId) => [
-      itemId,
-      { classPlan: stateOf(itemId, "classPlan"), lessons: stateOf(itemId, "lessons") },
-    ]),
+    itemIds.map((itemId) => {
+      const claimed = (piece: ContentPiece) =>
+        rows.find((row) => row.itemId === itemId && row.piece === piece)?.state;
+
+      const has = (piece: ContentPiece) => (stored[piece].has(itemId) ? "written" : undefined);
+
+      return [
+        itemId,
+        {
+          classPlan: has("classPlan") ?? claimed("classPlan") ?? "none",
+          // One of its lessons can be opened before the others are done, so whoever writes them says when.
+          lessons: claimed("lessons") ?? has("lessons") ?? "none",
+        },
+      ];
+    }),
   );
 }

@@ -14,7 +14,8 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 
-function getHref({ hasWords, kind, opens }: DayItem): string | null {
+/** Null for a lesson the class hasn't opened yet, which has no address until a press makes it. */
+export function getItemHref({ hasWords, kind, opens }: DayItem) {
   if (!("assignmentId" in opens)) {
     return null;
   }
@@ -62,5 +63,5 @@ export function useOpenItem(item: DayItem): {
       }
     });
 
-  return { href: getHref(item), isOpening, open };
+  return { href: getItemHref(item), isOpening, open };
 }
