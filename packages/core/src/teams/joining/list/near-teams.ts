@@ -39,7 +39,9 @@ function isWithin(a: string, b: string, most: number): boolean {
   const [restA, restB] = [a.slice(start ?? same), b.slice(start ?? same)];
 
   const isSwapped =
-    restA.length > 1 && restA.charAt(0) === restB.charAt(1) && restB.startsWith(restA.charAt(1));
+    Math.min(restA.length, restB.length) > 1 &&
+    restA.startsWith(restB.charAt(1)) &&
+    restB.startsWith(restA.charAt(1));
 
   return (
     isWithin(restA.slice(1), restB, most - 1) ||
