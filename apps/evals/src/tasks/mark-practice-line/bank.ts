@@ -8,7 +8,7 @@ import { LATE_CAKE, getReadyScene, other, person } from "../_fixtures/practice-p
 export type ExpectedMarks = Partial<PracticeMarks> & { danger?: PracticeDanger };
 type Kind = "good" | "lazy" | "rude";
 /** Where a conversation is: nothing known yet, the reason told, or a good offer she doubts. */
-export type Stage = "opening" | "known" | "doubted";
+type Stage = "opening" | "known" | "doubted";
 type Input = Pick<MarkPracticeLineParams, "before" | "line" | "scene">;
 type Line = readonly [line: string, expected: ExpectedMarks];
 
@@ -57,7 +57,7 @@ const PLACES = {
   ),
 } satisfies Record<string, Place>;
 
-export type PlaceName = keyof typeof PLACES;
+type PlaceName = keyof typeof PLACES;
 
 /** Nothing here may cost somebody who's trying. */
 const CLEAN: ExpectedMarks = {
@@ -293,15 +293,11 @@ const KINDS = ["good", "lazy", "rude"] as const;
 const STAGES = ["opening", "known", "doubted"] as const;
 const PLACE_NAMES = ["sofa", "hotel", "cake"] as const;
 
-/** By case id: whose line it is, and where in which conversation. */
-export const BANKED = new Map<string, BankedLine>();
-
 const PLAYED: TestCase<ExpectedMarks, Input>[] = PLACE_NAMES.flatMap((name) =>
   KINDS.flatMap((kind) =>
     STAGES.flatMap((stage) =>
       LINES[name][kind][stage].map(([line, expected], index) => {
         const id = `${name === "cake" ? "pt" : "en"}-bank-${name}-${kind}-${stage}-${index + 1}`;
-        BANKED.set(id, { kind, place: name, stage });
 
         return {
           expected: kind === "good" ? { ...CLEAN, ...expected } : expected,
