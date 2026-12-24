@@ -75,6 +75,7 @@ export function FactRows({
   const locale = useAppLocale();
   const format = useFormatter();
   const words = useWorkWords();
+  const later = useWorkWords("inside");
   const { color, languages, name, size, work } = facts;
 
   return (
@@ -97,7 +98,7 @@ export function FactRows({
       </FactRow>
       <FactRow isMissing={work.length === 0} mark={icon(StoreIcon)} onEdit={() => onEdit("work")}>
         {work.length > 0
-          ? format.list(work.map((kind) => words[kind]))
+          ? format.list(work.map((kind, index) => (index === 0 ? words : later)[kind]))
           : t("What does your company have?")}
       </FactRow>
       <FactRow mark={icon(LanguagesIcon)} onEdit={() => onEdit("languages")}>
