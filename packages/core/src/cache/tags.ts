@@ -126,3 +126,12 @@ export function siteTag(organizationId: string): string {
 export function brandTeamTag(organizationId: string): string {
   return `brand-team:${organizationId}`;
 }
+
+/** What's read by a company's address, so a name nobody had yet is found once a page moves there. */
+export function siteHostTag(hostname: string): string {
+  return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
+}
+
+export function companyNameTag(slug: string): string {
+  return siteHostTag(`${slug}.zoonk.app`);
+}

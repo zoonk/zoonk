@@ -12,6 +12,8 @@ If a suggestion needs a new picture or recording, nothing is made at first. The 
 
 Your monthly limit, paying for applicants and a new language for your page work the same way: your AI prepares it, and the link shows exactly what will happen and what it costs. Only you can open that link, for a day.
 
+What you do yourself in your dashboard needs no passkey, except downloading people's names and emails and making someone an owner.
+
 Suggestions wait for as long as you like, up to 50 at a time. They're all in your dashboard, under Changes, with who asked and which tool. You can undo anything you approved.
 
 ## What a tool can reach

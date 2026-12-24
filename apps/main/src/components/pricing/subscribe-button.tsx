@@ -7,7 +7,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PLUS_CTA_CLASS } from "./plus-cta";
 
 /** Plus bought elsewhere while this page was open: the answer says where it's managed. */
@@ -64,6 +64,18 @@ export function SubscribeButton({ billingSwitch }: { billingSwitch: string }) {
   const locale = useAppLocale();
   const [requestState, setRequestState] = useState<RequestState>("idle");
   const isLoading = requestState === "loading";
+
+  // Stripe's page opened, and Back can restore this one as it was left.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setRequestState("idle");
+      }
+    };
+
+    globalThis.addEventListener("pageshow", onShow);
+    return () => globalThis.removeEventListener("pageshow", onShow);
+  }, []);
 
   const subscribe = async () => {
     const period = readBillingPeriod(billingSwitch);

@@ -21,10 +21,10 @@ Copy the example in the video's style, from `scripts/marketing/explainer/example
 | File         | What it is                                                                                   |
 | ------------ | -------------------------------------------------------------------------------------------- |
 | `video.json` | the language, the style, the direction for the voices and the music, and the script in lines |
-| `scenes.py`  | what each scene draws, in `SCENES`, and `thumbnail`                                          |
+| `scenes.py`  | what each scene draws, in `SCENES`, `thumbnail`, and `VERTICAL` for the vertical version     |
 | `audio/`     | the recordings: one per scene, one more for anyone else who speaks, the playlist's `music`   |
 | `work/`      | what the commands make on the way, safe to delete                                            |
-| `out/`       | `video.mp4`, `captions.srt` and `thumbnail.png`                                              |
+| `out/`       | `video.mp4`, `vertical.mp4`, `captions.srt` and `thumbnail.png`                              |
 
 ## Steps
 
@@ -43,6 +43,8 @@ Run every command from the repository's root, with that environment's Python:
 3. **Record** the voice and the music ([below](#record)).
 4. **Finish** with `all`, which cuts the voice, mixes, writes the captions, draws the video and the thumbnail, and checks the result. `voice`, `mix`, `captions`, `render`, `thumbnail` and `check` run one step again.
 5. **Look and check.** Read what `voice` and `check` flagged, open frames from every scene, and compare the captions with the script.
+
+6. **Make [the vertical version](vertical.md)** when it's asked for, once the horizontal one is done.
 
 ## Draw a scene
 

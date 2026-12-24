@@ -20,6 +20,7 @@ from draw import (
     seed,
     shadow,
 )
+from layer import Layer
 
 SCREENS = REPO / "apps/main/public/marketing/stills"
 
@@ -62,11 +63,11 @@ class Placed:
         self.canvas = canvas
         self.on = (at is None or t >= at - 1e-6) and not (until is not None and t >= until + 0.25)
         self.lift = 8
-        self.place = (0, 0, 0, 1)
+        self.place, self.going = (0, 0, 0, 1), None
         if not self.on:
             return
         tilt, dx, dy = twitch(name, t, loose)
-        size = 1
+        size, left, gone = 1, 0, 0
         if at is not None:
             cue(sound or ("slide" if start else "slap"), at, name)
             if start:
@@ -82,9 +83,13 @@ class Placed:
             dx, dy, tilt = dx + end[0] * gone, dy + end[1] * gone, tilt - gone * 18
             self.lift = 8 + abs(gone) * 30
         self.place = (x + dx, y + dy, turn + tilt, size * scale)
+        if isinstance(canvas, Layer) and (left or gone or size != 1):
+            self.going = x, y
 
     def __enter__(self):
         x, y, turn, size = self.place
+        if self.going:
+            self.canvas.moving(*self.going)
         self.canvas.save()
         self.canvas.translate(x, y)
         self.canvas.rotate(turn)
@@ -93,6 +98,8 @@ class Placed:
 
     def __exit__(self, *_):
         self.canvas.restore()
+        if self.going:
+            self.canvas.moved()
 
 
 def _torn_side(length, start, depth):
@@ -198,7 +205,7 @@ class Screen:
 
     def __init__(self, canvas, t, name, lang, x, y, width, turn=0, at=None, start=(0, 900), until=None, end=(0, -1300)):
         self.canvas, self.scale = canvas, width / 1080
-        self.on = (at is None or t >= at) and (until is None or t < until + 0.25)
+        self.on, self.going = (at is None or t >= at) and (until is None or t < until + 0.25), None
         if not self.on:
             return
         self.image = load_picture(screen_path(name, lang), 1080)
@@ -208,6 +215,8 @@ class Screen:
             cue("screen", at, name)
             left = pose(t, at, SLIDE)
         gone = pose(t, until, PULL) if until is not None and t >= until else 0
+        if isinstance(canvas, Layer) and (left or gone):
+            self.going = x + self.scale * 540, y + self.scale * self.height / 2
         tilt, dx, dy = twitch(name, t, 0.18)
         self.place = (
             x + start[0] * left + end[0] * gone + dx,
@@ -217,6 +226,8 @@ class Screen:
 
     def __enter__(self):
         canvas = self.canvas
+        if self.going:
+            canvas.moving(*self.going)
         canvas.save()
         if not self.on:
             canvas.clipRect(skia.Rect.MakeEmpty())
@@ -231,6 +242,8 @@ class Screen:
 
     def __exit__(self, *_):
         self.canvas.restore()
+        if self.going:
+            self.canvas.moved()
 
     def card(self):
         """What the picture lies on. A style draws its own around `picture`."""

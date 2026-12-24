@@ -1,5 +1,6 @@
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+// oxlint-disable-next-line eslint/no-restricted-imports -- Spying on `io` takes the whole module; `refresh` isn't used.
 import * as nextCache from "next/cache";
 import { describe, expect, it, vi } from "vitest";
 import { findReachedUsageLimit } from "./reached-usage-limit";
