@@ -22,12 +22,13 @@ export async function getInspectorTitle(): Promise<string> {
   });
 }
 
-/** What's written and waits for a company to pick it. */
+/** Every mandatory training a company can put on its list. */
 export async function getLibraryTitle(): Promise<string> {
   const t = await getExtracted();
 
   return t({
-    description: "Title over mandatory courses that are written and nobody was given yet.",
-    message: "Ready to give",
+    description:
+      "Title of the page where a company picks mandatory training for its list, opened by “Add”.",
+    message: "Add training",
   });
 }
