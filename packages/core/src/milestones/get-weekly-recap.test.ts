@@ -119,13 +119,14 @@ describe(getWeeklyRecap, () => {
     const fixedAt = at(13, "12:01:00");
     const badgeKey = `trapHunter:${items[0]?.id}`;
 
-    const review = (goalId: string, endedAt: Date) =>
+    const review = (goalId: string, endedAt: Date, seconds = 180) =>
       learningEventFixture({
         correctAnswers: 1,
         endedAt,
         goalId,
         kind: "review",
         lessonKind: "capsule",
+        seconds,
         userId: user.id,
       });
 
@@ -136,7 +137,8 @@ describe(getWeeklyRecap, () => {
       review(studied.id, at(12, "12:02:00")),
       review(studied.id, at(13, "12:02:00")),
       review(studied.id, at(14, "12:02:00")),
-      review(started.id, at(13, "15:00:00")),
+      // Paused at noon for the other goal's review, and finished after it.
+      review(started.id, at(13, "15:00:00"), 4 * 3600),
       answer(at(12, "12:01:00"), false),
       answer(fixedAt, true),
       answer(at(14, "12:01:00"), true),

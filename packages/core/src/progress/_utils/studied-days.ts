@@ -44,8 +44,9 @@ export async function loadStudiedDays({
 }
 
 /**
- * Tells whether a moment fell inside an activity finished in the goal. Answers and fixed mistakes
- * name no goal, and a topic can be in several, so when they happened is what places them in one.
+ * Tells whether a moment was studied in the goal. Answers and fixed mistakes name no goal, and a
+ * topic can be in several, so when they happened is what places them in one. An activity paused for
+ * another holds it in its own span, so a moment belongs to the last one started.
  */
 export async function loadGoalStudyTimes({
   from,
@@ -60,12 +61,15 @@ export async function loadGoalStudyTimes({
   userId: string;
 }): Promise<(moment: Date) => boolean> {
   const activities = await prisma.learningEvent.findMany({
-    select: { endedAt: true, startedAt: true },
-    where: { ...finishedActivities({ goalId, userId }), localDate: { gte: from, lte: until } },
+    orderBy: { startedAt: "desc" },
+    select: { endedAt: true, goalId: true, startedAt: true },
+    where: {
+      ...finishedActivities({ goalId: null, userId }),
+      localDate: { gte: from, lte: until },
+    },
   });
 
   return (moment) =>
-    activities.some(
-      ({ endedAt, startedAt }) => endedAt && startedAt <= moment && moment <= endedAt,
-    );
+    activities.find(({ endedAt, startedAt }) => endedAt && startedAt <= moment && moment <= endedAt)
+      ?.goalId === goalId;
 }
