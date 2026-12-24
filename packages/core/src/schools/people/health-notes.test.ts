@@ -4,9 +4,9 @@ import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
-import { seeStudent } from "../day/see-student";
 import { seeFamily, seeFamilyRequests } from "../families/family-people";
 import { askToCorrectAlert, saveHealthNote, seeHealth, settleAskedAlert } from "./health-notes";
+import { seePerson } from "./see-person";
 
 const ALLERGY = "Peanut allergy. Her EpiPen is in the office";
 const PRIVATE = "Sees a doctor on Tuesdays";
@@ -40,13 +40,13 @@ describe("a child's health", () => {
   });
 
   const seen = (persona: Persona) =>
-    world.as(persona, () => askSchool(seeStudent, { personId: world.home.personId }));
+    world.as(persona, () => askSchool(seePerson, { personId: world.home.personId }));
 
   it.each<Persona>(["homeroom", "mathTeacher", "substitute"])(
     "tells the %s what everyone must know, with no second step, and nothing else of it",
     async (persona) => {
       await expect(seen(persona)).resolves.toMatchObject({
-        data: { alerts: [ALLERGY] },
+        data: { student: { alerts: [ALLERGY] } },
         status: "ready",
       });
     },
@@ -57,7 +57,7 @@ describe("a child's health", () => {
     const family = () => askSchool(seeFamily, { personId });
 
     await expect(world.as("mother", family)).resolves.toMatchObject({
-      data: { alerts: [ALLERGY] },
+      data: { student: { alerts: [ALLERGY] } },
     });
 
     await expect(world.as("father", family)).resolves.toStrictEqual({ status: "notFound" });
@@ -110,8 +110,8 @@ describe("a child's health", () => {
       db.schoolPerson.update({ data: { mergedIntoId: kept?.id }, where: { id: second?.id ?? "" } }),
     );
 
-    await expect(askSchool(seeStudent, { personId: kept?.id ?? "" })).resolves.toMatchObject({
-      data: { alerts: ["Inhaler"] },
+    await expect(askSchool(seePerson, { personId: kept?.id ?? "" })).resolves.toMatchObject({
+      data: { student: { alerts: ["Inhaler"] } },
     });
   });
 
@@ -128,7 +128,9 @@ describe("a child's health", () => {
     expect(requests).toMatchObject({ data: [{ childId: personId, what: "alert" }] });
     expect(JSON.stringify(requests)).not.toContain("sesame");
 
-    await expect(seen("homeroom")).resolves.toMatchObject({ data: { alerts: [ALLERGY] } });
+    await expect(seen("homeroom")).resolves.toMatchObject({
+      data: { student: { alerts: [ALLERGY] } },
+    });
 
     const requestId = requests.status === "ready" ? (requests.data[0]?.id ?? "") : "";
     await signInOffice();

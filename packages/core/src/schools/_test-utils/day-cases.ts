@@ -86,11 +86,6 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: [...SCHOOL_TEACHERS, "counselor"],
     input: ({ classId }) => ({ classId, day: "2026-09-08" }),
   },
-  seeStudent: {
-    can: [...WRITES_NOTES, "office", "townOffice"],
-    canElsewhere: [...LEADS_TEACHING, "counselor", "office", "townOffice"],
-    input: ({ personId }) => ({ personId }),
-  },
   seeStudentDays: {
     can: [...SEES_ATTENDANCE, "helper", "mother", "motherByPhone"],
     canElsewhere: [...SCHOOL_TEACHERS, "counselor"],

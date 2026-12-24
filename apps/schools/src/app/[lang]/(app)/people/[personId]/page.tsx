@@ -6,7 +6,6 @@ import { PersonHealth } from "@/components/people/person-health";
 import { TeacherParts } from "@/components/student/teacher-parts";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getNewMessagePath, getStudentPath } from "@/lib/school-paths";
-import { getStudent } from "@zoonk/core/schools/day/get-day";
 import { getPerson } from "@zoonk/core/schools/people/get-people";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -34,14 +33,13 @@ async function Person({ params }: Pick<Props, "params">) {
     notFound();
   }
 
-  const [answer, seen] = await Promise.all([getStudent({ personId }), getPerson({ personId })]);
+  const answer = await getPerson({ personId });
 
   if (answer.status === "signedOut") {
     return <SignInGate next={getStudentPath(personId)} />;
   }
 
-  const student = readyOrMissing(answer);
-  const person = readyOrMissing(seen);
+  const { student, ...person } = readyOrMissing(answer);
   const areas = await getMyAreas({ schoolId: person.schoolId });
   const keepsPeople = areas.people === "change";
   const [schoolClass] = student.classes;
@@ -86,10 +84,10 @@ async function Person({ params }: Pick<Props, "params">) {
           {areas.health && person.keepsRecords && (
             <PersonHealth canChange={areas.health === "change"} personId={personId} />
           )}
-          {keepsPeople && <OfficeParts person={person} />}
+          {keepsPeople && <OfficeParts areas={areas} person={person} />}
         </TeacherParts>
       ) : (
-        <AdultParts person={person} />
+        <AdultParts areas={areas} person={person} />
       )}
     </PlaceChildPage>
   );

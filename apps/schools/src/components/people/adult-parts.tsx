@@ -1,6 +1,6 @@
 import { getContacts } from "@zoonk/core/schools/people/get-people";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
-import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
+import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import {
   ListGroup,
   ListRow,
@@ -56,14 +56,10 @@ function Roles({ roles }: { roles: SeenPerson["roles"] }) {
 }
 
 /** A parent, someone who works here, or both: one person has one page. */
-export async function AdultParts({ person }: { person: SeenPerson }) {
-  const { children, id, roles, schoolId } = person;
+export async function AdultParts({ areas, person }: { areas: SchoolAreas; person: SeenPerson }) {
+  const { children, id, roles } = person;
 
-  const [t, areas, contacts] = await Promise.all([
-    getExtracted(),
-    getMyAreas({ schoolId }),
-    getContacts({ personId: id }),
-  ]);
+  const [t, contacts] = await Promise.all([getExtracted(), getContacts({ personId: id })]);
 
   return (
     <>
