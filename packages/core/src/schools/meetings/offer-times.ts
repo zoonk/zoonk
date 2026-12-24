@@ -83,9 +83,13 @@ export const offerMeetings = defineSchoolChange({
 
     const language = pickLanguage({ contacts: me.contacts, person: me, school });
 
+    // Whoever has a time already isn't asked for another.
+    const booked = new Set(own.map(({ childId, takenById }) => `${childId}:${takenById}`));
+
     for (const { personId } of students) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      const { recipients } = await listFamilies(db, [personId]);
+      const { recipients: family } = await listFamilies(db, [personId]);
+      const recipients = family.filter((one) => !booked.has(`${personId}:${one.personId}`));
 
       if (recipients.length > 0) {
         // oxlint-disable-next-line no-await-in-loop -- As above.

@@ -5,6 +5,7 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, addSession, asSomeone } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
+import { listQuestions } from "../families/list-children";
 import { bookMeeting, bookTogether, listMeetingsTogether, seeMeetingTimes } from "./book-meeting";
 import { cancelMeeting, listMyMeetings, offerMeetings } from "./offer-times";
 
@@ -149,6 +150,41 @@ describe("meetings with teachers", { timeout: 60_000 }, () => {
     const left = await as("ida", () => askSchool(listMyMeetings, {}));
 
     expect(left.status === "ready" && left.data.filter(({ childId }) => childId)).toHaveLength(0);
+  });
+
+  it("keeps a booked place on its page until it ends, and asks nobody for a time they have", async () => {
+    await offer("ida", "6A");
+    await offer("ida", "6A", 5);
+
+    const deliveryId = await copyOf(ANA, ["Rosa", "Reis"]);
+    const see = () => as("mother", () => askSchool(seeMeetingTimes, { deliveryId }));
+
+    const listAsked = async () => {
+      const asked = await as("mother", () => askSchool(listQuestions, {}));
+      return asked.status === "ready" ? asked.data.length : null;
+    };
+
+    // Asked twice, it's one thing to do.
+    await expect(listAsked()).resolves.toBe(1);
+
+    const seen = await see();
+    const slotId = seen.status === "ready" ? (seen.data.times[0]?.id ?? "") : "";
+    await as("mother", () => changeSchool(bookMeeting, { deliveryId, slotId }));
+
+    await expect(listAsked()).resolves.toBe(0);
+    await expect(offer("ida", "6A")).resolves.toMatchObject({ status: "ready" });
+    await expect(listAsked()).resolves.toBe(0);
+
+    // Six o'clock in Chicago, and a few minutes into it.
+    vi.setSystemTime(new Date("2026-09-10T23:04:00Z"));
+
+    await expect(see()).resolves.toMatchObject({
+      data: { taken: { id: slotId, place: "Room 4" }, times: [{}, {}] },
+    });
+
+    vi.setSystemTime(new Date("2026-09-10T23:10:00Z"));
+
+    await expect(see()).resolves.toMatchObject({ data: { taken: null } });
   });
 
   it("shows one parent nothing of the other's meeting, and each books their own", async () => {
