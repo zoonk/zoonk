@@ -12,7 +12,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { NamesField } from "./names-field";
+import { NOBODY, NamesField, areGradesPicked } from "./names-field";
 import { PickChips } from "./pick-chips";
 
 const MAX_NAME = 40;
@@ -41,7 +41,7 @@ export function NewClass({
   const [name, setName] = useState("");
   const [gradeKeys, setGradeKeys] = useState<string[]>([]);
   const [teaches, setTeaches] = useState<string[]>([]);
-  const [students, setStudents] = useState("");
+  const [students, setStudents] = useState(NOBODY);
 
   const inGrades = new Set(
     grades.filter(({ key }) => gradeKeys.includes(key)).flatMap((grade) => grade.subjects),
@@ -49,16 +49,22 @@ export function NewClass({
 
   const offered = subjects.filter(({ key }) => inGrades.has(key));
   const taught = teaches.filter((key) => inGrades.has(key));
-  const isReady = name.trim() !== "" && gradeKeys.length > 0 && (!isAlone || taught.length > 0);
+
+  const isReady =
+    name.trim() !== "" &&
+    gradeKeys.length > 0 &&
+    (!isAlone || taught.length > 0) &&
+    areGradesPicked(students, gradeKeys);
 
   function save() {
     change(
       () =>
         makeClassAction({
           gradeKeys,
+          grades: students.grades,
           name,
           schoolId,
-          students,
+          students: students.names,
           subjectKeys: isAlone ? taught : undefined,
         }),
       {
@@ -120,7 +126,13 @@ export function NewClass({
               picked={taught}
             />
           )}
-          {takesNames && <NamesField onChange={setStudents} value={students} />}
+          {takesNames && (
+            <NamesField
+              classGrades={grades.filter(({ key }) => gradeKeys.includes(key))}
+              onChange={setStudents}
+              value={students}
+            />
+          )}
         </fieldset>
       </form>
       <BottomBar>

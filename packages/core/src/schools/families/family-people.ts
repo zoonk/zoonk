@@ -85,7 +85,7 @@ export const seeFamily = defineSchoolRead({
 
     const guardians = await db.guardian.findMany({
       include: { adult: true },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       where: { childId: { in: childIds } },
     });
 

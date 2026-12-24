@@ -30,7 +30,24 @@ test("a teacher alone makes a class from first names in one box", async ({
   // A family name is never kept while nobody answers for the records.
   await expect(page.getByText("Ode V.")).toBeVisible();
 
-  await page.getByRole("button", { name: "Make the class" }).click();
+  // Two grades together: nobody gets the first one by themselves.
+  const make = page.getByRole("button", { name: "Make the class" });
+
+  const pick = (name: string, label: string) =>
+    page.getByRole("combobox", { exact: true, name }).selectOption({ label });
+
+  await expect(make).toBeDisabled();
+
+  await pick("The grade of Ode V.", "Grade 5");
+
+  await expect(make).toBeDisabled();
+
+  await pick("One grade for everyone left", "Grade 4");
+
+  await expect(page.getByRole("combobox", { name: "The grade of Ode V." })).toHaveValue("5");
+  await expect(page.getByRole("combobox", { name: "The grade of Bex" })).toHaveValue("4");
+
+  await make.click();
 
   await expect(
     page.getByRole("main").getByRole("link", { name: /Fourth and fifth.*3 students/u }),

@@ -3262,6 +3262,87 @@
         }
       }
     },
+    "/schools/changeStudentGrade": {
+      "post": {
+        "operationId": "changeStudentGrade",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Change student grade",
+        "tags": [
+          "people"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStudentGradeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ChangeStudentGradeOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/changeTest": {
       "post": {
         "operationId": "changeTest",
@@ -22643,6 +22724,33 @@
         "properties": {},
         "additionalProperties": false
       },
+      "ChangeStudentGradeInput": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "gradeKey": {
+            "type": "string"
+          },
+          "was": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "gradeKey",
+          "was"
+        ],
+        "additionalProperties": false
+      },
+      "ChangeStudentGradeOutput": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
       "ChangeTestInput": {
         "type": "object",
         "properties": {
@@ -35179,6 +35287,9 @@
               "$ref": "#/components/schemas/WrittenLesson"
             }
           },
+          "moreLessons": {
+            "type": "boolean"
+          },
           "others": {
             "type": "array",
             "items": {
@@ -35229,6 +35340,7 @@
         "required": [
           "item",
           "lessons",
+          "moreLessons",
           "others",
           "plan",
           "planned",
@@ -61268,6 +61380,29 @@
                 "gradeKey": {
                   "type": "string"
                 },
+                "grades": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "id": {
                   "type": "string"
                 },
@@ -61297,6 +61432,7 @@
                 "className",
                 "endsOn",
                 "gradeKey",
+                "grades",
                 "id",
                 "kind",
                 "number",

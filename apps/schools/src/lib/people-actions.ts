@@ -2,6 +2,7 @@
 
 import { changeSchool, openSchoolRecord } from "@zoonk/core/schools/access/run-school-capability";
 import { dropLateChange, keepLateChange } from "@zoonk/core/schools/late/late-changes";
+import { changeStudentGrade } from "@zoonk/core/schools/people/change-grade";
 import { addStudent, changePerson } from "@zoonk/core/schools/people/change-person";
 import {
   leaveSchool,
@@ -45,6 +46,13 @@ export async function changePersonAction(input: Unchecked<z.input<typeof changeP
 export async function moveStudentAction(input: Unchecked<z.input<typeof moveStudent.input>>) {
   const parsed = moveStudent.input.safeParse(input);
   return parsed.success ? changeSchool(moveStudent, parsed.data) : INVALID;
+}
+
+export async function changeGradeAction(
+  input: Unchecked<z.input<typeof changeStudentGrade.input>>,
+) {
+  const parsed = changeStudentGrade.input.safeParse(input);
+  return parsed.success ? changeSchool(changeStudentGrade, parsed.data) : INVALID;
 }
 
 export async function leaveSchoolAction(input: Unchecked<z.input<typeof leaveSchool.input>>) {

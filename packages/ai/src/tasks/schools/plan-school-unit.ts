@@ -4,7 +4,7 @@ import { type OfficialItem, formatOfficialItems } from "../_utils/lesson-curricu
 import { getVerbForm } from "../_utils/verb-form";
 import promptTemplate from "./plan-school-unit.prompt.md";
 import { type SchoolTaskOptions, runSchoolTask } from "./run-school-task";
-import { findUnitFlaws } from "./school-unit-checks";
+import { findUnitFlaws, joinSmallWords } from "./school-unit-checks";
 import { type SchoolUnit, schoolUnitSchema } from "./school-unit-schema";
 
 const CHAIN = ["openai/gpt-6.1-sol", "anthropic/claude-opus-5.6"] as const;
@@ -15,7 +15,13 @@ export type PlanSchoolUnitParams = SchoolTaskOptions & {
   subject: string;
 };
 
-function draftUnit({ flaws, params }: { flaws: readonly string[]; params: PlanSchoolUnitParams }) {
+async function draftUnit({
+  flaws,
+  params,
+}: {
+  flaws: readonly string[];
+  params: PlanSchoolUnitParams;
+}) {
   const { grade, items, subject, ...options } = params;
 
   const lines = [
@@ -26,7 +32,7 @@ function draftUnit({ flaws, params }: { flaws: readonly string[]; params: PlanSc
     ...(flaws.length > 0 ? [`FLAWS:\n${flaws.map((flaw) => `- ${flaw}`).join("\n")}`] : []),
   ];
 
-  return runSchoolTask<SchoolUnit>({
+  const result = await runSchoolTask<SchoolUnit>({
     ...options,
     chain: CHAIN,
     schema: schoolUnitSchema,
@@ -35,6 +41,8 @@ function draftUnit({ flaws, params }: { flaws: readonly string[]; params: PlanSc
     userPrompt: lines.join("\n\n"),
     variants: { redraft: flaws.length > 0 },
   });
+
+  return { ...result, data: joinSmallWords({ items, unit: result.data }) };
 }
 
 /** A unit that loses a piece of the official text, twice, is refused instead of saved short. */

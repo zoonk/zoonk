@@ -53,9 +53,10 @@ function Piece({
 export function ReadyList({
   item,
   lessons,
+  moreLessons,
   plan,
   track,
-}: Pick<LibraryPage, "item" | "lessons" | "plan" | "track">) {
+}: Pick<LibraryPage, "item" | "lessons" | "moreLessons" | "plan" | "track">) {
   const t = useExtracted();
   const at = { itemId: item.id, subjectId: track?.classSubjectId };
   const activity = plan?.content.plan.steps.find(({ kind }) => kind === "activity");
@@ -84,6 +85,21 @@ export function ReadyList({
             size={t("{minutes, number} min", { minutes })}
           />
         ))}
+        {moreLessons && (
+          <ListRow className="text-muted-foreground">
+            <ListRowIcon>
+              <BookOpenIcon />
+            </ListRowIcon>
+            <ListRowBody>
+              <ListRowContent>
+                {t({
+                  description: "Some lessons of a topic are still being written.",
+                  message: "More lessons on the way",
+                })}
+              </ListRowContent>
+            </ListRowBody>
+          </ListRow>
+        )}
         {plan && activity && (
           <Piece
             href={getPiecePath({ ...at, piece: "activity" })}

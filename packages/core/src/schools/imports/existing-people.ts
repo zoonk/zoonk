@@ -8,8 +8,12 @@ import { readClassName } from "./read-class-name";
 export type OfficialNumber = { label: string; value: string };
 
 /** A class's name as a list would say it, so "6A" here and "6º A" there are one. */
-export function toClassKey(grades: GradeName[], name: string): string {
-  return readClassName({ gradeText: "", grades, text: name })?.key ?? name;
+export function toClassKey(
+  grades: GradeName[],
+  { gradeKeys, name }: { gradeKeys: string[]; name: string },
+): string {
+  const pair = gradeKeys.length > 1 ? "grades" : "section";
+  return readClassName({ gradeText: "", grades, pair, text: name })?.key ?? name;
 }
 
 export function openNumbers(sealed: string | null): OfficialNumber[] {
@@ -46,19 +50,16 @@ function toComparable({
 }
 
 /** Everyone the school has, as a list's people are compared. A person joined to another isn't there twice. */
-export async function readExistingPeople({
-  db,
-  grades,
-}: {
-  db: SchoolsDb;
-  grades: GradeName[];
-}): Promise<{ staff: Comparable[]; students: Comparable[] }> {
+export async function readExistingPeople({ db, grades }: { db: SchoolsDb; grades: GradeName[] }) {
   const students = await db.schoolPerson.findMany({
     orderBy: { createdAt: "asc" },
     select: {
       ...PERSON,
       _count: { select: { adults: true } },
-      enrollments: { select: { schoolClass: { select: { name: true } } }, where: { endsOn: null } },
+      enrollments: {
+        select: { gradeKey: true, schoolClass: { select: { gradeKeys: true, name: true } } },
+        where: { endsOn: null },
+      },
     },
     where: { enrollments: { some: {} }, mergedIntoId: null },
   });
@@ -69,11 +70,25 @@ export async function readExistingPeople({
     where: { mergedIntoId: null, roles: { some: { endsAt: null } } },
   });
 
+  const years = await db.schoolYear.findMany({
+    select: { classes: { select: { gradeKeys: true, name: true } }, state: true },
+    where: { state: { not: "closed" } },
+  });
+
+  // A list goes into the year that's open, so its classes are read last and win over a draft's.
+  const inOrder = years.toSorted((a, b) => Number(a.state === "open") - Number(b.state === "open"));
+
   return {
+    classes: inOrder
+      .flatMap(({ classes }) => classes)
+      .map((one) => ({ gradeKeys: one.gradeKeys, key: toClassKey(grades, one) })),
     staff: staff.map((person) => ({ ...toComparable(person), classKeys: [] })),
     students: students.map(({ _count: { adults }, enrollments, ...person }) => ({
       ...toComparable(person),
-      classKeys: enrollments.map(({ schoolClass }) => toClassKey(grades, schoolClass.name)),
+      classKeys: enrollments.map(({ schoolClass }) => toClassKey(grades, schoolClass)),
+      grades: Object.fromEntries(
+        enrollments.map(({ gradeKey, schoolClass }) => [toClassKey(grades, schoolClass), gradeKey]),
+      ),
       hasFamily: adults > 0,
     })),
   };

@@ -61,6 +61,7 @@ import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings
 import { dropLateChange, keepLateChange, seeLateChanges } from "./late/late-changes";
 import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
+import { changeStudentGrade } from "./people/change-grade";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./people/enrollments";
@@ -147,6 +148,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   changeSchoolCrest,
   changeSchoolLook,
   changeSchoolStart,
+  changeStudentGrade,
   fillImport,
   finishLesson,
   joinPeople,

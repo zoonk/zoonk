@@ -7,7 +7,9 @@ import { workInSchool } from "../access/work-in-school";
 import { inClassOn } from "../attendance/expected-students";
 import { changeClass } from "../classes/change-class";
 import { seeFamily } from "../families/family-people";
+import { makeNextYear } from "../years/next-year";
 import { closeSchoolYear } from "../years/open-and-close";
+import { changeStudentGrade } from "./change-grade";
 import { addStudent, changePerson } from "./change-person";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./enrollments";
 import { addContact, addGuardian, changeCustody, seeContacts, seeCustody } from "./family";
@@ -634,5 +636,99 @@ describe("a child's place in a class", () => {
       reason: "closedYear",
       status: "refused",
     });
+  });
+});
+
+/** Ana in 6A, which teaches grade 6 and others. */
+async function openMixed(gradeKeys: string[]) {
+  const school = await openSchoolWithAna();
+  const classId = school.classId("6A");
+  const enrollmentId = school.enrollmentId(ANA);
+  await changeSchool(changeClass, { classId, gradeKeys: ["6", ...gradeKeys] });
+
+  return {
+    ...school,
+    change: (gradeKey: string, was = "6") =>
+      changeSchool(changeStudentGrade, { enrollmentId, gradeKey, was }),
+    closeTerm: (value: number) =>
+      school.within((db) =>
+        db.termResult.create({
+          data: {
+            calculated: { cells: {}, value },
+            classId,
+            classSubjectId: school.subjectId("6A", "math"),
+            closedAt: new Date(),
+            enrollmentId,
+            termKey: "1",
+          },
+        }),
+      ),
+    readGrades: () =>
+      school.within(async (db) => {
+        const rows = await db.enrollment.findMany({ orderBy: { startsOn: "asc" } });
+        return rows.map(({ gradeKey, id }) => [gradeKey, id === enrollmentId]);
+      }),
+  };
+}
+
+describe("a child's grade in a class of several", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-10-01T15:00:00Z"), toFake: ["Date"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("changes in the same place, once, and a closed term keeps its mark", async () => {
+    const { change, closeTerm, readGrades, within } = await openMixed(["5"]);
+    await closeTerm(8);
+
+    await expect(change("5")).resolves.toStrictEqual(READY);
+    await expect(readGrades()).resolves.toStrictEqual([["5", true]]);
+
+    // Pressed twice, or from a page that was open since before.
+    await expect(change("5")).resolves.toStrictEqual({ reason: "changedSince", status: "refused" });
+
+    await expect(change("9", "5")).resolves.not.toMatchObject({ status: "ready" });
+
+    await expect(within((db) => db.termResult.findFirstOrThrow())).resolves.toMatchObject({
+      calculated: { value: 8 },
+    });
+  });
+
+  it("stays when a closed term was graded on a scale the other grade doesn't have", async () => {
+    // Below school age teachers write, and nobody gets a number.
+    const { change, closeTerm, readGrades } = await openMixed(["pequenas"]);
+    await closeTerm(8);
+
+    await expect(change("pequenas")).resolves.toStrictEqual({
+      reason: "otherScale",
+      status: "refused",
+    });
+
+    await expect(readGrades()).resolves.toStrictEqual([["6", true]]);
+  });
+
+  it("goes on to the grade after it in next year's draft", async () => {
+    const { change, classId, readGrades, yearId } = await openMixed(["7"]);
+    await changeSchool(changeClass, { classId: classId("6B"), gradeKeys: ["7", "8"] });
+
+    await changeSchool(makeNextYear, {
+      groups: [{ classId: classId("6A"), gradeKey: "6", to: { classId: classId("6B") } }],
+      yearId,
+    });
+
+    await expect(readGrades()).resolves.toStrictEqual([
+      ["6", true],
+      ["7", false],
+    ]);
+
+    await change("7");
+
+    await expect(readGrades()).resolves.toStrictEqual([
+      ["7", true],
+      ["8", false],
+    ]);
   });
 });

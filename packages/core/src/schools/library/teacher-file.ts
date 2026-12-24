@@ -1,5 +1,6 @@
 import "server-only";
 import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material";
+import { isQuoted } from "@zoonk/ai/tasks/schools/file-topic-checks";
 import { findFileTopics } from "@zoonk/ai/tasks/schools/find-file-topics";
 import { type ContentStage } from "@zoonk/db/enums";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
@@ -134,14 +135,9 @@ async function readWords({
   return { status: "read", text: all.replaceAll("\u0000", "").slice(0, MAX_PASTED_TEXT_LENGTH) };
 }
 
-function toWords(text: string): string {
-  return normalizeString(text)
-    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-}
-
 async function findTopics({ language, text, track }: Omit<Room, "stage"> & { text: string }) {
   const items = await listTrackItems(track);
+  const file = text.slice(0, MOST_READ);
 
   const read = (name: Record<string, string>) =>
     readName({ language, languages: [language], name });
@@ -150,7 +146,7 @@ async function findTopics({ language, text, track }: Omit<Room, "stage"> & { tex
     ask: () =>
       findFileTopics({
         analytics: { contentScope: "personal", schoolId: track.schoolId },
-        file: text.slice(0, MOST_READ),
+        file,
         grade: read(track.gradeName),
         items: items.map(({ code, title }) => (code ? `${code} ${title}` : title)),
         language,
@@ -159,14 +155,13 @@ async function findTopics({ language, text, track }: Omit<Room, "stage"> & { tex
     schoolId: track.schoolId,
   });
 
-  const words = toWords(text);
-  const byTitle = new Map(data.topics.map((topic) => [toWords(topic.title), topic]));
+  const byTitle = new Map(data.topics.map((topic) => [normalizeString(topic.title), topic]));
 
   return {
     title: data.title.trim().slice(0, MAX_TITLE),
     // Only what the file really says: a topic whose words aren't in it was made up.
     topics: [...byTitle.values()]
-      .filter(({ quote }) => words.includes(toWords(quote)))
+      .filter(({ quote }) => isQuoted({ file, quote }))
       .slice(0, MOST_TOPICS)
       .map(({ canDo, item: at, title }) => {
         const item = at === null ? undefined : items[at - 1];
