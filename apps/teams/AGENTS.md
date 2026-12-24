@@ -45,6 +45,7 @@ A company trains its own people on any subject here. The public pages are static
 - **Words nobody translated yet show in English,** since a public page with a blank title can't be built.
 - **Signed-in pages are `[lang]/(app)`,** and a company's are `(app)/c/[company]`: the address says which company, never a cookie. Its pages with the sidebar go in `(places)`, whose one layout draws the frame. A full-screen task goes beside `(places)`, in a layout that wraps `CompanyGate`.
 - **`src/lib/places.ts` is the one list of whose sidebar has what.** A page it lists draws `CompanyRootPage` and reads its company with `getMyPlace`, which answers whoever has no such page like a page that doesn't exist. A page opened from one draws `PlaceChildPage` (`@zoonk/learn/shell/place-page`).
+- **The search finds only what somebody can already open.** Each kind comes from the rule its own page reads by (`core/teams/search`), so a new kind joins there. A new page of Settings joins `settings-places.ts`, which its list and the search share.
 - **Read who is asking inside a `Suspense`,** never at a page's top. In the browser, `useCompany` has the company on screen and what this person is there.
 - **A menu decides nothing.** Each page shows what one capability of `core/teams` answered, and that capability checks again who is asking.
 - **Sign-in is zoonk.com's,** which sends people back with a one-time token (`/login`, `/auth/callback`). Their own Zoonk is another address with a session of its own, so the way there is a plain link through its `/login`.
