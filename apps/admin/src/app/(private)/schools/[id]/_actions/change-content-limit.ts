@@ -7,7 +7,7 @@ import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
 import { changeContentLimit } from "@zoonk/core/schools/staff/content-use";
 import { isStaffWriteHold } from "@zoonk/core/staff/staff-write-hold";
 import { parseFormField } from "@zoonk/utils/form";
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 
 /** An empty field goes back to the usual amount. */
 export async function changeContentLimitAction(formData: FormData): Promise<StaffWriteOutcome> {
@@ -24,6 +24,6 @@ export async function changeContentLimitAction(formData: FormData): Promise<Staf
     return holdOutcome(result);
   }
 
-  refresh();
+  revalidatePath("/schools", "layout");
   return { approval: null, error: changeContractError(result) };
 }
