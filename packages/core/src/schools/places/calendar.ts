@@ -4,7 +4,7 @@ import { type Localized, type Source } from "./place-schema";
 import { ruleFor, rulesFor } from "./rule-for";
 import { type SchoolDay, type YearRules } from "./year-schema";
 
-type CalendarDay = {
+export type CalendarDay = {
   date: string;
   events: string[];
   holiday: Localized | null;

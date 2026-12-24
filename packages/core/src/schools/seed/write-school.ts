@@ -70,7 +70,7 @@ function toPerson(key: string, name: SeededName) {
 function toRole(key: string, { endedAt, name, place, role }: SeededAdult) {
   const row = {
     endsAt: endedAt,
-    id: seededId(key, "role", ...name, role ?? ""),
+    id: seededId(key, "role", ...name, role ?? "", JSON.stringify(place ?? null)),
     personId: seededPersonId(key, name),
     role: role ?? "",
     startsAt: new Date("2020-01-01"),

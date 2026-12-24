@@ -34,6 +34,7 @@ export type {
   Assignment,
   Attempt,
   AttendanceMark,
+  AttendanceMeaning,
   AttendanceRoll,
   BrandBillNoticeKind,
   BrandChargeKind,

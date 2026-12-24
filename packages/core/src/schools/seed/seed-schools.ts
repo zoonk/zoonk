@@ -383,5 +383,5 @@ export async function seedSchools(): Promise<void> {
     SCHOOLS.filter((school) => school !== TOWN).map((school) => writeSchool(school)),
   );
 
-  await seedClassLesson({ className: "6A", school: RIVERBEND, teacher: ["Grace", "Lindqvist"] });
+  await seedClassLesson({ className: "6A", school: RIVERBEND, teacher: ["Grace", "Lin"] });
 }

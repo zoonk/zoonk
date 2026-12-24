@@ -27,6 +27,10 @@ One question judges every change here: can one school's child ever show up anywh
 
 **A child's or a family's session** is made by `startStudentSession`, `startFamilySession` or `startLinkSession` once their key, code or link was checked, and is read with every request. Taking out the key, the contact or the enrollment ends it. To end the sessions of a key that's stopped, delete them in the same change: `db.schoolSession.deleteMany({ where: { keyId } })`. Nothing outside `schools` reads one, and a request that carries an adult's too is nobody's.
 
+**What a screen may offer** comes from `may("change", "notes")` in `run`, the same check a change makes, so nobody sees a button that would be refused. A list for one person in every school gets `personIds`, who they are at each.
+
+**A school's day** is its own clock's (`getSchoolDay`), and a class meets by the year's cycle (`day/class-meets.ts`), never by a weekday read in code. An attendance nobody confirmed is no row: say "not taken", never "all here".
+
 **With no person behind it** (a workflow's step, a sweep), `workInSchool(schoolId, …)`.
 
 **Give each capability its case** in [capability-cases.ts](_test-utils/capability-cases.ts): who can, written by hand and never worked out from the roles. Without one, the permission test fails. `makeSchoolWorld` has two schools of one town, a stranger's, a practice space, and a person of every kind. The test also reads every answer and fails when it names a child that person has nothing to do with ([find-outsider.ts](_test-utils/find-outsider.ts)). It can only notice what's there, so give each child of that world a row of what your capability reads.

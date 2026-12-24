@@ -1,5 +1,14 @@
 import { type SchoolCapability } from "./access/define-school-capability";
 import { seeAiHelp } from "./ai/see-ai-help";
+import { seeRoll } from "./attendance/see-roll";
+import { seeStudentDays } from "./attendance/see-student-days";
+import { takeAttendance } from "./attendance/take-attendance";
+import { listToday } from "./day/list-today";
+import { seatNewcomer, seeNewcomer } from "./day/newcomer";
+import { sayHowItWent } from "./day/say-how-it-went";
+import { seeClass } from "./day/see-class";
+import { seeClassLearning } from "./day/see-class-learning";
+import { seeStudent, seeStudentFamily, seeStudentLearning } from "./day/see-student";
 import {
   answerImport,
   fillImport,
@@ -8,6 +17,7 @@ import {
   undoImport,
 } from "./imports/import-capabilities";
 import { seeImport, seeLastImport } from "./imports/see-import";
+import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./people/enrollments";
@@ -100,4 +110,20 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   stopContact,
   undoEnrollmentChange,
   undoImport,
+  // The teacher's day.
+  listToday,
+  removeNote,
+  saveNote,
+  sayHowItWent,
+  seatNewcomer,
+  seeClass,
+  seeClassLearning,
+  seeNewcomer,
+  seeNotes,
+  seeRoll,
+  seeStudent,
+  seeStudentDays,
+  seeStudentFamily,
+  seeStudentLearning,
+  takeAttendance,
 ];

@@ -20,6 +20,16 @@ const schoolSettingsSchema = z.strictObject({
     .array(uuidSchema())
     .default([])
     .describe("Who answers when a student asks for someone, the first one first"),
+  noteKinds: z
+    .array(
+      z.strictObject({
+        isSerious: z.boolean().describe("Also told to the first of `helpers`"),
+        key: z.string().min(1),
+        name: z.string().trim().min(1).optional().describe("Only for one the school wrote"),
+      }),
+    )
+    .default([])
+    .describe("What a quick note can say, good things first. Empty takes the usual ones"),
   place: schoolChangesSchema.default({}),
   roles: z.record(z.string(), roleSchema).default({}),
   toolsOff: z.array(z.string()).default([]),
