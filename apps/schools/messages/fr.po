@@ -12108,7 +12108,7 @@ msgstr "{count, plural, one {# élève a besoin de vous} other {# élèves ont b
 #: src/components/today/use-waiting-lines.ts
 msgctxt "OwCgQe"
 msgid "Not here, and nobody said why"
-msgstr "Absences sans explication"
+msgstr "Absence sans explication"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "d_sMKK"
