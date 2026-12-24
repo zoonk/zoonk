@@ -9,7 +9,7 @@ import {
 import { sumOf } from "@zoonk/utils/number";
 
 /** Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. */
-export const FORECAST_USD: Record<ContentPiece, number> = { classPlan: 1, lessons: 1.65 };
+const FORECAST_USD: Record<ContentPiece, number> = { classPlan: 1, lessons: 1.65 };
 
 /** Who pays for what a school asks for, and the most it may come to. */
 export type ContentPayment = {

@@ -125,6 +125,11 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: [...LEADS, "counselor"],
     input: ({ classSubjectId }) => ({ classSubjectId, skillIds: [] }),
   },
+  seeWithoutNames: {
+    can: PLANS,
+    canElsewhere: LEADS,
+    input: ({ schoolId }) => ({ message: "Step 2 is wrong", schoolId }),
+  },
   sendPlans: {
     can: PLANS,
     canElsewhere: LEADS,

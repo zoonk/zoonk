@@ -7,7 +7,7 @@ import { readSharedLibrary } from "../access/shared-library";
 import { READY_PLAN } from "../library/plan-content";
 
 /** `none`: nobody has written it and nobody is. */
-export type PieceState = ContentWritingState | "none";
+type PieceState = ContentWritingState | "none";
 export type ItemState = Record<ContentPiece, PieceState>;
 
 export type AskedState = { itemIds: string[]; language: string; stage: ContentStage | null };
