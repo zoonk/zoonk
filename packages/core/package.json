@@ -848,6 +848,7 @@
     "./library/steps/contract/step-contract": "./src/library/steps/contract/step-contract.ts",
     "./library/steps/question-bases": "./src/library/steps/question-bases.ts",
     "./library/steps/written-screens": "./src/library/steps/written-screens.ts",
+    "./live-calls/ask-for-deadline": "./src/live-calls/ask-for-deadline.ts",
     "./live-calls/conversation-turn-contract": "./src/live-calls/conversation-turn-contract.ts",
     "./live-calls/conversation-turn-limits": "./src/live-calls/conversation-turn-limits.ts",
     "./live-calls/end-live-call": "./src/live-calls/end-live-call.ts",

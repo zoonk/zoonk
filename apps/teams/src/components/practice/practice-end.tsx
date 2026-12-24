@@ -52,7 +52,8 @@ export function PracticeEndScreen({
   const drop = usePracticeAction();
   const remove = usePracticeAction();
   const isWon = end.how === "agreed";
-  const moment = end.review?.moment;
+  // Gone with its words after thirty days, and there's nothing left to go back into.
+  const moment = lines.find(({ position }) => position === end.review?.moment)?.position;
 
   const first = lines.find(({ side }) => side === "person")?.position;
 

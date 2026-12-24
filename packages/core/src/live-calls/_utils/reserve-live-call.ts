@@ -98,7 +98,7 @@ async function clearOpenConnection({
     reservations.map((connection) =>
       settleLiveCall({
         connection,
-        ...getEndingCharge({ connection, liveUntil: now, now }),
+        ...getEndingCharge({ billedUntil: now, connection, liveUntil: now }),
         endReason: "reconnect",
         now,
         transaction,

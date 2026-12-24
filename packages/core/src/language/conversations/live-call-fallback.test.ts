@@ -350,7 +350,7 @@ describe("a live call's fallback", () => {
 
     await expect(
       prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ seconds: 0 }]);
+    ).resolves.toMatchObject([{ costMicros: getGptLiveCostMicros(90), seconds: 0 }]);
   });
 
   it("answers on a company's site only for a call of a goal with that company", async () => {

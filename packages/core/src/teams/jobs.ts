@@ -33,13 +33,6 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     organizationId: uuidSchema(),
     situationId: uuidSchema(),
   }),
-  /** Ends a practice call at its latest hour, for one whose browser vanished. */
-  z.object({
-    connectionId: uuidSchema(),
-    deadlineAt: z.iso.datetime(),
-    job: z.literal("endCall"),
-    organizationId: uuidSchema(),
-  }),
   /** Something courses asked for was turned off or taken away, so what waited only for it is done. */
   z.object({ job: z.literal("finishWaiting"), organizationId: uuidSchema() }),
   /** Gives something to more people than one write holds, or gives them its new day. */
@@ -104,8 +97,6 @@ export function getTeamsJobKey(job: TeamsJob): string {
       return `${job.job}:${job.listId}`;
     case "testSituation":
       return `${job.job}:${job.situationId}:${job.hash}`;
-    case "endCall":
-      return `${job.job}:${job.connectionId}`;
     case "finishWaiting":
       return `${job.job}:${job.organizationId}`;
     case "giveToAll":

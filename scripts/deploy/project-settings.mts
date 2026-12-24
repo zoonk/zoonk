@@ -26,6 +26,8 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
   { apps: ["admin", "api", "main"], names: ["STRIPE_SECRET_KEY"] },
   { apps: ["api", "main", "sites", "teams"], names: ["BRAND_AI_PRICE"] },
   { apps: ["api", "brands"], names: ["BRAND_PAGES_SECRET"] },
+  // Teams starts practice calls and the API ends the ones nobody hung up.
+  { apps: ["api", "teams"], names: ["OPENAI_PRACTICE_API_KEY"], onlyProduction: true },
   {
     apps: ["api", "main", "sites"],
     names: [

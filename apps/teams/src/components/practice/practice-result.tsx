@@ -36,7 +36,7 @@ function useEndTitle({
   }
 
   return (
-    end.review?.title ?? (end.how === "agreed" ? t("{name} said yes", { name }) : t("You ended it"))
+    end.review?.title || (end.how === "agreed" ? t("{name} said yes", { name }) : t("You ended it"))
   );
 }
 
@@ -174,14 +174,16 @@ export function PracticeResult({
           <h1 className="text-title text-balance">{heading}</h1>
           <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>{note}</QuietLine>
         </div>
-        <ul className="flex flex-col gap-3">
-          {end.goals.map(({ goal, isDone }) => (
-            <li className="flex items-center gap-3" key={goal}>
-              <GoalMark isDone={isDone} label={isDone ? t("Done") : t("Not yet")} />
-              <span className={cn(!isDone && "text-muted-foreground")}>{goal}</span>
-            </li>
-          ))}
-        </ul>
+        {end.goals.length > 0 && (
+          <ul className="flex flex-col gap-3">
+            {end.goals.map(({ goal, isDone }) => (
+              <li className="flex items-center gap-3" key={goal}>
+                <GoalMark isDone={isDone} label={isDone ? t("Done") : t("Not yet")} />
+                <span className={cn(!isDone && "text-muted-foreground")}>{goal}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </header>
 
       {end.hid && (
