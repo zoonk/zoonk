@@ -133,10 +133,10 @@ export async function giveCourse(
   { company, group, trainingId }: { company: string; group: string; trainingId: string },
 ): Promise<void> {
   await page.goto(`/c/${company}/courses/${trainingId}`);
-  await page.getByRole("button", { name: "Give" }).click();
+  await page.getByRole("button", { name: "Give it to…" }).click();
   // The row, as a person presses it: its checkbox is only for screen readers, and the sheet slides in first.
   await page.getByRole("dialog").getByText(group, { exact: true }).click();
-  await page.getByRole("button", { name: /^Give it to/u }).click();
+  await page.getByRole("button", { name: /^Give it to \d/u }).click();
 
   await expect(page.getByText("2 people have it")).toBeVisible();
 }
