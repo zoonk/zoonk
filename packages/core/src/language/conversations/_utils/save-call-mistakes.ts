@@ -14,7 +14,13 @@ function toSnapshot(
   { options, ...said }: SentenceMistake,
   row: ConversationRow,
 ): RecordedMistakeSnapshot {
-  const step = toChoiceStep({ id: randomUUID(), options, question: said.question, skillId: null });
+  const step = toChoiceStep({
+    context: said.context,
+    id: randomUUID(),
+    options,
+    question: said.question,
+    skillId: null,
+  });
 
   return {
     ...said,

@@ -40,8 +40,9 @@ describe(listSentenceMistakes, () => {
 
     expect(mistake).toMatchObject({
       answer: "I have 30 years and I work there since two years.",
+      context: "What do you do for work?",
       correctAnswer: "I'm 30 years old and I've worked there for two years.",
-      question: "What do you do for work?",
+      question: "I'm a nurse. ______",
     });
 
     expect(mistake?.options).toStrictEqual([
