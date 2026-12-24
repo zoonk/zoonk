@@ -35,6 +35,8 @@ import { applyPeopleList } from "./joining/apply-people-list";
 import { listJoinLinks, makeJoinLink, stopJoinLink } from "./joining/join-links";
 import { listPeopleLists, readPeopleList, startPeopleList } from "./joining/people-list";
 import { undoPeopleList } from "./joining/undo-people-list";
+import { setAiLimit, switchUse } from "./money/change-ai";
+import { seeAi, seeBill } from "./money/see-bill";
 import { changeGroupPeople } from "./people/change-group-people";
 import { changeRole } from "./people/change-role";
 import { listGroups, makeGroup, renameGroup } from "./people/groups";
@@ -75,6 +77,10 @@ export const TEAMS_CAPABILITIES: readonly TeamsCapability[] = [
   readPeopleList,
   renameGroup,
   seeTeamPractice,
+  seeAi,
+  seeBill,
+  setAiLimit,
+  switchUse,
   startPeopleList,
   stopJoinLink,
   takeOutPerson,

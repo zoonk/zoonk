@@ -1,5 +1,6 @@
 import { type TeamsJob } from "@zoonk/core/teams/jobs";
 import { testSituation } from "./test-situation";
+import { finishWithoutPractice } from "./finish-without-practice";
 import { writeCourse } from "./write-course";
 import { writeLessons } from "./write-lessons";
 
@@ -10,6 +11,8 @@ export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
   switch (job.job) {
     case "testSituation":
       return testSituation(job);
+    case "finishWithoutPractice":
+      return finishWithoutPractice(job.organizationId);
     case "writeCourse":
       return writeCourse(job);
     case "writeLessons":

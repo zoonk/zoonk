@@ -82,18 +82,22 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
       situationId: practice.situationId,
     }),
   },
+  seeAi: { can: RUN, input: () => ({}) },
+  seeBill: { can: ["victor"], input: () => ({}) },
   seeShownPractice: { can: ["leo"], input: ({ shownBy }) => ({ shownId: shownBy("nina") }) },
   seeSituationPage: {
     can: WRITE,
     input: ({ practice }) => ({ situationId: practice.situationId }),
   },
   seeTeamPractice: { can: LEAD, input: () => ({}) },
+  setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
   startPeopleList: {
     can: RUN,
     input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
   },
   // One already stopped, which whoever may stop it hears.
   stopJoinLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
+  switchUse: { can: RUN, input: () => ({ on: false, what: "calls" }) },
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
   undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
 };
