@@ -7,9 +7,11 @@ import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { findOfficialSchools } from "../official-schools/find-official-schools";
 import { toSchoolSearch } from "../official-schools/official-school";
+import { findYearFor } from "../years/first-year";
 import { AGREEMENT_VERSION } from "./agreement-version";
 import { openSchool } from "./open-school";
 import { acceptAgreement, seeAgreement } from "./school-agreement";
+import { readSchoolSettings } from "./school-settings";
 import { changeSchoolStart, openFirstYear, seeSchoolStart } from "./school-start";
 
 async function listSchool({
@@ -215,7 +217,8 @@ describe("how a school works, before its first day", () => {
   it("changes what only the school knows, and opens its year with it once", async () => {
     await expect(
       changeSchool(changeSchoolStart, {
-        dates: { ends: "2027-12-18", starts: "2027-02-08" },
+        // Not the year running, nor the next one.
+        dates: { ends: "2029-12-18", starts: "2029-02-08" },
         grades: { first: "1", last: "9" },
         schoolId,
         terms: 3,
@@ -233,7 +236,7 @@ describe("how a school works, before its first day", () => {
     const start = await read(schoolId);
 
     expect(start).toMatchObject({ isDone: true, terms: 3, town: "Serra Clara, BA" });
-    expect(start.starts.slice(5)).toBe("02-08");
+    expect([start.starts, start.ends]).toStrictEqual(["2029-02-08", "2029-12-18"]);
     expect(start.grades).toHaveLength(9);
 
     await expect(changeSchool(changeSchoolStart, { schoolId, terms: 2 })).resolves.toStrictEqual({
@@ -267,5 +270,18 @@ describe("how a school works, before its first day", () => {
     const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
 
     expect(school.confirmedAt).toBeNull();
+  });
+});
+
+describe("the year a school that joins is offered", () => {
+  it.each([
+    ["BR", "2026-12-01", "school", "2027-02-01"],
+    ["BR", "2026-12-01", "solo", "2026-02-02"],
+    ["BR", "2026-09-01", "school", "2026-02-02"],
+    ["US", "2026-07-10", "school", "2026-08-24"],
+  ] as const)("in %s on %s, for a %s, starts on %s", (place, day, kind, starts) => {
+    const settings = readSchoolSettings({});
+
+    expect(findYearFor({ day, kind, place, settings })?.starts).toBe(starts);
   });
 });

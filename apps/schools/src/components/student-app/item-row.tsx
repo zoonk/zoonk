@@ -1,7 +1,7 @@
 "use client";
 
 import { getSchoolSubject } from "@/lib/school-subject";
-import { type DayItem } from "@zoonk/core/schools/student/plan-day";
+import { type DayItem } from "@zoonk/core/schools/student/day-contract";
 import {
   ListRow,
   ListRowButton,

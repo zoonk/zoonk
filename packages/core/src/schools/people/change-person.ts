@@ -7,16 +7,20 @@ import { numbersSchema, toNameFields, toNumberFields } from "./person-fields";
 
 const MAX_NAME = 120;
 const MAX_LANGUAGES = 5;
+/** A list says it in its own words, and so does whoever opens the form to change something else. */
+const MAX_LANGUAGE = 80;
 const name = z.string().trim().min(1).max(MAX_NAME);
 
-const factsSchema = z.strictObject({
-  birthDate: z.iso.date().nullable().default(null),
-  calledName: name.nullable().default(null),
-  familyName: name.nullable().default(null),
-  givenName: name,
-  languages: z.array(z.string().min(2).max(10)).max(MAX_LANGUAGES).default([]),
-  numbers: numbersSchema.default([]),
-});
+const factsSchema = z
+  .strictObject({
+    birthDate: z.iso.date().nullable().default(null),
+    calledName: name.nullable().default(null),
+    familyName: name.nullable().default(null),
+    givenName: name,
+    languages: z.array(z.string().trim().min(1).max(MAX_LANGUAGE)).max(MAX_LANGUAGES).default([]),
+    numbers: numbersSchema.default([]),
+  })
+  .meta({ id: "PersonFacts" });
 
 type Facts = z.output<typeof factsSchema>;
 
@@ -67,12 +71,14 @@ export const addStudent = defineSchoolChange({
   input: z.strictObject({
     classId: uuidSchema(),
     facts: factsSchema,
+    /** Asked for in a class of several grades. */
+    gradeKey: z.string().optional(),
     schoolId: uuidSchema(),
     startsOn: z.iso.date(),
   }),
   name: "addStudent",
   output: z.object({ personId: z.string() }),
-  run: async ({ db, school }, { classId, facts, startsOn }) => {
+  run: async ({ db, school }, { classId, facts, gradeKey, startsOn }) => {
     const row = toRow(facts, { isStaff: false, keepsRecords: school.keepsRecords });
 
     if (row.officialNumberDigest) {
@@ -86,7 +92,14 @@ export const addStudent = defineSchoolChange({
     }
 
     const person = await db.schoolPerson.create({ data: row });
-    await enroll({ classId, db, personId: person.id, startsOn: new Date(`${startsOn}T00:00:00Z`) });
+
+    await enroll({
+      classId,
+      db,
+      gradeKey,
+      personId: person.id,
+      startsOn: new Date(`${startsOn}T00:00:00Z`),
+    });
 
     return {
       after: { ...toFields(person), classId, personId: person.id, startsOn },

@@ -4,22 +4,27 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
+import { shaped } from "../access/shaped";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
-import { loadToPlay } from "../work/load-to-play";
 import { type GivenLessonRun, showLessonTry, toLessonRun } from "../work/start-lesson";
+import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
 import { getTrainingSeed, readOpenTraining } from "./training-try";
 
 const DAYS_COUNTED = 365;
 const SECONDS_PER_MINUTE = 60;
+const ISO_DAY_LENGTH = 10;
 
-const certificateSchema = z.object({
-  code: z.string(),
-  completedOn: z.date(),
-  courseId: uuidSchema(),
-  minutes: z.int(),
-  title: z.string(),
-});
+/** `code` opens it on zoonk.com, for whoever it belongs to and for anyone who checks it. */
+export const trainingCertificateSchema = z
+  .object({
+    code: z.string(),
+    completedOn: z.iso.date(),
+    courseId: uuidSchema(),
+    minutes: z.int(),
+    title: z.string(),
+  })
+  .meta({ id: "SchoolTrainingCertificate" });
 
 const minutesSchema = z.object({ minutes: z.int() });
 
@@ -33,7 +38,8 @@ type CertificateRow = {
 
 function toCertificate({ code, completedOn, details, key, title }: CertificateRow) {
   const { minutes } = minutesSchema.parse(details);
-  return { code, completedOn, courseId: key, minutes, title: title ?? "" };
+  const day = completedOn.toISOString().slice(0, ISO_DAY_LENGTH);
+  return { code, completedOn: day, courseId: key, minutes, title: title ?? "" };
 }
 
 /** What someone did of their own training: which lessons, for how long, and what they finished. */
@@ -42,7 +48,7 @@ export const seeTraining = defineSchoolRead({
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeTraining",
   output: z.object({
-    certificates: z.array(certificateSchema),
+    certificates: z.array(trainingCertificateSchema),
     lessons: z.array(
       z.object({
         courseId: uuidSchema(),
@@ -85,24 +91,25 @@ export const seeTraining = defineSchoolRead({
 export const seeTrainingLesson = defineSchoolRead({
   area: "teaching",
   input: z.strictObject({
+    courseId: uuidSchema(),
     lessonId: uuidSchema(),
     schoolId: uuidSchema(),
     version: z.int().positive(),
   }),
-  load: loadToPlay,
+  load: loadLessonToTake,
   name: "seeTrainingLesson",
   output: z.object({
     learnerId: uuidSchema(),
     played: z
       .object({
-        lesson: z.custom<PlayableLibraryLesson>(),
+        lesson: shaped<PlayableLibraryLesson>("PlayableLesson"),
         /** Null before they start. */
-        run: z.custom<GivenLessonRun>().nullable(),
+        run: shaped<GivenLessonRun>("GivenLessonRun").nullable(),
       })
       .nullable(),
   }),
-  run: async ({ actor: { personId }, db, loaded }, { lessonId, version }) => {
-    if (!loaded) {
+  run: async ({ actor: { personId }, db, loaded: { course, played } }, { lessonId, version }) => {
+    if (!played || !(await mayTakeLesson({ course, db, lessonId, personId }))) {
       return { learnerId: personId, played: null };
     }
 
@@ -110,7 +117,7 @@ export const seeTrainingLesson = defineSchoolRead({
       where: { personLesson: { lessonId, personId } },
     });
 
-    const { lesson, screens } = loaded;
+    const { lesson, screens } = played;
     const open = row?.version === version && row.place !== null ? row : null;
 
     return {
@@ -145,7 +152,9 @@ export const listTrainingHours = defineSchoolList({
   name: "listTrainingHours",
   output: z.object({
     finished: z.array(
-      certificateSchema.omit({ courseId: true }).extend({ name: z.string(), personId: z.string() }),
+      trainingCertificateSchema
+        .omit({ courseId: true })
+        .extend({ name: z.string(), personId: z.string() }),
     ),
     isTown: z.boolean(),
     schools: z.array(z.object({ id: z.string(), minutes: z.int(), name: z.string() })),

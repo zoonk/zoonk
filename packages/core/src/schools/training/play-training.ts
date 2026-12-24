@@ -2,11 +2,10 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { giveSchoolCertificate } from "../../certificates/give-school-certificate";
-import { type TrainingCourse, loadTrainingCourse } from "../../courses/training-courses";
+import { type TrainingCourse } from "../../courses/training-courses";
 import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-place";
 import { moveClock } from "../../lesson-player/_utils/move-clock";
 import {
-  type LessonStepCheckResult,
   lessonStepCheckInputSchema,
   lessonStepCheckResultSchema,
 } from "../../lesson-player/contract";
@@ -16,13 +15,14 @@ import { type SchoolActor, defineSchoolChange, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { shaped } from "../access/shaped";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
 import { answerLessonTry, loadScreen } from "../work/answer-lesson";
 import { stopSitting, tallyLessonTry } from "../work/finish-lesson";
 import { loadGivenRows } from "../work/given-lesson";
-import { loadToPlay } from "../work/load-to-play";
 import { type GivenLessonRun, openSitting, toLessonRun } from "../work/start-lesson";
+import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
 import { holdTraining, readOpenTraining, toOpenPlace } from "./training-try";
 
 const SECONDS_PER_MINUTE = 60;
@@ -43,26 +43,14 @@ export const startTraining = defineSchoolChange({
     version: z.int().positive(),
   }),
   isOwnWork: true,
-  load: async ({ courseId, lessonId, version }) => {
-    const [course, played] = await Promise.all([
-      loadTrainingCourse(courseId),
-      loadToPlay({ lessonId, version }),
-    ]);
-
-    return { course, played };
-  },
+  load: loadLessonToTake,
   name: "startTraining",
-  output: z.object({ clockId: uuidSchema(), run: z.custom<GivenLessonRun>() }),
+  output: z.object({ clockId: uuidSchema(), run: shaped<GivenLessonRun>("GivenLessonRun") }),
   run: async ({ actor, db, loaded: { course, played }, now }, { courseId, lessonId, version }) => {
     const { personId } = actor;
     const key = { personLesson: { lessonId, personId } };
-    const earlier = await db.trainingLesson.count({ where: { courseId, personId } });
 
-    if (
-      !played ||
-      !course?.lessons.some(({ id }) => id === lessonId) ||
-      (!course.isOffered && earlier === 0)
-    ) {
+    if (!played || !(await mayTakeLesson({ course, db, lessonId, personId }))) {
       return refuse("notForYou");
     }
 
@@ -105,12 +93,7 @@ export const startTraining = defineSchoolChange({
   target,
 });
 
-const checked = z.object({
-  result: z.custom<LessonStepCheckResult>(
-    (value) => lessonStepCheckResultSchema.safeParse(value).success,
-  ),
-  status: z.literal("checked"),
-});
+const checked = z.object({ result: lessonStepCheckResultSchema, status: z.literal("checked") });
 
 export const answerTraining = defineSchoolChange({
   area: "teaching",
@@ -270,14 +253,7 @@ export const finishTraining = defineSchoolChange({
     version: z.int().positive(),
   }),
   isOwnWork: true,
-  load: async ({ courseId, lessonId, version }) => {
-    const [course, played] = await Promise.all([
-      loadTrainingCourse(courseId),
-      loadToPlay({ lessonId, version }),
-    ]);
-
-    return { course, played };
-  },
+  load: loadLessonToTake,
   name: "finishTraining",
   output: z.object({
     certificate: z.string().nullable(),

@@ -28,8 +28,14 @@ export type OutgoingMessage = {
  * about one missing child are worse than one phone call.
  */
 export type SendOutcome =
-  | { providerId: string | null; result: "sent" }
   | {
+      /** The number it really has, where a provider writes it another way than the school did. */
+      phone?: string;
+      providerId: string | null;
+      result: "sent";
+    }
+  | {
+      phone?: undefined;
       providerId?: undefined;
       result: "busy" | "gone" | "refused" | "returned" | "stopped" | "unknown";
     };
@@ -44,6 +50,8 @@ export type Channel = {
     url: string;
   }) => Promise<SendOutcome>;
   send: (message: OutgoingMessage & { address: string }) => Promise<SendOutcome>;
+  /** A few words back to someone who just wrote to us, which only a phone's channel has. */
+  writeBack?: (answer: { address: string; words: string }) => Promise<SendOutcome>;
 };
 
 export type ReportedResult = "gone" | "read" | "returned" | "sent" | "stopped";
@@ -52,9 +60,13 @@ export type ReportedResult = "gone" | "read" | "returned" | "sent" | "stopped";
 export type ProviderEvent =
   | { kind: "report"; reference: string; result: ReportedResult }
   | {
+      /** What they wrote by, which is how we write back. */
+      channel: "text" | "whatsapp";
       /** What a button we sent carries. */
       choice: string | null;
       from: string;
+      /** The provider's own name for it, the same each time it tells us. */
+      id: string;
       kind: "reply";
       /** The provider's name for what they answered, when it says. */
       quotes: string | null;

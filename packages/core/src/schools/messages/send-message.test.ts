@@ -228,7 +228,8 @@ describe("a message to families", { timeout: 60_000 }, () => {
     expect(texts.to(phone)).toHaveLength(1);
 
     const reply = { choice: null, from: phone, kind: "reply", quotes: null, voice: null } as const;
-    await receiveEvents([{ ...reply, stops: false, words: "STOP." }]);
+
+    await receiveEvents([{ ...reply, channel: "text", id: "SM1", stops: false, words: "STOP." }]);
 
     await expect(
       atHome((db) => db.contact.findUnique({ where: { id: contactId } })),

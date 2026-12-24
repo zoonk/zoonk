@@ -157,6 +157,8 @@ model SchoolKey {
   person       SchoolPerson?   @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
   /// The roles an invitation gives, or the delivery a reply answers.
   offers       Json?
+  /// The digest of the phone a message went to, which every message that may be answered from it shares.
+  phone        String?
   /// Wrong tries on `triedOn`, by the school's clock. A class code counts its whole class's.
   wrongTries   Int             @default(0) @map("wrong_tries") @db.SmallInt
   triedOn      DateTime?       @map("tried_on") @db.Date
@@ -172,6 +174,7 @@ model SchoolKey {
   @@index([classId])
   @@index([enrollmentId])
   @@index([personId])
+  @@index([phone])
   @@map("school_keys")
 }
 

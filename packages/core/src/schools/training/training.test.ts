@@ -275,6 +275,8 @@ describe("a teacher's own training", () => {
         reason: "notForYou",
       });
 
+      await expect(getTrainingLesson(sent)).resolves.toStrictEqual({ status: "notFound" });
+
       await prisma.course.update({ data: { isTraining: true }, where: { id: course.id } });
 
       await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: lessonId } });

@@ -4,6 +4,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { nameCourses } from "../classes/name-courses";
 import { toDay } from "../day/day-date";
 import { localizedSchema } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
@@ -17,7 +18,7 @@ export const FEWEST_STUDENTS = 5;
 
 /** The first is what a page opens with. */
 const MEASURES = ["marks", "answers"] as const;
-const measure = z.enum(MEASURES);
+const measure = z.enum(MEASURES).meta({ id: "ResultsMeasure" });
 export type Measure = z.output<typeof measure>;
 
 const shareSchema = z.object({
@@ -244,6 +245,7 @@ export async function readResults({
 
 export const seeResults = defineSchoolRead({
   area: "results",
+  complete: async (seen) => seen && { ...seen, subjects: await nameCourses(seen.subjects) },
   input: askedResultsSchema,
   name: "seeResults",
   output: resultsSchema.nullable(),

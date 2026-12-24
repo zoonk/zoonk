@@ -1,7 +1,8 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
-import { type Comparable, findSamePeople, makeGroups } from "./find-same-people";
+import { type Comparable } from "./compare-people";
+import { findSamePeople, makeGroups } from "./find-same-people";
 import { type ListTable, findTables } from "./find-tables";
 import {
   type ClassDoubt,
@@ -14,7 +15,6 @@ import {
   type RowDoubt,
   type SamePersonDoubt,
 } from "./list-contract";
-import { namePractice } from "./practice-names";
 import { readClassName, readShift } from "./read-class-name";
 import { getUsualDayOrder } from "./read-dates";
 import { type ListColumn } from "./read-heading";
@@ -222,32 +222,6 @@ function makeClassBook({ answers, place }: { answers: ListAnswers; place: Place 
 }
 
 /**
- * A practice space has only "Ana" in 6A. The whole list, brought once the school is confirmed, gives her
- * the name that would have made her that, and she gets the rest of it instead of a twin.
- */
-function findPracticeNames({
-  existing,
-  students,
-}: {
-  existing: Comparable[];
-  students: Pick<ListStudent, "classKeys" | "familyName" | "givenName" | "id">[];
-}): [string, string][] {
-  const names = namePractice(students);
-
-  const byName = new Map(
-    students.map(({ classKeys, id }, index) => [
-      `${classKeys[0] ?? ""} ${normalizeString(names[index] ?? "")}`,
-      id,
-    ]),
-  );
-
-  return existing.flatMap(({ classKeys, familyName, givenName, id }): [string, string][] => {
-    const same = byName.get(`${classKeys[0] ?? ""} ${normalizeString(givenName)}`);
-    return familyName || !same ? [] : [[id, same]];
-  });
-}
-
-/**
  * Who is in a school's list, and what only a person can tell. It decides the same way each time, so an
  * answer is the list read again with it, and nothing is saved here.
  */
@@ -295,20 +269,26 @@ export function understandList({
     student ? [{ ...student, adultRows: adults, classKeys }] : [],
   );
 
-  const staff = rows.flatMap(({ classKeys, staff: person }) =>
-    person ? [{ ...person, classKeys }] : [],
-  );
+  const staff = rows.flatMap(({ classKeys, staff: person }) => {
+    if (!person) {
+      return [];
+    }
+
+    const { subjects, ...teacher } = person;
+    return [{ ...teacher, teaches: [{ classKeys, subjects }] }];
+  });
 
   const sameStudents = findSamePeople({
     answers: answers.samePerson,
-    known: findPracticeNames({ existing: existing.students, students }),
-    people: [...existing.students, ...students],
+    here: existing.students,
+    listed: students,
   });
 
   const sameStaff = findSamePeople({
     answers: answers.samePerson,
+    here: existing.staff,
     // One teacher has many classes, so a different one doesn't tell two apart.
-    people: [...existing.staff, ...staff].map((person) => ({ ...person, classKeys: [] })),
+    listed: staff.map((person) => ({ ...person, classKeys: [] })),
   });
 
   const joined = groupById(students, (id) => sameStudents.groups.topOf(id));
@@ -335,9 +315,9 @@ export function understandList({
 
   const allStaff = groupById(staff, (id) => sameStaff.groups.topOf(id)).map(([id, same]) => ({
     ...joinPerson(id, same),
-    classKeys: [...new Set(same.flatMap(({ classKeys }) => classKeys))],
     role: same.find(({ role }) => role)?.role ?? null,
-    subjects: [...new Set(same.flatMap(({ subjects }) => subjects))],
+    // Math in 6A and science in 6B stay two lines: together they'd be both in each.
+    teaches: same.flatMap(({ teaches }) => teaches),
   }));
 
   const classes = [...book.classes.values()];

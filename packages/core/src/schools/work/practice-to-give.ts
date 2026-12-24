@@ -1,6 +1,7 @@
 import "server-only";
-import { type ContentStage } from "@zoonk/db/enums";
+import { z } from "zod";
 import { type PracticeCandidate, readPracticeSkill } from "../../library/items/practice-bank";
+import { contentStageSchema } from "../library/library-contract";
 import { listQuestionTexts } from "./given-rows";
 import { STAGES, isOldEnough } from "./old-enough";
 import { pickPractice } from "./pick-practice";
@@ -26,14 +27,15 @@ export function pickStage({
   return own === undefined ? [] : candidates.filter(({ stage }) => stage === own);
 }
 
-export type PracticeToGive = {
+export const practiceToGiveSchema = z.object({
   /** The bank's questions, in the order they'll be asked. */
-  questions: { itemId: string; text: string }[];
-  skillId: string;
+  questions: z.array(z.object({ itemId: z.string(), text: z.string() })),
+  skillId: z.string(),
   /** Whom the questions were written for. */
-  stage: ContentStage | null;
-  title: string;
-};
+  stage: contentStageSchema.nullable(),
+  title: z.string(),
+});
+export type PracticeToGive = z.output<typeof practiceToGiveSchema>;
 
 /**
  * What practice on a skill would ask students of this age: their own age's questions, and an easier age's

@@ -57,7 +57,10 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     shows: ({ schoolId }) => schoolId,
   },
   seeTraining: { ...own, input: inSchool },
-  seeTrainingLesson: { ...own, input: (place) => ({ ...inSchool(place), ...lesson() }) },
+  seeTrainingLesson: {
+    ...own,
+    input: (place) => ({ ...inSchool(place), ...lesson(), courseId: randomUUID() }),
+  },
   startTraining: {
     ...own,
     input: (place) => ({ ...inSchool(place), ...lesson(), courseId: randomUUID() }),

@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { openOn } from "../access/school-day";
+import { nameCourses } from "../classes/name-courses";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { cellSchema } from "./cell-schema";
 import { type PaperFacts, paperFactsSchema } from "./paper-facts";
@@ -11,16 +12,18 @@ import { isHeldBack } from "./report-card";
 
 const partSchema = z.object({ cell: cellSchema, title: z.string(), weight: z.number() });
 
-const subjectSchema = z.object({
-  comment: z.string().nullable(),
-  id: z.string(),
-  key: z.string(),
-  name: localizedSchema,
-  parts: z.array(partSchema),
-  value: z.number().nullable(),
-});
+const subjectSchema = z
+  .object({
+    comment: z.string().nullable(),
+    id: z.string(),
+    key: z.string(),
+    name: localizedSchema,
+    parts: z.array(partSchema),
+    value: z.number().nullable(),
+  })
+  .meta({ id: "SharedSubject" });
 
-const sharedSchema = z.object({
+export const sharedSchema = z.object({
   /** A young student's year says something their teacher tells them first, so it isn't on their page. */
   isYearForTeacher: z.boolean(),
   /** What their official paper is made of, with the shared terms alone. */
@@ -28,17 +31,21 @@ const sharedSchema = z.object({
   scale: scaleSchema.nullable(),
   /** The newest first: how each term of each subject was made. */
   terms: z.array(
-    z.object({ key: z.string(), name: localizedSchema, subjects: z.array(subjectSchema) }),
+    z
+      .object({ key: z.string(), name: localizedSchema, subjects: z.array(subjectSchema) })
+      .meta({ id: "SharedTerm" }),
   ),
   /** Tests whose results are out, the newest first. */
   tests: z.array(
-    z.object({
-      assignmentId: z.string(),
-      outOf: z.number(),
-      points: z.number(),
-      subjectKey: z.string(),
-      title: z.string(),
-    }),
+    z
+      .object({
+        assignmentId: z.string(),
+        outOf: z.number(),
+        points: z.number(),
+        subjectKey: z.string(),
+        title: z.string(),
+      })
+      .meta({ id: "SharedTest" }),
   ),
 });
 
@@ -65,6 +72,22 @@ function withoutYear(paper: PaperFacts): PaperFacts {
 export const seeSharedMarks = defineSchoolRead({
   area: "marks",
   audiences: ["student", "family"],
+  complete: async (seen) => {
+    if (!seen) {
+      return null;
+    }
+
+    const { paper, terms, ...shared } = seen;
+
+    const [subjects, named] = await Promise.all([
+      nameCourses(paper.subjects),
+      Promise.all(
+        terms.map(async (term) => ({ ...term, subjects: await nameCourses(term.subjects) })),
+      ),
+    ]);
+
+    return { ...shared, paper: { ...paper, subjects }, terms: named };
+  },
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeSharedMarks",
   output: sharedSchema.nullable(),

@@ -7,7 +7,6 @@ import { askSchoolNow, changeSchool } from "@zoonk/core/schools/access/run-schoo
 import { bookMeeting, seeMeetingTimes } from "@zoonk/core/schools/meetings/book-meeting";
 import { answerMessage } from "@zoonk/core/schools/messages/answer-message";
 import { openMessage, stopMessages } from "@zoonk/core/schools/messages/open-message";
-import { startSendingMessages } from "@zoonk/core/schools/messages/run-due-messages";
 import { seeMessage } from "@zoonk/core/schools/messages/see-message";
 import { readDeliveryLink } from "@zoonk/core/schools/sessions/delivery-link";
 import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
@@ -70,14 +69,7 @@ export const POST = appPostRoute<{ name: string }>("messagesRoute", async (reque
     return { status: link && !opened ? "notFound" : "invalid" };
   }
 
-  const answer = link
-    ? await changeByLink(link, change, parsed.data, { key })
-    : await changeSchool(change, parsed.data, { key });
-
-  // "I didn't know" rings at the school now, and not at the next minute's check.
-  if (answer.status === "ready" && change === answerMessage) {
-    startSendingMessages();
-  }
-
-  return answer;
+  return link
+    ? changeByLink(link, change, parsed.data, { key })
+    : changeSchool(change, parsed.data, { key });
 });

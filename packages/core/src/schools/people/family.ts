@@ -1,7 +1,9 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolFacts } from "../access/school-facts";
 import { readEmails, readPhones, showAddress } from "../imports/read-contacts";
+import { pickLanguage } from "../messages/read-message";
 import { toShownName } from "./list-people";
 import { toNameFields } from "./person-fields";
 import { listPersonIds } from "./person-ids";
@@ -19,7 +21,7 @@ const contactSchema = z.object({
   channel: z.enum(["call", "email", "text", "whatsapp"]),
   id: z.string(),
   isStopped: z.boolean(),
-  language: z.string().nullable(),
+  language: z.string(),
   /** The address as people write it: "(503) 555-0123". */
   shown: z.string(),
 });
@@ -29,16 +31,29 @@ const CONTACTS = {
   select: { address: true, channel: true, id: true, language: true, stoppedAt: true },
 } as const;
 
-type ContactRow = Omit<z.output<typeof contactSchema>, "isStopped" | "shown"> & {
+type ContactRow = Omit<z.output<typeof contactSchema>, "isStopped" | "language" | "shown"> & {
+  language: string | null;
   stoppedAt: Date | null;
 };
 
-function toContact({ stoppedAt, ...contact }: ContactRow, place: string) {
-  return {
+/** Each with the language we'd write to them in, so the office sees it before the first message. */
+function toContacts({
+  contacts,
+  person,
+  school,
+}: {
+  contacts: ContactRow[];
+  person: { languages: string[] };
+  school: SchoolFacts;
+}) {
+  const language = pickLanguage({ contacts, person, school });
+
+  return contacts.map(({ stoppedAt, ...contact }) => ({
     ...contact,
     isStopped: stoppedAt !== null,
-    shown: showAddress({ address: contact.address, place }),
-  };
+    language: contact.language ?? language,
+    shown: showAddress({ address: contact.address, place: school.place }),
+  }));
 }
 
 /** How to reach someone: a student's adults, or an adult's own phones. What each may do is `seeCustody`. */
@@ -62,21 +77,30 @@ export const seeContacts = defineSchoolRead({
 
     const guardians = await db.guardian.findMany({
       orderBy: { createdAt: "asc" },
-      select: { adult: { select: { ...NAMES, contacts: CONTACTS } }, relation: true },
+      select: {
+        adult: { select: { ...NAMES, contacts: CONTACTS, languages: true } },
+        relation: true,
+      },
       where: { childId: { in: ids } },
     });
 
     const own = await db.contact.findMany({ ...CONTACTS, where: { personId: { in: ids } } });
+
+    const person = await db.schoolPerson.findUniqueOrThrow({
+      select: { languages: true },
+      where: { id: personId },
+    });
+
     const adults = [...new Map(guardians.map((one) => [one.adult.id, one])).values()];
 
     return {
       adults: adults.map(({ adult, relation: said }) => ({
-        contacts: adult.contacts.map((contact) => toContact(contact, school.place)),
+        contacts: toContacts({ contacts: adult.contacts, person: adult, school }),
         id: adult.id,
         name: toShownName(adult),
         relation: said,
       })),
-      own: own.map((contact) => toContact(contact, school.place)),
+      own: toContacts({ contacts: own, person, school }),
     };
   },
   target,

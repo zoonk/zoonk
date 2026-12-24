@@ -130,7 +130,7 @@ export function YearDetails({ calendar, year }: { calendar: YearCalendar; year: 
       {open === "dates" && <DatesSheet onClose={close} year={year} />}
       {open === "split" && <SplitSheet onClose={close} year={year} />}
       {open === "dayLength" && minutesADay !== null && (
-        <DayLengthSheet minutes={minutesADay} onClose={close} year={year} />
+        <DayLengthSheet calendar={calendar} minutes={minutesADay} onClose={close} year={year} />
       )}
       {open === "cycle" && <CycleSheet onClose={close} year={year} />}
       {holiday && <HolidaySheet holiday={holiday} onClose={close} year={year} />}

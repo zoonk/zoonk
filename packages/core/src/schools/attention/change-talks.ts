@@ -85,6 +85,8 @@ async function hasStudent({
     Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
   );
 
+  const enrollments = { some: { AND: openOn({ now, schools: [school] }), personId } };
+
   const roles = await db.schoolRole.findMany({
     where: {
       AND: [
@@ -93,10 +95,8 @@ async function hasStudent({
           OR: [
             { reach: "school" },
             { studentId: personId },
-            { schoolClass: { enrollments: { some: { endsOn: null, personId } } } },
-            {
-              classSubject: { schoolClass: { enrollments: { some: { endsOn: null, personId } } } },
-            },
+            { schoolClass: { enrollments } },
+            { classSubject: { schoolClass: { enrollments } } },
           ],
         },
       ],

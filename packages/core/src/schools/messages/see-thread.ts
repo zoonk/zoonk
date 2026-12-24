@@ -4,8 +4,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { openOn } from "../access/school-day";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
+import { answerChoiceSchema } from "./answer-choice";
 import { composeMessage } from "./compose-message";
 import { isStillHere, listHeard } from "./may-answer";
 import {
@@ -18,15 +20,15 @@ import {
 import { audienceSchema, readAudience } from "./message-audience";
 import { pickLanguage } from "./read-message";
 
-const choiceSchema = z.object({ key: z.string(), label: z.string() });
-
-const answerSchema = z.object({
-  choice: z.string().nullable(),
-  /** The paper or the recording they sent, each opened by its own route. */
-  hasFile: z.boolean(),
-  hasVoice: z.boolean(),
-  words: z.string().nullable(),
-});
+const answerSchema = z
+  .object({
+    choice: z.string().nullable(),
+    /** The paper or the recording they sent, each opened by its own route. */
+    hasFile: z.boolean(),
+    hasVoice: z.boolean(),
+    words: z.string().nullable(),
+  })
+  .meta({ id: "FamilyAnswer" });
 
 function toAnswer(answer: MessageAnswer | null): z.output<typeof answerSchema> | null {
   return (
@@ -39,12 +41,14 @@ function toAnswer(answer: MessageAnswer | null): z.output<typeof answerSchema> |
   );
 }
 
-const deliveryStates = z.enum(["sending", "sent", "stopped", "unreached", "waiting"]);
+const deliveryStates = z
+  .enum(["sending", "sent", "stopped", "unreached", "waiting"])
+  .meta({ id: "DeliveryState" });
 
 const said = z.object({
   answer: answerSchema.nullable(),
   at: z.iso.datetime(),
-  choices: z.array(choiceSchema),
+  choices: z.array(answerChoiceSchema),
   /** This reader's own copy or the one they sent. */
   deliveryId: z.string(),
   hasVoice: z.boolean(),
@@ -143,7 +147,7 @@ export const seeThread = defineSchoolRead({
       include: {
         enrollments: {
           include: { schoolClass: { select: { name: true } } },
-          where: { endsOn: null, kind: "main" },
+          where: { AND: openOn({ now, schools: [school] }), kind: "main" },
         },
       },
       where: { id: { in: childIds } },
@@ -239,7 +243,7 @@ export const seeSentMessage = defineSchoolRead({
   output: z.object({
     at: z.iso.datetime(),
     audience: audienceSchema.nullable(),
-    choices: z.array(choiceSchema),
+    choices: z.array(answerChoiceSchema),
     families: z.array(reachedSchema),
     kind: z.string(),
     /** Every language it went out in. */
