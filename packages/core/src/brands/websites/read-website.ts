@@ -162,7 +162,7 @@ export async function findWebsiteProducts({
     loadPages(documentId, read),
     listCompanyProducts({ language: main, organizationId }),
     prisma.product.findMany({
-      select: { aliases: true, normalizedName: true },
+      select: { aliases: true, archivedAt: true, normalizedName: true, websiteDocumentId: true },
       where: { organizationId },
     }),
   ]);
@@ -181,8 +181,11 @@ export async function findWebsiteProducts({
     pages: text,
   });
 
+  // One that left with its website can come back, from this one or another.
   const taken = new Set(
-    everyName.flatMap(({ aliases, normalizedName }) => [normalizedName, ...aliases]),
+    everyName.flatMap(({ aliases, archivedAt, normalizedName, websiteDocumentId }) =>
+      archivedAt && websiteDocumentId ? aliases : [normalizedName, ...aliases],
+    ),
   );
 
   const kept = keepProductClaims({ pages: text, products: data.products }).filter(

@@ -111,6 +111,7 @@ describe("a company that doesn't pay yet", () => {
 
     expect(added).toMatchObject({ status: "added" });
     await expect(add(ADDRESS, "team")).resolves.toStrictEqual({ status: "subscriptionNeeded" });
+    await expect(add(ADDRESS, "culture")).resolves.toStrictEqual({ status: "subscriptionNeeded" });
 
     await Promise.all([1, 2, 3, 4].map(() => claimWebsiteSearch(organizationId)));
 

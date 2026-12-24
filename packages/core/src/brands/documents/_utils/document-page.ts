@@ -17,6 +17,7 @@ const PAGE_DEADLINE_MS = 15_000;
 const PAGE_BYTES = 5_000_000;
 /** Less than this is a page only its scripts draw, or a list of links. */
 const MIN_CHARACTERS = 120;
+const MAX_TITLE_LENGTH = 300;
 
 const HTML = "text/html";
 const READABLE_TYPES = new Set([HTML, PDF_CONTENT_TYPE, "text/markdown", "text/plain"]);
@@ -124,7 +125,7 @@ export function toTextPage({
 }): DocumentPage | null {
   const clean = text.replaceAll("\u0000", "");
   const { fields, words } = splitFields(clean);
-  const title = readTitleField(fields) ?? readHeading(words) ?? name;
+  const title = (readTitleField(fields) ?? readHeading(words) ?? name).slice(0, MAX_TITLE_LENGTH);
 
   return words.length < MIN_CHARACTERS
     ? null

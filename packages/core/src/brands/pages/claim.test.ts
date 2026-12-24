@@ -231,6 +231,29 @@ describe("Page claims", () => {
     );
   });
 
+  it("goes to whoever runs the website, however many others a stranger connected to it", async () => {
+    const [page, stranger, owner] = await Promise.all([setup(), userFixture(), userFixture()]);
+
+    await expect(finishBrandClaim(await startEmail(page, stranger))).resolves.toMatchObject({
+      status: "claimed",
+    });
+
+    await prisma.brandDocument.create({
+      data: {
+        organizationId: page.organizationId,
+        origin: "site",
+        title: "velocino.example",
+        url: "https://velocino.example",
+      },
+    });
+
+    await expect(proveWebsite(page, owner)).resolves.toMatchObject({ status: "claimed" });
+
+    await expect(ownersOf(page.organizationId)).resolves.toStrictEqual([
+      { role: "owner", userId: owner.id },
+    ]);
+  });
+
   it("gives a page only an address its proven website spells, and staff any other", async () => {
     const [page, owner] = await Promise.all([setup("get"), userFixture()]);
     const { organizationId } = page;

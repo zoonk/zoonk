@@ -3,6 +3,7 @@ import { type BrandClaimProof, type TransactionClient, prisma } from "@zoonk/db"
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
+import { DOCUMENT_USES } from "../documents/contract";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
 import { takeBackDomain } from "../websites/drop-proofs";
@@ -123,7 +124,8 @@ export async function beginBrandClaim(input: Claim) {
 }
 
 /**
- * Someone alone on a page they claimed with an address loses it to whoever runs the website. A page
+ * Someone alone on a page they claimed with an address loses it to whoever runs the website, and the
+ * other websites they connected say nothing about whose it is. A page
  * with a team, a plan or learners holds other people's data, a domain can change hands, and one that
  * already went to someone else may just have been given back, so staff look at those.
  */
@@ -132,7 +134,9 @@ async function isFreeToTake(tx: TransactionClient, organizationId: string) {
     tx.member.count({ where: { organizationId } }),
     tx.brandPerson.count({ where: { organizationId } }),
     tx.subscription.count({ where: { referenceId: organizationId } }),
-    tx.brandDocument.count({ where: { isMain: false, organizationId } }),
+    tx.brandDocument.count({
+      where: { NOT: { ...DOCUMENT_USES.product, origin: "site" }, organizationId },
+    }),
     tx.invitation.count({ where: { organizationId } }),
     tx.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
     tx.brandHandover.count({ where: { organizationId } }),
