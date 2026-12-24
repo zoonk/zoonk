@@ -14,7 +14,7 @@ import { findKeyMismatch } from "../items/key-mismatch";
 import { findCopiedRuns, listOfficialTexts } from "../sources/copied-words";
 import { type ClassInput, toClassContext } from "./class-context";
 import { type DraftedClass } from "./class-draft";
-import { describeSetup, listClassTexts, listStudentPieces } from "./class-texts";
+import { describeSetup, listClassTexts, listStudentPieces, withoutHeard } from "./class-texts";
 import { type PlanFinding, type TaughtProof } from "./school-unit-contract";
 import { type SwappedClass, swapWords } from "./swap-words";
 
@@ -135,7 +135,7 @@ function toSwap({
   quote: string;
   replacement: string | null;
 }): PlanFinding["swap"] {
-  return replacement === null ? null : { from: quote, to: replacement };
+  return replacement === null ? null : { from: withoutHeard(quote), to: withoutHeard(replacement) };
 }
 
 type TeacherReading = { findings: PlanFinding[]; proofs: TaughtProof[] };

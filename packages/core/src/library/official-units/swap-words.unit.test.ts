@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DraftedClass } from "./class-draft";
+import { withoutHeard } from "./class-texts";
 import { type PlanFinding } from "./school-unit-contract";
 import { swapWords } from "./swap-words";
 
@@ -49,5 +50,12 @@ describe(swapWords, () => {
       draft,
       left: findings,
     });
+  });
+});
+
+describe(withoutHeard, () => {
+  it("takes out who we said was speaking, which a reader copies into its own words", () => {
+    expect(withoutHeard("The teacher asks: How far in 1 second?")).toBe("How far in 1 second?");
+    expect(withoutHeard("How far in 1 second?")).toBe("How far in 1 second?");
   });
 });
