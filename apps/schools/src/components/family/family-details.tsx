@@ -73,6 +73,7 @@ function ContactRow({
       <Button
         aria-label={t("Remove {name}", { name: shown })}
         disabled={disabled}
+        edge="end"
         onClick={onRemove}
         size="icon-lg"
         variant="ghost"

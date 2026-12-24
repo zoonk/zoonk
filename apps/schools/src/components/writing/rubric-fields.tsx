@@ -71,6 +71,7 @@ function PointFields({
       </div>
       <Button
         aria-label={t("Remove point {number, number}", { number })}
+        edge="end"
         onClick={onRemove}
         size="icon"
         variant="ghost"

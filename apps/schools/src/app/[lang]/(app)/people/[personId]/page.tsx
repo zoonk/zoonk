@@ -3,7 +3,7 @@ import { Face } from "@/components/class/face";
 import { AdultParts } from "@/components/people/adult-parts";
 import { OfficeParts } from "@/components/people/office-parts";
 import { PersonHealth } from "@/components/people/person-health";
-import { TeacherParts } from "@/components/student/teacher-parts";
+import { TeacherParts, hasSideColumn } from "@/components/student/teacher-parts";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getNewMessagePath, getStudentPath } from "@/lib/school-paths";
 import { getPerson } from "@zoonk/core/schools/people/get-people";
@@ -44,6 +44,7 @@ async function Person({ params }: Pick<Props, "params">) {
   const keepsPeople = areas.people === "change";
   const [schoolClass] = student.classes;
   const isStudent = person.enrollments.length > 0;
+  const hasFamily = !keepsPeople;
 
   // The office came from everyone's list, and a teacher from the class.
   const back =
@@ -71,7 +72,7 @@ async function Person({ params }: Pick<Props, "params">) {
       }
       back={back}
       className="gap-10"
-      measure={isStudent ? undefined : "column"}
+      measure={isStudent && hasSideColumn({ hasFamily, student }) ? undefined : "column"}
       title={
         <span className="flex items-center gap-4">
           <Face className="size-12 text-base tracking-normal" initials={student.name.initials} />
@@ -80,7 +81,7 @@ async function Person({ params }: Pick<Props, "params">) {
       }
     >
       {isStudent ? (
-        <TeacherParts hasFamily={!keepsPeople} personId={personId} student={student}>
+        <TeacherParts hasFamily={hasFamily} personId={personId} student={student}>
           {areas.health && person.keepsRecords && (
             <PersonHealth canChange={areas.health === "change"} personId={personId} />
           )}
