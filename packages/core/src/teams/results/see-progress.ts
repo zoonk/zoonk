@@ -1,15 +1,59 @@
 import "server-only";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { type GivenTo } from "../giving/_utils/give-contract";
+import { reachedWhere } from "../giving/_utils/reach-people";
 import { readTopics } from "./_utils/read-topics";
 import { countStates, toState, workStateSchema } from "./_utils/work-state";
 
 const PAGE_SIZE = 50;
 
 export const HERE = { person: { leftOn: null } };
+
+const GOING_MINUTES = 15;
+
+/** Whether a big group is still getting it, a lot at a time, from what somebody gave a moment ago. */
+async function isStillGoing(
+  db: PeopleDb,
+  { now, trainingId }: { now: Date; trainingId: string },
+): Promise<boolean> {
+  const given = await db.teamsAssignment.findMany({
+    include: { targets: true },
+    where: {
+      createdAt: { gt: new Date(now.getTime() - GOING_MINUTES * MS_PER_MINUTE) },
+      stoppedAt: null,
+      trainingId,
+    },
+  });
+
+  if (given.length === 0) {
+    return false;
+  }
+
+  const targets = given.flatMap((assignment) => assignment.targets);
+
+  const to: GivenTo = given.some(({ forEveryone }) => forEveryone)
+    ? { kind: "everyone" }
+    : {
+        groupIds: targets.flatMap(({ groupId }) => groupId ?? []),
+        kind: "some",
+        personIds: targets.flatMap(({ personId }) => personId ?? []),
+      };
+
+  const without = await db.teamsPerson.count({
+    where: {
+      ...reachedWhere(to),
+      awayFrom: null,
+      works: { none: { kind: "training", trainingId } },
+    },
+  });
+
+  return without > 0;
+}
 
 async function findTraining(db: PeopleDb, trainingId: string) {
   return (await db.teamsTraining.findFirst({ where: { id: trainingId } })) ?? notThere();
@@ -28,6 +72,8 @@ export const seeProgress = defineTeamsRead({
     hard: z.array(z.string()),
     /** Whether it helped, for five people or more. */
     helped: z.enum(["nearly", "notYet", "yes"]).nullable(),
+    /** Given a moment ago to more people than one write holds, and still reaching some. */
+    isGoing: z.boolean(),
     notYet: z.int(),
     people: z.int(),
     started: z.int(),
@@ -35,14 +81,15 @@ export const seeProgress = defineTeamsRead({
     trainingId: uuidSchema(),
   }),
   reach: "people",
-  run: async ({ actor, db }, { trainingId }) => {
-    const [training, works, topics] = await Promise.all([
+  run: async ({ actor, db, now }, { trainingId }) => {
+    const [training, works, topics, isGoing] = await Promise.all([
       findTraining(db, trainingId),
       db.teamsWork.findMany({
         select: { doneOn: true, dueOn: true, personId: true, startedOn: true },
         where: { ...HERE, kind: "training", trainingId },
       }),
       readTopics(db, { actor, trainingId }),
+      isStillGoing(db, { now, trainingId }),
     ]);
 
     const days = works.flatMap(({ doneOn, dueOn }) => (!doneOn && dueOn ? dueOn.getTime() : []));
@@ -52,6 +99,7 @@ export const seeProgress = defineTeamsRead({
       dueOn: days.length > 0 ? new Date(Math.min(...days)) : null,
       hard: topics.hard,
       helped: topics.helped,
+      isGoing,
       title: training.title,
       trainingId,
     };
