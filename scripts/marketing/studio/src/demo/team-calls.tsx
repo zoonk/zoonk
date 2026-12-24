@@ -42,7 +42,6 @@ function PracticeCall({
   );
 }
 
-/** A customer who wants something and hasn't said it yet. */
 export function SofaCall() {
   const t = useExtracted("teamDemo");
 

@@ -7,7 +7,6 @@ type LiveCall = ComponentProps<typeof ConversationLive>["call"];
 const ignore = () => null;
 const empty = () => Promise.resolve(null);
 
-/** The app's call screen in the middle of a call that nothing connects. */
 export function toStillCall({
   characterSpeaking = false,
   elapsedSeconds,

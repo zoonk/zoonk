@@ -14,7 +14,6 @@ import { useExtracted } from "next-intl";
 import { Row, TeamChildPage } from "./team-frame";
 import { FINCH_HOME, MAYA } from "./team-people";
 
-/** What an AI proposed, read once and approved by a person. */
 export function ApproveCourse() {
   const t = useExtracted("teamDemo");
 
@@ -96,7 +95,6 @@ export function ApproveCourse() {
   );
 }
 
-/** The company's own assistant, whichever it is. It proposes, and a person says yes. */
 export function OwnAi() {
   const t = useExtracted("teamDemo");
 

@@ -29,7 +29,6 @@ import { FINCH_HOME, MAYA, OMAR } from "./team-people";
 
 const ignore = () => null;
 
-/** Our courses, as a company sees them. */
 export function ZoonkCourses() {
   const t = useExtracted("teamDemo");
 
@@ -56,7 +55,6 @@ export function ZoonkCourses() {
   );
 }
 
-/** What the company gave one person, and what anyone there can take. */
 export function GivenCourses() {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
@@ -117,7 +115,6 @@ const MATERIAL: ComponentProps<typeof GoalEntry>["material"] = {
   paperclip: <Paperclip canAttach full={false} onAsk={ignore} onFiles={ignore} />,
 };
 
-/** The page itself, in the frame's own room. */
 function OwnStart() {
   return (
     <OnboardingPage backHref="#">
@@ -135,7 +132,6 @@ function OwnStart() {
   );
 }
 
-/** What somebody meets on their own Zoonk, which the company pays for and never sees. */
 export function OwnCourses() {
   return (
     <DemoLearnProvider>

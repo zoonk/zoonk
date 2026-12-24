@@ -35,7 +35,6 @@ import { MAYA } from "./team-people";
 
 const ignore = () => null;
 
-/** What a company can start a course from. */
 export function CourseStart() {
   const t = useExtracted("teamDemo");
   const goal = useGoalFieldAction({ onSend: ignore });
@@ -86,7 +85,6 @@ export function CourseStart() {
   );
 }
 
-/** Something only somebody at the company knows, with the answers to press. */
 function OpenQuestion() {
   const t = useExtracted("teamDemo");
   const answers = [t("We do"), t("The customer"), t("Something else"), t("Ask a colleague")];
@@ -110,10 +108,8 @@ function OpenQuestion() {
   );
 }
 
-/** Two things its one file says that the course doesn't. */
 const OPEN_POINTS = 2;
 
-/** What's left before anybody gets it. */
 function StillOpen() {
   return (
     <Surface className="px-4 sm:px-5">
@@ -134,7 +130,6 @@ function StillOpen() {
   );
 }
 
-/** Before anybody gets it: what the file says and the course leaves out, and what only they know. */
 export function CourseDraft() {
   const t = useExtracted("teamDemo");
 

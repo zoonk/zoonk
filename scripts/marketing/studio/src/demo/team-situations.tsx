@@ -20,7 +20,6 @@ const CUSTOMER = "Diane Foster";
 
 const ignore = () => null;
 
-/** A customer on one page: what happened, what she wants and what makes it worse. Every line can be changed. */
 export function SituationPage() {
   const t = useExtracted("teamDemo");
 
@@ -64,7 +63,6 @@ export function SituationPage() {
   );
 }
 
-/** Something real, coming up, that nobody else sees. */
 export function OwnSituation() {
   const t = useExtracted("teamDemo");
 
@@ -91,7 +89,6 @@ export function OwnSituation() {
   );
 }
 
-/** Two people, one phone each: this one plays the customer, and reads her part before they start. */
 export function ColleaguePlays() {
   const t = useExtracted("teamDemo");
 

@@ -13,7 +13,6 @@ import { type ComponentProps } from "react";
 import { ADDRESS, TODAY, TeamPage } from "./team-frame";
 import { FINCH_HOME, MAYA } from "./team-people";
 
-/** The day the next of them have it by. */
 const DAY = "2027-01-15";
 
 const YEAR = 12;
@@ -61,7 +60,6 @@ function toReady(card: string): ListProps["laws"][number] {
   };
 }
 
-/** A company's list in one place, with the names and the laws its cards give. Everybody in it is made up. */
 function RequiredPlace({
   company,
   laws,
@@ -73,7 +71,6 @@ function RequiredPlace({
   laws: readonly Trained[];
   person: string;
   place: Place;
-  /** Written and not on their list, by their cards. */
   ready: readonly string[];
 }) {
   const t = useExtracted("teamDemo");

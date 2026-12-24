@@ -150,7 +150,6 @@ type DemoLessonProps = {
   /** Opens on the lesson's end with this story: its one screen is read, so the lesson finishes. */
   finished: CompletionStory | null;
   back: string;
-  /** Plain help in the buddy's place, as a company's lessons have. */
   isHelp?: boolean;
   language: string;
   lesson: DemoLessonStory;
