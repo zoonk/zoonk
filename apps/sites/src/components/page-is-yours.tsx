@@ -35,7 +35,7 @@ export function PageIsYours({ href, leaving }: { href: string; leaving: boolean 
             logo={company.logo}
             name={company.name}
           />
-          <span className="bg-success text-background ring-background animate-settle absolute -inset-e-2 -bottom-2 flex size-8 items-center justify-center rounded-full ring-4">
+          <span className="bg-success text-background ring-background animate-pop absolute -inset-e-2 -bottom-2 flex size-8 items-center justify-center rounded-full ring-4">
             <CheckIcon aria-hidden="true" className="size-4.5" strokeWidth={3} />
           </span>
         </span>

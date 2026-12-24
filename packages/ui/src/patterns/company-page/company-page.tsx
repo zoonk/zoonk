@@ -138,7 +138,10 @@ export function CompanyPageInProgress({
       <CompanyPageHeader>{company}</CompanyPageHeader>
       <CompanyPageMain>
         <CompanyPageAsk>
-          <CompanyPageTitle>{title}</CompanyPageTitle>
+          {/* Two lines, as most companies' questions take, so the box stays where it is. */}
+          <div className="text-headline flex min-h-[2lh] items-end justify-center">
+            <CompanyPageTitle>{title}</CompanyPageTitle>
+          </div>
           <BoxRoom>
             <ol aria-live="polite" className="flex flex-col gap-4 text-base">
               {children}
@@ -165,7 +168,7 @@ export function CompanyPageRoom({ bar }: { bar?: ReactNode }) {
       </CompanyPageHeader>
       <CompanyPageMain aria-hidden="true">
         <CompanyPageAsk>
-          <div className="text-headline">
+          <div className="text-headline flex min-h-[2lh] items-end">
             <Skeleton className="mx-auto h-lh w-4/5 rounded-lg" />
           </div>
           <BoxRoom />
