@@ -9,19 +9,29 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { useExtracted } from "next-intl";
+import { useDailyLimitWords } from "./use-daily-limit-words";
 
 /** What a website brought to the company's page, each opening there. */
-export function WebsiteProducts({ products }: Pick<DocumentSummary, "products">) {
+export function WebsiteProducts({
+  isUnread,
+  products,
+}: Pick<DocumentSummary, "products"> & {
+  /** Nobody has looked yet: the company had its readings for today. */
+  isUnread: boolean;
+}) {
   const t = useExtracted();
+  const limited = useDailyLimitWords();
 
   if (products.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
-        {t({
-          description:
-            "On a company's other website that offers nothing its page doesn't have already.",
-          message: "Nothing new here for your page.",
-        })}
+        {isUnread
+          ? limited
+          : t({
+              description:
+                "On a company's other website that offers nothing its page doesn't have already.",
+              message: "Nothing new here for your page.",
+            })}
       </p>
     );
   }
