@@ -42,6 +42,7 @@ import {
   getExamNoticePlansToken,
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import { startCompanyDays } from "../teams/company-days";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
 import {
@@ -303,6 +304,7 @@ async function sweep(): Promise<SweepCounts> {
     speechClips: checkOwedSpeechClips(),
     spokenTakesCounted: countAbandonedSpokenTakes(),
     spokenTakesDeleted: deleteExpiredSpokenTakes(),
+    teamsCompanyDays: startCompanyDays(),
     verifications: purgeExpiredVerificationsStep(),
   });
 

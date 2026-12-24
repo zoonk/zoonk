@@ -19,7 +19,7 @@ export const signatureSchema = z.strictObject({
   sheet: signedSheetSchema.optional(),
 });
 
-export type WorkSignature = z.output<typeof signatureSchema>;
+type WorkSignature = z.output<typeof signatureSchema>;
 
 /** What a part of something given says when it ends. A lesson says it on its own `TeamsOwnPart`. */
 export type WorkFacts = {

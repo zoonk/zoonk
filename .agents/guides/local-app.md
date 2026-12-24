@@ -16,6 +16,8 @@ Use an account from `packages/db/src/prisma/seed/users.ts`, such as `owner@zoonk
 
 The seed has one invented company, Marlowick, claimed and subscribed, with a page, a product, a problem its short course answers and a job. Open it at `http://marlowick.localhost:<port>`, with the port `sites` prints, and sign in as `company-owner@zoonk.test` or `company-member@zoonk.test`; the dashboard is at `/dashboard`. Its problem, plan and lessons open without AI. Subscribing and its invoices use Stripe's test mode, with `STRIPE_SECRET_KEY` in the `.env` of `apps/main` and `apps/api`; Sites asks the API and needs none. Stripe's events reach the API only while `pnpm stripe:listen` runs; without it, Billing asks Stripe itself after a checkout.
 
+It also has two that train their people. Finch Home, at `/c/finch-home/`, has one of every role: `finch-victor@zoonk.test` owns it, `finch-maya@zoonk.test` runs it, `finch-leo@zoonk.test` leads Support, `finch-aisha@zoonk.test` writes courses and `finch-nina@zoonk.test` only learns. Clínica Ipê, at `/c/clinica-ipe/`, is eight people in Brazil: `ipe-paula@zoonk.test` owns it, and `finch-carla@zoonk.test` works at both.
+
 A link our apps make to a company's page, such as the one after "Make my page" or a claim, names the shared proxy's port and answers 404, since the proxy knows only our own apps' names. Put the port `sites` prints in its place.
 
 ## Databases

@@ -33,6 +33,15 @@ Everything a page, a file, an email or the company's AI shows comes from one dec
 
 In a page, export a function of your own with `"use cache: private"` and plain values that calls `askTeams` or `askOwn`; in an action, `changeTeams` or `changeOwn`. A lesson being played saves with `runOwnCapability`, which leaves the pages alone.
 
+## Giving and finishing
+
+Two functions decide what's on somebody's list, and nothing else writes a `TeamsWork`.
+
+- **`giveMissing(tx, { now, organizationId, personIds })`** makes a list what it should be today: what reaches them, less what they have. Call it after anything that changes who gets what (an assignment made, changed or stopped, somebody in or out of a team), with the people it touches, from `findReachedPeople` when it's an assignment. Read them **before** you stop one. Up to `GIVE_LOT` people a write; more go in lots, from a workflow. It returns the new works, for whoever writes to those people.
+- **`finishWork(tx, { facts, now, organizationId, workId })`** is the only writer of "done". Say what your part says in `facts` ([work-facts.ts](work/work-facts.ts)), or nothing when a lesson ended on its own `TeamsOwnPart`, and it answers `done` or what it still waits for. A new kind of part is a fact and a need in [list-needs.ts](work/_utils/list-needs.ts). `startWork` fixes the version and the language first.
+- **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
+- **What a new day brings** (first and last days, leaves that end, next year's round) is [start-company-day.ts](people/start-company-day.ts), which the API's daily sweep runs in every company. Something else that waits for a day joins it.
+
 ## Tests every capability joins
 
 Add its case to [capability-cases.ts](_test-utils/capability-cases.ts), with who may written by hand, or the permission test fails. What your screens keep of somebody goes in [two-ninas.ts](_test-utils/two-ninas.ts), the good and the bad: the leak test plays the same course as a perfect Nina and as an awful one, and everything the company gets has to be the same, word for word. What's said of a team comes from [same-without-anyone.ts](work/same-without-anyone.ts), which keeps only what no single person changed.

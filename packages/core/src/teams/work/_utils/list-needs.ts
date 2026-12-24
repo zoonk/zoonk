@@ -10,7 +10,7 @@ import { type WorkNeed, signatureSchema } from "../work-facts";
 
 const SECONDS_PER_MINUTE = 60;
 
-export type FinishedWork = Pick<
+type FinishedWork = Pick<
   TeamsWork,
   "confirmedById" | "kind" | "practicedOn" | "result" | "signature" | "taughtOn"
 >;
@@ -31,7 +31,7 @@ export type NeedsInput = {
 };
 
 /** With calls off, what was given by phone works by chat. With both off, a course counts without it. */
-export function canPractice({
+function canPractice({
   channels,
   company: { callsOn, chatsOn },
 }: Pick<NeedsInput, "channels" | "company">): boolean {

@@ -4,6 +4,7 @@ import { TEAMS_COMPANY_MODELS } from "@zoonk/db/teams-models";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { toDelegateName } from "../access/door-table";
+import { finishWork, startWork } from "../work/finish-work";
 import { type TeamsWorld } from "./teams-world";
 
 const DONE = new Date("2026-04-08");
@@ -42,6 +43,18 @@ export async function playNina(world: TeamsWorld, nina: Nina): Promise<void> {
   const { userId } = world.people.nina;
   const workId = refunds.workOf("nina");
 
+  await db.teamsTraining.updateMany({ data: { mark: 80 }, where: { id: refunds.trainingId } });
+
+  await prisma.$transaction((tx) =>
+    startWork(tx, {
+      language: "en",
+      now: DONE,
+      organizationId: world.organizationId,
+      plannedMinutes: 12,
+      workId,
+    }),
+  );
+
   const parts = await db.teamsOwnPart.createManyAndReturn({
     data: Array.from({ length: LESSONS }, (_, position) => ({
       doneAt: DONE,
@@ -52,6 +65,7 @@ export async function playNina(world: TeamsWorld, nina: Nina): Promise<void> {
       place: SCREENS,
       position,
       seconds: SECONDS[nina],
+      textHash: `words-${position}`,
       trainingId: refunds.trainingId,
       tries: TRIES[nina],
       userId,
@@ -98,19 +112,32 @@ export async function playNina(world: TeamsWorld, nina: Nina): Promise<void> {
     await liveHerOwnLife(world);
   }
 
-  await db.teamsWork.updateMany({
-    data: { doneOn: DONE, result: "passed", startedOn: DONE },
-    where: { id: workId },
-  });
+  // One passes at the first try and the other at the third, on the same day.
+  await Array.from({ length: TRIES[nina] }, (_, index) => index + 1).reduce<Promise<void>>(
+    async (earlier, attempt) => {
+      await earlier;
+
+      await prisma.$transaction((tx) =>
+        finishWork(tx, {
+          facts: { check: { passed: attempt === TRIES[nina] } },
+          now: DONE,
+          organizationId: world.organizationId,
+          workId,
+        }),
+      );
+    },
+    Promise.resolve(),
+  );
 }
 
-/** Two companies are never the same row for row, so ids, addresses and the instant of a write are told apart. */
+/** What tells two companies apart whatever happened there: ids, addresses, random codes, the instant of a write. */
 export function withoutWhich(world: TeamsWorld, value: unknown): string {
   const names = new Map(Object.entries(world.people).map(([persona, { id }]) => [id, persona]));
 
   return JSON.stringify(value, null, 2)
     .replaceAll(world.address, "<address>")
     .replaceAll(/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/gu, (id) => names.get(id) ?? "<id>")
+    .replaceAll(/"code": "[^"]+"/gu, '"code": "<code>"')
     .replaceAll(/\d{4}-\d{2}-\d{2}T(?!00:00:00\.000Z)[\d:.]+Z/gu, "<now>");
 }
 

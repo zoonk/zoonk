@@ -36,7 +36,7 @@ type DbFor<Reach extends Access["reach"]> = Reach extends "people" ? PeopleDb : 
 
 type Given<Reach extends Access["reach"]> = { actor: TeamsActor; db: DbFor<Reach>; now: Date };
 
-export type Changed<Output> = {
+type Changed<Output> = {
   /** The one thing it's about, for the history of a person, a course or a team. */
   aboutId?: string | null;
   after: HistoryFields | null;

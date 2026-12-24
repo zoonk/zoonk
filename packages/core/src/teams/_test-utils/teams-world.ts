@@ -132,6 +132,10 @@ export async function makeTeamsWorld() {
       data: { keeperId: people.writer.id, state: "ready", title },
     });
 
+    await db.teamsEdition.create({
+      data: { courseId: randomUUID(), language: "en", readyAt: FIRST_DAY, trainingId: training.id },
+    });
+
     const assignment = await db.teamsAssignment.create({
       data: {
         dueOn: new Date("2026-04-10"),

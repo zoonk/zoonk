@@ -1,5 +1,5 @@
 /** What's said of a team is said of this many people or more. */
-export const FEWEST_PEOPLE = 5;
+const FEWEST_PEOPLE = 5;
 
 const STEPS = ["notYet", "nearly", "yes"] as const;
 

@@ -571,6 +571,8 @@
         "packages/core/src/teams/people/_utils/hand-over.ts",
         "packages/core/src/teams/people/_utils/lock-company.ts",
         "packages/core/src/teams/people/away.ts",
+        "packages/core/src/teams/people/forget-who-left.ts",
+        "packages/core/src/teams/people/start-company-day.ts",
         "packages/core/src/teams/people/stays.ts",
         "packages/core/src/teams/seed/write-company.ts",
         "packages/core/src/teams/work/_utils/lock-people.ts",

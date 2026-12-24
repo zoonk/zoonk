@@ -2,7 +2,7 @@ import { type TeamsAssignment, type TeamsPerson, type TeamsWork } from "@zoonk/d
 import { addDays, addMonths, daysBetween, latest } from "./days";
 
 /** A new round is there this many days before its own day. */
-export const ROUND_AHEAD_DAYS = 30;
+const ROUND_AHEAD_DAYS = 30;
 
 export type PlannedAssignment = Pick<
   TeamsAssignment,
@@ -44,7 +44,7 @@ export type PlannedWork = Pick<
 };
 
 /** Something they did that isn't a work here, such as last year's training from another place. */
-export type PlannedProof = { doneOn: Date; trainingId: string; validUntil: Date | null };
+type PlannedProof = { doneOn: Date; trainingId: string; validUntil: Date | null };
 
 export type PlannedPerson = Pick<TeamsPerson, "id"> & {
   /** When they came back after being away, and since when they were. */
@@ -56,7 +56,7 @@ export type PlannedPerson = Pick<TeamsPerson, "id"> & {
   works: readonly PlannedWork[];
 };
 
-export type NewWork = Pick<
+type NewWork = Pick<
   TeamsWork,
   "assignmentId" | "dueOn" | "kind" | "personId" | "round" | "situationId" | "trainingId"
 >;

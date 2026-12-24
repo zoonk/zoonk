@@ -131,6 +131,41 @@ describe(dailySweepsWorkflow, () => {
     ]);
   });
 
+  it("lets in whoever starts today at a company, with what everybody there was given", async () => {
+    const { id: organizationId } = await organizationFixture({
+      kind: "teams",
+      slug: `teams-${randomUUID()}`,
+    });
+
+    await prisma.teamsCompany.create({
+      data: {
+        address: randomUUID(),
+        country: "US",
+        languages: ["en"],
+        organizationId,
+        timeZone: "America/New_York",
+      },
+    });
+
+    const person = await prisma.teamsPerson.create({
+      data: { approvedAt: new Date(), firstDay: new Date(), name: "Hugo Silva", organizationId },
+    });
+
+    await prisma.teamsAssignment.create({
+      data: { forEveryone: true, kind: "task", organizationId, words: "Get your headset" },
+    });
+
+    await dailySweepsWorkflow(scheduledRun());
+
+    await expect(
+      prisma.teamsWork.findMany({ where: { personId: person.id } }),
+    ).resolves.toHaveLength(1);
+
+    await expect(
+      prisma.teamsStay.findMany({ where: { personId: person.id } }),
+    ).resolves.toMatchObject([{ toDay: null }]);
+  });
+
   it("starts independent wording runs for each language still owed to existing goals", async () => {
     const [first, second, user] = await Promise.all([
       examBlueprintFixture({ language: "ru" }),

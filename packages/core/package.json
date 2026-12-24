@@ -1,13 +1,4 @@
 {
-  "name": "@zoonk/core",
-  "private": true,
-  "type": "module",
-  "imports": {
-    "#regex-examples": {
-      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
-      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
-    }
-  },
   "exports": {
     "./ai-calls/fail-abandoned-calls": "./src/ai-calls/fail-abandoned-calls.ts",
     "./analytics/client": "./src/analytics/client.ts",
@@ -1082,6 +1073,7 @@
     "./subscriptions/sync-apple-subscription": "./src/subscriptions/sync-apple-subscription.ts",
     "./subscriptions/sync-google-play-subscription": "./src/subscriptions/sync-google-play-subscription.ts",
     "./subscriptions/web-plus-cancellation": "./src/subscriptions/web-plus-cancellation.ts",
+    "./teams/people/start-company-day": "./src/teams/people/start-company-day.ts",
     "./users/current-user": "./src/users/current-user.ts",
     "./users/delete-current-user": "./src/users/delete-current-user.ts",
     "./users/export-current-user-data": "./src/users/export-current-user-data.ts",
@@ -1135,6 +1127,15 @@
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
     "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
+  },
+  "name": "@zoonk/core",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#regex-examples": {
+      "browser": "./src/library/activities/templates/_utils/regex-examples.browser.ts",
+      "default": "./src/library/activities/templates/_utils/regex-examples.ts"
+    }
   },
   "scripts": {
     "requirements:links": "tsx scripts/check-requirement-links.ts",

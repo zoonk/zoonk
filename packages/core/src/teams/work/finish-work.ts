@@ -19,7 +19,7 @@ export type FinishedAnswer =
 type Work = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
 
 /** The day it is where the person works, which is the one a certificate prints. */
-export function getPersonDay({
+function getPersonDay({
   company,
   now,
   person,
