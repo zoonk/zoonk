@@ -31,6 +31,9 @@ export type OpenedSheet =
 
 type Term = SeenGrades["terms"][number];
 
+/** What still reads as a letter, such as E or N/A. */
+const LONGEST_LETTERS = 3;
+
 const STEPS = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] } as const;
 
 /** Puts the keyboard on one mark, wherever it is in the table. False when it has no box to type in. */
@@ -159,10 +162,14 @@ export function TermTable({
   // Where each skill has its own level, there's nothing for them to add up to.
   const hasResult = !grades.isBySkill || columns.some(({ weight }) => weight > 0);
 
-  /** Words take more room than a number. */
+  /** Words take more room than a number or a letter. */
   const isWide = ({ kind }: GradeColumn) =>
     Object.values(kind === "habit" ? grades.habitScales : scales).some(
-      (scale) => scale.kind === "levels",
+      (scale) =>
+        scale.kind === "levels" &&
+        scale.levels.some(({ label }) =>
+          Object.values(label).some((words) => words.length > LONGEST_LETTERS),
+        ),
     );
 
   const toTyped = (student: GradeStudent, columnId: string, typed: TypedMark): TypedPlace => ({
