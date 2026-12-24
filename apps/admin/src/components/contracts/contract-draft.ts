@@ -22,7 +22,8 @@ export type ContractDraft = {
 
 /** The same as it's being typed. */
 export type TypedContract = {
-  coveredIds: string[];
+  /** Null for all of them, which isn't the same as none picked yet. */
+  coveredIds: string[] | null;
   currency: string;
   endsOn: string;
   file: AttachedFile | null;
@@ -49,6 +50,7 @@ export function toPayEvery(months: number | null): string {
 
 export function toTyped({
   amount,
+  coveredIds,
   currency,
   facts,
   payEveryMonths,
@@ -57,6 +59,7 @@ export function toTyped({
 }: ContractDraft) {
   return {
     ...draft,
+    coveredIds: coveredIds.length > 0 ? coveredIds : null,
     currency,
     file: null,
     orderNumber: facts.orderNumber ?? "",
@@ -76,7 +79,12 @@ export function getPriceEach({ currency, people, price }: TypedContract): number
   return amount !== null && Number(people) > 0 ? Math.round(amount / Number(people)) : null;
 }
 
-/** What core reads, or null while the price isn't an amount. */
+/** "Only some" with none of them picked, which would cover nobody. */
+export function coversNone({ coveredIds }: TypedContract): boolean {
+  return coveredIds?.length === 0;
+}
+
+/** What core reads, or null while the price isn't an amount or it covers nobody. Core's empty list is all of them. */
 export function toContractInput({
   facts,
   requestId,
@@ -103,12 +111,12 @@ export function toContractInput({
 
   const amount = parseAmount(typed.price, currency);
 
-  if (amount === null && !isTrial(typed)) {
+  if (coversNone(typed) || (amount === null && !isTrial(typed))) {
     return null;
   }
 
   return {
-    coveredIds,
+    coveredIds: coveredIds ?? [],
     facts: {
       ...facts,
       fileName: file?.fileName ?? null,
