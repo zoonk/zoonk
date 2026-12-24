@@ -5,6 +5,7 @@ import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { endStay } from "../people/stays";
 import { closeLastDays } from "../today/company-day";
 
 const NOW = new Date();
@@ -114,6 +115,25 @@ describe("how long a proof is kept", () => {
     await db.teamsPerson.updateMany({ data: { place: null }, where: {} });
 
     await expect(readKept()).resolves.toStrictEqual(new Set([unknown]));
+  });
+
+  it("waits 30 days from when they were taken out, however long ago their last day is said to be", async () => {
+    const { db, organizationId, people } = world;
+    const { id: personId, userId } = people.nina;
+    const countRuns = () => db.practiceRun.count({ where: { userId } });
+    const proof = await prove("nina");
+    await db.practiceRun.create({ data: { channel: "chat", page: {}, userId } });
+    const before = await countRuns();
+
+    await prisma.$transaction((tx) =>
+      endStay(tx, { now: NOW, organizationId, personId, saidLate: daysAgo(40) }),
+    );
+
+    await expect(readKept(daysAgo(-1))).resolves.toStrictEqual(new Set([proof]));
+    await expect(countRuns()).resolves.toBe(before);
+
+    await expect(readKept(daysAgo(-32))).resolves.toStrictEqual(new Set());
+    await expect(countRuns()).resolves.toBe(0);
   });
 
   it("stays with somebody who left and works there again, on the list twice", async () => {
