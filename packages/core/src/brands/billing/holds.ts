@@ -1,6 +1,7 @@
 import "server-only";
 import { type BrandHold, type BrandPeriod, type TransactionClient, prisma } from "@zoonk/db";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
+import { lockAiCeiling } from "../../teams/money/_utils/ai-ceiling";
 import { HOLD_LIFE_MS, type HoldWork, PERSON_DAY_STARTS, toWorkKey } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { lockBill } from "./_utils/lock-bill";
@@ -130,6 +131,19 @@ async function isPersonFull(
   return full.includes(true);
 }
 
+/** A ceiling that several companies share is read again once nobody else can take from it. */
+async function readTermsToHold(tx: TransactionClient, organizationId: string): Promise<BillTerms> {
+  const terms = await readBillTerms(tx, organizationId);
+  const sharedBy = terms.ceiling?.openedById;
+
+  if (!sharedBy) {
+    return terms;
+  }
+
+  await lockAiCeiling(tx, sharedBy);
+  return readBillTerms(tx, organizationId);
+}
+
 /**
  * Holds money for work about to start, all or none, in the write that admits it. A repeat gets the
  * same holds.
@@ -169,7 +183,7 @@ export async function placeHolds(
   }
 
   const opened = await openPeriod(tx, { now, organizationId });
-  const terms = await readBillTerms(tx, organizationId);
+  const terms = await readTermsToHold(tx, organizationId);
 
   if (!opened) {
     return { status: "unpaid" };

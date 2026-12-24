@@ -36,6 +36,12 @@ export async function writeCeiling({
     values: { ceiling, used: formatPrice(usedCents, currency, locale) },
   });
 
+  const more = t({
+    description:
+      "In an email, over the button “See your AI”. The page it opens has a button called “Talk to us”.",
+    message: "Need more before that? Open your AI page and tap “Talk to us”.",
+  });
+
   return {
     action: {
       label: t({
@@ -49,9 +55,9 @@ export async function writeCeiling({
         ? [
             paused,
             t("What has a date still starts, and what people already started goes on."),
-            t("Need more before that? Talk to us from that page."),
+            more,
           ]
-        : [near, t("Need more before that? Talk to us from that page.")],
+        : [near, more],
     subject:
       state === "reached"
         ? t({
