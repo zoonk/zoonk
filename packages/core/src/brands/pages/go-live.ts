@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { getBrandActor } from "../_utils/brand-actor";
 import { LISTED_COURSE } from "../academy/listed-course";
 import { isStillOwner, lockTeam } from "../team/lock-team";
@@ -67,9 +68,17 @@ export async function goLive({
       where: { claimedAt: { not: null }, organizationId, removedAt: null, state: "draft" },
     });
 
-    return count > 0
-      ? { status: "live" as const, tags: await moveAddress({ organizationId, slug, tx }) }
-      : { status: "changed" as const };
+    if (count === 0) {
+      return { status: "changed" as const };
+    }
+
+    // What the company wrote meanwhile joins zoonk.com's catalog with its page.
+    await tx.course.updateMany({
+      data: { isPublished: true },
+      where: { archivedAt: null, model: COMPANY_WRITER, organizationId, visibility: "public" },
+    });
+
+    return { status: "live" as const, tags: await moveAddress({ organizationId, slug, tx }) };
   });
 
   if (result.status !== "live") {

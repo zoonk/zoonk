@@ -10,7 +10,7 @@ import { sourceStructureSchema } from "../../library/sources/source-contract";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
-import { getSourceEditor } from "../_utils/setup";
+import { claimSetupUse, getSourceEditor } from "../_utils/setup";
 import { readFindings } from "../websites/findings";
 import { isOwnWebsite } from "../websites/own-websites";
 import { hasWebsiteSearchLeft } from "../websites/website-searches";
@@ -273,6 +273,10 @@ export async function readDocumentAgain({
 
   const started = isUuid(documentId)
     ? await prisma.$transaction(async (tx) => {
+        if (!(await claimSetupUse(tx, { limit: "rereadsADay", organizationId }))) {
+          return null;
+        }
+
         const { count } = await tx.brandDocument.updateMany({
           data: { state: "owed" },
           where: {
@@ -297,6 +301,10 @@ export async function readDocumentAgain({
         });
       })
     : 0;
+
+  if (started === null) {
+    return { status: "limited" };
+  }
 
   revalidateCacheTags([brandTeamTag(organizationId)]);
   return started > 0 ? { status: "started" } : { status: "notFound" };

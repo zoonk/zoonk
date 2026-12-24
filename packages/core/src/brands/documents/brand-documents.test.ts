@@ -9,7 +9,6 @@ import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { subscribe } from "../../_test-utils/company-world";
 import { SETUP_LIMITS } from "../_utils/setup";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
-import { listOwnWebsites } from "../websites/own-websites";
 import { claimWebsiteSearch } from "../websites/website-searches";
 import { addDocumentAddress, addDocumentFile } from "./add-brand-document";
 import { finishDocumentReading, startDocumentReading } from "./document-reading";
@@ -197,44 +196,23 @@ describe("a company that doesn't pay yet", () => {
     });
   });
 
-  it("counts a help center its website links to as its own, unless another company showed more", async () => {
-    const [mine, other] = await Promise.all([
-      company({ isSubscribed: false }),
-      company({ isSubscribed: false }),
-    ]);
+  it("asks for one to be read again only so often while it sets up at our cost", async () => {
+    const { organizationId } = await company({ isSubscribed: false, state: "draft" });
 
-    const { organizationId, user } = mine;
-    const linked = `https://${randomUUID()}.zendesk.com/`;
-    const theirs = `https://${randomUUID()}.zendesk.com/`;
+    const added = await addDocumentAddress({
+      input: { url: ADDRESS, use: "culture" },
+      organizationId,
+    });
 
-    await Promise.all([
-      prisma.brandSite.update({
-        data: { linkedSites: [linked, theirs] },
-        where: { organizationId },
-      }),
-      prisma.brandDocument.create({
-        data: {
-          organizationId: other.organizationId,
-          origin: "site",
-          proof: "tag",
-          provedAt: new Date(),
-          provedDomain: new URL(theirs).host,
-          title: theirs,
-          url: theirs,
-        },
-      }),
-    ]);
+    const documentId = added.status === "added" ? added.documentId : "";
 
-    await signInAs(user);
+    const asked = await Promise.all(
+      Array.from({ length: SETUP_LIMITS.rereadsADay + 2 }, () =>
+        readDocumentAgain({ documentId, organizationId }),
+      ),
+    );
 
-    for (const url of [`${linked}hc/en-us`, theirs, `https://${randomUUID()}.zendesk.com/`]) {
-      // oxlint-disable-next-line no-await-in-loop -- One is added after the other, as a person does.
-      await addDocumentAddress({ input: { url, use: "product" }, organizationId });
-    }
-
-    const { websites } = await listOwnWebsites(organizationId);
-
-    expect(websites.map(({ url }) => url)).toStrictEqual([`${linked}hc/en-us`]);
+    expect(asked.filter(({ status }) => status === "limited")).toHaveLength(2);
   });
 
   it("gets no more searches from asking for them at once", async () => {

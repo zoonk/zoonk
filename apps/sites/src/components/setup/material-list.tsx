@@ -41,9 +41,9 @@ const MAX_NAMED = 2;
 
 type Adding = "help" | "questions" | "website";
 
-/** A website that could be anyone's: nothing is written from it until they show it's theirs. */
-function needsProof({ website }: AcademySource): boolean {
-  return website !== null && !website.isOwn;
+/** A website that could be anyone's once it's read: nothing is written from it until they show it's theirs. */
+function needsProof({ reading, website }: AcademySource): boolean {
+  return !reading && website !== null && !website.isOwn;
 }
 
 function useSourceLine(source: AcademySource): string | null {

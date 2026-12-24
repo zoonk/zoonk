@@ -34,6 +34,7 @@ import { listSharedCompanies, stopSharingWithCompany } from "../following/compan
 import { unfollowBrand } from "../following/follow-brand";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
+import { academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { getMyCompanies } from "../sites/companies";
 import { findBrandSubscription } from "../sites/subscription";
 import { settleClaimDispute } from "./claim-disputes";
@@ -452,6 +453,67 @@ describe("a page given to someone else", () => {
     const subjects = vi.mocked(sendEmail).mock.calls.map(([{ subject, to }]) => [to, subject]);
 
     expect(subjects).toContainEqual([owner.email, expect.stringContaining("yours again")]);
+  });
+
+  it("takes along what a team gave a page only it could see, and brings it back when staff undo it", async () => {
+    const [{ organization, product }, winner] = await Promise.all([
+      brandSiteFixture({ site: { state: "draft" } }),
+      userFixture(),
+    ]);
+
+    const organizationId = organization.id;
+    const course = await academyCourseFixture({ organizationId, productId: product.id });
+
+    const [file] = await Promise.all([
+      prisma.brandDocument.create({
+        data: {
+          organizationId,
+          origin: "upload",
+          title: "Unreleased price list.pdf",
+          url: "a/b.pdf",
+        },
+      }),
+      prisma.academyWrite.create({
+        data: { language: "en", productId: product.id, status: "completed" },
+      }),
+      prisma.brandProblem.updateMany({ data: { ticketCount: 4 }, where: { organizationId } }),
+    ]);
+
+    const read = async () => {
+      const [site, documents, courses, asked, writes] = await Promise.all([
+        prisma.brandSite.findUniqueOrThrow({ where: { organizationId } }),
+        prisma.brandDocument.findMany({ where: { organizationId } }),
+        prisma.academyCourse.findMany({ where: { course: { organizationId } } }),
+        prisma.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
+        prisma.academyWrite.count({ where: { product: { organizationId } } }),
+      ]);
+
+      return {
+        asked,
+        courses: courses.map(({ courseId }) => courseId),
+        files: documents.map(({ id }) => id),
+        state: site.state,
+        writes,
+      };
+    };
+
+    const { disputeId } = await givePage(organizationId, winner);
+
+    await expect(read()).resolves.toStrictEqual({
+      asked: 0,
+      courses: [],
+      files: [],
+      state: "found",
+      writes: 0,
+    });
+
+    await expect(undoHandover({ disputeId })).resolves.toStrictEqual({ status: "undone" });
+
+    await expect(read()).resolves.toMatchObject({
+      courses: [course.id],
+      files: [file.id],
+      state: "draft",
+    });
   });
 
   it("names nobody to the next team until they agree again, and gives the first its people back", async () => {

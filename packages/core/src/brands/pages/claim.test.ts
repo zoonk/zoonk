@@ -290,9 +290,11 @@ describe("Page claims", () => {
     ]);
 
     // Its words would otherwise end up in the owner's lessons.
-    await expect(prisma.brandDocument.findUnique({ where: { id } })).resolves.toMatchObject({
-      archivedAt: expect.any(Date),
-    });
+    await expect(
+      prisma.brandDocument.count({
+        where: { archivedAt: null, id, organizationId: page.organizationId },
+      }),
+    ).resolves.toBe(0);
   });
 
   it("leaves a page two people proved to staff, and gives it whole to the one they pick", async () => {

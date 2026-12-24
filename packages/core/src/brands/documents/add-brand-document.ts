@@ -15,7 +15,7 @@ import {
 } from "../../library/sources/source-limits";
 import { deleteUploadedBlob, keepUploadedBlob } from "../../library/sources/upload-blob";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { getSourceEditor, hasSetupRoom, isInSetup } from "../_utils/setup";
+import { claimSetupUse, getSourceEditor, hasSetupRoom, isInSetup } from "../_utils/setup";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { withTeamLocked } from "../team/lock-team";
 import { hasWebsiteSearchLeft } from "../websites/website-searches";
@@ -56,11 +56,20 @@ export async function createDocumentUpload({
     return actor;
   }
 
-  if (actor.inSetup && !(await hasSetupRoom(actor.organizationId))) {
+  const { inSetup, organizationId } = actor;
+
+  const isFull =
+    inSetup &&
+    (!(await hasSetupRoom(organizationId)) ||
+      !(await prisma.$transaction((tx) =>
+        claimSetupUse(tx, { limit: "uploadsADay", organizationId }),
+      )));
+
+  if (isFull) {
     return { status: "setupFull" };
   }
 
-  const pathname = getSourceUploadPathname({ fileName, userId: actor.organizationId });
+  const pathname = getSourceUploadPathname({ fileName, userId: organizationId });
   const store = getPrivateBlobStore();
   const validUntil = Date.now() + TOKEN_LIFETIME_MS;
 

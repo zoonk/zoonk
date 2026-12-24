@@ -15,7 +15,7 @@ enum BrandClaimProof {
   tag
   file
   dns
-  /// The company's own website links to it, which counts for a help center kept at a host for those.
+  /// It and the company's own website link to each other, which counts for a help center kept at a host.
   link
 }
 

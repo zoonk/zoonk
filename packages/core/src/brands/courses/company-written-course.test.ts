@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type BrandSite, getOpenCourseWhere, prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -29,8 +29,9 @@ const CHAPTERS = [
 ];
 
 /** A course the company's own people, or their AI, wrote: every chapter and lesson is theirs. */
-async function writtenCourse(audience: "public" | "team") {
+async function writtenCourse(audience: "public" | "team", state: BrandSite["state"] = "ready") {
   const { organizationId, owner } = await companyWorld();
+  await prisma.brandSite.update({ data: { state }, where: { organizationId } });
   await signInAs(owner);
 
   const published = await publish(organizationId, {
@@ -78,6 +79,23 @@ async function readLessons(goalId: string) {
 }
 
 describe("a course the company wrote itself", () => {
+  it("is nowhere on zoonk.com while its company's academy is only for its team", async () => {
+    const [live, waiting] = [await writtenCourse("public"), await writtenCourse("public", "draft")];
+
+    const open = await prisma.course.findMany({
+      select: { id: true },
+      where: getOpenCourseWhere({ id: { in: [live.courseId, waiting.courseId] } }),
+    });
+
+    expect(open).toStrictEqual([{ id: live.courseId }]);
+
+    await signInAs(await userFixture());
+
+    await expect(
+      startCoursePath({ courseId: waiting.courseId, input: { timeZone: "UTC" } }),
+    ).resolves.toMatchObject({ status: "notFound" });
+  });
+
   it("is studied whole by its team, from the first lesson, whatever changes in it later", async () => {
     const { chapterIds, courseId, organizationId } = await writtenCourse("team");
     const started = await startTeamCourse({ courseId, organizationId });

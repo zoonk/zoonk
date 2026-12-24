@@ -1,7 +1,9 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { lockBrandProducts } from "../../library/products/brand-lock";
 import { findBrandSubscription } from "../sites/subscription";
 import { type BrandRefusal, getBrandActor } from "./brand-actor";
+import { countOnceToday } from "./daily-count";
 
 /**
  * What a company can have read before its academy is live, at our cost: plenty for a good one, and
@@ -14,8 +16,12 @@ export const SETUP_LIMITS = {
    * one scanned file.
    */
   pages: 100,
+  /** Asking for one again, or putting one back, which can be anyone's website. */
+  rereadsADay: 10,
   /** Besides the website it typed. */
   sources: 10,
+  /** Places for a file, whether or not one is ever sent there. */
+  uploadsADay: 30,
 } as const;
 
 /** Its company runs it, hasn't gone live and doesn't pay yet, so what's read for it is at our cost. */
@@ -40,6 +46,19 @@ export async function hasSetupRoom(
 ): Promise<boolean> {
   const added = await db.brandDocument.count({ where: { isMain: false, organizationId } });
   return added < SETUP_LIMITS.sources;
+}
+
+/** Counts one more of what a company setting up may ask for only so often. One that pays has no such limit. */
+export async function claimSetupUse(
+  tx: TransactionClient,
+  { limit, organizationId }: { limit: "rereadsADay" | "uploadsADay"; organizationId: string },
+): Promise<boolean> {
+  await lockBrandProducts(tx, organizationId);
+
+  return (
+    !(await isInSetup(organizationId, tx)) ||
+    countOnceToday(tx, { key: `setup-${limit}:${organizationId}`, limit: SETUP_LIMITS[limit] })
+  );
 }
 
 /**
