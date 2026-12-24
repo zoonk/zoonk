@@ -88,7 +88,7 @@ export const seeClass = defineSchoolRead({
     const names = new Map(subjects.map(({ key, name }) => [key, name]));
     const asked = { classId, db, now, personId: actor.personId, school };
     const isTheirs = await readTheirSubjects({ ...asked, area: "classes" });
-    const marksAre = await readTheirSubjects({ area: "marks", classId, db, now, personId, school });
+    const marksAre = await readTheirSubjects({ ...asked, area: "marks" });
     const isClosed = row.year.state === "closed";
 
     const seeMarks = may("see", "marks") && isToolOn({ settings: school.settings, tool: "marks" });

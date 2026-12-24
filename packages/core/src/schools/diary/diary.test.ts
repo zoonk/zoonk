@@ -221,4 +221,23 @@ describe("a class diary", () => {
     expect(subjects.map(({ key }) => key)).toStrictEqual(["math"]);
     expect(file.status).toBe("notFound");
   });
+
+  it("isn't there while the school has attendance turned off", async () => {
+    const classId = school.classId(CLASS);
+
+    await school.within(async (db) => {
+      const { settings } = await db.school.findFirstOrThrow({ where: { id: school.schoolId } });
+
+      await db.school.update({
+        data: { settings: { ...(settings as object), toolsOff: ["attendance"] } },
+        where: { id: school.schoolId },
+      });
+    });
+
+    const seen = await askSchool(seeDiary, { classId });
+    const file = await askSchool(seeDiaryToPrint, { classId });
+
+    expect(seen).toStrictEqual({ data: null, status: "ready" });
+    expect(file).toMatchObject({ data: { mayPrint: false } });
+  });
 });
