@@ -1,14 +1,10 @@
+import { inkOn } from "@zoonk/ui/lib/contrast";
 import { cn } from "@zoonk/ui/lib/utils";
 
 const MARK_CLASS =
   "relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[22%] font-semibold";
 
 const LETTERS_CLASS = "text-[42cqw] leading-none";
-
-/** Black or white letters, whichever reads on the company's own color. */
-function inkOn(color: string) {
-  return `oklch(from ${color} clamp(0, (0.71 - l) * 1000, 1) 0 0)`;
-}
 
 /** For a mark drawn outside a page, such as on paper. */
 export function toInitials(name: string, count: number): string {
