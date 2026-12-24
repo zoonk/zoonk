@@ -18,7 +18,7 @@
     "@zoonk/utils": "workspace:*",
     "pdf-lib": "1.17.1",
     "playwright-core": "catalog:",
-    "qr": "0.7.2",
+    "qr": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

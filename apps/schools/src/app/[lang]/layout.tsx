@@ -30,6 +30,8 @@ export const instant = {
         // A child's or a family's own session, and the school someone had open last.
         { name: "__Host-zoonk-school", value: null },
         { name: "zoonk-current-school", value: null },
+        // The classes that share this device.
+        { name: "__Host-zoonk-school-classes", value: null },
       ],
       headers: [
         ["host", "schools.zoonk.com"],

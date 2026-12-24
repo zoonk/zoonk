@@ -65,6 +65,7 @@ catalog:
   posthog-js: 1.467.2
   raw-loader: 4.0.2
   react-dom: 19.3.1
+  qr: 0.7.2
   react: 19.3.1
   recharts: 3.11.3
   server-only: 0.0.1

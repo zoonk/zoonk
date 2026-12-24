@@ -105,6 +105,7 @@
     "./lesson/lesson-player-skeleton": "./src/lesson/lesson-player-skeleton.tsx",
     "./lesson/start-library-lesson": "./src/lesson/start-library-lesson.ts",
     "./lib/api/browser-api": "./src/lib/api/browser-api.ts",
+    "./lib/auth/auth-change": "./src/lib/auth/auth-change.ts",
     "./lib/auth/login-href": "./src/lib/auth/login-href.ts",
     "./lib/bot/is-bot-guest": "./src/lib/bot/is-bot-guest.ts",
     "./lib/browser-api-url": "./src/lib/browser-api-url.ts",

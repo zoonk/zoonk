@@ -18,7 +18,8 @@ type AccountProps = {
   /** The app's own links, as `DropdownMenuItem`s. */
   children?: React.ReactNode;
   onLogout: () => void;
-  person: { email: string; image?: string | null; name: string };
+  /** A child has no address. */
+  person: { email: string | null; image?: string | null; name: string };
 };
 
 function AccountMenu({
@@ -36,7 +37,7 @@ function AccountMenu({
         <PersonAvatar person={person} size="default" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium">{person.name}</span>
-          {person.email !== person.name && (
+          {person.email && person.email !== person.name && (
             <span className="text-muted-foreground text-xs wrap-anywhere">{person.email}</span>
           )}
         </span>
