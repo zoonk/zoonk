@@ -2282,6 +2282,14 @@ msgctxt "schoolDemo.31JG70"
 msgid "Which one is the same as 6/8?"
 msgstr "Qual é igual a 6/8?"
 
+#: src/demo/school-camera.tsx
+#: src/demo/school-family.tsx
+#: src/demo/school-student.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.z-A3ay"
+msgid "Ratios test"
+msgstr "Prova de razões"
+
 #: src/demo/school-contract.tsx
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.D3idYv"
@@ -2319,13 +2327,6 @@ msgstr "Porcentagem de um número"
 msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
 msgstr "A Sara pode ir ao museu na sexta?"
-
-#: src/demo/school-family.tsx
-#: src/demo/school-student.tsx
-#: src/demo/school-tests.tsx
-msgctxt "schoolDemo.z-A3ay"
-msgid "Ratios test"
-msgstr "Prova de razões"
 
 #: src/demo/school-family.tsx
 #: src/demo/school-student.tsx

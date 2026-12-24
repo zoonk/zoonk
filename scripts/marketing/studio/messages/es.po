@@ -2282,6 +2282,14 @@ msgctxt "schoolDemo.31JG70"
 msgid "Which one is the same as 6/8?"
 msgstr ""
 
+#: src/demo/school-camera.tsx
+#: src/demo/school-family.tsx
+#: src/demo/school-student.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.z-A3ay"
+msgid "Ratios test"
+msgstr ""
+
 #: src/demo/school-contract.tsx
 #: src/demo/school-setup.tsx
 msgctxt "schoolDemo.D3idYv"
@@ -2318,13 +2326,6 @@ msgstr ""
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
-msgstr ""
-
-#: src/demo/school-family.tsx
-#: src/demo/school-student.tsx
-#: src/demo/school-tests.tsx
-msgctxt "schoolDemo.z-A3ay"
-msgid "Ratios test"
 msgstr ""
 
 #: src/demo/school-family.tsx

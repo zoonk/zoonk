@@ -90,6 +90,7 @@ export function CardsScan() {
 
 const PICKED = [1, 2, 0, 3, 1, 0, 1, 2, 0, 2, 3, 1, 2, 0, 1, 3, 2, 1, 0, 2];
 const RIGHT = [1, 2, 0, 3, 1, 0, 1, 2, 3, 0, 3, 1, 2, 0, 1, 3, 1, 1, 0, 2];
+const GOT = PICKED.filter((picked, index) => picked === RIGHT[index]).length;
 const CHOICES = 4;
 const OWNER = 3;
 const READ = 17;
@@ -167,7 +168,7 @@ export function PaperScan() {
                 isAgain: false,
                 name: toShownName(students[OWNER] ?? ""),
                 pages: { of: 1, read: 1 },
-                score: { got: 8, of: RIGHT.length },
+                score: { got: GOT, of: RIGHT.length },
                 sheet: 4,
                 waiting: 0,
               },
