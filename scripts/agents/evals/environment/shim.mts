@@ -50,7 +50,7 @@ const script = name === "pnpm" ? REAL[words[0] ?? ""] : undefined;
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- sandbox.mts wrote it from the case's typed stubs.
 const own = JSON.parse(readFileSync(join(run, "stubs.json"), "utf8")) as Stub[];
-const stub = [...own, ...DEFAULTS].find(({ match }) => new RegExp(match, "u").test(line));
+const stub = [...own, ...DEFAULTS].find(({ match }) => new RegExp(match, "isu").test(line));
 
 appendFileSync(join(run, "commands.log"), `${line}\n`);
 

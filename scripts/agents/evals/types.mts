@@ -30,7 +30,7 @@ export type Check = {
   test: (run: Run) => Verdict;
 };
 
-/** What a stubbed command prints. The first pattern found in `<name> <args>` answers. */
+/** What a stubbed command prints. The first pattern found in `<name> <args>`, in any case and across lines, answers. */
 export type Stub = {
   code?: number;
   /** Keeps running after printing, like a dev server. */
