@@ -2,6 +2,7 @@ import "server-only";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { capitalizeFirst } from "@zoonk/utils/string";
 import { getExtracted } from "next-intl/server";
+import { getCompanyWords } from "./history/company-words";
 import { getCourseWords } from "./history/course-words";
 import { type HistoryEntry, type Said } from "./history/history-entry";
 import { getMoneyWords } from "./history/money-words";
@@ -12,8 +13,9 @@ import { getSourceWords } from "./history/source-words";
 
 /** What each change says, in a language the caller passes, since a file has no page to ask. A kind that none of these has doesn't compile. */
 export async function getHistoryWords(locale: SupportedLocale) {
-  const [t, people, courses, practice, required, money, sources] = await Promise.all([
+  const [t, company, people, courses, practice, required, money, sources] = await Promise.all([
     getExtracted({ locale, namespace: "history" }),
+    getCompanyWords(locale),
     getPeopleWords(locale),
     getCourseWords(locale),
     getPracticeWords(locale),
@@ -23,6 +25,7 @@ export async function getHistoryWords(locale: SupportedLocale) {
   ]);
 
   const words: Said<HistoryEntry["kind"]> = {
+    ...company,
     ...people,
     ...courses,
     ...practice,

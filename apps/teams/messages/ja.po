@@ -10232,6 +10232,123 @@ msgctxt "history.y9RWqI"
 msgid "What"
 msgstr "変更内容"
 
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.Bn0JYz"
+msgid "the city"
+msgstr "市区町村"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.XXiJDc"
+msgid "the color"
+msgstr "色"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.Hm-LQz"
+msgid "the country"
+msgstr "国"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.JmmIEf"
+msgid "the languages"
+msgstr "言語"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.uRM_ad"
+msgid "the name"
+msgstr "名前"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.51ITjq"
+msgid "the state"
+msgstr "都道府県"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.oWEhC9"
+msgid "how many people work there"
+msgstr "従業員数"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.EIusPt"
+msgid "the time zone"
+msgstr "タイムゾーン"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.wFuc3p"
+msgid "words we never use"
+msgstr "使わない言葉"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.WdH2b-"
+msgid "words we use"
+msgstr "使う言葉"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.v_Cozy"
+msgid "what the company has"
+msgstr "社内にあるもの"
+
+#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
+#: src/lib/history/company-words.ts
+msgctxt "history.UpAc0n"
+msgid "changed {things}"
+msgstr "{things}を変更しました"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.XLholP"
+msgid "changed the logo"
+msgstr "ロゴを変更しました"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.Vn5HaH"
+msgid "took the logo off"
+msgstr "ロゴを削除しました"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.uCvpmJ"
+msgid "changed what people are told"
+msgstr "利用者への案内内容を変更しました"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.oAYTVD"
+msgid "changed who can learn anything they want"
+msgstr "好きなことを自由に学べる利用者を変更しました"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.MgWij8"
+msgid "changed when messages may reach {team}"
+msgstr "{team}にメッセージが届く時間帯を変更しました"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.-CzTdV"
+msgid "changed when messages may leave"
+msgstr "メッセージを送信できる時間帯を変更しました"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.mTOWbY"
+msgid "opened {company}"
+msgstr "{company}を開設しました"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.lJb-5T"
+msgid "made {name} the owner, by the company’s email"
+msgstr "企業のメールアドレスを通じて、{name}さんをオーナーにしました"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.jOp1u5"
+msgid "sent what people are told to {count} people"
+msgstr "利用者{count}人に案内を送信しました"
+
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"
 msgid "{days, plural, one {# day after they start} other {# days after they start}}"
@@ -10541,72 +10658,6 @@ msgctxt "history.7KU8qI"
 msgid "writes"
 msgstr "作成者"
 
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.Bn0JYz"
-msgid "the city"
-msgstr "市区町村"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.XXiJDc"
-msgid "the color"
-msgstr "色"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.Hm-LQz"
-msgid "the country"
-msgstr "国"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.JmmIEf"
-msgid "the languages"
-msgstr "言語"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.uRM_ad"
-msgid "the name"
-msgstr "名前"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.51ITjq"
-msgid "the state"
-msgstr "都道府県"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.oWEhC9"
-msgid "how many people work there"
-msgstr "従業員数"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.EIusPt"
-msgid "the time zone"
-msgstr "タイムゾーン"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.wFuc3p"
-msgid "words we never use"
-msgstr "使わない言葉"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.WdH2b-"
-msgid "words we use"
-msgstr "使う言葉"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.v_Cozy"
-msgid "what the company has"
-msgstr "社内にあるもの"
-
 #. A line of a company's history, in the past: asked if a new person is ready, somebody said yes. {title} is the question.
 #: src/lib/history/people-words.ts
 msgctxt "history.DdNP8n"
@@ -10668,12 +10719,6 @@ msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
 msgstr "{name}さんの相棒を「なし」にしました"
 
-#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
-#: src/lib/history/people-words.ts
-msgctxt "history.UpAc0n"
-msgid "changed {things}"
-msgstr "{things}を変更しました"
-
 #: src/lib/history/people-words.ts
 msgctxt "history.V566GW"
 msgid "changed who leads {team}"
@@ -10711,21 +10756,6 @@ msgctxt "history.jLk14N"
 msgid "said {name} stays"
 msgstr "{name}さんが引き続き在籍すると登録しました"
 
-#: src/lib/history/people-words.ts
-msgctxt "history.XLholP"
-msgid "changed the logo"
-msgstr "ロゴを変更しました"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.Vn5HaH"
-msgid "took the logo off"
-msgstr "ロゴを削除しました"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.uCvpmJ"
-msgid "changed what people are told"
-msgstr "利用者への案内内容を変更しました"
-
 #. [changed-month] In a company's history, after somebody's name. {title} is the plan of a new person's first month.
 #: src/lib/history/people-words.ts
 msgctxt "history.PWlZ6b"
@@ -10736,21 +10766,6 @@ msgstr "{title}を変更しました"
 msgctxt "history.oCg6SG"
 msgid "changed what {name} does: from “{before}” to “{after}”"
 msgstr "{name}さんの担当業務を「{before}」から「{after}」に変更しました"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.oAYTVD"
-msgid "changed who can learn anything they want"
-msgstr "好きなことを自由に学べる利用者を変更しました"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.MgWij8"
-msgid "changed when messages may reach {team}"
-msgstr "{team}にメッセージが届く時間帯を変更しました"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.-CzTdV"
-msgid "changed when messages may leave"
-msgstr "メッセージを送信できる時間帯を変更しました"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.UuTeYn"
@@ -10788,19 +10803,9 @@ msgid "made {title}"
 msgstr "{title}を作成しました"
 
 #: src/lib/history/people-words.ts
-msgctxt "history.mTOWbY"
-msgid "opened {company}"
-msgstr "{company}を開設しました"
-
-#: src/lib/history/people-words.ts
 msgctxt "history.-PjzdY"
 msgid "opened {name}’s page"
 msgstr "{name}さんのページを開きました"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.lJb-5T"
-msgid "made {name} the owner, by the company’s email"
-msgstr "企業のメールアドレスを通じて、{name}さんをオーナーにしました"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.Pe0GJF"
@@ -10816,11 +10821,6 @@ msgstr "{name}さんを不在に設定しました"
 msgctxt "history.yw0O-G"
 msgid "said {name} is back"
 msgstr "{name}さんの復帰を登録しました"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.jOp1u5"
-msgid "sent what people are told to {count} people"
-msgstr "利用者{count}人に案内を送信しました"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.IYjEoU"

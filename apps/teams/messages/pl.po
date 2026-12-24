@@ -10232,6 +10232,123 @@ msgctxt "history.y9RWqI"
 msgid "What"
 msgstr "Co"
 
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.Bn0JYz"
+msgid "the city"
+msgstr "miasto"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.XXiJDc"
+msgid "the color"
+msgstr "kolor"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.Hm-LQz"
+msgid "the country"
+msgstr "kraj"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.JmmIEf"
+msgid "the languages"
+msgstr "języki"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.uRM_ad"
+msgid "the name"
+msgstr "nazwę"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.51ITjq"
+msgid "the state"
+msgstr "region"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.oWEhC9"
+msgid "how many people work there"
+msgstr "liczbę pracowników"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.EIusPt"
+msgid "the time zone"
+msgstr "strefę czasową"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.wFuc3p"
+msgid "words we never use"
+msgstr "słowa, których nigdy nie używamy"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.WdH2b-"
+msgid "words we use"
+msgstr "słowa, których używamy"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.v_Cozy"
+msgid "what the company has"
+msgstr "to, co ma firma"
+
+#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
+#: src/lib/history/company-words.ts
+msgctxt "history.UpAc0n"
+msgid "changed {things}"
+msgstr "zmienia {things}"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.XLholP"
+msgid "changed the logo"
+msgstr "zmienia logo"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.Vn5HaH"
+msgid "took the logo off"
+msgstr "usuwa logo"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.uCvpmJ"
+msgid "changed what people are told"
+msgstr "zmienia informacje dla pracowników"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.oAYTVD"
+msgid "changed who can learn anything they want"
+msgstr "zmienia to, kto może uczyć się wszystkiego, czego chce"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.MgWij8"
+msgid "changed when messages may reach {team}"
+msgstr "zmienia to, kiedy {team} może dostawać wiadomości"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.-CzTdV"
+msgid "changed when messages may leave"
+msgstr "zmienia to, kiedy można wysyłać wiadomości"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.mTOWbY"
+msgid "opened {company}"
+msgstr "otwiera firmę {company}"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.lJb-5T"
+msgid "made {name} the owner, by the company’s email"
+msgstr "ustanawia właściciela na podstawie firmowego e-maila: {name}"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.jOp1u5"
+msgid "sent what people are told to {count} people"
+msgstr "wysyła informacje dla pracowników (liczba osób: {count})"
+
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"
 msgid "{days, plural, one {# day after they start} other {# days after they start}}"
@@ -10541,72 +10658,6 @@ msgctxt "history.7KU8qI"
 msgid "writes"
 msgstr "tworzy kursy"
 
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.Bn0JYz"
-msgid "the city"
-msgstr "miasto"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.XXiJDc"
-msgid "the color"
-msgstr "kolor"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.Hm-LQz"
-msgid "the country"
-msgstr "kraj"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.JmmIEf"
-msgid "the languages"
-msgstr "języki"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.uRM_ad"
-msgid "the name"
-msgstr "nazwę"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.51ITjq"
-msgid "the state"
-msgstr "region"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.oWEhC9"
-msgid "how many people work there"
-msgstr "liczbę pracowników"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.EIusPt"
-msgid "the time zone"
-msgstr "strefę czasową"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.wFuc3p"
-msgid "words we never use"
-msgstr "słowa, których nigdy nie używamy"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.WdH2b-"
-msgid "words we use"
-msgstr "słowa, których używamy"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.v_Cozy"
-msgid "what the company has"
-msgstr "to, co ma firma"
-
 #. A line of a company's history, in the past: asked if a new person is ready, somebody said yes. {title} is the question.
 #: src/lib/history/people-words.ts
 msgctxt "history.DdNP8n"
@@ -10668,12 +10719,6 @@ msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
 msgstr "zaznacza, że {name} nie ma kumpla"
 
-#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
-#: src/lib/history/people-words.ts
-msgctxt "history.UpAc0n"
-msgid "changed {things}"
-msgstr "zmienia {things}"
-
 #: src/lib/history/people-words.ts
 msgctxt "history.V566GW"
 msgid "changed who leads {team}"
@@ -10711,21 +10756,6 @@ msgctxt "history.jLk14N"
 msgid "said {name} stays"
 msgstr "informuje, że {name} zostaje"
 
-#: src/lib/history/people-words.ts
-msgctxt "history.XLholP"
-msgid "changed the logo"
-msgstr "zmienia logo"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.Vn5HaH"
-msgid "took the logo off"
-msgstr "usuwa logo"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.uCvpmJ"
-msgid "changed what people are told"
-msgstr "zmienia informacje dla pracowników"
-
 #. [changed-month] In a company's history, after somebody's name. {title} is the plan of a new person's first month.
 #: src/lib/history/people-words.ts
 msgctxt "history.PWlZ6b"
@@ -10736,21 +10766,6 @@ msgstr "zmienia: {title}"
 msgctxt "history.oCg6SG"
 msgid "changed what {name} does: from “{before}” to “{after}”"
 msgstr "zmienia to, czym zajmuje się {name}: z „{before}” na „{after}”"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.oAYTVD"
-msgid "changed who can learn anything they want"
-msgstr "zmienia to, kto może uczyć się wszystkiego, czego chce"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.MgWij8"
-msgid "changed when messages may reach {team}"
-msgstr "zmienia to, kiedy {team} może dostawać wiadomości"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.-CzTdV"
-msgid "changed when messages may leave"
-msgstr "zmienia to, kiedy można wysyłać wiadomości"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.UuTeYn"
@@ -10788,19 +10803,9 @@ msgid "made {title}"
 msgstr "tworzy: {title}"
 
 #: src/lib/history/people-words.ts
-msgctxt "history.mTOWbY"
-msgid "opened {company}"
-msgstr "otwiera firmę {company}"
-
-#: src/lib/history/people-words.ts
 msgctxt "history.-PjzdY"
 msgid "opened {name}’s page"
 msgstr "otwiera stronę: {name}"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.lJb-5T"
-msgid "made {name} the owner, by the company’s email"
-msgstr "ustanawia właściciela na podstawie firmowego e-maila: {name}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.Pe0GJF"
@@ -10816,11 +10821,6 @@ msgstr "informuje o nieobecności: {name}"
 msgctxt "history.yw0O-G"
 msgid "said {name} is back"
 msgstr "informuje o powrocie: {name}"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.jOp1u5"
-msgid "sent what people are told to {count} people"
-msgstr "wysyła informacje dla pracowników (liczba osób: {count})"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.IYjEoU"

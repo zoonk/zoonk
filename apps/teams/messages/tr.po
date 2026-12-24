@@ -10232,6 +10232,123 @@ msgctxt "history.y9RWqI"
 msgid "What"
 msgstr "Ne"
 
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.Bn0JYz"
+msgid "the city"
+msgstr "şehri"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.XXiJDc"
+msgid "the color"
+msgstr "rengi"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.Hm-LQz"
+msgid "the country"
+msgstr "ülkeyi"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.JmmIEf"
+msgid "the languages"
+msgstr "dilleri"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.uRM_ad"
+msgid "the name"
+msgstr "adı"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.51ITjq"
+msgid "the state"
+msgstr "eyaleti"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.oWEhC9"
+msgid "how many people work there"
+msgstr "çalışan sayısını"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.EIusPt"
+msgid "the time zone"
+msgstr "saat dilimini"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.wFuc3p"
+msgid "words we never use"
+msgstr "hiç kullanmadığımız kelimeleri"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.WdH2b-"
+msgid "words we use"
+msgstr "kullandığımız kelimeleri"
+
+#. In a company's history, after “changed”: a part of the company's page that somebody changed.
+#: src/lib/history/company-words.ts
+msgctxt "history.v_Cozy"
+msgid "what the company has"
+msgstr "şirketin sahip olduklarını"
+
+#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
+#: src/lib/history/company-words.ts
+msgctxt "history.UpAc0n"
+msgid "changed {things}"
+msgstr "{things} değiştirdi"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.XLholP"
+msgid "changed the logo"
+msgstr "logoyu değiştirdi"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.Vn5HaH"
+msgid "took the logo off"
+msgstr "logoyu kaldırdı"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.uCvpmJ"
+msgid "changed what people are told"
+msgstr "bilgilendirme metnini değiştirdi"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.oAYTVD"
+msgid "changed who can learn anything they want"
+msgstr "kimlerin istediği her şeyi öğrenebileceğini değiştirdi"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.MgWij8"
+msgid "changed when messages may reach {team}"
+msgstr "mesajların {team} ekibine ne zaman ulaşabileceğini değiştirdi"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.-CzTdV"
+msgid "changed when messages may leave"
+msgstr "mesajların ne zaman gönderilebileceğini değiştirdi"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.mTOWbY"
+msgid "opened {company}"
+msgstr "{company} şirketini açtı"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.lJb-5T"
+msgid "made {name} the owner, by the company’s email"
+msgstr "şirketin e-postasıyla {name} adlı kişiyi sahip yaptı"
+
+#: src/lib/history/company-words.ts
+msgctxt "history.jOp1u5"
+msgid "sent what people are told to {count} people"
+msgstr "bilgilendirme metnini {count} kişiye gönderdi"
+
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"
 msgid "{days, plural, one {# day after they start} other {# days after they start}}"
@@ -10541,72 +10658,6 @@ msgctxt "history.7KU8qI"
 msgid "writes"
 msgstr "yazıyor"
 
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.Bn0JYz"
-msgid "the city"
-msgstr "şehri"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.XXiJDc"
-msgid "the color"
-msgstr "rengi"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.Hm-LQz"
-msgid "the country"
-msgstr "ülkeyi"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.JmmIEf"
-msgid "the languages"
-msgstr "dilleri"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.uRM_ad"
-msgid "the name"
-msgstr "adı"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.51ITjq"
-msgid "the state"
-msgstr "eyaleti"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.oWEhC9"
-msgid "how many people work there"
-msgstr "çalışan sayısını"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.EIusPt"
-msgid "the time zone"
-msgstr "saat dilimini"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.wFuc3p"
-msgid "words we never use"
-msgstr "hiç kullanmadığımız kelimeleri"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.WdH2b-"
-msgid "words we use"
-msgstr "kullandığımız kelimeleri"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/people-words.ts
-msgctxt "history.v_Cozy"
-msgid "what the company has"
-msgstr "şirketin sahip olduklarını"
-
 #. A line of a company's history, in the past: asked if a new person is ready, somebody said yes. {title} is the question.
 #: src/lib/history/people-words.ts
 msgctxt "history.DdNP8n"
@@ -10668,12 +10719,6 @@ msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
 msgstr "{name} için arkadaş olmadığını belirtti"
 
-#. [changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.
-#: src/lib/history/people-words.ts
-msgctxt "history.UpAc0n"
-msgid "changed {things}"
-msgstr "{things} değiştirdi"
-
 #: src/lib/history/people-words.ts
 msgctxt "history.V566GW"
 msgid "changed who leads {team}"
@@ -10711,21 +10756,6 @@ msgctxt "history.jLk14N"
 msgid "said {name} stays"
 msgstr "{name} adlı kişinin kalacağını belirtti"
 
-#: src/lib/history/people-words.ts
-msgctxt "history.XLholP"
-msgid "changed the logo"
-msgstr "logoyu değiştirdi"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.Vn5HaH"
-msgid "took the logo off"
-msgstr "logoyu kaldırdı"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.uCvpmJ"
-msgid "changed what people are told"
-msgstr "bilgilendirme metnini değiştirdi"
-
 #. [changed-month] In a company's history, after somebody's name. {title} is the plan of a new person's first month.
 #: src/lib/history/people-words.ts
 msgctxt "history.PWlZ6b"
@@ -10736,21 +10766,6 @@ msgstr "şunu değiştirdi: {title}"
 msgctxt "history.oCg6SG"
 msgid "changed what {name} does: from “{before}” to “{after}”"
 msgstr "{name} adlı kişinin yaptığı işi değiştirdi: “{before}” yerine “{after}”"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.oAYTVD"
-msgid "changed who can learn anything they want"
-msgstr "kimlerin istediği her şeyi öğrenebileceğini değiştirdi"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.MgWij8"
-msgid "changed when messages may reach {team}"
-msgstr "mesajların {team} ekibine ne zaman ulaşabileceğini değiştirdi"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.-CzTdV"
-msgid "changed when messages may leave"
-msgstr "mesajların ne zaman gönderilebileceğini değiştirdi"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.UuTeYn"
@@ -10788,19 +10803,9 @@ msgid "made {title}"
 msgstr "şunu oluşturdu: {title}"
 
 #: src/lib/history/people-words.ts
-msgctxt "history.mTOWbY"
-msgid "opened {company}"
-msgstr "{company} şirketini açtı"
-
-#: src/lib/history/people-words.ts
 msgctxt "history.-PjzdY"
 msgid "opened {name}’s page"
 msgstr "{name} adlı kişinin sayfasını açtı"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.lJb-5T"
-msgid "made {name} the owner, by the company’s email"
-msgstr "şirketin e-postasıyla {name} adlı kişiyi sahip yaptı"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.Pe0GJF"
@@ -10816,11 +10821,6 @@ msgstr "{name} adlı kişinin izinde olduğunu belirtti"
 msgctxt "history.yw0O-G"
 msgid "said {name} is back"
 msgstr "{name} adlı kişinin geri döndüğünü belirtti"
-
-#: src/lib/history/people-words.ts
-msgctxt "history.jOp1u5"
-msgid "sent what people are told to {count} people"
-msgstr "bilgilendirme metnini {count} kişiye gönderdi"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.IYjEoU"

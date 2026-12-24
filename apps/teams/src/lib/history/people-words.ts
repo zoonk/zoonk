@@ -10,15 +10,10 @@ type Kind =
   | "approvePeople"
   | "bringBackPerson"
   | "changeBuddy"
-  | "changeCompanySettings"
   | "changeGroupPeople"
   | "changeLastDay"
-  | "changeLogo"
-  | "changeNoticeLine"
   | "changePath"
   | "changeRole"
-  | "changeWhoLearnsAlone"
-  | "changeWorkingHours"
   | "declinePeople"
   | "dropPath"
   | "givePath"
@@ -26,12 +21,9 @@ type Kind =
   | "makeGroup"
   | "makeJoinLink"
   | "makePath"
-  | "openCompany"
   | "openPerson"
-  | "ownerByDomain"
   | "renameGroup"
   | "sayAway"
-  | "sendNotice"
   | "stopJoinLink"
   | "stopPath"
   | "takeOutPerson"
@@ -61,69 +53,6 @@ async function getRoleNames(locale: SupportedLocale): Promise<Names> {
       description:
         "A role, in the middle of a line of a company's history: they write its courses.",
       message: "writes",
-    }),
-  };
-}
-
-/** The parts of a company's page, as a line names them. */
-async function getFieldNames(locale: SupportedLocale): Promise<Names> {
-  const t = await getExtracted({ locale, namespace: "history" });
-
-  return {
-    city: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "the city",
-    }),
-    color: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "the color",
-    }),
-    country: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "the country",
-    }),
-    languages: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "the languages",
-    }),
-    name: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "the name",
-    }),
-    region: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "the state",
-    }),
-    size: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "how many people work there",
-    }),
-    timeZone: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "the time zone",
-    }),
-    wordsItAvoids: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "words we never use",
-    }),
-    wordsItUses: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "words we use",
-    }),
-    work: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "what the company has",
     }),
   };
 }
@@ -187,12 +116,11 @@ async function getListAndAnswerWords(
   };
 }
 
-/** The company, its people and its teams. */
+/** A company's people and its teams. */
 export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind>> {
-  const [t, format, fields, listAndAnswers, roles] = await Promise.all([
+  const [t, format, listAndAnswers, roles] = await Promise.all([
     getExtracted({ locale, namespace: "history" }),
     getFormatter({ locale }),
-    getFieldNames(locale),
     getListAndAnswerWords(locale),
     getRoleNames(locale),
   ]);
@@ -222,13 +150,6 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       after.buddy
         ? t("made {buddy} the buddy of {name}", { buddy: toText(after.buddy), name: about ?? "" })
         : t("said {name} has no buddy", { name: about ?? "" }),
-    changeCompanySettings: ({ after }) =>
-      t({
-        description:
-          "[changed-facts] In a company's history, after somebody's name. {things} lists facts, such as the city and the color.",
-        message: "changed {things}",
-        values: { things: format.list(Object.keys(after).map((key) => fields[key] ?? key)) },
-      }),
     changeGroupPeople: ({ about, after, before }) => {
       const into = format.list(toNames(after.into));
       const outOf = format.list(toNames(before.outOf));
@@ -269,9 +190,6 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       after.day
         ? t("said {name}’s last day is {day}", { day: toDay(after.day), name: about ?? "" })
         : t("said {name} stays", { name: about ?? "" }),
-    changeLogo: ({ after }) =>
-      after.has === true ? t("changed the logo") : t("took the logo off"),
-    changeNoticeLine: () => t("changed what people are told"),
     changePath: ({ after }) =>
       t({
         description:
@@ -285,11 +203,6 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         before: roles[toText(before.role)] ?? "",
         name: about ?? "",
       }),
-    changeWhoLearnsAlone: () => t("changed who can learn anything they want"),
-    changeWorkingHours: ({ about }) =>
-      about
-        ? t("changed when messages may reach {team}", { team: about })
-        : t("changed when messages may leave"),
     declinePeople: ({ before }) =>
       t("said no to {names}", { names: format.list(toNames(before.names)) }),
     dropPath: ({ before }) => t("deleted {title}", { title: toText(before.title) }),
@@ -307,10 +220,7 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
     makeJoinLink: ({ after }) =>
       t("made a link for {count} people", { count: toText(after.maxPeople) }),
     makePath: ({ after }) => t("made {title}", { title: toText(after.title) }),
-    openCompany: ({ after }) => t("opened {company}", { company: toText(after.name) }),
     openPerson: ({ about }) => t("opened {name}’s page", { name: about ?? "" }),
-    ownerByDomain: ({ about, after }) =>
-      t("made {name} the owner, by the company’s email", { name: about ?? toText(after.name) }),
     renameGroup: ({ after, before }) =>
       t("renamed a team: “{before}” is “{after}”", {
         after: toText(after.name),
@@ -320,8 +230,6 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       after.from
         ? t("said {name} is away", { name: about ?? "" })
         : t("said {name} is back", { name: about ?? "" }),
-    sendNotice: ({ after }) =>
-      t("sent what people are told to {count} people", { count: toText(after.people) }),
     stopJoinLink: () => t("stopped a link"),
     stopPath: ({ before }) => t("stopped giving {title}", { title: toText(before.title) }),
     takeOutPerson: ({ about, after }) =>

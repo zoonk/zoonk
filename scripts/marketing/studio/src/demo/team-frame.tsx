@@ -1,6 +1,6 @@
 "use client";
 
-import { CompanyProvider } from "@/components/app/company-context";
+import { CompanyProvider, type OpenedCompany } from "@/components/app/company-context";
 import { CompanyIdentity } from "@/components/app/company-identity";
 import { useCompanyPlaces } from "@/components/app/company-places";
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
@@ -19,7 +19,7 @@ import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shel
 import { PlaceBarAccount } from "@zoonk/learn/shell/place-account";
 import { PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { PlaceChildPage, PlaceRootPage } from "@zoonk/learn/shell/place-page";
-import { type ComponentProps, type ComponentType, type ReactNode } from "react";
+import { type ComponentProps, type ComponentType, type ReactNode, useMemo } from "react";
 import { type Company, FINCH_HOME, type Person } from "./team-people";
 
 /** The day it is in every picture: a Tuesday. */
@@ -61,30 +61,35 @@ type FrameProps = {
 
 /** The app's own frame, for whoever is signed in at a made-up company. */
 function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } }: FrameProps) {
-  const current = {
-    ...company,
-    address: ADDRESS,
-    hasReadNotice: true,
-    id: toId(0),
-    isClosed: false,
-    language: null,
-    leads: role === "leads",
-    logo: null,
-    personName: name,
-    role: role === "leads" ? ("learns" as const) : role,
-  };
+  const opening = useMemo(() => {
+    const current = {
+      ...company,
+      address: ADDRESS,
+      hasReadNotice: true,
+      id: toId(0),
+      isClosed: false,
+      language: null,
+      leads: role === "leads",
+      logo: null,
+      personName: name,
+      role: role === "leads" ? ("learns" as const) : role,
+    };
+
+    return Promise.resolve<OpenedCompany>({
+      company: {
+        account: { email: "", image: null, name },
+        companies: [current],
+        current,
+        ownZoonkUrl: "#",
+        waiting: [],
+      },
+      status: "open",
+    });
+  }, [company, name, role]);
 
   return (
     <DemoLearnProvider>
-      <CompanyProvider
-        value={{
-          account: { email: "", image: null, name },
-          companies: [current],
-          current,
-          ownZoonkUrl: "#",
-          waiting: [],
-        }}
-      >
+      <CompanyProvider opening={opening}>
         <LearnerClockProvider clock={CLOCK}>
           <LearnShell className="overflow-x-clip">
             <LearnShellContent>
