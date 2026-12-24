@@ -67930,8 +67930,12 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "place": {
-            "type": "string"
+          "paper": {
+            "type": "string",
+            "enum": [
+              "a4",
+              "letter"
+            ]
           },
           "schoolId": {
             "type": "string"
@@ -67999,7 +68003,7 @@
           "isFirst",
           "layouts",
           "number",
-          "place",
+          "paper",
           "schoolId",
           "seenBy",
           "sheets",
@@ -70712,8 +70716,12 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "place": {
-            "type": "string"
+          "paper": {
+            "type": "string",
+            "enum": [
+              "a4",
+              "letter"
+            ]
           },
           "printed": {
             "type": "object",
@@ -70802,7 +70810,7 @@
           "layouts",
           "minutes",
           "number",
-          "place",
+          "paper",
           "printed",
           "school",
           "sheets",
@@ -72781,13 +72789,16 @@
       "SheetRow": {
         "type": "object",
         "properties": {
-          "choices": {
+          "boxHeight": {
+            "nullable": true,
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
-          "isNumber": {
-            "type": "boolean"
+          "choices": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "questionId": {
             "type": "string"
@@ -72800,8 +72811,8 @@
           }
         },
         "required": [
+          "boxHeight",
           "choices",
-          "isNumber",
           "questionId",
           "right"
         ],

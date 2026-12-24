@@ -3,7 +3,7 @@
 import { type PaperFacts, type PaperStudent } from "@zoonk/core/schools/marks/paper-facts";
 import { toReportCard } from "@zoonk/core/schools/marks/report-card";
 import { ReportCard } from "@zoonk/print/documents/report-card";
-import { getPaper } from "@zoonk/print/paper";
+import { getPaper } from "@zoonk/utils/paper-size";
 
 /** One student's official report card, as their place prints it. */
 export function ReportPaper({
