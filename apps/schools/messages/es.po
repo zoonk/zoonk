@@ -4251,12 +4251,12 @@ msgstr "Escriba un correo."
 #: src/components/family/family-door.tsx
 msgctxt "KK1uU3"
 msgid "Which email or phone does the school have for you?"
-msgstr "¿Qué correo o teléfono suyo tiene la escuela?"
+msgstr "¿Qué correo o teléfono le dio a la escuela?"
 
 #: src/components/family/family-door.tsx
 msgctxt "hW8aYI"
 msgid "Which email does the school have for you?"
-msgstr "¿Qué correo suyo tiene la escuela?"
+msgstr "¿Qué correo le dio a la escuela?"
 
 #: src/components/family/linked-message.tsx
 msgctxt "1LBny5"
@@ -5418,7 +5418,7 @@ msgstr "Se unió a la escuela"
 #: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "Ya no está en la escuela"
+msgstr "Dejó la escuela"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6549,7 +6549,7 @@ msgstr "Entregada, sin calificar"
 #: src/components/marks/marks-table.tsx
 msgctxt "g-oMaU"
 msgid "Left the class"
-msgstr "Ya no está en el grupo"
+msgstr "Dejó el grupo"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -8158,7 +8158,7 @@ msgstr "Se quitó"
 #: src/components/plan/teach-class.tsx
 msgctxt "lUNz8h"
 msgid "until {time}"
-msgstr "hasta {time}"
+msgstr "hasta las {time}"
 
 #: src/components/plan/teach-class.tsx
 #: src/components/room/room-screen.tsx
@@ -12744,7 +12744,7 @@ msgstr "{name}, nuevo"
 #: src/components/year/next-year.tsx
 msgctxt "lHYcOb"
 msgid "Finish school here"
-msgstr "Terminan aquí la escuela"
+msgstr "Terminan la escuela aquí"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"

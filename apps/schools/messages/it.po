@@ -3147,7 +3147,7 @@ msgstr "Scrivi un’annotazione su {name}"
 #: src/components/class/student-list.tsx
 msgctxt "Bo11MB"
 msgid "{all, plural, one {Knows {known, number} of # skill, learning {learning, number}} other {Knows {known, number} of # skills, learning {learning, number}}}"
-msgstr "{all, plural, one {Conosce {known, number} competenza su # e ne sta imparando {learning, number}} other {Conosce {known, number} competenze su # e ne sta imparando {learning, number}}}"
+msgstr "{all, plural, one {Competenze: {known, number} su # acquisita, {learning, number} in corso} other {Competenze: {known, number} su # acquisite, {learning, number} in corso}}"
 
 #: src/components/classes/class-facts.tsx
 msgctxt "KA_0MA"
@@ -4374,7 +4374,7 @@ msgstr "Invia una foto o un file"
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
-msgstr "Rispondere alla scuola"
+msgstr "Rispondi alla scuola"
 
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
@@ -5418,7 +5418,7 @@ msgstr "Ingresso nella scuola"
 #: src/components/search/search-row.tsx
 msgctxt "aRfhBx"
 msgid "Left the school"
-msgstr "Non è più nella scuola"
+msgstr "Ha lasciato la scuola"
 
 #. Over switches: students may open lessons their class hasn't reached.
 #: src/components/history/use-history-words.ts
@@ -6549,7 +6549,7 @@ msgstr "Consegnato, senza voto"
 #: src/components/marks/marks-table.tsx
 msgctxt "g-oMaU"
 msgid "Left the class"
-msgstr "Non è più nella classe"
+msgstr "Ha lasciato la classe"
 
 #. Opens a test a student took, with why each answer is right.
 #: src/components/marks/my-marks.tsx
@@ -11176,7 +11176,7 @@ msgstr "Con l’insegnante"
 #: src/components/work/teacher-reply.tsx
 msgctxt "R0c91V"
 msgid "Your teacher wrote"
-msgstr "L’insegnante ha scritto"
+msgstr "L’insegnante ti ha scritto"
 
 #. On a student's Today when nothing is left to do.
 #: src/components/student-app/student-day.tsx
@@ -12744,7 +12744,7 @@ msgstr "{name}, nuova"
 #: src/components/year/next-year.tsx
 msgctxt "lHYcOb"
 msgid "Finish school here"
-msgstr "Finiscono qui la scuola"
+msgstr "Finiscono la scuola qui"
 
 #: src/components/year/next-year.tsx
 msgctxt "6eDjAY"
