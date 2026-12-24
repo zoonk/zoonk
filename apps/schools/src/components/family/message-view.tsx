@@ -1,0 +1,268 @@
+"use client";
+
+import {
+  type MessageAddress,
+  askMessage,
+  fetchVoice,
+  sendAnswerFile,
+} from "@/lib/message-requests";
+import { type answerMessage } from "@zoonk/core/schools/messages/answer-message";
+import { type StoredFile } from "@zoonk/core/schools/messages/message-files";
+import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
+import { WORK_DOCUMENTS } from "@zoonk/core/schools/work/work-file-names";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { PageTitle } from "@zoonk/ui/components/page-top";
+import { Spinner } from "@zoonk/ui/components/spinner";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { cn } from "@zoonk/ui/lib/utils";
+import { getTextDirection } from "@zoonk/utils/text-direction";
+import { CameraIcon, LanguagesIcon, PhoneIncomingIcon } from "lucide-react";
+import { useExtracted, useFormatter } from "next-intl";
+import { useState, useTransition } from "react";
+import { useLanguageName } from "../messages/use-language-name";
+import { AnswerButtons } from "./answer-buttons";
+import { MeetingTimes } from "./meeting-times";
+import { ReadAloudButton } from "./read-aloud-button";
+import { type Said, SayMore } from "./say-more";
+
+/** Kinds that take words back. What only tells something, or books a time, has its own way to answer. */
+const TAKES_WORDS = new Set<SeenMessage["kind"]>([
+  "absence",
+  "choice",
+  "file",
+  "signature",
+  "tells",
+  "yesNo",
+]);
+
+/** The words as they were written, one tap from their translation. */
+function OriginalWords({ message }: { message: SeenMessage }) {
+  const t = useExtracted();
+  const nameLanguage = useLanguageName();
+  const [isShown, setIsShown] = useState(false);
+  const { original, writtenIn } = message;
+
+  // Nobody could translate it, so what's shown is already the sender's.
+  if (!original) {
+    return writtenIn === message.language ? null : (
+      <p className="text-muted-foreground flex items-center gap-2 text-sm">
+        <LanguagesIcon aria-hidden="true" className="size-4" />
+        {nameLanguage(writtenIn)}
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button
+        aria-expanded={isShown}
+        edge="start"
+        icon={<LanguagesIcon aria-hidden="true" />}
+        onClick={() => setIsShown(!isShown)}
+        size="lg"
+        variant="ghost"
+      >
+        <span className="sr-only">{t("As it was written")}</span>
+        {nameLanguage(original.language)}
+      </Button>
+      {isShown && (
+        <blockquote
+          className="bg-muted/60 rounded-2xl p-5 text-base wrap-anywhere whitespace-pre-wrap"
+          dir={getTextDirection(original.language)}
+          lang={original.language}
+        >
+          {original.words}
+        </blockquote>
+      )}
+    </div>
+  );
+}
+
+/** What the school does with their answer: it knows, or it's calling right now. */
+function AfterAnswer({ isCalling, message }: { isCalling: boolean; message: SeenMessage }) {
+  const { calledBy, language, ours } = message;
+
+  return (
+    <div
+      className="ring-border flex items-center gap-4 rounded-2xl p-5 ring-1 ring-inset"
+      dir={getTextDirection(language)}
+      lang={language}
+      role="status"
+    >
+      {isCalling ? (
+        <PhoneIncomingIcon aria-hidden="true" className="text-warning size-7 shrink-0" />
+      ) : (
+        <DoneMark className="size-7 shrink-0" />
+      )}
+      <span className="flex flex-col gap-0.5">
+        <span className="text-lg font-semibold">{isCalling ? ours.calling : ours.thanks}</span>
+        {isCalling && calledBy && <span className="text-base">{calledBy}</span>}
+      </span>
+    </div>
+  );
+}
+
+function SendPaper({
+  address,
+  isDone,
+  onSent,
+}: {
+  address: MessageAddress;
+  isDone: boolean;
+  onSent: (file: StoredFile) => void;
+}) {
+  const t = useExtracted();
+  const [isSending, startSending] = useTransition();
+
+  const pick = (file: File | undefined) =>
+    file &&
+    startSending(async () => {
+      const stored = await sendAnswerFile(address, file);
+
+      if (stored?.status === "ready") {
+        onSent(stored.file);
+      } else {
+        showErrorToast(t("That file didn’t get through. Try again."));
+      }
+    });
+
+  return (
+    <label
+      className={cn(
+        buttonVariants({ size: "lg", variant: isDone ? "outline" : "default" }),
+        "has-focus-visible:ring-ring/50 min-h-15 w-full cursor-pointer text-lg has-focus-visible:ring-[3px]",
+      )}
+    >
+      {isSending ? <Spinner aria-hidden="true" /> : <CameraIcon aria-hidden="true" />}
+      {isDone ? t("Send another") : t("Send a photo or a file")}
+      <input
+        accept={`${WORK_DOCUMENTS},image/*`}
+        className="sr-only"
+        disabled={isSending}
+        onChange={({ target }) => {
+          pick(target.files?.[0]);
+          target.value = "";
+        }}
+        type="file"
+      />
+    </label>
+  );
+}
+
+/**
+ * One message as its person reads it, answers it and hears it, in their own language. The same on the page a
+ * link opens and on the family's own.
+ */
+export function MessageView({
+  address,
+  message,
+  onAnswered,
+}: {
+  address: MessageAddress;
+  message: SeenMessage;
+  onAnswered: () => Promise<unknown>;
+}) {
+  const t = useExtracted();
+  const format = useFormatter();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [isAnswering, startAnswer] = useTransition();
+  const { choices, kind, language, ours, state, title, words, writtenIn } = message;
+  const chosen = message.answer?.choice ?? null;
+  const isAnswered = message.answer !== null;
+  const isOver = kind === "absence" && state === "closed";
+
+  const send = (said: Said & { file?: StoredFile | null }) => {
+    setBusy(said.choice ?? "words");
+
+    startAnswer(async () => {
+      const answer = await askMessage<typeof answerMessage>(
+        "answerMessage",
+        address,
+        said,
+        crypto.randomUUID(),
+      );
+
+      if (answer?.status === "ready") {
+        await onAnswered();
+      } else {
+        showErrorToast(t("That didn’t get through. Try again."));
+      }
+
+      setBusy(null);
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex items-start gap-4">
+        <div
+          className="flex min-w-0 flex-1 flex-col gap-3"
+          dir={getTextDirection(language)}
+          lang={language}
+        >
+          <PageTitle variant="headline">{title}</PageTitle>
+          {words && (
+            <p
+              className="text-xl leading-snug wrap-anywhere whitespace-pre-wrap"
+              dir={getTextDirection(writtenIn)}
+              lang={writtenIn}
+            >
+              {words}
+            </p>
+          )}
+        </div>
+        <ReadAloudButton
+          fetchRecording={() => fetchVoice({ ...address, deliveryId: message.id })}
+          language={writtenIn}
+          lines={[title, words, ...(isOver ? [] : choices.map(({ label }) => label))]}
+        />
+      </div>
+      <OriginalWords message={message} />
+      {(isAnswered || state === "alarm") && (
+        <AfterAnswer isCalling={state === "alarm"} message={message} />
+      )}
+      {!isOver && choices.length > 0 && (
+        <AnswerButtons
+          busy={isAnswering ? busy : null}
+          choices={choices}
+          chosen={chosen}
+          language={writtenIn}
+          onChoose={(choice) => send({ choice, voice: null, words: null })}
+        />
+      )}
+      {kind === "file" && (
+        <SendPaper
+          address={{ ...address, deliveryId: message.id }}
+          isDone={chosen === "file"}
+          onSent={(file) => send({ choice: null, file, voice: null, words: null })}
+        />
+      )}
+      {kind === "meeting" && <MeetingTimes address={address} />}
+      {TAKES_WORDS.has(kind) && !isOver && (
+        <SayMore
+          address={{ ...address, deliveryId: message.id }}
+          busy={isAnswering && busy === "words"}
+          choices={choices}
+          language={language}
+          onSend={send}
+          placeholder={ours.write}
+        />
+      )}
+      <p className="text-muted-foreground text-sm">
+        {[
+          message.sender,
+          format.dateTime(new Date(message.sentAt), {
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            month: "short",
+            timeZone: message.timeZone,
+          }),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
+    </div>
+  );
+}
