@@ -1,6 +1,7 @@
 import { findPlace } from "./find-place";
-import { AI_HELP, type AiHelp, type Grade, type PlaceFile, type Source } from "./place-schema";
+import { AI_HELP, type AiHelp, type Grade, type PlaceFile } from "./place-schema";
 import { matchGrade, ruleFor } from "./rule-for";
+import { type Source } from "./source-schema";
 
 /**
  * The help a student in this grade may get from AI: what the school chose, never past what the

@@ -85,9 +85,11 @@ async function sendTo({
     withoutAdult: students.filter(({ personId }) => !heard.has(personId)).map(({ name }) => name),
   };
 
+  const undoUntil = new Date(now.getTime() + TAKE_BACK_MS);
+
   const messageId = await writeMessage({
     db,
-    dueAt: new Date(now.getTime() + TAKE_BACK_MS),
+    dueAt: undoUntil,
     message: {
       aboutId: only && !second ? only.personId : null,
       asks,
@@ -95,6 +97,7 @@ async function sendTo({
       ...((second || isAll) && { audience: toJson(audience) }),
       language: language ?? pickLanguage({ contacts: sender.contacts, person: sender, school }),
       senderId,
+      undoUntil,
       words,
     },
     recipients,
@@ -194,7 +197,7 @@ export const sendToSchool = defineSchoolChange({
   timeout: 20_000,
 });
 
-/** Takes back a message its sender just wrote, while no copy has left. */
+/** Takes back a message its sender just wrote, while no copy has left and nobody has read one. */
 export const takeBackMessage = defineSchoolChange({
   area: "messages",
   input: z.strictObject({ deliveryId: uuidSchema() }),
@@ -203,15 +206,18 @@ export const takeBackMessage = defineSchoolChange({
   run: async ({ actor, db }, { deliveryId }) => {
     const { messageId } = await db.messageDelivery.findUniqueOrThrow({ where: { id: deliveryId } });
 
-    const copies = await db.messageDelivery.findMany({
-      include: { message: { select: { isUrgent: true, senderId: true, words: true } } },
-      where: { messageId },
-    });
-
+    // Held before they're read, so nobody opens or answers one in between.
     await db.$queryRaw`
       SELECT id FROM message_deliveries WHERE message_id = ${messageId}::uuid ORDER BY id FOR UPDATE`;
 
-    const isGone = copies.some(({ tries }) => readTries(tries).length > 0);
+    const copies = await db.messageDelivery.findMany({
+      include: { message: { select: { isUrgent: true, senderId: true } } },
+      where: { messageId },
+    });
+
+    const isGone = copies.some(
+      ({ answeredAt, openedAt, tries }) => answeredAt || openedAt || readTries(tries).length > 0,
+    );
 
     if (isGone || copies[0]?.message.senderId !== actor.personId) {
       return refuse("alreadyGone");
@@ -243,7 +249,7 @@ export const writeInTalk = defineSchoolChange({
       where: { id: deliveryId },
     });
 
-    const { childIds, message, personId } = delivery;
+    const { childIds, message, personId, talkId } = delivery;
     const adultId = message.fromFamily ? message.senderId : personId;
 
     if (!message.senderId || !adultId) {
@@ -279,7 +285,7 @@ export const writeInTalk = defineSchoolChange({
         threadId: message.threadId ?? message.id,
         words,
       },
-      recipients: [family],
+      recipients: [{ ...family, talkId }],
       school,
     });
 

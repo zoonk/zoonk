@@ -64,7 +64,20 @@ const CONTENT: PlanContent = {
   minutes: 50,
   plan: CLASS,
   sources: [],
-  worksheet: { exercises: [], title: "Which is bigger?" },
+  worksheet: {
+    exercises: [
+      {
+        answer: "Two of the six pieces.",
+        figure: null,
+        items: [],
+        parts: [1],
+        room: "lines",
+        text: "Shade a third of the strip.",
+        watch: "Shades three pieces.",
+      },
+    ],
+    title: "Which is bigger?",
+  },
 };
 
 const CHECKS = {

@@ -5,7 +5,8 @@ import { getZoonkUrl } from "./site-links";
 /** Read once when the server starts, so rendering never depends on the clock. */
 const COPYRIGHT_YEAR = String(new Date().getFullYear());
 
-export async function SiteFooter() {
+/** `isInOneLanguage` for a page that exists only in its own, such as a curriculum code's. */
+export async function SiteFooter({ isInOneLanguage = false }: { isInOneLanguage?: boolean }) {
   const [t, privacy, support, terms] = await Promise.all([
     getExtracted(),
     getZoonkUrl("/privacy"),
@@ -27,12 +28,14 @@ export async function SiteFooter() {
               })}
             </a>
             <a href={terms}>{t("Terms")}</a>
-            <SiteLanguages
-              label={t({
-                description: "[language-label] Label for choosing the app language.",
-                message: "Language",
-              })}
-            />
+            {!isInOneLanguage && (
+              <SiteLanguages
+                label={t({
+                  description: "[language-label] Label for choosing the app language.",
+                  message: "Language",
+                })}
+              />
+            )}
           </nav>
         </div>
       </footer>

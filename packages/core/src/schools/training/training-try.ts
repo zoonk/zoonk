@@ -1,0 +1,111 @@
+import "server-only";
+import { randomUUIDv7 } from "node:crypto";
+import { DbNull, type TrainingLesson } from "@zoonk/db";
+import { z } from "zod";
+import { type SchoolsDb } from "../access/in-schools";
+import { seal, unseal } from "../access/seal";
+import { type LessonTry } from "../work/answer-lesson";
+import { type LessonAnswerRow } from "../work/lesson-answers";
+import { sealWords } from "../work/own-words";
+import { toJson } from "../work/to-json";
+import { type WorkPlace, readWorkPlace, toSavedPlace } from "../work/work-place";
+
+const answerRowSchema = z.object({
+  answer: z.json(),
+  answeredAt: z.coerce.date(),
+  id: z.string(),
+  questionKey: z.string(),
+  round: z.number(),
+  submissionId: z.string(),
+  verdict: z.enum(["notAnAnswer", "practice", "right", "waiting", "wrong"]),
+  words: z.string().nullable(),
+});
+
+const savedAnswersSchema = z.object({ answers: z.string().optional() });
+
+type OpenTraining = { answers: LessonAnswerRow[]; sitting: WorkPlace };
+
+/** What an open lesson holds, for the teacher it belongs to and nobody else. */
+export function readOpenTraining(row: Pick<TrainingLesson, "place" | "startedAt">): OpenTraining {
+  const sealed = savedAnswersSchema.safeParse(row.place).data?.answers;
+
+  return {
+    answers: sealed ? z.array(answerRowSchema).parse(JSON.parse(unseal(sealed))) : [],
+    sitting: readWorkPlace(row),
+  };
+}
+
+export function toOpenPlace({ answers, sitting }: OpenTraining) {
+  return toJson({ ...toSavedPlace(sitting), answers: seal(JSON.stringify(answers)) });
+}
+
+/** The order of its choices stays put until it ends, and is another one the next time. */
+export function getTrainingSeed({ id, startedAt }: Pick<TrainingLesson, "id" | "startedAt">) {
+  return `training:${id}:${startedAt.getTime()}`;
+}
+
+export type HeldTraining = LessonTry &
+  OpenTraining & {
+    /** Ends it: how long it took stays, the first time, and every answer goes. */
+    close: (ended: { now: Date; seconds: number }) => Promise<void>;
+    row: TrainingLesson;
+  };
+
+/** One's own lesson, held until the transaction ends, so two tabs and a double tap take turns. */
+export async function holdTraining({
+  db,
+  id,
+  personId,
+}: {
+  db: SchoolsDb;
+  id: string;
+  personId: string;
+}): Promise<HeldTraining | null> {
+  await db.$queryRaw`SELECT id FROM training_lessons WHERE id = ${id}::uuid FOR UPDATE`;
+  const row = await db.trainingLesson.findUnique({ where: { id, personId } });
+
+  if (!row) {
+    return null;
+  }
+
+  // What this transaction already kept, since an answer can also move the place.
+  let open = readOpenTraining(row);
+
+  const save = async (next: OpenTraining) => {
+    open = next;
+    await db.trainingLesson.update({ data: { place: toOpenPlace(next) }, where: { id } });
+  };
+
+  return {
+    ...open,
+    close: async ({ now, seconds }) => {
+      await db.trainingLesson.update({
+        data: { place: DbNull, ...(!row.finishedAt && { finishedAt: now, seconds }) },
+        where: { id },
+      });
+    },
+    isOpen: row.place !== null,
+    keepAnswer: async ({ answer, question, words, ...kept }) => {
+      const { answeredAt, round, submissionId, verdict } = kept;
+
+      const added = {
+        answer: toJson(answer),
+        answeredAt,
+        id: randomUUIDv7(),
+        questionKey: question.id,
+        round,
+        submissionId,
+        verdict,
+        words: words && sealWords(words),
+      };
+
+      await save({ ...open, answers: [...open.answers, added] });
+      return true;
+    },
+    keepSitting: (sitting) => save({ ...open, sitting }),
+    lesson: { id: row.lessonId, version: row.version },
+    readsNext: "nobody",
+    row,
+    seed: getTrainingSeed(row),
+  };
+}

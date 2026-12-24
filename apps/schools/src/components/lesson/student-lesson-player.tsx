@@ -1,30 +1,14 @@
 "use client";
 
-import { SchoolLink } from "@/components/app/school-link";
 import { type LessonEnd as End, createStudentAdapters } from "@/lib/lesson/student-lesson-requests";
 import { type StudentLesson } from "@zoonk/core/schools/work/student-lesson";
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import {
-  LessonPlayerProvider,
-  type LessonPlayerProviderProps,
-} from "@zoonk/player/lesson/lesson-player-provider";
-import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
-import { type LessonPlayerRoutes } from "@zoonk/player/lesson/lesson-player-types";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { renderTalkMenuItem } from "../safety/talk-menu";
 import { renderLessonEnd } from "./lesson-end";
-
-/** Every way out of a school's lesson is the student's own Today. The rest of these are never shown. */
-const ROUTES: LessonPlayerRoutes = {
-  exit: "/today",
-  exitTo: null,
-  mistakes: "/today",
-  nextLesson: null,
-  seePlan: () => "/today",
-  signUp: "/today",
-};
+import { SchoolLessonVisit } from "./school-lesson-visit";
 
 function StudentLessonVisit({
   assignmentId,
@@ -48,41 +32,31 @@ function StudentLessonVisit({
     [assignmentId, classSubjectId, courseId, isAiOn, learnerId, lesson.id, version],
   );
 
-  const slots = useMemo<LessonPlayerProviderProps["slots"]>(
-    () => ({
-      completion: ({ completion, onRetry }) =>
-        renderLessonEnd({
-          classSubjectId,
-          completion,
-          courseId,
-          end,
-          onRetry,
-          title: lesson.title,
-        }),
-      completionKeepsHeader: true,
-      completionTitled: true,
-      reportMenuItem: renderTalkMenuItem,
-    }),
+  const completion = useCallback<
+    NonNullable<React.ComponentProps<typeof SchoolLessonVisit>["completion"]>
+  >(
+    ({ completion: saved, onRetry }) =>
+      renderLessonEnd({
+        classSubjectId,
+        completion: saved,
+        courseId,
+        end,
+        onRetry,
+        title: lesson.title,
+      }),
     [classSubjectId, courseId, end, lesson.title],
   );
 
   return (
-    <LessonPlayerProvider
+    <SchoolLessonVisit
       adapters={adapters}
+      completion={completion}
+      exit="/today"
+      learnerId={learnerId}
       lesson={lesson}
-      linkComponent={SchoolLink}
-      optionalStepIds={run?.optionalStepIds}
-      outline
-      place={run?.place}
-      resume={run?.answers}
-      routes={ROUTES}
-      showsStreak={false}
-      slots={slots}
-      soundsEnabled
-      viewer={{ learnerId }}
-    >
-      <LessonPlayerShell />
-    </LessonPlayerProvider>
+      reportMenuItem={renderTalkMenuItem}
+      run={run}
+    />
   );
 }
 

@@ -1,23 +1,14 @@
 import { z } from "zod";
 import { dateRuleSchema, weekdaySchema } from "./date-rules";
+import { officialExamSchema } from "./official-exam-schema";
 import { placeWordsSchema } from "./place-words-schema";
+import { sourceSchema } from "./source-schema";
 
 const key = z.string().min(1);
 
 /** By language tag. A place names things in its own languages, which the app may not speak. */
 export const localizedSchema = z.record(z.string().min(2), z.string().min(1));
 export type Localized = z.infer<typeof localizedSchema>;
-
-/**
- * Where a rule was read. A value with no source isn't law: it's a common starting point, and the
- * school decides.
- */
-const sourceSchema = z.strictObject({
-  at: z.string().optional(),
-  readOn: z.iso.date(),
-  url: z.url(),
-});
-export type Source = z.infer<typeof sourceSchema>;
 
 /** `for` lists stage or grade keys; without it a rule reaches every grade. The first match wins. */
 const reach = { for: z.array(key).min(1).optional(), source: sourceSchema.optional() };
@@ -309,6 +300,12 @@ export const placeFileSchema = schoolChangesSchema.extend({
     .optional()
     .describe("Whom the country says to call when nobody can find a child, the first one first"),
   code: z.string().regex(/^(?:default|[A-Z]{2}(?:-[A-Z0-9]{1,3})?)$/u),
+  exams: z
+    .array(officialExamSchema)
+    .optional()
+    .describe(
+      "Official exams its students sit, by the grades that sit them. Added to the parent's, by key",
+    ),
   help: z
     .array(
       z.strictObject({

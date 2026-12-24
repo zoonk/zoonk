@@ -16,6 +16,7 @@ export type SchoolsDb = Pick<
   TransactionClient,
   | "$executeRaw"
   | "$queryRaw"
+  | "certificate"
   | "lessonPin"
   | "officialSchool"
   | "school"

@@ -26,11 +26,12 @@ type Term = SeenGrades["terms"][number];
 
 const STEPS = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] } as const;
 
-/** Puts the keyboard on one mark, wherever it is in the table. */
-export function focusMark(table: HTMLElement | null, place: MarkPlace): void {
+/** Puts the keyboard on one mark, wherever it is in the table. False when it has no box to type in. */
+export function focusMark(table: HTMLElement | null, place: MarkPlace): boolean {
   const field = table?.querySelector<HTMLElement>(`[data-cell="${CSS.escape(toMarkKey(place))}"]`);
   field?.focus();
   field?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  return Boolean(field);
 }
 
 /** A column's name, which opens what it is for whoever may change it. */
@@ -161,15 +162,23 @@ export function TermTable({
 
   const paste = usePasteMarks({ columns, save, scales, students, termKey: term.key, toTyped });
 
+  /** To the next box there is that way: whoever left, or doesn't owe a mark, has none. */
   const move = (from: MarkPlace, to: CellMove) => {
     const [dx, dy] = STEPS[to];
-    const column = columns[columns.findIndex(({ id }) => id === from.columnId) + dx];
+    const x = columns.findIndex(({ id }) => id === from.columnId);
     const y = students.findIndex(({ enrollmentId }) => enrollmentId === from.enrollmentId);
-    const student = students[y + dy];
 
-    if (column && student) {
-      focusMark(table.current, { columnId: column.id, enrollmentId: student.enrollmentId });
-    }
+    const onTheWay = Array.from({ length: columns.length + students.length }, (_, index) => ({
+      column: columns[x + dx * (index + 1)],
+      student: students[y + dy * (index + 1)],
+    }));
+
+    onTheWay.some(
+      ({ column, student }) =>
+        column &&
+        student &&
+        focusMark(table.current, { columnId: column.id, enrollmentId: student.enrollmentId }),
+    );
   };
 
   const drawCell = (student: GradeStudent, column: GradeColumn) => {

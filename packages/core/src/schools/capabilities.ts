@@ -59,6 +59,7 @@ import {
 } from "./keys/class-keys";
 import { listLockedOut } from "./keys/locked-out";
 import { changeSignInSettings, seeSignInSettings } from "./keys/sign-in-settings";
+import { dropLateChange, keepLateChange, seeLateChanges } from "./late/late-changes";
 import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { changeStudentGrade } from "./people/change-grade";
@@ -74,7 +75,13 @@ import {
   seeCustody,
   stopContact,
 } from "./people/family";
-import { askToCorrectAlert, listAlerts, saveHealthNote } from "./people/health-notes";
+import {
+  askToCorrectAlert,
+  removeHealthNote,
+  saveHealthNote,
+  seeHealth,
+  settleAskedAlert,
+} from "./people/health-notes";
 import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
@@ -101,6 +108,7 @@ import { listMyWork } from "./student/list-my-work";
 import { TEACHING_CAPABILITIES } from "./teaching/teaching-capabilities";
 import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { LEADER_CAPABILITIES } from "./today/leader-capabilities";
+import { TRAINING_CAPABILITIES } from "./training/training-capabilities";
 import { checkAnswer, checkWork, letGoAhead, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { HAND_IN_CAPABILITIES } from "./work/hand-in-capabilities";
@@ -119,11 +127,7 @@ import { seeGivenLesson, seeGivenWork, seeNextLesson } from "./work/see-lesson";
 import { seeOwnReply } from "./work/see-own-reply";
 import { seeToGive } from "./work/see-to-give";
 import { WRITING_CAPABILITIES } from "./writing-capabilities";
-import { addSchoolDays, removeSchoolDays, setHolidayDate } from "./years/change-days";
-import { setDayLength, setSchoolCycle, setYearDates, splitYear } from "./years/change-year";
-import { makeNextYear, seeNextYear } from "./years/next-year";
-import { closeSchoolYear, dropDraftYear, openSchoolYear } from "./years/open-and-close";
-import { listSchoolYears, seeSchoolYear } from "./years/see-school-year";
+import { YEAR_CAPABILITIES } from "./years/year-capabilities";
 
 /**
  * Everything a person can see or change in a school. The permission test runs over it, so one that isn't
@@ -149,12 +153,12 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   keepLessonClock,
   keepLessonPlace,
   leaveSchool,
-  listAlerts,
   listPeople,
   moveStudent,
   openFirstYear,
   openNextLesson,
   removeGuardian,
+  removeHealthNote,
   saveHealthNote,
   saveImport,
   seeAgreement,
@@ -165,13 +169,14 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeFirstDay,
   seeGivenLesson,
   seeGivenWork,
+  seeHealth,
   seeImport,
   seeLastImport,
   seeNextLesson,
   seePerson,
   seeSchoolLook,
 
-  // The year, its classes and how the school works.
+  // Its classes and how the school works.
   addClassSubject,
   addStudentsToClass,
   changeClass,
@@ -201,28 +206,18 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   changeGrading,
   previewGrading,
   seeGrading,
-  addSchoolDays,
-  removeSchoolDays,
-  setHolidayDate,
-  setDayLength,
-  setSchoolCycle,
-  setYearDates,
-  splitYear,
-  makeNextYear,
-  seeNextYear,
-  closeSchoolYear,
-  dropDraftYear,
-  openSchoolYear,
-  listSchoolYears,
-  seeSchoolYear,
   seeSchoolStart,
   splitPeople,
   startImport,
+  settleAskedAlert,
   startLesson,
   stopContact,
   undoEnrollmentChange,
   undoImport,
   // The teacher's day.
+  dropLateChange,
+  keepLateChange,
+  seeLateChanges,
   listToday,
   removeNote,
   saveNote,
@@ -295,6 +290,8 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...MARKS_CAPABILITIES,
   ...TEACHING_CAPABILITIES,
   ...TEST_CAPABILITIES,
+  ...TRAINING_CAPABILITIES,
   ...WRITING_CAPABILITIES,
   ...LEADER_CAPABILITIES,
+  ...YEAR_CAPABILITIES,
 ];

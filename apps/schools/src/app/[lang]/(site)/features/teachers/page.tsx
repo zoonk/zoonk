@@ -127,7 +127,7 @@ async function PaperIdea() {
       lead={t({
         description: "Under “Point at the pile. See what to teach again.”",
         message:
-          "Your phone reads each sheet and stops only when a mark isn’t clear. The question to teach again comes first.",
+          "Make a test from what you taught, or like the official exam your students sit. Your phone reads each sheet and stops only when a mark isn’t clear.",
       })}
       scene={
         hasCards ? (

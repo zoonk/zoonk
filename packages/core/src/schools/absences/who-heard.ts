@@ -14,7 +14,7 @@ export type ToldCase = Pick<Absence, "reason" | "state" | "story"> & {
     createdAt: Date;
     deliveries: readonly Pick<
       MessageDelivery,
-      "answeredAt" | "id" | "openedAt" | "personId" | "tries"
+      "answeredAt" | "id" | "openedAt" | "personId" | "talkId" | "tries"
     >[];
     id: string;
   }[];

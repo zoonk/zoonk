@@ -216,11 +216,14 @@ describe("what they tell us", () => {
         },
         { id: "wamid.4", text: { body: "Hello" } },
       ],
-      statuses: [{ biz_opaque_callback_data: "copy.try", status: "read" }, { status: "delivered" }],
+      statuses: [
+        { biz_opaque_callback_data: "copy.try", recipient_id: "15125550142", status: "read" },
+        { status: "delivered" },
+      ],
     };
 
     expect(readWhatsAppEvents({ entry: [{ changes: [{ value }] }] })).toMatchObject([
-      { kind: "report", reference: "copy.try", result: "read" },
+      { kind: "report", phone: "+15125550142", reference: "copy.try", result: "read" },
       { choice: `${LINK}:sick`, from: "+15125550142", id: "wamid.2", kind: "reply" },
       { choice: null, quotes: "wamid.1", voice: "media-1" },
     ]);

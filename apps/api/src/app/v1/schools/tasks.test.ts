@@ -150,6 +150,12 @@ const CASES: Record<string, TaskCase> = {
     ...TEACHER,
     input: (world) => ({ ...inSubject(world), lessonId: world.home.given.nextLessonId }),
   },
+  openTraining: { ...TEACHER, input: (world) => ({ ...inSchool(world), language: "en" }) },
+  openTrainingLesson: {
+    ...TEACHER,
+    input: (world) => ({ ...inSchool(world), courseId: randomUUID(), lessonId: randomUUID() }),
+    says: "NOT_FOUND",
+  },
   openWeek: { ...TEACHER, input: () => ({ day: "2026-09-16", firstWeekday: 1 }) },
   proveNewContact: {
     ...MOTHER,

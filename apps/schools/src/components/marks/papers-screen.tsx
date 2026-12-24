@@ -18,6 +18,7 @@ import { PickList } from "./pick-list";
 import { PrintSheet } from "./print-sheet";
 import { TalkFirst } from "./talk-first";
 import { YearBar } from "./year-bar";
+import { YearLeft } from "./year-left";
 
 const WHOLE_YEAR = "";
 /** A class's report cards as they print, one at a time, and what's left before its year is closed. */
@@ -40,9 +41,16 @@ export function PapersScreen({
   const { classId, closedTerms, facts } = papers;
   const { className, languages, students, template, terms } = facts;
 
-  const lastClosed = terms.findLast(({ key }) => closedTerms.includes(key))?.key;
   const isYearly = template.every === "year";
-  const [termKey, setTermKey] = useState(isYearly ? WHOLE_YEAR : (lastClosed ?? WHOLE_YEAR));
+  const [picked, setPicked] = useState<string | null>(null);
+
+  // One teacher's grades are there to print before the others close theirs.
+  const lastWithGrades = terms.findLast(({ key }) =>
+    students.some(({ subjects }) => subjects.some((one) => one.terms[key])),
+  );
+
+  const first = isYearly || papers.year.isClosed ? WHOLE_YEAR : (lastWithGrades?.key ?? WHOLE_YEAR);
+  const termKey = picked ?? first;
 
   const [index, setIndex] = useState(() =>
     Math.max(
@@ -69,7 +77,11 @@ export function PapersScreen({
   ) {
     return (
       <PlaceChildPage back={back} title={words.reportCard}>
-        <NoPapers classId={classId} label={words.marks} />
+        {papers.year.left ? (
+          <YearLeft papers={papers} words={words} />
+        ) : (
+          <NoPapers classId={classId} label={words.marks} />
+        )}
       </PlaceChildPage>
     );
   }
@@ -95,7 +107,7 @@ export function PapersScreen({
         !isYearly && (
           <NativeSelect
             aria-label={words.term}
-            onChange={({ target: { value } }) => setTermKey(value)}
+            onChange={({ target: { value } }) => setPicked(value)}
             size="sm"
             value={termKey}
           >
@@ -110,6 +122,7 @@ export function PapersScreen({
       }
       title={words.reportCard}
     >
+      <YearLeft papers={papers} words={words} />
       {papers.year.mayClose && papers.year.isClosed && (
         <TalkFirst
           onPick={(id) => setIndex(students.findIndex((one) => one.enrollmentId === id))}

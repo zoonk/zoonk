@@ -21,6 +21,11 @@ export function readAudience(stored: unknown): MessageAudience | null {
   return audienceSchema.nullable().parse(stored ?? null);
 }
 
+/** To a whole class or school, so it's about nobody. */
+export function isLetter({ audience }: { audience: unknown }): boolean {
+  return readAudience(audience)?.isAll ?? false;
+}
+
 /**
  * Whom a copy's words are about, to ask what their families said about AI. Only a whole class or school is about
  * nobody.
@@ -33,6 +38,7 @@ export function listAboutIds({
   /** The copy's own. */
   childIds: readonly string[];
 }): string[] {
-  const audience = readAudience(stored);
-  return audience?.isAll ? [] : [...new Set([...childIds, ...(audience?.childIds ?? [])])];
+  return isLetter({ audience: stored })
+    ? []
+    : [...new Set([...childIds, ...(readAudience(stored)?.childIds ?? [])])];
 }

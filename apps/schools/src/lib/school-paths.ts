@@ -66,9 +66,17 @@ export function getFamiliesWaitingPath(schoolId: string) {
   return `/today/families?school=${schoolId}` as const;
 }
 
+/** The courses there are for each grade a school teaches. */
+export const COURSES_PATH = "/library/courses";
+
 /** How a class's students sign in. */
 export function getClassKeysPath(classId: string) {
   return `/classes/${classId}/keys` as const;
+}
+
+/** A class's name, teachers, subjects and hours. */
+export function getClassSetupPath(classId: string) {
+  return `/classes/${classId}/edit` as const;
 }
 
 /** Asking the whole class at once, in one of its subjects and on one skill. */
@@ -300,6 +308,17 @@ export function getClassPlanPath(classId: string) {
 /** The week a day is in, or this one. */
 export function getWeekPath(day?: string) {
   return `/week${toQuery({ day })}` as const;
+}
+
+/** A lesson of a course for teachers. */
+export function getTrainingLessonPath({
+  courseId,
+  lessonId,
+}: {
+  courseId: string;
+  lessonId: string;
+}) {
+  return `/library/training/${courseId}/${lessonId}` as const;
 }
 
 export function getLibraryPath(find?: string) {

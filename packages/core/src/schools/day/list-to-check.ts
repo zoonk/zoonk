@@ -1,0 +1,50 @@
+import "server-only";
+import { z } from "zod";
+import { type SchoolReach } from "../access/reach";
+import { type TaughtSubject } from "./taught-subjects";
+
+export const toCheckSchema = z.object({
+  /** Null when more than one thing waits, so the class's own list opens. */
+  assignmentId: z.string().nullable(),
+  classId: z.string(),
+  className: z.string(),
+  /** One for each student's own piece of work. */
+  count: z.int(),
+});
+
+/** What students handed in that only their teacher can read, one line for each class. */
+export async function listToCheck({
+  reach,
+  taught,
+}: {
+  reach: SchoolReach;
+  taught: readonly TaughtSubject[];
+}): Promise<z.output<typeof toCheckSchema>[]> {
+  const own = taught.filter(({ mayCheck }) => mayCheck);
+
+  if (own.length === 0) {
+    return [];
+  }
+
+  const works = await reach.work.findMany({
+    distinct: ["assignmentId", "enrollmentId"],
+    select: { assignmentId: true, classId: true },
+    where: {
+      OR: [{ state: "handedIn" }, { answers: { some: { verdict: "waiting" } } }],
+      assignment: { classSubjectId: { in: own.map(({ subject }) => subject.id) } },
+      // Nobody reads for a student who left.
+      enrollment: { endsOn: null },
+    },
+  });
+
+  return [...Map.groupBy(works, ({ classId }) => classId)].map(([classId, waiting]) => {
+    const assignmentIds = [...new Set(waiting.map(({ assignmentId }) => assignmentId))];
+
+    return {
+      assignmentId: assignmentIds.length === 1 ? (assignmentIds[0] ?? null) : null,
+      classId,
+      className: own.find(({ subject }) => subject.classId === classId)?.className ?? "",
+      count: waiting.length,
+    };
+  });
+}

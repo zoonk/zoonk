@@ -9,6 +9,7 @@ import {
   EarIcon,
   FileSpreadsheetIcon,
   FileTextIcon,
+  GraduationCapIcon,
   type LucideIcon,
   MailPlusIcon,
   MessageCircleIcon,
@@ -33,10 +34,16 @@ export type PageTask = {
 type OtherPage = Omit<PageTask, "isPlace">;
 
 /** Pages the sidebar has no room for, which open from another one: a teacher's. */
-function useTeachingPages(areas: SchoolAreas): OtherPage[] {
+function useTeachingPages({
+  areas,
+  hasTraining,
+}: {
+  areas: SchoolAreas;
+  hasTraining: boolean;
+}): OtherPage[] {
   const t = useExtracted();
 
-  const pages: OtherPage[] = [
+  const pages: (OtherPage | false)[] = [
     {
       href: "/week",
       icon: CalendarDaysIcon,
@@ -81,9 +88,23 @@ function useTeachingPages(areas: SchoolAreas): OtherPage[] {
         message: "upload file, my own material, slides, document, handout",
       }),
     },
+    hasTraining && {
+      href: "/library/training",
+      icon: GraduationCapIcon,
+      id: "training",
+      label: t({
+        description: "Courses teachers take for themselves.",
+        message: "Courses for teachers",
+      }),
+      words: t({
+        description:
+          "[search-words] What teachers type to find courses they take for themselves, with a certificate that says their hours. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "teacher training, professional development, certificate, hours, my courses",
+      }),
+    },
   ];
 
-  return areas.teaching === "change" ? pages : [];
+  return areas.teaching === "change" ? pages.filter((page) => page !== false) : [];
 }
 
 /** The same for whoever runs the school. */
@@ -159,7 +180,7 @@ function useOfficePages({
         description:
           "[search-words] What people at a school type to let a teacher or a family in. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
         message:
-          "invite, invitation, new teacher, add teacher, new staff, family access, parent can't log in, teacher can't log in",
+          "invite, invitation, new teacher, add teacher, new staff, family access, parent can’t log in, teacher can’t log in",
       }),
     },
     areas.care !== undefined && {
@@ -212,7 +233,7 @@ export function usePageTasks({
   school: Pick<MySchool, "id" | "keepsRecords" | "kind" | "name">;
 }): PageTask[] {
   const t = useExtracted();
-  const { areas = {}, hasMessages = false } = menu;
+  const { areas = {}, hasMessages = false, hasTraining = false } = menu;
   const words = usePageWords();
   const places = useSchoolPlaces(menu);
 
@@ -222,7 +243,7 @@ export function usePageTasks({
     schoolName: school.name,
   });
 
-  const teaching = useTeachingPages(areas);
+  const teaching = useTeachingPages({ areas, hasTraining });
   const office = useOfficePages({ areas, hasMessages, schoolId: school.id });
 
   const listed = [

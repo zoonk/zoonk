@@ -238,6 +238,11 @@
     gap: 2.5mm;
     min-width: 38mm;
   }
+
+  /* Five short ones share a line, or the last of each question takes one of its own. */
+  &:has(li:nth-child(5)) li {
+    min-width: 29mm;
+  }
 }
 
 /* A class on one sheet: the front to glance at from arm's length, the back to read once. */

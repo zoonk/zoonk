@@ -1,6 +1,13 @@
 import { type SchoolCapability } from "../access/define-school-capability";
 import { seeAbsenceNotice } from "../attention/absence-notice";
-import { addToTalk, endTalk, planTalk, sayItHelped, tickTalk } from "../attention/change-talks";
+import {
+  addToTalk,
+  bringTalkBack,
+  endTalk,
+  planTalk,
+  sayItHelped,
+  tickTalk,
+} from "../attention/change-talks";
 import { listMySteps } from "../attention/my-steps";
 import { countToTalk, seeToTalk } from "../attention/see-to-talk";
 import { seeHistory } from "../history/see-history";
@@ -14,6 +21,7 @@ import { seeSchoolDay } from "./see-school-day";
 /** What whoever leads a school sees and decides about all of it. */
 export const LEADER_CAPABILITIES = [
   addToTalk,
+  bringTalkBack,
   changeNoteKinds,
   countToTalk,
   endTalk,

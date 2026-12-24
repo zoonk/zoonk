@@ -47,6 +47,8 @@ export const TABLE_READERS: Record<
   school_years: (db, page) => db.schoolYear.findMany(page),
   teaching_plans: (db, page) => db.teachingPlan.findMany(page),
   term_results: (db, page) => db.termResult.findMany(page),
+  // Whose it is and how long it took. An open lesson's answers are its teacher's alone.
+  training_lessons: (db, page) => db.trainingLesson.findMany({ ...page, omit: { place: true } }),
   work_answers: (db, page) => db.workAnswer.findMany(page),
   works: (db, page) => db.work.findMany(page),
   writing_tasks: (db, page) => db.writingTask.findMany(page),

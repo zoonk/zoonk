@@ -6,7 +6,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { type ClassDays } from "../day/read-class";
-import { listExpectedStudents } from "./expected-students";
+import { inClassOn, listClassmates } from "./expected-students";
 import { type RollMark, type SeenRoll } from "./merge-marks";
 import { readStarts } from "./start-codes";
 
@@ -86,7 +86,7 @@ async function listUncounted({
   school: SchoolFacts;
   seen: Seen;
   slot: number;
-  students: Awaited<ReturnType<typeof listExpectedStudents>>;
+  students: Awaited<ReturnType<typeof listClassmates>>;
 }): Promise<Set<string>> {
   const { timeZone } = school;
   const personIds = students.map(({ wholeId }) => wholeId);
@@ -176,7 +176,7 @@ export async function readExpected({
   roll: AttendanceRoll;
 }): Promise<{ expected: string[]; unseen: z.output<typeof unseenSchema>[] }> {
   const { db, school } = given;
-  const students = await listExpectedStudents({ classId, day, db, expected: null, school });
+  const students = await listClassmates({ db, school, where: inClassOn({ classId, day }) });
   const shown = new Set(seen.students);
 
   const uncounted = isNew

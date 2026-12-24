@@ -18,6 +18,7 @@ import {
   MOST_VERSIONS,
   TEST_WAYS,
   type TestRules,
+  madeFromExamSchema,
 } from "./test-rules";
 
 const MAX_TITLE = 120;
@@ -46,6 +47,8 @@ export const draftTest = defineSchoolChange({
   area: "work",
   input: z.strictObject({
     classSubjectId: uuidSchema(),
+    /** The official exam it was drafted from, with its clock. */
+    exam: madeFromExamSchema.extend({ minutes: z.int().min(1).max(MOST_MINUTES) }).optional(),
     isFirst: z.boolean(),
     itemIds: z.array(uuidSchema()).max(MOST_QUESTIONS),
     title: titleSchema,
@@ -54,7 +57,10 @@ export const draftTest = defineSchoolChange({
   name: "draftTest",
   notOnPhone: "step",
   output: z.object({ assignmentId: uuidSchema() }),
-  run: async ({ db, loaded: copied, now, school, target }, { classSubjectId, isFirst, title }) => {
+  run: async (
+    { db, loaded: copied, now, school, target },
+    { classSubjectId, exam, isFirst, title },
+  ) => {
     const { classId } = target;
 
     if (!classId) {
@@ -80,7 +86,11 @@ export const draftTest = defineSchoolChange({
         givenById: null,
         id,
         kind: "test",
-        rules: toJson({ isFirst, levels: toLevels(copied) } satisfies Partial<TestRules>),
+        rules: toJson({
+          ...(exam && { exam: madeFromExamSchema.parse(exam), minutes: exam.minutes }),
+          isFirst,
+          levels: toLevels(copied),
+        } satisfies Partial<TestRules>),
         title,
       },
     });

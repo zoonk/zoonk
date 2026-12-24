@@ -1,14 +1,17 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, addSession, asSomeone } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
 import { sayAiChoice } from "../ai/family-no";
 import { answerMessage } from "./answer-message";
+import { listTalks } from "./list-talks";
 import { listLanguagesToWrite } from "./prepare-message";
 import { seeThread } from "./see-thread";
 import { sendMessage, writeInTalk } from "./send-message";
+import { TAKE_BACK_MS } from "./write-message";
+import { writeToTeacher } from "./write-to-teacher";
 
 vi.mock("./channels/open-channels", () => ({ openChannels: () => new Map() }));
 
@@ -29,8 +32,8 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     return asSomeone({ account, request: new Headers(), sessionId }, act);
   }
 
-  const ask = () =>
-    as("ida", () =>
+  const ask = async () => {
+    await as("ida", () =>
       changeSchool(sendMessage, {
         asks: { kind: "yesNo" },
         classId: school.classId("6A"),
@@ -38,6 +41,9 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
         words: "Can your child come on the trip?",
       }),
     );
+
+    vi.setSystemTime(Date.now() + TAKE_BACK_MS);
+  };
 
   const listCopies = (adult: readonly [string, string]) =>
     school.within((db) =>
@@ -71,6 +77,8 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
   };
 
   beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+
     const [ida, rosa, olaf] = await Promise.all(
       ["Ida", "Rosa", "Olaf"].map((name) => userFixture({ name })),
     );
@@ -103,6 +111,10 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
       ],
     });
   }, 60_000);
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it("shows a family its own answer alone, whichever of its messages it opens", async () => {
     await ask();
@@ -227,6 +239,28 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     await expect(listLanguages([LEO, EVE])).resolves.toStrictEqual(["pt"]);
     // A whole class is about nobody.
     await expect(listLanguages(null)).resolves.toStrictEqual(["pt"]);
+  });
+
+  it("takes what a family adds to its own message to the teacher it wrote to", async () => {
+    const wrote = await as("rosa", () =>
+      changeSchool(writeToTeacher, {
+        personId: school.personId(ANA),
+        teacherId: school.personId(["Ida", "Vance"]),
+        words: "Ana forgot her book.",
+      }),
+    );
+
+    const deliveryId = wrote.status === "ready" ? wrote.data.deliveryId : "";
+    await as("rosa", () => changeSchool(writeInTalk, { deliveryId, words: "It has her name." }));
+
+    // One talk, by the last thing said, at the address it always had.
+    await expect(as("ida", () => askSchool(listTalks, {}))).resolves.toMatchObject({
+      data: [{ id: deliveryId, isNew: true, words: "It has her name." }],
+    });
+
+    await expect(as("rosa", () => askSchool(listTalks, {}))).resolves.toMatchObject({
+      data: [{ id: deliveryId, isNew: false, words: "It has her name." }],
+    });
   });
 
   it("takes no more words from a family whose child left", async () => {

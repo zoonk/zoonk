@@ -22,6 +22,12 @@ const target = ({ deliveryId }: { deliveryId: string }) => ({ delivery: delivery
 
 const timeSchema = z.object({ id: z.string(), startsAt: z.iso.datetime() });
 
+/** Every message in which this teacher asked to talk about this child. */
+const asksToMeet = ({ childId, teacherId }: { childId: string; teacherId: string }) => ({
+  aboutId: childId,
+  asks: { equals: teacherId, path: ["teacherId"] },
+});
+
 /** The meeting a message asks for: with whom, about which child, and whose copy it is. */
 async function readAsked(db: SchoolsDb, deliveryId: string) {
   const { childIds, message, personId } = await db.messageDelivery.findUniqueOrThrow({
@@ -60,7 +66,7 @@ export const seeMeetingTimes = defineSchoolRead({
     const slots = asked
       ? await db.meetingSlot.findMany({
           orderBy: { startsAt: "asc" },
-          where: { startsAt: { gt: now }, teacherId: asked.teacherId },
+          where: { endsAt: { gt: now }, teacherId: asked.teacherId },
         })
       : [];
 
@@ -87,7 +93,7 @@ export const seeMeetingTimes = defineSchoolRead({
       teacher: teacher ? getFullName(teacher) : "",
       timeZone: school.timeZone,
       times: slots
-        .filter(({ takenById }) => takenById === null)
+        .filter(({ startsAt, takenById }) => takenById === null && startsAt > now)
         .map(({ how, id, startsAt }) => ({
           how: way.parse(how),
           id,
@@ -123,7 +129,7 @@ async function take({
   }
 
   const had = await db.meetingSlot.findFirst({
-    where: { childId: child.id, startsAt: { gt: now }, takenById: adultId, teacherId },
+    where: { childId: child.id, endsAt: { gt: now }, takenById: adultId, teacherId },
   });
 
   if (slotId && slotId !== had?.id) {
@@ -148,11 +154,17 @@ async function take({
   const startsAt = booked?.startsAt.toISOString() ?? null;
 
   await db.messageDelivery.update({
-    data: booked
-      ? { answer: toJson({ choice: startsAt, words: null }), answeredAt: now, openedAt: now }
-      : { answer: DbNull, answeredAt: null },
+    data: booked ? { openedAt: now } : { answer: DbNull, answeredAt: null },
     where: { id: deliveryId },
   });
+
+  if (booked) {
+    // Asked more than once for the same meeting, they answered every time.
+    await db.messageDelivery.updateMany({
+      data: { answer: toJson({ choice: startsAt, words: null }), answeredAt: now },
+      where: { message: asksToMeet({ childId: child.id, teacherId }), personId: adultId },
+    });
+  }
 
   return { had: had?.startsAt.toISOString() ?? null, startsAt };
 }
@@ -239,12 +251,13 @@ export const listMeetingsTogether = defineSchoolList({
 
       const picks =
         here.length > 1 && here.length <= MOST_TOGETHER
-          ? pickInARow(
-              here.map(({ id, teacherId }) => ({
+          ? pickInARow({
+              asks: here.map(({ id, teacherId }) => ({
                 id,
                 times: slots.filter((slot) => slot.teacherId === teacherId),
               })),
-            )
+              timeZone: school.timeZone,
+            })
           : null;
 
       return here.flatMap(({ child, id, schoolId, teacher }) => {

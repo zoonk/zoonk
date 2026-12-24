@@ -275,6 +275,7 @@ model SchoolPerson {
   slotsAbout           MeetingSlot[]     @relation("slotsAbout")
   holds                RecordHold[]
   receipts             SchoolReceipt[]
+  trainingLessons      TrainingLesson[]
 
   @@unique([schoolId, id])
   @@unique([schoolId, officialNumberDigest])
@@ -1023,7 +1024,8 @@ model Concern {
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at")
 
-  @@unique([personId, why], map: "concerns_open_key", where: raw("closed_at IS NULL"))
+  /// One with nothing decided. A new worry sits beside an older one whose step is still being tried.
+  @@unique([personId, why], map: "concerns_open_key", where: raw("closed_at IS NULL AND next_step IS NULL"))
   @@index([personId])
   @@index([schoolId], map: "concerns_open_idx", where: raw("closed_at IS NULL"))
   @@map("concerns")
@@ -1056,6 +1058,8 @@ model SchoolMessage {
   thread       SchoolMessage?    @relation("thread", fields: [schoolId, threadId], references: [schoolId, id], onDelete: Cascade)
   replies      SchoolMessage[]   @relation("thread")
   isUrgent     Boolean           @default(false) @map("is_urgent")
+  /// Until then its sender may take it back, and nobody else sees it. Null for what can't be taken back.
+  undoUntil    DateTime?         @map("undo_until")
   createdAt    DateTime          @default(now()) @map("created_at")
   updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at")
   deliveries   MessageDelivery[]
@@ -1088,6 +1092,9 @@ model MessageDelivery {
   message    SchoolMessage @relation(fields: [schoolId, messageId], references: [schoolId, id], onDelete: Cascade)
   personId   String        @map("person_id") @db.Uuid
   person     SchoolPerson  @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
+  /// One conversation between a family and the school: a first message's copy starts it, and every copy after it,
+  /// of either side, has the same.
+  talkId     String        @default(dbgenerated("uuidv7()")) @map("talk_id") @db.Uuid
   /// The children they got it for, when it isn't about one. Their right to hear about one of them opens it.
   childIds   String[]      @default([]) @map("child_ids") @db.Uuid
   state      DeliveryState @default(waiting)
@@ -1102,6 +1109,7 @@ model MessageDelivery {
   @@unique([schoolId, id])
   @@unique([messageId, personId], name: "messagePerson")
   @@index([personId, createdAt])
+  @@index([talkId])
   @@map("message_deliveries")
 }
 
@@ -1217,6 +1225,8 @@ model CurriculumFramework {
   license     String?
   credit      String?
   textUse     CurriculumTextUse @map("text_use")
+  /// What an official exam asks, by the codes of a curriculum. Nobody teaches from it.
+  isExam      Boolean           @default(false) @map("is_exam")
   validFrom   DateTime?         @map("valid_from") @db.Date
   validTo     DateTime?         @map("valid_to") @db.Date
   createdAt   DateTime          @default(now()) @map("created_at")
@@ -1238,6 +1248,8 @@ model CurriculumItem {
   publisherId String                 @map("publisher_id")
   code        String?
   otherCodes  String[]               @default([]) @map("other_codes")
+  /// For an exam's: the publisher's ids of the curriculum's items it asks about.
+  covers      String[]               @default([])
   text        String
   /// Ours, so it can always be shown.
   shortTitle  String?                @map("short_title")
@@ -1326,6 +1338,31 @@ model OwnLesson {
 
   @@index([schoolId])
   @@map("own_lessons")
+}
+
+/// A lesson someone who works at the school takes for themselves. It says how long it took and never what they
+/// answered: their answers are sealed in `place` while the lesson is open and go when it ends.
+model TrainingLesson {
+  id         String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  schoolId   String       @default(dbgenerated("(current_setting('app.school_id'::text))::uuid")) @map("school_id") @db.Uuid
+  personId   String       @map("person_id") @db.Uuid
+  person     SchoolPerson @relation(fields: [schoolId, personId], references: [schoolId, id], onDelete: Cascade)
+  /// Plain ids. The course is the one it was opened from.
+  courseId   String       @map("course_id") @db.Uuid
+  lessonId   String       @map("lesson_id") @db.Uuid
+  version    Int
+  /// Null when nothing is open.
+  place      Json?
+  startedAt  DateTime     @default(now()) @map("started_at")
+  /// The first time. Doing it again adds no time.
+  finishedAt DateTime?    @map("finished_at")
+  seconds    Int          @default(0)
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([personId, lessonId], name: "personLesson")
+  @@index([schoolId, personId])
+  @@map("training_lessons")
 }
 
 /// One class for one or more items. A row is one version and never changes, so what a teacher printed is

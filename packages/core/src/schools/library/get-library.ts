@@ -1,10 +1,11 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { toIdKey } from "../../library/_utils/shared-rows";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { getItemWait, listPiecesToCome } from "../content/get-item-wait";
+import { getItemWait } from "../content/get-item-wait";
 import { listOwnLessonStates } from "../content/own-lesson-work";
 import { defineSchoolTask } from "../phone/define-school-task";
 import {
@@ -23,6 +24,8 @@ import {
   suggestionSchema,
 } from "../teaching/teaching-days";
 import { canWriteFor } from "../work/old-enough";
+import { listCovered } from "./exam-lists";
+import { foundItemSchema } from "./find-in-library";
 import { listItemLessons } from "./item-lessons";
 import {
   type LibraryItem,
@@ -32,8 +35,9 @@ import {
   sharedTaskSchema,
   writtenLessonSchema,
 } from "./library-contract";
+import { readMoreToCome } from "./more-to-come";
 import { listOwnLessons } from "./own-lessons";
-import { listItemPlans, pickPlan } from "./shared-items";
+import { listItemPlans, listWrittenItems, pickPlan } from "./shared-items";
 import { listItemTasks } from "./shared-tasks";
 import { listTrackItems, readLibraryItem } from "./teaching-tracks";
 
@@ -164,6 +168,8 @@ function pickTrack({
 }
 
 const libraryPageSchema = z.object({
+  /** For a code of an exam's own list, the topics it asks about. Nobody plans from the code itself. */
+  asksAbout: z.array(foundItemSchema),
   item: libraryItemSchema,
   lessons: z.array(writtenLessonSchema),
   /** Some of its lessons aren't ready, and the ones here can be used meanwhile. */
@@ -184,6 +190,35 @@ const libraryPageSchema = z.object({
   wait: itemWaitSchema.nullable(),
 });
 export type LibraryPage = z.output<typeof libraryPageSchema>;
+
+/** One code of an exam's list: what it asks, and the topics behind it. */
+async function getExamPage(item: LibraryItem): Promise<SchoolAnswer<LibraryPage>> {
+  const covered = await listCovered(item.id);
+  const written = new Set(await listWrittenItems(toIdKey(covered.map(({ id }) => id))));
+
+  return {
+    data: {
+      asksAbout: covered.map(({ gradeKeys, ...named }) => ({
+        ...named,
+        // One of several grades says so by its code.
+        gradeKey: gradeKeys.length === 1 ? (gradeKeys[0] ?? null) : null,
+        isWritten: written.has(named.id),
+      })),
+      item,
+      lessons: [],
+      moreLessons: false,
+      moreWriting: false,
+      others: [],
+      plan: null,
+      planned: null,
+      task: null,
+      time: null,
+      track: null,
+      wait: null,
+    },
+    status: "ready",
+  };
+}
 
 /** One official item: what it says, what's ready to teach it, and the class it would go to. */
 export async function getLibraryPage({
@@ -223,6 +258,11 @@ export async function getLibraryPage({
   }
 
   const item = found.data;
+
+  if (item.isExam) {
+    return getExamPage(item);
+  }
+
   const { others, track } = pickTrack({ classSubjectId, item, tracks });
   const school = schools.find(({ id }) => id === track?.schoolId);
 
@@ -253,17 +293,16 @@ export async function getLibraryPage({
         schoolId,
       });
 
-  // Somebody writing its class says the same.
   const hasSome = shared.length > 0 || plan !== null || task !== null;
+  // Somebody writing its class says the same.
   const saysMore = hasSome && wait?.kind !== "writing";
-  const toCome = saysMore ? await listPiecesToCome({ age, itemId, language }) : [];
 
   return {
     data: {
+      asksAbout: [],
       item,
       lessons: [...own, ...shared],
-      moreLessons: shared.length > 0 && toCome.includes("lessons"),
-      moreWriting: toCome.includes("writingTask"),
+      ...(await readMoreToCome({ age, hasLessons: shared.length > 0, itemId, language, saysMore })),
       others,
       plan,
       planned:

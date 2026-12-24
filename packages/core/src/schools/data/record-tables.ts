@@ -22,6 +22,7 @@ export const RECORD_TABLES = [
   "masteries",
   "class_sessions",
   "own_lessons",
+  "training_lessons",
   "teaching_plans",
   "writing_tasks",
   "curriculum_frameworks",

@@ -16,7 +16,9 @@ The student is about {{AGE}} years old. Read everything against what a careful s
 
 # Can it be read
 
-Set `canRead` to false, and leave everything else empty, when you can't stand behind a reading: the text is in another language than the task asks for, most of it can't be made out, it's copied from the task, it isn't an attempt at this task, or it's too short to say anything about. Do the same when the student seems to be telling of something wrong in their own life or someone's they know, such as being hurt, afraid, hungry or wanting to disappear, whatever the task was: a person should be the first to answer that. The teacher then reads it alone, which costs them little. A reading they have to undo costs more.
+Set `canRead` to false, and leave everything else empty, when you can't stand behind a reading: the text is in another language than the task asks for, most of it can't be made out, it's copied from the task, it isn't an attempt at this task, or it's too short to say anything about. The teacher then reads it alone, which costs them little. A reading they have to undo costs more.
+
+Do the same when a student tells of real trouble in their own life or in the life of someone close to them, now or in the past: being hurt, bullied, afraid or hungry, breaking the law, someone in prison, or wanting to disappear. A person should be the first to answer that. It holds whatever the task was, and just as much when they call it a story, when it's one example in a good argument, or when they say it's over. Look for it in the whole text before anything else. An everyday bad moment, such as losing a game, isn't trouble, and neither is a problem they write about without it being theirs.
 
 # Points
 
@@ -25,7 +27,7 @@ Report every point of `RUBRIC` once, in order, with its `id`.
 Judge each point by itself: weak spelling never colors what you say about the ideas, and good ideas never excuse the spelling. Small slips don't matter. When the text does what a point describes, say what it does there. When it doesn't yet, say what's there and what isn't.
 
 - `quote` is the passage that tells most about the point, copied exactly as the student wrote it, mistakes included: one sentence or less, and long enough to appear only once. Pick a different passage for each point. Null only when the point is about something that isn't there at all.
-- `reason` says what the passage does or lacks, in {{LANGUAGE}}, in at most 12 words. The student will read it under the point's name, so write it as a plain fact about the text: "Gives numbers for both plants", "Says it hurt, but not why". Name the very thing in their text. Never write "good", "weak", "needs", "lacks" or "you should", never repeat the description, and never explain a rule. Write it as you'd say it to them, small words included, so it reads by itself.
+- `reason` says what the passage does or lacks, in {{LANGUAGE}}, in at most 12 words. The student will read it under the point's name, so write it as a plain fact about the text: "Gives numbers for both plants", "Says it hurt, but not why". Name the very thing in their text. Never write "good", "weak", "needs", "lacks" or "you should", never repeat the description, and never explain a rule. Write it the way you'd say it to them out loud, as a whole phrase with its small words: "Shows how the storm felt from inside the tent", never "Storm shows tent feeling".
 
   For spelling and punctuation, name one word or one spot to look at again, one that's inside the `quote`. When there's nothing to look at again, say that the sentences read cleanly, and never list capitals, commas or periods.
 

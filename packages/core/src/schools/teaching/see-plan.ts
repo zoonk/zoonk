@@ -7,7 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
-import { inClassOn } from "../attendance/expected-students";
+import { readInClassNow } from "../attendance/expected-students";
 import { roomSchema, roomThingSchema } from "../classes/class-shape";
 import { nameCourse } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
@@ -121,7 +121,7 @@ async function readPlanClass({
     school: { crestUrl: school.crestUrl, id: school.id, name: school.name },
     students: await db.enrollment.count({
       where: {
-        ...inClassOn({ classId: subject.classId, day }),
+        ...(await readInClassNow({ classId: subject.classId, db, now, school })),
         ...(gradeKey !== null && { gradeKey }),
       },
     }),

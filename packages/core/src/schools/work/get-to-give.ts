@@ -21,6 +21,7 @@ import {
   textToReadSchema,
 } from "../reading/reading-texts";
 import { getCourseUnits } from "../student/get-my-day";
+import { draftExams, examToGiveSchema } from "../tests/official-exams";
 import { seeRubrics } from "../writing/see-rubrics";
 import { STAGES, isOldEnough } from "./old-enough";
 import { getPracticeToGive, practiceToGiveSchema } from "./practice-to-give";
@@ -36,12 +37,18 @@ type Room = NonNullable<z.output<typeof seeToGive.output>>;
 const giveRoomSchema = toGiveSchema.omit({
   askedItemIds: true,
   courses: true,
+  gradeKeys: true,
   lessonIds: true,
   newLessonIds: true,
   ownLessonIds: true,
+  place: true,
 });
 
 const giveMenuSchema = giveRoomSchema.extend({
+  /** The official exams this class sits, those with something to ask. */
+  exams: z.array(examToGiveSchema),
+  /** Lessons, practice and questions about earlier years all come from one. */
+  hasCourse: z.boolean(),
   lessons: z.array(z.object({ id: z.string(), minutes: z.number(), title: z.string() })),
   skills: z.array(z.object({ id: z.string(), name: z.string() })),
 });
@@ -52,9 +59,11 @@ export type GiveMenu = z.output<typeof giveMenuSchema>;
 function toRoom({
   askedItemIds: _asked,
   courses: _courses,
+  gradeKeys: _grades,
   lessonIds: _lessons,
   newLessonIds: _new,
   ownLessonIds: _own,
+  place: _place,
   ...room
 }: Room) {
   return room;
@@ -123,7 +132,8 @@ export async function getGiveMenu({
   const taught = await getLessonSkillRows(toIdKey(recent));
   const skillIds = toIdKey(taught.map(({ skillId }) => skillId));
 
-  const [names, askable] = await Promise.all([
+  const [exams, names, askable] = await Promise.all([
+    draftExams(room),
     getSkillNameRows(skillIds),
     age === null
       ? new Set<string>()
@@ -138,6 +148,8 @@ export async function getGiveMenu({
   return {
     data: {
       ...toRoom(room),
+      exams: exams.map((exam) => examToGiveSchema.parse(exam)),
+      hasCourse: room.courses.length > 0,
       lessons: [
         ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
         ...lessons,

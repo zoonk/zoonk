@@ -10,6 +10,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { NotWritten } from "../plan/not-written";
 import { ContentReports } from "./content-reports";
+import { FoundItems } from "./found-items";
 import { OfficialCredit, OfficialText } from "./official-text";
 import { ReadyList } from "./ready-list";
 import { WrittenWith } from "./written-with";
@@ -54,9 +55,18 @@ function PlanAction({ page: { item, planned, track } }: { page: LibraryPage }) {
 }
 
 /** One page for an official item in any country: what it asks, what's ready, and one thing to do next. */
-export function ItemView({ page, standing }: { page: LibraryPage; standing: React.ReactNode }) {
+export function ItemView({
+  gradeNames,
+  page,
+  standing,
+}: {
+  /** By grade key, for the topics an exam's code asks about. */
+  gradeNames: Record<string, string>;
+  page: LibraryPage;
+  standing: React.ReactNode;
+}) {
   const t = useExtracted();
-  const { item, lessons, others, plan, task, track, wait } = page;
+  const { asksAbout, item, lessons, others, plan, task, track, wait } = page;
   const classes = track ? [track, ...others] : [];
   const hasOurs = item.isShared && (plan !== null || task !== null || lessons.length > 0);
 
@@ -102,6 +112,7 @@ export function ItemView({ page, standing }: { page: LibraryPage; standing: Reac
         <div className="flex min-w-0 flex-col gap-9">
           <OfficialText item={item} />
           <ReadyList {...page} />
+          {asksAbout.length > 0 && <FoundItems gradeNames={gradeNames} items={asksAbout} />}
           {wait && <NotWritten isWriting={item.isWriting && !task} wait={wait} />}
           <div className="flex flex-col gap-3 empty:hidden">
             {(plan ?? task) && <WrittenWith sources={plan?.content.sources ?? []} />}

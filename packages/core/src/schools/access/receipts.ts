@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { type SchoolsDb } from "./in-schools";
+import { ALREADY_SENT, type Outcome } from "./school-answer";
 import { seal } from "./seal";
 import { type FoundTarget } from "./targets";
 
@@ -39,6 +40,20 @@ function digest({ capability, personId, sent, targetId }: Sent): string {
     .digest("hex");
 }
 
+/** What the first one with this key was, for one sent again. The same key for anything else is `other`. */
+async function readEarlier(db: SchoolsDb, sent: Sent): Promise<Earlier> {
+  const { key, personId } = sent;
+  const earlier = await db.schoolReceipt.findUnique({ where: { personKey: { key, personId } } });
+
+  if (earlier?.digest !== digest(sent)) {
+    return { status: "other" };
+  }
+
+  return earlier.outcome === "done"
+    ? { output: earlier.output, status: "done" }
+    : { status: earlier.outcome };
+}
+
 /**
  * Claims a change's key, inside its transaction and only once its person may make it. A second one with the
  * same key waits here for the first, then gets its answer. The same key for anything else gets none.
@@ -51,19 +66,7 @@ export async function claimReceipt({ db, sent }: { db: SchoolsDb; sent: Sent }):
     skipDuplicates: true,
   });
 
-  if (count === 1) {
-    return { status: "first" };
-  }
-
-  const earlier = await db.schoolReceipt.findUnique({ where: { personKey: { key, personId } } });
-
-  if (earlier?.digest !== digest(sent)) {
-    return { status: "other" };
-  }
-
-  return earlier.outcome === "done"
-    ? { output: earlier.output, status: "done" }
-    : { status: earlier.outcome };
+  return count === 1 ? { status: "first" } : readEarlier(db, sent);
 }
 
 export async function fillReceipt({
@@ -83,7 +86,7 @@ export async function fillReceipt({
   });
 }
 
-/** Keeps what someone sent after they'd left, for the office to accept or not. */
+/** Keeps what someone sent after they'd left, for the office to accept or not. The same key for anything else is refused. */
 export async function holdForOffice({
   db,
   sent,
@@ -92,8 +95,8 @@ export async function holdForOffice({
   db: SchoolsDb;
   sent: Sent;
   target: FoundTarget;
-}): Promise<void> {
-  await db.schoolReceipt.createMany({
+}): Promise<Outcome> {
+  const { count } = await db.schoolReceipt.createMany({
     data: {
       asked: seal(JSON.stringify({ sent: sent.sent, targetId: target.id })),
       capability: sent.capability,
@@ -104,4 +107,9 @@ export async function holdForOffice({
     },
     skipDuplicates: true,
   });
+
+  const earlier = count === 1 ? null : await readEarlier(db, sent);
+
+  // Someone who left isn't told what came of the first one.
+  return earlier?.status === "other" ? ALREADY_SENT : { status: "held" };
 }

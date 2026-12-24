@@ -1,6 +1,7 @@
 import { type AttendanceCount, type AttendanceStanding } from "./attendance";
-import { type Passing, type Source } from "./place-schema";
+import { type Passing } from "./place-schema";
 import { type MarkValue } from "./scale-values";
+import { type Source } from "./source-schema";
 import { type SubjectMark } from "./subject-mark";
 
 export type SubjectYear = {

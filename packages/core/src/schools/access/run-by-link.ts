@@ -113,7 +113,10 @@ export function changeByLink<
   return withLink(link, (reader) => runChange({ capability, key, reader, sent }), { isUndo });
 }
 
-/** The same for one picked by name, as the permission test does. */
+/**
+ * The same for one picked by name.
+ * @lintignore The permission test tries every capability there is with a link.
+ */
 export function runByLink({
   capability,
   link,

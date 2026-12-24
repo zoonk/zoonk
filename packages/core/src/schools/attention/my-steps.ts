@@ -40,11 +40,14 @@ export const listMySteps = defineSchoolList({
 
     return {
       steps: enrollments.flatMap(({ person, personId, schoolClass }) => {
-        const step = mine.find((concern) => concern.personId === personId)?.nextStep;
+        const theirs = mine.filter((concern) => concern.personId === personId);
 
-        return step
-          ? [{ className: schoolClass.name, name: getFullName(person), personId, step }]
-          : [];
+        return [...new Set(theirs.flatMap(({ nextStep }) => nextStep ?? []))].map((step) => ({
+          className: schoolClass.name,
+          name: getFullName(person),
+          personId,
+          step,
+        }));
       }),
     };
   },

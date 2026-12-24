@@ -25,13 +25,20 @@ export async function updateCourseAction(formData: FormData): Promise<StaffWrite
   const id = parseFormField(formData, "id");
   const title = parseFormField(formData, "title");
   const slug = parseFormField(formData, "slug");
+  const isTraining = formData.get("isTraining") === "on";
 
   if (!(isUuid(id) && title && slug)) {
     return { approval: null, error: "Title and slug are required." };
   }
 
   const { data: result, error } = await safeAsync(() =>
-    renameCourseForAdmin({ approval: readApproval(formData), courseId: id, slug, title }),
+    renameCourseForAdmin({
+      approval: readApproval(formData),
+      courseId: id,
+      isTraining,
+      slug,
+      title,
+    }),
   );
 
   if (error) {

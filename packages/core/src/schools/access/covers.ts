@@ -98,6 +98,10 @@ export function reaches({
 
   const { message } = target;
 
+  if (message?.isHeld && message.senderId !== grant.personId) {
+    return false;
+  }
+
   if (grant.audience === "recipient") {
     return isTheirCopy({ grant, target });
   }
@@ -113,6 +117,10 @@ export function reaches({
     return target.personId === null
       ? isForOne({ enrollments: grant.enrollments, target })
       : isAbout(own);
+  }
+
+  if (target.isOwn) {
+    return target.schoolId === grant.schoolId;
   }
 
   if (target.ownerId !== null) {

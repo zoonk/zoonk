@@ -769,6 +769,14 @@ describe("an absence nobody explained", () => {
       await answer(mail.to("dan@example.com")[0], "unknown");
       await work();
       await sayFound("On the bus");
+
+      // Her teacher's attendance still has her away, and says where she is.
+      await expect(see()).resolves.toMatchObject({
+        students: expect.arrayContaining([
+          expect.objectContaining({ code: "unexcused", found: { words: "On the bus" } }),
+        ]),
+      });
+
       await sayAway("tardy");
       await work();
 

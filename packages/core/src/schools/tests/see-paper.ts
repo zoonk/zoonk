@@ -2,9 +2,8 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { getSchoolDay } from "../access/school-day";
 import { shaped } from "../access/shaped";
-import { listExpectedStudents } from "../attendance/expected-students";
+import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { showQuestion } from "../work/show-question";
 import { readTest } from "./hold-test";
@@ -18,6 +17,8 @@ const paperSchema = z.object({
   className: z.string(),
   languages: z.array(z.string()),
   layouts: layoutsSchema,
+  /** Null for as long as they need. */
+  minutes: z.int().nullable(),
   /** What its sheets' code says. */
   number: z.int(),
   place: z.string(),
@@ -47,12 +48,10 @@ export const seeTestPaper = defineSchoolRead({
 
     const { content, row, rules } = test;
 
-    const students = await listExpectedStudents({
-      classId: target.classId,
-      day: getSchoolDay({ now, timeZone: school.timeZone }),
+    const students = await listClassmates({
       db,
-      expected: null,
       school,
+      where: await readInClassNow({ classId: target.classId, db, now, school }),
     });
 
     const { crestUrl, name } = await db.school.findUniqueOrThrow({
@@ -64,6 +63,7 @@ export const seeTestPaper = defineSchoolRead({
       className: row.classSubject.schoolClass.name,
       languages: [...new Set(content.questions.map(({ language }) => language))],
       layouts: toLayouts(test),
+      minutes: rules.minutes,
       number: getTestNumber(assignmentId),
       place: school.place,
       printed: Object.fromEntries(

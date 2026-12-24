@@ -1,6 +1,8 @@
-import { getPiecePath, getShowLessonPath } from "@/lib/school-paths";
+import { type ItemPiece, getPiecePath, getShowLessonPath } from "@/lib/school-paths";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
+import { type PublicPlan } from "@zoonk/core/schools/library/public-codes";
 import {
+  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
   ListRowBody,
@@ -48,6 +50,14 @@ function Piece({
     </>
   );
 
+  if (href?.startsWith("#")) {
+    return (
+      <a className={LIST_ROW_INTERACTIVE_CLASS} href={href}>
+        {inside}
+      </a>
+    );
+  }
+
   return href ? <ListRowLink href={href}>{inside}</ListRowLink> : <ListRow>{inside}</ListRow>;
 }
 
@@ -67,22 +77,34 @@ function OnTheWay({ icon: Icon, name }: { icon: LucideIcon; name: string }) {
   );
 }
 
-/** Everything somebody can teach this with now. Each opens to look at before it's used. */
+/**
+ * Everything somebody can teach this with now. Each opens to look at before it's used: on a page of its own,
+ * or further down the one everybody reads.
+ */
 export function ReadyList({
+  isOnPage = false,
   item,
   lessons,
   moreLessons,
-  moreWriting,
+  moreWriting = false,
   plan,
-  task,
+  task = null,
   track,
-}: Pick<
-  LibraryPage,
-  "item" | "lessons" | "moreLessons" | "moreWriting" | "plan" | "task" | "track"
->) {
+}: Pick<LibraryPage, "item" | "lessons" | "moreLessons" | "track"> & {
+  isOnPage?: boolean;
+  /** Something to write is on its way. */
+  moreWriting?: boolean;
+  plan: Pick<PublicPlan, "content"> | null;
+  /** Something to write, for whoever may give it. */
+  task?: LibraryPage["task"];
+}) {
   const t = useExtracted();
   const kindNames = useKindNames();
   const at = { itemId: item.id, subjectId: track?.classSubjectId };
+
+  const hrefOf = (piece: ItemPiece) =>
+    isOnPage ? (`#${piece}` as const) : getPiecePath({ ...at, piece });
+
   const activity = plan?.content.plan.steps.find(({ kind }) => kind === "activity");
 
   if (!plan && !task && lessons.length === 0) {
@@ -120,7 +142,7 @@ export function ReadyList({
         )}
         {plan && activity && (
           <Piece
-            href={getPiecePath({ ...at, piece: "activity" })}
+            href={hrefOf("activity")}
             icon={ScissorsIcon}
             name={plan.content.plan.activity.title}
             size={t("{minutes, number} min", { minutes: activity.minutes })}
@@ -128,7 +150,7 @@ export function ReadyList({
         )}
         {plan && (
           <Piece
-            href={getPiecePath({ ...at, piece: "sheet" })}
+            href={hrefOf("sheet")}
             icon={PrinterIcon}
             name={plan.content.worksheet.title}
             size={t("{count, plural, one {# exercise} other {# exercises}}", {
@@ -138,7 +160,7 @@ export function ReadyList({
         )}
         {plan && (
           <Piece
-            href={getPiecePath({ ...at, piece: "check" })}
+            href={hrefOf("check")}
             icon={ListChecksIcon}
             name={t("Quick check")}
             size={t("{count, plural, one {# question} other {# questions}}", {

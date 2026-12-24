@@ -6,7 +6,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-type CheckOption = PlanContent["check"][number]["options"][number];
+type Question = PlanContent["check"][number];
+type CheckOption = Pick<Question["options"][number], "text"> & Partial<Question["options"][number]>;
 
 function Option({ letter, option }: { letter: string; option: CheckOption }) {
   const t = useExtracted();
@@ -26,14 +27,22 @@ function Option({ letter, option }: { letter: string; option: CheckOption }) {
             />
           )}
         </span>
-        <span className="text-muted-foreground text-xs leading-5">{shows}</span>
+        {shows && <span className="text-muted-foreground text-xs leading-5">{shows}</span>}
       </span>
     </li>
   );
 }
 
-/** The quick check as its teacher reads it: every question, its right answer, and what each wrong one shows. */
-export function CheckQuestions({ check, icons }: Pick<PlanContent, "check" | "icons">) {
+/**
+ * The quick check as its teacher reads it: every question, its right answer, and what each wrong one shows.
+ * A public page has only the questions and their choices.
+ */
+export function CheckQuestions({
+  check,
+  icons,
+}: Pick<PlanContent, "icons"> & {
+  check: (Pick<Question, "board" | "figure" | "question"> & { options: CheckOption[] })[];
+}) {
   return (
     <ol className="flex max-w-[62ch] flex-col gap-10">
       {check.map(({ board, figure, options, question }, index) => (

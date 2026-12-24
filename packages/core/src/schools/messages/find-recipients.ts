@@ -6,7 +6,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { inClassOn } from "../attendance/expected-students";
+import { readInClassNow } from "../attendance/expected-students";
 import { nameClassmates } from "../day/shown-name";
 import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
 import { readAnswer, readAsks } from "./message-asks";
@@ -30,19 +30,17 @@ export async function readClassmates({
   now: Date;
   school: SchoolFacts;
 }) {
-  const day = getSchoolDay({ now, timeZone: school.timeZone });
-
   const enrollments = await db.enrollment.findMany({
     include: { person: true },
     orderBy: [{ number: "asc" }, { createdAt: "asc" }],
-    where: inClassOn({ classId, day }),
+    where: await readInClassNow({ classId, db, now, school }),
   });
 
-  const nameOf = nameClassmates(enrollments.map(({ person }) => person));
+  const nameOf = nameClassmates(enrollments.map(({ number, person }) => ({ ...person, number })));
 
-  return enrollments.map(({ id, person }) => ({
+  return enrollments.map(({ id, number, person }) => ({
     enrollmentId: id,
-    name: nameOf(person).short,
+    name: nameOf({ ...person, number }).short,
     personId: person.id,
   }));
 }
@@ -57,7 +55,7 @@ const groupSchema = z.object({
   why: z.enum(["away", "notHandedIn", "saidNothing"]),
 });
 
-/** A message of this class that asked something, and whose families haven't said yes to it. */
+/** A message of this class that asked something, and whose families haven't answered it. */
 async function listSilent({
   classmates,
   db,
@@ -86,10 +84,9 @@ async function listSilent({
     const asked = new Set(message.deliveries.flatMap(({ childIds }) => childIds));
 
     const said = new Set(
-      message.deliveries.flatMap(({ answer, childIds }) => {
-        const choice = readAnswer(answer)?.choice ?? null;
-        return choice === null || choice === "no" ? [] : childIds;
-      }),
+      message.deliveries.flatMap(({ answer, childIds }) =>
+        readAnswer(answer)?.choice ? childIds : [],
+      ),
     );
 
     return [

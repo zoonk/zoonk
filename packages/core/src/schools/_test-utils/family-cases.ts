@@ -68,6 +68,15 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     ...onOwnCopy,
     input: (place, world) => ({ ...copyOf(place, world), others: [], slotId: randomUUID() }),
   },
+  bringWords: {
+    ...onOwnCopy,
+    input: (place, world) => ({
+      ...copyOf(place, world),
+      childId: place.personId,
+      voice: null,
+      words: "On the bus",
+    }),
+  },
   callFamily: {
     can: ["coordinator", "homeroom", "mathTeacher", "office", "principal", "substitute"],
     canElsewhere: ["coordinator", "office", "principal"],

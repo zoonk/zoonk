@@ -10,6 +10,7 @@ import { ROOM_CASES } from "./room-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
 import { TEACHING_CASES } from "./teaching-cases";
 import { TEST_CASES } from "./test-cases";
+import { TRAINING_CASES } from "./training-cases";
 import { WORK_CASES } from "./work-cases";
 import { WRITING_CASES } from "./writing-cases";
 import { YEAR_CASES } from "./year-cases";
@@ -28,20 +29,6 @@ export type CapabilityCase = {
 };
 
 const SETTINGS_READERS = ["finance", "office", "principal", "townOffice"] as const;
-
-const WITH_CHILDREN = [
-  "coordinator",
-  "counselor",
-  "helper",
-  "homeroom",
-  "mathTeacher",
-  "mother",
-  "motherByPhone",
-  "office",
-  "principal",
-  "substitute",
-  "townOffice",
-] as const;
 
 const HEALTH_WRITERS = ["office", "principal"] as const;
 const PEOPLE_WRITERS = ["office", "principal"] as const;
@@ -102,6 +89,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   ...ROOM_CASES,
   ...TEACHING_CASES,
   ...TEST_CASES,
+  ...TRAINING_CASES,
   ...WORK_CASES,
   ...WRITING_CASES,
   addStudent: {
@@ -177,11 +165,6 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     // Before they came, so nobody's leaving changes who the next person finds.
     input: ({ personId }) => ({ lastDay: "2001-01-01", personId }),
   },
-  listAlerts: {
-    can: WITH_CHILDREN,
-    canElsewhere: WITH_CHILDREN,
-    input: ({ schoolId }) => ({ schoolId }),
-  },
   listPeople: {
     can: PEOPLE_READERS,
     canElsewhere: PEOPLE_READERS,
@@ -197,6 +180,11 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ schoolId }) => ({ schoolId }),
   },
   removeGuardian: { ...onPerson, input: ({ personId }) => ({ adultId: randomUUID(), personId }) },
+  removeHealthNote: {
+    can: HEALTH_WRITERS,
+    canElsewhere: HEALTH_WRITERS,
+    input: ({ personId }) => ({ noteId: randomUUID(), personId }),
+  },
   saveHealthNote: {
     can: HEALTH_WRITERS,
     canElsewhere: HEALTH_WRITERS,
@@ -234,6 +222,11 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["principal"],
     input: ({ schoolId }) => ({ schoolId }),
   },
+  seeHealth: {
+    can: [...SCHOOL_WIDE, "helper"],
+    canElsewhere: SCHOOL_WIDE,
+    input: ({ personId }) => ({ personId }),
+  },
   seeImport: onImport,
   seeLastImport: {
     can: PEOPLE_WRITERS,
@@ -255,6 +248,11 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     can: SETTINGS_READERS,
     canElsewhere: SETTINGS_READERS,
     input: ({ schoolId }) => ({ schoolId }),
+  },
+  settleAskedAlert: {
+    can: HEALTH_WRITERS,
+    canElsewhere: HEALTH_WRITERS,
+    input: ({ personId }) => ({ personId, requestId: randomUUID() }),
   },
   splitPeople: { ...onPerson, input: ({ personId }) => ({ otherId: randomUUID(), personId }) },
   startImport: { ...onImport, input: ({ schoolId }) => ({ fileName: "people.xlsx", schoolId }) },
