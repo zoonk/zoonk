@@ -5924,6 +5924,12 @@ msgctxt "L6EbQf"
 msgid "No, someone new"
 msgstr "Não, é alguém novo"
 
+#. The office invites someone on its list, at the address it already knows is theirs.
+#: src/components/invite/invite-who-asked.tsx
+msgctxt "V75O_O"
+msgid "Which email do you have for {name}?"
+msgstr "Qual e-mail de {name} vocês têm?"
+
 #. Over someone's jobs at a school.
 #: src/components/invite/invite-who-asked.tsx
 #: src/components/people/adult-parts.tsx
