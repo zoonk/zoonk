@@ -39,6 +39,12 @@ test("a principal finds the class that didn't take attendance, and then how many
   await page.getByRole("link", { name: "Open: Attendance not taken" }).click();
   await page.getByRole("checkbox", { name: "Student 2" }).click();
   await page.getByRole("button", { name: "Done" }).click();
+
+  // The phone keeps it first and sends it on, so leaving at once would only find it later.
+  await expect
+    .poll(() => asSchool(schoolId, (db) => db.attendanceRoll.count({ where: { classId } })))
+    .toBe(1);
+
   await page.goto("/today");
 
   await expect(page.getByText("2 of 3")).toBeVisible();
