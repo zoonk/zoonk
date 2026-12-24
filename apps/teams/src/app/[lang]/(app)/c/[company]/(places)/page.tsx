@@ -1,5 +1,7 @@
 import { CompanyRootPage } from "@/components/app/company-page";
-import { MyToday } from "@/components/today/my-today";
+import { Home } from "@/components/results/home";
+import { MyToday, MyTodayAfterHome } from "@/components/today/my-today";
+import { getHome } from "@/lib/lead-reads";
 import { getMyPlace } from "@/lib/my-company";
 import { getToday } from "@/lib/my-learning";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -15,15 +17,31 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
+/** Whoever runs it sees what waits for a yes, and what was given to them after it, like everybody's. */
 async function Today({ params }: Pick<Props, "params">) {
-  const { address, name } = await getMyPlace({ params, place: "today" });
-  const seen = await getToday(address);
+  const { address, name, role } = await getMyPlace({ params, place: "today" });
+  const runs = role === "runs" || role === "owns";
+  const [home, mine] = await Promise.all([runs ? getHome(address) : null, getToday(address)]);
 
-  if (seen.status !== "ready") {
+  if (mine.status !== "ready" || (home && home.status !== "ready")) {
     notFound();
   }
 
-  return <MyToday company={address} companyName={name} {...seen.data} />;
+  if (!home) {
+    return <MyToday company={address} companyName={name} {...mine.data} />;
+  }
+
+  return (
+    <>
+      <Home company={address} {...home.data} />
+      <MyTodayAfterHome
+        company={address}
+        companyName={name}
+        isEmpty={home.data.decisions.length === 0 && !home.data.newPeople}
+        {...mine.data}
+      />
+    </>
+  );
 }
 
 export default async function TodayPage({ params }: Props) {

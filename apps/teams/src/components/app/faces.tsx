@@ -1,0 +1,33 @@
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { cn } from "@zoonk/ui/lib/utils";
+
+/** The people something is for, one over the next. Their names are read out, since nothing beside them says who. */
+export function Faces({
+  more = 0,
+  people,
+  size,
+}: {
+  /** How many aren't drawn. */
+  more?: number;
+  people: readonly { id: string; name: string }[];
+  size?: "default" | "lg" | "sm";
+}) {
+  return (
+    <span className="flex shrink-0 items-center">
+      <span className="sr-only">{people.map(({ name }) => name).join(", ")}</span>
+      {people.map((person) => (
+        <PersonAvatar
+          className={cn("ring-background -ms-1 ring-2 first:ms-0", size === "lg" && "size-10")}
+          key={person.id}
+          person={person}
+          size={size === "sm" ? "sm" : "default"}
+        />
+      ))}
+      {more > 0 && (
+        <span className="text-muted-foreground ms-2 font-mono text-xs tabular-nums">
+          {`+${more}`}
+        </span>
+      )}
+    </span>
+  );
+}

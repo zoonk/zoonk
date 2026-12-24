@@ -96,6 +96,8 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: (world) => giveTo(world, "Support"),
   },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
+  // Courses and conversations are the company's, whoever leads.
+  listGiveable: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
   listPaidMinutes: { can: RUN, input: () => ({ month: "2026-04" }) },

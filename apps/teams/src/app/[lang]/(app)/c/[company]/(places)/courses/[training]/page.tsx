@@ -1,0 +1,78 @@
+import { Give } from "@/components/give/give";
+import { HardSubjects, Helped, Progress } from "@/components/results/progress";
+import { getCompanyPath } from "@/lib/company-paths";
+import { getProgress } from "@/lib/lead-reads";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/c/[company]/courses/[training]">;
+
+async function readProgress({ params }: Pick<Props, "params">) {
+  const { company, training: trainingId } = await params;
+  return { company, seen: await getProgress({ company, trainingId }) };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const [t, { seen }] = await Promise.all([getExtracted(), readProgress({ params })]);
+  return { title: seen.status === "ready" ? seen.data.title : t("Course") };
+}
+
+async function Training({ params }: Pick<Props, "params">) {
+  const [t, { company, seen }] = await Promise.all([getExtracted(), readProgress({ params })]);
+
+  if (seen.status !== "ready") {
+    notFound();
+  }
+
+  const { title, today, trainingId } = seen.data;
+
+  return (
+    <PlaceChildPage
+      actions={
+        <Give
+          company={company}
+          from={{ what: { thing: { kind: "training", trainingId }, title } }}
+          today={today}
+        />
+      }
+      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
+      className="gap-10"
+      title={title}
+    >
+      <Progress company={company} {...seen.data} />
+      <HardSubjects hard={seen.data.hard} />
+      <Helped helped={seen.data.helped} />
+    </PlaceChildPage>
+  );
+}
+
+async function TrainingOnItsWay({ params }: Pick<Props, "params">) {
+  const [t, { company }] = await Promise.all([getExtracted(), params]);
+
+  return (
+    <PlaceChildPage
+      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
+      title={<PendingTitle />}
+    >
+      <RowsSkeleton />
+    </PlaceChildPage>
+  );
+}
+
+export default function TrainingPage({ params }: Props) {
+  return (
+    <Suspense
+      fallback={
+        <Suspense fallback={null}>
+          <TrainingOnItsWay params={params} />
+        </Suspense>
+      }
+    >
+      <Training params={params} />
+    </Suspense>
+  );
+}
