@@ -1,7 +1,7 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
-import { DATABASE_PACKAGES, databaseUrlAlias } from "@zoonk/db/next-config";
+import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
@@ -185,7 +185,7 @@ const nextConfig: NextConfig = {
     ],
     fallback: [],
   }),
-  serverExternalPackages: ["pdfjs-dist", ...DATABASE_PACKAGES],
+  serverExternalPackages: ["pdfjs-dist"],
   turbopack: {
     resolveAlias: {
       ...databaseUrlAlias(),

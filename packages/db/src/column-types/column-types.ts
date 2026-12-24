@@ -1,16 +1,14 @@
 import { type ProjectionExpr } from "@prisma/orm-family-sql/relational-core/ast";
-import {
-  CodecImpl,
-  type DataTypeValue,
-  renderTsLiteral,
-} from "@prisma/orm-framework/components/codec";
+import { type DataTypeValue } from "@prisma/orm-framework/components/codec";
 import { type JsonValue } from "@prisma/orm-framework/contract/types";
 import {
+  CodecImpl,
   PostgresCodecDescriptor,
   definePostgresCodecs,
-} from "@prisma/orm-target-postgres/target/codec-descriptor";
-import { pgEnumDescriptor } from "@prisma/orm-target-postgres/target/codecs";
-import { pgEnum } from "@prisma/orm-target-postgres/target/data-types";
+  pgEnum,
+  pgEnumDescriptor,
+  renderTsLiteral,
+} from "../shared-prisma";
 import { type EnumNames } from "./contract-source";
 import { DAY_CODEC_ID, dayDescriptor } from "./day-type";
 

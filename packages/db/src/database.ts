@@ -1,9 +1,5 @@
-// oxlint-disable-next-line import/no-unassigned-import -- It has to run before Prisma loads.
-import "./interpret-schemas";
 import { databaseUrl } from "#database-url";
 import { type SqlMiddleware } from "@prisma/orm-postgres/family-runtime";
-import postgres from "@prisma/orm-postgres/runtime";
-import { contractFromJson } from "@prisma/orm-postgres/static";
 import { attachDatabasePool } from "@vercel/functions";
 import { columnTypesForClient } from "./column-types/column-types";
 import { type Contract } from "./generated/contract/contract";
@@ -11,6 +7,7 @@ import contractJson from "./generated/contract/contract.json" with { type: "json
 import enumNames from "./generated/contract/enum-names.json" with { type: "json" };
 import { outsidePrerender } from "./outside-prerender";
 import { createDatabasePool } from "./pool";
+import { contractFromJson, postgres } from "./shared-prisma";
 
 /** Every query of the model API is one activity, which this holds back before Prisma makes its id. */
 const waitForRequest: SqlMiddleware = {

@@ -1,4 +1,4 @@
-import { DATABASE_PACKAGES, databaseUrlAlias } from "@zoonk/db/next-config";
+import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
@@ -27,7 +27,6 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { destination: "/stats/engagement?view=active-learners", permanent: false, source: "/stats" },
   ],
-  serverExternalPackages: DATABASE_PACKAGES,
   turbopack: {
     resolveAlias: databaseUrlAlias(),
     rules: { ...tailwindRules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },

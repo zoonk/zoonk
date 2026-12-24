@@ -578,6 +578,31 @@
       "rules": { "zoonk/no-app-database": "off" }
     },
     {
+      "files": ["packages/db/src/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@prisma/orm-*/**", "arktype", "arktype/**"],
+                "allowTypeImports": true,
+                "message": "Take Prisma's code from ./shared-prisma, and add what's missing to prisma-code.ts. A server holds several copies of this package, and Prisma refuses a value another copy of its code made."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/db/src/interpret-schemas.ts",
+        "packages/db/src/migrations/**",
+        "packages/db/src/prisma-code.ts"
+      ],
+      "rules": { "eslint/no-restricted-imports": "off" }
+    },
+    {
       "files": ["packages/db/src/column-types/**"],
       "rules": { "eslint/class-methods-use-this": "off", "eslint/max-classes-per-file": "off" }
     },
