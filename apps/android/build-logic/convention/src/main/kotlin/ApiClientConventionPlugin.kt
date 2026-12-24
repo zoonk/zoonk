@@ -88,7 +88,7 @@ class ApiClientConventionPlugin : Plugin<Project> {
                         mapOf("JsonElement" to "kotlinx.serialization.json.JsonElement"),
                     )
                     // Unions of JSON values the generator can't express; a new one fails compilation, so add it here.
-                    schemaMappings.set(
+                    val untyped =
                         listOf(
                             // The learner's own copy of their data, saved as the API wrote it: a model would drop what's newer than the build.
                             "AccountDataExport",
@@ -113,7 +113,12 @@ class ApiClientConventionPlugin : Plugin<Project> {
                             *inlineVisuals.values.toTypedArray(),
                         ).associateWith { "kotlinx.serialization.json.JsonElement" } +
                             // A new reason still means outside the plan; the UI gives it the plain label.
-                            mapOf("NotPlannedReason" to "kotlin.String"),
+                            mapOf("NotPlannedReason" to "kotlin.String")
+                    // A lesson is the same lesson at a school, and one player reads both: its types are the learners' client's.
+                    schemaMappings.set(
+                        client.contract.map { contract ->
+                            if (contract == "schools") untyped + LESSON.associateWith { "com.zoonk.api.models.$it" } else untyped
+                        },
                     )
                     // The generator maps an inline schema only once it has a name.
                     inlineSchemaNameMappings.set(inlineVisuals)
@@ -164,6 +169,19 @@ class ApiClientConventionPlugin : Plugin<Project> {
 
     private companion object {
         const val PROJECTED_CONTRACT = "build/contract/openapi.json"
+
+        /** What the shared player takes and gives back. */
+        val LESSON =
+            listOf(
+                "AppliedFigure",
+                "LessonClockInput",
+                "LessonMap",
+                "LessonPlace",
+                "LessonStepAnswer",
+                "LessonStepCheckResult",
+                "LibraryLessonRunAnswer",
+                "PlayableLibraryStep",
+            )
 
         val inlineVisuals =
             mapOf(
