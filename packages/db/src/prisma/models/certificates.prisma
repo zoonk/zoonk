@@ -6,11 +6,21 @@ enum CertificateKind {
 /// Titles and numbers are snapshots, so a certificate reads the same after its course changes or
 /// goes away. `key` awards each once: "<courseId>:<level>" for a course level, the goal for a plan
 /// certified whole, "<language>:<level>" for a language level. Every learner earns the row; only
-/// `issuedAt` makes it a certificate they can show.
+/// `issuedAt` makes it a certificate they can show. A school's own people have theirs from the school:
+/// `key` is then the course, and it stays checkable after the school leaves.
 model Certificate {
   id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  userId         String          @map("user_id") @db.Uuid
-  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Null for one a school gave.
+  userId         String?         @map("user_id") @db.Uuid
+  user           User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The school or town that gave it, and who has it there. Plain ids.
+  issuerId       String?         @map("issuer_id") @db.Uuid
+  holderId       String?         @map("holder_id") @db.Uuid
+  /// The school's name that day.
+  issuerName     String?         @map("issuer_name")
+  /// The most anyone with the code may read of who a school gave it to: initials alone for a child. The whole
+  /// name is only in the school's records.
+  publicName     String?         @map("public_name")
   kind           CertificateKind
   key            String
   /// The public verification id, short enough to type from paper.
@@ -37,6 +47,8 @@ model Certificate {
   createdAt      DateTime        @default(now()) @map("created_at")
 
   @@unique([userId, kind, key], name: "userCertificate")
+  @@unique([holderId, kind, key], name: "holderCertificate")
+  @@index([issuerId])
   @@index([goalId])
   @@index([courseId])
   @@map("certificates")

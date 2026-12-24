@@ -43,6 +43,8 @@ model Course {
   isPinned              Boolean              @default(false) @map("is_pinned")
   format                CourseFormat         @default(core)
   isPublished           Boolean              @default(false) @map("is_published")
+  /// Our team offers it to a school's teachers, who get a certificate from the school at its end.
+  isTraining            Boolean              @default(false) @map("is_training")
   /// Its company took it out. It leaves every list at once, and the plans people started keep it.
   archivedAt            DateTime?            @map("archived_at")
   language              String               @db.VarChar(10)

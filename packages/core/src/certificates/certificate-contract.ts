@@ -115,7 +115,13 @@ const certificateFactsShape = {
 };
 
 /** What a certificate certifies, as anyone may see it: nothing else about the learner leaves. */
-export type CertificateFacts = z.infer<z.ZodObject<typeof certificateFactsShape>>;
+export type CertificateFacts = z.infer<z.ZodObject<typeof certificateFactsShape>> & {
+  /**
+   * Only on one a school gave, which is in no learner's own list. Its `minutes` are then the time really
+   * spent, by our clock. The name is null while our team hasn't confirmed the school.
+   */
+  school?: { name: string | null };
+};
 
 export const ownedCertificateShape = {
   ...certificateFactsShape,

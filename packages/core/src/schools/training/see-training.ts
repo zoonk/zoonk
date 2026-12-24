@@ -1,0 +1,211 @@
+import "server-only";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
+import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
+import { getFullName } from "../day/shown-name";
+import { listPersonIds } from "../people/person-ids";
+import { loadToPlay } from "../work/load-to-play";
+import { type GivenLessonRun, showLessonTry, toLessonRun } from "../work/start-lesson";
+import { getTrainingSeed, readOpenTraining } from "./training-try";
+
+const DAYS_COUNTED = 365;
+const SECONDS_PER_MINUTE = 60;
+
+const certificateSchema = z.object({
+  code: z.string(),
+  completedOn: z.date(),
+  courseId: uuidSchema(),
+  minutes: z.int(),
+  title: z.string(),
+});
+
+const minutesSchema = z.object({ minutes: z.int() });
+
+type CertificateRow = {
+  code: string;
+  completedOn: Date;
+  details: unknown;
+  key: string;
+  title: string | null;
+};
+
+function toCertificate({ code, completedOn, details, key, title }: CertificateRow) {
+  const { minutes } = minutesSchema.parse(details);
+  return { code, completedOn, courseId: key, minutes, title: title ?? "" };
+}
+
+/** What someone did of their own training: which lessons, for how long, and what they finished. */
+export const seeTraining = defineSchoolRead({
+  area: "teaching",
+  input: z.strictObject({ schoolId: uuidSchema() }),
+  name: "seeTraining",
+  output: z.object({
+    certificates: z.array(certificateSchema),
+    lessons: z.array(
+      z.object({
+        courseId: uuidSchema(),
+        isDone: z.boolean(),
+        lessonId: uuidSchema(),
+        /** The version that's open. Null when none is. */
+        openVersion: z.int().nullable(),
+        seconds: z.int(),
+      }),
+    ),
+  }),
+  run: async ({ actor, db }) => {
+    const ids = await listPersonIds(db, actor.personId);
+
+    const lessons = await db.trainingLesson.findMany({
+      orderBy: { updatedAt: "desc" },
+      where: { personId: { in: ids } },
+    });
+
+    const certificates = await db.certificate.findMany({
+      orderBy: { completedOn: "desc" },
+      where: { holderId: { in: ids } },
+    });
+
+    return {
+      certificates: certificates.map((row) => toCertificate(row)),
+      lessons: lessons.map(({ courseId, finishedAt, lessonId, place, seconds, version }) => ({
+        courseId,
+        isDone: finishedAt !== null,
+        lessonId,
+        openVersion: place === null ? null : version,
+        seconds,
+      })),
+    };
+  },
+  target: ({ schoolId }) => ({ ownAt: schoolId }),
+});
+
+/** A lesson as its teacher left it. It starts nothing. */
+export const seeTrainingLesson = defineSchoolRead({
+  area: "teaching",
+  input: z.strictObject({
+    lessonId: uuidSchema(),
+    schoolId: uuidSchema(),
+    version: z.int().positive(),
+  }),
+  load: loadToPlay,
+  name: "seeTrainingLesson",
+  output: z.object({
+    learnerId: uuidSchema(),
+    played: z
+      .object({
+        lesson: z.custom<PlayableLibraryLesson>(),
+        /** Null before they start. */
+        run: z.custom<GivenLessonRun>().nullable(),
+      })
+      .nullable(),
+  }),
+  run: async ({ actor: { personId }, db, loaded }, { lessonId, version }) => {
+    if (!loaded) {
+      return { learnerId: personId, played: null };
+    }
+
+    const row = await db.trainingLesson.findUnique({
+      where: { personLesson: { lessonId, personId } },
+    });
+
+    const { lesson, screens } = loaded;
+    const open = row?.version === version && row.place !== null ? row : null;
+
+    return {
+      learnerId: personId,
+      played: {
+        lesson: showLessonTry({ lesson, seed: open ? getTrainingSeed(open) : lessonId }),
+        run:
+          open &&
+          (await toLessonRun({
+            ...readOpenTraining(open),
+            lesson,
+            readsNext: "nobody",
+            replay: open.finishedAt !== null,
+            runId: open.id,
+            screens,
+            startedAt: open.startedAt,
+          })),
+      },
+    };
+  },
+  target: ({ schoolId }) => ({ ownAt: schoolId }),
+});
+
+/**
+ * How long a school's teachers learned in the last year, or a town's by school. Of one teacher it says only
+ * what they finished: never how far they are, how long a lesson took them or what they answered.
+ */
+export const listTrainingHours = defineSchoolList({
+  area: "results",
+  from: () => "everySchool",
+  input: z.strictObject({ schoolId: uuidSchema() }),
+  name: "listTrainingHours",
+  output: z.object({
+    finished: z.array(
+      certificateSchema.omit({ courseId: true }).extend({ name: z.string(), personId: z.string() }),
+    ),
+    isTown: z.boolean(),
+    schools: z.array(z.object({ id: z.string(), minutes: z.int(), name: z.string() })),
+  }),
+  run: async ({ now, reach, schools }, { schoolId }) => {
+    const asked = schools.find(({ id }) => id === schoolId);
+    const isTown = asked?.kind === "network";
+
+    // Only the schools whose results are this person's to see have anybody here.
+    const reached = await reach.schoolPerson.findMany({
+      distinct: ["schoolId"],
+      select: { schoolId: true },
+      where: { OR: [{ school: { id: schoolId } }, { school: { parentId: schoolId } }] },
+    });
+
+    const ids = reached.map((person) => person.schoolId);
+    const own = schools.filter(({ id }) => ids.includes(id));
+    const since = new Date(now.getTime() - DAYS_COUNTED * MS_PER_DAY);
+
+    const lessons = await reach.trainingLesson.findMany({
+      select: { schoolId: true, seconds: true },
+      where: { finishedAt: { gte: since }, schoolId: { in: ids } },
+    });
+
+    const bySchool = Map.groupBy(lessons, (lesson) => lesson.schoolId);
+
+    const given = isTown
+      ? []
+      : await reach.certificate.findMany({
+          orderBy: { completedOn: "desc" },
+          where: { completedOn: { gte: since }, issuerId: schoolId },
+        });
+
+    const people = await reach.schoolPerson.findMany({
+      where: {
+        id: { in: given.flatMap(({ holderId }) => holderId ?? []) },
+        trainingLessons: { some: {} },
+      },
+    });
+
+    return {
+      finished: given.flatMap((row) => {
+        const person = people.find(({ id }) => id === row.holderId);
+
+        return person
+          ? [{ ...toCertificate(row), name: getFullName(person), personId: person.id }]
+          : [];
+      }),
+      isTown,
+      schools: own
+        .map(({ id, name }) => ({
+          id,
+          minutes: Math.round(
+            (bySchool.get(id) ?? []).reduce((sum, { seconds }) => sum + seconds, 0) /
+              SECONDS_PER_MINUTE,
+          ),
+          name,
+        }))
+        .filter(({ id, minutes }) => !isTown || id !== schoolId || minutes > 0)
+        .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
+    };
+  },
+});

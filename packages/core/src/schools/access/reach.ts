@@ -75,6 +75,7 @@ type Listed =
   | "assignment"
   | "attendanceMark"
   | "attendanceRoll"
+  | "certificate"
   | "classSession"
   | "classSubject"
   | "concern"
@@ -93,6 +94,7 @@ type Listed =
   | "schoolClass"
   | "schoolPerson"
   | "termResult"
+  | "trainingLesson"
   | "work"
   | "workAnswer";
 
@@ -201,6 +203,7 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
   ],
   // Holds the ids of everyone who was expected, so a family's list selects its own child's marks.
   attendanceRoll: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
+  certificate: ({ schoolIds }) => [{ issuerId: { in: schoolIds } }],
   classSession: (scope) => [
     ...bySubject(scope, (where) => ("classId" in where ? { classSubject: where } : where)),
     { classSubject: { classId: { in: ownClassIds(scope) } } },
@@ -250,6 +253,8 @@ const FILTERS: Record<Listed, (scope: Scope) => Where[]> = {
     ...bySubject(scope, same),
     { enrollment: { personId: { in: scope.personIds } } },
   ],
+  // What someone answered is in `place`, sealed: a list never selects it.
+  trainingLesson: ({ schoolIds }) => [{ schoolId: { in: schoolIds } }],
   work: (scope) => [
     ...bySubject(scope, (where) => ({ assignment: where })),
     { personId: { in: scope.personIds } },

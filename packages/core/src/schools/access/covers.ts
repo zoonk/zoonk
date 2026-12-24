@@ -115,6 +115,10 @@ export function reaches({
       : isAbout(own);
   }
 
+  if (target.isOwn) {
+    return target.schoolId === grant.schoolId;
+  }
+
   if (target.ownerId !== null) {
     return target.ownerId === grant.personId;
   }
