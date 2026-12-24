@@ -12,7 +12,7 @@ const STUDENTS = [
 ] as const;
 
 describe("how a class stands", () => {
-  it("counts who gets a skill right by now, and names who needs less in the way", async () => {
+  it("counts who gets a skill right by now, and leaves out who answered only once", async () => {
     const school = await makeOneSchool({
       classes: [{ grade: "6", name: "6A", students: [...STUDENTS], subjects: ["math"] }],
     });
@@ -69,11 +69,8 @@ describe("how a class stands", () => {
       askSchoolNow(seeStanding, { classSubjectId, skillIds: [skillId, randomUUID()] }),
     ).resolves.toMatchObject({
       data: {
-        behind: [
-          { personId: school.personId(STUDENTS[1]) },
-          { personId: school.personId(STUDENTS[3]) },
-        ],
-        skills: [{ id: skillId, knows: 2, tried: 4 }],
+        behind: [{ personId: school.personId(STUDENTS[1]) }],
+        skills: [{ id: skillId, knows: 2, tried: 3 }],
       },
       status: "ready",
     });
