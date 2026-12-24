@@ -107,7 +107,7 @@ describe("what a company pays", () => {
     });
 
     const seen = await run({ as: "victor", capability: seeBill, world });
-    const month = seen.status === "ready" ? seen.data.month : null;
+    const { month } = seeBill.output.parse(seen.status === "ready" ? seen.data : null);
 
     expect(month?.ai.cents).toBe(500);
     expect(month?.totalCents).toBe((month?.people.cents ?? 0) + 200);
