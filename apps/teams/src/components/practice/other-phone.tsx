@@ -1,9 +1,9 @@
 "use client";
 
 import { useShare } from "@/components/people/use-share";
-import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
-import { Button } from "@zoonk/ui/components/button";
-import { SendIcon } from "@zoonk/ui/components/send-icon";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { PracticeButtons } from "./practice-buttons";
 
@@ -36,16 +36,17 @@ export function OtherPhone({
       exitHref={exitHref}
       footer={
         <PracticeButtons>
-          <Button
-            className="max-lg:flex-1"
-            icon={<SendIcon />}
-            onClick={send}
-            size="xl"
-            variant="outline"
+          <LearnLink
+            className={buttonVariants({
+              className: "max-lg:flex-1",
+              size: "xl",
+              variant: "outline",
+            })}
+            href={startHref}
           >
-            {t("Send the link")}
-          </Button>
-          <TaskMainLink href={startHref}>{t("Start")}</TaskMainLink>
+            {t("Start")}
+          </LearnLink>
+          <TaskMainButton onClick={send}>{t("Send the link")}</TaskMainButton>
         </PracticeButtons>
       }
       headerTitle={title}

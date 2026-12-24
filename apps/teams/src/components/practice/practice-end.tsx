@@ -72,12 +72,14 @@ export function PracticeEndScreen({
       }
 
       if (tryOf) {
-        return trySituationAction({
+        const tried = await trySituationAction({
           channel: channel === "phone" ? "phone" : "chat",
           company,
           isHard: hard,
           situationId: tryOf,
         });
+
+        return tried.status === "ready" ? tried.data : ({ isFailed: true } as const);
       }
 
       return first === undefined

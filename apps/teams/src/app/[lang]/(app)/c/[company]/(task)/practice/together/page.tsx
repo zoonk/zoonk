@@ -1,9 +1,8 @@
-import { EnterCode } from "@/components/practice/enter-code";
+import { PickOrJoin } from "@/components/practice/pick-or-join";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPractices } from "@/lib/my-practice";
 import {
-  ListGroup,
   ListRowContent,
   ListRowIcon,
   ListRowLink,
@@ -42,11 +41,10 @@ async function Together({ params }: Props) {
       exitHref={getCompanyPath(company, "/practice")}
       headerTitle={t("Practice with a colleague")}
     >
-      <h1 className="text-title text-balance">
-        {conversations.length > 0 ? t("Which one?") : t("Nothing to practice yet")}
-      </h1>
-      <ListGroup>
-        <EnterCode company={company} />
+      <PickOrJoin
+        company={company}
+        title={conversations.length > 0 ? t("Which one?") : t("Nothing to practice yet")}
+      >
         {conversations.map(({ href, id, title }) => (
           <ListRowLink href={getCompanyPath(company, href)} key={id}>
             <ListRowIcon>
@@ -57,7 +55,7 @@ async function Together({ params }: Props) {
             </ListRowContent>
           </ListRowLink>
         ))}
-      </ListGroup>
+      </PickOrJoin>
     </TaskFrame>
   );
 }
