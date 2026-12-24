@@ -60,7 +60,7 @@ private fun refusal(
 }
 
 /** The packages that draw a lesson: a copy in an app would have to be fixed twice. */
-private val LESSON_PACKAGES = listOf("feature/activities", "feature/player/steps", "feature/player/language")
+private val LESSON_PACKAGES = listOf("feature/activities", "feature/player/engine", "feature/player/steps", "feature/player/language")
 
 private fun Project.refuseLessonCode() {
     if (path in SHARED || path.startsWith(":core:")) return

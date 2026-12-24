@@ -26,6 +26,7 @@ import com.zoonk.android.feature.player.engine.recap
 import com.zoonk.android.feature.player.engine.recapMark
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.WorkedExampleStepContent
 import com.zoonk.android.feature.player.steps.GrammarTipSteps
 import com.zoonk.android.feature.player.steps.LessonStepVisual
@@ -164,4 +165,11 @@ private fun WorkedExampleRecap(
     }
 
     LessonStepVisual(worked.visual)
+}
+
+/** Main's miss: a checked answer shown wrong, never a hook's guess. */
+fun LessonPlayerState.showsMiss(screen: LessonScreen): Boolean {
+    val step = screen.step ?: return false
+    val result = results[step.id]
+    return phase == LessonPhase.Feedback && result != null && result.checked && !result.isCorrect && step.content.kind != StepKind.Hook
 }

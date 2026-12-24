@@ -57,7 +57,7 @@ internal fun PlayPractice(
     screen: LessonScreen,
     step: LessonStep,
     set: PlaySet,
-    viewModel: LessonPlayerViewModel,
+    viewModel: LessonRunViewModel,
     onClose: () -> Unit,
     ask: @Composable () -> Unit,
     actions: @Composable RowScope.(items: StepMenuItem?) -> Unit,

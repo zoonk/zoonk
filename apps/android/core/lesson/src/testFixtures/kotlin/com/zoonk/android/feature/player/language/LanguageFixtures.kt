@@ -8,25 +8,25 @@ import com.zoonk.api.ApiJson
 
 // Language screens as the API sends them, for tests and review screenshots.
 
-internal const val WORD = """{"audioUrl":null,"distractors":[],"id":"w-1","pronunciation":"/ˈɡato/","romanization":null,
+const val WORD = """{"audioUrl":null,"distractors":[],"id":"w-1","pronunciation":"/ˈɡato/","romanization":null,
     "translation":"cat","word":"gato"}"""
 
-internal fun sentence(audioUrl: String?) =
+fun sentence(audioUrl: String?) =
     """{"audioUrl":${audioUrl?.let { "\"$it\"" } ?: "null"},"distractors":[],"explanation":null,"id":"s-1",
        "ordersPending":false,"otherSentenceOrders":[],"otherTranslationOrders":[],"readsItself":false,"romanization":null,"sentence":"Yo veo un gato.","translation":"I see a cat.","translationDistractors":[]}"""
 
-internal fun bank(
+fun bank(
     vararg words: String,
     tileWords: Map<String, String> = emptyMap(),
     audioUrl: String? = null,
 ) = ApiJson.encodeToString(words.map { WordBankOption(audioUrl, null, null, it, tileWords[it]) })
 
-internal fun promptWords(vararg words: Pair<String, String?>) =
+fun promptWords(vararg words: Pair<String, String?>) =
     words.joinToString(",", "[", "]") { (word, translation) ->
         """{"translation":${translation?.let { "\"$it\"" } ?: "null"},"word":"$word"}"""
     }
 
-internal fun step(
+fun step(
     id: String,
     kind: StepKind,
     apiKind: String,
@@ -63,7 +63,7 @@ internal fun step(
     ),
 )
 
-internal fun reading(
+fun reading(
     id: String,
     tileWords: Map<String, String> = emptyMap(),
     audioUrl: String? = null,
@@ -77,7 +77,7 @@ internal fun reading(
     promptWords = promptWords("I" to "Yo", "see" to "veo", "a" to "un", "cat." to "gato"),
 )
 
-internal fun listening(
+fun listening(
     id: String,
     audioUrl: String?,
     tileWords: Map<String, String> = emptyMap(),
@@ -90,7 +90,7 @@ internal fun listening(
 )
 
 /** A sentence to hear that is its own answer, as in a lesson in the learner's own language. */
-internal fun dictation(id: String) =
+fun dictation(id: String) =
     step(
         id,
         StepKind.Listening,
@@ -102,7 +102,7 @@ internal fun dictation(id: String) =
         wordBank = bank("cat.", "I", "see", "a"),
     )
 
-internal fun fillBlank(id: String) =
+fun fillBlank(id: String) =
     step(
         id,
         StepKind.FillBlank,
@@ -112,7 +112,7 @@ internal fun fillBlank(id: String) =
         fillBlank = bank("rent", "pay"),
     )
 
-internal fun matchColumns(id: String) =
+fun matchColumns(id: String) =
     step(
         id,
         StepKind.MatchColumns,
@@ -121,7 +121,7 @@ internal fun matchColumns(id: String) =
         rightItems = """["cat","hello"]""",
     )
 
-internal fun vocabulary(
+fun vocabulary(
     id: String,
     audioUrl: String? = null,
 ) = step(
@@ -132,7 +132,7 @@ internal fun vocabulary(
     hints = """{"note":"You say it to a cat.","pronunciationTip":null}""",
 )
 
-internal fun translation(
+fun translation(
     id: String,
     audioUrl: String? = null,
 ) = step(
@@ -145,7 +145,7 @@ internal fun translation(
             "romanization":null,"word":"gato"}]""".withAudio(audioUrl),
 )
 
-internal fun multipleChoice(id: String) =
+fun multipleChoice(id: String) =
     step(
         id,
         StepKind.MultipleChoice,
@@ -156,7 +156,7 @@ internal fun multipleChoice(id: String) =
                "question":"El gato está en la cama. Where is the cat?"}""",
     )
 
-internal fun alphabet(
+fun alphabet(
     id: String,
     audioUrl: String? = null,
 ) = step(

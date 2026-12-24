@@ -26,7 +26,7 @@ import kotlin.time.TimeSource
 
 /** A lesson's latest place per run, kept across navigation until the server takes it or retires the run. */
 class LessonPlaceSaves(
-    private val api: LessonPlayerApi,
+    private val place: suspend (AuthenticatedSession, lessonId: String, LessonPlaceInput) -> Unit,
     private val cache: AppCache,
     /** A place kept without a signal reached the server, so a copy of its lesson read before that is behind. */
     private val onLate: (lessonId: String) -> Unit = {},
@@ -136,7 +136,7 @@ class LessonPlaceSaves(
         later?.cancel()
         later = null
         sentAt = TimeSource.Monotonic.markNow()
-        val sent = cache.mutate(invalidating = setOf(DataDomain.UserProgress), shows = null) { api.place(session, lessonId, input) }
+        val sent = cache.mutate(invalidating = setOf(DataDomain.UserProgress), shows = null) { place(session, lessonId, input) }
         if (sent !is MutationResult.Done && !(sent is MutationResult.Failed && sent.status in setOf(400, 404))) return false
         lock.withLock {
             val pending = drafts.places(session)

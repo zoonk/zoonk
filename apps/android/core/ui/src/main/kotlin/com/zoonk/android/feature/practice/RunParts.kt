@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,8 +32,6 @@ import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
@@ -42,12 +39,9 @@ import com.zoonk.android.ui.components.SavingProgressTitle
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.focusOnShow
-import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.spaceAfterSentence
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
@@ -250,53 +244,6 @@ fun ListeningSet(set: ItemSet) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-        }
-    }
-}
-
-/** [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. */
-@Composable
-fun SaveErrorText(
-    failures: Int,
-    onRetry: (() -> Unit)? = null,
-    onReport: () -> Unit,
-    firstFailureMessage: String = stringResource(R.string.player_not_saved),
-    onReconnect: (() -> Unit)? = onRetry,
-    retryLabel: String = stringResource(R.string.practice_try_again),
-    liveRegion: LiveRegionMode = LiveRegionMode.Polite,
-    textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
-) {
-    val offline = rememberOffline(onReconnect)
-    Column {
-        val message =
-            when {
-                offline -> stringResource(R.string.generation_connection_lost)
-                failures > 1 -> stringResource(R.string.practice_save_error_repeat)
-                else -> firstFailureMessage
-            }
-        Text(
-            text =
-                buildAnnotatedString {
-                    append(message)
-                    if (onRetry != null) {
-                        append(spaceAfterSentence(message))
-                        append(statusLink(retryLabel, onRetry))
-                    }
-                },
-            modifier =
-                (if (onRetry != null) Modifier.focusOnShow(failures) else Modifier)
-                    .semantics { this.liveRegion = liveRegion },
-            color = MaterialTheme.colorScheme.error,
-            style = textStyle,
-        )
-        if (!offline && failures > 1) {
-            TextButton(
-                onClick = onReport,
-                edge = ButtonEdge.Start,
-                leadingIcon = { ButtonIcon(R.drawable.ic_flag) },
-            ) {
-                Text(stringResource(R.string.feedback_report_problem))
-            }
         }
     }
 }

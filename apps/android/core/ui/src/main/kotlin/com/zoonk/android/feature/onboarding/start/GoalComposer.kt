@@ -3,7 +3,6 @@ package com.zoonk.android.feature.onboarding.start
 import android.content.ContentResolver
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,7 +62,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.zoonk.android.R
@@ -72,12 +70,14 @@ import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
-import com.zoonk.android.feature.certificates.CertificateFiles
+import com.zoonk.android.feature.onboarding.ANDROID_CSV_TYPE
 import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.UPLOAD_CONTENT_TYPES
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.cameraFile
+import com.zoonk.android.feature.onboarding.picked
 import com.zoonk.android.feature.onboarding.uploadLimit
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.feature.subscription.shownAllowance
@@ -105,10 +105,6 @@ import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
-import java.io.File
-import java.time.LocalDateTime
-import java.time.temporal.ChronoUnit
-import java.util.UUID
 
 /**
  * The goal box's paperclip: a menu of the three ways to add material (a photo taken now, one from the library, a file).
@@ -206,20 +202,6 @@ private fun AttachItem(
     onClick = onClick,
     leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
 )
-
-/** A photo's own file in the cache, named as a camera names one, which the app's file provider lends the camera. */
-fun cameraFile(context: android.content.Context): Uri {
-    // A file name, never shown as a date: the ISO time's digits, as "20261209_193015".
-    val digits =
-        LocalDateTime
-            .now()
-            .truncatedTo(ChronoUnit.SECONDS)
-            .toString()
-            .filter(Char::isDigit)
-    val taken = "${digits.take(8)}_${digits.drop(8).padEnd(6, '0')}"
-    val file = File(context.cacheDir, "camera/${UUID.randomUUID()}/IMG_$taken.jpg").apply { parentFile?.mkdirs() }
-    return FileProvider.getUriForFile(context, context.packageName + CertificateFiles.AUTHORITY_SUFFIX, file)
-}
 
 /** A chip as the box shows it now: its material and how its reading went. */
 data class ShownChip(
@@ -665,25 +647,6 @@ fun SignUpPrompt(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )
-}
-
-/** What many Android versions call a CSV file, which the API knows as `text/csv`. */
-private const val ANDROID_CSV_TYPE = "text/comma-separated-values"
-
-fun ContentResolver.picked(uri: Uri): PickedFile {
-    var name = uri.lastPathSegment ?: "file"
-    var size: Long? = null
-    query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst()) {
-            cursor.getString(0)?.let { name = it }
-            if (!cursor.isNull(1)) size = cursor.getLong(1)
-        }
-    }
-    val mimeType = getType(uri).let { if (it == ANDROID_CSV_TYPE) "text/csv" else it }
-    return PickedFile(name = name, mimeType = mimeType, size = size, open = {
-        openInputStream(uri)
-            ?: throw java.io.IOException("Unreadable $uri")
-    })
 }
 
 private val PickedFile.isImage get() = mimeType?.startsWith("image/") == true

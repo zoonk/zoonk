@@ -21,8 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.PickedFile
-import com.zoonk.android.feature.onboarding.start.cameraFile
-import com.zoonk.android.feature.onboarding.start.picked
+import com.zoonk.android.feature.onboarding.cameraFile
+import com.zoonk.android.feature.onboarding.picked
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import com.zoonk.api.models.SketchPhotoAnswer
