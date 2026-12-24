@@ -139,9 +139,8 @@ async function writeMain(run: Run, work: AcademyWork): Promise<void> {
     await settleWork({ run, work, write: writeCourses });
   } finally {
     await sendReadyMailStep(run.organizationId);
+    await start(firstLessonWorkflow, [run.organizationId]);
   }
-
-  await start(firstLessonWorkflow, [run.organizationId]);
 }
 
 /**
