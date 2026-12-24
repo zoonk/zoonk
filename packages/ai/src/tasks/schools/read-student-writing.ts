@@ -12,16 +12,11 @@ import regionalForms from "../_utils/regional-forms.prompt.md";
 import template from "./read-student-writing.prompt.md";
 
 /**
- * Starts from what reads exam essays (`grade-essay`), where these three answered best and all have a
- * provider that keeps nothing. No comparison has run on students' own texts yet.
+ * What reads exam essays (`grade-essay`), with no model behind it: nobody waits in front of a first read, so
+ * one that fails is tried again later, and a text about a student goes to one place that keeps nothing.
  */
 const defaultModel = "meta/muse-ember";
 const defaultReasoning: Reasoning = "high";
-
-const fallbackModels = [
-  { model: "google/gemini-3.8-flash", reasoning: "low" },
-  "anthropic/claude-haiku-5.5",
-] as const;
 
 const OLDEST_CHILD = 10;
 const TOP_LEVEL = 4;
@@ -55,7 +50,6 @@ export type StudentWritingParams = {
   /** What was asked. */
   task: string;
   text: string;
-  useFallback?: boolean;
 };
 
 /** A first read of a student's text for their teacher. No name goes in: the caller never passes one. */
@@ -69,7 +63,6 @@ export async function readStudentWriting({
   rubric,
   task,
   text,
-  useFallback = true,
 }: StudentWritingParams) {
   const variants = { again: before !== null, children: age <= OLDEST_CHILD };
 
@@ -94,11 +87,11 @@ export async function readStudentWriting({
           output: Output.object({ schema }),
           prompt: userPrompt,
           providerOptions: buildProviderOptions({
-            fallbackModels,
+            fallbackModels: [],
             model,
             reasoning,
             serviceTier: taskServiceTier("read-student-writing"),
-            useFallback,
+            useFallback: false,
           }),
           reasoning,
         }),

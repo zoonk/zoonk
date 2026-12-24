@@ -28,6 +28,7 @@ Report every point of `RUBRIC` once, in order, with its `id`.
   - 1: not there yet.
 
   Start at 4 and go down only for something you can point at. Judge each point by itself: weak spelling never lowers the ideas, and good ideas never raise the spelling. Between two levels, give the higher one.
+
 - `quote` is the passage that settles it, copied exactly as the student wrote it, mistakes included: one sentence or less, and long enough to appear only once. Pick a different passage for each point. Null only when the point is about something that isn't there at all.
 - `reason` says what the passage does or lacks, in {{LANGUAGE}}, in at most 12 words. The student will read it under the point's name, so write it as a plain fact about the text: "Gives numbers for both plants", "Says it hurt, but not why". Name the very thing in their text. Never write "good", "weak", "needs", "lacks" or "you should", never repeat the description, and never explain a rule. For spelling and punctuation, name one word or one spot to look at again.
 

@@ -8,9 +8,11 @@ import { failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./read-handwriting.prompt.md";
 
-/** Both read pictures and have a provider that keeps nothing. No comparison has run on children's pages yet. */
+/**
+ * It reads pictures and has a provider that keeps nothing. No model is behind it: when it fails, the photo is
+ * handed in as it is. No comparison has run on children's pages yet.
+ */
 const defaultModel = "google/gemini-3.8-flash";
-const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 
 const schema = z.object({ text: z.string() });
 
@@ -22,7 +24,6 @@ export type HandwritingParams = {
   language: string;
   model?: string;
   reasoning?: Reasoning;
-  useFallback?: boolean;
 };
 
 /** The words of a handwritten page, for the student who wrote it to correct. */
@@ -32,7 +33,6 @@ export async function readHandwriting({
   language,
   model = defaultModel,
   reasoning = "low",
-  useFallback = true,
 }: HandwritingParams) {
   const userPrompt = `The page is in ${getPromptLanguageName({ language })}.`;
 
@@ -54,10 +54,10 @@ export async function readHandwriting({
           model,
           output: Output.object({ schema }),
           providerOptions: buildProviderOptions({
-            fallbackModels,
+            fallbackModels: [],
             model,
             serviceTier: taskServiceTier("read-handwriting"),
-            useFallback,
+            useFallback: false,
           }),
           reasoning,
         }),
