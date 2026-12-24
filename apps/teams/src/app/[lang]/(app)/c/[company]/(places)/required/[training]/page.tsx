@@ -1,4 +1,5 @@
 import { RequirementView } from "@/components/required/requirement";
+import { RequirementMenu } from "@/components/required/requirement-menu";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getRequiredPath } from "@/lib/required-paths";
@@ -43,18 +44,22 @@ async function Requirement({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       actions={
-        runs &&
-        required.isGiven && (
-          <LearnLink
-            className={buttonVariants({ size: "bar", variant: "outline" })}
-            href={getRequiredPath(address, `/inspector?training=${training}`)}
-          >
-            <DownloadIcon aria-hidden="true" data-icon="inline-start" />
-            {t({
-              description: "[button] Opens the proof that people took this training.",
-              message: "Proof",
-            })}
-          </LearnLink>
+        runs && (
+          <>
+            {required.isGiven && (
+              <LearnLink
+                className={buttonVariants({ size: "bar", variant: "outline" })}
+                href={getRequiredPath(address, `/inspector?training=${training}`)}
+              >
+                <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+                {t({
+                  description: "[button] Opens the proof that people took this training.",
+                  message: "Proof",
+                })}
+              </LearnLink>
+            )}
+            <RequirementMenu company={address} course={required} />
+          </>
         )
       }
       back={
