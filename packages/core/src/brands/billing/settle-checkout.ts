@@ -3,11 +3,9 @@ import { stripeClient } from "@zoonk/auth/stripe/client";
 import { countRows, prisma } from "@zoonk/db";
 import { reconcileCompanyBill } from "./handle-company-event";
 
-/**
- * Stripe's page sends whoever paid back before its event reaches us, and the event can come late or
- * never. So whether the company's last checkout was paid is read from Stripe itself.
- */
-export async function hasUnsavedCheckout(organizationId: string): Promise<boolean> {
+type Checkout = Awaited<ReturnType<typeof stripeClient.checkout.sessions.list>>["data"][number];
+
+export async function readLastCheckout(organizationId: string): Promise<Checkout | null> {
   const { stripeCustomerId: customer } = await prisma.orm.public.Organization.where({
     id: organizationId,
   })
@@ -15,11 +13,16 @@ export async function hasUnsavedCheckout(organizationId: string): Promise<boolea
     .firstOrThrow();
 
   if (!customer) {
-    return false;
+    return null;
   }
 
   const { data } = await stripeClient.checkout.sessions.list({ customer, limit: 1 });
-  const paid = data[0]?.status === "complete" ? data[0].subscription : null;
+  return data[0] ?? null;
+}
+
+/** Paid, and the plan it bought isn't saved here yet. */
+async function isUnsaved(checkout: Checkout | null): Promise<boolean> {
+  const paid = checkout?.status === "complete" ? checkout.subscription : null;
   const stripeSubscriptionId = typeof paid === "string" ? paid : paid?.id;
 
   return (
@@ -30,9 +33,20 @@ export async function hasUnsavedCheckout(organizationId: string): Promise<boolea
   );
 }
 
+/**
+ * Stripe's page sends whoever paid back before its event reaches us, and the event can come late or
+ * never. So whether the company's last checkout was paid is read from Stripe itself.
+ */
+export async function hasUnsavedCheckout(organizationId: string): Promise<boolean> {
+  return isUnsaved(await readLastCheckout(organizationId));
+}
+
 /** Brings the plan up to date after a checkout nobody told us about; false when there was none. */
-export async function settleUnsavedCheckout(organizationId: string): Promise<boolean> {
-  if (!(await hasUnsavedCheckout(organizationId))) {
+export async function settleUnsavedCheckout(
+  organizationId: string,
+  checkout: Checkout | null,
+): Promise<boolean> {
+  if (!(await isUnsaved(checkout))) {
     return false;
   }
 

@@ -1510,6 +1510,21 @@ msgctxt "shell.vzYPVX"
 msgid "Keyboard shortcuts"
 msgstr "Raccourcis clavier"
 
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr "Cette adresse ne peut pas être utilisée. Essaie-en une autre."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.-Kxezf"
+msgid "Someone else goes by this name. Try another."
+msgstr "Une autre entreprise utilise déjà ce nom. Essaie-en un autre."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.0892Hs"
+msgid "This page has too many addresses. Write to hello@zoonk.com for another."
+msgstr "Cette page a déjà trop d’adresses. Écris à hello@zoonk.com pour en obtenir une autre."
+
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.1bAcQc"
@@ -1578,6 +1593,11 @@ msgid "Your company needs a subscription to publish changes."
 msgstr "Ton entreprise doit avoir un abonnement pour publier des modifications."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Trop de tentatives. Réessaie dans quelque temps."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.huTMd3"
 msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Tu as été déconnecté·e. Recharge cette page pour te connecter."
@@ -1613,16 +1633,6 @@ msgid "Go to the home page"
 msgstr "Aller à l’accueil"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5HkIPP"
-msgid "Admins edit content, approve changes and download the list of people."
-msgstr "Les administrateurs peuvent modifier le contenu, approuver les changements et télécharger la liste des personnes."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "OqDP9t"
-msgid "Members edit content and suggest changes."
-msgstr "Les membres peuvent modifier le contenu et proposer des changements."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Les propriétaires peuvent tout faire, y compris gérer l’équipe, la facturation et le domaine."
@@ -1653,55 +1663,16 @@ msgctxt "Rj3inU"
 msgid "Add {language} to your page?"
 msgstr "Ajouter {language} à ta page ?"
 
+#. Under “Change your page’s address?”. {address} is the one it has now, such as acme.zoonk.app.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "t9avXI"
-msgid "You keep it until {date}. After that, new lessons use each learner’s own Zoonk plan."
-msgstr "Tu le gardes jusqu’au {date}. Ensuite, les nouvelles leçons utilisent la formule Zoonk de chaque personne."
+msgctxt "IV-ZIR"
+msgid "Links to {address} keep working."
+msgstr "Les liens vers {address} continueront de fonctionner."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "KiHDv6"
-msgid "Keep subscription"
-msgstr "Garder l’abonnement"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gVhMNv"
-msgid "Cancel your subscription?"
-msgstr "Résilier ton abonnement ?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "HKRG5d"
-msgid "Make {name} an admin?"
-msgstr "Faire de {name} un administrateur ?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "ro6BIr"
-msgid "Make {name} a member?"
-msgstr "Faire de {name} un membre ?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "_TFp_e"
-msgid "Make {name} an owner?"
-msgstr "Faire de {name} un propriétaire ?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "TSqaQ9"
-msgid "Next, you’ll add a record where you manage this domain."
-msgstr "Ensuite, tu ajouteras un enregistrement là où tu gères ce domaine."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "9dsDn5"
-msgid "Use this domain for your page?"
-msgstr "Utiliser ce domaine pour ta page ?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "Les liens vers ce domaine ne fonctionneront plus. Ton adresse zoonk.app restera disponible."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "Ne plus utiliser ce domaine ?"
+msgctxt "YwhH8S"
+msgid "Change your page’s address?"
+msgstr "Changer l’adresse de ta page ?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "x_aeEl"
@@ -1719,41 +1690,20 @@ msgid "Download names and emails?"
 msgstr "Télécharger les noms et les adresses e-mail ?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "O371c_"
-msgid "Invite an admin?"
-msgstr "Inviter un administrateur ?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "p9vHmz"
-msgid "Invite a member?"
-msgstr "Inviter un membre ?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
 msgstr "Inviter un propriétaire ?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "fDk6x6"
-msgid "Open your card and invoices?"
-msgstr "Ouvrir ta carte et tes factures ?"
+msgctxt "_TFp_e"
+msgid "Make {name} an owner?"
+msgstr "Faire de {name} un propriétaire ?"
 
 #. A company's owner agrees to pay for the lessons people take to get ready for its jobs.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "D6GNlN"
 msgid "Pay for applicants’ lessons?"
 msgstr "Payer les leçons des candidats ?"
-
-#. Under “Remove Ana from the team?”. One person, whose gender we don't know.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8qaepB"
-msgid "They lose access to your dashboard right away."
-msgstr "Cette personne perdra immédiatement l’accès à ton tableau de bord."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "dmrInH"
-msgid "Remove {name} from the team?"
-msgstr "Retirer {name} de l’équipe ?"
 
 #. The monthly limit a company has today, under the new one it's asked to approve.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1771,42 +1721,22 @@ msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
 msgstr "Limiter ta facture à {price} par mois ?"
 
-#. Under “Let your AI tools see team-only courses and docs?”.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "avqzSA"
-msgid "Everything in those courses and docs can then reach the companies that make the tools."
-msgstr "Tout ce qui se trouve dans ces cours et documents peut alors parvenir aux entreprises qui créent les outils."
+msgctxt "Qs8L-I"
+msgid "This address can’t be used"
+msgstr "Cette adresse ne peut pas être utilisée"
 
+#. When the address someone picked for their company's page belongs to another company, or is a name people know it by.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "gYn2xN"
-msgid "Let your AI tools see team-only courses and docs?"
-msgstr "Autoriser tes outils d’IA à consulter les cours et documents réservés à l’équipe ?"
+msgctxt "Hx5rr1"
+msgid "Someone else goes by this name"
+msgstr "Quelqu’un d’autre utilise déjà ce nom"
 
+#. A company's page keeps its old web addresses, and this one has as many as a page can.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "nLtY2J"
-msgid "It applies to every tool right away."
-msgstr "Le changement s’applique immédiatement à tous les outils."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "xTLGjp"
-msgid "Keep team-only courses and docs away from your AI tools?"
-msgstr "Empêcher tes outils d’IA d’accéder aux cours et documents réservés à l’équipe ?"
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "CLcjcZ"
-msgid "Keep your subscription?"
-msgstr "Garder ton abonnement ?"
-
-#. Under “Start your subscription?”, for a company's owner. <terms> is a link to what the company agrees to.
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "sREtPZ"
-msgid "You’ll pay on the next page. By subscribing, you agree to our <terms>terms for companies</terms>."
-msgstr "Tu paieras sur la page suivante. En t’abonnant, tu acceptes nos <terms>conditions pour les entreprises</terms>."
-
-#: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "l4MXc5"
-msgid "Start your subscription?"
-msgstr "Commencer ton abonnement ?"
+msgctxt "OMuKRD"
+msgid "This page has too many addresses"
+msgstr "Cette page a trop d’adresses"
 
 #. Why someone can't be invited. One person, whose gender we don't know.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1833,6 +1763,11 @@ msgstr "Ta page est déjà dans cette langue"
 msgctxt "1RPO-z"
 msgid "Make someone else an owner first"
 msgstr "Désigne d’abord une autre personne comme propriétaire"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr "Trop de tentatives. Réessaie dans quelque temps."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "5qNla7"
@@ -2180,7 +2115,6 @@ msgid "Log in first. You’ll come back here to approve it."
 msgstr "Connecte-toi d’abord. Tu reviendras ici pour l’approuver."
 
 #: src/app/[lang]/error.tsx
-#: src/components/errors/global-error-content.tsx
 msgctxt "shell.mShMz9"
 msgid "Go to the home page"
 msgstr "Aller à l’accueil"

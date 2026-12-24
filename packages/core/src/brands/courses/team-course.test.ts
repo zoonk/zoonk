@@ -5,7 +5,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
-import { approveOnZoonk, signInAs } from "../../_test-utils/brand-member";
+import { pressAsOwner, signInAs } from "../../_test-utils/brand-member";
 import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
 import { getGoalPath } from "../../plans/get-goal-plan";
@@ -258,7 +258,7 @@ describe(startTeamCourse, () => {
     expect(empty).toStrictEqual(Object.values(NO_TEAM_WORDS).flat().toSorted());
 
     await expect(
-      approveOnZoonk({
+      pressAsOwner({
         action: { input: { memberId: teammate.member.id }, kind: "removeMember" },
         organizationId,
         owner,

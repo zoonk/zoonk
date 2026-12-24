@@ -8,9 +8,7 @@ import skia
 
 from draw import (
     COLORS,
-    HEIGHT,
     SMOOTH,
-    WIDTH,
     color,
     cue,
     noise,
@@ -27,6 +25,7 @@ from draw import (
     text,
     text_width,
 )
+from layer import backdrop, frame_size
 from paper import Placed
 from sounds import beep, paper_slap, paper_slide, paper_tear, printer_feed, rubber_stamp, scissors
 
@@ -59,35 +58,46 @@ SOUNDS = {
 
 
 PUSH = 0.7
+# The caption's word being said, on a tall frame.
+SPOKEN = "sun"
 
 
 def finish(canvas):
     paper_grain(canvas, 0.45)
 
 
+@backdrop
 def background(canvas, name):
-    canvas.drawRect(skia.Rect.MakeXYWH(-80, -80, WIDTH + 160, HEIGHT + 160), paint(name))
-    for y in range(-20, HEIGHT + 60, 54):
-        for x in range(-20, WIDTH + 60, 54):
+    width, height = frame_size()
+    canvas.drawRect(skia.Rect.MakeXYWH(-80, -80, width + 160, height + 160), paint(name))
+    for y in range(-20, height + 60, 54):
+        for x in range(-20, width + 60, 54):
             canvas.drawCircle(x, y, 4, paint("ink", 0.07))
 
 
 def tear_off(canvas, t, name):
     """Opens a scene: a serrated edge runs up the screen, the way a receipt is torn off."""
     cue("tear", 0, "tear")
-    progress = share(t / 0.2)
-    if progress >= 1:
+    if t >= 0.2:
         background(canvas, name)
-        return
-    y = HEIGHT + 20 - (HEIGHT + 60) * round((1 - (1 - progress) ** 2) * 6) / 6
+    else:
+        _tearing(canvas, share(t / 0.2), name)
+
+
+@backdrop
+def _tearing(canvas, progress, name):
+    width, height = frame_size()
+    y = height + 20 - (height + 60) * round((1 - (1 - progress) ** 2) * 6) / 6
     canvas.save()
     canvas.translate(-60, y)
-    edge = _serrated(WIDTH + 120, HEIGHT + 200)
+    edge = _serrated(width + 120, height + 200)
     shadow(canvas, edge, 20)
     canvas.clipPath(edge, skia.ClipOp.kIntersect, True)
     canvas.translate(60, -y)
     background(canvas, name)
     canvas.restore()
+    edge.offset(-60, y)
+    return edge
 
 
 # Type

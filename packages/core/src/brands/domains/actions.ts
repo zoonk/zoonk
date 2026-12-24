@@ -10,7 +10,6 @@ import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { getBrandActor } from "../_utils/brand-actor";
 import { defineBrandAction } from "../approvals/define-brand-action";
 import { customHostname } from "../pages/address";
-import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { findBrandSubscription } from "../sites/subscription";
 import { withTeamLocked } from "../team/lock-team";
 import { domainProof, expireDomain, refreshDomain, tryRemoval } from "./lifecycle";
@@ -21,11 +20,11 @@ const gone = { problem: "gone", status: "refused" } as const;
 const name = z.string().transform(customHostname).pipe(z.string());
 
 async function canConnect({
-  db = prisma,
+  db,
   organizationId,
   hostname,
 }: {
-  db?: TransactionClient;
+  db: TransactionClient;
   organizationId: string;
   hostname: string;
 }) {
@@ -44,12 +43,6 @@ async function canConnect({
 
 export const connectDomain = defineBrandAction({
   input: z.strictObject({ hostname: name }),
-  async read({ organizationId }, { hostname }) {
-    return (await canConnect({ hostname, organizationId }))
-      ? { details: { hostname }, status: "ready" }
-      : gone;
-  },
-  returnPath: DASHBOARD_PATHS.domain,
   role: "owner",
   run: ({ organizationId }, { hostname }) =>
     withTeamLocked(organizationId, async (tx) => {
@@ -69,16 +62,6 @@ export const connectDomain = defineBrandAction({
 
 export const disconnectDomain = defineBrandAction({
   input: z.strictObject({ id: uuidSchema() }),
-  async read({ organizationId }, { id }) {
-    const row = await prisma.orm.public.BrandDomain.where({
-      id,
-      organizationId,
-      removeOwedAt: null,
-    }).first();
-
-    return row ? { details: { hostname: row.hostname }, status: "ready" } : gone;
-  },
-  returnPath: DASHBOARD_PATHS.domain,
   role: "owner",
   async run({ organizationId }, { id }) {
     const row = await withTeamLocked(organizationId, async (tx) => {

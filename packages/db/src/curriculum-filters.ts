@@ -1,4 +1,4 @@
-import { and, not } from "@prisma/orm-postgres/orm-client";
+import { and, not, or } from "@prisma/orm-postgres/orm-client";
 import { type Filter } from "./filter";
 import { type BrandSite, type Course } from "./generated/contract/models";
 
@@ -11,6 +11,12 @@ export function getPublishedCourseWhere(where?: Filter<"Course">): Filter<"Cours
     : isPublished;
 }
 
+/** The organization at an address, today's or one its company's page had before. */
+export function getAddressWhere(slug: string): Filter<"Organization"> {
+  return (organization) =>
+    or(organization.slug.eq(slug), organization.pastAddresses.some({ slug }));
+}
+
 export function getCourseRouteWhere({
   brandSlug,
   courseSlug,
@@ -18,8 +24,13 @@ export function getCourseRouteWhere({
   brandSlug: string;
   courseSlug: string;
 }): Filter<"Course"> {
-  return getPublishedCourseWhere((course) =>
-    and(course.organization.some({ kind: "brand", slug: brandSlug }), course.slug.eq(courseSlug)),
+  return getPublishedCourseWhere((course, tools) =>
+    and(
+      course.organization.some((organization) =>
+        and(getAddressWhere(brandSlug)(organization, tools), organization.kind.eq("brand")),
+      ),
+      course.slug.eq(courseSlug),
+    ),
   );
 }
 

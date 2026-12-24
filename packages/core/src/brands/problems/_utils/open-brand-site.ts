@@ -1,5 +1,5 @@
 import "server-only";
-import { and, listOf, or, prisma } from "@zoonk/db";
+import { and, getAddressWhere, listOf, or, prisma } from "@zoonk/db";
 import { type LearnerSession } from "../../../users/get-session";
 
 export type OpenBrandSite = { languages: string[]; name: string; organizationId: string };
@@ -18,7 +18,7 @@ export async function findOpenBrandSite({
 }): Promise<OpenBrandSite | null> {
   const { site } = session;
 
-  const organization = await prisma.orm.public.Organization.where({ slug: brandSlug })
+  const organization = await prisma.orm.public.Organization.where(getAddressWhere(brandSlug))
     .where((company) =>
       company.brandSite.some((page) =>
         and(

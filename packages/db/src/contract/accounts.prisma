@@ -217,6 +217,7 @@ namespace public {
     brandClaims      BrandClaimDispute[]
     brandDocuments   BrandDocument[]
     brandDomain      BrandDomain?
+    pastAddresses    BrandPastAddress[]
     brandGuestSpend  BrandGuestSpendDay[]
     brandOpenings    BrandOpening[]
     brandPages       BrandPage[]

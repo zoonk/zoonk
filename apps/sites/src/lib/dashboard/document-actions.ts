@@ -12,6 +12,7 @@ import {
 } from "@zoonk/core/brands/documents/list-brand-documents";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
+import { showChange } from "./show-change";
 
 const MAX_FILE_NAME = 200;
 
@@ -25,12 +26,20 @@ export async function createDocumentUploadAction(fileName: Unchecked<string>) {
   return result.status === "ready" ? result.upload : null;
 }
 
+function refreshWhenAdded<Answer extends { status: string }>(answer: Answer): Answer {
+  if (answer.status === "added") {
+    showChange();
+  }
+
+  return answer;
+}
+
 export async function addDocumentFileAction(input: unknown) {
-  return addDocumentFile({ input });
+  return refreshWhenAdded(await addDocumentFile({ input }));
 }
 
 export async function addDocumentAddressAction(input: unknown) {
-  return addDocumentAddress({ input });
+  return refreshWhenAdded(await addDocumentAddress({ input }));
 }
 
 export async function readDocumentAgainAction(documentId: Unchecked<string>) {
@@ -39,6 +48,7 @@ export async function readDocumentAgainAction(documentId: Unchecked<string>) {
   }
 
   const { status } = await readDocumentAgain({ documentId });
+  showChange();
   return { status };
 }
 
@@ -48,6 +58,7 @@ export async function skipUnreadPagesAction(documentId: Unchecked<string>) {
   }
 
   const { status } = await skipUnreadPages({ documentId });
+  showChange();
   return { status };
 }
 
@@ -59,6 +70,10 @@ export async function removeDocumentAction(id: Unchecked<string>) {
 
   const isRemoved =
     result.status === "published" && result.fixes.every((fix) => fix.status === "applied");
+
+  if (isRemoved) {
+    showChange();
+  }
 
   return { status: isRemoved ? ("removed" as const) : ("failed" as const) };
 }

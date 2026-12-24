@@ -1,7 +1,7 @@
 import "server-only";
-import { and, prisma } from "@zoonk/db";
+import { and, getAddressWhere, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
-import { siteTag } from "../../cache/tags";
+import { companyNameTag, siteTag } from "../../cache/tags";
 import { findBrandSubscription } from "../sites/subscription";
 import { asksSchema } from "./_utils/asks";
 import { type BrandOpeningSummary, type BrandOpeningView } from "./contract";
@@ -17,8 +17,8 @@ function toSummary({ id, place, slug, team, title }: BrandOpeningSummary): Brand
 
 /** A company whose page anyone can open. A page nobody claimed is private, its jobs included. */
 function findPublicCompany(brandSlug: string) {
-  return prisma.orm.public.Organization.where((row) =>
-    and(
+  return prisma.orm.public.Organization.where(getAddressWhere(brandSlug))
+    .where((row) =>
       row.brandSite.some((brandSite) =>
         and(
           brandSite.claimedAt.isNotNull(),
@@ -26,9 +26,7 @@ function findPublicCompany(brandSlug: string) {
           brandSite.state.eq("ready"),
         ),
       ),
-      row.slug.eq(brandSlug),
-    ),
-  )
+    )
     .select("id")
     .include("brandSite", (brandSite) => brandSite.select("paysJobPrep"))
     .first();
@@ -37,6 +35,7 @@ function findPublicCompany(brandSlug: string) {
 /** The jobs a company takes applications for now, by title. Null when it has no public page. */
 export async function listBrandOpenings(brandSlug: string): Promise<BrandOpeningSummary[] | null> {
   "use cache";
+  cacheTag(companyNameTag(brandSlug));
 
   const company = await findPublicCompany(brandSlug);
 
@@ -67,6 +66,7 @@ export async function getBrandOpening({
   openingSlug: string;
 }): Promise<BrandOpeningView | null> {
   "use cache";
+  cacheTag(companyNameTag(brandSlug));
 
   const company = await findPublicCompany(brandSlug);
 

@@ -4,13 +4,7 @@ import { found, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  openBrandAction,
-  signBrandAction,
-  signInWithPasskey,
-} from "../../_test-utils/brand-member";
-import { approveBrandAction } from "../approvals/brand-action-approval";
-import { requestBrandAction } from "../approvals/request-brand-action";
+import { pressAsOwner } from "../../_test-utils/brand-member";
 import { customHostname } from "../pages/address";
 import { findLiveSite } from "../sites/get-site";
 import { getBrandDomain } from "./actions";
@@ -82,17 +76,16 @@ describe("Custom domains", () => {
     vi.unstubAllEnvs();
   });
 
-  it("requires a subscription, a passkey, fresh exact TXT and working DNS before routing and detaches only the project host", async () => {
+  it("requires a subscription, fresh exact TXT and working DNS before routing and detaches only the project host", async () => {
     const { organization, owner } = await brandSiteFixture();
     const organizationId = organization.id;
-    const key = await signInWithPasskey(owner);
     const hostname = `learn.${randomUUID()}.com`;
     const { changes } = fakeVercel(hostname);
     const action = { input: { hostname }, kind: "connectDomain" as const };
 
-    await expect(requestBrandAction({ action, organizationId })).resolves.toMatchObject({
-      status: "refused",
-    });
+    const connect = () => pressAsOwner({ action, organizationId, owner });
+
+    await expect(connect()).resolves.toMatchObject({ status: "refused" });
 
     await prisma.orm.public.Subscription.create({
       plan: "brand",
@@ -100,13 +93,9 @@ describe("Custom domains", () => {
       status: "active",
     });
 
-    const requestId = await openBrandAction({ action, organizationId });
+    await expect(connect()).resolves.toStrictEqual({ status: "done" });
+
     const where = { organizationId };
-
-    await expect(prisma.orm.public.BrandDomain.where(where).first()).resolves.toBeNull();
-
-    const signed = await signBrandAction({ key, requestId });
-    await approveBrandAction(signed);
     const row = await prisma.orm.public.BrandDomain.where(where).firstOrThrow();
     const { id } = row;
 
@@ -202,14 +191,14 @@ describe("Custom domains", () => {
     await expect(refreshDomain(theirs.id)).resolves.toBe("taken");
     await expect(findLiveSite(hostname)).resolves.toMatchObject({ slug: first.organization.slug });
 
-    const key = await signInWithPasskey(first.owner);
     const organizationId = first.organization.id;
     const action = { input: { id: mine.id }, kind: "disconnectDomain" as const };
-    const requestId = await openBrandAction({ action, organizationId });
-    const signed = await signBrandAction({ key, requestId });
     state.down = true;
 
-    await expect(approveBrandAction(signed)).resolves.toMatchObject({ status: "done" });
+    await expect(
+      pressAsOwner({ action, organizationId, owner: first.owner }),
+    ).resolves.toStrictEqual({ status: "done" });
+
     await expect(findLiveSite(hostname)).resolves.toBeNull();
 
     await expect(getBrandDomain(organizationId)).resolves.toMatchObject({ status: "removing" });

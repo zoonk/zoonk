@@ -1,15 +1,14 @@
 "use client";
 
-import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useProtectedAction } from "./use-protected-action";
+import { useBrandAction } from "./use-brand-action";
 
 /** Exporting is approved on zoonk.com with a passkey, which comes back here with the file. */
 export function ExportPeople({ file }: { file?: string }) {
   const t = useExtracted();
-  const { ask, pending } = useProtectedAction();
+  const { pending, run } = useBrandAction();
 
   if (file) {
     return (
@@ -27,7 +26,7 @@ export function ExportPeople({ file }: { file?: string }) {
   return (
     <Button
       busy={pending}
-      onClick={() => ask(() => requestProtectedAction({ input: {}, kind: "exportPeople" }))}
+      onClick={() => run({ input: {}, kind: "exportPeople" })}
       variant="outline"
     >
       {t("Export")}

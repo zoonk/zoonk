@@ -12,11 +12,10 @@ import paper
 from draw import (
     COLORS,
     FACES,
-    HEIGHT,
     SMOOTH,
-    WIDTH,
     cue,
     ease,
+    laid_out,
     listening,
     noise,
     outline,
@@ -25,10 +24,21 @@ from draw import (
     rounded_path,
     seed,
 )
+from layer import Layer, frame_size
 from solid import SUNLIGHT, Mesh, Stage, flat, move, scale, turn
-from sounds import bank_note, clock_tick, drawer, marker, paper_slap, paper_slide, paper_tear, paper_turn
+from sounds import (
+    bank_note,
+    clock_tick,
+    drawer,
+    marker,
+    paper_slap,
+    paper_slide,
+    paper_tear,
+    paper_turn,
+    pencil_scratch,
+    tag_tap,
+)
 from sounds import cardboard as thump
-from sounds import pencil_scratch, tag_tap
 
 COLORS.update(
     kraft="#CB9C66",
@@ -72,6 +82,7 @@ SOUNDS = {
 # Stop motion: twelve poses a second, and the frames in between show the same one.
 STEPS = 12
 OPENING = 0.36
+CAPTION_FACE = "poster"
 
 
 def finish(canvas):
@@ -81,18 +92,18 @@ def finish(canvas):
 def change(canvas, gone, last_frame, new_frame):
     """The transition: the two flaps of a box open over the new scene."""
     new_frame()
-    left = 1 - gone * gone
+    left, (width, height) = 1 - gone * gone, frame_size()
     for side in (-1, 1):
-        wide, low = (WIDTH / 2 + 14) * left, (1 - left) * 90
-        outer, inner = (0, wide) if side < 0 else (WIDTH, WIDTH - wide)
-        flap = _outline(((outer, -10), (inner, low - 10), (inner, HEIGHT + 10 - low), (outer, HEIGHT + 10)))
+        wide, low = (width / 2 + 14) * left, (1 - left) * 90
+        outer, inner = (0, wide) if side < 0 else (width, width - wide)
+        flap = _outline(((outer, -10), (inner, low - 10), (inner, height + 10 - low), (outer, height + 10)))
         _cast(canvas, flap, 26, 0, 14, 0.5)
         canvas.drawPath(flap, paint("kraft"))
         canvas.save()
         canvas.clipPath(flap, skia.ClipOp.kIntersect, True)
-        for i in range(WIDTH // 2 // 22):
+        for i in range(width // 2 // 22):
             x = outer - side * i * 22 * left
-            canvas.drawLine(x, 0, x, HEIGHT, paint("dark", 0.16, 5))
+            canvas.drawLine(x, 0, x, height, paint("dark", 0.16, 5))
         _speckle(canvas, flap)
         canvas.restore()
 
@@ -330,7 +341,9 @@ class Model(Stage):
         self.glow = 1 + 0.024 * (noise(t * STEPS * 3.3 + 1) - 0.5)
         self.words = []
         if wall:
-            self.add(f"wall {wall}", lambda: Board().sheet(rectangle(-14, -0.2, 28, 14), wall), move(0, 0, back))
+            high = 40 if isinstance(canvas, Layer) else 14
+            built = lambda: Board().sheet(rectangle(-14, -0.2, 28, high), wall)
+            self.add(f"wall {wall} {high}", built, move(0, 0, back))
 
     def write(self, name, at, width, height, draw, lift=THICK / 2 + 0.004):
         """Something drawn on a sheet whose lower left corner is `at`.
@@ -363,7 +376,7 @@ class Model(Stage):
         if draw:
             self.write(name, at, width, height, draw)
 
-    def backdrop(self, drawer):
+    def backdrop(self, drawer, view):
         kept = drawer.kept
         if "model mat" not in kept:
             square = [[[a * 40, 0, b * 40] for b in (-1, 1)] for a in (-1, 1)]
@@ -480,15 +493,14 @@ def title(canvas, t, x, y, line, at, size=130, name="cream", align="left", until
     if t < at or (until is not None and t >= until):
         return
     cue("title", at, line)
-    each = [(word, words_width(word, size)) for word in line.split(" ")]
-    space = size * 0.31
-    width = sum(wide for _, wide in each) + space * (len(each) - 1)
+    width = sum(words_width(word, size) + size * 0.31 for word in line.split(" ")) - size * 0.31
     x -= {"left": 0, "center": width / 2, "right": width}[align]
-    for i, (word, wide) in enumerate(each):
+    canvas, size, placed = laid_out(canvas, x, y, [line], size, words_width, 0.31)
+    for i, (word, left, base) in enumerate(placed):
         if t >= at + i * gap:
             grown = appeared(t, at + i * gap, (1.2, 1.05, 0.98, 1.0))
             canvas.save()
-            canvas.translate(x + wide / 2, y - size * 0.34)
+            canvas.translate(left + words_width(word, size) / 2, base - size * 0.34)
             canvas.rotate((noise(i * 7.7 + seed(line) + math.floor(t * 4 + i) * 2.3) - 0.5) * 1.6)
             canvas.scale(grown, grown)
             words(canvas, 7, size * 0.34 + 12, word, size, "shade", "center", alpha=0.35)
@@ -496,7 +508,6 @@ def title(canvas, t, x, y, line, at, size=130, name="cream", align="left", until
                 words(canvas, deep / 2, size * 0.34 + deep, word, size, "dark", "center")
             words(canvas, 0, size * 0.34, word, size, name, "center")
             canvas.restore()
-        x += wide + space
 
 
 def verdict(canvas, t, x, y, right, at, size=116):

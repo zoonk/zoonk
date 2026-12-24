@@ -14,14 +14,14 @@ import {
 import { isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { COURSE_LIST_CACHE_TAG } from "../../cache/tags";
+import { COURSE_LIST_CACHE_TAG, companyNameTag } from "../../cache/tags";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { endPlanOfLostPage } from "../billing/handle-company-event";
 import { finishDomain, oweDomain } from "../domains/lifecycle";
-import { siteHostTag, sitePageTags } from "../sites/get-site";
+import { sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
 import { findSubscribedBrands } from "../sites/subscription";
 import { withTeamLocked } from "../team/lock-team";
@@ -240,7 +240,7 @@ export async function removeBrandPage({
 
   revalidateCourseContent([
     ...sitePageTags(organizationId),
-    siteHostTag(`${result.slug}.zoonk.app`),
+    companyNameTag(result.slug),
     COURSE_LIST_CACHE_TAG,
   ]);
 

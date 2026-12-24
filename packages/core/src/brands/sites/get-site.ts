@@ -1,10 +1,9 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { brandExplorerSchema } from "@zoonk/ai/tasks/brands/write-brand-explorer";
-import { and, listOf, prisma } from "@zoonk/db";
+import { and, getAddressWhere, listOf, prisma } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
-import { BRAND_LIST_CACHE_TAG, brandTeamTag, siteTag } from "../../cache/tags";
+import { BRAND_LIST_CACHE_TAG, brandTeamTag, siteHostTag, siteTag } from "../../cache/tags";
 import { offersLanguage } from "../_utils/offers-language";
 import { buildExplorerActivity } from "../pages/explorer-activity";
 import { checkBrandPreview } from "../pages/preview";
@@ -12,10 +11,6 @@ import { isPublicProblem } from "../problems/_utils/answered-problem";
 import { siteAddress } from "./host";
 import { PREVIEW_COOKIE, PREVIEW_HEADER, requestSiteHost } from "./request";
 import { findBrandSubscription } from "./subscription";
-
-export function siteHostTag(hostname: string) {
-  return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
-}
 
 /** What a write to a company's page expires: its own reads and the list of brands that shows it. */
 export function sitePageTags(organizationId: string) {
@@ -31,9 +26,9 @@ async function lookup(hostname: string) {
 
   const { slug } = address;
 
-  const row = await prisma.orm.public.Organization.where((company) =>
+  const row = await prisma.orm.public.Organization.where((company, tools) =>
     slug
-      ? company.slug.eq(slug)
+      ? getAddressWhere(slug)(company, tools)
       : company.brandDomain.some((domain) =>
           and(domain.hostname.eq(hostname), domain.verifiedAt.isNotNull()),
         ),

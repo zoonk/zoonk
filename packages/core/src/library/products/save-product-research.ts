@@ -5,13 +5,13 @@ import {
   type ProductRelease,
   type TransactionClient,
   found,
-  likePattern,
   listOf,
   prisma,
   queryRows,
   sql,
 } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
+import { lockNames } from "../../brands/pages/address";
 import {
   type LibraryProvenance,
   createOrFindByIdentity,
@@ -19,6 +19,7 @@ import {
 } from "../_utils/library-rows";
 import { currentProduct, isManaged, lockBrandProducts } from "./brand-lock";
 import { whereProductNamed } from "./named-product";
+import { pickOrganizationSlug } from "./organization-slug";
 import { toNameKey } from "./product-keys";
 import {
   type ReleaseRow,
@@ -63,28 +64,20 @@ type SavedReleases = {
   releases: ProductRelease[];
 };
 
-async function pickOrganizationSlug(brand: ResearchedBrand): Promise<string> {
-  const base = toSlug(brand.name) || toSlug(brand.domain);
-
-  const taken = await prisma.orm.public.Organization.where((row) =>
-    row.slug.like(likePattern.startsWith(base)),
-  )
-    .select("slug")
-    .all();
-
-  return pickAvailableSlug({ base, taken: taken.map((organization) => organization.slug) });
-}
-
 async function saveBrand(brand: ResearchedBrand): Promise<Organization> {
   const { row } = await createOrFindByIdentity({
-    create: async () =>
-      prisma.orm.public.Organization.create({
-        description: brand.description,
-        domain: brand.domain,
-        kind: "brand",
-        name: brand.name,
-        slug: await pickOrganizationSlug(brand),
-        website: brand.website,
+    create: () =>
+      prisma.transaction(async (tx) => {
+        await lockNames(tx);
+
+        return tx.orm.public.Organization.create({
+          description: brand.description,
+          domain: brand.domain,
+          kind: "brand",
+          name: brand.name,
+          slug: await pickOrganizationSlug(tx, brand),
+          website: brand.website,
+        });
       }),
     findExisting: () => prisma.orm.public.Organization.where({ domain: brand.domain }).first(),
   });

@@ -7,7 +7,6 @@ import {
   getDevelopmentTrustedOrigins,
 } from "@zoonk/utils/origin";
 import { getIP } from "better-auth/api";
-import { nextCookies } from "better-auth/next-js";
 import {
   admin as adminPlugin,
   bearer,
@@ -44,6 +43,7 @@ import { accessGuardsPlugin } from "./plugins/access-guards";
 import { appChallengePlugin } from "./plugins/app-challenge";
 import { failureReportsPlugin, reportAuthApiError } from "./plugins/failure-reports";
 import { guestPlugin } from "./plugins/guest";
+import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { oAuthPlugins } from "./plugins/oauth";
 import { passkeyChangePlugin } from "./plugins/passkey-change";
 import { restoreKeyPlugin } from "./plugins/restore-key";
@@ -192,9 +192,9 @@ export const fullPlugins = [
   guestPlugin(),
   accessGuardsPlugin(),
   // The session hint pairs with the session cookie every earlier hook may have written, and
-  // NextCookies (always last) hands both to Next.js.
+  // the Next.js cookies (always last) hand both to Next.js.
   sessionHintPlugin(),
-  nextCookies(),
+  nextCookiesPlugin(),
 ] as const;
 
 export const socialProviders = { ...appleProvider, ...googleProvider };

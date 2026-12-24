@@ -4,7 +4,7 @@ import { found, prisma } from "@zoonk/db";
 import { z } from "zod";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { defineBrandAction } from "../approvals/define-brand-action";
+import { defineApprovedAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { sitePageTags } from "../sites/get-site";
 
@@ -17,8 +17,9 @@ async function savePaying(organizationId: string, paysJobPrep: boolean): Promise
  * Puts what people use to prepare for the company's jobs on its bill, so it's an owner's to decide.
  * The approval names the prices it showed.
  */
-export const payForApplicants = defineBrandAction({
+export const payForApplicants = defineApprovedAction({
   input: z.strictObject({}),
+  passkey: "fromTools",
   read: () => Promise.resolve({ details: { prices: getBrandAmounts() }, status: "ready" as const }),
   returnPath: DASHBOARD_PATHS.jobs,
   role: "owner",

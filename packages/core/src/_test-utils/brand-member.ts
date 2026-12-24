@@ -13,7 +13,7 @@ import {
   getBrandActionRequest,
 } from "../brands/approvals/brand-action-approval";
 import { type BrandActionInput } from "../brands/approvals/brand-actions";
-import { requestBrandAction } from "../brands/approvals/request-brand-action";
+import { runBrandAction } from "../brands/approvals/run-brand-action";
 import { approveBrandChanges } from "../brands/changes/decide-brand-changes";
 import { getBrandChangeReview } from "../brands/changes/get-brand-change-review";
 import { type BrandRole } from "../brands/team/roles";
@@ -91,7 +91,7 @@ export async function openBrandAction(input: {
   action: BrandActionInput;
   organizationId: string;
 }): Promise<string> {
-  const asked = await requestBrandAction(input);
+  const asked = await runBrandAction(input);
 
   if (asked.status !== "approvalNeeded") {
     throw new Error(`Expected an approval to open, got ${asked.status}`);
@@ -128,8 +128,8 @@ export async function signBrandAction({
   };
 }
 
-/** The owner reads an action on zoonk.com and approves it with a passkey. */
-export async function approveOnZoonk({
+/** The owner presses something in the dashboard, which happens at once. */
+export async function pressAsOwner({
   action,
   organizationId,
   owner,
@@ -138,7 +138,6 @@ export async function approveOnZoonk({
   organizationId: string;
   owner: User;
 }) {
-  const key = await signInWithPasskey(owner);
-  const requestId = await openBrandAction({ action, organizationId });
-  return approveBrandAction(await signBrandAction({ key, requestId }));
+  await signInAs(owner);
+  return runBrandAction({ action, organizationId });
 }

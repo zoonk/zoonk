@@ -1,6 +1,6 @@
 import "server-only";
 import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { getAddressWhere, prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal, getBrandToolActor } from "../_utils/brand-actor";
@@ -26,7 +26,7 @@ async function findCompanyId(company: string): Promise<string> {
     return company;
   }
 
-  const found = await prisma.orm.public.Organization.where({ slug }).first();
+  const found = await prisma.orm.public.Organization.where(getAddressWhere(slug)).first();
   return found?.id ?? NO_COMPANY;
 }
 

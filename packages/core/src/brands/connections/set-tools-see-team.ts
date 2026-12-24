@@ -2,7 +2,6 @@ import "server-only";
 import { found, prisma } from "@zoonk/db";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
-import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 
 /**
  * Lets the team's AI tools read and suggest changes to what only the team sees, or stops them. That
@@ -11,9 +10,6 @@ import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
  */
 export const setToolsSeeTeam = defineBrandAction({
   input: z.strictObject({ allowed: z.boolean() }),
-  read: (_actor, { allowed }) =>
-    Promise.resolve({ details: { allowed }, status: "ready" as const }),
-  returnPath: DASHBOARD_PATHS.aiTools,
   role: "owner",
   async run({ organizationId }, { allowed }) {
     await found(

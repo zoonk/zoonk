@@ -1,5 +1,5 @@
 import "server-only";
-import { and, listOf, prisma } from "@zoonk/db";
+import { and, getAddressWhere, listOf, prisma } from "@zoonk/db";
 import {
   type EntitlementViewer,
   getEntitlementViewer,
@@ -19,10 +19,11 @@ export type StartOpeningPlanResult =
   | { status: "closed" | "notFound" | "subscriptionNeeded" | "unauthorized" };
 
 async function findOpening({ brandSlug, openingSlug }: { brandSlug: string; openingSlug: string }) {
-  const opening = await prisma.orm.public.BrandOpening.where((row) =>
+  const opening = await prisma.orm.public.BrandOpening.where((row, tools) =>
     and(
       row.organization.some((organization) =>
         and(
+          getAddressWhere(brandSlug)(organization, tools),
           organization.brandSite.some((brandSite) =>
             and(
               brandSite.claimedAt.isNotNull(),
@@ -30,7 +31,6 @@ async function findOpening({ brandSlug, openingSlug }: { brandSlug: string; open
               brandSite.state.eq("ready"),
             ),
           ),
-          organization.slug.eq(brandSlug),
         ),
       ),
       row.slug.eq(openingSlug),

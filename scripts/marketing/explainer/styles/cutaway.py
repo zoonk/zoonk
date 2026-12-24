@@ -11,11 +11,10 @@ from draw import (
     AXES,
     COLORS,
     FACES,
-    HEIGHT,
     SMOOTH,
-    WIDTH,
     cue,
     ease,
+    laid_out,
     outline,
     paint,
     place,
@@ -23,12 +22,13 @@ from draw import (
     pose,
     rounded,
 )
+from layer import frame_size
 from paper import Screen as Screen
 from solid import GLOSSY as GLOSSY
 from solid import GLOWING as GLOWING
 from solid import PLAIN
-from solid import Mesh as Mesh
 from solid import STRIPED as STRIPED
+from solid import Mesh as Mesh
 from solid import Stage as Stage
 from solid import move as move
 from solid import scale as scale
@@ -67,6 +67,9 @@ SOUNDS = {
 }
 
 OPENING = 0.34
+# The caption's word being said, on a tall frame.
+SPOKEN = "sun"
+CAPTION_FACE = "display"
 
 
 def finish(canvas):
@@ -78,19 +81,20 @@ def change(canvas, gone, last_frame, new_frame):
     last_frame()
     picture = canvas.getSurface().makeImageSnapshot()
     new_frame()
-    top, bottom, over = 1290, 630, 50
+    width, height = frame_size()
+    top, bottom, over = width * 0.671875, width * 0.328125, 50
     apart = 1300 * max(0, (gone * OPENING - 0.05) / (OPENING - 0.05)) ** 2
-    for side, edge in ((-1, -over), (1, WIDTH + over)):
-        corners = ((edge, -over), (top, -over), (bottom, HEIGHT + over), (edge, HEIGHT + over))
+    for side, edge in ((-1, -over), (1, width + over)):
+        corners = ((edge, -over), (top, -over), (bottom, height + over), (edge, height + over))
         half = skia.Path()
         half.addPoly([skia.Point(*corner) for corner in corners], True)
         canvas.save()
         canvas.translate(side * apart * 0.92, -side * apart * 0.4)
         canvas.save()
         canvas.clipPath(half, skia.ClipOp.kIntersect, True)
-        canvas.drawImageRect(picture, skia.Rect.MakeWH(WIDTH, HEIGHT), SMOOTH)
+        canvas.drawImageRect(picture, skia.Rect.MakeWH(width, height), SMOOTH)
         canvas.restore()
-        canvas.drawLine(top, -over, bottom, HEIGHT + over, paint("cut", 1, 16))
+        canvas.drawLine(top, -over, bottom, height + over, paint("cut", 1, 16))
         canvas.restore()
 
 
@@ -126,19 +130,17 @@ def title(canvas, t, x, y, line, at, size=120, name="ink", align="left", until=N
     if t < at or (until is not None and t >= until):
         return
     cue("words", at, line)
-    each = [(word, words_width(word, size)) for word in line.split(" ")]
-    space = size * 0.24
-    width = sum(wide for _, wide in each) + space * (len(each) - 1)
+    width = sum(words_width(word, size) + size * 0.24 for word in line.split(" ")) - size * 0.24
     x -= {"left": 0, "center": width / 2, "right": width}[align]
-    for i, (word, wide) in enumerate(each):
+    canvas, size, placed = laid_out(canvas, x, y, [line], size, words_width, 0.24)
+    for i, (word, left, base) in enumerate(placed):
         if t >= at + i * gap:
-            grown = pose(t, at + i * gap, [0.7, 1.07, 1])
+            grown, wide = pose(t, at + i * gap, [0.7, 1.07, 1]), words_width(word, size)
             canvas.save()
-            canvas.translate(x + wide / 2, y - size * 0.33)
+            canvas.translate(left + wide / 2, base - size * 0.33)
             canvas.scale(grown, grown)
             words(canvas, -wide / 2, size * 0.33, word, size, name)
             canvas.restore()
-        x += wide + space
 
 
 def label(canvas, t, x, y, line, at, point=None, size=64, name="ink", align="left", until=None, back=None, dot=True):

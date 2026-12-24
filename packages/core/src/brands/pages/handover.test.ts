@@ -23,6 +23,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { searchCatalog } from "../../catalog/search-catalog";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
+import { openBillingPortal, subscribeCompany } from "../billing/billing-actions";
 import { chargeHold } from "../billing/charges";
 import { getCompanyBill, listCompanyInvoices } from "../billing/get-company-bill";
 import {
@@ -31,8 +32,6 @@ import {
   reconcileCompanyBill,
 } from "../billing/handle-company-event";
 import { placeHolds } from "../billing/holds";
-import { openBillingPortal } from "../billing/open-billing-portal";
-import { subscribeCompany } from "../billing/subscribe-company";
 import { listBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";
 import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
@@ -223,7 +222,7 @@ describe("a page given to someone else", () => {
     await expect(findBrandSubscription({ organizationId })).resolves.toBeNull();
 
     await expect(
-      openBillingPortal.bind({})?.read(actorOf(organization, winner)),
+      openBillingPortal.bind({})?.run(actorOf(organization, winner)),
     ).resolves.toStrictEqual({ problem: "gone", status: "refused" });
 
     await expect(listCompanyInvoices({ organizationId })).resolves.toMatchObject({ invoices: [] });
@@ -497,7 +496,7 @@ describe("a page given to someone else", () => {
       userFixture(),
     ]);
 
-    // Approved while they still ran it.
+    // Pressed while they still ran it.
     const subscribing = subscribeCompany.bind({});
     await givePage(organization.id, winner);
 

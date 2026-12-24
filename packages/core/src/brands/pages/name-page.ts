@@ -1,14 +1,13 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { found, prisma, related } from "@zoonk/db";
+import { prisma, related } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
-import { siteHostTag, sitePageTags } from "../sites/get-site";
-import { checkName, lockNames, makeWay } from "./address";
+import { checkName, lockNames, moveAddress } from "./address";
 
 /**
  * Gives a company's page an address its own website doesn't spell, after staff checked it's theirs.
- * The one it had opens nothing from then on.
+ * The one it had goes on opening it.
  */
 export async function nameBrandPage({
   approval,
@@ -32,7 +31,7 @@ export async function nameBrandPage({
     await lockNames(tx);
 
     const site = await tx.orm.public.BrandSite.where({ organizationId, removedAt: null })
-      .include("organization", (organization) => organization.select("domain", "slug"))
+      .include("organization", (organization) => organization.select("domain"))
       .first();
 
     if (!site) {
@@ -53,24 +52,13 @@ export async function nameBrandPage({
       return { status: name } as const;
     }
 
-    const moved = await makeWay({ organizationId, slug, tx });
-    await found(tx.orm.public.Organization.where({ id: organizationId }).updateAll({ slug }));
-    return { before: company.slug, moved, status: "named" } as const;
+    return { status: "named", tags: await moveAddress({ organizationId, slug, tx }) } as const;
   });
 
   if (result.status !== "named") {
     return result;
   }
 
-  revalidateCourseContent([
-    ...sitePageTags(organizationId),
-    siteHostTag(`${result.before}.zoonk.app`),
-    siteHostTag(`${slug}.zoonk.app`),
-    ...result.moved.flatMap((page) => [
-      ...sitePageTags(page.id),
-      siteHostTag(`${page.slug}.zoonk.app`),
-    ]),
-  ]);
-
+  revalidateCourseContent(result.tags);
   return { status: "named" } as const;
 }

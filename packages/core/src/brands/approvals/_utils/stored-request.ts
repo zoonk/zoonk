@@ -5,18 +5,22 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
 import { z } from "zod";
 import { type BrandActor } from "../../_utils/brand-actor";
-import { BRAND_ACTIONS, type BrandActionKind, type BrandActionReview } from "../brand-actions";
+import {
+  APPROVED_ACTIONS,
+  type ApprovedActionKind,
+  type BrandActionReview,
+} from "../brand-actions";
 import { type BrandActionRefusal, type BrandActionResult } from "../define-brand-action";
 
-export const brandActionSchema = z.object({
+const approvedActionSchema = z.object({
   input: z.unknown(),
-  kind: z.custom<BrandActionKind>(
-    (kind) => typeof kind === "string" && Object.hasOwn(BRAND_ACTIONS, kind),
+  kind: z.custom<ApprovedActionKind>(
+    (kind) => typeof kind === "string" && Object.hasOwn(APPROVED_ACTIONS, kind),
   ),
 });
 
 const requestSchema = z.object({
-  action: brandActionSchema,
+  action: approvedActionSchema,
   /** The tool that prepared it; absent for a person's own press. */
   clientId: z.string().optional(),
   organizationId: z.string(),
@@ -39,8 +43,8 @@ type BoundAction = {
   run: (actor: BrandActor) => Promise<BrandActionResult>;
 };
 
-export function bindBrandAction(action: StoredRequest["action"]): BoundAction | null {
-  return BRAND_ACTIONS[action.kind].bind(action.input);
+export function bindApprovedAction(action: StoredRequest["action"]): BoundAction | null {
+  return APPROVED_ACTIONS[action.kind].bind(action.input);
 }
 
 export async function readRequest(requestId: string) {
@@ -57,7 +61,9 @@ export async function readRequest(requestId: string) {
     ),
   ).first();
 
-  return row ? { request: requestSchema.parse(JSON.parse(row.value)), row } : null;
+  // One an earlier release kept can name an action that no longer waits for a passkey.
+  const { data: request } = requestSchema.safeParse(row && JSON.parse(row.value));
+  return row && request ? { request, row } : null;
 }
 
 /** Moves a request on only from exactly what was read, so one approval of it runs once. */

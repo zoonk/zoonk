@@ -6,7 +6,7 @@ The same reads and suggestions, over HTTPS.
 https://api.zoonk.com/v1/companies/{company}
 ```
 
-`{company}` is the name in your page's address: `acme` for `acme.zoonk.app`.
+`{company}` is the name in your page's address: `acme` for `acme.zoonk.app`. After you change the address, the old name works too.
 
 - [Everything it can do](/docs/tools)
 - [OpenAPI document](/docs/openapi.json)

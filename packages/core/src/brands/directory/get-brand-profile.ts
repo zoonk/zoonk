@@ -1,8 +1,8 @@
 import "server-only";
-import { and, prisma } from "@zoonk/db";
+import { and, getAddressWhere, prisma } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { cacheTag } from "next/cache";
-import { COURSE_LIST_CACHE_TAG, siteTag } from "../../cache/tags";
+import { COURSE_LIST_CACHE_TAG, companyNameTag, siteTag } from "../../cache/tags";
 import { siteUrl } from "../sites/site-url";
 import { getPageLine } from "./_utils/page-line";
 import { type BrandProfile } from "./contract";
@@ -11,9 +11,8 @@ import { getProductCourseWhere } from "./list-brands";
 const MAX_COURSES = 24;
 
 function findBrand({ brandSlug, language }: { brandSlug: string; language: string }) {
-  return prisma.orm.public.Organization.where((row) =>
-    and(row.kind.eq("brand"), row.slug.eq(brandSlug), row.slug.neq(AI_ORG_SLUG)),
-  )
+  return prisma.orm.public.Organization.where(getAddressWhere(brandSlug))
+    .where((row) => and(row.kind.eq("brand"), row.slug.neq(AI_ORG_SLUG)))
     .include("brandPages", (brandPages) => brandPages.where({ language }))
     .include("brandProblems", (brandProblems) =>
       brandProblems
@@ -56,7 +55,7 @@ export async function getBrandProfile({
   language: string;
 }): Promise<BrandProfile | null> {
   "use cache";
-  cacheTag(COURSE_LIST_CACHE_TAG);
+  cacheTag(COURSE_LIST_CACHE_TAG, companyNameTag(brandSlug));
 
   const brand = await findBrand({ brandSlug, language });
 

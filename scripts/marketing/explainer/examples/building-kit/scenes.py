@@ -103,3 +103,8 @@ def thumbnail(canvas):
 
 
 SCENES = {"sensor": show_sensor, "rule": show_rule, "heater": show_heater}
+VERTICAL = {
+    "sensor": {0: [[(80, 70, 680, 520)], [(920, 90, 2560, 1130)]]},
+    "rule": {0: [[(80, 70, 680, 520)], [(840, 60, 2060, 880)]]},
+    "heater": {0: [[(80, 70, 680, 520)], [(780, 290, 1800, 910)]], "c2": [[(780, 290, 1800, 910)]]},
+}

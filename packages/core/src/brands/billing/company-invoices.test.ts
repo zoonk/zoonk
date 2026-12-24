@@ -9,9 +9,10 @@ import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
-import { askBilling } from "./ask-billing";
+import { askBilling, pressBilling } from "./ask-billing";
 import { claimBillNotices } from "./bill-notices";
 import { listPeriodsToBill } from "./bill-period";
+import { cancelCompanyPlan, subscribeCompany } from "./billing-actions";
 import { chargeHold } from "./charges";
 import { confirmCheckout, isCheckoutUnsaved } from "./confirm-checkout";
 import {
@@ -22,7 +23,6 @@ import {
 import { holdCompanyWork } from "./hold-company-work";
 import { placeHolds } from "./holds";
 import { saveCompanySubscription } from "./save-company-subscription";
-import { cancelCompanyPlan, subscribeCompany } from "./subscribe-company";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
@@ -589,6 +589,47 @@ describe("a company's invoices", () => {
     await expect(countRows(prisma.orm.public.BrandPeriod.where({ organizationId }))).resolves.toBe(
       1,
     );
+  });
+
+  it("never opens a second page to pay when a teammate pays as this owner subscribes", async () => {
+    const { organization, owner } = await brandSiteFixture();
+    const organizationId = organization.id;
+    const press = { organizationId, slug: organization.slug, userId: owner.id };
+    await pressBilling({ ...press, ask: "subscribe" });
+
+    const customer = fake.rows.customers[0]!.id;
+    const paid = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    const { list } = fake.client.checkout.sessions;
+
+    vi.spyOn(fake.client.checkout.sessions, "list").mockImplementationOnce(async (input) => {
+      const seen = await list(input);
+      Object.assign(fake.rows.checkouts[0]!, { status: "complete", subscription: paid.id });
+      return seen;
+    });
+
+    await pressBilling({ ...press, ask: "subscribe" });
+
+    expect(fake.rows.checkouts).toHaveLength(1);
+  });
+
+  it("charges a canceled plan again only from Keep, never from an old Subscribe", async () => {
+    const { actor, subscriptionId } = await subscribedCompany();
+    const { organizationId, slug, userId } = actor;
+    const press = { organizationId, slug, userId };
+    await pressBilling({ ...press, ask: "cancel" });
+
+    await expect(pressBilling({ ...press, ask: "subscribe" })).resolves.toStrictEqual({
+      problem: "gone",
+      status: "refused",
+    });
+
+    await expect(findPlan(subscriptionId)).resolves.toMatchObject({ cancelAtPeriodEnd: true });
+
+    await expect(pressBilling({ ...press, ask: "resume" })).resolves.toStrictEqual({
+      status: "done",
+    });
+
+    await expect(findPlan(subscriptionId)).resolves.toMatchObject({ cancelAtPeriodEnd: false });
   });
 
   it("never breaks Billing when Stripe doesn't answer, and goes on confirming until it does", async () => {

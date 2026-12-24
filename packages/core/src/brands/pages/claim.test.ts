@@ -10,7 +10,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { getSession } from "../../users/get-session";
-import { companyAddress, listPageNames } from "./address";
+import { getSite } from "../sites/get-site";
+import { checkName, companyAddress, suggestAddress } from "./address";
 import { beginBrandClaim, finishBrandClaim } from "./claim";
 import { listClaimDisputes, settleClaimDispute } from "./claim-disputes";
 import { eligibleAddress } from "./company-email";
@@ -21,6 +22,12 @@ import { checkWebProof } from "./proofs";
 import { requestBrandPage } from "./request-page";
 
 vi.mock("node:dns/promises", () => ({ resolveTxt: vi.fn() }));
+
+const judge = vi.hoisted(() =>
+  vi.fn<(input: { address: string }) => Promise<{ data: { verdict: string } }>>(),
+);
+
+vi.mock("@zoonk/ai/tasks/brands/check-brand-address", () => ({ checkBrandAddress: judge }));
 
 const html = (body: string) => new PageResponse(body, { headers: { "content-type": "text/html" } });
 
@@ -185,27 +192,33 @@ describe("Page claims", () => {
     ]);
   });
 
-  it("gives a page only an address its proven website spells, and staff any other", async () => {
+  it("gives a page the address its company picks, and never one that reads as someone else's", async () => {
     const [page, owner] = await Promise.all([setup("get"), userFixture()]);
     const { organizationId } = page;
     const short = page.slug.replace("get", "");
-    const famous = `famous${short}`;
+    const picked = `better-days-${short}`;
     await signInAs(owner);
     const claim = { method: "dns" as const, organizationId };
 
-    for (const slug of [famous, "admin", `${page.slug}-bank`, short]) {
-      // oxlint-disable-next-line no-await-in-loop -- Each name is asked for by the same person.
-      await expect(beginBrandClaim({ ...claim, slug })).resolves.toStrictEqual({
-        status: "unrelated",
-      });
-    }
-
-    // Its website says the company goes by the shorter name.
-    await found(
-      prisma.orm.public.Organization.where({ id: organizationId }).updateAll({ name: short }),
+    judge.mockImplementation(({ address }) =>
+      Promise.resolve({ data: { verdict: address.startsWith("chase") ? "someoneElse" : "fits" } }),
     );
 
-    const proof = await beginBrandClaim({ ...claim, slug: page.slug });
+    for (const [slug, status] of [
+      [`chase-${short}`, "taken"],
+      ["admin", "reserved"],
+      ["learn", "reserved"],
+      ["1earn", "reserved"],
+      ["log-in", "reserved"],
+      ["password", "reserved"],
+      [`zo0nk-${short}`, "reserved"],
+      ["ab", "reserved"],
+    ] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- Each name is asked for by the same person.
+      await expect(beginBrandClaim({ ...claim, slug })).resolves.toStrictEqual({ status });
+    }
+
+    const proof = await beginBrandClaim({ ...claim, slug: picked });
 
     if (proof.status !== "proof") {
       throw new Error(proof.status);
@@ -214,17 +227,27 @@ describe("Page claims", () => {
     vi.mocked(resolveTxt).mockResolvedValue([[proof.record.value]]);
     const finish = { ...claim, id: proof.id, token: proof.token };
 
-    await expect(finishBrandClaim({ ...finish, slug: famous })).resolves.toStrictEqual({
-      status: "unrelated",
+    // Another name than the one the proof was asked with is judged like any other.
+    await expect(finishBrandClaim({ ...finish, slug: `chase-${short}` })).resolves.toStrictEqual({
+      status: "taken",
     });
 
-    await expect(finishBrandClaim({ ...finish, slug: short })).resolves.toStrictEqual({
-      slug: short,
+    judge.mockClear();
+
+    await expect(finishBrandClaim({ ...finish, slug: picked })).resolves.toStrictEqual({
+      slug: picked,
       status: "claimed",
     });
 
+    expect(judge).not.toHaveBeenCalled();
+
+    // Its own website's name, taken by nobody, is still what it could have had without asking.
+    await expect(
+      checkName({ domain: page.domain, organizationId, slug: page.slug, tx: prisma }),
+    ).resolves.toBe("available");
+
     const name = (approval?: PasskeyAssertion) =>
-      nameBrandPage({ approval, organizationId, slug: famous });
+      nameBrandPage({ approval, organizationId, slug: `famous${short}` });
 
     await expect(name()).resolves.toStrictEqual({ status: "forbidden" });
 
@@ -232,9 +255,10 @@ describe("Page claims", () => {
 
     await expect(withApproval(key, name)).resolves.toStrictEqual({ status: "named" });
 
-    await expect(
-      prisma.orm.public.Organization.where({ id: organizationId }).first(),
-    ).resolves.toMatchObject({ slug: famous });
+    await expect(getSite(`${picked}.zoonk.app`)).resolves.toMatchObject({
+      organizationId,
+      slug: `famous${short}`,
+    });
   });
 
   it("gives a short name to whoever proves it first, never to a page someone only typed", async () => {
@@ -266,8 +290,14 @@ describe("Page claims", () => {
     await expect(proveWebsite(late, other)).rejects.toThrow("taken");
 
     await expect(
-      listPageNames({ domain: `${page.slug}.org`, name: "Elm", organizationId, slug: typed.slug }),
-    ).resolves.toStrictEqual([`${page.slug}-org`]);
+      suggestAddress({
+        asked: page.slug,
+        domain: `${page.slug}.org`,
+        name: "Elm",
+        organizationId,
+        slug: typed.slug,
+      }),
+    ).resolves.toBe(`${page.slug}-org`);
   });
 
   it("moves a page someone only typed out of the way of the company whose name it looks like", async () => {
@@ -339,13 +369,16 @@ describe("Page claims", () => {
       prisma.orm.public.BrandSite.where({ organizationId }).updateAll({ state: "ready" }),
     );
 
+    // Asked for, it's judged like any name its website doesn't spell.
+    judge.mockResolvedValue({ data: { verdict: "someoneElse" } });
+
     await expect(proveWebsite({ organizationId, slug: page.slug }, stranger)).rejects.toThrow(
-      "unrelated",
+      "taken",
     );
 
     await expect(
-      listPageNames({ domain, name: page.slug, organizationId, slug: typed.slug }),
-    ).resolves.toStrictEqual([typed.slug]);
+      suggestAddress({ asked: null, domain, name: page.slug, organizationId, slug: typed.slug }),
+    ).resolves.toBe(typed.slug);
 
     // A host the public list doesn't know is read as the host's own site, which no customer proves.
     expect(companyAddress(`${page.slug}.wordpress.com`)?.domain).toBe("wordpress.com");

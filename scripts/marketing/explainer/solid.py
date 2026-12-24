@@ -9,6 +9,7 @@ import numpy as np
 import skia
 
 from draw import HEIGHT, SMOOTH, WIDTH, listening, rgb
+from layer import Layer, frame_size
 
 PLAIN, STRIPED, GLOWING, GLOSSY = range(4)
 SHADOWS = 2048
@@ -424,16 +425,29 @@ class Stage:
     def _put(self, shape, place, alpha, casts):
         self.shapes.append((shape, flat(np.eye(4) if place is None else place), alpha, casts))
 
+    def _framed(self):
+        """The camera, how many pixels it draws, and the part of the stage they fill."""
+        if isinstance(self.canvas, Layer):
+            x, y, wide, high = region = self.canvas.region
+            to_region = np.eye(4)
+            to_region[0, 0], to_region[0, 3] = WIDTH / wide, (WIDTH - 2 * x) / wide - 1
+            to_region[1, 1], to_region[1, 3] = HEIGHT / high, 1 - (HEIGHT - 2 * y) / high
+            view, (width, height), zoom = to_region @ self.view, frame_size(), self.canvas.zoom
+        else:
+            view, (width, height), region = self.view, (WIDTH, HEIGHT), (0, 0, WIDTH, HEIGHT)
+            zoom = min(1, abs(self.canvas.getTotalMatrix().getScaleX()) or 1)
+        return view, (max(16, round(width * zoom)), max(9, round(height * zoom))), skia.Rect.MakeXYWH(*region)
+
     def on_screen(self, point):
         """Where a point of the picture is in the frame."""
         x, y, _, depth = self.view @ np.append(np.asarray(point, float), 1)
         return (x / depth * 0.5 + 0.5) * WIDTH, (0.5 - y / depth * 0.5) * HEIGHT
 
-    def backdrop(self, drawer):
+    def backdrop(self, drawer, view):
         """What's behind and under the shapes."""
         drawer.context.disable(moderngl.DEPTH_TEST)
         drawer.show(drawer.wall, np.eye(4), ground=1, view=flat(np.eye(4)))
-        drawer.set(view=flat(self.view))
+        drawer.set(view=flat(view))
         if self.floor is not None:
             drawer.show(drawer.floor, move(0, self.floor), ground=2)
         drawer.set(ground=0)
@@ -447,8 +461,7 @@ class Stage:
             return
         drawer = self.drawer
         context, cast = drawer.context, drawer.cast
-        zoom = min(1, abs(self.canvas.getTotalMatrix().getScaleX()) or 1)
-        size = max(16, round(WIDTH * zoom)), max(9, round(HEIGHT * zoom))
+        view, size, region = self._framed()
         soft, plain = drawer.frame(size)
 
         context.enable(moderngl.DEPTH_TEST)
@@ -464,9 +477,9 @@ class Stage:
         soft.use()
         soft.clear(0, 0, 0, 1, depth=1.0)
         drawer.shadows.use(0)
-        drawer.set(shadows=0, sunlight=flat(self.sunlight), view=flat(self.view), size=size, softness=self.softness)
+        drawer.set(shadows=0, sunlight=flat(self.sunlight), view=flat(view), size=size, softness=self.softness)
         drawer.set(eye=tuple(self.eye), sun=tuple(self.sun), background=linear(self.background), alpha=1.0)
-        self.backdrop(drawer)
+        self.backdrop(drawer, view)
         context.blend_func = (
             *(moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_ALPHA),
             *(moderngl.ONE, moderngl.ONE),
@@ -491,4 +504,7 @@ class Stage:
                 each.release()
         self.passing = []
         picture = skia.Image.fromarray(pixels, skia.kRGBA_8888_ColorType)
-        self.canvas.drawImageRect(picture, skia.Rect.MakeWH(WIDTH, HEIGHT), SMOOTH)
+        if isinstance(self.canvas, Layer):
+            self.canvas.add("solid", (picture, region))
+        else:
+            self.canvas.drawImageRect(picture, region, SMOOTH)

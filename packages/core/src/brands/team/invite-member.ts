@@ -4,11 +4,14 @@ import { type TransactionClient, and, prisma, related } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { z } from "zod";
+import { type BrandActor } from "../_utils/brand-actor";
 import { getPersonName } from "../_utils/person-name";
-import { defineBrandAction } from "../approvals/define-brand-action";
+import { defineApprovedAction, defineBrandAction } from "../approvals/define-brand-action";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { changeTeam } from "./lock-team";
-import { brandRoleSchema } from "./roles";
+import { type BrandRole, brandRoleSchema } from "./roles";
+
+const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
 
 async function isMember({
   db = prisma,
@@ -32,60 +35,67 @@ async function isMember({
 }
 
 /** Inviting an address again replaces its earlier invitation, so only the newest email works. */
+async function invite(actor: BrandActor, { email, role }: { email: string; role: BrandRole }) {
+  const { organizationId, userId } = actor;
+
+  const invited = await changeTeam(actor, async (tx) => {
+    if (await isMember({ db: tx, email, organizationId })) {
+      return { problem: "alreadyMember", status: "refused" } as const;
+    }
+
+    await tx.orm.public.Invitation.where({
+      email,
+      organizationId,
+      status: "pending",
+    }).deleteAndCount();
+
+    const invitation = await tx.orm.public.Invitation.include("organization", (organization) =>
+      organization.select("name"),
+    )
+      .include("user", (user) => user.select("email", "name"))
+      .create({
+        email,
+        expiresAt: new Date(Date.now() + MS_PER_WEEK),
+        inviterId: userId,
+        organizationId,
+        role,
+      });
+
+    return { invitation, status: "invited" } as const;
+  });
+
+  if (invited.status === "refused") {
+    return invited;
+  }
+
+  const { id, organization, user } = invited.invitation;
+
+  await sendTeamInvitation({
+    company: related(organization).name,
+    email,
+    inviter: getPersonName(related(user)),
+    url: new URL(`/join/${id}`, MAIN_URL).toString(),
+  });
+
+  return { status: "done" } as const;
+}
+
+/** Any role but the owner's, which takes a passkey (`inviteOwner`). */
 export const inviteMember = defineBrandAction({
-  input: z.strictObject({
-    email: z.string().trim().toLowerCase().pipe(z.email()),
-    role: brandRoleSchema,
-  }),
-  async read({ organizationId }, { email, role }) {
+  input: z.strictObject({ email: emailSchema, role: brandRoleSchema.exclude(["owner"]) }),
+  role: "owner",
+  run: invite,
+});
+
+export const inviteOwner = defineApprovedAction({
+  input: z.strictObject({ email: emailSchema }),
+  passkey: "always",
+  async read({ organizationId }, { email }) {
     return (await isMember({ email, organizationId }))
       ? { problem: "alreadyMember", status: "refused" }
-      : { details: { email, role }, status: "ready" };
+      : { details: { email }, status: "ready" };
   },
   returnPath: DASHBOARD_PATHS.team,
   role: "owner",
-  async run(actor, { email, role }) {
-    const { organizationId, userId } = actor;
-
-    const invited = await changeTeam(actor, async (tx) => {
-      if (await isMember({ db: tx, email, organizationId })) {
-        return { problem: "alreadyMember", status: "refused" } as const;
-      }
-
-      await tx.orm.public.Invitation.where({
-        email,
-        organizationId,
-        status: "pending",
-      }).deleteAndCount();
-
-      const invitation = await tx.orm.public.Invitation.include("organization", (organizationRow) =>
-        organizationRow.select("name"),
-      )
-        .include("user", (userRow) => userRow.select("email", "name"))
-        .create({
-          email,
-          expiresAt: new Date(Date.now() + MS_PER_WEEK),
-          inviterId: userId,
-          organizationId,
-          role,
-        });
-
-      return { invitation, status: "invited" } as const;
-    });
-
-    if (invited.status === "refused") {
-      return invited;
-    }
-
-    const { id, organization, user } = invited.invitation;
-
-    await sendTeamInvitation({
-      company: related(organization).name,
-      email,
-      inviter: getPersonName(related(user)),
-      url: new URL(`/join/${id}`, MAIN_URL).toString(),
-    });
-
-    return { status: "done" };
-  },
+  run: (actor, { email }) => invite(actor, { email, role: "owner" }),
 });

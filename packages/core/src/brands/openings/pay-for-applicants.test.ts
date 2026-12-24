@@ -1,15 +1,10 @@
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
-import {
-  approveOnZoonk,
-  brandMemberFixture,
-  signInAs,
-  signInWithPasskey,
-} from "../../_test-utils/brand-member";
+import { brandMemberFixture, pressAsOwner, signInAs } from "../../_test-utils/brand-member";
 import { subscribe } from "../../_test-utils/company-world";
 import { type BrandActionInput } from "../approvals/brand-actions";
-import { requestBrandAction } from "../approvals/request-brand-action";
+import { runBrandAction } from "../approvals/run-brand-action";
 import { proposeBrandChanges } from "../changes/propose-brand-changes";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { stopPayingForApplicants } from "./pay-for-applicants";
@@ -35,7 +30,7 @@ async function readPays(organizationId: string) {
 }
 
 describe("who decides that a company pays for people preparing for its jobs", () => {
-  it("is an owner with a passkey, never an admin, an edit or a tool's proposal", async () => {
+  it("is an owner, never an admin, an edit or a tool's proposal", async () => {
     const { admin, organizationId, owner, site } = await hiringCompany();
 
     const input = {
@@ -43,9 +38,9 @@ describe("who decides that a company pays for people preparing for its jobs", ()
       reason: "Pay for job prep",
     };
 
-    await signInWithPasskey(admin);
+    await signInAs(admin);
 
-    await expect(requestBrandAction({ action: PAY, organizationId })).resolves.toStrictEqual({
+    await expect(runBrandAction({ action: PAY, organizationId })).resolves.toStrictEqual({
       status: "forbidden",
     });
 
@@ -59,7 +54,7 @@ describe("who decides that a company pays for people preparing for its jobs", ()
     expect(edits.map(({ status }) => status)).toStrictEqual(["invalid", "invalid"]);
     await expect(readPays(organizationId)).resolves.toBe(false);
 
-    await expect(approveOnZoonk({ action: PAY, organizationId, owner })).resolves.toMatchObject({
+    await expect(pressAsOwner({ action: PAY, organizationId, owner })).resolves.toMatchObject({
       status: "done",
     });
 
