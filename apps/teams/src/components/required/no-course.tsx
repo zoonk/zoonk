@@ -1,6 +1,8 @@
 import { readWords } from "@/lib/laws";
+import { getRequiredPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { useExtracted } from "next-intl";
 
 export type WayTaught = "elsewhere" | "here" | "inPerson" | "soon";
@@ -20,6 +22,24 @@ export function useNoCourseLabel(): (taught: "elsewhere" | "inPerson") => string
             "Beside a training a law asks for with more hours than our course has, so the company gives it another way.",
           message: "Given another way",
         });
+}
+
+/** Only some cities ask for more than our course has, and this company didn't say which is its own. */
+export function AddCity({ company }: { company: string }) {
+  const t = useExtracted();
+
+  return (
+    <LearnLink
+      className="hit-area relative self-start text-sm font-medium underline underline-offset-4"
+      href={getRequiredPath(company, "/check")}
+    >
+      {t({
+        description:
+          "Link under a training that takes more hours in some cities, for a company that didn't say its city.",
+        message: "Only some cities ask for that many hours. Add yours",
+      })}
+    </LearnLink>
+  );
 }
 
 /** What a company does about a training we have no course for, there or anywhere. */

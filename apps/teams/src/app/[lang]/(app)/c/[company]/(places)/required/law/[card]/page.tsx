@@ -1,13 +1,13 @@
 import { LawColumns, LawFacts } from "@/components/required/law-facts";
 import { LawLines } from "@/components/required/law-lines";
-import { NoCourseNote } from "@/components/required/no-course";
+import { AddCity, NoCourseNote } from "@/components/required/no-course";
 import { SetUp } from "@/components/required/set-up";
 import { readWords } from "@/lib/laws";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequiredPath, getRequirementPath } from "@/lib/required-paths";
 import { getLawList } from "@/lib/required-reads";
 import { getLibraryTitle } from "@/lib/required-words";
-import { getWayTaught } from "@zoonk/core/requirements/course-hours";
+import { getWayTaught, isTaughtHere } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { getLawDates } from "@zoonk/core/teams/required/law-dates";
@@ -50,7 +50,7 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
     getCard(params),
   ]);
 
-  const { laws } = await getLawList(address);
+  const { laws, place: here } = await getLawList(address);
   const law = laws.find(({ cardId }) => cardId === card.id);
 
   if (law?.trainingId) {
@@ -62,6 +62,13 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
   const often = law ?? getLawDates(card, { place: place ?? { country: "" } });
   const taught = law?.taught ?? getWayTaught(card, { place: place ?? { country: "" } });
   const isSoon = taught === "soon";
+
+  const isCityMissing =
+    taught === "elsewhere" &&
+    here.city === null &&
+    isTaughtHere(card, {
+      place: { city: "", country: here.country, ...(here.region && { region: here.region }) },
+    });
 
   return (
     <>
@@ -78,6 +85,7 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
         )}
         <LawLines asks={card.asks} card={card} isTaughtHere={taught === "here" || isSoon} />
         <NoCourseNote card={card} taught={taught} />
+        {isCityMissing && <AddCity company={address} />}
       </LawColumns>
       {!isSoon && <SetUp cardIds={[card.id]} company={address} />}
     </>

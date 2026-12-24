@@ -146,6 +146,7 @@ describe("what the law asks of a company", () => {
     await expect(howTaught()).resolves.toBe("elsewhere");
 
     const trainingId = await setUp(world, ILLINOIS);
+
     await world.db.teamsTraining.updateMany({
       data: { state: "ready" },
       where: { id: trainingId },

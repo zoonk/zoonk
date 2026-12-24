@@ -63,10 +63,9 @@ function useCourseQuestions(card: LawCard): Question[] {
         answer: hasLessons(card)
           ? t({
               description:
-                "Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has. {hours} is one or more whole sentences, such as “At least 2 hours each time, inside working hours.”",
+                "Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has.",
               message:
-                "{hours} We don’t have a course that long. Give it another way, record who took it and when, and we keep the dates.",
-              values: { hours: readWords(card.time.words, locale) },
+                "We don’t have a course that long. Give it another way, record who took it and when, and we keep the dates.",
             })
           : t({
               description: "Answers “What does it have to cover?”, over the list.",
