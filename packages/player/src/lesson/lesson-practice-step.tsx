@@ -188,7 +188,7 @@ export function LessonPracticeStep(props: Props) {
   } = props;
 
   const { step } = lesson;
-  const [shown, setShown] = useState(props.draft?.shown ?? 0);
+  const [shown, setShown] = useState(0);
   const work = useNotebookWork(props);
   const selected = answer && "kind" in answer ? answer : undefined;
 
@@ -240,14 +240,7 @@ export function LessonPracticeStep(props: Props) {
     engage: idle,
     explainFirst: idle,
     goBack: idle,
-    hintShown: (_, count) => {
-      props.onHintShown?.();
-
-      if (count) {
-        work.hint(count);
-        setShown(count);
-      }
-    },
+    hintShown: idle,
     knowThis: idle,
     restoreSkipped: idle,
     retryCompletion: idle,

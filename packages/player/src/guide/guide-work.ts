@@ -1,3 +1,4 @@
+import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { playedTurns } from "@zoonk/core/lesson-player/lesson-run";
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import {
@@ -103,6 +104,27 @@ export type GuidedStep = Extract<PlayableLibraryStep, { kind: "activity" }> & {
 
 export function hasGuide(step: PlayableLibraryStep | null): step is GuidedStep {
   return step?.kind === "activity" && step.guide !== undefined;
+}
+
+type Draft = NonNullable<LessonPlace["draft"]>;
+
+/**
+ * Work left by an app from before guides: a tool with a goal opens on it, and a practice that's
+ * asked in turns now starts over.
+ */
+export function openForGuide({ guide }: { guide?: PracticeGuide }, draft: Draft): Draft {
+  const isStarted = draft.answer !== null || Object.keys(draft.work).length > 0;
+
+  if (!guide || !isStarted || GUIDE_WORK_KEY in draft.work) {
+    return draft;
+  }
+
+  if (!endsInGoal(guide)) {
+    return { ...draft, answer: null, shown: 0, work: {} };
+  }
+
+  const work: GuideWork = { ...NEW_GUIDE_WORK, at: guide.turns.length - 1 };
+  return { ...draft, work: { ...draft.work, [GUIDE_WORK_KEY]: JSON.stringify(work) } };
 }
 
 /** The notebook asks a goal on its own, with the tool it's reached on. */

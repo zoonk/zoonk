@@ -112,7 +112,6 @@ export function ShortWritingActivity({
   labelId,
   onAnswerChange,
   phase,
-  preview,
   readings: result,
 }: Props) {
   const t = useExtracted();
@@ -129,32 +128,27 @@ export function ShortWritingActivity({
         <>
           <p className="whitespace-pre-wrap">{fields.situation}</p>
           <div className="flex flex-col gap-4 empty:hidden">
-            {fields.parts.map(
-              ({ id, label, original }, index) =>
-                (!preview || original) && (
-                  <label key={id} className="flex flex-col gap-2">
-                    <span className="text-muted-foreground text-sm">{label}</span>
-                    {original && <span className="whitespace-pre-wrap">{original}</span>}
-                    {!preview && (
-                      <Textarea
-                        aria-label={label}
-                        className="min-h-12 rounded-xl"
-                        maxLength={WRITING_LIMIT}
-                        rows={1}
-                        value={readings.parts[index]?.text ?? ""}
-                        onChange={(event) =>
-                          onAnswerChange({
-                            kind: "assignment",
-                            pairs: { ...pairs, [id]: event.target.value },
-                          })
-                        }
-                      />
-                    )}
-                  </label>
-                ),
-            )}
+            {fields.parts.map(({ id, label, original }, index) => (
+              <label key={id} className="flex flex-col gap-2">
+                <span className="text-muted-foreground text-sm">{label}</span>
+                {original && <span className="whitespace-pre-wrap">{original}</span>}
+                <Textarea
+                  aria-label={label}
+                  className="min-h-12 rounded-xl"
+                  maxLength={WRITING_LIMIT}
+                  rows={1}
+                  value={readings.parts[index]?.text ?? ""}
+                  onChange={(event) =>
+                    onAnswerChange({
+                      kind: "assignment",
+                      pairs: { ...pairs, [id]: event.target.value },
+                    })
+                  }
+                />
+              </label>
+            ))}
           </div>
-          {!preview && filled && !complete && (
+          {filled && !complete && (
             <p className="text-muted-foreground text-sm" role="status">
               {t("In your own words")}
             </p>

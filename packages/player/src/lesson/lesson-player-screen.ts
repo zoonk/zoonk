@@ -26,7 +26,7 @@ import { type LessonPlayerAnswer, type PlayableLibraryStep } from "./lesson-play
  * `tryAgain`: a first miss the learner fixes themselves gives the answer back.
  */
 type LessonPrimaryAction = {
-  action: "startPractice" | "check" | "continue" | "reveal" | "tryAgain";
+  action: "check" | "continue" | "reveal" | "tryAgain";
   busy: boolean;
   disabled: boolean;
   label: QuestionAction;
@@ -113,10 +113,6 @@ const CONTINUE: LessonPrimaryAction = {
 };
 
 function getAnswerAction(state: LessonPlayerState, step: PlayableLibraryStep): LessonPrimaryAction {
-  if (practicePlace(state, step)?.view === "bridge") {
-    return { action: "startPractice", busy: false, disabled: false, label: "start" };
-  }
-
   const answer = state.answers[step.id];
 
   if (isReadStep(step)) {

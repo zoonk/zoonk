@@ -2887,6 +2887,11 @@ msgctxt "kUI1e2"
 msgid "{count, plural, one {{arg1} idea to take from this lesson} other {{arg1} ideas to take from this lesson}}"
 msgstr "{count, plural, one {Bu dersten aklında kalacak {arg1} bilgi} other {Bu dersten aklında kalacak {arg1} bilgi}}"
 
+#. Amount available in a plan
+msgctxt "ka1Jtf"
+msgid "Total"
+msgstr "Toplam"
+
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
 msgid "No purchases found"
@@ -3604,6 +3609,11 @@ msgstr "{count, plural, one {Hoparlör ve kulaklıklarda ses biraz gecikebilir. 
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "Haftalık puan eğilimi: {arg1}. {arg2}"
+
+#. Unassigned part of the total
+msgctxt "y8A3jt"
+msgid "Left to allocate"
+msgstr "Kalan"
 
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"

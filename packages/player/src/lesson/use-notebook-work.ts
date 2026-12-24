@@ -39,7 +39,6 @@ export function useNotebookWork({ draft, lesson, onAnswer, savePlace }: Props) {
   return {
     editPractice: (_stepId: string, key: string, value: string, waits?: boolean) =>
       save({ work: { ...current.current?.work, [key]: value } }, waits),
-    hint: (shown: number) => save({ shown }),
     resumedPlace: kept
       ? {
           atMap: false,

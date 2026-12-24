@@ -13,17 +13,19 @@ export function useGuidedStep(): GuidedStep | null {
   const { screen, state } = useLessonPlayer();
   const { step } = screen;
 
+  // Trying a tool again goes straight to it: the story was read.
+  if (!step || screen.practicingAgain) {
+    return null;
+  }
+
   if (screen.leaveStory && hasGuide(step)) {
     return step;
   }
 
-  return (
-    step &&
-    getGuidedStep(step, {
-      answer: state.answers[step.id],
-      draft: exerciseDraft(state, step.id)?.work,
-    })
-  );
+  return getGuidedStep(step, {
+    answer: state.answers[step.id],
+    draft: exerciseDraft(state, step.id)?.work,
+  });
 }
 
 function LessonTurns({ step }: { step: GuidedStep }) {

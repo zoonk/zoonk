@@ -208,13 +208,11 @@ export function useMistakePractice({
   });
 
   const { clearAttempts, startAttempt } = useAnswerAttempts();
-  const helped = useRef(Boolean(step?.entry.draft?.shown));
 
   const savePlace = practicePlace(actions, step, roundId);
 
   function replaceBatch(next: PracticeBatch) {
     clearAttempts();
-    helped.current = false;
     staleRef.current = false;
     recording.reset();
     clock.restart();
@@ -227,7 +225,6 @@ export function useMistakePractice({
 
   const next = () => {
     savePlace(null);
-    helped.current = false;
     recording.reset();
     clock.restart();
     dispatch({ type: "next" });
@@ -255,7 +252,7 @@ export function useMistakePractice({
           roundId,
           runAnswerIds: state.answerIds,
           ...(practiceRetry && { practiceRetry: true }),
-          ...(helped.current && { usedHelp: true }),
+          ...(step.entry.draft?.shown && { usedHelp: true }),
           step,
         }),
       )
@@ -303,9 +300,6 @@ export function useMistakePractice({
     dispute: () =>
       disputeTake({ dispatch, disputes, request: actions.spokenTakes?.dispute, state }),
     end: () => dispatch({ type: "end" }),
-    hintShown: () => {
-      helped.current = true;
-    },
     next,
     notSure: () => check(NOT_SURE, "notSure"),
     practiceRetry,

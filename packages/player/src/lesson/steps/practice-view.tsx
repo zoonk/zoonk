@@ -1,13 +1,12 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { HintNote } from "../../activities/_sandbox/hint-surface";
-import { PracticeHintsContext, usePracticeHints } from "../../activities/_sandbox/practice-hints";
 import { PracticeWorkContext } from "../../activities/_utils/use-practice-state";
 import { activityRenderers } from "../../activities/activity-registry";
 import { type ActivityStepProps } from "../../activities/activity-renderer";
 import { ActivityStep } from "../../activities/activity-step";
 import { LessonBody, LessonContext } from "../_components/lesson-step-text";
+import { ShowSolution } from "../_components/show-solution";
 import { exerciseDraft } from "../_utils/lesson-place";
 import { useLessonPlayer } from "../lesson-player-context";
 
@@ -62,32 +61,21 @@ function usePracticeWork(stepId: string, checked: boolean) {
 
 export function PracticeView(props: Props) {
   const { screen, state } = useLessonPlayer();
-  const { answer, content, stepId, phase } = props;
+  const { content, stepId, phase } = props;
   const renderer = activityRenderers[content.template];
-  const practice = renderer.usePractice(content);
-
-  const hints = usePracticeHints({
-    answer,
-    content,
-    distance: practice.distance,
-    locked: Boolean(props.isLocked),
-    stepId,
-  });
-
+  const readResult = renderer.usePracticeResult(content);
   const checked = phase === "checked";
   const grade = checked ? state.results[stepId] : undefined;
   const showsDebrief = Boolean(grade && (!screen.notebook || !grade.checked));
 
   const readings = grade?.readings;
-  const result = showsDebrief ? practice.result(readings) : undefined;
+  const result = showsDebrief ? readResult(readings) : undefined;
 
   const after = showsDebrief ? (
     <Debrief {...props} feedback={result?.feedback} />
   ) : (
     !checked &&
-    !renderer.sandbox && (
-      <HintNote practice action={hints.button} checked={false} hint={hints.hint} problem={null} />
-    )
+    !renderer.sandbox && <ShowSolution disabled={Boolean(props.isLocked)} stepId={stepId} />
   );
 
   const work = usePracticeWork(stepId, checked);
@@ -95,21 +83,19 @@ export function PracticeView(props: Props) {
 
   return (
     <PracticeWorkContext value={work}>
-      <PracticeHintsContext value={checked ? null : hints}>
-        <ActivityStep
-          {...props}
-          isLocked={props.isLocked || state.phase === "checking"}
-          readings={readings}
-          showsDebrief={showsDebrief}
-          restored={screen.notebook && checked && renderer.restoreOnServer}
-          title={title}
-          before={
-            screen.notebook &&
-            !showsDebrief && <LessonContext>{content.practice?.bridge.text}</LessonContext>
-          }
-          after={after}
-        />
-      </PracticeHintsContext>
+      <ActivityStep
+        {...props}
+        isLocked={props.isLocked || state.phase === "checking"}
+        readings={readings}
+        showsDebrief={showsDebrief}
+        restored={screen.notebook && checked && renderer.restoreOnServer}
+        title={title}
+        before={
+          screen.notebook &&
+          !showsDebrief && <LessonContext>{content.practice?.bridge.text}</LessonContext>
+        }
+        after={after}
+      />
     </PracticeWorkContext>
   );
 }

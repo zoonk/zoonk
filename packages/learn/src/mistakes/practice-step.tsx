@@ -92,7 +92,6 @@ export type LessonPracticeRenderer = (props: {
   onAnswer: (answer: PracticeAnswer | null) => void;
   draft?: Step["entry"]["draft"];
   savePlace?: Run["savePlace"];
-  onHintShown?: () => void;
   onDontKnow: () => void;
   onCheck: (answer: PracticeAnswer) => void;
   onContinue: () => void;
@@ -267,7 +266,6 @@ function ReplayQuestion({
     onContinue: run.next,
     onDispute: run.dispute,
     onDontKnow: run.notSure,
-    onHintShown: run.hintShown,
     onRecord: run.record,
     recordIssue: run.recordIssue,
     result: graded?.feedback.lessonResult ?? null,

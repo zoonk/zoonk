@@ -103,16 +103,7 @@ function createStartingState({
     return resumeLesson(state, resume);
   }
 
-  const answering =
-    first.kind === "activity" && first.content.practice
-      ? lessonPlayerReducer(state, { type: "practiceStarted" })
-      : state;
-
-  const selected = lessonPlayerReducer(answering, {
-    answer,
-    stepId: first.id,
-    type: "selectAnswer",
-  });
+  const selected = lessonPlayerReducer(state, { answer, stepId: first.id, type: "selectAnswer" });
 
   const result =
     answer.kind === "hook" ? revealGuess({ optionId: answer.optionId, step: first }) : null;
