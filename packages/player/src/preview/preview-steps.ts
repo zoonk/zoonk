@@ -25,6 +25,7 @@ import {
   playableStepContent,
 } from "@zoonk/testing/fixtures/playable-step-contents";
 import { isJsonObject } from "@zoonk/utils/json";
+import { drawnScene } from "./preview-scene";
 
 export type ActivityContent = { [field: string]: unknown; template: string };
 
@@ -117,6 +118,7 @@ export function activityStep({
 
   return {
     ...step,
+    content: drawnScene(step.content),
     ...getActivityAnswerRules(step.content),
     ...(step.content.template === "play" && { score: scorePlay(step.content.fields) ?? undefined }),
   };
