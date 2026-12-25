@@ -214,7 +214,6 @@ struct LanguageUnitContent: View {
   @ViewBuilder
   private var unitAndLessons: some View {
     let lessons = unit.lessons
-    let done = lessons.filter { $0.state == .done }.count
 
     LessonListHeader(title: unit.unit.title, lessons: lessons, place: place)
 
@@ -226,7 +225,7 @@ struct LanguageUnitContent: View {
     }
 
     if !unit.unit.objectives.isEmpty {
-      let finished = !lessons.isEmpty && done == lessons.count
+      let finished = lessons.everyLessonDone
 
       Section {
         ForEach(unit.unit.objectives.prefix(3), id: \.self) { objective in
@@ -481,7 +480,8 @@ struct LanguageUnitContent: View {
 
   /// A unit outside the learner's plan has no number.
   private var place: String? {
-    let range = unit.unit.levelRange.flatMap { $0.isEmpty ? nil : $0 }
+    let levels = (unit.unit.levelRange ?? "").split(separator: "–").map(String.init)
+    let range = levels.first.map { rangeText($0, levels.last ?? $0) }
 
     guard let position = unit.unit.position else {
       return range

@@ -33,6 +33,7 @@ import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.joinSentences
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamSpeakingFeedback
 import com.zoonk.api.models.ExamSpeakingFeedbackCriteriaInner
@@ -306,7 +307,7 @@ internal fun bandRange(
     val locale = currentLocale()
 
     fun band(value: Double) = String.format(locale, "%.1f", value)
-    return if (low == high) band(low) else "${band(low)}–${band(high)}"
+    return rangeText(band(low), band(high))
 }
 
 /** Main's `SpeakingMockResult`: the overall band, the band per criterion, then what to work on first. */

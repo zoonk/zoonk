@@ -583,6 +583,19 @@ final class MockRunKeptAnswersTests: XCTestCase {
     run.queue.stop()
   }
 
+  func testAReviewOpensAgainPastItsLastQuestionsOwnTime() async throws {
+    let last = MockDraft(
+      answer: .choice(0), durationMs: 120_000, unsure: false, itemId: Self.itemTwo)
+    let transport = MockTransport(
+      itemIds: [Self.itemOne, Self.itemTwo], drafts: [last], review: (allowed: 3, changed: []),
+      itemSeconds: 60)
+    let run = try await open(makeStore(transport, session: .preview(account: .planTestAccount)))
+
+    XCTAssertFalse(run.timeUp)
+    XCTAssertTrue(run.moves.canChange(0))
+    run.queue.stop()
+  }
+
   func testTheQuestionOnScreenCountsItsTimeSoFar() async throws {
     let transport = MockTransport(itemIds: [Self.itemOne, Self.itemTwo], format: "essay")
     let run = try await open(makeStore(transport, session: .preview(account: .planTestAccount)))
@@ -661,6 +674,7 @@ private actor MockTransport: ClientTransport {
   private let status: String
   private let format: String
   private let lastFormat: String?
+  private let itemSeconds: Int?
   private var offline = false
   private var sessionEnded = false
   private(set) var saved: [MockDraft] = []
@@ -668,7 +682,8 @@ private actor MockTransport: ClientTransport {
 
   init(
     itemIds: [String], drafts: [MockDraft] = [], review: (allowed: Int, changed: [String])? = nil,
-    status: String = "running", format: String = "multipleChoice", lastFormat: String? = nil
+    status: String = "running", format: String = "multipleChoice", lastFormat: String? = nil,
+    itemSeconds: Int? = nil
   ) {
     self.itemIds = itemIds
     self.storedDrafts = drafts
@@ -676,6 +691,7 @@ private actor MockTransport: ClientTransport {
     self.status = status
     self.format = format
     self.lastFormat = lastFormat
+    self.itemSeconds = itemSeconds
   }
 
   func setOffline(_ value: Bool) {
@@ -733,7 +749,7 @@ private actor MockTransport: ClientTransport {
     let changesLeft = review.map { String($0.allowed - $0.changed.count) } ?? "null"
     let navigation =
       review.map {
-        #"{"answerChanges":\#($0.allowed),"forwardOnly":true,"itemSeconds":null,"mustAnswer":false}"#
+        #"{"answerChanges":\#($0.allowed),"forwardOnly":true,"itemSeconds":\#(itemSeconds.map(String.init) ?? "null"),"mustAnswer":false}"#
       } ?? "null"
     let resume = review == nil ? 0 : itemIds.count - 1
     let questions = itemIds.enumerated().map { index, id in

@@ -1,7 +1,7 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { type CourseLevel, db, foundRow } from "@zoonk/db";
+import { type CourseLevel, db, foundRow, matching, tables } from "@zoonk/db";
 import { COURSE_ORGANIZATION_SELECT, getCourseContentOwner } from "../_utils/content-organization";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { attachChapterToCourse } from "../chapters/attach-course-chapter";
@@ -199,6 +199,32 @@ export async function planOutlineChapter({ chapter, position, ...chapterContext 
   return { chapter, context, identity: chapterIdentity({ chapter, context }), position };
 }
 
+/**
+ * A chapter whose lessons were all set aside teaches nothing, so an outline that names it again
+ * writes it new lessons. Whether this run holds it now.
+ */
+async function reopenEmptiedChapter({
+  chapterId,
+  workflowRunId,
+}: {
+  chapterId: string;
+  workflowRunId: string;
+}): Promise<boolean> {
+  const { rowCount } = await db
+    .update(tables.chapters)
+    .set({ outlineRunId: workflowRunId, outlineStatus: "running" })
+    .where(
+      matching.chapters({
+        NOT: { lessons: { lesson: { setAsideAt: { isNull: true } } } },
+        id: chapterId,
+        lessons: true,
+        outlineStatus: "completed",
+      }),
+    );
+
+  return Boolean(rowCount);
+}
+
 export async function attachOutlineChapter({
   plan: { chapter, context, position },
   resolution,
@@ -223,10 +249,16 @@ export async function attachOutlineChapter({
     workflowRunId: context.workflowRunId,
   });
 
+  const { workflowRunId } = context;
+
+  const isOurs =
+    claim === "claimed" ||
+    (claim === "completed" && (await reopenEmptiedChapter({ chapterId, workflowRunId })));
+
   return {
     chapterId,
     kept,
-    lessons: claim === "claimed" ? chapterLessons({ chapter, chapterId, context }) : null,
+    lessons: isOurs ? chapterLessons({ chapter, chapterId, context }) : null,
   };
 }
 

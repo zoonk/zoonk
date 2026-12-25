@@ -596,9 +596,14 @@ final class MockRun {
     return draft
   }
 
+  /// The last question's own limit, which a review lifts, ran out before the mock was closed.
   static func hasExpiredFinalQuestion(_ view: MockView) -> Bool {
     guard let current = view.current, let last = current.questions.last,
-      let seconds = view.currentSection?.navigation?.itemSeconds
+      let seconds = MockSectionMoves(
+        answered: false, changed: [], changesAllowed: nil,
+        navigation: view.currentSection?.navigation, position: current.resume,
+        reached: current.resume, total: current.questions.count
+      ).itemSeconds
     else {
       return false
     }

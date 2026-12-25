@@ -78,7 +78,7 @@ import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusMoveTarget
-import com.zoonk.android.ui.components.limitLifted
+import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.rememberPressFocus
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -336,7 +336,7 @@ private fun StartActions(
     replacementFocus: FocusRequester,
     onStart: () -> Unit,
 ) {
-    val refused = ui.refused?.takeUnless { limitLifted(it) }
+    val refused = liveLimit(ui.refused)
     val replacementModifier = Modifier.focusRequester(replacementFocus).semantics(mergeDescendants = true) {}.focusable()
     when {
         refused != null -> {

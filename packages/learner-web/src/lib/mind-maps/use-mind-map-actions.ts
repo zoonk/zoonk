@@ -8,6 +8,7 @@ import {
   type MindMapStatus,
   type SaveMindMapInput,
 } from "@zoonk/core/mind-maps/mind-map-contract";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
 import {
   type MindMapActions,
   type MindMapLibraryActions,
@@ -44,7 +45,10 @@ async function requestMindMap(target: {
   const limit = readRefusedLimit({ body, status: response.status });
 
   if (limit) {
-    return { limit: { ...limit, resource: readLimitResource(body) }, status: "refused" };
+    return {
+      limit: { ...timedSlowDown(limit), resource: readLimitResource(body) },
+      status: "refused",
+    };
   }
 
   if (response.status === httpStatus.unprocessableEntity) {

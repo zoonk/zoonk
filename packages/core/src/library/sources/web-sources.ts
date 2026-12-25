@@ -263,7 +263,10 @@ export async function refreshWebSource(
     return null;
   }
 
-  const topic = sourceStructureSchema.safeParse(source.structure).data?.topic ?? "regulation";
+  const { edition, topic: storedTopic } =
+    sourceStructureSchema.safeParse(source.structure).data ?? {};
+
+  const topic = storedTopic ?? "regulation";
   const fetched = await fetchAndParse(source.url, topic);
   const now = new Date();
 
@@ -290,7 +293,14 @@ export async function refreshWebSource(
             .returning(SOURCE_COLUMNS),
         )
       : await saveChangedContent({
-          content: await toSourceContent({ fetched, now, readScan, topic, validUntil }),
+          content: await toSourceContent({
+            edition: status === "unchanged" ? edition : null,
+            fetched,
+            now,
+            readScan,
+            topic,
+            validUntil,
+          }),
           previousReading: await matchStoredReading({ fetched, stored: source, topic }),
           sourceId: source.id,
           topic,
