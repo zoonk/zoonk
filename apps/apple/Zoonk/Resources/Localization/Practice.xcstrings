@@ -13,9 +13,6 @@
         }
       }
     },
-    "%@ right" : {
-      "comment" : "How many answers the learner got right in a fight, shown large."
-    },
     "%lld fixed" : {
       "comment" : "Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.",
       "localizations" : {

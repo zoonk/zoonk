@@ -13,7 +13,6 @@ enum AnswerOptionResult: Equatable {
 /// as on the web, and show it before the words; once checked, that room shows the verdict's mark.
 struct AnswerOption: View {
   var marker: Int?
-  var shortcut: Int?
   var picks: ChoiceMark.Kind = .one
   var isPicked = false
   var result: AnswerOptionResult?
@@ -23,7 +22,7 @@ struct AnswerOption: View {
   let text: RichInline
   var detail: RichInline?
   /// Without one, the answer is shown after the fact: the same look, with nothing to press and no
-  /// mark, led by its marker (such as a step's place) in ink once picked, or else by its verdict's.
+  /// mark, led by its verdict's.
   let action: (() -> Void)?
 
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard
@@ -33,9 +32,7 @@ struct AnswerOption: View {
       button(action)
     } else {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
-        if let marker {
-          KeyMarker(number: marker, isPicked: isPicked && result == nil)
-        } else if let result {
+        if let result {
           VerdictMark(result: result)
         }
         answerContent
@@ -75,7 +72,7 @@ struct AnswerOption: View {
     }
     .buttonStyle(AnswerOptionStyle(isPicked: isPicked, result: result))
     .disabled(isLocked)
-    .modifier(PickKey(index: isLocked ? nil : (shortcut ?? marker).map { $0 - 1 }))
+    .modifier(PickKey(index: isLocked ? nil : marker.map { $0 - 1 }))
     .choiceTraits(picks, isPicked: isPicked)
     .modifier(SpokenResult(text: spokenResult))
   }
@@ -231,15 +228,12 @@ private struct AnswerOptionLayout: Layout {
   }
 }
 
-/// Main's `Kbd`: the key that picks an option or presses a button, or the marker of an answer
-/// shown after the fact, in ink once picked.
+/// Main's `Kbd`: the key that picks an option or presses a button.
 struct KeyMarker<Cap: View>: View {
   private let cap: Cap
-  private let isPicked: Bool
 
-  init(isPicked: Bool = false, @ViewBuilder cap: () -> Cap) {
+  init(@ViewBuilder cap: () -> Cap) {
     self.cap = cap()
-    self.isPicked = isPicked
   }
 
   var body: some View {
@@ -247,18 +241,18 @@ struct KeyMarker<Cap: View>: View {
 
     cap
       .typeStyle(.small.monospaced().weight(.medium))
-      .foregroundStyle(isPicked ? Color(.background) : .mutedForeground)
+      .foregroundStyle(.mutedForeground)
       .padding(.horizontal, 4)
       .frame(minWidth: 20, minHeight: 20)
-      .background(Color(.foreground).opacity(isPicked ? 1 : 0.04), in: shape)
-      .overlay(shape.strokeBorder(Color(.foreground).opacity(isPicked ? 0 : 0.12)))
+      .background(Color(.foreground).opacity(0.04), in: shape)
+      .overlay(shape.strokeBorder(Color(.foreground).opacity(0.12)))
       .accessibilityHidden(true)
   }
 }
 
 extension KeyMarker where Cap == Text {
-  init(number: Int, isPicked: Bool = false) {
-    self.init(isPicked: isPicked) { Text(number, format: .number) }
+  init(number: Int) {
+    self.init { Text(number, format: .number) }
   }
 
   init(key: String) {

@@ -30,7 +30,6 @@ struct CheckpointDuelState: Equatable {
   private(set) var feedback: Feedback?
   private(set) var isPending = false
   private(set) var isResult: Bool
-  private(set) var reinforcementLessons: Int
   private(set) var transcripts: [String: [PracticeTranscriptLine]] = [:]
   private(set) var verdicts: [String: Bool]
   /// Right answers in a row, the one just checked included.
@@ -53,11 +52,10 @@ struct CheckpointDuelState: Equatable {
     streak = asked.reversed().prefix { $0 }.count
     passMark = checkpoint.passMark
     questions = load.questions
-    reinforcementLessons = checkpoint.reinforcementLessons
     isResult = checkpoint.status == .completed || checkpoint.endedWithoutQuestions == true
   }
 
-  mutating func confirm() {
+  mutating func sending() {
     failure = nil
     isPending = true
   }
@@ -69,7 +67,7 @@ struct CheckpointDuelState: Equatable {
   }
 
   mutating func answered(
-    _ answer: PracticeAnswer, isCorrect: Bool, itemId: String, reinforcementLessons: Int?,
+    _ answer: PracticeAnswer, isCorrect: Bool, itemId: String,
     transcript: [PracticeTranscriptLine]?, setId: String?
   ) {
     saveFailures = 0
@@ -77,7 +75,6 @@ struct CheckpointDuelState: Equatable {
     isPending = false
     verdicts[itemId] = isCorrect
     streak = isCorrect ? streak + 1 : 0
-    self.reinforcementLessons = reinforcementLessons ?? self.reinforcementLessons
 
     if let transcript, let setId {
       transcripts[setId] = transcript
@@ -86,11 +83,6 @@ struct CheckpointDuelState: Equatable {
 
   mutating func next() {
     feedback = nil
-  }
-
-  mutating func finishing() {
-    failure = nil
-    isPending = true
   }
 
   mutating func finished(_ completion: Components.Schemas.StudyBlockCompletion) {

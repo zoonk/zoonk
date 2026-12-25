@@ -29,8 +29,7 @@ final class QuestionBlockStateTests: XCTestCase {
     var state = QuestionBlockState(questions: [makeQuestion("a")])
 
     state.check(SentAnswer(answer: .choice(1), sender: .check, durationMs: 4000))
-    state.answered(.choice(1), feedback: makeFeedback(isCorrect: true, level: 2), itemId: "a")
-    XCTAssertEqual(state.hyperdrive, 2)
+    state.answered(.choice(1), feedback: makeFeedback(isCorrect: true), itemId: "a")
     XCTAssertEqual(state.segments, [.right])
 
     state.next()
@@ -55,28 +54,26 @@ final class QuestionBlockStateTests: XCTestCase {
     state.answered(.trueFalse(true), feedback: makeFeedback(isCorrect: false), itemId: "a")
 
     let tally = state.netTally(in: detail)
-    XCTAssertEqual(tally, NetTally(blank: 1, first: true, right: 1, scope: .trueFalse, wrong: 1))
+    XCTAssertEqual(tally, NetTally(first: true, right: 1, scope: .trueFalse, wrong: 1))
     XCTAssertEqual(tally?.net, 0)
   }
 
   func testResumesAtTheSayItOnceTheQuestionsBeforeItAreAnswered() {
     let answered = makeQuestion("a", answered: .init(blank: false, isCorrect: true))
 
-    let waiting = QuestionBlockState(
-      questions: [answered], sayIt: SayItSlot(index: 1, answer: nil))
+    let waiting = QuestionBlockState(questions: [answered], sayIt: SayItSlot(answer: nil))
     XCTAssertEqual(waiting.index, 1)
     XCTAssertTrue(waiting.isSayingIt)
     XCTAssertNil(waiting.question)
     XCTAssertEqual(waiting.segments, [.right, .current])
 
-    let said = QuestionBlockState(questions: [answered], sayIt: SayItSlot(index: 1, answer: false))
+    let said = QuestionBlockState(questions: [answered], sayIt: SayItSlot(answer: false))
     XCTAssertEqual(said.phase, .finishReady)
     XCTAssertEqual(said.segments, [.right, .wrong])
   }
 
   func testTheSayItGoesOnWithItsAnswerToTheEndWhenItsLast() {
-    var state = QuestionBlockState(
-      questions: [makeQuestion("a")], sayIt: SayItSlot(index: 1, answer: nil))
+    var state = QuestionBlockState(questions: [makeQuestion("a")], sayIt: SayItSlot(answer: nil))
 
     state.answered(.choice(0), feedback: makeFeedback(isCorrect: true), itemId: "a")
     state.next()
@@ -265,8 +262,8 @@ final class PracticeModelTests: XCTestCase {
        "explanation":null, "mistakeStatus":"open", "reached":{"energy":null,"level":null},
        "requiresLaterDay":false, "trap":null, "workedSteps":["A intensidade é 0,00006 N."]}
       """#
-    let grade = try MistakePracticeGrade(
-      JSONDecoder().decode(
+    let grade = MistakePracticeGrade(
+      try JSONDecoder().decode(
         Components.Schemas.MistakePracticeFeedback.self, from: Data(payload.utf8)))
     let checked = CheckedQuestion(
       answer: .number(0), question: makeQuestion("force"), labels: .trueFalse,
@@ -368,11 +365,10 @@ func makeQuestion(_ id: String, answered: PracticeAnsweredMark? = nil) -> Practi
   return question
 }
 
-func makeFeedback(isCorrect: Bool, blank: Bool = false, level: Int = 1) -> PracticeFeedback {
+func makeFeedback(isCorrect: Bool, blank: Bool = false) -> PracticeFeedback {
   PracticeFeedback(
     blank: blank, correctAnswer: .choice(0), explanation: nil,
-    hyperdrive: .init(level: level, streak: 1),
-    isCorrect: isCorrect, mistakeFixed: false, reinforcementLessons: nil,
+    hyperdrive: .init(streak: 1), isCorrect: isCorrect, mistakeFixed: false,
     savedToNotebook: false, transcript: nil, trap: nil, workedSteps: [])
 }
 
@@ -385,9 +381,8 @@ private func makeDetail(
 ) -> QuestionBlockDetail {
   QuestionBlockDetail(
     block: PracticeBlock(
-      capsules: capsules, checkpoint: nil, estimatedMinutes: 5,
-      fullReview: false, id: "block", kind: .practice, mistakesOnly: false, netScored: false,
-      questions: questions.count, status: .active, title: nil, topics: []),
+      capsules: capsules, checkpoint: nil, fullReview: false, id: "block", kind: .practice,
+      mistakesOnly: false, netScored: false, title: nil),
     hints: true, questions: questions, trueFalseLabels: .trueFalse)
 }
 
