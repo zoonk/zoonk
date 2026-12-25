@@ -1,6 +1,7 @@
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
+import { toProvenanceData } from "@zoonk/core/library/_utils/library-rows";
 import { beginGoalCurriculum } from "@zoonk/core/library/curriculum/begin-goal-curriculum";
 import {
   type RunScope,
@@ -175,12 +176,7 @@ export async function saveExamSkillGraphStep({
     expectedGraph: previous && toGoalPlanGraph(previous),
     graph: toGoalPlanGraph({ courseIdsByKey, graph, idsByKey }),
     inputs,
-    provenance: {
-      generatedAt: new Date(provenance.generatedAt),
-      model: provenance.model,
-      promptVersion: provenance.promptVersion,
-      runId: provenance.runId,
-    },
+    provenance: toProvenanceData(provenance),
     scope,
   });
 }

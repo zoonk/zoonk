@@ -217,11 +217,7 @@ describe(decideGoalScopeStep, () => {
       userId: user.id,
     });
 
-    const inputs = await loadGoalCurriculumInputs(startedGoal.id);
-
-    if (!inputs) {
-      throw new Error("The goal's curriculum inputs should load");
-    }
+    const inputs = await loadInputs(startedGoal.id);
 
     await expect(decideGoalScopeStep({ inputs, workflowRunId: "run" })).resolves.toMatchObject({
       exams: [expect.objectContaining({ name: "OAB" })],

@@ -201,6 +201,32 @@ async function writtenBand({
   );
 }
 
+function italianCourse() {
+  return courseFixture({
+    language: "pt",
+    outlineStatus: "completed",
+    targetLanguage: "it",
+    title: "Italiano",
+  });
+}
+
+async function taughtCourse(attrs?: Parameters<typeof courseFixture>[0]) {
+  const [skill, course, chapter, lesson] = await Promise.all([
+    skillFixture(),
+    courseFixture(attrs),
+    libraryChapterFixture(),
+    libraryLessonFixture(),
+  ]);
+
+  await Promise.all([
+    db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId: skill.id }),
+    courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
+    chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
+  ]);
+
+  return { course, skill };
+}
+
 async function italianSkill(name: string) {
   return skillFixture({
     language: "pt",
@@ -396,12 +422,7 @@ describe(courseOutlineWorkflow, () => {
 
   describe("on a band other learners already use", () => {
     it("teaches a later goal's skill through the chapter that already covers it, writing no chapter", async () => {
-      const course = await courseFixture({
-        language: "pt",
-        outlineStatus: "completed",
-        targetLanguage: "it",
-        title: "Italiano",
-      });
+      const course = await italianCourse();
 
       const [[lodging, symptoms], skill] = await Promise.all([
         writtenBand({
@@ -462,12 +483,7 @@ describe(courseOutlineWorkflow, () => {
     });
 
     it("writes a topic's next chapters once for every goal whose skill maps onto it", async () => {
-      const course = await courseFixture({
-        language: "pt",
-        outlineStatus: "completed",
-        targetLanguage: "it",
-        title: "Italiano",
-      });
+      const course = await italianCourse();
 
       const [[lodging], ...skills] = await Promise.all([
         writtenBand({
@@ -567,12 +583,7 @@ describe(courseOutlineWorkflow, () => {
         vi.useRealTimers();
       });
 
-      const course = await courseFixture({
-        language: "pt",
-        outlineStatus: "completed",
-        targetLanguage: "it",
-        title: "Italiano",
-      });
+      const course = await italianCourse();
 
       const [, lodging, food] = await Promise.all([
         writtenBand({
@@ -672,12 +683,7 @@ describe(courseOutlineWorkflow, () => {
     });
 
     it("offers the band check only chapters with lessons a goal can study", async () => {
-      const course = await courseFixture({
-        language: "pt",
-        outlineStatus: "completed",
-        targetLanguage: "it",
-        title: "Italiano",
-      });
+      const course = await italianCourse();
 
       const [[, booking, hostels], skill] = await Promise.all([
         writtenBand({
@@ -714,12 +720,7 @@ describe(courseOutlineWorkflow, () => {
     });
 
     it("writes a chapter only for the skill no chapter teaches, right after the chapter it builds on", async () => {
-      const course = await courseFixture({
-        language: "pt",
-        outlineStatus: "completed",
-        targetLanguage: "it",
-        title: "Italiano",
-      });
+      const course = await italianCourse();
 
       const [[lodging], stay, complain] = await Promise.all([
         writtenBand({
@@ -780,12 +781,7 @@ describe(courseOutlineWorkflow, () => {
     });
 
     it("keeps a saved chapter after its anchor when another chapter of the band fails to save", async () => {
-      const course = await courseFixture({
-        language: "pt",
-        outlineStatus: "completed",
-        targetLanguage: "it",
-        title: "Italiano",
-      });
+      const course = await italianCourse();
 
       const [, complain, checkout] = await Promise.all([
         writtenBand({
@@ -848,12 +844,7 @@ describe(courseOutlineWorkflow, () => {
     });
 
     it("keeps the chapter streamed for a waiting learner in its written order when one before it fails to save", async () => {
-      const course = await courseFixture({
-        language: "pt",
-        outlineStatus: "completed",
-        targetLanguage: "it",
-        title: "Italiano",
-      });
+      const course = await italianCourse();
 
       const [, complain, waited, checkout] = await Promise.all([
         writtenBand({
@@ -952,12 +943,7 @@ describe(courseOutlineWorkflow, () => {
     });
 
     it("gives a guest who waited on another's run the chapter it wrote, instead of a second copy", async () => {
-      const course = await courseFixture({
-        language: "pt",
-        outlineStatus: "completed",
-        targetLanguage: "it",
-        title: "Italiano",
-      });
+      const course = await italianCourse();
 
       const [, phone, call] = await Promise.all([
         writtenBand({
@@ -1564,21 +1550,11 @@ describe(courseOutlineWorkflow, () => {
   });
 
   it("writes the details a course from before learning v2 still lacks for a guest whose band needs nothing", async () => {
-    const [skill, course, lesson] = await Promise.all([
-      skillFixture(),
-      courseFixture({ description: null, outlineStatus: "failed", runId: null }),
-      libraryLessonFixture(),
-    ]);
-
-    const chapter = await libraryChapterFixture();
-
-    await Promise.all([
-      db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId: skill.id }),
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-      db
-        .insert(tables.chapterLessons)
-        .values({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-    ]);
+    const { course, skill } = await taughtCourse({
+      description: null,
+      outlineStatus: "failed",
+      runId: null,
+    });
 
     await expect(
       courseOutlineWorkflow({
@@ -1604,21 +1580,7 @@ describe(courseOutlineWorkflow, () => {
   });
 
   it("leaves a shared course's background work to a learner with an account, even when a guest's band needs nothing", async () => {
-    const [skill, course, lesson] = await Promise.all([
-      skillFixture(),
-      courseFixture(),
-      libraryLessonFixture(),
-    ]);
-
-    const chapter = await libraryChapterFixture();
-
-    await Promise.all([
-      db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId: skill.id }),
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-      db
-        .insert(tables.chapterLessons)
-        .values({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
-    ]);
+    const { course, skill } = await taughtCourse();
 
     await expect(
       courseOutlineWorkflow({
@@ -1926,13 +1888,6 @@ describe(courseOutlineWorkflow, () => {
       lessonSkillFixture({ lessonId: written.id, skillId: extended.id }),
     ]);
 
-    const toRef = (skill: typeof extended) => ({
-      description: skill.description,
-      id: skill.id,
-      key: skill.id,
-      name: skill.name,
-    });
-
     vi.mocked(generateCourseOutline).mockResolvedValue(
       taskResult({
         chapters: [
@@ -1945,9 +1900,9 @@ describe(courseOutlineWorkflow, () => {
 
     const result = await courseOutlineWorkflow({
       bands: [
-        { level: "beginner", skills: [toRef(missing)] },
+        { level: "beginner", skills: [toSkillRef(missing)] },
         {
-          extend: [{ afterChapterId: existing.id, lessons: 12, skill: toRef(extended) }],
+          extend: [{ afterChapterId: existing.id, lessons: 12, skill: toSkillRef(extended) }],
           level: "beginner",
           skills: [],
         },
@@ -1989,19 +1944,7 @@ describe(courseOutlineWorkflow, () => {
   });
 
   it("takes the course over from a run that stalled instead of joining it forever", async () => {
-    const [skill, course] = await Promise.all([skillFixture(), courseFixture()]);
-    const chapter = await libraryChapterFixture();
-
-    await Promise.all([
-      db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId: skill.id }),
-      courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position: 0 }),
-    ]);
-
-    const lesson = await libraryLessonFixture();
-
-    await db
-      .insert(tables.chapterLessons)
-      .values({ chapterId: chapter.id, lessonId: lesson.id, position: 0 });
+    const { course, skill } = await taughtCourse();
 
     const cancel = vi.fn(() => {
       mockHookConflict(null);

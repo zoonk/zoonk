@@ -70,10 +70,6 @@ export function describeImageCheckInput({
   ].join("\n");
 }
 
-/**
- * Pictures are shown as soon as they're drawn and checked after: a failed one is planned and drawn
- * again once, and a redraw that fails too is taken out of use, except on a lesson's opening scene.
- */
 export async function checkLessonImage({
   alt,
   analytics,

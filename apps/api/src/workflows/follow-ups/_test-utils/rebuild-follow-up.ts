@@ -122,38 +122,26 @@ export async function savedGoal() {
 
 export async function editLevel(goalId: string) {
   await answerPathOnboardingQuestion({ goalId, input: { level: "basic", question: "level" } });
-
-  const row = foundRow(
-    await db.query.followUps.findFirst({ where: { key: goalId, kind: "rebuildGoalCurriculum" } }),
-  );
-
-  return { id: row.id, revision: row.revision };
 }
 
 export async function dispatch(userId: string) {
   const runId = await startOnce(followUpsWorkflow, [{ userId }], getFollowUpsToken(userId));
 
   await expect(getRun(runId).returnValue).resolves.toBeUndefined();
-
-  return runId;
 }
 
 const HTTP_ACCEPTED = 202;
 
 export async function goalRun(goalId: string) {
-  await vi.waitFor(async () => {
+  return vi.waitFor(async () => {
     const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
 
-    expect(goal.generationRunId).not.toBeNull();
+    if (!goal.generationRunId) {
+      throw new Error("Expected goal.generationRunId");
+    }
+
+    return getRun(goal.generationRunId);
   }, WAIT);
-
-  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
-
-  if (!goal.generationRunId) {
-    throw new Error("Expected goal.generationRunId");
-  }
-
-  return getRun(goal.generationRunId);
 }
 
 export async function retry(goalId: string) {

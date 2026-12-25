@@ -58,27 +58,23 @@ export async function startOutlines({
   courses,
   firstSkillId,
   forGuest,
-  started = [],
 }: {
   context: GoalRunContext;
   courses: CourseOutlineNeed[];
   firstSkillId: string | null;
   forGuest: boolean;
-  started?: string[];
 }) {
   await startAll(
-    courses.map(async (course) => {
-      await start(courseOutlineWorkflow, [
+    courses.map((course) =>
+      start(courseOutlineWorkflow, [
         {
           ...course,
           analytics: context.analytics,
           forGuest,
           waitedSkillId: firstSkillId ?? undefined,
         },
-      ]);
-
-      started.push(course.courseId);
-    }),
+      ]),
+    ),
   );
 }
 

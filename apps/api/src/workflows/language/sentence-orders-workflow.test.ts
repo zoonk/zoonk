@@ -1,4 +1,3 @@
-import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
@@ -7,6 +6,8 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { storeBlobUploads } from "../../../../../packages/core/src/_test-utils/blob-uploads";
+import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { STORED, serveStoredFiles } from "../_test-utils/stored-files";
 import { sentenceOrdersWorkflow } from "./sentence-orders-workflow";
@@ -86,36 +87,7 @@ async function owedJapaneseLesson(sentence = "昨日ご飯を食べませんで�
 
 function mockStoredClips() {
   serveStoredFiles();
-
-  vi.mocked(put).mockImplementation(async (pathname) => ({
-    contentDisposition: "inline",
-    contentType: "audio/mpeg",
-    downloadUrl: `${STORED}${pathname}`,
-    etag: "",
-    pathname,
-    url: `${STORED}${pathname}`,
-  }));
-}
-
-function voicedClip() {
-  return {
-    clip: {
-      audio: new Uint8Array([1]),
-      durationMs: 900,
-      format: "mp3" as const,
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: "google/gemini-3.8-flash-tts",
-        promptVersion: "test",
-        provider: "google",
-        requestedModel: "google/gemini-3.8-flash-tts",
-        runId: "speech-run",
-        usage: {},
-      },
-    },
-    status: "voiced" as const,
-  };
+  storeBlobUploads();
 }
 
 function readTileWords(words = ["食べませんでした", "ご飯"]) {

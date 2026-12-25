@@ -1,12 +1,11 @@
 import { waitForSleep } from "@workflow/vitest";
 import { generateWholeSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
-import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { oweGoalCurriculumRebuild } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
 import { createSetUpGoalPlan } from "../../../../../packages/core/src/plans/_test-utils/set-up-plan";
 import { startOnce } from "../_shared/run-token";
@@ -27,8 +26,6 @@ vi.mock("@zoonk/ai/tasks/curriculum/skill-graph-calls", async (importOriginal) =
   generateWholeSkillGraph: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/mistakes/mistake-cause", () => ({ classifyMistakeCause: vi.fn() }));
-
 // Fault injection after the graph commits: ordinary fixtures cannot make this write fail reliably.
 vi.mock("@zoonk/core/learner/placement/request-goal-placement", async (importOriginal) => {
   const actual = await importOriginal<{ requestGoalPlacement: typeof requestGoalPlacement }>();
@@ -42,19 +39,6 @@ describe("a learner's owed rebuild recovery", () => {
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
       taskResult({ generalGoal: "Foundations", personalDetails: [], privateCourse: false }),
     );
-
-    vi.mocked(classifyMistakeCause).mockResolvedValue({
-      data: { cause: "trap" as const },
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllEnvs();
   });
 
   it.each(["older", "newer"])(

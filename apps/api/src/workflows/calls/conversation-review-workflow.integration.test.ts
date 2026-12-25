@@ -14,6 +14,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { BLOCKED_TEST_CALL } from "@zoonk/utils/blocked-test-call";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { conversationReviewWorkflow } from "./conversation-review-workflow";
 
 vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({
@@ -34,17 +35,6 @@ vi.mock("@zoonk/ai/tasks/memory/memory-extraction", () => ({ extractMemoryFacts:
 vi.mock("@zoonk/ai/tasks/memory/memory-gate", () => ({ gateMemoryFact: vi.fn() }));
 vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 vi.mock("@zoonk/ai/tasks/language/speaking-score", () => ({ scoreSpeaking: vi.fn() }));
-
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 1,
-  model: "openai/gpt-6-luna",
-  promptVersion: "v-test",
-  provider: "openai",
-  requestedModel: "openai/gpt-6-luna",
-  runId: "run-test",
-  usage: {},
-};
 
 const FEEDBACK = {
   communication: "Você perguntou se o apartamento estava livre.",
@@ -80,16 +70,6 @@ const MOVING_FACT = {
   origin: "said" as const,
   statement: "Está se mudando para Toronto",
 };
-
-function modelAnswer<T>(data: T) {
-  return {
-    data,
-    provenance: PROVENANCE,
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  };
-}
 
 /** Calls settled by earlier tests may still be read while this one runs. */
 function extractionsFor(userId: string) {
@@ -143,11 +123,11 @@ describe(conversationReviewWorkflow, () => {
   beforeEach(() => {
     vi.mocked(writeConversationFeedback)
       .mockReset()
-      .mockResolvedValue(modelAnswer({ ...REVIEW, understood: 1 }));
+      .mockResolvedValue(taskResult({ ...REVIEW, understood: 1 }));
 
     vi.mocked(extractMemoryFacts)
       .mockReset()
-      .mockResolvedValue(modelAnswer({ facts: [] }));
+      .mockResolvedValue(taskResult({ facts: [] }));
 
     vi.mocked(gateMemoryFact)
       .mockReset()
@@ -234,7 +214,7 @@ describe(conversationReviewWorkflow, () => {
 
   it("remembers what the learner said about their life once the call settles, and only then", async () => {
     const call = await liveCall();
-    vi.mocked(extractMemoryFacts).mockResolvedValue(modelAnswer({ facts: [MOVING_FACT] }));
+    vi.mocked(extractMemoryFacts).mockResolvedValue(taskResult({ facts: [MOVING_FACT] }));
 
     const completion = {
       ...call,
@@ -294,7 +274,7 @@ describe(conversationReviewWorkflow, () => {
     ]);
 
     vi.mocked(generateSpeakingMockScenario).mockResolvedValue(
-      modelAnswer({
+      taskResult({
         ...RENTING_SCENARIO,
         objectives: [
           {

@@ -12,6 +12,18 @@ import { prepareSkillExamFormatItems } from "./exam-format-items-step";
 
 type WritingPick = Parameters<typeof prepareSkillExamFormatItems>[0]["pick"];
 
+const typed = {
+  acceptedAnswers: ["chloride"],
+  context: null,
+  difficulty: "medium",
+  format: "typed",
+  image: null,
+  keyPoints: ["Names chloride."],
+  question: "Which ion has charge -1?",
+  sampleAnswer: "Chloride",
+  visual: null,
+} satisfies GeneratedItem;
+
 async function pickFor(answerFormat: WritingPick["answerFormat"]): Promise<WritingPick> {
   const skill = await skillFixture({ name: `History ${crypto.randomUUID()}` });
 
@@ -201,18 +213,6 @@ describe(prepareSkillExamFormatItems, () => {
   it("reserves a short answer only when the mock can mark it without a model", async () => {
     const pick = await pickFor({ entry: null, format: "multipleChoice", options: 2, select: 1 });
 
-    const typed = {
-      acceptedAnswers: ["chloride"],
-      context: null,
-      difficulty: "medium",
-      format: "typed",
-      image: null,
-      keyPoints: ["Names chloride."],
-      question: "Which ion has charge -1?",
-      sampleAnswer: "Chloride",
-      visual: null,
-    } satisfies GeneratedItem;
-
     vi.mocked(generateItems).mockResolvedValue(
       taskResult({
         items: [
@@ -256,18 +256,6 @@ describe(prepareSkillExamFormatItems, () => {
 
   it("writes the questions its first call asked to draw in calls of their own, and stores them with the rest", async () => {
     const pick = await pickFor({ entry: null, format: "multipleChoice", options: 2, select: 1 });
-
-    const typed = {
-      acceptedAnswers: ["chloride"],
-      context: null,
-      difficulty: "medium",
-      format: "typed",
-      image: null,
-      keyPoints: ["Names chloride."],
-      question: "Which ion has charge -1?",
-      sampleAnswer: "Chloride",
-      visual: null,
-    } satisfies GeneratedItem;
 
     const chart = {
       axisStart: null,

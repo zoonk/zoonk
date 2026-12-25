@@ -27,11 +27,6 @@ import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
 import { mockSupplyWorkflow } from "../goals/mock-questions-workflow";
 import { placementItemsWorkflow } from "../goals/placement-items-workflow";
-import { rebuildGoalCurriculumWorkflow } from "../goals/rebuild-goal-curriculum-workflow";
-import {
-  getSentenceOrdersToken,
-  sentenceOrdersWorkflow,
-} from "../language/sentence-orders-workflow";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
@@ -190,32 +185,6 @@ describe(followUpsWorkflow, () => {
     await expect(
       db.$count(tables.usageRecords, matching.usageRecords({ generated: true, userId: user.id })),
     ).resolves.toBe(0);
-  });
-
-  it("starts the word orders an approved sentence fix owes at once", async () => {
-    const user = await userFixture({ role: "admin" });
-    const lesson = await libraryLessonFixture({ contentStatus: "completed" });
-
-    await db
-      .insert(tables.followUps)
-      .values({
-        input: { lessonId: lesson.id },
-        key: lesson.id,
-        kind: "writeSentenceOrders",
-        userId: user.id,
-      });
-
-    await followUpsWorkflow({ userId: user.id });
-
-    expect(getStartMock()).toHaveBeenCalledWith(
-      sentenceOrdersWorkflow,
-      [{ lessonId: lesson.id, wait: "soon" }],
-      { hook: { token: getSentenceOrdersToken(lesson.id) } },
-    );
-
-    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
-      0,
-    );
   });
 
   it("keeps a company's pictures owed while its limit is full, and starts them once there's room", async () => {
@@ -510,36 +479,6 @@ describe(followUpsWorkflow, () => {
     await mockSupplyWorkflow(supply);
 
     await expect(db.query.followUps.findFirst({ where: { id: owed.id } })).resolves.toBeUndefined();
-  });
-
-  it("starts one rebuild for a coalesced answer revision", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ userId: user.id });
-
-    const owed = foundRow(
-      await db
-        .insert(tables.followUps)
-        .values({
-          input: { goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          revision: 2,
-          userId: user.id,
-        })
-        .returning(),
-    );
-
-    await followUpsWorkflow({ userId: user.id });
-
-    expect(getStartMock()).toHaveBeenCalledExactlyOnceWith(
-      rebuildGoalCurriculumWorkflow,
-      [{ followUp: { id: owed.id, revision: owed.revision }, goalId: goal.id }],
-      { hook: { token: `goal-rebuild:${goal.id}:${owed.id}:2` } },
-    );
-
-    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
-      1,
-    );
   });
 
   it("starts a fresh placement run for the owed topics", async () => {

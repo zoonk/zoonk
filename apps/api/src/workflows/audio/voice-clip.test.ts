@@ -5,6 +5,7 @@ import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model"
 import { checkWordPronunciation } from "@zoonk/ai/tasks/language/check-word-pronunciation";
 import { writeWordIpa } from "@zoonk/ai/tasks/language/word-ipa";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { voiceClip } from "./voice-clip";
 
@@ -32,22 +33,21 @@ const lookAlike = {
   text: "Name",
 } as const;
 
+const updateReading = {
+  ipa: "ˈʌpdeɪt",
+  learnerLanguage: "pt",
+  pronunciation: "ÂP-deit",
+  romanization: null,
+  translation: "a atualização",
+};
+
 function voiced(model: string) {
   return {
     clip: {
       audio: new Uint8Array([1, 2, 3]),
       durationMs: 900,
       format: "mp3" as const,
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model,
-        promptVersion: "test",
-        provider: "google",
-        requestedModel: FLASH,
-        runId: crypto.randomUUID(),
-        usage: {},
-      },
+      provenance: taskResult(null, model).provenance,
     },
     status: "voiced" as const,
   };
@@ -93,10 +93,6 @@ function voicedModels() {
 
 const uploaded: { url: string }[] = [];
 
-function uploads() {
-  return uploaded;
-}
-
 describe(voiceClip, () => {
   beforeEach(() => {
     uploaded.length = 0;
@@ -141,51 +137,35 @@ describe(voiceClip, () => {
 
     const result = await voiceClip({ ...openPhrase, language: "en", reading, text: "lead" });
 
-    expect(result).toMatchObject({ candidate: { url: uploads()[1]?.url }, status: "voiced" });
-    expect(del).toHaveBeenCalledExactlyOnceWith(uploads()[0]?.url);
+    expect(result).toMatchObject({ candidate: { url: uploaded[1]?.url }, status: "voiced" });
+    expect(del).toHaveBeenCalledExactlyOnceWith(uploaded[0]?.url);
     expect(vi.mocked(voiceClipWithModel).mock.calls[0]?.[0].reading).toStrictEqual(reading);
     expect(vi.mocked(checkClipReading).mock.calls[0]?.[0].reading).toStrictEqual(reading);
   });
 
   it("leaves the reading unvoiced when every clip says another meaning", async () => {
-    const reading = {
-      ipa: "ˈʌpdeɪt",
-      learnerLanguage: "pt",
-      pronunciation: "ÂP-deit",
-      romanization: null,
-      translation: "a atualização",
-    };
-
     vi.mocked(checkClipReading).mockResolvedValue({
       data: { heard: "ʌpˈdeɪt", reading: "otherSounds" },
     } as never);
 
     await expect(
-      voiceClip({ ...openPhrase, language: "en", reading, text: "update" }),
+      voiceClip({ ...openPhrase, language: "en", reading: updateReading, text: "update" }),
     ).resolves.toStrictEqual({ status: "unvoiceable" });
 
-    expect(uploads().length).toBeGreaterThan(0);
+    expect(uploaded.length).toBeGreaterThan(0);
 
     expect(vi.mocked(del).mock.calls.map(([url]) => url)).toStrictEqual(
-      uploads().map(({ url }) => url),
+      uploaded.map(({ url }) => url),
     );
   });
 
   it("leaves a reading owed when the only reachable voice gets just the spelling", async () => {
-    const reading = {
-      ipa: "ˈʌpdeɪt",
-      learnerLanguage: "pt",
-      pronunciation: "ÂP-deit",
-      romanization: null,
-      translation: "a atualização",
-    };
-
     vi.mocked(voiceClipWithModel).mockImplementation(async ({ model }) =>
       model === MAI_VOICE ? voiced(model) : { reason: "Unavailable", status: "unavailable" },
     );
 
     await expect(
-      voiceClip({ ...openPhrase, language: "en", reading, text: "update" }),
+      voiceClip({ ...openPhrase, language: "en", reading: updateReading, text: "update" }),
     ).rejects.toThrow("No voice could be reached");
 
     expect(put).not.toHaveBeenCalled();
@@ -215,7 +195,7 @@ describe(voiceClip, () => {
     endings("speech", "none");
 
     const result = await voiceClip(openPhrase);
-    const [first, second] = uploads();
+    const [first, second] = uploaded;
 
     expect(result).toStrictEqual({
       candidate: expect.objectContaining({ url: second?.url }),
@@ -231,7 +211,7 @@ describe(voiceClip, () => {
     endings("sound", "speech", "sound");
 
     const result = await voiceClip(openPhrase);
-    const [first, ...others] = uploads();
+    const [first, ...others] = uploaded;
 
     expect(result).toStrictEqual({
       candidate: expect.objectContaining({ url: first?.url }),
@@ -271,7 +251,7 @@ describe(voiceClip, () => {
     endings("none", "speech", "none");
 
     const result = await voiceClip(lookAlike);
-    const [first, second, third] = uploads();
+    const [first, second, third] = uploaded;
 
     expect(result).toStrictEqual({
       candidate: expect.objectContaining({ url: third?.url }),
@@ -296,7 +276,7 @@ describe(voiceClip, () => {
       "Gemini unavailable",
     );
 
-    expect(del).toHaveBeenCalledExactlyOnceWith(uploads()[0]?.url);
+    expect(del).toHaveBeenCalledExactlyOnceWith(uploaded[0]?.url);
   });
 
   it("leaves a clip that must end cleanly owed when a voice that might have done it couldn't be reached", async () => {
@@ -310,7 +290,7 @@ describe(voiceClip, () => {
       "No voice could be reached",
     );
 
-    expect(del).toHaveBeenCalledExactlyOnceWith(uploads()[0]?.url);
+    expect(del).toHaveBeenCalledExactlyOnceWith(uploaded[0]?.url);
   });
 
   it("puts its run and who pays on every call it makes, kept or not", async () => {

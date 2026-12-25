@@ -1,4 +1,3 @@
-import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
@@ -6,27 +5,10 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { storeBlobUploads } from "../../../../../packages/core/src/_test-utils/blob-uploads";
+import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { lessonClipsWorkflow } from "./lesson-clips-workflow";
-
-const voiced = {
-  clip: {
-    audio: new Uint8Array([1]),
-    durationMs: 2000,
-    format: "mp3" as const,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.8-flash-tts",
-      promptVersion: "test",
-      provider: "google",
-      requestedModel: "google/gemini-3.8-flash-tts",
-      runId: "speech-run",
-      usage: {},
-    },
-  },
-  status: "voiced" as const,
-};
 
 /** A reply as its writer saved it, owing its clips, with lines no other test voices. */
 async function replyOwingClips() {
@@ -76,20 +58,12 @@ function findStep(id: string) {
 describe(lessonClipsWorkflow, () => {
   beforeEach(() => {
     serveStoredFiles();
-
-    vi.mocked(put).mockImplementation(async (pathname) => ({
-      contentDisposition: "inline",
-      contentType: "audio/mpeg",
-      downloadUrl: `https://blob.test/${pathname}`,
-      etag: "",
-      pathname,
-      url: `https://blob.test/${pathname}`,
-    }));
+    storeBlobUploads();
   });
 
   it("voices only the current speaker’s latest line and clears what the screen owes", async () => {
     const { heard, lessonId, silent, stepId } = await replyOwingClips();
-    vi.mocked(voiceClipWithModel).mockResolvedValue(voiced);
+    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedClip());
 
     await lessonClipsWorkflow({ lessonId });
 
@@ -116,7 +90,7 @@ describe(lessonClipsWorkflow, () => {
       position: 0,
     });
 
-    vi.mocked(voiceClipWithModel).mockResolvedValue(voiced);
+    vi.mocked(voiceClipWithModel).mockResolvedValue(voicedClip());
 
     await lessonClipsWorkflow({ lessonId: lesson.id });
 
@@ -190,7 +164,7 @@ describe(lessonClipsWorkflow, () => {
         .set({ clipsOwedAt: new Date() })
         .where(eq(tables.steps.id, stepId));
 
-      return voiced;
+      return voicedClip();
     });
 
     await lessonClipsWorkflow({ lessonId });

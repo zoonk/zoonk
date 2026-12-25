@@ -15,58 +15,23 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
+import { marketExplanation } from "../../../../../packages/core/src/library/explanations/_test-utils/market-explanation";
 import { workflowWriteMock } from "../../../mocks/workflow";
 import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
-import { getStreamedEvents } from "../_test-utils/parse-stream-events";
+import { getStreamedEvents, streamedSteps } from "../_test-utils/parse-stream-events";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { explainQuestionWorkflow } from "./explain-question-workflow";
 
 function explanation(courseTitle: string): QuickExplanation {
+  const market = marketExplanation();
+
   return {
-    check: {
-      options: [
-        {
-          feedback: "Yes: the index is a basket of stocks.",
-          isCorrect: true,
-          text: "The basket is worth 2% more",
-        },
-        {
-          feedback: "No: most stocks can fall on an up day.",
-          isCorrect: false,
-          text: "Every stock rose 2%",
-        },
-        {
-          feedback: "No: points are only the index's unit.",
-          isCorrect: false,
-          text: "It gained 2 points",
-        },
-      ],
-      question: "The market is up 2% today. What happened?",
-    },
-    description: "What a market index measures and what a 2% rise compares with.",
-    goFurther: {
-      overviewCourse: courseTitle,
-      relatedQuestions: ["What is an index fund?", "Why do stocks fall?"],
-    },
-    recap: [
-      "The market is an index.",
-      "Big companies weigh more.",
-      "Up 2% compares with yesterday.",
-    ],
-    screens: [
-      { image: null, text: "“The market” is an **index**.", title: "The market isn't one price" },
-      {
-        image: null,
-        text: "Each company counts by its size.",
-        title: "Bigger companies weigh more",
-      },
-      { image: null, text: "It compares now with yesterday's close.", title: "Up 2% since when?" },
-      { image: null, text: "An index fund follows the basket.", title: "Why it matters to you" },
-    ],
-    title: "What “the market is up 2%” means",
+    ...market,
+    goFurther: { ...market.goFurther, overviewCourse: courseTitle },
+    screens: market.screens.map((screen) => ({ ...screen, image: null })),
   };
 }
 
@@ -208,9 +173,7 @@ describe(explainQuestionWorkflow, () => {
       }),
     ]);
 
-    const events = getStreamedEvents().map(
-      (event) => `${String(event.step)}:${String(event.status)}`,
-    );
+    const events = streamedSteps();
 
     expect(events.slice(0, 2)).toStrictEqual([
       "classifyQuestion:started",

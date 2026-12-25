@@ -1,14 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
-import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
-import { uploadImage } from "@zoonk/core/images/upload-image";
 import { db, foundRow } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TEST_IMAGE, imageProvenance, passedCheck, sceneFor } from "./_test-utils/image-results";
+import { mockPictureModels } from "./_test-utils/mock-picture-models";
 import { redrawRemovedPicturesWorkflow } from "./redraw-removed-pictures-workflow";
 
 function lostScreen({ lessonId, position }: { lessonId: string; position: number }) {
@@ -24,26 +21,7 @@ function lostScreen({ lessonId, position }: { lessonId: string; position: number
 
 describe(redrawRemovedPicturesWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(generateImageScene).mockImplementation(({ request }) =>
-      Promise.resolve({ data: sceneFor(request) } as never),
-    );
-
-    vi.mocked(generateLessonImage).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
-
-    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
-
-    vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
-      Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
-    );
-
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(TEST_IMAGE, { headers: { "content-type": "image/webp" } })),
-    );
+    mockPictureModels();
   });
 
   afterEach(() => {

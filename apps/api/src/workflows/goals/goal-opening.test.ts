@@ -818,11 +818,7 @@ describe("a learn goal's opening", () => {
 
   it("finishes outlining the opening's course after lesson 1 is ready", async () => {
     const { goal } = await newGoal();
-    let release!: () => void;
-
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
+    const { promise: held, resolve: release } = Promise.withResolvers<null>();
 
     const outlines: Promise<unknown>[] = [];
     let outlining = false;
@@ -889,7 +885,7 @@ describe("a learn goal's opening", () => {
         })
         .where(eq(tables.goals.id, goal.id));
 
-      release();
+      release(null);
       await run;
       await Promise.all(outlines);
     }
@@ -912,11 +908,7 @@ describe("a learn goal's opening", () => {
 
   it("saves the opening chapter before starting the graph", async () => {
     const { goal } = await newGoal();
-    let release!: () => void;
-
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
+    const { promise: held, resolve: release } = Promise.withResolvers<null>();
 
     const save = openingSteps.saveOpeningChapterStep;
     let saving = false;
@@ -934,7 +926,7 @@ describe("a learn goal's opening", () => {
 
       expect(generateWholeSkillGraph).not.toHaveBeenCalled();
     } finally {
-      release();
+      release(null);
       await run;
     }
   });
@@ -1478,11 +1470,7 @@ describe("a learn goal's opening", () => {
     const { goal } = await newGoal();
     const other = await userFixture();
     const otherGoal = await goalFixture({ userId: other.id });
-    let release!: () => void;
-
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
+    const { promise: held, resolve: release } = Promise.withResolvers<null>();
 
     let otherReplanStarted = false;
 
@@ -1535,7 +1523,7 @@ describe("a learn goal's opening", () => {
 
       expect(otherReplanStarted).toBe(false);
     } finally {
-      release();
+      release(null);
       await run;
     }
   });
