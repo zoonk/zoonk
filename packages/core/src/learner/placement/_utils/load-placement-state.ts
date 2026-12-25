@@ -95,14 +95,7 @@ async function loadPlacementFacts({
 
   const [answersRead, build, bankItems] = await readDatabaseFacts(
     tx,
-    () =>
-      loadEvidence({
-        attemptId: exam.placement?.attempt?.id,
-        sittingId: exam.test?.record?.sitting?.id ?? null,
-        skillIds,
-        tx,
-        userId,
-      }),
+    () => loadEvidence({ sittingId: exam.test?.record?.sitting?.id ?? null, skillIds, tx, userId }),
     () =>
       loadPlanBuild({
         askedAt: getTestStart(exam.test),
@@ -125,7 +118,7 @@ async function loadPlacementFacts({
 
   const items: PlacementItemCandidate[] = bankItems.map((item) => ({
     ...item,
-    seen: answersRead.seenItemIds.has(item.id) || answeredItems.has(item.id),
+    seen: answeredItems.has(item.id),
   }));
 
   const sortsOptions = exam.test?.record?.sitting?.sortsOptions === true;

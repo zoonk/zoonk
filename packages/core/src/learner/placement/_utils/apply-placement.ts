@@ -11,45 +11,6 @@ import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { isFocusTestStarted } from "../focus-test-state";
 import { type PlacementState, loadPlacementState } from "./load-placement-state";
 
-async function loadPlacement({
-  goalId,
-  plan,
-  timeZone = "UTC",
-  userId,
-  tx = prisma,
-}: {
-  goalId: string;
-  plan?: GoalPlan;
-  timeZone?: string;
-  userId: string;
-  tx?: TransactionClient;
-}): Promise<{ goalPlan: GoalPlan; state: PlacementState }> {
-  const goalPlan = plan ?? (await loadPlacementPlan(goalId, tx));
-
-  const loaded = await loadPlacementState({
-    goalId,
-    ignoreAttempt: true,
-    plan: goalPlan,
-    tx,
-    userId,
-  });
-
-  const { confirmed } = await loadSkillConfirmations({
-    goalId,
-    skillIds: loaded.knownSkillIds,
-    timeZone,
-    tx,
-    userId,
-  });
-
-  const state = {
-    ...loaded,
-    knownSkillIds: loaded.knownSkillIds.filter((skillId) => confirmed.has(skillId)),
-  };
-
-  return { goalPlan, state };
-}
-
 /** Announces skipped items with an undo; changeId is null when nothing can be announced yet. */
 export async function applyPlacement({
   announceAlso,
@@ -78,7 +39,20 @@ export async function applyPlacement({
   state: PlacementState;
   testedOutPlanItemIds: string[];
 }> {
-  const { goalPlan, state } = await loadPlacement({ goalId, plan, timeZone, userId });
+  const goalPlan = plan ?? (await loadPlacementPlan(goalId));
+  const loaded = await loadPlacementState({ goalId, ignoreAttempt: true, plan: goalPlan, userId });
+
+  const { confirmed } = await loadSkillConfirmations({
+    goalId,
+    skillIds: loaded.knownSkillIds,
+    timeZone,
+    userId,
+  });
+
+  const state = {
+    ...loaded,
+    knownSkillIds: loaded.knownSkillIds.filter((skillId) => confirmed.has(skillId)),
+  };
 
   await markSkillsKnown({ knownAt: now, skillIds: state.knownSkillIds, timeZone, userId });
 

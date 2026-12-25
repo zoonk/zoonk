@@ -6,15 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 export async function followWithOutdatedSummary(examBlueprintId: string) {
   const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
 
-  const outdated = {
-    asked: 0,
-    complete: false,
-    offerQuestions: 9,
-    quick: 9,
-    suggested: [],
-    total: 9,
-    unasked: 9,
-  };
+  const outdated = { asked: 0, complete: false, offerQuestions: 9, total: 9 };
 
   const goal = await goalFixture({
     details: { focusTest: { summary: outdated } },

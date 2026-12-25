@@ -8,7 +8,6 @@ import {
   COVERAGE_ANSWER_SQL,
   SITTING_ANSWER_FILTER,
   SITTING_ANSWER_SQL,
-  isPlacementAnswer,
 } from "./placement-answers";
 
 const MAX_EVIDENCE = 1000;
@@ -130,59 +129,46 @@ export function loadCourseAnswers(attemptId: string, userId: string, tx: Transac
 
 /** Returns evidence oldest first. */
 export async function loadEvidence({
-  attemptId,
   skillIds,
   sittingId = null,
   tx = prisma,
   userId,
 }: {
-  attemptId?: string;
   skillIds: string[];
   sittingId?: string | null;
   tx?: TransactionClient;
   userId: string;
 }) {
-  const [attempts, testSkills, sittingAnswers, testAnswers, courseAnswers] =
-    await readDatabaseFacts(
-      tx,
-      () =>
-        tx.attempt.findMany({
-          orderBy: { answeredAt: "desc" },
-          select: ATTEMPT_EVIDENCE_SELECT,
-          take: MAX_EVIDENCE,
-          where: { skillId: { in: skillIds }, userId },
-        }),
-      () => loadTestSkills({ sittingId, skillIds, tx, userId }),
-      () =>
-        sittingId
-          ? tx.attempt.findMany({
-              orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-              select: { answer: true, isCorrect: true },
-              where: { focusTestId: sittingId, ...SITTING_ANSWER_FILTER, userId },
-            })
-          : [],
-      () =>
-        tx.attempt.findMany({
-          select: ATTEMPT_EVIDENCE_SELECT,
-          where: { ...COVERAGE_ANSWER_FILTER, skillId: { in: skillIds }, userId },
-        }),
-      () =>
-        attemptId
-          ? tx.attempt.findMany({
-              select: ATTEMPT_EVIDENCE_SELECT,
-              where: { ...SITTING_ANSWER_FILTER, focusTestId: attemptId, userId },
-            })
-          : [],
-    );
+  const [attempts, testSkills, sittingAnswers, testAnswers] = await readDatabaseFacts(
+    tx,
+    () =>
+      tx.attempt.findMany({
+        orderBy: { answeredAt: "desc" },
+        select: ATTEMPT_EVIDENCE_SELECT,
+        take: MAX_EVIDENCE,
+        where: { skillId: { in: skillIds }, userId },
+      }),
+    () => loadTestSkills({ sittingId, skillIds, tx, userId }),
+    () =>
+      sittingId
+        ? tx.attempt.findMany({
+            orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+            select: { answer: true, isCorrect: true },
+            where: { focusTestId: sittingId, ...SITTING_ANSWER_FILTER, userId },
+          })
+        : [],
+    () =>
+      tx.attempt.findMany({
+        select: ATTEMPT_EVIDENCE_SELECT,
+        where: { ...COVERAGE_ANSWER_FILTER, skillId: { in: skillIds }, userId },
+      }),
+  );
 
   const chronological = [
-    ...new Map(
-      [...attempts, ...testAnswers, ...courseAnswers].map((row) => [row.id, row]),
-    ).values(),
+    ...new Map([...attempts, ...testAnswers].map((row) => [row.id, row])).values(),
   ].toSorted((a, b) => a.answeredAt.getTime() - b.answeredAt.getTime() || a.id.localeCompare(b.id));
 
   const evidence: PlacementEvidence[] = [];
-  const placementAnswers: PlacementEvidence[] = [];
   const confirmationAnswers: PlacementEvidence[] = [];
 
   for (const attempt of chronological) {
@@ -201,10 +187,6 @@ export async function loadEvidence({
         answerData.courseSearch !== true
       ) {
         confirmationAnswers.push(answer);
-
-        if (isPlacementAnswer(attempt)) {
-          placementAnswers.push(answer);
-        }
       }
     }
   }
@@ -213,8 +195,6 @@ export async function loadEvidence({
     attempts: chronological,
     confirmationAnswers,
     evidence,
-    placementAnswers,
-    seenItemIds: new Set(chronological.map((attempt) => attempt.itemId)),
     sittingOutcomes: sittingAnswers.map((attempt) => getOutcome(attempt)),
     testSkills,
   };

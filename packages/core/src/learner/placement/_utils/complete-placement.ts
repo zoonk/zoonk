@@ -26,7 +26,6 @@ export type PlacementCompletion = {
   /** An exam goal's test after this finish, with its result; null for other goals. */
   finish?: z.infer<typeof placementFinishSchema>;
   focusTest: FocusTestView | null;
-  heldUntilTomorrow?: true;
   knownSkillIds: string[];
   lessonsSkipped: number;
   result?: PlacementResult | null;

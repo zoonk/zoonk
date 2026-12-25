@@ -52,10 +52,15 @@ async function readSummary(goalId: string) {
     ?.summary;
 }
 
-async function computeSummary({ id, userId }: { id: string; userId: string }) {
+async function computeFocusTest({ id, userId }: { id: string; userId: string }) {
   const plan = await loadPlacementPlan(id);
   const read = await loadPlacementWithSummary({ goalId: id, plan, userId });
-  return read.focusTest?.summary;
+  return read.focusTest;
+}
+
+async function computeSummary(goal: { id: string; userId: string }) {
+  const test = await computeFocusTest(goal);
+  return test?.summary;
 }
 
 async function editAreas(goalId: string, kind: "restoreAreas" | "skipAreas", areas: string[]) {
@@ -235,7 +240,7 @@ describe("the saved Focus test summary", () => {
 
     const summary = await readSummary(goal.id);
 
-    expect(summary).toMatchObject({ asked: 1, complete: false, total: 2, unasked: 1 });
+    expect(summary).toMatchObject({ asked: 1, complete: false, total: 2 });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
 
@@ -265,7 +270,7 @@ describe("the saved Focus test summary", () => {
 
     const summary = await readSummary(goal.id);
 
-    expect(summary).toMatchObject({ quick: 1, total: 1, unasked: 1 });
+    expect(summary).toMatchObject({ total: 1 });
     expect(summary).toStrictEqual(await computeSummary(goal));
   });
 
@@ -284,14 +289,14 @@ describe("the saved Focus test summary", () => {
 
     const linked = await readSummary(goal.id);
 
-    expect(linked).toMatchObject({ offerQuestions: 6, quick: 5, total: 6, unasked: 5 });
+    expect(linked).toMatchObject({ offerQuestions: 6, total: 6 });
     expect(linked).toStrictEqual(await computeSummary(goal));
 
     await unlinkGoalFromSharedExam(goal.id);
 
     const unlinked = await readSummary(goal.id);
 
-    expect(unlinked).toMatchObject({ quick: 6, total: 6, unasked: 6 });
+    expect(unlinked).toMatchObject({ total: 6 });
     expect(unlinked).toStrictEqual(await computeSummary(goal));
   });
 
@@ -348,10 +353,10 @@ describe("the saved Focus test summary", () => {
 
     await refreshFollowerSummaries(blueprintId);
 
-    const summary = await computeSummary(goal);
+    const test = await computeFocusTest(goal);
 
-    expect(summary?.suggested[0]).toMatchObject({ name: "Ética" });
-    await expect(readSummary(goal.id)).resolves.toStrictEqual(summary);
+    expect(test?.rows[0]).toMatchObject({ subject: { name: "Ética" } });
+    await expect(readSummary(goal.id)).resolves.toStrictEqual(test?.summary);
   });
 
   it("suggests subjects to focus without an exam date", async () => {
@@ -359,10 +364,10 @@ describe("the saved Focus test summary", () => {
 
     await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
 
-    const undated = await readSummary(goal.id);
+    const undated = await computeFocusTest(goal);
 
-    expect(undated?.suggested.length).toBeGreaterThan(0);
-    expect(undated).toStrictEqual(await computeSummary(goal));
+    expect(undated?.rows.length).toBeGreaterThan(0);
+    await expect(readSummary(goal.id)).resolves.toStrictEqual(undated?.summary);
   });
 
   it("keeps a numeric answer settled when the focused part changes", async () => {

@@ -8,7 +8,7 @@ import {
 } from "../../exams/exam-area-colors";
 import { getPaperKind, isWrittenSubject } from "../../exams/mocks/written-subject";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
-import { isQualifyingSubject, listPlanShares } from "../../library/exams/subject-shares";
+import { listPlanShares } from "../../library/exams/subject-shares";
 import { getSkillArea, getWrittenTestAreas } from "../../plans/path/graph-areas";
 import { type PlanGraph } from "../../plans/path/plan-state";
 import { type UncheckedPart } from "./focus-test-contract";
@@ -18,7 +18,6 @@ export type TestSubject = {
   areas: string[];
   colorKey: ExamAreaColorKey;
   key: string;
-  minimumScore: boolean;
   name: string;
   /** Null when quick questions can check it. */
   part: UncheckedPart | null;
@@ -115,7 +114,6 @@ function listNoticeSubjects({
         areas: own.map((area) => area.name),
         colorKey: colorFor(shortName ?? subject.name),
         key: subject.name,
-        minimumScore: isQualifyingSubject({ structure, subject }),
         name: subject.name,
         part: paper,
         share: shares[index] ?? fallback,
@@ -143,7 +141,6 @@ function listAreaSubjects({
     areas: [area.name],
     colorKey: colorFor(area.name),
     key: area.name,
-    minimumScore: false,
     name: area.name,
     part:
       (written.has(area.name) ? "written" : null) ??
