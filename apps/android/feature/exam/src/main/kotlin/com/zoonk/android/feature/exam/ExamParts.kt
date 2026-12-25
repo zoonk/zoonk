@@ -67,6 +67,7 @@ import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.ExamViewScoring
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
+import java.util.Locale
 import kotlin.math.floor
 
 /** Why the dates may change, behind a tap: the page says once that they're estimated. */
@@ -190,7 +191,7 @@ internal fun ExamResultSection(
     val saved by viewModel.saved.collectAsStateWithLifecycle()
     // The read after a save may lag it, and a later one may carry a newer result from another device.
     val latest = listOfNotNull(saved, exam.result).maxByOrNull { it.reportedAt }
-    // A save replaces the whole result, so the form starts from it. A score on another scale can't be said on this one.
+    // A score saved on another scale can't be said on this one.
     val scored = latest?.takeIf { it.scale == scale }
     val scoreField = rememberSavedAnswer(scored?.score)
     val score = scoreField.text.toString()
@@ -202,7 +203,9 @@ internal fun ExamResultSection(
     val parsedMax = parseLocalizedNumber(maxScore, locale)
     val scoreError = scoreError(score, parsedScore, scale)
     val maxError = maxScore.isNotBlank() && (parsedMax == null || parsedMax <= 0 || parsedMax > MAX_SCORE)
-    val canSave = (score.isNotBlank() || passed != null) && scoreError == null && !maxError
+    // An untouched score goes out as it was saved, on whatever scale: a save replaces the whole result.
+    val kept = latest?.takeIf { score == savedAnswerText(scored?.score, locale) && maxScore == savedAnswerText(scored?.maxScore, locale) }
+    val canSave = (score.isNotBlank() || kept?.score != null || passed != null) && scoreError == null && !maxError
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -262,9 +265,11 @@ internal fun ExamResultSection(
             onClick = {
                 viewModel.report(
                     ExamResultInput(
-                        score = parsedScore,
-                        scale = scale.takeIf { parsedScore != null }?.let { ExamResultInput.Scale.valueOf(it.name) },
-                        maxScore = parsedMax.takeIf { scale == ExamResult.Scale.POINTS },
+                        score = if (kept == null) parsedScore else kept.score,
+                        scale =
+                            (if (kept == null) scale.takeIf { parsedScore != null } else kept.scale)
+                                ?.let { ExamResultInput.Scale.valueOf(it.name) },
+                        maxScore = if (kept == null) parsedMax.takeIf { scale == ExamResult.Scale.POINTS } else kept.maxScore,
                         passed = passed,
                     ),
                 )
@@ -281,7 +286,7 @@ private val PASSED_CHOICES =
 @Composable
 private fun rememberSavedAnswer(saved: Double?): TextFieldState {
     val locale = currentLocale()
-    val text = saved?.let { formatNumber(it, locale, maximumFractionDigits = SAVED_FRACTION_DIGITS, grouping = false) }.orEmpty()
+    val text = savedAnswerText(saved, locale)
     val field = rememberTextFieldState(text)
     var shown by rememberSaveable { mutableStateOf(text) }
     LaunchedEffect(text) {
@@ -291,8 +296,10 @@ private fun rememberSavedAnswer(saved: Double?): TextFieldState {
     return field
 }
 
-/** Enough for the number to go out again as it was saved. */
-private const val SAVED_FRACTION_DIGITS = 6
+private fun savedAnswerText(
+    saved: Double?,
+    locale: Locale,
+): String = saved?.let { formatNumber(it, locale, grouping = false) }.orEmpty()
 
 @Composable
 private fun ResultSaved(score: Double?) {

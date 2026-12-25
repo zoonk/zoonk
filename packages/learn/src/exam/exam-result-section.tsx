@@ -47,10 +47,7 @@ function toPassedValue(passed: boolean | null): Passed {
   return passed ? "yes" : "no";
 }
 
-/**
- * The saved result as the form's own answers: a save replaces the whole result, so what the learner
- * leaves alone has to go out again. A score on another scale can't be said on this one.
- */
+/** What the form starts from. A score saved on another scale can't be said on this one. */
 function useSavedAnswers(scale: NonNullable<ExamResultInput["scale"]>): ResultAnswers {
   const { exam } = useExamScreen();
   const { result } = exam;
@@ -125,16 +122,26 @@ export function ExamResultSection() {
 
   const parsedScore = score.trim() === "" ? null : Number(score);
   const parsedMax = maxScore.trim() === "" ? null : Number(maxScore);
-  const canSave = parsedScore !== null || passed !== "unknown";
+
+  // An untouched score goes out as it was saved, on whatever scale: a save replaces the whole result.
+  const kept = edits.score === undefined && edits.maxScore === undefined ? exam.result : null;
+
+  const scored = kept ?? {
+    maxScore: scale === "points" ? parsedMax : null,
+    scale: parsedScore === null ? null : scale,
+    score: parsedScore,
+  };
+
+  const canSave = scored.score !== null || passed !== "unknown";
 
   async function submit() {
     setStatus("pending");
 
     const reported = await actions.report({
-      maxScore: scale === "points" ? parsedMax : null,
+      maxScore: scored.maxScore,
       passed: toPassed(passed),
-      scale: parsedScore === null ? null : scale,
-      score: parsedScore,
+      scale: scored.scale,
+      score: scored.score,
     });
 
     setStatus(reported ? "saved" : "error");
@@ -169,7 +176,7 @@ export function ExamResultSection() {
               max={field.max}
               min={field.min}
               onChange={(event) => edit({ score: event.target.value })}
-              step={field.step}
+              step={field.step ?? "any"}
               type="number"
               value={score}
             />
@@ -183,6 +190,7 @@ export function ExamResultSection() {
                   inputMode="decimal"
                   min={0}
                   onChange={(event) => edit({ maxScore: event.target.value })}
+                  step="any"
                   type="number"
                   value={maxScore}
                 />

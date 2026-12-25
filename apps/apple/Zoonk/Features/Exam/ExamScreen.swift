@@ -520,15 +520,30 @@ private struct ExamResultSection: View {
 
   private static func text(_ saved: Double?) -> String {
     saved.map {
-      ActivityNumberFormat.format($0, digits: 6, grouping: false, locale: .appLanguage)
+      ActivityNumberFormat.format($0, digits: 2, grouping: false, locale: .appLanguage)
     } ?? ""
   }
 
   private static func number(_ text: String) -> Double? {
-    Double(text.replacingOccurrences(of: ",", with: "."))
+    parseLocalizedNumber(text, locale: .appLanguage)
   }
 
   private var parsedScore: Double? { Self.number(score.wrappedValue) }
+
+  /// An untouched score goes out as it was saved, on whatever scale: a save replaces the whole
+  /// result.
+  private var kept: ExamView.Result? {
+    form.score == nil && form.maxScore == nil ? exam.result : nil
+  }
+
+  private var canSave: Bool {
+    let unreadable = [score.wrappedValue, maxScore.wrappedValue].contains {
+      !$0.isEmpty && Self.number($0) == nil
+    }
+
+    return !unreadable
+      && (parsedScore != nil || kept?.score != nil || passed.wrappedValue != .unknown)
+  }
 
   private var savedLine: String? {
     guard form.saved || exam.result != nil else {
@@ -610,7 +625,7 @@ private struct ExamResultSection: View {
         Text("Save my result", tableName: "Exam", comment: "Saves the official result")
       }
       .buttonStyle(.outline)
-      .disabled(!saving.isRunning && parsedScore == nil && passed.wrappedValue == .unknown)
+      .disabled(!saving.isRunning && !canSave)
     } header: {
       SectionTitle(
         Text("How did it go?", tableName: "Exam", comment: "Asks for the official result"))
@@ -638,11 +653,11 @@ private struct ExamResultSection: View {
 
   private func save() {
     let input = ExamResultInput(
-      maxScore: scale == "points"
-        ? Self.number(maxScore.wrappedValue) : nil,
+      maxScore: kept.map(\.maxScore)
+        ?? (scale == "points" ? Self.number(maxScore.wrappedValue) : nil),
       passed: passed.wrappedValue == .unknown ? nil : passed.wrappedValue == .yes,
-      scale: parsedScore == nil ? nil : scale,
-      score: parsedScore)
+      scale: kept.map(\.scale) ?? (parsedScore == nil ? nil : scale),
+      score: kept.map(\.score) ?? parsedScore)
 
     saving.run { [store, goalId = exam.goalId] in
       switch await store.reportResult(goalId: goalId, input) {
@@ -674,8 +689,7 @@ private struct ExamResultForm {
     }
   }
 
-  /// What the learner changed; nil shows what's saved, which a save sends again: it replaces the
-  /// whole result.
+  /// What the learner changed; nil shows what's saved.
   var score: String?
   var maxScore: String?
   var passed: Passed?
