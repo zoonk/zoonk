@@ -72,7 +72,7 @@ function WeekPages({ teacher, week }: { teacher: string; week: Week }) {
         label: time && formatClockTime({ locale, time }),
         time,
       }))}
-      title={formatIsoDateRange({ end, locale, start, today: school?.today ?? start })}
+      title={formatIsoDateRange({ end, locale, start, today: "", year: "always" })}
       words={{ time: t({ description: "Over the hours of a timetable's rows.", message: "Time" }) }}
     />
   );

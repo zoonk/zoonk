@@ -21,6 +21,7 @@ import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { BoardTiles } from "../board-photos/photo-tiles";
@@ -59,8 +60,8 @@ function MissedClassRow({
   const language = useAppLocale();
 
   return (
-    <ListRow className="items-start">
-      <ListRowLeading>
+    <ListRow>
+      <ListRowLeading className={cn(photos.length > 0 && "row-first-line")}>
         <SubjectGlyph subject={getSchoolSubject(subject.key)} />
       </ListRowLeading>
       <ListRowContent className="gap-2.5">

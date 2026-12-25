@@ -9,6 +9,7 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
@@ -179,15 +180,21 @@ export function DiaryRows({
               {inside}
             </ListRowLink>
           ) : (
-            <ListRow className="min-w-0 flex-1">{inside}</ListRow>
+            <ListRow className="min-w-0 flex-1">
+              {inside}
+              <ListRowChevronSpace />
+            </ListRow>
           );
 
         const board = boards.find(({ sessionId }) => sessionId === plan.id);
 
         return (
-          <li className={cn(board && "flex items-center gap-1")} key={plan.id}>
+          <li className={cn(boards.length > 0 && "flex items-center gap-1")} key={plan.id}>
             {row}
             {board && <BoardSheet board={board} />}
+            {!board && boards.length > 0 && (
+              <span aria-hidden="true" className="size-7.5 shrink-0" />
+            )}
           </li>
         );
       })}
