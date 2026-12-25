@@ -96,8 +96,6 @@ import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
-import com.zoonk.android.ui.components.VerdictExplainActions
-import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
@@ -402,24 +400,7 @@ internal fun practiceVerdict(
         }
 
     if (explains && explaining == index) {
-        val close: () -> Unit = {
-            explaining = null
-            row.requestFocus()
-        }
-        VerdictExplainSheet(
-            onDismiss = close,
-            actions = {
-                VerdictExplainActions(onBack = close, ask = ask) { width ->
-                    Button(
-                        onClick = {
-                            explaining = null
-                            onContinue()
-                        },
-                        modifier = width,
-                    ) { Text(stringResource(R.string.practice_continue)) }
-                }
-            },
-        ) {
+        PracticeExplainSheet(row, onHide = { explaining = null }, onContinue = onContinue, ask = ask) {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 LessonExplain(shown, boardMisses, recap = {}, explainAnswer = {}, targetLanguage = targetLanguage)
                 notes?.invoke()

@@ -111,8 +111,6 @@ import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.TaskBarKeys
-import com.zoonk.android.ui.components.VerdictExplainActions
-import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.focusOnShow
@@ -463,24 +461,7 @@ internal fun questionRunVerdict(
     val explains = questionExplains(checked, notes = drillNotes || notes != null)
 
     if (explains && explaining == index) {
-        val close: () -> Unit = {
-            explaining = null
-            row.requestFocus()
-        }
-        VerdictExplainSheet(
-            onDismiss = close,
-            actions = {
-                VerdictExplainActions(onBack = close, ask = ask) { width ->
-                    Button(
-                        onClick = {
-                            explaining = null
-                            onContinue()
-                        },
-                        modifier = width,
-                    ) { Text(stringResource(R.string.practice_continue)) }
-                }
-            },
-        ) {
+        PracticeExplainSheet(row, onHide = { explaining = null }, onContinue = onContinue, ask = ask) {
             QuestionExplain(checked) {
                 if (drillNotes) DrillAnswerNotes(drill, notSure = notSure, trap = checked.feedback.trap)
                 notes?.invoke()
