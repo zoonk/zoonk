@@ -1,5 +1,6 @@
 "use client";
 
+import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { type NumericDomain, fittingTicks } from "@zoonk/utils/plot-scale";
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { edgeAnchor } from "../_utils/drawing-label";
@@ -96,15 +97,7 @@ export function useAxisLabels<T extends SVGGElement | HTMLDivElement = SVGGEleme
       );
     };
 
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(group);
-    document.fonts.addEventListener("loadingdone", measure);
-
-    return () => {
-      observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", measure);
-    };
+    return watchLayout(measure, [group]);
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Refit when the formatted values or their positions change.
   }, [key, left, right, min, max]);
 

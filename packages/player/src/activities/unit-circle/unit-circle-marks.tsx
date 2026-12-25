@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
+import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { useLayoutEffect, useRef, useState } from "react";
 import { DRAWING_LABEL_HALO } from "../_utils/drawing-label";
 import {
@@ -159,17 +160,7 @@ export function TrigLegsAndAngle({
       });
     };
 
-    measure();
-
-    const resizes = new ResizeObserver(measure);
-
-    for (const node of [angleNode, cosNode, sinNode]) {
-      if (node) {
-        resizes.observe(node);
-      }
-    }
-
-    return () => resizes.disconnect();
+    return watchLayout(measure, [angleNode, cosNode, sinNode]);
   }, [labels]);
 
   const sizes = drawn.labels === labels ? drawn.sizes : NOTHING_DRAWN;

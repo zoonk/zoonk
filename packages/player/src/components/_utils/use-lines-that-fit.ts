@@ -1,5 +1,6 @@
 "use client";
 
+import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { useLayoutEffect, useRef } from "react";
 import { LESSON_CONTENT_ID } from "../../lesson/_utils/lesson-focus";
 
@@ -106,16 +107,7 @@ export function useLinesThatFit({
       }
     };
 
-    fit();
-
-    const observer = new ResizeObserver(fit);
-    observer.observe(scroller);
-    document.fonts.addEventListener("loadingdone", fit);
-
-    return () => {
-      document.fonts.removeEventListener("loadingdone", fit);
-      observer.disconnect();
-    };
+    return watchLayout(fit, [scroller]);
   }, [answer, atRest, reason]);
 
   return stripRef;

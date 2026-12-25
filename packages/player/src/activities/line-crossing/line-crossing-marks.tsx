@@ -2,6 +2,7 @@
 
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
+import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { useEffectEvent, useLayoutEffect, useRef } from "react";
 import { ActivityPlotGridY, usePlotScales } from "../_components/activity-plot";
 import { ActivityPlotAxisX } from "../_components/activity-plot-axis";
@@ -92,15 +93,7 @@ export function LineLabel({
       measured(next);
     };
 
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    document.fonts.addEventListener("loadingdone", measure);
-
-    return () => {
-      observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", measure);
-    };
+    return watchLayout(measure, [node]);
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Same-size translations can change ink bearings without resizing the observed box.
   }, [label]);
 

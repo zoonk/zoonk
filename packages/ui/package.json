@@ -43,6 +43,7 @@
     "./lib/shortcuts": "./src/lib/shortcuts.ts",
     "./lib/sounds": "./src/lib/sounds.ts",
     "./lib/utils": "./src/lib/utils.ts",
+    "./lib/watch-layout": "./src/lib/watch-layout.ts",
     "./patterns/company-page/company-card": "./src/patterns/company-page/company-card.tsx",
     "./patterns/company-page/company-page": "./src/patterns/company-page/company-page.tsx",
     "./patterns/company-page/reading-company": "./src/patterns/company-page/reading-company.tsx",

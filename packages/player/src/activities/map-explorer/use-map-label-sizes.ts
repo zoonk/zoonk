@@ -1,6 +1,7 @@
 "use client";
 
 import { type MapPoint } from "@zoonk/learn/maps/map-viewport";
+import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { measureDrawingLabel } from "../_utils/drawing-label";
 
@@ -54,19 +55,7 @@ export function useMapLabelSizes(labelKey: string, pixelSize: number) {
       setCache((known) => (JSON.stringify(known) === JSON.stringify(next) ? known : next));
     };
 
-    measure();
-    const observer = new ResizeObserver(measure);
-
-    for (const element of elements.current.values()) {
-      observer.observe(element);
-    }
-
-    document.fonts.addEventListener("loadingdone", measure);
-
-    return () => {
-      observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", measure);
-    };
+    return watchLayout(measure, elements.current.values());
   }, [labelKey, pixelSize]);
 
   const sizes: Readonly<Record<number, MapLabelSize>> =
