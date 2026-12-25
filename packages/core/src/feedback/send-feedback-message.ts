@@ -13,6 +13,7 @@ type SendFeedbackMessageParams = {
 
 function formatContext(context: StoredFeedbackContext): string {
   const lines = [
+    context.topic && `Topic: ${context.topic}`,
     context.reportType && `Report: ${context.reportType}`,
     context.screen && `Screen: ${context.screen}`,
     context.schoolId && `School: ${context.schoolId}`,

@@ -20,9 +20,21 @@ import { type FixUnit } from "./resolved-change";
 const STALE_CONTENT =
   "The content changed after this fix was proposed. Propose it again from what's there now.";
 
+/** The plans a change reaches through are the same whatever order the database lists their rows in. */
+function withSortedRoots(change: StoredChange): StoredChange {
+  return "roots" in change && change.roots
+    ? {
+        ...change,
+        roots: Object.fromEntries(
+          Object.entries(change.roots).map(([kind, ids]) => [kind, ids?.toSorted()]),
+        ),
+      }
+    : change;
+}
+
 /** The clips a reviewed change no longer needs, prepared again now; null when it changed. */
 function droppedClips(stored: StoredChange, fresh: StoredChange | undefined): string[] | null {
-  if (isDeepStrictEqual(fresh, stored)) {
+  if (fresh && isDeepStrictEqual(withSortedRoots(fresh), withSortedRoots(stored))) {
     return [];
   }
 

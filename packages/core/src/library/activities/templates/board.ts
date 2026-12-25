@@ -1,3 +1,4 @@
+import { saysPhrase } from "@zoonk/utils/says-phrase";
 import { z } from "zod";
 import { labelSchema, optionTextSchema } from "../../steps/contract/content-schemas";
 import { submittedControls } from "../activity-answer-schema";
@@ -169,13 +170,7 @@ function readRun(fields: Fields, inputs: Readonly<Record<string, number>>) {
 }
 
 function placementIssues({ cards, columns }: z.output<typeof placement>) {
-  const names = Object.values(columns).map((label) => {
-    const name = words(label);
-
-    return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(name)
-      ? name
-      : ` ${name} `;
-  });
+  const names = Object.values(columns).map((label) => words(label));
 
   return [
     stage.options.some((key) => cards.every((card) => card.accepts.includes(key))) &&
@@ -183,7 +178,9 @@ function placementIssues({ cards, columns }: z.output<typeof placement>) {
     cards.some((card) => new Set(card.accepts).size !== card.accepts.length) &&
       issue("inconsistentFields", "fields.cards", "List each accepted column once."),
     cards.some(({ label, state }) =>
-      [label, state].some((text) => names.some((name) => ` ${words(text)} `.includes(name))),
+      [label, state].some((text) =>
+        names.some((phrase) => saysPhrase({ phrase, text: words(text) })),
+      ),
     ) &&
       issue(
         "missingInteraction",

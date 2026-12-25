@@ -214,7 +214,10 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
         <LessonWithoutScreens
           goalId={goalId}
           inSession={inSession}
-          initialRequest={readLessonWritingRequest(query)}
+          initialRequest={readLessonWritingRequest({
+            isGuest: session?.user.isAnonymous ?? true,
+            query,
+          })}
           origin={origin}
           result={result}
           waiting={waiting}

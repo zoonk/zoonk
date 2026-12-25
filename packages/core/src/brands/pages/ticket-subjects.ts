@@ -185,10 +185,13 @@ function findSubjects(rows: string[][]) {
 
 /** The same from questions someone typed or pasted, one on each line. */
 export function typedQuestions(text: string): { tickets: Ticket[]; total: number } | null {
-  const lines = text.split("\n").filter((line) => /\p{L}/u.test(line));
-  const tickets = lines.slice(0, SAMPLE).map((line) => ({ names: [], text: clean(line, []) }));
+  const questions = text
+    .split("\n")
+    .map((line) => clean(line, []))
+    .filter((question) => /\p{L}/u.test(question));
 
-  return tickets.length > 0 ? { tickets, total: lines.length } : null;
+  const tickets = questions.slice(0, SAMPLE).map((question) => ({ names: [], text: question }));
+  return tickets.length > 0 ? { tickets, total: questions.length } : null;
 }
 
 /**

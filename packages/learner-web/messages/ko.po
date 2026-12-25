@@ -1159,10 +1159,11 @@ msgctxt "CJ4yhP"
 msgid "Build a plan for the whole subject"
 msgstr "과목 전체 학습 계획 세우기"
 
+#. A goal written for the learner from a quick explanation. {title} is the explanation's title, quoted whole: “I want to understand “How volcanoes form” in depth”.
 #: src/explain/explain-client.tsx
-msgctxt "xuyfqZ"
-msgid "I want to understand {topic} in depth"
-msgstr "{topic}에 대해 깊이 이해하고 싶어요"
+msgctxt "PoJqmL"
+msgid "I want to understand “{title}” in depth"
+msgstr "“{title}”에 대해 깊이 이해하고 싶어요"
 
 #: src/frame/company-links.tsx
 msgctxt "9AcATF"

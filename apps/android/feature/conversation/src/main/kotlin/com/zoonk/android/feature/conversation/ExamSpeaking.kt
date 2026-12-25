@@ -38,6 +38,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.richtext.RichTable
 import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.richtext.TableAlign
@@ -80,24 +81,19 @@ internal fun estimateText(estimate: SpeakingEstimate): String {
 
     fun number(value: Double) = formatNumber((value * 100).roundToInt() / 100.0, locale)
 
-    fun span(
-        first: String,
-        last: String,
-    ) = if (first == last) first else "$first–$last"
-
     return when (estimate) {
         is SpeakingEstimate.SpeakingEstimateUnknownValue -> {
             ""
         }
 
         is SpeakingEstimate.SpeakingLetterEstimateValue -> {
-            span(estimate.value.high, estimate.value.low)
+            rangeText(estimate.value.high, estimate.value.low)
         }
 
         is SpeakingEstimate.SpeakingPointsEstimateValue -> {
             stringResource(
                 R.string.conversation_band_points,
-                span(number(estimate.value.low), number(estimate.value.high)),
+                rangeText(number(estimate.value.low), number(estimate.value.high)),
                 number(estimate.value.max),
             )
         }
@@ -105,7 +101,7 @@ internal fun estimateText(estimate: SpeakingEstimate): String {
         is SpeakingEstimate.SpeakingBandEstimateValue -> {
             stringResource(
                 R.string.conversation_band,
-                span(number(estimate.value.low), number(estimate.value.high)),
+                rangeText(number(estimate.value.low), number(estimate.value.high)),
                 number(estimate.value.max),
             )
         }

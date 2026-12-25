@@ -14,7 +14,16 @@ import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SheetHeader } from "../_components/sheet-header";
+import { toWholeUrl } from "../_utils/whole-url";
 import { toMindMapSrc } from "./_utils/mind-map-urls";
+
+function LinkAddress({ page }: { page: string }) {
+  return (
+    <p className="text-muted-foreground truncate font-mono text-xs" dir="ltr">
+      {toWholeUrl(page)}
+    </p>
+  );
+}
 
 /**
  * A private map's link: who can open it, and that the material it came from isn't part of it.
@@ -25,17 +34,18 @@ export function MindMapShareSheet({
   onOpenChange,
   onStop,
   open,
+  page,
   stopping,
   title,
-  url,
 }: {
   image: Pick<MindMapImage, "thumbnailUrl"> | null;
   onOpenChange: (open: boolean) => void;
   onStop: () => void;
   open: boolean;
+  /** The link's own page, without the site: a closed sheet is drawn on the server too. */
+  page: string | null;
   stopping: boolean;
   title: string;
-  url: string | null;
 }) {
   const t = useExtracted();
   const { copy, isCopied } = useClipboard();
@@ -67,11 +77,7 @@ export function MindMapShareSheet({
             {t("Anyone with the link can see this map. Your file stays private.")}
           </DrawerDescription>
 
-          {url && (
-            <p className="text-muted-foreground truncate font-mono text-xs" dir="ltr">
-              {url}
-            </p>
-          )}
+          {page && <LinkAddress page={page} />}
         </DrawerContent>
 
         <DrawerFooter>
@@ -79,9 +85,9 @@ export function MindMapShareSheet({
             {t("Stop sharing")}
           </Button>
           <Button
-            disabled={!url}
+            disabled={!page}
             icon={isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
-            onClick={() => url && void copy(url).catch(() => null)}
+            onClick={() => page && void copy(toWholeUrl(page)).catch(() => null)}
             size="lg"
           >
             <span aria-live="polite">{isCopied ? t("Copied") : t("Copy link")}</span>

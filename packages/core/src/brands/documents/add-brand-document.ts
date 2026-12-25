@@ -259,7 +259,13 @@ export async function addDocumentFile({
 
   const { documentId, passedOver } = added;
 
-  if (documentId && passedOver) {
+  // Someone removed the document meanwhile.
+  if (!documentId) {
+    await dropRefusedFile({ organizationId, pathname });
+    return { status: "notFound" };
+  }
+
+  if (passedOver) {
     const { error } = await safeAsync(() =>
       discardUnreadFile({ documentId, pathname: passedOver }),
     );
@@ -270,7 +276,7 @@ export async function addDocumentFile({
   }
 
   revalidateCacheTags([brandTeamTag(organizationId)]);
-  return documentId ? { documentId, status: "added" } : { status: "notFound" };
+  return { documentId, status: "added" };
 }
 
 /** What keeps one more address out. Setting up, a website past the day's searches is still read. */

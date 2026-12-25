@@ -26,19 +26,10 @@ export function isLeftBlank({
   return isBlankAnswer(answer) && isNetScoredItem({ itemId, payload });
 }
 
-/** Matching questions in a net-scored review still grade independently of its statements. */
+/** Another question reviewed beside net-scored statements still grades on its own. */
 function getNetScoredItemIds(block: StudySessionBlock): Set<string> {
   const payload = readBlockPayload(block);
-
-  if (payload.netScored) {
-    return new Set(getBlockItemIds(payload));
-  }
-
-  return new Set(
-    payload.capsules
-      .filter((capsule) => capsule.format === "swipe")
-      .flatMap((capsule) => capsule.itemIds),
-  );
+  return new Set(getBlockItemIds(payload).filter((itemId) => isNetScoredItem({ itemId, payload })));
 }
 
 /**

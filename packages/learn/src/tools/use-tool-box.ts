@@ -10,6 +10,7 @@ import { useAttachMaterial } from "../onboarding/entry/use-attach-material";
 import { settleReads, useFollowReading } from "../onboarding/entry/use-follow-reading";
 import { usePastedText } from "../onboarding/entry/use-pasted-text";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding/onboarding-actions";
+import { useKeptBox } from "./use-kept-box";
 
 export type ToolBoxState = ReturnType<typeof useToolBox>;
 
@@ -92,6 +93,8 @@ export function useToolBox({
   const shownWords = heldWords ?? defaultValue;
 
   const field = useGoalFieldAction({ canSendEmpty: hasMaterial, onSend: send });
+
+  useKeptBox({ attached, field, setAttached });
 
   const pasted = usePastedText({ attached, goal: field, material });
 
