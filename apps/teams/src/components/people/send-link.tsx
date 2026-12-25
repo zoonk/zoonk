@@ -7,6 +7,7 @@ import { useChange } from "@/components/use-change";
 import { makeLinkAction } from "@/lib/actions/company-actions";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
+import { runsCompany } from "@/lib/places";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
@@ -61,7 +62,7 @@ export function SendLink({
   const t = useExtracted();
   const id = useId();
   const { change, pending } = useChange();
-  const runs = company.role === "runs" || company.role === "owns";
+  const runs = runsCompany(company);
   const [people, setPeople] = useState(USUAL);
   const [groupId, setGroupId] = useState(runs ? "" : (groups[0]?.id ?? ""));
   const [made, setMade] = useState<MadeLink | null>(null);

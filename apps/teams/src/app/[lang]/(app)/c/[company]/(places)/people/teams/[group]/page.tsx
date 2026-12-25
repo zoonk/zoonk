@@ -4,7 +4,7 @@ import { GroupMenu } from "@/components/people/group-menu";
 import { Group } from "@/components/results/group";
 import { getGroup } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
-import { hasSettings } from "@/lib/places";
+import { runsCompany } from "@/lib/places";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -41,13 +41,13 @@ async function SeenGroup({ params }: Pick<Props, "params">) {
       actions={
         <>
           <Give company={address} from={{ group: { id, name } }} size="bar" today={today} />
-          {hasSettings(mine) && <GroupMenu company={address} group={{ id, name }} />}
+          {runsCompany(mine) && <GroupMenu company={address} group={{ id, name }} />}
         </>
       }
       back={await getPeopleBack(mine)}
       title={name}
     >
-      <Group company={address} runs={hasSettings(mine)} writes={role !== "learns"} {...seen.data} />
+      <Group company={address} runs={runsCompany(mine)} writes={role !== "learns"} {...seen.data} />
     </PlaceChildPage>
   );
 }
