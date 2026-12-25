@@ -4339,20 +4339,6 @@ msgctxt "lJ_bVe"
 msgid "As it was written"
 msgstr "Texto original"
 
-#. A message to families left.
-#. A message to a family arrived.
-#: src/components/family/message-view.tsx
-#: src/components/messages/new-message.tsx
-#: src/components/messages/talk.tsx
-msgctxt "gcuDcH"
-msgid "Sent"
-msgstr "Enviada"
-
-#: src/components/family/question-card.tsx
-msgctxt "pboIor"
-msgid "Answer the school"
-msgstr "Responder à escola"
-
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
 #: src/components/people/contact-rows.tsx
@@ -4411,22 +4397,6 @@ msgstr "Não conseguimos ler esse arquivo. Tente de novo ou envie um PDF."
 msgctxt "0BCBlo"
 msgid "That file didn’t get through. Try again."
 msgstr "O arquivo não foi enviado. Tente de novo."
-
-#. [button] A family who said their child is sick sends a photo of the doctor's note.
-#: src/components/family/send-papers.tsx
-msgctxt "oWMvnd"
-msgid "Send a doctor’s note"
-msgstr "Enviar atestado médico"
-
-#: src/components/family/send-papers.tsx
-msgctxt "JNVu1o"
-msgid "Send a photo or a file"
-msgstr "Enviar foto ou arquivo"
-
-#: src/components/family/send-papers.tsx
-msgctxt "uypbSr"
-msgid "Send another"
-msgstr "Enviar mais"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
@@ -7068,6 +7038,14 @@ msgctxt "hWIjg4"
 msgid "It’s already on its way"
 msgstr "Já está a caminho"
 
+#. A message to families left.
+#. A message to a family arrived.
+#: src/components/messages/new-message.tsx
+#: src/components/messages/talk.tsx
+msgctxt "gcuDcH"
+msgid "Sent"
+msgstr "Enviada"
+
 #: src/components/messages/new-message.tsx
 msgctxt "z-muUh"
 msgid "What do you need back?"
@@ -9038,6 +9016,11 @@ msgstr "Deixou em branco"
 msgctxt "CtrGPa"
 msgid "Read a file from a scanner"
 msgstr "Ler um arquivo de um scanner"
+
+#: src/components/scan/scan-panel.tsx
+msgctxt "991oXT"
+msgid "Hold the phone over the next test"
+msgstr "Posicione o celular sobre a próxima prova"
 
 #: src/components/scan/scan-panel.tsx
 msgctxt "hd9s3S"

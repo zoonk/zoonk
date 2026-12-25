@@ -10,7 +10,7 @@ import { getFullName } from "../day/shown-name";
 import { findPlace } from "../places/find-place";
 import { readName } from "../places/read-name";
 import { answerChoiceSchema } from "./answer-choice";
-import { getFamilyWords } from "./family-words/family-words";
+import { type FamilyWords, getFamilyWords } from "./family-words/family-words";
 import { isStillHere, listHeard } from "./may-answer";
 import { type MessageAsks, readAnswer, readAsks, showsMarks } from "./message-asks";
 import { listPapers } from "./message-files";
@@ -55,6 +55,9 @@ const seenMessageSchema = z.object({
     allChildren: z.string(),
     calling: z.string(),
     open: z.string(),
+    /** The button that sends photos and files with their answer. Null where the school asks for none. */
+    sendPaper: z.string().nullable(),
+    sent: z.string(),
     stop: z.string(),
     thanks: z.string(),
     waitForCall: z.string(),
@@ -119,6 +122,29 @@ function toState(absence: Absence | null, asks: MessageAsks | null) {
   return absence.state === "announced" ? ("explained" as const) : absence.state;
 }
 
+/** Papers go back where the school asked for one, and from a family who said their child is sick. */
+function nameSendPaper({
+  answer,
+  asks,
+  words,
+}: {
+  answer: ReturnType<typeof readAnswer>;
+  asks: MessageAsks | null;
+  words: FamilyWords;
+}): string | null {
+  const isAsked = asks?.kind === "file";
+
+  if (!isAsked && !(asks?.kind === "absence" && answer?.choice === "sick")) {
+    return null;
+  }
+
+  if (answer && listPapers(answer).length > 0) {
+    return words.sendAnother;
+  }
+
+  return isAsked ? words.sendPaper : words.sendNote;
+}
+
 /** One message as its person reads it. Opening its page only reads: a phone's preview opens it too. */
 export const seeMessage = defineSchoolRead({
   area: "messages",
@@ -167,8 +193,10 @@ export const seeMessage = defineSchoolRead({
     const state = toState(absence, asks);
     const { languages } = findPlace({ changes: school.settings.place, code: school.place });
 
-    const { allChildren, calling, open, stop, thanks, waitForCall, write, yourChild } =
-      getFamilyWords(language);
+    const ourWords = getFamilyWords(language);
+
+    const { allChildren, calling, open, sent, stop, thanks, waitForCall, write, yourChild } =
+      ourWords;
 
     // A report has nothing of its own around what the teachers wrote.
     const written = [message.words, ...composed.lines.map(({ original }) => original)]
@@ -195,7 +223,18 @@ export const seeMessage = defineSchoolRead({
       })),
       mayAnswer: await isStillHere({ childIds: allowed, db, now, school }),
       original: isTranslated && written ? { language: message.language, words: written } : null,
-      ours: { allChildren, calling, open, stop, thanks, waitForCall, write, yourChild },
+      ours: {
+        allChildren,
+        calling,
+        open,
+        sendPaper: nameSendPaper({ answer, asks, words: ourWords }),
+        sent,
+        stop,
+        thanks,
+        waitForCall,
+        write,
+        yourChild,
+      },
       reportOf: hasMarks ? message.aboutId : null,
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },
       schoolId: school.id,

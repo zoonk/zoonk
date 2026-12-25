@@ -9,6 +9,7 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
+import { getTextDirection } from "@zoonk/utils/text-direction";
 import { CameraIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
@@ -32,30 +33,20 @@ function useWhyNotSent(): (status: string | undefined) => string {
 /** Every page of the paper the school asked for, or of a doctor's note for a child who's sick, each kept as it arrives. */
 export function SendPapers({
   address,
-  message: { answer, kind },
+  message: { answer, kind, language, ours },
   onSent,
 }: {
   address: MessageAddress;
   message: SeenMessage;
   onSent: (said: Said & { file: StoredFile }) => Promise<void>;
 }) {
-  const t = useExtracted();
   const sayWhyNot = useWhyNotSent();
   const [isSending, startSending] = useTransition();
-  const hasSent = answer !== null && answer.papers.length > 0;
-  const isNote = kind === "absence" && answer?.choice === "sick";
+  const isMain = kind === "file" && !answer?.papers.length;
 
-  if (kind !== "file" && !isNote) {
+  if (!ours.sendPaper) {
     return null;
   }
-
-  const first = isNote
-    ? t({
-        description:
-          "[button] A family who said their child is sick sends a photo of the doctor's note.",
-        message: "Send a doctor’s note",
-      })
-    : t("Send a photo or a file");
 
   const send = (files: readonly File[]) =>
     startSending(async () => {
@@ -76,12 +67,14 @@ export function SendPapers({
   return (
     <label
       className={cn(
-        buttonVariants({ size: "lg", variant: isNote || hasSent ? "outline" : "default" }),
+        buttonVariants({ size: "lg", variant: isMain ? "default" : "outline" }),
         "has-focus-visible:ring-ring/50 min-h-15 w-full cursor-pointer text-lg has-focus-visible:ring-[3px]",
       )}
     >
       {isSending ? <Spinner aria-hidden="true" /> : <CameraIcon aria-hidden="true" />}
-      {hasSent ? t("Send another") : first}
+      <span dir={getTextDirection(language)} lang={language}>
+        {ours.sendPaper}
+      </span>
       <input
         accept={`${WORK_DOCUMENTS},image/*`}
         className="sr-only"

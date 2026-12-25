@@ -19196,6 +19196,9 @@
         "items": {
           "type": "object",
           "properties": {
+            "answer": {
+              "type": "string"
+            },
             "choices": {
               "type": "array",
               "items": {
@@ -19222,6 +19225,7 @@
             }
           },
           "required": [
+            "answer",
             "choices",
             "deliveryId",
             "kind",
@@ -41748,6 +41752,13 @@
               "open": {
                 "type": "string"
               },
+              "sendPaper": {
+                "nullable": true,
+                "type": "string"
+              },
+              "sent": {
+                "type": "string"
+              },
               "stop": {
                 "type": "string"
               },
@@ -41768,6 +41779,8 @@
               "allChildren",
               "calling",
               "open",
+              "sendPaper",
+              "sent",
               "stop",
               "thanks",
               "waitForCall",

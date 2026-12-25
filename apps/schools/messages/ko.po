@@ -4339,20 +4339,6 @@ msgctxt "lJ_bVe"
 msgid "As it was written"
 msgstr "원문"
 
-#. A message to families left.
-#. A message to a family arrived.
-#: src/components/family/message-view.tsx
-#: src/components/messages/new-message.tsx
-#: src/components/messages/talk.tsx
-msgctxt "gcuDcH"
-msgid "Sent"
-msgstr "보냄"
-
-#: src/components/family/question-card.tsx
-msgctxt "pboIor"
-msgid "Answer the school"
-msgstr "학교에 답하기"
-
 #. Nothing more is sent to this phone or email.
 #: src/components/family/read-aloud-button.tsx
 #: src/components/people/contact-rows.tsx
@@ -4411,22 +4397,6 @@ msgstr "파일을 읽지 못했어요. 다시 시도하거나 PDF를 써 보세�
 msgctxt "0BCBlo"
 msgid "That file didn’t get through. Try again."
 msgstr "파일을 보내지 못했습니다. 다시 시도해 주세요."
-
-#. [button] A family who said their child is sick sends a photo of the doctor's note.
-#: src/components/family/send-papers.tsx
-msgctxt "oWMvnd"
-msgid "Send a doctor’s note"
-msgstr "진단서 보내기"
-
-#: src/components/family/send-papers.tsx
-msgctxt "JNVu1o"
-msgid "Send a photo or a file"
-msgstr "사진이나 파일 보내기"
-
-#: src/components/family/send-papers.tsx
-msgctxt "uypbSr"
-msgid "Send another"
-msgstr "더 보내기"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
@@ -7068,6 +7038,14 @@ msgctxt "hWIjg4"
 msgid "It’s already on its way"
 msgstr "이미 보내고 있어요"
 
+#. A message to families left.
+#. A message to a family arrived.
+#: src/components/messages/new-message.tsx
+#: src/components/messages/talk.tsx
+msgctxt "gcuDcH"
+msgid "Sent"
+msgstr "보냄"
+
 #: src/components/messages/new-message.tsx
 msgctxt "z-muUh"
 msgid "What do you need back?"
@@ -9038,6 +9016,11 @@ msgstr "빈 답안"
 msgctxt "CtrGPa"
 msgid "Read a file from a scanner"
 msgstr "스캐너 파일 읽기"
+
+#: src/components/scan/scan-panel.tsx
+msgctxt "991oXT"
+msgid "Hold the phone over the next test"
+msgstr "다음 시험지 위에 휴대전화를 대세요"
 
 #: src/components/scan/scan-panel.tsx
 msgctxt "hd9s3S"

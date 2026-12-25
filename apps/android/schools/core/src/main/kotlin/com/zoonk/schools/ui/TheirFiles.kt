@@ -40,9 +40,9 @@ fun TheirFiles(
     }
 }
 
-/** What came, by name, for whoever doesn't open it: the family that sent it, or a teacher when it's about a child's health. */
+/** What came, by name, for a teacher who may not open it because it's about a child's health. */
 @Composable
-fun PapersThatCame(
+private fun PapersThatCame(
     papers: List<String>,
     modifier: Modifier = Modifier,
 ) {

@@ -56,7 +56,6 @@ import com.zoonk.schools.api.models.SeeMessageOutput
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.files.AddFile
 import com.zoonk.schools.files.rememberFilePicker
-import com.zoonk.schools.ui.PapersThatCame
 import com.zoonk.schools.ui.showSchoolMoment
 import com.zoonk.schools.ui.writtenIn
 import java.util.UUID
@@ -64,7 +63,6 @@ import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
 
 private const val MAX_WORDS = 2000
-private const val SICK = "sick"
 private const val MOST_LINES = 8
 
 /** What only says that something is there to read. */
@@ -206,13 +204,13 @@ private fun AfterAnswer(
     isAlarm: Boolean,
 ) {
     val calledBy = message.calledBy
-    val papers = message.answer?.papers.orEmpty()
+    val papers = message.answer?.papers.orEmpty().size
     // Words alone may say that nobody knows where the child is, so nothing here says the school does.
     val isToRead = message.state == SeeMessageOutput.State.TO_READ
     val said =
         when {
             isAlarm -> if (calledBy != null) message.ours.calling else message.ours.waitForCall
-            isToRead -> stringResource(R.string.school_messages_sent)
+            isToRead -> message.ours.sent
             else -> message.ours.thanks
         }
     val detail =
@@ -236,7 +234,13 @@ private fun AfterAnswer(
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                 Text(said, style = MaterialTheme.typography.titleMedium.writtenIn(message.language))
                 detail?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-                if (papers.isNotEmpty()) PapersThatCame(papers)
+                if (papers > 0) {
+                    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(ZoonkR.drawable.ic_attach_file), contentDescription = null, Modifier.size(18.dp), tint = quiet)
+                        Text(papers.toString(), color = quiet, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
             }
         }
     }
@@ -251,10 +255,7 @@ private fun Answers(
     if (message.choices.isNotEmpty()) {
         AnswerButtons(message.choices, message.answer?.choice, message.writtenIn, model.busy, model::choose)
     }
-    if (message.kind == SeeMessageOutput.Kind.FILE) SendPapers(message, model, R.string.school_family_send_file, isMain = true)
-    if (message.kind == SeeMessageOutput.Kind.ABSENCE && message.answer?.choice == SICK) {
-        SendPapers(message, model, R.string.school_family_send_note, isMain = false)
-    }
+    message.ours.sendPaper?.let { SendPapers(message, model, it) }
     if (message.kind == SeeMessageOutput.Kind.MEETING) MeetingTimes(messages, UUID.fromString(message.id), model)
     if (message.kind in TAKES_WORDS) SayMore(message, model)
 }
@@ -297,21 +298,20 @@ internal fun AnswerButtons(
 private fun SendPapers(
     message: SeeMessageOutput,
     model: AnswerViewModel,
-    label: Int,
-    /** What the message is for, and not something that may come with an answer. */
-    isMain: Boolean,
+    label: String,
 ) {
     val picker = rememberFilePicker(model::sendPapers)
-    val hasSent = !message.answer?.papers.isNullOrEmpty()
+    // What the message is for, and not one more page or something that may come with an answer.
+    val isMain = message.kind == SeeMessageOutput.Kind.FILE && message.answer?.papers.isNullOrEmpty()
     val isSending = model.busy == AnswerViewModel.FILE
     val modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
     val words: @Composable () -> Unit = {
-        Text(stringResource(if (hasSent) R.string.school_family_send_another else label), style = MaterialTheme.typography.titleMedium)
+        Text(label, style = MaterialTheme.typography.titleMedium.writtenIn(message.language))
     }
     val camera: @Composable () -> Unit = { ButtonIcon(ZoonkR.drawable.ic_photo_camera) }
     val isFree = model.busy == null || isSending
     AddFile(picker, Modifier.fillMaxWidth(), takesFiles = true) { open ->
-        if (isMain && !hasSent) {
+        if (isMain) {
             Button(open, modifier, isFree, busy = isSending, focusableWhenDisabled = true, leadingIcon = camera) { words() }
         } else {
             OutlinedButton(open, modifier, isFree, busy = isSending, focusableWhenDisabled = true, leadingIcon = camera) { words() }

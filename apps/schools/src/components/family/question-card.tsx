@@ -18,7 +18,7 @@ const MOST_HERE = 3;
 
 /** One thing a school asks, answered where it's read. */
 export function QuestionCard({
-  question: { choices, deliveryId, language, title, words },
+  question: { answer: answerIt, choices, deliveryId, language, title, words },
 }: {
   question: FamilyQuestion;
 }) {
@@ -81,7 +81,9 @@ export function QuestionCard({
         </div>
       ) : (
         <EnterLink className="self-start" href={getTalkPath(deliveryId)} size="lg">
-          {t("Answer the school")}
+          <span dir={getTextDirection(language)} lang={language}>
+            {answerIt}
+          </span>
         </EnterLink>
       )}
     </section>

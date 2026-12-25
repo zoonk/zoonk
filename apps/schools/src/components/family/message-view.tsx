@@ -14,10 +14,9 @@ import { PageTitle } from "@zoonk/ui/components/page-top";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { getTextDirection } from "@zoonk/utils/text-direction";
-import { LanguagesIcon, PhoneIncomingIcon } from "lucide-react";
+import { LanguagesIcon, PaperclipIcon, PhoneIncomingIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { TheirFiles } from "../messages/their-file";
 import { useLanguageName } from "../messages/use-language-name";
 import { AnswerButtons } from "./answer-buttons";
 import { MeetingTimes } from "./meeting-times";
@@ -85,11 +84,10 @@ function OriginalWords({ message }: { message: SeenMessage }) {
 
 /** What the school does with their answer: it knows, it's looking for their child, or somebody has to read it first. */
 function AfterAnswer({ isAlarm, message }: { isAlarm: boolean; message: SeenMessage }) {
-  const t = useExtracted();
   const { answer, calledBy, language, ours, state } = message;
   // Words alone may say that nobody knows where the child is, so nothing here says the school does.
   const isToRead = state === "toRead";
-  const known = isToRead ? t("Sent") : ours.thanks;
+  const known = isToRead ? ours.sent : ours.thanks;
   const alarm = calledBy ? ours.calling : ours.waitForCall;
 
   return (
@@ -111,8 +109,9 @@ function AfterAnswer({ isAlarm, message }: { isAlarm: boolean; message: SeenMess
           <span className="text-base wrap-anywhere">{answer.words}</span>
         )}
         {answer && answer.papers.length > 0 && (
-          <span className="text-muted-foreground text-base">
-            <TheirFiles deliveryId={message.id} mayOpen={false} papers={answer.papers} />
+          <span className="text-muted-foreground flex items-center gap-2 text-base">
+            <PaperclipIcon aria-hidden="true" className="size-4" />
+            {answer.papers.length}
           </span>
         )}
       </span>

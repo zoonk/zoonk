@@ -11,6 +11,7 @@ import { readLooks } from "../attendance/read-seen";
 import { getFullName, getInitials } from "../day/shown-name";
 import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
+import { getFamilyWords } from "../messages/family-words/family-words";
 import { asksBack, readAsks, readTranslations } from "../messages/message-asks";
 import { getPastDay, pickLanguage } from "../messages/read-message";
 import { buildCalendar } from "../places/calendar";
@@ -270,6 +271,8 @@ export const listChildren = defineSchoolList({
 });
 
 const questionSchema = z.object({
+  /** The button to its own page, in their language. */
+  answer: z.string(),
   choices: z.array(answerChoiceSchema),
   deliveryId: z.string(),
   kind: z.string(),
@@ -355,6 +358,7 @@ export const listQuestions = defineSchoolList({
 
       return [
         {
+          answer: getFamilyWords(language).answer,
           choices,
           deliveryId: id,
           isFirst: asks.kind === "absence" && past === null,
