@@ -31,8 +31,7 @@ import {
 } from "../../apps/apple/scripts/xcodebuild-args.mts";
 import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { tryExclusiveLock } from "../dev/exclusive-lock.mts";
-import { isInside, listProcessDirectories } from "./cleanup.mts";
-import { run } from "./postgres.mts";
+import { isInside, listProcessDirectories, listRegisteredWorktrees } from "./cleanup.mts";
 import { removeOrphanedProveBases } from "./prove-bases.mts";
 import {
   IDLE_MS,
@@ -41,16 +40,6 @@ import {
   moveBuildOutput,
   outputOwner,
   readEntries,
-  shouldSkipAutomaticSweep,
-} from "./sweep-outputs.mts";
-
-export {
-  AUTO_SWEEP_COOLDOWN_MS,
-  IDLE_MS,
-  LOW_DISK_FREE_BYTES,
-  changedSince,
-  findBuildOutputs,
-  moveBuildOutput,
   shouldSkipAutomaticSweep,
 } from "./sweep-outputs.mts";
 
@@ -77,19 +66,6 @@ function realPath(target: string): string {
   } catch {
     return target;
   }
-}
-
-async function listWorktrees(): Promise<string[]> {
-  const listing = await run({
-    args: ["worktree", "list", "--porcelain"],
-    command: "git",
-    cwd: repository,
-  });
-
-  return listing
-    .split("\n")
-    .filter((line) => line.startsWith("worktree "))
-    .map((line) => realPath(line.slice("worktree ".length)));
 }
 
 function listScratchRoots(): string[] {
@@ -173,7 +149,8 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
   const remove = dryRun ? (target: string) => report(`Would remove ${target}`) : moveToTrash;
   const now = Date.now();
   const freeBefore = freeBytes();
-  const worktrees = await listWorktrees();
+  const registered = await listRegisteredWorktrees(repository);
+  const worktrees = registered.map((worktree) => realPath(worktree));
   const isIdle = (output: string) => !changedSince({ since: now - IDLE_MS, target: output });
 
   // The first worktree is the main checkout, which holds someone's own work.
