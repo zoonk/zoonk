@@ -25,19 +25,18 @@ function getRadios(group: HTMLElement): HTMLElement[] {
 
 /**
  * "Pick one" options take one Tab stop, the picked option or else the first, and ↑ and ↓ move
- * between them and pick, as `RadioGroup` and a native radio group do. `arrows="move"` only moves,
- * for a group where a pick is final at once. A `role="group"` of checkboxes keeps a stop each.
+ * between them and pick, as `RadioGroup` and a native radio group do. A `role="group"`
+ * of checkboxes keeps a stop each.
  * `arrives` plays the check on the options, once, for the verdict a press just earned (`answer-tone`).
  */
 export function AnswerOptionGroup({
   arrives = false,
-  arrows = "pick",
   className,
   onKeyDown,
   ref,
   role = "radiogroup",
   ...props
-}: React.ComponentProps<"div"> & { arrives?: boolean; arrows?: "move" | "pick" }) {
+}: React.ComponentProps<"div"> & { arrives?: boolean }) {
   const t = useExtracted();
   const group = useRef<HTMLDivElement>(null);
   const followPick = useFocusFollowsPick<HTMLDivElement>();
@@ -78,15 +77,12 @@ export function AnswerOptionGroup({
     event.preventDefault();
 
     // A held arrow picks once, so it moves once: focus never leaves the pick behind.
-    if (arrows === "pick" && event.repeat) {
+    if (event.repeat) {
       return;
     }
 
     next.focus();
-
-    if (arrows === "pick") {
-      next.click();
-    }
+    next.click();
   };
 
   return (

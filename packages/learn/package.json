@@ -17,7 +17,6 @@
     "./_components/answer-pick-mark": "./src/_components/answer-pick-mark.tsx",
     "./_components/answer-tone": "./src/_components/answer-tone.ts",
     "./_components/audience-mark": "./src/_components/audience-mark.tsx",
-    "./_components/belt-badge": "./src/_components/belt-badge.tsx",
     "./_components/callout": "./src/_components/callout.tsx",
     "./_components/check-note": "./src/_components/check-note.tsx",
     "./_components/checked-order": "./src/_components/checked-order.tsx",

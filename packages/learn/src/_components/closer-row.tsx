@@ -14,7 +14,7 @@ export type PathCloserMark = {
   state: "done" | "skipped" | "todo";
 };
 
-function CloserMark({ kind, state }: PathCloserMark) {
+export function CloserMark({ kind, state }: PathCloserMark) {
   if (state === "done") {
     return <DoneMark />;
   }
@@ -30,7 +30,7 @@ function CloserMark({ kind, state }: PathCloserMark) {
   return <KindIcon kind={kind === "call" ? "conversation" : "practice"} />;
 }
 
-function useCloserState() {
+export function useCloserState() {
   const t = useExtracted();
 
   return (state: PathCloserMark["state"]): string => {

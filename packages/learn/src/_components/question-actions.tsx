@@ -166,10 +166,7 @@ export function QuestionDontKnow({
  */
 export function QuestionMainAction({
   action,
-  busy = false,
   children,
-  disabled = false,
-  enter = "bound",
   id = QUESTION_MAIN_ACTION_ID,
   onPress,
   ...props
@@ -180,15 +177,7 @@ export function QuestionMainAction({
   const label = useActionLabel(action);
 
   return (
-    <EnterButton
-      busy={busy}
-      data-slot="question-main-action"
-      disabled={disabled}
-      enter={enter}
-      id={id}
-      onClick={onPress}
-      {...props}
-    >
+    <EnterButton data-slot="question-main-action" id={id} onClick={onPress} {...props}>
       <TaskActionLabel>{children ?? label}</TaskActionLabel>
     </EnterButton>
   );

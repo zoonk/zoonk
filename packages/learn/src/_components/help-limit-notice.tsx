@@ -6,6 +6,7 @@ import { type ReactNode } from "react";
 import {
   isRollingCap,
   receivedAtOf,
+  toHelpLimit,
   useComesBackLine,
   useLines,
   useMapLessonsWords,
@@ -74,7 +75,6 @@ export function WaitOverStatus({ over }: { over: boolean }) {
 type RollingCap = {
   availableAt: string | null;
   period: "rolling30Days";
-  /** When this device received the refusal, for one that answers a request just made. */
   receivedAt?: number;
   status: "limitReached";
   tier: EntitlementTier;
@@ -111,7 +111,6 @@ export type OutlineLimit = HelpLimit;
 export type CallLimit = {
   availableAt?: string | null;
   period: "day" | "rolling30Days" | "total";
-  /** When this device received the refusal, for one that answers a request just made. */
   receivedAt?: number;
   tier: EntitlementTier;
 };
@@ -145,25 +144,12 @@ export type LimitWords = {
   title?: string;
 };
 
-/** What the learner asked for when the help ran out; without it the notice names no kind. */
 export type HelpKind = "explanations" | "messages" | "questions" | "runs" | "uploads";
 
 export type NoticeLimit =
   | { status: "signUpRequired" | "slowDown" }
   | { ceiling?: boolean; status: "limitReached"; tier: EntitlementTier };
 
-function toCapLimit(limit: CallLimit): HelpLimit {
-  return limit.period === "rolling30Days"
-    ? {
-        ...limit,
-        availableAt: limit.availableAt ?? null,
-        period: limit.period,
-        status: "limitReached",
-      }
-    : { period: limit.period, status: "limitReached", tier: limit.tier };
-}
-
-/** `label` is what's limited in a word or two, on the limit's row; `rollingLabel` where a monthly cap is called something else. */
 type CapTitles = {
   day: string;
   guest: string;
@@ -376,9 +362,8 @@ export function OutlineLimitNotice({
   return <LimitNoticeBody {...props} limit={limit} words={useOutlineLimitWords(limit)} />;
 }
 
-/** When a used-up call cap comes back, for a screen or gate that draws its own way on. */
 export function useCallLimitLine(limit: CallLimit): LimitWords {
-  return useComesBackLine(toCapLimit(limit));
+  return useComesBackLine(toHelpLimit(limit));
 }
 
 /** Without `title`, its screen's title says what ran out or that it came back, and this is only the line and the way on. */
@@ -388,7 +373,7 @@ export function CallLimitNotice({
   ...props
 }: LimitNoticeProps & { limit: CallLimit; title?: string }) {
   const labels = useLimitLabels();
-  const reached = toCapLimit(limit);
+  const reached = toHelpLimit(limit);
   const comesBack = useComesBackLine(reached);
 
   return (

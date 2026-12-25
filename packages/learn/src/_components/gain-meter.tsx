@@ -22,14 +22,12 @@ export function GainMeter({
   arrives = false,
   before,
   className,
-  delayMs = 0,
   gained,
   size = "stage",
 }: {
   arrives?: boolean;
   before: number;
   className?: string;
-  delayMs?: number;
   gained: number;
   size?: keyof typeof SIZE;
 }) {
@@ -46,7 +44,6 @@ export function GainMeter({
           as="span"
           className={cn(look.gain, arrives && "animate-fill origin-left rtl:origin-right")}
           data-slot="gain-meter-gain"
-          style={arrives ? { animationDelay: `${delayMs}ms` } : undefined}
           weight={gain}
         />
       )}
