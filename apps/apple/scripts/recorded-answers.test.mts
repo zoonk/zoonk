@@ -27,7 +27,6 @@ type Recorded = { answers: { body?: { data?: unknown }; operation: string; statu
 const apple = path.resolve(import.meta.dirname, "..");
 
 function read<Content>(file: string): Content {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Both files are the repository's own.
   return JSON.parse(readFileSync(path.join(apple, file), "utf8")) as Content;
 }
 
