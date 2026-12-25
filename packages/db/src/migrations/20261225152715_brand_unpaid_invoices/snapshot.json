@@ -3,17 +3,11 @@
   "version": "10",
   "dialect": "postgres",
   "id": "b5e24b67-86ce-48b8-b1bc-49b10eacd69f",
-  "prevIds": [
-    "be8b5084-86ef-4b53-a7cb-552b91a0432a"
-  ],
+  "prevIds": ["be8b5084-86ef-4b53-a7cb-552b91a0432a"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_unpaid_invoices"
-      ],
+      "statementTarget": ["table", "public", "brand_unpaid_invoices"],
       "writes": [
         "s|tbl|public.brand_unpaid_invoices",
         "n|tbl|public.brand_unpaid_invoices",
@@ -23,27 +17,17 @@
         "n|rel|public.brand_unpaid_invoices_pkey",
         "n|rel|public.brand_unpaid_invoices_period_id_stripe_invoice_id_key"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "drop_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "brand_periods",
-        "unpaid_since"
-      ],
+      "statementTarget": ["column", "public", "brand_periods", "unpaid_since"],
       "writes": [
         "s|col|public.brand_periods.unpaid_since",
         "n|col|public.brand_periods.unpaid_since",
         "e|col|public.brand_periods.unpaid_since"
       ],
-      "reads": [
-        "n|tbl|public.brand_periods",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.brand_periods", "n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -67,11 +51,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "brand_unpaid_invoices"
-      ],
+      "statementTarget": ["table", "public", "brand_unpaid_invoices"],
       "writes": [
         "s|fk|public.brand_unpaid_invoices.brand_unpaid_invoices_period_id_fkey",
         "n|fk|public.brand_unpaid_invoices.brand_unpaid_invoices_period_id_fkey",
@@ -193,14 +173,10 @@
         "table": "brand_unpaid_invoices",
         "name": "brand_unpaid_invoices_period_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "period_id"
-        ],
+        "columns": ["period_id"],
         "schemaTo": "public",
         "tableTo": "brand_periods",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -212,9 +188,7 @@
         "schema": "public",
         "table": "brand_unpaid_invoices",
         "name": "brand_unpaid_invoices_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -226,17 +200,11 @@
         "table": "brand_unpaid_invoices",
         "name": "brand_unpaid_invoices_period_id_stripe_invoice_id_key",
         "nameExplicit": true,
-        "columns": [
-          "period_id",
-          "stripe_invoice_id"
-        ],
+        "columns": ["period_id", "stripe_invoice_id"],
         "nullsNotDistinct": true,
         "entityType": "uniques"
       }
     },
-    {
-      "op": "drop",
-      "key": "columns\u0000[\"public\",\"brand_periods\",\"unpaid_since\"]"
-    }
+    { "op": "drop", "key": "columns\u0000[\"public\",\"brand_periods\",\"unpaid_since\"]" }
   ]
 }

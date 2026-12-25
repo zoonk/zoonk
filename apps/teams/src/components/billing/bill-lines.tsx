@@ -109,16 +109,12 @@ function BillPages({
   const t = useExtracted();
 
   return pages.map(({ amountCents, isDue, url }, index) => {
-    const values = { dates: name, price: money(amountCents) };
-    const isOneOfMany = pages.length > 1;
+    // Only a price tells two of one month apart, so it's said to whoever can't see which is which.
+    const price = pages.length > 1 ? `, ${money(amountCents)}` : "";
 
     return isUnpaid && isDue && index === 0 ? (
       <a
-        aria-label={
-          isOneOfMany
-            ? t("Pay {price} of the bill of {dates}", values)
-            : t("Pay the bill of {dates}", { dates: name })
-        }
+        aria-label={`${t("Pay the bill of {dates}", { dates: name })}${price}`}
         className={buttonVariants({ size: "sm" })}
         href={url}
         key={url}
@@ -133,11 +129,7 @@ function BillPages({
       </a>
     ) : (
       <a
-        aria-label={
-          isOneOfMany
-            ? t("Open {price} of the bill of {dates}", values)
-            : t("Open the bill of {dates}", { dates: name })
-        }
+        aria-label={`${t("Open the bill of {dates}", { dates: name })}${price}`}
         className={buttonVariants({ edge: "end", size: "icon-sm", variant: "ghost" })}
         href={url}
         key={url}
