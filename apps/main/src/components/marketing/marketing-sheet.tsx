@@ -96,8 +96,9 @@ async function SheetFeatures({ current }: Pick<MarketingPlace, "current">) {
 }
 
 /**
- * The phone's sheet: Solutions, Features, Pricing and Download as big rows, one list open at a time,
- * and the two ways in pinned at the foot for a visitor.
+ * The phone's sheet: Solutions, Features, Pricing and Download as big rows, and the two ways in
+ * pinned at the foot for a visitor. Both lists start closed, since an open one pushes Download off
+ * the screen, and one opens at a time.
  */
 export async function MarketingSheet({
   current,
@@ -111,12 +112,12 @@ export async function MarketingSheet({
   return (
     <SiteSheet closeLabel={t("Close")} key={pageKey} label={t("Menu")} logo={logo}>
       <nav aria-label={t("Menu")} className="st-sheet-nav st-wrap">
-        <details className="st-acc" name="site-sheet" open={section !== "features"}>
+        <details className="st-acc" name="site-sheet">
           <SheetHead>{t("Solutions")}</SheetHead>
           <SheetSolutions current={current} />
         </details>
 
-        <details className="st-acc" name="site-sheet" open={section === "features"}>
+        <details className="st-acc" name="site-sheet">
           <SheetHead>{t("Features")}</SheetHead>
           <SheetFeatures current={current} />
         </details>
