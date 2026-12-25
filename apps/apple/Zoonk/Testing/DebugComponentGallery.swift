@@ -791,7 +791,7 @@
 
   private struct EmptyCatalogAPI: CourseCatalogAPIClient {
     func countCourses(language: String) async throws -> CourseCategoryCounts {
-      CourseCategoryCounts(counts: [.science: 12, .languages: 8, .math: 5], total: 25)
+      CourseCategoryCounts(counts: [.science: 12, .languages: 8, .math: 5])
     }
 
     func listCourses(query: CourseCatalogQuery) async throws -> CourseCatalogPage {

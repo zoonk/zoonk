@@ -28,7 +28,6 @@ extension MedalTier {
     self = Self(rawValue: tier.rawValue) ?? .bronze
   }
 
-  /// The wins that reach this rim.
   var reachedAt: Int {
     switch self {
     case .bronze: 1

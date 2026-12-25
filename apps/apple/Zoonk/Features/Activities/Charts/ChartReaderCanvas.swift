@@ -30,12 +30,9 @@ struct ChartReaderFields: Decodable, Hashable, Sendable {
     points.first { $0.x == x }?.y
   }
 
-  /// Core's `measureSpan`: the change, percent change or rate across a span; the first span when
-  /// none is named.
-  func measure(_ spanId: String?) -> Double? {
-    let span = spanId.flatMap { id in spans.first { $0.id == id } } ?? spans.first
-
-    guard let span, let start = y(at: span.from), let end = y(at: span.to) else {
+  /// Core's `measureSpan`: the change, percent change or rate across a span.
+  func measure(_ span: Span) -> Double? {
+    guard let start = y(at: span.from), let end = y(at: span.to) else {
       return nil
     }
 
@@ -62,11 +59,6 @@ struct ChartReaderCanvas: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ActivityState("selected") private var selected: [String] = []
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   /// Core's target: the span the check names, or the first when a number is asked of none.
   private var targetId: String? {
     switch context.check {
@@ -78,7 +70,9 @@ struct ChartReaderCanvas: View {
   }
 
   private var shownSpans: [ChartReaderFields.Span] {
-    fields.spans.filter { selected.contains($0.id) || (isChecked && $0.id == targetId) }
+    fields.spans.filter {
+      selected.contains($0.id) || (context.phase.isChecked && $0.id == targetId)
+    }
   }
 
   private var measuredSpans: [ChartReaderFields.Span] {
@@ -123,7 +117,7 @@ struct ChartReaderCanvas: View {
             }
           }
           .buttonStyle(ChartsChoiceStyle(state: state(of: span)))
-          .disabled(isChecked)
+          .disabled(context.phase.isChecked)
           .accessibilityAddTraits(selected.contains(span.id) ? .isSelected : [])
           .accessibilityValue(
             Text(verbatim: measuredSpans.contains(span) ? measureText(span) ?? "" : ""))
@@ -247,7 +241,7 @@ struct ChartReaderCanvas: View {
   }
 
   private func measureText(_ span: ChartReaderFields.Span) -> String? {
-    guard let value = fields.measure(span.id) else {
+    guard let value = fields.measure(span) else {
       return nil
     }
 

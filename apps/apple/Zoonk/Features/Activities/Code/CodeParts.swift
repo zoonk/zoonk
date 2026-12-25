@@ -101,7 +101,6 @@ struct CodeRunBar: View {
   var canRun = true
   let run: () -> Void
   let retry: () -> Void
-  var canRetry = true
   var reset: (() -> Void)?
   let checked: Bool
   let showsWorkingCode: Binding<Bool>?
@@ -155,7 +154,7 @@ struct CodeRunBar: View {
         Text("Try again", tableName: "ActivitiesCode")
       }
       .buttonStyle(.outline)
-      .disabled(!canRetry)
+      .disabled(checked)
     } else {
       BusyButton(isBusy: isRunning, icon: .play, action: run) {
         if isExploring && hasRun {

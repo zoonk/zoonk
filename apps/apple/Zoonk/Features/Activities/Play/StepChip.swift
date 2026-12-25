@@ -4,7 +4,6 @@ import SwiftUI
 struct StepChip: View {
   let name: String
   let state: PlayStepState
-  var radius = Radius.xl
   var fill: Color = .muted
   /// Help points at it.
   var isLit = false
@@ -12,7 +11,7 @@ struct StepChip: View {
   @Environment(\.colorSchemeContrast) private var contrast
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
 
     Group {
       if state == .played(.heard) {

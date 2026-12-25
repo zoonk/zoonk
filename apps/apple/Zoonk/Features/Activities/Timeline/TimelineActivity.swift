@@ -27,19 +27,15 @@ private struct TimelineCanvas: View {
       wrappedValue: context.answer?.timelinePlacements ?? [], "placements")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var isExploring: Bool { context.phase == .explore }
-  private var showsTruth: Bool { isRevealed || isChecked || isExploring }
+  private var showsTruth: Bool { isRevealed || context.phase.isChecked || isExploring }
 
   var body: some View {
     let unplaced = fields.events.filter { event in !placements.contains { $0.id == event.id } }
 
     VStack(alignment: .leading, spacing: 16) {
       ChartsCanvas {
-        TimelineAxis(fields: fields, marks: marks, formatYear: formatYear)
+        TimelineAxis(fields: fields, marks: marks)
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(axisDescription)
       }
@@ -81,9 +77,9 @@ private struct TimelineCanvas: View {
           .accessibilityValue(
             Text("\(count) of \(fields.events.count) events placed", tableName: "Activities")
           )
-          .opacity(isChecked ? 0 : 1)
-          .disabled(isChecked)
-          .accessibilityHidden(isChecked)
+          .opacity(context.phase.isChecked ? 0 : 1)
+          .disabled(context.phase.isChecked)
+          .accessibilityHidden(context.phase.isChecked)
         }
 
         // Its room stays once the dates show, so a check moves nothing under it.
@@ -110,7 +106,8 @@ private struct TimelineCanvas: View {
   }
 
   private var track: [TimelineFields.TrackEvent] {
-    fields.trackEvents(placements: placements, answer: context.answer, isChecked: isChecked)
+    fields.trackEvents(
+      placements: placements, answer: context.answer, isChecked: context.phase.isChecked)
   }
 
   private func eventRow(_ item: TimelineFields.TrackEvent) -> some View {
@@ -152,7 +149,8 @@ private struct TimelineCanvas: View {
             Text(verbatim: LessonRichText.spoken(event.label))
           }
           .chartsAdjustable(
-            label: Text(verbatim: LessonRichText.spoken(event.label)), value: formatYear(guess),
+            label: Text(verbatim: LessonRichText.spoken(event.label)),
+            value: fields.formatYear(guess),
             isEnabled: !showsTruth
           ) { steps in
             let step = TimelineScale.yearStep(start: fields.start, end: fields.end)
@@ -161,12 +159,12 @@ private struct TimelineCanvas: View {
           }
 
           ChartsSliderScale(
-            min: formatYear(fields.start), max: formatYear(fields.end))
+            min: fields.formatYear(fields.start), max: fields.formatYear(fields.end))
 
           HStack {
             adjustment(item, by: -1)
             Spacer()
-            Text(formatYear(guess))
+            Text(fields.formatYear(guess))
               .typeStyle(.body.weight(.semibold).monospaced())
               .accessibilityHidden(true)
             Spacer()
@@ -181,10 +179,10 @@ private struct TimelineCanvas: View {
           Group {
             if item.showsGuess {
               Text(
-                "\(formatYear(event.year)). Your guess: \(formatYear(guess))",
+                "\(fields.formatYear(event.year)). Your guess: \(fields.formatYear(guess))",
                 tableName: "Activities")
             } else {
-              Text(verbatim: formatYear(event.year))
+              Text(verbatim: fields.formatYear(event.year))
             }
           }
           .typeStyle(.data)
@@ -205,7 +203,7 @@ private struct TimelineCanvas: View {
       Image(systemName: amount < 0 ? "minus" : "plus").frame(width: 44, height: 44)
     }
     .accessibilityLabel(
-      Text(verbatim: LessonRichText.spoken(item.event.label) + " · " + formatYear(year))
+      Text(verbatim: LessonRichText.spoken(item.event.label) + " · " + fields.formatYear(year))
     )
     .disabled(year < fields.start || year > fields.end)
   }
@@ -241,7 +239,8 @@ private struct TimelineCanvas: View {
   private var marks: [TimelineAxis.Mark] {
     let anchors = fields.anchors.map {
       TimelineAxis.Mark(
-        label: $0.label + " · " + formatYear($0.year), year: $0.year, guess: nil, kind: .anchor)
+        label: $0.label + " · " + fields.formatYear($0.year), year: $0.year, guess: nil,
+        kind: .anchor)
     }
     let events =
       isExploring
@@ -263,17 +262,13 @@ private struct TimelineCanvas: View {
       .map {
         $0.kind == .anchor
           ? LessonRichText.spoken($0.label)
-          : "\(LessonRichText.spoken($0.label)): \(formatYear($0.year))"
+          : "\(LessonRichText.spoken($0.label)): \(fields.formatYear($0.year))"
       }
       .joined(separator: ". ")
 
     return Text(
-      "A timeline from \(formatYear(fields.start)) to \(formatYear(fields.end)). \(dated).",
+      "A timeline from \(fields.formatYear(fields.start)) to \(fields.formatYear(fields.end)). \(dated).",
       tableName: "Activities", comment: "VoiceOver: a timeline's range, then each date on it")
-  }
-
-  private func formatYear(_ year: Int) -> String {
-    fields.formatYear(year)
   }
 }
 
@@ -291,7 +286,6 @@ private struct TimelineAxis: View {
 
   let fields: TimelineFields
   let marks: [Mark]
-  let formatYear: (Int) -> String
 
   @ScaledMetric(relativeTo: .caption) private var rowHeight = 22.0
 
@@ -318,7 +312,8 @@ private struct TimelineAxis: View {
       // others, so a narrow axis (a phone, a pane of the open iPhone Duo) never overlaps them.
       let ticks = TimelineScale.ticks(start: fields.start, end: fields.end).map { tick in
         let label = context.resolve(
-          Text(formatYear(tick)).font(TypeStyle.small.monospaced().font(in: context.environment))
+          Text(fields.formatYear(tick))
+            .font(TypeStyle.small.monospaced().font(in: context.environment))
             .foregroundStyle(.mutedForeground))
         let labelWidth = label.measure(in: size).width
         let anchor = ChartsAxis.anchor(

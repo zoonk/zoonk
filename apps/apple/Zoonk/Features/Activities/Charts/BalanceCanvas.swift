@@ -52,11 +52,6 @@ private struct BlockBalance: View {
     _current = ActivityState(wrappedValue: start, "current")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private var tilt: Double { BalanceModel.tilt(current, solution: solution) }
 
   var body: some View {
@@ -88,9 +83,9 @@ private struct BlockBalance: View {
     // Checked, the controls stay, dimmed, so the steps under them hold their place; the worked
     // solution is in Explain.
     controls
-      .disabled(isChecked)
-      .opacity(isChecked ? 0.6 : 1)
-      .accessibilityHidden(isChecked)
+      .disabled(context.phase.isChecked)
+      .opacity(context.phase.isChecked ? 0.6 : 1)
+      .accessibilityHidden(context.phase.isChecked)
 
     BalanceSteps(steps: fields.stepRows(symbol: fields.unknown.symbol), reached: reached)
   }
@@ -324,24 +319,8 @@ private struct SymbolicBalance: View {
   @ActivityState("reached") private var reached = 0
   @ActivityState("hint") private var hint: String? = nil
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
-  private var steps: [(move: String, equation: String, state: BalanceModel.State?)] {
-    fields.steps.map { step in
-      let state = BalanceModel.parse(left: step.left, right: step.right, variable: fields.variable)
-      let text =
-        state.map { equationText($0, symbol: fields.variable) } ?? (
-          left: step.left, right: step.right
-        )
-      return (step.move, "\(text.left) = \(text.right)", state)
-    }
-  }
-
   var body: some View {
-    let steps = steps
+    let steps = fields.stepRows(symbol: fields.variable)
     let reached = min(max(self.reached, 0), steps.count)
     let startText =
       start.map { equationText($0, symbol: fields.variable) } ?? (
@@ -356,7 +335,7 @@ private struct SymbolicBalance: View {
       .announcesStatus(current)
       .announcesStatus(hint.map(LessonRichText.spoken))
 
-    if reached < steps.count && !isChecked {
+    if reached < steps.count && !context.phase.isChecked {
       VStack(spacing: 8) {
         ForEach(
           BalanceModel.moveChoices(
@@ -364,7 +343,7 @@ private struct SymbolicBalance: View {
           id: \.self
         ) { move in
           Button {
-            pick(move, steps: steps)
+            pick(move)
           } label: {
             Text(verbatim: move)
           }
@@ -384,14 +363,12 @@ private struct SymbolicBalance: View {
 
   }
 
-  private func pick(
-    _ move: String, steps: [(move: String, equation: String, state: BalanceModel.State?)]
-  ) {
-    guard reached < steps.count else {
+  private func pick(_ move: String) {
+    guard reached < fields.steps.count else {
       return
     }
 
-    guard move == steps[reached].move else {
+    guard move == fields.steps[reached].move else {
       hint = fields.hints.first { $0.move == move }?.hint
       return
     }
@@ -399,8 +376,10 @@ private struct SymbolicBalance: View {
     hint = nil
     reached += 1
 
-    if reached == steps.count {
-      let answer = steps.last?.state.flatMap(BalanceModel.isolatedValue)
+    if reached == fields.steps.count, let last = fields.steps.last {
+      let answer = BalanceModel.parse(
+        left: last.left, right: last.right, variable: fields.variable
+      ).flatMap(BalanceModel.isolatedValue)
       context.setAnswer(answer.map { .numeric($0) })
     }
   }

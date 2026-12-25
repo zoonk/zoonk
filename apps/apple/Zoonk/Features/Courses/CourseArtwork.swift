@@ -6,8 +6,6 @@ struct CourseArtwork: View {
 
   let imageURL: URL?
   var cornerRadius: CGFloat = 16
-  var symbolTint: Color?
-  var systemImage = "book.closed.fill"
 
   var body: some View {
     Group {
@@ -46,21 +44,13 @@ struct CourseArtwork: View {
 
   private var fallback: some View {
     ZStack {
-      fallbackBackground
+      Color.muted
 
-      Image(systemName: systemImage)
+      Image(systemName: "book.closed.fill")
         .typeStyle(.heroTitle.weight(.medium))
         .symbolRenderingMode(.hierarchical)
-        .foregroundStyle(fallbackForeground)
+        .foregroundStyle(Color.mutedForeground)
     }
-  }
-
-  private var fallbackBackground: Color {
-    symbolTint?.opacity(0.12) ?? Color.muted
-  }
-
-  private var fallbackForeground: Color {
-    symbolTint?.mix(with: .primary, by: 0.35) ?? Color.mutedForeground
   }
 }
 

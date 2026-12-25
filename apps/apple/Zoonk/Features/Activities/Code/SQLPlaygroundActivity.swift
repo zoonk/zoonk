@@ -133,7 +133,7 @@ private struct SQLPlaygroundCanvas: View {
   init(context: ActivityCanvasContext, fields: SQLPlaygroundFields) {
     self.context = context
     self.fields = fields
-    if case .checked = context.phase { _opensToAnswer = State(initialValue: false) }
+    if context.phase.isChecked { _opensToAnswer = State(initialValue: false) }
     let saved = try? context.answer?.decode(as: SQLResult.self)
     _source = ActivityState(
       wrappedValue: EditorSource(context.phase == .explore ? fields.solution : saved?.query ?? ""),
@@ -142,11 +142,7 @@ private struct SQLPlaygroundCanvas: View {
       wrappedValue: saved.map(SQLRun.done), "queryRun")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
-  private var revealed: Bool { isChecked && context.answer?.kind == "revealed" }
+  private var revealed: Bool { context.phase.isChecked && context.answer?.kind == "revealed" }
   private var offersSolution: Bool {
     context.phase == .checked(isCorrect: false) && (hints != nil || revealed)
   }
@@ -218,7 +214,7 @@ private struct SQLPlaygroundCanvas: View {
       runtime = await runner.warmUp() ? .ready : .failed
     }
     // A run still going at Check ends unseen, so the answer keeps the result it was graded on.
-    .onChange(of: isChecked) {
+    .onChange(of: context.phase.isChecked) {
       activeRun = nil
     }
     .onDisappear {
@@ -237,7 +233,8 @@ private struct SQLPlaygroundCanvas: View {
       // A checked query stays as it was run, in the same field, as main's does, so nothing moves.
       LabeledTextField(
         text: Binding(
-          get: { showsSolution ? fields.solution : query }, set: { if !isChecked { query = $0 } }),
+          get: { showsSolution ? fields.solution : query },
+          set: { if !context.phase.isChecked { query = $0 } }),
         selection: $selection, prompt: Text(verbatim: "SELECT"), axis: .vertical
       ) { editorLabel }
       .codeColors(showsSolution ? fields.solution : query, language: "sql")
@@ -249,13 +246,13 @@ private struct SQLPlaygroundCanvas: View {
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
       .keyboardType(.asciiCapable)
-      .disabled(isChecked)
+      .disabled(context.phase.isChecked)
 
       CodeSnippetBar(
         snippets: fields.snippets,
         label: Text(
           "SQL words, tables and columns", tableName: "ActivitiesCode"),
-        isEnabled: !isChecked
+        isEnabled: !context.phase.isChecked
       ) { snippet in
         snippet.insert(into: &query, selection: &selection)
       }
@@ -270,9 +267,10 @@ private struct SQLPlaygroundCanvas: View {
     return CodeRunBar(
       status: runtime, hasRun: queryRun != nil,
       isExploring: context.phase == .explore, isRunning: activeRun != nil,
-      canRun: !isChecked && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-      run: runQuery, retry: { runtimeAttempt += 1 }, canRetry: !isChecked,
-      reset: startOver, checked: isChecked,
+      canRun: !context.phase.isChecked
+        && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      run: runQuery, retry: { runtimeAttempt += 1 },
+      reset: startOver, checked: context.phase.isChecked,
       showsWorkingCode: hints != nil || revealed ? toggle : nil,
       offersWorkingCode: offersSolution)
   }
@@ -293,7 +291,8 @@ private struct SQLPlaygroundCanvas: View {
 
   @ViewBuilder
   private func resultView(_ result: SQLResult) -> some View {
-    let extra = isChecked && !revealed ? fields.expected.difference(from: result)?.extra : nil
+    let extra =
+      context.phase.isChecked && !revealed ? fields.expected.difference(from: result)?.extra : nil
 
     VStack(alignment: .leading, spacing: 6) {
       // Main's `ActivityCanvasLabel`, as the query's own label.
@@ -375,7 +374,7 @@ private struct SQLPlaygroundCanvas: View {
   }
 
   private func runQuery() {
-    guard !isChecked, activeRun == nil,
+    guard !context.phase.isChecked, activeRun == nil,
       !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     else {
       return
@@ -458,12 +457,9 @@ private struct SQLTableViewer: View {
 
           Spacer(minLength: 0)
 
-          Text(
-            "\(table.rows.count) rows", tableName: "ActivitiesCode",
-            comment: "How many rows a SQL table has"
-          )
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
+          rowCount
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)

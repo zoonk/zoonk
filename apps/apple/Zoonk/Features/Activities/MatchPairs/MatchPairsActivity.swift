@@ -34,18 +34,13 @@ extension MatchPairs {
 }
 
 private struct MatchPairsCanvas: View {
-  /// Why the last try didn't go together, in the card's own words, until the next tap.
-  private struct MissNote: Equatable, Sendable {
-    let explanation: String
-  }
-
   let fields: MatchPairsFields
   let context: ActivityCanvasContext
 
   @ActivityState private var board: MatchPairs.Board
   private var progress: MatchPairs.Progress { board.progress(fields) }
   @ActivityState("picking") private var picking = MatchPicking()
-  @ActivityState("missNote") private var missNote: MissNote? = nil
+  @ActivityState("missNote") private var missNote: String? = nil
 
   init(fields: MatchPairsFields, context: ActivityCanvasContext) {
     self.fields = fields
@@ -55,12 +50,10 @@ private struct MatchPairsCanvas: View {
       "board")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var pairIds: [String] { fields.pairs.map(\.id) }
-  private var isComplete: Bool { isChecked || progress.matched.count == pairIds.count }
+  private var isComplete: Bool {
+    context.phase.isChecked || progress.matched.count == pairIds.count
+  }
 
   var body: some View {
     let columns = MatchPairs.columns(fields)
@@ -73,11 +66,12 @@ private struct MatchPairsCanvas: View {
         cardButton(ref, columns: columns)
       }
       .practiceProgress(progress.matched.count, failed: !progress.misses.isEmpty)
-      .matchBoardFeedback($picking, locked: progress.matched.count, isPlaying: !isChecked)
+      .matchBoardFeedback(
+        $picking, locked: progress.matched.count, isPlaying: !context.phase.isChecked)
 
-      if !isChecked, let missNote {
+      if !context.phase.isChecked, let missNote {
         Label {
-          FeedbackLine.notQuite(missNote.explanation)
+          FeedbackLine.notQuite(missNote)
         } icon: {
           Image(systemName: "xmark.circle")
             .foregroundStyle(.destructive)
@@ -103,7 +97,7 @@ private struct MatchPairsCanvas: View {
     _ ref: MatchCardRef, columns: (left: [MatchCard], right: [MatchCard])
   ) -> some View {
     let card = ref.side == .left ? columns.left[ref.index] : columns.right[ref.index]
-    let isMatched = isChecked || progress.matched.contains(card.id)
+    let isMatched = context.phase.isChecked || progress.matched.contains(card.id)
     let others = ref.side == .left ? columns.right : columns.left
 
     return MatchEntry(
@@ -111,7 +105,7 @@ private struct MatchPairsCanvas: View {
       keyIndex: ref.side == .left ? ref.index : columns.left.count + ref.index,
       partner: isMatched
         ? others.first { $0.id == card.id }.map { LessonRichText.spoken($0.text) } : nil,
-      action: isChecked ? nil : { tap(ref, columns: columns) }
+      action: context.phase.isChecked ? nil : { tap(ref, columns: columns) }
     ) {
       LessonRichText(card.text)
     }
@@ -129,7 +123,7 @@ private struct MatchPairsCanvas: View {
         : picking.kept(ref, pair: owner + 1)
     }
 
-    if isChecked { return .idle }
+    if context.phase.isChecked { return .idle }
     if picking.isMissed(ref) {
       return .wrong(picking.missCount)
     }
@@ -171,7 +165,7 @@ private struct MatchPairsCanvas: View {
     }
 
     let explanation = right.why ?? left.why
-    missNote = explanation.map(MissNote.init)
+    missNote = explanation
 
     announcePolitely(
       [

@@ -673,7 +673,7 @@ struct DraftView: View {
     case .understanding:
       UnderstandingWaitView(
         goal: draft.prompt, generationID: draft.generationId, onboardingID: draft.id,
-        readResult: reload)
+        readResult: { await card.reread { $0.status != .understanding } })
     case .failed:
       failed(draft)
     case .understood:
@@ -717,25 +717,6 @@ struct DraftView: View {
     } catch {
       retryError = GoalError.starting(error)
     }
-  }
-
-  /// A run that ended before the draft was saved reads it again a moment later.
-  private func reload() async -> Bool {
-    for attempt in 0..<5 {
-      await card.refresh()
-
-      if let status = card.value?.status, status != .understanding {
-        return true
-      }
-
-      do {
-        try await Task.sleep(for: .seconds(attempt + 1))
-      } catch {
-        return true
-      }
-    }
-
-    return false
   }
 }
 

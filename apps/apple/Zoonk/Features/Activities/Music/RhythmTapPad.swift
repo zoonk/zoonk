@@ -18,7 +18,7 @@ struct RhythmTapPad: View {
     VStack(spacing: 4) {
       Image(systemName: "hand.tap")
         .typeStyle(.pageTitle.weight(.regular))
-      title
+      Text(label)
         .typeStyle(.body.weight(.semibold))
 
       if hasKeyboard {
@@ -46,13 +46,6 @@ struct RhythmTapPad: View {
     .sensoryFeedback(.impact(weight: .light), trigger: isPressed) { _, pressed in
       pressed && isActive
     }
-  }
-
-  private var title: Text {
-    isCountingIn
-      ? Text(
-        "Get ready…", tableName: "ActivitiesMusic")
-      : Text("Tap here", tableName: "ActivitiesMusic")
   }
 
   private var label: String {

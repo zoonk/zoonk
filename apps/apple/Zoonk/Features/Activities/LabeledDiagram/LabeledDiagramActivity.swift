@@ -90,10 +90,6 @@ private struct LabeledDiagramCanvas: View {
       wrappedValue: Self.nextEmpty(after: nil, placements: placements, fields: fields), "activeKey")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { true } else { false }
-  }
-
   private var names: [String] {
     SeededShuffle.shuffled(
       fields.parts.map(\.label) + fields.distractors,
@@ -110,7 +106,7 @@ private struct LabeledDiagramCanvas: View {
 
   private var board: some View {
     let unplaced = names.filter { !placements.values.contains($0) }
-    let activeNumber = isChecked ? nil : activeKey
+    let activeNumber = context.phase.isChecked ? nil : activeKey
 
     return VStack(alignment: .leading, spacing: 16) {
       if !unplaced.isEmpty {
@@ -144,7 +140,7 @@ private struct LabeledDiagramCanvas: View {
       }
 
       // Checked, the handle goes and the chip keeps its width, so nothing moves.
-      if isChecked {
+      if context.phase.isChecked {
         chip.hidden().overlay { Text(name).typeWeight(.medium) }
       } else {
         chip
@@ -152,9 +148,10 @@ private struct LabeledDiagramCanvas: View {
     }
     .buttonStyle(
       ActivityTileStyle(
-        mark: isChecked || activeNumber == nil ? .dimmed : .plain, cornerRadius: Radius.lg)
+        mark: context.phase.isChecked || activeNumber == nil ? .dimmed : .plain,
+        cornerRadius: Radius.lg)
     )
-    .disabled(isChecked)
+    .disabled(context.phase.isChecked)
     .draggable(ActivityDragItem(id: name))
     .accessibilityLabel(
       activeNumber.map {
@@ -177,9 +174,9 @@ private struct LabeledDiagramCanvas: View {
 
   private func slotRow(_ slot: (key: String, label: String)) -> some View {
     let placed = placements[slot.key]
-    let isActive = !isChecked && activeKey == slot.key
+    let isActive = !context.phase.isChecked && activeKey == slot.key
     let state: DiagramSpotState =
-      isChecked
+      context.phase.isChecked
       ? (placed == slot.label ? .right : .wrong)
       : isActive ? .active : placed == nil ? .empty : .filled
 
@@ -190,7 +187,7 @@ private struct LabeledDiagramCanvas: View {
         DiagramSpotNumber(number: slot.key, state: state)
 
         Group {
-          if isChecked {
+          if context.phase.isChecked {
             // The name keeps its weight, so it wraps as it did before the check.
             let name = Text(placed ?? "—")
               .typeWeight(.medium)
@@ -244,14 +241,14 @@ private struct LabeledDiagramCanvas: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .buttonStyle(DiagramSpotStyle(state: state))
-    .disabled(isChecked)
+    .disabled(context.phase.isChecked)
     .overlay {
       if targetedKey == slot.key {
         RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(.primary, lineWidth: 2)
       }
     }
     .dropDestination(for: ActivityDragItem.self) { dropped, _ in
-      guard !isChecked, let name = dropped.first?.id, names.contains(name) else {
+      guard !context.phase.isChecked, let name = dropped.first?.id, names.contains(name) else {
         return false
       }
 
@@ -267,7 +264,7 @@ private struct LabeledDiagramCanvas: View {
   private func slotLabel(_ slot: (key: String, label: String), placed: String?, isRight: Bool)
     -> Text
   {
-    if isChecked {
+    if context.phase.isChecked {
       return isRight
         ? Text(
           "Spot \(slot.key): \(slot.label), right", tableName: "Activities",
@@ -302,7 +299,7 @@ private struct LabeledDiagramCanvas: View {
   }
 
   private func place(_ name: String, on key: String) {
-    guard !isChecked else {
+    guard !context.phase.isChecked else {
       return
     }
 

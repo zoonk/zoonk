@@ -75,7 +75,6 @@ struct CertificatesTabScreen: View {
   }
 }
 
-/// Main's `CertificatesHeader`: the page's title.
 private struct CertificatesHeader: View {
   var body: some View {
     Section {

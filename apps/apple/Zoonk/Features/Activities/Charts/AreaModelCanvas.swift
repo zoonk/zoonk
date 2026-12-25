@@ -78,11 +78,6 @@ struct AreaModelCanvas: View {
       accepts: { $0.count == fields.sides.count })
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private var pieces: [Double] {
     guard let first = sides.first else {
       return []
@@ -111,7 +106,7 @@ struct AreaModelCanvas: View {
 
     ChartsCanvas {
       if fields.isArea {
-        AreaGrid(sides: $sides, isEnabled: !isChecked)
+        AreaGrid(sides: $sides, isEnabled: !context.phase.isChecked)
           .chartsPlotText()
           .frame(height: gridHeight)
           .frame(maxWidth: .infinity)
@@ -121,7 +116,7 @@ struct AreaModelCanvas: View {
             width = $0
           }
       } else {
-        AreaBar(sides: $sides, isEnabled: !isChecked)
+        AreaBar(sides: $sides, isEnabled: !context.phase.isChecked)
           .chartsPlotText()
       }
 

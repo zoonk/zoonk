@@ -57,8 +57,6 @@ struct ChapterReference: Hashable {
   let description: String
   let id: String
   let imageURL: URL?
-  /// Null for a chapter opened from a learner's private course.
-  let organizationSlug: String?
   let position: Int?
   let title: String
 
@@ -72,7 +70,6 @@ struct ChapterReference: Hashable {
     description = source.chapter.description
     id = source.chapter.id
     imageURL = source.course.imageURL
-    organizationSlug = source.course.organization?.slug
     position = source.chapter.position
     title = source.chapter.title
   }
@@ -83,7 +80,6 @@ struct ChapterReference: Hashable {
     description = result.description
     id = result.id
     imageURL = nil
-    organizationSlug = result.organizationSlug
     position = nil
     title = result.title
   }
@@ -95,7 +91,6 @@ struct ChapterReference: Hashable {
     description = source.chapter.description
     id = source.chapter.id
     imageURL = source.reference.imageURL
-    organizationSlug = source.reference.organizationSlug
     position =
       source.reference.position
       ?? (source.chapter.courseID == source.reference.courseID ? source.chapter.position : nil)

@@ -13,8 +13,8 @@ struct MusicSound: Hashable, Sendable {
 
   /// Notes struck at once (a chord), strummed when `gap` spreads them a little, or one after
   /// another with a longer gap.
-  static func together(_ midis: [Int], gap: Double = 0, at start: Double = 0) -> [MusicSound] {
-    midis.enumerated().map { MusicSound(at: start + Double($0.offset) * gap, midi: $0.element) }
+  static func together(_ midis: [Int], gap: Double = 0) -> [MusicSound] {
+    midis.enumerated().map { MusicSound(at: Double($0.offset) * gap, midi: $0.element) }
   }
 }
 
@@ -65,8 +65,7 @@ final class MusicAudio {
   /// Plays notes on an instrument, each at its time from `start` (a host time from
   /// `soonestHeardTime()`), or from as soon as they can sound.
   func play(
-    _ sounds: [MusicSound], on instrument: MusicInstrument, duration: Double = noteDuration,
-    from start: TimeInterval? = nil
+    _ sounds: [MusicSound], on instrument: MusicInstrument, from start: TimeInterval? = nil
   ) {
     guard let soonest = soonestHeardTime(), let renderer else {
       return
@@ -77,7 +76,7 @@ final class MusicAudio {
       sounds.map { sound in
         MusicRenderer.Event(
           heardAt: first + sound.at, voice: instrument.voice,
-          midi: sound.midi, duration: sound.duration ?? duration, click: .beat)
+          midi: sound.midi, duration: sound.duration ?? Self.noteDuration, click: .beat)
       })
     watchForIdle()
   }
@@ -300,7 +299,6 @@ final class MusicRenderer: @unchecked Sendable {
     var allpass = 0.0
     var allpassInput = 0.0
     var allpassOutput = 0.0
-    var previous = 0.0
     var loss = 0.0
   }
 

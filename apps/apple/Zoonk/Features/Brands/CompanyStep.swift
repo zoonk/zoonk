@@ -25,7 +25,6 @@ struct CompanyStepList<Content: View>: View {
   }
 }
 
-/// A company's mark and name, over a step about it.
 struct CompanyLine: View {
   let company: Brand
 
@@ -77,7 +76,6 @@ extension GoalError {
   }
 }
 
-/// A company's page, a job of its or a request to it didn't load.
 struct BrandPageFailure: View {
   let retry: () async -> Void
 

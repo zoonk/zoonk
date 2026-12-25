@@ -15,13 +15,8 @@ struct GeometryBoardCanvas: View {
     _points = ActivityState(wrappedValue: fields.points, "points")
   }
 
-  private var isChecked: Bool {
-    if case .checked = context.phase { return true }
-    return false
-  }
-
   private var hidesTotal: Bool {
-    if case .numeric = context.check, !isChecked { return true }
+    if case .numeric = context.check, !context.phase.isChecked { return true }
     return false
   }
 
@@ -57,7 +52,7 @@ struct GeometryBoardCanvas: View {
         }
         .buttonStyle(.outline)
         .controlSize(.large)
-        .disabled(isChecked)
+        .disabled(context.phase.isChecked)
       }
     }
   }
@@ -120,7 +115,7 @@ struct GeometryBoardCanvas: View {
       }
     }
 
-    return ChartsHandle(tint: .vizAccent, isEnabled: !isChecked)
+    return ChartsHandle(tint: .vizAccent, isEnabled: !context.phase.isChecked)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
         Text(
@@ -140,16 +135,16 @@ struct GeometryBoardCanvas: View {
           }
         }
       }
-      .focusable(!isChecked, interactions: .edit)
+      .focusable(!context.phase.isChecked, interactions: .edit)
       .focused($focusedCorner, equals: index)
       // Touching or clicking a corner gives it the keyboard, as on the web.
       .simultaneousGesture(
         DragGesture(minimumDistance: 0).onChanged { _ in
           if focusedCorner != index { focusedCorner = index }
-        }, isEnabled: !isChecked
+        }, isEnabled: !context.phase.isChecked
       )
       .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
-        guard !isChecked else { return .ignored }
+        guard !context.phase.isChecked else { return .ignored }
         var offset: (Double, Double) =
           switch press.key {
           case .leftArrow: (-step, 0)
@@ -168,7 +163,7 @@ struct GeometryBoardCanvas: View {
       .gesture(
         DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
           .onChanged { drag in moveTo(index, transform.value(drag.location)) },
-        isEnabled: !isChecked
+        isEnabled: !context.phase.isChecked
       )
       .position(transform.point(point.x, point.y))
   }
@@ -343,7 +338,7 @@ struct GeometryBoardCanvas: View {
   private func sumLine(_ reading: GeometryBoardModel.Reading) -> some View {
     let total = ActivityNumberFormat.format(reading.total, unit: unit)
     let isAnswer =
-      isChecked
+      context.phase.isChecked
       && {
         if case .numeric = context.check { return true }
         return false

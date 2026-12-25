@@ -13,9 +13,7 @@ final class ChartsCanvasModelTests: XCTestCase {
        "statistic":"change","xLabel":"Year","yLabel":"CO₂ (ppm)"}
       """)
 
-    XCTAssertEqual(fields.measure("late"), 24)
-    XCTAssertEqual(fields.measure("early"), 9)
-    XCTAssertEqual(fields.measure(nil), 9)
+    XCTAssertEqual(fields.spans.map(fields.measure), [9, 24])
     XCTAssertTrue(fields.hasPlainX)
   }
 
