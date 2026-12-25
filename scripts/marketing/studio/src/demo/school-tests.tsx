@@ -54,6 +54,7 @@ export function TestResults() {
           classSubjectId: toId(1),
           day: "2027-03-10",
           exam: null,
+          firstDay: TODAY,
           isFirst: false,
           isForAll: true,
           isGiven: true,

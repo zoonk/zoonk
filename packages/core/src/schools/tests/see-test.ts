@@ -6,16 +6,14 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { shaped } from "../access/shaped";
 import { AWAY_MEANINGS } from "../attendance/away";
-import { listMeetings } from "../day/class-meets";
 import { shownNameSchema } from "../day/see-class";
 import { showShown, shownSchema } from "../marks/plan-sharing";
 import { listCameAfter } from "../marks/settle-test";
-import { buildCalendar } from "../places/calendar";
 import { fitsCard } from "../room/room-set";
 import { findSchoolPlace } from "../schools/school-place";
 import { listAskedItems } from "../work/class-place";
 import { WAITING_ANSWERS, WORK_STATES, findWorkState, toSchoolDay } from "../work/given-rows";
-import { type ClassToGive, getYoungestInClass, readClassToGive } from "../work/given-to";
+import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { showQuestion } from "../work/show-question";
 import { findLatestTry } from "../work/work-decision";
 import { readTest } from "./hold-test";
@@ -23,6 +21,7 @@ import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
 import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
+import { findTestDays } from "./test-days";
 import { TEST_WAYS, madeFromExamSchema } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
 
@@ -74,6 +73,8 @@ const testSchema = z.object({
   day: z.iso.date().nullable(),
   /** The official exam it was drafted from. */
   exam: madeFromExamSchema.nullable(),
+  /** The first day it could be: today, or when whoever takes it alone comes. */
+  firstDay: z.iso.date(),
   isFirst: z.boolean(),
   /** False for one that a few students take alone, such as somebody new. */
   isForAll: z.boolean(),
@@ -89,7 +90,7 @@ const testSchema = z.object({
   mayShare: z.boolean(),
   minutes: z.int().nullable(),
   missedId: z.string().nullable(),
-  /** The next day this subject has class after today, for one still being made. */
+  /** The next day this subject has class for them. Today isn't: paper is printed ahead. */
   nextDay: z.iso.date().nullable(),
   offersCards: z.boolean(),
   questions: z.array(questionSchema),
@@ -126,22 +127,6 @@ const testSchema = z.object({
 });
 
 export type SeenTest = z.output<typeof testSchema>;
-
-function findNextDay({
-  given: { rules, schoolClass, today },
-  meets,
-}: {
-  given: ClassToGive;
-  meets: unknown;
-}): string | null {
-  const calendar = buildCalendar({ grade: schoolClass.gradeKeys[0] ?? "", rules });
-
-  return (
-    calendar.find(
-      ({ date }) => date > today && listMeetings({ calendar, date, meets, rules }).length > 0,
-    )?.date ?? null
-  );
-}
 
 /** A test, from its first draft to what its class answered. */
 export const seeTest = defineSchoolRead({
@@ -239,6 +224,7 @@ export const seeTest = defineSchoolRead({
     const isAway = new Set(away.map(({ enrollmentId }) => enrollmentId));
 
     return {
+      ...(await findTestDays({ db, given, row })),
       askedItemIds: isGiven ? [] : await listAskedItems({ classSubjectId, db }),
       classId,
       className: schoolClass.name,
@@ -256,7 +242,6 @@ export const seeTest = defineSchoolRead({
       mayShare: may("change", "marks") && !rules.isFirst,
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
-      nextDay: isGiven ? null : findNextDay({ given, meets: row.classSubject.meets }),
       // Nobody holds up a card alone.
       offersCards: isForAll && findSchoolPlace(school).answerCards !== false,
       questions: questions.map((question, index) => {

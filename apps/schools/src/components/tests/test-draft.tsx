@@ -112,16 +112,16 @@ function DraftMenu({ assignmentId, title }: { assignmentId: string; title: strin
  */
 function startWhen({
   picked,
-  test: { nextDay, today, way },
+  test: { firstDay, nextDay, way },
 }: {
   picked: When | null;
-  test: Pick<TestPage, "nextDay" | "today" | "way">;
+  test: Pick<TestPage, "firstDay" | "nextDay" | "way">;
 }): When {
   if (way === "screens") {
-    return { day: picked?.day || today, ends: picked?.ends ?? "", starts: picked?.starts ?? "" };
+    return { day: picked?.day || firstDay, ends: picked?.ends ?? "", starts: picked?.starts ?? "" };
   }
 
-  const usual = way === "paper" ? (nextDay ?? "") : today;
+  const usual = way === "paper" ? (nextDay ?? "") : firstDay;
   return { day: picked?.day ?? usual, ends: "", starts: "" };
 }
 
@@ -163,7 +163,7 @@ export function TestDraft({
   const when = startWhen({ picked, test });
 
   const isReady =
-    questions.length > 0 && isGoodWhen({ hasHours: isOnScreens, today: test.today, when });
+    questions.length > 0 && isGoodWhen({ hasHours: isOnScreens, today: test.firstDay, when });
 
   const language = questions[0]?.language ?? languages[0] ?? "en";
 
@@ -233,7 +233,7 @@ export function TestDraft({
             offersCards={offersCards}
             rules={test}
           />
-          <TestWhen hasHours={isOnScreens} onChange={setPicked} today={test.today} when={when} />
+          <TestWhen hasHours={isOnScreens} onChange={setPicked} today={test.firstDay} when={when} />
           {way !== "cards" && (
             <FitStudents
               assignmentId={assignmentId}

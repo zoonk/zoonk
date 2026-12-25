@@ -70,7 +70,14 @@ describe("a new student's first test", () => {
 
     const draft = await ready(askSchool(seeTest, { assignmentId }));
 
-    expect(draft).toMatchObject({ isFirst: true, offersCards: false });
+    // Its day is never before they come.
+    expect(draft).toMatchObject({
+      firstDay: "2026-09-17",
+      isFirst: true,
+      nextDay: "2026-09-17",
+      offersCards: false,
+    });
+
     expect(draft.questions).toHaveLength(3);
     expect(draft.students).toMatchObject([{ enrollmentId }]);
 
