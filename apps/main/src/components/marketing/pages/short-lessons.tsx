@@ -30,7 +30,7 @@ async function LessonStrip() {
       />
       <Piece
         alt={t("A lesson asks which layer of Earth number 3 is, with three names to pick from.")}
-        at={[570, 60, 300]}
+        at={[550, 90, 340]}
         eager
         name="earth"
         phone={[70, 30, 250]}

@@ -93,7 +93,7 @@ type Tool = {
   name: string;
   piece: PieceName;
   tone: Exclude<Tone, "paper">;
-  /** Where its picture starts, lower for one too short to reach the card's foot. */
+  /** Where its picture starts: lower for one too short to reach the card's foot, higher to show its question. */
   top?: number;
 };
 
@@ -165,6 +165,7 @@ async function getOtherTools(): Promise<readonly Tool[]> {
       name: t({ description: "A lesson tool: pictures with parts to name.", message: "Diagrams" }),
       piece: "earth",
       tone: "blue",
+      top: 128,
     },
     {
       alt: t("A budget with amounts you can change for a market stall and ads."),
@@ -198,7 +199,7 @@ export async function OtherTools() {
                 alt={alt}
                 at={[44, top, 300, index % 2 === 0 ? -3 : 3]}
                 name={piece}
-                phone={[25, top - PHONE_LIFT, 300, index % 2 === 0 ? -3 : 3]}
+                phone={[25, Math.max(top, TALL_TOP) - PHONE_LIFT, 300, index % 2 === 0 ? -3 : 3]}
               />
             </StillPoster>
           ))}
