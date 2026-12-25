@@ -1,16 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import {
   type StudentWritingSchema,
   readStudentWriting,
 } from "@zoonk/ai/tasks/schools/read-student-writing";
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
-import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { endPlan } from "../_test-utils/plan-end";
+import { recordAiExits } from "../_test-utils/record-ai-exits";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { setSettings } from "../_test-utils/set-settings";
+import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
-import { workInSchool } from "../access/work-in-school";
 import { sayAiChoice } from "../ai/family-no";
 import { watchWords } from "../ai/watch-words";
 import { loadReadingTexts } from "../reading/load-reading-texts";
@@ -42,34 +43,12 @@ const RUBRIC = [
 const NOTE =
   "You kept the water the same, so a reader can trust the result. What does the plant make with light?";
 
-const exits: AiExit[] = [];
-let stop: () => void;
 let world: SchoolWorld;
 
-function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
-  return workInSchool(world.home.schoolId, run);
-}
-
-async function setTools(aiTools: object) {
-  const where = { id: world.home.schoolId } satisfies Filter<"schools">;
-  const { settings } = foundRow(await db.query.schools.findFirst({ where }));
-
-  await db
-    .update(tables.schools)
-    .set({ settings: { ...(settings as object), aiTools } })
-    .where(matching.schools(where));
-}
-
-function ready<Data>(answer: { status: string }): Data {
-  if (answer.status !== "ready" || !("data" in answer)) {
-    throw new Error(`Expected it to be ready: ${JSON.stringify(answer)}`);
-  }
-
-  return answer.data as Data;
-}
+const setTools = (aiTools: { writing?: boolean }) => setSettings(world.home.schoolId, { aiTools });
 
 async function give({ grade = "6", rubric = RUBRIC }: { grade?: string; rubric?: object[] } = {}) {
-  await inSchool(({ db: client }) =>
+  await world.within((client) =>
     client
       .update(tables.enrollments)
       .set({ gradeKey: grade })
@@ -78,23 +57,23 @@ async function give({ grade = "6", rubric = RUBRIC }: { grade?: string; rubric?:
       .then(foundRow),
   );
 
-  const given = await world.as("mathTeacher", () =>
-    changeSchool(giveWork, {
-      classSubjectId: world.home.classSubjectId,
-      dueOn: null,
-      enrollmentIds: [world.home.enrollmentId],
-      work: {
-        kind: "writing",
-        prompt: "What did your two plants show?",
-        rubric: rubric as typeof RUBRIC,
-        title: "Lab report",
-      },
-    }),
+  const { assignmentId } = await ready(
+    world.as("mathTeacher", () =>
+      changeSchool(giveWork, {
+        classSubjectId: world.home.classSubjectId,
+        dueOn: null,
+        enrollmentIds: [world.home.enrollmentId],
+        work: {
+          kind: "writing",
+          prompt: "What did your two plants show?",
+          rubric: rubric as typeof RUBRIC,
+          title: "Lab report",
+        },
+      }),
+    ),
   );
 
-  const { assignmentId } = ready<{ assignmentId: string }>(given);
-
-  const { content } = (await inSchool(({ db: client }) =>
+  const { content } = (await world.within((client) =>
     client.query.assignments.findFirst({ where: { id: assignmentId } }).then(foundRow),
   )) ?? { content: null };
 
@@ -116,9 +95,8 @@ function giveWith(texts: ({ text: string; title: string } | { textId: string })[
 
 const asStudent = <T>(run: () => Promise<T>) => world.as("student", run);
 
-async function send(assignmentId: string, text = TEXT, over = [""]) {
-  const sent = await asStudent(() => changeSchool(handIn, { assignmentId, over, text }));
-  return ready<{ isToRead: boolean; workId: string }>(sent);
+function send(assignmentId: string, text = TEXT, over = [""]) {
+  return ready(asStudent(() => changeSchool(handIn, { assignmentId, over, text })));
 }
 
 function answerWith(read: StudentWritingSchema) {
@@ -142,8 +120,8 @@ const readFirst = (workId: string, tries = 1) =>
   readOwedWriting({ rowId: workId, schoolId: world.home.schoolId, tries });
 
 async function seeAsTeacher(assignmentId: string) {
-  const { items } = ready<{ items: { writing: object; workId: string }[] }>(
-    await world.as("mathTeacher", () => askSchool(seeToCheck, { assignmentId })),
+  const { items } = await ready(
+    world.as("mathTeacher", () => askSchool(seeToCheck, { assignmentId })),
   );
 
   return items[0];
@@ -155,9 +133,7 @@ async function seeWriting(assignmentId: string) {
 }
 
 async function seeAsStudent(assignmentId: string) {
-  return ready<{ reply: null | { points: object[]; words: string }; state: string }>(
-    await asStudent(() => askSchool(seeHandIn, { assignmentId })),
-  );
+  return ready(asStudent(() => askSchool(seeHandIn, { assignmentId })));
 }
 
 /** Her mother's own word, from her page. */
@@ -171,13 +147,22 @@ const watch = (rowId: string, tries = 1) =>
   watchWords({ rowId, schoolId: world.home.schoolId, tries });
 
 describe("a text a student hands in", () => {
+  const exits = recordAiExits();
+
+  /** Nothing went to a model, nothing waits to, and the teacher reads it on their own. */
+  async function expectNoModel({ assignmentId, workId }: { assignmentId: string; workId: string }) {
+    expect(readStudentWriting).not.toHaveBeenCalled();
+    expect(checkStudentDanger).not.toHaveBeenCalled();
+    expect(exits).toStrictEqual([]);
+    await expect(countOwed(workId)).resolves.toBe(0);
+    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
+  }
+
   beforeAll(async () => {
     world = await makeSchoolWorld();
   });
 
   beforeEach(async () => {
-    exits.length = 0;
-    stop = watchAiExits((exit) => exits.push(exit));
     vi.mocked(readStudentWriting).mockClear();
     vi.mocked(checkStudentDanger).mockClear();
 
@@ -187,8 +172,6 @@ describe("a text a student hands in", () => {
 
     await setTools({ writing: true });
   });
-
-  afterEach(() => stop());
 
   it("is read first for the teacher, who has the last word, and reaches the student only when sent", async () => {
     const { assignmentId, ids } = await give();
@@ -225,8 +208,8 @@ describe("a text a student hands in", () => {
       { id: ids[1] ?? "", level: 3, reason: "Say what the plant makes with light", span: null },
     ];
 
-    ready(
-      await world.as("mathTeacher", () =>
+    await ready(
+      world.as("mathTeacher", () =>
         changeSchool(checkWork, {
           points,
           result: "again",
@@ -237,7 +220,7 @@ describe("a text a student hands in", () => {
     );
 
     // What was suggested stays beside what the teacher decided.
-    const work = await inSchool(({ db: client }) =>
+    const work = await world.within((client) =>
       client.query.works.findFirst({ where: { id: workId } }).then(foundRow),
     );
 
@@ -279,13 +262,9 @@ describe("a text a student hands in", () => {
 
     const own = { text: "Two classes tried it.", title: "What they tried" };
 
-    const { assignmentId } = ready<{ assignmentId: string }>(
-      await giveWith([own, { textId: fable?.id ?? "" }]),
-    );
+    const { assignmentId } = await ready(giveWith([own, { textId: fable?.id ?? "" }]));
 
-    const seen = ready<{ texts: object[] }>(
-      await asStudent(() => askSchool(seeHandIn, { assignmentId })),
-    );
+    const seen = await ready(asStudent(() => askSchool(seeHandIn, { assignmentId })));
 
     expect(seen.texts).toStrictEqual([
       { ...own, author: null, source: null },
@@ -302,8 +281,8 @@ describe("a text a student hands in", () => {
     const { assignmentId, ids } = await give({ grade: "3" });
     const { workId } = await send(assignmentId);
 
-    ready(
-      await world.as("mathTeacher", () =>
+    await ready(
+      world.as("mathTeacher", () =>
         changeSchool(checkWork, {
           points: ids.map((id, index) => ({
             id,
@@ -326,9 +305,7 @@ describe("a text a student hands in", () => {
     ]);
 
     // Sent with no note at all, it still shows on their day.
-    const mine = ready<{ work: { id: string; repliedAt: string | null }[] }>(
-      await asStudent(() => askSchool(listMyWork, {})),
-    );
+    const mine = await ready(asStudent(() => askSchool(listMyWork, {})));
 
     expect(mine.work.find(({ id }) => id === assignmentId)?.repliedAt).not.toBeNull();
   });
@@ -357,7 +334,7 @@ describe("a text a student hands in", () => {
       status: "refused",
     });
 
-    ready(await check([]));
+    await ready(check([]));
 
     const seen = await seeAsStudent(assignmentId);
 
@@ -409,16 +386,12 @@ describe("a text a student hands in", () => {
     const { assignmentId } = await give();
     const { workId } = await send(assignmentId);
 
-    ready(await sayAi(false));
+    await ready(sayAi(false));
 
     await readFirst(workId);
-    ready(await sayAi(true));
+    await ready(sayAi(true));
 
-    expect(readStudentWriting).not.toHaveBeenCalled();
-    expect(checkStudentDanger).not.toHaveBeenCalled();
-    expect(exits).toStrictEqual([]);
-    await expect(countOwed(workId)).resolves.toBe(0);
-    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
+    await expectNoModel({ assignmentId, workId });
   });
 
   it("keeps nothing of a reading that a family's no came in the middle of", async () => {
@@ -426,12 +399,12 @@ describe("a text a student hands in", () => {
     const { workId } = await send(assignmentId);
 
     vi.mocked(readStudentWriting).mockImplementationOnce(async () => {
-      ready(await sayAi(false));
+      await ready(sayAi(false));
       return { data: goodRead(ids) } as Awaited<ReturnType<typeof readStudentWriting>>;
     });
 
     await readFirst(workId);
-    ready(await sayAi(true));
+    await ready(sayAi(true));
 
     await expect(countOwed(workId)).resolves.toBe(0);
     await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
@@ -442,7 +415,7 @@ describe("a text a student hands in", () => {
     const { workId } = await send(assignmentId);
 
     vi.mocked(readStudentWriting).mockImplementationOnce(async () => {
-      ready(await asStudent(() => changeSchool(takeBackHandIn, { workId })));
+      await ready(asStudent(() => changeSchool(takeBackHandIn, { workId })));
       await send(assignmentId, `${TEXT} And one more thing.`);
       return { data: goodRead(ids) } as Awaited<ReturnType<typeof readStudentWriting>>;
     });
@@ -497,10 +470,10 @@ describe("a text a student hands in", () => {
     );
 
     // The student takes it back and takes the sentence out, before anyone read it or after.
-    ready(await asStudent(() => changeSchool(takeBackHandIn, { workId })));
+    await ready(asStudent(() => changeSchool(takeBackHandIn, { workId })));
 
-    ready(
-      await asStudent(() => changeSchool(keepDraft, { assignmentId, over: [flagged], text: TEXT })),
+    await ready(
+      asStudent(() => changeSchool(keepDraft, { assignmentId, over: [flagged], text: TEXT })),
     );
 
     await expect(readAsPrincipal()).resolves.toMatchObject({ data: { asks } });
@@ -514,8 +487,8 @@ describe("a text a student hands in", () => {
     const signed = `${TEXT} ben ITO held the ruler and Ms. Duarte wrote it down. My brother theo and Carl Yoon helped, from 1939-1945.\n\nBy Ava Moss, class 6A`;
     const { workId } = await send(assignmentId, signed);
 
-    ready(
-      await world.as("mathTeacher", () =>
+    await ready(
+      world.as("mathTeacher", () =>
         changeSchool(checkWork, {
           result: "again",
           words: "Ava, tell me what the plant makes.",
@@ -525,7 +498,7 @@ describe("a text a student hands in", () => {
     );
 
     // Another child of the same mother, in another class.
-    await inSchool(async ({ db: client }) => {
+    await world.within(async (client) => {
       const { adultId } = foundRow(
         await client.query.guardians.findFirst({
           where: { childId: world.home.personId, relation: "mother" },
@@ -597,13 +570,9 @@ describe("a text a student hands in", () => {
     await Promise.all([readFirst(workId), watch(workId)]);
     await endPlan([world.townId], -200);
 
-    expect(readStudentWriting).not.toHaveBeenCalled();
-    expect(checkStudentDanger).not.toHaveBeenCalled();
-    expect(exits).toStrictEqual([]);
+    await expectNoModel({ assignmentId, workId });
 
-    await expect(countOwed(workId)).resolves.toBe(0);
     await expect(countOwed(workId, "watchWords")).resolves.toBe(0);
-    await expect(seeWriting(assignmentId)).resolves.toMatchObject({ firstRead: "none" });
   });
 
   it("looks for danger again when it couldn't, and in the end asks the teacher to read it themselves", async () => {
@@ -634,7 +603,7 @@ describe("a text a student hands in", () => {
     const { workId } = await send(assignmentId);
 
     vi.mocked(checkStudentDanger).mockImplementationOnce(async () => {
-      ready(await asStudent(() => changeSchool(takeBackHandIn, { workId })));
+      await ready(asStudent(() => changeSchool(takeBackHandIn, { workId })));
       await send(assignmentId, `${TEXT} Nobody would notice if I was gone.`);
 
       return { data: { needsPerson: false } } as unknown as Awaited<
@@ -671,14 +640,14 @@ describe("a text a student hands in", () => {
   it("shows when a long piece was pasted, and says no more", async () => {
     const { assignmentId } = await give();
 
-    ready(
-      await asStudent(() =>
+    await ready(
+      asStudent(() =>
         changeSchool(keepDraft, { assignmentId, over: [""], pasted: true, text: TEXT }),
       ),
     );
 
-    ready(
-      await asStudent(() =>
+    await ready(
+      asStudent(() =>
         changeSchool(keepDraft, { assignmentId, over: [TEXT], pasted: true, text: `${TEXT} Ok.` }),
       ),
     );

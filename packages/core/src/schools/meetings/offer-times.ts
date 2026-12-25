@@ -6,7 +6,7 @@ import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-s
 import { getFullName } from "../day/shown-name";
 import { startSendingMessages } from "../due/start-due-work";
 import { readClassmates } from "../messages/find-recipients";
-import { pickLanguage } from "../messages/read-message";
+import { readLanguageOf } from "../messages/read-message";
 import { listFamilies, writeMessage } from "../messages/write-message";
 import { cutIntoTimes } from "./meeting-times";
 
@@ -83,14 +83,7 @@ export const offerMeetings = defineSchoolChange({
     const chosen = personIds ? new Set(personIds) : null;
     const students = classmates.filter(({ personId }) => !chosen || chosen.has(personId));
 
-    const me = foundRow(
-      await db.query.schoolPeople.findFirst({
-        where: { id: teacherId },
-        with: { contacts: { columns: { language: true } } },
-      }),
-    );
-
-    const language = pickLanguage({ contacts: me.contacts, person: me, school });
+    const language = await readLanguageOf(db, { personId: teacherId, school });
 
     // Whoever has a time already isn't asked for another.
     const booked = new Set(own.map(({ childId, takenById }) => `${childId}:${takenById}`));
@@ -199,13 +192,6 @@ export const cancelMeeting = defineSchoolChange({
     );
 
     if (slot.takenById && slot.childId) {
-      const me = foundRow(
-        await db.query.schoolPeople.findFirst({
-          where: { id: actor.personId },
-          with: { contacts: { columns: { language: true } } },
-        }),
-      );
-
       const { recipients } = await listFamilies(db, [slot.childId]);
 
       await writeMessage({
@@ -214,7 +200,7 @@ export const cancelMeeting = defineSchoolChange({
         message: {
           aboutId: slot.childId,
           asks: { kind: "meeting", teacherId: actor.personId },
-          language: pickLanguage({ contacts: me.contacts, person: me, school }),
+          language: await readLanguageOf(db, { personId: actor.personId, school }),
           senderId: actor.personId,
           words: "",
         },

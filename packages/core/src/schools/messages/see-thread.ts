@@ -4,8 +4,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay, openOn, pickPlaceNow } from "../access/school-day";
-import { getFullName, getInitials } from "../day/shown-name";
+import { getFirstName, getFullName, getInitials, mapFirstNames } from "../day/shown-name";
+import { getClassNameNow, withClassesNow } from "../people/class-now";
 import { answerChoiceSchema } from "./answer-choice";
 import { composeMessage } from "./compose-message";
 import { isStillHere, listHeard, mayOpenSickNotes } from "./may-answer";
@@ -18,7 +18,7 @@ import {
 } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
 import { listPapers } from "./message-files";
-import { getPastDay, pickLanguage } from "./read-message";
+import { getPastDay, pickLanguage, readLanguageOf } from "./read-message";
 
 const answerSchema = z
   .object({
@@ -134,31 +134,15 @@ export const seeThread = defineSchoolRead({
     const rows = theirs?.rows ?? all;
     const childIds = first.childIds.filter((id) => !theirs || theirs.heard.has(id));
 
-    const me = foundRow(
-      await db.query.schoolPeople.findFirst({
-        where: { id: actor.personId },
-        with: { contacts: { columns: { language: true } } },
-      }),
-    );
-
-    const reader = pickLanguage({ contacts: me.contacts, person: me, school });
+    const reader = await readLanguageOf(db, { personId: actor.personId, school });
 
     const children = await db.query.schoolPeople.findMany({
       where: { id: { in: [...childIds] } },
-      with: {
-        enrollments: {
-          where: { AND: [openOn({ now, schools: [school] })], kind: "main" },
-          with: { schoolClass: { columns: { name: true } } },
-        },
-      },
+      with: withClassesNow({ now, school }),
     });
 
-    const names = children.map(({ calledName, givenName }) => calledName ?? givenName);
-    const day = getSchoolDay({ now, timeZone: school.timeZone });
-
-    const classNames = new Set(
-      children.map(({ enrollments }) => pickPlaceNow(enrollments, day)?.schoolClass.name ?? null),
-    );
+    const names = children.map((child) => getFirstName(child));
+    const classNames = new Set(children.map((child) => getClassNameNow(child, { now, school })));
 
     const [className = null] = classNames;
     const adult = rows.find(({ message }) => message.senderId === adultId)?.message.sender;
@@ -175,10 +159,7 @@ export const seeThread = defineSchoolRead({
       canWrite:
         first.message.senderId !== null &&
         (!isFamily || (await isStillHere({ childIds, db, now, school }))),
-      children: children.map(({ calledName, givenName, id }) => ({
-        id,
-        name: calledName ?? givenName,
-      })),
+      children: children.map((child) => ({ id: child.id, name: getFirstName(child) })),
       className: classNames.size === 1 ? className : null,
       id: deliveryId,
       messages: rows.map((row) => {
@@ -287,9 +268,7 @@ export const seeSentMessage = defineSchoolRead({
       where: { id: { in: message.deliveries.flatMap(({ childIds }) => childIds) } },
     });
 
-    const names = new Map(
-      children.map(({ calledName, givenName, id }) => [id, calledName ?? givenName]),
-    );
+    const names = mapFirstNames(children);
 
     const wrote = new Set(message.replies.map(({ senderId }) => senderId));
     const asks = readAsks(message.asks);

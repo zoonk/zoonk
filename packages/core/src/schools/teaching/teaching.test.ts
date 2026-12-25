@@ -3,6 +3,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WEDNESDAY, classAt, makeMathTeacher } from "../_test-utils/math-teacher";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { setSettings } from "../_test-utils/set-settings";
 import { writeItems, writePlan } from "../_test-utils/written-item";
 import { changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
@@ -586,14 +587,7 @@ describe("a teacher's plans", () => {
   it("asks for another reading when what's planned isn't what was read", async () => {
     const { classSubjectId, items, plan, school, signInTeacher } = await makeMathTeacher();
 
-    await school.within((db) =>
-      db
-        .update(tables.schools)
-        .set({ settings: { readsPlans: true } })
-        .where(eq(tables.schools.id, school.schoolId))
-        .returning()
-        .then(foundRow),
-    );
+    await setSettings(school.schoolId, { readsPlans: true });
 
     const saved = await plan(WEDNESDAY, items.second, null);
     const sessionId = saved.status === "ready" ? (saved.data.sessionIds[0] ?? "") : "";
@@ -629,14 +623,7 @@ describe("a teacher's plans", () => {
 
     await expect(send()).resolves.toMatchObject({ reason: "notThere" });
 
-    await school.within((db) =>
-      db
-        .update(tables.schools)
-        .set({ settings: { readsPlans: true } })
-        .where(eq(tables.schools.id, school.schoolId))
-        .returning()
-        .then(foundRow),
-    );
+    await setSettings(school.schoolId, { readsPlans: true });
 
     await send();
 

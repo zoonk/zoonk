@@ -1,9 +1,9 @@
 import "server-only";
-import { type Contact, type SchoolMessage, type SchoolPerson, asc } from "@zoonk/db";
+import { type Contact, type SchoolMessage, type SchoolPerson, asc, foundRow } from "@zoonk/db";
 import { getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { getFullName } from "../day/shown-name";
+import { getFirstName, getFullName } from "../day/shown-name";
 import { findLanguage } from "../people/read-language";
 import { findPlace } from "../places/find-place";
 import { type ComposedMessage, type PastDay, composeMessage } from "./compose-message";
@@ -31,6 +31,21 @@ export function pickLanguage({
   );
 }
 
+/** The same for somebody of the school, by their id. */
+export async function readLanguageOf(
+  db: SchoolsDb,
+  { personId, school }: { personId: string; school: SchoolFacts },
+): Promise<string> {
+  const person = foundRow(
+    await db.query.schoolPeople.findFirst({
+      where: { id: personId },
+      with: { contacts: { columns: { language: true }, orderBy: { createdAt: "asc" } } },
+    }),
+  );
+
+  return pickLanguage({ contacts: person.contacts, person, school });
+}
+
 /** What these children are called. First names, since it's their own family that reads it. */
 export async function readChildNames(
   db: SchoolsDb,
@@ -41,7 +56,7 @@ export async function readChildNames(
     where: { id: { in: [...childIds] } },
   });
 
-  return children.map(({ calledName, givenName }) => calledName ?? givenName);
+  return children.map((child) => getFirstName(child));
 }
 
 /** The day of the absence a message is about, once it's over: what's read later never says "today". */

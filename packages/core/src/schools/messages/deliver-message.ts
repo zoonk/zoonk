@@ -12,6 +12,7 @@ import { toJson } from "../work/to-json";
 import { type Channel, type OutgoingMessage, type SendOutcome } from "./channels/channel";
 import { openChannels } from "./channels/open-channels";
 import { type DeliveryTry, readTries } from "./delivery-tries";
+import { lockDelivery } from "./lock-delivery";
 import { readAsks, showsMarks } from "./message-asks";
 import { SENDING_MS, type SendingChannel, listWaysToReach, planDelivery } from "./plan-delivery";
 import { afterQuietHours } from "./quiet-hours";
@@ -38,7 +39,7 @@ const MOST_STEPS = 12;
 
 /** Held until the transaction ends, so two workers never decide about one copy together. */
 async function holdDelivery(db: SchoolsDb, id: string): Promise<DeliveryRow | null> {
-  await db.execute(sql`SELECT id FROM message_deliveries WHERE id = ${id}::uuid FOR UPDATE`);
+  await lockDelivery(db, id);
 
   // The class can't see the child in between: it waits for this, or this sees that it did.
   await db.execute(sql`

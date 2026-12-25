@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -8,9 +8,9 @@ import { liveRole } from "../roles/role-rules";
 import {
   MAX_HELPER_MINUTES,
   MIN_HELPER_MINUTES,
-  readSchoolSettings,
+  type SchoolSettings,
 } from "../schools/school-settings";
-import { toJson } from "../work/to-json";
+import { changeSettings } from "../settings/change-settings";
 
 /** No student account opens before the school has named them. */
 const FEWEST = 2;
@@ -60,6 +60,10 @@ export const seeHelperSettings = defineSchoolRead({
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
+function toFields({ helperMinutes, helperPlaces, helpers }: SchoolSettings) {
+  return { helperMinutes, helperPlaces, helpers };
+}
+
 export const changeHelpers = defineSchoolChange({
   alsoChanges: ["keys", "people"],
   area: "settings",
@@ -91,39 +95,18 @@ export const changeHelpers = defineSchoolChange({
       return refuse("notHere");
     }
 
-    // Held, so two people changing two things at once don't lose either.
-    const [row] = (
-      await db.execute<{ settings: unknown }>(sql`
-      SELECT settings FROM schools WHERE id = ${school.id}::uuid FOR UPDATE`)
-    ).rows;
+    const { after, before } = await changeSettings(db, {
+      schoolId: school.id,
+      toNext: () => ({
+        helperMinutes: minutes,
+        helperPlaces: Object.fromEntries(
+          helpers.flatMap(({ personId, place }) => (place ? [[personId, place]] : [])),
+        ),
+        helpers: ids,
+      }),
+    });
 
-    const before = readSchoolSettings(row?.settings);
-
-    const after = {
-      helperMinutes: minutes,
-      helperPlaces: Object.fromEntries(
-        helpers.flatMap(({ personId, place }) => (place ? [[personId, place]] : [])),
-      ),
-      helpers: ids,
-    };
-
-    foundRow(
-      await db
-        .update(tables.schools)
-        .set({ settings: toJson({ ...before, ...after }) })
-        .where(eq(tables.schools.id, school.id))
-        .returning({ id: tables.schools.id }),
-    );
-
-    return {
-      after,
-      before: {
-        helperMinutes: before.helperMinutes,
-        helperPlaces: before.helperPlaces,
-        helpers: before.helpers,
-      },
-      output: { saved: true as const },
-    };
+    return { after: toFields(after), before: toFields(before), output: { saved: true as const } };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });

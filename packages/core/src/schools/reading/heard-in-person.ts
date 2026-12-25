@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { holdWork } from "../work/hold-work";
 import { openTry } from "../work/open-try";
+import { findGivenStudent } from "../work/student-in-class";
 import { toJson } from "../work/to-json";
 import { NO_READING } from "./reading-place";
 
@@ -18,26 +19,14 @@ export const heardInPerson = defineSchoolChange({
   name: "heardInPerson",
   output: z.object({ workId: uuidSchema() }),
   run: async ({ db, now, target }, { assignmentId, enrollmentId }) => {
-    const enrollment = await db.query.enrollments.findFirst({ where: { id: enrollmentId } });
+    const { classId } = target;
+    const given = await findGivenStudent({ assignmentId, classId, db, enrollmentId });
 
-    const { enrollmentIds, kind } = foundRow(
-      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
-    );
-
-    const isForThem = enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
-
-    if (
-      !enrollment ||
-      !isForThem ||
-      kind !== "readAloud" ||
-      enrollment.classId !== target.classId
-    ) {
+    if (given?.assignment.kind !== "readAloud") {
       return refuse("notTheirs");
     }
 
-    const { classId, personId } = enrollment;
-    const student = { classId, id: enrollmentId, personId };
-    const id = await openTry({ assignmentId, db, now, student });
+    const id = await openTry({ assignmentId, db, now, student: given.student });
     await holdWork(db, id);
 
     foundRow(

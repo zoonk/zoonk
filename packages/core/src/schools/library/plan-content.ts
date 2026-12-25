@@ -7,7 +7,7 @@ import { type AnyPgColumn, jsonAt } from "@zoonk/db";
 import { z } from "zod";
 
 /** Words that were wrong, and what they are now. */
-export const swapSchema = z.object({ from: z.string(), to: z.string() }).meta({ id: "Swap" });
+const swapSchema = z.object({ from: z.string(), to: z.string() }).meta({ id: "Swap" });
 export type Swap = z.output<typeof swapSchema>;
 
 /** A whole class, step by step. */
@@ -30,21 +30,35 @@ export const planContentSchema = z.object({
 });
 export type PlanContent = z.infer<typeof planContentSchema>;
 
-/** `TeachingPlan.checks`: how it was checked, and what each check said. */
-export const planChecksSchema = z.object({
-  /** Words that were wrong in an earlier version. Only what fixes a mistake has them. */
-  corrects: z.array(swapSchema).default([]),
-  findings: z.array(
-    z.object({
-      piece: z.enum(["activity", "check", "home", "plan", "worksheet"]),
-      problem: z.string(),
-      reviewer: z.enum(["code", "solver", "student", "teacher"]),
-      stops: z.boolean(),
-      swap: swapSchema.nullable(),
-    }),
-  ),
-  fixes: z.int(),
-  models: z.array(z.string()),
+/** How something written was checked, and what each check said. */
+export function toChecksSchema<const Piece extends string>(pieces: readonly Piece[]) {
+  return z.object({
+    /** Words that were wrong in an earlier version. Only what fixes a mistake has them. */
+    corrects: z.array(swapSchema).default([]),
+    findings: z.array(
+      z.object({
+        piece: z.enum(pieces),
+        problem: z.string(),
+        reviewer: z.enum(["code", "solver", "student", "teacher"]),
+        stops: z.boolean(),
+        swap: swapSchema.nullable(),
+      }),
+    ),
+    fixes: z.int(),
+    models: z.array(z.string()),
+    /** A stopped one keeps why, and no teacher ever sees it. */
+    status: z.enum(["ready", "stopped"]),
+  });
+}
+
+/** `TeachingPlan.checks`. */
+export const planChecksSchema = toChecksSchema([
+  "activity",
+  "check",
+  "home",
+  "plan",
+  "worksheet",
+]).extend({
   parts: z.array(
     z.object({
       asks: z.string(),
@@ -62,8 +76,6 @@ export const planChecksSchema = z.object({
       model: z.string(),
     }),
   ),
-  /** A stopped one keeps why, and no teacher ever sees it. */
-  status: z.enum(["ready", "stopped"]),
 });
 
 /** Only what its readers let through. */

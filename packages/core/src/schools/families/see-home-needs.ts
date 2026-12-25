@@ -3,7 +3,7 @@ import { asc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { pickLanguage } from "../messages/read-message";
+import { readLanguageOf } from "../messages/read-message";
 import { readPlaceNow } from "../people/place-now";
 import { yearRulesSchema } from "../places/year-schema";
 import { getTeachingLanguage } from "../teaching/teaching-days";
@@ -27,12 +27,7 @@ export const seeHomeNeeds = defineSchoolRead({
   run: async ({ actor, db, now, school }, { personId }) => {
     const enrollment = await readPlaceNow(db, { now, personId, school });
 
-    const reader = await db.query.schoolPeople.findFirst({
-      where: { id: actor.personId },
-      with: { contacts: { orderBy: { createdAt: "asc" } } },
-    });
-
-    if (!enrollment || !reader) {
+    if (!enrollment) {
       return null;
     }
 
@@ -51,7 +46,7 @@ export const seeHomeNeeds = defineSchoolRead({
       ? null
       : {
           age,
-          language: pickLanguage({ contacts: reader.contacts, person: reader, school }),
+          language: await readLanguageOf(db, { personId: actor.personId, school }),
           skillIds: shaky.map(({ skillId }) => skillId),
           taughtIn: getTeachingLanguage(rules.languages),
         };

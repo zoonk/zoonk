@@ -5,6 +5,7 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { toSeen } from "../_test-utils/seen-roll";
 import { signInToSchool } from "../_test-utils/sign-in";
 import {
   type OneSchool,
@@ -189,13 +190,7 @@ describe("attendance in a year's result", { timeout: A_WHOLE_YEAR_MS }, () => {
           classSubjectId: null,
           day,
           marks: [],
-          seen: {
-            marks: roll.students.flatMap(({ code, enrollmentId }) =>
-              code ? [{ code, enrollmentId }] : [],
-            ),
-            revision: roll.revision,
-            students: roll.students.map(({ enrollmentId }) => enrollmentId),
-          },
+          seen: toSeen(roll),
           slot: 1,
           takenAt: new Date().toISOString(),
         });

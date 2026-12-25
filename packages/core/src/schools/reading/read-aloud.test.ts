@@ -1,13 +1,15 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { type AiExit, watchAiExits } from "@zoonk/ai/ai-lock";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { type Filter, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { recordAiExits } from "../_test-utils/record-ai-exits";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { setSettings } from "../_test-utils/set-settings";
+import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { workInSchool } from "../access/work-in-school";
-import { AI_CONSENT } from "../ai/may-use-ai";
+import { sayAiChoice } from "../ai/family-no";
+import { type AiHelp } from "../places/place-schema";
 import { giveWork } from "../work/give-work";
 import { makePiece } from "./_test-utils/make-piece";
 import { hearPiece } from "./hear-piece";
@@ -26,34 +28,19 @@ const KEPT_AS = [Buffer.from(PIECE).toString("base64"), Buffer.from(PIECE).toStr
   (whole) => whole.slice(60_000, 60_060),
 );
 
-const exits: AiExit[] = [];
-let stop: () => void;
 let text: string;
 let textId: string;
 let world: SchoolWorld;
 
-function inSchool<T>(run: Parameters<typeof workInSchool<T>>[1]) {
-  return workInSchool(world.home.schoolId, run);
-}
-
 /** The tool's switch, and what the class's grade may do with AI. */
-async function setTools(aiTools: object, help = "on") {
-  const where = { id: world.home.schoolId } satisfies Filter<"schools">;
-  const { settings } = foundRow(await db.query.schools.findFirst({ where }));
+const setTools = (aiTools: { readAloud?: boolean }, help: AiHelp = "on") =>
+  setSettings(world.home.schoolId, { ai: { "6": help }, aiTools });
 
-  await db
-    .update(tables.schools)
-    .set({ settings: { ...(settings as object), ai: { "6": help }, aiTools } })
-    .where(matching.schools(where));
-}
-
-function ready<Data>(answer: { status: string }): Data {
-  if (answer.status !== "ready" || !("data" in answer)) {
-    throw new Error(`Expected it to be ready: ${JSON.stringify(answer)}`);
-  }
-
-  return answer.data as Data;
-}
+/** Her mother's own word, from her page. */
+const sayAi = async (mayUse: boolean) =>
+  ready(
+    world.as("mother", () => changeSchool(sayAiChoice, { mayUse, personId: world.home.personId })),
+  );
 
 const asStudent = <T>(run: () => Promise<T>) => world.as("student", run);
 
@@ -68,9 +55,10 @@ const giveText = () =>
   );
 
 async function begin(assignmentId?: string) {
-  const given = assignmentId ?? ready<{ assignmentId: string }>(await giveText()).assignmentId;
-  const started = await asStudent(() => changeSchool(startReading, { assignmentId: given }));
-  const attempt = ready<{ attemptId: string; workId: string }>(started);
+  const given = assignmentId ?? (await ready(giveText())).assignmentId;
+
+  const attempt = await ready(asStudent(() => changeSchool(startReading, { assignmentId: given })));
+
   return { assignmentId: given, attempt, workId: attempt.workId };
 }
 
@@ -94,14 +82,11 @@ function holdHearing() {
 const say = (attempt: Attempt, number: number) =>
   asStudent(() => hearPiece({ ...attempt, audio: PIECE, number }));
 
-const finish = async (attempt: Attempt) =>
-  ready<{ hardWords: string[]; pace: number | null }>(
-    await asStudent(() => changeSchool(finishReading, attempt)),
-  );
+const finish = (attempt: Attempt) => ready(asStudent(() => changeSchool(finishReading, attempt)));
 
 /** Every column of a school's own tables that could hold one, read from inside the school. */
 async function findKeptSound(): Promise<string[]> {
-  const found = await inSchool(async ({ db: client }) => {
+  const found = await world.within(async (client) => {
     const columns = (
       await client.execute<{ name: string; table: string }>(sql`
       SELECT table_name AS "table", column_name AS name FROM information_schema.columns
@@ -134,6 +119,26 @@ async function findKeptSound(): Promise<string[]> {
 }
 
 describe("reading aloud", () => {
+  const exits = recordAiExits();
+
+  /** The page doesn't offer to listen, and what a phone sends anyway reaches no model. */
+  async function expectUnheard({
+    assignmentId,
+    attempt,
+  }: {
+    assignmentId: string;
+    attempt: Attempt;
+  }) {
+    const seen = await ready(asStudent(() => askSchool(seeReadAloud, { assignmentId })));
+
+    expect(seen).toMatchObject({ canListen: false });
+
+    await say(attempt, 0);
+
+    expect(transcribeSpeech).not.toHaveBeenCalled();
+    expect(exits).toStrictEqual([]);
+  }
+
   beforeAll(async () => {
     world = await makeSchoolWorld();
     await loadReadingTexts();
@@ -144,13 +149,9 @@ describe("reading aloud", () => {
   });
 
   beforeEach(async () => {
-    exits.length = 0;
-    stop = watchAiExits((exit) => exits.push(exit));
     vi.mocked(transcribeSpeech).mockReset();
     await setTools({ readAloud: true });
   });
-
-  afterEach(() => stop());
 
   it("follows a child to the end and keeps numbers and hard words, never the sound", async () => {
     const { assignmentId, attempt, workId } = await begin();
@@ -176,7 +177,7 @@ describe("reading aloud", () => {
     expect(hardWords).toStrictEqual(["pitcher"]);
     expect(pace).toBe(Math.round(((words.length - 1) * 60) / 11));
 
-    const work = await inSchool(({ db: client }) =>
+    const work = await world.within((client) =>
       client.query.works.findFirst({ where: { id: workId } }).then(foundRow),
     );
 
@@ -195,7 +196,7 @@ describe("reading aloud", () => {
 
     // The search does find one that was kept.
     const keep = (sound: string | null) =>
-      inSchool(({ db: client }) =>
+      world.within((client) =>
         client.update(tables.works).set({ words: sound }).where(eq(tables.works.id, workId)),
       );
 
@@ -205,12 +206,12 @@ describe("reading aloud", () => {
 
     await keep(null);
 
-    const seen = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
+    const seen = await ready(asStudent(() => askSchool(seeReadAloud, { assignmentId })));
 
     expect(seen).toMatchObject({ isDone: true, months: [{ pace }], result: { pace } });
 
-    const read = ready<object>(
-      await world.as("mathTeacher", () => askSchool(seeClassReading, { assignmentId })),
+    const read = await ready(
+      world.as("mathTeacher", () => askSchool(seeClassReading, { assignmentId })),
     );
 
     expect(read).toMatchObject({
@@ -249,8 +250,8 @@ describe("reading aloud", () => {
     await expect(finish(attempt)).resolves.toStrictEqual({ hardWords: [], pace: null });
     await expect(findKeptSound()).resolves.toStrictEqual([]);
 
-    const read = ready<{ students: object[] }>(
-      await world.as("mathTeacher", () => askSchool(seeClassReading, { assignmentId })),
+    const read = await ready(
+      world.as("mathTeacher", () => askSchool(seeClassReading, { assignmentId })),
     );
 
     expect(read.students).toMatchObject([{ reading: null }]);
@@ -274,7 +275,7 @@ describe("reading aloud", () => {
     const { assignmentId, attempt, workId } = await begin();
     await finish(attempt);
 
-    await inSchool(({ db: client }) =>
+    await world.within((client) =>
       client
         .update(tables.works)
         .set({
@@ -296,7 +297,7 @@ describe("reading aloud", () => {
       asStudent(() => changeSchool(startReading, { assignmentId })),
     ).resolves.toMatchObject({ reason: "enoughForToday", status: "refused" });
 
-    await inSchool(({ db: client }) =>
+    await world.within((client) =>
       client.delete(tables.works).where(eq(tables.works.id, workId)).returning().then(foundRow),
     );
   });
@@ -349,34 +350,18 @@ describe("reading aloud", () => {
 
   it("gives no number when somebody at home says no while a piece is being heard", async () => {
     const { attempt } = await begin();
-    const { personId } = world.home;
     const answer = holdHearing();
     const heard = say(attempt, 0);
     await vi.waitFor(() => expect(transcribeSpeech).toHaveBeenCalledOnce(), { timeout: 10_000 });
 
-    await inSchool(({ db: client }) =>
-      client
-        .insert(tables.schoolConsents)
-        .values({
-          answer: false,
-          answeredAt: new Date(),
-          answeredBy: "Her mother",
-          personId,
-          proof: "At the office",
-          purpose: AI_CONSENT,
-        })
-        .returning()
-        .then(foundRow),
-    );
+    await sayAi(false);
 
     answer(text);
 
     await expect(heard).resolves.toStrictEqual({ at: 0, status: "heard" });
     await expect(finish(attempt)).resolves.toStrictEqual({ hardWords: [], pace: null });
 
-    await inSchool(({ db: client }) =>
-      client.delete(tables.schoolConsents).where(eq(tables.schoolConsents.personId, personId)),
-    );
+    await sayAi(true);
   });
 
   it("can't be given with the tool off, and isn't heard for a family that said no", async () => {
@@ -386,45 +371,21 @@ describe("reading aloud", () => {
 
     await setTools({ readAloud: true });
     const { assignmentId, attempt } = await begin();
-    const { enrollmentId, personId } = world.home;
+    const { enrollmentId } = world.home;
 
-    await inSchool(({ db: client }) =>
-      client
-        .insert(tables.schoolConsents)
-        .values({
-          answer: false,
-          answeredAt: new Date(),
-          answeredBy: "Her mother",
-          personId,
-          proof: "At the office",
-          purpose: AI_CONSENT,
-        })
-        .returning()
-        .then(foundRow),
+    await sayAi(false);
+
+    await expectUnheard({ assignmentId, attempt });
+
+    await ready(
+      world.as("mathTeacher", () => changeSchool(heardInPerson, { assignmentId, enrollmentId })),
     );
 
-    const seen = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
-
-    expect(seen).toMatchObject({ canListen: false });
-
-    await say(attempt, 0);
-
-    expect(transcribeSpeech).not.toHaveBeenCalled();
-    expect(exits).toStrictEqual([]);
-
-    ready(
-      await world.as("mathTeacher", () =>
-        changeSchool(heardInPerson, { assignmentId, enrollmentId }),
-      ),
-    );
-
-    const done = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
+    const done = await ready(asStudent(() => askSchool(seeReadAloud, { assignmentId })));
 
     expect(done).toMatchObject({ isDone: true, result: { pace: null } });
 
-    await inSchool(({ db: client }) =>
-      client.delete(tables.schoolConsents).where(eq(tables.schoolConsents.personId, personId)),
-    );
+    await sayAi(true);
   });
 
   it("is neither given nor heard in a grade the school left off", async () => {
@@ -434,14 +395,7 @@ describe("reading aloud", () => {
 
     await expect(giveText()).resolves.toMatchObject({ reason: "notThere", status: "refused" });
 
-    const seen = ready<object>(await asStudent(() => askSchool(seeReadAloud, { assignmentId })));
-
-    expect(seen).toMatchObject({ canListen: false });
-
-    await say(attempt, 0);
-
-    expect(transcribeSpeech).not.toHaveBeenCalled();
-    expect(exits).toStrictEqual([]);
+    await expectUnheard({ assignmentId, attempt });
   });
 
   it("has no way to store a sound: nothing in this folder can write a file", () => {

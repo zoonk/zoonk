@@ -8,7 +8,7 @@ import { WITH_MESSAGES, isStillNews } from "../absences/who-heard";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
 import { readLooks } from "../attendance/read-seen";
-import { getFullName, getInitials } from "../day/shown-name";
+import { getFullName, getInitials, mapFirstNames } from "../day/shown-name";
 import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
 import { getFamilyWords } from "../messages/family-words/family-words";
@@ -262,9 +262,7 @@ export const listQuestions = defineSchoolList({
       where: { id: { in: rows.flatMap(({ childIds }) => childIds) } },
     });
 
-    const names = new Map(
-      children.map(({ calledName, givenName, id }) => [id, calledName ?? givenName]),
-    );
+    const names = mapFirstNames(children);
 
     // A teacher who asked twice about one child wants one meeting, so the last time is the one that waits.
     const once = new Map(

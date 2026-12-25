@@ -6,7 +6,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { listQuestionTexts } from "./given-rows";
 import { nameLessons } from "./name-lessons";
 import { openWords } from "./own-words";
-import { findStudentInClass } from "./student-in-class";
+import { findSelfInClass } from "./student-in-class";
 import { findLatestTry, isWorkDone } from "./work-decision";
 
 const replySchema = z.object({
@@ -35,9 +35,9 @@ export const seeOwnReply = defineSchoolRead({
   isOnPhone: true,
   name: "seeOwnReply",
   output: replySchema.nullable(),
-  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
-    const { classId } = target;
-    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
+  run: async (given, { assignmentId }) => {
+    const { db } = given;
+    const found = await findSelfInClass(given);
 
     const assignment = foundRow(
       await db.query.assignments.findFirst({ where: { id: assignmentId } }),

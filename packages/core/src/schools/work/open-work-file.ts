@@ -1,6 +1,6 @@
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
-import { toOwnFileResponse } from "../../files/read-own-file";
+import { showSchoolFile } from "../data/show-school-file";
 import { readWorkFile } from "./store-work-file";
 
 const SHOWN = /^(?:audio|image)\/|^application\/pdf$/u;
@@ -15,22 +15,12 @@ export async function openWorkFile({
   name: string;
   workId: string;
 }): Promise<Response | null> {
-  if (!isUuid(workId)) {
-    return null;
-  }
-
-  const file = await readWorkFile({ ifNoneMatch: headers.get("if-none-match"), name, workId });
-
-  if (file.status === "notFound" || file.status === "unauthorized") {
-    return null;
-  }
-
-  const response = await toOwnFileResponse({ file, range: headers.get("range") });
-
-  // Anything a browser doesn't simply show is saved instead.
-  if (file.status === "ready" && !SHOWN.test(file.contentType)) {
-    response.headers.set("content-disposition", `attachment; filename="${name}"`);
-  }
-
-  return response;
+  return isUuid(workId)
+    ? showSchoolFile({
+        file: await readWorkFile({ ifNoneMatch: headers.get("if-none-match"), name, workId }),
+        headers,
+        savedAs: name,
+        shown: SHOWN,
+      })
+    : null;
 }

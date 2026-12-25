@@ -1,5 +1,6 @@
 import "server-only";
 import { eq, foundRow, tables } from "@zoonk/db";
+import { z } from "zod";
 import { findScreensToFinish, tallyCompletion } from "../../lesson-player/_utils/completion-steps";
 import { type LessonRunTally } from "../../lesson-player/lesson-run";
 import {
@@ -7,20 +8,24 @@ import {
   pauseTiming,
 } from "../../player/contracts/completion-duration";
 import { type GivenScreens } from "./given-lesson";
-import { holdLessonWork } from "./hold-work";
+import { holdGivenLesson } from "./hold-work";
 import { type LessonAnswerRow, isScored } from "./lesson-answers";
 import { toJson } from "./to-json";
 import { type WorkPlace, readWorkPlace, toSavedPlace } from "./work-place";
 
-type WorkDb = Parameters<typeof holdLessonWork>[0];
+type WorkDb = Parameters<typeof holdGivenLesson>[0];
 
-/** What a student did in one try. Nothing here compares, scores or rewards. */
-export type FinishedLesson = {
-  right: number;
+/**
+ * What a student did in one try. Nothing here compares, scores or rewards. Fields and not a schema: the phone
+ * apps' contract gives a schema two operations share a name of its own, and these have each operation's.
+ */
+export const finishedLessonFields = {
+  right: z.int(),
   /** Answers their teacher reads next. */
-  waiting: number;
-  wrong: number;
+  waiting: z.int(),
+  wrong: z.int(),
 };
+export type FinishedLesson = z.output<z.ZodObject<typeof finishedLessonFields>>;
 
 export type FinishLessonOutcome =
   | { finished: FinishedLesson; status: "finished" }
@@ -127,9 +132,9 @@ export async function finishGivenLesson({
   unplayableStepIds?: string[];
   workId: string;
 }): Promise<FinishLessonOutcome> {
-  const held = await holdLessonWork(db, workId);
+  const held = await holdGivenLesson(db, { given, workId });
 
-  if (held?.assignment.lessonId !== given.lessonId || held.assignment.version !== given.version) {
+  if (!held) {
     return { status: "notFound" };
   }
 
