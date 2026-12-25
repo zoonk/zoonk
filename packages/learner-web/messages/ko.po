@@ -98,7 +98,6 @@ msgid "Brands to follow"
 msgstr "팔로우할 브랜드"
 
 #: src/brands/following-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
 msgstr "브랜드"

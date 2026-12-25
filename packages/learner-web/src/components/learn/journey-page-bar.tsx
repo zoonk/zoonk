@@ -31,5 +31,5 @@ export function JourneyPageBar({
     );
   }
 
-  return <LearnPageBar back={{ href: "/plan", label: t("Plan") }} />;
+  return <LearnPageBar back={{ href: "/plan", label: t("Plan") }} title={title} />;
 }

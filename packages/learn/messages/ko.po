@@ -4967,11 +4967,6 @@ msgid "Your exam"
 msgstr "내 시험"
 
 #: src/journey/plan-sections.tsx
-msgctxt "jWfWEA"
-msgid "Brands"
-msgstr "브랜드"
-
-#: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"

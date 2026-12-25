@@ -9,19 +9,16 @@ import { getPlanFocusTestHref } from "../lib/focus-test/focus-test-href";
 export type JourneyPlaces = { lessons: boolean };
 
 export function getJourneyLinks({
-  brands,
   goalId,
   goalKind,
   lessons,
   mindMaps,
 }: JourneyPlaces & {
-  brands: string | null;
   mindMaps: string | null;
   goalId: string;
   goalKind: React.ComponentProps<typeof JourneyScreen>["goal"]["kind"];
 }): JourneyLinks {
   return {
-    brands,
     call: ({ blockId, sessionId }) => `/checkpoint/${blockId}?session=${sessionId}`,
     challenge: (planItemId) => `/challenge/${planItemId}`,
     chapter: (chapterId) =>

@@ -18,7 +18,7 @@ enum AppTab: Hashable {
   case stats(StatsSection)
 
   static let study: [AppTab] = [
-    .mistakes, .mindMaps, .mockExam, .exam, .speaking, .lessons, .brands,
+    .mistakes, .mindMaps, .mockExam, .exam, .speaking, .lessons,
   ]
 
   /// The tab bar opens the first page of the Statistics group.
