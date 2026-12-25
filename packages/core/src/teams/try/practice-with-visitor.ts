@@ -7,6 +7,7 @@ import { z } from "zod";
 import { getPracticeHelp } from "../../practice/danger/get-practice-help";
 import { endPractice } from "../../practice/end-practice";
 import { goBackInPractice } from "../../practice/go-back";
+import { countTimes } from "../../practice/next-scene";
 import { READY_SITUATIONS, getReadyPage } from "../../practice/ready/ready-situations";
 import { pickScene } from "../../practice/scene";
 import { type SeenPractice, seePractice } from "../../practice/see-practice";
@@ -28,7 +29,6 @@ const startReadyPractice = defineOwnChange({
     }
 
     const { language, page } = getReadyPage(ready, locale);
-    const timesBefore = await db.practiceRun.count({ where: { copiedFromId: null } });
 
     // Another secret each time, and always the person the page they came from named.
     return openRun({
@@ -36,7 +36,11 @@ const startReadyPractice = defineOwnChange({
       data: { channel: "chat", situationId: null, workId: null },
       db,
       now,
-      page: { isHard: false, language, scene: pickScene({ page, timesBefore }) },
+      toPage: async () => ({
+        isHard: false,
+        language,
+        scene: pickScene({ page, timesBefore: await countTimes({ db, tx }) }),
+      }),
       tx,
     });
   },

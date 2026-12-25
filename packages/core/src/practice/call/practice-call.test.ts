@@ -437,6 +437,18 @@ describe("a practice call", () => {
     expect(markPracticeLine).not.toHaveBeenCalled();
   });
 
+  it("is the same call until she picks up, and another after, since its minutes can't start over", async () => {
+    const noah = as("noah");
+    const runId = await noah.open();
+
+    await expect(noah.open()).resolves.toBe(runId);
+
+    const { connectionId } = await noah.goLive(runId);
+    await noah.leave(runId, connectionId);
+
+    await expect(noah.open()).resolves.not.toBe(runId);
+  });
+
   it("starts no new call after twenty minutes in a day, and leaves the one that's on alone", async () => {
     freezeClock();
     vi.setSystemTime(new Date().setUTCHours(12));

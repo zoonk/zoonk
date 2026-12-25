@@ -18,6 +18,8 @@ Somebody at work practices a hard conversation with a made-up person, by chat, b
 
 **Leaving is an ending.** A run nobody touched for a day closes by itself, on the day of its last line, and four lines count ([close-left-practice.ts](close-left-practice.ts)).
 
+**Opening one and saying nothing isn't a time they practiced.** Starting the same thing again goes back to it, with the same person, and pays for nothing more ([find-unspoken.ts](_utils/find-unspoken.ts)). A call she picked up is one, since its minutes can't start over. Whatever counts the times before asks the same function, or a page names one person and the practice opens on another.
+
 **Whatever calls a model in a run is claimed first,** in a write under `lockRun`, and only one request has it: marks, the answer (`answering`) and the review (`reviewClaimedAt`). The same line sent again waits for the first try and gets what it made, or takes it over once that one failed or is lost ([when-free.ts](_utils/when-free.ts)), so nobody whose connection blinked is told to try once more. The money is set aside once for a whole run, so nothing else stops a line sent a hundred times.
 
 ## By phone

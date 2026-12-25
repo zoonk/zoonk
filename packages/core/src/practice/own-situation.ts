@@ -30,6 +30,9 @@ const claimOwnSituation = defineOwnChange({
   name: "claimOwnSituation",
   output: z.object({ holdId: z.string().nullable(), language: z.string(), userId: z.string() }),
   run: async ({ actor, db, now, tx }, { runId }) => {
+    // Before any practice of theirs is closed, as `openRun` does, or the two would wait for each other.
+    await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${actor.userId}::uuid FOR NO KEY UPDATE`;
+
     const [company, person, taken] = await Promise.all([
       db.teamsCompany.findFirst(),
       db.teamsPerson.findFirst(),

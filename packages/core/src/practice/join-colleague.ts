@@ -166,7 +166,7 @@ export const joinColleague = defineOwnChange({
       },
       db,
       now,
-      page: { ...page, side },
+      toPage: () => ({ ...page, side }),
       tx,
     });
 

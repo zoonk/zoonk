@@ -1,5 +1,5 @@
 import { type PracticePage, type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
-import { type OwnDb } from "../teams/access/own-db";
+import { type PracticeReads, findUnspoken } from "./_utils/find-unspoken";
 import { pickOtherName } from "./_utils/other-names";
 import { pickScene } from "./scene";
 
@@ -56,6 +56,13 @@ export function pickNextScene({
   };
 }
 
-export function countTimes(db: OwnDb, situationId: string): Promise<number> {
-  return db.practiceRun.count({ where: { copiedFromId: null, situationId } });
+export async function countTimes(
+  reads: PracticeReads,
+  which: { situationId?: string } = {},
+): Promise<number> {
+  const unspoken = await findUnspoken(reads, which);
+
+  return reads.db.practiceRun.count({
+    where: { ...which, copiedFromId: null, ...(unspoken && { id: { not: unspoken.id } }) },
+  });
 }

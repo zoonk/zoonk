@@ -180,12 +180,17 @@ describe("trying it before an account", () => {
   it("gives one visitor five chats a day, the ones back into a moment included", async () => {
     const visitor = await makeVisitor();
 
+    const talk = async () => {
+      const run = await answerDiane();
+      const said = { company: VISITOR_PLACE, requestId: randomUUID(), text: "When?" };
+      await hearLine({ ...said, runId: run?.runId ?? "" });
+      return run;
+    };
+
     const opened = await visitor.as(async () => {
-      const first = await answerDiane();
-      const runId = first?.runId ?? "";
-      await hearLine({ company: VISITOR_PLACE, requestId: randomUUID(), runId, text: "When?" });
-      const back = await goBackAsVisitor({ position: 1, runId });
-      return [first, back, await answerDiane(), await answerDiane(), await answerDiane()];
+      const first = await talk();
+      const back = await goBackAsVisitor({ position: 1, runId: first?.runId ?? "" });
+      return [first, back, await talk(), await talk(), await talk()];
     });
 
     expect(opened).not.toContain(null);

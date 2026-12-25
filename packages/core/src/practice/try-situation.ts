@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { type TeamsAnswer } from "../teams/access/teams-answer";
+import { findUnspoken } from "./_utils/find-unspoken";
 import { runOwn } from "./_utils/run-own";
 import { runPageSchema } from "./practice-run";
 import { pickScene } from "./scene";
@@ -23,18 +24,29 @@ const openTry = defineOwnChange({
   name: "openTry",
   output: z.object({ runId: uuidSchema() }),
   run: async ({ actor, db, now, tx }, { channel, isHard, language, page, situationId }) => {
-    const own = await db.practiceRun.findMany({ where: { copiedFromId: null, situationId: null } });
+    const countTries = async () => {
+      const [own, unspoken] = await Promise.all([
+        db.practiceRun.findMany({ where: { copiedFromId: null, situationId: null } }),
+        findUnspoken({ db, tx }, { situationId: null }),
+      ]);
 
-    const timesBefore = own.filter(
-      (run) => runPageSchema.safeParse(run.page).data?.tryOf === situationId,
-    ).length;
+      return own.filter(
+        (run) =>
+          run.id !== unspoken?.id && runPageSchema.safeParse(run.page).data?.tryOf === situationId,
+      ).length;
+    };
 
     return openRun({
       actor,
       data: { channel, situationId: null, workId: null },
       db,
       now,
-      page: { isHard, language, scene: pickScene({ page, timesBefore }), tryOf: situationId },
+      toPage: async () => ({
+        isHard,
+        language,
+        scene: pickScene({ page, timesBefore: await countTries() }),
+        tryOf: situationId,
+      }),
       tx,
     });
   },

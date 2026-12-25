@@ -1,10 +1,12 @@
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import { prisma } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getProvidersFor } from "../live-calls/_utils/live-call-providers";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere } from "../teams/access/teams-answer";
+import { findUnspoken } from "./_utils/find-unspoken";
 import { readWhoAsked } from "./asked-to-show";
 import { countTimes, pickNextScene } from "./next-scene";
 import { runPageSchema, runResultSchema } from "./practice-run";
@@ -54,10 +56,11 @@ export const listMyPractices = defineOwnRead({
     open: z.array(z.object({ id: uuidSchema(), isDone: z.boolean(), title: z.string() })),
   }),
   run: async ({ db }) => {
-    const [company, ready, runs] = await Promise.all([
+    const [company, ready, runs, unspoken] = await Promise.all([
       db.teamsCompany.findFirst(),
       readReadySituations(db),
       db.practiceRun.findMany({ orderBy: [{ createdAt: "desc" }] }),
+      findUnspoken({ db, tx: prisma }),
     ]);
 
     const done = new Set(
@@ -85,8 +88,9 @@ export const listMyPractices = defineOwnRead({
       person: pickNextScene({
         language: situation.language,
         page: practicePageSchema.parse(situation.page),
-        timesBefore: runs.filter((run) => run.situationId === situation.id && !run.copiedFromId)
-          .length,
+        timesBefore: runs.filter(
+          (run) => run.situationId === situation.id && !run.copiedFromId && run.id !== unspoken?.id,
+        ).length,
       }).person,
       situationId: situation.id,
       title: situation.title,
@@ -126,7 +130,7 @@ export const seeSituation = defineOwnRead({
     const [company, situation, timesBefore, whoAsked] = await Promise.all([
       db.teamsCompany.findFirst(),
       db.teamsSituation.findFirst({ where: { id: situationId, state: "ready" } }),
-      countTimes(db, situationId),
+      countTimes({ db, tx: prisma }, { situationId }),
       readWhoAsked(db, workId),
     ]);
 

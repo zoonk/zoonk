@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -6,10 +7,17 @@ import { type OwnDb } from "../teams/access/own-db";
 import { type TeamsActor } from "../teams/access/teams-actor";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { type InPractice, closeRun } from "./_utils/close-run";
+import { findUnspoken } from "./_utils/find-unspoken";
 import { payForRun } from "./may-practice";
 import { startMood } from "./mood";
 import { countTimes, pickNextScene } from "./next-scene";
-import { type PracticeRun, type RunLine, type RunPage, lockRun } from "./practice-run";
+import {
+  type PracticeRun,
+  type RunLine,
+  type RunPage,
+  lockRun,
+  runPageSchema,
+} from "./practice-run";
 import { pickScene } from "./scene";
 
 type Copied = {
@@ -38,16 +46,32 @@ export async function closeOpenRuns({
 export async function openRun({
   copied,
   data,
-  page,
+  toPage,
   actor,
   ...given
 }: Omit<InPractice, "organizationId"> & {
   actor: TeamsActor;
   copied?: Copied;
   data: Pick<PracticeRun, "channel" | "situationId" | "workId">;
-  page: RunPage;
+  /** Asked once no other press of theirs can open one, since who comes next depends on what they opened. */
+  toPage: () => Promise<RunPage> | RunPage;
 }): Promise<{ runId: string }> {
-  const { db } = given;
+  const { db, tx } = given;
+  await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${actor.userId}::uuid FOR NO KEY UPDATE`;
+  const page = await toPage();
+
+  const unspoken = await findUnspoken(
+    { db, tx },
+    { ...data, copiedFromId: copied?.fromId },
+    copied?.lines.length,
+  );
+
+  const [kept, asked] = [unspoken?.page, page].map((one) => runPageSchema.safeParse(one).data);
+
+  if (unspoken && isDeepStrictEqual(kept, asked)) {
+    return { runId: unspoken.id };
+  }
+
   const mood = copied?.mood ?? startMood({ ...page.scene, isHard: page.isHard }).mood;
 
   await closeOpenRuns({ ...given, actor });
@@ -132,7 +156,6 @@ export const startPractice = defineOwnChange({
       refuse("chatOnly");
     }
 
-    const timesBefore = await countTimes(db, situationId);
     const { language } = situation;
     const page = practicePageSchema.parse(situation.page);
 
@@ -141,15 +164,19 @@ export const startPractice = defineOwnChange({
       data: { channel, situationId, workId },
       db,
       now,
-      page: {
-        isHard,
-        language,
-        // Whoever joins gets this same scene, so together both keep the one name the page has.
-        scene:
-          channel === "colleague"
-            ? pickScene({ page, timesBefore })
-            : pickNextScene({ language, page, timesBefore }),
-        ...(channel === "colleague" && { side }),
+      toPage: async () => {
+        const timesBefore = await countTimes({ db, tx }, { situationId });
+
+        return {
+          isHard,
+          language,
+          // Whoever joins gets this same scene, so together both keep the one name the page has.
+          scene:
+            channel === "colleague"
+              ? pickScene({ page, timesBefore })
+              : pickNextScene({ language, page, timesBefore }),
+          ...(channel === "colleague" && { side }),
+        };
       },
       tx,
     });

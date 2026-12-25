@@ -16,6 +16,8 @@ const MAKES_ANOTHER = new Set([
   "makeSentSituation",
   "startPastTraining",
   "startPeopleList",
+  // With a colleague, each time with a new code.
+  "startPractice",
 ]);
 
 /** The company stays open, since a closed one refuses everything after it. */
@@ -45,7 +47,12 @@ function listPresses(world: TeamsWorld): Press[] {
 
 async function countRows(world: TeamsWorld): Promise<string> {
   const { TeamsHistory: _told, ...tables } = await readCompany(world);
-  return JSON.stringify(Object.entries(tables).map(([model, rows]) => [model, rows.length]));
+  const practices = await world.db.practiceRun.count();
+
+  return JSON.stringify([
+    practices,
+    ...Object.entries(tables).map(([model, rows]) => [model, rows.length]),
+  ]);
 }
 
 describe("a press that's sent again, as after an answer that got lost", () => {

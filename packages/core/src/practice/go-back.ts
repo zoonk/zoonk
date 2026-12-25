@@ -31,7 +31,7 @@ export const goBackInPractice = defineOwnChange({
       data: { channel: run.channel, situationId: run.situationId, workId: run.workId },
       db,
       now,
-      page,
+      toPage: () => page,
       tx,
     });
 

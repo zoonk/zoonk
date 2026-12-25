@@ -503,13 +503,20 @@ describe("a practice", () => {
         }),
       );
 
+    const practice = async () => {
+      const started = await start("victor");
+      const runId = started.status === "ready" ? started.data.runId : "";
+      const said = { company: alone.address, requestId: randomUUID(), runId, text: "Which day?" };
+      return alone.as("victor", () => hearLine(said));
+    };
+
     await alone.db.practiceRun.deleteMany({ where: {} });
     const refused = { reason: "noPlan", status: "refused" };
 
     await expect(start("nina")).resolves.toStrictEqual(refused);
-    await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
-    await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
-    await expect(start("victor")).resolves.toMatchObject({ status: "ready" });
+    await expect(practice()).resolves.toMatchObject({ status: "ready" });
+    await expect(practice()).resolves.toMatchObject({ status: "ready" });
+    await expect(practice()).resolves.toMatchObject({ status: "ready" });
     await expect(start("victor")).resolves.toStrictEqual(refused);
 
     const runs = await alone.db.practiceRun.findMany();
@@ -528,6 +535,46 @@ describe("a practice", () => {
 
     expect(new Set(left.map(({ runId }) => runId)).size).toBe(1);
     await expect(start("victor")).resolves.toStrictEqual(refused);
+  });
+
+  it("goes back to one they said nothing in, sent again or twice at once, with the person its page named", async () => {
+    const alone = await makeTeamsWorld({ isPaid: false });
+    const { address: company, practice } = alone;
+    const { situationId } = practice;
+    const victor = <T>(run: () => Promise<T>) => alone.as("victor", run);
+    await alone.db.practiceRun.deleteMany({ where: {} });
+
+    const start = () =>
+      victor(() =>
+        runOwn({
+          capability: startPractice,
+          company,
+          sent: { channel: "chat", isHard: false, situationId, workId: null },
+        }),
+      );
+
+    const goBack = (runId: string) =>
+      victor(() => runOwn({ capability: goBackInPractice, company, sent: { position: 1, runId } }));
+
+    const nameNext = () =>
+      get(alone, { as: "victor", capability: seeSituation, sent: { situationId, workId: null } });
+
+    const before = await nameNext();
+    const [first, atOnce] = await Promise.all([start(), start()]);
+    const later = await start();
+    const runId = first.status === "ready" ? first.data.runId : "";
+
+    await expect(alone.db.practiceRun.count()).resolves.toBe(1);
+    expect([atOnce, later]).toStrictEqual([first, first]);
+    await expect(nameNext()).resolves.toStrictEqual(before);
+
+    await victor(() => hearLine({ company, requestId: randomUUID(), runId, text: "Which day?" }));
+    const [back, again] = [await goBack(runId), await goBack(runId)];
+
+    expect(back).toMatchObject({ status: "ready" });
+    expect(again).toStrictEqual(back);
+    await expect(alone.db.practiceRun.count()).resolves.toBe(2);
+    await expect(nameNext()).resolves.not.toStrictEqual(before);
   });
 
   it("goes over a full limit only for what still waits", async () => {
@@ -562,6 +609,8 @@ describe("a practice", () => {
 
     await expect(start(null)).resolves.toStrictEqual(refused);
     await expect(start(work.id)).resolves.toMatchObject({ status: "ready" });
+
+    await full.db.practiceRun.updateMany({ data: { endedAt: new Date() }, where: {} });
 
     await full.db.teamsWork.updateMany({
       data: { practicedOn: new Date("2026-12-23") },
