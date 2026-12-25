@@ -36,8 +36,6 @@ import { sentOnboardingMissionsSchema } from "../lib/onboarding-missions/sent-on
 import { logRefusedInput } from "../lib/refused-input";
 import { toPlacementOutcome } from "./placement-outcome";
 
-/** Failures become outcomes the screens can say, never thrown errors. */
-
 const createdGoalsSchema = z.object({
   firstLesson: onboardingFirstLessonSchema.nullable(),
   goals: z.array(z.object({ id: z.string() })),
@@ -200,7 +198,6 @@ export async function finishPlacementTestAction(
 
   return {
     changeId: completion.changeId,
-    ...(completion.heldUntilTomorrow && { heldUntilTomorrow: completion.heldUntilTomorrow }),
     lessonsSkipped: completion.lessonsSkipped,
     onboardingMissions: finished.onboardingMissions,
     result: completion.result ?? null,

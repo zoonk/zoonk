@@ -219,23 +219,20 @@ function toSitting({
   };
 }
 
-function listUnasked(subjects: readonly SubjectProgress[]): SubjectProgress[] {
-  return subjects.filter((subject) => subject.part === null && subject.asked === 0);
-}
+/** v2.15.1 and older drop the whole test record, its open sitting included, when one is missing. */
+const UNREAD_COUNTS = { quick: 0, suggested: [], unasked: 0 };
 
 export function toFocusTestSummary({
   hasResult,
   inputsKey,
   offer,
   progress,
-  rows,
   settled,
 }: {
   hasResult: boolean;
   inputsKey: string;
   offer: SittingOffer | null;
   progress: TestProgress;
-  rows: readonly FocusRow[];
   settled: boolean;
 }): FocusTestSummaryRecord {
   const { subjects } = progress;
@@ -245,14 +242,8 @@ export function toFocusTestSummary({
     complete: settled,
     inputsKey,
     offerQuestions: offer?.questions ?? null,
-    quick: subjects.filter((subject) => subject.part === null).length,
-    suggested: rows.map((row) => ({
-      areas: row.areas,
-      name: row.subject.name,
-      shortName: row.subject.shortName,
-    })),
+    ...UNREAD_COUNTS,
     total: subjects.length,
-    unasked: listUnasked(subjects).length,
   };
 }
 

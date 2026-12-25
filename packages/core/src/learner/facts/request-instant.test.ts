@@ -111,82 +111,74 @@ describe("GET request instant", () => {
     ).resolves.toBeNull();
   });
 
-  it.each(["omitted", "undefined"] as const)(
-    "reads a fresh %s writer clock after its transactional SQL completes",
-    async (mode) => {
-      const { goal, user } = await runningMockFixture();
-      vi.useFakeTimers({ toFake: ["Date"] });
-      vi.setSystemTime(INSTANT);
-      const ready = Promise.withResolvers<number>();
-      const release = Promise.withResolvers<null>();
+  it("reads a fresh writer clock after its transactional SQL completes", async () => {
+    const { goal, user } = await runningMockFixture();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(INSTANT);
+    const ready = Promise.withResolvers<number>();
+    const release = Promise.withResolvers<null>();
 
-      const holding = db.transaction(
-        async (client) => {
-          await client.execute(sql`SET LOCAL lock_timeout = '1s'`);
-          await client.execute(sql`LOCK TABLE mock_exams IN ACCESS EXCLUSIVE MODE`);
+    const holding = db.transaction(
+      async (client) => {
+        await client.execute(sql`SET LOCAL lock_timeout = '1s'`);
+        await client.execute(sql`LOCK TABLE mock_exams IN ACCESS EXCLUSIVE MODE`);
 
-          const {
-            rows: [connection],
-          } = await client.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
+        const {
+          rows: [connection],
+        } = await client.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
 
-          ready.resolve(connection?.pid ?? 0);
-          await release.promise;
-        },
-        { timeoutMs: 12_000 },
-      );
+        ready.resolve(connection?.pid ?? 0);
+        await release.promise;
+      },
+      { timeoutMs: 12_000 },
+    );
 
-      const held = Promise.allSettled([holding]);
-      void holding.catch(ready.reject);
+    const held = Promise.allSettled([holding]);
+    void holding.catch(ready.reject);
+
+    try {
+      const holderPid = await ready.promise;
+
+      const reading = Promise.allSettled([
+        db.transaction(
+          async (client) => {
+            await client.execute(sql`SET LOCAL lock_timeout = '5s'`);
+
+            return findRunningAnytimeMock({ client, goalId: goal.id, userId: user.id });
+          },
+          { timeoutMs: 8000 },
+        ),
+      ]);
 
       try {
-        const holderPid = await ready.promise;
-
-        const reading = Promise.allSettled([
-          db.transaction(
-            async (client) => {
-              await client.execute(sql`SET LOCAL lock_timeout = '5s'`);
-
-              return findRunningAnytimeMock({
-                client,
-                goalId: goal.id,
-                ...(mode === "undefined" ? { now: undefined } : {}),
-                userId: user.id,
-              });
-            },
-            { timeoutMs: 8000 },
-          ),
-        ]);
-
-        try {
-          await expect
-            .poll(
-              async () =>
-                db
-                  .execute<{ pid: number }>(sql`
+        await expect
+          .poll(
+            async () =>
+              db
+                .execute<{ pid: number }>(sql`
               SELECT pid FROM pg_stat_activity
               WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
                 AND query ~* 'mock_exams'
             `)
-                  .then(({ rows }) => rows),
-              { interval: 10, timeout: 4000 },
-            )
-            .not.toHaveLength(0);
+                .then(({ rows }) => rows),
+            { interval: 10, timeout: 4000 },
+          )
+          .not.toHaveLength(0);
 
-          vi.setSystemTime(new Date("2030-01-01T12:00:00Z"));
-        } finally {
-          release.resolve(null);
-          await reading;
-        }
-
-        await expect(reading).resolves.toStrictEqual([{ status: "fulfilled", value: null }]);
+        vi.setSystemTime(new Date("2030-01-01T12:00:00Z"));
       } finally {
         release.resolve(null);
-        await held;
+        await reading;
       }
 
-      await expect(held).resolves.toMatchObject([{ status: "fulfilled" }]);
-    },
-  );
+      await expect(reading).resolves.toStrictEqual([{ status: "fulfilled", value: null }]);
+    } finally {
+      release.resolve(null);
+      await held;
+    }
+
+    await expect(held).resolves.toMatchObject([{ status: "fulfilled" }]);
+  });
 
   it("reads progress for the active goal's local day without writing", async () => {
     const user = await userFixture();

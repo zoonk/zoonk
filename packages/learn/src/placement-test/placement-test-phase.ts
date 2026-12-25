@@ -88,18 +88,16 @@ export async function answerOrRead({
 
 function toResultPhase({
   changeId,
-  heldUntilTomorrow,
   result,
 }: {
   changeId: string | null | undefined;
-  heldUntilTomorrow: boolean;
   result: PlacementResult;
 }): PlacementResultPhase {
   return {
     attemptId: result.attemptId,
     changeId: result.lessonsSkipped > 0 ? (changeId ?? null) : null,
     course: result.course,
-    heldUntilTomorrow,
+    heldUntilTomorrow: result.heldUntilTomorrow === true,
     kind: "result",
     lessonsSkipped: result.lessonsSkipped,
     nextLesson: result.nextLesson,
@@ -148,11 +146,7 @@ function toClosedPhase({
     return toUnopenedPhase({ asked, canStart, outcome });
   }
 
-  const shown = toResultPhase({
-    changeId: result.changeId,
-    heldUntilTomorrow: result.heldUntilTomorrow === true,
-    result,
-  });
+  const shown = toResultPhase({ changeId: result.changeId, result });
 
   if (surface === "onboarding" || result.attemptId === attemptId) {
     return shown;
@@ -225,22 +219,15 @@ export function toFinishedPhase({
   attemptId: string;
   finished: Finished;
 }): PlacementResultPhase {
-  const heldUntilTomorrow =
-    (finished.result?.heldUntilTomorrow ?? finished.heldUntilTomorrow) === true;
-
   if (finished.result) {
-    return toResultPhase({
-      changeId: finished.changeId,
-      heldUntilTomorrow,
-      result: finished.result,
-    });
+    return toResultPhase({ changeId: finished.changeId, result: finished.result });
   }
 
   return {
     attemptId,
     changeId: finished.lessonsSkipped > 0 ? finished.changeId : null,
     course: null,
-    heldUntilTomorrow,
+    heldUntilTomorrow: false,
     kind: "result",
     lessonsSkipped: finished.lessonsSkipped,
     nextLesson: null,

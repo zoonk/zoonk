@@ -286,34 +286,6 @@ describe(schedulePronunciationReviews, () => {
   });
 });
 
-describe("pronunciation review writes", () => {
-  it("changes nothing when a word already coming back tomorrow is missed again today", async () => {
-    const { user, word } = await learnerWithWord();
-
-    await spokenStep({ organizationId: word.organizationId, sentence: sentenceOf(word.word) });
-
-    const schedule = () =>
-      scheduleReviews({
-        missedIn: sentenceOf(word.word),
-        targetLanguage: "en",
-        timeZone: TIME_ZONE,
-        userId: user.id,
-        userLanguage: "pt",
-        words: [word.word],
-      });
-
-    vi.useFakeTimers({ now: new Date("2026-09-28T12:00:00.000Z"), toFake: ["Date"] });
-
-    try {
-      const [first] = await schedule();
-
-      await expect(schedule()).resolves.toStrictEqual([first]);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-});
-
 describe(getPronunciationReviews, () => {
   it("lists the goal language's due sentences, marking the word, with its respelling and tip", async () => {
     const { goal, user, word } = await learnerWithWord();

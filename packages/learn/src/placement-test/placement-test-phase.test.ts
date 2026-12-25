@@ -248,7 +248,6 @@ describe(toFinishedPhase, () => {
     const phase = toFinishedPhase({
       attemptId: ATTEMPT_ID,
       finished: finished({
-        heldUntilTomorrow: true,
         lessonsSkipped: 0,
         result: { ...RESULT, heldUntilTomorrow: true, lessonsSkipped: 0 },
       }),

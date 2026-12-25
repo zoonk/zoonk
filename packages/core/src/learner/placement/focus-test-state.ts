@@ -31,12 +31,10 @@ const summarySchema = z.object({
   inputsKey: z.string().nullable().default(null),
   /** The questions a start would open with no sitting open; null when nothing can be asked. */
   offerQuestions: z.int().min(1).nullable(),
-  quick: z.int().min(0),
-  /** The subjects the plan should focus, the most needed first. */
-  suggested: z.array(suggestedSubjectSchema),
+  quick: z.int().optional(),
+  suggested: z.array(suggestedSubjectSchema).optional(),
   total: z.int().min(0),
-  /** Subjects quick questions can check that have no test answer yet. */
-  unasked: z.int().min(0),
+  unasked: z.int().optional(),
 });
 
 const recordSchema = z.object({

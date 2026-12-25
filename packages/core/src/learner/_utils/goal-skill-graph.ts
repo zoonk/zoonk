@@ -22,11 +22,9 @@ import {
 import {
   type LibrarySource,
   readChapterTitles,
-  readSkillEdges,
   readSkillLevels,
+  readSkillPrerequisiteMap,
 } from "./plan-library-rows";
-
-export { type GoalPlanSource } from "./goal-plan-source";
 
 /** memberSkillIds includes finer lesson skills on which learner answers are recorded. */
 export type GoalSkillNode = PlacementSkill & {
@@ -90,10 +88,10 @@ async function loadPlan(input: PlanRead): Promise<GoalPlan> {
 
   const graph = parsePlanGraph(plan.graph);
 
-  const [titles, edges, bands] = await readDatabaseFacts(
+  const [titles, prerequisites, bands] = await readDatabaseFacts(
     from === "shared" ? db : from,
     () => loadAreaTitles({ entries, from, graph, items: plan.items }),
-    () => readSkillEdges(skillIds, from),
+    () => readSkillPrerequisiteMap(skillIds, from),
     () => readSkillLevels(skillIds, from),
   );
 
@@ -108,13 +106,6 @@ async function loadPlan(input: PlanRead): Promise<GoalPlan> {
     settings: plan.settings,
     survivorOf,
   });
-
-  const prerequisites = new Map(
-    [...Map.groupBy(edges, (edge) => edge.skillId)].map(([skillId, list]) => [
-      skillId,
-      list.map((edge) => edge.prerequisiteId),
-    ]),
-  );
 
   const foundations = getFoundationSkillIds({ graph, prerequisites });
   const itemEntries = Map.groupBy(allEntries, (entry) => entry.planItemId);
@@ -173,19 +164,18 @@ export function loadGoalPlan(
   return loadPlan({ goalId, sharedLibrary, source, tx, withLeftOut: false });
 }
 
-async function loadTextTestPlan({ goalId, withLeftOut, tx = db }: PlanRead): Promise<GoalPlan> {
+/** Includes left-out graph skills for placement, but excludes listening-only skills that text questions cannot test. */
+export async function loadPlacementPlan(
+  goalId: string,
+  tx: TransactionClient = db,
+): Promise<GoalPlan> {
   const [plan, listening] = await readDatabaseFacts(
     tx,
-    () => loadPlan({ goalId, tx, withLeftOut }),
+    () => loadPlan({ goalId, tx, withLeftOut: true }),
     () => loadListeningSkillIds(goalId, tx),
   );
 
   return { ...plan, skills: plan.skills.filter((skill) => !listening.has(skill.id)) };
-}
-
-/** Includes left-out graph skills for placement, but excludes listening-only skills that text questions cannot test. */
-export function loadPlacementPlan(goalId: string, tx: TransactionClient = db): Promise<GoalPlan> {
-  return loadTextTestPlan({ goalId, tx, withLeftOut: true });
 }
 
 /** Includes course topics beyond the laid-out lessons, using the saved plan on render paths. */

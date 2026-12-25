@@ -1,7 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
-import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { changeGoalPath } from "../../plans/change-goal-plan";
 import { decidePathChange } from "../../plans/path/decide-path-change";
@@ -78,14 +77,9 @@ describe("a legacy Focus test's ownership", () => {
     expect(readFocusTestRecord(undone)).toBeNull();
   });
 
-  it.each([
-    { editFocus: false, oldSnapshot: false },
-    { editFocus: true, oldSnapshot: false },
-    { editFocus: false, oldSnapshot: true },
-    { editFocus: true, oldSnapshot: true },
-  ])(
+  it.each([{ editFocus: false }, { editFocus: true }])(
     "restores legacy ownership after a first test write: %j",
-    async ({ editFocus, oldSnapshot }) => {
+    async ({ editFocus }) => {
       const { goal, plan, areas } = await legacyGoalFixture();
 
       const edited = await changeGoalPath({
@@ -104,15 +98,6 @@ describe("a legacy Focus test's ownership", () => {
       const snapshot = foundRow(
         await db.query.planChangeSnapshots.findFirst({ where: { changeId: edited.change.id } }),
       );
-
-      if (oldSnapshot && isJsonObject(snapshot.plan)) {
-        const { testFocus: _testFocus, ...oldPlan } = snapshot.plan;
-
-        await db
-          .update(tables.planChangeSnapshots)
-          .set({ plan: oldPlan })
-          .where(eq(tables.planChangeSnapshots.changeId, edited.change.id));
-      }
 
       const placement = await startSitting(goal.id);
 

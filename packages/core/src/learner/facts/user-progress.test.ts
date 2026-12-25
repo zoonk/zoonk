@@ -1,11 +1,9 @@
-import { db, eq, tables } from "@zoonk/db";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
 import { getUserProgress } from "../../progress/get-user-progress";
-import { getUserProgress as queryUserProgress } from "../../progress/progress-metrics";
 import { readUserProgress } from "./user-progress";
 
 const INSTANT = new Date("2026-07-12T12:00:00Z");
@@ -55,32 +53,5 @@ describe("persisted user progress request fact", () => {
     mockSessionFailure(error);
 
     await expect(getUserProgress()).rejects.toBe(error);
-  });
-
-  it("keeps the existing metrics and snapshot default fresh after a GET snapshot", async () => {
-    const user = await userFixture();
-
-    await userProgressFixture({
-      currentEnergy: 60,
-      lastActiveAt: INSTANT,
-      totalBrainPower: 1000n,
-      userId: user.id,
-    });
-
-    const display = await readUserProgress(user.id);
-
-    await db
-      .update(tables.userProgress)
-      .set({ currentEnergy: 80, totalBrainPower: 2000n })
-      .where(eq(tables.userProgress.userId, user.id));
-
-    const metrics = await countDatabaseStatements(() => queryUserProgress({ userId: user.id }));
-
-    expect(display).toMatchObject({ currentEnergy: 60, totalBrainPower: 1000n });
-
-    expect(metrics).toMatchObject({
-      result: { currentEnergy: 80, totalBrainPower: 2000n },
-      writes: 0,
-    });
   });
 });

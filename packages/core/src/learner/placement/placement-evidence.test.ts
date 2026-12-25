@@ -64,7 +64,6 @@ describe("diagnostic progress outside the recent model evidence window", () => {
     const read = await loadEvidence({ skillIds: skills.map((skill) => skill.id), userId: user.id });
 
     expect(read.evidence).toHaveLength(1005);
-    expect(read.placementAnswers).toHaveLength(5);
 
     expect(read.testSkills).toMatchObject([{ answered: 5, dontKnow: 0 }]);
 
@@ -87,7 +86,7 @@ describe("diagnostic progress outside the recent model evidence window", () => {
       foundRow(await db.query.goals.findFirst({ where: { id: goal.id } })),
     );
 
-    expect(after?.summary).toMatchObject({ asked: 1, unasked: 0 });
+    expect(after?.summary).toMatchObject({ asked: 1 });
   });
 });
 

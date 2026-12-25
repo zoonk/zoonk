@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, type PlanItem, type TransactionClient, db } from "@zoonk/db";
+import { type CourseLevel, type PlanItem, db } from "@zoonk/db";
 
 type LanguageUnitLesson = {
   completedAt: Date | null;
@@ -31,11 +31,11 @@ function getDoneLessons(items: readonly PlanUnitItem[]): Map<string, Date | null
   );
 }
 
-export async function loadLanguageUnits(
-  goal: { id: string; frozenChapterId?: string },
-  client: TransactionClient = db,
-): Promise<LanguageUnit[]> {
-  const items = await client.query.planItems.findMany({
+export async function loadLanguageUnits(goal: {
+  id: string;
+  frozenChapterId?: string;
+}): Promise<LanguageUnit[]> {
+  const items = await db.query.planItems.findMany({
     columns: { chapterId: true, completedAt: true, lessonId: true, status: true },
     orderBy: { position: "asc" },
     where: { plan: { goalId: goal.id } },
@@ -48,7 +48,7 @@ export async function loadLanguageUnits(
     ]),
   ];
 
-  const chapters = await client.query.chapters.findMany({
+  const chapters = await db.query.chapters.findMany({
     where: { id: { in: [...chapterIds] } },
     with: {
       lessons: {

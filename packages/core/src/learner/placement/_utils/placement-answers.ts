@@ -35,7 +35,7 @@ export type PlacementAnswerRow = {
   studySessionId: string | null;
 };
 
-export function isPlacementAnswer(attempt: PlacementAnswerRow): boolean {
+function isPlacementAnswer(attempt: PlacementAnswerRow): boolean {
   return (
     attempt.mockExamId === null &&
     !(isJsonObject(attempt.answer) && "practiceMistakeId" in attempt.answer) &&

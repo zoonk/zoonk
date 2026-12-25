@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { nextPronunciationReview, schedulePronunciationMiss } from "./pronunciation-rules";
+import { nextPronunciationReview } from "./pronunciation-rules";
 
 const EVENING = new Date("2026-09-28T00:30:00.000Z");
 const TIME_ZONE = "America/Sao_Paulo";
-
-describe(schedulePronunciationMiss, () => {
-  it("brings a missed word back at the start of the learner's next day", () => {
-    expect(schedulePronunciationMiss({ now: EVENING, timeZone: TIME_ZONE })).toStrictEqual({
-      dueAt: new Date("2026-09-28T03:00:00.000Z"),
-      stage: 0,
-    });
-  });
-});
 
 describe(nextPronunciationReview, () => {
   it("climbs to three days, then a week, then leaves the reviews", () => {

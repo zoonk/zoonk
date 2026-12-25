@@ -9,7 +9,6 @@ const provenance = () => ({
   runId: `test-${crypto.randomUUID()}`,
 });
 
-/** A Serbian lesson with a word, a sentence, a tile exercise and an explanation in Cyrillic. */
 export async function serbianLessonFixture() {
   const organization = await organizationFixture();
 

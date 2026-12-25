@@ -83,9 +83,8 @@ describe("atomic plan-skill reviews on lesson completion", () => {
           throw new Error("Interrupted after the first plan-skill review");
         }
 
-        const reviewed = await update(...args);
+        await update(...args);
         firstApplied.resolve(null);
-        return reviewed;
       });
 
     try {

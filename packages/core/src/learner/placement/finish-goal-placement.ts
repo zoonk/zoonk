@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, db, eq, foundRow, tables } from "@zoonk/db";
+import { type Goal, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logWarning } from "@zoonk/utils/logger";
@@ -13,7 +13,6 @@ import { type PlacementCompletion, completePlacement } from "./_utils/complete-p
 import { loadCoursePlacementTopics } from "./_utils/course-placement-offer";
 import { finishPlacementAttempt } from "./_utils/finish-placement-attempt";
 import { getCourseOffer, readPlacementAttempt } from "./_utils/placement-attempt-record";
-import { loadGoalExam } from "./_utils/placement-goal-exam";
 import { type PlacementCompletionInput } from "./placement-contract";
 import { getScratchAreaStarts } from "./placement-steps";
 
@@ -128,14 +127,9 @@ async function finishOwnPlacement({
     await declinePlacement(owned.goal);
     await owePlanStartLessons({ goalId, userId: owned.userId });
 
-    const exam = owned.goal.kind === "exam" ? await loadGoalExam(goalId, db) : null;
-
     return {
       completion: {
-        areas: getScratchAreaStarts(plan.skills).map((area) => ({
-          ...area,
-          colorKey: area.area ? (exam?.test?.colorFor(area.area) ?? null) : null,
-        })),
+        areas: getScratchAreaStarts(plan.skills).map((area) => ({ ...area, colorKey: null })),
         changeId: null,
         complete: plan.skills.length > 0,
         focusTest: null,

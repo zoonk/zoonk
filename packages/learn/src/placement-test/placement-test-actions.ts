@@ -12,7 +12,6 @@ import {
 export type PlacementFinishOutcome =
   | {
       changeId: string | null;
-      heldUntilTomorrow?: true;
       lessonsSkipped: number;
       /** The onboarding missions after it, naming those the placement finished. */
       onboardingMissions?: OnboardingMissionsView | null;

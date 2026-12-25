@@ -1,3 +1,5 @@
+import { isPlainObject } from "./json";
+
 /**
  * A spoken answer is stored only when the learner disputes its verdict and agrees to send it, in
  * `audio/<userId>/`, until 90 days after the dispute or until the account is deleted.
@@ -123,15 +125,6 @@ export function toOwnFileUrl({ baseUrl, url }: { baseUrl: string; url: string })
 
 /** Keys whose values are stored files a learner opens: pictures and the recordings they sent. */
 const FILE_URL_KEYS = new Set(["image", "imageUrl", "logo", "recordingUrl", "thumbnailUrl"]);
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const prototype: unknown = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
 
 function rewriteFileObject(
   value: Record<string, unknown>,

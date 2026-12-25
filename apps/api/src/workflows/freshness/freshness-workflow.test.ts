@@ -344,7 +344,7 @@ function readReleaseTwo() {
   });
 }
 
-const RECOUNTED = { focusTest: { summary: { inputsKey: expect.any(String), quick: 1, total: 1 } } };
+const RECOUNTED = { focusTest: { summary: { inputsKey: expect.any(String), total: 1 } } };
 
 describe(freshnessWorkflow, () => {
   beforeAll(async () => {

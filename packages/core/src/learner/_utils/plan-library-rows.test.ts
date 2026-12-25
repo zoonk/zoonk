@@ -11,8 +11,8 @@ import { getLessonSkillRows, toIdKey } from "../../library/_utils/shared-rows";
 import {
   readChapterTitles,
   readItemSkillRows,
-  readSkillEdges,
   readSkillLevels,
+  readSkillPrerequisiteMap,
   readSurvivorOf,
 } from "./plan-library-rows";
 
@@ -96,17 +96,17 @@ describe("the skill projection's Library rows on a GET", () => {
     const chapterIds = [planned.chapterId, chapter.chapterId];
 
     const read = async (from: "shared" | typeof db) => {
-      const [rows, survivorOf, titles, edges, levels] = await Promise.all([
+      const [rows, survivorOf, titles, prerequisites, levels] = await Promise.all([
         readItemSkillRows(lessonInput, from),
         readSurvivorOf(skillIds, from),
         readChapterTitles(chapterIds, from),
-        readSkillEdges(skillIds, from),
+        readSkillPrerequisiteMap(skillIds, from),
         readSkillLevels(skillIds, from),
       ]);
 
       return {
-        edges,
         levels: byId(levels),
+        prerequisites,
         rows,
         survivors: skillIds.map((id) => survivorOf(id)),
         titles: byId(titles),
