@@ -48,7 +48,7 @@ internal class LevelTestPlanViewModel(
 
     /** The accepted start: it opens the test, or answers with the one already open. */
     fun start() =
-        save(Pressed.Main) {
+        save {
             sitting.started()
             when (val started = store.startLevelTest(goalId)) {
                 is WriteOutcome.Done -> started.value.attemptId?.let(::openAttempt) != null
@@ -73,12 +73,9 @@ internal class LevelTestPlanViewModel(
     }
 
     /** [action] gets the visit it was asked on, and says whether it saved. */
-    private fun save(
-        button: Pressed,
-        action: suspend (asked: Int) -> Boolean,
-    ) {
+    private fun save(action: suspend (asked: Int) -> Boolean) {
         if (busy) return
-        pressed = button
+        pressed = Pressed.Main
         failure.clear()
         val asked = visit.number
         viewModelScope.launch {

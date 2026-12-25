@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -26,11 +25,6 @@ import com.zoonk.android.feature.placementtest.TestOffer
 import com.zoonk.android.feature.placementtest.firstLessonCard
 import com.zoonk.android.feature.placementtest.testCard
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.FocusTest
 
 /**

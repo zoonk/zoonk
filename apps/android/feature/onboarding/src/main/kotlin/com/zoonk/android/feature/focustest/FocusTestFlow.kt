@@ -235,7 +235,6 @@ internal fun ColumnScope.FocusTestFlow(
                             it.onChangeFocus,
                         )
                     },
-                canContinue = shown.test.offer != null,
                 pressed = vm.pressed,
                 failed = vm.failed,
                 onDone = vm::done,
