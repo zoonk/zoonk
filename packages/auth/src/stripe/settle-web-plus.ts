@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
 import { ACTIVE_SUBSCRIPTION_STATUSES, getActiveSubscriptionQuery } from "../active-subscription";
 import { stripeClient } from "./client";
@@ -11,7 +12,6 @@ import {
   saveSubscription,
   stopSubscription,
 } from "./stop-web-plus";
-import { readSubscriptionMetadata } from "./subscription-metadata";
 import type Stripe from "stripe";
 
 type StoreProvider = "apple" | "google";
@@ -109,10 +109,10 @@ async function endWebPlus({
   }
 
   const notice: EndedWebPlus = {
-    ...readSubscriptionMetadata(subscription.metadata),
     email: learner.email,
     interval: subscription.items.data[0]?.price.recurring?.interval === "year" ? "year" : "month",
     keptStore,
+    locale: subscription.metadata.locale ?? DEFAULT_LOCALE,
     refund: invoice && paid > 0 ? { amount: paid, currency: invoice.currency } : null,
   };
 

@@ -1,3 +1,4 @@
+import { formatPrice } from "@zoonk/utils/currency";
 import { safeAsync } from "@zoonk/utils/error";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { APPLE_SUBSCRIPTIONS_URL, GOOGLE_PLAY_SUBSCRIPTIONS_URL } from "@zoonk/utils/url";
@@ -6,7 +7,6 @@ import {
   type BillingInterval,
   type Money,
   details,
-  formatters,
   html,
   legalLinks,
   link,
@@ -26,7 +26,6 @@ export type EndedWebPlus = {
   keptStore: StoreProvider;
   locale: string;
   refund: Money | null;
-  timeZone: string | null;
 };
 
 /** Stores don't tell the learner's language: it's the app's request's, or English for a store's own notification. */
@@ -42,13 +41,12 @@ export async function sendWebPlusEndedEmail({
   keptStore,
   locale,
   refund,
-  timeZone,
 }: EndedWebPlus): Promise<void> {
   const t = await getTranslation(locale);
-  const format = formatters({ locale, timeZone });
+  const refundAmount = refund && formatPrice(refund.amount, refund.currency, locale);
 
-  const refundSentence = refund
-    ? `${html(t.plusRefundFull, { amount: format.money(refund) })} ${html(t.plusRefundTiming)}`
+  const refundSentence = refundAmount
+    ? `${html(t.plusRefundFull, { amount: refundAmount })} ${html(t.plusRefundTiming)}`
     : html(t.plusNoMoreCharges);
 
   const body = renderEmail([
@@ -56,7 +54,7 @@ export async function sendWebPlusEndedEmail({
     details([
       [t.plusAccountLabel, email],
       [t.plusPlanLabel, planName(t, interval)],
-      ...(refund ? [[t.plusRefundLabel, format.money(refund)] as [string, string]] : []),
+      ...(refundAmount ? [[t.plusRefundLabel, refundAmount] as [string, string]] : []),
     ]),
     paragraph(refundSentence),
     paragraph(html(t.plusEmailQuestions)),
