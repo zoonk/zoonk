@@ -167,11 +167,22 @@ describe(getLessonPictures, () => {
       imagePending: true,
     });
 
-    const asset = await mediaAssetFixture();
+    const stepId = foundRow(steps[0]).id;
 
-    await db
-      .insert(tables.stepOptionPictures)
-      .values({ mediaAssetId: asset.id, optionId: "gothic", stepId: steps[0]?.id ?? "" });
+    const drawn = await Promise.all(
+      pictureCheckContent.options.map(async ({ id, picture: { alt } }) => {
+        const { height, id: assetId, url, width } = await mediaAssetFixture();
+        return { image: { alt, height, id: assetId, url, width }, optionId: id, stepId };
+      }),
+    );
+
+    const [first, ...rest] = drawn.map(({ image, optionId }) => ({
+      mediaAssetId: image.id,
+      optionId,
+      stepId,
+    }));
+
+    await db.insert(tables.stepOptionPictures).values(foundRow(first));
 
     await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([]);
 
@@ -180,6 +191,10 @@ describe(getLessonPictures, () => {
     expect(replayed?.status === "ready" && replayed.lesson.steps[0]).not.toHaveProperty(
       "optionPictures",
     );
+
+    await db.insert(tables.stepOptionPictures).values(rest);
+
+    await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual(drawn);
   });
 
   it("leaves out a question about a numbered picture that never came, and a diagram's key", async () => {
