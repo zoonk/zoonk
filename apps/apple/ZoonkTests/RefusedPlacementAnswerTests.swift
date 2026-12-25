@@ -14,10 +14,7 @@ final class RefusedPlacementAnswerTests: XCTestCase {
 
   func testAnAnswerRefusedAfterAnotherDeviceStoppedTheTestShowsItsResult() async throws {
     let server = StoppedElsewhereServer(goalID: goalID)
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live())
+    let dependencies = AppDependencies.hosted(transport: server)
 
     try await readsWhatVoiceOverReads()
     let window = try show(

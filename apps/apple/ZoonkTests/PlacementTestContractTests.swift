@@ -165,10 +165,7 @@ final class PlacementTestContractTests: XCTestCase {
   @MainActor
   func testCantListenNowSendsItsDeferralWithTheAnswer() async throws {
     let server = LevelTestAnswerServer()
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live())
+    let dependencies = AppDependencies.hosted(transport: server)
 
     let test = try await dependencies.onboardingStore.answerLevelTest(
       goalID: "00000000-0000-4000-8000-0000000000a1", questionID: "listening-1",
@@ -187,10 +184,7 @@ final class PlacementTestContractTests: XCTestCase {
   @MainActor
   func testAStopSendsTheAnswersTheLearnerSawSoAnOlderPositionIsRefused() async throws {
     let server = FinishRefusingServer()
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live())
+    let dependencies = AppDependencies.hosted(transport: server)
     let attempt = PlacementAttempt(
       answered: 3, chapter: nil, estimatedMinutes: 4, id: "c367d72f-4d87-408a-ba10-6bbcddca31ba",
       questions: 8)

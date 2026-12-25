@@ -37,26 +37,9 @@ final class SwitchingAccountAPI: AccountAPIClient, @unchecked Sendable {
     "token-\(userID)"
   }
 
-  func deleteAccount(
-    token: String, appleCredentials: AppleSignInCredentials?,
-    emailCredentials: EmailReauthenticationCredentials?
-  ) async throws -> AccountDeletionResponse { throw APIError.unavailable }
-  func sendEmailCode(email: String) async throws {}
-  func signInWithApple(_ credentials: AppleSignInCredentials, guestToken: String?) async throws
-    -> String
-  {
-    throw APIError.unavailable
-  }
-  func signInAsGuest() async throws -> String { throw APIError.unavailable }
-  func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
-    throw APIError.unavailable
-  }
   func signOut(token: String) async throws {}
   func synchronizeAppleSubscription(token: String, signedTransaction: String) async throws
     -> AppleSubscriptionSynchronization
-  { throw APIError.unavailable }
-  func updateProfile(token: String, name: String?, username: String?) async throws
-    -> CurrentAccount
   { throw APIError.unavailable }
 }
 

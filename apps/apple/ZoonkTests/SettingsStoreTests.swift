@@ -239,7 +239,6 @@ final class SettingsStoreTests: XCTestCase {
     await waitUntil { store.memory.value?.facts == [.evenings] }
     await waitUntil { changes.removal?.fact == .sciFi }
 
-    XCTAssertEqual(changes.removal?.fact, .sciFi)
     XCTAssertNil(changes.removal?.status, "the later deletion can still be undone")
   }
 
@@ -301,7 +300,6 @@ final class SettingsStoreTests: XCTestCase {
     changes.undo(try XCTUnwrap(changes.removal), settings: store)
     await waitUntil { changes.removal == nil }
 
-    XCTAssertNil(changes.removal)
     let restoredFactIds = await api.restoredFactIds
     XCTAssertEqual(restoredFactIds, [MemoryFact.evenings.id])
   }
@@ -316,7 +314,6 @@ final class SettingsStoreTests: XCTestCase {
 
     XCTAssertEqual(store.memory.value?.facts, [.sciFi, .evenings])
     XCTAssertNil(changes.removal)
-    XCTAssertTrue(changes.saveFailed)
   }
 
   func testUndoThatChangedSinceSaysItCouldNotAndIsNotSentAgain() async throws {
@@ -349,7 +346,6 @@ final class SettingsStoreTests: XCTestCase {
     changes.undo(try XCTUnwrap(changes.removal), settings: store)
     await waitUntil { changes.removal?.status == .failed }
 
-    XCTAssertEqual(changes.removal?.status, .failed)
     XCTAssertFalse(changes.saveFailed)
     XCTAssertEqual(store.memory.value?.facts, [.sciFi])
 
@@ -360,8 +356,6 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertEqual(restoreCount, 2)
   }
 
-  /// A later change doesn't hide an earlier one that failed: the deletion fails while the switch,
-  /// made after it, saves, and the page still says so (review of `697b994fb2`).
   func testAFailedDeletionStillSaysSoWhenALaterChangeSaves() async throws {
     let api = SettingsAPIStub()
     let store = makeStore(api: api)
@@ -374,8 +368,6 @@ final class SettingsStoreTests: XCTestCase {
     changes.save(.memorySwitch) { await store.setMemoryEnabled(false) }
     await api.releaseDeletes(throwing: APIError.network)
     try await waitForTestCondition("The save failure did not arrive") { changes.saveFailed }
-
-    XCTAssertTrue(changes.saveFailed)
   }
 
   func testLeavingMemoryEndsItsNoticeAndWhatsStillOut() async {
@@ -398,7 +390,7 @@ final class SettingsStoreTests: XCTestCase {
   }
 
   func testExpiredSessionSignsOutWithoutSayingTheSaveFailed() async {
-    let session = SessionStore.preview(account: .settingsTestFixture)
+    let session = SessionStore.preview(account: .planTestAccount)
     let store = SettingsStore(
       api: SettingsAPIStub(updateError: APIError.unauthorized), cache: AppCache(session: session))
     await store.preferences.load()
@@ -458,7 +450,7 @@ final class SettingsStoreTests: XCTestCase {
 
   private func makeStore(api: SettingsAPIStub) -> SettingsStore {
     SettingsStore(
-      api: api, cache: AppCache(session: SessionStore.preview(account: .settingsTestFixture)))
+      api: api, cache: AppCache(session: SessionStore.preview(account: .planTestAccount)))
   }
 }
 
@@ -705,22 +697,4 @@ extension MemoryFact {
   fileprivate static let evenings = MemoryFact(
     id: "fact-evenings", statement: "Studies at night", category: .routine, source: .told,
     createdAt: Date(timeIntervalSince1970: 1_000))
-}
-
-extension CurrentAccount {
-  fileprivate static let settingsTestFixture = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "settings-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
-}
-
-extension WebPlus {
-  fileprivate static let renewing = WebPlus(
-    state: .renewing, periodEnd: Date(timeIntervalSince1970: 2_000_000_000))
 }

@@ -186,11 +186,11 @@ extension XCTestCase {
     var control: UIControl?
     try await waitForTestCondition("The sheet close control did not appear", file: file, line: line)
     {
-      let buttons = self.views(in: window).filter { $0.accessibilityLabel == "Close" }
+      let buttons = self.requestViews(UIView.self, in: window)
+        .filter { $0.accessibilityLabel == "Close" }
       control =
         buttons.compactMap { $0 as? UIControl }.first
-        ?? buttons.lazy.compactMap { self.views(in: $0).compactMap { $0 as? UIControl }.first }
-        .first
+        ?? buttons.lazy.compactMap { self.requestViews(UIControl.self, in: $0).first }.first
       return control?.isEnabled == true
     }
     let close = try XCTUnwrap(control, file: file, line: line)
@@ -199,22 +199,15 @@ extension XCTestCase {
       window.rootViewController?.presentedViewController == nil
     }
   }
-
-  @MainActor
-  private func views(in view: UIView) -> [UIView] {
-    [view] + view.subviews.flatMap { views(in: $0) }
-  }
-
 }
 
 @MainActor
-@discardableResult
 func waitForTestCondition(
   _ message: @autoclosure () -> String = "Expected condition did not arrive",
   timeout: Duration = .seconds(10),
   file: StaticString = #filePath, line: UInt = #line,
   _ condition: @MainActor () async throws -> Bool
-) async throws -> Bool {
+) async throws {
   let deadline = ContinuousClock.now + timeout
   while try await !condition() {
     guard ContinuousClock.now < deadline else {
@@ -223,7 +216,6 @@ func waitForTestCondition(
     }
     try await Task.sleep(for: .milliseconds(20))
   }
-  return true
 }
 
 private struct WaitTimeout: Error {}
@@ -313,14 +305,6 @@ func withTestVoidContinuation(
   _ register: (TestContinuation<Void>) -> Void
 ) async {
   _ = try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
-}
-
-func withTestOptionalContinuation<Value: Sendable>(
-  isolation: isolated (any Actor)? = #isolation,
-  file: StaticString = #filePath, line: UInt = #line,
-  _ register: (TestContinuation<Value?>) -> Void
-) async -> Value? {
-  try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
 }
 
 @MainActor

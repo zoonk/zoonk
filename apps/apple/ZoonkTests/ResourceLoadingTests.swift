@@ -8,7 +8,7 @@ final class ResourceLoadingTests: XCTestCase {
   /// A page a task covers reads ahead, so a read that fails there is reported once the task closes
   /// and the page shows it, never while the learner can't see it.
   func testAFailedReadBehindATaskIsReportedOnceThePageShowsIt() async throws {
-    let session = SessionStore.preview(account: .resourceLoadingTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     var reads = 0
     let resource: Resource<Int> = AppCache(session: session).resource(audience: .signedIn) { _ in
       reads += 1
@@ -80,17 +80,4 @@ private struct CoveredPage: View {
       .loads(resource, refreshable: false)
       .environment(\.isCoveredByTask, cover.isCovered)
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let resourceLoadingTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "resource-loading-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
 }

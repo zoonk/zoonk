@@ -33,10 +33,7 @@ final class DeferredTestStartTests: XCTestCase {
   private func expectTryAgainStarts(
     _ name: String, server: DeferredStartServer, flow: (AppDependencies) -> some View
   ) async throws {
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live())
+    let dependencies = AppDependencies.hosted(transport: server)
 
     try await readsWhatVoiceOverReads()
     let window = try show(

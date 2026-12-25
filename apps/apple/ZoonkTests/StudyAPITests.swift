@@ -6,10 +6,9 @@ import XCTest
 
 final class StudyAPITests: XCTestCase {
   func testCompletionStoriesDecodeFromSharedFixtures() throws {
-    let url = testSourceURL().deletingLastPathComponent()
-      .appendingPathComponent("../../../packages/core/fixtures/completion-stories.json")
     let objects = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+      JSONSerialization.jsonObject(with: StudyFixtures.data("completion-stories"))
+        as? [String: Any])
 
     let practiceData = try JSONSerialization.data(
       withJSONObject: XCTUnwrap(objects["mistake-practice"]))
@@ -371,7 +370,7 @@ final class StudyAPITests: XCTestCase {
   private static let baseURL = URL(string: "https://api.zoonk.test")!
 }
 
-private struct StudyRecordingTransport: ClientTransport {
+struct StudyRecordingTransport: ClientTransport {
   struct Sent {
     var body: Data
     var contentLength: Int?
@@ -409,7 +408,7 @@ private struct StudyRecordingTransport: ClientTransport {
   }
 }
 
-private final class StudyRecorded: @unchecked Sendable {
+final class StudyRecorded: @unchecked Sendable {
   private let lock = NSLock()
   private var items: [StudyRecordingTransport.Sent] = []
 
