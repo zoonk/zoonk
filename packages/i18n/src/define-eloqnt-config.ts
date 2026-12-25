@@ -2,35 +2,21 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "@eloqnt/cli";
 import { codexCli } from "ai-sdk-provider-codex-cli";
 
-type EloqntMessages = Parameters<typeof defineConfig>[0]["messages"];
-
-type EloqntProjectOptions = {
-  messages?: Partial<EloqntMessages>;
-  srcPath?: string | string[] | null;
-};
-
 /** Runs a trusted Codex CLI from outside the repo, not the optional binary the provider can install under node_modules. */
 function getCodexPath() {
   return process.env.CODEX_PATH ?? "codex";
 }
 
-function getSrcPath(srcPath: EloqntProjectOptions["srcPath"]) {
-  if (srcPath === null) {
-    return;
-  }
-
-  return srcPath ?? "./src";
-}
-
 /** @public */
-export default function defineEloqntConfig(options: EloqntProjectOptions = {}) {
+export default function defineEloqntConfig({
+  srcPath = "./src",
+}: { srcPath?: "./src" | null } = {}) {
   return defineConfig({
     messages: {
       format: "po",
       locales: "infer",
       path: process.env.ELOQNT_MESSAGES_PATH ?? "./messages",
       sourceLocale: "en",
-      ...options.messages,
     },
     // Luna rather than Sol at xhigh, which ranked best in a blind read: translation runs thousands of
     // times a week on the Codex subscription, and its cost matters more than a slightly better string.
@@ -51,7 +37,7 @@ export default function defineEloqntConfig(options: EloqntProjectOptions = {}) {
       },
       reasoningEffort: "high",
     }),
-    srcPath: getSrcPath(options.srcPath),
+    srcPath: srcPath ?? undefined,
     styleguides: fileURLToPath(new URL("../.eloqnt", import.meta.url)),
   });
 }

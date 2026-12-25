@@ -72,7 +72,6 @@ function plainShape(english: string): Shape {
     selectors: [],
     sourceExact: new Set(),
     tags: [],
-    words: english.trim().split(/\s+/u).length,
   };
 }
 
