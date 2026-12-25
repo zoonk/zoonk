@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -52,10 +51,10 @@ class ListeningPlayerTest {
     @Test
     fun practiceGoesOnFromWhereItPaused() {
         show(mock = false)
-        play(R.string.listening_play)
+        tap(R.string.listening_play)
         output.positionMs = 1_200
         tap(R.string.listening_pause)
-        play(R.string.listening_play)
+        tap(R.string.listening_play)
 
         assertEquals(listOf(0L, 1_200L), output.starts)
     }
@@ -63,10 +62,10 @@ class ListeningPlayerTest {
     @Test
     fun aMockNeverPausesAndRefusesOnePlayTooMany() {
         show(mock = true)
-        play(R.string.listening_play)
+        tap(R.string.listening_play)
         node(R.string.listening_playing).assertIsNotEnabled()
         output.end()
-        waitFor { node(R.string.listening_play_again).assertIsEnabled() }
+        compose.waitForIdle()
         tap(R.string.listening_play_again)
 
         compose.onNodeWithText(appString(R.string.listening_mock_refused)).assertIsDisplayed()
@@ -99,16 +98,7 @@ class ListeningPlayerTest {
         compose.waitForIdle()
     }
 
-    /** The recording comes from a background thread. */
-    private fun play(label: Int) {
-        val before = output.starts.size
-        tap(label)
-        compose.waitUntil(WAIT_MS) { output.starts.size > before }
-        compose.waitForIdle()
-    }
-
-    private fun waitFor(assertion: () -> Unit) = compose.waitUntil(WAIT_MS) { runCatching(assertion).isSuccess }
-
+    /** Everything runs where it is asked, so a tap has played or stopped the sound by the time it returns. */
     private fun speech(): SpeechPlayer {
         val http =
             OkHttpClient
@@ -126,10 +116,10 @@ class ListeningPlayerTest {
         val sessions = FakeSession(AuthenticatedSession("ana", "token", "local"))
         return SpeechPlayer(
             clips = SpeechClips { _, _, _, _ -> error("A recording has no text to voice") },
-            files = VoiceFiles(folder.root, http, { false }, sessions),
+            files = VoiceFiles(folder.root, http, { false }, sessions, Dispatchers.Unconfined),
             output = output,
             sessions = sessions,
-            scope = CoroutineScope(Dispatchers.Main),
+            scope = CoroutineScope(Dispatchers.Unconfined),
         )
     }
 
@@ -158,9 +148,5 @@ class ListeningPlayerTest {
         override fun stop() {
             playing?.complete(PlaybackEnd.Stopped)
         }
-    }
-
-    private companion object {
-        const val WAIT_MS = 10_000L
     }
 }
