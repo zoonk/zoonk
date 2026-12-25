@@ -123,16 +123,20 @@ private fun MapExplorerActivity(props: ActivityProps) {
     val map = drawing?.value
 
     LaunchedEffect(maps, id) { if (drawing == LoadState.Idle) maps?.prepare(listOf(id)) }
-    fields.target?.let {
-        val scope = rememberCoroutineScope()
-        when {
-            map != null -> RegionPractice(props, id, it, map)
-            drawing == LoadState.Idle || drawing == LoadState.Loading -> CircularProgressIndicator()
-            else -> LoadFailedMessage(onRetry = { scope.launch { maps?.prepare(listOf(id)) } }, inBar = false)
+    val scope = rememberCoroutineScope()
+    if (map == null) {
+        if (drawing == LoadState.Idle || drawing == LoadState.Loading) {
+            CircularProgressIndicator()
+        } else {
+            LoadFailedMessage(onRetry = { scope.launch { maps?.prepare(listOf(id)) } }, inBar = false)
         }
         return
     }
-    if (map == null || baseMap == null) {
+    fields.target?.let {
+        RegionPractice(props, id, it, map)
+        return
+    }
+    if (baseMap == null) {
         ActivityCanvas {
             Text(
                 stringResource(R.string.activities_reasoning_map_unavailable),
@@ -284,7 +288,8 @@ private fun MapView(
                     isTraversalGroup = true
                 },
         ) {
-            MapDrawing(map, layout, Modifier.matchParentSize())
+            val labels = mapLabelLayout(map, layout, references, question)
+            MapDrawing(map, layout, strayRegions(map.drawing, labels.spots), Modifier.matchParentSize())
             Layout(
                 content = {
                     layout.pins.forEach { pin ->
@@ -303,7 +308,7 @@ private fun MapView(
                     }
                 }
             }
-            MapLabels(map, layout, references, question, Modifier.matchParentSize())
+            MapLabels(labels, Modifier.matchParentSize())
         }
     }
 }
@@ -312,6 +317,7 @@ private fun MapView(
 private fun MapDrawing(
     map: BaseMap,
     layout: MapLayout,
+    stray: Set<String>,
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -325,7 +331,7 @@ private fun MapDrawing(
         drawBaseMap(
             map,
             fit,
-            fill = { tones.getValue(it.tone) },
+            fill = { region -> tones.getValue(region.tone).takeUnless { region.id in stray } },
             borderColor = guide,
             insetColor = guide,
             sea = sea,
@@ -494,6 +500,7 @@ private fun baseMapName(id: String): Int? =
         "africa" -> R.string.activities_reasoning_map_africa
         "americas" -> R.string.activities_reasoning_map_americas
         "asia" -> R.string.activities_reasoning_map_asia
+        "brazil-regions" -> R.string.activities_reasoning_map_brazil_regions
         "brazil-states" -> R.string.activities_reasoning_map_brazil_states
         "europe" -> R.string.activities_reasoning_map_europe
         "europe-1914" -> R.string.activities_reasoning_map_europe_1914

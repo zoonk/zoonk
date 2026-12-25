@@ -178,12 +178,25 @@ async function deletedExplanationProblem(
 /** Each decides whether its row exists at all, so nothing else changes that row in the same fix. */
 const STANDALONE_OPS: ReadonlySet<string> = new Set(["archive", "create", "restore"]);
 
+/** A wording is checked against the exam as stored, so the exam can't change under it. */
+function examWordsProblem(changes: readonly StoredChange[]): string | null {
+  const words = changes.filter((change) => change.model === "ExamBlueprintWords");
+
+  return words.length > 0 && words.length < changes.length
+    ? "This changes both an exam and its wording. Propose the exam first, and the wording once it's approved."
+    : null;
+}
+
 async function unitProblem(
   db: TransactionClient,
   { changes, scope, unit }: { changes: readonly StoredChange[]; scope: FixScope; unit: FixUnit },
 ): Promise<string | null> {
   if (unit.kind === "item") {
     return deletedExplanationProblem(db, changes);
+  }
+
+  if (unit.kind === "examBlueprint") {
+    return examWordsProblem(changes);
   }
 
   if (unit.kind !== "lesson" || changes.some((change) => STANDALONE_OPS.has(change.op))) {

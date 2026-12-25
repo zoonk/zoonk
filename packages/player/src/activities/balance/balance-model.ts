@@ -141,9 +141,22 @@ export function reachedSteps({
   );
 }
 
-export function panText(pan: Pan, symbol: string, format: (value: number) => string): string {
-  const unknown = pan.x === 0 ? "" : `${pan.x === 1 ? "" : format(pan.x)}${symbol}`;
-  const units = pan.units === 0 && unknown ? "" : format(pan.units);
+/** A textbook writes one of the unknown as its symbol alone: x, −x. */
+const ONE_SIGNS: ReadonlyMap<number, string> = new Map([
+  [1, ""],
+  [-1, "−"],
+]);
 
-  return [unknown, units].filter(Boolean).join(" + ");
+export function panText(pan: Pan, symbol: string, format: (value: number) => string): string {
+  if (pan.x === 0) {
+    return format(pan.units);
+  }
+
+  const unknown = `${ONE_SIGNS.get(pan.x) ?? format(pan.x)}${symbol}`;
+
+  if (pan.units === 0) {
+    return unknown;
+  }
+
+  return `${unknown} ${pan.units < 0 ? "−" : "+"} ${format(Math.abs(pan.units))}`;
 }

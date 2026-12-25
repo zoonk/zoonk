@@ -2,6 +2,7 @@ import { z } from "zod";
 import { examAreaColorKeySchema } from "../../exams/exam-area-colors";
 import { planChangeSchema } from "../../plans/plan-change-contract";
 import { answerTimeZoneSchema } from "../contract";
+import { UNKNOWN_STREAK } from "./focus-test-rules";
 import { placementLengthSchema } from "./placement-contract";
 
 const countSchema = z.int().min(0);
@@ -56,7 +57,7 @@ const focusTestSittingSchema = z
       .enum(["manyUnknown"])
       .nullable()
       .meta({
-        description: '`manyUnknown`: the last five answers in a row were "I don\'t know yet"',
+        description: `\`manyUnknown\`: the last ${UNKNOWN_STREAK} answers in a row were "I don't know yet"`,
       }),
     id: z
       .string()

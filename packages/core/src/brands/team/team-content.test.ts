@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -96,6 +97,33 @@ describe(moveTeamContent, () => {
       primaryCourseId: answer.courseId,
       status: "paused",
     });
+  });
+});
+
+describe("a team's plans when its page comes back", () => {
+  it("are archived, completed or paused as their learners left them", async () => {
+    const { answer, organizationId, owner } = await teamCourse();
+    const hidden = await brandFixture();
+    await db.insert(tables.brandHandovers).values({ hiddenId: hidden.id, organizationId });
+    const plan = { organizationId, primaryCourseId: answer.courseId, userId: owner.id };
+
+    const goals = await Promise.all(
+      (["active", "archived", "completed"] as const).map((status) =>
+        goalFixture({ ...plan, status }),
+      ),
+    );
+
+    await move({ from: organizationId, hides: true, to: hidden.id });
+    await move({ from: hidden.id, hides: false, to: organizationId });
+
+    const back = await db.query.goals.findMany({ where: { organizationId } });
+    const statusOf = new Map(back.map(({ id, status }) => [id, status]));
+
+    expect(goals.map(({ id }) => statusOf.get(id))).toStrictEqual([
+      "paused",
+      "archived",
+      "completed",
+    ]);
   });
 });
 

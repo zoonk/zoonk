@@ -50,12 +50,7 @@ describe("Buddy reads selected items that the next POST has not saved yet", () =
 
     expect(read.writes).toBe(0);
 
-    const challenges =
-      read.result.status === "found" && read.result.what === "challenges"
-        ? read.result.challenges
-        : [];
-
-    expect(challenges.every((challenge) => challenge.link === null)).toBe(true);
+    expect(read.result).toMatchObject({ challenges: [{ link: null }], status: "found" });
   });
 
   it("describes today's block without an unsaved challenge link", async () => {
@@ -67,7 +62,7 @@ describe("Buddy reads selected items that the next POST has not saved yet", () =
 
     expect(read.writes).toBe(0);
 
-    expect(read.result.challenges.every((challenge) => challenge.link === null)).toBe(true);
+    expect(read.result.challenges).toStrictEqual([{ link: null }]);
 
     expect(read.result.today?.items).toContainEqual(
       expect.objectContaining({ kind: "lesson", title: expect.any(String) }),

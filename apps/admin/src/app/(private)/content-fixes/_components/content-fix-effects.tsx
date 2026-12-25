@@ -40,8 +40,8 @@ function describeLevelTestChange({
   speaking,
 }: Extract<ContentFixEffect, { kind: "levelTestChanged" }>): string {
   return [
-    questions.length > 0 && `Learners read new words in ${questions.join(", ")}.`,
     answerKeys.length > 0 && `The right option changes in ${answerKeys.join(", ")}.`,
+    questions.length > 0 && `Learners read new words in ${questions.join(", ")}.`,
     speaking.length > 0 && `The sentence to say changes at ${speaking.join(", ")}.`,
     "Learners already taking the test aren't marked wrong for it.",
   ]
@@ -238,7 +238,8 @@ function isWarning(effect: ContentFixDetail["effects"][number]): boolean {
   return (
     effect.kind === "answerKeyChanged" ||
     effect.kind === "itemReplaced" ||
-    effect.kind === "distractorsLikeTranslations"
+    effect.kind === "distractorsLikeTranslations" ||
+    (effect.kind === "levelTestChanged" && effect.answerKeys.length > 0)
   );
 }
 

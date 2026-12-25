@@ -265,21 +265,20 @@ internal fun Runner(
         if (run.phase == RunPhase.FinishReady) {
             if (part.showsScreen) FinishReady()
         } else if (question != null) {
-            key(run.index) {
-                RunQuestion(
-                    questions = questions,
-                    run = run,
-                    question = question,
-                    controls = viewModel,
-                    words = detail.trueFalseWords,
-                    navigator = navigator,
-                    part = part,
-                    inlineSet = inlineSet,
-                    draft = draft,
-                    onDraft = { answer -> saved = Draft(run.index, question.itemId, answer) },
-                    netScore = netTally(questions, run) { isNetScored(it, detail) },
-                )
-            }
+            RunQuestion(
+                questions = questions,
+                run = run,
+                question = question,
+                controls = viewModel,
+                words = detail.trueFalseWords,
+                app = app,
+                navigator = navigator,
+                part = part,
+                inlineSet = inlineSet,
+                draft = draft,
+                onDraft = { answer -> saved = Draft(run.index, question.itemId, answer) },
+                netScore = netTally(questions, run) { isNetScored(it, detail) },
+            )
         }
     }
 }

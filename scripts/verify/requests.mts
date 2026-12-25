@@ -109,12 +109,12 @@ export function summarizePrefetches(requests: RequestRecord[], timeOrigin: numbe
   };
 }
 
-/** How long the React Server Components payload a Next.js page inlines in its HTML is, decoded. */
-export function inlineRscCharacters(html: string): number {
+/** The React Server Components payload a Next.js page inlines in its HTML, in as many scripts as it streamed. */
+export function inlineRscPayload(html: string): string {
   return [...html.matchAll(/self\.__next_f\.push\(\[1,(?<chunk>"(?:[^"\\]|\\.)*")\]\)/gu)]
     .map((match) => {
       const chunk: unknown = JSON.parse(match.groups?.chunk ?? '""');
       return typeof chunk === "string" ? chunk : "";
     })
-    .join("").length;
+    .join("");
 }

@@ -11,6 +11,7 @@ import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
 import { markAndDraw } from "../lessons/mark-and-draw";
 import {
@@ -38,6 +39,24 @@ type LessonCheckStatus = PublishedLessonOutcome["status"] | "setAside";
 export type LessonCheckResult = { cited: number; status: LessonCheckStatus };
 
 type CheckContext = Omit<LessonCheckInput, "plan"> & { workflowRunId: string };
+
+type SettledLesson = { cited: number; status: LessonCheckStatus };
+
+/** Citations are extra: a version goes without them once their step gives up. */
+async function citeLesson({
+  context,
+  plan,
+}: {
+  context: CheckContext;
+  plan: Pick<LessonCheckPlan, "lesson" | "version">;
+}): Promise<number> {
+  try {
+    return await citePublishedLessonStep({ ...context, plan });
+  } catch (error) {
+    await reportFromWorkflow("Citing a lesson's sources failed", { error });
+    return 0;
+  }
+}
 
 type Redraft = { drafts: HeldBackDraft[]; outcome: PublishedLessonOutcome };
 
@@ -106,6 +125,25 @@ function redraftUntilPublished({
   });
 }
 
+async function openFixedVersion({
+  context: { analytics, lessonId },
+  savedAt,
+  version,
+}: {
+  context: CheckContext;
+  savedAt: number;
+  version: number;
+}): Promise<void> {
+  await startOnce(lessonClipsWorkflow, [{ analytics, lessonId }], getLessonClipsToken(lessonId));
+  const imageScope = await readLessonImageScopeStep(lessonId);
+
+  if (imageScope) {
+    await markAndDraw({ analytics, imageScope, lessonId, savedAt });
+  }
+
+  await publishFixedVersionStep({ lessonId, version });
+}
+
 async function settlePublishedLesson({
   context,
   outcome,
@@ -114,7 +152,7 @@ async function settlePublishedLesson({
   context: CheckContext;
   outcome: PublishedLessonOutcome;
   version: number;
-}): Promise<LessonCheckStatus> {
+}): Promise<SettledLesson> {
   const redrafted =
     outcome.status === "heldBack"
       ? await redraftUntilPublished({ context, first: outcome.draft, version })
@@ -123,15 +161,14 @@ async function settlePublishedLesson({
   const settled = redrafted?.outcome ?? outcome;
 
   if (settled.status === "republished") {
-    const { analytics, lessonId } = context;
-    await startOnce(lessonClipsWorkflow, [{ analytics, lessonId }], getLessonClipsToken(lessonId));
-    const imageScope = await readLessonImageScopeStep(lessonId);
+    const { lesson, savedAt, status, version: staged } = settled;
 
-    if (imageScope) {
-      await markAndDraw({ analytics, imageScope, lessonId, savedAt: settled.savedAt });
-    }
+    const [cited] = await Promise.all([
+      lesson ? citeLesson({ context, plan: { lesson, version: staged } }) : 0,
+      openFixedVersion({ context, savedAt, version: staged }),
+    ]);
 
-    await publishFixedVersionStep({ lessonId, version: settled.version });
+    return { cited, status };
   }
 
   if (settled.status === "heldBack" && outcome.status === "heldBack" && redrafted) {
@@ -149,10 +186,10 @@ async function settlePublishedLesson({
       version,
     });
 
-    return "setAside";
+    return { cited: 0, status: "setAside" };
   }
 
-  return settled.status;
+  return { cited: 0, status: settled.status };
 }
 
 async function checkAndSettle({
@@ -161,7 +198,7 @@ async function checkAndSettle({
 }: {
   context: CheckContext;
   plan: LessonCheckPlan;
-}): Promise<LessonCheckStatus> {
+}): Promise<SettledLesson> {
   const outcome: PublishedLessonOutcome = plan.review
     ? await finishDraft(await checkPublishedLessonStep({ ...context, plan }))
     : { status: "passed" };
@@ -178,13 +215,10 @@ export async function lessonCheckWorkflow({
   const { workflowRunId } = getWorkflowMetadata();
   const context: CheckContext = { ...input, workflowRunId };
 
-  // Citations are extra: the version goes without them once their step gives up, and a fix
-  // doesn't wait for them before its marks and pictures start.
-  const [cited, status] = await Promise.all([
-    // oxlint-disable-next-line zoonk/no-silent-catch -- Citations are optional: the version goes without them.
-    plan.cite ? citePublishedLessonStep({ ...context, plan }).catch(() => 0) : 0,
+  const [cited, settled] = await Promise.all([
+    plan.cite ? citeLesson({ context, plan }) : 0,
     checkAndSettle({ context, plan }),
   ]);
 
-  return { cited, status };
+  return { cited: cited + settled.cited, status: settled.status };
 }

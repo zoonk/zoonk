@@ -290,9 +290,7 @@
     "Check your connection and try again." : {
       "comment" : "Explains a failed save"
     },
-    "Close" : {
-
-    },
+    "Close" : {},
     "Close lesson" : {
       "comment" : "Button that closes the lesson"
     },
@@ -712,6 +710,26 @@
     "Getting the Trickster ready" : {},
     "It won’t count against you." : {
       "comment" : "Under the title of a lesson screen the installed app can't show: skipping it with Continue isn't a mistake."
+    },
+    "composed with" : {
+      "comment" : "Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: \"f composed with g\"."
+    },
+    "from %@ to %@" : {
+      "comment" : "Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: \"∫ from 0 to 2\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "from %1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "over %@" : {
+      "comment" : "Screen reader words for what a sum or an integral covers when it has no upper limit, said after its symbol: \"∑ over i\"."
+    },
+    "up to %@" : {
+      "comment" : "Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: \"∑ up to n\"."
     }
   },
   "version" : "1.0"

@@ -144,33 +144,37 @@ async function finishExam({
   return { examBlueprintId, sourceIds: [], status: "ready" };
 }
 
+type ExamLookup = Awaited<ReturnType<typeof findExamBlueprintStep>>;
+
+/**
+ * Waits for the run already researching this exam. Its answer is about its own goal, which may have
+ * changed or gone after the exam was stored, so the exam is looked up again before `result` takes
+ * that answer. A null `result` leaves the learner's own research to go on from `lookup`.
+ */
 async function joinRunningResearch({
-  context,
-  identity,
+  context: { analytics, goal, uploads },
+  findExam,
+  lookup: before,
   run,
 }: {
   context: ResearchContext<ExamResearchPlan>;
-  identity: ExamIdentity;
+  findExam: () => Promise<ExamLookup>;
+  lookup: ExamLookup;
   run: Run<unknown>;
-}): Promise<ResearchResult | null> {
-  const parsed = researchResultSchema.safeParse(await joinRun(run));
+}): Promise<{ lookup: ExamLookup; result: ResearchResult | null }> {
+  const joined = researchResultSchema.safeParse(await joinRun(run)).data;
+  const refused = joined?.status === "needsUpload" ? joined : null;
+  const answered = joined?.status === "ready" ? joined.examBlueprintId : null;
+  const lookup = answered || uploads.length > 0 ? before : await findExam();
+  const stored = lookup.isCurrent || refused ? lookup.blueprintId : null;
+  const examBlueprintId = answered ?? (uploads.length > 0 ? null : stored);
 
-  if (!parsed.success) {
-    return null;
+  if (!examBlueprintId) {
+    return { lookup, result: refused };
   }
 
-  const result = parsed.data;
-
-  if (result.status !== "ready" || !result.examBlueprintId) {
-    return result;
-  }
-
-  return finishExam({
-    analytics: context.analytics,
-    examBlueprintId: result.examBlueprintId,
-    goal: context.goal,
-    isShared: !identity.ownerId,
-  });
+  const isShared = !lookup.identity.ownerId;
+  return { lookup, result: await finishExam({ analytics, examBlueprintId, goal, isShared }) };
 }
 
 /** An edition's year and number ("47º Exame", "1º semestre de 2026"), never the words around them. */
@@ -219,34 +223,47 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
   // Whatever a learner uploads, even a file published somewhere, describes the exam only to them.
   const isPrivate = plan.classTest || uploads.length > 0;
 
-  const lookup = await findExamBlueprintStep({
-    contentCountry: goal.contentCountry,
-    identity: {
-      board: plan.board,
-      country: plan.country,
-      language: plan.language,
-      name: plan.name,
-      ownerId: isPrivate ? goal.userId : null,
-      role: plan.role,
-    },
-    linkedBlueprintId: goal.examBlueprintId,
-    searchTerms: plan.searchTerms,
-  });
+  const findExam = () =>
+    findExamBlueprintStep({
+      contentCountry: goal.contentCountry,
+      identity: {
+        board: plan.board,
+        country: plan.country,
+        language: plan.language,
+        name: plan.name,
+        ownerId: isPrivate ? goal.userId : null,
+        role: plan.role,
+      },
+      linkedBlueprintId: goal.examBlueprintId,
+      searchTerms: plan.searchTerms,
+    });
 
-  const { blueprintId, identity } = lookup;
-  const isShared = !identity.ownerId;
+  const lookup = await findExam();
+  const { blueprintId, identity, identityKey, isCurrent } = lookup;
 
-  if (blueprintId && lookup.isCurrent && uploads.length === 0) {
+  if (blueprintId && isCurrent && uploads.length === 0) {
+    const isShared = !identity.ownerId;
     return finishExam({ analytics, examBlueprintId: blueprintId, goal, isShared });
   }
 
-  const { conflict } = await claimRunToken(`research:${identity.language}:${lookup.identityKey}`);
-  const joined = conflict ? await joinRunningResearch({ context, identity, run: conflict }) : null;
+  using claim = await claimRunToken(`research:${identity.language}:${identityKey}`);
 
-  if (joined) {
-    return joined;
+  if (!claim.conflict) {
+    return await readExam({ context, lookup });
   }
 
+  const joined = await joinRunningResearch({ context, findExam, lookup, run: claim.conflict });
+  return joined.result ?? (await readExam({ context, lookup: joined.lookup }));
+}
+
+async function readExam({
+  context,
+  lookup: { blueprintId, identity },
+}: {
+  context: ResearchContext<ExamResearchPlan>;
+  lookup: ExamLookup;
+}): Promise<ResearchResult> {
+  const { analytics, goal, uploads } = context;
   const { board, notDownloaded, sourceIds } = await findExamSources({ context, identity });
 
   // A reading of the learner's uploads is theirs, even when the exam is shared, so its calls never
@@ -287,7 +304,7 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
     };
   }
 
-  return finishExam({ analytics, examBlueprintId, goal, isShared, saved });
+  return finishExam({ analytics, examBlueprintId, goal, isShared: !identity.ownerId, saved });
 }
 
 async function research({

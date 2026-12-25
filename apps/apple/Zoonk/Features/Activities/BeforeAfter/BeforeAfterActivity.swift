@@ -1,10 +1,16 @@
 import SwiftUI
 
 extension ActivityRenderer {
-  static let beforeAfter = ActivityRenderer(template: "beforeAfter", badge: .always(.beforeAfter)) {
-    context, fields in
-    BeforeAfterCanvas(fields: fields, context: context)
-  }
+  static let beforeAfter = ActivityRenderer(
+    template: "beforeAfter", badge: .always(.beforeAfter),
+    question: { (_: BeforeAfterFields, check, work) in
+      // The number compares both states, so it's asked once both show.
+      guard case .numeric = check else { return .ready }
+      return work.value("isRevealed") == true ? .ready : .filling
+    },
+    canvas: { context, fields in
+      BeforeAfterCanvas(fields: fields, context: context)
+    })
 }
 
 struct BeforeAfterFields: Decodable, Hashable, Sendable {

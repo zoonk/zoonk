@@ -2,8 +2,8 @@ import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { db, desc } from "@zoonk/db";
 import { loadContentFixLocations } from "./_utils/content-fix-locations";
+import { STAFF_FIXES, WAITING_STAFF_FIXES } from "./_utils/staff-fixes";
 
-const MAX_PENDING = 100;
 const MAX_DECIDED = 50;
 
 const fixSelect = {
@@ -25,7 +25,7 @@ const fixSelect = {
   },
 } as const;
 
-/** Every staff fix waiting for a decision, then the latest decisions. A company reviews its own. */
+/** Every staff fix waiting for a decision, then the latest decisions. */
 export async function listContentFixes() {
   "use cache: private";
   await requireAdminRouteAccess();
@@ -33,15 +33,14 @@ export async function listContentFixes() {
   const [pending, decided] = await Promise.all([
     db.query.contentFixes.findMany({
       ...fixSelect,
-      limit: MAX_PENDING,
       orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-      where: { organizationId: { isNull: true }, status: "proposed" },
+      where: WAITING_STAFF_FIXES,
     }),
     db.query.contentFixes.findMany({
       ...fixSelect,
       limit: MAX_DECIDED,
       orderBy: (row) => [desc(row.decidedAt), desc(row.id)],
-      where: { organizationId: { isNull: true }, status: { ne: "proposed" } },
+      where: { ...STAFF_FIXES, status: { ne: "proposed" } },
     }),
   ]);
 

@@ -1,5 +1,5 @@
 import { eq, matching, sql, tables } from "@zoonk/db";
-import { type GuestLinkContext } from "./merge-keyed-rows";
+import { type GuestLinkContext } from "./move-rows";
 
 type ThreadPair = { accountThreadId: string; guestThreadId: string };
 

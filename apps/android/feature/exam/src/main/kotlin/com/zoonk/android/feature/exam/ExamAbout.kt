@@ -74,7 +74,7 @@ internal fun ExamAboutRows(
     sheets: ExamSheets,
     mocks: (@Composable () -> Unit)? = null,
 ) {
-    val format = exam.format.takeIf { it.isNotEmpty() && mocks == null }
+    val format = exam.format.takeIf { it.isNotEmpty() && !exam.isLastDays }
     val scoring = exam.scoring.rule != null || exam.cutoff != null || exam.passMarks != null || exam.scoring.noticeScale != null
     if (format == null && !scoring && mocks == null) return
 

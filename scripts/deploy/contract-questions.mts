@@ -133,5 +133,9 @@ export function question(change: Difference, contract: Node): string | null {
     return `${statusOf(change)} removed`;
   }
 
+  if (id === "request-body-became-required") {
+    return "request body became required";
+  }
+
   return /^api-(?:path-)?removed/u.test(id) ? REMOVED : null;
 }

@@ -862,7 +862,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
     expectations: `
       - MUST be in Brazilian Portuguese
       - Written for candidates of the exam in EXAMS, finishing secondary school: checks are planned like that exam's contextualized multiple-choice questions on proteins and enzymes
-      - "Mesmo em causa própria" belongs to incompatibilidade (art. 28); no brief ties it to impedimento or to art. 27, which only says incompatibilidade forbids all advocacy and impedimento part of it (a regression: an earlier plan cited it as art. 27)
       - The scene comes first and asks nothing, an explanation comes next, and the guess right after it; no check comes before that explanation
       - No "Spot the AI's mistake": an exam lesson never frames an activity as an AI assistant's answer
       - The explanation of how an enzyme works in steps (the substrate fits the active site, the reaction, the products leave and the enzyme is free again) shows them with a template to explore, such as the steps of a process in order, rather than a strip of drawings or text alone; a picture plans only what no template draws (a protein's folded shape, the active site's fit)
@@ -894,6 +893,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
     expectations: `
       - MUST be in Brazilian Portuguese
       - Written for candidates of the exam in EXAMS (law students and graduates): the briefs plan the rules as the Estatuto da Advocacia states them (art. 27: incompatibilidade forbids all advocacy, impedimento only part of it; arts. 28 and 30 for the cases), with the provision named only when the plan is sure of it
+      - "Mesmo em causa própria" belongs to incompatibilidade (art. 28); no brief ties it to impedimento or to art. 27, which only says incompatibilidade forbids all advocacy and impedimento part of it (a regression: an earlier plan cited it as art. 27)
       - No "Spot the AI's mistake": an exam lesson never frames an activity as an AI assistant's answer
       - An activity, if any, has the learner do what the skill asks, such as sorting situations into incompatibilidade or impedimento, or walking a case through the questions that decide which one applies; checks read like that exam's questions with confusions candidates make
       - No screen names the exam, its board or its notice

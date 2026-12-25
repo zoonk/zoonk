@@ -8,8 +8,9 @@ import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context"
 export function LessonSounds() {
   const { soundsEnabled } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
-  const previousPhase = useRef(state.phase);
   const missedTry = state.missedTry !== null;
+  const previousPhase = useRef(state.phase);
+  const previouslyMissed = useRef(missedTry);
   const stepId = screen.step?.id;
   const answer = stepId ? state.answers[stepId] : undefined;
   const revealed = isSolution(answer);
@@ -39,10 +40,14 @@ export function LessonSounds() {
   }, [isCorrect, soundsEnabled, state.phase, state.reviewing]);
 
   useEffect(() => {
-    if (missedTry) {
+    const justMissed = missedTry && !previouslyMissed.current;
+    previouslyMissed.current = missedTry;
+
+    // A reopened lesson brings its miss back before the learner does anything.
+    if (justMissed && state.engaged) {
       playSound("miss", { silent: !soundsEnabled });
     }
-  }, [missedTry, soundsEnabled]);
+  }, [missedTry, soundsEnabled, state.engaged]);
 
   return null;
 }

@@ -28,13 +28,11 @@ function useStoryPosition({
   hasEnd,
   hasOpening,
   live,
-  onOpen,
 }: {
   beats: readonly StoryBeat[];
   hasEnd: boolean;
   hasOpening: boolean;
   live: boolean;
-  onOpen: (index: number) => void;
 }) {
   const last = beats.length - (hasEnd ? 0 : 1);
   const first = live ? 0 : last;
@@ -46,15 +44,15 @@ function useStoryPosition({
 
   const [furthest, setFurthest] = useState(position.index);
 
-  const open = (index: number) => {
+  const open = (index: number): boolean => {
     const fresh = live && index > furthest;
 
     if (fresh) {
       setFurthest(index);
-      onOpen(index);
     }
 
     setPosition({ arrives: fresh, index });
+    return fresh;
   };
 
   // An end page that goes (its only offer turned down) leaves the story on its last beat.
@@ -105,7 +103,6 @@ export function useStoryWalk({
   beats,
   hasEnd,
   hasOpening,
-  lead,
   live,
   onOpen,
   openingSound,
@@ -115,8 +112,6 @@ export function useStoryWalk({
   beats: readonly StoryBeat[];
   hasEnd: boolean;
   hasOpening: boolean;
-  /** How many screens the opening page showed before the first beat. */
-  lead: number;
   live: boolean;
   /** A beat's screen opening for the first time in a live story. */
   onOpen: (beat: StoryBeat) => void;
@@ -126,7 +121,9 @@ export function useStoryWalk({
 }) {
   const host = useStoryHost();
   const silent = !(soundsEnabled ?? host?.soundsEnabled);
-  const total = lead + beats.length + (hasEnd ? 1 : 0);
+  // An opening page counts its own screens, and says how many when Continue leaves it.
+  const [lead, setLead] = useState(hasOpening ? 1 : 0);
+  const after = beats.length + (hasEnd ? 1 : 0);
 
   // Each screen's sound is ready before Continue opens it: one that loads late is dropped.
   useEffect(() => {
@@ -135,7 +132,7 @@ export function useStoryWalk({
     }
   }, [beats, live]);
 
-  const open = (index: number) => {
+  const open = (index: number, before: number) => {
     const beat = beats[index];
 
     if (beat) {
@@ -145,8 +142,8 @@ export function useStoryWalk({
     track({
       name: "Story Screen Shown",
       properties: {
-        length: total,
-        position: lead + index + 1,
+        length: before + after,
+        position: before + index + 1,
         screen: beats[index]?.kind ?? "next",
       },
     });
@@ -157,34 +154,43 @@ export function useStoryWalk({
     last,
     open: moveTo,
     position,
-  } = useStoryPosition({
-    beats,
-    hasEnd,
-    hasOpening,
-    live,
-    onOpen: (index) => {
-      const beat = beats[index];
-
-      if (beat) {
-        playSound(getBeatSound(beat), { silent });
-      }
-
-      open(index);
-    },
-  });
+  } = useStoryPosition({ beats, hasEnd, hasOpening, live });
 
   useOpeningBeat({
     first: beats[0],
-    onOpen: () => open(0),
+    onOpen: () => open(0, lead),
     play: live && !hasOpening,
     silent,
     sound: openingSound,
   });
 
-  const go = (next: number) => {
-    markShown(beats[next], host);
-    moveTo(next);
+  const move = (next: number, before: number) => {
+    const beat = beats[next];
+    markShown(beat, host);
+
+    if (!moveTo(next)) {
+      return;
+    }
+
+    if (beat) {
+      playSound(getBeatSound(beat), { silent });
+    }
+
+    open(next, before);
   };
 
-  return { furthest, go, last, position, total };
+  return {
+    after,
+    furthest,
+    go: (next: number) => move(next, lead),
+    last,
+    lead,
+    /** Leaves the opening page for the first beat, after the `shown` screens it had. */
+    leaveOpening: (shown: number) => {
+      setLead(shown);
+      move(0, shown);
+    },
+    position,
+    total: lead + after,
+  };
 }

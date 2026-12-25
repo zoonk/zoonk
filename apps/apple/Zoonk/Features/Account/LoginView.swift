@@ -154,6 +154,10 @@ struct AccountFailureMessage: View {
         "We couldn’t send the code. Try again or email hello@zoonk.com.",
         table: "Account",
         comment: "Generic email verification code delivery failure")
+    case .profileSave:
+      LocalizedStringResource(
+        "We couldn’t save your profile. Try again.", table: "Account",
+        comment: "The learner's name or username wasn't saved")
     case .accountDeletion:
       LocalizedStringResource(
         "We couldn’t delete your account. Try again or email hello@zoonk.com.",

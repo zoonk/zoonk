@@ -4,9 +4,6 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -48,6 +45,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -339,11 +338,11 @@ private fun ResultMark(
 }
 
 /**
- * Main's `RhythmTapPad`: a tap counts when the finger lands, at the time the touch screen sensed it, and Space taps from a
- * keyboard. TalkBack's double tap taps too, though only as closely as its gesture allows.
+ * Main's `RhythmTapPad`: a tap counts when a finger lands, at the time the touch screen sensed it, however many are still
+ * down, and Space taps from a keyboard. TalkBack's double tap taps too, though only as closely as its gesture allows.
  */
 @Composable
-private fun RhythmTapPad(
+internal fun RhythmTapPad(
     isActive: Boolean,
     isCountingIn: Boolean,
     focus: FocusRequester,
@@ -373,14 +372,20 @@ private fun RhythmTapPad(
                 }
                 true
             }.pointerInput(Unit) {
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    if (!active) return@awaitEachGesture
-                    tap(MusicClock.ofUptimeMillis(down.uptimeMillis))
-                    val press = PressInteraction.Press(down.position)
-                    source.tryEmit(press)
-                    waitForUpOrCancellation()
-                    source.tryEmit(PressInteraction.Release(press))
+                awaitPointerEventScope {
+                    val presses = mutableMapOf<PointerId, PressInteraction.Press>()
+                    while (true) {
+                        awaitPointerEvent().changes.forEach { finger ->
+                            if (finger.changedToDown() && active) {
+                                tap(MusicClock.ofUptimeMillis(finger.uptimeMillis))
+                                val press = PressInteraction.Press(finger.position)
+                                presses[finger.id] = press
+                                source.tryEmit(press)
+                            } else if (!finger.pressed) {
+                                presses.remove(finger.id)?.let { source.tryEmit(PressInteraction.Release(it)) }
+                            }
+                        }
+                    }
                 }
             }.semantics(mergeDescendants = true) {
                 role = Role.Button

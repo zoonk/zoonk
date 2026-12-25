@@ -395,17 +395,27 @@ msgctxt "uK806n"
 msgid "Glasses for your buddy and a medal each time you beat the Trickster."
 msgstr "Occhiali per il tuo socio e una medaglia ogni volta che sconfiggi il Briccone."
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
 msgctxt "mindMapMaker.tWUh3C"
 msgid "learn about “{title}”"
 msgstr "approfondire “{title}”"
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.k6e1HA"
-msgid "understand {title}"
-msgstr "capire {title}"
+#: src/components/brands/company-box.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "Voglio"
+
+#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Crea il mio piano"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 msgctxt "RIuQL5"
@@ -662,6 +672,12 @@ msgstr "Elimina il mio account"
 msgctxt "RpdJZF"
 msgid "For your security, log in again, then delete your account."
 msgstr "Per la tua sicurezza, accedi di nuovo, poi elimina il tuo account."
+
+#. In the box that deletes an account, when we couldn't check how the person pays for Zoonk, if they do. Deleting the account doesn't stop a subscription bought in one of those stores.
+#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "oap2P3"
+msgid "Paying through the App Store or Google Play? Cancel there too."
+msgstr "Paghi tramite App Store o Google Play? Disdici l’abbonamento anche lì."
 
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
@@ -1559,9 +1575,9 @@ msgid "We couldn’t send a code. Try again."
 msgstr "Non è stato possibile inviare il codice. Riprova."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "Aspetta un minuto, poi richiedi un nuovo codice."
+msgctxt "approve.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Aspetta un minuto, poi riprova."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -2191,6 +2207,17 @@ msgctxt "1s-TYB"
 msgid "Join {company}?"
 msgstr "Vuoi unirti a {company}?"
 
+#: src/app/[lang]/layout.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Chiudi"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[lang]/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "Notifiche"
+
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"
@@ -2506,20 +2533,6 @@ msgstr "Hai creato qualcosa? <em>Insegna alle persone a usarlo.</em>"
 msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
 msgstr "Aggiungi file o link"
-
-#: src/components/brands/company-box.tsx
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "Voglio"
-
-#: src/components/brands/company-box.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "Crea il mio piano"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -4561,6 +4574,7 @@ msgstr "Quale angolo fa arrivare una palla più lontano? Sposta il cursore e sco
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WNQ21J"
 msgid "A slider changes the discount and shows the bike’s new price."
 msgstr "Un cursore modifica lo sconto e mostra il nuovo prezzo della bici."
@@ -6283,11 +6297,6 @@ msgctxt "marketing.L74rlu"
 msgid "A worked example that finds a percent change in three steps."
 msgstr "Un esempio svolto che calcola una variazione percentuale in tre passaggi."
 
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MlLVai"
-msgid "A practice question on percent change, with three answers to choose from."
-msgstr "Una domanda di esercitazione sulla variazione percentuale, con tre risposte tra cui scegliere."
-
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.iUuqkG"
@@ -6715,6 +6724,11 @@ msgstr "Invia di nuovo"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "Annulla"
+
+#: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Aspetta un minuto, poi riprova."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"

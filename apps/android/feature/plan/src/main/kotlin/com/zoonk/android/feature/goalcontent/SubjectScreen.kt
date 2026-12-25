@@ -407,10 +407,10 @@ private fun pendingChoice(written: WrittenPracticeSubjectsInner): PendingChoice?
     return PendingChoice(all = waiting.size == actions.size, groups, waiting.singleOrNull())
 }
 
-/** When every task's grading is used up for today, the first day one returns. */
+/** When grading is used up for today on every task that waits for no exam choice, the first day one returns. */
 private fun returnsOn(actions: List<WrittenPracticeSubjectsInnerWriteActionsInner>): LocalDate? {
     val days =
-        actions.map {
+        actions.filter { it.status != NEEDS_CHOICE }.map {
             (it.availability as? WriteAvailability.WrittenPracticeSubjectsItemWriteActionsItemAvailabilityTomorrowValue)
                 ?.value
                 ?.returnsOn
@@ -447,21 +447,6 @@ private fun WriteButton(
         return
     }
     val returns = returnsOn(actions)
-    if (returns != null) {
-        Row(
-            modifier.heightIn(min = 48.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(painterResource(R.drawable.ic_schedule), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                gradingReturnsLine(returns),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        return
-    }
     // The bar's modifier sizes the action within the bar, so it goes on the outermost piece.
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         choice?.let { pending ->
@@ -475,6 +460,21 @@ private fun WriteButton(
                     )
                 }
             ChooseOnToday(pending.groups, onChoose = openToday, task = task)
+        }
+        if (returns != null) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(R.drawable.ic_schedule), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    gradingReturnsLine(returns),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            return@Column
         }
         if (writeNow.failed) {
             InlineFailure(stringResource(R.string.essay_finish_failed), politeness = LiveRegionMode.Assertive)

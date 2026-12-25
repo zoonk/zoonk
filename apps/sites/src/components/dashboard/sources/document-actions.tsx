@@ -3,7 +3,6 @@
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { readDocumentAgainAction } from "@/lib/dashboard/document-actions";
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
-import { SOURCE_UPLOAD_CONTENT_TYPES } from "@zoonk/core/library/sources/source-limits";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
@@ -15,15 +14,14 @@ import { useState, useTransition } from "react";
 import { ConfirmDialog } from "../confirm-dialog";
 import { usePublish } from "../use-publish";
 import { sendDocument } from "./send-document";
-import { useDailyLimitWords } from "./use-daily-limit-words";
-import { useReadableFiles } from "./use-readable-files";
+import { ACCEPTED, useReadableFiles } from "./use-readable-files";
+import { useRefusalWords } from "./use-refusal-words";
 
 /** An address is read again; a file is sent again. Both change its pages and check its lessons. */
 function UpdateDocument({ document }: { document: DocumentSummary }) {
   const t = useExtracted();
   const [pending, startTransition] = useTransition();
-  const failed = t("That didn’t go through. Try again.");
-  const limited = useDailyLimitWords();
+  const refusalWords = useRefusalWords();
   const readFiles = useReadableFiles();
 
   function readAgain() {
@@ -31,7 +29,7 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
       const { data } = await safeAsync(() => readDocumentAgainAction(document.id));
 
       if (data?.status !== "started") {
-        showErrorToast(data?.status === "limited" ? limited : failed);
+        showErrorToast(refusalWords({ kind: "address", status: data?.status ?? "failed" }));
       }
     });
   }
@@ -49,14 +47,14 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
       );
 
       if (data?.status !== "added") {
-        showErrorToast(failed);
+        showErrorToast(refusalWords({ kind: "file", status: data?.status ?? "failed" }));
       }
     });
   }
 
   return document.origin === "upload" ? (
     <FileButton
-      accept={SOURCE_UPLOAD_CONTENT_TYPES.join(",")}
+      accept={ACCEPTED}
       disabled={pending || document.reading}
       onChange={(event) => {
         replace(event.target.files?.[0]);

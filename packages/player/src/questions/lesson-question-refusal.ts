@@ -1,5 +1,6 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { received, slowDownEnd } from "@zoonk/learn/_components/help-limit-notice";
+import { received } from "@zoonk/learn/_components/help-limit-notice";
+import { slowDownEnd } from "@zoonk/learn/_components/slow-down-end";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { z } from "zod";

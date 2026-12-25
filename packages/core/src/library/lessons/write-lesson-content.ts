@@ -232,7 +232,6 @@ export async function checkLessonContent({
   const spec = playedSpec({ converted: checked.screens, spec: result.spec, version: written });
 
   const screens = toScreensToSave({
-    citations: [],
     inputs: { ...inputs, spec },
     screens: checked.screens,
     version: written,

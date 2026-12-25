@@ -39,6 +39,31 @@ describe(diffAnswer, () => {
     ]);
   });
 
+  it("shows a missing mark that stands alone as added", () => {
+    expect(
+      diffAnswer({
+        answer: "Bonjour je m'appele Marie et toi",
+        correct: "Bonjour ! Je m'appelle Marie, et toi ?",
+      }),
+    ).toStrictEqual([
+      { kind: "same", text: "Bonjour " },
+      { kind: "right", text: "!" },
+      { kind: "same", text: " Je " },
+      { kind: "wrong", text: "m'appele" },
+      { kind: "right", text: "m'appelle" },
+      { kind: "same", text: " Marie, et toi " },
+      { kind: "right", text: "?" },
+    ]);
+
+    expect(
+      diffAnswer({ answer: "Bonjour m'appelle Marie", correct: "Bonjour ! Je m'appelle Marie" }),
+    ).toStrictEqual([
+      { kind: "same", text: "Bonjour " },
+      { kind: "right", text: "! Je" },
+      { kind: "same", text: " m'appelle Marie" },
+    ]);
+  });
+
   it("shows a word the learner left out and one they added", () => {
     expect(diffAnswer({ answer: "Eu quero muito pão", correct: "Eu não quero pão" })).toStrictEqual(
       [
@@ -75,6 +100,31 @@ describe(placeCorrections, () => {
       { kind: "right", text: "pães" },
       { kind: "same", text: ", por favor." },
     ]);
+  });
+
+  it("marks a short word where it stands alone, not inside another word", () => {
+    expect(
+      placeCorrections({ answer: "I ate a apple.", corrections: [{ right: "an", wrong: "a" }] }),
+    ).toStrictEqual([
+      { kind: "same", text: "I ate " },
+      { kind: "wrong", text: "a" },
+      { kind: "right", text: "an" },
+      { kind: "same", text: " apple." },
+    ]);
+
+    expect(
+      placeCorrections({
+        answer: "Say you’re late, so you job waits.",
+        corrections: [{ right: "your", wrong: "you" }],
+      }),
+    ).toContainEqual({ kind: "same", text: "Say you’re late, so " });
+
+    expect(
+      placeCorrections({
+        answer: "私は犬が好きです。",
+        corrections: [{ right: "猫", wrong: "犬" }],
+      }),
+    ).toContainEqual({ kind: "wrong", text: "犬" });
   });
 
   it("leaves a wrong part's punctuation in the sentence unless the fix changes it", () => {

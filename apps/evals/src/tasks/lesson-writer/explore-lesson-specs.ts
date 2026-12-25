@@ -23,7 +23,7 @@ export const EXPLORE_LESSON_SPECS = {
       }),
       screen({
         brief:
-          "Ask which grows more over 20 years: raising the rate from 2% to 4% or from 8% to 10%. Answer: 8% to 10% (about $1,994 more against $705). Tempting wrong answer: they're the same, both 2 points.",
+          "Ask which grows more over 20 years: raising the rate from 2% to 4% or from 8% to 10%. Answer: 8% to 10% (about $2,067 more against $705). Tempting wrong answer: they're the same, both 2 points.",
         kind: "check",
         skills: [0],
       }),

@@ -123,6 +123,21 @@ describe(checkPastQuestion, () => {
     ).toStrictEqual(["The command isn't in the paper as printed."]);
   });
 
+  it.each([
+    ["2", "Enem 2023, 2º dia", false],
+    ["12", "Enem 2023, questão 120", false],
+    ["2", "Enem 2023, 2º dia, questão 2", true],
+    ["2", "Enem 2023, questão 02", true],
+  ])("reads whether question %s is named by %j", (number, citation, isNamed) => {
+    const { problems } = checkPastQuestion({
+      paperText: PAPER,
+      question: question({ citation, number }),
+      target: TARGET,
+    });
+
+    expect(problems.includes("The citation doesn't name the question's number.")).toBe(!isNamed);
+  });
+
   it("needs a citation with the question's number and one of the skills", () => {
     expect(
       checkPastQuestion({

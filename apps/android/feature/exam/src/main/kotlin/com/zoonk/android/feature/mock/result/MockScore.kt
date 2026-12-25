@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.MockExam
@@ -206,8 +207,7 @@ internal fun scoreRange(
     high: Double,
 ): String {
     val locale = currentLocale()
-    if (low == high) return formatNumber(low, locale)
-    return stringResource(R.string.mock_result_range, formatNumber(low, locale), formatNumber(high, locale))
+    return rangeText(formatNumber(low, locale), formatNumber(high, locale))
 }
 
 /** A score in a readout's numbers, its words and dash as large as they are ("16 of 28", "610–680"), as main's headline draws it. */

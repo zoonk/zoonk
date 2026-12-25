@@ -291,6 +291,7 @@ function sideOf(range: Range, threshold: number): Side {
   return range.high < threshold ? "fail" : "straddle";
 }
 
+/** Null when the other answers already pass the candidate, so no grade here could fail them. */
 function comparePassSide({
   expected,
   truth,
@@ -306,6 +307,10 @@ function comparePassSide({
 
   const { otherAnswers, sectionMinimum } = expected.passBoundary;
   const threshold = Number((sectionMinimum - otherAnswers).toPrecision(15));
+
+  if (threshold <= 0) {
+    return null;
+  }
 
   return {
     expected: sideOf(truth, threshold),

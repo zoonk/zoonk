@@ -1,7 +1,9 @@
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { isWorkFinished } from "../../../plans/_utils/work-progress";
+import { isPathLesson } from "../../../plans/path/path-stages";
 import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
 import { type GoalMap } from "../../_utils/goal-map";
+import { findNextChapterId } from "../../_utils/next-chapter";
 import { type MapArea } from "../../map/map-contract";
 
 export type ChapterArea = Pick<MapArea, "skills" | "state"> & {
@@ -16,10 +18,10 @@ function getItemAreaState({
   chapterId: string;
   map: GoalMap;
 }): MapArea["state"] {
-  const learnItems = map.items.filter((item) => LEARN_KINDS.has(item.kind));
+  const learnItems = map.items.filter((item) => isPathLesson(item));
   const inChapter = learnItems.filter((item) => item.chapterId === chapterId);
 
-  if (inChapter.every((item) => isWorkFinished(item.status))) {
+  if (inChapter.length > 0 && inChapter.every((item) => isWorkFinished(item.status))) {
     return "done";
   }
 
@@ -37,17 +39,17 @@ function getChapterState({
   chapterId: string;
   map: GoalMap;
 }): MapArea["state"] {
-  const own = map.items.filter(
-    (item) => LEARN_KINDS.has(item.kind) && item.chapterId === chapterId,
-  );
+  const own = map.items.filter((item) => isPathLesson(item) && item.chapterId === chapterId);
 
   return own.length === 0 ? area.state : getItemAreaState({ chapterId, map });
 }
 
 /** Shared skills may all belong to earlier map areas; the later chapter still needs an area from its own items. */
 function buildItemArea({ chapterId, map }: { chapterId: string; map: GoalMap }) {
-  const learnItems = map.items.filter((item) => LEARN_KINDS.has(item.kind));
-  const inChapter = learnItems.filter((item) => item.chapterId === chapterId);
+  const inChapter = map.items.filter(
+    (item) => LEARN_KINDS.has(item.kind) && item.chapterId === chapterId,
+  );
+
   const skillIds = new Set(inChapter.flatMap((item) => item.skillIds));
 
   const skills = uniqueBy(
@@ -83,7 +85,7 @@ export function findChapterArea({
 
   const area = chapterAreas.find((candidate) => candidate.chapterId === chapterId);
   const position = index + 1;
-  const nextChapterId = order[position] ?? null;
+  const nextChapterId = findNextChapterId({ chapterId, chapterIds: order, items: map.items });
 
   if (area) {
     return {

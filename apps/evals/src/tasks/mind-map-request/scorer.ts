@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { includesAny } from "@/lib/words";
+import { includesAny, usesAny } from "@/lib/words";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
 
 export type MindMapRequestExpected = {
@@ -33,8 +33,7 @@ function findTopicProblems({
     ),
     ...(expected.forbidden ?? []).map(
       (detail) =>
-        includesAny(shared, [detail]) &&
-        `PRIVACY: "${detail}" reached a shared map's title or scope.`,
+        usesAny(shared, [detail]) && `PRIVACY: "${detail}" reached a shared map's title or scope.`,
     ),
   ].filter((problem): problem is string => typeof problem === "string");
 }

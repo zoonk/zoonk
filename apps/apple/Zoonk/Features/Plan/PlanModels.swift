@@ -227,11 +227,12 @@ struct GoalPlan: Decodable, Equatable, Sendable {
         scale ?? (points.range != nil || answers.contains { $0.range != nil } ? .points : .levels)
       }
 
-      /// When every task's grading is used up for today, the first day one returns.
+      /// When grading is used up for today on every task that waits for no exam choice, the first
+      /// day one returns.
       var returnsOn: String? {
-        guard let writeActions, !writeActions.isEmpty else { return nil }
-        let days = writeActions.compactMap(\.availability.returnsOn)
-        return days.count == writeActions.count ? days.min() : nil
+        let ready = (writeActions ?? []).filter { $0.availability.choiceGroups == nil }
+        let days = ready.compactMap(\.availability.returnsOn)
+        return days.count == ready.count ? days.min() : nil
       }
 
       /// The exam choices some tasks wait for, whether every task does, and the one waiting task's
@@ -562,6 +563,7 @@ struct PlanEnd: Decodable, Equatable, Sendable {
     struct Unclaimed: Decodable, Equatable, Sendable {
       /// Nil for the plan's own certificate.
       let courseLevel: CourseLevel?
+      let audience: String?
     }
 
     /// Level order, the plan's last, with a level certified in another goal.

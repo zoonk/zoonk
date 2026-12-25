@@ -1,5 +1,5 @@
-import { sql } from "@zoonk/db";
-import { type GuestLinkContext } from "./merge-keyed-rows";
+import { sql, tables } from "@zoonk/db";
+import { type GuestLinkContext, movedColumns } from "./move-rows";
 
 /**
  * Runs after every other move, since it keeps only work whose target is now the account's: a map
@@ -15,6 +15,20 @@ export async function moveFollowUps({
   transaction,
   userId,
 }: GuestLinkContext): Promise<boolean> {
+  const columns = movedColumns({
+    table: tables.followUps,
+    userId,
+    values: {
+      failed_at: sql`CASE WHEN owed_again THEN NULL ELSE failed_at END`,
+      input: sql`CASE
+        WHEN kind = 'write_second_take' THEN jsonb_set(input, '{userId}', to_jsonb(${userId}::text))
+        WHEN owed_again THEN input - 'refused'
+        ELSE input
+      END`,
+      revision: sql`revision + 1`,
+    },
+  });
+
   const moved = (
     await transaction.execute<{ owed: boolean }>(sql`
     WITH guest_rows AS (
@@ -26,14 +40,8 @@ export async function moveFollowUps({
       SELECT *, kind = 'rebuild_goal_curriculum' AND input ? 'refused' AS owed_again
       FROM guest_rows
     )
-    INSERT INTO follow_ups (id, user_id, kind, key, input, revision, requested_at, failed_at)
-    SELECT id, ${userId}::uuid, kind, key,
-      CASE
-        WHEN kind = 'write_second_take' THEN jsonb_set(input, '{userId}', to_jsonb(${userId}::text))
-        WHEN owed_again THEN input - 'refused'
-        ELSE input
-      END,
-      revision + 1, requested_at, CASE WHEN owed_again THEN NULL ELSE failed_at END
+    INSERT INTO follow_ups (${columns.names})
+    SELECT ${columns.values}
     FROM moving AS owed
     WHERE kind NOT IN ('end_web_plus_beside_store', 'ask_to_cancel_second_store_plus')
       AND (kind <> 'make_mind_map' OR EXISTS (

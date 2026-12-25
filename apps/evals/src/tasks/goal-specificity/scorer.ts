@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { includesAny } from "@/lib/words";
+import { includesAny, usesAny } from "@/lib/words";
 import {
   type GoalSpecificitySchema,
   goalSpecificitySchema,
@@ -44,13 +44,13 @@ function getSplitProblems({
     ),
     ...(expected.forbiddenKeywords ?? []).map(
       (keyword) =>
-        includesAny(split.generalGoal, [keyword]) &&
+        usesAny(split.generalGoal, [keyword]) &&
         `generalGoal "${split.generalGoal}" widened the goal with "${keyword}".`,
     ),
     expected.privateCourse && split.generalGoal !== null && "A private goal kept a generalGoal.",
     ...expected.personalKeywords.flatMap((keyword) => [
-      !includesAny(details, [keyword]) && `"${keyword}" is missing from personalDetails.`,
-      includesAny(split.generalGoal, [keyword]) && `"${keyword}" leaked into generalGoal.`,
+      !usesAny(details, [keyword]) && `"${keyword}" is missing from personalDetails.`,
+      usesAny(split.generalGoal, [keyword]) && `"${keyword}" leaked into generalGoal.`,
     ]),
   ].filter((problem): problem is string => typeof problem === "string");
 }

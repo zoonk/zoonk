@@ -7,6 +7,7 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { useFormatRange } from "../../_utils/range";
 import { type usePoll } from "../../_utils/use-poll";
 import { RecordingPlayer } from "../../speech/recording-player";
 import { SpeechFailedNote, useSpeechActionLabel } from "../../speech/speech-parts";
@@ -92,12 +93,14 @@ export function ListeningMessage({
 }
 
 /** "B1–B2": the levels a skill's answers place it between, never one level it can't promise. */
-function formatLevelRange(range: { high: string; low: string }): string {
-  return range.low === range.high ? range.low : `${range.low}–${range.high}`;
+function useFormatLevelRange() {
+  const formatRange = useFormatRange();
+  return (range: { high: string; low: string }): string => formatRange(range.low, range.high);
 }
 
 export function useLevelRangeFacts() {
   const t = useExtracted();
+  const formatLevelRange = useFormatLevelRange();
 
   return (ranges: LevelTestRanges): string[] => {
     const { listening: listeningRange, reading: readingRange } = ranges;
@@ -156,6 +159,7 @@ export function SavedLevelRanges({ ranges, startLevel, startingSkill }: LevelRan
   const t = useExtracted();
   const skillName = useSkillName();
   const label = useLevelLabel();
+  const formatLevelRange = useFormatLevelRange();
 
   function startDescription(skill: (typeof RANGE_SKILLS)[number]) {
     return skill === "reading"
