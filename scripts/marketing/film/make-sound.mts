@@ -1,4 +1,3 @@
-/* oxlint-disable no-await-in-loop -- Each worker makes one clip at a time. */
 /**
  * Makes the clips `sound.py` mixes: music, voices and effects, from the film's `sound-sources.json`.
  *
@@ -6,12 +5,11 @@
  *
  * Skips a clip that's already there unless it's named.
  */
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { z } from "zod";
 import { gateway } from "./gateway.mts";
-
-const WORKERS = 4;
+import { recordAll, saveRecording } from "./recordings.mts";
 
 const clip = z.object({
   id: z.string(),
@@ -64,33 +62,25 @@ async function make(kind: Kind, { id, seconds, ...said }: z.infer<typeof clip>) 
 
   const { audio } = await generateSpeech({
     ...said,
+    // A retry the SDK makes on its own is paid for too, so a failed clip waits for the next run.
+    maxRetries: 0,
     model: kind === "vo" && !speaks ? models.fx : models[kind],
     ...(!speaks && { providerOptions: elevenlabs(kind, seconds) }),
   });
 
-  const type = audio.mediaType === "audio/wav" ? "wav" : "mp3";
-  await writeFile(join(out, kind, `${id}.${type}`), audio.uint8Array);
-  process.stdout.write(`${kind}/${id}.${type}\n`);
+  await saveRecording({ audio, folder: join(out, kind), name: id });
 }
 
-const jobs: { kind: Kind; source: z.infer<typeof clip> }[] = [];
-
-for (const kind of ["music", "vo", "fx"] as const) {
+async function jobsOf(kind: Kind) {
   await mkdir(join(out, kind), { recursive: true });
   const files = await readdir(join(out, kind));
   const made = new Set(files.map((name) => name.replace(/\.\w+$/u, "")));
 
-  jobs.push(
-    ...kinds[kind]
-      .filter(({ id }) => (only ? only.includes(id) : !made.has(id)))
-      .map((source) => ({ kind, source })),
-  );
+  return kinds[kind]
+    .filter(({ id }) => (only ? only.includes(id) : !made.has(id)))
+    .map((source) => ({ id: source.id, kind, source }));
 }
 
-await Promise.all(
-  Array.from({ length: WORKERS }, async () => {
-    for (let job = jobs.shift(); job; job = jobs.shift()) {
-      await make(job.kind, job.source);
-    }
-  }),
-);
+const jobs = await Promise.all((["music", "vo", "fx"] as const).map((kind) => jobsOf(kind)));
+
+await recordAll(jobs.flat(), async ({ kind, source }) => make(kind, source));

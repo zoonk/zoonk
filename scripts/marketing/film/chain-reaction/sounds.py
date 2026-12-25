@@ -10,7 +10,9 @@ import run as physics
 RATE = 48000
 
 
-def load(path):
+def load(clip):
+    """`clip` leaves out the file type, since a clip made again can come back in another."""
+    path = next(clip.parent.glob(f"{clip.name}.*"))
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).astype(float)
 
@@ -79,7 +81,7 @@ KEYS = (("piano-c4", 258.2), ("piano-c5", 523.2))
 
 def string(folder, pitch):
     name, was = min(KEYS, key=lambda note: abs(np.log(note[1] / pitch)))
-    note = load(folder / f"{name}.mp3")
+    note = load(folder / name)
     note = note[max(0, int(np.argmax(np.abs(note) > np.abs(note).max() * 0.05)) - 200) :]
     out = np.interp(np.arange(0, len(note) - 1, pitch / was), np.arange(len(note)), note)
     size = int(1.6 * RATE)
