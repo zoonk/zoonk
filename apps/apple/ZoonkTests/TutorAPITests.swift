@@ -88,7 +88,7 @@ final class TutorAPITests: XCTestCase {
   }
 
   private func refusingAPI(status: Int, json: String) -> TutorAPI {
-    TutorAPI(clients: .test(RefusingTransport(status: .init(code: status), json: json)))
+    TutorAPI(clients: .test(ContractServer(json: Data(json.utf8), status: status)))
   }
 
   private func askFailure(_ api: TutorAPI) async -> TutorFailure? {
@@ -109,20 +109,6 @@ final class TutorAPITests: XCTestCase {
     } catch {
       return error as? TutorFailure
     }
-  }
-}
-
-private struct RefusingTransport: ClientTransport {
-  let status: HTTPResponse.Status
-  let json: String
-
-  func send(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    jsonResponse(json, status: status)
   }
 }
 
