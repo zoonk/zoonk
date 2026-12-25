@@ -103,11 +103,12 @@ export function createLearnerNextConfig({
       requestInsights: true,
       turbopackFileSystemCacheForBuild: !isThrowawayBuild,
       turbopackRustReactCompiler: true,
-      turbopackSourceMaps: !isThrowawayBuild,
       typedEnv: true,
       // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as
       // others, so one worker more than there are cores finishes sooner than Next's one fewer.
       ...(isThrowawayBuild ? { cpus: availableParallelism() + 1 } : {}),
+      // Left unset otherwise, since `true` also publishes the browser's source maps.
+      ...(isThrowawayBuild ? { turbopackSourceMaps: false } : {}),
       ...localNextBuildExperimental(),
     },
     headers: getPublicAppSecurityHeaders,
