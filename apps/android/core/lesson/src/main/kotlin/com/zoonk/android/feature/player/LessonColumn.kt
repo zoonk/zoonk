@@ -16,10 +16,8 @@ import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.BeforeFold
 
-/** The room between a lesson screen's parts. */
 val COLUMN_SPACING = 20.dp
 
-/** The column every screen of the lesson reads in, centered on wide windows. */
 @Composable
 fun LessonColumn(
     modifier: Modifier = Modifier,

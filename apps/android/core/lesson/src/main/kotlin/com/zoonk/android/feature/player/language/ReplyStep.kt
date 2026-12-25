@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,7 +39,6 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -57,13 +54,9 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SpeechPlayer
-import com.zoonk.android.feature.audio.SpeechState
-import com.zoonk.android.feature.audio.SpeechStatusIcon
 import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenText
-import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
-import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.FillsView
@@ -311,26 +304,9 @@ private fun LineSoundButton(
     audio: SpokenAudio,
     text: String,
 ) {
-    val label = speechActionLabel(audio.state, stringResource(R.string.player_language_play_pronunciation))
     val toggle = { if (audio.isBusy) audio.cancel() else audio.speak(listOf(SpokenText(text))) }
     TakeTaskBarKey(TaskBarKey.Sound, toggle)
-    IconButton(
-        onClick = toggle,
-        modifier = Modifier.semantics { contentDescription = label },
-        colors =
-            IconButtonDefaults.iconButtonColors(
-                contentColor =
-                    if (audio.state == SpeechState.Playing) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-            ),
-    ) {
-        SpeechStatusIcon(audio.state) {
-            Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
-        }
-    }
+    PronunciationButton(audio.state, toggle)
 }
 
 @Composable

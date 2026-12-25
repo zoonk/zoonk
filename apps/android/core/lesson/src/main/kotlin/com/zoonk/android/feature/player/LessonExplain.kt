@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
-import com.zoonk.android.data.value
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.language.ReplyConversation
 import com.zoonk.android.feature.player.language.WordHintsView
@@ -47,7 +46,6 @@ import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.theme.zoonkType
-import kotlinx.coroutines.flow.first
 
 private fun LessonStep.question(): String? {
     if (isLanguageStep) return null

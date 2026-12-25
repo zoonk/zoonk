@@ -29,17 +29,7 @@ private val WORD_BANK_KINDS = setOf(StepKind.FillBlank, StepKind.Listening, Step
  * Core's rule: these screens are read, never answered, so finishing doesn't wait for them. A screen the app can't show is passed
  * too, and completion names it as unplayable.
  */
-private val READ_ONLY_KINDS =
-    setOf(
-        StepKind.Alphabet,
-        StepKind.Explanation,
-        StepKind.Hook,
-        StepKind.Map,
-        StepKind.Summary,
-        StepKind.Unsupported,
-        StepKind.Vocabulary,
-        StepKind.WorkedExample,
-    )
+private val READ_ONLY_KINDS = READ_KINDS + StepKind.Hook
 
 val LessonStep.isReadStep: Boolean
     get() = content is StepContent.Fact || kind in READ_KINDS
@@ -52,9 +42,8 @@ val LessonStep.isLanguageStep: Boolean get() = content is StepContent.Language
 enum class SpokenMode { Speak, Listen, Typed }
 
 /**
- * Main's `getGivenMode`, then its `getAnswerMode`: an answered spoken screen shows the way it was answered (said once something
- * was heard, typed, or heard instead) whatever today's choices are now; one still to answer follows them, heard instead when the
- * learner can't talk. Null on any other screen, and on one the learner can neither say nor hear today, which the lesson leaves out.
+ * An answered spoken screen keeps the way it was answered, whatever today's choices are now. Null on any other screen, and on one
+ * the learner can neither say nor hear today, which the lesson leaves out.
  */
 fun LessonPlayerState.spokenMode(
     step: LessonStep,
@@ -81,7 +70,6 @@ fun LessonStep.isUnspeakable(cantListen: Boolean): Boolean {
     return sentence.readsItself && (cantListen || sentence.audioUrl == null)
 }
 
-/** The screen as it shows: a spoken screen heard instead is its listening exercise, as main's `ListeningInstead`. */
 fun LessonPlayerState.shownStep(
     step: LessonStep,
     cantTalk: Boolean,
@@ -107,11 +95,6 @@ val LessonStep.isAnswerable: Boolean get() = kind !in READ_ONLY_KINDS
 
 val LessonStep.hasExampleLineSlot: Boolean get() = (content as? StepContent.Explanation)?.content?.exampleLineSlot != null
 
-private fun isOtherSkill(
-    a: LessonStep,
-    b: LessonStep,
-): Boolean = a.skillId != null && b.skillId != null && a.skillId != b.skillId
-
 /** The explanations right after the question in view, up to the next question or another skill's. */
 fun LessonPlayerState.explanationsAfter(): List<String> {
     val question = queue.getOrNull(position)?.let(steps::get)
@@ -119,7 +102,7 @@ fun LessonPlayerState.explanationsAfter(): List<String> {
     val firstOther =
         following.indexOfFirst { id ->
             val step = steps[id]
-            step == null || !step.isExplainingStep || (question != null && isOtherSkill(question, step))
+            step == null || !step.isExplainingStep || (question != null && !isSameSkill(question.skillId, step.skillId))
         }
 
     return if (firstOther == -1) following else following.take(firstOther)
