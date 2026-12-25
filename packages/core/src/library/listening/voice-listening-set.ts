@@ -82,14 +82,6 @@ async function loadRecording(setId: string) {
   return { content, reuseKey, set, status: "unvoiced" } as const;
 }
 
-export async function findListeningRecording(setId: string) {
-  const recording = await loadRecording(setId);
-
-  return recording.status === "unvoiced"
-    ? { reuseKey: recording.reuseKey, status: recording.status }
-    : recording;
-}
-
 export async function prepareListeningRecording(setId: string): Promise<RecordingPlan> {
   const recording = await loadRecording(setId);
 
