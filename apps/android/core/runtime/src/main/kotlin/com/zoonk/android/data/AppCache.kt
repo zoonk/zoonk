@@ -109,6 +109,7 @@ class AppCache(
     /**
      * A start (a call, a practice, generation) or a read a screen asks for, dropped with its caller: nothing the learner
      * entered is lost. Otherwise as [mutate].
+     * copied-on-purpose: Kotlin can't hand on another function's named arguments with their defaults, and stores name them.
      */
     suspend fun <T> request(
         invalidating: Set<CacheDomain> = emptySet(),

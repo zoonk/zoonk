@@ -2,6 +2,7 @@ import com.zoonk.buildlogic.fixturePath
 
 plugins {
     id("zoonk.android.library")
+    id("zoonk.android.compose")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -15,20 +16,11 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:resources"))
     api(project(":api"))
 
-    val composeBom = platform(libs.androidx.compose.bom)
-    implementation(composeBom)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.annotation)
     implementation(libs.androidx.browser)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.core)
     implementation(libs.androidx.exifinterface)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
 
     // API runtime, sealed files and private pictures.
@@ -39,6 +31,10 @@ dependencies {
     implementation(libs.okhttp.sse)
     implementation(libs.tink.android)
 
+    // The shells' back stacks.
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.navigation3.runtime)
+
     // Whether Play has a newer build for this device.
     implementation(libs.play.app.update)
 
@@ -48,19 +44,11 @@ dependencies {
     // Code sandbox.
     implementation(libs.androidx.webkit)
 
-    testFixturesImplementation(composeBom)
-    testFixturesImplementation(libs.androidx.compose.runtime)
-    testFixturesImplementation(libs.androidx.compose.ui.test.junit4)
-    testFixturesImplementation(libs.kotlinx.coroutines.test)
-    testFixturesImplementation(libs.okhttp.mockwebserver3)
-
-    testImplementation(composeBom)
-    testImplementation(libs.androidx.compose.ui.test.junit4)
-    testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.okhttp.mockwebserver3)
+    testFixturesApi(platform(libs.androidx.compose.bom))
+    testFixturesApi(libs.androidx.compose.runtime)
+    testFixturesApi(libs.androidx.compose.ui.test.junit4)
+    testFixturesApi(libs.kotlinx.coroutines.test)
+    testFixturesApi(libs.okhttp.mockwebserver3)
 }
 
 val rootDir = isolated.rootProject.projectDirectory

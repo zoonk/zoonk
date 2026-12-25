@@ -2,6 +2,7 @@ import com.zoonk.buildlogic.packageLocalApi
 
 plugins {
     id("zoonk.android.application")
+    id("zoonk.android.compose")
 }
 
 android {
@@ -50,8 +51,6 @@ android {
 packageLocalApi()
 
 dependencies {
-    // First, so our strings that replace a library's (close_sheet) win the resource merge.
-    implementation(project(":core:resources"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:runtime"))
     implementation(project(":schools:attendance"))
@@ -67,18 +66,11 @@ dependencies {
     implementation(project(":schools:today"))
     implementation(project(":schools:writing"))
 
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.coil.compose)
-    implementation(libs.kotlinx.coroutines.android)
 
     debugImplementation(libs.leakcanary.android)
 }
