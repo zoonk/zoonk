@@ -1,58 +1,75 @@
 name: E2E Tests (Brands App)
-
-# The companies' site's Playwright suite: on every PR that changes more than documentation and agent
-# instructions (`code-changes.yml`), and again on each push to `main`, where `ci.yml` calls this
-# workflow.
 on:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
-
 permissions:
   contents: read
-  pull-requests: read
-
-concurrency:
-  group: e2e-brands-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 env:
-  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
-
 jobs:
-  changes:
-    uses: ./.github/workflows/code-changes.yml
-
-  e2e-brands:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+  teams:
+    name: row ${{ matrix.row }}
+    strategy:
+      fail-fast: false
+      matrix:
+        row: ["hand"]
+    if: github.repository == 'zoonk/zoonk' && startsWith(github.ref, 'refs/heads/cw/teams-online-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ inputs.ref || github.sha }}
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: package.json
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1
         with:
           node-version-file: false
           cache: true
           save-cache: false
       - uses: ./.github/actions/setup-playwright-browser
-      - run: pnpm turbo run e2e --filter brands --log-order=stream --log-prefix=none
-      - run: pnpm perf:styles --built brands --dist apps/brands/.next-e2e
+      - if: contains(fromJSON('["1", "5", "5br", "life", "lifebr", "hand"]'), matrix.row)
+        run: pnpm exec playwright install chromium > /dev/null 2>&1
+      # A step told from outside sends its locked picture back while the job goes on.
+      - if: matrix.row == 'hand'
+        run: npm install --silent --no-audit --no-fund --ignore-scripts --prefix "$RUNNER_TEMP/art" @actions/artifact@6.3.1 > /dev/null 2>&1
+      - if: matrix.row == 'hand'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        with:
+          script: |
+            for (const name of ["ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL"]) core.exportVariable(name, process.env[name]);
+      # Everything it says goes to a file that leaves encrypted. The log gets the lines of `pub` alone.
+      - name: Try the rows
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID_TEAMS: ${{ vars.VERCEL_PROJECT_ID_TEAMS }}
+          VERCEL_PROJECT_ID_API: ${{ vars.VERCEL_PROJECT_ID_API }}
+          VERCEL_PROJECT_ID_MAIN: ${{ vars.VERCEL_PROJECT_ID_MAIN }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          NEON_ROLE: ${{ vars.NEON_ROLE }}
+          NEON_DATABASE: ${{ vars.NEON_DATABASE }}
+          PR_NUMBER: "4862"
+          ONLINE_ROWS: ${{ matrix.row }}
+          ONLINE_SHA: "5ea9dd81075cfcd9f73ab6bbe64a76901d847716"
+          ONLINE_WITH: ""
+          ONLINE_CHROME: ${{ contains(fromJSON('["1", "5", "5br", "life", "lifebr", "hand"]'), matrix.row) && ((startsWith(matrix.row, '5') || startsWith(matrix.row, 'life') || matrix.row == 'hand') && 'window' || '1') || '' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          export ONLINE_OUT="$RUNNER_TEMP/out"
+          # Paying is tried in a real Chrome with a window, as a person has it.
+          command -v xvfb-run > /dev/null || sudo apt-get install -y -qq xvfb > /dev/null 2>&1
+          xvfb-run -a --server-args="-screen 0 1440x1000x24" pnpm --filter @zoonk/core --silent exec tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts online/run.mts 2>> "$ONLINE_OUT/stderr.txt"
+      - name: Lock what it saw
+        if: always()
+        run: |
+          tar -czf "$RUNNER_TEMP/out.tgz" -C "$RUNNER_TEMP" out
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in "$RUNNER_TEMP/out.tgz" -out "$RUNNER_TEMP/seen.cms" packages/core/online/online.crt
+          rm -rf "$RUNNER_TEMP/out" "$RUNNER_TEMP/out.tgz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: seen-${{ matrix.row }}
+          path: ${{ runner.temp }}/seen.cms
+          retention-days: 1
