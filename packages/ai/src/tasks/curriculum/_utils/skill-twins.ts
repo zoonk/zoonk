@@ -5,6 +5,7 @@ import {
   removeCycles,
   sortSkillsTopologically,
 } from "./order-skill-graph";
+import { dependsOn } from "./skill-graph-sections";
 import { toNameWords } from "./skill-name-keys";
 
 /** So a word's plural or other ending reads the same ("analysis" and "analyses"). */
@@ -70,30 +71,6 @@ function findSurvivor({ key, twins }: { key: string; twins: ReadonlyMap<string, 
   return next && next !== key ? findSurvivor({ key: next, twins }) : key;
 }
 
-type GraphSkill = SkillGraph["skills"][number];
-
-function needs({
-  byKey,
-  key,
-  seen = new Set(),
-  target,
-}: {
-  byKey: ReadonlyMap<string, GraphSkill>;
-  key: string;
-  seen?: Set<string>;
-  target: string;
-}): boolean {
-  if (key === target) {
-    return true;
-  }
-
-  seen.add(key);
-
-  return (byKey.get(key)?.prerequisites ?? []).some(
-    (prerequisite) => !seen.has(prerequisite) && needs({ byKey, key: prerequisite, seen, target }),
-  );
-}
-
 function redirectEdges({
   graph,
   twins,
@@ -138,14 +115,14 @@ export function mergeSkillTwins({
 
   const redirected = redirectEdges({ graph, twins });
   const own = removeCycles(redirected.map(({ skill }) => skill));
-  const byKey = new Map(own.map((skill) => [skill.key, skill]));
+  const prerequisites = new Map(own.map((skill) => [skill.key, skill.prerequisites]));
 
   const merged = own.map((skill, index) => ({
     ...skill,
     prerequisites: [
       ...skill.prerequisites,
       ...(redirected[index]?.inherited ?? []).filter(
-        (key) => !needs({ byKey, key, target: skill.key }),
+        (key) => !dependsOn({ key, on: skill.key, prerequisites }),
       ),
     ],
   }));

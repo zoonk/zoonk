@@ -1,51 +1,19 @@
 import { normalizeString } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
+import { type z } from "zod";
 import { LESSON_SIZE, getMaxLessonMinutes } from "../../lesson-spec/lesson-spec-rules";
 import { type CourseLevel } from "./course-levels";
+import { type chapterSchema } from "./course-outline-schema";
 import { type OutlineAreaSkill, splitMixedAreaChapters } from "./outline-areas";
 
 const MAX_CHAPTER_TOOLS = 4;
 
-type RawOutlineTool = { essential: boolean; name: string };
+type OutlineChapter = z.infer<typeof chapterSchema>;
+type OutlineLesson = OutlineChapter["lessons"][number];
+type OutlineTool = OutlineChapter["tools"][number];
 
-type RawOutlineLesson = {
-  canDo: string;
-  description: string;
-  estimatedMinutes: number;
-  skills: string[];
-  title: string;
-};
-
-export type RawCourseOutline = {
-  chapters: {
-    description: string;
-    lessons: RawOutlineLesson[];
-    objectives: string[];
-    skillKeys: string[];
-    title: string;
-    tools: RawOutlineTool[];
-  }[];
-};
-
-type OutlineLesson = {
-  title: string;
-  description: string;
-  canDo: string;
-  estimatedMinutes: number;
-  /** Its identity in the Library. */
-  skills: string[];
-};
-
-type OutlineChapter = {
-  title: string;
-  description: string;
-  objectives: string[];
-  skillKeys: string[];
-  /** `essential` when practicing the chapter needs it. */
-  tools: RawOutlineTool[];
-  lessons: OutlineLesson[];
-};
+export type RawCourseOutline = { chapters: OutlineChapter[] };
 
 export type CourseOutline = { chapters: OutlineChapter[]; uncoveredSkillKeys: string[] };
 
@@ -64,7 +32,7 @@ function cleanList(items: readonly string[]): string[] {
   return trimmed.filter((_, index) => keys.indexOf(keys[index] ?? "") === index);
 }
 
-function cleanTools(tools: readonly RawOutlineTool[]): RawOutlineTool[] {
+function cleanTools(tools: readonly OutlineTool[]): OutlineTool[] {
   const named = tools
     .map((tool) => ({ ...tool, key: normalizeString(tool.name), name: tool.name.trim() }))
     .filter((tool) => tool.name);
@@ -82,7 +50,7 @@ function normalizeLesson({
   lesson,
   level,
 }: {
-  lesson: RawOutlineLesson;
+  lesson: OutlineLesson;
   level: CourseLevel;
 }): OutlineLesson {
   const skills = cleanList(lesson.skills);

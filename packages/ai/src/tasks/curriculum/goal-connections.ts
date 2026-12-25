@@ -1,6 +1,6 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { type LanguageModelUsage, Output, generateText } from "ai";
+import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -104,15 +104,7 @@ function normalizeGoalConnections({
  * One sentence per skill of a plan that answers one narrow question, on what the skill settles in
  * it. The plan keeps them, never the shared skill or its lessons.
  */
-export async function writeGoalConnections(
-  params: GoalConnectionsParams,
-): Promise<{
-  data: GoalConnections;
-  provenance: Awaited<ReturnType<typeof runTaskGeneration>>["provenance"];
-  systemPrompt: string;
-  usage: LanguageModelUsage;
-  userPrompt: string;
-}> {
+export async function writeGoalConnections(params: GoalConnectionsParams) {
   const {
     analytics,
     model = defaultModel,

@@ -42,49 +42,27 @@ const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-helium"] as const
 
 const examWeightsSchema = z.array(z.object({ examWeight: z.number(), key: z.string() }));
 
-const schema = z.object({
-  missing: z.array(
-    z.object({
-      course: z.string(),
-      description: z.string(),
-      estimatedLessons: z.number(),
-      name: z.string(),
-      prerequisites: z.array(z.string()),
-      syllabusLine: z.string(),
-    }),
-  ),
+const noticeSkillSchema = z.object({
+  area: z.string(),
+  course: z.string(),
+  description: z.string(),
+  estimatedLessons: z.number(),
+  examWeight: z.number(),
+  name: z.string(),
+  prerequisites: z.array(z.string()),
+  syllabusLine: z.string(),
+  topics: z.array(z.string()),
 });
 
-const examSchema = z.object({
-  examWeights: examWeightsSchema,
-  missing: z.array(
-    z.object({
-      course: z.string(),
-      description: z.string(),
-      estimatedLessons: z.number(),
-      examWeight: z.number(),
-      name: z.string(),
-      prerequisites: z.array(z.string()),
-      syllabusLine: z.string(),
-    }),
-  ),
-});
+const examSkillSchema = noticeSkillSchema.omit({ area: true, topics: true });
+
+const schema = z.object({ missing: z.array(examSkillSchema.omit({ examWeight: true })) });
+
+const examSchema = z.object({ examWeights: examWeightsSchema, missing: z.array(examSkillSchema) });
 
 const noticeSchema = z.object({
   examWeights: examWeightsSchema,
-  missing: z.array(
-    z.object({
-      area: z.string(),
-      course: z.string(),
-      description: z.string(),
-      estimatedLessons: z.number(),
-      examWeight: z.number(),
-      name: z.string(),
-      prerequisites: z.array(z.string()),
-      syllabusLine: z.string(),
-      topics: z.array(z.string()),
-    }),
-  ),
+  missing: z.array(noticeSkillSchema),
   placements: z.array(z.object({ area: z.string(), key: z.string(), topics: z.array(z.string()) })),
 });
 
