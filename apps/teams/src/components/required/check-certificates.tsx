@@ -11,16 +11,28 @@ import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-se
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { FileIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { type z } from "zod";
 import { CertificateFields, type Said, isComplete, toKept } from "./certificate-fields";
 
 type Sent = z.output<typeof listSentCertificates.output>[number];
 type Training = { id: string; title: string };
 
-/** What has no picture to show, a PDF or one that didn't load, is its name and the way in. */
-function SentPhoto({ photo, title }: { photo: string; title: string }) {
+/** Without a picture to show, a PDF's or one that didn't load, it's the certificate's name and the way in. */
+function SentPhoto({
+  isPicture,
+  photo,
+  title,
+}: Pick<Sent, "isPicture" | "title"> & { photo: string }) {
   const t = useExtracted();
+  const [hasFailed, setHasFailed] = useState(false);
+
+  // It can fail before the page wakes up, when nobody is listening yet.
+  const checkLoaded = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete && image.naturalWidth === 0) {
+      setHasFailed(true);
+    }
+  }, []);
 
   return (
     <a
@@ -29,14 +41,19 @@ function SentPhoto({ photo, title }: { photo: string; title: string }) {
       rel="noreferrer"
       target="_blank"
     >
-      <object
-        aria-label={t({
-          description: "Describes the photo of a certificate for people who can't see it.",
-          message: "Photo of the certificate",
-        })}
-        className="pointer-events-none block size-full object-contain"
-        data={photo}
-      >
+      {isPicture && !hasFailed ? (
+        // oxlint-disable-next-line nextjs/no-img-element -- Only this address gives it, to whoever may see it.
+        <img
+          alt={t({
+            description: "Describes the photo of a certificate for people who can't see it.",
+            message: "Photo of the certificate",
+          })}
+          className="size-full object-contain"
+          onError={() => setHasFailed(true)}
+          ref={checkLoaded}
+          src={photo}
+        />
+      ) : (
         <span className="flex size-full flex-col items-center justify-center gap-1.5 px-6 text-center">
           <FileIcon aria-hidden="true" className="text-muted-foreground size-5" />
           <span className="font-medium">{title}</span>
@@ -44,7 +61,7 @@ function SentPhoto({ photo, title }: { photo: string; title: string }) {
             {t({ description: "Opens the file of a certificate.", message: "Open the file" })}
           </span>
         </span>
-      </object>
+      )}
     </a>
   );
 }
@@ -104,7 +121,7 @@ function SentCertificate({
   return (
     <>
       <section className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-10">
-        <SentPhoto photo={photo} title={sent.title} />
+        <SentPhoto isPicture={sent.isPicture} photo={photo} title={sent.title} />
         <div className="flex flex-col gap-5">
           <h2 className="flex items-center gap-3 font-semibold">
             <PersonAvatar person={sent.person} />
