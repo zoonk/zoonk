@@ -48,12 +48,13 @@ export async function isStillHere({ childIds, db, now, school }: AtSchool): Prom
   const oldest = getOldestToFinish(toIsoDay(today));
 
   const enrollments = await db.query.enrollments.findMany({
-    orderBy: { startsOn: "desc" },
+    // The one that goes on longest, and one with no last day is before them all.
+    orderBy: { endsOn: "desc" },
     where: { person: { OR: [{ id: ids }, { mergedIntoId: ids }, { merged: { id: ids } }] } },
     with: { person: { columns: { id: true, mergedIntoId: true } } },
   });
 
-  // The last one of each, whichever of their records it's on.
+  // The first one of each, whichever of their records it's on.
   const last = Map.groupBy(enrollments, ({ person }) => person.mergedIntoId ?? person.id);
 
   return [...last.values()].some(([enrollment]) => {

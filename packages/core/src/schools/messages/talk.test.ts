@@ -296,6 +296,26 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     });
   });
 
+  it("goes on with a family whose child was to change class and didn't", async () => {
+    await ask();
+    const [copy] = await listCopies(OLAF);
+
+    await school.within((db) =>
+      db
+        .insert(tables.enrollments)
+        .values({
+          classId: school.classId("6A"),
+          endsOn: new Date("2026-08-01"),
+          gradeKey: "6",
+          personId: school.personId(EVE),
+          startsOn: new Date("2099-09-01"),
+          whyEnded: "moved",
+        }),
+    );
+
+    await expect(see("olaf", copy?.id ?? "")).resolves.toMatchObject({ canWrite: true });
+  });
+
   it("takes no more words from a family whose child left", async () => {
     await ask();
     const [copy] = await listCopies(OLAF);
