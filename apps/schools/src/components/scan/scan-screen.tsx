@@ -82,7 +82,7 @@ export function ScanScreen({ assignmentId, paper }: { assignmentId: string; pape
       <div className="relative min-h-0 min-w-0 flex-1">
         <CameraView
           className="size-full"
-          label={t("The tests, through this phone’s camera")}
+          label={t("The tests, through this device’s camera")}
           onRetry={retry}
           state={isOn ? state : "live"}
           videoRef={videoRef}

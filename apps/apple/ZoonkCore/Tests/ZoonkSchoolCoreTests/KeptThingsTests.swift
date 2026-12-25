@@ -22,4 +22,15 @@ struct KeptThingsTests {
     await kept.settle()
     #expect(await files.names == ["draft:ben"])
   }
+
+  @Test func whoeverLeavesLeavesOnlyWhatTheSchoolDoesntHave() async throws {
+    let files = MemoryFiles()
+    let kept = KeptThings(files: files)
+    kept.keep(["Ana", "Bo"], as: "day:grace", of: "grace")
+    kept.keep(["Ana"], as: "roll:3A", of: "grace", isUnsent: true)
+    kept.keep(["Cy"], as: "day:henry", of: "henry")
+    kept.forgetCopies(exceptOf: ["henry"])
+    await kept.settle()
+    #expect(await files.names == ["roll:3A", "day:henry"])
+  }
 }

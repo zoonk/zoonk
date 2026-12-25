@@ -1,4 +1,6 @@
 import { type Subscription } from "@zoonk/db";
+import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 
 type StoredPlan = Pick<
   Subscription,
@@ -73,4 +75,22 @@ export function toHeldPlan(stored: StoredPlan): HeldPlan | null {
 
 export function isHeldAt(plan: HeldPlan, now: Date): boolean {
   return plan.startsAt <= now && (plan.endsAt === null || now < plan.endsAt);
+}
+
+/** The first moment of a day and the first after another, by the customer's own clock. */
+export function toMoments({
+  endsOn,
+  startsOn,
+  timeZone,
+}: {
+  endsOn: string;
+  startsOn: string;
+  timeZone: string;
+}): { endsAt: Date; startsAt: Date } {
+  const after = addIsoDays({ day: endsOn, days: 1 });
+
+  return {
+    endsAt: getStartOfLocalDay({ localDate: parseIsoDay(after), timeZone }),
+    startsAt: getStartOfLocalDay({ localDate: parseIsoDay(startsOn), timeZone }),
+  };
 }

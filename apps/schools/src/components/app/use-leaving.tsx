@@ -76,7 +76,7 @@ export function useLeaving({
           <AlertDialogTitle>{t("Not everything is sent yet")}</AlertDialogTitle>
           <AlertDialogDescription>
             {t(
-              "What you did with {names} is only on this phone. Log in here again within two days and it’s sent.",
+              "What you did with {names} is only on this device. Log in here again within two days and it’s sent.",
               { names: unsent.join(", ") },
             )}
           </AlertDialogDescription>

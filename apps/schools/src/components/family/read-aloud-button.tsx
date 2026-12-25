@@ -40,7 +40,7 @@ export function ReadAloudButton({
       {icons[status]}
       {status === "failed" && (
         <span className="sr-only" role="status">
-          {t("This phone can’t read it aloud")}
+          {t("This device can’t read it aloud")}
         </span>
       )}
     </Button>

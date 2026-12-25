@@ -12,22 +12,68 @@ extension TeacherMeeting {
 /// A teacher's day in every school they work at: the class on now, the rest, and what waits for them.
 struct TeacherDay: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+  @Environment(\.stacksContent) private var isStacked
 
-  let today: TeacherToday
+  let read: TeacherToday
+  /// The day is the one this device had.
+  let isOffline: Bool
+
+  /// With what this device took since it was read, sent or not.
+  private var today: TeacherToday {
+    let own = dependencies.teacher.attendance.onDevice.map(\.content)
+    var today = dependencies.teacher.keptDay.drawn(read)
+
+    for index in today.meetings.indices {
+      let meeting = today.meetings[index]
+      let mine = own.first {
+        $0.input.classID == meeting.classId && $0.input.day == meeting.day
+          && $0.input.slot == meeting.roll?.slot
+      }
+
+      if let mine {
+        today.meetings[index].roll?.taken = .init(here: mine.here, of: mine.students.count)
+      }
+    }
+
+    return today
+  }
 
   var body: some View {
+    let today = today
     let now = dependencies.clock.now
     let day = DayNow(today.meetings, at: now, times: \.times)
     let toCheck =
       day.untaken.count + today.newcomers.count + today.fixedTests.count + today.toCheck.count
 
+    if dependencies.teacher.attendance.onDevice.contains(where: \.wasTried) {
+      Section { SavedOnDevice().listBlock() }
+    } else if isOffline {
+      Section { NoInternet().listBlock() }
+    }
+
     ForEach(day.current.indices, id: \.self) { index in
       let meeting = day.current[index]
+      let step = meeting.times.step(
+        at: now, isPlanned: meeting.classSubjectId != nil && meeting.state == .planned)
       ClassCard(
         subject: meeting.subjectKey, subjectName: name(of: meeting),
         time: meeting.starts.map(SchoolDay.time), school: school(meeting.schoolId),
         className: meeting.className, plans: meeting.plans.compactMap(\.title),
-        taken: meeting.roll?.taken)
+        taken: meeting.roll?.taken,
+        // What was taken goes by itself when there's a signal. The diary doesn't.
+        step: isOffline && step == .howItWent ? nil : step,
+        takeAttendance: { takeAttendance(meeting) },
+        // With no signal, attendance is all there is to open.
+        open: isOffline ? nil : { open(meeting) },
+        sayHowItWent: {
+          router.show(
+            sheet: HowItWentPage(
+              meeting: meeting,
+              takesPhotos: today.schools.contains {
+                $0.id == meeting.schoolId && $0.letsStudentsIn
+              }))
+        })
     }
 
     if day.current.isEmpty, let next = today.next {
@@ -41,33 +87,67 @@ struct TeacherDay: View {
 
     if day.current.isEmpty, today.next == nil, day.later.isEmpty, toCheck == 0 {
       Section {
-        Text("No classes coming up", tableName: "Today")
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
-          .listBlock()
+        Text(
+          today.hasClasses
+            ? LocalizedStringResource("No classes coming up", table: "Today")
+            : LocalizedStringResource("Nothing waiting for you", table: "Today")
+        )
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
+        .listBlock()
       }
     }
 
     if !day.later.isEmpty {
       Section {
-        ForEach(day.later.indices, id: \.self) { row(day.later[$0], now: now) }
+        ForEach(day.later.indices, id: \.self) { index in
+          let meeting = day.later[index]
+
+          Button {
+            if isOffline, meeting.roll != nil { takeAttendance(meeting) } else { open(meeting) }
+          } label: {
+            row(meeting, now: now).disclosureChevron().paddedAsDividedRow()
+          }
+          .tint(.primary)
+          .padsItselfAsDividedRow()
+        }
       } header: {
         SectionTitle(Text("Later today", tableName: "Today"))
       }
     }
 
-    if toCheck > 0 { ToCheck(today: today, untaken: day.untaken) }
+    if toCheck > 0 {
+      ToCheck(today: today, untaken: day.untaken, takeAttendance: takeAttendance)
+    }
   }
 
+  private func takeAttendance(_ meeting: TeacherMeeting) {
+    router.open(
+      AttendancePage(
+        place: RollPlace(classID: meeting.classId, day: meeting.day, slot: meeting.roll?.slot)))
+  }
+
+  private func open(_ meeting: TeacherMeeting) {
+    router.open(
+      ClassPage(
+        classID: meeting.classId, name: meeting.className, subjectID: meeting.classSubjectId))
+  }
+
+  /// What it's about: the planned topic, or its subject while nothing is planned.
   private func row(_ meeting: TeacherMeeting, now: Date) -> some View {
-    ListRow(meeting.className, valuePart: .declared) {
+    let topic = meeting.plans.compactMap(\.title).joined(separator: ", ")
+    let about = topic.isEmpty ? name(of: meeting) : topic
+
+    return ListRow(
+      about ?? meeting.className, stackedLeadingSpacing: 4, valuePart: .declared
+    ) {
       HStack(spacing: 12) {
         DayDetail(words: meeting.starts.map(SchoolDay.time) ?? "")
           .frame(minWidth: 72, alignment: .leading)
         SubjectGlyph(subject: SchoolSubject.color(of: meeting.subjectKey))
       }
     } trailing: {
-      HStack(spacing: 8) {
+      AccessibilityStack(alignment: .center, spacing: 8, stackedSpacing: 4) {
         if today.meetings.contains(where: { $0 != meeting && $0.times.overlaps(meeting.times) }) {
           Image(systemName: "exclamationmark.circle")
             .accessibilityLabel(Text("Same time as another class", tableName: "Today"))
@@ -76,13 +156,14 @@ struct TeacherDay: View {
           Image(systemName: "checkmark").foregroundStyle(Color(.success))
         }
         if let zone = zoneNames(at: now)[meeting.schoolId] { DayDetail(words: zone) }
-        if let subject = name(of: meeting) { DayDetail(words: subject) }
+        if about != nil { DayDetail(words: meeting.className) }
         if let school = school(meeting.schoolId) {
           SchoolCrest(
             name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
         }
       }
     }
+    .lineLimit(isStacked ? nil : 2)
   }
 
   private func name(of meeting: TeacherMeeting) -> String? {
@@ -134,6 +215,10 @@ private struct ClassCard: View {
   let className: String
   let plans: [String]
   let taken: TeacherMeeting.RollPayload.TakenPayload?
+  var step: DayStep?
+  var takeAttendance: () -> Void = {}
+  var open: (() -> Void)?
+  var sayHowItWent: () -> Void = {}
 
   var body: some View {
     TopCard {
@@ -147,14 +232,42 @@ private struct ClassCard: View {
       ForEach(plans, id: \.self) { Text(verbatim: $0).typeStyle(.rowTitle) }
 
       if let taken {
-        Label {
-          Text(
-            "\(taken.here) of \(taken.of)", tableName: "Today",
-            comment: "How many students are at school today, of the whole class.")
-        } icon: {
-          Image(systemName: "checkmark").foregroundStyle(Color(.success))
+        let count = String(
+          localized: "\(taken.here) of \(taken.of)", table: "Today",
+          comment: "How many students are at school today, of the whole class.")
+
+        Button(action: takeAttendance) {
+          HStack(spacing: 8) {
+            DoneMark()
+            Text(verbatim: count).typeStyle(.rowTitle)
+          }
+          .frame(minHeight: minimumRowHeight)
+          .contentShape(.rect)
         }
-        .typeStyle(.rowTitle)
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Attendance, \(count)", tableName: "Today"))
+      }
+
+      action
+        .controlSize(.large)
+        .buttonSizing(.flexible)
+    }
+  }
+
+  @ViewBuilder private var action: some View {
+    switch step {
+    case .attendance:
+      Button(action: takeAttendance) { Text("Take attendance", tableName: "Today") }
+        .buttonStyle(.mainAction)
+    case .howItWent:
+      Button(action: sayHowItWent) { Text("How did it go?", tableName: "Today") }
+        .buttonStyle(.mainAction)
+    case nil:
+      if let open {
+        Button(action: open) {
+          Text("Open the class", tableName: "Today", comment: "Opens the class's own page.")
+        }
+        .buttonStyle(.outline)
       }
     }
   }
@@ -174,16 +287,34 @@ private struct ClassCard: View {
   }
 }
 
+private struct NoInternet: View {
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(systemName: "icloud.slash").accessibilityHidden(true)
+      Text("No internet", tableName: "Today")
+    }
+    .typeStyle(.body)
+    .foregroundStyle(.mutedForeground)
+  }
+}
+
 private struct ToCheck: View {
   let today: TeacherToday
   let untaken: [TeacherMeeting]
+  let takeAttendance: (TeacherMeeting) -> Void
 
   var body: some View {
     Section {
       ForEach(untaken.indices, id: \.self) { index in
-        row(
-          Text("Attendance not taken, \(untaken[index].className)", tableName: "Today"),
-          symbol: "person.crop.circle.badge.questionmark")
+        SheetRow(
+          title: Text("Attendance not taken, \(untaken[index].className)", tableName: "Today")
+        ) {
+          takeAttendance(untaken[index])
+        } leading: {
+          RowSymbol("person.crop.circle.badge.questionmark")
+        } trailing: {
+          EmptyView()
+        }
       }
       ForEach(today.toCheck.indices, id: \.self) { index in
         let work = today.toCheck[index]

@@ -10,23 +10,19 @@ import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { seal } from "../access/seal";
 import { readSeenDays } from "../attendance/read-seen";
+import { startSendingMessages } from "../due/start-due-work";
 import { holdPerson } from "../people/enroll";
 import { listPersonIds, listWholePerson } from "../people/person-ids";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { yearRulesSchema } from "../places/year-schema";
-import { type StoryStep, readCase, wasCounted } from "./absence-story";
-import { excuseMarks, holdDayRolls } from "./excuse-marks";
-import { addToCase, holdAbsence, startCase } from "./hold-absence";
+import { type StoryStep, readCase } from "./absence-story";
+import { holdDayRolls } from "./excuse-marks";
+import { saveSaid } from "./save-said";
 
 const MAX_WORDS = 1000;
 /** The longest said at once. A longer one is a talk with the school. */
 const MOST_DAYS = 14;
-
-/** Somebody at school or the family said why already, so a day like that stays as it is. */
-const SETTLED: Absence["state"][] = ["closed", "explained"];
-/** What a phone call to the office may be about. The rest waits for somebody to read it or find the child. */
-const BY_PHONE: Absence["state"][] = ["announced", "asked", ...SETTLED];
 
 /** Every day this child has school, by the year of the class they're in. */
 async function listSchoolDays({
@@ -59,53 +55,14 @@ async function listSchoolDays({
     : [];
 }
 
-type Saving = { db: SchoolsDb; known: readonly Absence[]; personId: string };
+/** What was known of these days, for the history. */
+function readBefore({ inside, known }: { inside: readonly Absence[]; known: readonly Absence[] }) {
+  const [first] = known;
+  const last = inside.at(-1);
 
-/** "Until Tuesday" takes back the "until Friday" said before, or nobody would ask about Wednesday. */
-async function takeBackAfter({
-  db,
-  known,
-  next,
-  personId,
-}: Saving & { next: readonly string[] }): Promise<void> {
-  const announced = new Set(
-    known.filter(({ state }) => state === "announced").map(({ day }) => toIsoDay(day)),
-  );
-
-  const kept = next.findIndex((day) => !announced.has(day));
-  const takenBack = next.slice(0, kept === -1 ? undefined : kept);
-
-  await db
-    .delete(tables.absences)
-    .where(matching.absences({ day: { in: takenBack.map((day) => parseIsoDay(day)) }, personId }));
-}
-
-/** A day a class counted them as away before this was said keeps that, and what's said is added to it. */
-async function saveDays({
-  away,
-  db,
-  known,
-  personId,
-  step,
-}: Saving & { away: readonly string[]; step: StoryStep }): Promise<void> {
-  const counted = known.find(({ day, story }) => away.includes(toIsoDay(day)) && wasCounted(story));
-
-  const days = away
-    .filter((day) => !counted || day !== toIsoDay(counted.day))
-    .map((day) => parseIsoDay(day));
-
-  await db.delete(tables.absences).where(matching.absences({ day: { in: days }, personId }));
-
-  if (days.length > 0) {
-    const data = startCase([step]);
-    await db.insert(tables.absences).values(days.map((day) => ({ ...data, day, personId })));
-  }
-
-  if (counted) {
-    const excused = step.choice === "sick" ? await excuseMarks(db, counted) : null;
-    const absence = (await holdAbsence(db, counted.id)) ?? counted;
-    await addToCase(db, { absence, steps: [excused ? { ...step, excused } : step] });
-  }
+  return first && last
+    ? { endsOn: toIsoDay(last.day), reason: readCase(last).reason, startsOn: toIsoDay(first.day) }
+    : null;
 }
 
 /**
@@ -124,7 +81,10 @@ export const announceAbsence = defineSchoolChange({
   }),
   isOnPhone: true,
   name: "announceAbsence",
-  output: z.object({}),
+  output: z.object({
+    /** `sent` when a class has the child today: a person at school reads it, and it settles nothing until then. */
+    next: z.enum(["known", "sent"]),
+  }),
   run: async (
     { actor, db, now, school },
     { endsOn, personId: askedId, reason, startsOn, words },
@@ -143,7 +103,6 @@ export const announceAbsence = defineSchoolChange({
     const [personId = askedId] = await listWholePerson(db, askedId);
     const schoolDays = await listSchoolDays({ db, now, personId, school });
     const asked = schoolDays.filter((day) => day >= startsOn && day <= endsOn);
-    const next = schoolDays.filter((day) => day > endsOn);
 
     if (asked.length === 0) {
       return refuse("noClasses");
@@ -161,51 +120,31 @@ export const announceAbsence = defineSchoolChange({
       where: { day: { gte: from }, personId },
     });
 
-    const isStaff = actor.audience === "staff";
-    const inside = known.filter(({ day }) => day <= to);
-
-    // Asked about already: what a family says now answers that, and what it said on the phone does too.
-    if (inside.some(({ state }) => !(isStaff ? BY_PHONE : ["announced"]).includes(state))) {
-      return refuse("alreadyAsked");
-    }
-
-    // "She'll be out until Friday", when the school already knows about today, is about the days after it.
-    const settled = new Set(
-      inside.filter(({ state }) => SETTLED.includes(state)).map(({ day }) => toIsoDay(day)),
-    );
-
-    const away = asked.filter((day) => !settled.has(day));
-
-    if (away.length === 0) {
-      return refuse("alreadyKnown");
-    }
-
     const step: StoryStep = {
       at: now,
       choice: reason,
+      endsOn,
       personId: actor.personId,
+      startsOn,
       step: "announced",
       words: words ? seal(words) : null,
     };
 
-    await saveDays({ away, db, known: inside, personId, step });
-    await takeBackAfter({ db, known, next, personId });
-
-    const [first] = known;
-    const lastKnown = inside.at(-1);
+    const inside = known.filter(({ day }) => day <= to);
+    const isStaff = actor.audience === "staff";
+    const said = { days: asked, endsOn, inside, isStaff, known, reason, step };
 
     return {
       after: { endsOn, reason, startsOn, words: step.words ?? null },
-      before:
-        first && lastKnown
-          ? {
-              endsOn: toIsoDay(lastKnown.day),
-              reason: readCase(lastKnown).reason,
-              startsOn: toIsoDay(first.day),
-            }
-          : null,
-      output: {},
+      before: readBefore({ inside, known }),
+      output: { next: await saveSaid({ db, now, personId, said, school, today }) },
     };
+  },
+  // The office hears now that there's something to read.
+  starts: ({ output: { next } }) => {
+    if (next === "sent") {
+      startSendingMessages();
+    }
   },
   target: ({ personId }) => ({ personOfSchool: personId }),
 });

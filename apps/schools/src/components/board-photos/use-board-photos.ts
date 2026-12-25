@@ -32,6 +32,7 @@ async function sendPhoto({ file, id }: PickedPhoto, { classSubjectId, day, sessi
 export function useBoardPhotos() {
   const t = useExtracted();
   const [photos, setPhotos] = useState<readonly PickedPhoto[]>([]);
+  const [leftIds, setLeftIds] = useState<readonly string[]>([]);
   const [sentIds, setSentIds] = useState<readonly string[]>([]);
 
   const remove = (id: string) => setPhotos((earlier) => earlier.filter((one) => one.id !== id));
@@ -39,6 +40,7 @@ export function useBoardPhotos() {
   /** One after another. False when one of them still has to go. */
   const send = async (place: Place): Promise<boolean> => {
     for (const photo of photos.filter(({ id }) => !sentIds.includes(id))) {
+      setLeftIds((earlier) => [...earlier, photo.id]);
       // oxlint-disable-next-line no-await-in-loop -- In the order they were taken.
       const sent = await sendPhoto(photo, place);
 
@@ -63,10 +65,10 @@ export function useBoardPhotos() {
         ...earlier,
         ...files.map((file) => ({ file, id: crypto.randomUUID() })),
       ]),
+    /** The school may have these, even with no answer to say so, so they're taken out where the class was taught. */
+    leftIds,
     photos,
     remove,
     send,
-    /** What went out already is taken out where the class was taught. */
-    sentIds,
   };
 }

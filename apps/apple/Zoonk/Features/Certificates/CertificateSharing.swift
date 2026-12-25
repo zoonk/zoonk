@@ -1,6 +1,5 @@
 import CoreTransferable
 import SwiftUI
-import UIKit
 import UniformTypeIdentifiers
 
 /// One of a certificate's pictures as a PNG file, downloaded only when the share sheet asks for

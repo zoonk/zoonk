@@ -22,7 +22,13 @@ import {
   triesSchema,
   versionsSchema,
 } from "./test-asks";
-import { MOST_QUESTIONS, TEST_WAYS, type TestRules, madeFromExamSchema } from "./test-rules";
+import {
+  MOST_QUESTIONS,
+  TEST_WAYS,
+  type TestRules,
+  madeFromExamSchema,
+  sayWhichTest,
+} from "./test-rules";
 
 const MAX_TITLE = 120;
 
@@ -287,7 +293,11 @@ export const changeTest = defineSchoolChange({
     );
 
     return {
-      after: { change: kind, title: row.title, ...("question" in what ? {} : toFields(what)) },
+      after: {
+        change: kind,
+        ...("question" in what || "title" in what ? {} : toFields(what)),
+        ...sayWhichTest({ ...row, title: change.kind === "title" ? change.title : row.title }),
+      },
       before: { questions: questions.length },
       output: {},
     };
@@ -320,7 +330,7 @@ export const dropTest = defineSchoolChange({
 
     return {
       after: { dropped: true },
-      before: { title: row.title },
+      before: sayWhichTest(row),
       output: { classId: row.classId },
     };
   },

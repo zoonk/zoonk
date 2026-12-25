@@ -89,6 +89,7 @@ function toPersonTarget({ personId, schoolId }: Invited): FoundTarget {
     ownerId: null,
     personId,
     schoolId,
+    thereIds: null,
   };
 }
 

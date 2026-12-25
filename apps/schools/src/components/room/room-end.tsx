@@ -67,7 +67,7 @@ export function RoomEnd({
           </EnterLink>
         </TaskActions>
       }
-      footerNote={isWaiting && <p>{t("Saved on this phone. It sends when there’s internet.")}</p>}
+      footerNote={isWaiting && <p>{t("Saved on this device. It sends when there’s internet.")}</p>}
     >
       <h1 className="text-2xl font-semibold tracking-tight text-pretty">{set.title}</h1>
       {run.isRace && (

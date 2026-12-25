@@ -3,7 +3,7 @@ import { addIsoDays, daysBetweenIsoDays, getIsoDay, toIsoDay } from "@zoonk/util
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
-import { addMonths } from "../../contracts/payment-days";
+import { addMonths, listAskedPayments } from "../../contracts/payment-days";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -125,7 +125,7 @@ function toContract({
 
   const [startsOn, endsOn] = [toIsoDay(row.startsOn), toIsoDay(row.endsOn)];
 
-  const payments = row.payments.map(({ amount, dueOn, fileUrl, id, paidOn }) => ({
+  const payments = listAskedPayments(row).map(({ amount, dueOn, fileUrl, id, paidOn }) => ({
     amount: amount === null ? null : Number(amount),
     dueOn: toIsoDay(dueOn),
     hasInvoice: fileUrl !== null,

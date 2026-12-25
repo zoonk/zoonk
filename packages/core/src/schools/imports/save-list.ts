@@ -14,8 +14,15 @@ import {
 import { saveRoles } from "./save-staff";
 import { type MadeRows, type Saving } from "./saving";
 
+/** Where a student lives is the family's contact, for whoever may change those. */
+function keepAllowed({ can, list, ...saving }: Saving): Saving {
+  const students = list.students.map((student) => ({ ...student, homeAddress: null }));
+  return { ...saving, can, list: can.contacts ? list : { ...list, students } };
+}
+
 /** Everything a list says, in the transaction that saves it. */
-export async function saveList(saving: Saving): Promise<{ filled: Filled[]; made: MadeRows }> {
+export async function saveList(asked: Saving): Promise<{ filled: Filled[]; made: MadeRows }> {
+  const saving = keepAllowed(asked);
   const { can, db, keepsRecords, list } = saving;
   const adults = keepsRecords && can.custody ? list.adults : [];
   const listed = list.students.map(({ id }) => id);

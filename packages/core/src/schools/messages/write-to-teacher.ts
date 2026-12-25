@@ -7,10 +7,10 @@ import { type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName, getInitials } from "../day/shown-name";
-import { heldOn } from "../day/their-subjects";
 import { startSendingMessages } from "../due/start-due-work";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { liveRole } from "../roles/role-rules";
 import { MAX_WORDS } from "./message-asks";
 import { pickLanguage } from "./read-message";
 import { writeMessage } from "./write-message";
@@ -41,7 +41,7 @@ async function listTheirTeachers({
     orderBy: { startsAt: "asc" },
     where: {
       AND: [
-        heldOn(now),
+        liveRole(now),
         {
           OR: [
             { classId: { in: [...classIds] } },

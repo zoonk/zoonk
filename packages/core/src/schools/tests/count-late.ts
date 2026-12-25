@@ -5,6 +5,7 @@ import { defineSchoolChange } from "../access/define-school-capability";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
 import { holdTest } from "./hold-test";
+import { sayWhichTest } from "./test-rules";
 
 /**
  * Counts what one student got in a test that came in after their term closed. By itself it stays out of the
@@ -31,7 +32,7 @@ export const countLateTest = defineSchoolChange({
       why,
     });
 
-    return { after: { ...settled, title: row.title }, before: {}, output: {} };
+    return { after: { ...settled, ...sayWhichTest(row) }, before: {}, output: {} };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

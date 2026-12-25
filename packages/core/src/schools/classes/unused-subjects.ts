@@ -1,6 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
-import { openRole } from "./teachers";
+import { liveRole } from "../roles/role-rules";
 
 /** Of these subjects, the ones that hold nothing a school's record needs. */
 export async function listUnusedSubjects(db: SchoolsDb, ids: readonly string[]): Promise<string[]> {
@@ -33,7 +33,7 @@ export async function listRemovableSubjects({
 
   const taught = await db.query.schoolRoles.findMany({
     columns: { classSubjectId: true },
-    where: { ...openRole(now), classSubjectId: { in: unused } },
+    where: { ...liveRole(now), classSubjectId: { in: unused } },
   });
 
   const isTaught = new Set(taught.map(({ classSubjectId }) => classSubjectId));

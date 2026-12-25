@@ -22,6 +22,7 @@
     <!-- %1$s is a new student and %2$s the class. -->
     <string name="school_today_joins">%1$s joins %2$s</string>
     <string name="school_today_no_classes">No classes coming up</string>
+    <string name="school_today_nothing_waiting">Nothing waiting for you</string>
     <string name="school_today_away">While you were away</string>
     <!-- [open-action] Opens what waits for someone. -->
     <string name="school_today_open_missed">Open</string>

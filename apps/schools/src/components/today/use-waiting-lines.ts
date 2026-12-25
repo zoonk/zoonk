@@ -25,7 +25,7 @@ import { type LineKind, WAITING_ORDER } from "./waiting-order";
 
 /** Everything of one school that may wait for this person today. A part is empty where it isn't theirs. */
 export type WaitingSchool = {
-  /** Students who aren't here and nobody said why, and whether one of them can't be found. */
+  /** Students who aren't here and still have to be found out about, and whether one of them can't be found. */
   absent: { count: number; isAlarm: boolean };
   crest: { color: string | null; crestUrl: string | null; name: string };
   /** Families who asked for something, and whom nobody read since yesterday. */
@@ -105,8 +105,9 @@ function useDrawLines() {
             icon: UserXIcon,
             quantity: countStudents(count),
             title: t({
-              description: "Students who aren't here and nobody said why.",
-              message: "Not here, and nobody said why",
+              description:
+                "Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.",
+              message: "Not here",
             }),
           },
         ];

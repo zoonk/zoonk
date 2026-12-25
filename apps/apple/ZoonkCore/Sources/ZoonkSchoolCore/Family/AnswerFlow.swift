@@ -4,18 +4,17 @@ import ZoonkCore
 
 /// A photo, a paper or somebody's own voice, already small enough to send.
 public struct FamilyFile: Hashable, Sendable {
+  /// Its ending says what it is.
   public let name: String
-  public let mimeType: String
   public let data: Data
 
-  public init(name: String, mimeType: String, data: Data) {
+  public init(name: String, data: Data) {
     self.name = name
-    self.mimeType = mimeType
     self.data = data
   }
 
   public static func voice(_ data: Data) -> FamilyFile {
-    FamilyFile(name: "voice.m4a", mimeType: "audio/mp4", data: data)
+    FamilyFile(name: "voice.m4a", data: data)
   }
 }
 
@@ -153,6 +152,11 @@ public final class AnswerFlow {
       case .done, .failed: self.settle(.fileNotSent, in: visit)
       }
     }
+  }
+
+  /// What they picked couldn't be read on this phone.
+  public func fileUnreadable() {
+    problem = .fileNotSent
   }
 
   /// Kept and written down at once. When nobody could write it down, the school hears it.

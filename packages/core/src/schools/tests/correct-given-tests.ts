@@ -16,7 +16,7 @@ import { toJson } from "../work/to-json";
 import { fixTestQuestion, sayRight, toRightKey } from "./fix-key";
 import { holdTest } from "./hold-test";
 import { type Key, readKey } from "./question-key";
-import { type TestRules } from "./test-rules";
+import { type TestRules, sayWhichTest } from "./test-rules";
 
 const AT_ONCE = 5;
 const SHOWN = ["learning", "marks", "teaching", "work"] as const;
@@ -115,6 +115,7 @@ async function correctOne({
   }
 
   const { timeZone } = school;
+  const which = kind === "test" ? sayWhichTest({ ...assignment, title }) : { title };
 
   await (kind === "test"
     ? fixTestQuestion({
@@ -133,7 +134,7 @@ async function correctOne({
     entry: {
       action: "change",
       actor: null,
-      after: { questionId: question.id, right: sayRight(question, right), title },
+      after: { questionId: question.id, right: sayRight(question, right), ...which },
       area: "work",
       before: null,
       capability: "fixKey",
@@ -146,6 +147,7 @@ async function correctOne({
         ownerId: null,
         personId: null,
         schoolId: school.id,
+        thereIds: null,
       },
     },
   });

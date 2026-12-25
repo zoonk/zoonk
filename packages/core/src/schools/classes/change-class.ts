@@ -8,11 +8,11 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { classMeetsSchema } from "../day/class-meets";
 import { goingPast, inClassFrom } from "../people/enroll";
+import { liveRole } from "../roles/role-rules";
 import { holdUnclosedYear, readYear } from "../years/saved-year";
 import { classNameSchema, roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
 import { addTypedStudents, takesTypedNames, typedGradesSchema } from "./make-class";
 import { hasGrade, listSubjectKeys } from "./subject-keys";
-import { openRole } from "./teachers";
 import { listUnusedSubjects } from "./unused-subjects";
 
 const classOf = ({ classId }: { classId: string }) => ({ class: classId });
@@ -236,7 +236,7 @@ export const removeClassSubject = defineSchoolChange({
   run: async ({ db, now }, { classSubjectId }) => {
     const teacher = await db.query.schoolRoles.findFirst({
       columns: { id: true },
-      where: { ...openRole(now), classSubjectId },
+      where: { ...liveRole(now), classSubjectId },
     });
 
     if (teacher || (await areUsed(db, [classSubjectId]))) {

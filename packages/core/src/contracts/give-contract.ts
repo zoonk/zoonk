@@ -9,13 +9,19 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
-import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
-import { type PlanFamily, claimPlanDays, findPlansOnDays, listCovered } from "./claim-plan-days";
+import {
+  type PlanFamily,
+  claimPlanDays,
+  findCutOnDays,
+  findPlansOnDays,
+  leavesOthers,
+} from "./claim-plan-days";
 import {
   CONTRACT_PLANS,
   type ContractInput,
@@ -24,8 +30,8 @@ import {
 } from "./contract-terms";
 import { readHeldPlans } from "./find-plans";
 import { listPayments } from "./payment-days";
-import { type HeldPlan } from "./plan-days";
-import { shortenContract, toMoments } from "./shorten-contract";
+import { type HeldPlan, toMoments } from "./plan-days";
+import { moveLastDays } from "./replace-contracts";
 
 export type GiveContractResult =
   | StaffSessionRefusal
@@ -56,15 +62,7 @@ function checkPlans({
     return { plans, status: "paidByCard" as const };
   }
 
-  const covered = new Set(listCovered(asked, family));
-
-  const leavesOthers = plans.some(
-    (plan) =>
-      plan.referenceId !== asked.referenceId &&
-      listCovered(plan, family).some((id) => !covered.has(id)),
-  );
-
-  if (leavesOthers) {
+  if (plans.some((plan) => leavesOthers({ asked, family, plan }))) {
     return { plans, status: "coversOthers" as const };
   }
 
@@ -103,6 +101,7 @@ async function saveContract({
   input: { coveredIds, facts, requestId, terms },
   organizationId,
   product,
+  replacesIds,
   signer,
   staffId,
   tx,
@@ -110,6 +109,7 @@ async function saveContract({
   input: ContractInput;
   organizationId: string;
   product: ContractProduct;
+  replacesIds: string[];
   signer: Signer;
   staffId: string;
   tx: TransactionClient;
@@ -140,6 +140,7 @@ async function saveContract({
     organizationId,
     people: terms.people,
     product,
+    replacesIds,
     startsOn: parseIsoDay(terms.startsOn),
     state: "agreed" as const,
     subscriptionId,
@@ -277,28 +278,20 @@ export async function giveContract({
       return refused;
     }
 
-    const lastDay = addIsoDays({ day: terms.startsOn, days: -1 });
-
-    for (const { id } of onDays) {
-      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await shortenContract({
-        lastDay,
-        staffId: gate.userId,
-        subscriptionId: id,
-        timeZone: signer.timeZone,
-        tx,
-        why: null,
-      });
-    }
+    const alreadyCut = await findCutOnDays({ asked, family: signer, product, tx });
+    const replacesIds = [...new Set([...onDays, ...alreadyCut].map(({ id }) => id))];
 
     const contractId = await saveContract({
       input,
       organizationId,
       product,
+      replacesIds,
       signer,
       staffId: gate.userId,
       tx,
     });
+
+    await moveLastDays(replacesIds, { staffId: gate.userId, timeZone: signer.timeZone, tx });
 
     return { contractId, status: "given" as const };
   });

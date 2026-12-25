@@ -7,9 +7,11 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #. Students who aren't at school today.
+#. Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
 #: src/app/[lang]/(app)/absences/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/search/use-page-tasks.ts
+#: src/components/today/use-waiting-lines.ts
 msgctxt "N2hxSk"
 msgid "Not here"
 msgstr "Quem faltou"
@@ -112,6 +114,7 @@ msgid "How {name} is doing"
 msgstr "Como {name} está indo"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
+#: src/components/absences/marked-here.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
 #: src/components/diary/export-attendance.tsx
@@ -1659,9 +1662,9 @@ msgstr "A IA lê nossas mensagens para as famílias?"
 
 #. Answers “What does the camera keep?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "vC6u9T"
-msgid "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
-msgstr "Só o que alguém escolhe guardar: a foto que o aluno tira da própria folha ou a foto que o professor tira da lousa, que só abre para aquela turma. As respostas no papel são lidas no celular do professor. Quando uma prova pede respostas por escrito, só o que o aluno escreveu fica guardado como tarefa dele."
+msgctxt "1obkFY"
+msgid "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class and whoever leads the school. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
+msgstr "Só o que alguém escolhe guardar: a foto que o aluno tira da própria folha ou a foto que o professor tira da lousa, que só abre para aquela turma e para quem dirige a escola. As respostas no papel são lidas no celular do professor. Quando uma prova pede respostas por escrito, só o que o aluno escreveu fica guardado como tarefa dele."
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -2266,6 +2269,12 @@ msgctxt "rwphK6"
 msgid "Didn’t know"
 msgstr "Não sabia"
 
+#. Why a child won't be at school, and the last day of it, such as "Sick until Friday".
+#: src/components/absences/family-said.tsx
+msgctxt "jl2wCa"
+msgid "{why} until {day}"
+msgstr "{why} até {day}"
+
 #: src/components/absences/family-said.tsx
 #: src/components/messages/talk.tsx
 msgctxt "2hKXu7"
@@ -2277,6 +2286,12 @@ msgstr "Voz"
 msgctxt "xSHk35"
 msgid "May be about something else"
 msgstr "Talvez seja sobre outra coisa"
+
+#. A family said their child won't be at school, and a class has the child in the room.
+#: src/components/absences/marked-here.tsx
+msgctxt "0opGKy"
+msgid "{class} marked {name} here today."
+msgstr "A turma {class} marcou a presença de {name} hoje."
 
 #: src/components/app/account-menu.tsx
 msgctxt "FRwDt3"
@@ -2416,9 +2431,9 @@ msgid "Not everything is sent yet"
 msgstr "Ainda falta enviar algumas coisas"
 
 #: src/components/app/use-leaving.tsx
-msgctxt "RQp1pn"
-msgid "What you did with {names} is only on this phone. Log in here again within two days and it’s sent."
-msgstr "O que você fez em {names} só está salvo neste celular. Entre aqui de novo em até dois dias e tudo será enviado."
+msgctxt "Xwq0HQ"
+msgid "What you did with {names} is only on this device. Log in here again within two days and it’s sent."
+msgstr "O que você fez em {names} só está salvo neste aparelho. Entre aqui de novo em até dois dias e tudo será enviado."
 
 #: src/components/app/use-leaving.tsx
 msgctxt "r5QD8t"
@@ -2870,9 +2885,9 @@ msgid "Use their cards"
 msgstr "Usar os cartões dos alunos"
 
 #: src/components/attendance/saved-on-phone.tsx
-msgctxt "2jhMbM"
-msgid "Saved on this phone"
-msgstr "Salvo neste celular"
+msgctxt "92JtiG"
+msgid "Saved on this device"
+msgstr "Salvo neste aparelho"
 
 #. A student was in class.
 #: src/components/attendance/which-is-right.tsx
@@ -4402,9 +4417,9 @@ msgid "Listen"
 msgstr "Ouvir"
 
 #: src/components/family/read-aloud-button.tsx
-msgctxt "UpnNSJ"
-msgid "This phone can’t read it aloud"
-msgstr "Este celular não consegue ler em voz alta"
+msgctxt "uRgtWi"
+msgid "This device can’t read it aloud"
+msgstr "Este aparelho não consegue ler em voz alta"
 
 #: src/components/family/said-away.tsx
 msgctxt "yS5T5w"
@@ -4453,46 +4468,6 @@ msgctxt "0BCBlo"
 msgid "That file didn’t get through. Try again."
 msgstr "O arquivo não foi enviado. Tente de novo."
 
-#: src/components/family/tell-absence.tsx
-msgctxt "9Pc6TP"
-msgid "This day is still open under Not here. Settle it there."
-msgstr "Esse dia ainda está em aberto em Quem faltou. Resolva por lá."
-
-#: src/components/family/tell-absence.tsx
-msgctxt "53_2tS"
-msgid "The school asked you about this day. Answer their message."
-msgstr "A escola perguntou sobre esse dia. Responda à mensagem."
-
-#: src/components/family/tell-absence.tsx
-msgctxt "4Vhk6r"
-msgid "The school already knows about that day."
-msgstr "A escola já sabe desse dia."
-
-#: src/components/family/tell-absence.tsx
-msgctxt "aXBYV-"
-msgid "There’s no school on those days."
-msgstr "Não tem aula nesses dias."
-
-#. [button] Says ahead that a child won't come to school, or comes later.
-#: src/components/family/tell-absence.tsx
-#: src/components/history/use-family-history-words.ts
-#: src/components/search/use-class-tasks.ts
-msgctxt "4frEyZ"
-msgid "Away or late"
-msgstr "Falta ou atraso"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "GBlpYx"
-msgid "Tell the school"
-msgstr "Avisar a escola"
-
-#. Placeholder: why a text got this.
-#: src/components/family/tell-absence.tsx
-#: src/components/writing/point-row.tsx
-msgctxt "iEhh6m"
-msgid "Why"
-msgstr "Por quê"
-
 #. The day a child comes in late to school.
 #. Over a column of dates.
 #: src/components/family/tell-absence.tsx
@@ -4534,6 +4509,60 @@ msgstr "Início"
 msgctxt "04xGLE"
 msgid "Ends"
 msgstr "Fim"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "9Pc6TP"
+msgid "This day is still open under Not here. Settle it there."
+msgstr "Esse dia ainda está em aberto em Quem faltou. Resolva por lá."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "53_2tS"
+msgid "The school asked you about this day. Answer their message."
+msgstr "A escola perguntou sobre esse dia. Responda à mensagem."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "4Vhk6r"
+msgid "The school already knows about that day."
+msgstr "A escola já sabe desse dia."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "aqWGZ5"
+msgid "A class marked them here today."
+msgstr "Uma turma marcou a presença hoje."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "aXBYV-"
+msgid "There’s no school on those days."
+msgstr "Não tem aula nesses dias."
+
+#. [button] Says ahead that a child won't come to school, or comes later.
+#: src/components/family/tell-absence.tsx
+#: src/components/history/use-family-history-words.ts
+#: src/components/search/use-class-tasks.ts
+msgctxt "4frEyZ"
+msgid "Away or late"
+msgstr "Falta ou atraso"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "GBlpYx"
+msgid "Tell the school"
+msgstr "Avisar a escola"
+
+#. A message to families left.
+#. A message to a family arrived.
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/new-message.tsx
+#: src/components/messages/talk.tsx
+msgctxt "gcuDcH"
+msgid "Sent"
+msgstr "Enviada"
+
+#. Placeholder: why a text got this.
+#: src/components/family/tell-absence.tsx
+#: src/components/writing/point-row.tsx
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "Por quê"
 
 #: src/components/family/tell-absence.tsx
 #: src/components/notes/quick-note.tsx
@@ -7125,14 +7154,6 @@ msgctxt "hWIjg4"
 msgid "It’s already on its way"
 msgstr "Já está a caminho"
 
-#. A message to families left.
-#. A message to a family arrived.
-#: src/components/messages/new-message.tsx
-#: src/components/messages/talk.tsx
-msgctxt "gcuDcH"
-msgid "Sent"
-msgstr "Enviada"
-
 #: src/components/messages/new-message.tsx
 msgctxt "z-muUh"
 msgid "What do you need back?"
@@ -8917,9 +8938,9 @@ msgid "Table {table, number}: {percent, number}%"
 msgstr "Mesa {table, number}: {percent, number}%"
 
 #: src/components/room/room-camera.tsx
-msgctxt "WDqg2I"
-msgid "The class, through this phone’s camera"
-msgstr "A turma pela câmera deste celular"
+msgctxt "q1-3hj"
+msgid "The class, through this device’s camera"
+msgstr "A turma pela câmera deste aparelho"
 
 #: src/components/room/room-cards-screen.tsx
 msgctxt "qOLTI7"
@@ -8956,9 +8977,9 @@ msgstr "Fazer mais perguntas"
 
 #: src/components/room/room-end.tsx
 #: src/components/scan/scan-panel.tsx
-msgctxt "xflVZ5"
-msgid "Saved on this phone. It sends when there’s internet."
-msgstr "Salvo neste celular. Será enviado quando houver internet."
+msgctxt "U2xQER"
+msgid "Saved on this device. It sends when there’s internet."
+msgstr "Salvo neste aparelho. Será enviado quando houver internet."
 
 #: src/components/room/room-question-sheet.tsx
 msgctxt "0OIVm8"
@@ -9177,9 +9198,9 @@ msgid "There’s no sheet of this test in that file"
 msgstr "Esse arquivo não tem nenhuma folha desta prova"
 
 #: src/components/scan/scan-screen.tsx
-msgctxt "jAiI6x"
-msgid "The tests, through this phone’s camera"
-msgstr "As provas pela câmera deste celular"
+msgctxt "DNe6cU"
+msgid "The tests, through this device’s camera"
+msgstr "As provas pela câmera deste aparelho"
 
 #: src/components/scan/shown-sheet.tsx
 msgctxt "FuaR0r"
@@ -12247,12 +12268,6 @@ msgstr "{count, plural, one {# turma} other {# turmas}}"
 msgctxt "AdhnsI"
 msgid "{count, plural, one {A student needs you} other {# students need you}}"
 msgstr "{count, plural, one {# aluno precisa de você} other {# alunos precisam de você}}"
-
-#. Students who aren't here and nobody said why.
-#: src/components/today/use-waiting-lines.ts
-msgctxt "OwCgQe"
-msgid "Not here, and nobody said why"
-msgstr "Falta sem aviso"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "d_sMKK"

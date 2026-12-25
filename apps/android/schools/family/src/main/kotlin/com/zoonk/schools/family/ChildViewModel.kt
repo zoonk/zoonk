@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.schools.api.models.AnnounceAbsenceInput
+import com.zoonk.schools.api.models.AnnounceAbsenceOutput
 import com.zoonk.schools.api.models.ListChildrenOutputInnerSaidAwayInner
 import com.zoonk.schools.api.models.TakeBackAbsenceInput
 import com.zoonk.schools.data.FamilyStore
@@ -22,7 +23,7 @@ class ChildViewModel(
     val why = handle.saveable(key = "why", saver = TextFieldState.Saver) { TextFieldState() }
     val words = handle.saveable(key = "words", saver = TextFieldState.Saver) { TextFieldState() }
 
-    val saidAway = visit.outcome<Unit>()
+    val saidAway = visit.outcome<AnnounceAbsenceOutput.Next>()
 
     /** The copy the new talk opens by. */
     val written = visit.outcome<UUID>()

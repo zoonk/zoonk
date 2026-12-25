@@ -1,0 +1,111 @@
+{
+  "now": "2026-12-24T20:21:39Z",
+  "link": "https://schools.zoonk.com/m#link",
+  "answers": [
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000" },
+      "after": "answerMessage",
+      "body": {
+        "data": {
+          "answer": { "choice": "no", "words": null, "papers": [] },
+          "calledBy": null,
+          "choices": [
+            { "key": "yes", "label": "Yes" },
+            { "key": "no", "label": "No" }
+          ],
+          "id": "01a2a9b7-62bd-7e28-8720-c2037fdc7f0d",
+          "kind": "yesNo",
+          "language": "en",
+          "lines": [],
+          "mayAnswer": true,
+          "original": null,
+          "ours": {
+            "allChildren": "Your children",
+            "calling": "The school is calling you now.",
+            "open": "Open",
+            "stop": "Stop messages from this school here",
+            "thanks": "Thanks. The school knows.",
+            "waitForCall": "The school has your answer. Keep your phone near you.",
+            "write": "Write here",
+            "yourChild": "Your child",
+            "sent": "Sent",
+            "sendPaper": null
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "sender": "Grace Lin",
+          "sentAt": "2026-12-24T20:21:37.592Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "About Ava",
+          "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
+          "writtenIn": "en"
+        }
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000" },
+      "body": {
+        "data": {
+          "answer": null,
+          "calledBy": null,
+          "choices": [
+            { "key": "yes", "label": "Yes" },
+            { "key": "no", "label": "No" }
+          ],
+          "id": "01a2a9b7-62bd-7e28-8720-c2037fdc7f0d",
+          "kind": "yesNo",
+          "language": "en",
+          "lines": [],
+          "mayAnswer": true,
+          "original": null,
+          "ours": {
+            "allChildren": "Your children",
+            "calling": "The school is calling you now.",
+            "open": "Open",
+            "stop": "Stop messages from this school here",
+            "thanks": "Thanks. The school knows.",
+            "waitForCall": "The school has your answer. Keep your phone near you.",
+            "write": "Write here",
+            "yourChild": "Your child",
+            "sent": "Sent",
+            "sendPaper": null
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
+          "sender": "Grace Lin",
+          "sentAt": "2026-12-24T20:21:37.592Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "About Ava",
+          "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
+          "writtenIn": "en"
+        }
+      }
+    },
+    {
+      "operation": "openMessage",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000" },
+      "body": { "data": {} }
+    },
+    {
+      "operation": "answerMessage",
+      "sent": { "choice": "no", "deliveryId": "00000000-0000-0000-0000-000000000000" },
+      "body": { "data": { "next": "known" } }
+    },
+    {
+      "operation": "stopMessages",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000", "stops": true },
+      "body": { "data": { "stopped": true } }
+    },
+    {
+      "operation": "stopMessages",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000", "stops": false },
+      "body": { "data": { "stopped": false } }
+    }
+  ]
+}

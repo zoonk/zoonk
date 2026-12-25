@@ -2,7 +2,7 @@
 <resources>
     <string name="school_family_listen">Listen</string>
     <string name="school_family_stop">Stop</string>
-    <string name="school_family_cannot_read">This phone can’t read it aloud</string>
+    <string name="school_family_cannot_read">This device can’t read it aloud</string>
     <!-- Read by a screen reader before the name of the language a message was written in, on the button that shows it as it was. -->
     <string name="school_family_as_written">As it was written</string>
     <!-- The school's messages no longer come to this phone or address, by the family's own tap. -->
@@ -50,6 +50,7 @@
     <string name="school_family_away_send">Tell the school</string>
     <string name="school_family_away_known">The school knows</string>
     <string name="school_family_away_asked">The school asked you about this day. Answer their message.</string>
+    <string name="school_family_away_already_known">The school already knows about that day.</string>
     <string name="school_family_away_no_classes">There’s no school on those days.</string>
     <string name="school_family_teachers">Write to a teacher</string>
     <string name="school_family_yours">Your family</string>

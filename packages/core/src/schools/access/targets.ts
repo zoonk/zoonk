@@ -1,6 +1,7 @@
 import "server-only";
 import { showsMarks } from "../messages/message-asks";
 import { type SchoolsDb } from "./in-schools";
+import { openOnDay } from "./school-day";
 
 /** What a capability is about. The runner finds its school, its class and its person from it. */
 export type SchoolTarget =
@@ -47,6 +48,8 @@ export type FoundTarget = {
   ownerId: string | null;
   personId: string | null;
   schoolId: string;
+  /** Who was in the class then, when it's about one day of it: that day is theirs, wherever they went since. */
+  thereIds: string[] | null;
 };
 
 type TargetKind = SchoolTarget extends infer Target
@@ -62,6 +65,7 @@ const NOTHING = {
   message: null,
   ownerId: null,
   personId: null,
+  thereIds: null,
 };
 
 const FINDERS: Record<
@@ -150,20 +154,30 @@ const FINDERS: Record<
   },
   session: async (db, id) => {
     const row = await db.query.classSessions.findFirst({
-      columns: { id: true, schoolId: true },
+      columns: { day: true, id: true, schoolId: true },
       where: { id },
       with: { classSubject: { columns: { classId: true, id: true } } },
     });
 
-    return row
-      ? {
-          ...NOTHING,
-          classId: row.classSubject.classId,
-          classSubjectId: row.classSubject.id,
-          id: row.id,
-          schoolId: row.schoolId,
-        }
-      : null;
+    if (!row) {
+      return null;
+    }
+
+    const { classId, id: classSubjectId } = row.classSubject;
+
+    const there = await db.query.enrollments.findMany({
+      columns: { personId: true },
+      where: { AND: [openOnDay(row.day)], classId },
+    });
+
+    return {
+      ...NOTHING,
+      classId,
+      classSubjectId,
+      id: row.id,
+      schoolId: row.schoolId,
+      thereIds: there.map(({ personId }) => personId),
+    };
   },
   slot: async (db, id) => {
     const row = await db.query.meetingSlots.findFirst({

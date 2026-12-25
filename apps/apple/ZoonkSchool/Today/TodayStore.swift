@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import ZoonkSchoolsAPI
 
@@ -7,10 +8,28 @@ typealias StudentToday = ZoonkSchoolsAPI.Components.Schemas.OpenMyDayOutput
 typealias StudentItem = ZoonkSchoolsAPI.Components.Schemas.DayItem
 typealias FamilyChild = ZoonkSchoolsAPI.Components.Schemas.ListChildrenOutputPayload
 
-/// A family's day: their children, and whether a school waits for an answer.
+/// A family's day: their children, what a school waits for an answer to, and meetings that fit one
+/// trip.
 struct FamilyToday: Equatable {
   let children: [FamilyChild]
-  let hasQuestions: Bool
+  let questions: [FamilyQuestion]
+  let meetings: [MeetingTogether]
+  let readAt: Date
+
+  /// Those booked with one tap aren't asked about again one by one.
+  var asked: [FamilyQuestion] {
+    let together = Set(meetings.map(\.deliveryId))
+    return questions.filter { !together.contains($0.deliveryId) }
+  }
+
+  /// Each school's, in the order they happen.
+  var together: [[MeetingTogether]] {
+    Dictionary(grouping: meetings, by: \.schoolId)
+      .sorted { $0.key < $1.key }
+      .map { $0.value.sorted { $0.startsAt < $1.startsAt } }
+  }
+
+  var asksNothing: Bool { questions.isEmpty && meetings.isEmpty }
 }
 
 extension DataDomain {
@@ -27,17 +46,19 @@ final class TodayStore {
 
   private let kept: KeptThings
   private let sessions: SchoolSessions
+  private let clock: SchoolClock
 
-  init(client: SchoolsClient, cache: SchoolCache, kept: KeptThings) {
+  init(client: SchoolsClient, cache: SchoolCache, kept: KeptThings, clock: SchoolClock) {
     let sessions = cache.session
     self.kept = kept
     self.sessions = sessions
+    self.clock = clock
     // A class begins and a child arrives while the phone is in a pocket.
     let fresh = Duration.seconds(60)
 
     teacher = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
       try await client.ask(session) {
-        try await $0.listToday(body: .json(.init())).ok.body.json.data
+        try await $0.listToday(body: .json(.init(bringsTomorrow: true))).ok.body.json.data
       }
     }
     student = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
@@ -51,17 +72,54 @@ final class TodayStore {
 
       return day
     }
-    family = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
+    family = cache.resource(
+      audience: .signedIn, domains: [.today, .family, .messages], maxAge: fresh
+    ) { session in
+      let readAt = clock.now
       async let children = client.ask(session) {
         try await $0.listChildren(body: .json(.init())).ok.body.json.data
       }
       async let questions = client.ask(session) {
         try await $0.listQuestions(body: .json(.init())).ok.body.json.data
       }
+      async let meetings = client.ask(session) {
+        try await $0.listMeetingsTogether(body: .json(.init())).ok.body.json.data
+      }
       return FamilyToday(
-        children: try await children, hasQuestions: try await !questions.isEmpty)
+        children: try await children, questions: try await questions, meetings: try await meetings,
+        readAt: readAt)
     }
   }
+  /// Writes a class in the diary, and its day asks no more about it.
+  func said(_ how: HowItWent, of meeting: TeacherMeeting) {
+    teacher.update { today in
+      var today = today
+      for index in today.meetings.indices where today.meetings[index] == meeting {
+        today.meetings[index].state = how == .skipped ? .skipped : .taught
+      }
+      return today
+    }
+  }
+
+  /// A class's attendance was just saved, so its day says how many are here with nothing asked again.
+  func settle(_ input: RollToSend, here: Int, of: Int) {
+    teacher.update { today in
+      var today = today
+
+      for index in today.meetings.indices {
+        let meeting = today.meetings[index]
+
+        if meeting.classId == input.classID, meeting.day == input.day,
+          meeting.roll?.slot == input.slot
+        {
+          today.meetings[index].roll?.taken = .init(here: here, of: of)
+        }
+      }
+
+      return today
+    }
+  }
+
   /// A student's day opens as the school last said it, with no signal too.
   func restore() async {
     guard let person = sessions.current, person.who.kind == .student, student.value == nil else {
@@ -73,4 +131,13 @@ final class TodayStore {
   }
 
   private static func ownDay(of owner: String) -> String { "own-day:\(owner)" }
+
+  /// What the phone has is another day's, by the clock of a school their children go to.
+  func isAnotherDays(in schools: [SchoolHere]) -> Bool {
+    guard let day = family.value else { return false }
+    let theirs = Set(day.children.map(\.schoolId))
+    return dayTurned(
+      since: day.readAt, now: clock.now,
+      in: schools.filter { theirs.contains($0.id) }.map(\.timeZone))
+  }
 }

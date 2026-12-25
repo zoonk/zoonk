@@ -12,7 +12,8 @@ struct DetailsSheet<Content: View, Footer: View>: View {
   @Environment(\.dismiss) private var dismiss
   @State private var listHeight: CGFloat?
   @State private var footerRoom: CGFloat = 0
-  @State private var homeIndicator: CGFloat = 0
+  /// Nil until it's measured. A centered sheet, as on an iPad, has none.
+  @State private var homeIndicator: CGFloat?
 
   var body: some View {
     NavigationStack {
@@ -26,6 +27,10 @@ struct DetailsSheet<Content: View, Footer: View>: View {
       } action: { _, inset in
         footerRoom = inset
       }
+      .contentMargins(
+        .bottom, Footer.self == EmptyView.self && homeIndicator == 0 ? 16 : nil,
+        for: .scrollContent
+      )
       .modifier(DetailsFooter(note: note, footer: footer))
       .navigationTitle(title)
       .toolbarTitleDisplayMode(.inline)
@@ -43,7 +48,7 @@ struct DetailsSheet<Content: View, Footer: View>: View {
   }
 
   private var contentHeight: CGFloat? {
-    listHeight.map { $0 + max(0, footerRoom - homeIndicator) }
+    listHeight.map { $0 + max(0, footerRoom - (homeIndicator ?? 0)) }
   }
 }
 

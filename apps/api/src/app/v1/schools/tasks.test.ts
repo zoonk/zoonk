@@ -89,7 +89,6 @@ const CASES: Record<string, TaskCase> = {
     input: ({ home: { personId } }) => ({ address: "maya@example.com", code: "123456", personId }),
     says: "gone",
   },
-  proveSecondStep: { ...TEACHER, input: () => ({ code: "123456" }), says: "gone" },
   readPhotoText: {
     ...STUDENT,
     input: ({ home: { given } }) => ({ name: "a.webp", workId: given.workId }),
@@ -118,7 +117,6 @@ const CASES: Record<string, TaskCase> = {
     input: ({ home: { given } }) => ({ attemptId: randomUUID(), number: 0, workId: given.workId }),
     says: "unreadable",
   },
-  sendSecondStepCode: { ...STUDENT, says: "UNAUTHORIZED" },
   sendTestSheet: {
     ...TEACHER,
     files: [],

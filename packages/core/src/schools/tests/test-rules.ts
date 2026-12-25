@@ -103,6 +103,23 @@ export function readTestRules(rules: unknown): TestRules {
   return testRulesSchema.parse(rules);
 }
 
+/**
+ * Which test a change was about, as the history says it. A newcomer's first test has their name in its title, and the
+ * history names a student only by id.
+ */
+export function sayWhichTest({
+  enrollmentIds,
+  rules,
+  title,
+}: {
+  enrollmentIds: readonly string[];
+  rules: unknown;
+  title: string | null;
+}): { enrollmentId: string } | { title: string | null } {
+  const [enrollmentId] = enrollmentIds;
+  return enrollmentId && readTestRules(rules).isFirst ? { enrollmentId } : { title };
+}
+
 /** Sheets with no name start here, far from any class's own numbers. */
 export const FIRST_BLANK = 10_000;
 const BLANKS = 3;

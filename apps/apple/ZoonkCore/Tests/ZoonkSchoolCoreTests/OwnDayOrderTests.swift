@@ -3,11 +3,11 @@ import ZoonkSchoolCore
 
 struct OwnDayOrderTests {
   private func order(
-    top: String? = nil, next: [String] = ["lesson", "after"], wasAway: Bool = true,
+    top: String? = nil, next: [String] = ["lesson", "after"], hasMissed: Bool = true,
     isInClass: Bool = false
   ) -> OwnDayOrder<String> {
     OwnDayOrder(
-      top: top, next: next, due: ["essay"], wasAway: wasAway, isInClass: isInClass,
+      top: top, next: next, due: ["essay"], hasMissed: hasMissed, isInClass: isInClass,
       isTest: { $0 == "test" })
   }
 
@@ -23,6 +23,6 @@ struct OwnDayOrderTests {
     #expect(order(top: "test").now == "test")
     #expect(order(isInClass: true).now == "lesson")
     #expect(order(top: "game", isInClass: true).nextLessons == ["lesson", "after"])
-    #expect(order(wasAway: false).due == ["essay"])
+    #expect(order(hasMissed: false).due == ["essay"])
   }
 }

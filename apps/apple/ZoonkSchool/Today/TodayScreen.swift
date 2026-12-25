@@ -16,14 +16,17 @@ struct TodayScreen: View {
       StudentDayPage(day: store.student)
     case .family,
       .adult where person.hasFamily && !worksHere:
-      DayPage(store.family) { FamilyDay(day: $0, schools: person.schools, isOnly: true) }
+      if store.isAnotherDays(in: person.schools) {
+        AnotherDay(family: store.family)
+          .barTitleAfterHero(String(localized: SchoolPlace.today.title))
+      } else {
+        DayPage(store.family) { FamilyDay(day: $0, schools: person.schools, isOnly: true) }
+      }
     case .adult where worksHere:
       // A teacher's own children come under their day, from whichever school they go to.
       DayPage(store.teacher, beside: person.hasFamily ? [store.family] : []) { day in
-        TeacherDay(today: day)
-        if person.hasFamily, let family = store.family.value {
-          FamilyDay(day: family, schools: person.schools, isOnly: false)
-        }
+        TeacherDay(read: day, isOffline: store.teacher.lastReadFailed)
+        if person.hasFamily { FamilyUnderDay(schools: person.schools) }
       }
     // A kind of person newer than this build has no day here to show either.
     case .adult, .unknown:
@@ -63,22 +66,10 @@ struct DayPage<Value: Equatable & Sendable, Lead: View, Content: View>: View {
     Group {
       switch day.state {
       case .loaded(let value):
-        PlacePage(.today) {
-          lead(value)
-        } content: {
-          content(value)
-        }
-      case .failed:
-        PageLoadFailure {
-          Label {
-            Text("This page didn’t load", tableName: "Today")
-          } icon: {
-            Image(systemName: "wifi.slash")
-          }
-        } retry: {
-          await day.refresh()
-        }
-        .barTitleAfterHero(String(localized: SchoolPlace.today.title))
+        PlacePage(.today, lead: { lead(value) }) { content(value) }
+      case .failed(let error):
+        PageNotRead(error: error) { await day.refresh() }
+          .barTitleAfterHero(String(localized: SchoolPlace.today.title))
       case .idle, .loading, .empty:
         PageLoading()
           .barTitleAfterHero(String(localized: SchoolPlace.today.title))

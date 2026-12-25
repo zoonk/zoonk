@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { hereTodaySchema, readHereToday } from "../attendance/here-today";
 import { readSeenDays } from "../attendance/read-seen";
 import { listWholePerson } from "../people/person-ids";
 import { readStory } from "./absence-story";
@@ -61,7 +62,12 @@ export const seeSaidAway = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeSaidAway",
-  output: z.object({ days: saidAwaySchema, today: z.iso.date() }),
+  output: z.object({
+    days: saidAwaySchema,
+    /** The attendance that has them here today, which has to be put right before anybody says they aren't. */
+    here: hereTodaySchema.nullable(),
+    today: z.iso.date(),
+  }),
   run: async ({ db, now, school: { timeZone } }, { personId: askedId }) => {
     const today = getSchoolDay({ now, timeZone });
     const [personId = askedId] = await listWholePerson(db, askedId);
@@ -72,14 +78,13 @@ export const seeSaidAway = defineSchoolRead({
       where: { day: { gte: today }, personId, state: "announced" },
     });
 
-    const seen = await readSeenDays({ day: today, db, personIds: [personId], timeZone });
+    const seenDays = await readSeenDays({ day: today, db, personIds: [personId], timeZone });
+    const seen = seenDays.get(personId);
+    const here = await readHereToday({ db, personIds: [personId], timeZone, today });
 
     return {
-      days: readSaidAway({
-        days,
-        isCounted: Boolean(seen.get(personId)?.isAway),
-        today: toIsoDay(today),
-      }),
+      days: readSaidAway({ days, isCounted: Boolean(seen?.isAway), today: toIsoDay(today) }),
+      here: here.get(personId) ?? null,
       today: toIsoDay(today),
     };
   },

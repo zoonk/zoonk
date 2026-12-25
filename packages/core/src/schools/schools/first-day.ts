@@ -6,8 +6,8 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { getFullName } from "../day/shown-name";
-import { heldOn } from "../day/their-subjects";
 import { inClassFrom } from "../people/enroll";
+import { liveRole } from "../roles/role-rules";
 import { listHelpers } from "../safety/helpers";
 
 /** How long after it was confirmed Today still leads a school through what it could set up. */
@@ -53,7 +53,7 @@ async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise
 async function hasTeam({ db, now }: { db: SchoolsDb; now: Date }): Promise<boolean> {
   const people = await db.$count(
     tables.schoolPeople,
-    matching.schoolPeople({ logins: true, roles: heldOn(now) }),
+    matching.schoolPeople({ logins: true, roles: liveRole(now) }),
   );
 
   const invited = await db.$count(

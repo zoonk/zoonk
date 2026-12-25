@@ -100,11 +100,12 @@ const ready: Partial<Record<string, RoleAccess>> = READY_ROLES;
 
 /** A school's own word on a role wins whole, so what it took away never comes back with ours. */
 export function getRoleAccess({
-  changes,
   role,
+  roles,
 }: {
-  changes: Partial<Record<string, RoleAccess>>;
   role: string;
+  /** The school's own, from its settings. */
+  roles: Partial<Record<string, { access: RoleAccess }>>;
 }): RoleAccess {
-  return changes[role] ?? ready[role] ?? {};
+  return roles[role]?.access ?? ready[role] ?? {};
 }

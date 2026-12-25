@@ -1,4 +1,3 @@
-import { proveSecondStep, sendSecondStepCode } from "../access/second-step-tasks";
 import { askWhyWrong } from "../ai/help-with-answer";
 import { openKeptDay } from "../day/get-kept-day";
 import { sendBoardPhoto } from "../day/store-board-photo";
@@ -51,13 +50,11 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   openRoom,
   openTestRoom,
   proveNewContact,
-  proveSecondStep,
   readPhotoText,
   seeFamilyDoor,
   sendAnswerFile,
   sendBoardPhoto,
   sendPieceOfVoice,
-  sendSecondStepCode,
   sendTestSheet,
   sendWorkFile,
   signInFamily,

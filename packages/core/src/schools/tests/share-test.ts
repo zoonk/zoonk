@@ -5,6 +5,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { sharingSchema, showSharing } from "../marks/plan-sharing";
 import { shareResults, takeBackResults } from "../marks/share-results";
 import { readTest } from "./hold-test";
+import { sayWhichTest } from "./test-rules";
 
 const ofTest = z.strictObject({ assignmentId: uuidSchema() });
 
@@ -29,7 +30,7 @@ export const shareTest = defineSchoolChange({
     const shown = showSharing(studentSeesAt);
 
     return {
-      after: { studentSeesAt: shown.studentSeesAt, title: test.row.title },
+      after: { studentSeesAt: shown.studentSeesAt, ...sayWhichTest(test.row) },
       before: null,
       output: shown,
     };

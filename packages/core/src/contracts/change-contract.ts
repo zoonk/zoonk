@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { type ContractProduct, db, eq, matching, tables } from "@zoonk/db";
 import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
+import { type PlanFamily, lockPlanDays } from "./claim-plan-days";
 import { contractFactsSchema, contractFileSchema } from "./contract-terms";
 import { shortenContract } from "./shorten-contract";
 
@@ -17,16 +18,20 @@ type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" }
 export async function endContract({
   approval,
   contractId,
+  family,
   lastDay,
-  timeZone,
+  product,
   why,
 }: {
   approval?: PasskeyAssertion;
   contractId: string;
+  family: PlanFamily & { timeZone: string };
   lastDay: string;
-  timeZone: string;
+  product: ContractProduct;
   why: string;
 }): Promise<Changed | StaffWriteHold> {
+  const { headId, memberIds, timeZone } = family;
+
   const gate = await approveStaffWrite({
     approval,
     write: { contractId, kind: "endContract", lastDay, timeZone, why },
@@ -39,7 +44,7 @@ export async function endContract({
   const contract = isUuid(contractId)
     ? await db.query.organizationContracts.findFirst({
         columns: { subscriptionId: true },
-        where: { id: contractId, state: "agreed" },
+        where: { id: contractId, organizationId: { in: [...memberIds] }, product, state: "agreed" },
       })
     : null;
 
@@ -57,16 +62,19 @@ export async function endContract({
     return { status: "invalid" };
   }
 
-  const isShorter = await db.transaction((tx) =>
-    shortenContract({
+  const isShorter = await db.transaction(async (tx) => {
+    // The ones it gives their days back to can't be replaced by another meanwhile.
+    await lockPlanDays(tx, { headId, product });
+
+    return shortenContract({
       lastDay,
       staffId: gate.userId,
       subscriptionId,
       timeZone,
       tx,
       why: why.trim(),
-    }),
-  );
+    });
+  });
 
   return { status: isShorter ? "done" : "invalid" };
 }

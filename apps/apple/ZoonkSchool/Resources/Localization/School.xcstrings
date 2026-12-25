@@ -1,0 +1,90 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld away" : {
+      "comment" : "A student's days this term.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld away"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld away"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld here" : {
+      "comment" : "A student's days this term.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld here"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld here"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld late" : {
+      "comment" : "A student's days this term.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld late"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld late"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Days at school" : {},
+    "Helped someone" : {},
+    "Hurt someone" : {},
+    "Left the room" : {},
+    "On the phone" : {},
+    "Worked hard" : {},
+    "Good to know" : {
+      "comment" : "A kind of note about a student: something that helps whoever teaches them."
+    },
+    "Page not found" : {},
+    "Talked with the family" : {},
+    "This page didn’t load" : {},
+    "This part didn’t load" : {},
+    "Today" : {},
+    "Try again" : {}
+  },
+  "version" : "1.0"
+}

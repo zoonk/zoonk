@@ -35,7 +35,8 @@ struct SchoolLessonScreen: View {
       lessonId: work.lesson.lessonID, services: SchoolLessonVisit(work: work, student: student),
       lessonResource: student.lesson[work.lesson],
       // A tablet goes from hand to hand, so "I can't talk now" and the like last for one visit.
-      choices: .forOneVisit(), canRecord: false, defaults: LessonDefaults.store)
+      choices: .forOneVisit(), canRecord: false,
+      defaults: student.lessons.lessons(of: student.cache.session.current?.ownerID ?? ""))
   }
 }
 

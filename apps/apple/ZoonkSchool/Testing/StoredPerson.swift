@@ -19,6 +19,8 @@
       /// Given only once this other operation was asked, such as a message read again after its
       /// answer.
       var after: String?
+      /// How long it takes to come, for a slow line.
+      var seconds: Double?
       /// 0 is no signal.
       var status = 200
       var body: JSONValue?
@@ -27,7 +29,7 @@
       var type: String?
 
       private enum Keys: CodingKey {
-        case operation, sent, token, after, status, body, base64, type
+        case operation, sent, token, after, seconds, status, body, base64, type
       }
 
       init(from decoder: any Decoder) throws {
@@ -36,6 +38,7 @@
         sent = try values.decodeIfPresent(JSONValue.self, forKey: .sent)
         token = try values.decodeIfPresent(String.self, forKey: .token)
         after = try values.decodeIfPresent(String.self, forKey: .after)
+        seconds = try values.decodeIfPresent(Double.self, forKey: .seconds)
         status = try values.decodeIfPresent(Int.self, forKey: .status) ?? 200
         body = try values.decodeIfPresent(JSONValue.self, forKey: .body)
         base64 = try values.decodeIfPresent(Data.self, forKey: .base64)
@@ -55,6 +58,8 @@
     let door: AuthenticatedSession.Door?
     /// When the answers were recorded, which the app's day stands still at.
     private let now: Date?
+    /// What it is once the app was left and opened again, such as the next morning.
+    private let later: Date?
     /// The lesson that's open as the app starts.
     private let lesson: Lesson?
     /// The address that opened the app, such as a message's.
@@ -88,9 +93,19 @@
         )
       }
 
+      let clock = SchoolClock(stoppedAt: now)
+
+      if let later {
+        Task {
+          let left = NotificationCenter.default.notifications(
+            named: UIApplication.didEnterBackgroundNotification)
+          for await _ in left { clock.now = later }
+        }
+      }
+
       return SchoolDependencies(
         client: client, people: people,
-        files: keeps ? SealedFolder.live : SealedFolder.empty(), clock: SchoolClock(stoppedAt: now),
+        files: keeps ? SealedFolder.live : SealedFolder.empty(), clock: clock,
         fetch: { _ in throw URLError(.notConnectedToInternet) })
     }
 
@@ -143,6 +158,7 @@
         return (HTTPResponse(status: .notFound), nil)
       }
 
+      if let seconds = answer.seconds { try await Task.sleep(for: .seconds(seconds)) }
       guard answer.status > 0 else { throw URLError(.notConnectedToInternet) }
 
       return (

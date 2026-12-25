@@ -4,8 +4,8 @@ import { getRoleAccess } from "../access/roles";
 import { type SchoolFacts } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { getFullName } from "../day/shown-name";
-import { heldOn } from "../day/their-subjects";
 import { type TakenWork, delaySchoolWork, finishSchoolWork } from "../due/school-due";
+import { liveRole } from "../roles/role-rules";
 import { readCase, readStory } from "./absence-story";
 import { addToCase, holdAbsence } from "./hold-absence";
 import { planAlarm } from "./plan-alarm";
@@ -36,13 +36,9 @@ export async function listAlarmTeam({
   now: Date;
   school: Pick<SchoolFacts, "settings">;
 }): Promise<AlarmTeam> {
-  const changes = Object.fromEntries(
-    Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
-  );
-
   const roles = await db.query.schoolRoles.findMany({
     orderBy: { startsAt: "asc" },
-    where: { ...heldOn(now), reach: "school" },
+    where: { ...liveRole(now), reach: "school" },
     with: {
       person: { with: { logins: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } } } },
     },
@@ -50,7 +46,7 @@ export async function listAlarmTeam({
 
   const team = roles
     .map(({ person, role }) => ({
-      access: getRoleAccess({ changes, role }),
+      access: getRoleAccess({ role, roles: school.settings.roles }),
       id: person.id,
       isReached: person.logins.length > 0,
       name: getFullName(person),

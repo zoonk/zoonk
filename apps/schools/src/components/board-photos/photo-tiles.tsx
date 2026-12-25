@@ -71,9 +71,12 @@ export function BoardTiles({
 
 /** The camera, then what it took, none of it sent yet. */
 export function PickPhotos({
-  board: { add, photos, remove, sentIds },
+  board: { add, leftIds, photos, remove },
+  isSending,
 }: {
   board: ReturnType<typeof useBoardPhotos>;
+  /** What's here is on its way, so nothing is added or taken out. */
+  isSending: boolean;
 }) {
   const t = useExtracted();
   const nameFile = useFileName();
@@ -99,7 +102,9 @@ export function PickPhotos({
                 return () => URL.revokeObjectURL(src);
               }}
             />
-            {!sentIds.includes(id) && <RemovePhoto name={label} onRemove={() => remove(id)} />}
+            {!isSending && !leftIds.includes(id) && (
+              <RemovePhoto name={label} onRemove={() => remove(id)} />
+            )}
           </li>
         );
       })}
@@ -108,7 +113,7 @@ export function PickPhotos({
           <label
             className={cn(
               TILE_CLASS,
-              "border-input text-muted-foreground hover:bg-muted/50 has-focus-visible:border-ring has-focus-visible:ring-ring/50 cursor-pointer items-center justify-center border border-dashed bg-transparent has-focus-visible:ring-[3px]",
+              "border-input text-muted-foreground hover:bg-muted/50 has-focus-visible:border-ring has-focus-visible:ring-ring/50 cursor-pointer items-center justify-center border border-dashed bg-transparent has-focus-visible:ring-[3px] has-disabled:pointer-events-none has-disabled:opacity-50",
             )}
           >
             <CameraIcon aria-hidden="true" className="size-6" />
@@ -117,6 +122,7 @@ export function PickPhotos({
               accept="image/*"
               capture="environment"
               className="sr-only"
+              disabled={isSending}
               multiple
               onChange={({ target }) => {
                 add([...(target.files ?? [])].slice(0, MOST_FILES - photos.length));

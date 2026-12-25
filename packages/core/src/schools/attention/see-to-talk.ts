@@ -10,11 +10,11 @@ import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
-import { heldOn } from "../day/their-subjects";
 import { findPlace } from "../places/find-place";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { ruleFor } from "../places/rule-for";
 import { yearRulesSchema } from "../places/year-schema";
+import { liveRole } from "../roles/role-rules";
 import { listOpenTalks, readSaid, readSeen, readTalked } from "./hold-talk";
 import { type Seen } from "./notice-rules";
 import { readNoticed } from "./read-noticed";
@@ -140,18 +140,14 @@ async function readTalks({ db, now, school }: { db: SchoolsDb; now: Date; school
 
 /** Whoever works with a student: the whole school's people, and those of their class. */
 async function readOwners({ db, now, school }: { db: SchoolsDb; now: Date; school: SchoolFacts }) {
-  const changes = Object.fromEntries(
-    Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
-  );
-
   const roles = await db.query.schoolRoles.findMany({
     orderBy: { person: { searchName: "asc" } },
-    where: heldOn(now),
+    where: liveRole(now),
     with: { classSubject: { columns: { classId: true } }, person: true },
   });
 
   return roles
-    .filter(({ role }) => getRoleAccess({ changes, role }).notes === "change")
+    .filter(({ role }) => getRoleAccess({ role, roles: school.settings.roles }).notes === "change")
     .map(({ classId, classSubject, person, reach, studentId }) => ({
       classId: classId ?? classSubject?.classId ?? null,
       hasSchool: reach === "school",

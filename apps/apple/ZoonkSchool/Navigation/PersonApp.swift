@@ -6,6 +6,8 @@ struct PersonApp: View {
   @State private var router = SchoolRouter()
 
   let person: PersonHere
+  /// The child whose report somebody asked for before they were in.
+  @Binding var reportToOpen: String?
 
   private var places: [SchoolPlace] {
     SchoolPlace.places(for: person.who, at: sessions.here.school)
@@ -28,6 +30,8 @@ struct PersonApp: View {
       }
     }
     .tabViewStyle(.sidebarAdaptable)
+    .asksWhichIsRight()
+    .saysWhatWasRefused()
     .modifier(SchoolLayer(depth: 0))
     .environment(router)
     #if DEBUG
@@ -35,6 +39,13 @@ struct PersonApp: View {
         if let lesson = StoredPerson.launched?.openLesson { router.open(lesson) }
       }
     #endif
+    .onChange(of: reportToOpen, initial: true) {
+      if let childID = reportToOpen, person.who.hasFamily {
+        router.open(.today)
+        router.open(ReportPage(childID: childID))
+      }
+      reportToOpen = nil
+    }
     .onChange(of: places) {
       // Another school, or what the school changed: a place that's gone can't stay open.
       if !places.contains(router.place) { router.open(.today) }
@@ -47,6 +58,7 @@ private struct PlaceRoot: View {
 
   @Environment(\.horizontalSizeClass) private var sizeClass
   @State private var barWidth: CGFloat = 0
+  @State private var isTitleInBar = false
 
   let place: SchoolPlace
   let person: PersonHere
@@ -59,7 +71,8 @@ private struct PlaceRoot: View {
     NavigationStack(path: router.path(of: place)) {
       place.root(for: person.who)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
-        .toolbar { PersonBar(person: person, nameWidth: nameWidth) }
+        .onPreferenceChange(BarTitleShownKey.self) { isTitleInBar = $0 }
+        .toolbar { PersonBar(person: person, nameWidth: nameWidth, hasTitle: isTitleInBar) }
         .failureScreen(place.failureScreen)
         .navigationDestination(for: AnySchoolPage.self) { $0.screen }
     }
@@ -80,6 +93,8 @@ private struct SchoolLayer: ViewModifier {
           .environment(router)
           .environment(\.isTaskScreen, true)
           .zoonkStyles()
+          // Without one of its own, a sheet closing over a task takes the task's background with it.
+          .presentationBackground(Color(.background))
       }
       .sheet(item: router.sheet(over: depth)) { sheet in
         sheet.screen

@@ -1,29 +1,22 @@
 import "server-only";
-import {
-  type Absence,
-  type Filter,
-  type MessageDelivery,
-  asc,
-  desc,
-  jsonAt,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type Absence, type MessageDelivery, asc, desc, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { unseal } from "../access/seal";
+import { hereTodaySchema, readHereToday } from "../attendance/here-today";
 import { getFullName, getInitials } from "../day/shown-name";
 import { showAddress } from "../imports/read-contacts";
 import { mayOpenSickNotes } from "../messages/may-answer";
 import { readAsks } from "../messages/message-asks";
 import { nameAnswerFile } from "../messages/message-files";
 import { findPlace } from "../places/find-place";
-import { type StoryStep, readStory, wasCounted } from "./absence-story";
+import { type StoryStep, readStory } from "./absence-story";
 import { WITH_PLACES, findPlaceOn } from "./find-place-on";
 import { NEXT_PERSON_MS } from "./plan-alarm";
+import { listWaiting } from "./waiting-absences";
 import { WITH_MESSAGES } from "./who-heard";
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
@@ -54,9 +47,13 @@ const waitingSchema = z.object({
       name: z.string().nullable(),
       /** Its place in the story, which opens the recording. */
       step: z.int(),
+      /** The last day it's about, when that's a later one. */
+      until: z.iso.date().nullable(),
       words: z.string().nullable(),
     }),
   ),
+  /** A class has them today all the same, so somebody finds out who is right. */
+  here: hereTodaySchema.nullable(),
   initials: z.string(),
   /** When a class last had them, for someone who was at school that day and then wasn't. */
   lastSeenAt: z.iso.datetime().nullable(),
@@ -164,25 +161,20 @@ function listCopies(
     : [...new Map(copies.map((copy) => [copy.personId, copy])).values()];
 }
 
-/**
- * What waits for somebody at school: today's absences nobody explained, and from any day an alarm, what a family
- * said that a person has to read, and what reached us too late to ask about.
- */
-function listWaiting(today: Date) {
-  return {
-    // One whose story was deleted is about a child nobody here looks for anymore.
-    NOT: { RAW: (row) => jsonAt(row.story).eq([]) },
-    OR: [
-      { state: { in: ["alarm", "toRead"] } },
-      { day: { eq: today }, state: "asked" },
-      { day: { lt: today }, messages: false, state: "asked" },
-    ],
-  } satisfies Filter<"absences">;
-}
-
-function listHeard({ nameOf, story }: { nameOf: ReadonlyMap<string, string>; story: StoryStep[] }) {
+function listHeard({
+  day,
+  nameOf,
+  story,
+}: {
+  day: string;
+  nameOf: ReadonlyMap<string, string>;
+  story: StoryStep[];
+}) {
   return story.flatMap(
-    ({ at, choice, deliveryId, file, isUnsure = false, personId, step, voice, words }, index) =>
+    (
+      { at, choice, deliveryId, endsOn, file, isUnsure = false, personId, step, voice, words },
+      index,
+    ) =>
       step === "answered" || step === "announced"
         ? [
             {
@@ -194,6 +186,7 @@ function listHeard({ nameOf, story }: { nameOf: ReadonlyMap<string, string>; sto
               isUnsure,
               name: nameOf.get(personId ?? "") ?? null,
               step: index,
+              until: endsOn && endsOn > day ? endsOn : null,
               words: words ? unseal(words) : null,
             },
           ]
@@ -218,19 +211,11 @@ export const seeAbsences = defineSchoolRead({
   run: async ({ db, may, now, school }) => {
     const today = getSchoolDay({ now, timeZone: school.timeZone });
 
-    const found = await db.query.absences.findMany({
+    const absences = await db.query.absences.findMany({
       orderBy: (row) => [desc(row.day), asc(row.createdAt)],
-      where: {
-        OR: [
-          listWaiting(today),
-          { day: { eq: today }, reason: "later", state: { in: ["announced", "explained"] } },
-        ],
-      },
+      where: listWaiting(today),
       with: { ...WITH_MESSAGES.with, person: WITH_PLACES },
     });
-
-    // Whoever said ahead that they come later is waited for once a class began without them.
-    const absences = found.filter(({ state, story }) => state !== "announced" || wasCounted(story));
 
     const personIds = absences.map(({ personId }) => personId);
 
@@ -262,12 +247,16 @@ export const seeAbsences = defineSchoolRead({
 
     const nameOf = new Map(people.map((person) => [person.id, getFullName(person)]));
 
+    const { timeZone } = school;
+    const hereToday = await readHereToday({ db, personIds, timeZone, today });
+
     const waiting = absences.map(({ messages, person, ...absence }): WaitingAbsence => {
       const story = stories.get(absence.id) ?? [];
       const calling = story.findLast(({ step }) => step === "calling")?.personId;
       const away = story.findLast(({ step }) => step === "away");
       const reached = new Set(story.map(({ adultId }) => adultId));
       const place = findPlaceOn(person, absence.day);
+      const isToday = absence.day.getTime() === today.getTime();
 
       return {
         absenceId: absence.id,
@@ -276,7 +265,8 @@ export const seeAbsences = defineSchoolRead({
         className: place?.schoolClass.name ?? null,
         day: toIsoDay(absence.day),
         gradeKey: place?.gradeKey ?? null,
-        heard: listHeard({ nameOf, story }),
+        heard: listHeard({ day: toIsoDay(absence.day), nameOf, story }),
+        here: (isToday && hereToday.get(person.id)) || null,
         initials: getInitials(person),
         lastSeenAt: away?.lastSeenAt?.toISOString() ?? null,
         name: getFullName(person),
@@ -295,11 +285,7 @@ export const seeAbsences = defineSchoolRead({
               shown: showAddress({ address: number, place: school.place }),
             }));
           }),
-        state: readState({
-          absence,
-          copies: listCopies(messages),
-          isToday: absence.day.getTime() === today.getTime(),
-        }),
+        state: readState({ absence, copies: listCopies(messages), isToday }),
       };
     });
 
@@ -307,7 +293,7 @@ export const seeAbsences = defineSchoolRead({
       absences: waiting.toSorted((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state)),
       help: findPlace({ code: school.place }).childMissing ?? [],
       mayOpenFiles: mayOpenSickNotes(may),
-      timeZone: school.timeZone,
+      timeZone,
       today: toIsoDay(today),
     };
   },
@@ -331,7 +317,10 @@ export const seeAlarms = defineSchoolRead({
         name: z.string(),
       }),
     ),
-    /** Children whose family nobody could reach, hasn't answered, or wrote what nobody settled. */
+    /**
+     * Children whose family nobody could reach, hasn't answered, or wrote what nobody settled, and whoever was to
+     * come later and isn't here yet.
+     */
     waiting: z.int(),
   }),
   run: async ({ db, now, school }) => {

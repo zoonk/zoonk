@@ -1,5 +1,6 @@
 import "server-only";
 import { type SchoolAnswer } from "../access/school-answer";
+import { type ClassBoard } from "../day/board-photos";
 import { nameItems } from "../library/name-items";
 import { listTrackItems } from "../library/teaching-tracks";
 import {
@@ -24,7 +25,14 @@ type PlanTrack = Pick<
   | "subjectName"
 >;
 
-export type ListedPlan = { plan: PlannedClass; title: string; track: PlanTrack };
+type ListedPlan = { plan: PlannedClass; title: string; track: PlanTrack };
+
+/** One line of the class diary. */
+export type DiaryLine = {
+  plan: Pick<PlannedClass, "day" | "id" | "itemIds" | "state" | "taughtItemIds">;
+  title: string;
+  track: Pick<PlanTrack, "className" | "subjectKey">;
+};
 
 export type PlanList = {
   /** What's planned from today on, the soonest first. */
@@ -41,6 +49,35 @@ export type PlanList = {
 
 function byDay(a: ListedPlan, b: ListedPlan): number {
   return a.plan.day.localeCompare(b.plan.day);
+}
+
+/**
+ * The diary with every class that has a photo of its board, also while nobody said how it went: a photo nobody finds is
+ * one nobody can take out.
+ */
+export function addBoards({
+  boards,
+  className,
+  plans: { coming, past },
+}: {
+  boards: readonly ClassBoard[];
+  className: string;
+  plans: Pick<PlanList, "coming" | "past">;
+}): DiaryLine[] {
+  const inDiary = new Set(past.map(({ plan }) => plan.id));
+
+  const others = boards
+    .filter(({ sessionId }) => !inDiary.has(sessionId))
+    .map(
+      ({ day, sessionId, subjectKey }): DiaryLine =>
+        coming.find(({ plan }) => plan.id === sessionId) ?? {
+          plan: { day, id: sessionId, itemIds: [], state: "planned", taughtItemIds: [] },
+          title: "",
+          track: { className, subjectKey },
+        },
+    );
+
+  return [...past, ...others].toSorted((a, b) => b.plan.day.localeCompare(a.plan.day));
 }
 
 /** A class's plans and its diary, or those of every class somebody teaches. */

@@ -28,7 +28,8 @@ struct WorkFiles: View {
         if let workID = task.workID {
           ForEach(Array(task.files.enumerated()), id: \.element.id) { index, file in
             HandedInTile(file: file, number: index + 1, workID: workID)
-              .removable(file.label(index + 1), by: flow.isOpen ? { flow.remove(file.name) } : nil)
+              .removable(
+                file.kind.label(index + 1), by: flow.isOpen ? { flow.remove(file.name) } : nil)
           }
         }
 
@@ -79,41 +80,6 @@ struct WorkFiles: View {
         AddTile(symbol: "paperclip", words: Text("Add a file", tableName: "Study"))
       }
     }
-  }
-}
-
-private struct WorkTile<Content: View>: View {
-  var fill = Color.muted
-  @ViewBuilder let content: Content
-
-  var body: some View {
-    Color.clear
-      .aspectRatio(3 / 4, contentMode: .fit)
-      .overlay { content }
-      .background(fill)
-      .clipShape(.rect(cornerRadius: Radius.xl))
-      .contentShape(.rect(cornerRadius: Radius.xl))
-  }
-}
-
-private struct AddTile: View {
-  let symbol: String
-  let words: Text
-
-  var body: some View {
-    WorkTile(fill: .clear) {
-      Image(systemName: symbol)
-        .typeStyle(.section)
-        .foregroundStyle(.mutedForeground)
-    }
-    .overlay {
-      RoundedRectangle(cornerRadius: Radius.xl)
-        .strokeBorder(
-          Color.mutedForeground.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [4]))
-    }
-    .accessibilityElement()
-    .accessibilityLabel(words)
-    .accessibilityAddTraits(.isButton)
   }
 }
 
@@ -188,50 +154,6 @@ private struct RecordTile: View {
   }
 }
 
-extension HandedInFile {
-  fileprivate func label(_ number: Int) -> String {
-    switch kind {
-    case .file:
-      String(
-        localized: "File \(number)", table: "Study",
-        comment: "For VoiceOver: something handed in, by its number.")
-    case .photo:
-      String(
-        localized: "Photo \(number)", table: "Study",
-        comment: "For VoiceOver: something handed in, by its number.")
-    case .voice:
-      String(
-        localized: "Recording \(number)", table: "Study",
-        comment: "For VoiceOver: something handed in, by its number.")
-    }
-  }
-}
-
-extension View {
-  /// The way to take a tile out. Nil leaves it in.
-  fileprivate func removable(_ name: String, by remove: (() -> Void)?) -> some View {
-    overlay(alignment: .topTrailing) {
-      if let remove {
-        Button(action: remove) {
-          Label {
-            Text("Remove \(name)", tableName: "Study")
-          } icon: {
-            Image(systemName: "xmark")
-          }
-          .labelStyle(.iconOnly)
-          .typeStyle(.note.weight(.medium))
-          .foregroundStyle(Color(.foreground))
-          .frame(width: 32, height: 32)
-          .background(Color(.background), in: .circle)
-          .frame(width: 44, height: 44)
-          .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-      }
-    }
-  }
-}
-
 /// What the school keeps, opened in the place its kind has.
 private struct HandedInTile: View {
   let file: HandedInFile
@@ -239,70 +161,13 @@ private struct HandedInTile: View {
   let workID: String
 
   var body: some View {
-    let (path, label) = ("work-files/\(workID)/\(file.name)", file.label(number))
+    let (path, label) = ("work-files/\(workID)/\(file.name)", file.kind.label(number))
 
     switch file.kind {
     case .photo: PhotoTile(path: path, label: label)
     case .voice: VoiceTile(path: path, label: label)
     case .file: DocumentTile(path: path, label: label, name: file.name)
     }
-  }
-}
-
-private struct PhotoTile: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-  @State private var image: UIImage?
-  @State private var hasFailed = false
-  @State private var isWhole = false
-
-  let path: String
-  let label: String
-
-  var body: some View {
-    Button {
-      if image != nil { isWhole = true }
-    } label: {
-      WorkTile {
-        if let image {
-          Image(uiImage: image)
-            .resizable()
-            .scaledToFill()
-        } else if hasFailed {
-          Image(systemName: "photo")
-            .typeStyle(.section)
-            .foregroundStyle(.mutedForeground)
-        } else {
-          ProgressView()
-        }
-      }
-    }
-    .buttonStyle(.plain)
-    .accessibilityElement()
-    .accessibilityLabel(Text(verbatim: label))
-    .accessibilityAddTraits([.isButton, .isImage])
-    .task(id: path) {
-      image = await dependencies.schoolFiles.image(path)
-      hasFailed = image == nil && !Task.isCancelled
-    }
-    .fullScreenCover(isPresented: $isWhole) {
-      if let image { WholePhoto(image: image, label: label) }
-    }
-  }
-}
-
-/// As large as the screen, and closer with two fingers.
-private struct WholePhoto: View {
-  @Environment(\.dismiss) private var dismiss
-
-  let image: UIImage
-  let label: String
-
-  var body: some View {
-    NavigationStack {
-      ZoomableImage(image: image, imageLabel: Text(verbatim: label))
-        .sheetClose { dismiss() }
-    }
-    .zoonkStyles()
   }
 }
 

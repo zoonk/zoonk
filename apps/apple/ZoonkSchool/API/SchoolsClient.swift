@@ -76,8 +76,8 @@ struct SchoolsClient: Sendable {
     }
   }
 
-  /// One that waited on the device, where one that doesn't fit what the operation takes is a
-  /// refusal too, since sending it again can't help.
+  /// One that waited on the device. Here one that doesn't fit what the operation takes is a refusal
+  /// too, since sending it again can't help.
   @MainActor
   func sendLate<Value: Sendable>(
     _ session: AuthenticatedSession, key: UUID,
@@ -118,7 +118,8 @@ struct SchoolsClient: Sendable {
 /// Waits longer for what a model answers, or what carries a file, than for anything else.
 private struct PatientTransport: ClientTransport {
   private static let slow: Set<String> = [
-    "askWhyWrong", "checkLessonAnswer", "readPhotoText", "sendPieceOfVoice", "sendWorkFile",
+    "askWhyWrong", "checkLessonAnswer", "readPhotoText", "sendBoardPhoto", "sendPieceOfVoice",
+    "sendWorkFile",
   ]
 
   let quick: any ClientTransport

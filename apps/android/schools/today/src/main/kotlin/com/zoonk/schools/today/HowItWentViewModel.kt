@@ -25,7 +25,11 @@ internal class BoardPhoto(
     val file: FileToSend,
 ) {
     val id: UUID = UUID.randomUUID()
-    var isSent by mutableStateOf(false)
+    var isSent = false
+    var isTakenOut = false
+
+    /** The school may have it, even with no answer to say so, and it's taken out where the class was taught. */
+    var hasLeft by mutableStateOf(false)
 }
 
 /** What a teacher says of the class that's ending. */
@@ -60,15 +64,21 @@ internal class HowItWentViewModel(
                     if (started != visit.number) return@use
                     if (read !is ReadToSend.Ready) {
                         isUnusable = true
-                    } else if (photos.size < MOST_PHOTOS) {
-                        photos += BoardPhoto(read.file)
+                    } else {
+                        take(read.file)
                     }
                 }
             }
         }
     }
 
+    internal fun take(file: FileToSend) {
+        if (photos.size < MOST_PHOTOS) photos += BoardPhoto(file)
+    }
+
     fun remove(photo: BoardPhoto) {
+        if (photo.hasLeft) return
+        photo.isTakenOut = true
         photos -= photo
     }
 
@@ -101,6 +111,9 @@ internal class HowItWentViewModel(
         started: Int,
     ): Boolean {
         photos.filterNot { it.isSent }.forEach { photo ->
+            // While another was on its way.
+            if (photo.isTakenOut) return@forEach
+            photo.hasLeft = true
             when (val sent = store.sendBoardPhoto(meeting, photo.id, photo.file)) {
                 is MutationResult.Done -> {
                     photo.isSent = true
@@ -111,7 +124,7 @@ internal class HowItWentViewModel(
                     if (sent.refusal == null) {
                         hasFailed = true
                     } else {
-                        remove(photo)
+                        photos -= photo
                         isUnusable = true
                     }
                     return false

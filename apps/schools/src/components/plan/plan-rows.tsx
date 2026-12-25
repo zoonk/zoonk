@@ -4,7 +4,7 @@ import { showNearDay } from "@/lib/school-clock";
 import { getNewPlanPath, getPlanPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type BoardPhotos } from "@zoonk/core/schools/day/board-photos";
-import { type ListedPlan, type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
+import { type DiaryLine, type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import {
   ListGroup,
   ListRow,
@@ -40,7 +40,7 @@ function RowInside({
   note?: string | null;
   showsClass: boolean;
   title: string;
-  track: ListedPlan["track"];
+  track: DiaryLine["track"];
 }) {
   return (
     <>
@@ -146,9 +146,10 @@ export function DiaryRows({
   past,
   showsClass,
   today,
-}: Pick<PlanList, "past" | "today"> & {
-  /** What was on the board, for whoever teaches the class. */
+}: Pick<PlanList, "today"> & {
+  /** What was on the board, for whoever teaches the class or leads the school. */
   boards?: readonly BoardPhotos[];
+  past: readonly DiaryLine[];
   showsClass: boolean;
 }) {
   const t = useExtracted();

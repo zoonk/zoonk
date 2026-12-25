@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, asc, matching, sql, tables } from "@zoonk/db";
+import { asc, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -11,6 +11,7 @@ import {
 import { type SchoolsDb } from "../access/in-schools";
 import { getRoleAccess } from "../access/roles";
 import { type SchoolFacts } from "../access/school-facts";
+import { liveRole } from "../roles/role-rules";
 
 export const teacherSchema = z.object({
   familyName: z.string().nullable(),
@@ -20,14 +21,6 @@ export const teacherSchema = z.object({
 
 const TEACHER = "teacher";
 const NAMES = { columns: { familyName: true, givenName: true, id: true } } as const;
-
-/** A role that counts on a day, for whoever reads who teaches what. */
-export function openRole(now: Date) {
-  return {
-    OR: [{ endsAt: { isNull: true } }, { endsAt: { gt: now } }],
-    startsAt: { lte: now },
-  } satisfies Filter<"schoolRoles">;
-}
 
 /** Everyone who works here, to pick a class's teacher from. */
 export const listTeachers = defineSchoolRead({
@@ -39,7 +32,7 @@ export const listTeachers = defineSchoolRead({
     teachers: await db.query.schoolPeople.findMany({
       ...NAMES,
       orderBy: (row) => [asc(row.givenName), asc(row.familyName)],
-      where: { mergedIntoId: { isNull: true }, roles: openRole(now) },
+      where: { mergedIntoId: { isNull: true }, roles: liveRole(now) },
     }),
   }),
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -49,11 +42,10 @@ type Given = { actor: SchoolActor; db: SchoolsDb; school: SchoolFacts };
 
 /** By the role they keep classes with. Another of theirs may be for one subject, and this may be a whole class. */
 function mayMark({ actor, school }: Pick<Given, "actor" | "school">): boolean {
-  const changes = Object.fromEntries(
-    Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
+  return (
+    actor.isLasting &&
+    getRoleAccess({ role: actor.role, roles: school.settings.roles }).marks === "change"
   );
-
-  return actor.isLasting && getRoleAccess({ changes, role: actor.role }).marks === "change";
 }
 
 type Place =
@@ -85,7 +77,7 @@ async function handOver({
   if (personId) {
     const works = await db.query.schoolRoles.findFirst({
       columns: { id: true },
-      where: { ...openRole(now), personId },
+      where: { ...liveRole(now), personId },
     });
 
     if (!works) {
@@ -96,7 +88,7 @@ async function handOver({
   const before = await db.query.schoolRoles.findMany({
     columns: { endsAt: true, id: true, personId: true },
     orderBy: { endsAt: "desc" },
-    where: { ...openRole(now), ...place, role: TEACHER },
+    where: { ...liveRole(now), ...place, role: TEACHER },
     with: { person: NAMES },
   });
 

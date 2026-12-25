@@ -2,7 +2,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
-import { getSchoolDay, openOn } from "../access/school-day";
+import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
 import { AWAY_MEANINGS } from "../attendance/away";
 import { nameCourses } from "../classes/name-courses";
 import { type CalendarDay, buildCalendar } from "../places/calendar";
@@ -131,6 +131,12 @@ export const listMyWork = defineSchoolList({
       with: { schoolClass: { with: { year: true } } },
     });
 
+    // The classes they left too, whose days with them in it stay theirs.
+    const places = await reach.enrollments.findMany({
+      columns: { classId: true, endsOn: true, startsOn: true },
+      where: { personId: { in: [...personIds] } },
+    });
+
     const [main] = enrollments.toSorted(
       (a, b) => Number(b.kind === "main") - Number(a.kind === "main"),
     );
@@ -162,6 +168,7 @@ export const listMyWork = defineSchoolList({
           { OR: [{ taughtItemIds: { ne: [] } }, { day: { gte: since } }], state: "taught" },
         ],
       },
+      with: { classSubject: { columns: { classId: true, subjectKey: true } } },
     });
 
     const assignments = await reach.assignments.findMany({
@@ -191,6 +198,9 @@ export const listMyWork = defineSchoolList({
       with: { roll: { columns: { day: true } } },
     });
 
+    const wasIn = ({ classSubject, day }: (typeof sessions)[number]) =>
+      places.some((place) => place.classId === classSubject.classId && isOpenOnDay(place, day));
+
     const gradeOf = new Map(enrollments.map(({ classId, gradeKey }) => [classId, gradeKey]));
     const grades = rules.stages.flatMap((stage) => stage.grades);
     const triesOf = Map.groupBy(works, ({ assignmentId }) => assignmentId);
@@ -207,6 +217,12 @@ export const listMyWork = defineSchoolList({
           const gradeKey = gradeOf.get(classId) ?? "";
           const own = sessions.filter(({ classSubjectId }) => classSubjectId === id);
 
+          // The same subject in the class they came from.
+          const before = sessions.filter(
+            ({ classSubject }) =>
+              classSubject.subjectKey === subjectKey && !gradeOf.has(classSubject.classId),
+          );
+
           return {
             age: grades.find(({ key }) => key === gradeKey)?.age ?? null,
             courseId: readSubjectGrades(follows).get(gradeKey) ?? null,
@@ -216,16 +232,19 @@ export const listMyWork = defineSchoolList({
             mayGoAhead,
             name: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
             // Another grade of the same class was taught something else.
-            taught: own.flatMap((session) =>
+            taught: [...own, ...before].flatMap((session) =>
               session.state === "taught" &&
               (session.gradeKey === null || session.gradeKey === gradeKey)
                 ? [
                     {
                       day: toIsoDay(session.day),
                       itemIds: session.taughtItemIds,
-                      photos: session.photoUrls.map((url) => getWorkFileName(url)),
+                      // A day before they came isn't one they missed here.
+                      photos: wasIn(session)
+                        ? session.photoUrls.map((url) => getWorkFileName(url))
+                        : [],
                       sessionId: session.id,
-                      topicIds: session.itemIds,
+                      topicIds: wasIn(session) ? session.itemIds : [],
                     },
                   ]
                 : [],

@@ -9,10 +9,10 @@
     <string name="school_place_classes">Classes</string>
     <string name="school_place_messages">Messages</string>
     <!-- Something a person did that's on this phone and nowhere else yet. -->
-    <string name="school_on_phone">Saved on this phone</string>
+    <string name="school_on_phone">Saved on this device</string>
     <string name="school_unsent_title">Not everything is sent yet</string>
     <!-- %1$s is one class or more, such as "3A and 4B". -->
-    <string name="school_unsent">What you did with %1$s is only on this phone. Log in here again within two days and it’s sent.</string>
+    <string name="school_unsent">What you did with %1$s is only on this device. Log in here again within two days and it’s sent.</string>
     <string name="school_unsent_stay">Stay</string>
     <!-- Read by a screen reader after a school's name, on the button that lists a person's schools. -->
     <string name="school_menu_open">, open another school</string>
@@ -43,7 +43,7 @@
     <string name="school_family">Parent or guardian</string>
     <string name="school_camera_turn_on">Turn on the camera</string>
     <!-- Names the camera's picture for a screen reader, while it reads the cards a class holds up. -->
-    <string name="school_cards_camera">The class, through this phone’s camera</string>
+    <string name="school_cards_camera">The class, through this device’s camera</string>
     <string name="school_cards_camera_off">The camera is off here. Turn it on to read the cards.</string>
     <string name="school_not_saved">That didn’t save. Try again.</string>
 </resources>

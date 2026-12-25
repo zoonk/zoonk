@@ -2,7 +2,7 @@ import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName, getInitials } from "../day/shown-name";
-import { heldOn } from "../day/their-subjects";
+import { liveRole } from "../roles/role-rules";
 
 export type Helper = {
   initials: string;
@@ -30,7 +30,7 @@ export async function listHelpers({
   const { helperPlaces, helpers } = settings;
 
   const named = await db.query.schoolPeople.findMany({
-    where: { id: { in: [...helpers] }, roles: heldOn(now) },
+    where: { id: { in: [...helpers] }, roles: liveRole(now) },
   });
 
   const inOrder = helpers.flatMap((id) => named.find((person) => person.id === id) ?? []);

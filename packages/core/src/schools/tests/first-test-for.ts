@@ -5,11 +5,12 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay, notLeftOn } from "../access/school-day";
 import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
 import { toJson } from "../work/to-json";
 import { testTitleSchema } from "./draft-test";
 import { holdTest, toDraftContent } from "./hold-test";
-import { type TestRules, readTestRules } from "./test-rules";
+import { type TestRules, readTestRules, sayWhichTest } from "./test-rules";
 
 /** What a class's first test in each subject is to somebody who joined after it. */
 export type FirstTest = {
@@ -76,12 +77,16 @@ export const draftFirstTest = defineSchoolChange({
   }),
   name: "draftFirstTest",
   output: z.object({ assignmentId: uuidSchema() }),
-  run: async ({ db, now, target }, { classSubjectId, enrollmentId, title }) => {
+  run: async ({ db, now, school, target }, { classSubjectId, enrollmentId, title }) => {
     const classId = target.classId ?? "";
 
     const student = await db.query.enrollments.findFirst({
       columns: { id: true },
-      where: { classId, id: enrollmentId },
+      where: {
+        ...notLeftOn(getSchoolDay({ now, timeZone: school.timeZone })),
+        classId,
+        id: enrollmentId,
+      },
     });
 
     if (!student) {
@@ -99,11 +104,7 @@ export const draftFirstTest = defineSchoolChange({
     const { own } = await find();
 
     if (own) {
-      return {
-        after: { title: row.title },
-        before: null,
-        output: { assignmentId: own.assignmentId },
-      };
+      return { after: sayWhichTest(row), before: null, output: { assignmentId: own.assignmentId } };
     }
 
     // One whose key was wrong is asked again with the right one, or not at all when nobody has it.
@@ -132,7 +133,7 @@ export const draftFirstTest = defineSchoolChange({
         title,
       });
 
-    return { after: { title }, before: null, output: { assignmentId: id } };
+    return { after: { enrollmentId }, before: null, output: { assignmentId: id } };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });

@@ -70,6 +70,8 @@ private struct TestResultScreen: View {
 private struct AnsweredQuestion: View {
   private static let labels = PracticeTrueFalseLabels.trueFalse
 
+  @Environment(\.stacksContent) private var isStacked
+
   let one: OwnTestResult.QuestionsPayloadPayload
   @Binding var isOpen: Bool
 
@@ -92,7 +94,8 @@ private struct AnsweredQuestion: View {
             Text(verbatim: "\(schoolNumber(one.points))/\(schoolNumber(one.outOf))")
           }
         }
-        .lineLimit(isOpen ? nil : 2)
+        // Two lines of the largest words end before a question says what it asks.
+        .lineLimit(isOpen || isStacked ? nil : 2)
 
         DisclosureChevron(foldIsOpen: isOpen)
       }

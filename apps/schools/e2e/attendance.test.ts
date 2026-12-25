@@ -57,14 +57,14 @@ test("attendance taken with no signal stays on the phone and reaches the school 
   await page.getByRole("checkbox", { name: "Student 2" }).click();
   await page.getByRole("button", { name: "Done" }).click();
 
-  await expect(page.getByText("Saved on this phone")).toBeVisible();
+  await expect(page.getByText("Saved on this device")).toBeVisible();
   await expect(page.getByText("2 of 3")).toBeVisible();
   await expect(listMarks()).resolves.toStrictEqual([]);
 
   await context.setOffline(false);
 
   await expect.poll(listMarks).toMatchObject([{ code: "unexcused" }]);
-  await expect(page.getByText("Saved on this phone")).toBeHidden();
+  await expect(page.getByText("Saved on this device")).toBeHidden();
   await expect(page.getByText("2 of 3")).toBeVisible();
 });
 
@@ -127,7 +127,7 @@ test("attendance that isn't sent outlives its teacher logging out, and goes once
   await page.getByRole("button", { name: "Done" }).click();
 
   // The page they left keeps the same words, out of sight.
-  await expect(page.getByRole("status").filter({ hasText: "Saved on this phone" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Saved on this device" })).toBeVisible();
 
   await page.goto("/today");
   await page.getByRole("button", { name: "Grace Lin" }).click();

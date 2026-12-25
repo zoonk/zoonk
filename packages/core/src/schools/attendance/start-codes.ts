@@ -24,11 +24,14 @@ function getMeaning({ own, seen }: { own: AbsenceCase | null; seen: SeenDay | un
     return null;
   }
 
-  if (own?.reason === "sick" || seen?.isAway === "known") {
+  // Whoever is waited for or asked about is still to be found, whatever a mark said of why.
+  const isSought = own?.state === "asked" || own?.reason === "later";
+
+  if (own?.reason === "sick" || (seen?.isAway === "known" && !isSought)) {
     return "excused";
   }
 
-  return seen?.isAway === "unknown" || own?.state === "announced" ? "unexcused" : null;
+  return seen?.isAway || own?.state === "announced" ? "unexcused" : null;
 }
 
 /** What was written of where they are, until a class has them in the room. */

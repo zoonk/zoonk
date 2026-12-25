@@ -11,12 +11,14 @@ public final class KeptThings {
   private struct Kept<Value: Codable & Sendable>: Codable, Sendable {
     let owner: String
     let until: Date
+    let isUnsent: Bool
     let value: Value
   }
 
   private struct Label: Decodable {
     let owner: String
     let until: Date
+    let isUnsent: Bool
   }
 
   private static let keptFor: TimeInterval = 2 * 24 * 60 * 60
@@ -30,9 +32,13 @@ public final class KeptThings {
     self.now = now
   }
 
-  /// `owner` is whose it is: a `PersonHere.ownerID`. A name holds no `/`.
-  public func keep<Value: Codable & Sendable>(_ value: Value, as name: String, of owner: String) {
-    let kept = Kept(owner: owner, until: now().addingTimeInterval(Self.keptFor), value: value)
+  /// `owner` is whose it is: a `PersonHere.ownerID`. A name holds no `/`. `isUnsent` is what they did
+  /// and the school doesn't have, which stays for them however they leave.
+  public func keep<Value: Codable & Sendable>(
+    _ value: Value, as name: String, of owner: String, isUnsent: Bool = false
+  ) {
+    let kept = Kept(
+      owner: owner, until: now().addingTimeInterval(Self.keptFor), isUnsent: isUnsent, value: value)
     next { files in try await files.write(try JSONEncoder().encode(kept), as: name) }
   }
 
@@ -40,9 +46,10 @@ public final class KeptThings {
     next { files in try await files.delete(name) }
   }
 
-  /// They signed out, so nothing they left waits for the next person.
-  public func forgetAll(of owner: String) {
-    forget { $0.owner == owner }
+  /// Whoever isn't among `owners` left, so what they only read here goes, and what the school doesn't
+  /// have stays.
+  public func forgetCopies(exceptOf owners: Set<String>) {
+    forget { !owners.contains($0.owner) && !$0.isUnsent }
   }
 
   /// Someone who never came back reads nothing again, so what they left goes without them.

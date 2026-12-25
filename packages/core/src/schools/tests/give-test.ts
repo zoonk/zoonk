@@ -18,6 +18,7 @@ import {
   type TestRules,
   dealSheets,
   picksItself,
+  sayWhichTest,
 } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
 
@@ -141,7 +142,7 @@ export const giveTest = defineSchoolChange({
     );
 
     return {
-      after: { day: when?.day ?? null, questions: questions.length, title: row.title },
+      after: { day: when?.day ?? null, questions: questions.length, ...sayWhichTest(row) },
       before: null,
       output: {},
     };
@@ -181,7 +182,7 @@ export const changeTestDay = defineSchoolChange({
     );
 
     return {
-      after: { day, title: row.title },
+      after: { day, ...sayWhichTest(row) },
       before: { day: row.opensAt && toSchoolDay(row.opensAt, timeZone) },
       output: {},
     };

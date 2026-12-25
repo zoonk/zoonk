@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, jsonAt } from "@zoonk/db";
+import { type Filter, jsonAt, sql } from "@zoonk/db";
 import { MARKS_KINDS } from "../messages/message-asks";
 import { ASKED, WROTE } from "../safety/ask-reasons";
 import { type SchoolArea } from "./areas";
@@ -21,6 +21,8 @@ type Scope = {
   schools: readonly SchoolFacts[];
   /** Who they are on the staff. */
   staffIds: string[];
+  /** Who is signed in as a student. */
+  studentIds: string[];
   subjects: { classId: string; classSubjectId: string }[];
   /** A student's own enrollments, or a child's: they see what's the whole class's, never another student's. */
   own: { classId: string; id: string }[];
@@ -61,6 +63,7 @@ export function toScope({
     schoolIds: staff.flatMap((reach) => (reach.kind === "school" ? reach.schoolIds : [])),
     schools,
     staffIds: grants.flatMap((grant) => (grant.audience === "staff" ? [grant.personId] : [])),
+    studentIds: grants.flatMap((grant) => (grant.audience === "student" ? [grant.personId] : [])),
     subjects: staff.flatMap((reach) =>
       reach.kind === "classSubject"
         ? [{ classId: reach.classId, classSubjectId: reach.classSubjectId }]
@@ -146,6 +149,20 @@ function ownClassIds({ own }: Scope): string[] {
   return own.map(({ classId }) => classId);
 }
 
+/** The days somebody was in a class they left since. Nothing of it from after. */
+function wasThere({ own, studentIds }: Scope): Filter<"classSessions">[] {
+  return own.length > 0 && studentIds.length > 0
+    ? [
+        {
+          RAW: ({ classSubjectId, day }) => sql`EXISTS (
+            SELECT 1 FROM enrollments place JOIN class_subjects subject ON subject.class_id = place.class_id
+            WHERE subject.id = ${classSubjectId} AND place.person_id = ANY(${sql.param(studentIds)}::uuid[])
+              AND ${day} >= place.starts_on AND (place.ends_on IS NULL OR ${day} <= place.ends_on))`,
+        },
+      ]
+    : [];
+}
+
 /** Everything but how a child is doing. Most messages ask nothing, and a missing kind isn't unequal to one in SQL. */
 const WITHOUT_MARKS = {
   OR: [
@@ -226,6 +243,7 @@ export const REACH_FILTERS: { [Name in Listed]: (scope: Scope) => Filter<Name>[]
   classSessions: (scope) => [
     ...bySubject(scope, (where) => ("classId" in where ? { classSubject: where } : where)),
     { classSubject: { classId: { in: ownClassIds(scope) } } },
+    ...wasThere(scope),
   ],
   classSubjects: (scope) => [...byClass(scope), { classId: { in: ownClassIds(scope) } }],
   // Who asked for someone is read by the people the school named, in a query of their own.

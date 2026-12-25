@@ -107,7 +107,7 @@ export function RoomCamera({
   return (
     <CameraView
       className={className}
-      label={t("The class, through this phone’s camera")}
+      label={t("The class, through this device’s camera")}
       onRetry={retry}
       state={state}
       videoRef={videoRef}

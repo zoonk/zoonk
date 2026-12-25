@@ -3,7 +3,7 @@ import { db, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { type ContractFacts, type ContractPrice } from "../../contracts/contract-terms";
 import { listPayments } from "../../contracts/payment-days";
-import { toMoments } from "../../contracts/shorten-contract";
+import { toMoments } from "../../contracts/plan-days";
 import { type SchoolPlanName } from "../plans/school-plan";
 
 export type SeededContract = Partial<ContractFacts> & {

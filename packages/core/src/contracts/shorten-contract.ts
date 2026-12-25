@@ -1,30 +1,13 @@
 import "server-only";
 import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
-import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
-
-/** The first moment of a day and the first after another, by the customer's own clock. */
-export function toMoments({
-  endsOn,
-  startsOn,
-  timeZone,
-}: {
-  endsOn: string;
-  startsOn: string;
-  timeZone: string;
-}): { endsAt: Date; startsAt: Date } {
-  const after = addIsoDays({ day: endsOn, days: 1 });
-
-  return {
-    endsAt: getStartOfLocalDay({ localDate: parseIsoDay(after), timeZone }),
-    startsAt: getStartOfLocalDay({ localDate: parseIsoDay(startsOn), timeZone }),
-  };
-}
+import { toMoments } from "./plan-days";
+import { moveLastDays } from "./replace-contracts";
 
 /**
- * Its new last day, or with `why` the agreed one when our team says it ends there. One that hadn't started never
- * does. Payments due after it that nobody made are gone, and what was already owed stays. False when it can't
- * end then.
+ * Its new last day, or the agreed one when our team says it ends there. One that hadn't started never does, and
+ * those it was to take the place of go on as they were agreed. Payments due after it that nobody made are gone,
+ * and what was already owed stays. False when it can't end then.
  */
 export async function shortenContract({
   lastDay,
@@ -39,11 +22,11 @@ export async function shortenContract({
   subscriptionId: string;
   timeZone: string;
   tx: TransactionClient;
-  why: string | null;
+  why: string;
 }): Promise<boolean> {
   const contract = foundRow(
     await tx.query.organizationContracts.findFirst({
-      columns: { id: true, startsOn: true },
+      columns: { id: true, replacesIds: true, startsOn: true },
       where: { startsOn: { isNotNull: true }, subscriptionId },
     }),
   );
@@ -57,6 +40,7 @@ export async function shortenContract({
       await tx
         .update(tables.organizationContracts)
         .set({
+          agreedEndsOn: null,
           endedAt: new Date(),
           endedById: staffId,
           endedWhy: why,
@@ -66,9 +50,7 @@ export async function shortenContract({
           matching.organizationContracts({
             OR: [
               { endsOn: { gt: parseIsoDay(endsOn) } },
-              ...(why
-                ? [{ endedWhy: { isNull: true as const }, endsOn: { eq: parseIsoDay(endsOn) } }]
-                : []),
+              { endedWhy: { isNull: true }, endsOn: { eq: parseIsoDay(endsOn) } },
             ],
             id: contract.id,
           }),
@@ -96,6 +78,10 @@ export async function shortenContract({
         paidOn: { isNull: true },
       }),
     );
+
+  if (endsOn < startsOn) {
+    await moveLastDays(contract.replacesIds, { staffId, timeZone, tx });
+  }
 
   return true;
 }

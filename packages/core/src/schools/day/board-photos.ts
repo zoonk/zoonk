@@ -1,6 +1,6 @@
 import "server-only";
 import { eq, foundRow, tables } from "@zoonk/db";
-import { parseIsoDay } from "@zoonk/utils/calendar-day";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -15,10 +15,10 @@ import { getRoleAccess } from "../access/roles";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { deleteSchoolFiles, getSchoolFolder } from "../data/school-files";
+import { liveRole } from "../roles/role-rules";
 import { holdSession, lockSession, placeSchema } from "../teaching/plan-place";
 import { claimedFileSchema, getWorkFileName } from "../work/hand-in-task";
 import { MOST_FILES } from "../work/work-file-names";
-import { heldOn } from "./their-subjects";
 
 const inSession = z.strictObject({ sessionId: uuidSchema() });
 const oneOf = inSession.extend({ name: z.string() });
@@ -27,23 +27,30 @@ const oneOf = inSession.extend({ name: z.string() });
 const photosSchema = z.object({ photos: z.array(z.string()), sessionId: z.string() });
 export type BoardPhotos = z.output<typeof photosSchema>;
 
-/**
- * Whose board it is: the class's own students, and whoever teaches it. A photo may catch a child's face, so somebody
- * who only looks after the whole school doesn't open it, though they reach the class.
- */
-async function readOwnBoards({
-  actor: { audience, personId },
-  classId,
-  db,
-  now,
-  school,
-}: {
+/** With the class it's of, since nobody may have said how that went. */
+const boardSchema = photosSchema.extend({ day: z.iso.date(), subjectKey: z.string() });
+export type ClassBoard = z.output<typeof boardSchema>;
+
+type Asking = {
   actor: SchoolActor;
   classId: string | null;
   db: SchoolsDb;
   now: Date;
   school: SchoolFacts;
-}): Promise<(classSubjectId: string | null) => boolean> {
+};
+
+/**
+ * Whose board it is: the class's own students, and whoever teaches it. With `isForLeaders`, whoever may change every
+ * class of the school too: they answer for its records, so a family's request to take a photo out is met.
+ */
+async function readOwnBoards({
+  actor: { audience, personId },
+  classId,
+  db,
+  isForLeaders,
+  now,
+  school,
+}: Asking & { isForLeaders: boolean }): Promise<(classSubjectId: string | null) => boolean> {
   if (audience === "student") {
     return () => true;
   }
@@ -51,21 +58,28 @@ async function readOwnBoards({
   const held = await db.query.schoolRoles.findMany({
     where: {
       AND: [
-        heldOn(now),
-        { OR: [{ classId: classId ?? "" }, { classSubject: { classId: classId ?? "" } }] },
+        liveRole(now),
+        {
+          OR: [
+            { reach: "school" },
+            { classId: classId ?? "" },
+            { classSubject: { classId: classId ?? "" } },
+          ],
+        },
       ],
       personId,
     },
   });
 
-  const changes = Object.fromEntries(
-    Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
-  );
+  const { roles } = school.settings;
 
-  const teaches = held.filter(({ role }) => getRoleAccess({ changes, role }).teaching);
+  const own = held.filter(({ reach, role }) => {
+    const { teaching } = getRoleAccess({ role, roles });
+    return reach === "school" ? isForLeaders && teaching === "change" : teaching !== undefined;
+  });
 
   return (classSubjectId) =>
-    teaches.some((role) => role.classSubjectId === null || role.classSubjectId === classSubjectId);
+    own.some((role) => role.classSubjectId === null || role.classSubjectId === classSubjectId);
 }
 
 /**
@@ -82,7 +96,7 @@ export const addBoardPhoto = defineSchoolChange({
     { actor, db, now, school, target: { classId } },
     { classSubjectId, photoId, ...place },
   ) => {
-    const isOwn = await readOwnBoards({ actor, classId, db, now, school });
+    const isOwn = await readOwnBoards({ actor, classId, db, isForLeaders: false, now, school });
 
     if (!letsStudentsIn(school) || !isOwn(classSubjectId)) {
       return refuse("notTheirs");
@@ -122,6 +136,7 @@ export const addBoardPhoto = defineSchoolChange({
 export const removeBoardPhoto = defineSchoolChange({
   alsoChanges: ["learning"],
   area: "teaching",
+  inClosedYear: true,
   input: oneOf,
   name: "removeBoardPhoto",
   output: photosSchema,
@@ -129,7 +144,7 @@ export const removeBoardPhoto = defineSchoolChange({
     { actor, db, now, school, target: { classId, classSubjectId } },
     { name, sessionId },
   ) => {
-    const isOwn = await readOwnBoards({ actor, classId, db, now, school });
+    const isOwn = await readOwnBoards({ actor, classId, db, isForLeaders: true, now, school });
 
     if (!isOwn(classSubjectId)) {
       return refuse("notTheirs");
@@ -157,7 +172,7 @@ export const removeBoardPhoto = defineSchoolChange({
   target: ({ sessionId }) => ({ session: sessionId }),
 });
 
-/** Where one is kept, for the class's own students and teachers. */
+/** Where one is kept, for whoever was in the class that day, its teachers and whoever leads the school. */
 export const seeBoardPhoto = defineSchoolRead({
   area: "teaching",
   audiences: ["staff", "student"],
@@ -168,7 +183,7 @@ export const seeBoardPhoto = defineSchoolRead({
     { actor, db, now, school, target: { classId, classSubjectId } },
     { name, sessionId },
   ) => {
-    const isOwn = await readOwnBoards({ actor, classId, db, now, school });
+    const isOwn = await readOwnBoards({ actor, classId, db, isForLeaders: true, now, school });
 
     const { photoUrls, state } = foundRow(
       await db.query.classSessions.findFirst({
@@ -190,26 +205,29 @@ export const seeBoardPhoto = defineSchoolRead({
   target: ({ sessionId }) => ({ session: sessionId }),
 });
 
-/** The photos of every day of a class, for whoever teaches it to look at and take out. */
+/** The photos of every day of a class, for whoever teaches it or leads the school to look at and take out. */
 export const seeBoardPhotos = defineSchoolRead({
   area: "teaching",
   input: z.strictObject({ classId: uuidSchema() }),
   name: "seeBoardPhotos",
-  output: z.object({ boards: z.array(photosSchema) }),
+  output: z.object({ boards: z.array(boardSchema) }),
   run: async ({ actor, db, now, school }, { classId }) => {
-    const isOwn = await readOwnBoards({ actor, classId, db, now, school });
+    const isOwn = await readOwnBoards({ actor, classId, db, isForLeaders: true, now, school });
 
     const sessions = await db.query.classSessions.findMany({
-      columns: { classSubjectId: true, id: true, photoUrls: true },
+      columns: { classSubjectId: true, day: true, id: true, photoUrls: true },
       where: { classSubject: { classId }, photoUrls: { ne: [] } },
+      with: { classSubject: { columns: { subjectKey: true } } },
     });
 
     return {
       boards: sessions
         .filter(({ classSubjectId }) => isOwn(classSubjectId))
-        .map(({ id, photoUrls }) => ({
+        .map(({ classSubject, day, id, photoUrls }) => ({
+          day: toIsoDay(day),
           photos: photoUrls.map((url) => getWorkFileName(url)),
           sessionId: id,
+          subjectKey: classSubject.subjectKey,
         })),
     };
   },

@@ -3,7 +3,7 @@ import { type TransactionClient, db, foundRow, matching, sql, tables } from "@zo
 import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { claimPlanDays } from "../../contracts/claim-plan-days";
 import { readHeldPlans } from "../../contracts/find-plans";
-import { toMoments } from "../../contracts/shorten-contract";
+import { toMoments } from "../../contracts/plan-days";
 import { countStudentsNow } from "../people/count-students";
 import { findSigner } from "../staff/give-school-plan";
 

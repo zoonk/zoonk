@@ -35,33 +35,3 @@ struct OwnPage<Value: Equatable & Sendable, Content: View>: View {
     .loads(read)
   }
 }
-
-/// What stands where a page would be: not reached, or the same answer for what isn't there and what
-/// isn't theirs.
-struct PageNotRead: View {
-  let error: APIError
-  let retry: () async -> Void
-
-  var body: some View {
-    if error == .notFound {
-      StateMessage {
-        Label {
-          Text("Page not found", tableName: "Study")
-        } icon: {
-          Image(systemName: "questionmark.circle")
-        }
-      }
-      .lonePage()
-    } else {
-      PageLoadFailure {
-        Label {
-          Text("This page didn’t load", tableName: "Study")
-        } icon: {
-          Image(systemName: "wifi.slash")
-        }
-      } retry: {
-        await retry()
-      }
-    }
-  }
-}

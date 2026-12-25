@@ -15,7 +15,7 @@ final class LessonPlaceSaves {
 
   private let visit = UUID()
   private let key: String
-  private let defaults: UserDefaults
+  private let defaults: any LessonKeeping
   private let session: LessonSession
   private let services: any LessonServices
   private(set) var sending: Task<Void, Never>?
@@ -23,7 +23,8 @@ final class LessonPlaceSaves {
   private var sentAt: ContinuousClock.Instant?
 
   init?(
-    lessonId: String, session: LessonSession, services: any LessonServices, defaults: UserDefaults
+    lessonId: String, session: LessonSession, services: any LessonServices,
+    defaults: any LessonKeeping
   ) {
     guard let learnerId = services.learnerID else { return nil }
     self.session = session
@@ -41,9 +42,9 @@ final class LessonPlaceSaves {
     }
     set {
       if newValue.isEmpty {
-        defaults.removeObject(forKey: key)
+        defaults.keep(nil, forKey: key)
       } else if let data = try? JSONEncoder().encode(newValue) {
-        defaults.set(data, forKey: key)
+        defaults.keep(data, forKey: key)
       }
     }
   }

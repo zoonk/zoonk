@@ -6,10 +6,14 @@ struct PersonBar: ToolbarContent {
   let person: PersonHere
   /// The most a school's name takes, which the bar would otherwise drop.
   let nameWidth: CGFloat
+  /// The page was scrolled, so its own title is in the bar and the school's name leaves it the room.
+  let hasTitle: Bool
 
   var body: some ToolbarContent {
-    ToolbarItem(placement: .topBarLeading) { SchoolMenu(nameWidth: nameWidth) }
-      .sharedBackgroundVisibility(.hidden)
+    if !hasTitle {
+      ToolbarItem(placement: .topBarLeading) { SchoolMenu(nameWidth: nameWidth) }
+        .sharedBackgroundVisibility(.hidden)
+    }
     ToolbarItem(placement: .topBarTrailing) { AccountMenu(person: person) }
   }
 }
@@ -103,9 +107,10 @@ private struct WidthCap: Layout {
 private struct AccountMenu: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
-  @Environment(SchoolSessions.self) private var sessions
 
   let person: PersonHere
+
+  @State private var asksToLeave = false
 
   var body: some View {
     let name = person.who.name ?? ""
@@ -113,7 +118,6 @@ private struct AccountMenu: View {
     Menu {
       Section(who) {
         if person.who.kind == .student { StudentMenuItems() }
-
         if let email = person.who.email {
           Button {
             router.show(
@@ -126,9 +130,8 @@ private struct AccountMenu: View {
             }
           }
         }
-
         Button {
-          sessions.signOut(person)
+          asksToLeave = true
         } label: {
           Label {
             Text("Log out", tableName: "Places")
@@ -141,7 +144,9 @@ private struct AccountMenu: View {
       Face(initials: Face.initials(of: name))
     }
     .accessibilityLabel(
-      Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in"))
+      Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in")
+    )
+    .sendsFirst(of: person, isAsked: $asksToLeave) { dependencies.sessions.signOut(person) }
   }
 
   /// Which account this is, when the name alone doesn't say.

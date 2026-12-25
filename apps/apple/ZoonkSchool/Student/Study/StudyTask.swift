@@ -76,10 +76,10 @@ struct TalkItem: View {
 
   var body: some View {
     Button {
-      router.open(TalkPage())
+      router.open(AskToTalkPage())
     } label: {
       Label {
-        Text(TalkPage.title)
+        Text(AskToTalkPage.title)
       } icon: {
         Image(systemName: "heart")
       }

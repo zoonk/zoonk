@@ -164,7 +164,7 @@ export function ScanPanel({
         {!asked && <PileProgress pile={pile} {...progress} />}
         {waiting.length > 0 && !navigator.onLine && (
           <p className="text-muted-foreground text-sm">
-            {t("Saved on this phone. It sends when there’s internet.")}
+            {t("Saved on this device. It sends when there’s internet.")}
           </p>
         )}
         {refused > 0 && (

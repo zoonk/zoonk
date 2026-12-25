@@ -104,6 +104,11 @@ export async function tellAway({
   await askOn({ absence, db, now });
 }
 
+/** What they said doesn't hold anymore, so each of them is asked as if nobody had been. */
+export async function askAgain(telling: Telling): Promise<void> {
+  await writeNews({ ...telling, asks: { kind: "absence", news: null }, isNewsTo: () => true });
+}
+
 /** The question is open again for whoever hasn't answered it. */
 export async function askOn({ absence, db, now }: Omit<Telling, "school">): Promise<void> {
   const waiting = absence.messages.flatMap(({ asks, deliveries }) =>

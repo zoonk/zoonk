@@ -1,6 +1,7 @@
 import { type ContractPayment, type OrganizationContract } from "@zoonk/db";
 import { addIsoDays, daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type PlanNow } from "./find-plans";
+import { listAskedPayments } from "./payment-days";
 
 /** When our team hears that a contract is about to end. A trial is shorter, so later. */
 const SOON_DAYS = 60;
@@ -115,7 +116,7 @@ export function listContractNeeds({
   const agreed = contracts.filter(({ state }) => state === "agreed");
 
   const [oldestDue] = agreed
-    .flatMap(({ payments }) => payments)
+    .flatMap((contract) => listAskedPayments(contract))
     .filter(({ amount, dueOn, paidOn }) => !paidOn && amount !== 0n && toIsoDay(dueOn) < today)
     .map(({ dueOn }) => toIsoDay(dueOn))
     .toSorted();
