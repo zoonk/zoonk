@@ -8,7 +8,7 @@
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
   "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
-  "ignoreDependencies": ["@prisma/client", "next", "tsx"],
+  "ignoreDependencies": ["@prisma/client", "next"],
   "includeEntryExports": true,
   "tags": ["-lintignore"],
   "workspaces": {
