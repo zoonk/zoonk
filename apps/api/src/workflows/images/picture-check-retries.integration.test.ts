@@ -14,7 +14,7 @@ import { getRun, start } from "workflow/api";
 import {
   BLANK_IMAGE,
   TEST_IMAGE,
-  imageProvenance,
+  drawnImage,
   passedCheck,
   sceneFor,
 } from "./_test-utils/image-results";
@@ -92,11 +92,7 @@ describe("picture check durability", () => {
 
     vi.mocked(generateImageScene).mockResolvedValue({ data: replanned } as never);
 
-    vi.mocked(generateLessonImage).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
+    vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
     const storedUrl = `${STORED}${randomUUID()}-redraw.webp`;
 
@@ -134,11 +130,7 @@ describe("picture check durability", () => {
       data: sceneFor(`a hand with a small cut ${randomUUID()}`),
     } as never);
 
-    vi.mocked(generateLessonImage).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: BLANK_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
+    vi.mocked(generateLessonImage).mockResolvedValue(drawnImage(BLANK_IMAGE));
 
     const run = await start(pictureChecksWorkflow, [{ assetIds: [asset.id] }]);
 
@@ -182,11 +174,7 @@ describe("picture check durability", () => {
         data: sceneFor(`a hand with a small cut ${randomUUID()}`),
       } as never);
 
-      vi.mocked(generateLessonImage).mockResolvedValue({
-        data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-        prompt: "test prompt",
-        provenance: imageProvenance,
-      } as never);
+      vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
       const redrawUrl = `${STORED}${randomUUID()}-redraw.webp`;
       vi.mocked(uploadImage).mockResolvedValue({ data: redrawUrl, error: null });

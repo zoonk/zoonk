@@ -5,7 +5,21 @@ import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { uploadImage } from "@zoonk/core/images/upload-image";
 import { taskResult } from "@zoonk/testing/task-result";
 import { vi } from "vitest";
-import { TEST_IMAGE, imageProvenance, passedCheck, sceneFor } from "./image-results";
+import { TEST_IMAGE, drawnImage, passedCheck, sceneFor } from "./image-results";
+
+export function mockImageUploads(): void {
+  vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
+    Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
+  );
+}
+
+/** Stubs `fetch`, so unstub it after. */
+export function serveStoredPictures(): void {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(TEST_IMAGE, { headers: { "content-type": "image/webp" } })),
+  );
+}
 
 /** Every picture is drawn, passes its check and is stored. Stubs `fetch`, so unstub it after. */
 export function mockPictureModels(): void {
@@ -13,20 +27,11 @@ export function mockPictureModels(): void {
     taskResult(sceneFor(request)),
   );
 
-  vi.mocked(generateLessonImage).mockResolvedValue({
-    data: { image: { base64: "", mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-    prompt: "test prompt",
-    provenance: imageProvenance,
-  });
+  vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
   vi.mocked(checkLessonImage).mockResolvedValue(taskResult(passedCheck.data));
 
-  vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
-    Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
-  );
+  mockImageUploads();
 
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => new Response(TEST_IMAGE, { headers: { "content-type": "image/webp" } })),
-  );
+  serveStoredPictures();
 }

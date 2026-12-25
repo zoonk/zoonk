@@ -8,7 +8,7 @@ import {
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TEST_IMAGE, imageProvenance } from "../images/_test-utils/image-results";
+import { drawnImage, imageProvenance } from "../images/_test-utils/image-results";
 import { courseDetailsWorkflow, courseIconWorkflow } from "./course-details-workflow";
 
 const ICON_URL = "https://blob.test/library/courses/immunology.webp";
@@ -58,11 +58,7 @@ describe(courseDetailsWorkflow, () => {
       },
     } as never);
 
-    vi.mocked(generateCourseIcon).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
+    vi.mocked(generateCourseIcon).mockResolvedValue(drawnImage());
   });
 
   it("writes a new course's details, then draws its icon", async () => {
@@ -142,11 +138,7 @@ describe(courseIconWorkflow, () => {
 
     vi.mocked(uploadImage).mockResolvedValue({ data: ICON_URL, error: null });
 
-    vi.mocked(generateCourseIcon).mockResolvedValueOnce({
-      data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
+    vi.mocked(generateCourseIcon).mockResolvedValueOnce(drawnImage());
 
     await expect(courseIconWorkflow({ courseId: course.id })).resolves.toBe(ICON_URL);
 

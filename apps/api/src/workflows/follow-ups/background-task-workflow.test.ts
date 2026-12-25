@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
@@ -11,32 +10,20 @@ import {
   clipMediaKey,
   readContentFixMedia,
 } from "@zoonk/core/content-fixes/media-schema";
-import { uploadImage } from "@zoonk/core/images/upload-image";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { serveStoredFiles } from "../_test-utils/stored-files";
 import {
-  TEST_IMAGE,
-  imageProvenance,
-  passedCheck,
-  sceneFor,
-} from "../images/_test-utils/image-results";
+  SPEECH_PROVENANCE,
+  mockClipVoice,
+} from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
+import { serveStoredFiles } from "../_test-utils/stored-files";
+import { drawnImage, passedCheck, sceneFor } from "../images/_test-utils/image-results";
+import { mockImageUploads, serveStoredPictures } from "../images/_test-utils/mock-picture-models";
 import { drawnIcon } from "../marks/_test-utils/icon-results";
 import { backgroundTaskWorkflow } from "./background-task-workflow";
-
-const SPEECH_PROVENANCE = {
-  generatedAt: "2026-11-13T12:00:00.000Z",
-  latencyMs: 1,
-  model: "openai/gpt-voice",
-  promptVersion: "test",
-  provider: "openai",
-  requestedModel: "openai/gpt-voice",
-  runId: "speech-run",
-  usage: {},
-};
 
 const clip = { language: "en", model: "Word", text: "rental" } as const;
 const wordClip = { ...clip, key: clipMediaKey(clip), kind: "clip" } as const;
@@ -98,39 +85,16 @@ function mediaTask({ fixId, userId }: { fixId: string; userId: string }) {
   });
 }
 
-function storeUploads() {
-  serveStoredFiles();
-
-  vi.mocked(put).mockImplementation(async (pathname) => ({
-    contentDisposition: "inline",
-    contentType: "application/octet-stream",
-    downloadUrl: `https://blob.test/${pathname}`,
-    etag: "",
-    pathname,
-    url: `https://blob.test/${pathname}`,
-  }));
-}
-
 const picture = { key: "picture", kind: "picture", language: "en", request: "A wax seal" } as const;
 
 function mockPictureCheck(passed: boolean) {
-  vi.mocked(uploadImage).mockImplementation(async ({ fileName }) => ({
-    data: `https://blob.test/${fileName}-${randomUUID()}`,
-    error: null,
-  }));
+  mockImageUploads();
 
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => new Response(TEST_IMAGE, { headers: { "content-type": "image/webp" } })),
-  );
+  serveStoredPictures();
 
   vi.mocked(generateImageScene).mockResolvedValue({ data: sceneFor(picture.request) } as never);
 
-  vi.mocked(generateLessonImage).mockResolvedValue({
-    data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-    prompt: "test prompt",
-    provenance: imageProvenance,
-  } as never);
+  vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
   vi.mocked(checkLessonImage).mockResolvedValue({
     data: { ...passedCheck.data, passed, problems: passed ? [] : ["wrong object"] },
@@ -143,17 +107,8 @@ describe("preparing media for a proposed content fix", () => {
   it("stores the clip of the fix's new text on the fix, ready for approval", async () => {
     const { fix, proposer } = await owedWordFix();
 
-    storeUploads();
-
-    vi.mocked(voiceClipWithModel).mockResolvedValue({
-      clip: {
-        audio: new Uint8Array([1, 2, 3]),
-        durationMs: 900,
-        format: "mp3",
-        provenance: SPEECH_PROVENANCE,
-      },
-      status: "voiced",
-    });
+    serveStoredFiles();
+    mockClipVoice();
 
     await mediaTask({ fixId: fix.id, userId: proposer.id });
 

@@ -13,7 +13,6 @@ import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { listFollowUps } from "@zoonk/core/follow-ups/follow-up-rows";
-import { uploadImage } from "@zoonk/core/images/upload-image";
 import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
 import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
@@ -38,7 +37,8 @@ import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { solveAsKeyed } from "../_test-utils/solved-items";
 import { getStartMock } from "../_test-utils/start-mock";
-import { TEST_IMAGE, imageProvenance, sceneFor } from "../images/_test-utils/image-results";
+import { drawnImage, sceneFor } from "../images/_test-utils/image-results";
+import { mockImageUploads } from "../images/_test-utils/mock-picture-models";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
 import { preparePlanPlacement } from "./goal-placement-items";
 import { preparePlacementItems } from "./placement-items";
@@ -308,15 +308,9 @@ describe(placementItemsWorkflow, () => {
       Promise.resolve({ data: sceneFor(request) } as never),
     );
 
-    vi.mocked(generateLessonImage).mockResolvedValue({
-      data: { image: { mediaType: "image/webp", uint8Array: TEST_IMAGE } },
-      prompt: "test prompt",
-      provenance: imageProvenance,
-    } as never);
+    vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
-    vi.mocked(uploadImage).mockImplementation(({ fileName }) =>
-      Promise.resolve({ data: `https://blob.test/${fileName}-${randomUUID()}`, error: null }),
-    );
+    mockImageUploads();
 
     await expect(
       placementItemsWorkflow({ analytics: context.analytics, goalId: goal.id, skillIds }),

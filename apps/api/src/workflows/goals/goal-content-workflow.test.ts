@@ -1,5 +1,4 @@
 import { setTimeout } from "node:timers/promises";
-import { put } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   generateCourseOutline,
@@ -62,6 +61,7 @@ import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { getWritable, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { z } from "zod";
+import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { loadPlacementPlan } from "../../../../../packages/core/src/learner/_utils/goal-skill-graph";
 import { loadPlacementState } from "../../../../../packages/core/src/learner/placement/_utils/load-placement-state";
 import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
@@ -1620,24 +1620,7 @@ describe(goalContentWorkflow, () => {
 
     serveStoredFiles();
 
-    vi.mocked(voiceClipWithModel).mockResolvedValue({
-      clip: {
-        audio: new Uint8Array([1, 2, 3]),
-        durationMs: 900,
-        format: "mp3",
-        provenance: taskResult(null, { model: "google/gemini-3.8-flash-tts" }).provenance,
-      },
-      status: "voiced",
-    });
-
-    vi.mocked(put).mockImplementation(async (pathname) => ({
-      contentDisposition: "inline",
-      contentType: "audio/mpeg",
-      downloadUrl: `https://blob.test/${pathname}`,
-      etag: "",
-      pathname,
-      url: `https://blob.test/${pathname}`,
-    }));
+    mockClipVoice();
 
     vi.mocked(generateAlphabetLesson).mockResolvedValue(
       taskResult(

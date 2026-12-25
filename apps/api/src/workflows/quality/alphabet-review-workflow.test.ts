@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { del, put } from "@vercel/blob";
+import { del } from "@vercel/blob";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   type AlphabetLessonContent,
@@ -12,6 +12,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { safeAsync } from "@zoonk/utils/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { CYRILLIC, publishCyrillic } from "../_test-utils/published-alphabet-lesson";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { writeAlphabetLesson as runAlphabetWrite } from "../language/alphabet-lesson";
@@ -72,33 +73,7 @@ describe(alphabetReviewWorkflow, () => {
   beforeEach(() => {
     serveStoredFiles();
 
-    vi.mocked(voiceClipWithModel).mockResolvedValue({
-      clip: {
-        audio: new Uint8Array([1, 2, 3]),
-        durationMs: 900,
-        format: "mp3",
-        provenance: {
-          generatedAt: new Date().toISOString(),
-          latencyMs: 900,
-          model: "google/gemini-3.8-flash-tts",
-          promptVersion: "speech-v1",
-          provider: "vertex",
-          requestedModel: "google/gemini-3.8-flash-tts",
-          runId: "speech-run",
-          usage: {},
-        },
-      },
-      status: "voiced",
-    });
-
-    vi.mocked(put).mockImplementation(async (pathname) => ({
-      contentDisposition: "inline",
-      contentType: "audio/mpeg",
-      downloadUrl: `https://blob.test/${randomUUID()}/${pathname}`,
-      etag: "",
-      pathname,
-      url: `https://blob.test/${randomUUID()}/${pathname}`,
-    }));
+    mockClipVoice();
   });
 
   it.each(["lost", "failed", "committed"] as const)(
