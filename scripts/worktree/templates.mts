@@ -12,7 +12,11 @@ import {
 
 const KEY_LENGTH = 12;
 
-/** Changes with every row written to the database. A server crash empties the counters, which the reset time shows. */
+/**
+ * Changes with every row written to the database, and with a truncated table's new file. PostgreSQL
+ * counts what an app wrote up to ten seconds later while the app stays connected, so a template can
+ * be that far behind. A server crash empties the counters, which the reset time shows.
+ */
 function readRowChanges(database: URL): Promise<string> {
   return runStatements({
     database: databaseName({ url: database }),
@@ -21,7 +25,7 @@ function readRowChanges(database: URL): Promise<string> {
       `SELECT md5(concat_ws(':',
         (SELECT oid FROM pg_database WHERE datname = current_database()),
         (SELECT stats_reset FROM pg_stat_checkpointer),
-        string_agg(concat_ws(':', relid, n_tup_ins, n_tup_upd, n_tup_del), ',' ORDER BY relid)))
+        string_agg(concat_ws(':', relid, pg_relation_filenode(relid), n_tup_ins, n_tup_upd, n_tup_del), ',' ORDER BY relid)))
       FROM pg_stat_user_tables`,
     ],
   });
@@ -44,7 +48,7 @@ export async function templateName({
     copyFrom ? readRowChanges(copyFrom) : "",
   ]);
 
-  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format();
+  const day = new Date().toDateString();
   const hash = createHash("sha256");
 
   for (const part of [...parts, day]) {
@@ -86,26 +90,20 @@ export function cloneDatabase({
 export async function fillFromTemplate<Database extends { url: URL }>({
   build,
   clone,
-  databases,
+  databases: [first, ...others],
   source,
   template,
 }: {
   build: (database: Database) => Promise<void>;
   clone: (database: Database) => Promise<void>;
-  databases: Database[];
+  databases: [Database, ...Database[]];
   source: URL;
   template: string;
 }): Promise<void> {
-  const [first, ...others] = databases;
-
-  if (!first) {
-    return;
-  }
-
   await withDatabaseLock({
     action: async () => {
       if (await hasDatabase(new URL(`/${template}`, source))) {
-        await together(databases.map((database) => clone(database)));
+        await together([first, ...others].map((database) => clone(database)));
         return;
       }
 

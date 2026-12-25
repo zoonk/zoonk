@@ -16,6 +16,7 @@ import {
   postgresEnvironment,
   query,
   run,
+  runStatements,
   sqlLiteral,
   together,
 } from "./postgres.mts";
@@ -31,7 +32,7 @@ type CheckoutDatabase = {
   url: URL;
 };
 
-function markDatabase({
+function markStatement({
   database,
   ready,
   worktree,
@@ -39,7 +40,7 @@ function markDatabase({
   database: { url: URL };
   ready: boolean;
   worktree: string;
-}): Promise<string> {
+}): string {
   const metadata = JSON.stringify({
     observedAt: Date.now(),
     owner: "zoonk-worktree-v1",
@@ -47,10 +48,17 @@ function markDatabase({
     worktree,
   });
 
-  return query({
-    source: database.url,
-    sql: `COMMENT ON DATABASE "${databaseName(database)}" IS ${sqlLiteral(metadata)}`,
-  });
+  return `COMMENT ON DATABASE "${databaseName(database)}" IS ${sqlLiteral(metadata)}`;
+}
+
+function markReady({
+  database,
+  worktree,
+}: {
+  database: { url: URL };
+  worktree: string;
+}): Promise<string> {
+  return query({ source: database.url, sql: markStatement({ database, ready: true, worktree }) });
 }
 
 /**
@@ -84,7 +92,7 @@ async function findDatabase({
 
   if (state === "true") {
     // A fresh mark keeps a cleanup that found this worktree missing from dropping its copies.
-    await markDatabase({ database: { url }, ready: true, worktree });
+    await markReady({ database: { url }, worktree });
     return { mode, state: "ready", url };
   }
 
@@ -208,7 +216,7 @@ async function finishDatabase({
   }
 
   if (database.state === "adopted" || database.state === "fresh") {
-    await markDatabase({ database, ready: true, worktree });
+    await markReady({ database, worktree });
   }
 }
 
@@ -227,15 +235,19 @@ async function buildDatabase({
   const name = databaseName(database);
   process.stdout.write(`Building ${name}…\n`);
 
-  if (copyFrom && (await cloneIdleDatabase({ source: copyFrom, to: name }))) {
-    await markDatabase({ database, ready: false, worktree });
-  } else {
-    await query({ source: database.url, sql: `CREATE DATABASE "${name}" TEMPLATE template0` });
-    await markDatabase({ database, ready: false, worktree });
+  const cloned = copyFrom && (await cloneIdleDatabase({ source: copyFrom, to: name }));
 
-    if (copyFrom) {
-      await restoreSourceDatabase({ database, source: copyFrom });
-    }
+  // One command, since an unmarked database would keep whatever rows an interrupted setup left it.
+  await runStatements({
+    source: database.url,
+    statements: [
+      ...(cloned ? [] : [`CREATE DATABASE "${name}" TEMPLATE template0`]),
+      markStatement({ database, ready: false, worktree }),
+    ],
+  });
+
+  if (copyFrom && !cloned) {
+    await restoreSourceDatabase({ database, source: copyFrom });
   }
 
   await finishDatabase({ database, hasRows: copyFrom !== null, installed, worktree });
@@ -257,7 +269,7 @@ async function cloneTemplate({
     await recordWrittenLibrary({ source: await readLibrarySource(worktree), url });
   }
 
-  await markDatabase({ database, ready: true, worktree });
+  await markReady({ database, worktree });
 }
 
 /**
@@ -280,13 +292,18 @@ async function fillDatabases({
   const development = databases.filter(({ mode }) => mode === "dev");
   const tests = databases.filter(({ mode }) => mode !== "dev");
 
-  const fill = async (group: CheckoutDatabase[], from: URL | null) => {
+  const fill = async ([first, ...others]: CheckoutDatabase[], from: URL | null) => {
+    // Complete copies need no `zoonk`, so a rerun doesn't read it.
+    if (!first) {
+      return;
+    }
+
     const template = await templateName({ copyFrom: from, worktree });
 
     await fillFromTemplate({
       build: (database) => buildDatabase({ copyFrom: from, database, installed, worktree }),
       clone: (database) => cloneTemplate({ database, template, worktree }),
-      databases: group,
+      databases: [first, ...others],
       source,
       template,
     });
