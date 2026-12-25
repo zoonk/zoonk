@@ -115,7 +115,12 @@ class HandInViewModelTest {
             val drafts = DraftStore(folder.root, backgroundScope, io = UnconfinedTestDispatcher(testScheduler))
             drafts.follow { DraftsChange(next = sessions.current?.accountId) }
             val store = OwnWorkStore(api, AppCache(sessions, backgroundScope))
-            use { HandInViewModel({ null }, WORK, store, drafts, sessions).also { it.take(api.task()) } }
+            use {
+                HandInViewModel({ null }, WORK, store, drafts, sessions).also {
+                    it.take(api.task())
+                    Snapshot.sendApplyNotifications()
+                }
+            }
         }
 
     private fun TestScope.type(

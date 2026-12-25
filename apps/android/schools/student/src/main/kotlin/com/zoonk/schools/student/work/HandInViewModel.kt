@@ -125,7 +125,8 @@ internal class HandInViewModel(
                 if (now == saved || !isOpen) return@collectLatest
                 draft?.saveDebounced(UnsavedText(now, over = saved))
                 delay(SAVED_AFTER)
-                keep(now)
+                // Leaving the page may have sent it already, and another device may have written since.
+                if (now != saved) keep(now)
             }
         }
     }

@@ -61,7 +61,8 @@ internal fun OwnWorkScreen(
     val context = LocalContext.current
     val work = app.ownWork.work(page.assignmentId)
     val state by work.collectShown()
-    val model = viewModel { HandInViewModel(HandInViewModel.recorderFor(context), page.assignmentId, app.ownWork, app.drafts, app.sessions) }
+    val model =
+        viewModel { HandInViewModel(HandInViewModel.recorderFor(context), page.assignmentId, app.ownWork, app.drafts, app.sessions) }
     val read = state.value
     VisitOf(model.visit)
     ActOn(model.trouble) { app.snackbars.show(it.words) }
