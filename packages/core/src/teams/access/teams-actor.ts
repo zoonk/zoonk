@@ -26,6 +26,8 @@ export type TeamsActor = OwnScope & {
   role: TeamsRole;
   /** Their AI may be told who somebody is. A person always is. */
   seesNames: boolean;
+  /** In the session that asks, never another of theirs. Null: not known, or nobody's session. */
+  signedInWith: string | null;
 };
 
 const RANK: Record<TeamsRole, number> = { learns: 0, owns: 3, runs: 2, writes: 1 };
@@ -59,7 +61,7 @@ type ActorResult = CompanyRefusal | (TeamsActor & { status: "ready" });
  */
 export async function findTeamsActor(
   client: TransactionClient,
-  { clientId, organizationId, userId }: CompanyCaller,
+  { clientId, organizationId, signedInWith = null, userId }: CompanyCaller,
 ): Promise<FoundActor | null> {
   const person = await client.query.teamsPeople.findFirst({
     where: {
@@ -86,6 +88,7 @@ export async function findTeamsActor(
         personId: person.id,
         role: person.role,
         seesNames: clientId === DASHBOARD_CLIENT || person.company.aiSeesNames,
+        signedInWith,
         timeZones: { company: person.company.timeZone, theirs: person.timeZone },
         userId,
       }

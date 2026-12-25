@@ -31,13 +31,7 @@ export function useSignInName(): (way: string | null) => string {
     }),
   };
 
-  return (way) =>
-    way
-      ? (ways[way] ?? way)
-      : t({
-          description: "How somebody signed in, when nobody wrote it down.",
-          message: "Not kept",
-        });
+  return (way) => (way ? (ways[way] ?? way) : "");
 }
 
 export function useRecordShows(): (record: ProofRecord) => string {

@@ -169,6 +169,7 @@ async function open(
       personId: owner.id,
       role: "owns",
       seesNames: true,
+      signedInWith: null,
       userId,
     },
     entry: { after: { name, need }, before: null, what: "openCompany" },

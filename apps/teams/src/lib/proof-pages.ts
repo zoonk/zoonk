@@ -83,14 +83,6 @@ export async function getProofPageWords(locale: SupportedLocale) {
     }),
   };
 
-  const toWay = (way: string | null) =>
-    way
-      ? (ways[way] ?? way)
-      : t({
-          description: "How somebody signed in, when nobody wrote it down.",
-          message: "Not kept",
-        });
-
   const from: Record<Proof["source"], string> = {
     beforeZoonk: t({
       description: "What a record of training shows: it's from before the company used Zoonk.",
@@ -125,7 +117,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
   };
 
   const listFacts = (proof: Proof): [string, string | null][] => {
-    const { confirmedBy, corrected, language, passed, signed, source, taught } = proof;
+    const { confirmedBy, corrected, language, passed, signed, taught } = proof;
 
     return [
       [
@@ -188,7 +180,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
           description: "Over how people signed in to take a training, such as Google.",
           message: "Logged in with",
         }),
-        source === "here" ? toWay(proof.signedInWith) : null,
+        proof.signedInWith && (ways[proof.signedInWith] ?? proof.signedInWith),
       ],
       [
         t({ description: "Who at the company said a certificate counts.", message: "Checked by" }),
@@ -211,7 +203,7 @@ export async function getProofPageWords(locale: SupportedLocale) {
     shows: t({
       description: "Over records of training, for a government inspector.",
       message:
-        "Each line says what was kept and how that person was logged in. It shows that the account finished the course, not who was looking at the screen.",
+        "Each line says what was kept. How somebody was logged in shows that their account finished the course, not who was looking at the screen.",
     }),
     title: (company: string) =>
       t({

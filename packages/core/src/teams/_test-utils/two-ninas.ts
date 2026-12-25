@@ -68,7 +68,7 @@ async function learnAlone(world: TeamsWorld, nina: Nina): Promise<void> {
   await settleHold(holdId);
 }
 
-async function playLesson(
+export async function playLesson(
   world: TeamsWorld,
   {
     index,

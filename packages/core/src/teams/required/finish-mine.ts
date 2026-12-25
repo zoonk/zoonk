@@ -166,6 +166,7 @@ export const signPolicy = defineOwnChange({
             language: SUPPORTED_LOCALES.find((locale) => locale === policy.language) ?? "en",
             name,
             on: toIsoDay(today),
+            signedInWith: actor.signedInWith,
             textHash,
           },
         },

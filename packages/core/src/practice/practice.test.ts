@@ -15,6 +15,7 @@ import { settleHoldInWrite } from "../brands/billing/holds";
 import { ask, get } from "../teams/_test-utils/ask-teams";
 import { innerOwn } from "../teams/_test-utils/capabilities";
 import { startPaying } from "../teams/_test-utils/paying-team";
+import { openDevice } from "../teams/_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../teams/_test-utils/teams-world";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { seeToday } from "../teams/today/see-today";
@@ -79,6 +80,10 @@ function answerModels() {
 
     return { data } as Awaited<ReturnType<typeof reviewPractice>>;
   });
+}
+
+async function readSignIn(runId: string) {
+  return (await db.query.practiceRuns.findFirst({ where: { id: runId } }))?.signedInWith;
 }
 
 describe("a practice", () => {
@@ -482,6 +487,39 @@ describe("a practice", () => {
     expect(afterOneLine?.practicedOn).toBeNull();
     expect(after?.practicedOn).toStrictEqual(after?.doneOn);
     expect(after).toMatchObject({ doneOn: expect.any(Date), result: null });
+  });
+
+  it("keeps how they had logged in on the device they said their last line on", async () => {
+    const { userId } = world.people.elena;
+    const [phone, computer] = [await openDevice(userId, "google"), await openDevice(userId, "otp")];
+
+    const started = await phone(() =>
+      runOwn({
+        capability: startPractice,
+        company: world.address,
+        sent: {
+          channel: "chat",
+          isHard: false,
+          situationId: world.practice.situationId,
+          workId: null,
+        },
+      }),
+    );
+
+    const runId = started.status === "ready" ? started.data.runId : "";
+
+    await expect(readSignIn(runId)).resolves.toBe("google");
+
+    await computer(() =>
+      hearLine({
+        company: world.address,
+        requestId: randomUUID(),
+        runId,
+        text: "When do you need it?",
+      }),
+    );
+
+    await expect(readSignIn(runId)).resolves.toBe("otp");
   });
 
   it("sets money aside for each run, gives it back once it ends, and passes it to every model", async () => {

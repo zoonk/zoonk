@@ -10,8 +10,7 @@ type Signed = { sessionId: string; userId: string };
 
 const signed = new AsyncLocalStorage<Signed | null>();
 
-/** Their session row is there, since companies read it fresh. */
-export async function signedInAs<T>(userId: string | null, run: () => Promise<T>): Promise<T> {
+async function signedInOn<T>(device: Signed | null, run: () => Promise<T>): Promise<T> {
   vi.mocked(headers).mockImplementation(async () => new Headers());
 
   vi.mocked(getSession).mockImplementation(async () => {
@@ -23,16 +22,24 @@ export async function signedInAs<T>(userId: string | null, run: () => Promise<T>
     >;
   });
 
-  const session =
-    userId &&
-    foundRow(
-      await db
-        .insert(tables.sessions)
-        .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId })
-        .returning(),
-    );
+  return signed.run(device, run);
+}
 
-  return signed.run(session ? { sessionId: session.id, userId: session.userId } : null, run);
+/** One device of theirs, which stays logged in the way it was. */
+export async function openDevice(userId: string, signedInWith: string | null = null) {
+  const { id: sessionId } = foundRow(
+    await db
+      .insert(tables.sessions)
+      .values({ expiresAt: new Date("2099-01-01"), signedInWith, token: randomUUID(), userId })
+      .returning(),
+  );
+
+  return <T>(run: () => Promise<T>) => signedInOn({ sessionId, userId }, run);
+}
+
+/** Their session row is there, since companies read it fresh. */
+export async function signedInAs<T>(userId: string | null, run: () => Promise<T>): Promise<T> {
+  return userId ? (await openDevice(userId))(run) : signedInOn(null, run);
 }
 
 export async function provenUser({ email, name = "" }: { email: string; name?: string }) {

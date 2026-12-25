@@ -175,7 +175,7 @@ function useWhatRecordsShow(): string {
   return t({
     description: "At the foot of records of training, for a government inspector.",
     message:
-      "Each line says what was kept and how that person was logged in. It shows that the account finished the course, not who was looking at the screen.",
+      "Each line says what was kept. How somebody was logged in shows that their account finished the course, not who was looking at the screen.",
   });
 }
 

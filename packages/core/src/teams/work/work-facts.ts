@@ -18,6 +18,8 @@ const policySignatureSchema = z.strictObject({
   name: z.string().trim().min(1),
   /** What that instant was where the company is, kept as it was said then. */
   on: z.iso.date(),
+  /** How they had logged in where they signed. Null: not known. */
+  signedInWith: z.string().nullable(),
   textHash: z.string().min(1),
 });
 

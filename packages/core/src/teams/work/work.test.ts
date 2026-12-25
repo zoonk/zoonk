@@ -116,6 +116,7 @@ async function readLessons(
         lessonVersion: 1,
         position,
         seconds: 200,
+        signedInWith: "google",
         textHash: `words-${position}`,
         trainingId,
         userId: world.people[persona].userId,
@@ -277,15 +278,6 @@ describe("finishing something", () => {
     const given = await givenTo("nina", {}, { everyMonths: 12 });
     await readLessons(world, given);
 
-    await db
-      .insert(tables.sessions)
-      .values({
-        expiresAt: new Date("2099-01-01"),
-        signedInWith: "google",
-        token: randomUUID(),
-        userId: world.people.nina.userId,
-      });
-
     const answers = await Promise.all([finish(world, given.workId), finish(world, given.workId)]);
     const proofs = await world.db.query.teamsProofs.findMany({ where: { workId: given.workId } });
 
@@ -351,6 +343,7 @@ describe("finishing something", () => {
       language: "en",
       name: "Noah Fischer",
       on: toIsoDay(TODAY),
+      signedInWith: null,
     } as const;
 
     // Words they were never shown aren't signed.

@@ -26,6 +26,7 @@ function toActor({ organizationId, userId }: Visitor): TeamsActor {
     personId: userId,
     role: "learns",
     seesNames: false,
+    signedInWith: null,
     userId,
   };
 }
