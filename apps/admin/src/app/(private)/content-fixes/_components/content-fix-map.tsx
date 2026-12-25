@@ -44,7 +44,6 @@ function removedIdeas(change: StoredScreens) {
   return old.flatMap((idea, index) => (sources.has(index) ? [] : [{ ...idea, index }]));
 }
 
-/** Screens a learner meets this idea on now: new screens, and kept ones newly marked with it. */
 function ideaScreens(rows: readonly ScreenRow[], index: number) {
   return rows.flatMap((row) => {
     if (row.status === "removed" || ideaIndexOf(row.screen) !== index) {

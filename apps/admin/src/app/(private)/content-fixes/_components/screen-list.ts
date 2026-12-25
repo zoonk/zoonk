@@ -28,7 +28,6 @@ export type ScreenRow =
 
 export type ScreenQuotes = { example: string | null; underline: string | null };
 
-/** The saved example box and underline a screen shows. */
 export function quotesOf(screen: SnapshotScreen): ScreenQuotes {
   const { marks } = screen;
 

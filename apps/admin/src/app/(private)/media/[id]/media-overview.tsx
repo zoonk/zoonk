@@ -9,7 +9,6 @@ import { languageName } from "@/lib/language-filter";
 import { LINK_CLASS } from "@/lib/link-class";
 import { formatMediaSize } from "../_utils/media-format";
 
-/** What the picture or clip was asked to be. */
 export function MediaPrompt({ asset }: { asset: AdminMediaAsset }) {
   return (
     <AdminSection title="What it was asked to show">

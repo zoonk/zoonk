@@ -29,13 +29,7 @@ import {
 } from "lucide-react";
 import { type Route } from "next";
 
-type AdminNavItem = {
-  icon: LucideIcon;
-  label: string;
-  /** The Inbox queue whose waiting count follows the label. */
-  queue?: InboxQueueName;
-  url: Route;
-};
+type AdminNavItem = { icon: LucideIcon; label: string; queue?: InboxQueueName; url: Route };
 
 /**
  * The sidebar, grouped by the job staff come to do: work a queue, make a company's page, help a

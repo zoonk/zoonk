@@ -12,7 +12,6 @@ function QuoteLine({ label, lang, quote }: { label: string; lang?: string; quote
   );
 }
 
-/** The example box and underline a screen shows once the fix applies. */
 export function FixMarks({
   index,
   item,
@@ -76,7 +75,6 @@ export function IdeaLine({ context, screen }: { context: ScreenContext; screen: 
   );
 }
 
-/** The marks a fix prepares for this screen of its new list, if any. */
 export function marksLinkOf(context: ScreenContext, screen: SnapshotScreen) {
   const link = context.change.mediaLinks?.find(
     (entry) => entry.target === "marks" && entry.positions.includes(screen.position),

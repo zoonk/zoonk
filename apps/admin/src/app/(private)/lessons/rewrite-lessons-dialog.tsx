@@ -33,17 +33,12 @@ function describe({ batchSize, matching }: { batchSize: number; matching: number
   return `${scope}: they leave play until the new version passes the checks. Learners keep their answers.`;
 }
 
-/** Confirms a rewrite of what the list's model and prompt version filters already show. */
 export function RewriteLessonsDialog({
   batchSize,
   matching,
   model,
   promptVersion,
-}: Scope & {
-  batchSize: number;
-  /** Published lessons the picked model and version wrote. */
-  matching: number;
-}) {
+}: Scope & { batchSize: number; matching: number }) {
   const batch = Math.min(matching, batchSize);
 
   return (

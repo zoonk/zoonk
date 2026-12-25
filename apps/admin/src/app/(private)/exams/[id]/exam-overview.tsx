@@ -38,7 +38,6 @@ function daysAway({
   return days > 0 ? `In ${formatCount(days, "day")}` : `${formatCount(-days, "day")} ago`;
 }
 
-/** Who depends on the exam and when it is: the four numbers staff open it for. */
 export async function ExamTotals({ exam }: { exam: AdminExam }) {
   const [now, timeZone] = await Promise.all([getRequestInstant(), getAdminTimeZone()]);
   const skills = exam.skillGraph ? parsePlanGraph(exam.skillGraph.graph).skills.length : 0;

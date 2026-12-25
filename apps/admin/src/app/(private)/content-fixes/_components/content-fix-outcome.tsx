@@ -23,7 +23,6 @@ const OUTCOMES = {
   withdrawn: "Withdrawn by whoever proposed it. Nothing changed.",
 } as const;
 
-/** What was decided, by whom, and the fixes that undo it. */
 export async function ContentFixOutcome({
   fix,
   viewer,
