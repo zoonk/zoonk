@@ -1,12 +1,12 @@
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
+import { type PlacementQuickFormat } from "@zoonk/core/learner/placement/placement-quick-format";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
 import { toPlacementItemBatches } from "@zoonk/core/library/items/placement-item-batches";
 import {
   type PlacementProvenance,
-  type PlacementQuickFormat,
   type PlacementSkillBatch,
   type WriteContext,
   writePlacementBatch,

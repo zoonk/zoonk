@@ -1,3 +1,4 @@
+import { toProvenanceData } from "@zoonk/core/library/_utils/library-rows";
 import { type CurriculumScope } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
@@ -124,12 +125,7 @@ export async function claimLanguageGraphStep({
   const kept = await claimLanguageSkillGraph({
     graph: toGoalPlanGraph({ courseIdsByKey, graph, idsByKey }),
     inputs,
-    provenance: {
-      generatedAt: new Date(provenance.generatedAt),
-      model: provenance.model,
-      promptVersion: provenance.promptVersion,
-      runId: provenance.runId,
-    },
+    provenance: toProvenanceData(provenance),
     scope,
   });
 

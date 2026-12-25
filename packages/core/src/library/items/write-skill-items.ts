@@ -11,11 +11,8 @@ import {
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
 import { type MockWritingSkill } from "../../exams/mocks/prepare-mock-questions";
-import {
-  type PlacementItemPick,
-  type PlacementItemPicks,
-  isTapWorthStoring,
-} from "../../lookahead/placement-item-skills";
+import { type PlacementQuickFormat } from "../../learner/placement/placement-quick-format";
+import { type PlacementItemPick, isTapWorthStoring } from "../../lookahead/placement-item-skills";
 import { loadSkillDataTables } from "../data-tables/load-data-tables";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { type WritingPick, getExam } from "./exam-format-pick";
@@ -171,8 +168,6 @@ export async function writeFieldItems({
 const PLACEMENT_REASONING = "high";
 
 export type WriteContext = { analytics?: ContentAnalytics; workflowRunId: string };
-
-export type PlacementQuickFormat = PlacementItemPicks["quickFormat"];
 
 export type PlacementProvenance = Awaited<ReturnType<typeof generatePlacementItems>>["provenance"];
 
