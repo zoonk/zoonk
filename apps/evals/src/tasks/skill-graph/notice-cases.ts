@@ -39,10 +39,6 @@ const surveyGraph: PlannedSkillGraph = {
     { countrySpecific: false, key: "stats", levels: ["beginner" as const], title: "Statistics" },
   ],
   estimatedHours: 0.8,
-  phases: [
-    { estimatedHours: 0.4, milestone: "Draw a sample", title: "Sampling" },
-    { estimatedHours: 0.4, milestone: "Spot bias", title: "Checking a survey" },
-  ],
   skills: survey.topics.map((topic, index) => ({
     area: survey.name,
     course: "stats",
@@ -83,7 +79,6 @@ const tolcGraph: PlannedSkillGraph = {
     { countrySpecific: false, key: "bio", levels: ["intermediate"], title: "Biologia" },
   ],
   estimatedHours: 1.5,
-  phases: [{ estimatedHours: 1.5, milestone: "Risolvere i quesiti di base", title: "Primi passi" }],
   skills: [...tolcMath.topics, ...tolcBiology.topics].map((topic, index) => ({
     area: index < tolcMath.topics.length ? tolcMath.name : tolcBiology.name,
     course: index < tolcMath.topics.length ? "math" : "bio",
@@ -156,7 +151,6 @@ const exaniGraph: PlannedSkillGraph = {
     { countrySpecific: false, key: "chem", levels: ["intermediate"], title: "Química" },
   ],
   estimatedHours: 2,
-  phases: [{ estimatedHours: 2, milestone: "Resolver reactivos de cada área", title: "Bases" }],
   skills: [...exaniCore, exaniExperimental].flatMap((subject, index) =>
     subject.topics.map((topic, place) => ({
       area: subject.name,

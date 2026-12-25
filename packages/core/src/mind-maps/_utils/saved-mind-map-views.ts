@@ -43,7 +43,6 @@ function listOpenSaves({
   return [...chapterSave, ...lessonSaves];
 }
 
-/** The chapter of the scope a saved map belongs to, when one does. */
 function findScopeChapter({
   facts,
   row,

@@ -179,7 +179,6 @@ export const ko: LanguageWords = {
           canDo: "박마다 코드 치기",
           newThing: { text: "발걸음처럼 박에 맞춰 코드를 쳐요.", title: "하나, 둘, 셋, 넷" },
           skill: "박자에 맞춘 코드",
-          title: "박자 지키기",
         },
         "strum-twice": {
           bridge: { text: "건반 가까이에서 살짝 튕기듯 치세요.", title: "손목은 부드럽게" },

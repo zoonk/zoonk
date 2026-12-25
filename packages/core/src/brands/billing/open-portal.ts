@@ -47,7 +47,6 @@ async function findCustomer(organizationId: string): Promise<string | null> {
   return company.stripeCustomerId;
 }
 
-/** The card, the billing details and every invoice, on Stripe's own page. */
 export async function openPortal({
   organizationId,
   slug,

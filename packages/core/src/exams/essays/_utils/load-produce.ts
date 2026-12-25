@@ -89,7 +89,6 @@ async function rankWritingTasks({
 export async function loadProduce({
   blueprint: knownBlueprint,
   goal,
-  keepsTask,
   planGraph,
   planSettings,
   taskKey,
@@ -100,7 +99,6 @@ export async function loadProduce({
   planGraph?: PlanGraph;
   planSettings: unknown;
   taskKey?: string;
-  keepsTask?: (task: Task) => boolean;
   userId: string;
 }): Promise<PlannedProduce | null> {
   if (goal.kind !== "exam" || !goal.examBlueprintId) {
@@ -123,7 +121,7 @@ export async function loadProduce({
 
   const ordered = await rankWritingTasks({
     examBlueprintId: blueprint.id,
-    keepsTask: keepsTask ?? scope?.keepsTask,
+    keepsTask: scope?.keepsTask,
     picks: readExamPicks(planSettings),
     privateExam: Boolean(blueprint.ownerId),
     structure,

@@ -42,7 +42,6 @@ function toGraph(skills: Skill[]): GoalSkillGraph {
   return {
     courses: [{ countrySpecific: false, key: "physics", levels: ["beginner"], title: "Physics" }],
     estimatedHours: 1,
-    phases: [{ estimatedHours: 1, milestone: "Physics", title: "Foundations" }],
     skills,
   };
 }

@@ -74,8 +74,6 @@ export type SyllabusInput = {
   skippedAreas: readonly string[];
   /** Chosen skips are not confirmed knowledge. */
   skippedBaseIds?: ReadonlySet<string>;
-  /** Stand-in skills chapters already teach (`listTaughtStandInSkills`): none to ask for early. */
-  taughtSkillIds?: ReadonlySet<string>;
   writtenPractice?: WrittenPractice | null;
 };
 

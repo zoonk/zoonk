@@ -1,5 +1,4 @@
 import { type PlanGraph, type PlanGraphSkill, type PlanSettings } from "./plan-state";
-import { type QueueUnit } from "./plan-units";
 
 export function getSkillArea(skill: Pick<PlanGraphSkill, "area">): string {
   return skill.area ?? "";
@@ -28,23 +27,6 @@ export function getWrittenTestAreas(graph: PlanGraph): Set<string> {
       .filter(([, skills]) => skills.every((skill) => skill.outcome === true))
       .map(([area]) => area),
   );
-}
-
-export function keepWrittenTestsIn({
-  graph,
-  units,
-}: {
-  graph: PlanGraph;
-  units: readonly QueueUnit[];
-}): QueueUnit[] {
-  const firsts = new Set(
-    [...getWrittenTestAreas(graph)].flatMap((area) => {
-      const first = units.find((unit) => unit.area === area);
-      return first ? [first] : [];
-    }),
-  );
-
-  return units.map((unit) => (firsts.has(unit) ? { ...unit, outcome: true } : unit));
 }
 
 export function getFoundationSkillIds({

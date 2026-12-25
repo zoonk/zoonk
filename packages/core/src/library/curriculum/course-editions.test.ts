@@ -186,7 +186,6 @@ describe("linking a resolved course edition", () => {
     const goalId = start.goal.id;
 
     const graph = {
-      phases: [],
       skills: [
         {
           area: null,

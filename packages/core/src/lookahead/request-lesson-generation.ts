@@ -42,7 +42,6 @@ export type LessonGenerationRequest =
   | { status: "unauthorized" };
 
 type AskedLesson = {
-  goalId?: string;
   lessonId: string;
   /** The company's site the learner is on, where only that company's goals exist. */
   organizationId?: string | null;
@@ -50,10 +49,10 @@ type AskedLesson = {
 };
 
 /**
- * The goal the lesson is written for: the one the learner opened it from, else their current one,
- * unless only another of their goals holds it.
+ * The goal the lesson is written for: the learner's current one, unless only another of their goals
+ * holds it.
  */
-async function findLessonGoal({ goalId, lessonId, organizationId, userId }: AskedLesson) {
+async function findLessonGoal({ lessonId, organizationId, userId }: AskedLesson) {
   const [activeId, holders] = await Promise.all([
     findActiveGoalId(userId, undefined, db, organizationId),
     db.query.goals.findMany({
@@ -63,10 +62,7 @@ async function findLessonGoal({ goalId, lessonId, organizationId, userId }: Aske
     }),
   ]);
 
-  const holder =
-    holders.find(({ id }) => id === goalId) ??
-    holders.find(({ id }) => id === activeId) ??
-    holders[0];
+  const holder = holders.find(({ id }) => id === activeId) ?? holders[0];
 
   if (holder) {
     return holder;
@@ -232,11 +228,8 @@ async function requestFor({
 
 /** A learner-requested lesson is counted before its work; replaying its admitted target is free. */
 export async function requestLessonGeneration({
-  goalId,
   lessonId,
 }: {
-  /** The goal the learner opened the lesson from, checked against their own. */
-  goalId?: string;
   lessonId: string;
 }): Promise<LessonGenerationRequest> {
   const viewer = await findViewerLesson(lessonId);
@@ -246,7 +239,6 @@ export async function requestLessonGeneration({
   }
 
   return requestFor({
-    goalId,
     identityKey: viewer.lesson.identityKey,
     lessonId,
     organizationId: viewer.organizationId,

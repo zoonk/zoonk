@@ -5,7 +5,6 @@ import { type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
-import { toStoredGraph } from "../../plans/path/stored-graph";
 import { toGoalCandidateExams } from "../exams/candidate-exams";
 import { MissingExamWordsError } from "../exams/words/exam-words";
 import {
@@ -129,7 +128,7 @@ export function saveReconciledExamGraph({
       foundRow(
         await tx
           .update(tables.examSkillGraphs)
-          .set({ graph: toStoredGraph(pruned.graph) })
+          .set({ graph: pruned.graph })
           .where(eq(tables.examSkillGraphs.id, current.id))
           .returning({ id: tables.examSkillGraphs.id }),
       );
@@ -214,7 +213,7 @@ export async function prepareNoticeGraphRepair(key: GraphKey) {
       foundRow(
         await tx
           .update(tables.examSkillGraphs)
-          .set({ graph: toStoredGraph(pruned.graph) })
+          .set({ graph: pruned.graph })
           .where(eq(tables.examSkillGraphs.id, current.id))
           .returning({ id: tables.examSkillGraphs.id }),
       );

@@ -16,7 +16,7 @@ const scope: CurriculumScope = {
 };
 
 function graphWith(courses: GraphCourse[]): GoalSkillGraph {
-  return { courses, estimatedHours: 10, phases: [], skills: [] };
+  return { courses, estimatedHours: 10, skills: [] };
 }
 
 function planCourse(attrs: Partial<PlanCourse>): PlanCourse {

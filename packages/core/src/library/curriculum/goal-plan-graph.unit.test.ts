@@ -24,10 +24,6 @@ const graph: GoalSkillGraph = {
     { countrySpecific: false, key: "physics", levels: ["beginner"], title: "Classical mechanics" },
   ],
   estimatedHours: 10,
-  phases: [
-    { estimatedHours: 4, milestone: "Solve equations", title: "Foundations" },
-    { estimatedHours: 6, milestone: "Predict motion", title: "Mechanics" },
-  ],
   skills: [
     graphSkill({ key: "algebra" }),
     graphSkill({ examWeight: 4, key: "vectors", phase: 1 }),

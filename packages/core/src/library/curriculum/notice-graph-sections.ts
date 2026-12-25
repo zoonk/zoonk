@@ -1,3 +1,4 @@
+import { sumSkillHours } from "@zoonk/ai/tasks/curriculum/_utils/graph-rounds";
 import {
   type ExamOutline,
   findUncoveredTopics,
@@ -7,10 +8,7 @@ import {
   type SkillGraphParams,
   type SkillsPart,
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
-import {
-  normalizeNoticeSections,
-  sizeNoticeRounds,
-} from "@zoonk/ai/tasks/curriculum/skill-graph-generation";
+import { normalizeNoticeSections } from "@zoonk/ai/tasks/curriculum/skill-graph-generation";
 import { normalizeString } from "@zoonk/utils/string";
 import { matchNoticeAreas } from "../../exams/_utils/match-areas";
 import { applyGraphCoverage } from "./add-coverage-skills";
@@ -116,10 +114,10 @@ export function extendNoticeFrame({
       ? Math.max(...graph.skills.map((skill) => skill.phase))
       : draft.phases.length;
 
-  const phases = Array.from({ length: roundCount }, (_, index) => {
-    const saved = graph.phases[index];
-    return saved?.title ? saved : (draft.phases[index] ?? { milestone: "", title: "" });
-  });
+  const phases = Array.from(
+    { length: roundCount },
+    (_, index) => draft.phases[index] ?? { milestone: "", title: "" },
+  );
 
   const courses = [...graph.courses];
   const keys = new Map<string, string>();
@@ -223,22 +221,13 @@ export function addNoticeSections({
 
   const combined = [...graph.skills, ...skills];
 
-  const { estimatedHours, phases } = sizeNoticeRounds({
-    roundCount: frame.phases.length,
-    skills: combined,
-  });
-
   const extended = {
     ...graph,
     courses: [
       ...graph.courses,
       ...frame.courses.filter((course) => !existing.has(course.key) && used.has(course.key)),
     ],
-    estimatedHours,
-    phases: phases.map((round, index) => {
-      const saved = graph.phases[index];
-      return saved?.title ? saved : round;
-    }),
+    estimatedHours: sumSkillHours(combined),
     skills: combined,
   };
 

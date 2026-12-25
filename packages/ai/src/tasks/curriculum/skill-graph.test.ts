@@ -195,11 +195,6 @@ describe(generateSkillGraph, () => {
     // The frame, then one call per subject: four subjects, each with the frame to follow.
     expect(prompts).toHaveLength(5);
 
-    expect(data.phases.map(({ milestone, title }) => [milestone, title])).toStrictEqual([
-      ["", ""],
-      ["", ""],
-    ]);
-
     expect(data.skills.map((skill) => [skill.area, skill.topics, skill.phase])).toStrictEqual([
       ["Português", ["Tópico de Português"], 1],
       ["Constitucional", ["Tópico de Constitucional"], 1],

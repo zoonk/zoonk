@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { parsePlanGraph } from "./plan-state";
-import { toStoredGraph } from "./stored-graph";
 
 function skill(skillId: string, place: { phase?: number; round?: number }) {
   return { area: "Physics", lessons: 2, name: skillId, skillId, weight: null, ...place };
@@ -25,13 +24,5 @@ describe(parsePlanGraph, () => {
 
     expect(before).toStrictEqual(after);
     expect(after).toStrictEqual(graphOf((round) => ({ round })));
-  });
-});
-
-describe(toStoredGraph, () => {
-  it("keeps the phase an earlier release needs on every skill", () => {
-    const read = parsePlanGraph(graphOf((round) => ({ round })));
-
-    expect(toStoredGraph(read)).toStrictEqual(graphOf((round) => ({ phase: round, round })));
   });
 });

@@ -15,7 +15,6 @@ export type ChapterLessonMap = {
   map: LessonMap;
   organizationId: string | null;
   ownerId: string | null;
-  /** The lesson's number in its chapter. */
   position: number;
   title: string;
   visibility: LibraryVisibility;

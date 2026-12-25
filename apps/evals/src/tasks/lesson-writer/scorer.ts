@@ -37,7 +37,6 @@ export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = asy
     data: input.data,
     language: input.language,
     lesson,
-    level: input.level,
     material: input.material,
     shortAnswers: input.shortAnswers,
     sources: input.sources,

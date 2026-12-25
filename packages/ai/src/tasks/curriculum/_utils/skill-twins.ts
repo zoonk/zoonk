@@ -129,12 +129,12 @@ export function mergeSkillTwins({
 
   const ordered = sortSkillsTopologically(pushPhasesAfterPrerequisites(removeCycles(merged)));
 
-  const { phases, skills } = normalizeRounds({
+  const { roundCount, skills } = normalizeRounds({
     roundCount: Math.max(...ordered.map((skill) => skill.phase)),
     skills: ordered,
   });
 
-  const extraSkills = graph.extraSkills?.map((skill) => ({ ...skill, phase: phases.length }));
+  const extraSkills = graph.extraSkills?.map((skill) => ({ ...skill, phase: roundCount }));
 
   return {
     courses: normalizeCourses({
@@ -143,7 +143,6 @@ export function mergeSkillTwins({
     }),
     ...(extraSkills && { extraSkills }),
     estimatedHours: sumSkillHours(skills),
-    phases,
     skills,
   };
 }

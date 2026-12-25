@@ -230,7 +230,6 @@ export const fr: LanguageWords = {
             title: "Un, deux, trois, quatre",
           },
           skill: "Accords en rythme",
-          title: "Garde le rythme",
         },
         "strum-twice": {
           bridge: { text: "Reste près des touches et rebondis un peu.", title: "Poignet souple" },

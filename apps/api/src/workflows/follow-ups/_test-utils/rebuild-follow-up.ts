@@ -92,7 +92,6 @@ export async function savedGoal() {
   const graph: GoalSkillGraph = {
     courses: [{ countrySpecific: false, key: "course", levels: ["beginner"], title: course.title }],
     estimatedHours: 0.1,
-    phases: [{ estimatedHours: 0.1, milestone: "Use the idea", title: "Deep foundations" }],
     skills: [
       {
         area: "Foundations",

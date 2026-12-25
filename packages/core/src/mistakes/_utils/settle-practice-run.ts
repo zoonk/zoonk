@@ -233,19 +233,9 @@ export function getPracticeStoryOpening({
 
 export async function settleMistakePracticeBlock(
   tx: TransactionClient,
-  {
-    block,
-    goalId,
-    settledBySkip,
-    timeZone,
-    userId,
-  }: Omit<SettleInput, "answers"> & { block: StudySessionBlock; settledBySkip?: true },
+  { block, goalId, timeZone, userId }: Omit<SettleInput, "answers"> & { block: StudySessionBlock },
 ) {
   const answers = await loadRecordedBlockPractice(tx, block, userId);
-
-  if (settledBySkip && answers.length === 0) {
-    return null;
-  }
 
   const settled = await settleLockedPracticeRun(tx, { answers, goalId, timeZone, userId });
 
@@ -253,7 +243,6 @@ export async function settleMistakePracticeBlock(
     block,
     brainPower: settled.result.brainPower,
     now: new Date(),
-    settledBySkip,
     storyFacts: {
       brainPower: { after: 0, before: 0 },
       energy: { after: 0, before: 0 },

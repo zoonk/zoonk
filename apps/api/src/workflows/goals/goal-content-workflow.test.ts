@@ -1099,14 +1099,12 @@ describe(goalContentWorkflow, () => {
   });
 
   it("outlines the opening topics before a later phase for a Plus learner", async () => {
-    const [phase] = graph.phases;
     const [course] = graph.courses;
 
     vi.mocked(generateWholeSkillGraph).mockResolvedValue(
       graphResult({
         ...graph,
         courses: course ? [course, { ...course, key: "later", title: `${course.title} 2` }] : [],
-        phases: phase ? [phase, { ...phase, title: `${phase.title} 2` }] : [],
         skills: graph.skills.map((skill, index) =>
           index < 12
             ? { ...skill, estimatedLessons: 12 }
@@ -1362,13 +1360,11 @@ describe(goalContentWorkflow, () => {
 
   it("writes only the plan's first lesson ahead for a guest", async () => {
     const { goal, user } = await newGoal();
-    const [phase] = graph.phases;
     await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
 
     vi.mocked(generateWholeSkillGraph).mockResolvedValue(
       graphResult({
         ...graph,
-        phases: phase ? [phase, { ...phase, title: `${phase.title} 2` }] : [],
         skills: graph.skills.map((skill, index) => (index < 8 ? skill : { ...skill, phase: 2 })),
       }),
     );

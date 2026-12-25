@@ -102,7 +102,6 @@ type ChapterMapFacts = Parameters<typeof getMindMapStatus>[0] & {
   title: string;
 };
 
-/** Only a ready map hands out its picture and outline. */
 export function toChapterMindMapView({
   facts,
   position,

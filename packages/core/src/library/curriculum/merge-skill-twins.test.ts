@@ -28,7 +28,6 @@ const graph: GoalSkillGraph = {
     { countrySpecific: false, key: "portugues", levels: ["intermediate"], title: "Português" },
   ],
   estimatedHours: 1.2,
-  phases: [{ estimatedHours: 1.2, milestone: "Ler e interpretar", title: "Base" }],
   skills: [
     skill({ key: "graficos", name: "Interpretar gráficos e tabelas" }),
     skill({ key: "generos", name: "Distinguir tipos e gêneros textuais" }),

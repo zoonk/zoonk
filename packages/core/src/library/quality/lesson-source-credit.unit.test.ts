@@ -33,7 +33,6 @@ function checkCredit(attrs: Partial<Explanation>) {
   const checked = checkWrittenLesson({
     language: "en",
     lesson: { ...lesson, screens: lesson.screens.toSpliced(4, 1, screen) },
-    level: "beginner",
     spec: temperatureSpec(),
   });
 

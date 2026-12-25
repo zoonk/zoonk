@@ -5,7 +5,6 @@ import { buildPedroNarrowGoal } from "@zoonk/db/seed/learners/personas/pedro-nar
 import { isJsonObject } from "@zoonk/utils/json";
 import { getUsageRule } from "../entitlements/limits";
 import { parsePlanGraph } from "../plans/path/plan-state";
-import { toStoredGraph } from "../plans/path/stored-graph";
 import { PROFILE_QUESTIONS } from "../profile/questions/profile-question-rules";
 import { getAnsweredQuestions } from "../view-models/onboarding/onboarding-steps";
 
@@ -123,7 +122,7 @@ async function makeGoalNarrow(goalId: string) {
 
     await tx
       .update(tables.plans)
-      .set({ connectionsCheckedAt: new Date(), graph: toStoredGraph({ ...graph, skills }) })
+      .set({ connectionsCheckedAt: new Date(), graph: { ...graph, skills } })
       .where(eq(tables.plans.id, plan.id))
       .returning()
       .then(foundRow);

@@ -88,17 +88,9 @@ type SkillGraphCourse = {
   practitioner?: boolean;
 };
 
-type SkillGraphPhase = {
-  title: string;
-  milestone: string;
-  /** Study time at no particular pace, so the planner can turn it into dates. */
-  estimatedHours: number;
-};
-
 export type SkillGraph = {
   courses: SkillGraphCourse[];
   extraSkills?: SkillGraphSkill[];
-  phases: SkillGraphPhase[];
   skills: SkillGraphSkill[];
   estimatedHours: number;
 };
@@ -321,19 +313,18 @@ export function normalizeSkillGraph(
     ]),
   });
 
-  const { phases, skills } = normalizeRounds({
+  const { roundCount, skills } = normalizeRounds({
     keepRoundSlots,
     roundCount: raw.phases.length,
     skills: fitLessonBudget({ budget: lessonBudget, skills: ordered }),
   });
 
-  const extraSkills = normalizeExtras({ courseTitles, phase: phases.length, raw });
+  const extraSkills = normalizeExtras({ courseTitles, phase: roundCount, raw });
 
   return {
     courses: normalizeCourses({ courses: raw.courses, skills: [...skills, ...extraSkills] }),
     ...(extraSkills.length > 0 && { extraSkills }),
     estimatedHours: sumSkillHours(skills),
-    phases,
     skills,
   };
 }
