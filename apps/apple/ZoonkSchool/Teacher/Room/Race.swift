@@ -40,7 +40,8 @@ private struct TableRow<Content: View>: View {
 /// Each table with its buddy. A tap on a student takes them to the next one.
 struct PickTeams: View {
   let students: [Room.Student]
-  @Binding var teams: [[String]]
+  let teams: [[String]]
+  let pick: ([[String]]) -> Void
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
@@ -54,7 +55,7 @@ struct PickTeams: View {
         HStack(spacing: 8) {
           ForEach(RoomRun.fewestTeams...RoomRun.mostTeams, id: \.self) { count in
             ToggleChip(isOn: count == teams.count, kind: .one) {
-              teams = Room.split(count, students.map(\.id))
+              pick(Room.split(count, students.map(\.id)))
             } label: {
               Text(count, format: .number)
             }
@@ -79,8 +80,10 @@ struct PickTeams: View {
   }
 
   private func move(_ id: String, from table: Int) {
-    teams[table].removeAll { $0 == id }
-    teams[(table + 1) % teams.count].append(id)
+    var next = teams
+    next[table].removeAll { $0 == id }
+    next[(table + 1) % teams.count].append(id)
+    pick(next)
   }
 }
 

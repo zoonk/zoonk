@@ -78,7 +78,8 @@ private struct RoomStart: View {
 
   @State private var usesCards: Bool
   @State private var isRace = false
-  @State private var teams: [[String]]
+  /// Nil until the teacher moves somebody: the tables of the class's last race.
+  @State private var picked: [[String]]?
 
   let room: Room
   @Binding var place: RoomPlace
@@ -93,10 +94,10 @@ private struct RoomStart: View {
     _place = place
     self.start = start
     _usesCards = State(initialValue: room.offersCards)
-    _teams = State(initialValue: room.lastTeams)
   }
 
   private var isTest: Bool { room.set?.testID != nil }
+  private var teams: [[String]] { room.seated(at: picked ?? room.teams) }
 
   var body: some View {
     ZoonkList {
@@ -155,7 +156,9 @@ private struct RoomStart: View {
           }
         }
 
-        Section { if isRace { PickTeams(students: room.here, teams: $teams).listBlock() } }
+        Section {
+          if isRace { PickTeams(students: room.here, teams: teams) { picked = $0 }.listBlock() }
+        }
 
         Section {
           if room.offersCards, !isTest {

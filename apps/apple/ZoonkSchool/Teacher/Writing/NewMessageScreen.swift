@@ -57,10 +57,13 @@ private struct Writing: View {
     self.page = page
     self.recipients = recipients
     _draft = State(
-      initialValue: recipients.map { MessageDraft($0, about: page.personID) } ?? .toSchool())
+      initialValue: MessageDraft(
+        to: recipients.map(MessageDraft.Recipients.init), about: page.personID))
   }
 
   var body: some View {
+    let to = recipients.map(MessageDraft.Recipients.init)
+    let message = draft.message(to: to)
     let words = Text("Your message", tableName: "Teacher")
 
     ZoonkList {
@@ -119,17 +122,19 @@ private struct Writing: View {
         .listBlock()
       }
 
-      if recipients != nil { Delivery(draft: draft) }
+      if let to { Delivery(people: draft.chosen(from: to), isPicked: draft.who == .picked) }
     }
-    .bottomBar(note: sending.problem.map { BarNote(Self.words(for: $0)) }) {
-      BusyButton(isBusy: sending.running != nil, action: send) {
+    .bottomBar(note: note(to: to).map { BarNote($0) }) {
+      BusyButton(isBusy: sending.running != nil) {
+        if let message { send(message) }
+      } label: {
         Text("Send", tableName: "Teacher")
       }
       .buttonStyle(.mainAction)
-      .disabled(!draft.canSend)
+      .disabled(message == nil)
     }
     .sheet(isPresented: $isPicking) {
-      PickStudents(students: draft.students, picked: draft.pickedIDs) { draft.pick($0) }
+      PickStudents(students: to?.students ?? [], picked: draft.pickedIDs) { draft.pick($0) }
     }
     .onVisitEnd { sending.leave() }
   }
@@ -138,13 +143,13 @@ private struct Writing: View {
     ToggleChip(isOn: isOn, kind: .one, action: pick) { words }
   }
 
-  private func send() {
-    let (writing, draft, to) = (dependencies.teacher.writing, draft, page.to)
+  private func send(_ message: MessageDraft.Message) {
+    let (writing, to) = (dependencies.teacher.writing, page.to)
 
-    sending.run("send", draft) { key in
-      await writing.send(draft, to: to, key: key)
+    sending.run("send", message) { key in
+      await writing.send(message, to: to, key: key)
     } then: { deliveryID in
-      if draft.isTalk {
+      if message.isTalk {
         router.open(TalkPage(deliveryID: deliveryID, isJustSent: true))
       } else {
         router.open(SentMessagePage(deliveryID: deliveryID, isJustSent: true))
@@ -152,12 +157,19 @@ private struct Writing: View {
     }
   }
 
+  /// Why it didn't leave, or can't.
+  private func note(to recipients: MessageDraft.Recipients?) -> LocalizedStringResource? {
+    if let problem = sending.problem { return Self.words(for: problem) }
+    return recipients.map(draft.hasLostItsGroup) == true ? Self.classChanged : nil
+  }
+
+  private static let classChanged = LocalizedStringResource(
+    "This class changed. Look at who it’s for again.", table: "Teacher")
+
   /// Why it didn't leave, in a teacher's words.
   private static func words(for problem: ChangeProblem) -> LocalizedStringResource {
     switch problem.reason {
-    case "classChanged":
-      LocalizedStringResource(
-        "This class changed. Look at who it’s for again.", table: "Teacher")
+    case "classChanged": classChanged
     case "nobodyToTell":
       LocalizedStringResource(
         "None of these families gets messages yet.", table: "Teacher")
@@ -283,23 +295,26 @@ private struct AnswerFields: View {
 
 /// Whom it goes to by name, in how many languages, and whose family wouldn't get it.
 private struct Delivery: View {
-  let draft: MessageDraft
+  let people: [MessageDraft.Student]
+  let isPicked: Bool
 
   var body: some View {
-    let people = draft.chosen
-    let isPicked = draft.who == .picked && !people.isEmpty
+    var seen: Set<String> = []
+    let languages = people.flatMap(\.languages).filter { seen.insert($0).inserted }
+    let unreached = people.filter(\.languages.isEmpty)
+    let isNamed = isPicked && !people.isEmpty
 
-    if isPicked || draft.languages.count > 1 || !draft.unreached.isEmpty {
+    if isNamed || languages.count > 1 || !unreached.isEmpty {
       Section {
         VStack(alignment: .leading, spacing: 12) {
-          if isPicked { Text(verbatim: people.map(\.name).asList) }
+          if isNamed { Text(verbatim: people.map(\.name).asList) }
 
-          if draft.languages.count > 1 { LanguagesFact(languages: draft.languages) }
+          if languages.count > 1 { LanguagesFact(languages: languages) }
 
-          if !draft.unreached.isEmpty {
+          if !unreached.isEmpty {
             FactLine(symbol: "exclamationmark.triangle", color: .warning) {
               Text(
-                "Nobody gets messages for \(draft.unreached.map(\.name).asList)",
+                "Nobody gets messages for \(unreached.map(\.name).asList)",
                 tableName: "Teacher",
                 comment: "The names of students with no adult who gets messages.")
             }

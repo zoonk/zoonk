@@ -139,6 +139,7 @@ private fun Writing(
             SOME -> picked
             else -> groups.firstOrNull { it.id == who }?.personIds.orEmpty()
         }
+    val isGone = who != ALL && who != SOME && groups.none { it.id == who }
     val people = students.filter { it.personId in chosen }
     val given = options.map { it.trim() }.filter { it.isNotEmpty() }
     val classId = page.classId
@@ -156,7 +157,8 @@ private fun Writing(
         onBack,
         Modifier.imePadding(),
         bottomBar = {
-            model.failed?.let { InlineFailure(stringResource(it)) }
+            val trouble = if (isGone) R.string.school_writing_class_changed else model.failed
+            trouble?.let { InlineFailure(stringResource(it)) }
             Button(send, Modifier.fillMaxWidth(), enabled = canSend, busy = model.isSending, size = ButtonSize.Large) {
                 Text(stringResource(R.string.school_messages_send))
             }

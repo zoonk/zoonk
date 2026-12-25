@@ -46,10 +46,10 @@ final class WritingStore {
   }
 
   /// Its first delivery, which opens it.
-  func send(_ draft: MessageDraft, to: MessageTo, key: UUID) async
+  func send(_ message: MessageDraft.Message, to: MessageTo, key: UUID) async
     -> MutationResult<SchoolAnswer<String>>
   {
-    await cache.change(invalidating: [.messages]) { [client] session in
+    let sent = await cache.change(invalidating: [.messages]) { [client] session in
       try await client.change(session, key: key) { client, key in
         switch to {
         case .school(let id):
@@ -57,7 +57,7 @@ final class WritingStore {
             headers: .init(idempotencyKey: key),
             body: .json(
               .init(
-                asks: draft.wireAsks.map { .init(value1: $0) }, words: draft.wordsToSend,
+                asks: message.wireAsks.map { .init(value1: $0) }, words: message.words,
                 schoolId: id))
           ).ok.body.json.data.deliveryId
         case .schoolClass(let id):
@@ -65,12 +65,21 @@ final class WritingStore {
             headers: .init(idempotencyKey: key),
             body: .json(
               .init(
-                asks: draft.wireAsks.map { .init(value1: $0) }, words: draft.wordsToSend,
-                classId: id, personIds: draft.chosenIDs))
+                asks: message.wireAsks.map { .init(value1: $0) }, words: message.words,
+                classId: id, personIds: message.studentIDs))
           ).ok.body.json.data.deliveryId
         }
       }
     }
+
+    // They're asked to look at whom it's for again, which takes the list as it is now.
+    if case .done(.refused(let refusal)) = sent, refusal.reason == "classChanged",
+      case .schoolClass(let id) = to
+    {
+      recipients[id].invalidate()
+    }
+
+    return sent
   }
 
   /// Before it leaves, which it does in a moment.
@@ -109,22 +118,23 @@ final class WritingStore {
   }
 }
 
-extension MessageDraft {
-  init(_ recipients: MessageRecipients, about personID: String?) {
+extension MessageDraft.Recipients {
+  init(_ read: MessageRecipients) {
     self.init(
-      students: recipients.students.map {
-        Student(id: $0.personId, name: $0.name, languages: $0.languages)
-      }, groups: recipients.groups.map { Group(id: $0.id, studentIDs: $0.personIds) },
-      about: personID)
+      students: read.students.map {
+        .init(id: $0.personId, name: $0.name, languages: $0.languages)
+      }, groups: read.groups.map { .init(id: $0.id, studentIDs: $0.personIds) })
   }
+}
 
+extension MessageDraft.Message {
   fileprivate var wireAsks: WireAsks? {
     switch asks {
     case .nothing: nil
     case .yesNo: WireAsks(value1: .init(kind: .yesNo))
     case .signature: WireAsks(value1: .init(kind: .signature))
     case .file: WireAsks(value1: .init(kind: .file))
-    case .choice: WireAsks(value2: .init(kind: .choice, options: answersToSend))
+    case .choice: WireAsks(value2: .init(kind: .choice, options: answers))
     }
   }
 }

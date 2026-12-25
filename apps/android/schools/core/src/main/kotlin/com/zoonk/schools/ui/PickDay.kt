@@ -17,7 +17,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Any day from [first] to [last], in Material's own calendar. */
+/** Any day from [first] to [last], in Material's own calendar. None before a school year begins, and it opens on [day] all the same. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PickDay(
@@ -35,7 +35,8 @@ fun PickDay(
                 override fun isSelectableYear(year: Int) = year in first.year..last.year
             }
         }
-    val state = rememberDatePickerState(day.asMillis(), yearRange = first.year..last.year, selectableDates = dates)
+    val years = minOf(first.year, day.year)..maxOf(last.year, day.year)
+    val state = rememberDatePickerState(day.asMillis(), yearRange = years, selectableDates = dates)
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {

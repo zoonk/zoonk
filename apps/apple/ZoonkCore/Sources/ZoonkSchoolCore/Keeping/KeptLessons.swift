@@ -23,12 +23,15 @@ public final class KeptLessons {
     self.kept = kept
   }
 
-  /// Reads what an earlier run of the app left, once.
+  /// Reads what an earlier run of the app left, once. Asked again where the device couldn't open it.
   public func load() async {
-    guard !isLoaded else { return }
-    let left = (try? await kept.read(Saved.self, prefix: Self.prefix)) ?? []
-    // Two pages may have asked at once.
-    guard !isLoaded else { return }
+    guard !isLoaded, let left = try? await kept.read(Saved.self, prefix: Self.prefix),
+      // Two pages may have asked at once.
+      !isLoaded
+    else {
+      return
+    }
+
     all = Dictionary(left.map { ($0.key, $0.data) }) { $1 }
     isLoaded = true
   }

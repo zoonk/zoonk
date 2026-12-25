@@ -155,8 +155,9 @@ public struct Room: Codable, Hashable, Sendable {
     return room
   }
 
-  /// The tables a class sat at last time, with whoever is new at the first, or as even as they go.
-  public var lastTeams: [[String]] {
+  /// Who sits at each table of `teams` now: whoever is here, with whoever is new at the first. As even
+  /// as they go where there were none.
+  public func seated(at teams: [[String]]) -> [[String]] {
     let here = here.map(\.id)
     var last = teams.map { $0.filter(here.contains) }
     guard last.count >= RoomRun.fewestTeams else { return Self.split(RoomRun.mostTeams, here) }

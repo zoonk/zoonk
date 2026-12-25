@@ -38,7 +38,9 @@ public final class SchoolSessions: CacheSession {
   /// A tablet goes around a few classes, never a whole school's.
   private static let mostClasses = 8
 
-  public private(set) var here: PeopleHere
+  public private(set) var here = PeopleHere()
+  /// Who's here isn't known: what the device keeps couldn't be read, such as before its first unlock.
+  public private(set) var isUnread = false
 
   private let api: any SchoolSessionAPI
   private let store: any PeopleHereStoring
@@ -48,18 +50,29 @@ public final class SchoolSessions: CacheSession {
   @ObservationIgnored private var isBehind = false
 
   /// Whoever was here opens at once, with no signal too. Whether the school still knows them is
-  /// `askAgain`'s.
+  /// `askAgain`'s. The system may start the app before the device can say who that is.
   public init(
     api: any SchoolSessionAPI, store: any PeopleHereStoring, now: @escaping () -> Date = { Date() }
   ) {
     self.api = api
     self.store = store
     self.now = now
-    here = (try? store.read()) ?? PeopleHere()
+    read()
+  }
 
-    if here.people.contains(where: hasEnded) {
-      keep(withoutEnded())
+  private func read() {
+    do {
+      here = try store.read() ?? PeopleHere()
+      isUnread = false
+      leaveEnded()
+    } catch {
+      isUnread = true
     }
+  }
+
+  /// Reads who's here if nobody could yet.
+  public func readAgain() {
+    if isUnread { read() }
   }
 
   public var current: PersonHere? { here.current }
@@ -75,11 +88,11 @@ public final class SchoolSessions: CacheSession {
   /// On each return to the app, the first one too: a session's last minute may have passed, or the
   /// school may have ended it.
   public func askAgain() async {
+    readAgain()
+    // The device is open in somebody's hand, so what it still can't read it never will.
+    isUnread = false
     if isBehind { write(here) }
-
-    if here.people.contains(where: hasEnded) {
-      keep(withoutEnded())
-    }
+    leaveEnded()
 
     await withTaskGroup(of: Void.self) { group in
       for person in here.people {
@@ -204,8 +217,9 @@ public final class SchoolSessions: CacheSession {
     person.endsAt.map { $0 <= now() } ?? false
   }
 
-  private func withoutEnded() -> PeopleHere {
-    here.people.filter(hasEnded).reduce(here) { $0.removing($1) }
+  private func leaveEnded() {
+    let ended = here.people.filter(hasEnded)
+    if !ended.isEmpty { keep(ended.reduce(here) { $0.removing($1) }) }
   }
 
   private func keep(_ next: PeopleHere) {

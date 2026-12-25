@@ -2,19 +2,9 @@ import Foundation
 import Observation
 import ZoonkCore
 
-/// A photo, a paper or somebody's own voice, already small enough to send.
-public struct FamilyFile: Hashable, Sendable {
-  /// Its ending says what it is.
-  public let name: String
-  public let data: Data
-
-  public init(name: String, data: Data) {
-    self.name = name
-    self.data = data
-  }
-
-  public static func voice(_ data: Data) -> FamilyFile {
-    FamilyFile(name: "voice.m4a", data: data)
+extension FileToSend {
+  public static func voice(_ data: Data) -> FileToSend {
+    FileToSend(name: "voice.m4a", type: "audio/mp4", data: data)
   }
 }
 
@@ -78,19 +68,22 @@ public struct SpokenWords: Hashable, Sendable {
 @MainActor
 public protocol FamilyAnswering: Sendable {
   func answer(_ answer: FamilyAnswer, key: UUID) async -> MutationResult<SchoolAnswer<AfterAnswer>>
-  func keep(_ file: FamilyFile) async -> MutationResult<SchoolAnswer<StoredFile>>
+  func keep(_ file: FileToSend) async -> MutationResult<SchoolAnswer<StoredFile>>
   /// What a voice said, as words and as the answer it sounded like.
-  func hear(_ voice: FamilyFile) async -> MutationResult<SchoolAnswer<SpokenWords>>
+  func hear(_ voice: FileToSend) async -> MutationResult<SchoolAnswer<SpokenWords>>
   /// Nil gives the time they had back.
   func book(_ slotID: String?, key: UUID) async -> MutationResult<SchoolAnswer<Bool>>
 }
 
 /// Why something they did isn't done, said where they are.
 public enum AnswerProblem: Hashable, Sendable {
-  case fileNotSent, notSent, timeTaken
+  case fileNotSent, fileTooBig, fileUnreadable, notSent, timeTaken
+
+  /// Said beside the button that sends files.
+  public var isOfFile: Bool { [.fileNotSent, .fileTooBig, .fileUnreadable].contains(self) }
 }
 
-/// One family answering one message: with a tap, in words, by voice, with a paper, or by taking a
+/// One family answering one message: with a tap, in words, by voice, with papers, or by taking a
 /// time. Each says one thing at a time, and what's on its way goes on after its page closes.
 @MainActor
 @Observable
@@ -104,6 +97,13 @@ public final class AnswerFlow {
     case writing
   }
 
+  /// A page that didn't get through and can go again.
+  private struct Paper {
+    let file: FileToSend
+    /// Where the school put it, when only the answer that names it got lost.
+    var stored: StoredFile?
+  }
+
   /// A family tells more than a language learner's one sentence.
   public static let longestVoice: TimeInterval = 90
   public static let mostWords = 2000
@@ -113,6 +113,7 @@ public final class AnswerFlow {
   public private(set) var doing: Doing?
   public private(set) var problem: AnswerProblem?
 
+  private var unsent: [Paper] = []
   private let answering: any FamilyAnswering
   /// A try the phone never heard back from may have been saved, so the same answer keeps its key.
   @ObservationIgnored private var sent: (answer: FamilyAnswer, key: UUID)?
@@ -142,25 +143,59 @@ public final class AnswerFlow {
     }
   }
 
-  public func send(_ paper: FamilyFile) {
+  /// A photo taken here is in nobody's library, so it waits here until the school has it.
+  public var hasUnsent: Bool { !unsent.isEmpty }
+
+  /// Each is kept as it arrives, in the order they were picked, so one that can't go takes no other
+  /// page with it.
+  public func send(_ picked: [@Sendable () async -> PickedFile]) {
     run(.sendingFile) {
       let visit = self.visit
 
-      switch await self.answering.keep(paper) {
-      case .done(.done(let file)): await self.save(FamilyAnswer(file: file))
-      case .obsolete: break
-      case .done, .failed: self.settle(.fileNotSent, in: visit)
+      for read in picked {
+        switch await read() {
+        case .ready(let file):
+          // One picked again is the page that waits, which the school may have already.
+          let left = self.unsent.first { $0.file == file }
+          self.unsent.removeAll { $0.file == file }
+          await self.send(left ?? Paper(file: file), in: visit)
+        case .tooBig: self.settle(.fileTooBig, in: visit)
+        case .unreadable: self.settle(.fileUnreadable, in: visit)
+        }
       }
     }
   }
 
-  /// What they picked couldn't be read on this phone.
-  public func fileUnreadable() {
-    problem = .fileNotSent
+  public func sendAgain() {
+    run(.sendingFile) {
+      let (left, visit) = (self.unsent, self.visit)
+      self.unsent = []
+      for paper in left { await self.send(paper, in: visit) }
+    }
+  }
+
+  private func send(_ paper: Paper, in visit: Int) async {
+    var paper = paper
+
+    if paper.stored == nil {
+      switch await answering.keep(paper.file) {
+      case .done(.done(let file)): paper.stored = file
+      case .done(.refused(let refusal)) where refusal.reason == "tooBig":
+        return settle(.fileTooBig, in: visit)
+      case .done(.refused(let refusal)) where refusal.reason == "unreadable":
+        return settle(.fileUnreadable, in: visit)
+      case .obsolete: return
+      case .done, .failed: break
+      }
+    }
+
+    if let stored = paper.stored, await save(FamilyAnswer(file: stored)) { return }
+    unsent.append(paper)
+    settle(.fileNotSent, in: visit)
   }
 
   /// Kept and written down at once. When nobody could write it down, the school hears it.
-  public func hear(_ voice: FamilyFile) {
+  public func hear(_ voice: FileToSend) {
     run(.hearing) {
       let visit = self.visit
       async let kept = self.answering.keep(voice)

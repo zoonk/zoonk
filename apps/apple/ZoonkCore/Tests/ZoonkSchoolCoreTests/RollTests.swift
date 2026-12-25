@@ -19,6 +19,17 @@ struct RollTests {
     #expect(roll.countHere(marks) == 2)
   }
 
+  /// Weeks before the first day, which is when a new school looks around.
+  @Test func aClassWhoseYearHasntStartedStillHasItsCalendar() {
+    var roll = roll(["ana"])
+    #expect(roll.daysSoFar == "2026-08-01"..."2026-12-24")
+    roll = Roll(
+      classID: "c", className: "6A", day: "2026-12-25", today: "2026-12-25",
+      yearStarts: "2027-02-01", codes: [], languages: ["en"], isOpen: false, revision: 0,
+      seenBy: "t", slot: nil, students: [])
+    #expect(roll.daysSoFar == "2026-12-25"..."2026-12-25")
+  }
+
   @Test func oneSaidAgainNamesTheOneBeforeItAndKeepsWhatWasSeenFirst() throws {
     let first = try #require(
       RollBase(roll(["ana", "bo"]), waiting: nil).saying(["ana": "A"]))

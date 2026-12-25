@@ -7140,6 +7140,7 @@ msgid "Nobody gets messages for {names}"
 msgstr "Nadie recibe mensajes por {names}"
 
 #: src/components/messages/new-message.tsx
+#: src/components/messages/who-for.tsx
 msgctxt "nrTOOW"
 msgid "This class changed. Look at who it’s for again."
 msgstr "Este grupo cambió. Revisa de nuevo para quién es."

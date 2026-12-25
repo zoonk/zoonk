@@ -97,6 +97,35 @@ struct SchoolSessionsTests {
     #expect(SchoolSessions(api: api, store: store).current == nil)
   }
 
+  /// The system may start the app after a restart, before anybody unlocked the device.
+  @Test func whoeverWasHereIsStillHereOnceTheDeviceIsUnlocked() async throws {
+    let store = FullStore()
+    api.people = ["teacher": .teacher]
+    try await SchoolSessions(api: api, store: store)
+      .open(NewSchoolSession(token: "teacher", door: .account))
+
+    store.isUnopened = true
+    let sessions = SchoolSessions(api: api, store: store)
+    #expect(sessions.isUnread)
+    sessions.readAgain()
+    #expect(sessions.isUnread)
+
+    store.isUnopened = false
+    api.failure = .network
+    await sessions.askAgain()
+    #expect(sessions.current?.token == "teacher")
+    #expect(!sessions.isUnread)
+  }
+
+  @Test func aDeviceThatNeverSaysWhoWasHereAsksThemToComeIn() async {
+    let store = FullStore()
+    store.isUnopened = true
+    let sessions = SchoolSessions(api: api, store: store)
+    await sessions.askAgain()
+    #expect(!sessions.isUnread)
+    #expect(sessions.current == nil)
+  }
+
   @Test func aSessionNobodyOpenedIsGivenBack() async {
     let sessions = SchoolSessions(api: api, store: store)
     api.failure = .network
@@ -178,9 +207,13 @@ private final class FullStore: PeopleHereStoring {
 
   var isFull = false
   var isLocked = false
+  var isUnopened = false
   private var here: PeopleHere?
 
-  func read() -> PeopleHere? { here }
+  func read() throws -> PeopleHere? {
+    if isUnopened { throw Refused() }
+    return here
+  }
 
   func write(_ here: PeopleHere) throws {
     if isFull { throw Refused() }
