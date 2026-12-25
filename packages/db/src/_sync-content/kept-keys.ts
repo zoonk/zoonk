@@ -1,7 +1,7 @@
 import { logInfo } from "@zoonk/utils/logger";
 import { type Client } from "pg";
 import { type ContentTable, SEEDED_ROWS } from "./metadata";
-import { type TableRows, getRowKey, mapColumn, readRows } from "./rows";
+import { type DatabaseRow, type TableRows, getRowKey, mapColumn, readRows } from "./rows";
 import { type SourceCatalog } from "./source";
 
 const KEYED_TABLES = [
@@ -10,19 +10,23 @@ const KEYED_TABLES = [
   "library_lessons",
   "skills",
   "media_assets",
+  "item_sets",
 ] as const;
 
 type KeyedTable = (typeof KEYED_TABLES)[number];
 
-const NATURAL_KEYS: Record<KeyedTable, readonly string[]> = {
-  courses: ["organization_id", "slug"],
-  library_chapters: ["language", "identity_key"],
-  library_lessons: ["language", "identity_key"],
-  media_assets: ["reuse_key"],
-  skills: ["language", "identity_key"],
+/** A redrawn picture keeps its id and takes another reuse key, so either one finds it. */
+const KEYS: Record<KeyedTable, readonly (readonly string[])[]> = {
+  courses: [["organization_id", "slug"]],
+  item_sets: [["id"]],
+  library_chapters: [["language", "identity_key"]],
+  library_lessons: [["language", "identity_key"]],
+  media_assets: [["id"], ["reuse_key"]],
+  skills: [["language", "identity_key"]],
 };
 
-type KeptKeys = Record<KeyedTable, ReadonlySet<string>>;
+/** The local row's id by its key. */
+type KeptKeys = Record<KeyedTable, ReadonlyMap<string, string | null>>;
 
 /** Parents first, so a row left out takes the rows that need it along. */
 const REQUIRED_PARENTS = [
@@ -42,6 +46,7 @@ const REQUIRED_PARENTS = [
   ["lesson_words", "lesson_id", "library_lessons"],
   ["lesson_sentences", "lesson_id", "library_lessons"],
   ["library_steps", "lesson_id", "library_lessons"],
+  ["library_step_option_pictures", "step_id", "library_steps"],
   ["answer_explanations", "step_id", "library_steps"],
   ["answer_explanations", "item_id", "items"],
 ] as const satisfies readonly (readonly [ContentTable, string, ContentTable])[];
@@ -56,15 +61,22 @@ async function readKeys({
   destination: Client;
   query: string;
   table: KeyedTable;
-}): Promise<ReadonlySet<string>> {
-  const columns = NATURAL_KEYS[table];
+}): Promise<KeptKeys[KeyedTable]> {
+  const keys = KEYS[table];
 
   const data = await readRows({
     client: destination,
-    query: `SELECT ${columns.join(", ")} FROM ${table} WHERE ${query}`,
+    query: `SELECT ${[...new Set(["id", ...keys.flat()])].join(", ")} FROM ${table} WHERE ${query}`,
   });
 
-  return new Set(data.rows.map((row) => getRowKey(row, columns)));
+  return new Map(
+    data.rows.flatMap((row) => keys.map((key) => [getRowKey(row, key), row.id ?? null] as const)),
+  );
+}
+
+function getKeptId({ keys, row, table }: { keys: KeptKeys; row: DatabaseRow; table: KeyedTable }) {
+  const kept = KEYS[table].map((key) => keys[table].get(getRowKey(row, key)));
+  return kept.find((id) => id) ?? null;
 }
 
 function readStayingKeys({ destination, table }: { destination: Client; table: KeyedTable }) {
@@ -84,9 +96,11 @@ export async function readKeptKeys({ destination }: { destination: Client }): Pr
   const lessons = await readStayingKeys({ destination, table: "library_lessons" });
   const skills = await readStayingKeys({ destination, table: "skills" });
   const media = await readStayingKeys({ destination, table: "media_assets" });
+  const itemSets = await readStayingKeys({ destination, table: "item_sets" });
 
   return {
     courses,
+    item_sets: itemSets,
     library_chapters: chapters,
     library_lessons: lessons,
     media_assets: media,
@@ -125,7 +139,7 @@ function leaveOutKeptKeys({ catalog, keys }: { catalog: SourceCatalog; keys: Kep
     (current, table) => {
       const { data, left } = withoutRows({
         data: current.catalog[table],
-        drop: (row) => keys[table].has(getRowKey(row, NATURAL_KEYS[table])),
+        drop: (row) => getKeptId({ keys, row, table }) !== null,
       });
 
       return {
@@ -156,6 +170,32 @@ function leaveOutOrphans({ catalog, leftOut }: { catalog: SourceCatalog; leftOut
   );
 }
 
+/** A picture left out is already here under its own id, so what shows it points at that one. */
+function pointAtKeptMedia({
+  catalog,
+  keys,
+  media,
+}: {
+  catalog: SourceCatalog;
+  keys: KeptKeys;
+  media: TableRows;
+}): SourceCatalog {
+  const localIds = new Map(
+    media.rows.map((row) => [row.id, getKeptId({ keys, row, table: "media_assets" })]),
+  );
+
+  const withLocalMedia = (data: TableRows) =>
+    mapColumn({ column: "media_asset_id", data, map: (id) => localIds.get(id) ?? id });
+
+  return {
+    ...catalog,
+    item_sets: withLocalMedia(catalog.item_sets),
+    items: withLocalMedia(catalog.items),
+    library_step_option_pictures: withLocalMedia(catalog.library_step_option_pictures),
+    library_steps: withLocalMedia(catalog.library_steps),
+  };
+}
+
 export function withoutKeptKeys({
   catalog,
   keys,
@@ -179,5 +219,9 @@ export function withoutKeptKeys({
     logInfo(`Left out source rows that share a key with local content: ${counts.join(", ")}`);
   }
 
-  return { ...result.catalog, skills };
+  return pointAtKeptMedia({
+    catalog: { ...result.catalog, skills },
+    keys,
+    media: catalog.media_assets,
+  });
 }
