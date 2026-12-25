@@ -13,12 +13,9 @@ import { runSearchTask } from "./run-search-task";
 export type { ExamDaysFinding, ExamDaysStatus } from "./exam-days-finding";
 
 /**
- * At low reasoning on 5 cases run twice with `read_page` (8 Dec 2026), scored as the recorder
- * checks each answer against the app's own download: Luna 9.40 at $13.20/1k, Haiku 5.5 9.10 at
- * $17.06/1k, Flash 7.60 at $86.98/1k. Where Russian government sites resolve, ЕГЭ found its 2027
- * draft day in 2 of 3 Luna runs and 1 of 3 Haiku runs, each from a host the recorder refuses.
- * At low on 5 cases × 2 runs (9 Dec 2026), Luna scored 8.90 at $9.54/1k inside the wait budget and
- * Haiku 9.40 at $14.12/1k over it.
+ * In the `find-exam-days` eval, Luna at low scored close to Haiku 5.5 for less and inside the wait
+ * budget, which Haiku passed (9 Dec 2026). Gemini 3.8 Flash scored lower at several times the
+ * price.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;

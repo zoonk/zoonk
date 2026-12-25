@@ -15,12 +15,9 @@ const basePrompt = `${taskPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
 const HINT_TARGET = 220;
 
 /**
- * On 20 cases × 3 runs (18 Dec 2026), Luna passed every code check at 1.6 s p50, 2.8 s p95 and
- * $0.40/1k (comparisons `default-haiku-none`, `default-flash-lite`). Without reasoning it took
- * 1.0 s, but blind readers leaned to the default (`luna-none`). Haiku 5.5 at low reasoning backs it
- * up at 1.5 s p50, 4.2 s p95 and $0.32/1k: on the app's own `RUN_CHECK` it never called a run that
- * stopped early or ran on the learner's changed input a match, though once it named that input.
- * Flash Lite (0.9 s, $1.34/1k) did both and invented mistakes the learner's code didn't have.
+ * In the `activity-hint` eval (18 Dec 2026), Luna passed every check, and blind readers leaned to
+ * it over Luna without reasoning (`luna-none`). Flash Lite stays out: it invented mistakes the
+ * learner's code didn't have.
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "medium";

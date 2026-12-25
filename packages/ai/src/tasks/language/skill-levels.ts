@@ -8,15 +8,9 @@ import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./skill-levels.prompt.md";
 
 /**
- * On the skill-levels eval's 102 labeled skills, three runs each (2 Dec 2026), Luna at medium, its
- * default, placed 96% right at $0.79 per 1k runs, 14 s p95; at low it fell to 90% (8 Nov). Gemini 4
- * Neon at low placed 98.4% at $43.25 and 28 s p95, as Gemini 4 Carbon did at $162 and 235 s; Neon
- * at its default placed 99.3% at $182. Ergo 1.0 placed 93.8% at $52.94, one run flipping most of a
- * B1/B2 lesson. Haiku 5.5 and Gemini's Flash Lite models stayed under 89%. Asked for each skill's
- * main mode too (5 Dec 2026, three runs), Luna placed 95.8% and named all 136 labeled modes at $1.07
- * per 1k runs; Neon at low placed 98.0% and named all of them. On the same 5 cases, three runs each
- * (21 Dec 2026), Gemini Helium at low scored 9.96 to Neon's 9.97 at $18 per 1k against $50 and 10 s
- * p50 against 24 s.
+ * In the `skill-levels` eval, Luna at medium placed 96% of skills right for a fraction of what the
+ * few more accurate models cost, and 90% at low (2 Dec 2026). Gemini Helium at low matched Neon for
+ * a third of the price (21 Dec 2026).
  */
 const defaultModel = "openai/gpt-6-luna";
 const defaultReasoning: Reasoning = "medium";

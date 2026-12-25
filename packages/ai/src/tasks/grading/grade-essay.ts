@@ -12,18 +12,9 @@ import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./grade-essay.prompt.md";
 
 /**
- * The learner waits on the grade, so a fallback must be quick too. On the 108-case eval (25 Nov
- * 2026), Muse Ember at high made all 62 pass/fail calls right at 10 s p50 for $2.98/1k. Gemini
- * 3.8 Flash at low did too in two runs, at 10 s p50 (23 s p95) for $8.75/1k; at high it took
- * 108 s p50 (767 s slowest) for $60/1k. Haiku 5.5 at high made them all at 37 s p50 (82 s p95)
- * for $6.10/1k, and a blind GPT-6.1 Sol read preferred Ember's grading to Haiku's (11 Nov 2026).
- * Gemini 3.5 Flash-Lite and GPT-6 Luna at high scored an off-topic essay instead of giving it the
- * zero it gets.
- * Muse Ember 1.1 matched 1.0's pass/fail calls on 40 cases (9 Dec 2026) but scored further from
- * examiners' marks in the held-out calibration (median error 31.7% against 24.2% on CACD law,
- * 16.0% against 13.0% on Enem; worse on 6 of 7 sources), so 1.0 stays. On today's inputs, three
- * runs a case (9 Dec 2026), Ember and Haiku 5.5 at high made every pass/fail call right (Haiku at
- * 40 s p50) and Luna at high 95.1%.
+ * The learner waits on the grade, so a fallback must be quick too: in the `grade-essay` eval, Muse
+ * Ember at high made every pass or fail call right at 10 s p50, as Gemini 3.8 Flash did at low (25
+ * Nov 2026). Ember stays on 1.0, since 1.1 scored further from examiners' marks (9 Dec 2026).
  */
 const defaultModel = "meta/muse-ember";
 const defaultReasoning: Reasoning = "high";

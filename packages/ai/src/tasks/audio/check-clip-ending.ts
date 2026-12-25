@@ -8,13 +8,9 @@ import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./check-clip-ending.prompt.md";
 
 /**
- * Nobody waits on this check, so the most accurate model wins and cost breaks the tie. On 35 labeled
- * clips, three runs each (5 Dec 2026), MiMo V2.6 Flash, Gemini 3.8 Flash and Gemini 3.6 Flash caught
- * all 33 additions with no false alarm, at $0.03, $0.64 and $0.84 per 1k. Gemini 4 Hydrogen missed 2,
- * MiMo V2.6 Pro called one clean clip added, Gemini 3.1 Flash Lite (gone 7 May 2027) missed 2
- * with 3 false alarms, and Muse Spark Open caught 2 of 33. Gemini Omni 1.2 Flash refuses audio
- * through the gateway. MiMo takes no JSON schema, so it writes the answer from the prompt; none of
- * its 105 broke the schema.
+ * Nobody waits on this check, so accuracy decides and cost breaks the tie: in the
+ * `check-clip-ending` eval (5 Dec 2026), MiMo caught every addition with no false alarm for the
+ * least. It takes no JSON schema, so it writes the answer from the prompt.
  */
 const defaultModel = "xiaomi/mimo-v2.6-flash";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;

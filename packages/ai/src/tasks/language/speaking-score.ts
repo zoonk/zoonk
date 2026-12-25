@@ -35,13 +35,8 @@ import toeflRubric from "./speaking-score-toefl.prompt.md";
 import basePrompt from "./speaking-score.prompt.md";
 
 /**
- * Graded with one rubric after the IELTS, TOEFL and certificate graders merged, Luna scored 7.8 to
- * 9.2 per exam (27 Oct 2026); Flash Lite still overrated and misquoted. On 8 cases (11 Nov 2026),
- * Muse Ember matched Luna (8.67 to 8.63) at $4.49/1k against $0.96/1k, and won a blind read 3 to 1
- * against Gemini 3.8 Flash (7.99, $8.15/1k), which dropped Portuguese accents.
- * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: 8.29 for both on 18 cases at 38 s against 55 s p50
- * for $4.02 against $4.86/1k at list price. Haiku 5.5 scored 7.51 at $2.14/1k on 18 cases × 2 runs
- * (9 Dec 2026), against Luna's 8.78 at $0.97.
+ * In the `speaking-score` eval, Luna matched Muse Ember at a fifth of the cost (11 Nov 2026) and
+ * beat Haiku 5.5 (9 Dec 2026). Gemini 3.8 Flash dropped Portuguese accents, so it stays last.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.8-flash"] as const;

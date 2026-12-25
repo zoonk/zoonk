@@ -31,21 +31,10 @@ import {
 } from "./level-test-levels";
 
 /**
- * A placement only sets where a learner starts, so the cheapest writer whose keys hold wins. On 2
- * pairs x 2 runs through the production check (5 Dec 2026, level-test-bank/cost-2026-12-sol),
- * GPT-6.2 Sol kept 91 of 96 questions to Fable's 88 and every kept key passed an independent solve
- * on both, at $221 against $2,702 per 1k checked samples and a 41 s p95 against 101 s. At
- * production size Sol kept 19 of 24 C1 questions to Fable's 17. Blind readers preferred Fable on
- * both English-learner runs and tied or split on the Portuguese ones; a verifier rejected four of
- * their five major claims, and two of about 48 B2 to C1 Sol items have a second defensible answer.
- * The comparison's own outcome was to keep Fable; the owner switched without a blind read, for
- * the cost (5 Dec 2026). Gemini 3.8 Flash kept 71 of 96 with an unsolvable item, and Fable at low
- * reasoning kept a factual flaw. Opus and Sonnet back Sol up: on 8 banks (11 Nov 2026) a blind
- * read preferred Fable to Opus on 6 and Opus left two keys ambiguous, and on 11 banks (8 Nov 2026)
- * Opus beat Sonnet by 0.58. On today's 23 banks, one run each (9 Dec 2026), both still wrote every
- * bank, Sonnet scoring 7.11 at $588/1k to Opus's 7.01 at $955/1k: too close to reorder unread.
- * Opus 5.6 filled all 24 sections of 2 banks with all 48 keys right (22 Dec 2026). Sonnet 5.6's 40
- * were right too, but it left one of its 24 sections empty, as 5.5 did in 2 of 23 banks.
+ * A placement only sets where a learner starts, so the cheapest writer whose keys hold wins. The
+ * comparison (`cost-2026-12-sol`) said to keep Fable; the owner switched to Sol without a blind
+ * read, for the cost (5 Dec 2026). Sonnet comes last because it leaves some sections empty (22 Dec
+ * 2026).
  */
 const defaultModel = "openai/gpt-6.2-sol";
 const fallbackModels = ["anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.5"] as const;

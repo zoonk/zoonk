@@ -9,15 +9,8 @@ import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./example-lines.prompt.md";
 
 /**
- * On 29 cases (20 Nov 2026, same prompt, 3 runs each; 2 for Flash Lite and Haiku), Terra scored
- * 9.46, Muse Ember 9.07, Luna 8.94, Flash Lite 8.02 and Haiku 5.5 7.86. For a developer taking a
- * coding lesson, Luna and Muse Ember wrote nothing in 4 of 6 runs where a hobby fit, and Terra in
- * none; Terra also left the fewest fitting lines empty (4 of 51, Luna 7). A blind read came out 6
- * to 7 against Luna (6 to 5 against Muse Ember on the prompt before), with Terra winning the coding
- * cases. At priority tier Terra scored 9.54 with a 4.9s p95 at $3.23/1k; without it, a few calls
- * queued for 30 to 80 seconds.
- * Muse Ember 1.1 replaced 1.0 on 9 Dec 2026: 9.35 against 8.99 on 33 cases at about the same
- * cost ($1.03 against $1.02/1k at list price).
+ * In the `example-lines` eval (20 Nov 2026), Terra scored highest and left the fewest fitting lines
+ * empty, where Luna and Muse Ember often wrote nothing for a developer's coding lesson.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["meta/muse-ember-1.1", "google/gemini-3.5-flash-lite"] as const;
