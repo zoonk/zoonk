@@ -1,16 +1,4 @@
-export type BeltColor =
-  | "white"
-  | "yellow"
-  | "orange"
-  | "green"
-  | "blue"
-  | "purple"
-  | "brown"
-  | "red"
-  | "gray"
-  | "black";
-
-export const BELT_COLORS_ORDER: BeltColor[] = [
+export const BELT_COLORS_ORDER = [
   "white",
   "yellow",
   "orange",
@@ -21,7 +9,9 @@ export const BELT_COLORS_ORDER: BeltColor[] = [
   "red",
   "gray",
   "black",
-];
+] as const;
+
+export type BeltColor = (typeof BELT_COLORS_ORDER)[number];
 
 export type BeltLevelResult = {
   bpPerLevel: number;
