@@ -1,5 +1,5 @@
 import "server-only";
-import { db, eq, isNotNull, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { findLiveSubscription } from "../billing/live-subscription";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
@@ -16,26 +16,12 @@ export type NewOwnerMail = {
   url: string;
 };
 
-/**
- * Internal workflow bridge. Takes the mail before it's sent, so each new owner gets one however many
- * runs look. A mail nobody received goes back with `returnNewOwnerMail`.
- */
-export async function claimNewOwnerMail(): Promise<NewOwnerMail[]> {
-  const claimed = await db
-    .update(tables.members)
-    .set({ ownerMailOwedAt: null })
-    .where(isNotNull(tables.members.ownerMailOwedAt))
-    .returning({ id: tables.members.id });
-
-  if (claimed.length === 0) {
-    return [];
-  }
-
+async function writeOwedMail(): Promise<NewOwnerMail[]> {
   const members = await db.query.members.findMany({
     columns: { id: true, organizationId: true },
     where: {
-      id: { in: claimed.map(({ id }) => id) },
       organization: { brandSite: { removedAt: { isNull: true } } },
+      ownerMailOwedAt: { isNotNull: true },
       role: "owner",
     },
     with: {
@@ -62,6 +48,33 @@ export async function claimNewOwnerMail(): Promise<NewOwnerMail[]> {
       };
     }),
   );
+}
+
+/**
+ * Internal workflow bridge. Takes the mail before it's sent, so each new owner gets one however many
+ * runs look, and only once all of it is read, so a read that fails leaves it for the next run. A mail
+ * nobody received goes back with `returnNewOwnerMail`.
+ */
+export async function claimNewOwnerMail(): Promise<NewOwnerMail[]> {
+  const mails = await writeOwedMail();
+
+  if (mails.length === 0) {
+    return [];
+  }
+
+  const claimed = await db
+    .update(tables.members)
+    .set({ ownerMailOwedAt: null })
+    .where(
+      matching.members({
+        id: { in: mails.map(({ memberId }) => memberId) },
+        ownerMailOwedAt: { isNotNull: true },
+      }),
+    )
+    .returning({ id: tables.members.id });
+
+  const mine = new Set(claimed.map(({ id }) => id));
+  return mails.filter(({ memberId }) => mine.has(memberId));
 }
 
 /** Internal workflow bridge. */

@@ -48,15 +48,17 @@ async function paidCompany() {
   return { organizationId, owner, planId: plan.id };
 }
 
-function cleanUpBeforeDeleting(user: User) {
+/** As Better Auth does it: our cleanup, the accounts, then what waited for the responses. */
+async function deleteAccounts(...users: User[]) {
   const flush = runDeferredWork();
-  return deleteUserDependenciesBeforeAuthDelete(user).then(() => flush);
-}
 
-/** As Better Auth does it: our cleanup, the account, then what waited for the response. */
-async function deleteAccount(user: User) {
-  const flush = await cleanUpBeforeDeleting(user);
-  await db.delete(tables.users).where(eq(tables.users.id, user.id));
+  await Promise.all(
+    users.map(async (user) => {
+      await deleteUserDependenciesBeforeAuthDelete(user);
+      await db.delete(tables.users).where(eq(tables.users.id, user.id));
+    }),
+  );
+
   await flush();
 }
 
@@ -86,7 +88,7 @@ describe("an owner who deletes their account", () => {
       throw new Error("socket hang up");
     };
 
-    await deleteAccount(owner);
+    await deleteAccounts(owner);
     fake.client.subscriptions.update = update;
 
     await expect(listBilledCompanies()).resolves.toContain(organizationId);
@@ -114,7 +116,7 @@ describe("an owner who deletes their account", () => {
       .set({ status: "unpaid" })
       .where(eq(tables.subscriptions.stripeSubscriptionId, planId));
 
-    await Promise.all([deleteAccount(owner), deleteAccount(second.user)]);
+    await deleteAccounts(owner, second.user);
 
     await expect(findOwners(organizationId)).resolves.toStrictEqual([admin.user.id]);
 
@@ -133,7 +135,8 @@ describe("an owner who deletes their account", () => {
     const { organizationId, owner, planId } = await paidCompany();
     await brandMemberFixture({ organizationId, role: "admin" });
 
-    const flush = await cleanUpBeforeDeleting(owner);
+    const flush = runDeferredWork();
+    await deleteUserDependenciesBeforeAuthDelete(owner);
     await flush();
     await reconcileCompanyBill(organizationId);
 
