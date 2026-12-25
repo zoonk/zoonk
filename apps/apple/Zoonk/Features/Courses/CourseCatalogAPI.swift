@@ -22,8 +22,7 @@ struct CourseCatalogAPI: CourseCatalogAPIClient, @unchecked Sendable {
             payload.categories.compactMap { item in
               CourseCategory(rawValue: item.category.rawValue).map { ($0, item.courseCount) }
             },
-            uniquingKeysWith: +),
-          total: payload.total)
+            uniquingKeysWith: +))
       case .badRequest, .internalServerError, .undocumented:
         throw APIError.unavailable
       }
@@ -35,10 +34,9 @@ struct CourseCatalogAPI: CourseCatalogAPIClient, @unchecked Sendable {
       let output = try await client.listCourses(
         .init(
           query: .init(
-            category: query.category.map(makeGeneratedCourseCategory),
+            category: query.category.flatMap { .init(rawValue: $0.rawValue) },
             cursor: query.cursor,
-            language: query.language,
-            limit: query.limit)))
+            language: query.language)))
 
       switch output {
       case .ok(let response):
@@ -149,29 +147,6 @@ struct CourseCatalogAPI: CourseCatalogAPIClient, @unchecked Sendable {
   }
 }
 
-private func makeGeneratedCourseCategory(
-  _ category: CourseCategory
-) -> Operations.ListCourses.Input.Query.CategoryPayload {
-  switch category {
-  case .arts: .arts
-  case .business: .business
-  case .communication: .communication
-  case .culture: .culture
-  case .economics: .economics
-  case .engineering: .engineering
-  case .exams: .exams
-  case .geography: .geography
-  case .health: .health
-  case .history: .history
-  case .languages: .languages
-  case .law: .law
-  case .math: .math
-  case .science: .science
-  case .society: .society
-  case .tech: .tech
-  }
-}
-
 private func makeCourseCatalogPage(
   _ payload: Operations.ListCourses.Output.Ok.Body.JsonPayload
 ) -> CourseCatalogPage {
@@ -190,11 +165,8 @@ private func makeCourseSummary(
     description: payload.description,
     id: payload.id,
     imageURL: payload.imageUrl.flatMap(URL.init(string:)),
-    language: payload.language,
     languageFlag: payload.languageFlag,
-    organization: makeCourseOrganization(payload.organization),
     promise: payload.promise,
-    slug: payload.slug,
     subject: payload.subject.flatMap { CourseCategory(rawValue: $0.rawValue) },
     targetLanguage: payload.targetLanguage,
     title: payload.title)
@@ -226,7 +198,6 @@ private func makeCourse(
     instrument: payload.instrument.map {
       CourseInstrument(isSung: $0.value1.family == .voice)
     },
-    generationStatus: makeCatalogGenerationStatus(payload.generationStatus),
     id: payload.id,
     imageURL: payload.imageUrl.flatMap(URL.init(string:)),
     landingPage: payload.landingPage.map {
@@ -238,7 +209,7 @@ private func makeCourse(
     languageFlag: payload.languageFlag,
     levels: payload.levels.map { makeCourseLevel($0.level) },
     listedAsID: payload.listedAsId,
-    organization: payload.organization.map { makeCourseOrganization($0.value1) },
+    organization: payload.organization.map { CourseOrganization(slug: $0.value1.slug) },
     quickTestMinutes: payload.quickTestMinutes,
     release: payload.release.map {
       CourseRelease(isPinned: $0.value1.isPinned, name: $0.value1.name)
@@ -249,34 +220,13 @@ private func makeCourse(
     tryLesson: payload.tryLesson.map { makeTryLesson($0.value1) })
 }
 
-/// Generation states share one set of values across resources. A value the app doesn't know yet
-/// shows the content that exists, like a finished course.
-private func makeCatalogGenerationStatus<Payload: RawRepresentable>(
-  _ payload: Payload
-) -> CatalogGenerationStatus where Payload.RawValue == String {
-  CatalogGenerationStatus(rawValue: payload.rawValue) ?? .completed
-}
-
-func makeCourseOrganization(
-  _ payload: Components.Schemas.OrganizationSummary
-) -> CourseOrganization {
-  CourseOrganization(
-    id: payload.id,
-    logoURL: payload.logo.flatMap(URL.init(string:)),
-    name: payload.name,
-    slug: payload.slug)
-}
-
 private func makeCourseChapter(
   _ payload: Components.Schemas.CourseChapter
 ) -> CourseChapter {
   CourseChapter(
     courseID: payload.courseId,
     description: payload.description,
-    generationStatus: makeCatalogGenerationStatus(payload.generationStatus),
     id: payload.id,
-    language: payload.language,
-    lessonCount: payload.lessonCount,
     lessons: payload.lessons.map {
       CourseOutlineLesson(id: $0.id, title: $0.title)
     },
@@ -293,10 +243,7 @@ private func makeCourseChapter(
   CourseChapter(
     courseID: payload.courseId,
     description: payload.description,
-    generationStatus: makeCatalogGenerationStatus(payload.generationStatus),
     id: payload.id,
-    language: payload.language,
-    lessonCount: nil,
     lessons: [],
     level: makeCourseLevel(payload.level),
     objectives: payload.objectives,
@@ -310,13 +257,8 @@ private func makeCourseLesson(
   _ payload: Components.Schemas.LessonResource
 ) -> CourseLesson {
   CourseLesson(
-    chapterID: payload.chapterId,
-    courseID: payload.courseId,
-    description: payload.description,
     estimatedMinutes: payload.estimatedMinutes,
-    generationStatus: makeCatalogGenerationStatus(payload.generationStatus),
     id: payload.id,
-    language: payload.language,
     position: payload.position,
     slug: payload.slug,
     title: payload.title)
@@ -343,13 +285,9 @@ private func makeCatalogChapterSearchResult(
 ) -> CatalogChapterSearchResult {
   CatalogChapterSearchResult(
     courseID: payload.courseId,
-    courseSlug: payload.courseSlug,
     courseTitle: payload.courseTitle,
     description: payload.description,
     id: payload.id,
-    language: payload.language,
-    organizationSlug: payload.organizationSlug,
-    slug: payload.slug,
     title: payload.title)
 }
 
@@ -360,9 +298,6 @@ private func makeCatalogCourseSearchResult(
     description: payload.description,
     id: payload.id,
     imageURL: payload.imageUrl.flatMap(URL.init(string:)),
-    language: payload.language,
-    organizationSlug: payload.organizationSlug,
-    slug: payload.slug,
     title: payload.title)
 }
 
