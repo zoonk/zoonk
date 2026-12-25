@@ -5,7 +5,7 @@ import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { OWN_CAPABILITIES, TEAMS_CAPABILITIES, innerOwn } from "../_test-utils/capabilities";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { OWN_CASES } from "../_test-utils/own-cases";
-import { type Secret, hideSecrets, markOtherCompany } from "../_test-utils/secrets";
+import { type Secret, hideSecrets, listLeaks, markOtherCompany } from "../_test-utils/secrets";
 import { signedInAs } from "../_test-utils/sign-in";
 import {
   PERSONAS,
@@ -22,16 +22,7 @@ const GOT_IN = new Set<Outcome["status"]>(["ready", "refused"]);
 
 const secrets: Secret[] = [];
 
-/** What an answer says of somebody else that nobody promised to tell this person. */
-function listLeaks(persona: Persona, answer: Outcome): string[] {
-  const said = JSON.stringify(answer);
-
-  return secrets
-    .filter(
-      ({ hears, of, text }) => of !== persona && !hears.includes(persona) && said.includes(text),
-    )
-    .map(({ what }) => `${persona} hears ${what}`);
-}
+const leaksTo = (persona: Persona, answer: Outcome) => listLeaks({ answer, persona, secrets });
 
 async function listHeard(
   world: TeamsWorld,
@@ -58,7 +49,7 @@ async function whoGetsIn(ask: (persona: Persona) => Promise<Outcome>): Promise<P
   );
 
   expect(answers.filter(([, { status }]) => status === "invalid")).toStrictEqual([]);
-  expect(answers.flatMap(([persona, answer]) => listLeaks(persona, answer))).toStrictEqual([]);
+  expect(answers.flatMap(([persona, answer]) => leaksTo(persona, answer))).toStrictEqual([]);
 
   return answers.filter(([, { status }]) => GOT_IN.has(status)).map(([persona]) => persona);
 }
@@ -187,7 +178,7 @@ describe("who can do what at a company", () => {
 
         expect([
           ...["Carla Mendes", "Elena Petrova"].filter((other) => said.includes(other)),
-          ...listLeaks("leo", answer),
+          ...leaksTo("leo", answer),
         ]).toStrictEqual([]);
 
         expect(capability.kind === "change" && answer.status === "ready").toBe(false);

@@ -1,0 +1,71 @@
+import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { type TeamsWorld } from "../teams-world";
+import { fillTopics } from "./fill-topics";
+import { type FullRead } from "./full-read";
+
+const LONG_AGO = new Date("2026-01-08");
+const DONE = new Date("2026-03-04");
+
+/** Six people of one team finished one course together, which is when a company hears about a team. */
+async function finishTogether(world: TeamsWorld): Promise<{ trainingId: string }> {
+  const { db: client, groupId, people, refunds } = world;
+  const { trainingId } = refunds;
+
+  await client
+    .update(tables.teamsGroupPeople)
+    .set({ joinedOn: LONG_AGO })
+    .where(eq(tables.teamsGroupPeople.groupId, groupId("Support")));
+
+  await client
+    .update(tables.teamsWorks)
+    .set({ doneOn: DONE, startedOn: LONG_AGO })
+    .where(matching.teamsWorks({ trainingId }));
+
+  const { id: assignmentId } = foundRow(
+    await client
+      .insert(tables.teamsAssignments)
+      .values({ kind: "news", newsVersion: 2, trainingId, words: "A lead agrees now." })
+      .returning(),
+  );
+
+  const news = { assignmentId, doneOn: new Date("2099-01-08"), kind: "news" as const, trainingId };
+
+  await client.insert(tables.teamsWorks).values([
+    { ...news, personId: people.nina.id },
+    { ...news, personId: people.leo.id },
+  ]);
+
+  await client
+    .insert(tables.teamsNotes)
+    .values({
+      createdAt: LONG_AGO,
+      fromId: people.nina.id,
+      kind: "feedback",
+      trainingId,
+      words: "The parcel one helped.",
+    });
+
+  await fillTopics(world);
+  return { trainingId };
+}
+
+const nothing = async (world: TeamsWorld) => {
+  await finishTogether(world);
+  return {};
+};
+
+const inOwnWorld = (read: Omit<FullRead, "isOwnWorld">): FullRead => ({
+  ...read,
+  isOwnWorld: true,
+});
+
+export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
+  seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],
+  seeProgress: [
+    inOwnWorld({ input: finishTogether }),
+    inOwnWorld({ as: "leo", input: finishTogether }),
+  ],
+  seeResults: [inOwnWorld({ input: nothing })],
+  seeTeamPractice: [inOwnWorld({ as: "leo", input: nothing })],
+  seeTraining: [inOwnWorld({ input: finishTogether })],
+};

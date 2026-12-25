@@ -14,6 +14,25 @@ export type Secret = {
   what: string;
 };
 
+/** What an answer says of somebody else that nobody promised to tell this person. */
+export function listLeaks({
+  answer,
+  persona,
+  secrets,
+}: {
+  answer: unknown;
+  persona: Persona;
+  secrets: readonly Secret[];
+}): string[] {
+  const said = JSON.stringify(answer);
+
+  return secrets
+    .filter(
+      ({ hears, of, text }) => of !== persona && !hears.includes(persona) && said.includes(text),
+    )
+    .map(({ what }) => `${persona} hears ${what}`);
+}
+
 /** Told apart by an hour, a clock and a time spent that nothing else here has. */
 const OWN = {
   carla: { hour: "2026-04-07T04:44:44.444Z", seconds: 7_654_322, timeZone: "Pacific/Apia" },
