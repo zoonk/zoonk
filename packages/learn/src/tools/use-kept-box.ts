@@ -12,9 +12,15 @@ function getKey(): string {
   return `zoonk:tool-box:${globalThis.location.pathname}`;
 }
 
+function isLoginLink(target: EventTarget | null): boolean {
+  const link = target instanceof Element ? target.closest("a") : null;
+  return link !== null && link.pathname.endsWith("/login");
+}
+
 /**
  * Signing up leaves the page, so what its box holds stays in this tab and is back in the box, once,
- * when the page opens again.
+ * when the page opens again. Only a press on a login link keeps it: kept on any other way out, it
+ * could reach the next person on a shared device.
  */
 export function useKeptBox({
   attached,
@@ -64,14 +70,18 @@ export function useKeptBox({
       }
     };
 
-    const leave = () => keep();
+    const leave = (event: MouseEvent) => {
+      if (isLoginLink(event.target)) {
+        keep();
+      }
+    };
 
     take();
-    globalThis.addEventListener("pagehide", leave);
+    document.addEventListener("click", leave, { capture: true });
     globalThis.addEventListener("pageshow", forget);
 
     return () => {
-      globalThis.removeEventListener("pagehide", leave);
+      document.removeEventListener("click", leave, { capture: true });
       globalThis.removeEventListener("pageshow", forget);
     };
   }, []);
