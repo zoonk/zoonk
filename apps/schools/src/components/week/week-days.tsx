@@ -10,13 +10,16 @@ import { toPlaceKey } from "./week-parts";
 export function WeekDays(cards: WeekCards) {
   const locale = useAppLocale();
   const { classes, week } = cards;
-  const { isToday, nameDay, nameHoliday, numberDay } = useDayNames(week);
+  const { isToday, listOver, nameDay, numberDay } = useDayNames(week);
 
   return (
     <ol className="flex flex-col gap-7 lg:hidden">
       {week.days
-        .filter(({ date, holiday }) => holiday || classes.some(({ time }) => time.day === date))
-        .map(({ date, holiday }) => (
+        .map((day) => ({ date: day.date, over: listOver(day) }))
+        .filter(
+          ({ date, over }) => over.length > 0 || classes.some(({ time }) => time.day === date),
+        )
+        .map(({ date, over }) => (
           <li className="flex flex-col gap-2" key={date}>
             <h2 className={cn("text-sm font-medium", !isToday(date) && "text-muted-foreground")}>
               <span
@@ -25,7 +28,7 @@ export function WeekDays(cards: WeekCards) {
               >
                 {`${nameDay(date)} ${numberDay(date)}`}
               </span>
-              {holiday && <span className="font-normal">{` · ${nameHoliday(holiday)}`}</span>}
+              {over.length > 0 && <span className="font-normal">{` · ${over.join(" · ")}`}</span>}
             </h2>
             <ul className="flex flex-col gap-2">
               {classes

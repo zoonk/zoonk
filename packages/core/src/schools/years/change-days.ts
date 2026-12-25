@@ -25,7 +25,7 @@ function replaces({ day, next }: { day: SchoolDay; next: SchoolDay }): boolean {
 
 /** A storm, a strike, a Saturday that makes up for one, or something happening on a day with class. */
 export const addSchoolDays = defineSchoolChange({
-  alsoChanges: ["attendance", "teaching"],
+  alsoChanges: ["attendance", "learning", "people", "teaching"],
   area: "classes",
   input: z
     .strictObject({
@@ -71,7 +71,7 @@ export const addSchoolDays = defineSchoolChange({
 
 /** Takes back days the school added. The place's holidays aren't its own to remove. */
 export const removeSchoolDays = defineSchoolChange({
-  alsoChanges: ["attendance", "teaching"],
+  alsoChanges: ["attendance", "learning", "people", "teaching"],
   area: "classes",
   input: z.strictObject({
     days: z.array(schoolDaySchema).min(1).max(MOST_DAYS),
@@ -108,7 +108,7 @@ export const removeSchoolDays = defineSchoolChange({
 
 /** A feast that follows the moon, once its date is announced. */
 export const setHolidayDate = defineSchoolChange({
-  alsoChanges: ["attendance", "teaching"],
+  alsoChanges: ["attendance", "learning", "people", "teaching"],
   area: "classes",
   input: z.strictObject({ date: z.iso.date(), key: z.string(), yearId: uuidSchema() }),
   name: "setHolidayDate",

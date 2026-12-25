@@ -60,22 +60,30 @@ export function useDayNames({ schools }: Pick<Week, "schools">) {
 
   return {
     isToday: (date: string) => date === today,
+    /** What's over a day: the place's holiday, then what the school wrote on it. */
+    listOver: ({ events, holiday }: Week["days"][number]): string[] => [
+      ...(holiday ? [readName({ language: locale, languages, name: holiday })] : []),
+      ...events,
+    ],
     nameDay: (date: string) => formatIsoDate({ isoDate: date, locale, role: "weekday", today }),
-    nameHoliday: (holiday: Week["days"][number]["holiday"]) =>
-      holiday && readName({ language: locale, languages, name: holiday }),
     numberDay: (date: string) => parseIsoDay(date).getUTCDate(),
   };
+}
+
+/** A row for each time, and the last one for the classes nobody gave a time. */
+export function listStarts(classes: readonly WeekClass[]): string[] {
+  return [...new Set(classes.map(({ time }) => time.starts ?? ""))].toSorted((a, b) =>
+    (a || "99").localeCompare(b || "99"),
+  );
 }
 
 /** From a laptop up: a column for each day, a row for each time. */
 export function WeekGrid(cards: WeekCards) {
   const locale = useAppLocale();
   const { classes, week } = cards;
-  const { isToday, nameDay, nameHoliday, numberDay } = useDayNames(week);
+  const { isToday, listOver, nameDay, numberDay } = useDayNames(week);
 
-  const starts = [...new Set(classes.map(({ time }) => time.starts ?? ""))].toSorted((a, b) =>
-    (a || "99").localeCompare(b || "99"),
-  );
+  const starts = listStarts(classes);
 
   return (
     <div
@@ -83,21 +91,25 @@ export function WeekGrid(cards: WeekCards) {
       style={{ gridTemplateColumns: `3.25rem repeat(${week.days.length}, minmax(0, 1fr))` }}
     >
       <span />
-      {week.days.map(({ date, holiday }) => (
+      {week.days.map((day) => (
         <h2
           className={cn(
             "flex flex-col pb-1 text-sm font-medium",
-            !isToday(date) && "text-muted-foreground",
+            !isToday(day.date) && "text-muted-foreground",
           )}
-          key={date}
+          key={day.date}
         >
           <span
-            aria-current={isToday(date) ? "date" : undefined}
+            aria-current={isToday(day.date) ? "date" : undefined}
             className="inline-block first-letter:uppercase"
           >
-            {`${nameDay(date)} ${numberDay(date)}`}
+            {`${nameDay(day.date)} ${numberDay(day.date)}`}
           </span>
-          {holiday && <span className="text-xs font-normal">{nameHoliday(holiday)}</span>}
+          {listOver(day).map((name) => (
+            <span className="text-xs font-normal wrap-anywhere" key={name}>
+              {name}
+            </span>
+          ))}
         </h2>
       ))}
       {starts.map((start) => (

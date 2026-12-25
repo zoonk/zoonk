@@ -92,7 +92,14 @@ export type TeachingTrack = z.output<typeof trackSchema>;
 
 const teachingSchema = z.object({
   /** The days asked for that a school could have class, with why there's none on some. */
-  days: z.array(z.object({ date: z.iso.date(), holiday: localizedSchema.nullable() })),
+  days: z.array(
+    z.object({
+      date: z.iso.date(),
+      /** What the school wrote on that day: its events, or why there's no class. */
+      events: z.array(z.string()),
+      holiday: localizedSchema.nullable(),
+    }),
+  ),
   /** The first and last day asked for. The times start today when that's sooner. */
   range: z.object({ from: z.iso.date(), until: z.iso.date() }),
   schools: z.array(
@@ -216,18 +223,22 @@ export const listTeaching = defineSchoolList({
     const [first] = schools;
     const range = findRange({ asked, today: todayAt(first?.timeZone ?? "UTC") });
 
-    const days = new Map(
-      taught.flatMap(({ gradeKeys, rules, yearId }) =>
-        calendarOf({ grade: getMainGrade({ gradeKeys }), rules, yearId })
-          .filter(
-            ({ date, kind }) => kind !== "weekend" && date >= range.from && date <= range.until,
-          )
-          .map(({ date, holiday }) => [date, { date, holiday }] as const),
+    // A fair on a Saturday is a day of the week too.
+    const all = taught.flatMap(({ gradeKeys, rules, yearId }) =>
+      calendarOf({ grade: getMainGrade({ gradeKeys }), rules, yearId }).filter(
+        ({ date, events, kind }) =>
+          (kind !== "weekend" || events.length > 0) && date >= range.from && date <= range.until,
       ),
     );
 
+    const days = [...Map.groupBy(all, ({ date }) => date)].map(([date, same]) => ({
+      date,
+      events: [...new Set(same.flatMap(({ events, title }) => [title ?? [], events].flat()))],
+      holiday: same.find(({ holiday }) => holiday !== null)?.holiday ?? null,
+    }));
+
     return {
-      days: [...days.values()].toSorted((a, b) => a.date.localeCompare(b.date)),
+      days: days.toSorted((a, b) => a.date.localeCompare(b.date)),
       range,
       schools: schools.flatMap(({ settings, ...school }) => {
         const rules = rulesOf.get(school.id);
