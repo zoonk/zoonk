@@ -16,16 +16,11 @@ final class LessonPlayerDependencies {
 
   init(
     api: LessonPlayerAPI, cache: AppCache, preferences: Resource<LearningPreferences>,
-    saveSounds: @escaping @MainActor (Bool) async -> Bool = { _ in false },
-    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
-    },
+    saveSounds: @escaping @MainActor (Bool) async -> Bool,
+    saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool,
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void,
-    runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
-      _ in { _ in }
-    },
-    startStop: @escaping @MainActor (StopPlace) async -> MutationResult<StudyDestination> = {
-      _ in .obsolete
-    }
+    runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void,
+    startStop: @escaping @MainActor (StopPlace) async -> MutationResult<StudyDestination>
   ) {
     self.api = api
     self.cache = cache
@@ -703,7 +698,6 @@ private struct LessonPlayerContent: View {
     }
   }
 
-  /// A host's end titles the screen with the lesson's own name, as main's `completionTitled`.
   /// Main's story bar holds only the way out and the story's dots.
   private var isInStory: Bool {
     store.state?.phase == .completed && store.state?.completion?.status == .saved

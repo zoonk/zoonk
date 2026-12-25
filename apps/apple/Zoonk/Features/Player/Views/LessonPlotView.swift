@@ -131,7 +131,7 @@ struct LessonPlotView: View {
           index: pointIndex, mark: series.mark, pointCount: points.count,
           seriesCount: plot.series.count)
         {
-          mark.drawPoint(at: point, scale: 1, in: context)
+          mark.drawPoint(at: point, in: context)
         }
       }
 
@@ -170,7 +170,7 @@ struct LessonPlotView: View {
                 }, with: .color(mark.tone), style: mark.lineStyle)
             }
 
-            mark.drawPoint(at: middle, scale: 1, in: context)
+            mark.drawPoint(at: middle, in: context)
           }
           .frame(width: series.mark == .points ? 10 : 16, height: 10)
 
@@ -305,18 +305,18 @@ extension UIFont {
 }
 
 extension LessonSeriesMark {
-  fileprivate func drawPoint(at center: CGPoint, scale: Double, in context: GraphicsContext) {
+  fileprivate func drawPoint(at center: CGPoint, in context: GraphicsContext) {
     let path = pointShape.path.applying(
-      CGAffineTransform(translationX: center.x, y: center.y).scaledBy(x: scale, y: scale))
+      CGAffineTransform(translationX: center.x, y: center.y))
 
     if pointShape == .cross {
       context.stroke(
-        path, with: .color(tone), style: StrokeStyle(lineWidth: 2 * scale, lineCap: .round))
+        path, with: .color(tone), style: StrokeStyle(lineWidth: 2, lineCap: .round))
     } else if isOpen {
       context.fill(path, with: .color(.card))
       context.stroke(
         path, with: .color(tone),
-        style: StrokeStyle(lineWidth: Self.openStroke * scale, lineJoin: .round))
+        style: StrokeStyle(lineWidth: Self.openStroke, lineJoin: .round))
     } else {
       context.fill(path, with: .color(tone))
     }

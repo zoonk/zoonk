@@ -160,7 +160,7 @@ struct LessonOptionList: View {
       .disabled(isLocked || isChecked)
       .modifier(PickKey(index: marker - 1))
       .accessibilityAddTraits(option.id == selectedId ? .isSelected : [])
-      .modifier(PictureOptionLabel(option: option, isPicture: true, isChecked: isChecked))
+      .modifier(PictureOptionLabel(option: option, isChecked: isChecked))
       .accessibilityValue(verdictValue(option))
       .practiceFocus(marker == 1 ? .answer : nil)
     }
@@ -292,17 +292,12 @@ private struct MissingPictureDescription: View {
 /// Before the check VoiceOver hears what a picture option shows, not its name.
 private struct PictureOptionLabel: ViewModifier {
   let option: LessonOption
-  let isPicture: Bool
   let isChecked: Bool
 
   func body(content: Content) -> some View {
-    if isPicture {
-      let spoken = LessonRichText.spoken(option.text)
-      content.accessibilityLabel(
-        Text(verbatim: isChecked ? spoken : option.pictureAlt ?? spoken))
-    } else {
-      content
-    }
+    let spoken = LessonRichText.spoken(option.text)
+    content.accessibilityLabel(
+      Text(verbatim: isChecked ? spoken : option.pictureAlt ?? spoken))
   }
 }
 
@@ -333,9 +328,7 @@ struct LessonOptionStyle: ButtonStyle {
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, holdsPicture ? 8 : 14)
       .padding(.vertical, holdsPicture ? 8 : 12)
-      .answerSurface(
-        tone, cornerRadius: holdsPicture ? Radius.xl : Radius.xl,
-        isPressed: configuration.isPressed)
+      .answerSurface(tone, cornerRadius: Radius.xl, isPressed: configuration.isPressed)
   }
 
   private var foreground: Color {

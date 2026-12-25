@@ -235,10 +235,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {# question écrite est sans réponse.} many {# réponses rédigées sont vides.} other {# réponses rédigées sont vides.}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "Tu prends ton temps ? Ton binôme peut te l’expliquer autrement."
-
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
 msgid "{arg1} wins"
@@ -374,19 +370,10 @@ msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
 msgstr "Emplacement {arg1} : {arg2}, correct"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "Demander à ton binôme"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1} de {arg2} ({arg3}) à {arg4} ({arg5})"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "C’est un peu difficile. Ton binôme peut te l’expliquer autrement."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"

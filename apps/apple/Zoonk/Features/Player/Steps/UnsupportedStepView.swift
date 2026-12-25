@@ -25,10 +25,6 @@ extension LocalizedStringResource {
   }
 }
 
-extension Text {
-  static var cantShowYet: Text { Text(.cantShowYet) }
-}
-
 /// "Update" on every screen this build can't show, only once the App Store says it has a newer
 /// version for this device. The store is asked as the screen appears and as the app returns to it.
 /// The button's room is there from the start, so the answer moves nothing.

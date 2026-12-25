@@ -113,23 +113,22 @@ struct LessonAskBuddyOffer: View {
   }
 
   @Environment(\.lessonTutor) private var tutor
-  @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
+  @Environment(LearnerSummaryStore.self) private var learnerSummary
   @State private var isDismissed = false
 
-  let reason: Reason
   let store: LessonPlayerStore
 
   var body: some View {
     if tutor.panel != nil, !isDismissed {
       VStack(alignment: .leading, spacing: 8) {
-        Text(Self.message(reason, buddyName: buddyName))
+        Text(Self.message(.pause, buddyName: learnerSummary.buddyDisplayName))
           .typeStyle(.body)
 
         ButtonRow {
           Button {
             store.ask(suggestionId: "simpler")
           } label: {
-            askLabel
+            Text("Ask \(learnerSummary.buddyDisplayName)", tableName: "Player")
           }
           .buttonStyle(.outline)
 
@@ -148,35 +147,15 @@ struct LessonAskBuddyOffer: View {
     }
   }
 
-  private var buddyName: String? {
-    learnerSummary?.summary.value?.buddyDisplayName
-  }
-
-  static func message(_ reason: Reason, buddyName: String?) -> String {
-    switch (reason, buddyName) {
-    case (.misses, let name?):
+  static func message(_ reason: Reason, buddyName: String) -> String {
+    switch reason {
+    case .misses:
       String(
-        localized: "This one is tricky. \(name) can explain it another way.", table: "Player",
+        localized: "This one is tricky. \(buddyName) can explain it another way.", table: "Player",
         comment: "Offer to ask the buddy after two misses")
-    case (.misses, nil):
+    case .pause:
       String(
-        localized: "This one is tricky. Your buddy can explain it another way.", table: "Player",
-        comment: "Offer to ask the buddy after two misses")
-    case (.pause, let name?):
-      String(
-        localized: "Taking your time? \(name) can explain it another way.", table: "Player")
-    case (.pause, nil):
-      String(
-        localized: "Taking your time? Your buddy can explain it another way.", table: "Player")
-    }
-  }
-
-  @ViewBuilder
-  private var askLabel: some View {
-    if let buddyName {
-      Text("Ask \(buddyName)", tableName: "Player")
-    } else {
-      Text("Ask your buddy", tableName: "Player")
+        localized: "Taking your time? \(buddyName) can explain it another way.", table: "Player")
     }
   }
 }
@@ -190,7 +169,7 @@ extension View {
 
 private struct BuddyOfferAnnouncement: ViewModifier {
   @Environment(\.lessonTutor) private var tutor
-  @Environment(LearnerSummaryStore.self) private var learnerSummary: LearnerSummaryStore?
+  @Environment(LearnerSummaryStore.self) private var learnerSummary
 
   let reason: LessonAskBuddyOffer.Reason
   let isShown: Bool
@@ -198,8 +177,7 @@ private struct BuddyOfferAnnouncement: ViewModifier {
   func body(content: Content) -> some View {
     content.announcesStatus(
       isShown && tutor.panel != nil
-        ? LessonAskBuddyOffer.message(
-          reason, buddyName: learnerSummary?.summary.value?.buddyDisplayName) : nil)
+        ? LessonAskBuddyOffer.message(reason, buddyName: learnerSummary.buddyDisplayName) : nil)
   }
 }
 
@@ -216,7 +194,7 @@ struct LessonPauseOffer: View {
     // A stack rather than a group, so the timer runs while nothing shows yet.
     VStack(alignment: .leading, spacing: 0) {
       if isShown {
-        LessonAskBuddyOffer(reason: .pause, store: store)
+        LessonAskBuddyOffer(store: store)
       }
     }
     .announcesBuddyOffer(.pause, isShown: isShown)
