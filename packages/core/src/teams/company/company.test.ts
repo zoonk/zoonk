@@ -243,10 +243,18 @@ describe("opening a company", () => {
       stays: [{ toDay: expect.any(Date) }],
     });
 
-    await Promise.all(others.map(({ id }) => deleteAccount(id)));
+    // Nothing told the company this time, so it's still open, and one place in it is taken.
+    await Promise.all(others.map(({ id }) => deleteAccount(id, "loses what comes after it")));
     const again = await provenUser(work);
 
     await expect(ask(again.id)).resolves.toStrictEqual({ address, status: "in" });
+
+    await expect(
+      systemDb(db, organizationId).query.teamsStays.findMany({
+        where: { toDay: { isNull: true } },
+        with: { person: { columns: { userId: true } } },
+      }),
+    ).resolves.toMatchObject([{ person: { userId: again.id } }]);
   });
 
   it("starts from what the team needs, as it was typed, until somebody gets their first thing", async () => {
