@@ -6964,12 +6964,6 @@ msgstr "그림에 잘못된 부분이 있어 마인드맵을 글로 보여 드�
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "마인드맵"
-
-#: src/mind-maps/mind-map-aside.tsx
-#: src/mind-maps/mind-map-row.tsx
 msgctxt "VzzYJk"
 msgid "Create"
 msgstr "만들기"
@@ -6995,9 +6989,9 @@ msgid "Shown as text"
 msgstr "텍스트로 표시됨"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "ah8nSu"
-msgid "This takes a few minutes. You can leave; it’ll be here."
-msgstr "몇 분 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요."
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "마인드맵"
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "gAZmi-"
@@ -7005,14 +6999,19 @@ msgid "Writing the lessons, then the mind map…"
 msgstr "레슨, 마인드맵 순서로 만들고 있어요…"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "c8RRHT"
-msgid "About half a minute. You can leave; it’ll be here."
-msgstr "30초 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요."
+msgctxt "ah8nSu"
+msgid "This takes a few minutes. You can leave; it’ll be here."
+msgstr "몇 분 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "DSQIYK"
 msgid "Drawing the mind map…"
 msgstr "마인드맵을 그리고 있어요…"
+
+#: src/mind-maps/mind-map-copy.ts
+msgctxt "c8RRHT"
+msgid "About half a minute. You can leave; it’ll be here."
+msgstr "30초 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "vT6voC"
