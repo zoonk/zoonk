@@ -130,7 +130,7 @@ msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} von {total}"
 
-#: src/_components/choice-picker.tsx
+#: src/_components/choice-chevron.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
