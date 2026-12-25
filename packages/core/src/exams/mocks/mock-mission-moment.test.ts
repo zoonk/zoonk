@@ -7,7 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { calculateBeltLevel } from "@zoonk/utils/belt-level";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { settleLearnerMissions } from "../../sessions/missions/settle-learner-missions";
@@ -42,10 +42,6 @@ describe("a mock's mission moment", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("says the mock completed the day's mission on every read that day", async () => {

@@ -3,7 +3,7 @@ import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
@@ -76,8 +76,6 @@ describe("cleared text in an abandoned mock", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it.each(["typed", "essay"] as const)(
     "leaves a cleared %s draft unanswered and unscored",

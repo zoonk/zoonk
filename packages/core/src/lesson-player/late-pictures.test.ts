@@ -2,7 +2,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { numberedCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { setupPlayableLesson } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
@@ -69,8 +69,6 @@ describe("a question whose numbered picture was missing during the run", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("is optional in that run once its picture comes after its wait, so the lesson finishes without it", async () => {
     const { complete, drawPicture } = await runWithNumberedQuestion({ writtenAgo: 10 });

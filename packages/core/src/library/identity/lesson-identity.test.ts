@@ -5,7 +5,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { getQuickLessonIdentityKey } from "../quick-lessons/quick-lesson-identity";
 import { getSecondTakeIdentityKey } from "../second-takes/second-take-identity";
@@ -34,10 +34,6 @@ async function lessonRequest() {
 }
 
 describe("lesson identity search", () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
   it("never offers quick lessons or second takes as lessons to reuse", async () => {
     const word = uniqueWord();
 

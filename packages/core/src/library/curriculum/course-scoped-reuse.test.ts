@@ -93,7 +93,6 @@ function decisionCalls(kind: "chapter" | "lesson") {
 
 describe("reuse across courses", () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockDecision(null);
   });
 

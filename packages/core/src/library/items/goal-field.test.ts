@@ -1,28 +1,13 @@
-import { randomUUID } from "node:crypto";
 import { type WorkFieldResult, classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { taskResult } from "@zoonk/testing/task-result";
+import { describe, expect, it, vi } from "vitest";
 import { resolveGoalField } from "./goal-field";
 
 function mockField(field: WorkFieldResult["field"]) {
-  vi.mocked(classifyWorkField).mockResolvedValueOnce({
-    data: { field },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.5-flash-lite",
-      promptVersion: "test",
-      provider: "test",
-      requestedModel: "google/gemini-3.5-flash-lite",
-      runId: randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(classifyWorkField).mockResolvedValueOnce(taskResult({ field }));
 }
 
 async function goalWith(details: Record<string, unknown>) {
@@ -36,10 +21,6 @@ async function readDetails(goalId: string) {
 }
 
 describe(resolveGoalField, () => {
-  beforeEach(() => {
-    vi.mocked(classifyWorkField).mockReset();
-  });
-
   it("sorts a work goal's role into a field once and keeps it on the goal", async () => {
     const goal = await goalWith({ purpose: "work", role: "Enfermeira de UTI", tasks: "Escalas" });
     mockField("nursing");

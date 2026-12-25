@@ -140,7 +140,6 @@ describe("writing receipts and drafts", () => {
         db.query.guestSpendDays.findFirst({ where: { day: { eq: day } } }),
       ).resolves.toMatchObject({ spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS });
     } finally {
-      vi.useRealTimers();
       await db.delete(tables.guestSpendDays).where(eq(tables.guestSpendDays.day, day));
     }
   });

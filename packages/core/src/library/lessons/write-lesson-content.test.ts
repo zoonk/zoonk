@@ -52,13 +52,7 @@ function listSteps(lessonId: string) {
 }
 
 function review(issues: { screen: number; problem: string; fix: string }[] = []) {
-  return {
-    data: { issues },
-    provenance: taskResult(null, { model: "reviewer" }).provenance,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
+  return taskResult({ issues }, { model: "reviewer" });
 }
 
 describe(writeLessonContent, () => {
@@ -713,13 +707,7 @@ describe(writeLessonContent, () => {
         .set({ contentRunId: randomUUID() })
         .where(eq(tables.lessons.id, lesson.id));
 
-      return {
-        data: draft,
-        provenance: taskResult(null).provenance,
-        systemPrompt: "",
-        usage: {} as never,
-        userPrompt: "",
-      };
+      return taskResult(draft);
     });
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toStrictEqual(

@@ -2,7 +2,7 @@ import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -299,10 +299,6 @@ describe("mock writes under the learner's lock", () => {
 
   describe("with the clock moving while a hand-in waits for the lock", () => {
     const START = new Date("2031-03-04T12:00:00Z");
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
 
     async function handInAcross<T>(
       userId: string,

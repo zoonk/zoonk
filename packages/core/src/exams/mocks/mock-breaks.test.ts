@@ -8,7 +8,7 @@ import {
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getItemAudienceFilter } from "../../library/items/item-field";
@@ -111,10 +111,6 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("says each section's tools, then gives the real break before the next section's clock", async () => {

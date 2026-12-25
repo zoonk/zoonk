@@ -18,6 +18,7 @@ import {
   unnoticedSourceChangeFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { assert, describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
@@ -86,22 +87,12 @@ async function changeSource(source: Pick<Source, "id" | "language">, text: strin
   return notice;
 }
 
-function modelOutput<T>(data: T) {
-  return {
-    data,
-    provenance: { ...PROVENANCE, generatedAt: new Date().toISOString(), runId: randomUUID() },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
-}
-
 function mockDraft(during?: () => Promise<unknown>) {
-  vi.mocked(checkLessonQuality).mockResolvedValue(modelOutput({ issues: [] }) as never);
+  vi.mocked(checkLessonQuality).mockResolvedValue(taskResult({ issues: [] }));
 
   vi.mocked(writeLessonDraft).mockImplementationOnce(async () => {
     await during?.();
-    return modelOutput(writtenTemperatureLesson()) as never;
+    return taskResult(writtenTemperatureLesson());
   });
 }
 
@@ -341,7 +332,7 @@ describe("content written while its source changes", () => {
     await changeSource(guidance, forecastText("from −3 °C, a rise of 5 degrees reads 3 °C."));
 
     vi.mocked(checkLessonQuality).mockResolvedValueOnce(
-      modelOutput({
+      taskResult({
         issues: [
           {
             fix: "Say that a rise moves up the thermometer.",
@@ -349,11 +340,11 @@ describe("content written while its source changes", () => {
             screen: 4,
           },
         ],
-      }) as never,
+      }),
     );
 
     vi.mocked(fixLessonDraft).mockResolvedValueOnce(
-      modelOutput({
+      taskResult({
         changedScreens: [4],
         lesson: {
           ...writtenTemperatureLesson(),
@@ -363,10 +354,10 @@ describe("content written while its source changes", () => {
               : screen,
           ),
         },
-      }) as never,
+      }),
     );
 
-    vi.mocked(checkLessonQuality).mockResolvedValueOnce(modelOutput({ issues: [] }) as never);
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(taskResult({ issues: [] }));
 
     await expect(
       settlePublishedDraft(

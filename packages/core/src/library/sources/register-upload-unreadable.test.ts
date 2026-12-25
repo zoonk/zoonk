@@ -3,7 +3,7 @@ import { get, setTtl } from "@vercel/blob";
 import { db, eq, matching, tables } from "@zoonk/db";
 import sharp from "sharp";
 import { Response as PageResponse, fetch } from "undici";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockUploadedFile } from "../../_test-utils/blob-uploads";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getAllowance } from "../../entitlements/get-allowance";
@@ -33,10 +33,6 @@ async function expectNoSource(userId: string) {
 describe("uploads that can't be read", () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("refuses pasted text that's only whitespace", async () => {

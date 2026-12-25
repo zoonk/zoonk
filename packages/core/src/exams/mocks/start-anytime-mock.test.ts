@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { withOneFreeConnection } from "../../_test-utils/one-free-connection";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
@@ -9,10 +9,6 @@ describe(startAnytimeMock, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("starts a mock while other requests hold every database connection but one", async () => {

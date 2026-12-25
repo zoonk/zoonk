@@ -1,4 +1,5 @@
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { checkOrderCandidates, toOrderCandidates } from "./sentence-orders";
 
@@ -12,13 +13,7 @@ const SENTENCE = {
 type Reviewed = Awaited<ReturnType<typeof checkSentenceOrders>>["data"]["sentences"];
 
 function mockReview(sentences: Reviewed) {
-  vi.mocked(checkSentenceOrders).mockResolvedValue({
-    data: { sentences },
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(checkSentenceOrders).mockResolvedValue(taskResult({ sentences }));
 }
 
 describe(checkOrderCandidates, () => {

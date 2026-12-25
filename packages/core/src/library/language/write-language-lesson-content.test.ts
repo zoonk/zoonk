@@ -13,11 +13,11 @@ import {
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { wordFixture, wordPronunciationFixture } from "@zoonk/testing/fixtures/words";
+import { taskResult } from "@zoonk/testing/task-result";
 import { toSerbianLatin } from "@zoonk/utils/reading-script";
 import { describe, expect, it, vi } from "vitest";
-import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
-import { voicedClip } from "../../audio/_test-utils/clip-voice";
+import { SPEECH_PROVENANCE, mockClipVoice, voicedClip } from "../../audio/_test-utils/clip-voice";
 import { findPronunciationReviewWords } from "../../language/pronunciation/schedule-pronunciation-reviews";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { claimLibraryGeneration } from "../claims/generation-claim";
@@ -49,39 +49,9 @@ function linksOf(lessonId: string) {
 }
 
 function mockDraft(draft: Draft, runId: string = crypto.randomUUID()) {
-  vi.mocked(generateLanguageLesson).mockResolvedValueOnce({
-    data: draft,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-sol",
-      promptVersion: "test-prompt",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-sol",
-      runId,
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-}
-
-const SPEECH_PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 900,
-  model: "google/gemini-3.8-flash-tts",
-  promptVersion: "speech-v1",
-  provider: "vertex",
-  requestedModel: "google/gemini-3.8-flash-tts",
-  runId: "speech-run",
-  usage: {},
-};
-
-function mockAudio() {
-  storeBlobUploads();
-
-  vi.mocked(voiceClipWithModel).mockResolvedValue(voicedClip(SPEECH_PROVENANCE));
+  vi.mocked(generateLanguageLesson).mockResolvedValueOnce(
+    taskResult(draft, { model: "openai/gpt-6-sol", promptVersion: "test-prompt", runId }),
+  );
 }
 
 async function claimLanguageLesson(attrs: {
@@ -186,7 +156,7 @@ describe(writeLanguageLessonDraft, () => {
 
     const writerRunId = crypto.randomUUID();
     mockDraft(uniqueDraft(key), writerRunId);
-    mockAudio();
+    mockClipVoice();
 
     const result = await writeAndPublishLanguageLesson({
       lessonId: lesson.id,
@@ -309,7 +279,7 @@ describe(writeLanguageLessonDraft, () => {
     ]);
 
     mockDraft(uniqueDraft(crypto.randomUUID()));
-    mockAudio();
+    mockClipVoice();
 
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
@@ -338,7 +308,7 @@ describe(writeLanguageLessonDraft, () => {
     ]);
 
     mockDraft(uniqueDraft(crypto.randomUUID()));
-    mockAudio();
+    mockClipVoice();
 
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
@@ -348,7 +318,7 @@ describe(writeLanguageLessonDraft, () => {
   it("keeps a lesson's guide, romanization and recording when another lesson teaches another reading", async () => {
     await aiOrganizationFixture();
     mockSession(crypto.randomUUID());
-    mockAudio();
+    mockClipVoice();
 
     const suffix = crypto.randomUUID().replaceAll(/[^a-z]/gu, "");
 
@@ -477,7 +447,7 @@ describe(writeLanguageLessonDraft, () => {
   it("keeps a silent reading playable and out of a voiced sibling's practice and recording", async () => {
     const organization = await aiOrganizationFixture();
     mockSession(crypto.randomUUID());
-    mockAudio();
+    mockClipVoice();
     const draft = uniqueDraft(crypto.randomUUID());
     const [card, ...rest] = draft.words;
     const word = `update${crypto.randomUUID().replaceAll(/[^a-z]/gu, "")}`;
@@ -573,7 +543,7 @@ describe(writeLanguageLessonDraft, () => {
     const forSpanish = await claimLanguageLesson({ language: "es" });
 
     mockDraft(draft);
-    mockAudio();
+    mockClipVoice();
 
     await writeAndPublishLanguageLesson({
       lessonId: forPortuguese.lesson.id,
@@ -681,7 +651,7 @@ describe(writeLanguageLessonDraft, () => {
     });
 
     mockDraft(draft);
-    mockAudio();
+    mockClipVoice();
 
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
@@ -765,7 +735,7 @@ describe(writeLanguageLessonDraft, () => {
     });
 
     mockDraft(draft);
-    mockAudio();
+    mockClipVoice();
 
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
@@ -825,7 +795,7 @@ describe(writeLanguageLessonDraft, () => {
 
     const { lesson, workflowRunId } = await claimLanguageLesson({ language: "pt" });
     mockDraft(draft);
-    mockAudio();
+    mockClipVoice();
 
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
@@ -922,7 +892,7 @@ describe(writeLanguageLessonDraft, () => {
       words: [{ ...firstWord!, word: taught }, ...otherWords],
     });
 
-    mockAudio();
+    mockClipVoice();
 
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
@@ -962,7 +932,7 @@ describe(writeLanguageLessonDraft, () => {
     const earlier = await claimLanguageLesson({ chapterId: chapter.id, language: "pt" });
     await chapterLessonFixture({ chapterId: chapter.id, lessonId: earlier.lesson.id, position: 0 });
     mockDraft({ ...draft, words: draft.words.slice(0, 1) });
-    mockAudio();
+    mockClipVoice();
 
     await writeAndPublishLanguageLesson({
       lessonId: earlier.lesson.id,

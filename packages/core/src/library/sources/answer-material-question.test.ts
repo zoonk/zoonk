@@ -4,8 +4,8 @@ import { db, eq, matching, tables } from "@zoonk/db";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { headers } from "next/headers";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { taskResult } from "@zoonk/testing/task-result";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { answerMaterialQuestion } from "./answer-material-question";
@@ -13,22 +13,7 @@ import { PAGE_BREAK } from "./source-contract";
 import { PPTX_CONTENT_TYPE } from "./source-limits";
 
 function mockAnswer(data: { answer: string; found: boolean; refs: string[] }) {
-  vi.mocked(answerFromMaterial).mockResolvedValueOnce({
-    data,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "test",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-luna",
-      runId: randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(answerFromMaterial).mockResolvedValueOnce(taskResult(data));
 }
 
 async function learnerWithSlides() {
@@ -50,11 +35,6 @@ async function learnerWithSlides() {
 }
 
 describe(answerMaterialQuestion, () => {
-  beforeEach(() => {
-    mockSession(null);
-    vi.mocked(headers).mockResolvedValue(new Headers());
-  });
-
   it("waits to claim an assist while any asked-about source is being read", async () => {
     const { slides, user } = await learnerWithSlides();
 

@@ -2,6 +2,7 @@ import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-ord
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
@@ -22,13 +23,9 @@ async function oweOrders({ lessonId, sentenceId }: { lessonId: string; sentenceI
 }
 
 function approveAll(sentenceKeep: boolean[], translationKeep: boolean[]) {
-  vi.mocked(checkSentenceOrders).mockResolvedValue({
-    data: { sentences: [{ sentenceKeep, translationKeep }] },
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(checkSentenceOrders).mockResolvedValue(
+    taskResult({ sentences: [{ sentenceKeep, translationKeep }] }),
+  );
 }
 
 function candidatesFor({

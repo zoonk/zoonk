@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getSource } from "./get-source";
 
@@ -19,10 +19,6 @@ function privateSourceFixture(ownerId: string) {
 }
 
 describe(getSource, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("returns a public source to anyone, without its text", async () => {
     const source = await sourceFixture({ extractedText: "Edital completo" });
 

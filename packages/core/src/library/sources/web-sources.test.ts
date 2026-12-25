@@ -3,7 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
-import { assert, beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdSourceLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { servePage } from "../../_test-utils/served-pages";
@@ -84,10 +84,6 @@ function noticePage({ questions, token }: { questions: number; token: string }) 
 }
 
 describe(findWebSourceCopy, () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
   it.each([
     { found: true, host: "www.cebraspe.org.br", where: "another address of its site" },
     { found: false, host: "editais.example", where: "another site" },

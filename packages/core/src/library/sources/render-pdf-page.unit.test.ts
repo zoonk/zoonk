@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderPdfPage } from "./render-pdf-page";
 
 const { getDocument } = vi.hoisted(() => ({ getDocument: vi.fn() }));
@@ -6,10 +6,6 @@ const { getDocument } = vi.hoisted(() => ({ getDocument: vi.fn() }));
 vi.mock("pdfjs-dist/legacy/build/pdf.mjs", () => ({ getDocument }));
 
 describe(renderPdfPage, () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("cancels a stalled render, destroys the document and leaves the page unreadable", async () => {
     vi.useFakeTimers();
 

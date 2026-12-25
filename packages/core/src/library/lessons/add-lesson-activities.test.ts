@@ -12,6 +12,7 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
@@ -36,18 +37,7 @@ const PRACTICE = 3;
 
 type ReviewIssue = Awaited<ReturnType<typeof checkLessonQuality>>["data"]["issues"][number];
 
-function provenance(model = "anthropic/claude-opus-5.5") {
-  return {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 1,
-    model,
-    promptVersion: "test-prompt",
-    provider: "test",
-    requestedModel: model,
-    runId: randomUUID(),
-    usage: {},
-  };
-}
+const WRITER_MODEL = "anthropic/claude-opus-5.5";
 
 function runner(expectedOutput = "2") {
   return {
@@ -87,12 +77,10 @@ function planResult(
   changes: PlannedActivityChange[] = [{ activityTemplate: "codeRunner", index: PRACTICE }],
 ) {
   return {
-    data: {
+    ...taskResult({
       changes,
       spec: changes[0] ? revisedSpec(changes[0].activityTemplate) : temperatureSpec(),
-    },
-    provenance: provenance("openai/gpt-6.1-sol"),
-    systemPrompt: "",
+    }),
     trace: {
       action: "Run code",
       limitation: null,
@@ -100,8 +88,6 @@ function planResult(
       submission: "output",
       template: "codeRunner",
     },
-    usage: {} as never,
-    userPrompt: "",
   };
 }
 
@@ -110,44 +96,37 @@ function mockPlan(changes?: PlannedActivityChange[]) {
 }
 
 function mockWrite(content: object, template = "codeRunner") {
-  vi.mocked(writeLessonActivities).mockResolvedValueOnce({
-    data: [
-      {
-        index: PRACTICE,
-        screen: {
-          content: JSON.stringify({
-            ...content,
-            practice: {
-              bridge: {
-                text: "Work through this example. Follow the result as it changes.",
-                title: "Try it",
+  vi.mocked(writeLessonActivities).mockResolvedValueOnce(
+    taskResult(
+      [
+        {
+          index: PRACTICE,
+          screen: {
+            content: JSON.stringify({
+              ...content,
+              practice: {
+                bridge: {
+                  text: "Work through this example. Follow the result as it changes.",
+                  title: "Try it",
+                },
+                hints: [
+                  { text: "Start with the given values." },
+                  { text: "Compare your result with the goal." },
+                ],
               },
-              hints: [
-                { text: "Start with the given values." },
-                { text: "Compare your result with the goal." },
-              ],
-            },
-          }),
-          kind: "activity",
-          template,
+            }),
+            kind: "activity",
+            template,
+          },
         },
-      },
-    ],
-    provenance: provenance(),
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+      ],
+      { model: WRITER_MODEL },
+    ),
+  );
 }
 
 function mockReview(issues: ReviewIssue[] = []) {
-  vi.mocked(checkLessonQuality).mockResolvedValueOnce({
-    data: { issues },
-    provenance: provenance("openai/gpt-6-astra"),
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(checkLessonQuality).mockResolvedValueOnce(taskResult({ issues }));
 }
 
 async function publishLesson() {
@@ -163,13 +142,9 @@ async function publishLesson() {
 
   await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
-  vi.mocked(writeLessonDraft).mockResolvedValueOnce({
-    data: writtenTemperatureLesson(),
-    provenance: provenance(),
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(writeLessonDraft).mockResolvedValueOnce(
+    taskResult(writtenTemperatureLesson(), { model: WRITER_MODEL }),
+  );
 
   mockReview();
   const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
@@ -355,7 +330,7 @@ describe(advanceLessonActivitiesDraft, () => {
 
     expect(vi.mocked(writeLessonActivities).mock.lastCall?.[0]).toMatchObject({
       indexes: [PRACTICE],
-      model: "anthropic/claude-opus-5.5",
+      model: WRITER_MODEL,
       problems: [
         expect.objectContaining({
           problem: expect.stringContaining("expectedOutput"),

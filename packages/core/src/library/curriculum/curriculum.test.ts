@@ -20,7 +20,7 @@ import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateTag } from "next/cache";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from "../../cache/tags";
 import { createGoalPath } from "../../plans/create-goal-plan";
@@ -95,7 +95,6 @@ function mockReuseOf(ids: readonly string[]) {
 
 describe(saveGoalSkills, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
@@ -140,7 +139,6 @@ describe(saveGoalSkills, () => {
 
 describe(findOrCreateGoalCourse, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
@@ -226,7 +224,6 @@ describe(findOrCreateGoalCourse, () => {
 
 describe(saveOutlineChapter, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
@@ -774,15 +771,10 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 
 describe(replanGoalsWaitingOnSkills, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("replaces a skill's stand-in with its outlined lessons, in chapter order, leaving today's session in place", async () => {

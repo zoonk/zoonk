@@ -3,7 +3,7 @@ import { itemFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { examStructureSchema } from "../../library/exams/blueprint-contract";
 import { CGU_WRITTEN_GRADING } from "./_test-utils/cgu-written";
@@ -165,8 +165,6 @@ describe("writing an exam's mock questions ahead", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("asks no paper's questions of the written paper's skills", async () => {
     const { goal, written } = await writtenBankSetup();

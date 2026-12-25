@@ -49,34 +49,30 @@ describe(placeChaptersAfter, () => {
   it("asks Main to read the course again only when its order changed", async () => {
     vi.stubEnv("ZOONK_APP", "api");
 
-    try {
-      const [course, ...chapters] = await Promise.all([
-        courseFixture(),
-        libraryChapterFixture(),
-        libraryChapterFixture(),
-        libraryChapterFixture(),
-      ]);
+    const [course, ...chapters] = await Promise.all([
+      courseFixture(),
+      libraryChapterFixture(),
+      libraryChapterFixture(),
+      libraryChapterFixture(),
+    ]);
 
-      await Promise.all(
-        chapters.map((chapter, position) =>
-          courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position }),
-        ),
+    await Promise.all(
+      chapters.map((chapter, position) =>
+        courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position }),
+      ),
+    );
+
+    const [first, second, third] = chapters;
+
+    const place = (moves: { afterChapterId: string; chapterId: string }[]) =>
+      collectCourseContentTags(() =>
+        placeChaptersAfter({ courseId: course.id, level: "beginner", moves }),
       );
 
-      const [first, second, third] = chapters;
+    const kept = await place([{ afterChapterId: first?.id ?? "", chapterId: second?.id ?? "" }]);
+    const moved = await place([{ afterChapterId: first?.id ?? "", chapterId: third?.id ?? "" }]);
 
-      const place = (moves: { afterChapterId: string; chapterId: string }[]) =>
-        collectCourseContentTags(() =>
-          placeChaptersAfter({ courseId: course.id, level: "beginner", moves }),
-        );
-
-      const kept = await place([{ afterChapterId: first?.id ?? "", chapterId: second?.id ?? "" }]);
-      const moved = await place([{ afterChapterId: first?.id ?? "", chapterId: third?.id ?? "" }]);
-
-      expect(kept.tags).toStrictEqual([]);
-      expect(moved.tags).toStrictEqual([`course-curriculum:${course.id}`]);
-    } finally {
-      vi.unstubAllEnvs();
-    }
+    expect(kept.tags).toStrictEqual([]);
+    expect(moved.tags).toStrictEqual([`course-curriculum:${course.id}`]);
   });
 });

@@ -4,7 +4,7 @@ import { db, eq, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getAllowance } from "../../entitlements/get-allowance";
@@ -42,14 +42,8 @@ async function sketchRun() {
 
 describe(createSourceUploadToken, () => {
   beforeEach(() => {
-    mockSession(null);
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
     vi.mocked(issueSignedToken).mockResolvedValue(SIGNED_TOKEN);
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.useRealTimers();
   });
 
   it("requires a signed-in learner", async () => {

@@ -1,6 +1,6 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import {
   answerRight,
@@ -23,10 +23,6 @@ describe("a mock whose time ran out while the learner was away", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("isn't scored, recorded or counted toward preparation, however it's handed in", async () => {

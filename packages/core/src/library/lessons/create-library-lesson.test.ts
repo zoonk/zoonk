@@ -6,7 +6,7 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import {
@@ -138,10 +138,6 @@ describe(createHomeChapterLessons, () => {
 });
 
 describe("one row per lesson identity", () => {
-  beforeEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("gives two concurrent requests for the same lesson one row", async () => {
     const skill = await skillFixture();
 

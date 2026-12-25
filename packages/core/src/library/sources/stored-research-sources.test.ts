@@ -1,7 +1,7 @@
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { findStoredResearchSources, loadResearchSourceCandidates } from "./stored-research-sources";
 
@@ -58,10 +58,6 @@ function request(word: string, topic: "regulation" | "syllabus" = "regulation") 
 }
 
 describe(findStoredResearchSources, () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
   it("reuses the valid official sources research stored for the same topic", async () => {
     const word = uniqueWord();
 

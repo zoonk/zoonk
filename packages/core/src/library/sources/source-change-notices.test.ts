@@ -9,7 +9,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockSession } from "../../_test-utils/mock-session";
 import {
@@ -20,10 +20,6 @@ import {
 import { getOwedSourceChange } from "./unnoticed-changes";
 
 describe(listGoalChangeNotices, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("lists recent changes to the goal's exam and linked sources made after the goal started", async () => {
     const [user, other] = await Promise.all([userFixture(), userFixture()]);
 

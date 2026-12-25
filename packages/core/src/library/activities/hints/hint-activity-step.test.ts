@@ -3,27 +3,15 @@ import { db, matching, tables } from "@zoonk/db";
 import { programInputFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
-import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../../_test-utils/guest-out-of-help";
 import { signInLearner } from "../../../_test-utils/sign-in-learner";
 import { type ActivityHintInput } from "./activity-hint-contract";
 import { hintActivityStep } from "./hint-activity-step";
 
 function mockHint(text: string, focus: { index: number; kind: "input" | "line" } | null) {
-  vi.mocked(activityHint).mockResolvedValueOnce({
-    data: { focus, text },
-    provenance: {
-      ...generatedProvenance(),
-      latencyMs: 1,
-      provider: "test",
-      requestedModel: "test",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(activityHint).mockResolvedValueOnce(taskResult({ focus, text }));
 }
 
 async function createCodeRunnerStep() {

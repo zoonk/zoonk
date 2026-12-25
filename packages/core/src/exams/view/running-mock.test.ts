@@ -1,6 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { answerRight, scheduledMockSetup, startAnytime } from "../mocks/_test-utils/scheduled-mock";
 import { startMock } from "../mocks/_test-utils/start-mock-block";
@@ -21,10 +21,6 @@ describe("the exam's running mock", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("is the plan's weekly mock once started, with what's answered and its clock, listed once", async () => {

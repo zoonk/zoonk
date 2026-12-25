@@ -12,7 +12,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { fetch } from "undici";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { mockSession } from "../../_test-utils/mock-session";
 import { servePage } from "../../_test-utils/served-pages";
@@ -67,10 +67,6 @@ function shareNotice(sourceId: string) {
 describe(shareSourceUpload, () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", PRIVATE_STORE.storeId);
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("shares a confirmed upload as the publisher's copy, keeping nothing of the learner's file", async () => {

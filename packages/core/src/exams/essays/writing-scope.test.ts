@@ -4,6 +4,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
@@ -62,8 +63,8 @@ function cguStructure(): ExamStructure {
 }
 
 function useWriter() {
-  vi.mocked(writeWritingPrompt, { partial: true }).mockImplementation(async ({ input }) => ({
-    data: {
+  vi.mocked(writeWritingPrompt, { partial: true }).mockImplementation(async ({ input }) =>
+    taskResult({
       aspects: [
         {
           criterionId: "case",
@@ -81,18 +82,8 @@ function useWriter() {
       question: `A question on ${input.subject?.name ?? input.task.description}`,
       sampleOutline: "State the rule, then apply it.",
       title: `Question ${crypto.randomUUID()}`,
-    },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "fixture",
-      promptVersion: "fixture",
-      provider: "fixture",
-      requestedModel: "fixture",
-      runId: "fixture",
-      usage: {},
-    },
-  }));
+    }),
+  );
 }
 
 async function learnerFixture({
@@ -175,33 +166,29 @@ describe("written tasks scoped to the learner's subjects", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(day);
 
-    try {
-      await expect(write(0)).rejects.toThrow("Writing prompt slot has no spend reservation.");
-      expect(writeWritingPrompt).not.toHaveBeenCalled();
+    await expect(write(0)).rejects.toThrow("Writing prompt slot has no spend reservation.");
+    expect(writeWritingPrompt).not.toHaveBeenCalled();
 
-      await expect(admitWritingPromptWork({ input, poolToken, runId })).resolves.toStrictEqual({
-        count: 2,
-        status: "writing",
-      });
+    await expect(admitWritingPromptWork({ input, poolToken, runId })).resolves.toStrictEqual({
+      count: 2,
+      status: "writing",
+    });
 
-      await expect(write(2)).rejects.toThrow("Writing prompt slot has no spend reservation.");
-      expect(writeWritingPrompt).not.toHaveBeenCalled();
+    await expect(write(2)).rejects.toThrow("Writing prompt slot has no spend reservation.");
+    expect(writeWritingPrompt).not.toHaveBeenCalled();
 
-      await write(0);
-      await write(0);
+    await write(0);
+    await write(0);
 
-      expect(writeWritingPrompt).toHaveBeenCalledOnce();
+    expect(writeWritingPrompt).toHaveBeenCalledOnce();
 
-      await expect(
-        db.$count(tables.items, eq(tables.items.id, getWritingPromptId(runId, 0))),
-      ).resolves.toBe(1);
+    await expect(
+      db.$count(tables.items, eq(tables.items.id, getWritingPromptId(runId, 0))),
+    ).resolves.toBe(1);
 
-      await expect(
-        db.query.guestSpendDays.findFirst({ where: { day: { eq: day } } }),
-      ).resolves.toMatchObject({ spentMicros: 20_000 });
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(
+      db.query.guestSpendDays.findFirst({ where: { day: { eq: day } } }),
+    ).resolves.toMatchObject({ spentMicros: 20_000 });
   });
 
   it("gives a learner who changes specialty the new specialty's prompts and keeps the issued ones", async () => {

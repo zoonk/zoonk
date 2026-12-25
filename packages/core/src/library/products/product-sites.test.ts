@@ -1,6 +1,6 @@
 import { type BrandPageKind } from "@zoonk/ai/tasks/research/brand-page-kind";
 import { Response as PageResponse, fetch } from "undici";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { requestedUrl } from "../../_test-utils/served-pages";
 import { readJudgedPage } from "./inspected-page";
 import { type ProductSites, chooseProductSites, toPageKindKey } from "./product-proofs";
@@ -90,10 +90,6 @@ function judgeAs(kinds: Record<string, BrandPageKind>): Judge {
 }
 
 describe(inspectProductSites, () => {
-  beforeEach(() => {
-    vi.mocked(fetch).mockReset();
-  });
-
   it("ties a single-product maker whose homepage is the product", async () => {
     serve({ "https://orbit.example/": [] });
 
