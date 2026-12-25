@@ -163,10 +163,13 @@ struct StatRow<Mark: View, Drawing: View>: View {
   @ScaledMetric(relativeTo: .body) private var markWidth = 24.0
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.stacksContent) private var isStacked
+  @Environment(\.statsSectionOpen) private var sectionOpen
 
   @ViewBuilder var body: some View {
     if let section {
-      StatsSectionLink(section: section) {
+      Button {
+        sectionOpen?.open(section)
+      } label: {
         row.disclosureChevron()
           .modifier(
             StatsSelection(

@@ -47,18 +47,3 @@ struct StatsSectionOpen: Equatable {
 
   static func == (lhs: Self, rhs: Self) -> Bool { lhs.shown == rhs.shown }
 }
-
-struct StatsSectionLink<Label: View>: View {
-  @Environment(\.statsSectionOpen) private var sectionOpen
-
-  let section: StatsSection
-  @ViewBuilder let label: Label
-
-  var body: some View {
-    Button {
-      sectionOpen?.open(section)
-    } label: {
-      label
-    }
-  }
-}
