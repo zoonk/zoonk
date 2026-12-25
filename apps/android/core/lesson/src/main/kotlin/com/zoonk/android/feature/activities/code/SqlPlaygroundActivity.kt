@@ -169,7 +169,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
             return
         }
         if (!editorRun.start()) return
-        currentHints?.change(null, edited = false)
+        currentHints?.change(edited = false)
         val text = query.text.toString()
         scope.launch {
             val next = sandbox.runQuery(text, fields.tables)
@@ -192,7 +192,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
 
     fun reset() {
         if (isLocked || editorRun.isRunning) return
-        currentHints?.change(null, reset = true)
+        currentHints?.change()
         query.clearText()
         run = null
         editorRun.clearResult()
@@ -222,7 +222,7 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
     LaunchedEffect(query) {
         snapshotFlow { query.text.toString() }.drop(1).collect { text ->
             if (!isLocked) {
-                currentHints?.change(null)
+                currentHints?.change()
                 settle(editorRun.edit(text))
             }
         }
@@ -589,6 +589,14 @@ private fun SqlRows.columnDigits(column: Int): Int? {
     }
 }
 
+/** Which rows each side has, wherever they sit: the label says when order counts. Null when their columns differ. */
+private fun QueryResult.matching(expected: ActivityExpectedRows): RowMatch? =
+    if (sameColumns(columns, expected.columns)) {
+        compareRows(rows, expected.rows.map { row -> row.map { it.primitive() } }, orderMatters = false)
+    } else {
+        null
+    }
+
 /**
  * Main's `SqlResult`: the learner's rows, once checked with each row the expected result lacks marked, wherever it sits; rows
  * with other columns than the expected ones can't be told apart row by row, so they go unmarked, and Explain shows the
@@ -601,12 +609,7 @@ private fun SqlResult(
     isStale: Boolean,
     status: String?,
 ) {
-    val states =
-        expected?.takeIf { sameColumns(result.columns, it.columns) }?.let {
-            compareRows(result.rows, it.rows.map { row -> row.map { cell -> cell.primitive() } }, orderMatters = false)
-                .actualMatched
-                .map { matched -> if (matched) RowState.Plain else RowState.Extra }
-        }
+    val states = expected?.let { result.matching(it) }?.actualMatched?.map { matched -> if (matched) RowState.Plain else RowState.Extra }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.alpha(if (isStale) STALE_ALPHA else 1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ActivityCanvasLabel(
@@ -662,7 +665,7 @@ private fun SqlReview(
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (!isCorrect) {
-            ExpectedSqlResult(expected, compareRows(result?.rows.orEmpty(), expectedRows, expected.orderMatters).expectedFound)
+            ExpectedSqlResult(expected, result?.matching(expected)?.expectedFound)
             if (fields.mistakes.isNotEmpty()) {
                 ExplainLines {
                     fields.mistakes.forEach { item ->

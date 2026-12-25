@@ -52,6 +52,7 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DropdownMenu
@@ -306,8 +307,8 @@ fun DailyMissionsTomorrow(modifier: Modifier = Modifier) {
 
 /**
  * Main's missions sheet: open on the current mission, its steps under its count and dashes, the next one tinted; the
- * other missions one row each with a count. "Skip this mission" at the open mission's foot; "Skip a step" and "Skip all"
- * in the ⋯ menu.
+ * other missions one row each with a count. "Skip this mission" at the open mission's foot; "Skip a step" of the open
+ * mission, while it has steps to do, and "Skip all" in the ⋯ menu.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -319,6 +320,8 @@ fun OnboardingMissionsSheet(
 ) {
     var expanded by rememberSaveable { mutableStateOf(missions.current?.key?.value) }
     var pickingStep by rememberSaveable { mutableStateOf(false) }
+    var askingSkipAll by rememberSaveable { mutableStateOf(false) }
+    val shownMission = missions.missions.firstOrNull { it.key.value == expanded }
     val open = { target: MissionTarget ->
         onDismiss()
         actions.open(target)
@@ -330,8 +333,8 @@ fun OnboardingMissionsSheet(
                 WholeWordsText(title(), MaterialTheme.zoonkType.sheetTitle, Modifier.weight(1f).semantics { heading() })
                 MissionsMenu(
                     enabled = !actions.busy,
-                    onSkipStep = { pickingStep = true },
-                    onSkipAll = { actions.skip(missions.missions.map { it.key.value }) },
+                    onSkipStep = { pickingStep = true }.takeIf { shownMission?.state == OnboardingMission.State.OPEN },
+                    onSkipAll = { askingSkipAll = true },
                 )
                 CloseButton(onClick = onDismiss, label = stringResource(R.string.close_sheet))
             }
@@ -346,7 +349,10 @@ fun OnboardingMissionsSheet(
                 missions.missions.forEachIndexed { index, mission ->
                     if (index > 0) HorizontalDivider()
                     val shown = mission.key.value == expanded
-                    MissionHeader(mission, shown, actions.busy) { expanded = if (shown) null else mission.key.value }
+                    MissionHeader(mission, shown, actions.busy) {
+                        pickingStep = false
+                        expanded = if (shown) null else mission.key.value
+                    }
                     if (shown) {
                         MissionSteps(mission, missions, buddyName, actions, open, pickingStep) { pickingStep = false }
                     }
@@ -354,6 +360,29 @@ fun OnboardingMissionsSheet(
             }
         }
     }
+    if (askingSkipAll) {
+        SkipAllDialog(
+            onSkip = {
+                askingSkipAll = false
+                actions.skip(missions.missions.map { it.key.value })
+            },
+            onDismiss = { askingSkipAll = false },
+        )
+    }
+}
+
+@Composable
+private fun SkipAllDialog(
+    onSkip: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.missions_skip_all_title)) },
+        text = { Text(stringResource(R.string.missions_skip_all_description)) },
+        confirmButton = { TextButton(onClick = onSkip) { Text(stringResource(R.string.missions_skip_all)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.missions_skip_all_cancel)) } },
+    )
 }
 
 @Composable
@@ -362,21 +391,23 @@ private fun title() = stringResource(R.string.today_missions_row)
 @Composable
 private fun MissionsMenu(
     enabled: Boolean,
-    onSkipStep: () -> Unit,
+    onSkipStep: (() -> Unit)?,
     onSkipAll: () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     Box {
         MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.missions_more), enabled = enabled)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.missions_skip_step)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_skip_next), contentDescription = null) },
-                onClick = {
-                    open = false
-                    onSkipStep()
-                },
-            )
+            if (onSkipStep != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.missions_skip_step)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_skip_next), contentDescription = null) },
+                    onClick = {
+                        open = false
+                        onSkipStep()
+                    },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.missions_skip_all)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_do_not_disturb_on), contentDescription = null) },

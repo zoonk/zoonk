@@ -12,13 +12,15 @@ data class AnswerDiffPart(
     val text: String,
 )
 
+/** A word apart from the punctuation at its ends. A mark that stands alone, as French writes " !", is its own word. */
 private class Token(
     val text: String,
 ) {
-    val lead = LEAD.find(text)?.value.orEmpty()
-    val trail = if (lead.length == text.length) "" else TRAIL.find(text)?.value.orEmpty()
+    private val isMark = LEAD.matches(text)
+    val lead = if (isMark) "" else LEAD.find(text)?.value.orEmpty()
+    val trail = if (isMark) "" else TRAIL.find(text)?.value.orEmpty()
     val core = text.substring(lead.length, text.length - trail.length)
-    val key = Normalizer.normalize(core, Normalizer.Form.NFC).lowercase()
+    val key = if (isMark) "" else Normalizer.normalize(core, Normalizer.Form.NFC).lowercase()
 }
 
 private val LEAD = Regex("^[\\p{P}\\p{S}]+")

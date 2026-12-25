@@ -662,7 +662,6 @@ private fun AppNavigationSuite(
 
         NavigationSuiteType.NavigationDrawer -> {
             val shownPlace = StudyPlace.entries.firstOrNull { it.isShowing(route) }
-            val isShowingOwnPage = shownPlace != null || route.isOutsideTabs
 
             PermanentDrawerSheet {
                 DrawerSearchBar(Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).padding(top = 12.dp))
@@ -679,7 +678,7 @@ private fun AppNavigationSuite(
                         DrawerVisitorLinks(navigator)
                     } else {
                         AppTab.entries.forEach { tab ->
-                            val isSelected = tab == navigator.selectedTab && !isShowingOwnPage
+                            val isSelected = tab == markedTab && shownPlace == null
                             DrawerItem(
                                 label = tab.title(buddy),
                                 pending = tab == AppTab.Buddy && pendingBuddy,

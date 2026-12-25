@@ -90,7 +90,7 @@ class MistakesNotebookFoldsTest {
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))
         val unlinked = page.`data`.first()
         val direct = requireNotNull(page.`data`[1].lesson)
-        val store = MistakesNotebookStore(api, AppCache(session, scope), session) { "UTC" }
+        val store = MistakesNotebookStore(api, AppCache(session, scope)) { "UTC" }
         lateinit var navigator: AppNavigator
         compose.setContent {
             ZoonkTheme {

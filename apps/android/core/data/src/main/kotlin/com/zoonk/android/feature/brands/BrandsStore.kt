@@ -235,7 +235,7 @@ class BrandsStore(
     suspend fun more(list: BrandList): Boolean =
         this.list[list].appendNext(
             cursor = { it.nextCursor },
-            read = { api.brands(list, it) },
+            read = { _, cursor -> api.brands(list, cursor) },
             append = { shown, next -> BrandPage((shown.brands + next.brands).distinctBy { it.id }, next.nextCursor) },
         )
 

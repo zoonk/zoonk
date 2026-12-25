@@ -7,7 +7,6 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.Resource
-import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.catalog.CatalogStore.Companion.CATALOG_MAX_AGE
@@ -54,7 +53,6 @@ class LiveReadyLessonApi(
 class ReadyLessonStore(
     private val api: ReadyLessonApi,
     cache: AppCache,
-    private val sessions: SessionSource,
 ) {
     private val everyone: KeyedResources<ReadyLessonsKey, ReadyLessons> =
         cache.keyed(Audience.Everyone, maxAge = CATALOG_MAX_AGE) { _, key -> api.page(null, key, cursor = null) }
@@ -70,9 +68,7 @@ class ReadyLessonStore(
     suspend fun more(key: ReadyLessonsKey): Boolean =
         get(key).appendNext(
             cursor = { it.nextCursor },
-            read = { cursor ->
-                if (key.goalId == null) api.page(null, key, cursor) else sessions.current?.let { api.page(it, key, cursor) }
-            },
+            read = { session, cursor -> if (key.goalId != null && session == null) null else api.page(session, key, cursor) },
             append = { shown, next ->
                 ReadyLessons(lessons = (shown.lessons + next.lessons).distinctBy { it.lesson.id }, nextCursor = next.nextCursor)
             },

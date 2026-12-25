@@ -28,6 +28,16 @@ class ListeningPlays(
     private val drafts: DraftStore,
     private val scope: CoroutineScope,
 ) {
+    /** The recording sounding now: when it started and whether it reached its end, kept while a rotation replaces its screen. */
+    class Sounding(
+        val key: String,
+        val startedAt: Long,
+    ) {
+        var reachedEnd = false
+    }
+
+    var sounding: Sounding? = null
+
     fun state(
         session: AuthenticatedSession,
         key: String,
