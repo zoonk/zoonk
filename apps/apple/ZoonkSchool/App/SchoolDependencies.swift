@@ -112,8 +112,15 @@ final class SchoolDependencies {
   func finishSending() async {
     guard waiting.hasSomethingToSend else { return }
     let time = UIApplication.shared.beginBackgroundTask()
-    await waiting.sendAll()
+    await sendBeforeStopping()
     UIApplication.shared.endBackgroundTask(time)
+  }
+
+  /// The device forgets what was sent before the system stops the app, or the next opening sends it
+  /// again.
+  func sendBeforeStopping() async {
+    await waiting.sendAll()
+    await kept.settle()
   }
 
   private static var apiBaseURL: URL {

@@ -23,7 +23,7 @@ struct ZoonkSchoolApp: App {
         .zoonkStyles()
     }
     .backgroundTask(.urlSession(SignalWake.identifier)) {
-      await dependencies.waiting.sendAll()
+      await dependencies.sendBeforeStopping()
     }
   }
 }
