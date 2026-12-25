@@ -70,6 +70,17 @@ describe(toMaterialPages, () => {
   });
 });
 
+describe("a text of tens of thousands of short paragraphs", () => {
+  it("is split at the same places without holding the server", () => {
+    const paragraphs = Array.from({ length: 30_000 }, (_, index) => `note${1000 + (index % 9000)}`);
+    const text = paragraphs.join("\n\n");
+    const pages = toMaterialPages([{ ...notes, text }]);
+
+    expect(pages[0]?.text).toBe(paragraphs.slice(0, 201).join("\n\n"));
+    expect(pages.map((page) => page.text).join("\n\n")).toBe(text);
+  });
+});
+
 describe(selectMaterialPages, () => {
   const pages = toMaterialPages([slides, notes]);
 

@@ -74,9 +74,19 @@ export function getMaxTextLength(topic?: SourceTopic | null): number {
   return topic === "regulation" ? MAX_LAW_TEXT_LENGTH : MAX_EXTRACTED_TEXT_LENGTH;
 }
 
-/** PostgreSQL text cannot store NUL; preserve page breaks so citations retain their page numbers. */
+/** Page breaks at either end stay, so citations keep their page numbers. */
+function trimAroundPageBreaks(text: string): string {
+  const wordsStart = text.length - text.trimStart().length;
+  const wordsEnd = text.trimEnd().length;
+  const firstBreak = text.slice(0, wordsStart).indexOf(PAGE_BREAK);
+  const lastBreak = text.slice(wordsEnd).lastIndexOf(PAGE_BREAK);
+
+  return text.slice(firstBreak === -1 ? wordsStart : firstBreak, wordsEnd + lastBreak + 1);
+}
+
+/** PostgreSQL text cannot store NUL. */
 function cleanText(text: string): string {
-  return text.replaceAll("\u0000", "").replaceAll(/^[^\S\f]+|[^\S\f]+$/gu, "");
+  return trimAroundPageBreaks(text.replaceAll("\u0000", ""));
 }
 
 function limitText({ maxLength, text }: { maxLength: number; text: string }): string {

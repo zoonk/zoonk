@@ -22,6 +22,7 @@ export type MaterialPage = {
 };
 
 const SECTION_CHARACTERS = 2000;
+const PARAGRAPH_BREAK = "\n\n";
 export const LESSON_MATERIAL_CHARACTERS = 12_000;
 const MIN_TERM_LENGTH = 4;
 const INDEX_LINE_CHARACTERS = 160;
@@ -48,19 +49,29 @@ function splitLongSection(text: string): string[] {
   return [text.slice(0, end), ...splitLongSection(text.slice(end).trimStart())];
 }
 
+/** Which section each paragraph is in, by how much text comes before it. */
+function toSectionNumbers(paragraphs: readonly string[]): number[] {
+  const numbers: number[] = [];
+
+  paragraphs.reduce((total, paragraph) => {
+    const before = Math.max(0, total - PARAGRAPH_BREAK.length);
+    numbers.push(Math.floor(before / SECTION_CHARACTERS));
+    return total + paragraph.length + PARAGRAPH_BREAK.length;
+  }, 0);
+
+  return numbers;
+}
+
 function toSections(text: string): string[] {
   const paragraphs = text
     .split(/\n\s*\n/u)
     .map((paragraph) => paragraph.trim())
     .filter((paragraph) => hasWords(paragraph));
 
-  const starts = paragraphs.map((_, index) => {
-    const before = paragraphs.slice(0, index).join("\n\n");
-    return Math.floor(before.length / SECTION_CHARACTERS);
-  });
+  const numbers = toSectionNumbers(paragraphs);
 
-  return Object.values(Object.groupBy(paragraphs, (_, index) => String(starts[index] ?? 0)))
-    .map((group) => (group ?? []).join("\n\n"))
+  return Object.values(Object.groupBy(paragraphs, (_, index) => String(numbers[index] ?? 0)))
+    .map((group) => (group ?? []).join(PARAGRAPH_BREAK))
     .flatMap((section) =>
       section.length > LESSON_MATERIAL_CHARACTERS
         ? splitLongSection(section).filter((part) => hasWords(part))
