@@ -3,6 +3,7 @@ import { type AttendanceRoll, type Filter, foundRow, sql, tables } from "@zoonk/
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
+import { openReceipt } from "../access/receipts";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { type ClassDays } from "../day/read-class";
@@ -177,7 +178,7 @@ export async function readSeen({
   });
 
   const own = receipts
-    .map(({ output }) => savedSchema.parse(output))
+    .map((receipt) => savedSchema.parse(openReceipt(receipt)))
     .toSorted((a, b) => a.revision - b.revision)
     .at(-1);
 

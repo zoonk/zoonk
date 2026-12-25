@@ -152,7 +152,12 @@ describe("a file a student hands in", () => {
   it("stays with an earlier try that shows it, when it's taken out of the next one", async () => {
     const assignmentId = await give(["photo"]);
     const { files, workId } = ready<Stored>(await add(assignmentId, photo));
-    ready(await world.as("student", () => changeSchool(handIn, { assignmentId, text: null })));
+
+    ready(
+      await world.as("student", () =>
+        changeSchool(handIn, { assignmentId, over: [""], text: null }),
+      ),
+    );
 
     ready(
       await world.as("mathTeacher", () =>

@@ -1858,6 +1858,7 @@ export const schoolReceipts = pgTable.withRLS(
     capability: text().notNull(),
     digest: text().notNull(),
     outcome: receiptOutcome().notNull(),
+    /** Sealed: what it answered. */
     output: jsonb(),
     /** Sealed: what was sent, while the office has it. */
     asked: text(),

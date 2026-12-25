@@ -75,7 +75,10 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   goToStudent: { can: ANSWERS, canElsewhere: ANSWERS, input: ({ personId }) => ({ personId }) },
-  handIn: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId, text: "Done" }) },
+  handIn: {
+    ...OWN,
+    input: ({ given: { assignmentId } }) => ({ assignmentId, over: [""], text: "Done" }),
+  },
   handInFor: {
     can: GIVES,
     canElsewhere: LEADS,
@@ -85,7 +88,10 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
       enrollmentId,
     }),
   },
-  keepDraft: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId, text: "So far" }) },
+  keepDraft: {
+    ...OWN,
+    input: ({ given: { assignmentId } }) => ({ assignmentId, over: [""], text: "So far" }),
+  },
   letGoAhead: {
     can: [...GIVES, "substitute"],
     canElsewhere: LEADS,

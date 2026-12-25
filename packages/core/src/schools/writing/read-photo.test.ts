@@ -89,7 +89,7 @@ describe("a photo of a student's page", () => {
 
     // What's written meanwhile doesn't make it new.
     await world.as("student", () =>
-      changeSchool(keepDraft, { assignmentId, pasted: true, text: "They grew." }),
+      changeSchool(keepDraft, { assignmentId, over: [""], pasted: true, text: "They grew." }),
     );
 
     await expect(read(page)).resolves.toStrictEqual({ status: "none" });

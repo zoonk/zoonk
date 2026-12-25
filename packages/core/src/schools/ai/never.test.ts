@@ -228,9 +228,9 @@ describe("with everything a school can turn on, AI", () => {
         await changeSchool(addWorkFile, { assignmentId, ending });
       }
 
-      await expect(changeSchool(handIn, { assignmentId, text: null })).resolves.toMatchObject({
-        status: "ready",
-      });
+      await expect(
+        changeSchool(handIn, { assignmentId, over: [""], text: null }),
+      ).resolves.toMatchObject({ status: "ready" });
     });
 
     expect(exits).toStrictEqual([]);
