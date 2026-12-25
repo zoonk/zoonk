@@ -89,6 +89,13 @@ describe(placeCorrections, () => {
 
     expect(
       placeCorrections({
+        answer: "Say you’re late, so you job waits.",
+        corrections: [{ right: "your", wrong: "you" }],
+      }),
+    ).toContainEqual({ kind: "same", text: "Say you’re late, so " });
+
+    expect(
+      placeCorrections({
         answer: "私は犬が好きです。",
         corrections: [{ right: "猫", wrong: "犬" }],
       }),

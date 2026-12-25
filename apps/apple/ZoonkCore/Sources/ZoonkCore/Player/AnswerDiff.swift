@@ -102,14 +102,16 @@ public enum AnswerDiff {
     return joined(placed)
   }
 
-  /// The first place `wrong` stands on its own, or the first at all when it's only ever part of a
-  /// word.
+  /// The first place `wrong` stands on its own, not as the start of a contraction ("you" in
+  /// "you're"), or the first at all when it's only ever part of a word.
   private static func place(of wrong: String, in rest: Substring) -> Range<String.Index>? {
     let first = rest.range(of: wrong)
     var found = first
 
     while let range = found {
-      if !isInsideWord(rest, range.lowerBound), !isInsideWord(rest, range.upperBound) {
+      if !isInsideWord(rest, range.lowerBound), !isInsideWord(rest, range.upperBound),
+        rest[range.upperBound...].prefixMatch(of: /['’]\p{L}/) == nil
+      {
         return range
       }
 

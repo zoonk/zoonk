@@ -203,14 +203,22 @@ private fun isKept(
     right: String,
 ): Boolean = right == wrong || right.isEmpty()
 
-/** The first place [wrong] stands on its own, or the first at all when it's only ever part of a word. */
+/**
+ * The first place [wrong] stands on its own, not as the start of a contraction ("you" in "you're"), or the first at all when
+ * it's only ever part of a word.
+ */
 private fun String.placeOf(
     wrong: String,
     from: Int,
 ): Int {
     val places = generateSequence(indexOf(wrong, from)) { indexOf(wrong, it + 1) }.takeWhile { it != -1 }
-    return places.firstOrNull { !isInsideWord(it) && !isInsideWord(it + wrong.length) } ?: places.firstOrNull() ?: -1
+    return places.firstOrNull { !isInsideWord(it) && !isInsideWord(it + wrong.length) && !startsContraction(it + wrong.length) }
+        ?: places.firstOrNull()
+        ?: -1
 }
+
+private fun String.startsContraction(end: Int): Boolean =
+    getOrNull(end) in listOf('\'', '’') && getOrNull(end + 1)?.isLetter() == true
 
 private val WORD_CHARACTER = Regex("[\\p{L}\\p{M}\\p{N}]")
 

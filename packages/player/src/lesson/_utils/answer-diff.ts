@@ -151,7 +151,12 @@ function isInsideWord(text: string, index: number): boolean {
   return [before, after].every((char) => WORD_CHARACTER.test(char) && !isUnspaced(char));
 }
 
-/** The first place `wrong` stands on its own, or the first at all when it's only ever part of a word. */
+const CONTRACTION = /^['’]\p{L}/u;
+
+/**
+ * The first place `wrong` stands on its own, not as the start of a contraction ("you" in "you're"),
+ * or the first at all when it's only ever part of a word.
+ */
 function findWrong({
   answer,
   from,
@@ -165,7 +170,13 @@ function findWrong({
   let start = first;
 
   while (start !== -1) {
-    if (!isInsideWord(answer, start) && !isInsideWord(answer, start + wrong.length)) {
+    const end = start + wrong.length;
+
+    if (
+      !isInsideWord(answer, start) &&
+      !isInsideWord(answer, end) &&
+      !CONTRACTION.test(answer.slice(end))
+    ) {
       return start;
     }
 
