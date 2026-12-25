@@ -9,10 +9,15 @@ import { type EntitlementTier } from "../contract";
 export type EntitlementViewer = {
   organizationId?: string;
   isGuest: boolean;
-  /** The company paying for what this learner starts on its site, in display reads only. */
-  sponsorId?: string;
   tier: EntitlementTier;
   userId: string;
+};
+
+export type ShownViewer = EntitlementViewer & {
+  /** What they have without a company, which never pays for a mock exam or a call. */
+  ownTier: EntitlementTier;
+  /** The company paying for what they start on its site. */
+  sponsorId?: string;
 };
 
 /** Uses a fresh subscription check; callers cannot select the viewer. */
@@ -70,7 +75,7 @@ export async function getEntitlementViewerFor(
 }
 
 /** Display reads only; writes and workflow starts must use the fresh getEntitlementViewer check. */
-export async function readEntitlementViewer(): Promise<EntitlementViewer | null> {
+export async function readEntitlementViewer(): Promise<ShownViewer | null> {
   const session = await getLearnerSession();
 
   if (!session) {
@@ -83,6 +88,7 @@ export async function readEntitlementViewer(): Promise<EntitlementViewer | null>
     return {
       ...(session.site && { organizationId: session.site.organizationId }),
       isGuest: true,
+      ownTier: "guest",
       tier: "guest",
       userId,
     };
@@ -99,6 +105,7 @@ export async function readEntitlementViewer(): Promise<EntitlementViewer | null>
     ...(organizationId && { organizationId }),
     ...(sponsor && { sponsorId: sponsor.organizationId }),
     isGuest: false,
+    ownTier: subscription ? "plus" : "free",
     tier: subscription || sponsor ? "plus" : "free",
     userId,
   };

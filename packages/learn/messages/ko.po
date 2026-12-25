@@ -2636,6 +2636,7 @@ msgstr "{time} · 레벨 {level}"
 #: src/challenge/challenge-footer.tsx
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
+#: src/onboarding/setup-intro.tsx
 #: src/onboarding/steps/placement-screens.tsx
 #: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"

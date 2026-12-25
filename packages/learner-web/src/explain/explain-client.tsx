@@ -54,13 +54,6 @@ function getHomeHref(explanation: ExplanationView) {
   return explanation.hasStudyGoal ? "/today" : "/start";
 }
 
-function toTopic(title: string): string {
-  const topic = title.trim().replace(/[?!.]+$/u, "");
-  const isAcronym = /^\p{Lu}{2}/u.test(topic);
-
-  return isAcronym ? topic : topic.charAt(0).toLocaleLowerCase() + topic.slice(1);
-}
-
 function DeeperStart({ explanation }: { explanation: ExplanationView }) {
   const t = useExtracted();
   const { course } = explanation.goFurther;
@@ -78,7 +71,12 @@ function DeeperStart({ explanation }: { explanation: ExplanationView }) {
     <ExplainDeeperLink
       description={t("Build a plan for the whole subject")}
       href={getGoalStartHref(
-        t("I want to understand {topic} in depth", { topic: toTopic(explanation.title) }),
+        t({
+          description:
+            "A goal written for the learner from a quick explanation. {title} is the explanation's title, quoted whole: “I want to understand “How volcanoes form” in depth”.",
+          message: "I want to understand “{title}” in depth",
+          values: { title: explanation.title },
+        }),
       )}
     />
   );

@@ -4,6 +4,7 @@ import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { findCountedGoals } from "../../lesson-player/_utils/lesson-runs";
+import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 
 type FinishedBy = { organizationId?: string | null; userId: string };
 
@@ -31,6 +32,7 @@ export async function listFinishedLessonIds({
     FROM learning_events
     WHERE user_id = ${userId}::uuid
       AND kind IN ('lesson', 'review')
+      AND lesson_kind IS DISTINCT FROM ${CAPSULE_LEDGER_KIND}
       AND ended_at IS NOT NULL
       AND content_ids->>'lessonId' IS NOT NULL
       ${counted}

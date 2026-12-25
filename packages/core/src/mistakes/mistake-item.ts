@@ -11,6 +11,7 @@ import {
 } from "../sessions/_utils/session-items";
 import { type QuestionAnswer } from "../sessions/contract";
 import { type MistakeReplay } from "./mistake-replay";
+import { type PracticeAnswerKey } from "./practice-answer-keys";
 
 type ItemReplay = Extract<MistakeReplay, { kind: "item" }>;
 const NO_EXTRAS = { key: null, left: null, right: null, select: null };
@@ -69,7 +70,7 @@ export function getPracticeAnswerKeys<Feedback>({
     practiceMistakeId: mistake.id,
     ...(mistake.ruleId && { practiceRuleId: mistake.ruleId }),
     practiceShowing: showing,
-  };
+  } satisfies Partial<Record<PracticeAnswerKey, unknown>>;
 }
 
 function mistakeOrder(showing: string) {

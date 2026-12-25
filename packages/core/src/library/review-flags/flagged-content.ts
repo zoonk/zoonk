@@ -5,7 +5,6 @@ import {
   type ItemFormat,
   type TransactionClient,
   db,
-  eq,
   matching,
   min,
   sameAs,
@@ -20,6 +19,7 @@ import {
 } from "../../exams/statutes/statute-articles";
 import { WRITTEN_BY_COMPANY } from "../lessons/company-written";
 import { type FlaggedItemRewrite, listFlaggedItemRewrites } from "./flagged-items";
+import { OPEN_REVIEW_FLAG } from "./open-review-flag";
 
 const MAX_FLAGGED_LESSONS = 10;
 const MAX_DRILL_GROUPS = 10;
@@ -198,6 +198,7 @@ export async function prepareFlaggedContent({
 
   const drillWhere = {
     format: { in: ["multipleChoice", "trueFalse", "typed"] },
+    retiredAt: { isNull: true },
     reviewFlags: drillFlags,
     sourceCitation: { isNotNull: true },
   } satisfies Filter<"items">;
@@ -259,7 +260,7 @@ export async function prepareFlaggedContent({
 }
 
 export function countOpenReviewFlags(): Promise<number> {
-  return db.$count(tables.contentReviewFlags, eq(tables.contentReviewFlags.status, "open"));
+  return db.$count(tables.contentReviewFlags, matching.contentReviewFlags(OPEN_REVIEW_FLAG));
 }
 
 export function recordFailedDrillRewrites({

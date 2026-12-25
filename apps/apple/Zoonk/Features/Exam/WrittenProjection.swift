@@ -168,13 +168,11 @@ struct WrittenProjectionSections: View {
 enum PlanScore {
   static func range(low: Double, high: Double, scale: String?) -> String {
     if scale == "percent" {
-      let start = (low / 100).formatted(.share())
-      let end = (high / 100).formatted(.share())
-      return start == end ? start : String(localized: "\(start)–\(end)", table: "Plan")
+      return rangeText((low / 100).formatted(.share()), (high / 100).formatted(.share()))
     }
     let start = ActivityNumberFormat.format(low, digits: 2, grouping: false)
     let end = ActivityNumberFormat.format(high, digits: 2, grouping: false)
-    let range = start == end ? start : String(localized: "\(start)–\(end)", table: "Plan")
+    let range = rangeText(start, end)
     return scale == "toefl" ? String(localized: "Band \(range)", table: "Plan") : range
   }
 }

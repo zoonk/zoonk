@@ -165,21 +165,14 @@ private struct OwnMindMapPage: View {
     }
   }
 
-  /// A finished map's goal box says "understand" its title, or "learn about" it quoted whole when
-  /// it's a question, which can't follow a verb.
+  /// A finished map's goal box says "learn about" its title, quoted as it's written.
   private func fill(for map: OwnMindMap) {
     switch map.status {
-    case .ready where isQuestion(map.shownTitle):
+    case .ready:
       goal.words = String(
         localized: "learn about “\(map.shownTitle)”", table: "MindMaps",
         comment:
-          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””."
-      )
-    case .ready:
-      goal.words = String(
-        localized: "understand \(inSentence(map.shownTitle))", table: "MindMaps",
-        comment:
-          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title."
+          "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””."
       )
     case .reading, .drawing, .failed, .refused, .notDrawn:
       break
@@ -436,25 +429,6 @@ private struct OwnMindMapPage: View {
       }
     }
   }
-}
-
-/// Main's `isQuestion`: a title asked as a question, in any script's question mark.
-func isQuestion(_ title: String) -> Bool {
-  title.contains { $0 == "?" || $0 == "？" || $0 == "¿" }
-}
-
-/// A title read mid-sentence: no closing mark, and its first capital lowered unless it starts a
-/// name like "DNA", or German, which capitalizes every noun. Main's `inSentence`.
-func inSentence(_ title: String) -> String {
-  let words = title.replacing(/[.?!]+$/, with: "")
-  let language = Locale.appLanguage.language.languageCode?.identifier
-  guard language != "de", let first = words.first, first.isUppercase,
-    words.dropFirst().first?.isLowercase == true
-  else {
-    return words
-  }
-
-  return first.lowercased() + words.dropFirst()
 }
 
 extension OwnMindMap {

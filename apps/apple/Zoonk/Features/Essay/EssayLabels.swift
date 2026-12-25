@@ -56,10 +56,7 @@ enum WritingLabels {
     let low = points(shown.low, decimals: decimals)
     let high = points(shown.high, decimals: decimals)
 
-    return low == high
-      ? low
-      : String(
-        localized: "\(low)–\(high)", table: "Essay")
+    return rangeText(low, high)
   }
 
   /// What language errors take away, to one decimal: "−0.3 to −0.6", "0.0 to −0.4" from none,

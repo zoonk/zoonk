@@ -9,6 +9,7 @@ import {
   lstatSync,
   mkdirSync,
   realpathSync,
+  renameSync,
   rmSync,
   statfsSync,
 } from "node:fs";
@@ -33,6 +34,7 @@ import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { tryExclusiveLock } from "../dev/exclusive-lock.mts";
 import { isInside, listProcessDirectories, listRegisteredWorktrees } from "./cleanup.mts";
 import { removeOrphanedProveBases } from "./prove-bases.mts";
+import { findOldEvidence } from "./review-evidence.mts";
 import {
   IDLE_MS,
   changedSince,
@@ -101,6 +103,34 @@ function moveToTrash(target: string): void {
   }
 }
 
+/** One log line per folder, since a folder can hold thousands of screenshots. */
+function removeOldEvidence({
+  dryRun,
+  folder,
+  now,
+}: {
+  dryRun: boolean;
+  folder: string;
+  now: number;
+}): void {
+  try {
+    const evidence = findOldEvidence({ folder, now });
+
+    if (!dryRun) {
+      for (const target of evidence) {
+        renameSync(target, path.join(trashDirectory, randomUUID()));
+      }
+    }
+
+    if (evidence.length > 0) {
+      const verb = dryRun ? "Would remove" : "Removed";
+      report(`${verb} ${evidence.length} old screenshots, recordings and results from ${folder}`);
+    }
+  } catch (error) {
+    report(`Kept what's left in ${folder}: ${String(error)}`);
+  }
+}
+
 function removeUnusedCacheEntries({
   baseDirectory,
   now,
@@ -142,8 +172,8 @@ function removeUnusedCacheEntries({
 /**
  * Deletes build output that tasks left behind and every build remakes: in worktrees, scratch and review
  * folders once nothing touched it for `IDLE_MS`, Swift packages no build used for a week, and
- * simulators' wallpaper snapshots. Never where a process is running. Also shuts down emulators
- * nobody has used for hours.
+ * simulators' wallpaper snapshots. Also deletes the week-old screenshots and recordings of review
+ * folders. Never where a process is running. Also shuts down emulators nobody has used for hours.
  */
 export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Promise<void> {
   const remove = dryRun ? (target: string) => report(`Would remove ${target}`) : moveToTrash;
@@ -184,6 +214,14 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     if (!isBusy(owner) && isIdle(output)) {
       remove(output);
     }
+  }
+
+  const reviewFolders = readEntries(reviewDirectory)
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => path.join(reviewDirectory, name));
+
+  for (const folder of reviewFolders.filter((directory) => !isBusy(directory))) {
+    removeOldEvidence({ dryRun, folder, now });
   }
 
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });

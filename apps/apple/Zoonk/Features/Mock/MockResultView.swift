@@ -1202,13 +1202,7 @@ private struct MockSpeakingSection: View {
   private var estimateRange: String? {
     guard let points = paper.estimate.points else { return nil }
 
-    if points.low == points.high {
-      return number(points.low)
-    }
-
-    return String(
-      localized: "\(number(points.low))–\(number(points.high))", table: "Mock",
-      comment: "An estimated score range, low to high")
+    return rangeText(number(points.low), number(points.high))
   }
 
   private func number(_ value: Double) -> String {
