@@ -7,9 +7,11 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #. Students who aren't at school today.
+#. Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
 #: src/app/[lang]/(app)/absences/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/search/use-page-tasks.ts
+#: src/components/today/use-waiting-lines.ts
 msgctxt "N2hxSk"
 msgid "Not here"
 msgstr "欠席"
@@ -112,6 +114,7 @@ msgid "How {name} is doing"
 msgstr "{name}さんの様子"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
+#: src/components/absences/marked-here.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
 #: src/components/diary/export-attendance.tsx
@@ -1659,9 +1662,9 @@ msgstr "保護者へのメッセージをAIが読みますか？"
 
 #. Answers “What does the camera keep?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "vC6u9T"
-msgid "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
-msgstr "残すと決めたものだけです。生徒が自分のページを撮った写真と、先生が黒板を撮った写真で、黒板の写真はそのクラスだけが開けます。紙の答えは先生のスマホの中で読み取ります。文章で答えるテストでは、生徒が書いた部分だけを課題として残します。"
+msgctxt "1obkFY"
+msgid "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class and whoever leads the school. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
+msgstr "残すと決めたものだけです。生徒が自分のページを撮った写真と、先生が黒板を撮った写真で、黒板の写真はそのクラスと学校の責任者だけが開けます。紙の答えは先生のスマホの中で読み取ります。文章で答えるテストでは、生徒が書いた部分だけを課題として残します。"
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -2266,6 +2269,12 @@ msgctxt "rwphK6"
 msgid "Didn’t know"
 msgstr "知らなかった"
 
+#. Why a child won't be at school, and the last day of it, such as "Sick until Friday".
+#: src/components/absences/family-said.tsx
+msgctxt "jl2wCa"
+msgid "{why} until {day}"
+msgstr "{why}（{day}まで）"
+
 #: src/components/absences/family-said.tsx
 #: src/components/messages/talk.tsx
 msgctxt "2hKXu7"
@@ -2277,6 +2286,12 @@ msgstr "音声の返事"
 msgctxt "xSHk35"
 msgid "May be about something else"
 msgstr "別の話かもしれません"
+
+#. A family said their child won't be at school, and a class has the child in the room.
+#: src/components/absences/marked-here.tsx
+msgctxt "0opGKy"
+msgid "{class} marked {name} here today."
+msgstr "今日、{class}で{name}さんは出席になっています。"
 
 #: src/components/app/account-menu.tsx
 msgctxt "FRwDt3"
@@ -4453,46 +4468,6 @@ msgctxt "0BCBlo"
 msgid "That file didn’t get through. Try again."
 msgstr "ファイルを送れませんでした。もう一度お試しください。"
 
-#: src/components/family/tell-absence.tsx
-msgctxt "9Pc6TP"
-msgid "This day is still open under Not here. Settle it there."
-msgstr "この日は「欠席」でまだ確認中です。そちらで対応してください。"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "53_2tS"
-msgid "The school asked you about this day. Answer their message."
-msgstr "この日のことで、学校からメッセージが届いています。そちらにお返事ください。"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "4Vhk6r"
-msgid "The school already knows about that day."
-msgstr "この日のことはもう学校に伝わっています。"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "aXBYV-"
-msgid "There’s no school on those days."
-msgstr "その日は学校がお休みです。"
-
-#. [button] Says ahead that a child won't come to school, or comes later.
-#: src/components/family/tell-absence.tsx
-#: src/components/history/use-family-history-words.ts
-#: src/components/search/use-class-tasks.ts
-msgctxt "4frEyZ"
-msgid "Away or late"
-msgstr "欠席・遅刻の連絡"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "GBlpYx"
-msgid "Tell the school"
-msgstr "学校に知らせる"
-
-#. Placeholder: why a text got this.
-#: src/components/family/tell-absence.tsx
-#: src/components/writing/point-row.tsx
-msgctxt "iEhh6m"
-msgid "Why"
-msgstr "理由"
-
 #. The day a child comes in late to school.
 #. Over a column of dates.
 #: src/components/family/tell-absence.tsx
@@ -4534,6 +4509,60 @@ msgstr "開始"
 msgctxt "04xGLE"
 msgid "Ends"
 msgstr "終了"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "9Pc6TP"
+msgid "This day is still open under Not here. Settle it there."
+msgstr "この日は「欠席」でまだ確認中です。そちらで対応してください。"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "53_2tS"
+msgid "The school asked you about this day. Answer their message."
+msgstr "この日のことで、学校からメッセージが届いています。そちらにお返事ください。"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "4Vhk6r"
+msgid "The school already knows about that day."
+msgstr "この日のことはもう学校に伝わっています。"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "aqWGZ5"
+msgid "A class marked them here today."
+msgstr "今日、クラスで出席になっています。"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "aXBYV-"
+msgid "There’s no school on those days."
+msgstr "その日は学校がお休みです。"
+
+#. [button] Says ahead that a child won't come to school, or comes later.
+#: src/components/family/tell-absence.tsx
+#: src/components/history/use-family-history-words.ts
+#: src/components/search/use-class-tasks.ts
+msgctxt "4frEyZ"
+msgid "Away or late"
+msgstr "欠席・遅刻の連絡"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "GBlpYx"
+msgid "Tell the school"
+msgstr "学校に知らせる"
+
+#. A message to families left.
+#. A message to a family arrived.
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/new-message.tsx
+#: src/components/messages/talk.tsx
+msgctxt "gcuDcH"
+msgid "Sent"
+msgstr "送信済み"
+
+#. Placeholder: why a text got this.
+#: src/components/family/tell-absence.tsx
+#: src/components/writing/point-row.tsx
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "理由"
 
 #: src/components/family/tell-absence.tsx
 #: src/components/notes/quick-note.tsx
@@ -7124,14 +7153,6 @@ msgstr "この中に、メッセージを受け取れる保護者はまだいま
 msgctxt "hWIjg4"
 msgid "It’s already on its way"
 msgstr "もう送信が始まっています"
-
-#. A message to families left.
-#. A message to a family arrived.
-#: src/components/messages/new-message.tsx
-#: src/components/messages/talk.tsx
-msgctxt "gcuDcH"
-msgid "Sent"
-msgstr "送信済み"
 
 #: src/components/messages/new-message.tsx
 msgctxt "z-muUh"
@@ -12247,12 +12268,6 @@ msgstr "{count, plural, other {#クラス}}"
 msgctxt "AdhnsI"
 msgid "{count, plural, one {A student needs you} other {# students need you}}"
 msgstr "{count, plural, other {#人の生徒が呼んでいます}}"
-
-#. Students who aren't here and nobody said why.
-#: src/components/today/use-waiting-lines.ts
-msgctxt "OwCgQe"
-msgid "Not here, and nobody said why"
-msgstr "欠席、理由の連絡なし"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "d_sMKK"

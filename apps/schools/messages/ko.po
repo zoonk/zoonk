@@ -7,9 +7,11 @@ msgstr ""
 "X-Message-Key: msgctxt\n"
 
 #. Students who aren't at school today.
+#. Students the school still has to find out about: nobody said why they're away, or they were to come later and didn't yet.
 #: src/app/[lang]/(app)/absences/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/search/use-page-tasks.ts
+#: src/components/today/use-waiting-lines.ts
 msgctxt "N2hxSk"
 msgid "Not here"
 msgstr "결석"
@@ -112,6 +114,7 @@ msgid "How {name} is doing"
 msgstr "{name} 학생의 학교생활"
 
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
+#: src/components/absences/marked-here.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
 #: src/components/diary/export-attendance.tsx
@@ -1659,9 +1662,9 @@ msgstr "AI가 가정에 보내는 메시지를 읽나요?"
 
 #. Answers “What does the camera keep?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "vC6u9T"
-msgid "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
-msgstr "남기기로 고른 것만 남아요. 학생이 자기 종이를 찍은 사진이나 선생님이 칠판을 찍은 사진이고, 칠판 사진은 그 반만 열 수 있어요. 종이 답은 선생님의 휴대전화에서 읽어요. 글로 답하는 시험이면 학생이 쓴 부분만 과제로 남겨요."
+msgctxt "1obkFY"
+msgid "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class and whoever leads the school. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
+msgstr "남기기로 고른 것만 남아요. 학생이 자기 종이를 찍은 사진이나 선생님이 칠판을 찍은 사진이고, 칠판 사진은 그 반과 학교 책임자만 열 수 있어요. 종이 답은 선생님의 휴대전화에서 읽어요. 글로 답하는 시험이면 학생이 쓴 부분만 과제로 남겨요."
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -2266,6 +2269,12 @@ msgctxt "rwphK6"
 msgid "Didn’t know"
 msgstr "몰랐어요"
 
+#. Why a child won't be at school, and the last day of it, such as "Sick until Friday".
+#: src/components/absences/family-said.tsx
+msgctxt "jl2wCa"
+msgid "{why} until {day}"
+msgstr "{why}({day}까지)"
+
 #: src/components/absences/family-said.tsx
 #: src/components/messages/talk.tsx
 msgctxt "2hKXu7"
@@ -2277,6 +2286,12 @@ msgstr "음성 답변"
 msgctxt "xSHk35"
 msgid "May be about something else"
 msgstr "다른 이야기일 수 있어요"
+
+#. A family said their child won't be at school, and a class has the child in the room.
+#: src/components/absences/marked-here.tsx
+msgctxt "0opGKy"
+msgid "{class} marked {name} here today."
+msgstr "오늘 {class}에서 {name} 학생을 출석으로 표시했어요."
 
 #: src/components/app/account-menu.tsx
 msgctxt "FRwDt3"
@@ -4453,46 +4468,6 @@ msgctxt "0BCBlo"
 msgid "That file didn’t get through. Try again."
 msgstr "파일을 보내지 못했습니다. 다시 시도해 주세요."
 
-#: src/components/family/tell-absence.tsx
-msgctxt "9Pc6TP"
-msgid "This day is still open under Not here. Settle it there."
-msgstr "이 날은 아직 ‘결석’에서 확인 중이에요. 거기에서 처리하세요."
-
-#: src/components/family/tell-absence.tsx
-msgctxt "53_2tS"
-msgid "The school asked you about this day. Answer their message."
-msgstr "학교에서 이날에 대해 여쭤봤습니다. 그 메시지에 답해 주세요."
-
-#: src/components/family/tell-absence.tsx
-msgctxt "4Vhk6r"
-msgid "The school already knows about that day."
-msgstr "학교에서 그날 일을 이미 알고 있어요."
-
-#: src/components/family/tell-absence.tsx
-msgctxt "aXBYV-"
-msgid "There’s no school on those days."
-msgstr "그날은 학교가 쉽니다."
-
-#. [button] Says ahead that a child won't come to school, or comes later.
-#: src/components/family/tell-absence.tsx
-#: src/components/history/use-family-history-words.ts
-#: src/components/search/use-class-tasks.ts
-msgctxt "4frEyZ"
-msgid "Away or late"
-msgstr "결석·지각 알림"
-
-#: src/components/family/tell-absence.tsx
-msgctxt "GBlpYx"
-msgid "Tell the school"
-msgstr "학교에 알리기"
-
-#. Placeholder: why a text got this.
-#: src/components/family/tell-absence.tsx
-#: src/components/writing/point-row.tsx
-msgctxt "iEhh6m"
-msgid "Why"
-msgstr "이유"
-
 #. The day a child comes in late to school.
 #. Over a column of dates.
 #: src/components/family/tell-absence.tsx
@@ -4534,6 +4509,60 @@ msgstr "시작"
 msgctxt "04xGLE"
 msgid "Ends"
 msgstr "끝"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "9Pc6TP"
+msgid "This day is still open under Not here. Settle it there."
+msgstr "이 날은 아직 ‘결석’에서 확인 중이에요. 거기에서 처리하세요."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "53_2tS"
+msgid "The school asked you about this day. Answer their message."
+msgstr "학교에서 이날에 대해 여쭤봤습니다. 그 메시지에 답해 주세요."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "4Vhk6r"
+msgid "The school already knows about that day."
+msgstr "학교에서 그날 일을 이미 알고 있어요."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "aqWGZ5"
+msgid "A class marked them here today."
+msgstr "오늘 반에서 출석으로 표시했어요."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "aXBYV-"
+msgid "There’s no school on those days."
+msgstr "그날은 학교가 쉽니다."
+
+#. [button] Says ahead that a child won't come to school, or comes later.
+#: src/components/family/tell-absence.tsx
+#: src/components/history/use-family-history-words.ts
+#: src/components/search/use-class-tasks.ts
+msgctxt "4frEyZ"
+msgid "Away or late"
+msgstr "결석·지각 알림"
+
+#: src/components/family/tell-absence.tsx
+msgctxt "GBlpYx"
+msgid "Tell the school"
+msgstr "학교에 알리기"
+
+#. A message to families left.
+#. A message to a family arrived.
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/new-message.tsx
+#: src/components/messages/talk.tsx
+msgctxt "gcuDcH"
+msgid "Sent"
+msgstr "보냄"
+
+#. Placeholder: why a text got this.
+#: src/components/family/tell-absence.tsx
+#: src/components/writing/point-row.tsx
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "이유"
 
 #: src/components/family/tell-absence.tsx
 #: src/components/notes/quick-note.tsx
@@ -7124,14 +7153,6 @@ msgstr "아직 이 중에 메시지를 받는 가정이 없어요."
 msgctxt "hWIjg4"
 msgid "It’s already on its way"
 msgstr "이미 보내고 있어요"
-
-#. A message to families left.
-#. A message to a family arrived.
-#: src/components/messages/new-message.tsx
-#: src/components/messages/talk.tsx
-msgctxt "gcuDcH"
-msgid "Sent"
-msgstr "보냄"
 
 #: src/components/messages/new-message.tsx
 msgctxt "z-muUh"
@@ -12247,12 +12268,6 @@ msgstr "{count, plural, other {#개 반}}"
 msgctxt "AdhnsI"
 msgid "{count, plural, one {A student needs you} other {# students need you}}"
 msgstr "{count, plural, other {학생 #명이 찾고 있어요}}"
-
-#. Students who aren't here and nobody said why.
-#: src/components/today/use-waiting-lines.ts
-msgctxt "OwCgQe"
-msgid "Not here, and nobody said why"
-msgstr "결석, 이유를 모름"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "d_sMKK"
