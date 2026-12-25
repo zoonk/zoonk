@@ -89,10 +89,6 @@ export async function saveAnswerExplanation({
 }): Promise<AnswerExplanation | null> {
   const normalizedAnswer = explanationKey(answer);
 
-  if (!normalizedAnswer) {
-    throw new Error("A blank answer has no explanation to store.");
-  }
-
   return prisma.$transaction(async (tx) => {
     if (!(await holdsContent({ target, targetContent, tx }))) {
       return null;

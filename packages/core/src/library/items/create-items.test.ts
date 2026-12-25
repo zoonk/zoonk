@@ -348,29 +348,6 @@ describe(createItems, () => {
     await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(1);
   });
 
-  it("returns the stored items instead of copies when a workflow step retries", async () => {
-    const skill = await skillFixture();
-    const provenance = generatedProvenance();
-    const items = [generatedTypedItem(), generatedTypedItem({ question: "Another question?" })];
-
-    const params = {
-      format: "typed" as const,
-      items,
-      language: "en",
-      provenance,
-      skillId: skill.id,
-    };
-
-    const first = await createItems(params);
-    const retry = await createItems(params);
-
-    expect(retry.created.map((item) => item.id)).toStrictEqual(
-      first.created.map((item) => item.id),
-    );
-
-    await expect(prisma.item.count({ where: { skillId: skill.id } })).resolves.toBe(2);
-  });
-
   it("stores each format one run wrote for a skill, and still no copies on a retry", async () => {
     const skill = await skillFixture();
     const provenance = generatedProvenance();

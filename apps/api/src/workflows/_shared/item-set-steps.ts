@@ -23,7 +23,7 @@ async function checkItemSetKeysStep({
 async function storeItemSetStep(set: ItemSetToStore): Promise<string | null> {
   "use step";
 
-  const { set: stored } = await createItemSet(set);
+  const stored = await createItemSet(set);
   return stored?.id ?? null;
 }
 
