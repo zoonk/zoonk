@@ -32,24 +32,36 @@ const PRONUNCIATION = criterion({
   sound: true,
 });
 
+const PRESENTATION_CRITERIA = [
+  TASK_COMPLETION,
+  COHERENCE,
+  QUESTIONS,
+  INTERACTION,
+  VOCABULARY,
+  GRAMMAR,
+  PRONUNCIATION,
+];
+
 function sheetRows({
+  maxBand = LETTER_BANDS,
   paper = {},
   parts,
 }: {
+  maxBand?: number;
   paper?: Readonly<Record<string, number>>;
   parts: Readonly<Record<string, Readonly<Record<string, number>>>>;
 }): SpeakingScoreRow[] {
   const partRows = Object.entries(parts).flatMap(([task, lines]) =>
     Object.entries(lines).map(([key, max]) => ({
       criterion: key,
-      points: evenPoints({ max, maxBand: LETTER_BANDS }),
+      points: evenPoints({ max, maxBand }),
       task,
     })),
   );
 
   const paperRows = Object.entries(paper).map(([key, max]) => ({
     criterion: key,
-    points: evenPoints({ max, maxBand: LETTER_BANDS }),
+    points: evenPoints({ max, maxBand }),
     task: null,
   }));
 
@@ -89,23 +101,10 @@ export const GOETHE_FORMATS: readonly SpeakingFormat[] = [
     pass: { kind: "none" },
     prepMinutes: 0,
     prepTasks: [],
-    rows: [
-      {
-        criterion: "taskCompletion",
-        points: evenPoints({ max: 3, maxBand: A1_BANDS }),
-        task: "t1",
-      },
-      {
-        criterion: "taskCompletion",
-        points: evenPoints({ max: 6, maxBand: A1_BANDS }),
-        task: "t2",
-      },
-      {
-        criterion: "taskCompletion",
-        points: evenPoints({ max: 6, maxBand: A1_BANDS }),
-        task: "t3",
-      },
-    ],
+    rows: sheetRows({
+      maxBand: A1_BANDS,
+      parts: { t1: { taskCompletion: 3 }, t2: { taskCompletion: 6 }, t3: { taskCompletion: 6 } },
+    }),
     source: source("A1_Start_Deutsch_1"),
     title: "Goethe-Zertifikat A1: Start Deutsch 1",
     total: 15,
@@ -165,15 +164,7 @@ export const GOETHE_FORMATS: readonly SpeakingFormat[] = [
     total: HUNDRED,
   }),
   goetheFormat({
-    criteria: [
-      TASK_COMPLETION,
-      COHERENCE,
-      QUESTIONS,
-      INTERACTION,
-      VOCABULARY,
-      GRAMMAR,
-      PRONUNCIATION,
-    ],
+    criteria: PRESENTATION_CRITERIA,
     level: "B2",
     minutes: { max: 15, min: 10 },
     pass: MODULE_PASS,
@@ -191,15 +182,7 @@ export const GOETHE_FORMATS: readonly SpeakingFormat[] = [
     total: HUNDRED,
   }),
   goetheFormat({
-    criteria: [
-      TASK_COMPLETION,
-      COHERENCE,
-      QUESTIONS,
-      INTERACTION,
-      VOCABULARY,
-      GRAMMAR,
-      PRONUNCIATION,
-    ],
+    criteria: PRESENTATION_CRITERIA,
     level: "C1",
     minutes: { max: 20, min: 15 },
     pass: MODULE_PASS,

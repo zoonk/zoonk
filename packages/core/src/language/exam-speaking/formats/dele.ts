@@ -1,4 +1,3 @@
-import { type CefrLevel } from "@zoonk/utils/cefr";
 import {
   type SpeakingFormat,
   type SpeakingScoreRow,
@@ -88,17 +87,30 @@ const ADVANCED_SHARES = { accuracy: 0.22, fluency: 0.22, range: 0.22, taskComple
 
 const THIRD = 1 / 3;
 
-function source(level: CefrLevel): string {
-  return `https://examenes.cervantes.es/es/dele/examenes/${level.toLowerCase()}`;
-}
-
 const PAPER = "Prueba 4: Expresión e interacción orales";
 const MEDIATION_PAPER = "Expresión, mediación e interacción orales";
 
-export const DELE_FORMATS: readonly SpeakingFormat[] = [
-  {
-    criteria: BASIC_CRITERIA,
+function deleFormat({
+  level,
+  total = PAPER_POINTS,
+  ...format
+}: Omit<SpeakingFormat, "exam" | "source" | "tasks" | "title" | "total"> & {
+  total?: number;
+}): SpeakingFormat {
+  return {
+    ...format,
     exam: "dele",
+    level,
+    source: `https://examenes.cervantes.es/es/dele/examenes/${level.toLowerCase()}`,
+    tasks: DELE_TASKS[level],
+    title: `DELE ${level}`,
+    total,
+  };
+}
+
+export const DELE_FORMATS: readonly SpeakingFormat[] = [
+  deleFormat({
+    criteria: BASIC_CRITERIA,
     level: "A1",
     minutes: { max: 10, min: 10 },
     paper: PAPER,
@@ -111,14 +123,9 @@ export const DELE_FORMATS: readonly SpeakingFormat[] = [
       tasks: { t1: 0.2, t2: 0.35, t3: 0.45 },
       total: PAPER_POINTS,
     }),
-    source: source("A1"),
-    tasks: DELE_TASKS.A1,
-    title: "DELE A1",
-    total: PAPER_POINTS,
-  },
-  {
+  }),
+  deleFormat({
     criteria: BASIC_CRITERIA,
-    exam: "dele",
     level: "A2",
     minutes: { max: 12, min: 12 },
     paper: PAPER,
@@ -131,14 +138,9 @@ export const DELE_FORMATS: readonly SpeakingFormat[] = [
       tasks: { t1: 0.25, t2: 0.25, t3: 0.5 },
       total: PAPER_POINTS,
     }),
-    source: source("A2"),
-    tasks: DELE_TASKS.A2,
-    title: "DELE A2",
-    total: PAPER_POINTS,
-  },
-  {
+  }),
+  deleFormat({
     criteria: INTERMEDIATE_CRITERIA,
-    exam: "dele",
     level: "B1",
     minutes: { max: 15, min: 15 },
     paper: PAPER,
@@ -151,14 +153,9 @@ export const DELE_FORMATS: readonly SpeakingFormat[] = [
       tasks: { t1: 0.25, t2: 0.25, t3: 0.25, t4: 0.25 },
       total: PAPER_POINTS,
     }),
-    source: source("B1"),
-    tasks: DELE_TASKS.B1,
-    title: "DELE B1",
-    total: PAPER_POINTS,
-  },
-  {
+  }),
+  deleFormat({
     criteria: INTERMEDIATE_CRITERIA,
-    exam: "dele",
     level: "B2",
     minutes: { max: 20, min: 20 },
     paper: PAPER,
@@ -171,14 +168,9 @@ export const DELE_FORMATS: readonly SpeakingFormat[] = [
       tasks: { t1: 0.35, t2: 0.35, t3: 0.3 },
       total: PAPER_POINTS,
     }),
-    source: source("B2"),
-    tasks: DELE_TASKS.B2,
-    title: "DELE B2",
-    total: PAPER_POINTS,
-  },
-  {
+  }),
+  deleFormat({
     criteria: ADVANCED_CRITERIA,
-    exam: "dele",
     level: "C1",
     minutes: { max: 20, min: 20 },
     paper: `Prueba 4: ${MEDIATION_PAPER}`,
@@ -191,14 +183,9 @@ export const DELE_FORMATS: readonly SpeakingFormat[] = [
       tasks: { t1: THIRD, t2: THIRD, t3: THIRD },
       total: PAPER_POINTS,
     }),
-    source: source("C1"),
-    tasks: DELE_TASKS.C1,
-    title: "DELE C1",
-    total: PAPER_POINTS,
-  },
-  {
+  }),
+  deleFormat({
     criteria: ADVANCED_CRITERIA,
-    exam: "dele",
     level: "C2",
     minutes: { max: 20, min: 20 },
     paper: `Prueba 3: ${MEDIATION_PAPER}`,
@@ -211,9 +198,6 @@ export const DELE_FORMATS: readonly SpeakingFormat[] = [
       tasks: { t1: THIRD, t2: THIRD, t3: THIRD },
       total: C2_PAPER_POINTS,
     }),
-    source: source("C2"),
-    tasks: DELE_TASKS.C2,
-    title: "DELE C2",
     total: C2_PAPER_POINTS,
-  },
+  }),
 ];

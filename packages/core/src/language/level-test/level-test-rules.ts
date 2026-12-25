@@ -24,6 +24,7 @@ import {
   type LevelTestQuestion,
   type LevelTestRanges,
 } from "./level-test-contract";
+import { LEVEL_TEST_QUESTION_SKILLS } from "./level-test-ranges";
 import { LEVEL_TEST_BLOCK_SIZE } from "./level-test-size";
 
 type TestAnswers = Pick<LevelTestProgress, "firstBand" | "placement" | "result" | "speaking"> & {
@@ -38,12 +39,10 @@ export function countAsked(answers: readonly { unavailable?: boolean }[]): numbe
   return answers.filter((answer) => !answer.unavailable).length;
 }
 
-const QUESTION_SKILLS = ["reading", "listening"] as const;
-
 const HALF_STEP = 0.5;
 const UNKNOWN_STREAK = 2;
 
-type QuestionSkill = (typeof QUESTION_SKILLS)[number];
+type QuestionSkill = (typeof LEVEL_TEST_QUESTION_SKILLS)[number];
 
 export type LevelTestScores = Partial<Record<QuestionSkill | "speaking", number>>;
 
@@ -219,7 +218,7 @@ export function getLevelTestAssessment({
   progress: TestAnswers;
   start: number;
 }) {
-  return QUESTION_SKILLS.map((skill) => ({
+  return LEVEL_TEST_QUESTION_SKILLS.map((skill) => ({
     ...analyze({ answers: progress.answers, bank, skill, start }),
     skill,
   }));
