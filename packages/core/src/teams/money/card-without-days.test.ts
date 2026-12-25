@@ -196,6 +196,19 @@ describe("a card that has no day, or not all of them", () => {
     await expect(world.readBill()).resolves.toMatchObject({ bills: [{ totalCents: 32 }] });
   });
 
+  it("doesn't cost the next one its place when it ended in Stripe and nobody told us", async () => {
+    const world = await makeWorld();
+    const { client, rows } = world.fake;
+    await world.payByCard();
+    await client.subscriptions.cancel(String(rows.subscriptions[0]?.id));
+    world.at(NEXT_DAY);
+    await world.payByCard();
+
+    expect(readCard(world)).toStrictEqual(["canceled", "active"]);
+    expect(rows.refunds).toHaveLength(0);
+    await expect(world.isOpenOn(NEXT_DAY)).resolves.toBe(true);
+  });
+
   it("isn't replaced by a contract while the company is closed", async () => {
     const world = await makeWorld();
     await world.close();
