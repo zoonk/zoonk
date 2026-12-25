@@ -7,6 +7,7 @@
       "body": {
         "data": {
           "accountId": null,
+          "email": null,
           "buddy": null,
           "kind": "family",
           "name": "Jill Moss",
@@ -35,6 +36,7 @@
         "data": [
           {
             "className": "6A",
+            "saidAway": [],
             "coming": [
               {
                 "day": "2026-12-25",

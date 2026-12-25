@@ -11,6 +11,7 @@
       "body": {
         "data": {
           "accountId": null,
+          "email": null,
           "buddy": null,
           "kind": "student",
           "name": "Amara Osei",
