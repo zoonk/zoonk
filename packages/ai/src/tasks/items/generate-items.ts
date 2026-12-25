@@ -1,14 +1,12 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type FinishedGeneration, type TaskProvenance } from "../../provenance/task-provenance";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { type ObjectTaskInput, runObjectTask } from "../_utils/run-object-task";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { type VisualFamily } from "../visuals/visual-schema";
@@ -187,30 +185,16 @@ ${formatDataBlock(params.data)}${formatLessonDocuments({ sources: params.sources
 
 type WrittenItems = { items: GeneratedItem[]; requests: DrawingRequest[] };
 
-type ItemsCall = {
-  call: {
-    instructions: string;
-    model: string;
-    prompt: string;
-    providerOptions: ReturnType<typeof buildProviderOptions>;
-    reasoning: Reasoning | undefined;
-  };
-  params: GenerateItemsParams;
-  run: <TGeneration extends FinishedGeneration>(
-    generate: () => Promise<TGeneration>,
-  ) => Promise<{ provenance: TaskProvenance; result: TGeneration }>;
-};
+type ItemsCall = { call: Omit<ObjectTaskInput<unknown>, "schema">; params: GenerateItemsParams };
 
 /** One call: a format without drawings, a first call with requests, or a drawing's second call. */
-async function writeFormat({ call, params, run }: ItemsCall) {
+async function writeFormat({ call, params }: ItemsCall) {
   const { data, drawing, format } = params;
 
   if (!isDrawnFormat(format)) {
     const schema = z.object({ items: z.array(GENERATED_ITEM_SCHEMAS[format]) });
 
-    const { provenance, result } = await run(() =>
-      generateText({ ...call, output: Output.object({ schema }) }),
-    );
+    const { provenance, result } = await runObjectTask({ ...call, schema });
 
     const written: WrittenItems = { items: result.output.items, requests: [] };
     return { data: written, provenance, usage: result.usage };
@@ -220,9 +204,7 @@ async function writeFormat({ call, params, run }: ItemsCall) {
     const schemas = drawnItemSchemas({ data: Boolean(data?.length), family: drawing.family });
     const schema = z.object({ items: z.array(schemas[format]) });
 
-    const { provenance, result } = await run(() =>
-      generateText({ ...call, output: Output.object({ schema }) }),
-    );
+    const { provenance, result } = await runObjectTask({ ...call, schema });
 
     const items: GeneratedItem[] = result.output.items.map((item) => ({ ...item, image: null }));
     const written: WrittenItems = { items, requests: [] };
@@ -235,9 +217,7 @@ async function writeFormat({ call, params, run }: ItemsCall) {
     items: z.array(UNDRAWN_ITEM_SCHEMAS[format]),
   });
 
-  const { provenance, result } = await run(() =>
-    generateText({ ...call, output: Output.object({ schema }) }),
-  );
+  const { provenance, result } = await runObjectTask({ ...call, schema });
 
   return { data: readFirstCall(result.output), provenance, usage: result.usage };
 }
@@ -294,19 +274,20 @@ export async function generateItems(params: GenerateItemsParams) {
     }),
   });
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
-
   const { data, provenance, usage } = await writeFormat({
-    call: { instructions: systemPrompt, model, prompt: userPrompt, providerOptions, reasoning },
+    call: {
+      analytics,
+      fallbackModels,
+      libraryInput: !mock,
+      model,
+      reasoning,
+      serviceTier,
+      systemPrompt,
+      task: "generate-items",
+      useFallback,
+      userPrompt,
+    },
     params,
-    run: (generate) =>
-      runTaskGeneration({
-        analytics,
-        generate,
-        libraryInput: !mock,
-        systemPrompt,
-        task: "generate-items",
-      }),
   });
 
   return { data, provenance, systemPrompt, usage, userPrompt };

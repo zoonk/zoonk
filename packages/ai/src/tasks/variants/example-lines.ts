@@ -1,17 +1,11 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import {
-  type CallWait,
-  type Reasoning,
-  buildProviderOptions,
-  chooseServiceTier,
-} from "../../provider-options";
+import { type CallWait, type Reasoning, chooseServiceTier } from "../../provider-options";
 import { formatLocalContext, formatMoneyForms, getCountryName } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./example-lines.prompt.md";
 
 /**
@@ -115,26 +109,18 @@ export async function generateExampleLines(params: GenerateExampleLinesParams) {
 
   const systemPrompt = promptTemplate;
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: chooseServiceTier({ wait }),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    systemPrompt: promptTemplate,
+    systemPrompt,
     task: "example-lines",
+    useFallback,
+    userPrompt,
+    versionedPrompt: promptTemplate,
   });
 
   const lines = toScreenLines({ lines: result.output.lines, screenCount: params.screens.length });

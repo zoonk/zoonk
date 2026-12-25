@@ -45,7 +45,13 @@ const step = {
 };
 
 function answer(output: object) {
-  return Promise.resolve({ finalStep: step, output, steps: [step], usage }) as never;
+  return Promise.resolve({
+    finalStep: step,
+    finishReason: "stop",
+    output,
+    steps: [step],
+    usage,
+  }) as never;
 }
 
 function promptOf(options: { prompt?: unknown }): string {

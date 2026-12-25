@@ -2,16 +2,15 @@ import "server-only";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { mapJsonStrings } from "@zoonk/utils/json";
 import { replaceEmDashes } from "@zoonk/utils/string";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import regionalFormsPrompt from "../_utils/regional-forms.prompt.md";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   type ConversationTurn,
   formatConversationTranscript,
@@ -173,26 +172,17 @@ export async function scoreSpeaking(params: ScoreSpeakingParams) {
   const userPrompt = buildUserPrompt({ ...params, rated });
   const schema = buildSchema(rated);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: taskServiceTier("speaking-score"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "speaking-score",
+    useFallback,
+    userPrompt,
   });
 
   const output = schema.parse(mapJsonStrings(result.output, replaceEmDashes));

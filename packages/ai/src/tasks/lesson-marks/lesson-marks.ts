@@ -1,14 +1,8 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import {
-  type CallWait,
-  type Reasoning,
-  buildProviderOptions,
-  chooseServiceTier,
-} from "../../provider-options";
+import { type CallWait, type Reasoning, chooseServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   type LessonMarks,
   type MarksIdea,
@@ -112,27 +106,19 @@ export async function tagLesson({
 
   const userPrompt = buildUserPrompt({ ideas, lessonTitle, screens });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: chooseServiceTier({ wait }),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: lessonMarksOutputSchema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
-    systemPrompt: promptTemplate,
+    model,
+    reasoning,
+    schema: lessonMarksOutputSchema,
+    serviceTier: chooseServiceTier({ wait }),
+    systemPrompt,
     task: "lesson-marks",
+    useFallback,
+    userPrompt,
+    versionedPrompt: promptTemplate,
   });
 
   const data: LessonMarks = normalizeLessonMarks({ ideas, output: result.output, screens });

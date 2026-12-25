@@ -7,14 +7,13 @@ import {
   isTTSSupportedLanguage,
 } from "@zoonk/utils/languages";
 import { normalizeString } from "@zoonk/utils/string";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
 import promptTemplate from "./course-details.prompt.md";
 
@@ -179,27 +178,18 @@ export async function generateCourseDetails(params: CourseDetailsParams) {
   const systemPrompt = buildSystemPrompt(params);
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("course-details"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("course-details"),
     systemPrompt,
     task: "course-details",
+    useFallback,
+    userPrompt,
   });
 
   const data = normalizeCourseDetails({ language: params.language, raw: result.output });

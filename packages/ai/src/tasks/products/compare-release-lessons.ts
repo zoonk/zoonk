@@ -1,13 +1,11 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./compare-release-lessons.prompt.md";
 
 /**
@@ -150,27 +148,19 @@ export async function compareReleaseLessons({
     formatUntrustedInput({ RELEASE_NOTES: releaseNotes.slice(0, MAX_NOTES_CHARACTERS) }),
   ].join("\n\n");
 
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "compare-release-lessons",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   return {
     data: repairReleaseComparison({ lessonCount: lessons.length, raw: result.output }),

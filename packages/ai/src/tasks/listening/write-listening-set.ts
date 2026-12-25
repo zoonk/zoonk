@@ -1,9 +1,7 @@
 import "server-only";
 import { getBaseLanguage, getLanguageName } from "@zoonk/utils/languages";
-import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatCast } from "../_utils/cast";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import {
@@ -12,6 +10,7 @@ import {
   getPromptLanguageName,
 } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   findListeningRenderProblems,
   findListeningSetProblems,
@@ -164,23 +163,20 @@ export async function writeListeningSet(params: WriteListeningSetParams, redraft
   const systemPrompt = buildSystemPrompt({ formats, params });
   const userPrompt = buildUserPrompt(params);
   const schema = buildListeningSetSchema({ accents: getAccents(params), formats });
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
   const draft = async () => {
-    const { provenance, result } = await runTaskGeneration({
+    const { provenance, result } = await runObjectTask({
       analytics,
-      generate: () =>
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
+      fallbackModels,
       libraryInput: true,
+      model,
+      reasoning,
+      schema,
+      serviceTier,
       systemPrompt,
       task: "write-listening-set",
+      useFallback,
+      userPrompt,
     });
 
     const set: ListeningSet = repairListeningSet(result.output, request);

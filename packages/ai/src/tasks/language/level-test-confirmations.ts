@@ -1,9 +1,8 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   CONFIRMATION_SITUATIONS,
   type LevelTestLanguages,
@@ -147,27 +146,18 @@ export async function generateLevelTestConfirmations(params: GenerateLevelTestCo
   const systemPrompt = withLevelTestRules({ ...params, template });
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: params.serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: createConfirmationsSchema(level) }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema: createConfirmationsSchema(level),
+    serviceTier: params.serviceTier,
     systemPrompt,
     task: "level-test-confirmations",
+    useFallback,
+    userPrompt,
   });
 
   const confirmations = LEVEL_TEST_SKILLS.flatMap((skill) =>

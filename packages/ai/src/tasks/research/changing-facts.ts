@@ -1,11 +1,10 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { classify } from "../../evaluate/classify";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./changing-facts.prompt.md";
 
 /**
@@ -67,26 +66,17 @@ export async function classifyChangingFacts({
 }: ChangingFactsParams) {
   const userPrompt = formatUntrustedInput(toInput({ goal }));
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: taskServiceTier("changing-facts"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "changing-facts",
+    useFallback,
+    userPrompt,
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

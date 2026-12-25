@@ -1,12 +1,11 @@
 import "server-only";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import basePrompt from "./language-sentence-orders.prompt.md";
 
 /**
@@ -119,30 +118,18 @@ export async function generateLanguageSentenceOrders(params: LanguageSentenceOrd
 
   const userPrompt = buildUserPrompt({ params, sameLanguage });
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask<WrittenOrders>({
+    analytics,
     fallbackModels,
+    libraryInput: true,
     model,
     reasoning,
+    schema: sameLanguage ? sameLanguageSchema : bilingualSchema,
     serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object<WrittenOrders>({
-          schema: sameLanguage ? sameLanguageSchema : bilingualSchema,
-        }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    libraryInput: true,
     systemPrompt,
     task: "language-sentence-orders",
+    useFallback,
+    userPrompt,
   });
 
   const data: LanguageSentenceOrders = {

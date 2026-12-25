@@ -1,12 +1,11 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type CourseLevel } from "./_utils/course-levels";
 import template from "./teaching-chapters.prompt.md";
 
@@ -143,22 +142,19 @@ async function draftAnswers({
   userPrompt: string;
 }) {
   const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: toSchema(params.skills) }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema: toSchema(params.skills),
+    serviceTier,
     systemPrompt,
     task: "teaching-chapters",
+    useFallback,
+    userPrompt,
   });
 
   return { answers: result.output.skills, provenance, usage: result.usage };

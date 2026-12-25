@@ -1,11 +1,10 @@
 import "server-only";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./skill-levels.prompt.md";
 
 /**
@@ -131,14 +130,6 @@ export async function classifySkillLevels(params: SkillLevelsParams) {
     useFallback = true,
   } = params;
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    reasoning,
-    serviceTier,
-    useFallback,
-  });
-
   const targetLanguageName = getPromptLanguageName({ language: params.targetLanguage });
   const systemPrompt = promptTemplate.replaceAll("{{TARGET_LANGUAGE}}", () => targetLanguageName);
 
@@ -147,20 +138,18 @@ SKILLS:
 ${formatSkills(params.skills)}
 `;
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "skill-levels",
+    useFallback,
+    userPrompt,
   });
 
   return {

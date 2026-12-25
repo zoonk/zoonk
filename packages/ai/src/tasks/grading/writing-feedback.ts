@@ -1,12 +1,11 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import spokenTemplate from "./spoken-feedback.prompt.md";
 import template from "./writing-feedback.prompt.md";
 
@@ -81,26 +80,17 @@ export async function giveWritingFeedback({
     ),
   ].join("\n\n");
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels: ["anthropic/claude-sonnet-5.6"],
     model,
+    reasoning,
+    schema,
     serviceTier: taskServiceTier("writing-feedback"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "writing-feedback",
+    useFallback,
+    userPrompt,
   });
 
   return {

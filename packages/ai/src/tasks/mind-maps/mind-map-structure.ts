@@ -1,11 +1,12 @@
 import "server-only";
-import { type LanguageModelUsage, Output, generateText } from "ai";
+import { type LanguageModelUsage } from "ai";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type TaskProvenance } from "../../provenance/task-provenance";
+import { taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   type MindMapStructure,
   mindMapStructureSchema,
@@ -134,7 +135,7 @@ export async function generateMindMapStructure({
   ...source
 }: MindMapStructureParams): Promise<{
   data: MindMapStructure;
-  provenance: Awaited<ReturnType<typeof runTaskGeneration>>["provenance"];
+  provenance: TaskProvenance;
   systemPrompt: string;
   usage: LanguageModelUsage;
   userPrompt: string;
@@ -142,28 +143,19 @@ export async function generateMindMapStructure({
   const systemPrompt = buildSystemPrompt(source);
   const userPrompt = buildUserPrompt(source);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("mind-map-structure"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: mindMapStructureSchema }),
-        prompt: userPrompt,
-        providerOptions,
-      }),
+    fallbackModels,
     // A topic's title and scope were read from a learner's words, so only a chapter's lessons are
     // library input.
     libraryInput: "chapter" in source,
+    model,
+    schema: mindMapStructureSchema,
+    serviceTier: taskServiceTier("mind-map-structure"),
     systemPrompt,
     task: "mind-map-structure",
+    useFallback,
+    userPrompt,
   });
 
   const structure = normalizeMindMapStructure(result.output);

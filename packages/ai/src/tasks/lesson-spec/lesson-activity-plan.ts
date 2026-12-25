@@ -1,11 +1,10 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import activityRules from "./activities.prompt.md";
 import promptTemplate from "./lesson-activity-plan.prompt.md";
@@ -223,22 +222,19 @@ export function applyLessonActivityPlan({
 export async function planLessonActivities(params: LessonActivityPlanParams) {
   const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "lesson-activity-plan",
+    useFallback,
+    userPrompt,
   });
 
   const { practiceFit } = result.output;

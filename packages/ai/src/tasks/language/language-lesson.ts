@@ -1,17 +1,11 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { type z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import {
-  type Reasoning,
-  type ServedSpeed,
-  type ServiceTier,
-  buildProviderOptions,
-} from "../../provider-options";
+import { type Reasoning, type ServedSpeed, type ServiceTier } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import { fillRespellingRules } from "./_utils/respelling-rules";
 import activitiesPrompt from "./language-lesson-activities.prompt.md";
@@ -157,28 +151,19 @@ export async function runLanguageLessonTask<TOutput, TData>({
     useFallback = true,
   } = params;
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
+    libraryInput: true,
     model,
+    reasoning,
+    schema: output,
     serviceTier,
     speed,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions,
-        model,
-        output: Output.object({ schema: output }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    libraryInput: true,
     systemPrompt: instructions,
     task,
+    useFallback,
+    userPrompt,
   });
 
   return {

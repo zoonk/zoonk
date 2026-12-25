@@ -1,14 +1,13 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import {
   combineTaskProvenance,
   sumLanguageModelUsage,
 } from "../../provenance/combine-task-provenance";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   type LevelTestLanguages,
   QUESTION_SITUATIONS,
@@ -149,27 +148,18 @@ async function writeQuestions({
   const systemPrompt = withLevelTestRules({ ...params, template });
   const userPrompt = buildQuestionsPrompt({ ...params, situations, skill });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: params.serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: createQuestionsSchema(level) }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema: createQuestionsSchema(level),
+    serviceTier: params.serviceTier,
     systemPrompt,
     task: "level-test-bank",
+    useFallback,
+    userPrompt,
   });
 
   const questions = result.output.questions

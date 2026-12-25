@@ -1,10 +1,8 @@
-import { Output, generateText } from "ai";
 import "server-only";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
@@ -18,6 +16,7 @@ import { type PromptProduct, formatProduct } from "../_utils/product";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { formatReadersKnow } from "../_utils/readers-know";
+import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
@@ -228,7 +227,7 @@ async function planLesson(params: LessonSpecParams) {
 
   const instructions = buildSystemPrompt(params);
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
+
   const templateIds = new Set(params.activityTemplates.map((template) => template.id));
 
   const exploreIds = new Set(
@@ -238,20 +237,18 @@ async function planLesson(params: LessonSpecParams) {
   const regularSchema = params.secondTake ? secondTakeSchema : schema;
   const outputSchema = params.deepening ? deepeningSchema : regularSchema;
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions,
-        model,
-        output: Output.object({ schema: outputSchema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: !params.deepening && !params.lens?.length,
+    model,
+    reasoning,
+    schema: outputSchema,
+    serviceTier,
     systemPrompt: instructions,
     task: "lesson-spec",
+    useFallback,
+    userPrompt,
   });
 
   const specs = result.output.lessons.map((raw) =>

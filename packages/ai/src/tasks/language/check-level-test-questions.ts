@@ -1,12 +1,11 @@
 import "server-only";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./check-level-test-questions.prompt.md";
 
 /**
@@ -118,28 +117,18 @@ export async function checkLevelTestQuestions(params: CheckLevelTestQuestionsPar
   const systemPrompt = fillPromptLanguages({ ...params, template: promptTemplate });
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
+    libraryInput: true,
     model,
     reasoning,
+    schema,
     serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    libraryInput: true,
     systemPrompt,
     task: "check-level-test-questions",
+    useFallback,
+    userPrompt,
   });
 
   const checks: (LevelTestQuestionCheck | null)[] = params.questions.map((_, index) => {

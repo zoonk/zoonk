@@ -1,15 +1,14 @@
 import "server-only";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import regionalFormsPrompt from "../_utils/regional-forms.prompt.md";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./grade-essay.prompt.md";
 
 /**
@@ -213,29 +212,20 @@ export async function gradeWritingEvidence(params: WritingEvidenceParams) {
     }),
   ].join("\n\n");
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
-    reasoning,
-    serviceTier: taskServiceTier("grade-essay"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: buildEvidenceSchema(sheet) }),
-        prompt,
-        providerOptions,
-        reasoning,
-      }),
     // Every sheet's variant shares one version, since the calibration behind numeric points pins it.
     promptVersion: schemaVersion,
-    systemPrompt: fullPrompt,
+    reasoning,
+    schema: buildEvidenceSchema(sheet),
+    serviceTier: taskServiceTier("grade-essay"),
+    systemPrompt,
     task: "grade-essay",
+    useFallback,
+    userPrompt: prompt,
+    versionedPrompt: fullPrompt,
   });
 
   return {

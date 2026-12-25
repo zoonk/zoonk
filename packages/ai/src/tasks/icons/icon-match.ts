@@ -1,14 +1,8 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import {
-  type CallWait,
-  type Reasoning,
-  buildProviderOptions,
-  chooseServiceTier,
-} from "../../provider-options";
+import { type CallWait, type Reasoning, chooseServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./icon-match.prompt.md";
 import { type IconNeed } from "./icon-need";
 
@@ -65,26 +59,17 @@ export async function matchLessonIcons({
 }: IconMatchParams) {
   const userPrompt = needs.map((need, index) => formatNeed(need, index)).join("\n\n");
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: chooseServiceTier({ wait }),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "icon-match",
+    useFallback,
+    userPrompt,
   });
 
   const answers = new Map(result.output.needs.map((answer) => [answer.need, answer.reuse]));

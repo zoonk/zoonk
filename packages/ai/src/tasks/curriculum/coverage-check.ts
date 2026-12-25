@@ -1,12 +1,11 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { getPromptLanguageName, getPromptVarietyName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
 import { type COURSE_LEVELS } from "./_utils/course-levels";
 import {
@@ -237,22 +236,19 @@ export async function checkCoverage(params: CoverageCheckParams) {
   const { analytics, model = defaultModel, reasoning, serviceTier, useFallback = true } = params;
   const systemPrompt = selectPromptVariants({ template, variants: toPromptVariants(params) });
   const userPrompt = buildUserPrompt(params);
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: getSchema(params) }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema: getSchema(params),
+    serviceTier,
     systemPrompt,
     task: "coverage-check",
+    useFallback,
+    userPrompt,
   });
 
   const exam = params.goalKind === "exam";

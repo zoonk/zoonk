@@ -1,10 +1,9 @@
 import "server-only";
 import { getLanguageName } from "@zoonk/utils/languages";
-import { Output, generateText } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type ImageScene, imageSceneAnswerSchema, normalizeImageScene } from "./image-scene-schema";
 import promptTemplate from "./image-scene.prompt.md";
 
@@ -69,27 +68,18 @@ export async function generateImageScene({
 
   const userPrompt = buildUserPrompt(input);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("image-scene"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: imageSceneAnswerSchema(input.textAllowed) }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema: imageSceneAnswerSchema(input.textAllowed),
+    serviceTier: taskServiceTier("image-scene"),
     systemPrompt,
     task: "image-scene",
+    useFallback,
+    userPrompt,
   });
 
   const data: ImageScene = normalizeImageScene(result.output);

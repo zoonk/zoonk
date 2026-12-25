@@ -1,13 +1,14 @@
 import "server-only";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
-import { type LanguageModelUsage, Output, generateText } from "ai";
+import { type LanguageModelUsage } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type TaskProvenance } from "../../provenance/task-provenance";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { AREA_STARTS, type PlanEdit, normalizePlanEdit } from "./normalize-plan-edit";
 import {
   DEEPENING_SCOPES,
@@ -214,7 +215,7 @@ export async function interpretPlanEdit(
   params: PlanEditParams,
 ): Promise<{
   data: PlanEdit;
-  provenance: Awaited<ReturnType<typeof runTaskGeneration>>["provenance"];
+  provenance: TaskProvenance;
   systemPrompt: string;
   usage: LanguageModelUsage;
   userPrompt: string;
@@ -224,26 +225,17 @@ export async function interpretPlanEdit(
   const systemPrompt = getPlanEditPrompt(variants);
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask<RawPlanEdit>({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema: getPlanEditSchema({ kind, variants }),
     serviceTier: taskServiceTier("plan-edit-intent"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object<RawPlanEdit>({ schema: getPlanEditSchema({ kind, variants }) }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "plan-edit-intent",
+    useFallback,
+    userPrompt,
   });
 
   const data = normalizePlanEdit({ input: params, raw: result.output });

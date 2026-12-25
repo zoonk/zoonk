@@ -1,14 +1,13 @@
 import "server-only";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { Output, generateText } from "ai";
 import { type z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { formatLocalContext } from "../_utils/language-context";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type CallHints, callHints, scenarioSchema } from "./_utils/scenario-schema";
 import promptTemplate from "./conversation-scenario.prompt.md";
 
@@ -78,27 +77,18 @@ export async function generateConversationScenario(params: GenerateConversationS
   const systemPrompt = buildSystemPrompt(params);
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("conversation-scenario"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema: scenarioSchema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: !("situation" in params) && analytics?.contentScope === "shared",
+    model,
+    reasoning,
+    schema: scenarioSchema,
+    serviceTier: taskServiceTier("conversation-scenario"),
     systemPrompt,
     task: "conversation-scenario",
+    useFallback,
+    userPrompt,
   });
 
   const data: GenerateConversationScenarioSchema = {

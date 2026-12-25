@@ -1,14 +1,13 @@
 import "server-only";
 import { normalizeString, stripWrappingQuotes } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { taskServiceTier } from "../../provider-options";
 import { getCountryName } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./suggest-profile-tools.prompt.md";
 
 /**
@@ -79,25 +78,16 @@ export async function suggestProfileTools({
 }: SuggestProfileToolsParams) {
   const userPrompt = buildUserPrompt(input);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    schema,
     serviceTier: taskServiceTier("suggest-profile-tools"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-      }),
     systemPrompt,
     task: "suggest-profile-tools",
+    useFallback,
+    userPrompt,
   });
 
   return {

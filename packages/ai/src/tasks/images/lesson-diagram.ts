@@ -1,9 +1,8 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type ImageScene, describeImageScene } from "./image-scene-schema";
 import { IMAGE_SIZES, type ImageCanvas, type ImagePalette } from "./image-style";
 import promptTemplate from "./lesson-diagram.prompt.md";
@@ -114,28 +113,18 @@ export async function generateLessonDiagram({
 
   const userPrompt = buildUserPrompt({ alt, corrections, palette, scene });
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
+    libraryInput: true,
     model,
     reasoning,
+    schema,
     serviceTier: taskServiceTier("lesson-diagram"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    libraryInput: true,
     systemPrompt,
     task: "lesson-diagram",
+    useFallback,
+    userPrompt,
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

@@ -1,10 +1,9 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type LibraryIdentitySubject, formatIdentitySubject } from "./library-identity-subject";
 import systemPrompt from "./library-search-terms.prompt.md";
 
@@ -69,22 +68,19 @@ export async function generateSearchTerms({
   useFallback = true,
 }: SearchTermsParams) {
   const userPrompt = formatUntrustedInput({ ITEMS: formatSubjects(subjects) });
-  const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier,
     systemPrompt,
     task: "library-search-terms",
+    useFallback,
+    userPrompt,
   });
 
   const data = toSubjectTerms({ items: result.output.items, subjects });
