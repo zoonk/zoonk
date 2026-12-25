@@ -2,7 +2,8 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
-import { filterProblems, nullCheckProblems } from "./query-traps.mts";
+import { packageTypeProblems } from "./package-types.mts";
+import { nullCheckProblems } from "./query-traps.mts";
 
 const PACKAGES = resolve(import.meta.dirname, "../../packages");
 
@@ -37,7 +38,7 @@ test("the real tools report a row compared with null and a filter value that may
 
   const [nullChecks, filters] = await Promise.all([
     nullCheckProblems([file]),
-    filterProblems(project),
+    packageTypeProblems(project),
   ]);
 
   expect(nullChecks).toStrictEqual([
