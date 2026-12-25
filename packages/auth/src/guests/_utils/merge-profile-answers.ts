@@ -1,7 +1,8 @@
-import { eq, jsonAt, matching, sql, tables } from "@zoonk/db";
-import { type GuestLinkContext } from "./merge-keyed-rows";
+import { eq, jsonAt, matching, tables } from "@zoonk/db";
+import { type GuestLinkContext, moveRows } from "./move-rows";
 
-export async function mergeProfileAnswers({ guestUserId, transaction, userId }: GuestLinkContext) {
+export async function mergeProfileAnswers(context: GuestLinkContext) {
+  const { guestUserId, transaction, userId } = context;
   const accountAnswers = await transaction.query.profileAnswers.findMany({ where: { userId } });
 
   const guestAnswers = await transaction.query.profileAnswers.findMany({
@@ -39,23 +40,12 @@ export async function mergeProfileAnswers({ guestUserId, transaction, userId }: 
     !accountQuestions.has("addressForm") &&
     guestAnswers.some((answer) => answer.question === "addressForm");
 
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM profile_answers WHERE user_id = ${guestUserId}::uuid RETURNING *
-    )
-    INSERT INTO profile_answers (id, user_id, question, version, outcome, answered_at)
-    SELECT id, ${userId}::uuid, question, version, outcome, answered_at FROM guest_rows
-    ORDER BY question ON CONFLICT (user_id, question) DO NOTHING
-  `);
+  await moveRows(context, { key: [tables.profileAnswers.question], table: tables.profileAnswers });
 
-  await transaction.execute(sql`
-    WITH guest_rows AS (
-      DELETE FROM learner_conditions WHERE user_id = ${guestUserId}::uuid RETURNING *
-    )
-    INSERT INTO learner_conditions (id, user_id, condition, note, created_at)
-    SELECT id, ${userId}::uuid, condition, note, created_at FROM guest_rows
-    ORDER BY condition ON CONFLICT (user_id, condition) DO NOTHING
-  `);
+  await moveRows(context, {
+    key: [tables.learnerConditions.condition],
+    table: tables.learnerConditions,
+  });
 
   return {
     takeGuestAddressForm,

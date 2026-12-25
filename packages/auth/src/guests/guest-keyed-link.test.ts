@@ -45,6 +45,7 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
               createdAt: OLDER,
               difficulty: 4,
               due: OLDER,
+              helpedAt: OLDER,
               lapses: 1,
               lastReviewedAt: OLDER,
               recallDays: 3,
@@ -78,10 +79,14 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
             .values({
               costMicros: 123,
               createdAt: OLDER,
+              expiresAt: OLDER,
               generated: true,
               kind: "lessonStart",
+              releasedAt: OLDER,
               seconds: 17,
+              signings: 2,
               targetId: key,
+              tutorRevision: 3,
               userId,
             })
             .returning()
@@ -146,6 +151,17 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
           .returning(),
       );
 
+      const sentence = foundRow(
+        await db
+          .insert(tables.sentences)
+          .values({
+            organizationId: organization.id,
+            sentence: `¡Hola! ${key}`,
+            targetLanguage: "es",
+          })
+          .returning(),
+      );
+
       return Promise.all(
         userIds.map((userId) =>
           db
@@ -154,6 +170,7 @@ async function seedSharedRows({ table, userIds }: { table: KeyedTable; userIds: 
               createdAt: OLDER,
               dueAt: OLDER,
               language: "es",
+              sentenceId: sentence.id,
               stage: 2,
               updatedAt: OLDER,
               userId,
