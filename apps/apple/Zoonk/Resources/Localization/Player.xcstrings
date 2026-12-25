@@ -715,7 +715,7 @@
       "comment" : "Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: \"f composed with g\"."
     },
     "from %@ to %@" : {
-      "comment" : "Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: \"∫ from 0 to 2\".",
+      "comment" : "[math] Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: \"∫ from 0 to 2\".",
       "localizations" : {
         "en" : {
           "stringUnit" : {
