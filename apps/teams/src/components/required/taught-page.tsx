@@ -1,10 +1,12 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
+import { getCompanyPath } from "@/lib/company-paths";
 import { getGroups } from "@/lib/reads";
 import { getRequirement } from "@/lib/required-reads";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { RecordTaught } from "./record-taught";
 
 export async function getTaughtTitle(): Promise<string> {
@@ -16,15 +18,16 @@ export async function getTaughtTitle(): Promise<string> {
   });
 }
 
-export async function TaughtPage({
-  back,
-  company,
-  trainingId,
-}: {
-  back: string;
-  company: string;
-  trainingId: string;
-}) {
+type Props = {
+  params: Promise<{ company: string; training: string }>;
+  /** The page of the course it was opened from. */
+  place: "courses" | "required";
+};
+
+async function Taught({ params, place }: Props) {
+  const { company, training: trainingId } = await params;
+  const back = getCompanyPath(company, `/${place}/${trainingId}`);
+
   const [title, required, groups] = await Promise.all([
     getTaughtTitle(),
     getRequirement(company, trainingId),
@@ -54,5 +57,13 @@ export async function TaughtPage({
         />
       </FreshVisit>
     </PlaceChildPage>
+  );
+}
+
+export async function TaughtPage(props: Props) {
+  return (
+    <Suspense fallback={<PlaceChildPageSkeleton title={await getTaughtTitle()} />}>
+      <Taught {...props} />
+    </Suspense>
   );
 }
