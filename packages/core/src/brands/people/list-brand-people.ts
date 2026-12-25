@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -61,12 +61,14 @@ export async function listBrandPeople({
 
     const [recentLearners, problems] = await Promise.all([
       countRecentLearners({ ...company, now }),
-      prisma.$queryRaw<NeededHelp[]>`
+      db
+        .execute<NeededHelp>(sql`
         SELECT id, people, title FROM (${askedProblems(company.organizationId)}) asked
         WHERE people > 0
         ORDER BY people DESC, id
         LIMIT ${COUNTED_PROBLEMS}
-      `,
+      `)
+        .then(({ rows }) => rows),
     ]);
 
     return { problems, recentLearners, status: "counted" };

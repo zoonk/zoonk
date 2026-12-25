@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -59,7 +59,7 @@ describe("a chapter's test-out", () => {
     const { chapterId, goal, skills, user } = await chapterGoal();
     const unwritten = skills[1]?.id ?? "";
 
-    await prisma.item.deleteMany({ where: { skillId: unwritten } });
+    await db.delete(tables.items).where(eq(tables.items.skillId, unwritten));
 
     const start = () => startTestOut({ goalId: goal.id, scope: { chapterId } });
     const [started, retry] = await Promise.all([start(), start()]);
@@ -73,7 +73,7 @@ describe("a chapter's test-out", () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
 
     const testOutId = started.status === "write" ? started.testOutId : "";
@@ -91,10 +91,10 @@ describe("a chapter's test-out", () => {
       startTestOut({ goalId: goal.id, scope: { chapterId: elsewhere.id } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: planItems.slice(0, 4).map((item) => item.id) } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(matching.planItems({ id: { in: planItems.slice(0, 4).map((item) => item.id) } }));
 
     await expect(startTestOut({ goalId: goal.id, scope: { chapterId } })).resolves.toStrictEqual({
       status: "nothingToSkip",
@@ -149,7 +149,7 @@ describe("a chapter's test-out", () => {
       testOut: { answered: 16, result: null, total: 16 },
     });
 
-    await expect(prisma.testOut.findUnique({ where: { id } })).resolves.toMatchObject({
+    await expect(db.query.testOuts.findFirst({ where: { id } })).resolves.toMatchObject({
       finishedAt: null,
     });
 
@@ -179,7 +179,7 @@ describe("a chapter's test-out", () => {
       },
     });
 
-    const statuses = await prisma.planItem.findMany({
+    const statuses = await db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { id: { in: planItems.slice(0, 4).map((item) => item.id) } },
     });
@@ -199,13 +199,13 @@ describe("a chapter's test-out", () => {
     });
 
     await expect(
-      prisma.followUp.findFirst({
-        where: { input: { equals: testOut.id, path: ["testOutId"] }, userId: user.id },
+      db.query.followUps.findFirst({
+        where: { RAW: (row) => jsonAt(row.input, ["testOutId"]).eq(testOut.id), userId: user.id },
       }),
-    ).resolves.not.toBeNull();
+    ).resolves.toBeDefined();
 
     await expect(
-      prisma.learningEvent.findMany({ where: { lessonKind: "testOut", userId: user.id } }),
+      db.query.learningEvents.findMany({ where: { lessonKind: "testOut", userId: user.id } }),
     ).resolves.toMatchObject([
       {
         contentIds: {
@@ -219,7 +219,7 @@ describe("a chapter's test-out", () => {
     ]);
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      db.query.dailyProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ correctAnswers: 4, incorrectAnswers: 9, lessonsCompleted: 1 });
 
     await flush();
@@ -236,10 +236,10 @@ describe("a chapter's test-out", () => {
   it("skips the chapter on a pass, reports the chapter it finishes, and undoes while the plan stands", async () => {
     const { answer, chapterId, chapters, goal, planItems } = await chapterGoal();
 
-    await prisma.lesson.updateMany({
-      data: { contentStatus: "completed" },
-      where: { chapters: { some: { chapterId } } },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(matching.lessons({ chapters: { chapterId } }));
 
     const { finished } = await takeTestOut({ answer, goalId: goal.id, scope: { chapterId } });
 
@@ -258,9 +258,14 @@ describe("a chapter's test-out", () => {
     });
 
     await expect(
-      prisma.planItem.count({
-        where: { kind: "lesson", planId: planItems[0]?.planId, status: "testedOut" },
-      }),
+      db.$count(
+        tables.planItems,
+        matching.planItems({
+          kind: "lesson",
+          planId: foundRow(planItems).planId,
+          status: "testedOut",
+        }),
+      ),
     ).resolves.toBe(4);
 
     const changeId = finished.status === "ready" ? finished.testOut.result?.changeId : null;
@@ -294,7 +299,9 @@ describe("a chapter's test-out", () => {
       },
     });
 
-    await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learningEvents, eq(tables.learningEvents.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("takes off a big chapter only the topics it asked about", async () => {
@@ -320,7 +327,7 @@ describe("a chapter's test-out", () => {
     expect(testOut.total).toBe(32);
     expect(finished).toMatchObject({ testOut: { result: { passed: true } } });
 
-    const stillToDo = await prisma.planItem.findMany({
+    const stillToDo = await db.query.planItems.findMany({
       where: { id: { in: planItems.slice(0, 10).map((item) => item.id) }, status: "todo" },
     });
 
@@ -358,11 +365,16 @@ async function levelGoal(level = "C1") {
   }
 
   const [goal] = await Promise.all([
-    prisma.goal.update({ data: { details: { level } }, where: { id: fixture.goal.id } }),
-    prisma.skill.updateMany({
-      data: { cefrLevel: "C2" },
-      where: { id: { in: [reading.id, listening.id, untested.id] } },
-    }),
+    db
+      .update(tables.goals)
+      .set({ details: { level } })
+      .where(eq(tables.goals.id, fixture.goal.id))
+      .returning()
+      .then(foundRow),
+    db
+      .update(tables.skills)
+      .set({ cefrLevel: "C2" })
+      .where(matching.skills({ id: { in: [reading.id, listening.id, untested.id] } })),
   ]);
 
   mockSession(fixture.user.id);
@@ -406,7 +418,7 @@ describe("a language level's test-out", () => {
       testOut: { result: { correct: 8, lessonsSkipped: 2, passed: true, total: 8 } },
     });
 
-    const statuses = await prisma.planItem.findMany({
+    const statuses = await db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { id: { in: items.slice(0, 3).map(({ id }) => id) } },
     });
@@ -453,18 +465,18 @@ describe("a language level's test-out", () => {
       status: "nothingToSkip",
     });
 
-    await prisma.goal.update({
-      data: {
-        details: { level: "C1", levelTest: { attempt: { attemptId: crypto.randomUUID() } } },
-      },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { level: "C1", levelTest: { attempt: { attemptId: crypto.randomUUID() } } } })
+      .where(eq(tables.goals.id, goal.id));
 
     await expect(startTestOut({ goalId: goal.id, scope: { level: "C2" } })).resolves.toStrictEqual({
       status: "nothingToSkip",
     });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("claims AI help for a level's missing questions and recording", async () => {
@@ -476,7 +488,7 @@ describe("a language level's test-out", () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
   });
 
@@ -486,7 +498,10 @@ describe("a language level's test-out", () => {
     const set = await listeningSetFixture({ mediaAssetId: media.id });
 
     await Promise.all([
-      prisma.goal.update({ data: { details: { level: "C2" } }, where: { id: goal.id } }),
+      db
+        .update(tables.goals)
+        .set({ details: { level: "C2" } })
+        .where(eq(tables.goals.id, goal.id)),
       writeTapQuestions({ skillId: reading.id }),
       writeTapQuestions({ setId: set.id, skillId: listening.id }),
     ]);

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -58,12 +58,12 @@ describe("a company whose page was taken down", () => {
       [removed, open].map(({ chapter }) => libraryLessonFixture({ homeChapterId: chapter.id })),
     );
 
-    await prisma.brandSite.createMany({
-      data: [
+    await db.insert(tables.brandSites).values(
+      [
         { org: removed.org, removedAt: new Date() },
         { org: open.org, removedAt: null },
       ].map(({ org, removedAt }) => ({ organizationId: org.id, previewKey: org.id, removedAt })),
-    });
+    );
 
     const [courses, chapters, lessons, page, openPage] = await Promise.all([
       listAllPages({ list: listSitemapCourses, resource: "courses" }),

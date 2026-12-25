@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { guestAuth, signUp } from "../guests/_test-utils/guest-auth";
 import { registerCompanyEventHandler } from "./company-events";
@@ -63,9 +63,12 @@ async function companyCustomer() {
   const stripeCustomerId = `cus_${randomUUID()}`;
   const slug = `papertrail-${randomUUID()}`;
 
-  const organization = await prisma.organization.create({
-    data: { name: "Papertrail Ledger", slug, stripeCustomerId },
-  });
+  const organization = foundRow(
+    await db
+      .insert(tables.organizations)
+      .values({ name: "Papertrail Ledger", slug, stripeCustomerId })
+      .returning(),
+  );
 
   return { organizationId: organization.id, stripeCustomerId };
 }
@@ -90,7 +93,7 @@ describe("company events", () => {
     expect(handled).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.subscription.count({ where: { referenceId: organizationId } }),
+      db.$count(tables.subscriptions, eq(tables.subscriptions.referenceId, organizationId)),
     ).resolves.toBe(0);
   });
 
@@ -122,21 +125,21 @@ describe("company events", () => {
     const subscription = plusSubscription({ customer: `cus_${userId}` });
     stripe.retrieve.mockResolvedValue({ ...subscription, status: "past_due" });
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         plan: "plus",
         referenceId: userId,
         status: "active",
         stripeSubscriptionId: subscription.id,
-      },
-    });
+      });
 
     await deliver("customer.subscription.updated", subscription);
 
     expect(handled).not.toHaveBeenCalled();
 
     await expect(
-      prisma.subscription.findFirst({ where: { referenceId: userId } }),
+      db.query.subscriptions.findFirst({ where: { referenceId: userId } }),
     ).resolves.toMatchObject({ status: "past_due" });
   });
 });

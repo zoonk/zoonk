@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
 
@@ -9,5 +9,5 @@ export async function readUserProgress(userId: string) {
 
   cacheTag(getUserProgressCacheTag(userId));
 
-  return prisma.userProgress.findUnique({ where: { userId } });
+  return db.query.userProgress.findFirst({ where: { userId } }).then((row) => row ?? null);
 }

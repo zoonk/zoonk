@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { canViewLibraryRow } from "../_utils/library-visibility";
@@ -16,13 +16,13 @@ async function findMergedSource(sourceId: string) {
 
   const { organizationId, userId } = learner;
 
-  const redirect = await prisma.sourceRedirect.findFirst({
-    include: { to: { omit: { extractedText: true } } },
+  const redirect = await db.query.sourceRedirects.findFirst({
     where: {
       fromId: sourceId,
-      to: { learnerSources: { some: { ...givenTo(organizationId), userId } } },
+      to: { learnerSources: { ...givenTo(organizationId), userId } },
       userId,
     },
+    with: { to: { columns: { extractedText: false } } },
   });
 
   return redirect ? withSourceReadStatus(redirect.to) : null;
@@ -33,8 +33,8 @@ export async function getSource({ sourceId }: { sourceId: string }) {
     return null;
   }
 
-  const source = await prisma.source.findUnique({
-    omit: { extractedText: true },
+  const source = await db.query.sources.findFirst({
+    columns: { extractedText: false },
     where: { id: sourceId },
   });
 

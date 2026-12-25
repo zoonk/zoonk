@@ -6,7 +6,7 @@ import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { uploadImage } from "@zoonk/core/images/upload-image";
 import { findOwedMediaCheck } from "@zoonk/core/library/media/media-checks";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -113,7 +113,7 @@ describe("picture check durability", () => {
     expect(generateLessonImage).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: asset.id } }).then(foundRow),
     ).resolves.toMatchObject({ checkOwedAt: null, scene: replanned, url: storedUrl });
   });
 
@@ -144,7 +144,10 @@ describe("picture check durability", () => {
 
     await expect(run.returnValue).resolves.toStrictEqual({ passed: 0, removed: 1, replaced: 0 });
     expect(generateLessonImage).toHaveBeenCalledTimes(4);
-    await expect(prisma.mediaAsset.findUnique({ where: { id: asset.id } })).resolves.toBeNull();
+
+    await expect(
+      db.query.mediaAssets.findFirst({ where: { id: asset.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it.each([
@@ -192,7 +195,10 @@ describe("picture check durability", () => {
 
       await expect(run.returnValue).resolves.toStrictEqual({ passed: 0, removed: 1, replaced: 0 });
       expect(del).toHaveBeenCalledExactlyOnceWith(redrawUrl);
-      await expect(prisma.mediaAsset.findUnique({ where: { id: asset.id } })).resolves.toBeNull();
+
+      await expect(
+        db.query.mediaAssets.findFirst({ where: { id: asset.id } }),
+      ).resolves.toBeUndefined();
     },
   );
 
@@ -247,7 +253,7 @@ describe("picture check durability", () => {
     expect(sent).toStrictEqual([]);
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: asset.id } }).then(foundRow),
     ).resolves.toMatchObject({ checkFailures: 1, checkOwedAt: expect.any(Date) });
 
     vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
@@ -256,7 +262,7 @@ describe("picture check durability", () => {
     await expect(later.returnValue).resolves.toStrictEqual({ passed: 1, removed: 0, replaced: 0 });
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } }),
+      db.query.mediaAssets.findFirst({ where: { id: asset.id } }).then(foundRow),
     ).resolves.toMatchObject({ checkFailures: 1, checkOwedAt: null });
   });
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -99,11 +99,14 @@ describe("progress after content is deleted", () => {
 
     expect(before[0]).toMatchObject({ learningDays: 1, totalLessonCompletions: 1 });
 
-    await prisma.course.delete({ where: { id: library.course.id } });
-    await prisma.chapter.delete({ where: { id: library.chapter.id } });
-    await prisma.lesson.delete({ where: { id: library.lesson.id } });
+    await db.delete(tables.courses).where(eq(tables.courses.id, library.course.id));
+    await db.delete(tables.chapters).where(eq(tables.chapters.id, library.chapter.id));
+    await db.delete(tables.lessons).where(eq(tables.lessons.id, library.lesson.id));
 
-    await expect(prisma.step.count({ where: { lessonId: library.lesson.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.steps, eq(tables.steps.lessonId, library.lesson.id)),
+    ).resolves.toBe(0);
+
     await expect(readProgress(TIME_ZONE)).resolves.toStrictEqual(before);
   });
 });

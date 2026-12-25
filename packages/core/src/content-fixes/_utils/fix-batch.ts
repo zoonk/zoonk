@@ -1,9 +1,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type ContentFix, type TransactionClient, prisma } from "@zoonk/db";
+import { type ContentFix, type TransactionClient, db, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type ContentFixMedia, withoutMarks } from "../media-schema";
-import { type FixScope, ofScope } from "./fix-scope";
+import { type FixScope, ofScope, scopeOrganizationId } from "./fix-scope";
 import {
   type ChangeResolver,
   type PreparedFix,
@@ -72,7 +72,7 @@ async function feedbackProblems(proposals: readonly ProposedFix[]): Promise<stri
 
   const found =
     ids.length > 0
-      ? await prisma.feedback.findMany({ select: { id: true }, where: { id: { in: ids } } })
+      ? await db.query.feedback.findMany({ columns: { id: true }, where: { id: { in: [...ids] } } })
       : [];
 
   const known = new Set(found.map((feedback) => feedback.id));
@@ -152,38 +152,39 @@ export async function storeBatch<Refused = never>({
   const batchId = randomUUID();
   const now = new Date();
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const refused = await admit?.(tx);
 
     if (refused) {
       return refused;
     }
 
-    const created = await tx.contentFix.createManyAndReturn({
-      data: batch.map(({ fix, proposal }, index) => {
-        const media = toMedia(fix, scope.kind === "company");
-        const isOwed = media.some(({ result }) => result === null);
+    const rows = batch.map(({ fix, proposal }, index) => {
+      const media = toMedia(fix, scope.kind === "company");
+      const isOwed = media.some(({ result }) => result === null);
 
-        return {
-          ...ofScope(scope),
-          batchId,
-          changes: fix.changes,
-          effects: fix.effects,
-          feedbackId: proposal.feedbackId,
-          media,
-          mediaOwedAt: isOwed ? now : null,
-          mediaUnconfirmed: isOwed && needsYes,
-          proposerClientId: proposer.clientId,
-          proposerId: proposer.userId,
-          reason: proposal.reason,
-          requestKept: index === 0 ? [...requestKept] : [],
-          requestKey: index === 0 ? requestKey : undefined,
-          revertsId: proposal.revertsId,
-          unit: fix.unit.kind,
-          unitId: fix.unit.id,
-        };
-      }),
+      return {
+        batchId,
+        changes: fix.changes,
+        effects: fix.effects,
+        feedbackId: proposal.feedbackId,
+        media,
+        mediaOwedAt: isOwed ? now : null,
+        mediaUnconfirmed: isOwed && needsYes,
+        organizationId: scopeOrganizationId(scope),
+        proposerClientId: proposer.clientId,
+        proposerId: proposer.userId,
+        reason: proposal.reason,
+        requestKept: index === 0 ? [...requestKept] : [],
+        requestKey: index === 0 ? requestKey : undefined,
+        revertsId: proposal.revertsId,
+        unit: fix.unit.kind,
+        unitId: fix.unit.id,
+      };
     });
+
+    const created =
+      rows.length > 0 ? await tx.insert(tables.contentFixes).values(rows).returning() : [];
 
     if (proposer.userId) {
       await oweFollowUps({
@@ -204,24 +205,20 @@ export async function storeBatch<Refused = never>({
 type RevertTarget = { batchId?: string; fixId?: string };
 
 async function findApplied(input: RevertTarget, scope: FixScope) {
-  const found = await prisma.contentFix.findMany({
+  const found = await db.query.contentFixes.findMany({
+    columns: { batchId: true, changes: true, decidedAt: true, id: true, media: true, status: true },
     orderBy: { id: "asc" },
-    select: {
-      batchId: true,
-      changes: true,
-      decidedAt: true,
-      id: true,
-      media: true,
-      revertedBy: {
-        select: { id: true },
-        take: 1,
-        where: { status: { in: ["proposed", "approved", "applied"] } },
-      },
-      status: true,
-    },
     where: {
       ...ofScope(scope),
       ...(input.fixId ? { id: input.fixId } : { batchId: input.batchId ?? "" }),
+    },
+    with: {
+      revertedBy: {
+        columns: { id: true },
+        limit: 1,
+        orderBy: { id: "asc" },
+        where: { status: { in: ["proposed", "approved", "applied"] } },
+      },
     },
   });
 

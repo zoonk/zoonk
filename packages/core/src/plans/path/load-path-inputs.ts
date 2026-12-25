@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { readPlanClaimEvents } from "../../learner/facts/plan-claim-events";
@@ -23,12 +23,12 @@ import { type BuildPathInput } from "./build-path";
 import { withLessonSubjects } from "./lesson-subject";
 
 export async function loadStartedItemIds(
-  client: Pick<TransactionClient, "studySessionBlock">,
+  client: TransactionClient,
   goalId: string,
 ): Promise<string[]> {
-  const blocks = await client.studySessionBlock.findMany({
-    select: { id: true, payload: true },
-    where: { session: { goalId }, startedAt: { not: null }, status: "active" },
+  const blocks = await client.query.studySessionBlocks.findMany({
+    columns: { id: true, payload: true },
+    where: { session: { goalId }, startedAt: { isNotNull: true }, status: "active" },
   });
 
   return [
@@ -44,19 +44,19 @@ async function hasOldPracticeOpen({
   client,
   context,
 }: {
-  client: Pick<TransactionClient, "studySessionBlock">;
+  client: TransactionClient;
   context: PlanContext;
 }): Promise<boolean> {
   if (context.items.some((item) => item.stage !== null)) {
     return false;
   }
 
-  const blocks = await client.studySessionBlock.findMany({
-    select: { id: true, payload: true },
+  const blocks = await client.query.studySessionBlocks.findMany({
+    columns: { id: true, payload: true },
     where: {
       kind: "practice",
       session: { goalId: context.goal.id },
-      startedAt: { not: null },
+      startedAt: { isNotNull: true },
       status: "active",
     },
   });
@@ -71,16 +71,16 @@ async function loadHeldLessons({
   client,
   lessonIds,
 }: {
-  client: Pick<TransactionClient, "lesson">;
+  client: TransactionClient;
   lessonIds: readonly string[];
 }) {
   if (lessonIds.length === 0) {
     return new Set<string>();
   }
 
-  const rows = await client.lesson.findMany({
-    select: { id: true },
-    where: { id: { in: [...new Set(lessonIds)] }, setAsideAt: { not: null } },
+  const rows = await client.query.lessons.findMany({
+    columns: { id: true },
+    where: { id: { in: [...new Set(lessonIds)] }, setAsideAt: { isNotNull: true } },
   });
 
   return new Set(rows.map((lesson) => lesson.id));
@@ -137,7 +137,7 @@ export async function loadSavedPathBases({
 }
 
 export async function loadPathInputs({
-  client = prisma,
+  client = db,
   context,
   known,
   now,
@@ -146,7 +146,7 @@ export async function loadPathInputs({
   state,
   wording,
 }: {
-  client?: Pick<TransactionClient, "lesson" | "studySessionBlock">;
+  client?: TransactionClient;
   context: PlanContext;
   known?: {
     resolved: PlanState["graph"];
@@ -251,7 +251,7 @@ export async function loadPathInputs({
       planned.has(lessonId) ? [] : [lessonId],
     ),
     planId: context.plan.id,
-    tx: prisma,
+    tx: db,
   });
 
   const input: BuildPathInput = {

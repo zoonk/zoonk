@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, tables } from "@zoonk/db";
 import { type TutorSubject } from "./tutor-subject";
 import { getSubjectThreadColumn } from "./tutor-thread";
 
@@ -13,7 +13,10 @@ export async function ensureTutorThread({
   transaction: TransactionClient;
   userId: string;
 }) {
-  const where = { ...getSubjectThreadColumn(subject), userId };
+  const where = {
+    ...getSubjectThreadColumn(subject),
+    userId,
+  } satisfies Filter<"lessonQuestionThreads">;
 
   const data = {
     ...where,
@@ -21,15 +24,14 @@ export async function ensureTutorThread({
     kind: subject.kind,
   };
 
-  const { count } = await transaction.lessonQuestionThread.createMany({
-    data: [data],
-    skipDuplicates: true,
-  });
+  const count =
+    (await transaction.insert(tables.lessonQuestionThreads).values([data]).onConflictDoNothing())
+      .rowCount ?? 0;
 
   // A delayed send must not recreate a conversation the learner deleted.
   if (count && subject.kind === "plan") {
-    const retired = await transaction.tutorQuestionActivity.findFirst({
-      select: { questionId: true },
+    const retired = await transaction.query.tutorQuestionActivities.findFirst({
+      columns: { questionId: true },
       where: { conversationId: subject.conversationId },
     });
 
@@ -38,5 +40,5 @@ export async function ensureTutorThread({
     }
   }
 
-  return transaction.lessonQuestionThread.findFirst({ where });
+  return transaction.query.lessonQuestionThreads.findFirst({ where }).then((row) => row ?? null);
 }

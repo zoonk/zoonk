@@ -12,7 +12,7 @@ import { findPartNumbers } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { findWrittenTaskSubjects } from "@zoonk/ai/tasks/research/find-written-task-subjects";
 import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
 import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -115,10 +115,9 @@ describe("blueprint extraction durability", () => {
     await expect(run.returnValue).resolves.toMatchObject({ status: "read" });
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({
-        select: { edition: true },
-        where: { id: blueprint.id },
-      }),
+      db.query.examBlueprints
+        .findFirst({ columns: { edition: true }, where: { id: blueprint.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({
       edition: { check: { checkedAt: expect.any(String), problems: expect.any(Array) } },
     });

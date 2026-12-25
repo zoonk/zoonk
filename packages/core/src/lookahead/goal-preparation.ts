@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getLessonGenerationStates } from "../library/generation/lesson-generation-state";
 import { type PathItem } from "../plans/path/path-item";
 import { type PathBlock, listPathStages } from "../plans/path/path-stages";
@@ -93,7 +93,7 @@ export async function listGoalPreparation({
   userId: string;
 }): Promise<GoalPreparation> {
   const [goal, tier] = await Promise.all([
-    prisma.goal.findUnique({ where: { id: goalId, userId } }),
+    db.query.goals.findFirst({ where: { id: goalId, userId } }),
     getLearnerTier(userId),
   ]);
 

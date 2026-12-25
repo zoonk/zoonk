@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -113,10 +113,13 @@ test.describe("A visitor from a public lesson page", () => {
 
     await expect(page.getByText("Brain Power")).toBeVisible();
 
-    const guest = await prisma.attempt.findFirstOrThrow({
-      select: { user: { select: { id: true, isAnonymous: true } } },
-      where: { step: { lesson: { homeChapter: { homeCourseId: course.id } } } },
-    });
+    const guest = foundRow(
+      await db.query.attempts.findFirst({
+        columns: {},
+        where: { step: { lesson: { homeChapter: { homeCourseId: course.id } } } },
+        with: { user: { columns: { id: true, isAnonymous: true } } },
+      }),
+    );
 
     expect(guest.user.isAnonymous).toBe(true);
 
@@ -134,7 +137,9 @@ test.describe("A visitor from a public lesson page", () => {
 
     const goalId = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goalId } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    ).resolves.toMatchObject({
       details: { courseStart: { chapterId: null }, level: "basic" },
       primaryCourseId: course.id,
       userId: guest.user.id,

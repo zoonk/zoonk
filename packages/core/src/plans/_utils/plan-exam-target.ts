@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getNamedMonthStart } from "../../exams/_utils/exam-edition-days";
 import { getExamCalendarDay, getPlanExamDays } from "../../exams/_utils/plan-exam-days";
@@ -70,8 +70,8 @@ async function findNoticeNextDay({
     return null;
   }
 
-  const blueprint = await prisma.examBlueprint.findUnique({
-    select: { edition: true, structure: true },
+  const blueprint = await db.query.examBlueprints.findFirst({
+    columns: { edition: true, structure: true },
     where: { id: goal.examBlueprintId },
   });
 

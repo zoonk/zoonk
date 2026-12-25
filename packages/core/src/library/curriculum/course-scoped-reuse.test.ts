@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -154,11 +154,13 @@ describe("reuse across courses", () => {
 
     const [englishLesson, ownLesson] = await Promise.all(
       [english, own].map((saved) =>
-        prisma.lesson.findUniqueOrThrow({
-          include: { skills: true },
-          omit: { spec: true, summary: true },
-          where: { id: saved.lessonIds[0] },
-        }),
+        db.query.lessons
+          .findFirst({
+            columns: { spec: false, summary: false },
+            where: { id: foundRow(saved.lessonIds) },
+            with: { skills: true },
+          })
+          .then(foundRow),
       ),
     );
 
@@ -284,7 +286,7 @@ describe("taught skills per course", () => {
       courseChapterFixture({ chapterId: chapter.id, courseId: foreign.id, position: 0 }),
       chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 }),
       lessonSkillFixture({ lessonId: lesson.id, skillId: byLesson.id }),
-      prisma.chapterSkill.create({ data: { chapterId: chapter.id, skillId: byChapter.id } }),
+      db.insert(tables.chapterSkills).values({ chapterId: chapter.id, skillId: byChapter.id }),
     ]);
 
     const skillIds = [byLesson.id, byChapter.id];
@@ -334,10 +336,13 @@ describe("planning a skill from its own course", () => {
       chapterLessonFixture({ chapterId: ownChapter.id, lessonId: ownLesson.id, position: 0 }),
       lessonSkillFixture({ lessonId: foreignLesson.id, skillId: skill.id }),
       lessonSkillFixture({ lessonId: ownLesson.id, skillId: skill.id }),
-      prisma.chapterSkill.create({ data: { chapterId: foreignChapter.id, skillId: skill.id } }),
-      prisma.plan.create({
-        data: { goalId: goal.id, settings: { startDate: new Date().toISOString().slice(0, 10) } },
-      }),
+      db.insert(tables.chapterSkills).values({ chapterId: foreignChapter.id, skillId: skill.id }),
+      db
+        .insert(tables.plans)
+        .values({
+          goalId: goal.id,
+          settings: { startDate: new Date().toISOString().slice(0, 10) },
+        }),
     ]);
 
     await createGoalPath({
@@ -357,7 +362,7 @@ describe("planning a skill from its own course", () => {
       },
     });
 
-    const items = await prisma.planItem.findMany({
+    const items = await db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { kind: "lesson", plan: { goalId: goal.id } },
     });

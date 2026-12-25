@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -82,6 +82,9 @@ describe("shared daily progress on the statistics overview", () => {
     expect(history?.periodStart).toStrictEqual(new Date(TODAY.getTime() - 89 * MS_PER_DAY));
     expect(history?.periodEnd).toStrictEqual(TODAY);
     expect(history?.totalAnswers).toBeLessThan(1000);
-    await expect(prisma.dailyProgress.count({ where: { userId: learner.id } })).resolves.toBe(402);
+
+    await expect(
+      db.$count(tables.dailyProgress, eq(tables.dailyProgress.userId, learner.id)),
+    ).resolves.toBe(402);
   });
 });

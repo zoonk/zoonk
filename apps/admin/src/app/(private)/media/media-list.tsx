@@ -74,7 +74,7 @@ function MediaCard({ asset }: { asset: ListedMediaAsset }) {
         <span className="text-muted-foreground truncate text-xs">
           {[
             asset.language ? languageName(asset.language) : null,
-            formatMediaUsage(asset._count.steps),
+            formatMediaUsage(asset.totals.steps),
           ]
             .filter(Boolean)
             .join(FACT_SEPARATOR)}

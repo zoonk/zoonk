@@ -1,5 +1,5 @@
 import "server-only";
-import { type Milestone, type TransactionClient } from "@zoonk/db";
+import { type Milestone, type TransactionClient, asc, desc } from "@zoonk/db";
 import { BELT_COLORS_ORDER, getBeltStartBrainPower } from "@zoonk/utils/belt-level";
 import { CERTIFICATE_FACTS_INCLUDE } from "../../certificates/_utils/certificate-facts";
 import { type OwnedCertificateFacts } from "../../certificates/certificate-contract";
@@ -82,16 +82,16 @@ export function loadEarnedAwards(
 ) {
   return Promise.all([
     awards.length > 0
-      ? tx.milestone.findMany({
-          orderBy: [{ earnedAt: "desc" }, { id: "asc" }],
+      ? tx.query.milestones.findMany({
+          orderBy: (row) => [desc(row.earnedAt), asc(row.id)],
           where: { OR: awards, userId },
         })
       : [],
     codes && codes.length > 0
-      ? tx.certificate.findMany({
-          include: CERTIFICATE_FACTS_INCLUDE,
-          orderBy: [{ createdAt: "asc" }, { code: "asc" }],
-          where: { code: { in: codes }, userId },
+      ? tx.query.certificates.findMany({
+          ...CERTIFICATE_FACTS_INCLUDE,
+          orderBy: (row) => [asc(row.createdAt), asc(row.code)],
+          where: { code: { in: [...codes] }, userId },
         })
       : [],
   ]);

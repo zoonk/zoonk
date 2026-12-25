@@ -1,6 +1,6 @@
 import "server-only";
 import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
@@ -9,7 +9,14 @@ import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { sitePageTags } from "../sites/get-site";
 
 async function savePaying(organizationId: string, paysJobPrep: boolean): Promise<void> {
-  await prisma.brandSite.update({ data: { paysJobPrep }, where: { organizationId } });
+  foundRow(
+    await db
+      .update(tables.brandSites)
+      .set({ paysJobPrep })
+      .where(eq(tables.brandSites.organizationId, organizationId))
+      .returning({ id: tables.brandSites.id }),
+  );
+
   revalidateCourseContent(sitePageTags(organizationId));
 }
 

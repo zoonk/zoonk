@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, sql, tables } from "@zoonk/db";
 import { type z } from "zod";
 import {
   type BuiltProposal,
@@ -93,7 +93,7 @@ export async function readUndo(
   }
 
   const { requestKey, ...target } = parsed.data;
-  const earlier = await findSameRequest(prisma, { actor, requestKey });
+  const earlier = await findSameRequest(db, { actor, requestKey });
 
   if (earlier) {
     return { batchId: earlier, status: "stored" };
@@ -104,16 +104,16 @@ export async function readUndo(
 }
 
 async function findSameRequest(
-  db: TransactionClient,
+  client: TransactionClient,
   { actor, requestKey }: { actor: BrandActor; requestKey?: string },
 ): Promise<string | null> {
   if (!requestKey) {
     return null;
   }
 
-  const fix = await db.contentFix.findUnique({
-    select: { batchId: true },
-    where: { organizationRequest: { organizationId: actor.organizationId, requestKey } },
+  const fix = await client.query.contentFixes.findFirst({
+    columns: { batchId: true },
+    where: { organizationId: actor.organizationId, requestKey },
   });
 
   return fix?.batchId ?? null;
@@ -123,12 +123,17 @@ async function hasTooManyWaiting(
   tx: TransactionClient,
   { organizationId }: BrandActor,
 ): Promise<boolean> {
-  const waiting = await tx.contentFix.findMany({
-    distinct: ["batchId"],
-    select: { batchId: true },
-    take: MAX_WAITING_BATCHES,
-    where: { organizationId, proposerClientId: { not: DASHBOARD_CLIENT }, status: "proposed" },
-  });
+  const waiting = await tx
+    .selectDistinct({ batchId: tables.contentFixes.batchId })
+    .from(tables.contentFixes)
+    .where(
+      matching.contentFixes({
+        organizationId,
+        proposerClientId: { ne: DASHBOARD_CLIENT },
+        status: "proposed",
+      }),
+    )
+    .limit(MAX_WAITING_BATCHES);
 
   return waiting.length >= MAX_WAITING_BATCHES;
 }
@@ -304,7 +309,7 @@ export async function submitChanges<Refused = never>(
   check?: (fixes: readonly PreparedProposal[]) => Promise<Refused | null>,
 ): Promise<Refused | Stored | SubmitRefusal> {
   const { kept, requestKey } = submission;
-  const earlier = await findSameRequest(prisma, { actor, requestKey });
+  const earlier = await findSameRequest(db, { actor, requestKey });
 
   if (earlier) {
     return { batchId: earlier, status: "stored" };
@@ -326,7 +331,10 @@ export async function submitChanges<Refused = never>(
 
   const stored = await storeBatch<{ batchId: string } | { status: "tooManyWaiting" }>({
     admit: async (tx) => {
-      await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${actor.organizationId}::uuid FOR NO KEY UPDATE`;
+      await tx.execute(
+        sql`SELECT id FROM organizations WHERE id = ${actor.organizationId}::uuid FOR NO KEY UPDATE`,
+      );
+
       const batchId = await findSameRequest(tx, { actor, requestKey });
 
       if (batchId) {

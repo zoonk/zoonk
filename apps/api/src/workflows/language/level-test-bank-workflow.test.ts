@@ -4,7 +4,7 @@ import { writtenLevel, writtenPart } from "@zoonk/ai/tasks/language/_test-utils/
 import { checkLevelTestQuestions } from "@zoonk/ai/tasks/language/check-level-test-questions";
 import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
@@ -128,22 +128,23 @@ describe(levelTestBankWorkflow, () => {
   it("waits for another writer's questions instead of writing them twice", async () => {
     const pair = freshPair();
 
-    await prisma.languageLevelTest.create({
-      data: {
+    await db
+      .insert(tables.languageLevelTests)
+      .values({
         ...pair,
         content: {},
         generatedAt: new Date(),
         model: "",
         promptVersion: "",
         runId: "other",
-      },
-    });
+      });
 
     vi.mocked(sleep).mockImplementationOnce(async () => {
       const levels = TEST_LEVELS.map((level) => writtenLevel({ level, passage: "Other" }));
 
-      await prisma.languageLevelTest.updateMany({
-        data: {
+      await db
+        .update(tables.languageLevelTests)
+        .set({
           content: {
             questions: levels
               .flatMap(({ data }) => data.questions)
@@ -151,9 +152,8 @@ describe(levelTestBankWorkflow, () => {
             speaking: [],
           },
           model: "anthropic/claude-fable-5.2",
-        },
-        where: pair,
-      });
+        })
+        .where(matching.languageLevelTests(pair));
     });
 
     await expect(levelTestBankWorkflow({ pair })).resolves.toStrictEqual({ status: "ready" });
@@ -165,16 +165,16 @@ describe(levelTestBankWorkflow, () => {
   it("fails, on its stream and as a run, when another writer never finishes the questions", async () => {
     const pair = freshPair();
 
-    await prisma.languageLevelTest.create({
-      data: {
+    await db
+      .insert(tables.languageLevelTests)
+      .values({
         ...pair,
         content: {},
         generatedAt: new Date(),
         model: "",
         promptVersion: "",
         runId: "other",
-      },
-    });
+      });
 
     await expect(levelTestBankWorkflow({ pair })).rejects.toThrow(StreamedRunFailureError);
 
@@ -194,7 +194,7 @@ describe(levelTestBankWorkflow, () => {
       step: "workflowError",
     });
 
-    const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+    const row = foundRow(await db.query.languageLevelTests.findFirst({ where: { ...pair } }));
 
     expect(row.generatedAt.getTime()).toBe(0);
   });

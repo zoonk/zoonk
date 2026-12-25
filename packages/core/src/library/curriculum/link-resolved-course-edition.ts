@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
 import {
@@ -12,16 +12,18 @@ import { parsePlanGraph } from "../../plans/path/plan-state";
 import { getContentCountryScope } from "../content-country";
 import { getSinglePlanCourseId } from "./goal-plan-graph";
 
-async function readOrigin(db: TransactionClient, editionId: string) {
-  const goals = await db.goal.findMany({
-    select: {
-      audience: true,
-      contentCountry: true,
-      language: true,
-      plan: { select: { graph: true } },
-      sourceCourse: { select: { audience: true, country: true, id: true } },
+async function readOrigin(client: TransactionClient, editionId: string) {
+  const goals = await client.query.goals.findMany({
+    columns: { audience: true, contentCountry: true, language: true },
+    where: {
+      primaryCourseId: editionId,
+      replacesGoalId: { isNull: true },
+      sourceCourseId: { isNotNull: true },
     },
-    where: { primaryCourseId: editionId, replacesGoalId: null, sourceCourseId: { not: null } },
+    with: {
+      plan: { columns: { graph: true } },
+      sourceCourse: { columns: { audience: true, country: true, id: true } },
+    },
   });
 
   const origin = goals[0]?.sourceCourse;
@@ -51,9 +53,13 @@ export async function linkResolvedCourseEdition({
 }: {
   courseId: string;
 }): Promise<void> {
-  const source = await prisma.goal.findFirst({
-    select: { sourceCourseId: true },
-    where: { primaryCourseId: editionId, replacesGoalId: null, sourceCourseId: { not: null } },
+  const source = await db.query.goals.findFirst({
+    columns: { sourceCourseId: true },
+    where: {
+      primaryCourseId: editionId,
+      replacesGoalId: { isNull: true },
+      sourceCourseId: { isNotNull: true },
+    },
   });
 
   if (!source?.sourceCourseId) {
@@ -62,8 +68,11 @@ export async function linkResolvedCourseEdition({
 
   const ids = [source.sourceCourseId, editionId];
 
-  const linked = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM courses WHERE id = ANY(${ids}::uuid[]) ORDER BY id FOR NO KEY UPDATE`;
+  const linked = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT id FROM courses WHERE id = ANY(${sql.param(ids)}::uuid[]) ORDER BY id FOR NO KEY UPDATE`,
+    );
+
     const origin = await readOrigin(tx, editionId);
 
     if (!origin || origin.courseId !== source.sourceCourseId) {

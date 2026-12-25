@@ -1,3 +1,4 @@
+import { type Filter } from "@zoonk/db";
 import { scopeCompanyKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type ContentOwner, LIBRARY_OWNER } from "../_utils/content-organization";
 
@@ -6,10 +7,10 @@ export const SECOND_TAKE_MINUTES = 4;
 const SECOND_TAKE_KEY = "retake:";
 export const SECOND_TAKE_KEY_WHERE = {
   OR: [
-    { identityKey: { startsWith: SECOND_TAKE_KEY } },
-    { identityKey: { contains: `:${SECOND_TAKE_KEY}` } },
+    { identityKey: { like: `${SECOND_TAKE_KEY}%` } },
+    { identityKey: { like: `%:${SECOND_TAKE_KEY}%` } },
   ],
-};
+} satisfies Filter<"lessons">;
 export const SECOND_TAKE_IDENTITY_PATTERN = `(^|:)${SECOND_TAKE_KEY}[0-9a-f-]{36}$`;
 const secondTakeIdentity = new RegExp(SECOND_TAKE_IDENTITY_PATTERN, "u");
 

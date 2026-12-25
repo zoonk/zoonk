@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheLife } from "next/cache";
 import { getSitemapCourseWhere } from "./course-where";
 import { isSitemapPage } from "./sitemap-page-ids";
@@ -17,15 +17,11 @@ async function listSitemapCoursePage(page: number): Promise<SitemapCourse[]> {
 
   const where = await getSitemapCourseWhere();
 
-  const courses = await prisma.course.findMany({
+  const courses = await db.query.courses.findMany({
+    columns: { language: true, slug: true, updatedAt: true },
     orderBy: { id: "asc" },
-    select: {
-      language: true,
-      organization: { select: { slug: true } },
-      slug: true,
-      updatedAt: true,
-    },
     where,
+    with: { organization: { columns: { slug: true } } },
   });
 
   warnIfSitemapPageIsFull({ page, resource: "courses", rows: courses.length });

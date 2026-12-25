@@ -23,7 +23,13 @@ function field(content: unknown, key: string) {
   return isJsonObject(content) ? content[key] : undefined;
 }
 
-function drawnTableSources({ content, tables }: { content: unknown; tables: DataTables }) {
+function drawnTableSources({
+  content,
+  tables: dataTables,
+}: {
+  content: unknown;
+  tables: DataTables;
+}) {
   return [
     field(content, "data"),
     field(field(content, "explore"), "data"),
@@ -31,7 +37,7 @@ function drawnTableSources({ content, tables }: { content: unknown; tables: Data
   ].flatMap((binding) => {
     const drawnFrom = field(binding, "drawnFrom");
     const sourceHash = field(drawnFrom, "sourceHash");
-    const table = tables.find(({ id }) => id === field(drawnFrom, "table"));
+    const table = dataTables.find(({ id }) => id === field(drawnFrom, "table"));
 
     return table && typeof sourceHash === "string"
       ? [{ sourceHash, sourceId: table.sourceId }]
@@ -51,7 +57,7 @@ export function redrawTableReads({
   before,
   citedSourceId,
   reads,
-  tables,
+  tables: dataTables,
 }: {
   after: unknown;
   before: unknown;
@@ -59,10 +65,13 @@ export function redrawTableReads({
   reads: readonly SourceRead[];
   tables: DataTables;
 }): SourceRead[] {
-  const drawn = Map.groupBy(drawnTableSources({ content: after, tables }), (read) => read.sourceId);
+  const drawn = Map.groupBy(
+    drawnTableSources({ content: after, tables: dataTables }),
+    (read) => read.sourceId,
+  );
 
   const redrawn = new Set([
-    ...drawnTableSources({ content: before, tables }).map(({ sourceId }) => sourceId),
+    ...drawnTableSources({ content: before, tables: dataTables }).map(({ sourceId }) => sourceId),
     ...drawn.keys(),
   ]);
 
@@ -108,7 +117,7 @@ function screenSourceCredit({
 /** A drawn chart kept as the screen had it was checked when it was stored. */
 function visualProblems({
   before,
-  tables,
+  tables: dataTables,
   value,
 }: {
   before: unknown;
@@ -132,33 +141,37 @@ function visualProblems({
     visual.data.drawnFrom !== null &&
     isDeepStrictEqual(value, before);
 
-  return kept ? [] : checkDrawnVisual({ tables, visual: visual.data });
+  return kept ? [] : checkDrawnVisual({ tables: dataTables, visual: visual.data });
 }
 
-function activityProblems({ before, content, tables }: DataCheck): string[] {
+function activityProblems({ before, content, tables: dataTables }: DataCheck): string[] {
   const kept =
     isDeepStrictEqual(field(content, "data"), field(before, "data")) &&
     isDeepStrictEqual(field(content, "fields"), field(before, "fields"));
 
-  return kept ? [] : checkDrawnActivityData({ content, tables });
+  return kept ? [] : checkDrawnActivityData({ content, tables: dataTables });
 }
 
-function exploreProblems({ before, content, tables }: DataCheck): string[] {
+function exploreProblems({ before, content, tables: dataTables }: DataCheck): string[] {
   const explore = field(content, "explore");
 
   return isDeepStrictEqual(explore, field(before, "explore"))
     ? []
-    : checkDrawnActivityData({ content: explore, tables });
+    : checkDrawnActivityData({ content: explore, tables: dataTables });
 }
 
 type DataCheck = { before?: Json; content: Json; tables: DataTables };
 
 function drawnDataProblem(check: DataCheck & { kind: StepKind }): string | null {
-  const { before, content, tables } = check;
+  const { before, content, tables: dataTables } = check;
 
   const problems = [
     ...(check.kind === "activity" ? activityProblems(check) : exploreProblems(check)),
-    ...visualProblems({ before: field(before, "visual"), tables, value: field(content, "visual") }),
+    ...visualProblems({
+      before: field(before, "visual"),
+      tables: dataTables,
+      value: field(content, "visual"),
+    }),
   ];
 
   return problems.length > 0 ? problems.join(" ") : null;
@@ -197,7 +210,7 @@ export function screenContentProblem({
   content,
   kind,
   language,
-  tables,
+  tables: dataTables,
 }: ScreenContentEdit<Json>): string | null {
   const parsed = safeParseStepContent(kind, content);
 
@@ -211,7 +224,7 @@ export function screenContentProblem({
     return credit;
   }
 
-  const dataProblem = drawnDataProblem({ before, content, kind, tables });
+  const dataProblem = drawnDataProblem({ before, content, kind, tables: dataTables });
 
   if (dataProblem) {
     return dataProblem;

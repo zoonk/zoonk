@@ -1,11 +1,11 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { getPersonName } from "../_utils/person-name";
 import { type BrandActionRefusal } from "../approvals/define-brand-action";
 import { readBrandRole } from "./roles";
 
 /** The member a change names, unless it isn't this company's or the change would leave no owner. */
 export async function checkMemberChange({
-  db = prisma,
+  db: client = db,
   memberId,
   organizationId,
 }: {
@@ -14,11 +14,14 @@ export async function checkMemberChange({
   organizationId: string;
 }) {
   const [member, owners] = await Promise.all([
-    db.member.findFirst({
-      include: { user: { select: { email: true, name: true } } },
+    client.query.members.findFirst({
       where: { id: memberId, organizationId },
+      with: { user: { columns: { email: true, name: true } } },
     }),
-    db.member.findMany({ select: { id: true }, where: { organizationId, role: "owner" } }),
+    client.query.members.findMany({
+      columns: { id: true },
+      where: { organizationId, role: "owner" },
+    }),
   ]);
 
   const role = member && readBrandRole(member.role);

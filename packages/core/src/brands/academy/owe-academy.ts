@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -22,7 +22,10 @@ async function claimWriting(
   tx: TransactionClient,
   { isPaid, organizationId, runId }: { isPaid: boolean; organizationId: string; runId: string },
 ): Promise<boolean> {
-  const isCounted = await tx.academyWrite.count({ where: { product: { organizationId }, runId } });
+  const isCounted = await tx.$count(
+    tables.academyWrites,
+    matching.academyWrites({ product: { organizationId }, runId }),
+  );
 
   if (isCounted > 0) {
     return true;
@@ -63,8 +66,8 @@ export async function oweAcademy(
     userId,
   }: { organizationId: string; productIds: readonly string[]; userId?: string },
 ): Promise<boolean> {
-  const site = await tx.brandSite.findUnique({
-    select: { languages: true },
+  const site = await tx.query.brandSites.findFirst({
+    columns: { languages: true },
     where: { organizationId },
   });
 
@@ -72,15 +75,22 @@ export async function oweAcademy(
     productIds.map((productId) => ({ language, productId })),
   );
 
-  const asked = { productId: { in: [...productIds] } };
-  await tx.academyWrite.createMany({ data: writes, skipDuplicates: true });
+  const asked = { productId: { in: [...productIds] } } satisfies Filter<"academyWrites">;
 
-  await tx.academyWrite.updateMany({
-    data: { runId: null, status: "pending" },
-    where: { ...asked, status: "failed" },
-  });
+  if (writes.length > 0) {
+    await tx.insert(tables.academyWrites).values(writes).onConflictDoNothing();
+  }
 
-  const owed = (await tx.academyWrite.count({ where: { ...asked, status: "pending" } })) > 0;
+  await tx
+    .update(tables.academyWrites)
+    .set({ runId: null, status: "pending" })
+    .where(matching.academyWrites({ ...asked, status: "failed" }));
+
+  const owed =
+    (await tx.$count(
+      tables.academyWrites,
+      matching.academyWrites({ ...asked, status: "pending" }),
+    )) > 0;
 
   if (owed && userId) {
     await askForAcademy(tx, { organizationId, userId });
@@ -94,14 +104,15 @@ export async function oweAcademy(
  * still being read, which its courses are to be written from too.
  */
 export async function isMaterialArriving(organizationId: string): Promise<boolean> {
-  const arriving = await prisma.brandDocument.count({
-    where: {
-      archivedAt: null,
+  const arriving = await db.$count(
+    tables.brandDocuments,
+    matching.brandDocuments({
+      archivedAt: { isNull: true },
       organization: { brandSite: { state: "draft" } },
       organizationId,
       state: { in: ["owed", "reading"] },
-    },
-  });
+    }),
+  );
 
   return arriving > 0;
 }
@@ -111,9 +122,9 @@ export async function owePageAcademy(
   tx: TransactionClient,
   { organizationId, userId }: { organizationId: string; userId?: string },
 ): Promise<void> {
-  const products = await tx.product.findMany({
-    select: { id: true },
-    where: { academyWrites: { some: {} }, archivedAt: null, organizationId },
+  const products = await tx.query.products.findMany({
+    columns: { id: true },
+    where: { academyWrites: true, archivedAt: { isNull: true }, organizationId },
   });
 
   await oweAcademy(tx, { organizationId, productIds: products.map(({ id }) => id), userId });
@@ -136,9 +147,9 @@ export async function takeAcademyWork({
   wants: "main" | "others";
 }): Promise<AcademyWork[]> {
   const [site, subscription] = await Promise.all([
-    prisma.brandSite.findUnique({
-      select: { languages: true },
-      where: { organizationId, removedAt: null, state: { in: ["draft", "ready"] } },
+    db.query.brandSites.findFirst({
+      columns: { languages: true },
+      where: { organizationId, removedAt: { isNull: true }, state: { in: ["draft", "ready"] } },
     }),
     findBrandSubscription({ organizationId }),
   ]);
@@ -150,24 +161,26 @@ export async function takeAcademyWork({
   }
 
   const where = {
-    OR: [{ status: "pending" as const }, { runId, status: "running" as const }],
+    OR: [{ status: "pending" }, { runId, status: "running" }],
     language: wants === "main" ? main : { in: others },
     product: {
-      archivedAt: null,
+      archivedAt: { isNull: true },
       organizationId,
-      ...(wants === "others" && {
-        academyWrites: { some: { language: main, status: "completed" as const } },
-      }),
+      ...(wants === "others" && { academyWrites: { language: main, status: "completed" } }),
     },
-  };
+  } satisfies Filter<"academyWrites">;
 
-  const taken = await prisma.$transaction(async (tx) => {
+  const taken = await db.transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
-    const waits = (await tx.academyWrite.count({ where })) > 0;
+    const waits = (await tx.$count(tables.academyWrites, matching.academyWrites(where))) > 0;
 
     return waits &&
       (await claimWriting(tx, { isPaid: subscription !== null, organizationId, runId }))
-      ? tx.academyWrite.updateManyAndReturn({ data: { runId, status: "running" }, where })
+      ? tx
+          .update(tables.academyWrites)
+          .set({ runId, status: "running" })
+          .where(matching.academyWrites(where))
+          .returning()
       : [];
   });
 
@@ -199,19 +212,29 @@ export async function endAcademyWork({
   productIds: readonly string[] | null;
   runId: string;
 }): Promise<void> {
-  const mine = { language, runId, status: "running" as const };
+  const mine = { language, runId, status: "running" } satisfies Filter<"academyWrites">;
 
-  const courses = await prisma.academyCourse.count({
-    where: { AND: [LISTED_COURSE, { course: { organizationId } }] },
+  const courses = await db.$count(
+    tables.academyCourses,
+    matching.academyCourses({ AND: [LISTED_COURSE, { course: { organizationId } }] }),
+  );
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(tables.academyWrites)
+      .set({ status: productIds && courses > 0 ? "completed" : "failed" })
+      .where(
+        matching.academyWrites({
+          ...mine,
+          ...(productIds && { productId: { in: [...productIds] } }),
+        }),
+      );
+
+    await tx
+      .update(tables.academyWrites)
+      .set({ runId: null, status: "pending" })
+      .where(matching.academyWrites(mine));
   });
-
-  await prisma.$transaction([
-    prisma.academyWrite.updateMany({
-      data: { status: productIds && courses > 0 ? "completed" : "failed" },
-      where: { ...mine, ...(productIds && { productId: { in: [...productIds] } }) },
-    }),
-    prisma.academyWrite.updateMany({ data: { runId: null, status: "pending" }, where: mine }),
-  ]);
 
   revalidateCourseContent(sitePageTags(organizationId));
 }
@@ -221,22 +244,26 @@ export async function endAcademyWork({
  * start was lost or its run was cut off. One that failed waits until someone asks again.
  */
 export async function listOwedAcademies(now = new Date()): Promise<string[]> {
-  await prisma.academyWrite.updateMany({
-    data: { runId: null, status: "pending" },
-    where: { status: "running", updatedAt: { lt: new Date(now.getTime() - MS_PER_DAY) } },
-  });
+  await db
+    .update(tables.academyWrites)
+    .set({ runId: null, status: "pending" })
+    .where(
+      matching.academyWrites({
+        status: "running",
+        updatedAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
+      }),
+    );
 
-  const owed = await prisma.organization.findMany({
-    select: { id: true },
+  const owed = await db.query.organizations.findMany({
+    columns: { id: true },
     where: {
-      brandSite: { removedAt: null, state: { in: ["draft", "ready"] } },
+      brandSite: { removedAt: { isNull: true }, state: { in: ["draft", "ready"] } },
       products: {
-        some: {
-          academyWrites: {
-            some: { status: "pending", updatedAt: { lt: new Date(now.getTime() - LOST_AFTER) } },
-          },
-          archivedAt: null,
+        academyWrites: {
+          status: "pending",
+          updatedAt: { lt: new Date(now.getTime() - LOST_AFTER) },
         },
+        archivedAt: { isNull: true },
       },
     },
   });

@@ -1,8 +1,8 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { readContentFixMedia } from "../media-schema";
-import { type FixScope, ofScope } from "./fix-scope";
+import { type FixScope, scopeOrganizationId } from "./fix-scope";
 
 export type Retried = {
   /** How many media this request asked for again; a repeat, or media still being made, finds none. */
@@ -23,12 +23,14 @@ export async function retryFailedMedia({
   scope: FixScope;
   userId: string;
 }): Promise<{ status: "notFound" } | Retried> {
-  const { organizationId } = ofScope(scope);
+  const organizationId = scopeOrganizationId(scope);
 
-  return prisma.$transaction(async (tx) => {
-    const [fix] = await tx.$queryRaw<{ media: unknown }[]>(sql`
+  return db.transaction(async (tx) => {
+    const [fix] = (
+      await tx.execute<{ media: unknown }>(sql`
       SELECT media FROM content_fixes WHERE id = ${fixId}::uuid AND status = 'proposed'
-        AND organization_id IS NOT DISTINCT FROM ${organizationId}::uuid FOR UPDATE`);
+        AND organization_id IS NOT DISTINCT FROM ${organizationId}::uuid FOR UPDATE`)
+    ).rows;
 
     if (!fix) {
       return { status: "notFound" } as const;
@@ -41,15 +43,18 @@ export async function retryFailedMedia({
       return { retried: 0, status: "retried" } as const;
     }
 
-    await tx.contentFix.update({
-      data: {
-        media: media.map((entry) =>
-          entry.result === "failed" ? { need: entry.need, result: null } : entry,
-        ),
-        mediaOwedAt: new Date(),
-      },
-      where: { id: fixId },
-    });
+    foundRow(
+      await tx
+        .update(tables.contentFixes)
+        .set({
+          media: media.map((entry) =>
+            entry.result === "failed" ? { need: entry.need, result: null } : entry,
+          ),
+          mediaOwedAt: new Date(),
+        })
+        .where(eq(tables.contentFixes.id, fixId))
+        .returning({ id: tables.contentFixes.id }),
+    );
 
     await oweFollowUps({
       db: tx,

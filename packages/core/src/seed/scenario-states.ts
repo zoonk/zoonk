@@ -1,7 +1,7 @@
-import { type UsageKind, prisma } from "@zoonk/db";
-import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
-import { writeAnaPhasedExam } from "@zoonk/db/prisma/seed/learners/personas/ana-phased-exam";
-import { buildPedroNarrowGoal } from "@zoonk/db/prisma/seed/learners/personas/pedro-narrow";
+import { type UsageKind, db, eq, foundRow, tables } from "@zoonk/db";
+import { SEED_LANGUAGES, type SeedLanguage } from "@zoonk/db/seed/_utils/localize";
+import { writeAnaPhasedExam } from "@zoonk/db/seed/learners/personas/ana-phased-exam";
+import { buildPedroNarrowGoal } from "@zoonk/db/seed/learners/personas/pedro-narrow";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getUsageRule } from "../entitlements/limits";
 import { parsePlanGraph } from "../plans/path/plan-state";
@@ -44,22 +44,23 @@ async function spendAllowance({ kind, userId }: { kind: UsageKind; userId: strin
   const count = rule.day ?? rule.rolling30Days ?? 0;
   const now = new Date();
 
-  await prisma.usageRecord.createMany({
-    data: Array.from({ length: count }, () => ({
-      countedAt: now,
-      kind,
-      targetId: crypto.randomUUID(),
-      userId,
-    })),
-  });
+  await db
+    .insert(tables.usageRecords)
+    .values(
+      Array.from({ length: count }, () => ({
+        countedAt: now,
+        kind,
+        targetId: crypto.randomUUID(),
+        userId,
+      })),
+    );
 }
 
 /** Onboarding owes the level check again, and the plan's reveal after it; nothing comes before it. */
 async function owePlacement(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { details: true },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({ columns: { details: true }, where: { id: goalId } }),
+  );
 
   const details = isJsonObject(goal.details) ? goal.details : {};
 
@@ -67,10 +68,12 @@ async function owePlacement(goalId: string) {
     (question) => question !== "placement",
   );
 
-  await prisma.goal.update({
-    data: { details: { ...details, answered }, planRevealedAt: null },
-    where: { id: goalId },
-  });
+  await db
+    .update(tables.goals)
+    .set({ details: { ...details, answered }, planRevealedAt: null })
+    .where(eq(tables.goals.id, goalId))
+    .returning({ id: tables.goals.id })
+    .then(foundRow);
 }
 
 /**
@@ -78,17 +81,21 @@ async function owePlacement(goalId: string) {
  * as the writer a narrow goal's plan owes would leave it.
  */
 async function makeGoalNarrow(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    select: { details: true, language: true, plan: { select: { graph: true, id: true } } },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({
+      columns: { details: true, language: true },
+      where: { id: goalId },
+      with: { plan: { columns: { graph: true, id: true } } },
+    }),
+  );
 
   if (!goal.plan || !isSeedLanguage(goal.language)) {
     throw new Error("--state narrow-goal needs a persona with a study plan. Try Pedro.");
   }
 
+  const { plan } = goal;
   const narrow = buildPedroNarrowGoal(goal.language);
-  const graph = parsePlanGraph(goal.plan.graph);
+  const graph = parsePlanGraph(plan.graph);
 
   const skills = graph.skills.map((skill) => {
     const goalConnection = narrow.connections[skill.skillId];
@@ -101,28 +108,33 @@ async function makeGoalNarrow(goalId: string) {
 
   const details = isJsonObject(goal.details) ? goal.details : {};
 
-  await prisma.$transaction([
-    prisma.goal.update({
-      data: {
+  await db.transaction(async (tx) => {
+    await tx
+      .update(tables.goals)
+      .set({
         details: { ...details, ...narrow.details },
         displayName: narrow.title,
         prompt: narrow.prompt,
         title: narrow.title,
-      },
-      where: { id: goalId },
-    }),
-    prisma.plan.update({
-      data: { connectionsCheckedAt: new Date(), graph: toStoredGraph({ ...graph, skills }) },
-      where: { id: goal.plan.id },
-    }),
-  ]);
+      })
+      .where(eq(tables.goals.id, goalId))
+      .returning()
+      .then(foundRow);
+
+    await tx
+      .update(tables.plans)
+      .set({ connectionsCheckedAt: new Date(), graph: toStoredGraph({ ...graph, skills }) })
+      .where(eq(tables.plans.id, plan.id))
+      .returning()
+      .then(foundRow);
+  });
 }
 
 /** The copy's newest finished call with a learner turn. */
 export async function findSeededCallResult(goalId: string): Promise<string> {
-  const call = await prisma.languageConversation.findFirst({
+  const call = await db.query.languageConversations.findFirst({
+    columns: { id: true },
     orderBy: { endedAt: "desc" },
-    select: { id: true },
     where: { goalId, spoke: true, status: "completed" },
   });
 
@@ -151,7 +163,13 @@ export async function writeScenarioState({
 }): Promise<void> {
   if (state === "reveal") {
     // Onboarding owes the plan's reveal until the learner presses its action.
-    await prisma.goal.update({ data: { planRevealedAt: null }, where: { id: goalId } });
+    await db
+      .update(tables.goals)
+      .set({ planRevealedAt: null })
+      .where(eq(tables.goals.id, goalId))
+      .returning({ id: tables.goals.id })
+      .then(foundRow);
+
     return;
   }
 
@@ -166,15 +184,17 @@ export async function writeScenarioState({
   }
 
   if (state === "phased-exam") {
-    await writeAnaPhasedExam(prisma, { goalId, userId });
+    await writeAnaPhasedExam(db, { goalId, userId });
     return;
   }
 
   if (state === "notice-unconfirmed") {
-    await prisma.goal.update({
-      data: { researchUploadReason: "unverified" },
-      where: { id: goalId },
-    });
+    await db
+      .update(tables.goals)
+      .set({ researchUploadReason: "unverified" })
+      .where(eq(tables.goals.id, goalId))
+      .returning({ id: tables.goals.id })
+      .then(foundRow);
 
     return;
   }

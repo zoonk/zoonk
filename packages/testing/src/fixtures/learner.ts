@@ -1,4 +1,4 @@
-import { type Attempt, type LearnerSkill, type Mistake, prisma } from "@zoonk/db";
+import { type Attempt, type LearnerSkill, type Mistake, db, foundRow, tables } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
@@ -9,7 +9,7 @@ const DEFAULT_ATTEMPT_DURATION_MS = 5000;
 export async function learnerSkillFixture(
   attrs: FixtureAttrs<LearnerSkill> & Pick<LearnerSkill, "skillId" | "userId">,
 ) {
-  return prisma.learnerSkill.create({ data: attrs });
+  return db.insert(tables.learnerSkills).values(attrs).returning().then(foundRow);
 }
 
 /** The local date, hour and weekday come from `answeredAt` in UTC. */
@@ -18,8 +18,9 @@ export async function attemptFixture(
 ) {
   const answeredAt = attrs.answeredAt ?? new Date();
 
-  return prisma.attempt.create({
-    data: {
+  return db
+    .insert(tables.attempts)
+    .values({
       answer: { selectedIndex: 0 },
       durationMs: DEFAULT_ATTEMPT_DURATION_MS,
       fromLesson: Boolean(attrs.stepId),
@@ -29,13 +30,14 @@ export async function attemptFixture(
       weekday: answeredAt.getUTCDay(),
       ...attrs,
       answeredAt,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function originalQuestion(attrs: Pick<Mistake, "itemId" | "stepId">): Promise<string> {
   if (attrs.stepId) {
-    const step = await prisma.step.findUnique({ where: { id: attrs.stepId } });
+    const step = await db.query.steps.findFirst({ where: { id: attrs.stepId } });
 
     if (step) {
       const question = getString(step.content, "question") ?? getString(step.content, "template");
@@ -46,9 +48,9 @@ async function originalQuestion(attrs: Pick<Mistake, "itemId" | "stepId">): Prom
       }
 
       if (step.sentenceId && (step.kind === "reading" || step.kind === "listening")) {
-        const link = await prisma.lessonSentence.findUnique({
-          include: { sentence: true },
-          where: { lessonId_sentenceId: { lessonId: step.lessonId, sentenceId: step.sentenceId } },
+        const link = await db.query.lessonSentences.findFirst({
+          where: { lessonId: step.lessonId, sentenceId: step.sentenceId },
+          with: { sentence: true },
         });
 
         if (link) {
@@ -57,9 +59,9 @@ async function originalQuestion(attrs: Pick<Mistake, "itemId" | "stepId">): Prom
       }
 
       if (step.wordId && step.kind === "translation") {
-        const link = await prisma.lessonWord.findUnique({
-          select: { translation: true },
-          where: { lessonId_wordId: { lessonId: step.lessonId, wordId: step.wordId } },
+        const link = await db.query.lessonWords.findFirst({
+          columns: { translation: true },
+          where: { lessonId: step.lessonId, wordId: step.wordId },
         });
 
         if (link) {
@@ -76,8 +78,8 @@ async function originalQuestion(attrs: Pick<Mistake, "itemId" | "stepId">): Prom
   }
 
   if (attrs.itemId) {
-    const item = await prisma.item.findUnique({
-      select: { content: true },
+    const item = await db.query.items.findFirst({
+      columns: { content: true },
       where: { id: attrs.itemId },
     });
 
@@ -101,9 +103,11 @@ export async function mistakeFixture(
     stepId: attrs.stepId ?? null,
   });
 
-  return prisma.mistake.create({
-    data: { missedAt: attrs.createdAt, snapshot: { answer: "Wrong answer", question }, ...attrs },
-  });
+  return db
+    .insert(tables.mistakes)
+    .values({ missedAt: attrs.createdAt, snapshot: { answer: "Wrong answer", question }, ...attrs })
+    .returning()
+    .then(foundRow);
 }
 
 export async function playableMistakeFixture(attrs: Parameters<typeof mistakeFixture>[0]) {

@@ -1,6 +1,6 @@
 import { POST as startCourseGoal } from "@/app/v1/courses/[courseId]/goals/route";
 import { POST as answerSetup } from "@/app/v1/goals/[goalId]/onboarding/answers/route";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -23,14 +23,14 @@ async function owedGoal(attrs: Partial<Parameters<typeof goalFixture>[0]> = {}):
   const { id: userId } = attrs.userId ? { id: attrs.userId } : await userFixture();
   const goal = await goalFixture({ ...attrs, userId });
 
-  await prisma.followUp.create({
-    data: {
+  await db
+    .insert(tables.followUps)
+    .values({
       input: { goalId: goal.id, platform: "ios" },
       key: goal.id,
       kind: "prepareGoal",
       userId,
-    },
-  });
+    });
 
   return goal;
 }
@@ -71,11 +71,13 @@ describe(prepareGoal, () => {
       { hook: { token: `goal-content:${goal.id}` } },
     );
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      generationRunId: "wrun_goal",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ generationRunId: "wrun_goal" });
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
 
     await expect(prepareGoal({ goalId: goal.id, platform: null })).resolves.toMatchObject({
       generationId: "wrun_goal",
@@ -132,7 +134,10 @@ describe(prepareGoal, () => {
     vi.mocked(start).mockRejectedValueOnce(new Error("Connection lost"));
 
     await expect(followUpsWorkflow({ userId: goal.userId })).rejects.toThrow("Connection lost");
-    await expect(prisma.followUp.count({ where: { userId: goal.userId } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.followUps, eq(tables.followUps.userId, goal.userId)),
+    ).resolves.toBe(1);
 
     await followUpsWorkflow({ userId: goal.userId });
 
@@ -149,7 +154,10 @@ describe(prepareGoal, () => {
     await followUpsWorkflow({ userId: goal.userId });
 
     expect(start).not.toHaveBeenCalled();
-    await expect(prisma.followUp.count({ where: { userId: goal.userId } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.followUps, eq(tables.followUps.userId, goal.userId)),
+    ).resolves.toBe(0);
   });
 
   it("pays for research only when nothing stored already answers it", async () => {

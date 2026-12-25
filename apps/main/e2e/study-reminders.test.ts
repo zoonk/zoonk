@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { centerOf, expectHydrated } from "@zoonk/e2e/hydration";
@@ -19,8 +19,9 @@ function signUnsubscribeToken(userId: string): string {
 }
 
 function readActiveGoalId(userId: string) {
-  return prisma.userLearningProfile
-    .findUniqueOrThrow({ select: { activeGoalId: true }, where: { userId } })
+  return db.query.userLearningProfiles
+    .findFirst({ columns: { activeGoalId: true }, where: { userId } })
+    .then(foundRow)
     .then((profile) => profile.activeGoalId);
 }
 
@@ -29,19 +30,19 @@ async function addOtherGoal(userId: string) {
   const other = await createStudySet();
 
   await Promise.all([
-    prisma.goal.update({ data: { userId }, where: { id: other.goal.id } }),
-    prisma.userLearningProfile.update({
-      data: { activeGoalId: null },
-      where: { userId: other.user.id },
-    }),
+    db.update(tables.goals).set({ userId }).where(eq(tables.goals.id, other.goal.id)),
+    db
+      .update(tables.userLearningProfiles)
+      .set({ activeGoalId: null })
+      .where(eq(tables.userLearningProfiles.userId, other.user.id)),
   ]);
 
   return other.goal;
 }
 
 function readReminder(userId: string) {
-  return prisma.studyReminder.findUnique({
-    select: { emailOn: true, offeredAt: true, time: true },
+  return db.query.studyReminders.findFirst({
+    columns: { emailOn: true, offeredAt: true, time: true },
     where: { userId },
   });
 }
@@ -52,9 +53,9 @@ test.describe("Study reminders", () => {
   }) => {
     const user = await createE2EUser(getBaseURL());
 
-    await prisma.studyReminder.create({
-      data: { emailOn: true, locale: "en", time: "19:00", userId: user.id },
-    });
+    await db
+      .insert(tables.studyReminders)
+      .values({ emailOn: true, locale: "en", time: "19:00", userId: user.id });
 
     const context = await browser.newContext();
     const page = await context.newPage();
@@ -77,7 +78,12 @@ test.describe("Study reminders", () => {
   }) => {
     const learner = await createStudySet();
     const other = await addOtherGoal(learner.user.id);
-    const sessions = await prisma.studySession.count({ where: { userId: learner.user.id } });
+
+    const sessions = await db.$count(
+      tables.studySessions,
+      eq(tables.studySessions.userId, learner.user.id),
+    );
+
     const page = await openAs(browser, learner.user);
     await page.goto(`/today?goal=${other.id}`);
 
@@ -86,9 +92,9 @@ test.describe("Study reminders", () => {
     await expect(page.getByText(`Your study reminder was for ${other.title}.`)).toBeVisible();
     await expect(readActiveGoalId(learner.user.id)).resolves.toBe(learner.goal.id);
 
-    await expect(prisma.studySession.count({ where: { userId: learner.user.id } })).resolves.toBe(
-      sessions,
-    );
+    await expect(
+      db.$count(tables.studySessions, eq(tables.studySessions.userId, learner.user.id)),
+    ).resolves.toBe(sessions);
 
     await switchGoal.click();
 
@@ -105,7 +111,12 @@ test.describe("Study reminders", () => {
   }) => {
     const [learner, stranger] = await Promise.all([createStudySet(), createStudySet()]);
     const archived = await addOtherGoal(learner.user.id);
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: archived.id } });
+
+    await db
+      .update(tables.goals)
+      .set({ status: "archived" })
+      .where(eq(tables.goals.id, archived.id));
+
     const page = await openAs(browser, learner.user);
 
     for (const goalId of [stranger.goal.id, archived.id, learner.goal.id, "not-a-goal"]) {
@@ -165,7 +176,10 @@ test.describe("Study reminders", () => {
     await expect.poll(() => readActiveGoalId(learner.user.id)).toBe(other.id);
 
     await expect(
-      prisma.studySessionBlock.count({ where: { session: { goalId: learner.goal.id } } }),
+      db.$count(
+        tables.studySessionBlocks,
+        matching.studySessionBlocks({ session: { goalId: learner.goal.id } }),
+      ),
     ).resolves.toBe(0);
 
     await page.context().close();

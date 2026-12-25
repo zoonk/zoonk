@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   chapterSkillFixture,
@@ -48,12 +48,12 @@ describe(resolvePlanInputDependents, () => {
 
     await planItemFixture({ lessonId: lesson.id, planId: onItem.id });
 
-    await expect(
-      resolvePlanInputDependents(prisma, { lessonIds: [lesson.id] }),
-    ).resolves.toStrictEqual([onItem.id, onSkill.id, onTag.id].toSorted());
+    await expect(resolvePlanInputDependents(db, { lessonIds: [lesson.id] })).resolves.toStrictEqual(
+      [onItem.id, onSkill.id, onTag.id].toSorted(),
+    );
 
-    await expect(
-      resolvePlanInputDependents(prisma, { skillIds: [taught.id] }),
-    ).resolves.toStrictEqual([onSkill.id, onAlias.id].toSorted());
+    await expect(resolvePlanInputDependents(db, { skillIds: [taught.id] })).resolves.toStrictEqual(
+      [onSkill.id, onAlias.id].toSorted(),
+    );
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, desc, jsonAt } from "@zoonk/db";
 import "server-only";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -30,8 +30,8 @@ export async function createWritingBlock({
   const now = new Date();
   const today = getDateInTimeZone({ date: now, timeZone });
 
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true, settings: true },
+  const plan = await db.query.plans.findFirst({
+    columns: { graph: true, settings: true },
     where: { goalId },
   });
 
@@ -56,11 +56,11 @@ export async function createWritingBlock({
   const missions = await loadNewDayMissions({ facts, goal, now });
 
   const result = await writeLearnerChange({ userId }, async (tx) => {
-    const unfinished = await tx.studySessionBlock.findFirst({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    const unfinished = await tx.query.studySessionBlocks.findFirst({
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: {
         ...unfinishedExtraWritingWhere({ goalId, userId }),
-        payload: { equals: produce.taskKey, path: ["writing", "taskKey"] },
+        RAW: (row) => jsonAt(row.payload, ["writing", "taskKey"]).eq(produce.taskKey),
       },
     });
 

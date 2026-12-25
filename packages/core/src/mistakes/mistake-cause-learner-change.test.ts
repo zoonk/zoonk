@@ -1,5 +1,5 @@
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -35,15 +35,15 @@ describe(resolveMistakeCause, () => {
     await resolveMistakeCause({ cause: CAUSE, mistakeId: mistake.id, userId: user.id });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
     ).resolves.toMatchObject({ cause: "trap" });
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: original.id } }),
+      db.query.attempts.findFirst({ where: { id: original.id } }).then(foundRow),
     ).resolves.toMatchObject({ cause: "trap" });
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: later.id } }),
+      db.query.attempts.findFirst({ where: { id: later.id } }).then(foundRow),
     ).resolves.toMatchObject({ cause: null });
   });
 
@@ -58,7 +58,7 @@ describe(resolveMistakeCause, () => {
     ).resolves.toBeNull();
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: settled.id } }),
+      db.query.mistakes.findFirst({ where: { id: settled.id } }).then(foundRow),
     ).resolves.toMatchObject({ cause: "time" });
   });
 
@@ -73,7 +73,7 @@ describe(resolveMistakeCause, () => {
     ).rejects.toThrow("model down");
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: open.id } }),
+      db.query.mistakes.findFirst({ where: { id: open.id } }).then(foundRow),
     ).resolves.toMatchObject({ cause: null });
   });
 });

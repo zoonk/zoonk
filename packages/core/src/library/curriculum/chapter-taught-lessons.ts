@@ -1,5 +1,5 @@
 import "server-only";
-import { CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
+import { CourseLevel, type TransactionClient, asc, db } from "@zoonk/db";
 import { type SkillCourses, pickSkillPlaces } from "../../plans/_utils/skill-courses";
 import { type PlannerLesson } from "../../plans/path/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
@@ -33,7 +33,7 @@ type ChapterTaughtLesson = CourseOrderedLesson & { chapterId: string };
 
 export async function loadChapterTaughtLessons({
   bank,
-  db = prisma,
+  db: client = db,
   skillCourses = new Map(),
   skillIds,
   userId,
@@ -48,30 +48,27 @@ export async function loadChapterTaughtLessons({
 }): Promise<ChapterTaughtLesson[]> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const rows = await db.chapterSkill.findMany({
-    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-    select: {
+  const rows = await client.query.chapterSkills.findMany({
+    columns: { skillId: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+    where: { AND: [getBankChapterFilter(bank)], chapter: visible, skillId: { in: [...skillIds] } },
+    with: {
       chapter: {
-        select: {
+        columns: { id: true, tools: true },
+        with: {
           courses: {
-            orderBy: [{ createdAt: "asc" }, { courseId: "asc" }],
-            select: { courseId: true, level: true, position: true },
+            columns: { courseId: true, level: true, position: true },
+            orderBy: (row) => [asc(row.createdAt), asc(row.courseId)],
           },
-          id: true,
           lessons: {
+            columns: { position: true },
             orderBy: { position: "asc" },
-            select: {
-              lesson: { select: { estimatedMinutes: true, id: true, title: true } },
-              position: true,
-            },
-            where: { lesson: { ...visible, setAsideAt: null } },
+            where: { lesson: { ...visible, setAsideAt: { isNull: true } } },
+            with: { lesson: { columns: { estimatedMinutes: true, id: true, title: true } } },
           },
-          tools: true,
         },
       },
-      skillId: true,
     },
-    where: { AND: getBankChapterFilter(bank), chapter: visible, skillId: { in: [...skillIds] } },
   });
 
   const planned = withToolChapters ? rows : rows.filter((row) => !needsTool(row.chapter.tools));

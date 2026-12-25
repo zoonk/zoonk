@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { emailOTP } from "better-auth/plugins";
 import { sendVerificationOTP } from "./plugins/otp";
 import { storeReviewCode } from "./store-review";
@@ -40,6 +40,6 @@ const EMAIL_OTP_IDENTIFIER = /^(?:sign-in|email-verification|forget-password|cha
  */
 export async function replaceEarlierEmailOTPs({ identifier }: { identifier: string }) {
   if (EMAIL_OTP_IDENTIFIER.test(identifier)) {
-    await prisma.verification.deleteMany({ where: { identifier } });
+    await db.delete(tables.verifications).where(eq(tables.verifications.identifier, identifier));
   }
 }

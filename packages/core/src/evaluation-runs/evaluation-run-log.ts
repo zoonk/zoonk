@@ -1,6 +1,6 @@
 import "server-only";
 import { type EvaluationRunRecord } from "@zoonk/ai/evaluate/evaluation-run-sink";
-import { DbNull, isPrismaForeignKeyError, prisma } from "@zoonk/db";
+import { db, isForeignKeyError, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 
 /** Shared-content evaluations outlive their initiator; personal-text evaluations leave with the learner and goal. */
@@ -11,7 +11,7 @@ function toRow(run: EvaluationRunRecord) {
     answers: run.answers,
     contentScope: run.contentScope,
     goalId: personal && isUuid(run.goalId) ? run.goalId : null,
-    input: run.input ?? DbNull,
+    input: run.input ?? null,
     inputHash: run.inputHash,
     latencyMs: run.latencyMs,
     model: run.model,
@@ -28,14 +28,14 @@ export async function recordEvaluationRun(run: EvaluationRunRecord): Promise<voi
   const row = toRow(run);
 
   try {
-    await prisma.evaluationRun.create({ data: row });
+    await db.insert(tables.evaluationRuns).values(row);
   } catch (error) {
-    if (!isPrismaForeignKeyError(error)) {
+    if (!isForeignKeyError(error)) {
       throw error;
     }
 
-    await prisma.evaluationRun.create({
-      data: { ...row, goalId: null, input: DbNull, userId: null },
-    });
+    await db
+      .insert(tables.evaluationRuns)
+      .values({ ...row, goalId: null, input: null, userId: null });
   }
 }

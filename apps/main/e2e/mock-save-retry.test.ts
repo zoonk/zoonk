@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { answerForMockHeading, createAnytimeMockLearner } from "./anytime-mock-fixtures";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
@@ -19,7 +19,7 @@ async function answerShown(page: Page, answers: Answers) {
 }
 
 async function countStoredAnswers(userId: string) {
-  const rows = await prisma.mockExamAnswer.findMany({ where: { mockExam: { userId } } });
+  const rows = await db.query.mockExamAnswers.findMany({ where: { mockExam: { userId } } });
   return rows.filter((row) => row.answer !== null).length;
 }
 

@@ -4,7 +4,7 @@ import {
   libraryLessonRunSchema,
 } from "@zoonk/core/lesson-player/contract";
 import { lessonClockResultSchema } from "@zoonk/core/lesson-player/lesson-clock-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import {
@@ -59,7 +59,11 @@ test.describe("lesson visibility clock", () => {
     expect(malformed.status()).toBe(400);
 
     await readBody({ response: await api.post(path, { data }), schema: lessonClockResultSchema });
-    const paused = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+
+    const paused = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
+    );
+
     const payload = paused.payload as { timing: { activeAt: string | null; elapsedMs: number } };
 
     expect(payload.timing.activeAt).toBeNull();
@@ -86,9 +90,9 @@ test.describe("lesson visibility clock", () => {
 
     await expect(pausedAgain.json()).resolves.toStrictEqual({ status: "updated" });
 
-    const finalPause = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: block.id },
-    });
+    const finalPause = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
+    );
 
     const finalPayload = finalPause.payload as { timing: { elapsedMs: number } };
 
@@ -99,7 +103,9 @@ test.describe("lesson visibility clock", () => {
       schema: libraryLessonCompletionSchema,
     });
 
-    const completed = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+    const completed = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
+    );
 
     const completedPayload = completed.payload as {
       timing: { activeAt: string | null; recordedMs: number };
