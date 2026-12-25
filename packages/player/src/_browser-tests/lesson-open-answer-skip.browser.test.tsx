@@ -2,6 +2,7 @@ import { StudyBlockSkipContext } from "@zoonk/learn/session/study-block-skip-men
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { verdictLine } from "../_test-utils/check-answers";
 import { render } from "../_test-utils/render";
 import {
   buildAdapters,
@@ -33,10 +34,6 @@ function explanationStep(sampleAnswer = SAMPLE_ANSWER) {
       sampleAnswer,
     },
   });
-}
-
-function verdict(text: string) {
-  return page.getByRole("status").filter({ hasText: text });
 }
 
 function writingSkippedNotice() {
@@ -113,9 +110,9 @@ describe("open answer skip", () => {
 
     await page.getByRole("button", { name: "I don’t know yet" }).click();
 
-    await expect.element(verdict("Here’s a good answer")).toBeVisible();
-    await expect.element(verdict(SAMPLE_ANSWER)).toBeVisible();
-    await expect.element(verdict("Not quite")).not.toBeInTheDocument();
+    await expect.element(verdictLine("Here’s a good answer")).toBeVisible();
+    await expect.element(verdictLine(SAMPLE_ANSWER)).toBeVisible();
+    await expect.element(verdictLine("Not quite")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toHaveFocus();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
@@ -125,7 +122,7 @@ describe("open answer skip", () => {
     await page.getByRole("textbox").fill("An unfinished thought");
     await page.getByRole("button", { name: "I don’t know yet" }).click();
 
-    await expect.element(verdict(SAMPLE_ANSWER)).toBeVisible();
+    await expect.element(verdictLine(SAMPLE_ANSWER)).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 

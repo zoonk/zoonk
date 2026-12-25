@@ -1,10 +1,12 @@
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { answerRightAndContinue } from "../_test-utils/check-answers";
+import { check } from "../_test-utils/lesson-steps";
 import { MODULE_LOAD_TIMEOUT_MS } from "../_test-utils/module-load";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { activityStep, explanationStep, teachingStep } from "../preview/preview-steps";
+import { activityStep, explanationStep } from "../preview/preview-steps";
 
 const RARE_CODE = {
   katex: /\/math-markup\.ts|deps\/katex\.js/u,
@@ -39,26 +41,15 @@ function watchCanvasSkeletons(): () => boolean {
   };
 }
 
-function check(question: string) {
-  const step = teachingStep("check");
-  return { ...step, content: { ...step.content, question } };
-}
-
-async function answerAndContinue() {
-  await page.getByRole("radio", { name: "Where the electron is most likely to be found" }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-  await page.getByRole("button", { name: /^Continue/u }).click();
-}
-
 describe("a lesson's code", () => {
   it("plays a lesson without math or tutor answers without loading their code", async () => {
     renderLessonPlayer({ lesson: buildLesson([check("Which cloud fits?"), check("And now?")]) });
 
-    await answerAndContinue();
+    await answerRightAndContinue();
 
     await expect.element(page.getByRole("heading", { name: "And now?" })).toBeVisible();
 
-    await answerAndContinue();
+    await answerRightAndContinue();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
@@ -81,7 +72,7 @@ describe("a lesson's code", () => {
       .poll(() => loaded(RARE_CODE.katex), { timeout: MODULE_LOAD_TIMEOUT_MS })
       .toBe(true);
 
-    await answerAndContinue();
+    await answerRightAndContinue();
 
     await expect.element(page.getByRole("heading", { name: /At what speed/u })).toBeVisible();
     expect(document.querySelectorAll("math")).toHaveLength(1);
@@ -113,7 +104,7 @@ describe("a lesson's code", () => {
 
     const skeletonShown = watchCanvasSkeletons();
 
-    await answerAndContinue();
+    await answerRightAndContinue();
     const explanation = page.getByRole("paragraph").filter({ hasText: "Split it." });
 
     await expect.element(explanation).toBeVisible();

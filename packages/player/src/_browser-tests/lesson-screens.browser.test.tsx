@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { answerRightAndContinue, verdictLine } from "../_test-utils/check-answers";
 import {
-  answerRightAndContinue,
   buildAdapters,
   renderLessonPlayer,
   runAnswer,
@@ -13,10 +13,6 @@ import { buildLesson } from "../preview/preview-lesson";
 import { explanationStep, teachingStep } from "../preview/preview-steps";
 
 const PHONE = { height: 844, width: 390 };
-
-function verdict(text: string) {
-  return page.getByRole("status").filter({ hasText: text });
-}
 
 async function continueFromMap() {
   await expect.element(page.getByRole("heading", { name: "Lesson map" })).toBeVisible();
@@ -148,7 +144,7 @@ describe("lesson screens", () => {
 
     await page.getByRole("button", { name: /^Check/u }).click();
 
-    await expect.element(verdict("Not checked this time")).toBeVisible();
+    await expect.element(verdictLine("Not checked this time")).toBeVisible();
 
     await expect
       .element(page.getByRole("button", { name: "Explain my answer" }))
@@ -158,7 +154,7 @@ describe("lesson screens", () => {
       .element(page.getByRole("status").getByText("Because it maps chances."))
       .toBeVisible();
 
-    await expect.element(verdict("Not quite")).not.toBeInTheDocument();
+    await expect.element(verdictLine("Not quite")).not.toBeInTheDocument();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 

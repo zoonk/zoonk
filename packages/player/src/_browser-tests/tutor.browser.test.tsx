@@ -5,6 +5,7 @@ import { type Locator, page, userEvent } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { expectCount, focusOn, press } from "../_test-utils/activity-player";
 import { HARNESS_VIEWPORT, atViewport } from "../_test-utils/browser-viewport";
+import { codeLines } from "../_test-utils/code-lines";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import {
   TUTOR_ANSWER,
@@ -119,12 +120,6 @@ function checkAgain(sheet: Locator) {
 
 function connectionLost() {
   return new TypeError("Failed to fetch");
-}
-
-function codeLines(block: Element): string[] {
-  return [...block.querySelectorAll("[data-slot='code-line'] > div")].map(
-    (line) => line.textContent ?? "",
-  );
 }
 
 describe("asking the tutor", () => {

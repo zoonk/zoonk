@@ -2,6 +2,7 @@ import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { expectCount } from "../_test-utils/activity-player";
+import { verdictLine } from "../_test-utils/check-answers";
 import {
   acceptedAnswerCheck,
   buildAdapters,
@@ -17,10 +18,6 @@ const RIGHT_TYPED = "It shows where the electron is likely to be";
 
 function exactWord(word: string): RegExp {
   return new RegExp(`^${word.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)}$`, "iu");
-}
-
-function verdict(text: string) {
-  return page.getByRole("status").filter({ hasText: text });
 }
 
 function matchCard(name: string) {
@@ -39,7 +36,7 @@ async function pickWords(words: string[]) {
 async function checkRightAndContinue() {
   await page.getByRole("button", { name: /^Check/u }).click();
 
-  await expect.element(verdict("Correct!")).toBeVisible();
+  await expect.element(verdictLine("Correct!")).toBeVisible();
 
   await page.getByRole("button", { name: /^Continue/u }).click();
 }
@@ -193,13 +190,17 @@ describe("language lesson screens", () => {
     await pickWords(["orbit"]);
     await page.getByRole("button", { name: /^Check/u }).click();
 
-    await expect.element(verdict("Not quite")).toBeVisible();
+    await expect.element(verdictLine("Not quite")).toBeVisible();
     await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
 
     await page.getByRole("button", { name: "Blank 1: orbit. Incorrect." }).click();
 
-    await expect.element(verdict("Not quite")).not.toBeInTheDocument();
-    await expect.element(verdict("Change your answer, then check it again.")).toBeInTheDocument();
+    await expect.element(verdictLine("Not quite")).not.toBeInTheDocument();
+
+    await expect
+      .element(verdictLine("Change your answer, then check it again."))
+      .toBeInTheDocument();
+
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();
 
     await pickWords(["cloud"]);
@@ -258,7 +259,7 @@ describe("language lesson screens", () => {
     await matchCard("Neutron").click();
     await matchCard("No charge").click();
 
-    await verdict("Not quite").getByRole("button", { name: "Explain" }).click();
+    await verdictLine("Not quite").getByRole("button", { name: "Explain" }).click();
 
     await expect
       .element(

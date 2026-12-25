@@ -3,9 +3,10 @@ import { page } from "vitest/browser";
 import { press } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { onDevice } from "../_test-utils/device-media";
+import { pictured } from "../_test-utils/lesson-steps";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { explanationStep, inlineImage, teachingStep } from "../preview/preview-steps";
+import { teachingStep } from "../preview/preview-steps";
 
 const PHONE = { height: 812, width: 375 };
 
@@ -14,13 +15,6 @@ const LOBES = {
   text: "Your brain has four **lobes**. Each one does a different job.",
   title: "Four lobes",
 };
-
-function pictured({ alt, text, title }: typeof LOBES) {
-  return {
-    ...explanationStep({ image: { alt, prompt: alt }, text, title }),
-    image: inlineImage({ alt }),
-  };
-}
 
 function shownScreen(): HTMLElement {
   const screen = document.querySelector("[data-slot='lesson-screen']");

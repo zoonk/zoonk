@@ -1,27 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import {
+  RIGHT_OPTION,
+  WRONG_OPTION,
+  answer,
+  next,
+  verdictLine,
+} from "../_test-utils/check-answers";
 import { buildAdapters, renderLessonPlayer, startedRun } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
 
 const QUESTION = 'What does the electron "cloud" show?';
-const RIGHT_OPTION = "Where the electron is most likely to be found";
-const WRONG_OPTION = "The electron's exact path";
-
-function verdict(text: string) {
-  return page.getByRole("status").filter({ hasText: text });
-}
-
-async function answer(option: string, expected: string, button = /^Check/u) {
-  await page.getByRole("radio", { name: option }).click();
-  await page.getByRole("button", { name: button }).click();
-
-  await expect.element(verdict(expected)).toBeVisible();
-}
-
-async function next(label = /^Continue/u) {
-  await page.getByRole("button", { name: label }).click();
-}
 
 describe("lesson feedback", () => {
   it("shows Hyperdrive quietly from three right answers in a row, counting the session's streak", async () => {
@@ -119,7 +109,7 @@ describe("lesson feedback", () => {
 
     await previous.click();
 
-    await expect.element(verdict("Not quite")).toBeVisible();
+    await expect.element(verdictLine("Not quite")).toBeVisible();
     await expect.element(previous).toHaveAttribute("aria-disabled", "true");
 
     const wrong = page.getByRole("radio", { name: WRONG_OPTION });
@@ -134,7 +124,7 @@ describe("lesson feedback", () => {
     await next();
     await next();
 
-    await expect.element(verdict("Correct!")).toBeVisible();
+    await expect.element(verdictLine("Correct!")).toBeVisible();
     await expect.element(page.getByRole("radio", { name: RIGHT_OPTION })).toBeDisabled();
   });
 });

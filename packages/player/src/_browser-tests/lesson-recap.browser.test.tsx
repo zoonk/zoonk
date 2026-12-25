@@ -1,11 +1,11 @@
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { WRONG_OPTION, answer } from "../_test-utils/check-answers";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { contentStep, explanationStep } from "../preview/preview-steps";
 
-const WRONG_OPTION = "The electron's exact path";
 const RESTS_ON = "It spreads out into a **cloud of possibilities**: a map of where it might be.";
 const MARKED = "It spreads out into a cloud of possibilities: a map of where it might be.";
 
@@ -19,13 +19,6 @@ function markedText(): string | null {
 
 function question(basis?: { position: number; quote: string }) {
   return contentStep("check", { content: { ...playableStepContent.check, basis: basis ?? null } });
-}
-
-async function answer(option: string, verdict: string) {
-  await page.getByRole("radio", { name: option }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-
-  await expect.element(page.getByRole("status").filter({ hasText: verdict })).toBeVisible();
 }
 
 describe("lesson recap", () => {

@@ -2,18 +2,10 @@ import { tallyLessonRun } from "@zoonk/core/lesson-player/lesson-run";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { RIGHT_OPTION, WRONG_OPTION, answerAndContinue } from "../_test-utils/check-answers";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
-
-const RIGHT = "Where the electron is most likely to be found";
-const WRONG = "The electron's exact path";
-
-async function answer(option: string) {
-  await page.getByRole("radio", { name: option }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-  await page.getByRole("button", { name: /^Continue/u }).click();
-}
 
 describe("lesson score", () => {
   it.each([{ retryRight: false }, { retryRight: true }])(
@@ -58,8 +50,8 @@ describe("lesson score", () => {
           lesson,
         });
 
-        await answer(WRONG);
-        await answer(retryRight ? RIGHT : WRONG);
+        await answerAndContinue(WRONG_OPTION);
+        await answerAndContinue(retryRight ? RIGHT_OPTION : WRONG_OPTION);
 
         await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 
