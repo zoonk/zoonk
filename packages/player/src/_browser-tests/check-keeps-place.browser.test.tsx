@@ -2,10 +2,12 @@ import { act } from "@testing-library/react";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { commands, page } from "vitest/browser";
+import { HARNESS_VIEWPORT } from "../_test-utils/browser-viewport";
+import { DEVICE_DEFAULTS } from "../_test-utils/device-media";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
 import { type LessonPlayerAdapters, type LessonPlayerAnswer } from "../lesson/lesson-player-types";
-import { missedAnswer, rightAnswer } from "../preview/preview-answers";
+import { previewAnswer } from "../preview/preview-answers";
 import { previewEntries, previewLesson } from "../preview/preview-catalog";
 import { type PreviewEntry } from "../preview/preview-entry";
 import { localAdapters } from "../preview/preview-lesson";
@@ -442,7 +444,7 @@ async function checkHeldAnswer({
 }) {
   const lesson = previewLesson(entry, missed ? "missed" : "checked");
   const [first] = lesson.steps;
-  const firstAnswer = held ?? (first && (missed ? missedAnswer(first) : rightAnswer(first)));
+  const firstAnswer = held ?? (first && previewAnswer({ missed, step: first }));
 
   const adapters = adaptersFor(lesson, missed);
 
@@ -512,15 +514,6 @@ function casesFor(entry: PreviewEntry, size: Size) {
     .filter((item) => entry.states.includes(item.state))
     .map((item) => ({ ...item, entry, id: entry.id, size }));
 }
-
-const HARNESS_VIEWPORT = { height: 720, width: 1280 };
-
-const DEVICE_DEFAULTS = {
-  colorScheme: "light" as const,
-  contrast: "no-preference" as const,
-  forcedColors: "none" as const,
-  reducedMotion: "no-preference" as const,
-};
 
 /** A rhythm is tapped after the sound's set-up, which a learner who skipped it never sees again. */
 const DEVICE_DELAY_KEY = "zoonk:rhythm-device-delay";

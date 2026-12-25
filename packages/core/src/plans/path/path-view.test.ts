@@ -14,6 +14,7 @@ import {
   settleItems,
 } from "../../stops/_test-utils/path-goal";
 import { readNext } from "../../stops/_test-utils/play-stop";
+import { examEdition } from "../_test-utils/exam-edition";
 import { unplannedGoalFixture } from "../_test-utils/plan-library";
 import { getGoalPath } from "../get-goal-plan";
 import { planPathFieldsSchema } from "../plan-path-view-contract";
@@ -21,27 +22,15 @@ import { refreshGoalPath } from "../refresh-goal-path";
 
 describe(getGoalPath, () => {
   it("waits until the final day of a confirmed sitting has passed", async () => {
-    const citation = { passage: "", sourceId: "notice" };
-
     const [user, blueprint] = await Promise.all([
       userFixture(),
       examBlueprintFixture({
-        edition: {
-          check: null,
-          citations: [],
-          dates: ["2030-10-27", "2030-11-03"].map((date, index) => ({
-            citation,
-            date,
-            kind: "exam",
-            label: `Day ${index + 1}`,
-            startTime: null,
-          })),
-          noticeUrl: null,
+        edition: examEdition({
+          days: ["2030-10-27", "2030-11-03"],
           questionCount: 90,
-          sourceHash: null,
           timeZone: "UTC",
           year: 2030,
-        },
+        }),
       }),
     ]);
 
@@ -57,22 +46,18 @@ describe(getGoalPath, () => {
     sessionBoundary.getSession.mockResolvedValue({ user: { id: user.id } });
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    try {
-      vi.setSystemTime(new Date("2030-11-04T04:59:59Z"));
+    vi.setSystemTime(new Date("2030-11-04T04:59:59Z"));
 
-      await expect(getGoalPath(goal.id)).resolves.toMatchObject({
-        plan: { examDate: { date: "2030-10-27", over: false, overAt: "2030-11-04T05:00:00.000Z" } },
-        status: "ready",
-      });
+    await expect(getGoalPath(goal.id)).resolves.toMatchObject({
+      plan: { examDate: { date: "2030-10-27", over: false, overAt: "2030-11-04T05:00:00.000Z" } },
+      status: "ready",
+    });
 
-      vi.setSystemTime(new Date("2030-11-04T05:00:00Z"));
-      const after = await countDatabaseStatements(() => getGoalPath(goal.id));
+    vi.setSystemTime(new Date("2030-11-04T05:00:00Z"));
+    const after = await countDatabaseStatements(() => getGoalPath(goal.id));
 
-      expect(after.writes).toBe(0);
-      expect(after.result).toMatchObject({ plan: { examDate: { over: true } }, status: "ready" });
-    } finally {
-      vi.useRealTimers();
-    }
+    expect(after.writes).toBe(0);
+    expect(after.result).toMatchObject({ plan: { examDate: { over: true } }, status: "ready" });
   });
 
   it("reads the same path lesson totals before and after saving the path of an earlier release's plan", async () => {
@@ -108,8 +93,7 @@ describe(getGoalPath, () => {
   });
 
   it("lists every stop of the path in its order, and starts where Today does", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { goal, items, plan } = await pathGoalFixture({
       chapters: [
@@ -177,8 +161,7 @@ describe(getGoalPath, () => {
   });
 
   it("counts a stage a test found known, and draws a lesson not written yet apart", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
       chapters: [
@@ -232,8 +215,7 @@ describe(getGoalPath, () => {
   });
 
   it("marks one place: a chapter while its practice is due, then the fight that ends the stage", async () => {
-    freezeClock();
-    vi.setSystemTime(PATH_NOW);
+    freezeClock(PATH_NOW);
 
     const { goal, plan } = await pathGoalFixture({ chapters: [{ lessons: 9, title: "Stocks" }] });
     const saved = await listItems(plan.id);

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.search
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,6 +28,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -155,13 +155,7 @@ class SearchSwitchWindowTest {
     }
 
     private fun launch(): ActivityScenario<SearchSwitchTestActivity> {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = SearchSwitchTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<SearchSwitchTestActivity>()
         return ActivityScenario.launch(SearchSwitchTestActivity::class.java)
     }
 

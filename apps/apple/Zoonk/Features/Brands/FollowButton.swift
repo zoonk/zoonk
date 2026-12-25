@@ -68,16 +68,6 @@ final class FollowVisit {
   }
 }
 
-extension MutationResult {
-  fileprivate func map<Other: Sendable>(_ transform: (Value) -> Other) -> MutationResult<Other> {
-    switch self {
-    case .done(let value): .done(transform(value))
-    case .failed(let error): .failed(error)
-    case .obsolete: .obsolete
-    }
-  }
-}
-
 extension View {
   /// The page's visit for follows, above any part a resize draws again.
   func followVisit(_ visit: FollowVisit) -> some View {

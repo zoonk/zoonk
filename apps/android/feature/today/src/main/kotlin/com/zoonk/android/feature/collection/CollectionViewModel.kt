@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 /** The collection's writes: wearing a pair, starting a pair's stop, and reading earlier wins. */
 class CollectionViewModel internal constructor(
     private val store: CollectionStore,
-    private val startStop: suspend (StopRef) -> MutationResult<AppRoute?>,
+    private val startStop: suspend (StopRef) -> MutationResult<AppRoute>,
 ) : ViewModel() {
     private val visit = Visit()
 
@@ -76,13 +76,7 @@ class CollectionViewModel internal constructor(
             try {
                 when (val result = startStop(stop)) {
                     is MutationResult.Done -> {
-                        val route = result.value
-                        if (route == null) {
-                            store.collection.refresh()
-                            onFailed.send(started, Unit)
-                        } else {
-                            onOpened.send(started, route)
-                        }
+                        onOpened.send(started, result.value)
                     }
 
                     is MutationResult.Failed -> {

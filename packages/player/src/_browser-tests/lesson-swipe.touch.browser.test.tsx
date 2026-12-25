@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { type Locator, page } from "vitest/browser";
+import { pictured } from "../_test-utils/lesson-steps";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { swipeFrom, tap } from "../_test-utils/touch-screen";
 import { getPreviewEntry } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
-import { explanationStep, inlineImage, teachingStep } from "../preview/preview-steps";
+import { explanationStep, teachingStep } from "../preview/preview-steps";
 
 const SWIPE_PX = 160;
 
@@ -19,13 +20,6 @@ const OCCIPITAL = {
   text: "The **occipital lobe** sits at the back of your head. It turns light into images.",
   title: "The occipital lobe",
 };
-
-function pictured({ alt, text, title }: typeof FRONTAL) {
-  return {
-    ...explanationStep({ image: { alt, prompt: alt }, text, title }),
-    image: inlineImage({ alt }),
-  };
-}
 
 function heading(text: string) {
   return page.getByRole("heading", { name: text });

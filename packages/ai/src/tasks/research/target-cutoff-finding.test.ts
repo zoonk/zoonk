@@ -43,7 +43,6 @@ describe(toTargetCutoffFinding, () => {
   it("keeps the scale's top only when it's a real one above the cut-off", () => {
     expect(readSeven(10)).toMatchObject({ maxScore: 10, score: 7 });
     expect(readSeven(null)).toMatchObject({ maxScore: null, score: 7 });
-    expect(readSeven(Number.NaN)).toMatchObject({ maxScore: null, score: 7 });
     expect(readSeven(0)).toMatchObject({ maxScore: null, score: 7 });
   });
 

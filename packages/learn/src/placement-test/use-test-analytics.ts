@@ -1,7 +1,7 @@
 "use client";
 
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
-import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { useLearnAnalytics } from "../learn-context";
 
 type Properties<Name extends AnalyticsEvent["name"]> = Extract<
@@ -29,63 +29,58 @@ export function useTestAnalytics({ goalId, surface, test }: TestIdentity) {
   const { track } = useLearnAnalytics();
   const visit = useRef<{ at: number; started: boolean } | null>(null);
 
-  return useMemo(() => {
-    const context = (now: TestFactsNow = {}) => ({
-      attempt_id: now.attemptId ?? null,
-      goal_id: goalId,
-      // No test has parts; the events keep the fields for the reports that read them.
-      part: null,
-      parts: null,
-      questions: now.questions ?? null,
-      surface,
-      test,
-    });
+  const context = (now: TestFactsNow = {}) => ({
+    attempt_id: now.attemptId ?? null,
+    goal_id: goalId,
+    // No test has parts; the events keep the fields for the reports that read them.
+    part: null,
+    parts: null,
+    questions: now.questions ?? null,
+    surface,
+    test,
+  });
 
-    return {
-      firstQuestionShown: ({ number, ...now }: TestFactsNow & { number: number }) => {
-        const { at, started } = visit.current ?? { at: Date.now(), started: false };
+  return {
+    firstQuestionShown: ({ number, ...now }: TestFactsNow & { number: number }) => {
+      const { at, started } = visit.current ?? { at: Date.now(), started: false };
 
-        track({
-          name: "Test First Question Shown",
-          properties: {
-            ...context(now),
-            question_number: number,
-            resumed: !started,
-            wait_ms: Date.now() - at,
-          },
-        });
-      },
-      left: ({ number, ...now }: TestFactsNow & { number: number }) =>
-        track({ name: "Test Left", properties: { ...context(now), question_number: number } }),
-      lessonStarted: ({ lessonId, ...now }: TestFactsNow & { lessonId: string }) =>
-        track({
-          name: "Test Lesson Started",
-          properties: { ...context(now), lesson_id: lessonId },
-        }),
-      /** The screen opened: a question that shows before any start is a sitting resumed. */
-      markOpened: () => {
-        visit.current = { at: Date.now(), started: false };
-      },
-      /** The learner started or continued a sitting: the wait for its first question begins. */
-      markStarted: () => {
-        visit.current = { at: Date.now(), started: true };
-      },
-      notNow: (now: TestFactsNow = {}) => {
-        if (surface === "plan") {
-          track({ name: "Test Skipped", properties: { ...context(now), row: "not_now" } });
-        }
-      },
-      offered: ({
-        preselected,
-        rows,
-        ...now
-      }: TestFactsNow & { preselected: TestRowId; rows: readonly TestRowId[] }) =>
-        track({
-          name: "Test Offered",
-          properties: { ...context(now), preselected, rows: rows.join(",") },
-        }),
-    };
-  }, [goalId, surface, test, track]);
+      track({
+        name: "Test First Question Shown",
+        properties: {
+          ...context(now),
+          question_number: number,
+          resumed: !started,
+          wait_ms: Date.now() - at,
+        },
+      });
+    },
+    left: ({ number, ...now }: TestFactsNow & { number: number }) =>
+      track({ name: "Test Left", properties: { ...context(now), question_number: number } }),
+    lessonStarted: ({ lessonId, ...now }: TestFactsNow & { lessonId: string }) =>
+      track({ name: "Test Lesson Started", properties: { ...context(now), lesson_id: lessonId } }),
+    /** The screen opened: a question that shows before any start is a sitting resumed. */
+    markOpened: () => {
+      visit.current = { at: Date.now(), started: false };
+    },
+    /** The learner started or continued a sitting: the wait for its first question begins. */
+    markStarted: () => {
+      visit.current = { at: Date.now(), started: true };
+    },
+    notNow: (now: TestFactsNow = {}) => {
+      if (surface === "plan") {
+        track({ name: "Test Skipped", properties: { ...context(now), row: "not_now" } });
+      }
+    },
+    offered: ({
+      preselected,
+      rows,
+      ...now
+    }: TestFactsNow & { preselected: TestRowId; rows: readonly TestRowId[] }) =>
+      track({
+        name: "Test Offered",
+        properties: { ...context(now), preselected, rows: rows.join(",") },
+      }),
+  };
 }
 
 export type TestAnalytics = ReturnType<typeof useTestAnalytics>;

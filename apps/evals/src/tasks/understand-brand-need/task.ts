@@ -1,3 +1,4 @@
+import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type UnderstandBrandNeedParams,
@@ -53,12 +54,7 @@ const checkNeed: TaskCodeChecks<UnderstandBrandNeedExpected> = ({ output, testCa
     })),
   ];
 
-  return {
-    judgedOutput: output,
-    passed: checks.filter((check) => check.passed).length,
-    problems: checks.filter((check) => !check.passed).map((check) => check.problem),
-    total: checks.length,
-  };
+  return summarizeChecks(checks);
 };
 
 const CRITERIA = [

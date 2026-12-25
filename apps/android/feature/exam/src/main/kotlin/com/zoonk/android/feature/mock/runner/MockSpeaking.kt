@@ -30,7 +30,6 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.StepTitle
@@ -52,7 +51,7 @@ internal fun MockSpeaking(
 ) {
     val speaking = run.view.speaking
     val section = run.view.sections.getOrNull(current.section.toInt())
-    val isLast = current.section.toInt() == run.view.sections.lastIndex
+    val isLast = run.isLastSection
     val left = speaking?.tasks?.count { it.status != SpeakingSectionTasksInner.Status.COMPLETED } ?: 0
     var confirming by rememberSaveable { mutableStateOf(false) }
     val writing by viewModel.speakingPaper.generationId.collectAsStateWithLifecycle()
@@ -66,13 +65,12 @@ internal fun MockSpeaking(
             if (speaking != null || writing == null) {
                 TaskActions { main ->
                     if (speaking == null) {
-                        MockMainButton(
-                            stringResource(R.string.mock_speaking_start),
+                        Button(
                             busy = run.busy == MockStep.StartSpeaking,
                             enabled = !run.pending,
                             onClick = viewModel::startSpeaking,
                             modifier = main,
-                        )
+                        ) { Text(stringResource(R.string.mock_speaking_start)) }
                     } else if (left > 0) {
                         OutlinedButton(
                             busy = run.busy == MockStep.Submit,
@@ -83,13 +81,12 @@ internal fun MockSpeaking(
                             Text(stringResource(if (isLast) R.string.mock_hand_in else R.string.mock_hand_in_section))
                         }
                     } else {
-                        MockMainButton(
-                            stringResource(if (isLast) R.string.mock_hand_in else R.string.mock_hand_in_section),
+                        Button(
                             busy = run.busy == MockStep.Submit,
                             enabled = !run.pending,
                             onClick = { confirming = true },
                             modifier = main,
-                        )
+                        ) { Text(stringResource(if (isLast) R.string.mock_hand_in else R.string.mock_hand_in_section)) }
                     }
                 }
             }

@@ -217,7 +217,6 @@ internal fun SearchPanel(
     }
 }
 
-/** The field search opens from and types in: the drawer's and the open search's are the same field. */
 @Composable
 private fun SearchField(
     search: AppSearch,

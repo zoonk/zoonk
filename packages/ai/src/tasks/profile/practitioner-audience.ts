@@ -1,10 +1,9 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./practitioner-audience.prompt.md";
 
 /**
@@ -59,25 +58,16 @@ export async function judgePractitionerAudience({
 }: PractitionerAudienceParams) {
   const userPrompt = buildUserPrompt(input);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    schema,
     serviceTier: taskServiceTier("practitioner-audience"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-      }),
     systemPrompt,
     task: "practitioner-audience",
+    useFallback,
+    userPrompt,
   });
 
   const data: PractitionerAudienceResult = result.output;

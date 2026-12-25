@@ -47,7 +47,7 @@ import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonkType
 
 /**
- * Main's `StatusMessage`: when it [fillsPage], centered in the space under the bar and scrolling when it doesn't fit;
+ * Main's `PageErrorMessage`: when it [fillsPage], centered in the space under the bar and scrolling when it doesn't fit;
  * otherwise in place, as a failure inside part of a page.
  */
 @Composable
@@ -232,20 +232,18 @@ fun MissingPage(
 fun EmptyState(
     title: String,
     description: String,
+    @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier.widthIn(max = READABLE_WIDTH)) {
-        if (icon != null) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.glyphInk(icon),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.size(12.dp))
-        }
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.glyphInk(icon),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.size(12.dp))
         Text(text = title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.zoonkType.sectionTitle)
         Spacer(Modifier.size(4.dp))
         Text(

@@ -57,14 +57,6 @@ function waitForPollingAvailability(signal: AbortSignal) {
   });
 }
 
-function getPendingQuestionId(questions: LessonQuestionState["questions"]) {
-  return questions.find((question) => question.status === "pending")?.id ?? null;
-}
-
-function getRunningQuestionId(questions: LessonQuestionState["questions"]) {
-  return questions.find((question) => question.status === "running")?.id ?? null;
-}
-
 export function useLessonQuestionRecovery({
   connection,
   canAskQuestions,
@@ -78,11 +70,11 @@ export function useLessonQuestionRecovery({
   isShown: boolean;
   state: LessonQuestionState;
 }) {
-  const pendingQuestionId = getPendingQuestionId(state.questions);
-  const runningQuestionId = getRunningQuestionId(state.questions);
+  const pending = state.questions.find((question) => question.status === "pending");
+  const running = state.questions.find((question) => question.status === "running");
 
   const remoteQuestionId =
-    state.activeQuestionId === null ? (runningQuestionId ?? pendingQuestionId) : null;
+    state.activeQuestionId === null ? ((running ?? pending)?.id ?? null) : null;
 
   useEffect(() => {
     if (!canAskQuestions || !isShown || !remoteQuestionId) {

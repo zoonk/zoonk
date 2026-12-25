@@ -9,9 +9,8 @@ import {
 } from "@zoonk/core/lookahead/session-preparation";
 import { requestFightQuestionsFor } from "@zoonk/core/stops/fight-questions";
 import { settleEach } from "../../_shared/workflow-report";
-import { type LessonContentInput } from "../../lessons/lesson-content-workflow";
 import { requestLiveLessonWriting } from "../../lessons/lesson-writing-request";
-import { ensureGoalExamWordsStep } from "../../research/steps/exam-words-steps";
+import { ensureExamWords } from "../../research/steps/exam-words-steps";
 
 export type SessionPreparationRequest = {
   goalId: string;
@@ -61,13 +60,11 @@ async function hasListeningToPrepare({ goalId, userId }: ReadyAccess): Promise<b
 
 export async function requestGuestLessonStep({
   lessonId,
-  platform,
   userId,
 }: {
   lessonId: string;
-  platform: AnalyticsPlatform | null;
   userId: string;
-}): Promise<LessonContentInput | null> {
+}): Promise<{ forExam: boolean } | null> {
   "use step";
 
   const writing = await requestLiveLessonWriting({
@@ -75,14 +72,7 @@ export async function requestGuestLessonStep({
     request: () => requestLessonGenerationFor({ lessonId, userId }),
   });
 
-  return writing.status === "start"
-    ? {
-        analytics: { ...writing.analytics, platform },
-        forExam: writing.forExam,
-        lessonId,
-        wait: "learner",
-      }
-    : null;
+  return writing.status === "start" ? { forExam: writing.forExam } : null;
 }
 
 async function readAccessStep(request: SessionPreparationRequest): Promise<Access> {
@@ -108,7 +98,7 @@ export async function decidePreparationStep(
     return { status: "skipped" };
   }
 
-  await ensureGoalExamWordsStep(access.goalId, access.userId);
+  await ensureExamWords({ goalId: access.goalId, userId: access.userId });
 
   const [{ claimQuestions, challengeQuestions }, listening] = await Promise.all([
     settleEach({

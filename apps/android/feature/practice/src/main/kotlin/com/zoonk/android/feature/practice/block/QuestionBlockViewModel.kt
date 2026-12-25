@@ -1,13 +1,9 @@
 package com.zoonk.android.feature.practice.block
 
 import android.os.SystemClock
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
@@ -16,7 +12,6 @@ import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.toGradeOutcome
-import com.zoonk.android.feature.mindmaps.MapPlace
 import com.zoonk.android.feature.player.DayChoices
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.engine.LessonPhase
@@ -45,7 +40,6 @@ import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.SayItListeningInput
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyBlock
-import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockDetail
 import com.zoonk.api.models.StudyBlockSayIt
 import kotlinx.coroutines.Job

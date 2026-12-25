@@ -18,11 +18,9 @@ export function hasLessonQuestionPollingBudget({
 export function getLessonQuestionPollDelay({
   attempt,
   elapsedMilliseconds,
-  random = Math.random(),
 }: {
   attempt: number;
   elapsedMilliseconds: number;
-  random?: number;
 }): number | null {
   if (!hasLessonQuestionPollingBudget({ attempt, elapsedMilliseconds })) {
     return null;
@@ -33,6 +31,6 @@ export function getLessonQuestionPollDelay({
     MAX_POLL_DELAY_MILLISECONDS,
   );
 
-  const jitterMultiplier = MINIMUM_JITTER_MULTIPLIER + random * JITTER_RANGE;
+  const jitterMultiplier = MINIMUM_JITTER_MULTIPLIER + Math.random() * JITTER_RANGE;
   return Math.round(exponentialDelay * jitterMultiplier);
 }

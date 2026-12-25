@@ -13,7 +13,6 @@ struct EnergyStatsView: View {
   }
 }
 
-/// Today's Energy as its battery beside the number.
 private struct EnergyToday: View {
   let currentEnergy: Double
 

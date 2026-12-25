@@ -110,7 +110,6 @@ struct BarLinesLayout: Layout {
     }
   }
 
-  /// A quiet action alone on the first of several lines.
   private func isQuietFirst(_ lines: [[(Int, CGFloat)]], _ subviews: Subviews) -> Bool {
     guard lines.count > 1, let first = lines.first, first.count == 1 else { return false }
     return subviews[first[0].0].containerValues.isBarQuiet

@@ -1,13 +1,26 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
-import { usageError } from "./errors.ts";
+import { CliError, usageError } from "./errors.ts";
 import { commandUsage } from "./help.ts";
-import { type StaffJobProgress, type StaffJobRequest, followStaffJob } from "./staff-job.ts";
+import { type ApiRequest } from "./http.ts";
 
 const LESSON_ID = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
 const PROPOSAL_FILE = /^proposal-\d+\.json$/u;
 const PATH = "/staff/lesson-activity-jobs";
+const POLL_MS = 5000;
+const CHECKS_PER_RESUME = 12;
+
+type SendRequest = (request: ApiRequest) => Promise<Record<string, unknown>>;
+
+type JobProgress = {
+  id: string;
+  endedAt: string | null;
+  total: number;
+  counts: Record<string, number>;
+  proposals: number;
+};
 
 export type LessonActivitiesCommand = { name: "lessonActivities"; out: string } & (
   | { lessonIds: string[]; kind?: "tip" }
@@ -51,11 +64,81 @@ export function lessonActivitiesCommand(
   return { ...(kind && { kind }), lessonIds, name: "lessonActivities", out };
 }
 
-function describe(job: StaffJobProgress): string {
+function readJob(body: Record<string, unknown>): JobProgress {
+  const { job } = body;
+
+  if (
+    !isJsonObject(job) ||
+    typeof job.id !== "string" ||
+    typeof job.lessons !== "number" ||
+    typeof job.proposals !== "number" ||
+    !Number.isSafeInteger(job.proposals) ||
+    job.proposals < 0 ||
+    !isJsonObject(job.counts) ||
+    (job.endedAt !== null && typeof job.endedAt !== "string")
+  ) {
+    throw new CliError(`Unexpected response from the API: ${JSON.stringify(body)}`);
+  }
+
+  return {
+    counts: Object.fromEntries(
+      Object.entries(job.counts).map(([status, count]) => [status, Number(count)]),
+    ),
+    endedAt: job.endedAt,
+    id: job.id,
+    proposals: job.proposals,
+    total: job.lessons,
+  };
+}
+
+function describe(job: JobProgress): string {
   const { drafted = 0, failed = 0, queued = 0, running = 0, skipped = 0 } = job.counts;
   const left = queued + running;
 
   return `Job ${job.id}: ${drafted} drafted, ${skipped} skipped, ${failed} failed${left > 0 ? `, ${left} left` : ""} of ${job.total} lessons.`;
+}
+
+async function followJob({
+  body,
+  log,
+  send,
+}: {
+  body: Record<string, unknown>;
+  log: (line: string) => void;
+  send: SendRequest;
+}) {
+  let job = readJob(body);
+  const jobPath = `${PATH}/${encodeURIComponent(job.id)}`;
+  let last = describe(job);
+  log(`${last} Follow it again with --resume ${job.id}.`);
+
+  for (let check = 1; ; check += 1) {
+    if (!job.endedAt) {
+      // oxlint-disable-next-line no-await-in-loop -- Each check waits for the one before it.
+      await sleep(POLL_MS);
+    }
+
+    const resume = !job.endedAt && check % CHECKS_PER_RESUME === 0;
+
+    const request = resume
+      ? send({ body: {}, method: "POST", path: jobPath })
+      : send({ method: "GET", path: jobPath });
+
+    // oxlint-disable-next-line no-await-in-loop -- Each check waits for the one before it.
+    const status = await request;
+    job = readJob(status);
+
+    const summary = describe(job);
+
+    if (summary !== last) {
+      last = summary;
+      log(last);
+    }
+
+    if (!resume && job.endedAt) {
+      return { job, jobPath, status };
+    }
+  }
 }
 
 function asList(value: unknown): unknown[] {
@@ -70,13 +153,11 @@ function asList(value: unknown): unknown[] {
 export async function runLessonActivities({
   command,
   log = (line) => process.stderr.write(`${line}\n`),
-  pollMs,
   send,
 }: {
   command: LessonActivitiesCommand;
   log?: (line: string) => void;
-  pollMs?: number;
-  send: StaffJobRequest;
+  send: SendRequest;
 }): Promise<Record<string, unknown>> {
   const started =
     "jobId" in command
@@ -91,16 +172,7 @@ export async function runLessonActivities({
           path: PATH,
         });
 
-  const { job, jobPath, status } = await followStaffJob({
-    body: started,
-    describe,
-    firstLine: (progress) => `${describe(progress)} Follow it again with --resume ${progress.id}.`,
-    log,
-    path: PATH,
-    pollMs,
-    send,
-    unit: "lessons",
-  });
+  const { job, jobPath, status } = await followJob({ body: started, log, send });
 
   mkdirSync(command.out, { recursive: true });
 

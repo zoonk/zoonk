@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
   catalogCourseFixture,
   privateCourseFixture,
 } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
@@ -15,7 +15,7 @@ import { startMock } from "../exams/mocks/_test-utils/start-mock-block";
 import { submitMockSection } from "../exams/mocks/submit-mock-section";
 import { SESSION_NOW, sessionGoalFixture } from "../sessions/_test-utils/session-goal";
 import { buddyTarget } from "./_test-utils/buddy-target";
-import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
+import { storedSnapshot } from "./_test-utils/stored-snapshot";
 import { type LessonQuestionContextInput, type TutorTarget } from "./contract";
 import { createLessonQuestion } from "./create-lesson-question";
 import { getLessonQuestion } from "./get-lesson-question";
@@ -43,16 +43,7 @@ async function askCreated(input: Parameters<typeof ask>[0]) {
   return result.question;
 }
 
-async function storedSnapshot(questionId: string) {
-  const stored = foundRow(await db.query.lessonQuestions.findFirst({ where: { id: questionId } }));
-  return parseLessonQuestionContextSnapshot(stored.contextSnapshot);
-}
-
 describe("the tutor beyond lessons", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("asks about a chapter with its lessons and the ones the learner finished", async () => {
     const [user, { chapters, lessons }] = await Promise.all([
       userFixture(),
@@ -148,10 +139,6 @@ describe("the tutor beyond lessons", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(SESSION_NOW);
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
     });
 
     it("explains today's plan and its course from why each item is there, only to its owner", async () => {

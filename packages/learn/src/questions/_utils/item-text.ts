@@ -1,7 +1,13 @@
 import { readCodeFence } from "@zoonk/utils/code-fence";
-import { isMarkdownTableStart, readMarkdownTable } from "@zoonk/utils/markdown-table";
+import { isMarkdownTableStart } from "@zoonk/utils/markdown-table";
 import { type RichInlineSegment } from "../../rich-text/rich-inline-segments";
-import { type RichBlock, parseRichInline, parseRichLine } from "../../rich-text/rich-text-parser";
+import {
+  type RichBlock,
+  isProse,
+  parseRichInline,
+  parseRichLine,
+  readBlockAt,
+} from "../../rich-text/rich-text-parser";
 
 /**
  * Paragraphs, GFM pipe tables, fenced code blocks and lesson inline text (code, bold, italics and
@@ -11,25 +17,6 @@ import { type RichBlock, parseRichInline, parseRichLine } from "../../rich-text/
 export type ItemTextBlock = Exclude<RichBlock, { kind: "list" }>;
 
 const LINE_BREAKS = /\s*\r?\n\s*/gu;
-const SIGN_THEN_AMOUNT = /(?<sign>\p{Sc})[ \t](?=\d)/gu;
-const AMOUNT_THEN_SIGN = /(?<digit>\d)[ \t](?=[\p{Sc}%])/gu;
-const NO_BREAK_SPACE = "\u00A0";
-
-function keepAmountsTogether(text: string): string {
-  return text
-    .replaceAll(SIGN_THEN_AMOUNT, `$<sign>${NO_BREAK_SPACE}`)
-    .replaceAll(AMOUNT_THEN_SIGN, `$<digit>${NO_BREAK_SPACE}`);
-}
-
-function isProse(segment: RichInlineSegment): boolean {
-  return segment.kind === "text" || segment.kind === "bold" || segment.kind === "italic";
-}
-
-function parseInline(text: string): RichInlineSegment[] {
-  return parseRichInline(text).map((segment) =>
-    isProse(segment) ? { ...segment, text: keepAmountsTogether(segment.text) } : segment,
-  );
-}
 
 function toLines(segments: readonly RichInlineSegment[]): RichInlineSegment[][] {
   const lines: RichInlineSegment[][] = [[]];
@@ -72,28 +59,10 @@ function readBlocks(lines: readonly string[], index: number): ItemTextBlock[] {
     return readBlocks(lines, index + 1);
   }
 
-  const fence = readCodeFence(lines, index);
-
-  if (fence) {
-    return [
-      { code: fence.code, kind: "code", language: fence.language },
-      ...readBlocks(lines, fence.end),
-    ];
-  }
-
-  const read = readMarkdownTable(lines, index);
+  const read = readBlockAt(lines, index);
 
   if (read) {
-    const { align, header, rows } = read.table;
-
-    const table: ItemTextBlock = {
-      align,
-      header: header.map((cell) => parseInline(cell)),
-      kind: "table",
-      rows: rows.map((row) => row.map((cell) => parseInline(cell))),
-    };
-
-    return [table, ...readBlocks(lines, read.end)];
+    return [read.block, ...readBlocks(lines, read.end)];
   }
 
   const end = findParagraphEnd(lines, index + 1);
@@ -103,7 +72,7 @@ function readBlocks(lines: readonly string[], index: number): ItemTextBlock[] {
     .map((line) => line.trim())
     .join("\n");
 
-  const paragraph = toLines(parseInline(text));
+  const paragraph = toLines(parseRichInline(text));
 
   return [{ kind: "paragraph", lines: paragraph }, ...readBlocks(lines, end)];
 }
@@ -114,7 +83,7 @@ export function parseItemText(text: string): ItemTextBlock[] {
 
 export function parseItemLine(text: string): RichInlineSegment[] {
   return parseRichLine({
-    parseProse: (prose) => parseInline(prose.trim().replaceAll(LINE_BREAKS, " ")),
+    parseProse: (prose) => parseRichInline(prose.trim().replaceAll(LINE_BREAKS, " ")),
     text,
   });
 }

@@ -4,7 +4,6 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.Question
-import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.models.StudyBlockCompletion
 

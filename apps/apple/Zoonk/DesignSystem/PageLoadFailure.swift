@@ -26,7 +26,7 @@ struct PageLoadFailure<Label: View, Line: View>: View {
     let message = StateMessage {
       if needsLatestApp {
         SwiftUI.Label {
-          Text.cantShowYet
+          Text(.cantShowYet)
         } icon: {
           Image(systemName: "arrow.down.app")
         }

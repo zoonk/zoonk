@@ -1,12 +1,10 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./rewrite-lesson-line.prompt.md";
 
 /**
@@ -90,29 +88,18 @@ export async function rewriteLessonLine({
 
   const userPrompt = formatPrompt(input);
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions: buildProviderOptions({
-            fallbackModels,
-            model,
-            serviceTier: taskServiceTier("rewrite-lesson-line"),
-            useFallback,
-          }),
-          reasoning,
-        }),
-      ),
+    fallbackModels,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("rewrite-lesson-line"),
     systemPrompt,
     task: "rewrite-lesson-line",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   return {
     data: repair({ line: input.line, rewrite: result.output }),

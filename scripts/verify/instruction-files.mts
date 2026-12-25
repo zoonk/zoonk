@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { installedSkills } from "./third-party-skills.mts";
+import { installedSkills, isFile } from "./third-party-skills.mts";
 
 // Codex stops loading project instructions at 32,768 bytes (`project_doc_max_bytes`), counted on the raw file.
 const ROOT_BYTES = 21_000;
@@ -33,10 +33,6 @@ type Options = {
 
 function isDirectory(path: string): boolean {
   return statSync(path, { throwIfNoEntry: false })?.isDirectory() ?? false;
-}
-
-function isFile(path: string): boolean {
-  return statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
 }
 
 function listDirectories(path: string): string[] {

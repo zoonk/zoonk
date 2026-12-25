@@ -1,5 +1,10 @@
 "use client";
 import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
+import {
+  distributionDomain,
+  handleStep,
+  snapDomain,
+} from "@zoonk/core/library/activities/distribution-controls";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { useExtracted } from "next-intl";
@@ -18,11 +23,8 @@ import { type ActivityRendererProps } from "../activity-renderer";
 import {
   type Interval,
   densityCurve,
-  distributionDomain,
   distributionPercentFormat,
   distributionTicks,
-  handleStep,
-  snapDomain,
 } from "./distribution";
 import {
   DistributionHandle,

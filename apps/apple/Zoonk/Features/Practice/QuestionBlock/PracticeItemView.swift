@@ -481,7 +481,7 @@ struct MatchPairsItemView: View {
     guard isRight else {
       let misses = self.misses
       draft = .pairing(
-        pairs, misses: misses.count < MatchTry.maxMisses ? misses + [attempt] : misses)
+        pairs, misses: misses.count < MatchPairs.maxMisses ? misses + [attempt] : misses)
       let index =
         picking.selected?.side == .right ? key.firstIndex(of: attempt.right) : attempt.left
       correction = index
@@ -723,7 +723,7 @@ struct TypedItemView: View {
 
       FieldMark(isRight: mark.map { $0 == .right })
     }
-    .modifier(AnswerFieldStyle(mark: mark, isFocused: isFocused))
+    .fieldBorder(isFocused: isFocused, isRight: mark.map { $0 == .right }, minHeight: 56)
     .onAppear { isFocused = !isLocked }
   }
 
@@ -737,18 +737,6 @@ struct TypedItemView: View {
   private func type(_ text: String) {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     draft = text.isEmpty ? nil : .typing(text, reads: trimmed.isEmpty ? nil : .text(trimmed))
-  }
-}
-
-/// Main's answer field: an input 56pt tall whose line says the verdict once checked.
-private struct AnswerFieldStyle: ViewModifier {
-  let mark: AnswerOptionResult?
-  let isFocused: Bool
-
-  func body(content: Content) -> some View {
-    content
-      .fieldBorder(
-        isFocused: isFocused, isRight: mark.map { $0 == .right }, minHeight: 56)
   }
 }
 

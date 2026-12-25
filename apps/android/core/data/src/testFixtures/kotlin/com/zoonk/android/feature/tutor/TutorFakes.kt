@@ -55,8 +55,6 @@ class FakeTutorApi : TutorApi {
 
     /** Each goal's pages of conversations, by the cursor that reads them (null for the first). */
     var conversationPages: Map<String?, BuddyConversationList> = emptyMap()
-    var conversationsFailure: ApiException? = null
-    val conversationReads = mutableListOf<String?>()
 
     /** Holds every conversations read, which answers with the page as it was when asked. */
     var conversationsGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
@@ -66,10 +64,8 @@ class FakeTutorApi : TutorApi {
         cursor: String?,
         session: AuthenticatedSession,
     ): BuddyConversationList {
-        conversationReads += cursor
         val page = conversationPages[cursor] ?: BuddyConversationList(emptyList(), currentId = null, nextCursor = null)
         conversationsGate?.await()
-        conversationsFailure?.let { throw it }
         return page
     }
 

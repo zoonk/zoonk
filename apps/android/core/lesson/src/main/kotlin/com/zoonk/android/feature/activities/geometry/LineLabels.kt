@@ -196,8 +196,7 @@ private fun besideEnd(
     unit: Float,
 ): Rect {
     val (from, to) = label.segment
-    val (lower, upper) = if (from.y > to.y) from to to else to to from
-    val end = upper
+    val end = if (from.y > to.y) to else from
     val gap = LABEL_GAP * unit
     val left = if (end.x < area.center.x) end.x + gap else end.x - gap - label.size.width
     val top = if (label.isUpper) end.y - gap - label.size.height else end.y + gap

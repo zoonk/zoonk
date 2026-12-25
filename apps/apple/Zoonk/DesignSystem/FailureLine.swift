@@ -50,6 +50,13 @@ struct FailureLine: View {
   }
 }
 
+extension LocalizedStringResource {
+  static var didntSave: LocalizedStringResource {
+    LocalizedStringResource(
+      "That didn’t save. Try again.", table: "DesignSystem", comment: "A change couldn't be saved")
+  }
+}
+
 extension View {
   /// VoiceOver reads `message` out as this view appears and whenever `message` changes, wherever
   /// focus is, as main's `role="alert"` does. A nil message says nothing.

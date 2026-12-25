@@ -4,18 +4,6 @@ import { SwapLabel } from "@zoonk/ui/components/swap-label";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
-import {
-  Mailbox,
-  MailboxBody,
-  MailboxEmpty,
-  MailboxInbox,
-  MailboxList,
-  MailboxListItem,
-  MailboxMessageButton,
-  MailboxPreview,
-  MailboxStatus,
-  MailboxTop,
-} from "./components/mailbox";
 import { type CapturedEmail } from "./email";
 import { type EmailInboxStatus, clearEmailInbox, useEmailInbox } from "./email-store";
 import { findSignInCode } from "./sign-in-code";
@@ -68,8 +56,8 @@ export function App() {
   };
 
   return (
-    <Mailbox>
-      <MailboxTop>
+    <main className="bg-muted/30 text-foreground grid min-h-svh grid-rows-[auto_minmax(0,1fr)] font-sans antialiased">
+      <div className="border-border bg-background border-b px-(--page-gutter) pb-4 [--page-gutter:1rem] md:[--page-gutter:1.5rem]">
         <PageTop
           actions={
             emails.length > 0 && (
@@ -79,20 +67,26 @@ export function App() {
             )
           }
           back={
-            <MailboxStatus data-status={status}>
+            <span
+              className="text-muted-foreground inline-flex items-center gap-2 text-sm"
+              data-status={status}
+            >
               <span aria-hidden="true" className={getStatusDotClassName(status)} />
               {getStatusLabel(status)}
-            </MailboxStatus>
+            </span>
           }
         >
           <PageTitle>{copy.title}</PageTitle>
         </PageTop>
-      </MailboxTop>
+      </div>
 
       {selectedEmail ? (
-        <MailboxBody>
-          <MailboxInbox aria-label={copy.emailMessages}>
-            <MailboxList>
+        <div className="min-h-0 md:grid md:grid-cols-[minmax(260px,330px)_minmax(0,1fr)]">
+          <nav
+            className="border-border bg-background min-h-0 border-b md:overflow-y-auto md:border-r md:border-b-0"
+            aria-label={copy.emailMessages}
+          >
+            <ol className="m-0 list-none p-0">
               {emails.map((email) => (
                 <EmailListMessage
                   email={email}
@@ -101,15 +95,15 @@ export function App() {
                   onSelect={handleSelect}
                 />
               ))}
-            </MailboxList>
-          </MailboxInbox>
+            </ol>
+          </nav>
 
           <EmailPreview email={selectedEmail} key={selectedEmail.id} ref={previewRef} />
-        </MailboxBody>
+        </div>
       ) : (
         <EmptyInbox status={status} />
       )}
-    </Mailbox>
+    </main>
   );
 }
 
@@ -121,12 +115,12 @@ function EmptyInbox({ status }: { status: EmailInboxStatus }) {
   const isOffline = status === "unavailable";
 
   return (
-    <MailboxEmpty>
+    <div className="text-muted-foreground bg-background flex flex-col items-center justify-center gap-1.5 px-6 py-16 text-center">
       <p className="text-foreground text-sm font-semibold">
         {isOffline ? copy.offlineTitle : copy.emptyTitle}
       </p>
       <p className="text-compact">{isOffline ? copy.offlineDescription : copy.emptyDescription}</p>
-    </MailboxEmpty>
+    </div>
   );
 }
 
@@ -142,8 +136,13 @@ function EmailListMessage({
   const code = findSignInCode(email);
 
   return (
-    <MailboxListItem>
-      <MailboxMessageButton aria-pressed={isSelected} onClick={() => onSelect(email.id)}>
+    <li className="border-border border-b max-md:last:border-b-0">
+      <button
+        className="focus-visible:ring-ring aria-pressed:bg-muted hover:bg-muted grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2 border-0 bg-transparent px-4 py-4 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset motion-reduce:transition-none md:px-6"
+        type="button"
+        aria-pressed={isSelected}
+        onClick={() => onSelect(email.id)}
+      >
         <span className="line-clamp-2 text-sm font-semibold tracking-[-0.01em] text-balance">
           {email.subject}
         </span>
@@ -161,8 +160,8 @@ function EmailListMessage({
             {code}
           </span>
         )}
-      </MailboxMessageButton>
-    </MailboxListItem>
+      </button>
+    </li>
   );
 }
 
@@ -194,7 +193,7 @@ function EmailPreview({ email, ref }: { email: CapturedEmail; ref: React.Ref<HTM
   const code = findSignInCode(email);
 
   return (
-    <MailboxPreview ref={ref}>
+    <article className="bg-background min-w-0 overflow-y-auto" ref={ref}>
       <header className="border-border flex flex-col gap-4 border-b px-4 py-5 md:px-6">
         {code && <SignInCode code={code} />}
 
@@ -220,7 +219,7 @@ function EmailPreview({ email, ref }: { email: CapturedEmail; ref: React.Ref<HTM
           </pre>
         )}
       </div>
-    </MailboxPreview>
+    </article>
   );
 }
 

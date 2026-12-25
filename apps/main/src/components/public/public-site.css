@@ -25,7 +25,6 @@
   @apply forced-fill;
 }
 
-/* ================= menus: laptop panels of small posters ================= */
 .st-panel {
   position: fixed;
   inset: 80px auto auto 50%;
@@ -229,7 +228,6 @@
   }
 }
 
-/* ================= menus: the phone's sheet, its lists of pages ================= */
 .st-acc-h {
   height: 64px;
   display: flex;
@@ -274,7 +272,6 @@
   }
 }
 
-/* A page in the phone's menu: its small poster, its name and what it's for. */
 .st-sheet-row {
   display: flex;
   align-items: center;
@@ -346,13 +343,11 @@
   border-top: 1px solid var(--st-line);
 }
 
-/* ================= small pieces ================= */
 :where([data-signed-in]) .st-visitor-only,
 :where(html:not([data-signed-in])) .st-learner-only {
   display: none;
 }
 
-/* ================= the lesson tools a visitor can play with on the home page ================= */
 .st-play {
   position: absolute;
   z-index: 3;
@@ -615,7 +610,6 @@
   }
 }
 
-/* Goals that fill the box at a press. */
 .st-choices {
   display: flex;
   flex-wrap: wrap;
@@ -643,8 +637,7 @@
   letter-spacing: -0.01em;
   outline: none;
 
-  &:hover,
-  &[data-on] {
+  &:hover {
     background: color-mix(in oklch, var(--st-ink) 18%, transparent);
   }
 
@@ -658,7 +651,6 @@
   }
 }
 
-/* ================= the home page ================= */
 .st-home-plan {
   min-height: calc(500 * var(--u));
 
@@ -691,7 +683,6 @@
   opacity: 0.66;
 }
 
-/* Real lessons a visitor can open now, as cards on the field. */
 .st-try {
   padding-bottom: calc(150 * var(--u));
 
@@ -809,7 +800,6 @@
   }
 }
 
-/* ================= the download page ================= */
 .st-get {
   display: flex;
   align-items: center;
@@ -865,7 +855,6 @@
   }
 }
 
-/* ================= pages opened from a link: a certificate, a map, a plan, and none at all ================= */
 .st-lost {
   min-height: calc(760 * var(--u));
 }

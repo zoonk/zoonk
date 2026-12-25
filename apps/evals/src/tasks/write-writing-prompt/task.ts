@@ -1,31 +1,27 @@
 import { type Task } from "@/lib/types";
 import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import {
+  type WritingPromptInput,
   type WritingPromptOutput,
   writeWritingPrompt,
 } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { WRITE_WRITING_PROMPT_CRITERIA, checkWriteWritingPrompt } from "./scorer";
-import { TEST_CASES, type WriteWritingPromptInput } from "./test-cases";
+import { TEST_CASES } from "./test-cases";
 
-const NO_USAGE = { inputTokens: 0, outputTokens: 0 };
-
-export const writeWritingPromptTask: Task<WriteWritingPromptInput, WritingPromptOutput> = {
+export const writeWritingPromptTask: Task<WritingPromptInput, WritingPromptOutput> = {
   codeChecks: checkWriteWritingPrompt,
   criteria: WRITE_WRITING_PROMPT_CRITERIA,
   description:
     "Write a shared practice question for one written task of an exam, with its private keyed aspects: code checks (the production validator, aspect points adding up, unused title, ENEM competences)",
-  generate: async ({ model, reasoning, useFallback, ...input }) => {
-    const result = await writeWritingPrompt({
+  generate: ({ model, reasoning, useFallback, ...input }) =>
+    writeWritingPrompt({
       input,
       model,
       reasoning,
       shared: true,
       useFallback,
       wait: TASK_WAITS["write-writing-prompt"],
-    });
-
-    return { ...result, usage: result.usage ?? NO_USAGE };
-  },
+    }),
   id: "write-writing-prompt",
   name: "Write writing prompt",
   priorities: {

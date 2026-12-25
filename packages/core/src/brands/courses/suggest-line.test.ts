@@ -1,5 +1,6 @@
 import { rewriteLessonLine } from "@zoonk/ai/tasks/brands/rewrite-lesson-line";
 import { db, eq, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -40,13 +41,7 @@ describe(suggestLine, () => {
 
     vi.mocked(rewriteLessonLine)
       .mockReset()
-      .mockResolvedValue({
-        data: { fits: true, text: REWRITTEN },
-        provenance: {} as never,
-        systemPrompt: "",
-        usage: {} as never,
-        userPrompt: "",
-      });
+      .mockResolvedValue(taskResult({ fits: true, text: REWRITTEN }));
   });
 
   it("gives back a draft, on the company's bill", async () => {

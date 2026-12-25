@@ -6,7 +6,7 @@ import { ChangeSaveError } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";
 import { SubscribeMainAction } from "../_components/subscribe-gate";
 import { TaskActions } from "../_components/task-layout";
-import { ChallengeCallGate } from "../language/conversation/challenge-call-gate";
+import { CallGate } from "../language/conversation/challenge-call-gate";
 import { TaskMainButton, TaskMainLink } from "../shell/task-frame";
 import { useChallengeScreen } from "./challenge-context";
 
@@ -29,32 +29,30 @@ function useStartProblem(): React.ReactNode {
   return null;
 }
 
-function StartButton() {
+function useStartLabel(): string {
   const t = useExtracted();
-  const { challenge, start } = useChallengeScreen();
+  const { challenge } = useChallengeScreen();
 
-  return (
-    <TaskActions>
-      <TaskMainButton busy={start.busy} onClick={() => void start.start()}>
-        {challenge.rematch
-          ? t("Rematch")
-          : t({
-              description: "[start-button] Button that starts a learning activity.",
-              message: "Start",
-            })}
-      </TaskMainButton>
-    </TaskActions>
-  );
+  if (challenge.status === "started") {
+    return t("Continue");
+  }
+
+  return challenge.rematch
+    ? t("Rematch")
+    : t({
+        description: "[start-button] Button that starts a learning activity.",
+        message: "Start",
+      });
 }
 
-function ResumeButton() {
-  const t = useExtracted();
+function StartButton() {
   const { start } = useChallengeScreen();
+  const label = useStartLabel();
 
   return (
     <TaskActions>
       <TaskMainButton busy={start.busy} onClick={() => void start.start()}>
-        {t("Continue")}
+        {label}
       </TaskMainButton>
     </TaskActions>
   );
@@ -72,7 +70,7 @@ function OpenLink({ children }: { children: React.ReactNode }) {
 
 function PlusRequiredNotice() {
   const { challenge } = useChallengeScreen();
-  return challenge.call ? <ChallengeCallGate form="words" /> : null;
+  return challenge.call ? <CallGate form="words" kind="checkpoint" /> : null;
 }
 
 function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } {
@@ -94,10 +92,7 @@ function useStatusFooter(): { actions: React.ReactNode; line: React.ReactNode } 
         };
       }
 
-      return {
-        actions: challenge.status === "ready" ? <StartButton /> : <ResumeButton />,
-        line: null,
-      };
+      return { actions: <StartButton />, line: null };
     case "done":
       return { actions: <OpenLink>{t("See result")}</OpenLink>, line: null };
     case "plusRequired":

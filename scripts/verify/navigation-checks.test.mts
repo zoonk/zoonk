@@ -53,31 +53,16 @@ describe("judging a navigation", () => {
   });
 
   it("allows skeletons, fails a slow switch, and asks about a missing link", () => {
-    const slow = judgeNavigation({ ...navigation, commitMs: 1500, skeletonSeenMs: 30 });
-
-    assert.deepEqual(
-      slow.map((finding) => `${finding.level} ${finding.check}`),
-      ["fail navigation"],
-    );
+    assert.deepEqual(judged({ commitMs: 1500, skeletonSeenMs: 30 }), ["fail navigation"]);
 
     assert.equal(judgeNavigation({ ...navigation, linkFound: false })[0]?.level, "warn");
   });
 
   it("fails a tap that never reached its page, and errors along the way", () => {
-    const lost = judgeNavigation({ ...navigation, arrived: false, commitMs: null });
+    assert.deepEqual(judged({ arrived: false, commitMs: null }), ["fail navigation"]);
 
     assert.deepEqual(
-      lost.map((finding) => `${finding.level} ${finding.check}`),
-      ["fail navigation"],
-    );
-
-    const broken = judgeNavigation({
-      ...navigation,
-      requests: [requestTo("/plan", { headers: { rsc: "1" }, status: 500 })],
-    });
-
-    assert.deepEqual(
-      broken.map((finding) => `${finding.level} ${finding.check}`),
+      judged({ requests: [requestTo("/plan", { headers: { rsc: "1" }, status: 500 })] }),
       ["fail failed response"],
     );
   });
@@ -99,11 +84,6 @@ describe("judging a navigation", () => {
   });
 
   it("asks about a tap that loaded a whole new document", () => {
-    const full = judgeNavigation({ ...navigation, fullLoad: true });
-
-    assert.deepEqual(
-      full.map((finding) => finding.check),
-      ["full page load"],
-    );
+    assert.deepEqual(judged({ fullLoad: true }), ["warn full page load"]);
   });
 });

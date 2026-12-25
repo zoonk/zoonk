@@ -90,21 +90,6 @@ function useStatsPaletteItems({ searching }: { searching: boolean }): PaletteIte
   );
 }
 
-/** The lessons the learner chose to keep, then the ones they finished, as the sidebar lists them. */
-function useLessonListItems(learner: LearnerPalette | undefined): PaletteItem[] {
-  const t = useExtracted();
-  const { places } = learner ?? UNREAD_LEARNER_PALETTE;
-
-  return [
-    places.lessons &&
-      createNavigationPaletteItem({
-        id: "lessons",
-        label: t("Your lessons"),
-        menu: getMenu("lessons"),
-      }),
-  ].filter((item) => isPaletteItem(item));
-}
-
 export function useLearnerPaletteGroups({
   learner,
   searching,
@@ -116,7 +101,6 @@ export function useLearnerPaletteGroups({
   const continueItem = useContinueItem(learner);
   const buddy = useBuddyName(learner?.buddy ?? null);
   const statsPages = useStatsPaletteItems({ searching });
-  const lessonLists = useLessonListItems(learner);
   const winsLabel = useChallengeWinsLabel();
 
   if (!learner) {
@@ -189,7 +173,12 @@ export function useLearnerPaletteGroups({
       label: t("Mistakes notebook"),
       menu: getMenu("mistakes"),
     }),
-    ...lessonLists,
+    places.lessons &&
+      createNavigationPaletteItem({
+        id: "lessons",
+        label: t("Your lessons"),
+        menu: getMenu("lessons"),
+      }),
     createNavigationPaletteItem({
       id: "certificates",
       label: t("Certificates"),

@@ -9,7 +9,6 @@ import {
   changedFields,
   refuse,
 } from "../_utils/resolved-change";
-import { type ContentFixEffect } from "../contract";
 import {
   type FieldChange,
   type FixAudience,
@@ -19,6 +18,7 @@ import {
   fieldChangeSchema,
   fieldTargets,
   idSchema,
+  planRootsSchema,
   setFieldsSchema,
   toRevertedSet,
   toSetProposal,
@@ -50,7 +50,6 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
     values: Record<string, Json>,
     db: TransactionClient,
   ) => Promise<Record<string, Json>>;
-  effects?: (unit: FixUnit) => ContentFixEffect[];
   load: (db: TransactionClient, id: string, scope: FixScope) => Promise<Loaded | undefined>;
   validate?: (
     row: Record<string, Json>,
@@ -115,7 +114,7 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
     }
 
     return {
-      effects: spec.effects?.(loaded.unit) ?? [],
+      effects: [],
       ok: true,
       stored: {
         fields,
@@ -162,14 +161,7 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
       id: idSchema,
       model: z.literal(spec.model),
       op: z.literal(operation),
-      roots: z.object({
-        blueprintIds: z.array(idSchema).optional(),
-        chapterIds: z.array(idSchema).optional(),
-        courseIds: z.array(idSchema).optional(),
-        itemIds: z.array(idSchema).optional(),
-        lessonIds: z.array(idSchema).optional(),
-        skillIds: z.array(idSchema).optional(),
-      }),
+      roots: planRootsSchema,
     }),
     table: spec.table,
     targets: fieldTargets,

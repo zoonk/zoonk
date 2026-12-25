@@ -58,7 +58,6 @@ class MusicLabels internal constructor(
 
     fun sung(note: String): String = MusicNotes.sungName(note, language)
 
-    /** What an open string is called, on the screen and read aloud. */
     fun stringName(note: String): String = MusicNotes.displayStringName(note, language)
 
     val stringNames: List<String> get() = OPEN_STRINGS.map(::stringName)

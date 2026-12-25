@@ -1,4 +1,4 @@
-// The worktree sweep imports this file before a new worktree has dependencies, so it imports only from Node.
+// The worktree sweep imports this file before a new worktree has dependencies, so nothing here may come from node_modules.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { arch, homedir, platform } from "node:os";
@@ -86,15 +86,7 @@ export function isProcessRunning(pid: number): boolean {
   }
 }
 
-function resolveGpuMode({
-  environment,
-  osArch,
-  osPlatform,
-}: {
-  environment: Record<string, string | undefined>;
-  osArch: NodeJS.Architecture;
-  osPlatform: NodeJS.Platform;
-}): string | undefined {
+function resolveGpuMode(environment: Record<string, string | undefined>): string | undefined {
   const override = environment.ZOONK_EMULATOR_GPU?.trim();
 
   if (override) {
@@ -103,33 +95,24 @@ function resolveGpuMode({
 
   // API 37's default `-gpu auto` silently falls back to CPU `lavapipe` + `swangle` on Apple Silicon;
   // `-gpu host` uses MoltenVK on Metal and cuts boot time and post-boot CPU sharply.
-  return osPlatform === "darwin" && osArch === "arm64" ? "host" : undefined;
+  return platform() === "darwin" && arch() === "arm64" ? "host" : undefined;
 }
 
-/**
- * Two emulator launch profiles from one boolean:
- * - Windowed (`headless: false`): writable userdata, `-no-snapstorage`, host audio & window intact.
- * - Headless (`headless: true`): `-read-only -no-snapshot-load -no-window -no-audio` so multiple
- *   agents and `make ui-test` can share one AVD simultaneously without write-lock collisions.
- */
+/** `-read-only` lets several headless emulators share one AVD without a write lock. */
 export function emulatorLaunchArguments({
   avdName,
   environment = process.env,
   headless = false,
   id,
-  osArch = arch(),
-  osPlatform = platform(),
   reportConsolePort,
 }: {
   avdName: string;
   environment?: Record<string, string | undefined>;
   headless?: boolean;
   id?: string;
-  osArch?: NodeJS.Architecture;
-  osPlatform?: NodeJS.Platform;
   reportConsolePort?: number;
 }): string[] {
-  const gpu = resolveGpuMode({ environment, osArch, osPlatform });
+  const gpu = resolveGpuMode(environment);
 
   return [
     "-avd",
@@ -179,14 +162,16 @@ function run(command: string, args: string[]): string | undefined {
   return result.status === 0 ? result.stdout : undefined;
 }
 
-export function getEmulatorId({
+export function readAvdField({
   adb,
+  field,
   serial,
 }: {
   adb: string;
+  field: "id" | "name";
   serial: string;
 }): string | undefined {
-  return (run(adb, ["-s", serial, "emu", "avd", "id"]) ?? "")
+  return (run(adb, ["-s", serial, "emu", "avd", field]) ?? "")
     .split(/\r?\n/u)
     .map((line) => line.trim())
     .find((line) => line.length > 0 && line !== "OK" && !line.startsWith("KO:"));
@@ -229,48 +214,24 @@ export function prepareEmulatorForLaunch({ adb, serial }: { adb: string; serial:
   }
 }
 
-/**
- * Shuts down disposable `zoonk-test-<pid>` emulators whose owning wrapper died (e.g. `SIGKILL`).
- */
-export function reclaimOrphanedTestEmulators({
-  adb = getAdbPath(),
-  claimedSerials,
-  dryRun,
-  report,
-}: {
-  adb?: string;
-  claimedSerials?: ReadonlySet<string>;
-  dryRun: boolean;
-  report: (line: string) => void;
-}): void {
-  if (!existsSync(adb)) {
-    return;
+function describeAbandoned({ adb, serial }: { adb: string; serial: string }): string | undefined {
+  const ownerPid = parseTestEmulatorOwnerPid(readAvdField({ adb, field: "id", serial }));
+
+  if (ownerPid !== undefined && !isProcessRunning(ownerPid)) {
+    return `orphaned test emulator ${serial} (owner PID ${ownerPid})`;
   }
 
-  const serials = (run(adb, ["devices"]) ?? "")
-    .split(/\r?\n/u)
-    .flatMap((line) => parseConnectedEmulator(line))
-    .map(({ serial }) => serial)
-    .filter((serial) => !claimedSerials?.has(serial.toLowerCase()));
+  const idle = getIdleMs({ adb, serial });
 
-  for (const serial of serials) {
-    const ownerPid = parseTestEmulatorOwnerPid(getEmulatorId({ adb, serial }));
-
-    if (ownerPid !== undefined && !isProcessRunning(ownerPid)) {
-      if (dryRun) {
-        report(`Would shut down orphaned test emulator ${serial} (owner PID ${ownerPid})`);
-      } else if (run(adb, ["-s", serial, "emu", "kill"]) === undefined) {
-        report(`Couldn't shut down orphaned test emulator ${serial} (owner PID ${ownerPid})`);
-      } else {
-        report(`Shut down orphaned test emulator ${serial} (owner PID ${ownerPid})`);
-      }
-    }
-  }
+  return idle !== undefined && idle >= IDLE_EMULATOR_MS
+    ? `${serial}, unused for ${(idle / (HOUR_S * SECOND_MS)).toFixed(1)} h`
+    : undefined;
 }
 
 /**
- * Shuts down each unclaimed emulator nobody tapped or opened an app on for `IDLE_EMULATOR_MS`. An
- * idle emulator can keep a CPU core busy, and agents leave theirs running for days.
+ * Shuts down each unclaimed emulator whose test run died or that nobody tapped or opened an app on
+ * for `IDLE_EMULATOR_MS`. An idle emulator can keep a CPU core busy, and agents leave theirs running
+ * for days.
  */
 export function shutDownIdleEmulators({
   claimedSerials,
@@ -301,8 +262,6 @@ export function shutDownIdleEmulators({
     }
   }
 
-  reclaimOrphanedTestEmulators({ adb, claimedSerials: claims, dryRun, report });
-
   const serials = (run(adb, ["devices"]) ?? "")
     .split(/\r?\n/u)
     .flatMap((line) => parseConnectedEmulator(line))
@@ -310,17 +269,15 @@ export function shutDownIdleEmulators({
     .filter((serial) => !claims.has(serial.toLowerCase()));
 
   for (const serial of serials) {
-    const idle = getIdleMs({ adb, serial });
+    const abandoned = describeAbandoned({ adb, serial });
 
-    if (idle !== undefined && idle >= IDLE_EMULATOR_MS) {
-      const hours = (idle / (HOUR_S * SECOND_MS)).toFixed(1);
-
+    if (abandoned) {
       if (dryRun) {
-        report(`Would shut down ${serial}, unused for ${hours} h`);
+        report(`Would shut down ${abandoned}`);
       } else if (run(adb, ["-s", serial, "emu", "kill"]) === undefined) {
-        report(`Couldn't shut down ${serial}, unused for ${hours} h`);
+        report(`Couldn't shut down ${abandoned}`);
       } else {
-        report(`Shut down ${serial}, unused for ${hours} h`);
+        report(`Shut down ${abandoned}`);
       }
     }
   }

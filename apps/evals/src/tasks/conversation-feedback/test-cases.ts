@@ -19,6 +19,19 @@ const rentingScenario = {
   title: "Ligar para marcar uma visita",
 };
 
+const friendScenario = {
+  characterName: "Emma",
+  situation: "Sua amiga Emma liga para saber da sua vida.",
+  title: "Sua vida",
+};
+
+const apartmentScenario = {
+  characterName: "Lucía",
+  situation:
+    "You saw an ad for an apartment in Coyoacán. Call the owner, Lucía, to ask about the rent and arrange a viewing.",
+  title: "Call about an apartment",
+};
+
 export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
   {
     expectations:
@@ -268,12 +281,7 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     userInput: {
       learnerLanguage: "en",
       level: "A2",
-      scenario: {
-        characterName: "Lucía",
-        situation:
-          "You saw an ad for an apartment in Coyoacán. Call the owner, Lucía, to ask about the rent and arrange a viewing.",
-        title: "Call about an apartment",
-      },
+      scenario: apartmentScenario,
       targetLanguage: "es",
       turns: [
         character("¿Bueno? Hola, soy Lucía, la dueña del departamento de Coyoacán."),
@@ -295,12 +303,7 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     userInput: {
       learnerLanguage: "en",
       level: "A2",
-      scenario: {
-        characterName: "Lucía",
-        situation:
-          "You saw an ad for an apartment in Coyoacán. Call the owner, Lucía, to ask about the rent and arrange a viewing.",
-        title: "Call about an apartment",
-      },
+      scenario: apartmentScenario,
       targetLanguage: "es",
       targetRegion: "AR",
       turns: [
@@ -437,11 +440,7 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      scenario: {
-        characterName: "Emma",
-        situation: "Sua amiga Emma liga para saber da sua vida.",
-        title: "Sua vida",
-      },
+      scenario: friendScenario,
       targetLanguage: "en",
       turns: [
         character("What did you do yesterday?"),
@@ -466,11 +465,7 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      scenario: {
-        characterName: "Emma",
-        situation: "Sua amiga Emma liga para saber da sua vida.",
-        title: "Sua vida",
-      },
+      scenario: friendScenario,
       targetLanguage: "en",
       turns: [
         character("What does your sister do?"),
@@ -489,11 +484,7 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      scenario: {
-        characterName: "Emma",
-        situation: "Sua amiga Emma liga para saber da sua vida.",
-        title: "Sua vida",
-      },
+      scenario: friendScenario,
       targetLanguage: "en",
       turns: [
         character("Who lives with your sister?"),
@@ -508,11 +499,7 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      scenario: {
-        characterName: "Emma",
-        situation: "Sua amiga Emma liga para saber da sua vida.",
-        title: "Sua vida",
-      },
+      scenario: friendScenario,
       targetLanguage: "en",
       turns: [
         character("What is your sister like?"),
@@ -529,11 +516,7 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      scenario: {
-        characterName: "Emma",
-        situation: "Sua amiga Emma liga para saber da sua vida.",
-        title: "Sua vida",
-      },
+      scenario: friendScenario,
       targetLanguage: "en",
       turns: [
         character("What did you do?"),
@@ -550,11 +533,7 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      scenario: {
-        characterName: "Emma",
-        situation: "Sua amiga Emma liga para saber da sua vida.",
-        title: "Sua vida",
-      },
+      scenario: friendScenario,
       targetLanguage: "en",
       turns: [
         character("What do you do?"),
@@ -571,11 +550,7 @@ export const TEST_CASES: TestCase<unknown, ConversationFeedbackInput>[] = [
     userInput: {
       learnerLanguage: "pt",
       level: "A2",
-      scenario: {
-        characterName: "Emma",
-        situation: "Sua amiga Emma liga para saber da sua vida.",
-        title: "Sua vida",
-      },
+      scenario: friendScenario,
       targetLanguage: "en",
       turns: [
         character("Where do you live?"),

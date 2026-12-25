@@ -5,7 +5,6 @@ import { cguWritingGrading } from "../_fixtures/cgu-writing-grading";
 
 /** A written task as the notice reading lists it, which the app sends whole. */
 type WrittenTask = WritingPromptInput["task"];
-export type WriteWritingPromptInput = WritingPromptInput;
 
 const SKILLS = {
   plan: {
@@ -208,7 +207,7 @@ const CGU_SYSTEMS = {
 
 const ANSWER_EXPECTATIONS = `A question the board could set for this task, on a topic inside the task's description and the skills' field, in the kind of text the task asks for. The question numbers the aspects to address and states the marks of each when the task has points; it doesn't restate the line limit or total. An item with definite answers is keyed as aspects that are each one thing an examiner can see present or missing (with a middle step when the item asks to explain or justify), an item that asks to discuss or relate a topic is one aspect with steps on how well it is treated, and every requested item is covered; every fact in the key points is correct and current, with its legal basis when an answer would cite one. The context, when present, invents nothing attributed to a real source. assessedSkillIds name only skills the answer exercises (never a revising or proofreading skill). The title names the topic in a few words.`;
 
-export const TEST_CASES: TestCase<unknown, WriteWritingPromptInput>[] = [
+export const TEST_CASES: TestCase<unknown, WritingPromptInput>[] = [
   {
     expectations: `${ANSWER_EXPECTATIONS} The aspects' points add up to 30, and the topic is one a Cebraspe complementary-knowledge question for a federal audit career could set.`,
     id: "cgu-question-30-lines-pt",

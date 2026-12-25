@@ -5,6 +5,7 @@ import { OVERLAY_ACTIONS_CLASS } from "@zoonk/ui/lib/overlay-actions";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { PopupShortcutLayer } from "../hooks/_utils/popup-shortcut-layer";
 import { OVERLAY_DIM_CLASS } from "../lib/overlay-dim";
+import { observeScrollBox } from "../lib/scroll-overflow";
 import { MenuOpenerNotice, useFocusAfterMenuItem } from "./_utils/menu-handoff";
 import { useOpeningFocus } from "./_utils/opening-focus";
 import { PanelCloseButton } from "./_utils/panel-close";
@@ -126,27 +127,11 @@ function watchDrawerEdges(box: HTMLDivElement | null) {
     box.toggleAttribute("data-more-below", remaining > 0.5);
   };
 
-  const resized = new ResizeObserver(update);
-
-  const watch = () => {
-    resized.disconnect();
-    resized.observe(box);
-
-    for (const child of box.children) {
-      resized.observe(child);
-    }
-
-    update();
-  };
-
-  const changed = new MutationObserver(watch);
-  changed.observe(box, { childList: true });
   box.addEventListener("scroll", update, { passive: true });
-  watch();
+  const stop = observeScrollBox({ box, check: update });
 
   return () => {
-    changed.disconnect();
-    resized.disconnect();
+    stop();
     box.removeEventListener("scroll", update);
   };
 }

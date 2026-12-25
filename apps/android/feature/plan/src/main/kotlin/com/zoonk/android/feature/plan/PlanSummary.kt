@@ -1,13 +1,11 @@
 package com.zoonk.android.feature.plan
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -19,26 +17,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.language.LevelValue
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ShareReadout
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanPlacementTest
 
 /**
@@ -52,14 +45,13 @@ internal fun PlanSummary(
     standing: Standing?,
     links: PlanLinks,
     opened: MutableState<Boolean>,
-    modifier: Modifier = Modifier,
     onAudience: (() -> Unit)? = null,
     onExamDate: (() -> Unit)? = null,
     suggestion: (@Composable () -> Unit)? = null,
 ) {
     var open by opened
 
-    Column(modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = if (standing == null) Arrangement.End else Arrangement.SpaceBetween,
@@ -92,7 +84,7 @@ internal fun PlanSummary(
     }
 
     if (open && standing != null) {
-        DetailsSheet(standingTitle(standing), onDismiss = { open = false }) {
+        TitledSheet(standingTitle(standing), onDismiss = { open = false }) {
             when (standing) {
                 is Standing.Language -> {
                     val test = page.plan.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue
@@ -112,15 +104,12 @@ internal fun PlanSummary(
 }
 
 @Composable
-fun planReadoutStyle() = MaterialTheme.typography.displayLarge
-
-@Composable
 private fun StandingReadout(
     standing: Standing,
     onOpen: () -> Unit,
 ) {
     val locale = currentLocale()
-    val style = planReadoutStyle()
+    val style = MaterialTheme.typography.displayLarge
     val lessonsDone =
         (standing as? Standing.Progress)
             ?.takeIf { it.lessons.total > 0 }
@@ -169,28 +158,16 @@ private fun PlanMeter(
     standing: Standing?,
 ) {
     if (standing is Standing.Preparation) {
-        DoneBar(standing.progress.preparation?.value ?: 0.0, Modifier.padding(top = 12.dp).fillMaxWidth())
+        Meter(
+            standing.progress.preparation
+                ?.value
+                ?.toFloat() ?: 0f,
+            Modifier.padding(top = 12.dp),
+        )
         return
     }
     if (page.isExam) return
     val lessons = page.plan.numbers
     if (lessons.total == 0L) return
-    DoneBar((lessons.known + lessons.studied).toDouble() / lessons.total, Modifier.padding(top = 12.dp).fillMaxWidth())
-}
-
-@Composable
-private fun DoneBar(
-    share: Double,
-    modifier: Modifier,
-) {
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val fill = MaterialTheme.colorScheme.tertiary
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-
-    Canvas(modifier.height(6.dp).clearAndSetSemantics {}) {
-        val radius = CornerRadius(size.height / 2)
-        drawRoundRect(track, Offset.Zero, size, radius)
-        val done = (size.width * share.toFloat().coerceIn(0f, 1f)).let { if (it > 0f) it.coerceAtLeast(size.height) else 0f }
-        if (done > 0f) drawRoundRect(fill, Offset(if (rtl) size.width - done else 0f, 0f), Size(done, size.height), radius)
-    }
+    Meter((lessons.known + lessons.studied).toFloat() / lessons.total, Modifier.padding(top = 12.dp))
 }

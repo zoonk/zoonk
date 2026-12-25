@@ -27,10 +27,7 @@ import {
 
 const PILL_RATIO = 1.2;
 
-export function shapeLeads({
-  controls,
-  radius,
-}: Pick<CraftPage, "controls" | "radius">): Finding[] {
+function shapeLeads({ controls, radius }: Pick<CraftPage, "controls" | "radius">): Finding[] {
   const system = [...SMALL_RADII, ...RADIUS_STEPS.map((step) => radius + step)];
 
   const off = grouped(
@@ -81,7 +78,7 @@ function sideBySide(one: Control, other: Control) {
   );
 }
 
-export function sizeLeads(controls: Control[]): Finding[] {
+function sizeLeads(controls: Control[]): Finding[] {
   const sized = controls.filter((control) => control.kind !== "panel");
 
   const off = grouped(
@@ -114,7 +111,7 @@ export function sizeLeads(controls: Control[]): Finding[] {
   return [...off, ...uneven];
 }
 
-export function spacingLeads(gaps: GapGroup[]): Finding[] {
+function spacingLeads(gaps: GapGroup[]): Finding[] {
   return gaps.flatMap((group) => {
     const spaced = group.gaps.filter((gap) => gap >= CRAFT_LINES.packed);
 
@@ -150,7 +147,7 @@ export function spacingLeads(gaps: GapGroup[]): Finding[] {
 }
 
 /** `scale` is the checkout's type sizes (`readTypeScale`): its roles' and its shared pieces'. */
-export function typeLeads(texts: TextStyle[], scale: number[]): Finding[] {
+function typeLeads(texts: TextStyle[], scale: number[]): Finding[] {
   const off = grouped(
     texts.filter((text) => !onScale(text.size, scale)),
     (text) => text.size,
@@ -181,7 +178,7 @@ export function typeLeads(texts: TextStyle[], scale: number[]): Finding[] {
   return [...off, ...crowded];
 }
 
-export function iconLeads(icons: Icon[]): Finding[] {
+function iconLeads(icons: Icon[]): Finding[] {
   const off = grouped(
     icons.filter((icon) => !onScale(icon.size, ICON_SIZES)),
     (icon) => icon.size,

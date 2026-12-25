@@ -1,13 +1,12 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { NEUTRAL_ADDRESS_PROMPT } from "../_utils/address-form";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
 import regionalFormsPrompt from "../_utils/regional-forms.prompt.md";
+import { runObjectTask } from "../_utils/run-object-task";
 import taskPrompt from "./explain-spoken-answer.prompt.md";
 
 const systemPromptTemplate = `${taskPrompt}\n${regionalFormsPrompt}\n${NEUTRAL_ADDRESS_PROMPT}`;
@@ -75,26 +74,17 @@ export async function explainSpokenAnswer({
 ${formatUntrustedInput({ HEARD: heard, WORDS_TO_EXPLAIN: words.map((word) => formatWord(word)).join("\n") })}
   `;
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: taskServiceTier("explain-spoken-answer"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "explain-spoken-answer",
+    useFallback,
+    userPrompt,
   });
 
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };

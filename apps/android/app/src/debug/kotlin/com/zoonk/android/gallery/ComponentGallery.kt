@@ -104,7 +104,6 @@ import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
-import com.zoonk.android.ui.components.OptionsButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -347,8 +346,6 @@ private fun Buttons() {
             DestructiveButton(onClick = {}, enabled = false) { Text("Delete") }
         }
         OutlinedIconButton(onClick = {}) { Icon(painterResource(R.drawable.ic_contact_support), contentDescription = "Ask") }
-        OptionsButton(onClick = {}, contentDescription = "More options")
-        OptionsButton(onClick = {}, contentDescription = "More options", size = ButtonSize.Large)
     }
 }
 

@@ -4,6 +4,7 @@ import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { z } from "zod";
 import { brandOpeningListSchema } from "../src/lib/openapi/schemas/brands";
 import { learnerSummaryResponseSchema } from "../src/lib/openapi/schemas/learner-summary";
@@ -18,9 +19,7 @@ async function hiringCompany() {
   const organizationId = organization.id;
 
   await Promise.all([
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" }),
+    subscriptionFixture({ plan: "brand", referenceId: organizationId }),
     db
       .insert(tables.brandOpenings)
       .values(

@@ -1,3 +1,4 @@
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { describe, expect, it } from "vitest";
 import { type CourseOutlineChapter, toCoursePlanGraph } from "../../goals/_utils/course-plan-graph";
 import { buildPath } from "../path/build-path";
@@ -39,11 +40,7 @@ describe(withCourseLessonOrder, () => {
 
     const plan = buildPath({
       goal: { kind: "learn" },
-      graph: {
-        skills: [
-          { area: null, lessons: 3, name: TAG.name, round: 0, skillId: TAG.id, weight: null },
-        ],
-      },
+      graph: { skills: plannedSkills([{ ...TAG, lessons: 3 }]) },
       items: [],
       lessons,
       prerequisites: new Map(),

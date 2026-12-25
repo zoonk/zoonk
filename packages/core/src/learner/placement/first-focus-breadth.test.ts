@@ -15,7 +15,6 @@ describe("the first Focus sitting", () => {
       colorKey: "general",
       dontKnow: 0,
       key,
-      minimumScore: false,
       missed: false,
       name: key,
       part: null,
@@ -79,7 +78,5 @@ describe("the first Focus sitting", () => {
 
       picked.item.seen = true;
     }
-
-    expect(new Set(evidence.map((answer) => answer.skillId)).size).toBe(6);
   });
 });

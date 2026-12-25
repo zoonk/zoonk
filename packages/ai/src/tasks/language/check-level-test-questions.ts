@@ -1,22 +1,17 @@
 import "server-only";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getLanguagePromptContext } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./check-level-test-questions.prompt.md";
 
 /**
- * A missed flaw reaches every learner of the pair. On the eval's 15 levels (2 Dec 2026, each run 3
- * times, 18 planted flaws), all at low reasoning, Terra caught all 18 and kept 128 of 129 good
- * questions at $2.68 per 1,000 checks, 6.3 s p50; Gemini 4 Carbon caught all and kept all at
- * $12.72, 7.3 s. Gemini 4 Neon caught all but dropped 10 good C1 questions at $29.90; Ergo 1.0
- * missed a flaw and dropped 20. Earlier (11 Nov), Gemini 3.8 Flash, Luna, Haiku and Sonnet each
- * missed flaws. Gemini Helium at low, over 3 runs (22 Dec 2026), dropped good B2 and C1 questions in
- * 5 of 45 checks, for $11.41. The writer is Anthropic's, so the check isn't.
+ * A missed flaw reaches every learner of the pair, and the writer is Anthropic's, so the check isn't. In
+ * the `check-level-test-questions` eval (2 Dec 2026), Terra and Gemini 4 Carbon caught all 18 planted
+ * flaws, Terra at about a fifth of the price.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";
@@ -122,28 +117,18 @@ export async function checkLevelTestQuestions(params: CheckLevelTestQuestionsPar
   const systemPrompt = fillPromptLanguages({ ...params, template: promptTemplate });
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
+    libraryInput: true,
     model,
     reasoning,
+    schema,
     serviceTier,
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
-    libraryInput: true,
     systemPrompt,
     task: "check-level-test-questions",
+    useFallback,
+    userPrompt,
   });
 
   const checks: (LevelTestQuestionCheck | null)[] = params.questions.map((_, index) => {

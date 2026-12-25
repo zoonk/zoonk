@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { findDefinition } from "../utils/find-definition.js";
 
 const EFFECTS = new Set(["useEffect", "useInsertionEffect", "useLayoutEffect"]);
 const WRAPPERS = new Set(["useCallback", "useEffectEvent"]);
@@ -13,18 +14,6 @@ function getName(node) {
   }
 
   return node?.type === "MemberExpression" && !node.computed ? node.property.name : null;
-}
-
-function findDefinition({ node, sourceCode }) {
-  for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
-    const definition = scope.set.get(node.name)?.defs[0];
-
-    if (definition) {
-      return definition;
-    }
-  }
-
-  return null;
 }
 
 /** `router`, or a name bound to `useRouter()`. */
@@ -150,18 +139,14 @@ function walk({ node, onNode, parent = null }) {
   }
 }
 
-function navigates({ fn, seen, sourceCode }) {
-  let found = false;
+function findMoves({ fn, seen, sourceCode }) {
+  const moves = [];
 
   walk({
     node: fn.body,
     onNode(node) {
-      if (found) {
-        return;
-      }
-
       if (isNavigation({ node, sourceCode })) {
-        found = true;
+        moves.push(node);
         return;
       }
 
@@ -172,12 +157,15 @@ function navigates({ fn, seen, sourceCode }) {
 
       if (local && !seen.has(local)) {
         seen.add(local);
-        found = navigates({ fn: local, seen, sourceCode });
+
+        if (findMoves({ fn: local, seen, sourceCode }).length > 0) {
+          moves.push(node);
+        }
       }
     },
   });
 
-  return found;
+  return moves;
 }
 
 export default defineRule({
@@ -199,38 +187,19 @@ export default defineRule({
           return;
         }
 
-        const seen = new Set([effect]);
+        const moves = findMoves({ fn: effect, seen: new Set([effect]), sourceCode });
 
         if (effect !== argument) {
-          if (navigates({ fn: effect, seen, sourceCode })) {
+          if (moves.length > 0) {
             context.report({ messageId: "effect", node: argument });
           }
 
           return;
         }
 
-        walk({
-          node: effect.body,
-          onNode(inner) {
-            if (isNavigation({ node: inner, sourceCode })) {
-              context.report({ messageId: "effect", node: inner });
-              return;
-            }
-
-            const local =
-              inner.type === "CallExpression"
-                ? findLocalFunction({ node: inner.callee, sourceCode })
-                : null;
-
-            if (local && !seen.has(local)) {
-              seen.add(local);
-
-              if (navigates({ fn: local, seen, sourceCode })) {
-                context.report({ messageId: "effect", node: inner });
-              }
-            }
-          },
-        });
+        for (const move of moves) {
+          context.report({ messageId: "effect", node: move });
+        }
       },
     };
   },

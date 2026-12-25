@@ -8,12 +8,14 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { listExamChoiceViews } from "../../exams/choices/exam-choice-views";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { MAX_MATCHES_PER_TERM } from "../identity/_utils/text-search-sql";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import {
   type BlueprintContent,
   examEditionSchema,
@@ -29,6 +31,7 @@ import { loadLearnerBlueprint, readLearnerExamStructure } from "./words/learner-
 async function searchedCandidates(
   request: Partial<ExamRequest> & Pick<ExamRequest, "name">,
   contentCountry: string | null = null,
+  searchTerms: string[] = [],
 ) {
   vi.mocked(decideExamIdentity).mockClear();
   vi.mocked(decideExamIdentity).mockResolvedValue(null);
@@ -36,18 +39,13 @@ async function searchedCandidates(
   await findSameExam({
     contentCountry,
     request: { board: null, country: "BR", language: "pt", ownerId: null, role: null, ...request },
-    searchTerms: [],
+    searchTerms,
   });
 
   return vi.mocked(decideExamIdentity).mock.calls[0]?.[0].candidates ?? [];
 }
 
-const PROVENANCE = {
-  generatedAt: new Date("2026-09-26T12:00:00.000Z"),
-  model: "anthropic/claude-opus-5.5",
-  promptVersion: "test-v1",
-  runId: "run-1",
-};
+const PROVENANCE = generatedProvenance({ generatedAt: new Date("2026-09-26T12:00:00.000Z") });
 
 function identity(overrides: Partial<ExamIdentity> = {}): ExamIdentity {
   return {
@@ -93,12 +91,10 @@ function content({
       timeZone: "America/Sao_Paulo",
       year: 2026,
     },
-    structure: {
+    structure: blueprintStructure({
       formats: [{ citation, description: "Certo ou errado", kind: "trueFalse", options: null }],
       mock: {
-        adaptive: false,
         citations: [citation],
-        order: null,
         scoring: {
           description: "Um item errado anula um item certo.",
           method: "wrongCancelsRight",
@@ -117,7 +113,7 @@ function content({
           weight: null,
         },
       ],
-    },
+    }),
     topicFrequency: [],
   };
 }
@@ -1174,23 +1170,7 @@ describe(findSameExam, () => {
       name: `Concurso ${broad} ${specific}`,
     });
 
-    vi.mocked(decideExamIdentity).mockClear();
-    vi.mocked(decideExamIdentity).mockResolvedValue(null);
-
-    await findSameExam({
-      contentCountry: null,
-      request: {
-        board: null,
-        country: "BR",
-        language: "pt",
-        name: broad,
-        ownerId: null,
-        role: null,
-      },
-      searchTerms: [specific],
-    });
-
-    const candidates = vi.mocked(decideExamIdentity).mock.calls[0]?.[0].candidates ?? [];
+    const candidates = await searchedCandidates({ name: broad }, null, [specific]);
 
     expect(candidates[0]?.id).toBe(target.id);
     expect(candidates).toHaveLength(5);

@@ -1,30 +1,11 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
-import { getUserProgressCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
-import {
-  getGoalContentLanguage,
-  inLearnerScript,
-} from "../../language/reading-script/_utils/learner-script";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
-import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
-import { countChapterMistakes } from "../../mistakes/mistake-availability";
-import { chapterSelection } from "../../plans/_utils/chapter-selection";
-import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
 import { loadGoalMap } from "../_utils/goal-map";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
+import { type ChapterViewResult, buildChapterView } from "./_utils/build-chapter-view";
 import { findChapterArea } from "./_utils/chapter-area";
-import { buildChapterLessons, buildChapterSummaries } from "./_utils/chapter-lessons";
-import { listChapterClosers, orderByPlan } from "./_utils/chapter-path";
-import { loadChapterContent } from "./_utils/load-chapter-content";
 import { releaseChapterLocation } from "./_utils/release-chapter";
-import { type ChapterView } from "./chapter-contract";
-
-export type ChapterViewResult =
-  | { chapter: ChapterView; status: "ready" }
-  | { status: "noGoal" | "notFound" | "unauthorized" };
 
 async function loadStudiedSkills({ skillIds, userId }: { skillIds: string[]; userId: string }) {
   const rows = await db.query.learnerSkills.findMany({
@@ -61,86 +42,19 @@ export async function getChapterView({
     return { status: "notFound" };
   }
 
-  const content = await loadChapterContent({ chapterId, goal });
-  const { chapter, numbering } = content;
-  const lessons = orderByPlan({ chapterId, items: map.items, lessons: content.lessons });
-
-  if (!chapter) {
-    return { status: "notFound" };
-  }
-
-  const skillIds = [
-    ...new Set([
-      ...area.skills.map((skill) => skill.skillId),
-      ...lessons.flatMap((lesson) => lesson.skillIds),
-    ]),
-  ];
-
-  cacheTag(getUserSubscriptionCacheTag(goal.userId), getUserProgressCacheTag(goal.userId));
-
-  const [studied, finishedLessonIds, openMistakes, blockedTestOutChapters] = await Promise.all([
-    loadStudiedSkills({ skillIds, userId: goal.userId }),
-    listFinishedLessonIds({
-      lessonIds: lessons.map((lesson) => lesson.id),
-      organizationId: goal.organizationId,
-      userId: goal.userId,
-    }),
-    countChapterMistakes({ goalId: goal.id, skillIds, userId: goal.userId }),
-    loadBlockedTestOutChapters({
-      chapterIds: [chapterId],
-      goalId: goal.id,
-      known: { goal, plan: map.plan },
-      now: new Date(),
-      timeZone: getAnswerTimeZone({ goal }),
-      userId: goal.userId,
-    }),
-  ]);
-
-  const lessonStates = buildChapterLessons({
+  return buildChapterView({
     activeLessonIds: map.activeBlocks.flatMap((block) => block.lessonId ?? []),
     chapterId,
-    connections: goal.kind === "learn" ? readGoalConnections(map.savedPlan?.graph) : NO_CONNECTIONS,
-    finishedLessonIds,
+    goal,
     items: map.items,
-    lessons,
-    studied,
+    loadSkills: async (skillIds) => ({
+      skills: area.skills,
+      studied: await loadStudiedSkills({ skillIds, userId: goal.userId }),
+    }),
+    location: { ...area, skillIds: area.skills.map((skill) => skill.skillId) },
+    path: map.items,
+    plan: map.plan,
+    planned: Boolean(planned),
+    saved: map.savedPlan,
   });
-
-  const number = numbering({ chapterId, planPosition: area.position });
-
-  return inLearnerScript(
-    {
-      chapter: {
-        chapter: {
-          chapterId: chapter.id,
-          level: chapter.level,
-          position: number.position,
-          state: area.state,
-          subject: number.subject && { key: number.subject.key, name: number.subject.shortName },
-          title: chapter.title,
-        },
-        closers: listChapterClosers({ chapterId, items: map.items }),
-        counts: area.counts,
-        goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
-        lessonChange: chapterSelection({
-          chapterId,
-          goal,
-          includeNewChapter: !planned,
-          lessons,
-          plan: map.savedPlan,
-        })?.change,
-        lessons: lessonStates,
-        mistakes: { open: openMistakes },
-        nextChapterId: area.nextChapterId,
-        skills: area.skills,
-        summaries: buildChapterSummaries({ lessons, states: lessonStates }),
-        testOut: {
-          available:
-            Boolean(planned) && area.state !== "done" && !blockedTestOutChapters.has(chapterId),
-        },
-      },
-      status: "ready" as const,
-    },
-    { language: getGoalContentLanguage(goal), userId: goal.userId },
-  );
 }

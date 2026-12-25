@@ -1,22 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { type GoalTutorLookUpRequest } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture, playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getUsageRule } from "../entitlements/limits";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
-import { buddyTarget } from "./_test-utils/buddy-target";
-import { claimLessonQuestionAnswer } from "./answer-lifecycle";
-import { createLessonQuestion } from "./create-lesson-question";
-import { lookUpTutorData } from "./look-up-tutor-data";
+import { askBuddy, lookUp } from "./_test-utils/ask-buddy";
 
 async function learnerWithGoal({ open = true }: { open?: boolean } = {}) {
   const user = await userFixture();
@@ -62,37 +59,7 @@ async function plannedLearner({ open = true }: { open?: boolean } = {}) {
   return { goal, library, user };
 }
 
-async function answering(goalId: string) {
-  const created = await createLessonQuestion({
-    input: { context: { kind: "plan" }, question: "How am I doing?", requestId: randomUUID() },
-    target: buddyTarget(goalId),
-  });
-
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  const claimed = await claimLessonQuestionAnswer({ questionId: created.question.id });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return { questionId: created.question.id, revision: claimed.claim.revision };
-}
-
-function lookUp(
-  asked: { questionId: string; revision: number },
-  request: Partial<GoalTutorLookUpRequest> & Pick<GoalTutorLookUpRequest, "what">,
-) {
-  return lookUpTutorData({ area: null, query: null, ...asked, ...request });
-}
-
 describe("the learner's data the buddy looks up", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("lists the learner's own goals, the open one linked to its Plan, bounded", async () => {
     const [{ goal, user }, other] = await Promise.all([learnerWithGoal(), userFixture()]);
 
@@ -112,7 +79,7 @@ describe("the learner's data the buddy looks up", () => {
 
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
     const result = await lookUp(asked, { what: "goals" });
 
     if (result.status !== "found" || result.what !== "goals") {
@@ -151,62 +118,55 @@ describe("the learner's data the buddy looks up", () => {
     expect(raw).not.toContain("Archived");
   });
 
-  it.each([600])(
-    "reads the account: Plus, the call time left, memory and preferences, with their pages",
-    async (seconds) => {
-      const [{ goal, user }, free] = await Promise.all([
-        learnerWithGoal(),
-        learnerWithGoal({ open: false }),
-      ]);
+  it("reads the account: Plus, the call time left, memory and preferences, with their pages", async () => {
+    const seconds = 600;
 
-      await Promise.all([
-        db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
-        learningProfileFixture({
-          activeGoalId: goal.id,
-          buddyKind: "noodle",
-          buddyName: "Pip",
-          memoryEnabled: false,
-          soundsEnabled: false,
-          userId: user.id,
-        }),
-        usageRecordsFixture({ count: 1, kind: "conversation", seconds, userId: user.id }),
-        usageRecordsFixture({ count: 1, kind: "conversation", seconds: 900, userId: free.user.id }),
-      ]);
+    const [{ goal, user }, free] = await Promise.all([
+      learnerWithGoal(),
+      learnerWithGoal({ open: false }),
+    ]);
 
-      const rule = getUsageRule({ kind: "conversation", tier: "plus" });
-      mockSession(user.id);
-      const asked = await answering(goal.id);
+    await Promise.all([
+      subscriptionFixture({ referenceId: user.id }),
+      learningProfileFixture({
+        activeGoalId: goal.id,
+        buddyKind: "noodle",
+        buddyName: "Pip",
+        memoryEnabled: false,
+        soundsEnabled: false,
+        userId: user.id,
+      }),
+      usageRecordsFixture({ count: 1, kind: "conversation", seconds, userId: user.id }),
+      usageRecordsFixture({ count: 1, kind: "conversation", seconds: 900, userId: free.user.id }),
+    ]);
 
-      await expect(lookUp(asked, { what: "account" })).resolves.toStrictEqual({
-        callMinutesLeft: {
-          last30Days: ((rule.rolling30Days ?? 0) - seconds) / 60,
-          today: ((rule.daySeconds ?? 0) - seconds) / 60,
-        },
-        link: { kind: "page", page: "settings" },
-        memory: { enabled: false, link: { kind: "page", page: "memory" } },
-        plan: { link: { kind: "page", page: "subscription" }, tier: "plus" },
-        preferences: {
-          buddyName: "Pip",
-          link: { kind: "page", page: "appearance" },
-          sounds: false,
-        },
-        status: "found",
-        what: "account",
-      });
+    const rule = getUsageRule({ kind: "conversation", tier: "plus" });
+    mockSession(user.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
-      mockSession(free.user.id);
-      const freeAsked = await answering(free.goal.id);
+    await expect(lookUp(asked, { what: "account" })).resolves.toStrictEqual({
+      callMinutesLeft: {
+        last30Days: ((rule.rolling30Days ?? 0) - seconds) / 60,
+        today: ((rule.daySeconds ?? 0) - seconds) / 60,
+      },
+      link: { kind: "page", page: "settings" },
+      memory: { enabled: false, link: { kind: "page", page: "memory" } },
+      plan: { link: { kind: "page", page: "subscription" }, tier: "plus" },
+      preferences: { buddyName: "Pip", link: { kind: "page", page: "appearance" }, sounds: false },
+      status: "found",
+      what: "account",
+    });
 
-      await expect(lookUp(freeAsked, { what: "account" })).resolves.toMatchObject({
-        link: { kind: "page", page: "settings" },
-        memory: { enabled: true },
-        plan: { link: { kind: "page", page: "subscription" }, tier: "free" },
-        preferences: { buddyName: null, sounds: true },
-      });
-    },
-  );
+    mockSession(free.user.id);
+    const freeAsked = await askBuddy({ goalId: free.goal.id });
+
+    await expect(lookUp(freeAsked, { what: "account" })).resolves.toMatchObject({
+      link: { kind: "page", page: "settings" },
+      memory: { enabled: true },
+      plan: { link: { kind: "page", page: "subscription" }, tier: "free" },
+      preferences: { buddyName: null, sounds: true },
+    });
+  });
 
   it("lists the courses the learner studies with their progress, bounded, never another's", async () => {
     const [{ goal, user }, other] = await Promise.all([learnerWithGoal(), userFixture()]);
@@ -246,7 +206,7 @@ describe("the learner's data the buddy looks up", () => {
       }),
     ]);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
     const result = await lookUp(asked, { what: "courses" });
 
     expect(result).toMatchObject({
@@ -292,7 +252,7 @@ describe("the learner's data the buddy looks up", () => {
       ),
     );
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { query: "Go", what: "courses" })).resolves.toMatchObject({
       courses: [{ title: go.course.title }],
@@ -320,7 +280,7 @@ describe("the learner's data the buddy looks up", () => {
     ]);
 
     mockSession(user.id);
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { what: "progress" })).resolves.toStrictEqual({
       language: null,
@@ -366,7 +326,7 @@ describe("the learner's data the buddy looks up", () => {
 
   it("links progress to the stats, not the open goal's pages, when this goal isn't the one open", async () => {
     const { goal } = await plannedLearner({ open: false });
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { what: "progress" })).resolves.toMatchObject({
       link: { kind: "page", page: "stats" },

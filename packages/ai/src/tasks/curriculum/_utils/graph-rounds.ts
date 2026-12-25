@@ -22,21 +22,17 @@ export function normalizeRounds({
   skills: readonly SkillGraphSkill[];
   keepRoundSlots?: boolean;
   roundCount: number;
-}): Pick<SkillGraph, "phases" | "skills"> {
-  const byRound = Map.groupBy(skills, (skill) => skill.phase);
+}): { roundCount: number; skills: SkillGraphSkill[] } {
+  const taught = new Set(skills.map((skill) => skill.phase));
 
   const used = Array.from({ length: roundCount }, (_, index) => index + 1).filter(
-    (number) => keepRoundSlots || byRound.has(number),
+    (number) => keepRoundSlots || taught.has(number),
   );
 
   const renumber = new Map(used.map((number, index) => [number, index + 1]));
 
   return {
-    phases: used.map((number) => ({
-      estimatedHours: sumSkillHours(byRound.get(number) ?? []),
-      milestone: "",
-      title: "",
-    })),
+    roundCount: used.length,
     skills: skills.map((skill) => ({ ...skill, phase: renumber.get(skill.phase) ?? 1 })),
   };
 }

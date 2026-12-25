@@ -1,7 +1,7 @@
-import { db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { waitForBlockedStatement } from "../_test-utils/learner-lock";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { holdLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import {
   setupPlayableLesson,
   stepOfKind,
@@ -44,38 +44,25 @@ describe("stop and lesson writes", () => {
     vi.setSystemTime(SESSION_NOW);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("keeps a test-out that takes the lesson's last item while the check-off waits", async () => {
     const { complete, planItemId } = await playLessonInPlan();
 
-    const held = Promise.withResolvers<number>();
-    const release = Promise.withResolvers<null>();
-
-    const testOut = db.transaction(async (tx) => {
-      await tx
-        .update(tables.planItems)
-        .set({ status: "testedOut" })
-        .where(eq(tables.planItems.id, planItemId));
-
-      const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
-        .rows;
-
-      held.resolve(backend?.pid ?? 0);
-
-      await release.promise;
+    const testOut = holdLock({
+      lock: (tx) =>
+        tx
+          .update(tables.planItems)
+          .set({ status: "testedOut" })
+          .where(eq(tables.planItems.id, planItemId)),
     });
 
-    const pid = await held.promise;
+    const pid = await testOut.pid;
     const completed = complete();
 
     try {
       await waitForBlockedStatement(pid, /plan_items/u);
     } finally {
-      release.resolve(null);
-      await testOut;
+      testOut.release();
+      await testOut.done;
     }
 
     await expect(completed).resolves.toMatchObject({ status: "completed" });

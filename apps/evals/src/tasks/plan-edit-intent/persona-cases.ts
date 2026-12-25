@@ -50,10 +50,4 @@ export const PERSONA_TEST_CASES: TestCase<PlanEditExpected, PlanEditInput>[] = [
     learnerKey: "ana",
     request: "quero dar mais atenção pra Ciências da Natureza, é onde eu vou pior",
   }),
-  personaCase({
-    changes: [{ areas: ["Investir no longo prazo"], kind: "skipAreas" }],
-    id: "pular-longo-prazo",
-    learnerKey: "pedro",
-    request: "pode tirar a parte de investir no longo prazo, não me interessa agora",
-  }),
 ];

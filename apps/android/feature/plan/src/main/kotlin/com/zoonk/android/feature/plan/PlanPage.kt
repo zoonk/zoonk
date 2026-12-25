@@ -117,8 +117,6 @@ class PlanLinks(
         sessionId: String,
     ) = open(AppRoute.Checkpoint(blockId, sessionId))
 
-    fun subscribe() = open(AppRoute.Subscription)
-
     fun exam() = open(AppRoute.Exam())
 
     fun course(courseId: String) = open(AppRoute.CatalogCourse(courseId))
@@ -126,8 +124,6 @@ class PlanLinks(
     fun buddy() = open(AppRoute.Buddy())
 
     fun subject(key: String) = open(AppRoute.Subject(key))
-
-    fun today() = open(AppRoute.Today)
 
     fun speaking() = open(AppRoute.Speaking())
 
@@ -255,10 +251,9 @@ internal fun PlanPage(
         focusTest =
             focusTest?.let { { PlanFocusTestRow(it, links::focusTest) } }
                 ?: page.plan.placementTest?.takeIf { it.isShown() }?.let { test ->
-                    { PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(test.opensLevelTest) } }
+                    { PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(test.isLanguage) } }
                 },
         structure = syllabus.value?.takeIf { it.hasSubjectPages },
-        resume = Resume.Plain,
         links = links,
         isSaving = isSaving,
         onSetStatus = viewModel::setStatus,
@@ -323,19 +318,22 @@ internal fun PlanPage(
         )
     }
 
-    PlanEditSheets(
-        editorPage,
-        edits,
-        choosingFocus = choosingFocus,
-        closeFocus = {
+    if (choosingFocus) {
+        val closeFocus: () -> Unit = {
             choosingFocus = false
             if (focus == CHOOSE_FOCUS) navigator.open(AppRoute.Plan())
-        },
-        onFocusTest = {
-            editing = false
-            links.focusTest()
-        },
-    )
+        }
+        ChooseFocusSheet(
+            page = editorPage,
+            edits = edits,
+            onFocusTest = {
+                closeFocus()
+                editing = false
+                links.focusTest()
+            },
+            onDismiss = closeFocus,
+        )
+    }
 
     FarTopicSheet(farTopics, navigator) { links.chapter(it.toString()) }
 }
@@ -349,16 +347,12 @@ private const val ADJUST_AUDIENCE = "audience"
 
 private const val CHOOSE_FOCUS = "choose"
 
-/** Whether resuming asks first, which waits for the preview of what resuming changes; a failed preview asks. */
-internal enum class Resume { Plain, Confirm, Pending }
-
 @Composable
 internal fun PlanContent(
     page: PlanPageState,
     standing: Standing?,
     structure: PathSyllabus?,
     links: PlanLinks,
-    resume: Resume,
     isSaving: Boolean,
     onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
     resumeFailure: ResumeFailure? = null,
@@ -404,6 +398,28 @@ internal fun PlanContent(
     val withoutDrawer = LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer
     val lessonsRow = links.hasLessons && withoutDrawer
     val mindMapsRow = links.hasMindMaps && withoutDrawer
+    val summary =
+        @Composable { suggested: (@Composable () -> Unit)? ->
+            PlanSummary(
+                page,
+                standing,
+                links,
+                standingOpened,
+                onAudience = adjustAudience,
+                onExamDate = onExamDate,
+                suggestion = suggested,
+            )
+        }
+    val more =
+        @Composable {
+            MoreSection(
+                links::open,
+                lessons = lessonsRow,
+                mindMaps = mindMapsRow,
+                exam = withoutDrawer && links.hasExam,
+                tests = focusTest,
+            )
+        }
     val list = rememberLazyListState()
     val main =
         @Composable { asideBeside: Boolean ->
@@ -421,7 +437,7 @@ internal fun PlanContent(
                             PlanHeader(
                                 page = page,
                                 links = links,
-                                resume = if (resumeFailure == ResumeFailure.GoalLimit) Resume.Pending else resume,
+                                atGoalLimit = resumeFailure == ResumeFailure.GoalLimit,
                                 isSaving = isSaving,
                                 onSetStatus = onSetStatus,
                                 rename = rename,
@@ -476,15 +492,7 @@ internal fun PlanContent(
                         }
                         if (!asideBeside) {
                             item(key = "summary", contentType = "summary") {
-                                PlanSummary(
-                                    page,
-                                    standing,
-                                    links,
-                                    standingOpened,
-                                    onAudience = adjustAudience,
-                                    onExamDate = onExamDate,
-                                    suggestion = if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null,
-                                )
+                                summary(if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null)
                             }
                         }
                         if (!page.plan.pendingRedos.isNullOrEmpty()) {
@@ -513,13 +521,7 @@ internal fun PlanContent(
                         }
                         if (!asideBeside) {
                             item(key = "more", contentType = "more") {
-                                MoreSection(
-                                    links::open,
-                                    lessons = lessonsRow,
-                                    mindMaps = mindMapsRow,
-                                    exam = withoutDrawer && links.hasExam,
-                                    tests = focusTest,
-                                )
+                                more()
                             }
                         }
                         barNoteInPage(noteRoom)
@@ -529,7 +531,6 @@ internal fun PlanContent(
                     ResumeGoalBar(
                         goals = page.summary.goals,
                         onSwitchGoal = onSwitchGoal,
-                        enabled = resume != Resume.Pending,
                         busy = isSaving,
                         failure = resumeFailure,
                         noteRoom = noteRoom,
@@ -551,22 +552,8 @@ internal fun PlanContent(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
                     verticalArrangement = Arrangement.spacedBy(32.dp),
                 ) {
-                    PlanSummary(
-                        page,
-                        standing,
-                        links,
-                        standingOpened,
-                        onAudience = adjustAudience,
-                        onExamDate = onExamDate,
-                        suggestion = if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null,
-                    )
-                    MoreSection(
-                        links::open,
-                        lessons = lessonsRow,
-                        mindMaps = mindMapsRow,
-                        exam = withoutDrawer && links.hasExam,
-                        tests = focusTest,
-                    )
+                    summary(if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null)
+                    more()
                 }
             }
         },
@@ -652,7 +639,7 @@ private fun ExamOverBar(
             keeping = edits.isPending(PlanPart.FullCourse),
             archiving = archiving,
             onArchive = onArchive,
-            onKeepStudying = { edits.change(PlanPart.FullCourse, keepStudying(true), PlanAsker.SaysFailure) },
+            onKeepStudying = { edits.change(PlanPart.FullCourse, listOf(PlanOp.FullCourse(true)), PlanAsker.SaysFailure) },
         )
     }
 }
@@ -662,7 +649,6 @@ private fun ExamOverBar(
 private fun ResumeGoalBar(
     goals: List<LearnerSummaryGoal>,
     onSwitchGoal: (LearnerSummaryGoal) -> Unit,
-    enabled: Boolean,
     busy: Boolean,
     failure: ResumeFailure?,
     noteRoom: BarNoteRoom,
@@ -683,7 +669,7 @@ private fun ResumeGoalBar(
             if (failure == ResumeFailure.GoalLimit) {
                 ActiveGoalsMenu(goals, onSwitchGoal, main)
             } else {
-                Button(onClick = onResume, modifier = main, enabled = enabled, busy = busy) { Text(stringResource(R.string.plan_resume)) }
+                Button(onClick = onResume, modifier = main, busy = busy) { Text(stringResource(R.string.plan_resume)) }
             }
         }
     }

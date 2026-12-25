@@ -9,24 +9,20 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.activities.play.PlayWork
 import com.zoonk.android.feature.practice.block.PlayBlockViewModel
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlayMark
 import com.zoonk.api.models.PlayScore
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.JsonElement
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -38,11 +34,8 @@ class PlayBlockViewModelTest {
 
     @get:Rule val folder = TemporaryFolder()
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test
     fun aFinishedSetIsKeptUntilTheOnePlayedAgainIsFinishedToo() =
@@ -50,7 +43,7 @@ class PlayBlockViewModelTest {
             val drafts = DraftStore(folder.root, backgroundScope, dispatcher)
             drafts.follow { DraftsChange(ANA) }
             val draft = drafts.open(session, "play", PlayWork.serializer())
-            val store = practiceStore(AppCache(FakeSession(session), backgroundScope), blockDetail(emptyList()))
+            val store = practiceStore(AppCache(FakeSession(session), backgroundScope), { blockDetail(emptyList()) })
             val viewModel = PlayBlockViewModel(practiceKey, store, draft)
 
             suspend fun keptAfter(
@@ -78,7 +71,7 @@ class PlayBlockViewModelTest {
         runTest(dispatcher) {
             suspend fun read(score: JsonElement): LoadState<*> {
                 val detail = blockDetail(emptyList()).copy(play = ApiJson.decodeFromJsonElement(PlayScore.serializer(), score))
-                val block = practiceStore(AppCache(FakeSession(session), backgroundScope), detail).blocks[practiceKey]
+                val block = practiceStore(AppCache(FakeSession(session), backgroundScope), { detail }).blocks[practiceKey]
                 block.load()
                 runCurrent()
                 return block.state.value

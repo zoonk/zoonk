@@ -76,7 +76,7 @@ export async function searchCatalog({
   query: string;
 }): Promise<CatalogSearchResults> {
   const [courses, chapters] = await Promise.all([
-    searchCourses({ filterByLanguage: true, language, query }),
+    searchCourses({ language, query }),
     searchLibraryChapters({ language, limit: CATALOG_CHAPTER_SEARCH_LIMIT, query }),
   ]);
 

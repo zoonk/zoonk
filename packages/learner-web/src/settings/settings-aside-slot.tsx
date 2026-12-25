@@ -2,6 +2,7 @@
 
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { usePathname } from "../i18n/navigation";
+import { getMenu } from "../lib/menu";
 
 /**
  * What the section's aside holds, page by page: what one page adds, which is the same for
@@ -9,25 +10,23 @@ import { usePathname } from "../i18n/navigation";
  * out to be nobody's moves nothing.
  */
 export function SettingsAsideSlot({
-  accountOn,
   children,
-  extras,
+  helpAside,
 }: {
-  /** The pages that show whose account this is. */
-  accountOn: string[];
   /** The account. */
   children: React.ReactNode;
-  /** What one page shows over it. */
-  extras: { content: React.ReactNode; href: string }[];
+  helpAside?: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const extra = extras.find((item) => item.href === pathname);
-  const account = accountOn.includes(pathname);
+  const onHelp = pathname === getMenu("support").url;
+
+  const showsAccount =
+    onHelp || pathname === getMenu("settings").url || pathname === getMenu("profile").url;
 
   return (
     <div className="contents">
-      {extra?.content}
-      {account && children}
+      {onHelp && helpAside}
+      {showsAccount && children}
     </div>
   );
 }

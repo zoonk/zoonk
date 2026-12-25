@@ -1,6 +1,6 @@
 "use client";
 
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { goBackToApp } from "../shell/app-history";
@@ -38,7 +38,7 @@ export function useAnswerQueue({
 }: {
   actions: Pick<OnboardingActions, "answer" | "startOver">;
   navigation: Pick<OnboardingNavigation, "replaceSteps" | "toToday">;
-  onboarding: PathOnboardingView;
+  onboarding: OnboardingView;
   onBackToCard?: () => void;
   tailor: boolean;
 }) {

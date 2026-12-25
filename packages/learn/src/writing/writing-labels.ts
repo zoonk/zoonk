@@ -1,8 +1,9 @@
 "use client";
 
 import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
+import { daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
 import { useExtracted, useFormatter } from "next-intl";
-import { daysBetween, useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
+import { useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
 import { useFormatRange } from "../_utils/range";
 import { formatPointsRange } from "./format-points-range";
 
@@ -85,7 +86,7 @@ export function useGradingReturnsLine() {
   const formatDate = useFormatIsoDate();
 
   return (returnsOn: string): string =>
-    daysBetween(today, returnsOn) <= 1
+    daysBetweenIsoDays({ from: today, to: returnsOn }) <= 1
       ? t("Back tomorrow: no more grading today")
       : t("Back on {date}: no more grading today", { date: formatDate(returnsOn, "sentence") });
 }

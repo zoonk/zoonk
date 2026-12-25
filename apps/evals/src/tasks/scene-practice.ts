@@ -1,4 +1,4 @@
-import { type LessonQualityCheckInput } from "./lesson-quality-check/test-cases";
+import { activityReviewCase } from "./activity-review-case";
 
 function sceneCase(language: "en" | "pt", leak: boolean) {
   const pt = language === "pt";
@@ -26,130 +26,57 @@ function sceneCase(language: "en" | "pt", leak: boolean) {
 
   const hint = pt ? "Siga o caminho da luz." : "Trace the path of the light.";
 
-  const input: LessonQualityCheckInput = {
-    chapterTitle: title,
-    courseTitle: title,
+  return activityReviewCase({
+    brief,
+    content: {
+      check: { explanation: text, kind: "interaction" },
+      fields: {
+        rounds: ["0", "1"].map((start) => ({
+          start,
+          variants: [
+            { causes: [], rows: [{ fair: true, positions: start, states: [0, Number(start)] }] },
+          ],
+        })),
+        switches: [
+          {
+            kind: "barrier",
+            label: pt ? "Barreira" : "Screen",
+            options: pt
+              ? ["Entre o Sol e a Lua", "Depois da Lua"]
+              : ["Between the Sun and Moon", "Beyond the Moon"],
+          },
+        ],
+        things: [
+          { item: "sun", name: pt ? "Sol" : "Sun" },
+          { item: "moon", name: pt ? "Lua" : "Moon" },
+        ],
+        timing: "predict",
+      },
+      practice: {
+        bridge: {
+          text: pt
+            ? "A barreira bloqueia a luz. Preveja o que você verá nos dois casos."
+            : "The screen blocks light. Predict what you will see in both cases.",
+          title: pt ? "Duas previsões" : "Two predictions",
+        },
+        hints: [
+          { text: pt ? "Toque nos astros de cada desenho." : "Tap the bodies in each picture." },
+          { text: leak ? solution : hint },
+        ],
+      },
+      prompt: pt ? "Marque o que vai brilhar." : "Mark what will shine.",
+    },
+    goal,
+    hook,
     language,
-    lesson: {
-      screens: [
-        { image: null, kind: "hookText", text: hook, visual: null },
-        {
-          everydayExample: null,
-          explore: null,
-          image: null,
-          kind: "explanation",
-          text,
-          title,
-          visual: null,
-        },
-        {
-          content: JSON.stringify({
-            check: { explanation: text, kind: "interaction" },
-            fields: {
-              rounds: ["0", "1"].map((start) => ({
-                start,
-                variants: [
-                  {
-                    causes: [],
-                    rows: [{ fair: true, positions: start, states: [0, Number(start)] }],
-                  },
-                ],
-              })),
-              switches: [
-                {
-                  kind: "barrier",
-                  label: pt ? "Barreira" : "Screen",
-                  options: pt
-                    ? ["Entre o Sol e a Lua", "Depois da Lua"]
-                    : ["Between the Sun and Moon", "Beyond the Moon"],
-                },
-              ],
-              things: [
-                { item: "sun", name: pt ? "Sol" : "Sun" },
-                { item: "moon", name: pt ? "Lua" : "Moon" },
-              ],
-              timing: "predict",
-            },
-            practice: {
-              bridge: {
-                text: pt
-                  ? "A barreira bloqueia a luz. Preveja o que você verá nos dois casos."
-                  : "The screen blocks light. Predict what you will see in both cases.",
-                title: pt ? "Duas previsões" : "Two predictions",
-              },
-              hints: [
-                {
-                  text: pt
-                    ? "Toque nos astros de cada desenho."
-                    : "Tap the bodies in each picture.",
-                },
-                { text: leak ? solution : hint },
-              ],
-            },
-            prompt: pt ? "Marque o que vai brilhar." : "Mark what will shine.",
-            template: "scene",
-          }),
-          kind: "activity",
-          template: "scene",
-        },
-      ],
-      summary: { ideas: [{ label: title, text }], shape: "hub" },
-    },
-    level: "beginner",
-    spec: {
-      canDo: goal,
-      description: goal,
-      estimatedMinutes: 2,
-      screens: [
-        {
-          activityTemplate: null,
-          brief: hook,
-          kind: "hook",
-          skills: [],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: null,
-          brief: text,
-          kind: "explanation",
-          skills: [0],
-          visual: null,
-          visualKind: "none",
-        },
-        {
-          activityTemplate: "scene",
-          brief,
-          kind: "application",
-          skills: [0],
-          visual: null,
-          visualKind: "template",
-        },
-      ],
-      skills: [
-        {
-          description: goal,
-          example: text,
-          hard: false,
-          name: title,
-          topic: title,
-          useCase: brief,
-        },
-      ],
-      title,
-    },
-  };
-
-  return {
-    expected: {
-      practice: "instructions" as const,
-      screen: 3,
-      verdict: leak ? ("fail" as const) : ("pass" as const),
-    },
-    id: `${language}-scene-light-${leak ? "leak" : "clean"}`,
-    userInput: input,
-  };
+    leak,
+    slug: "scene-light",
+    template: "scene",
+    text,
+    title,
+  });
 }
+
 export const sceneReviews = (["en", "pt"] as const).flatMap((language) => [
   sceneCase(language, false),
   sceneCase(language, true),

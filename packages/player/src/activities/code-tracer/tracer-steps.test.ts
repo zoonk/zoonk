@@ -1,4 +1,7 @@
-import { programInputFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures,
+  programInputFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import {
   blockingPause,
@@ -8,36 +11,7 @@ import {
   watchedValues,
 } from "./tracer-steps";
 
-const trace = [
-  {
-    line: 1,
-    values: [
-      { name: "lo", value: 0 },
-      { name: "hi", value: 7 },
-    ],
-  },
-  {
-    line: 3,
-    values: [
-      { name: "lo", value: 0 },
-      { name: "mid", value: 3 },
-    ],
-  },
-  {
-    line: 3,
-    values: [
-      { name: "lo", value: 4 },
-      { name: "mid", value: 5 },
-    ],
-  },
-  {
-    line: 3,
-    values: [
-      { name: "lo", value: 6 },
-      { name: "mid", value: 6 },
-    ],
-  },
-];
+const { trace } = activityContentFixtures.codeTracer.fields;
 
 describe(watchedValues, () => {
   it("carries a value forward until a step changes it, and marks the change", () => {

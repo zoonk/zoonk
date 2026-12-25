@@ -3,6 +3,7 @@ import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
+import { getNextIntlOptions } from "@zoonk/i18n/next-intl-options";
 import { writeKitSources } from "@zoonk/ui/sheet-sources";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
@@ -198,25 +199,7 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
 };
 
-/**
- * `extract` compiles `useExtracted` calls, which a production build can't run without.
- * `eloqnt extract` (`pnpm i18n:extract`) writes the catalogs, so with no `locales` the app only
- * reads them. Development skips precompiling, so a string the catalogs don't have yet still fills
- * in its placeholders.
- */
-const withNextIntl = createNextIntlPlugin({
-  experimental: {
-    extract: { path: "./messages" },
-    messages: {
-      format: "po",
-      locales: [],
-      path: catalogs.paths,
-      precompile: process.env.NODE_ENV !== "development",
-      sourceLocale: "en",
-    },
-    srcPath: "./src",
-  },
-});
+const withNextIntl = createNextIntlPlugin(getNextIntlOptions(catalogs.paths));
 
 export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },

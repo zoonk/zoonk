@@ -43,12 +43,7 @@ export async function toUndone({ change, tx }: { change: PlanChange; tx: Transac
   const { replannedSince: _replannedSince, ...asked } = payload;
 
   return {
-    payload: toPlanChangePayload({
-      ...asked,
-      fromProposal: false,
-      seenAt: null,
-      versionAfter: null,
-    }),
+    payload: toPlanChangePayload({ ...asked, fromProposal: false, versionAfter: null }),
     status: "proposed" as const,
   };
 }

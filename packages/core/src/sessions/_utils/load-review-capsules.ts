@@ -3,8 +3,7 @@ import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type PlanItem, db } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
-import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-per-item";
-import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
+import { loadLastAnswers } from "../../learner/_utils/answer-per-item";
 import { selectDueReviews } from "../../learner/review-load";
 import { EXAM_LANGUAGE_LESSON_WHERE } from "../../library/_utils/exam-language-lesson";
 import { getItemAudienceFilter } from "../../library/items/item-field";
@@ -21,13 +20,11 @@ import {
 import { SESSION_ITEM_FORMATS } from "./session-items";
 
 type ReviewHorizon = {
-  /** The start of the exam day in the final stretch, else null. */
   /** The start of the learner's day, so skills already reviewed today wait for tomorrow. */
   todayStart: Date;
   until: Date;
 };
 
-/** Final-stretch reviews may use the exam day as their horizon rather than today's end. */
 export function getReviewHorizon({
   localDate,
   timeZone,
@@ -42,17 +39,14 @@ export function getReviewHorizon({
   };
 }
 
-/** In the final stretch, review skills due before the exam early; still wait a local day between reviews of the same skill. */
 async function loadDueSkills({
   cap,
   horizon,
-  prioritySkillIds,
   skillIds,
   userId,
 }: {
   cap: number;
   horizon: ReviewHorizon;
-  prioritySkillIds: readonly string[];
   skillIds: readonly string[];
   userId: string;
 }) {
@@ -62,49 +56,15 @@ async function loadDueSkills({
     where: { due: { isNotNull: true }, reps: { gt: 0 }, skillId: { in: [...skillIds] }, userId },
   });
 
-  const candidates = rows.filter((row) => !isReviewedSince(row, todayStart));
-
-  const reviewable = new Set(candidates.map((row) => row.skillId));
-  const early = prioritySkillIds.filter((id) => reviewable.has(id)).slice(0, cap);
-  const remaining = candidates.filter((row) => !early.includes(row.skillId));
-
   const due = selectDueReviews({
-    candidates: remaining.map((row) => ({ memory: row, skillId: row.skillId })),
-    cap: cap - early.length,
+    candidates: rows
+      .filter((row) => row.lastReviewedAt === null || row.lastReviewedAt < todayStart)
+      .map((row) => ({ memory: row, skillId: row.skillId })),
+    cap,
     until,
   });
 
-  return [...early, ...due.map((candidate) => candidate.skillId)];
-}
-
-function isReviewedSince(row: { lastReviewedAt: Date | null }, since: Date): boolean {
-  return row.lastReviewedAt !== null && row.lastReviewedAt >= since;
-}
-
-async function loadWeakestSkills({
-  cap,
-  horizon,
-  skillIds,
-  userId,
-}: {
-  cap: number;
-  horizon: ReviewHorizon;
-  skillIds: readonly string[];
-  userId: string;
-}): Promise<string[]> {
-  const rows = await db.query.learnerSkills.findMany({
-    where: { reps: { gt: 0 }, skillId: { in: [...skillIds] }, userId },
-  });
-
-  return rows
-    .filter((row) => !isReviewedSince(row, horizon.todayStart))
-    .map((row) => ({
-      recall: getSkillRetrievability({ memory: row, now: horizon.until }) ?? 0,
-      skillId: row.skillId,
-    }))
-    .toSorted((a, b) => a.recall - b.recall)
-    .slice(0, cap)
-    .map((row) => row.skillId);
+  return due.map((candidate) => candidate.skillId);
 }
 
 export type PlanLesson = Pick<PlanItem, "skillId" | "status" | "titleSnapshot"> & {
@@ -192,7 +152,6 @@ export function pickCapsuleRecordings({
 export async function loadReviewCapsules({
   bank,
   cap,
-  confirmSkillIds = [],
   examBlueprintId,
   field,
   horizon,
@@ -200,17 +159,13 @@ export async function loadReviewCapsules({
   netScoring,
   picks,
   planLessons,
-  repeatOnlyMissed = false,
   reserved = new Set(),
   skillIds,
   userId,
-  weakest = false,
 }: {
   bank: QuestionBank;
   /** How many skills to review at most. */
   cap: number;
-  /** Priority confirmations remain within skillIds and the normal daily cap. */
-  confirmSkillIds?: readonly string[];
   /** The goal's exam: other exams' questions never come up in a review. */
   examBlueprintId: string | null;
   /** The goal's field: its questions come first, other fields' never. */
@@ -222,16 +177,11 @@ export async function loadReviewCapsules({
   picks: readonly OptionSelect[];
   /** Prefer completed lessons when naming a capsule. */
   planLessons: readonly PlanLesson[];
-  repeatOnlyMissed?: boolean;
   reserved?: ReadonlySet<string>;
   skillIds: readonly string[];
   userId: string;
-  /** If nothing is due, select weakest studied skills instead. */
-  weakest?: boolean;
 }): Promise<BlockCapsule[]> {
-  const dueSkillIds = weakest
-    ? await loadWeakestSkills({ cap, horizon, skillIds, userId })
-    : await loadDueSkills({ cap, horizon, prioritySkillIds: confirmSkillIds, skillIds, userId });
+  const dueSkillIds = await loadDueSkills({ cap, horizon, skillIds, userId });
 
   if (dueSkillIds.length === 0) {
     return [];
@@ -268,19 +218,8 @@ export async function loadReviewCapsules({
   ]);
 
   const audio = sets.filter((set) => set.kind === "audio");
-  const candidateIds = items.map((item) => item.id);
-
-  const [lastAnswers, answeredRight] = await Promise.all([
-    loadLastAnswers({ itemIds: candidateIds, userId }),
-    repeatOnlyMissed
-      ? loadRightAnswers({
-          itemIds: [...candidateIds, ...audio.flatMap((set) => set.items.map((item) => item.id))],
-          userId,
-        })
-      : new Set<string>(),
-  ]);
-
-  const isEligible = (id: string) => !reserved.has(id) && !answeredRight.has(id);
+  const lastAnswers = await loadLastAnswers({ itemIds: items.map((item) => item.id), userId });
+  const isEligible = (id: string) => !reserved.has(id);
 
   const candidates: CapsuleItemCandidate[] = items
     .filter((item) => isEligible(item.id))

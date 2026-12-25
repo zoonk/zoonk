@@ -13,8 +13,6 @@ import {
 } from "../_utils/drawing-label";
 import { type Point } from "./line-crossing-model";
 
-export { type LabelBox } from "../_utils/drawing-label";
-
 type LabelCircle = { cx: number; cy: number; radius: number };
 export type LabelSize = { height: number; width: number };
 type LineLabel = { isOptional?: boolean; isUpper: boolean; segment: LabelSegment; size: LabelSize };
@@ -220,7 +218,6 @@ function placeLineLabel({
   );
 }
 
-/** @internal */
 function placeLineLabels({
   area,
   labels,

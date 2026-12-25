@@ -91,7 +91,6 @@ export async function loadReminderWords(locale: string) {
 
 export type ReminderWords = Awaited<ReturnType<typeof loadReminderWords>>;
 
-/** What the next stop is called: a lesson's or a mock's own title, or its kind's name. */
 function nameNext({ next, words }: { next: NextStop; words: ReminderWords }): string {
   return next.title ?? words.kindNames[next.kind];
 }

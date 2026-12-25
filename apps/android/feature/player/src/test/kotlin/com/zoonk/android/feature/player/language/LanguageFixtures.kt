@@ -38,7 +38,6 @@ internal fun step(
     fillBlank: String = "[]",
     translations: String = "[]",
     rightItems: String = "[]",
-    hints: String? = null,
     promptWords: String = "[]",
 ) = LessonStep(
     id,
@@ -53,13 +52,7 @@ internal fun step(
              "sentenceWordOptions":$sentenceWords,"translationOptions":$translations,"vocabularyOptions":[],"word":$word,"wordBankOptions":$wordBank}
             """.trimIndent(),
         ),
-        hints?.let {
-            ApiJson.decodeFromString(
-                com.zoonk.android.feature.player.model.WordHints
-                    .serializer(),
-                it,
-            )
-        },
+        wordHints = null,
     ),
 )
 
@@ -121,17 +114,6 @@ internal fun matchColumns(id: String) =
         rightItems = """["cat","hello"]""",
     )
 
-internal fun vocabulary(
-    id: String,
-    audioUrl: String? = null,
-) = step(
-    id,
-    StepKind.Vocabulary,
-    "vocabulary",
-    word = WORD.withAudio(audioUrl),
-    hints = """{"note":"You say it to a cat.","pronunciationTip":null}""",
-)
-
 internal fun translation(
     id: String,
     audioUrl: String? = null,
@@ -143,29 +125,6 @@ internal fun translation(
     translations =
         """[{"audioUrl":null,"id":"w-2","romanization":null,"word":"perro"},{"audioUrl":null,"id":"w-1",
             "romanization":null,"word":"gato"}]""".withAudio(audioUrl),
-)
-
-internal fun multipleChoice(id: String) =
-    step(
-        id,
-        StepKind.MultipleChoice,
-        "multipleChoice",
-        content =
-            """{"options":[{"feedback":"Yes.","id":"bed","isCorrect":true,"text":"On the bed"},{"feedback":"No.","id":"sofa",
-                "isCorrect":false,"text":"On the sofa"}],
-               "question":"El gato está en la cama. Where is the cat?"}""",
-    )
-
-internal fun alphabet(
-    id: String,
-    audioUrl: String? = null,
-) = step(
-    id,
-    StepKind.Alphabet,
-    "alphabet",
-    content =
-        """{"audioText":"eñe","audioUrl":null,"forms":[{"label":"Capital","symbol":"Ñ"}],
-            "pronunciation":"like ny in canyon","readingAid":"enye","symbol":"ñ"}""".withAudio(audioUrl),
 )
 
 private fun String.withAudio(url: String?) = if (url == null) this else replaceFirst(""""audioUrl":null""", """"audioUrl":"$url"""")

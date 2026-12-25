@@ -90,6 +90,33 @@ class MindMapsOfferTest {
 
     private fun waitFor(text: String) = compose.waitUntil(10_000) { compose.onAllNodesSaying(text).fetchSemanticsNodes().isNotEmpty() }
 
+    private fun stopCreateAll(at: Instant) {
+        api.createAll = {
+            ApiJson.decodeFromString(
+                """
+                {"accepted":[],"joined":[],"unstarted":[],
+                "stop":{"reason":"limitReached","resource":"mindMap","period":"rolling30Days","availableAt":"$at"}}
+                """.trimIndent(),
+            )
+        }
+    }
+
+    private fun refuseCreate(
+        resource: String,
+        period: String,
+        availableAt: Instant? = null,
+    ) {
+        val opens = availableAt?.let { "\"availableAt\":\"$it\"," }.orEmpty()
+        api.create = {
+            throw ApiException(
+                ApiError.Unavailable,
+                "USAGE_LIMIT_REACHED",
+                402,
+                Json.parseToJsonElement("""{"limit":{$opens"period":"$period","resource":"$resource","tier":"free"}}"""),
+            )
+        }
+    }
+
     /** A stop already past when the page opens still gates it, and asks for no read: only a day still to come arms one. */
     @Test
     fun aStopPastOnArrivalReadsNothingMore() {
@@ -147,14 +174,7 @@ class MindMapsOfferTest {
     fun createAllsStopPastOnArrivalKeepsItsGate() {
         val past = Instant.parse("2020-01-01T00:00:00Z")
         api.mindMaps = { if (api.lists == 1) fresh else stopped(past) }
-        api.createAll = {
-            ApiJson.decodeFromString(
-                """
-                {"accepted":[],"joined":[],"unstarted":[],
-                "stop":{"reason":"limitReached","resource":"mindMap","period":"rolling30Days","availableAt":"$past"}}
-                """.trimIndent(),
-            )
-        }
+        stopCreateAll(past)
         show()
 
         waitFor(appString(R.string.mindmaps_create_all))
@@ -178,14 +198,7 @@ class MindMapsOfferTest {
                 else -> stopped(past)
             }
         }
-        api.createAll = {
-            ApiJson.decodeFromString(
-                """
-                {"accepted":[],"joined":[],"unstarted":[],
-                "stop":{"reason":"limitReached","resource":"mindMap","period":"rolling30Days","availableAt":"$past"}}
-                """.trimIndent(),
-            )
-        }
+        stopCreateAll(past)
         show()
         waitFor(appString(R.string.mindmaps_create_all))
         compose.onNodeWithText(appString(R.string.mindmaps_create_all)).performClick()
@@ -203,16 +216,7 @@ class MindMapsOfferTest {
         val opens = clock.start.plus(Duration.ofDays(3))
         var allowanceBack = false
         api.mindMaps = { if (api.lists == 1 || allowanceBack) fresh else stopped(opens) }
-        api.create = {
-            throw ApiException(
-                ApiError.Unavailable,
-                "USAGE_LIMIT_REACHED",
-                402,
-                Json.parseToJsonElement(
-                    """{"limit":{"availableAt":"$opens","period":"rolling30Days","resource":"mindMap","tier":"free"}}""",
-                ),
-            )
-        }
+        refuseCreate("mindMap", "rolling30Days", availableAt = opens)
         show()
         waitFor(appString(R.string.mindmaps_create_all))
         compose.onAllNodesWithText(appString(R.string.mindmaps_create))[0].performClick()
@@ -227,20 +231,6 @@ class MindMapsOfferTest {
         scope.launch { store.list[UUID.fromString(GOAL)].refresh() }
         compose.waitUntil(10_000) { compose.onAllNodesWithText(appString(R.string.mindmaps_create)).fetchSemanticsNodes().size == 3 }
         compose.onNodeWithText(appString(R.string.mindmaps_create_all)).assertExists()
-    }
-
-    private fun refuseCreate(
-        resource: String,
-        period: String,
-    ) {
-        api.create = {
-            throw ApiException(
-                ApiError.Unavailable,
-                "USAGE_LIMIT_REACHED",
-                402,
-                Json.parseToJsonElement("""{"limit":{"period":"$period","resource":"$resource","tier":"free"}}"""),
-            )
-        }
     }
 
     /** A map whose own lessons don't fit refuses only that map: the others keep their Create. */
@@ -266,16 +256,7 @@ class MindMapsOfferTest {
                 else -> throw ApiException(ApiError.Network)
             }
         }
-        api.create = {
-            throw ApiException(
-                ApiError.Unavailable,
-                "USAGE_LIMIT_REACHED",
-                402,
-                Json.parseToJsonElement(
-                    """{"limit":{"availableAt":"${clock.opening}","period":"rolling30Days","resource":"mindMap","tier":"free"}}""",
-                ),
-            )
-        }
+        refuseCreate("mindMap", "rolling30Days", availableAt = clock.opening)
         show()
         waitFor(appString(R.string.mindmaps_create_all))
         compose.onAllNodesWithText(appString(R.string.mindmaps_create))[0].performClick()

@@ -16,25 +16,15 @@ import { hideMatchPairs } from "./match-order";
 import { type ReadingPromptWord, buildReadingPromptWords } from "./reading-prompt-words";
 import { stableOrder } from "./stable-order";
 import {
+  type DistractorWord,
   type TranslationOption,
   buildDistractorWordLookup,
   buildTranslationOptions,
-  serializeDistractorWord,
 } from "./translation-options";
 
 export { withTileWords } from "./_utils/tile-word";
 export type { ReadingPromptWord } from "./reading-prompt-words";
 export type { TranslationOption } from "./translation-options";
-
-type WordDataInput = {
-  id: string;
-  word: string;
-  romanization: string | null;
-  audioUrl: string | null;
-  translation: string;
-  distractors: string[];
-  pronunciation: string | null;
-};
 
 type SentenceDataInput = {
   id: string;
@@ -50,19 +40,12 @@ type SentenceDataInput = {
   explanation: string | null;
 };
 
-type DistractorWordDataInput = {
-  id: string;
-  word: string;
-  romanization: string | null;
-  audioUrl: string | null;
-};
-
 type StepDataInput = {
   id: string;
   content: unknown;
   kind: string;
   position: number;
-  word: WordDataInput | null;
+  word: SerializedWord | null;
   sentence: SentenceDataInput | null;
 };
 
@@ -117,7 +100,7 @@ export type SerializedStep<Kind extends ExerciseKind = ExerciseKind> = {
   matchColumnsRightItems: string[];
 };
 
-function serializeWord(word: WordDataInput): SerializedWord {
+function serializeWord(word: SerializedWord): SerializedWord {
   return {
     audioUrl: word.audioUrl,
     distractors: [...word.distractors],
@@ -129,7 +112,7 @@ function serializeWord(word: WordDataInput): SerializedWord {
   };
 }
 
-function serializeWords(words: WordDataInput[]): SerializedWord[] {
+function serializeWords(words: SerializedWord[]): SerializedWord[] {
   return words.map((word) => serializeWord(word));
 }
 
@@ -261,10 +244,9 @@ export function serializeStep(step: StepDataInput): SerializedStep | null {
 }
 
 export type ExerciseResources = {
-  distractorWords: DistractorWordDataInput[];
+  distractorWords: DistractorWord[];
   lessonSentences: SentenceDataInput[];
-  lessonWords: WordDataInput[];
-  sentenceWords: WordDataInput[];
+  lessonWords: SerializedWord[];
 };
 
 /** Serializes only supported exercises; malformed content is omitted rather than failing the lesson. */
@@ -279,18 +261,14 @@ export function serializeExerciseSteps({
 }): SerializedStep[] {
   const serializedLessonWords = serializeWords(resources.lessonWords);
 
-  const serializedDistractorWords = resources.distractorWords.map((word) =>
-    serializeDistractorWord(word),
-  );
-
-  const distractorLookup = buildDistractorWordLookup(serializedDistractorWords);
+  const distractorLookup = buildDistractorWordLookup(resources.distractorWords);
 
   const sentenceWordMap = new Map(
-    resources.sentenceWords.map((word) => [normalizeDistractorKey(word.word), word]),
+    resources.lessonWords.map((word) => [normalizeDistractorKey(word.word), word]),
   );
 
   const wordSources = {
-    distractorWords: serializedDistractorWords,
+    distractorWords: resources.distractorWords,
     language: languages.targetLanguage,
     lessonWords: serializedLessonWords,
     sentenceWordMap,
@@ -325,7 +303,7 @@ export function serializeExerciseSteps({
         wordBankOptions: buildWordBankOptions(
           step,
           serializedLessonWords,
-          serializedDistractorWords,
+          resources.distractorWords,
           sentenceWordMap,
           languages,
         ),

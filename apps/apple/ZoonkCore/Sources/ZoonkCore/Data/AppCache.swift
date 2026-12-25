@@ -61,6 +61,21 @@ public final class AppCache {
   }
 }
 
+extension Dictionary where Value: CachedResource {
+  /// The resource at `key`, made the first time it's asked for. A store marks its dictionary
+  /// `@ObservationIgnored`, or every call would count as a change to the screens reading it.
+  @MainActor
+  public mutating func kept(_ key: Key, make: () -> Value) -> Value {
+    if let resource = self[key] {
+      return resource
+    }
+
+    let resource = make()
+    self[key] = resource
+    return resource
+  }
+}
+
 private struct WeakResource {
   weak var resource: (any CachedResource)?
 }

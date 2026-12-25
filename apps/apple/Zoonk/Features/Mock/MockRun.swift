@@ -394,7 +394,6 @@ final class MockRun {
     guard busy == nil, let blockId = view?.blockId else { return }
     busy = kind
     failed = false
-    let wasSettling = view?.isSettling == true
 
     if let question {
       leave(question.itemId)
@@ -437,7 +436,11 @@ final class MockRun {
 
       if let view {
         adopt(view)
-        noteHandIn(view, wasSettling: wasSettling)
+
+        if view.isSettling {
+          handedInAt = .now
+          woke = false
+        }
       }
     case .obsolete:
       stopWaiting()
@@ -453,19 +456,6 @@ final class MockRun {
 
     if step.onboardingMissions?.finished.isEmpty == false {
       onboardingMissions = step.onboardingMissions
-    }
-  }
-
-  /// A hand-in from here starts the wait for its settlement; See result pressed on a mock already
-  /// handed in is that wait's one nudge.
-  private func noteHandIn(_ view: MockView, wasSettling: Bool) {
-    guard view.isSettling else { return }
-
-    if wasSettling {
-      woke = true
-    } else {
-      handedInAt = .now
-      woke = false
     }
   }
 

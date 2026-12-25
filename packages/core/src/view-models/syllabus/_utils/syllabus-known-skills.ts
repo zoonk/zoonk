@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { getFoundationSkillIds, getSkillArea } from "../../../plans/path/graph-areas";
 import { type PlanGraph, type PlanSettings } from "../../../plans/path/plan-state";
 import { type SyllabusItem } from "./syllabus-input";
@@ -45,9 +46,7 @@ export async function withTestedOutSkills({
       })),
   );
 
-  const unique = covered.filter(
-    (item, index) => covered.findIndex((other) => other.skillId === item.skillId) === index,
-  );
+  const unique = uniqueBy(covered, (item) => item.skillId);
 
   return [...items, ...unique];
 }

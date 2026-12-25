@@ -24,14 +24,6 @@ enum CalendarSteps {
     return max(1, Int((Double(seconds) / Double(maximumSeconds) * 4).rounded(.up)))
   }
 
-  static func energy(_ energy: Double?) -> Int {
-    guard let energy, energy > 0 else {
-      return 0
-    }
-
-    return energy >= 100 ? 5 : Int((energy / 25).rounded(.up))
-  }
-
   static func defaultIndex(_ days: [CalendarDay]) -> Int {
     days.lastIndex { $0.step > 0 } ?? max(days.count - 1, 0)
   }
@@ -153,8 +145,8 @@ struct StatsCalendar: View {
 
       grid
         .background {
-          CalendarTooltip(
-            detail: inspected.map { visibleDays[$0].detail }, square: square(inspected ?? 0))
+          Color.clear.chartTooltip(
+            inspected.map { visibleDays[$0].detail }, at: square(inspected ?? 0))
         }
     }
     .frame(width: gridStart + Double(window.weeks) * step - gap, alignment: .leading)
@@ -315,15 +307,6 @@ struct StatsCalendar: View {
     }
   }
 
-}
-
-private struct CalendarTooltip: View {
-  let detail: ChartPointDetail?
-  let square: CGRect
-
-  var body: some View {
-    Color.clear.chartTooltip(detail, at: square)
-  }
 }
 
 private struct CalendarChartDescriptor: AXChartDescriptorRepresentable {

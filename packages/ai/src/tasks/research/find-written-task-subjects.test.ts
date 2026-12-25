@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { CASE, TASK, TIE, reading } from "./_test-utils/written-reading";
 import { applyWrittenTaskSubjects, listTaskSubjectInputs } from "./find-written-task-subjects";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./find-written-task-subjects.prompt.md", () => ({ default: "Tie tasks to subjects." }));
 
 describe(listTaskSubjectInputs, () => {

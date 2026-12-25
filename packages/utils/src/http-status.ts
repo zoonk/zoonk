@@ -1,1 +1,17 @@
-export const httpStatus = { conflict: 409, internalError: 500, notFound: 404 } as const;
+export const httpStatus = {
+  accepted: 202,
+  badRequest: 400,
+  conflict: 409,
+  created: 201,
+  forbidden: 403,
+  gone: 410,
+  internalError: 500,
+  noContent: 204,
+  notFound: 404,
+  ok: 200,
+  paymentRequired: 402,
+  serviceUnavailable: 503,
+  tooManyRequests: 429,
+  unauthorized: 401,
+  unprocessableEntity: 422,
+} as const;

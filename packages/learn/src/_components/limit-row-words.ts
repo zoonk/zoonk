@@ -53,7 +53,6 @@ export function useComesBackDay(limit: HelpLimit): string | undefined {
   });
 }
 
-/** What each cap limits, in a word or two, for its row. */
 export function useLimitLabels() {
   const t = useExtracted("limits");
 

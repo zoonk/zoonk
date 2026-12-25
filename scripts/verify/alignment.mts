@@ -113,7 +113,6 @@ function wordsOf(action: CaptureElement) {
     .join(" ");
 }
 
-/** Older native gallery captures identify specimens by their Debug section or test class. */
 function specimen(capture: Capture) {
   const { platform, scenario, screen } = capture;
 
@@ -158,37 +157,35 @@ function filledLeads(context: Context): AlignmentFinding[] {
       element.surface === capture.activeSurface,
   );
 
-  return [...Map.groupBy(filled, (action) => action.surface ?? "")].flatMap(([surface, found]) => {
-    const actions = [
-      ...new Map(
-        found.map((action) => {
-          if (capture.marketing) {
-            return [wordsOf(action), action];
-          }
+  const actions = [
+    ...new Map(
+      filled.map((action) => {
+        if (capture.marketing) {
+          return [wordsOf(action), action];
+        }
 
-          return [action.target ? `${wordsOf(action)} ${action.target}` : action.id, action];
-        }),
-      ).values(),
-    ];
+        return [action.target ? `${wordsOf(action)} ${action.target}` : action.id, action];
+      }),
+    ).values(),
+  ];
 
-    if (actions.length < 2) {
-      return [];
-    }
+  if (actions.length < 2) {
+    return [];
+  }
 
-    return [
-      finding(
-        { ...context, unit: "actions" },
-        {
-          detail: `${actions.map((action) => action.name ?? action.text ?? action.id).join(", ")} on ${surface}`,
-          level: "fail",
-          measured: actions.length,
-          message: "more than one filled action on one surface",
-          piece: "action",
-          rule: "one-filled",
-        },
-      ),
-    ];
-  });
+  return [
+    finding(
+      { ...context, unit: "actions" },
+      {
+        detail: `${actions.map((action) => action.name ?? action.text ?? action.id).join(", ")} on ${capture.activeSurface}`,
+        level: "fail",
+        measured: actions.length,
+        message: "more than one filled action on one surface",
+        piece: "action",
+        rule: "one-filled",
+      },
+    ),
+  ];
 }
 
 function groupLeads(context: Context, group: Group): AlignmentFinding[] {

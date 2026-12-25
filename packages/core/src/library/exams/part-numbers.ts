@@ -62,7 +62,6 @@ function listPairs(structure: Structure): Pair[] {
   });
 }
 
-/** Each counted subject in each counted part that tests it, when it sits in two or more. */
 export function listPartPairs(content: BlueprintContent): PartPair[] {
   return listPairs(content.structure).map(({ part, subject }) => ({ part, subject: subject.name }));
 }
@@ -260,7 +259,6 @@ function findChecked({
   );
 }
 
-/** Its numbers as the findings state them and the page shows them; null when nothing checks. */
 function toPartNumbers({
   findings,
   pair,

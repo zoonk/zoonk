@@ -13,14 +13,6 @@ export type WrittenGradingExpected = Record<string, Omit<WrittenTaskFact, "kind"
 const MIN_SCORE = 2;
 const SCORE_RANGE = 8;
 
-function parseOutput(output: string): WrittenGradingEvalOutput | null {
-  try {
-    return JSON.parse(output) as WrittenGradingEvalOutput;
-  } catch {
-    return null;
-  }
-}
-
 function checkTask({
   expected,
   input,
@@ -53,10 +45,10 @@ function checkTask({
 }
 
 const scoreWrittenGrading: TaskScorer<WrittenGradingExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const parsed = JSON.parse(output) as WrittenGradingEvalOutput;
   const { expected } = testCase;
 
-  if (!parsed?.tasks || !expected) {
+  if (!parsed.tasks || !expected) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 

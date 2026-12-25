@@ -9,22 +9,13 @@ import {
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
 import { deleteUploadedBlob } from "../../library/sources/upload-blob";
-import { TEAM_COURSE, endTeamStudy } from "./_utils/end-team-study";
+import { TEAM_COURSE, endTeamStudy, ownedByTeam } from "./_utils/end-team-study";
 
 const onlyId = { columns: { id: true } } as const;
 
-/** What only one company's team may open, by the columns every kind of content shares. */
-function ownedBy(organizationId: string) {
-  return {
-    organizationId,
-    ownerId: { isNull: true },
-    visibility: "private",
-  } satisfies Filter<"skills">;
-}
-
 function questionsOf(organizationId: string) {
   return {
-    OR: [{ teamOnly: true }, { skill: ownedBy(organizationId) }],
+    OR: [{ teamOnly: true }, { skill: ownedByTeam(organizationId) }],
     organizationId,
   } satisfies Filter<"items">;
 }
@@ -33,8 +24,8 @@ function questionsOf(organizationId: string) {
 async function listCacheTags(tx: TransactionClient, organizationId: string): Promise<string[]> {
   const [courses, chapters, lessons] = await Promise.all([
     tx.query.courses.findMany({ ...onlyId, where: { ...TEAM_COURSE, organizationId } }),
-    tx.query.chapters.findMany({ ...onlyId, where: ownedBy(organizationId) }),
-    tx.query.lessons.findMany({ ...onlyId, where: ownedBy(organizationId) }),
+    tx.query.chapters.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
+    tx.query.lessons.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
   ]);
 
   return [
@@ -189,7 +180,7 @@ export async function deleteTeamContent(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<{ files: string[]; tags: string[] }> {
-  const own = ownedBy(organizationId);
+  const own = ownedByTeam(organizationId);
   const ofTeam = { ...TEAM_COURSE, organizationId } satisfies Filter<"courses">;
   const tags = await listCacheTags(tx, organizationId);
 

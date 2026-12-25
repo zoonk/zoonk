@@ -93,14 +93,6 @@ export function stubPage({ seeded }: { seeded: boolean }) {
 
   vi.stubGlobal("document", browser);
 
-  vi.stubGlobal(
-    "BroadcastChannel",
-    class {
-      addEventListener = vi.fn();
-      postMessage = vi.fn();
-    },
-  );
-
   return {
     page,
     setHint: (value: string | null) => {

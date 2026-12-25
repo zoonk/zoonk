@@ -135,84 +135,6 @@ export function cleanWrittenLanguageLesson(
 
 export type LanguageLessonRows = Omit<Parameters<typeof saveLanguageLesson>[0], "workflowRunId">;
 
-/**
- * Saves the lesson's shared words and sentences and the tiles its screens show, and returns the
- * rows a version of the lesson saves and those still to voice.
- */
-async function storeLanguageLesson({
-  content,
-  inputs,
-  lessonId,
-  provenance,
-}: {
-  content: LanguageLessonContent;
-  inputs: LanguageLessonInputs;
-  lessonId: string;
-  provenance: LibraryProvenance;
-}): Promise<{ rows: LanguageLessonRows; silent: SilentRow[] }> {
-  const organization = await getSharedOrganization();
-
-  const { conversation } = buildLanguageActivities({
-    content,
-    targetLanguage: inputs.targetLanguage,
-  });
-
-  const sentences = listLessonSentences(content, conversation);
-
-  const shared = await saveSharedVocabulary({
-    content: { ...content, sentences },
-    learnerLanguage: inputs.learnerLanguage,
-    organizationId: organization.id,
-    provenance,
-    targetLanguage: inputs.targetLanguage,
-  });
-
-  const stored = withSharedIds({ content: { ...content, sentences }, shared });
-
-  const steps = buildLanguageLessonSteps({
-    ...stored,
-    content: {
-      ...stored.content,
-      sentences: stored.content.sentences.filter((sentence) =>
-        content.sentences.includes(sentence),
-      ),
-    },
-    learnerLanguage: inputs.learnerLanguage,
-    targetLanguage: inputs.targetLanguage,
-  });
-
-  const toKey = (word: string) => normalizeWordKey({ language: inputs.targetLanguage, word });
-  const lessonWordKeys = new Set([...shared.wordIdsByText.keys()].map((text) => toKey(text)));
-
-  const bankWordIds = await saveBankWords({
-    organizationId: organization.id,
-    provenance,
-    targetLanguage: inputs.targetLanguage,
-    texts: listVoicedBankWords({ sentences: stored.sentencesById, steps }).filter(
-      (word) => !lessonWordKeys.has(toKey(word)),
-    ),
-  });
-
-  const silent = await listLessonSilentAudio({
-    sentenceIds: stored.sentenceIds,
-    targetLanguage: inputs.targetLanguage,
-    wordIds: [...shared.wordIdsByText.values(), ...bankWordIds.values()],
-  });
-
-  return {
-    rows: {
-      content: stored.content,
-      lessonId,
-      provenance,
-      sentenceIds: stored.sentenceIds,
-      skillId: inputs.skillId,
-      steps,
-      wordIds: stored.wordIds,
-    },
-    silent,
-  };
-}
-
 /** Internal workflow bridge: the caller must hold the lesson's content claim. */
 export async function writeLanguageLessonDraft({
   analytics,
@@ -277,21 +199,78 @@ export async function writeLanguageLessonDraft({
 
 /**
  * Internal workflow bridge, before the lesson's audio is voiced: saves its shared words and
- * sentences once, so the version saved after the audio reads the same rows.
+ * sentences once, so the version saved after the audio reads the same rows, and returns those rows
+ * and the ones still to voice.
  */
-export function storeLanguageLessonDraft({
+export async function storeLanguageLessonDraft({
   draft,
   lessonId,
 }: {
   draft: LanguageLessonDraft;
   lessonId: string;
 }): Promise<{ rows: LanguageLessonRows; silent: SilentRow[] }> {
-  return storeLanguageLesson({
-    content: draft.lesson,
-    inputs: draft.inputs,
-    lessonId,
-    provenance: draft.provenance,
+  const { inputs, lesson: content, provenance } = draft;
+  const organization = await getSharedOrganization();
+
+  const { conversation } = buildLanguageActivities({
+    content,
+    targetLanguage: inputs.targetLanguage,
   });
+
+  const sentences = listLessonSentences(content, conversation);
+
+  const shared = await saveSharedVocabulary({
+    content: { ...content, sentences },
+    learnerLanguage: inputs.learnerLanguage,
+    organizationId: organization.id,
+    provenance,
+    targetLanguage: inputs.targetLanguage,
+  });
+
+  const stored = withSharedIds({ content: { ...content, sentences }, shared });
+
+  const steps = buildLanguageLessonSteps({
+    ...stored,
+    content: {
+      ...stored.content,
+      sentences: stored.content.sentences.filter((sentence) =>
+        content.sentences.includes(sentence),
+      ),
+    },
+    learnerLanguage: inputs.learnerLanguage,
+    targetLanguage: inputs.targetLanguage,
+  });
+
+  const toKey = (word: string) => normalizeWordKey({ language: inputs.targetLanguage, word });
+  const lessonWordKeys = new Set([...shared.wordIdsByText.keys()].map((text) => toKey(text)));
+
+  const bankWordIds = await saveBankWords({
+    organizationId: organization.id,
+    provenance,
+    targetLanguage: inputs.targetLanguage,
+    texts: listVoicedBankWords({ sentences: stored.sentencesById, steps }).filter(
+      (word) => !lessonWordKeys.has(toKey(word)),
+    ),
+  });
+
+  const silent = await listLessonSilentAudio({
+    sentenceIds: stored.sentenceIds,
+    targetLanguage: inputs.targetLanguage,
+    wordIds: [...shared.wordIdsByText.values(), ...bankWordIds.values()],
+  });
+
+  return {
+    rows: {
+      content: stored.content,
+      lessonId,
+      provenance,
+      sentenceIds: stored.sentenceIds,
+      skillId: inputs.skillId,
+      steps,
+      wordIds: stored.wordIds,
+    },
+    silent,
+  };
 }
 
 /** Internal workflow bridge: false when `workflowRunId` no longer holds the lesson's content claim. */

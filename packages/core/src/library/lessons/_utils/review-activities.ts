@@ -18,7 +18,7 @@ type ReviewedStep = { content: unknown; id: string; kind: string };
 /** `stepId` is the published screen a problem names, or null for the whole lesson. */
 export type ActivityFinding = { problem: string; stepId: string | null };
 
-export const ACTIVITY_REJECTION_PREFIX = "The check flagged screen ";
+const ACTIVITY_REJECTION_PREFIX = "The check flagged screen ";
 
 function toReviewScreens({
   activities,

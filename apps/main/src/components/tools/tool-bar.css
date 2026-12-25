@@ -1,4 +1,3 @@
-/* ================= a tool's box as the bar ================= */
 .st .st-tool-form {
   /* The box is a container in the app; here its parts answer the bar's width, as the form does. */
   container-type: normal;

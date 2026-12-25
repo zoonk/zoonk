@@ -37,7 +37,7 @@ export async function getCourseCurriculum(courseId: string) {
     where: { courseId },
     with: {
       chapter: {
-        columns: { id: true, outlineStatus: true, title: true, visibility: true },
+        columns: { id: true, title: true },
         with: {
           homeCourse: { columns: { id: true, title: true } },
           lessons: {

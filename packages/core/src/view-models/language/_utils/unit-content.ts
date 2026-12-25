@@ -26,7 +26,6 @@ function getMistakeSkill(format: string | undefined): LanguageMistakeSkill {
   return (format && MISTAKE_SKILLS[format]) || DEFAULT_MISTAKE_SKILL;
 }
 
-/** Returns grammar tips in lesson order. */
 export async function loadGrammarTips(
   lessonIds: string[],
 ): Promise<LanguageUnitView["grammarTips"]> {

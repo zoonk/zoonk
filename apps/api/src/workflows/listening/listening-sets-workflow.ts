@@ -2,7 +2,7 @@ import { type CallWait } from "@zoonk/ai/provider-options";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { settle } from "../_shared/workflow-report";
-import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { listListeningPartsToPrepareStep, preparePartSet } from "./steps/listening-sets-steps";
 import { voiceListeningRecording } from "./voice-listening-recording";
 
@@ -24,7 +24,7 @@ async function prepareListeningRecordings(
   { analytics, goalId, userId, wait }: ListeningSetsInput,
   workflowRunId: string,
 ): Promise<ListeningSetsResult> {
-  await ensureGoalExamWordsStep(goalId, userId);
+  await ensureExamWords({ goalId, userId });
   const unready = await listListeningPartsToPrepareStep({ goalId, userId });
 
   if (!unready || unready.parts.length === 0) {

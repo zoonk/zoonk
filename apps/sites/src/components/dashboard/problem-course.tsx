@@ -10,7 +10,6 @@ import {
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The course that answers a problem, one press away. */
 export function ProblemCourse({ course }: { course: NonNullable<BrandProblemDetail["course"]> }) {
   const t = useExtracted();
 

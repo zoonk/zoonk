@@ -15,10 +15,7 @@ import com.zoonk.api.models.ExamAreaColorKey
  * gives the area, the same on every page of the goal; an unnamed area's is `General`.
  */
 @Composable
-fun AreaDot(
-    colorKey: ExamAreaColorKey?,
-    modifier: Modifier = Modifier,
-) {
+fun AreaDot(colorKey: ExamAreaColorKey?) {
     val color = Subject.of(colorKey?.value).colors.color
-    Canvas(modifier.size(10.dp * glyphScale())) { drawCircle(color) }
+    Canvas(Modifier.size(10.dp * glyphScale())) { drawCircle(color) }
 }

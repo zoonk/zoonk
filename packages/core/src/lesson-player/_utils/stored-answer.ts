@@ -85,7 +85,6 @@ function toStoredTexts(value: unknown, tiles: Tiles): unknown {
     : value;
 }
 
-/** An activity's answer echoes the tiles it picked (a pattern table's ending), so each goes back to the screen's own. */
 function storedActivityAnswer({
   answer,
   content,

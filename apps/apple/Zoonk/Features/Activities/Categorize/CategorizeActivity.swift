@@ -58,7 +58,7 @@ private struct CategorizeCanvas: View {
   }
 
   private var expectedPairs: [String: String]? {
-    guard case .checked = context.phase, let pairs = context.result?.expectedPairs else {
+    guard context.phase.isChecked, let pairs = context.result?.expectedPairs else {
       return nil
     }
 
@@ -298,15 +298,13 @@ private struct CategorizeCanvas: View {
     let inGroup = items.filter { sorting.placements[$0.id] == group.id }
 
     return VStack(alignment: .leading, spacing: 10) {
-      VStack(alignment: .leading, spacing: 2) {
-        LessonRichText(group.label)
-          .typeStyle(.shortReading.weight(.medium))
-          .accessibilityElement(children: .combine)
-          .accessibilityAddTraits(.isHeader)
-          .accessibilityFocused($voiceOverFocus, equals: .heading(group.id))
-      }
-      .focusable(isFirst && expectedPairs == nil)
-      .focused($focus, equals: .heading(group.id))
+      LessonRichText(group.label)
+        .typeStyle(.shortReading.weight(.medium))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityFocused($voiceOverFocus, equals: .heading(group.id))
+        .focusable(isFirst && expectedPairs == nil)
+        .focused($focus, equals: .heading(group.id))
 
       if inGroup.isEmpty {
         Text(

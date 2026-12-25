@@ -1,7 +1,9 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
+import { type GoalTutorAppTool } from "@zoonk/ai/tasks/tutor/goal-tutor-tools";
 import { type Goal, db, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnytimeMockAccess } from "../exams/mocks/_utils/anytime-mock-access";
 import {
@@ -33,7 +35,6 @@ import {
   offerVariety,
 } from "./_utils/feature-offers";
 import { type TutorToolResult } from "./_utils/tutor-tool-result";
-import { type TutorTool } from "./contract";
 
 const MIN_LESSONS_TO_SKIP = 2;
 
@@ -77,9 +78,7 @@ async function listNextChapters({ area, goalId }: { area: string | null; goalId:
       : [],
   );
 
-  return chapters.filter(
-    (chapter, index) => chapters.findIndex((other) => other.id === chapter.id) === index,
-  );
+  return uniqueBy(chapters, (chapter) => chapter.id);
 }
 
 async function offerChapterTest({
@@ -208,7 +207,7 @@ type OfferRequest = {
   country: string | null;
   /** For a new goal: what the learner wants, in their words; null for their whole message. */
   goalWords: string | null;
-  tool: TutorTool;
+  tool: GoalTutorAppTool;
   /** For a new goal: its subject in a few words, to look for a catalog course. */
   topic: string | null;
 };
@@ -266,7 +265,7 @@ export async function offerTutorTool({
 }: Partial<Omit<OfferRequest, "tool">> & {
   questionId: string;
   revision: number;
-  tool: TutorTool;
+  tool: GoalTutorAppTool;
 }): Promise<TutorToolResult> {
   const learner = await getLearnerScope();
 

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { errors } from "@/lib/api-errors";
 import { getBaseMapGeometry } from "@zoonk/core/library/activities/base-maps/base-map-view";
 
 export async function GET(
@@ -9,10 +10,7 @@ export async function GET(
   const geometry = await getBaseMapGeometry(baseMapId);
 
   if (!geometry) {
-    return Response.json(
-      { error: { code: "NOT_FOUND", message: "Base map not found" } },
-      { status: 404 },
-    );
+    return errors.notFound("Base map not found");
   }
 
   const body = JSON.stringify(geometry);

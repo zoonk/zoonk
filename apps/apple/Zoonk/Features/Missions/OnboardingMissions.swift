@@ -83,7 +83,7 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
 extension OnboardingMissions {
   /// From a generated response's missions.
   init?(_ missions: some Encodable) {
-    guard let read = try? StudyJSON.recode(missions, as: OnboardingMissions.self) else {
+    guard let read = try? PracticeJSON.recode(missions, as: OnboardingMissions.self) else {
       return nil
     }
 
@@ -322,7 +322,7 @@ struct OnboardingMissionsAPI: Sendable {
   let clients: APIClientFactory
 
   func skip(_ keys: [String], token: String) async throws -> OnboardingMissions? {
-    let body = try StudyJSON.recode(
+    let body = try PracticeJSON.recode(
       ["keys": keys], as: Components.Schemas.OnboardingMissionSkipsInput.self)
     let output = try await clients.perform(token: token) {
       try await $0.skipOnboardingMissions(body: .json(body))

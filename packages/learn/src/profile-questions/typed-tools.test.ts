@@ -3,7 +3,7 @@ import { type ProfileDraft } from "./profile-draft";
 import { addTypedTools, canAddTypedTools, typeInToolsField } from "./typed-tools";
 
 function draft(overrides: Partial<ProfileDraft> = {}): ProfileDraft {
-  return { exclusive: null, picks: [], studies: [], text: "", typed: [], ...overrides };
+  return { declined: false, picks: [], studies: [], text: "", typed: [], ...overrides };
 }
 
 const TOOLS = [

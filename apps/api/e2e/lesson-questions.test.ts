@@ -11,6 +11,8 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const LESSON_STEPS = ["explanation", "check", "summary"] as const;
 const FREE_DAILY_TUTOR_MESSAGES = 10;
 const OVERSIZED_OPTION_ID_LENGTH = 41;
@@ -58,12 +60,6 @@ function asRead({
 }
 
 test.describe("Lesson questions API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires a session to read, ask and answer", async () => {
     const anonymous = await request.newContext({ baseURL });
     const { lesson } = await playableLessonFixture({ steps: [...LESSON_STEPS] });

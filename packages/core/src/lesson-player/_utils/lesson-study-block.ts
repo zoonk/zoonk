@@ -192,7 +192,6 @@ export async function completeRunBlock(
       blockId: block.id,
       goalId: block.session.goalId,
       lessonId: block.lessonId,
-      localDate: block.session.localDate,
       redoId: payload.lessonRedoId,
       userId,
     });

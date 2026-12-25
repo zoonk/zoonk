@@ -1,11 +1,11 @@
 import "@/app/utilities.css";
+import { AccountFrame } from "@/components/account/account-frame";
 import { getSiteConsent } from "@zoonk/core/brands/sites/consent";
 import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-page";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { ChartNoAxesColumnIcon, MailIcon, MessageCircleIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -71,61 +71,55 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
   ].filter((row) => row.label);
 
   return (
-    <div className="flex min-h-dvh flex-col p-5">
-      <header className="flex items-center justify-between">
-        <ZoonkLogo className="size-7" />
-        <PersonAvatar person={shown} size="default" />
-      </header>
-      <main className="mx-auto my-auto flex w-full max-w-sm flex-col gap-7 py-10">
-        <CompanyMark className="size-14" color={site.color} logo={site.logo} name={brand} />
-        <div className="flex flex-col gap-2 wrap-anywhere">
-          <h1 className="text-title text-balance">
-            {name
-              ? t("Continue to {brand} as {name}", { brand, name })
-              : t("Continue to {brand}", { brand })}
-          </h1>
-          {site.website && <p className="text-muted-foreground text-base">{site.website}</p>}
-        </div>
-        <section className="flex flex-col gap-3 text-sm">
-          <h2 className="font-semibold">{t("What {brand} sees", { brand })}</h2>
-          <ul className="divide-y">
-            {rows.map(({ detail, label, mark }) => (
-              <li className="flex min-h-11 items-center gap-3 py-2 wrap-anywhere" key={label}>
-                <span
-                  aria-hidden="true"
-                  className="text-muted-foreground flex size-6 shrink-0 items-center justify-center [&>svg]:size-4"
-                >
-                  {mark}
-                </span>
-                {label}
-                {detail && <span className="text-muted-foreground ms-auto text-xs">{detail}</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <p className="text-sm">
-          {t("{brand} can email you.", { brand })}{" "}
-          <Link className="soft-link font-medium" href="/privacy#companies">
-            {t("Privacy")}
-          </Link>
-        </p>
-        <form
-          {...{ [OPENS_PAGE_ATTRIBUTE]: "" }}
-          action={action}
-          className="flex flex-col gap-2"
-          method="post"
-        >
-          <input name="userId" type="hidden" value={user.id} />
-          <input name="organizationId" type="hidden" value={site.organizationId} />
-          <Button size="lg" type="submit">
-            {t("Continue")}
-          </Button>
-          <Link className={buttonVariants({ size: "lg", variant: "ghost" })} href="/">
-            {t("Cancel")}
-          </Link>
-        </form>
-      </main>
-    </div>
+    <AccountFrame person={shown}>
+      <CompanyMark className="size-14" color={site.color} logo={site.logo} name={brand} />
+      <div className="flex flex-col gap-2 wrap-anywhere">
+        <h1 className="text-title text-balance">
+          {name
+            ? t("Continue to {brand} as {name}", { brand, name })
+            : t("Continue to {brand}", { brand })}
+        </h1>
+        {site.website && <p className="text-muted-foreground text-base">{site.website}</p>}
+      </div>
+      <section className="flex flex-col gap-3 text-sm">
+        <h2 className="font-semibold">{t("What {brand} sees", { brand })}</h2>
+        <ul className="divide-y">
+          {rows.map(({ detail, label, mark }) => (
+            <li className="flex min-h-11 items-center gap-3 py-2 wrap-anywhere" key={label}>
+              <span
+                aria-hidden="true"
+                className="text-muted-foreground flex size-6 shrink-0 items-center justify-center [&>svg]:size-4"
+              >
+                {mark}
+              </span>
+              {label}
+              {detail && <span className="text-muted-foreground ms-auto text-xs">{detail}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="text-sm">
+        {t("{brand} can email you.", { brand })}{" "}
+        <Link className="soft-link font-medium" href="/privacy#companies">
+          {t("Privacy")}
+        </Link>
+      </p>
+      <form
+        {...{ [OPENS_PAGE_ATTRIBUTE]: "" }}
+        action={action}
+        className="flex flex-col gap-2"
+        method="post"
+      >
+        <input name="userId" type="hidden" value={user.id} />
+        <input name="organizationId" type="hidden" value={site.organizationId} />
+        <Button size="lg" type="submit">
+          {t("Continue")}
+        </Button>
+        <Link className={buttonVariants({ size: "lg", variant: "ghost" })} href="/">
+          {t("Cancel")}
+        </Link>
+      </form>
+    </AccountFrame>
   );
 }
 

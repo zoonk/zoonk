@@ -1,6 +1,6 @@
 "use server";
 
-import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
 import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
@@ -36,8 +36,6 @@ import { sentOnboardingMissionsSchema } from "../lib/onboarding-missions/sent-on
 import { logRefusedInput } from "../lib/refused-input";
 import { toPlacementOutcome } from "./placement-outcome";
 
-/** Failures become outcomes the screens can say, never thrown errors. */
-
 const createdGoalsSchema = z.object({
   firstLesson: onboardingFirstLessonSchema.nullable(),
   goals: z.array(z.object({ id: z.string() })),
@@ -52,7 +50,7 @@ const completionSchema = placementCompletionInputSchema.extend(goalSchema.shape)
 const generationSchema = z.object({ generationId: z.string() });
 
 export async function createOnboardingGoalsAction(input: unknown): Promise<CreateGoalsOutcome> {
-  const parsed = pathGoalCreateInputSchema.safeParse(input);
+  const parsed = goalCreateInputSchema.safeParse(input);
 
   if (!parsed.success) {
     await logRefusedInput("createOnboardingGoalsAction", parsed.error);
@@ -200,7 +198,6 @@ export async function finishPlacementTestAction(
 
   return {
     changeId: completion.changeId,
-    ...(completion.heldUntilTomorrow && { heldUntilTomorrow: completion.heldUntilTomorrow }),
     lessonsSkipped: completion.lessonsSkipped,
     onboardingMissions: finished.onboardingMissions,
     result: completion.result ?? null,

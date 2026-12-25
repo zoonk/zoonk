@@ -1,10 +1,9 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { specialtyBlueprintFixture } from "../exams/choices/_test-utils/choice-blueprint";
 import { linkGoalToExamBlueprint } from "../library/exams/exam-learners";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
@@ -12,8 +11,7 @@ import { startLibraryLesson } from "./start-library-lesson";
 
 describe("a goal's lesson 1 and its required questions", () => {
   it("waits for a required question found after lesson 1 was ready, while other lessons play", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const [{ lesson }, { lesson: other }] = await Promise.all([
       playableLessonFixture(),

@@ -61,10 +61,6 @@ async function loadFollowing({
   return title && lessons > 0 ? { lessons, title } : null;
 }
 
-function loadExamBlueprint({ examBlueprintId, language }: Goal) {
-  return examBlueprintId ? loadLearnerBlueprint({ examBlueprintId, language }) : null;
-}
-
 async function loadExamLine({
   facts,
   goal,
@@ -79,7 +75,7 @@ async function loadExamLine({
     return null;
   }
 
-  const blueprint = await (readBlueprint ? readBlueprint() : loadExamBlueprint(goal));
+  const blueprint = await (readBlueprint ? readBlueprint() : loadLearnerBlueprint(goal));
 
   // A date the exam's calendar doesn't hold is the learner's own, so it reads as confirmed.
   const calendar = getExamCalendar({ blueprint, goal });
@@ -295,19 +291,15 @@ export async function buildGoalNext(context: NextContext): Promise<GoalNext> {
  * while its plan is built. It writes nothing.
  */
 export async function loadGoalNext({
-  client = db,
   goal,
   now,
-  readBlueprint,
   timeZone,
 }: {
-  client?: StopClient;
-  readBlueprint?: ReadBlueprint;
   goal: Goal;
   now: Date;
   /** The request's zone, used only by a goal that has none stored. */
   timeZone?: string;
 }): Promise<GoalNext | null> {
-  const facts = await loadPathFacts({ client, goal, now, readBlueprint, timeZone });
-  return facts && buildGoalNext({ client, facts, goal, now, readBlueprint });
+  const facts = await loadPathFacts({ client: db, goal, now, timeZone });
+  return facts && buildGoalNext({ client: db, facts, goal, now });
 }

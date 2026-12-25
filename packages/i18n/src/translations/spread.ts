@@ -68,23 +68,20 @@ export function spreadFrom({
   });
 }
 
-function writesOf(spreads: Spread[]) {
-  return Map.groupBy(spreads, (spread) => spread.occurrence.catalog);
-}
-
 /**
  * Writes the spreads through each catalog's own codec, then reads every catalog again and fails unless each copy now
  * reads as intended, since a codec can drop a translation it can't store.
  */
 export async function applySpreads(spreads: Spread[]) {
-  const files = [...writesOf(spreads)].flatMap(([catalog, entries]) =>
-    catalog.encode(
-      entries.map(({ occurrence, locale, translation }): CatalogWrite => ({
-        id: occurrence.message.id,
-        locale,
-        translation,
-      })),
-    ),
+  const files = [...Map.groupBy(spreads, (spread) => spread.occurrence.catalog)].flatMap(
+    ([catalog, entries]) =>
+      catalog.encode(
+        entries.map(({ occurrence, locale, translation }): CatalogWrite => ({
+          id: occurrence.message.id,
+          locale,
+          translation,
+        })),
+      ),
   );
 
   await writeCatalogFiles(files);
