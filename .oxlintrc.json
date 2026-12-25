@@ -199,7 +199,7 @@
     "zoonk/no-dynamic-translation-key": "error",
     "zoonk/no-effect-navigation": "error",
     "zoonk/no-get-extracted-in-promise": "error",
-    "zoonk/no-object-params-in-cache": ["error", { "exceptions": ["headers"] }],
+    "zoonk/no-object-params-in-cache": "error",
     "zoonk/no-hardcoded-aria-label": "off",
     "zoonk/no-instant-opt-out": "error",
     "zoonk/no-network-idle": "error",
