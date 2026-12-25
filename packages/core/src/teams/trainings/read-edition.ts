@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { type SaidLesson, readLanguageGap } from "../languages/language-pair";
+import { findStuck } from "../writing/find-stuck";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { type Brief, TEST_WORK, isGoing } from "./brief";
 import {
@@ -116,8 +117,10 @@ export async function readEdition(
   const testWorks = isMain ? [TEST_WORK] : [TEST_WORK, courseId];
   const later = listLater(course);
 
+  const stuck = await findStuck(db, { lessonIds: [...later], organizationId });
+
   const toShownWriting = (id: string, writing: ReturnType<typeof toWriting>) =>
-    later.has(id) && writing !== "failed" ? ("asTheyGo" as const) : writing;
+    later.has(id) && !stuck.has(id) ? ("asTheyGo" as const) : writing;
 
   return {
     chapters: course?.chapters ?? [],

@@ -35,25 +35,28 @@ export const seeLibraryCourse = defineTeamsRead({
   run: async ({ actor: { organizationId }, db, now }, { chapterId }) => {
     const [found] = await loadLibraryChapters({ chapterIds: [chapterId], courseIds: [] });
 
-    const course =
-      found &&
-      (await findTeachableCourse(prisma, {
-        chapterIds: [chapterId],
-        courseId: found.course.id,
-        organizationId,
-      }));
+    if (!found) {
+      return notThere();
+    }
+
+    const courseId = found.course.id;
+
+    const [{ today }, chapterIds] = await Promise.all([
+      readToday(db, now),
+      listGivableChapterIds(prisma, courseId),
+    ]);
+
+    const course = await findTeachableCourse(prisma, { chapterIds, courseId, organizationId });
 
     if (!course?.isCatalog) {
       return notThere();
     }
 
-    const [{ today }, chapterIds] = await Promise.all([
-      readToday(db, now),
-      listGivableChapterIds(prisma, course.id),
-    ]);
-
     return {
-      chapters: await loadLibraryChapters({ chapterIds, courseIds: [] }),
+      chapters: course.chapters.map((chapter) => ({
+        ...chapter,
+        lessons: course.lessons.filter((lesson) => lesson.chapterId === chapter.id),
+      })),
       course: { id: course.id, title: course.title },
       today,
     };

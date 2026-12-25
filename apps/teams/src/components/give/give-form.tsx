@@ -225,12 +225,7 @@ export function GiveForm({
     .filter(({ state }) => state === "onItsWay")
     .reduce((sum, { people }) => sum + people, 0);
 
-  const { giveByLink, giveIt, link, pending } = useGiveIt({
-    company,
-    getting: preview?.people ?? null,
-    onDone,
-    waiting,
-  });
+  const { giveByLink, giveIt, link, pending } = useGiveIt({ company, onDone, preview, waiting });
 
   const giving = toGiving(draft, { from, thing });
   const isCourse = thing.kind === "training" || thing.kind === "situation";

@@ -139,12 +139,8 @@ function toStarted(
   });
 }
 
-function listOnce(edition: Edition) {
-  return [...new Map(edition.lessons.map((lesson) => [lesson.id, lesson])).values()];
-}
-
 function toFresh(edition: Edition, { mark }: ShownTraining): OutlinedLesson[] {
-  return listOnce(edition).map(({ chapterId, id, isTest, isWritten, minutes, title }) => ({
+  return edition.lessons.map(({ chapterId, id, isTest, isWritten, minutes, title }) => ({
     chapterId,
     id,
     isCheck: mark !== null && isTest,

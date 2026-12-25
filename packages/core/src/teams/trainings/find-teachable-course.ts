@@ -91,21 +91,32 @@ function toTeachable(
 
   const chapters = picked.flatMap((placed) => placed?.chapter ?? []);
 
+  const lessons = chapters
+    .flatMap(({ id: chapterId, lessons: placed }) =>
+      placed.map(({ lesson }) => ({ chapterId, lesson })),
+    )
+    // Two chapters may share a lesson, which people take once.
+    .filter(
+      ({ lesson }, index, all) => all.findIndex((one) => one.lesson.id === lesson.id) === index,
+    );
+
   return {
-    chapters: chapters.map(({ id, title }) => ({ id, title })),
+    chapters: chapters
+      .filter(({ id }) => lessons.some(({ chapterId }) => chapterId === id))
+      .map(({ id, title }) => ({ id, title })),
     id: course.id,
     isCatalog: course.organization?.slug === AI_ORG_SLUG,
     isOwn: course.organizationId === organizationId,
     language: course.language,
-    lessons: chapters.flatMap(({ id: chapterId, lessons }) =>
-      lessons.map(({ lesson: { contentStatus, estimatedMinutes, id, identityKey, title } }) => ({
+    lessons: lessons.map(
+      ({ chapterId, lesson: { contentStatus, estimatedMinutes, id, identityKey, title } }) => ({
         chapterId,
         id,
         isTest: isCourseTestKey(identityKey),
         isWritten: contentStatus === "completed",
         minutes: estimatedMinutes,
         title,
-      })),
+      }),
     ),
     title: course.title,
   };

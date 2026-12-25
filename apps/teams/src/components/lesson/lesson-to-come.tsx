@@ -1,7 +1,6 @@
 "use client";
 
 import { TeamsLink } from "@/components/app/teams-link";
-import { useCourseRefusals } from "@/components/courses/use-refusals";
 import { useChange } from "@/components/use-change";
 import { askForLessonAction } from "@/lib/actions/given-actions";
 import { getGivenPath } from "@/lib/learn-paths";
@@ -44,7 +43,13 @@ export function LessonToCome({
   title: string;
 }) {
   const t = useExtracted();
-  const refusals = useCourseRefusals();
+  // What stands in the way is the company's to know: its plan, its limit or its bill.
+  const cannot = t({
+    description:
+      "Somebody asked for a lesson their company gave them, and it can't be written for now.",
+    message: "This lesson can’t be written for now. Tell whoever gave you the course.",
+  });
+
   const { change, pending } = useChange();
   const isWaiting = isGoing || pending;
 
@@ -92,7 +97,9 @@ export function LessonToCome({
             <EnterButton
               busy={pending}
               onClick={() =>
-                change(() => askForLessonAction(company, { givenId, lessonId }), { refusals })
+                change(() => askForLessonAction(company, { givenId, lessonId }), {
+                  refusals: { limitFull: cannot, noPlan: cannot, paused: cannot },
+                })
               }
             >
               {t({
