@@ -109,8 +109,14 @@ class TodayStore(
         photo: FileToSend,
     ): MutationResult<*> =
         cache.mutate(shows = null, explained = { true }) { session ->
-            val subject = UUID.fromString(meeting.classSubjectId)
-            api.sendBoardPhoto(session, SendBoardPhotoInput(subject, meeting.day, id, meeting.sessionSlot), photo)
+            val input =
+                SendBoardPhotoInput(
+                    classSubjectId = UUID.fromString(meeting.classSubjectId),
+                    day = meeting.day,
+                    photoId = id,
+                    slot = meeting.sessionSlot,
+                )
+            api.sendBoardPhoto(session, input, photo)
         }
 
     /** Writes a class in the diary. Its day asks no more about it. */

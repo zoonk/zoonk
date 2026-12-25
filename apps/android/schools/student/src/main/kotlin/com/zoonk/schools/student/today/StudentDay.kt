@@ -90,8 +90,8 @@ fun ColumnScope.StudentDay(
         if (ownBuddy() == null) PickBuddyCard(app)
     }
 
-    DayRows(day.events) {
-        DayRow(it.title, ZoonkR.drawable.ic_calendar_month, showNearDay(it.day.toJavaLocalDate(), today))
+    if (day.events.isNotEmpty()) {
+        DayRows(day.events) { DayRow(it.title, ZoonkR.drawable.ic_calendar_month, showNearDay(it.day.toJavaLocalDate(), today)) }
     }
     val due = if (isAwayFirst) listOfNotNull(first) + day.due else day.due
     DaySection(stringResource(R.string.school_today_to_do), due) { ItemRow(it, opener, end = dueDay(it), hasLetter = it.hasWords) }
