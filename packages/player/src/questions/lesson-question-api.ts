@@ -12,6 +12,7 @@ import {
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
+import { type z } from "zod";
 import { type LessonQuestionUsageRefusal, isRefusal } from "./lesson-question-usage";
 import { getTutorQuestionsPath } from "./tutor-questions-path";
 
@@ -119,8 +120,48 @@ function loadChecks() {
   return safeAsync(() => import("./lesson-question-checks"));
 }
 
-async function getJsonHeaders(connection: LessonQuestionConnection) {
-  return { ...(await connection.getHeaders()), "Content-Type": "application/json" };
+type Checks = NonNullable<Awaited<ReturnType<typeof loadChecks>>["data"]>;
+
+async function requestJson<Value>({
+  connection,
+  init,
+  pickSchema,
+  url,
+}: {
+  connection: LessonQuestionConnection;
+  init: Omit<RequestInit, "headers">;
+  pickSchema: (checks: Checks) => z.ZodType<Value>;
+  url: string | URL;
+}): Promise<LessonQuestionApiResult<Value>> {
+  const checks = loadChecks();
+
+  const { data: response, error } = await safeAsync(async () =>
+    getConnectionFetch(connection)(url, {
+      ...init,
+      headers: {
+        ...(await connection.getHeaders()),
+        ...(init.body && { "Content-Type": "application/json" }),
+      },
+    }),
+  );
+
+  if (error || !response) {
+    return { error: { kind: "unknown" }, status: "error" };
+  }
+
+  if (!response.ok) {
+    return { error: await getApiError(response), status: "error" };
+  }
+
+  const { data: body, error: bodyError } = await safeAsync<unknown>(() => response.json());
+  const { data: loaded } = await checks;
+  const parsed = loaded && pickSchema(loaded).safeParse(body);
+
+  if (bodyError || !parsed?.success) {
+    return { error: { kind: "unknown" }, status: "error" };
+  }
+
+  return { data: parsed.data, status: "success" };
 }
 
 export async function getLessonQuestionThreadRequest({
@@ -138,32 +179,12 @@ export async function getLessonQuestionThreadRequest({
 } & GetLessonQuestionThreadInput): Promise<
   LessonQuestionApiResult<LessonQuestionThreadResource | null>
 > {
-  const checks = loadChecks();
-
-  const { data: response, error } = await safeAsync(async () =>
-    getConnectionFetch(connection)(
-      questionsUrl({ connection, contextKind, cursor, mistakeId, stepId, target }),
-      { cache: "no-store", headers: await connection.getHeaders(), signal },
-    ),
-  );
-
-  if (error || !response) {
-    return { error: { kind: "unknown" }, status: "error" };
-  }
-
-  if (!response.ok) {
-    return { error: await getApiError(response), status: "error" };
-  }
-
-  const { data: body, error: bodyError } = await safeAsync<unknown>(() => response.json());
-  const { data: loaded } = await checks;
-  const parsed = loaded?.lessonQuestionThreadResponseSchema.safeParse(body);
-
-  if (bodyError || !parsed?.success) {
-    return { error: { kind: "unknown" }, status: "error" };
-  }
-
-  return { data: parsed.data, status: "success" };
+  return requestJson({
+    connection,
+    init: { cache: "no-store", signal },
+    pickSchema: (checks) => checks.lessonQuestionThreadResponseSchema,
+    url: questionsUrl({ connection, contextKind, cursor, mistakeId, stepId, target }),
+  });
 }
 
 export async function createLessonQuestionRequest({
@@ -175,34 +196,12 @@ export async function createLessonQuestionRequest({
   input: CreateLessonQuestionInput;
   target: TutorTarget;
 }): Promise<LessonQuestionApiResult<CreatedLessonQuestion>> {
-  const checks = loadChecks();
-
-  const { data: response, error } = await safeAsync(async () =>
-    getConnectionFetch(connection)(questionsUrl({ connection, target }), {
-      body: JSON.stringify(input),
-      cache: "no-store",
-      headers: await getJsonHeaders(connection),
-      method: "POST",
-    }),
-  );
-
-  if (error || !response) {
-    return { error: { kind: "unknown" }, status: "error" };
-  }
-
-  if (!response.ok) {
-    return { error: await getApiError(response), status: "error" };
-  }
-
-  const { data: body, error: bodyError } = await safeAsync<unknown>(() => response.json());
-  const { data: loaded } = await checks;
-  const parsed = loaded?.createdLessonQuestionSchema.safeParse(body);
-
-  if (bodyError || !parsed?.success) {
-    return { error: { kind: "unknown" }, status: "error" };
-  }
-
-  return { data: parsed.data, status: "success" };
+  return requestJson({
+    connection,
+    init: { body: JSON.stringify(input), cache: "no-store", method: "POST" },
+    pickSchema: (checks) => checks.createdLessonQuestionSchema,
+    url: questionsUrl({ connection, target }),
+  });
 }
 
 export async function getLessonQuestionRequest({
@@ -214,35 +213,12 @@ export async function getLessonQuestionRequest({
   questionId: string;
   signal?: AbortSignal;
 }): Promise<LessonQuestionApiResult<LessonQuestionResource>> {
-  const url = questionUrl({ connection, questionId });
-
-  const checks = loadChecks();
-
-  const { data: response, error } = await safeAsync(async () =>
-    getConnectionFetch(connection)(url, {
-      cache: "no-store",
-      headers: await connection.getHeaders(),
-      signal,
-    }),
-  );
-
-  if (error || !response) {
-    return { error: { kind: "unknown" }, status: "error" };
-  }
-
-  if (!response.ok) {
-    return { error: await getApiError(response), status: "error" };
-  }
-
-  const { data: body, error: bodyError } = await safeAsync<unknown>(() => response.json());
-  const { data: loaded } = await checks;
-  const parsed = loaded?.lessonQuestionResourceSchema.safeParse(body);
-
-  if (bodyError || !parsed?.success) {
-    return { error: { kind: "unknown" }, status: "error" };
-  }
-
-  return { data: parsed.data, status: "success" };
+  return requestJson({
+    connection,
+    init: { cache: "no-store", signal },
+    pickSchema: (checks) => checks.lessonQuestionResourceSchema,
+    url: questionUrl({ connection, questionId }),
+  });
 }
 
 /** Applies or undoes a teaching change the buddy proposed; the answer is the change as it stands. */
@@ -255,34 +231,13 @@ export async function decideTeachingChangeRequest({
   connection: LessonQuestionConnection;
   decision: TeachingChangeDecision;
 }): Promise<LessonQuestionApiResult<TeachingChangeAnswerView>> {
-  const url = new URL(
-    `/v1/teaching-changes/${encodeURIComponent(changeId)}/decisions`,
-    connection.apiUrl,
-  );
-
-  const checks = loadChecks();
-
-  const { data: response, error } = await safeAsync(async () =>
-    getConnectionFetch(connection)(url, {
-      body: JSON.stringify(decision),
-      headers: await getJsonHeaders(connection),
-      method: "POST",
-    }),
-  );
-
-  if (error || !response) {
-    return { error: { kind: "unknown" }, status: "error" };
-  }
-
-  if (!response.ok) {
-    return { error: await getApiError(response), status: "error" };
-  }
-
-  const { data: body } = await safeAsync<unknown>(() => response.json());
-  const { data: loaded } = await checks;
-  const parsed = loaded?.teachingChangeAnswerSchema.safeParse(body);
-
-  return parsed?.success
-    ? { data: parsed.data, status: "success" }
-    : { error: { kind: "unknown" }, status: "error" };
+  return requestJson({
+    connection,
+    init: { body: JSON.stringify(decision), method: "POST" },
+    pickSchema: (checks) => checks.teachingChangeAnswerSchema,
+    url: new URL(
+      `/v1/teaching-changes/${encodeURIComponent(changeId)}/decisions`,
+      connection.apiUrl,
+    ),
+  });
 }

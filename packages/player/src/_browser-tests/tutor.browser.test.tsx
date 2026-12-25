@@ -1152,7 +1152,7 @@ describe("docked beside the lesson", () => {
     const reading = teachingStep("explanation");
     const lesson = buildLesson([reading, teachingStep("explanation")], { targetLanguage: "es" });
     stubTutorApi({ lesson });
-    const pauseMs = getStrugglePauseMs(reading) ?? 0;
+    const pauseMs = getStrugglePauseMs(reading);
     const offer = page.getByRole("button", { name: "No thanks" });
 
     const pause = async () => {

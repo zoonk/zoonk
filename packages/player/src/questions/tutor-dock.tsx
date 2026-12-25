@@ -264,9 +264,7 @@ export function TutorConversationLink({ fallback = null }: { fallback?: React.Re
 
 /**
  * One size in every state, so a miss never resizes the main action beside it. On a phone it's the
- * buddy's face alone, leaving the row's room to the main action. `offer` is what the buddy opens
- * ready to answer: another way to explain an idea the learner keeps missing. The button shows it
- * has that until it's opened: the face glances once, a dot stays on its corner and its description says so.
+ * buddy's face alone, leaving the row's room to the main action.
  */
 export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
   const t = useExtracted();

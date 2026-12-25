@@ -1,50 +1,18 @@
-import { type LessonQuestionResource } from "@zoonk/core/lesson-questions/contract";
 import { type LessonQuestionAction, type LessonQuestionState } from "./lesson-question-state";
 import { updateQuestionById } from "./lesson-question-state-helpers";
 
-type LessonQuestionAnswerAction = Extract<
-  LessonQuestionAction,
-  {
-    type:
-      | "answerChunkReceived"
-      | "answerCompleted"
-      | "answerFailed"
-      | "answerSaved"
-      | "answerStarted";
-  }
->;
-
-const LESSON_QUESTION_ANSWER_ACTION_TYPES: ReadonlySet<LessonQuestionAction["type"]> = new Set([
+const LESSON_QUESTION_ANSWER_ACTION_TYPES = [
   "answerChunkReceived",
   "answerCompleted",
   "answerFailed",
   "answerSaved",
   "answerStarted",
-]);
+] as const satisfies readonly LessonQuestionAction["type"][];
 
-function updateAnswerStarted(question: LessonQuestionResource): LessonQuestionResource {
-  return { ...question, answer: null, status: "running" };
-}
-
-function updateAnswerChunk({
-  chunk,
-  question,
-}: {
-  chunk: string;
-  question: LessonQuestionResource;
-}): LessonQuestionResource {
-  return { ...question, answer: `${question.answer ?? ""}${chunk}`, status: "running" };
-}
-
-function updateAnswerStatus({
-  question,
-  status,
-}: {
-  question: LessonQuestionResource;
-  status: "completed" | "failed";
-}): LessonQuestionResource {
-  return { ...question, status };
-}
+type LessonQuestionAnswerAction = Extract<
+  LessonQuestionAction,
+  { type: (typeof LESSON_QUESTION_ANSWER_ACTION_TYPES)[number] }
+>;
 
 function reduceAnswerStarted({
   action,
@@ -66,7 +34,7 @@ function reduceAnswerStarted({
     questions: updateQuestionById({
       questionId: action.questionId,
       questions: state.questions,
-      update: updateAnswerStarted,
+      update: (question) => ({ ...question, answer: null, status: "running" }),
     }),
     streamedAnswerIds: [
       ...state.streamedAnswerIds.filter((id) => id !== action.questionId),
@@ -109,7 +77,11 @@ function reduceAnswerChunk({
     questions: updateQuestionById({
       questionId: action.questionId,
       questions: state.questions,
-      update: (question) => updateAnswerChunk({ chunk: action.chunk, question }),
+      update: (question) => ({
+        ...question,
+        answer: `${question.answer ?? ""}${action.chunk}`,
+        status: "running",
+      }),
     }),
   };
 }
@@ -140,7 +112,7 @@ function reduceAnswerFinished({
     questions: updateQuestionById({
       questionId: action.questionId,
       questions: state.questions,
-      update: (question) => updateAnswerStatus({ question, status }),
+      update: (question) => ({ ...question, status }),
     }),
   };
 }
@@ -148,7 +120,7 @@ function reduceAnswerFinished({
 export function isLessonQuestionAnswerAction(
   action: LessonQuestionAction,
 ): action is LessonQuestionAnswerAction {
-  return LESSON_QUESTION_ANSWER_ACTION_TYPES.has(action.type);
+  return LESSON_QUESTION_ANSWER_ACTION_TYPES.some((type) => type === action.type);
 }
 
 export function reduceLessonQuestionAnswerAction({

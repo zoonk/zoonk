@@ -50,18 +50,11 @@ export function useQuestionLimit(
   return toHelpLimit(useLiveLimit(getQuestionRefusal(state)));
 }
 
-export function QuestionLimitNotice({
-  className,
-  limit,
-}: {
-  className?: string;
-  limit: HelpLimit;
-}) {
+export function QuestionLimitNotice({ limit }: { limit: HelpLimit }) {
   const { linkComponent, loginHref, subscriptionHref } = useLessonQuestionNavigation();
 
   return (
     <HelpLimitNotice
-      className={className}
       kind="messages"
       limit={limit}
       linkComponent={linkComponent}
