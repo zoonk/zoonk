@@ -37,14 +37,14 @@ export function EditPart({ onClose, part }: { onClose: () => void; part: CourseP
   return (
     <PartDrawer
       busy={publishing}
-      footer={
+      actions={
         <EnterButton busy={publishing} disabled={!isChanged || !isComplete} size="lg" type="submit">
           {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
         </EnterButton>
       }
       onClose={onClose}
       onSubmit={() => {
-        if (isChanged && isComplete && !publishing) {
+        if (isChanged && isComplete) {
           publish({
             message: t("Updated"),
             onPublished: (kept) => {

@@ -56,7 +56,7 @@ export function AddPart({
   return (
     <PartDrawer
       busy={adding}
-      footer={
+      actions={
         <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
           <Button
             disabled={!isComplete || adding}

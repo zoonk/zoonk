@@ -37,6 +37,7 @@
     "./_components/feedback-line": "./src/_components/feedback-line.tsx",
     "./_components/finish-readout": "./src/_components/finish-readout.tsx",
     "./_components/finish-ready": "./src/_components/finish-ready.tsx",
+    "./_components/form-sheet": "./src/_components/form-sheet.tsx",
     "./_components/gain-meter": "./src/_components/gain-meter.tsx",
     "./_components/gate-title": "./src/_components/gate-title.ts",
     "./_components/goal-ring": "./src/_components/goal-ring.tsx",
