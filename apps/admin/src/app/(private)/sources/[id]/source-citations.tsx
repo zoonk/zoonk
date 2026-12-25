@@ -2,7 +2,7 @@ import { AdminNameCell } from "@/components/admin-name-cell";
 import { AdminSection } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
-import { getSource } from "@/data/sources/get-source";
+import { type AdminPublicSource } from "@/data/sources/get-source";
 import {
   MAX_SOURCE_CITATION_ROWS,
   listSourceCitations,
@@ -27,15 +27,8 @@ const ITEM_COLUMNS: AdminTableColumn[] = [
   { label: "Language" },
 ];
 
-export async function SourceCitations({ sourceId }: { sourceId: string }) {
-  const [source, { examBlueprints, items }] = await Promise.all([
-    getSource(sourceId),
-    listSourceCitations(sourceId),
-  ]);
-
-  if (source?.visibility !== "public") {
-    return null;
-  }
+export async function SourceCitations({ source }: { source: AdminPublicSource }) {
+  const { examBlueprints, items } = await listSourceCitations(source.id);
 
   return (
     <div className="flex flex-col gap-8">

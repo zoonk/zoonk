@@ -1,5 +1,7 @@
+import { AdminNotice } from "@/components/admin-notice";
 import { Link } from "@/components/link";
 import { countOpenReviewFlags } from "@/data/review-flags/list-review-flags";
+import { formatCount } from "@/lib/format";
 
 export async function ReviewFlagNotice({
   target,
@@ -13,12 +15,10 @@ export async function ReviewFlagNotice({
   }
 
   return (
-    <p className="bg-warning/10 text-warning rounded-md px-3 py-2 text-sm" role="status">
-      A source this was built on changed after it was written ({open} open{" "}
-      {open === 1 ? "flag" : "flags"}).{" "}
-      <Link className="font-medium underline" href="/review-flags">
-        Needs review
-      </Link>
-    </p>
+    <AdminNotice
+      title={`A source this was built on changed after it was written (${formatCount(open, "open flag")})`}
+    >
+      <Link href="/review-flags">Needs review</Link>
+    </AdminNotice>
   );
 }

@@ -1,7 +1,7 @@
 import { AdminSection } from "@/components/admin-section";
 import { Link } from "@/components/link";
 import { StateMark } from "@/components/state-mark";
-import { type getContentFix } from "@/data/content-fixes/get-content-fix";
+import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
@@ -13,8 +13,6 @@ import {
 } from "../content-fix-status";
 import { type ContentFixViewer } from "../content-fix-viewer";
 import { RevertForm } from "./content-fix-revert";
-
-type ContentFixDetail = NonNullable<Awaited<ReturnType<typeof getContentFix>>>;
 
 const OUTCOMES = {
   applied: "Applied. Learners get the changed content.",

@@ -1,4 +1,5 @@
-import { readQueryParam } from "@/lib/query-param";
+import { parseIntegerParam } from "@/lib/parse-search-params";
+import { readEnumQueryParam } from "@/lib/query-param";
 import { type Route } from "next";
 
 export const DEFAULT_COMPLETED_LESSONS_THRESHOLD = 10;
@@ -9,12 +10,12 @@ const MIN_THRESHOLD = 1;
 
 type SearchParamValue = string | string[] | undefined;
 
-export type LearnerMilestoneKind = "completedLessons" | "learningDays";
+const learnerMilestoneKinds = ["completedLessons", "learningDays"] as const;
+
+export type LearnerMilestoneKind = (typeof learnerMilestoneKinds)[number];
 
 export function parseLearnerMilestoneKind(value: SearchParamValue): LearnerMilestoneKind {
-  const firstValue = readQueryParam(value);
-
-  return isLearnerMilestoneKind(firstValue) ? firstValue : "completedLessons";
+  return readEnumQueryParam({ allowed: learnerMilestoneKinds, value }) ?? "completedLessons";
 }
 
 /** Clamped, so a hand-edited query string never asks for an unbounded grouping. */
@@ -25,20 +26,9 @@ export function parseLearnerMilestoneThreshold({
   defaultValue: number;
   value: SearchParamValue;
 }) {
-  const firstValue = readQueryParam(value);
-  const trimmedValue = firstValue?.trim();
+  const threshold = parseIntegerParam(value) ?? defaultValue;
 
-  if (!trimmedValue) {
-    return defaultValue;
-  }
-
-  const parsedValue = Number(trimmedValue);
-
-  if (!Number.isFinite(parsedValue)) {
-    return defaultValue;
-  }
-
-  return Math.min(Math.max(Math.trunc(parsedValue), MIN_THRESHOLD), MAX_THRESHOLD);
+  return Math.min(Math.max(threshold, MIN_THRESHOLD), MAX_THRESHOLD);
 }
 
 export function getDefaultLearnerMilestoneThreshold({ kind }: { kind: LearnerMilestoneKind }) {
@@ -85,8 +75,4 @@ export function buildLearnerMilestoneUsersHref({
   const params = new URLSearchParams({ kind, threshold: threshold.toString() });
 
   return `/stats/engagement/learners?${params.toString()}`;
-}
-
-function isLearnerMilestoneKind(value: string | undefined): value is LearnerMilestoneKind {
-  return value === "completedLessons" || value === "learningDays";
 }

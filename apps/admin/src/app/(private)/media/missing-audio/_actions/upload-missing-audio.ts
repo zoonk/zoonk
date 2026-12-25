@@ -3,6 +3,7 @@
 import { assertAdmin } from "@/lib/admin-guard";
 import { holdOutcome, readApproval } from "@/lib/staff-approval";
 import { type StaffWriteOutcome } from "@/lib/staff-approval-contract";
+import { type AdminActionState } from "@/lib/use-admin-action-state";
 import {
   type MissingAudioResourceKind,
   setMissingAudioForAdmin,
@@ -26,11 +27,7 @@ const AUDIO_FILE_EXTENSIONS = {
   "audio/x-wav": "wav",
 } as const;
 
-export type UploadMissingAudioState = Partial<StaffWriteOutcome> & {
-  error: string | null;
-  status: "idle" | "error" | "success";
-  submissionId: number;
-};
+export type UploadMissingAudioState = AdminActionState & Partial<StaffWriteOutcome>;
 
 const SAVE_ERRORS = {
   forbidden: "You can't upload audio.",
@@ -62,21 +59,21 @@ export async function uploadMissingAudioAction(
   const audioFile = formData.get("audio");
 
   if (!(isUuid(resourceId) && isResourceKind(resourceKind))) {
-    return { error: "Invalid audio resource.", status: "error", submissionId };
+    return { error: "Invalid audio resource.", submissionId };
   }
 
   if (!(audioFile instanceof File) || audioFile.size === 0) {
-    return { error: "Choose an audio file.", status: "error", submissionId };
+    return { error: "Choose an audio file.", submissionId };
   }
 
   const extension = getAudioFileExtension(audioFile);
 
   if (!extension) {
-    return { error: "Upload an MP3, M4A, WAV, OGG, or WebM file.", status: "error", submissionId };
+    return { error: "Upload an MP3, M4A, WAV, OGG, or WebM file.", submissionId };
   }
 
   if (audioFile.size > MAX_AUDIO_UPLOAD_BYTES) {
-    return { error: "Audio files must be 5 MB or smaller.", status: "error", submissionId };
+    return { error: "Audio files must be 5 MB or smaller.", submissionId };
   }
 
   const result = await setMissingAudioForAdmin({
@@ -88,15 +85,14 @@ export async function uploadMissingAudioAction(
   });
 
   if (isStaffWriteHold(result)) {
-    const held = holdOutcome(result);
-    return { ...held, status: held.error ? "error" : "idle", submissionId };
+    return { ...holdOutcome(result), submissionId };
   }
 
   if (result.status !== "saved") {
-    return { error: SAVE_ERRORS[result.status], status: "error", submissionId };
+    return { error: SAVE_ERRORS[result.status], submissionId };
   }
 
   revalidatePath("/media/missing-audio");
 
-  return { error: null, status: "success", submissionId };
+  return { error: null, submissionId };
 }

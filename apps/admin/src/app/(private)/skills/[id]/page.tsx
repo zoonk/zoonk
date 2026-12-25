@@ -96,7 +96,7 @@ async function SkillDetailContent({ params, searchParams }: PageProps<"/skills/[
 
         {tab === "used" ? (
           <Suspense fallback={<AdminSectionSkeleton description />}>
-            <SkillUsage skillId={skill.id} />
+            <SkillUsage skill={skill} />
           </Suspense>
         ) : null}
 

@@ -22,7 +22,7 @@ import { TableCell } from "@zoonk/ui/components/table";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import {
   DEFAULT_LEADERBOARD_PERIOD,
-  getLeaderboardPeriodDays,
+  leaderboardPeriodDays,
   leaderboardPeriodDescriptions,
   parseLeaderboardPeriod,
 } from "./leaderboard-period";
@@ -48,7 +48,7 @@ export async function BrainPowerLeaderboard({
   const today = getDateInTimeZone({ date: await getRequestInstant(), timeZone });
 
   const { currentPeriodStart } = getRollingDateWindowStarts({
-    days: getLeaderboardPeriodDays(period),
+    days: leaderboardPeriodDays[period],
     lastDay: today,
   });
 

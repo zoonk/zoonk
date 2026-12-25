@@ -11,11 +11,10 @@ import { getPeriodCompletionRate } from "@/data/stats/get-period-completion-rate
 import { getPeriodLearningTime } from "@/data/stats/get-period-learning-time";
 import { formatPercent } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
-import { buildChartData } from "@zoonk/utils/chart";
 import { AdminAnalysisTable } from "../_components/admin-analysis-table";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
-import { completeMetricTrend } from "../_utils/complete-metric-trend";
+import { buildMetricTrend } from "../_utils/metric-trend";
 import { type EngagementAnalysisView } from "../_utils/stats-analysis";
 import { type StatsPeriod } from "../_utils/stats-period";
 import { LessonBreakdownTable } from "./lesson-breakdown-table";
@@ -69,7 +68,7 @@ async function ActiveLearnerAnalysis({
   finishers: boolean;
   statsPeriod: StatsPeriod;
 }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
     getPeriodActiveLearners(current.start, current.end),
@@ -80,13 +79,7 @@ async function ActiveLearnerAnalysis({
   const metric = finishers ? "finishers" : "active";
   const points = trend.map((row) => ({ count: row[metric], date: row.date }));
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(points, chartPeriod, "en"),
-    emptyValue: 0,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
-  });
+  const dataPoints = buildMetricTrend({ emptyValue: 0, points, statsPeriod });
 
   return (
     <AdminAnalysisTrend
@@ -112,7 +105,7 @@ async function ActiveLearnerAnalysis({
 }
 
 async function AccuracyAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
     getAccuracyRate(current.start, current.end, statsPeriod.timeZone),
@@ -120,13 +113,7 @@ async function AccuracyAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
     getAccuracyRateTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(trend, chartPeriod, "en"),
-    emptyValue: null,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
-  });
+  const dataPoints = buildMetricTrend({ emptyValue: null, points: trend, statsPeriod });
 
   return (
     <AdminAnalysisTrend
@@ -140,7 +127,7 @@ async function AccuracyAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
 }
 
 async function CompletionAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
     getPeriodCompletionRate(current.start, current.end, statsPeriod.timeZone),
@@ -148,13 +135,7 @@ async function CompletionAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
     getCompletionRateTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(trend, chartPeriod, "en"),
-    emptyValue: null,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
-  });
+  const dataPoints = buildMetricTrend({ emptyValue: null, points: trend, statsPeriod });
 
   return (
     <AdminAnalysisTrend
@@ -172,7 +153,7 @@ async function CompletionAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
 }
 
 async function AverageLessonTimeAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
     getPeriodAvgLessonTime(current.start, current.end, statsPeriod.timeZone),
@@ -180,13 +161,7 @@ async function AverageLessonTimeAnalysis({ statsPeriod }: { statsPeriod: StatsPe
     getAvgLessonTimeTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(trend, chartPeriod, "en"),
-    emptyValue: null,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
-  });
+  const dataPoints = buildMetricTrend({ emptyValue: null, points: trend, statsPeriod });
 
   return (
     <AdminAnalysisTrend
@@ -204,7 +179,7 @@ async function AverageLessonTimeAnalysis({ statsPeriod }: { statsPeriod: StatsPe
 }
 
 async function LearningTimeAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
     getPeriodLearningTime(current.start, current.end),
@@ -212,13 +187,7 @@ async function LearningTimeAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod 
     getLearningTimeTrend(current.start, current.end, chartPeriod),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(trend, chartPeriod, "en"),
-    emptyValue: 0,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
-  });
+  const dataPoints = buildMetricTrend({ emptyValue: 0, points: trend, statsPeriod });
 
   return (
     <AdminAnalysisTrend

@@ -16,14 +16,10 @@ import {
   parseFeedbackFilter,
   toFeedbackStatus,
 } from "../_utils/feedback-filters";
+import { feedbackStatusLabels } from "../_utils/feedback-labels";
 import { MessageRow } from "./message-row";
 
-const FILTER_LABELS: Record<FeedbackFilter, string> = {
-  all: "All",
-  new: "New",
-  read: "Read",
-  replied: "Replied",
-};
+const FILTER_LABELS: Record<FeedbackFilter, string> = { ...feedbackStatusLabels, all: "All" };
 
 const EMPTY_LABELS: Record<FeedbackFilter, string> = {
   all: "No messages yet.",

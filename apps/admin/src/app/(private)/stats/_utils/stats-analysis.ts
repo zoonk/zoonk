@@ -13,14 +13,6 @@ export type GrowthAnalysisView = StatsAnalysisViewAt<"/stats/growth">;
 export type LearningAnalysisView = StatsAnalysisViewAt<"/stats/learning">;
 export type OutcomesAnalysisView = StatsAnalysisViewAt<"/stats/outcomes">;
 
-const DEFAULT_ANALYSIS_BY_PATH = {
-  "/stats/content": "new-courses",
-  "/stats/engagement": "active-learners",
-  "/stats/growth": "new-signups",
-  "/stats/learning": "daily-active-learners",
-  "/stats/outcomes": "goals-reached",
-} as const satisfies { [Path in StatsAnalysisPath]: StatsAnalysisViewAt<Path>["id"] };
-
 export function getStatsAnalysisView<Path extends StatsAnalysisPath>({
   path,
   value,
@@ -29,14 +21,12 @@ export function getStatsAnalysisView<Path extends StatsAnalysisPath>({
   value?: string | string[];
 }): StatsAnalysisViewAt<Path> {
   const requestedId = Array.isArray(value) ? value[0] : value;
-  const defaultId: string = DEFAULT_ANALYSIS_BY_PATH[path];
 
   const views = STATS_ANALYSIS_GROUPS.flatMap((group) => [...group.views]).filter(
     (view): view is StatsAnalysisViewAt<Path> => view.path === path,
   );
 
-  const selectedView =
-    views.find((view) => view.id === requestedId) ?? views.find((view) => view.id === defaultId);
+  const selectedView = views.find((view) => view.id === requestedId) ?? views[0];
 
   if (!selectedView) {
     throw new Error(`Stats route has no default analysis: ${path}`);

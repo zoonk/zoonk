@@ -103,8 +103,8 @@ async function SourceDetailContent({ params, searchParams }: PageProps<"/sources
             {/* One boundary: on a phone the aside follows the tables, which would push it as they load. */}
             <Suspense fallback={<AdminSectionSkeleton />}>
               <AdminDetailColumns aside={<SourceChecking source={source} />}>
-                <SourceCitations sourceId={source.id} />
-                <SourceChangeNotices sourceId={source.id} />
+                <SourceCitations source={source} />
+                <SourceChangeNotices source={source} />
               </AdminDetailColumns>
             </Suspense>
           </>

@@ -11,7 +11,6 @@ import { CalendarClockIcon, GraduationCapIcon, ListChecksIcon, UsersIcon } from 
 
 const SOURCE_LINK_CLASS = `${LINK_CLASS} break-all`;
 
-/** What depends on the source, and when Zoonk looks at it next. */
 export async function SourceTotals({ source }: { source: AdminPublicSource }) {
   const timeZone = await getAdminTimeZone();
 
@@ -73,7 +72,6 @@ export async function SourceChecking({ source }: { source: AdminPublicSource }) 
   );
 }
 
-/** The words Zoonk kept from the page or file, as a reader would read them. */
 export function SourceText({ source }: { source: AdminPublicSource }) {
   const { excerpt, textLength } = source;
 

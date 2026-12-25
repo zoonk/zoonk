@@ -16,19 +16,6 @@ import { Fragment } from "react";
 import { type StatsAnalysisView } from "../_utils/stats-analysis";
 import { STATS_ANALYSIS_GROUPS } from "../_utils/stats-analysis-groups";
 
-function buildAnalysisHref({
-  periodQuery,
-  view,
-}: {
-  periodQuery: string;
-  view: StatsAnalysisView;
-}): `${StatsAnalysisView["path"]}?${string}` {
-  const searchParams = new URLSearchParams(periodQuery);
-  searchParams.set("view", view.id);
-
-  return `${view.path}?${searchParams.toString()}`;
-}
-
 export function StatsAnalysisPicker({
   periodQuery,
   selectedView,
@@ -64,7 +51,7 @@ export function StatsAnalysisPicker({
                 <DropdownMenuItem
                   className="justify-between"
                   key={view.id}
-                  render={<Link href={buildAnalysisHref({ periodQuery, view })} />}
+                  render={<Link href={`${view.path}?${periodQuery}&view=${view.id}`} />}
                 >
                   <span>{view.label}</span>
                   {view.id === selectedView.id ? (

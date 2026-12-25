@@ -49,12 +49,8 @@ async function LearnerMilestoneUserRow({ user }: { user: LearnerMilestoneUser })
       <TableCell numeric>{user.completedLessons.toLocaleString("en")}</TableCell>
       <TableCell numeric>{user.learningDays.toLocaleString("en")}</TableCell>
       <TableCell numeric>{user.totalBrainPower.toLocaleString("en")}</TableCell>
-      <TableCell className="text-right">{formatLearnerDate(user.lastLearningDate)}</TableCell>
+      <TableCell className="text-right">{formatDay(user.lastLearningDate)}</TableCell>
       <TableCell>{formatDate(user.createdAt, { timeZone })}</TableCell>
     </AdminTableRow>
   );
-}
-
-function formatLearnerDate(date: Date) {
-  return formatDay(new Date(date));
 }

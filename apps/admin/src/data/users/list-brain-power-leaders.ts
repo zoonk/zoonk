@@ -14,7 +14,6 @@ export type BrainPowerLeader = {
 
 type BrainPowerByUser = Awaited<ReturnType<typeof listBrainPowerByUser>>[number];
 
-/** Positional arguments, since React's request memoization compares argument identity. */
 async function cachedListBrainPowerLeaders(
   startDateIso: string,
   endDateIso: string,

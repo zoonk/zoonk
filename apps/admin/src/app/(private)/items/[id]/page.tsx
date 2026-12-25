@@ -92,9 +92,7 @@ async function ItemDetailContent({ params, searchParams }: PageProps<"/items/[id
         {tab === "details" ? (
           <>
             <ItemDetails item={item} />
-            <Suspense fallback={<AdminSectionSkeleton />}>
-              <ItemExplanations itemId={item.id} />
-            </Suspense>
+            <ItemExplanations item={item} />
           </>
         ) : null}
 

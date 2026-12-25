@@ -6,7 +6,7 @@ import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { MessageSquareTextIcon, MessagesSquareIcon } from "lucide-react";
 import { type Route } from "next";
-import { feedbackStatusLabels, getFeedbackSubject } from "../../feedback/_utils/feedback-labels";
+import { feedbackStatusLabels } from "../../feedback/_utils/feedback-labels";
 
 type Written = {
   date: Date;
@@ -37,7 +37,7 @@ export async function UserMessages({ userId }: { userId: string }) {
         ) : (
           feedbackStatusLabels[message.status]
         ),
-      text: message.message.split("\n")[0] ?? getFeedbackSubject(message.context),
+      text: message.message,
     })),
     ...questions.map((question) => ({
       date: question.createdAt,

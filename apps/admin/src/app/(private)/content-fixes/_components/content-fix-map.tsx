@@ -118,12 +118,10 @@ function IdeaText({ idea }: { idea: MapIdea }) {
 function IdeaRow({
   context,
   idea,
-  number,
   screens,
 }: {
   context: ScreenContext;
   idea: MapIdea;
-  number: number | null;
   screens: { marked: boolean; position: number }[];
 }) {
   const from = idea.before?.index;
@@ -141,7 +139,7 @@ function IdeaRow({
   return (
     <li className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2 py-3 text-sm leading-6">
       <span className="text-muted-foreground font-mono text-xs leading-6 tabular-nums">
-        {number}
+        {idea.index + 1}
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -223,20 +221,13 @@ export function ContentFixMap({
       </p>
       <ol className="divide-y">
         {shown.map(({ idea, screens }) => (
-          <IdeaRow
-            context={context}
-            idea={idea}
-            key={idea.index}
-            number={idea.index + 1}
-            screens={screens}
-          />
+          <IdeaRow context={context} idea={idea} key={idea.index} screens={screens} />
         ))}
         {removed.map((idea) => (
           <IdeaRow
             context={context}
             idea={{ ...idea, before: null, status: "removed" }}
             key={`removed:${String(idea.index)}`}
-            number={idea.index + 1}
             screens={[]}
           />
         ))}

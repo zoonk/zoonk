@@ -13,7 +13,7 @@ import {
   uploadMissingAudioAction,
 } from "./_actions/upload-missing-audio";
 
-const INITIAL_STATE: UploadMissingAudioState = { error: null, status: "idle", submissionId: 0 };
+const INITIAL_STATE: UploadMissingAudioState = { error: null, submissionId: 0 };
 
 export function MissingAudioUploadForm({
   resourceId,
@@ -30,12 +30,9 @@ export function MissingAudioUploadForm({
     action: (previous, formData) =>
       submitWithPasskey((data: FormData) => uploadMissingAudioAction(previous, data), formData),
     initialState: INITIAL_STATE,
-    onRejected: (previous) => ({ ...previous, status: "error" }),
-    onSuccess: (next) => {
-      if (next.status === "success") {
-        showSuccessToast("Uploaded.");
-        setFileName("");
-      }
+    onSuccess: () => {
+      showSuccessToast("Uploaded.");
+      setFileName("");
     },
   });
 
