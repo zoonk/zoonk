@@ -217,6 +217,12 @@ class AnswerViewModelTest {
             assertEquals(emptyList<UnsentPaper>(), model.unsent)
             assertNull(model.problem)
             assertEquals(1, api.stored)
-            assertEquals(1, api.answered.map { it.first.file }.distinct().size)
+            assertEquals(
+                1,
+                api.answered
+                    .map { it.first.file }
+                    .distinct()
+                    .size,
+            )
         }
 }

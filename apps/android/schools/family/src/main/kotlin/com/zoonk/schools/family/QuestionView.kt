@@ -211,7 +211,11 @@ private fun AfterAnswer(
     isAlarm: Boolean,
 ) {
     val calledBy = message.calledBy
-    val papers = message.answer?.papers.orEmpty().size
+    val papers =
+        message.answer
+            ?.papers
+            .orEmpty()
+            .size
     // Words alone may say that nobody knows where the child is, so nothing here says the school does.
     val isToRead = message.state == SeeMessageOutput.State.TO_READ
     val said =

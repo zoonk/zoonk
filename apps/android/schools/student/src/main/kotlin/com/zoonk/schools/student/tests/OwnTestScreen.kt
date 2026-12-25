@@ -108,12 +108,35 @@ internal fun OwnTestScreen(
     val run = model.run
     val results = { navigator.open(TestResultPage(page.assignmentId, read?.shown?.title.orEmpty())) }
     when {
-        model.isOver -> Stopped(if (model.hasLost) State.CLOSED else State.DONE, seesResults = read?.shown?.seesResults == true, navigator, close, results)
-        run != null -> TakenTest(run, read?.shown?.signed, model, app, navigator, close)
-        read == null -> NotRead(state, model.test, navigator, close)
-        read.shown.state != State.OPEN -> Stopped(read.shown.state, read.shown.seesResults, navigator, close, results)
-        read.open == null -> StartTest(read.shown, model, navigator, close)
-        else -> TaskScaffold(onClose = close, reserveActions = true) { bars -> PageLoading(Modifier.padding(bars)) }
+        model.isOver -> {
+            Stopped(
+                if (model.hasLost) State.CLOSED else State.DONE,
+                seesResults = read?.shown?.seesResults == true,
+                navigator,
+                close,
+                results,
+            )
+        }
+
+        run != null -> {
+            TakenTest(run, read?.shown?.signed, model, app, navigator, close)
+        }
+
+        read == null -> {
+            NotRead(state, model.test, navigator, close)
+        }
+
+        read.shown.state != State.OPEN -> {
+            Stopped(read.shown.state, read.shown.seesResults, navigator, close, results)
+        }
+
+        read.open == null -> {
+            StartTest(read.shown, model, navigator, close)
+        }
+
+        else -> {
+            TaskScaffold(onClose = close, reserveActions = true) { bars -> PageLoading(Modifier.padding(bars)) }
+        }
     }
 }
 
