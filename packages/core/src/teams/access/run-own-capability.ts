@@ -25,6 +25,18 @@ async function findBegunIds(
   return parts.map(({ trainingId }) => trainingId);
 }
 
+async function findEverPersonIds(
+  db: TransactionClient,
+  { organizationId, userId }: Pick<CompanyCaller, "organizationId" | "userId">,
+): Promise<string[]> {
+  const rows = await db.teamsPerson.findMany({
+    select: { id: true },
+    where: { organizationId, userId },
+  });
+
+  return rows.map(({ id }) => id);
+}
+
 /** Whoever asks is read again, and what isn't in the output is dropped. */
 async function runWith({
   caller,
@@ -54,8 +66,13 @@ async function runWith({
     await followTimeZone(actor);
   }
 
-  const begunIds = await findBegunIds(db, actor);
-  const found = await run({ actor, db: ownDb(db, { ...actor, begunIds }), now, tx: db });
+  const [begunIds, everPersonIds] = await Promise.all([
+    findBegunIds(db, actor),
+    findEverPersonIds(db, actor),
+  ]);
+
+  const mine = ownDb(db, { ...actor, begunIds, everPersonIds });
+  const found = await run({ actor, db: mine, now, tx: db });
   return { data: capability.output.parse(found), status: "ready" };
 }
 
