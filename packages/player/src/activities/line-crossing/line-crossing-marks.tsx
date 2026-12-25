@@ -5,8 +5,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useEffectEvent, useLayoutEffect, useRef } from "react";
 import { ActivityPlotGridY, usePlotScales } from "../_components/activity-plot";
 import { ActivityPlotAxisX } from "../_components/activity-plot-axis";
-import { DRAWING_LABEL_HALO, measureDrawingLabel } from "../_utils/drawing-label";
-import { type LabelBox, type LabelSize } from "./line-crossing-labels";
+import { DRAWING_LABEL_HALO, type LabelBox, measureDrawingLabel } from "../_utils/drawing-label";
+import { type LabelSize } from "./line-crossing-labels";
 import { type ChartDomain, type Line, type Point, visibleSegment } from "./line-crossing-model";
 
 const DOT_RADIUS = 6;

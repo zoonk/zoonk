@@ -283,7 +283,6 @@ msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "힌트를 가져오지 못했어요. 잠시 후 다시 시도해 보세요."
 
 #: src/activities/_sandbox/hint-surface.tsx
-#: src/activities/sketch/reopen-sketch.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "힌트"
@@ -616,7 +615,7 @@ msgstr "양쪽을 각각 {count}묶음으로 똑같이 나누기"
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
 #: src/activities/sketch/sketch-activity.tsx
-#: src/questions/tutor-teaching-card.tsx
+#: src/questions/teaching-decision.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "실행 취소"
@@ -3464,12 +3463,6 @@ msgctxt "lYWSeP"
 msgid "Play pronunciation"
 msgstr "발음 재생"
 
-#. [play-audio] Button that plays a recording.
-#: src/components/prompt-audio-button.tsx
-msgctxt "J3ca41"
-msgid "Play"
-msgstr "재생"
-
 #: src/components/prompt-audio-button.tsx
 msgctxt "RvCWZf"
 msgid "Play slowly"
@@ -3481,13 +3474,6 @@ msgstr "천천히 재생"
 msgctxt "9-BMAt"
 msgid "They say:"
 msgstr "상대방의 말:"
-
-#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
-#: src/components/reply-step.tsx
-#: src/lesson/feedback/reply-conversation.tsx
-msgctxt "-hANpG"
-msgid "You say:"
-msgstr "제가 말해요:"
 
 #: src/components/reply-step.tsx
 #: src/lesson/feedback/reply-conversation.tsx
@@ -3554,11 +3540,6 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "이 레슨에서 배울 내용"
 
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "q5JxBr"
-msgid "You can still review and practice your mistakes."
-msgstr "틀린 문제는 계속 복습하고 다시 풀어 볼 수 있어요."
-
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "practiceMistakesAction"
@@ -3576,6 +3557,11 @@ msgstr "구독하기"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "돌아가기"
+
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "q5JxBr"
+msgid "You can still review and practice your mistakes."
+msgstr "틀린 문제는 계속 복습하고 다시 풀어 볼 수 있어요."
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/lesson-question-panel.tsx
@@ -3839,6 +3825,12 @@ msgstr "그림이 잘 안 보여요. 더 선명한 사진을 사용해 보세요
 msgctxt "-5xi3m"
 msgid "This doesn’t look like the drawing in the task."
 msgstr "이 그림은 과제에 나온 그림과 달라 보여요."
+
+#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "-hANpG"
+msgid "You say:"
+msgstr "제가 말해요:"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"
@@ -4311,14 +4303,14 @@ msgid "This one wasn’t answered."
 msgstr "이 질문에는 답변하지 못했어요."
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "1A8Z_l"
-msgid "Check again"
-msgstr "다시 확인하기"
-
-#: src/questions/lesson-question-answer.tsx
 msgctxt "C1eFF3"
 msgid "No answer available."
 msgstr "답변이 없어요."
+
+#: src/questions/lesson-question-answer.tsx
+msgctxt "1A8Z_l"
+msgid "Check again"
+msgstr "다시 확인하기"
 
 #: src/questions/lesson-question-composer.tsx
 msgctxt "Gq2TIL"
@@ -4521,6 +4513,11 @@ msgctxt "LIVM_k"
 msgid "Your question"
 msgstr "내 질문"
 
+#: src/questions/teaching-decision.tsx
+msgctxt "8HOISU"
+msgid "Use in my lessons"
+msgstr "내 레슨에 적용하기"
+
 #: src/questions/teaching-drawing.tsx
 msgctxt "BMtZzB"
 msgid "Drawing it…"
@@ -4675,11 +4672,6 @@ msgstr "타임라인"
 msgctxt "wb21Cr"
 msgid "Worked steps"
 msgstr "풀이 과정"
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "8HOISU"
-msgid "Use in my lessons"
-msgstr "내 레슨에 적용하기"
 
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "8um09o"

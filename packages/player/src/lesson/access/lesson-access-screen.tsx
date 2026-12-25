@@ -26,19 +26,7 @@ function PageLink({ children, ...props }: React.ComponentProps<"a">) {
   return <a {...props}>{children}</a>;
 }
 
-function SlowDown({ retryAfterSeconds }: { retryAfterSeconds: number }) {
-  const { actions } = useLessonPlayer();
-  return <LessonSlowDown onRetry={actions.retryStart} retryAfterSeconds={retryAfterSeconds} />;
-}
-
 type ReachedLimit = Extract<LessonLimit, { status: "limitReached" }>;
-
-function useStillFreeLine(limit: ReachedLimit): string {
-  const t = useExtracted();
-  const { line = "" } = useLessonLimitWords(limit);
-
-  return `${t("You can still review and practice your mistakes.")} ${line}`;
-}
 
 /** The free way on beside the gate's main action: the mistakes, which need no new lesson. */
 function PracticeMistakesLink() {
@@ -140,8 +128,7 @@ function SubscribeGateScreen({ limit, total }: { limit: ReachedLimit; total: num
 
 function SubscriberLimitReached({ limit }: { limit: ReachedLimit }) {
   const t = useExtracted();
-  const { title = "" } = useLessonLimitWords(limit);
-  const description = useStillFreeLine(limit);
+  const { line = "", title = "" } = useLessonLimitWords(limit);
   const { linkComponent: LinkComponent, routes } = useLessonPlayerConfig();
 
   return (
@@ -151,7 +138,7 @@ function SubscriberLimitReached({ limit }: { limit: ReachedLimit }) {
           {t("Back")}
         </EnterLink>
       }
-      description={description}
+      description={`${t("You can still review and practice your mistakes.")} ${line}`}
       icon={<HourglassIcon aria-hidden="true" />}
       title={title}
     />
@@ -261,7 +248,7 @@ function Unavailable({
 
 export function LessonAccessScreen({ refusal }: { refusal: LessonRunRefusal }) {
   if (refusal.reason === "slowDown") {
-    return <SlowDown retryAfterSeconds={refusal.retryAfterSeconds} />;
+    return <LessonSlowDown retryAfterSeconds={refusal.retryAfterSeconds} />;
   }
 
   if (refusal.reason === "limitReached") {

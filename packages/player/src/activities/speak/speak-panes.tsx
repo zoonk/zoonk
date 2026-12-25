@@ -11,6 +11,7 @@ import { useId } from "react";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { ActivityCanvas } from "../_components/activity-canvas";
+import { HintButton } from "../_sandbox/hint-surface";
 
 const LIMIT = 30;
 const SECOND = 1000;
@@ -71,24 +72,14 @@ export function SpeechResult({
   result: LessonStepCheckResult;
   take?: Take;
 }) {
-  const heard = result.readings;
-
-  return heard?.kind === "speak" ? (
-    <RecordingResult heard={heard} sample={content.fields.sample} take={take} />
-  ) : null;
-}
-
-function RecordingResult({
-  heard,
-  sample,
-  take,
-}: {
-  heard: Extract<LessonStepCheckResult["readings"], { kind: "speak" }>;
-  sample: string;
-  take?: Take;
-}) {
   const t = useExtracted();
   const labelId = useId();
+  const heard = result.readings;
+
+  if (heard?.kind !== "speak") {
+    return null;
+  }
+
   const { transcript, feedback } = heard;
   const start = feedback ? transcript.indexOf(feedback.quote) : -1;
 
@@ -118,9 +109,35 @@ function RecordingResult({
       ) : (
         <div className="flex flex-col gap-1">
           <span className="text-muted-foreground text-sm">{t("Example from the lesson")}</span>
-          <LessonBody>{sample}</LessonBody>
+          <LessonBody>{content.fields.sample}</LessonBody>
         </div>
       )}
+    </>
+  );
+}
+
+export function HintLadder({
+  hint,
+  hints,
+  next,
+}: {
+  hint: number;
+  hints: readonly { text: string }[];
+  next: () => void;
+}) {
+  return (
+    <>
+      {hint < hints.length && (
+        <HintButton
+          disabled={false}
+          loading={false}
+          offer={false}
+          onClick={next}
+          practice
+          solution={false}
+        />
+      )}
+      {hint > 0 && <LessonBody>{hints[hint - 1]?.text ?? ""}</LessonBody>}
     </>
   );
 }

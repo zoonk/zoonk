@@ -4,7 +4,6 @@ type Vector = { x: number; y: number };
 
 export type BoardScale = {
   height: number;
-  unit: number;
   toData: (pixel: Vector) => Vector;
   toPixel: (point: Vector) => Vector;
 };
@@ -40,6 +39,5 @@ export function createBoardScale({
       x: insetX + (point.x - bounds.minX) * unit,
       y: padding + (bounds.maxY - point.y) * unit,
     }),
-    unit,
   };
 }

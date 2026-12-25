@@ -34,8 +34,8 @@ export function createChordTracker(sampleRate: number) {
 
   function read({ latest, now, strummed }: Moment & { strummed: Strum }) {
     const length = Math.floor((now - strummed.at - CHORD.skipSeconds) * sampleRate);
-    const { bins } = readSpectrum(latest(Math.min(FRAME.spectrumWindow, length)));
-    strummed.readings.push(soundingNotes(bins));
+    const spectrum = readSpectrum(latest(Math.min(FRAME.spectrumWindow, length)));
+    strummed.readings.push(soundingNotes(spectrum));
   }
 
   function judge(strummed: Strum): HeardChord | null {

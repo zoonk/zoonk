@@ -7,6 +7,7 @@ import { type TutorToolOffer } from "@zoonk/core/lesson-questions/tutor-tool-off
 import { type PlanChangeView } from "@zoonk/core/plans/plan-view-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { type UIMessageChunk } from "ai";
+import { type z } from "zod";
 import {
   type LessonQuestionApiError,
   type LessonQuestionApiResult,
@@ -70,100 +71,71 @@ type AnswerStreamHandlers = {
   onSavedAnswer: (answer: string) => void;
 };
 
-function readCardPart({
-  checks,
-  chunk,
-  onFigure,
-  onTeachingChange,
-}: { checks: AnswerChecks; chunk: UIMessageChunk & { data: unknown } } & Pick<
-  AnswerStreamHandlers,
-  "onFigure" | "onTeachingChange"
->): boolean {
-  if (chunk.type === checks.LESSON_QUESTION_FIGURE_PART) {
-    const figure = checks.tutorFigureSchema.safeParse(chunk.data);
+function forward<Value>({
+  data,
+  onRead,
+  schema,
+}: {
+  data: unknown;
+  onRead: (value: Value) => void;
+  schema: z.ZodType<Value>;
+}) {
+  const parsed = schema.safeParse(data);
 
-    if (figure.success) {
-      onFigure(figure.data);
-    }
-
-    return true;
+  if (parsed.success) {
+    onRead(parsed.data);
   }
-
-  if (chunk.type === checks.LESSON_QUESTION_TEACHING_CHANGE_PART) {
-    const change = checks.teachingChangeSchema.safeParse(chunk.data);
-
-    if (change.success) {
-      onTeachingChange(change.data);
-    }
-
-    return true;
-  }
-
-  return false;
 }
 
 function readDataPart({
   checks,
   chunk,
-  onMemory,
-  onPlanChange,
-  onPlanChangesReplaced,
-  onSavedAnswer,
-  onToolOffer,
-  ...cards
+  ...handlers
 }: { checks: AnswerChecks; chunk: UIMessageChunk } & AnswerStreamHandlers) {
-  if (!("data" in chunk) || readCardPart({ checks, chunk, ...cards })) {
+  if (!("data" in chunk)) {
     return;
   }
 
-  if (chunk.type === checks.LESSON_QUESTION_SAVED_ANSWER_PART) {
-    const saved = checks.savedAnswerSchema.safeParse(chunk.data);
+  const { data, type } = chunk;
 
-    if (saved.success) {
-      onSavedAnswer(saved.data.answer);
-    }
+  switch (type) {
+    case checks.LESSON_QUESTION_FIGURE_PART:
+      forward({ data, onRead: handlers.onFigure, schema: checks.tutorFigureSchema });
+      break;
+    case checks.LESSON_QUESTION_TEACHING_CHANGE_PART:
+      forward({ data, onRead: handlers.onTeachingChange, schema: checks.teachingChangeSchema });
+      break;
+    case checks.LESSON_QUESTION_SAVED_ANSWER_PART:
+      forward({
+        data,
+        onRead: ({ answer }) => handlers.onSavedAnswer(answer),
+        schema: checks.savedAnswerSchema,
+      });
 
-    return;
-  }
+      break;
+    case checks.LESSON_QUESTION_REPLACED_CHANGES_PART:
+      forward({
+        data,
+        onRead: ({ ids }) => handlers.onPlanChangesReplaced(ids),
+        schema: checks.replacedPlanChangesSchema,
+      });
 
-  if (chunk.type === checks.LESSON_QUESTION_REPLACED_CHANGES_PART) {
-    const replaced = checks.replacedPlanChangesSchema.safeParse(chunk.data);
+      break;
+    case checks.LESSON_QUESTION_TOOL_OFFER_PART:
+      forward({ data, onRead: handlers.onToolOffer, schema: checks.tutorToolOfferSchema });
+      break;
+    case checks.LESSON_QUESTION_PLAN_CHANGE_PART:
+      forward({ data, onRead: handlers.onPlanChange, schema: checks.planChangeSchema });
+      break;
+    case checks.LESSON_QUESTION_MEMORY_PART:
+      forward({
+        data,
+        onRead: handlers.onMemory,
+        schema: checks.lessonQuestionMemoryChangesSchema,
+      });
 
-    if (replaced.success) {
-      onPlanChangesReplaced(replaced.data.ids);
-    }
-
-    return;
-  }
-
-  if (chunk.type === checks.LESSON_QUESTION_TOOL_OFFER_PART) {
-    const offer = checks.tutorToolOfferSchema.safeParse(chunk.data);
-
-    if (offer.success) {
-      onToolOffer(offer.data);
-    }
-
-    return;
-  }
-
-  if (chunk.type === checks.LESSON_QUESTION_PLAN_CHANGE_PART) {
-    const change = checks.planChangeSchema.safeParse(chunk.data);
-
-    if (change.success) {
-      onPlanChange(change.data);
-    }
-
-    return;
-  }
-
-  if (chunk.type !== checks.LESSON_QUESTION_MEMORY_PART) {
-    return;
-  }
-
-  const parsed = checks.lessonQuestionMemoryChangesSchema.safeParse(chunk.data);
-
-  if (parsed.success) {
-    onMemory(parsed.data);
+      break;
+    default:
   }
 }
 

@@ -5,23 +5,13 @@ import {
   spellOnLetter,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
-import {
-  type NoteTimingEvent,
-  type TimingCallbacks,
-  type TuneObject,
-  type parseOnly,
-  type renderAbc,
-} from "abcjs";
+import { type NoteTimingEvent, type TuneObject } from "abcjs";
 import { useLayoutEffect, useRef, useState } from "react";
 import { type SoundEvent } from "../_utils/sound-events";
 import { notationEngine } from "./notation-engine";
 import { notationToDraw } from "./notation-text";
 
-type Abcjs = {
-  parseOnly: typeof parseOnly;
-  TimingCallbacks: typeof TimingCallbacks;
-  renderAbc: typeof renderAbc;
-};
+export type Abcjs = NonNullable<ReturnType<typeof notationEngine.getLoaded>>;
 
 export type NotationView = "staff" | "tab";
 

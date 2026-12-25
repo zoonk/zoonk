@@ -13,7 +13,6 @@ import {
 } from "../_components/activity-canvas";
 import { ActivityCheckQuestion } from "../_components/activity-check-question";
 import { ActivitySelectGrid, ActivitySelectGridItem } from "../_components/activity-select-grid";
-import { expectedInteraction } from "../_utils/activity-expected";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import {
@@ -23,7 +22,7 @@ import {
   TracerPredictionLog,
   TracerVariables,
 } from "./tracer-parts";
-import { optionResult, predictionResults } from "./tracer-predictions";
+import { isRightOption, predictionResults } from "./tracer-predictions";
 import {
   blockingPause,
   firstStep,
@@ -116,7 +115,6 @@ function TracerTextAlternative({
 export function CodeTracerActivity({
   answer,
   content,
-  expected,
   labelId,
   onAnswerChange,
   phase,
@@ -144,7 +142,6 @@ export function CodeTracerActivity({
     () => (answer?.kind === "assignment" ? answer.pairs : {}),
   );
 
-  const expectedPairs = expectedInteraction(expected, "assignment")?.pairs ?? null;
   const blocking = asksNothing ? null : blockingPause({ pauses: fields.pauses, predictions, step });
   const upcoming = isExploring ? null : upcomingPause({ pauses: fields.pauses, predictions, step });
   const isRevealed = (pause: Pause) => furthest >= pause.step;
@@ -163,8 +160,8 @@ export function CodeTracerActivity({
     onAnswerChange(tracerAnswer(fields.pauses, next));
   }
 
-  const logged = predictionResults({ expected: expectedPairs, fields, predictions }).filter(
-    (result) => (isChecked ? result.pause !== asked?.pause : isRevealed(result.pause)),
+  const logged = predictionResults({ fields, predictions }).filter((result) =>
+    isChecked ? result.pause !== asked?.pause : isRevealed(result.pause),
   );
 
   const askedResult = (optionId: string) => {
@@ -172,7 +169,7 @@ export function CodeTracerActivity({
       return null;
     }
 
-    if (optionResult({ asked, expectedPairs, fields, optionId }) === "right") {
+    if (isRightOption({ fields, optionId, pause: asked.pause })) {
       return "correct";
     }
 

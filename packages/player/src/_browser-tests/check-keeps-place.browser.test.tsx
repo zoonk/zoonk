@@ -5,7 +5,7 @@ import { commands, page } from "vitest/browser";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
 import { type LessonPlayerAdapters, type LessonPlayerAnswer } from "../lesson/lesson-player-types";
-import { missedAnswer, rightAnswer } from "../preview/preview-answers";
+import { previewAnswer } from "../preview/preview-answers";
 import { previewEntries, previewLesson } from "../preview/preview-catalog";
 import { type PreviewEntry } from "../preview/preview-entry";
 import { localAdapters } from "../preview/preview-lesson";
@@ -442,7 +442,7 @@ async function checkHeldAnswer({
 }) {
   const lesson = previewLesson(entry, missed ? "missed" : "checked");
   const [first] = lesson.steps;
-  const firstAnswer = held ?? (first && (missed ? missedAnswer(first) : rightAnswer(first)));
+  const firstAnswer = held ?? (first && previewAnswer({ missed, step: first }));
 
   const adapters = adaptersFor(lesson, missed);
 

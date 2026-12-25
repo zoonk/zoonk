@@ -10,7 +10,7 @@ import {
   type PlayableLibraryLesson,
 } from "../lesson/lesson-player-types";
 import { PreviewAction } from "./preview-action";
-import { missedAnswer, rightAnswer, shownPreviewStep } from "./preview-answers";
+import { previewAnswer, shownPreviewStep } from "./preview-answers";
 import { type PreviewState } from "./preview-catalog";
 import { PREVIEW_LEARNER_ID, localAdapters } from "./preview-lesson";
 import { PreviewLink } from "./preview-link";
@@ -135,7 +135,7 @@ export function PlayerPreview({
     return null;
   }
 
-  const shown = missed ? missedAnswer(first) : rightAnswer(first);
+  const shown = previewAnswer({ missed, step: first });
   const firstAnswer = checks ? shown : null;
   const visible = { ...lesson, steps: lesson.steps.map(shownPreviewStep) };
 

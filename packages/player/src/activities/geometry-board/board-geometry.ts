@@ -32,7 +32,7 @@ function toDegrees(radians: number): number {
   return (radians * HALF_TURN) / Math.PI;
 }
 
-function around<T>(items: readonly T[], index: number): T {
+export function around<T>(items: readonly T[], index: number): T {
   const item = items[(index + items.length) % items.length];
 
   if (item === undefined) {

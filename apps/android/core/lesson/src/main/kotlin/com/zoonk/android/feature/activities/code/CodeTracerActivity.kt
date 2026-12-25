@@ -116,7 +116,6 @@ private fun CodeTracerActivity(props: ActivityProps) {
     var step by rememberWork("step", valid = { it in fields.trace.indices }) { mutableIntStateOf(opening) }
     var furthest by rememberWork("furthest", valid = { it in fields.trace.indices }) { mutableIntStateOf(opening) }
     var predictions by rememberWork("predictions") { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
-    val expectedPairs = props.expected.assignmentPairs
     val lastStep = fields.trace.size - 1
     val asksNothing = props.isChecked || props.isExploring
     val blocking = if (asksNothing) null else blockingPause(fields.pauses, predictions, step)
@@ -140,7 +139,7 @@ private fun CodeTracerActivity(props: ActivityProps) {
     }
 
     val logged =
-        predictionResults(fields, predictions, expectedPairs).filter {
+        predictionResults(fields, predictions).filter {
             if (props.isChecked) it.pause.index != asking?.index else isRevealed(it.pause.value)
         }
     val inputStates = inputLineStates(input.size, readByStep, step)
@@ -184,7 +183,7 @@ private fun CodeTracerActivity(props: ActivityProps) {
                 result = { optionId ->
                     when {
                         !props.isChecked -> null
-                        fields.isRightOption(asking, optionId, expectedPairs) -> AnswerResult.Right
+                        fields.isRightOption(asking.value, optionId) -> AnswerResult.Right
                         optionId == picked -> AnswerResult.Wrong
                         else -> null
                     }
@@ -433,27 +432,24 @@ private fun Prediction(
 @Composable
 private fun CodeTracerExplain(checked: ActivityChecked) {
     val fields = (checked.content as CodeTracerContent).value.fields
-    PredictionLog(predictionResults(fields, checked.answer.assignmentPairs.orEmpty(), checked.expected.assignmentPairs))
+    PredictionLog(predictionResults(fields, checked.answer.assignmentPairs.orEmpty()))
 }
 
 private fun TutorActivityCodeTracerFields.isRightOption(
-    asked: IndexedValue<Pause>,
+    pause: Pause,
     optionId: String,
-    expectedPairs: Map<String, String>?,
 ): Boolean {
-    val rightId = expectedPairs?.get(asked.index.toString())
     val text =
-        asked.value.options
+        pause.options
             .firstOrNull { it.id == optionId }
             ?.text
             .orEmpty()
-    return if (rightId == null) text.jsTrim() == tracedText(asked.value) else optionId == rightId
+    return text.jsTrim() == tracedText(pause)
 }
 
 private fun predictionResults(
     fields: TutorActivityCodeTracerFields,
     predictions: Map<String, String>,
-    expectedPairs: Map<String, String>?,
 ): List<PauseResult> =
     fields.pauses.withIndex().mapNotNull { indexed ->
         val guess = predictions[indexed.index.toString()] ?: return@mapNotNull null
@@ -466,7 +462,7 @@ private fun predictionResults(
                     ?.text
                     .orEmpty(),
             traced = fields.tracedText(pause),
-            isRight = fields.isRightOption(indexed, guess, expectedPairs),
+            isRight = fields.isRightOption(pause, guess),
         )
     }
 

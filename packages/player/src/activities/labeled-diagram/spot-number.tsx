@@ -2,15 +2,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 
 export type SpotState = "active" | "correct" | "empty" | "filled" | "incorrect";
 
-export function SpotNumber({
-  className,
-  number,
-  state,
-}: {
-  className?: string;
-  number: number;
-  state: SpotState;
-}) {
+export function SpotNumber({ number, state }: { number: number; state: SpotState }) {
   return (
     <span
       aria-hidden="true"
@@ -21,7 +13,6 @@ export function SpotNumber({
         state === "active" && "bg-viz-accent text-background ring-viz-accent/30 scale-110 ring-4",
         state === "correct" && "bg-success-text text-background",
         state === "incorrect" && "bg-destructive-text text-background",
-        className,
       )}
     >
       {number}

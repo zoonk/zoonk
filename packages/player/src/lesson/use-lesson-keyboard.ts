@@ -8,7 +8,6 @@ import { useLessonPlayer } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { useScreenTurns } from "./use-screen-turns";
 
-/** Their screens bind Enter to their own bar. */
 const OWN_ENTER_TEMPLATES = new Set<ActivityTemplateId>(["play", "speak"]);
 
 export function useLessonKeyboard() {

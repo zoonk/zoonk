@@ -1,11 +1,9 @@
 "use client";
 
-import { type NoteTimingEvent, type TimingCallbacks, type TuneObject, type renderAbc } from "abcjs";
+import { type NoteTimingEvent, type TimingCallbacks, type TuneObject } from "abcjs";
 import { useEffect, useRef, useState } from "react";
 import { useInstrument } from "../_utils/use-instrument";
-import { tuneSound } from "./use-abc-notation";
-
-type Abcjs = { TimingCallbacks: typeof TimingCallbacks; renderAbc: typeof renderAbc };
+import { type Abcjs, tuneSound } from "./use-abc-notation";
 
 const PLAYING_CLASS = "notation-playing";
 

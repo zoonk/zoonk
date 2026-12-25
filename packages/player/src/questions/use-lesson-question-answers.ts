@@ -44,18 +44,12 @@ export function useLessonQuestionAnswers({
 
       const result = await getLessonQuestionRequest({ connection, questionId });
 
-      if (result.status === "error") {
+      if (result.status === "error" || result.data.status === "pending") {
         dispatchToSession({ questionId, reason, type: "answerFailed" });
         return;
       }
 
       const question = result.data;
-
-      if (question.status === "pending") {
-        dispatchToSession({ questionId, reason, type: "answerFailed" });
-        return;
-      }
-
       dispatchToSession({ questions: [question], type: "latestThreadReconciled" });
 
       if (question.status === "failed") {

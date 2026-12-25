@@ -49,3 +49,17 @@ export function scheduleClick({
 export function silenceClicks(clicks: readonly OscillatorNode[]): void {
   clicks.forEach((click) => click.stop());
 }
+
+export function stopRun<T extends { clicks: OscillatorNode[]; frame: number }>(run: {
+  current: T | null;
+}): T | null {
+  const current = run.current;
+  run.current = null;
+
+  if (current) {
+    cancelAnimationFrame(current.frame);
+    silenceClicks(current.clicks);
+  }
+
+  return current;
+}

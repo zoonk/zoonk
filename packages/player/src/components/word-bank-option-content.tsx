@@ -1,39 +1,8 @@
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type MouseEventHandler, type ReactNode, useId } from "react";
+import { type MouseEventHandler, useId } from "react";
 import { RomanizationText } from "./romanization-text";
-
-function WordBankOptionContent({
-  children,
-  isInvisible = false,
-}: {
-  children: ReactNode;
-  isInvisible?: boolean;
-}) {
-  return (
-    <span
-      className={cn(
-        "flex min-w-0 flex-col items-center gap-0.5 text-center",
-        isInvisible && "invisible",
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-function WordBankOptionDescription({ children, id }: { children: ReactNode; id: string }) {
-  return (
-    <span className="flex flex-col items-center" id={id}>
-      {children}
-    </span>
-  );
-}
-
-function hasWordBankOptionDescription(option: WordBankOption): boolean {
-  return Boolean(option.romanization);
-}
 
 function getWordBankButtonStateClass({
   disabled,
@@ -70,7 +39,7 @@ export function WordBankOptionButton({
   option: WordBankOption;
 }) {
   const descriptionId = useId();
-  const hasDescription = hasWordBankOptionDescription(option);
+  const hasDescription = Boolean(option.romanization);
   const isDisabled = disabled || isSelected;
   const label = option.tileWord ?? option.word;
 
@@ -84,15 +53,20 @@ export function WordBankOptionButton({
       onClick={onToggle}
       type="button"
     >
-      <WordBankOptionContent isInvisible={isSelected}>
+      <span
+        className={cn(
+          "flex min-w-0 flex-col items-center gap-0.5 text-center",
+          isSelected && "invisible",
+        )}
+      >
         <span>{label}</span>
 
         {hasDescription && (
-          <WordBankOptionDescription id={descriptionId}>
+          <span className="flex flex-col items-center" id={descriptionId}>
             <RomanizationText>{option.romanization}</RomanizationText>
-          </WordBankOptionDescription>
+          </span>
         )}
-      </WordBankOptionContent>
+      </span>
     </button>
   );
 }

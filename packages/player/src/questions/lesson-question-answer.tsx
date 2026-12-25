@@ -131,9 +131,13 @@ export function QuestionAnswer({
     );
   }
 
-  if (answer) {
-    return (
-      <div className="flex flex-col items-start gap-3">
+  if (!answer && status === "completed") {
+    return <p className="text-muted-foreground">{t("No answer available.")}</p>;
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      {answer ? (
         <div className="text-foreground w-full min-w-0">
           <LessonQuestionMarkdown
             answer={answer}
@@ -142,30 +146,9 @@ export function QuestionAnswer({
             isStreaming={status === "running"}
           />
         </div>
-        {status === "running" && !isLocallyStreaming && (
-          <Button
-            disabled={checkAgainDisabled}
-            focusableWhenDisabled
-            onClick={onCheckAgain}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            <RotateCcwIcon aria-hidden="true" />
-            {t("Check again")}
-          </Button>
-        )}
-      </div>
-    );
-  }
-
-  if (status === "completed") {
-    return <p className="text-muted-foreground">{t("No answer available.")}</p>;
-  }
-
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <Thinking />
+      ) : (
+        <Thinking />
+      )}
       {status === "running" && !isLocallyStreaming && (
         <Button
           disabled={checkAgainDisabled}

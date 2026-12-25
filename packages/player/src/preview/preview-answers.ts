@@ -5,22 +5,6 @@ import { segmentArrangeWords } from "@zoonk/core/player/contracts/arrange-words-
 import { type LessonPlayerAnswer, type PlayableLanguageStep } from "../lesson/lesson-player-types";
 import { activityAnswer, missedActivity } from "./activity-answers";
 
-function builtSentence(step: PlayableLanguageStep): string[] | null {
-  const { sentence } = step.exercise;
-
-  if (
-    !sentence ||
-    (step.kind !== "listening" && step.kind !== "reading" && step.kind !== "reply")
-  ) {
-    return null;
-  }
-
-  return segmentArrangeWords({
-    kind: step.kind,
-    text: step.kind === "listening" ? sentence.translation : sentence.sentence,
-  });
-}
-
 /** A word-bank step's answer: the lesson's own, or with `missed` one word out of place. */
 function languageAnswer(step: PlayableLanguageStep, missed: boolean): LessonPlayerAnswer | null {
   if (step.kind === "fillBlank") {
@@ -37,66 +21,58 @@ function languageAnswer(step: PlayableLanguageStep, missed: boolean): LessonPlay
     };
   }
 
-  const words = builtSentence(step);
+  const { sentence } = step.exercise;
 
-  if (!words || (step.kind !== "listening" && step.kind !== "reading" && step.kind !== "reply")) {
+  if (
+    !sentence ||
+    (step.kind !== "listening" && step.kind !== "reading" && step.kind !== "reply")
+  ) {
     return null;
   }
+
+  const words = segmentArrangeWords({
+    kind: step.kind,
+    text: step.kind === "listening" ? sentence.translation : sentence.sentence,
+  });
 
   const [first = "", second = "", ...rest] = words;
   return { arrangedWords: missed ? [second, first, ...rest] : words, kind: step.kind };
 }
 
-export function rightAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | null {
+/** The answer the check marks right, or with `missed` one it marks wrong, close to the right one where the kind has parts. */
+export function previewAnswer({
+  missed,
+  step,
+}: {
+  missed: boolean;
+  step: PlayableLibraryStep;
+}): LessonPlayerAnswer | null {
   if ("exercise" in step) {
-    return languageAnswer(step, false);
+    return languageAnswer(step, missed);
   }
 
   if (step.kind === "activity") {
-    const answer = activityAnswer(step.content);
+    const answer = missed ? missedActivity(step.content) : activityAnswer(step.content);
     return answer ? { answer, kind: "activity" } : null;
   }
 
   if (step.kind === "typedAnswer") {
-    return { kind: "typedAnswer", text: step.content.sampleAnswer };
+    const { sampleAnswer } = step.content;
+
+    return {
+      kind: "typedAnswer",
+      text: missed ? sampleAnswer.split(" ").slice(2).join(" ") : sampleAnswer,
+    };
   }
 
   if (step.kind === "check") {
-    const correct = step.content.options.find((option) => option.isCorrect);
-    return correct ? { kind: "check", optionId: correct.id } : null;
+    const picked = step.content.options.find((option) => option.isCorrect !== missed);
+    return picked ? { kind: "check", optionId: picked.id } : null;
   }
 
   if (step.kind === "hook" && step.content.variant === "guess") {
-    const correct = step.content.options.find((option) => option.isCorrect);
-    return correct ? { kind: "hook", optionId: correct.id } : null;
-  }
-
-  return null;
-}
-
-/** An answer the check marks wrong, close to the right one where the kind has parts. */
-export function missedAnswer(step: PlayableLibraryStep): LessonPlayerAnswer | null {
-  if ("exercise" in step) {
-    return languageAnswer(step, true);
-  }
-
-  if (step.kind === "activity") {
-    const answer = missedActivity(step.content);
-    return answer ? { answer, kind: "activity" } : null;
-  }
-
-  if (step.kind === "typedAnswer") {
-    return { kind: "typedAnswer", text: step.content.sampleAnswer.split(" ").slice(2).join(" ") };
-  }
-
-  if (step.kind === "check") {
-    const wrong = step.content.options.find((option) => !option.isCorrect);
-    return wrong ? { kind: "check", optionId: wrong.id } : null;
-  }
-
-  if (step.kind === "hook" && step.content.variant === "guess") {
-    const wrong = step.content.options.find((option) => !option.isCorrect);
-    return wrong ? { kind: "hook", optionId: wrong.id } : null;
+    const picked = step.content.options.find((option) => option.isCorrect !== missed);
+    return picked ? { kind: "hook", optionId: picked.id } : null;
   }
 
   return null;

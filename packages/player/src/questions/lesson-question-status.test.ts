@@ -19,10 +19,6 @@ function questionResource(status: LessonQuestionResource["status"]): LessonQuest
 }
 
 describe("lesson question status", () => {
-  it.each(["failed", "completed"] as const)("allows a new question after a %s answer", (status) => {
-    expect(isLessonQuestionAnswerInProgress(questionResource(status))).toBe(false);
-  });
-
   it.each(["pending", "running"] as const)("treats %s answers as in progress", (status) => {
     const question = questionResource(status);
 

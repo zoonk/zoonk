@@ -7,6 +7,7 @@ import { useTutorActionVariant } from "@zoonk/learn/conversation/tutor-offer-car
 import { Button, ButtonSkeleton } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { Undo2Icon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useLessonQuestionController } from "./lesson-question-provider";
 
@@ -45,18 +46,15 @@ function useDecision({
 }
 
 export function TeachingDecision({
-  applyLabel,
-  undoLabel,
   cardRef,
   change,
   question,
 }: {
-  applyLabel: string;
-  undoLabel: string;
   cardRef: React.RefObject<HTMLElement | null>;
   change: TeachingChangeView;
   question: LessonQuestionResource;
 }) {
+  const t = useExtracted();
   const variant = useTutorActionVariant("default");
   const { decide, error, isPending } = useDecision({ cardRef, change, question });
 
@@ -72,7 +70,7 @@ export function TeachingDecision({
           onClick={() => decide("applied")}
           variant={variant}
         >
-          {applyLabel}
+          {t("Use in my lessons")}
         </Button>
       )}
 
@@ -85,7 +83,7 @@ export function TeachingDecision({
             size="sm"
             variant="outline"
           >
-            {undoLabel}
+            {t("Undo")}
           </Button>
         </div>
       )}

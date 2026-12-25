@@ -168,10 +168,6 @@ function useLessonCheckNote(): React.ReactNode {
   });
 }
 
-/**
- * The bar's row, which is also the foot of Explain's sheet on a phone (`sheet`): there the way back
- * closes Explain, and every control keeps its place.
- */
 function DeferSketch({ stepId }: { stepId: string }) {
   const { actions, state, screen } = useLessonPlayer();
   const { adapters } = useLessonPlayerConfig();

@@ -9,8 +9,14 @@ import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
 import { LESSON_PRIMARY_ID, pressKeepingFocus } from "../../lesson/_utils/lesson-focus";
 import { LessonStepActions } from "../../lesson/lesson-step-actions";
-import { HintButton } from "../_sandbox/hint-surface";
-import { OpenPractice, RecordingPane, type Speak, SpeakPreview, SpeechResult } from "./speak-panes";
+import {
+  HintLadder,
+  OpenPractice,
+  RecordingPane,
+  type Speak,
+  SpeakPreview,
+  SpeechResult,
+} from "./speak-panes";
 import { type Props, usePractice } from "./use-practice";
 
 type Session = ReturnType<typeof usePractice>;
@@ -60,19 +66,7 @@ function PracticeContent({ session, content }: { session: Session; content: Spea
       <RecordingPane labelId={labelId} status={status} take={take} recorder={recorder} />
       {recorder.status === "denied" && <p role="alert">{t("Microphone unavailable")}</p>}
       {canDefer && practice && (
-        <>
-          {hint < practice.hints.length && (
-            <HintButton
-              disabled={false}
-              loading={false}
-              offer={false}
-              onClick={() => setHint(hint + 1)}
-              practice
-              solution={false}
-            />
-          )}
-          {hint > 0 && <LessonBody>{practice.hints[hint - 1]?.text ?? ""}</LessonBody>}
-        </>
+        <HintLadder hint={hint} hints={practice.hints} next={() => setHint(hint + 1)} />
       )}
     </>
   );

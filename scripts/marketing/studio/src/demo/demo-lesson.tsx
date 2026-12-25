@@ -15,7 +15,7 @@ import {
   type LessonTutorConfig,
 } from "@zoonk/player/lesson/lesson-player-types";
 import { PreviewAction } from "@zoonk/player/preview/preview-action";
-import { rightAnswer } from "@zoonk/player/preview/preview-answers";
+import { previewAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { PreviewLink as Link } from "@zoonk/player/preview/preview-link";
 import { replyTurn } from "@zoonk/player/preview/preview-replies";
@@ -212,7 +212,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
   }, [finished, playable, resume]);
 
   const [first] = playable.steps;
-  const firstAnswer = answered && first ? rightAnswer(first) : null;
+  const firstAnswer = answered && first ? previewAnswer({ missed: false, step: first }) : null;
 
   return (
     <SpeechPlayerProvider voice={null}>

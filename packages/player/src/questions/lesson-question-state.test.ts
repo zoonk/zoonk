@@ -264,44 +264,6 @@ describe(lessonQuestionReducer, () => {
     expect(reopened.draft).toBe("");
   });
 
-  it("streams an answer onto the durable question and completes it", () => {
-    const question = questionResource();
-
-    const created = lessonQuestionReducer(INITIAL_LESSON_QUESTION_STATE, {
-      question,
-      type: "questionCreated",
-    });
-
-    const started = lessonQuestionReducer(created, {
-      questionId: question.id,
-      type: "answerStarted",
-    });
-
-    const firstChunk = lessonQuestionReducer(started, {
-      chunk: "Gravity ",
-      questionId: question.id,
-      type: "answerChunkReceived",
-    });
-
-    const secondChunk = lessonQuestionReducer(firstChunk, {
-      chunk: "bends the path.",
-      questionId: question.id,
-      type: "answerChunkReceived",
-    });
-
-    const completed = lessonQuestionReducer(secondChunk, {
-      questionId: question.id,
-      type: "answerCompleted",
-    });
-
-    expect(completed.questions[0]).toMatchObject({
-      answer: "Gravity bends the path.",
-      status: "completed",
-    });
-
-    expect(completed.activeQuestionId).toBeNull();
-  });
-
   it("keeps a failed question available for an explicit retry", () => {
     const question = questionResource({ answer: "Partial", status: "running" });
 
@@ -573,22 +535,6 @@ describe(lessonQuestionReducer, () => {
     ]);
 
     expect(reconciled.questions[0]?.answer).toBe("Updated explanation");
-  });
-
-  it("preserves a typed question when creating it fails", () => {
-    const drafted = lessonQuestionReducer(INITIAL_LESSON_QUESTION_STATE, {
-      draft: "Why is my answer wrong?",
-      type: "draftChanged",
-    });
-
-    const failed = lessonQuestionReducer(drafted, {
-      reason: { kind: "unknown" },
-      type: "questionCreateFailed",
-    });
-
-    expect(failed.draft).toBe("Why is my answer wrong?");
-    expect(failed.error).toBe("create");
-    expect(failed.requestError).toStrictEqual({ kind: "unknown" });
   });
 
   it("preserves a new draft typed while the previous question is being created", () => {

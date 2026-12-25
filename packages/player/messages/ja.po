@@ -283,7 +283,6 @@ msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "ヒントを取得できませんでした。少し待ってからもう一度お試しください。"
 
 #: src/activities/_sandbox/hint-surface.tsx
-#: src/activities/sketch/reopen-sketch.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "ヒント"
@@ -616,7 +615,7 @@ msgstr "両側をそれぞれ{count}等分する"
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
 #: src/activities/sketch/sketch-activity.tsx
-#: src/questions/tutor-teaching-card.tsx
+#: src/questions/teaching-decision.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "元に戻す"
@@ -3464,12 +3463,6 @@ msgctxt "lYWSeP"
 msgid "Play pronunciation"
 msgstr "発音を再生する"
 
-#. [play-audio] Button that plays a recording.
-#: src/components/prompt-audio-button.tsx
-msgctxt "J3ca41"
-msgid "Play"
-msgstr "再生する"
-
 #: src/components/prompt-audio-button.tsx
 msgctxt "RvCWZf"
 msgid "Play slowly"
@@ -3481,13 +3474,6 @@ msgstr "ゆっくり再生"
 msgctxt "9-BMAt"
 msgid "They say:"
 msgstr "相手の発言："
-
-#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
-#: src/components/reply-step.tsx
-#: src/lesson/feedback/reply-conversation.tsx
-msgctxt "-hANpG"
-msgid "You say:"
-msgstr "自分はこう言います："
 
 #: src/components/reply-step.tsx
 #: src/lesson/feedback/reply-conversation.tsx
@@ -3554,11 +3540,6 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "このレッスンで学ぶこと"
 
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "q5JxBr"
-msgid "You can still review and practice your mistakes."
-msgstr "引き続き、復習や間違えた問題の練習ができます。"
-
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "practiceMistakesAction"
@@ -3576,6 +3557,11 @@ msgstr "登録する"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "戻る"
+
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "q5JxBr"
+msgid "You can still review and practice your mistakes."
+msgstr "引き続き、復習や間違えた問題の練習ができます。"
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/lesson-question-panel.tsx
@@ -3839,6 +3825,12 @@ msgstr "絵が見えにくいです。もっと鮮明な写真を使ってみて
 msgctxt "-5xi3m"
 msgid "This doesn’t look like the drawing in the task."
 msgstr "課題の絵とは違うようです。"
+
+#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "-hANpG"
+msgid "You say:"
+msgstr "自分はこう言います："
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"
@@ -4311,14 +4303,14 @@ msgid "This one wasn’t answered."
 msgstr "この質問には回答できませんでした。"
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "1A8Z_l"
-msgid "Check again"
-msgstr "もう一度確認する"
-
-#: src/questions/lesson-question-answer.tsx
 msgctxt "C1eFF3"
 msgid "No answer available."
 msgstr "回答がありません。"
+
+#: src/questions/lesson-question-answer.tsx
+msgctxt "1A8Z_l"
+msgid "Check again"
+msgstr "もう一度確認する"
 
 #: src/questions/lesson-question-composer.tsx
 msgctxt "Gq2TIL"
@@ -4521,6 +4513,11 @@ msgctxt "LIVM_k"
 msgid "Your question"
 msgstr "質問"
 
+#: src/questions/teaching-decision.tsx
+msgctxt "8HOISU"
+msgid "Use in my lessons"
+msgstr "レッスンに取り入れる"
+
 #: src/questions/teaching-drawing.tsx
 msgctxt "BMtZzB"
 msgid "Drawing it…"
@@ -4675,11 +4672,6 @@ msgstr "タイムライン"
 msgctxt "wb21Cr"
 msgid "Worked steps"
 msgstr "手順を追った解説"
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "8HOISU"
-msgid "Use in my lessons"
-msgstr "レッスンに取り入れる"
 
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "8um09o"

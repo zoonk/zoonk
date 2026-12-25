@@ -2,7 +2,13 @@ import { findCodeFenceLines } from "@zoonk/utils/code-fence";
 import { findMarkdownTableLines } from "@zoonk/utils/markdown-table";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type PlayableLibraryStep } from "../lesson-player-types";
-import { isLanguageStep, isQuestionStep, isReadStep } from "./lesson-steps";
+import {
+  type ExplainingStep,
+  isExplaining,
+  isLanguageStep,
+  isQuestionStep,
+  isReadStep,
+} from "./lesson-steps";
 
 /**
  * A question's tables and code blocks are what it asks about, so they show above it, and its title
@@ -31,16 +37,6 @@ export function splitQuestionData(text: string): { data: string | null; question
   };
 }
 
-export type RecapStep = Extract<PlayableLibraryStep, { kind: "explanation" | "workedExample" }>;
-
-function isRecapStep(step: PlayableLibraryStep | undefined): step is RecapStep {
-  return (
-    step !== undefined &&
-    !isLanguageStep(step) &&
-    (step.kind === "explanation" || step.kind === "workedExample")
-  );
-}
-
 const RECAP_QUESTION_KINDS = new Set<PlayableLibraryStep["kind"]>([
   "activity",
   "check",
@@ -50,7 +46,7 @@ const RECAP_QUESTION_KINDS = new Set<PlayableLibraryStep["kind"]>([
 
 export function getLessonRecap(
   state: Pick<LessonPlayerState, "phase" | "position" | "queue" | "results" | "steps">,
-): { position: number; step: RecapStep } | null {
+): { position: number; step: ExplainingStep } | null {
   const current = state.steps[state.queue[state.position] ?? ""];
 
   if (!current || isLanguageStep(current) || isReadStep(current)) {
@@ -64,7 +60,7 @@ export function getLessonRecap(
   const read = state.queue
     .slice(0, state.position)
     .map((id) => state.steps[id])
-    .filter((step) => isRecapStep(step))
+    .filter((step) => isExplaining(step))
     .toSorted((a, b) => a.position - b.position);
 
   const isChecked = state.phase === "feedback" && current.id in state.results;
@@ -81,7 +77,7 @@ export function getRecapMark({
   recap,
   step,
 }: {
-  recap: { step: RecapStep } | null;
+  recap: { step: ExplainingStep } | null;
   step: PlayableLibraryStep;
 }): string | null {
   if (!recap || isLanguageStep(step) || (step.kind !== "check" && step.kind !== "typedAnswer")) {
@@ -106,7 +102,7 @@ function getRowState({ index, position }: { index: number; position: number }): 
 }
 
 function getReadingTitle(step: PlayableLibraryStep | undefined): string | null {
-  if (!isRecapStep(step)) {
+  if (!isExplaining(step)) {
     return null;
   }
 
