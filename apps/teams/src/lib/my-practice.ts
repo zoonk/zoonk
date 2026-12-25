@@ -9,6 +9,8 @@ import { listShownToMe, seeShownPractice } from "@zoonk/core/practice/shown-to-m
 import { listSituations, seeSituationPage } from "@zoonk/core/practice/situations";
 import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { isUuid } from "@zoonk/utils/uuid";
+import { notFound } from "next/navigation";
 
 export async function getMyPractices(company: string) {
   "use cache: private";
@@ -26,6 +28,23 @@ export async function getSituation({
 }) {
   "use cache: private";
   return askOwn(seeSituation, { company, input: { situationId, workId } });
+}
+
+/** For the pages of one conversation, whose address may name the work it's for. */
+export async function openSituation({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ company: string; situation: string }>;
+  searchParams: Promise<{ work?: string | string[] }>;
+}) {
+  const [{ company, situation: situationId }, { work }] = await Promise.all([params, searchParams]);
+  const workId = typeof work === "string" && isUuid(work) ? work : null;
+  const found = await getSituation({ company, situationId, workId });
+
+  return found.status === "ready"
+    ? { company, situation: found.data, situationId, workId }
+    : notFound();
 }
 
 export async function getPractice({ company, runId }: { company: string; runId: string }) {
