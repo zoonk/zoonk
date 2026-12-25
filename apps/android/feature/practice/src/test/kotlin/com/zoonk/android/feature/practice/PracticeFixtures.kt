@@ -1,26 +1,16 @@
 package com.zoonk.android.feature.practice
 
-import android.content.Context
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.ANA
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.SessionState
-import com.zoonk.android.data.account
-import com.zoonk.android.data.waitFor
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.mistakes.noChoices
-import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.practice.block.BlockKey
 import com.zoonk.android.feature.practice.block.QuestionBlockApi
 import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.session.fixture
-import com.zoonk.android.feature.tutor.TutorThread
-import com.zoonk.android.feature.tutor.TutorThreadKey
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.SayItListeningInput
@@ -30,7 +20,6 @@ import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -44,18 +33,6 @@ private const val PRACTICE_SESSION = "1b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 private const val PRACTICE_BLOCK = "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b"
 
 internal fun strings(vararg values: String) = JsonArray(values.map(::JsonPrimitive))
-
-internal fun ComposeContentTestRule.signedInApp(
-    context: Context,
-    vararg threads: TutorThreadKey,
-): AppContainer {
-    val app = AppContainer.preview(context, account = account(ANA))
-    app.scope.launch { app.sessions.restore() }
-    waitFor { app.sessions.state.value is SessionState.SignedIn }
-    app.learnerSummary.summary.replace(learnerSummary())
-    threads.forEach { app.tutor.threads[it].replace(TutorThread.Empty) }
-    return app
-}
 
 internal val PASSAGE =
     JsonObject(
