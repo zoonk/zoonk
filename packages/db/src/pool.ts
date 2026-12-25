@@ -1,7 +1,7 @@
 import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
 import { logWarning } from "@zoonk/utils/logger";
-import { Pool, defaults, types } from "pg";
+import { DatabaseError, Pool, defaults, types } from "pg";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
@@ -57,34 +57,22 @@ function rowCountOf(value: unknown): number | null {
     : null;
 }
 
-/** For `pnpm verify:pages --queries` only: it logs SQL and timings, never parameters. */
-function logQueries(pool: Pool, file: string) {
-  mkdirSync(dirname(file), { recursive: true });
-  const log = createWriteStream(file, { fd: openSync(file, "a") });
-  log.write('{"queryLog":"ready"}\n');
+type Settle = (error: unknown, value?: unknown) => void;
 
+/** Calls `watch` as each query is sent, and what it returns before the caller hears how the query went. */
+function watchQueries(pool: Pool, watch: (query: unknown) => Settle) {
   pool.on("connect", (client) => {
     const run = client.query.bind(client) as Run;
 
     const query: Run = (...args) => {
-      const sql = sqlOf(args[0]);
-      const at = performance.timeOrigin + performance.now();
-      const started = performance.now();
-
-      const write = (value: unknown) =>
-        log.write(
-          `${JSON.stringify({ at, ms: performance.now() - started, rows: rowCountOf(value), sql })}\n`,
-        );
+      const settle = watch(args[0]);
 
       // The pool's own `query()` hands the client a callback; transactions await.
       const callback = args.at(-1);
 
       if (typeof callback === "function") {
         return run(...args.slice(0, -1), (error: unknown, value: unknown) => {
-          if (!error) {
-            write(value);
-          }
-
+          settle(error, value);
           Reflect.apply(callback, undefined, [error, value]);
         });
       }
@@ -92,14 +80,46 @@ function logQueries(pool: Pool, file: string) {
       const result = run(...args);
 
       if (result instanceof Promise) {
-        result.then(write, () => null);
+        result.then((value) => settle(null, value), settle);
       }
 
       return result;
     };
 
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The same overloads, timed.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The same overloads, watched.
     client.query = query as typeof client.query;
+  });
+}
+
+/**
+ * PostgreSQL quotes the row it refused in an error's `detail` and `where`, and so a learner's words. A
+ * server prints an error nobody caught whole, so it leaves here without them.
+ */
+function dropQuotedValues(error: unknown) {
+  if (error instanceof DatabaseError) {
+    delete error.detail;
+    delete error.where;
+  }
+}
+
+/** For `pnpm verify:pages --queries` only: it logs SQL and timings, never parameters. */
+function logQueries(pool: Pool, file: string) {
+  mkdirSync(dirname(file), { recursive: true });
+  const log = createWriteStream(file, { fd: openSync(file, "a") });
+  log.write('{"queryLog":"ready"}\n');
+
+  watchQueries(pool, (query) => {
+    const sql = sqlOf(query);
+    const at = performance.timeOrigin + performance.now();
+    const started = performance.now();
+
+    return (error, value) => {
+      if (!error) {
+        log.write(
+          `${JSON.stringify({ at, ms: performance.now() - started, rows: rowCountOf(value), sql })}\n`,
+        );
+      }
+    };
   });
 }
 
@@ -119,6 +139,8 @@ export function createDatabasePool(connectionString: string | undefined) {
   pool.on("error", (error) => {
     logWarning("An idle database connection was dropped", error);
   });
+
+  watchQueries(pool, () => dropQuotedValues);
 
   if (process.env.ZOONK_QUERY_LOG && !building) {
     logQueries(pool, process.env.ZOONK_QUERY_LOG);
