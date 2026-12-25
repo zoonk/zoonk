@@ -43,7 +43,7 @@ class MaterialReadingQuestionTest {
                 val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
                 val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
                 val vm = StartGoalViewModel(store, SavedStateHandle(), null, null, null).also { models.put("start", it) }
-                vm.setAttached(listOf(photo))
+                vm.composer.show(listOf(photo))
 
                 vm.question.setTextAndPlaceCursorAtEnd("What is the mitotic spindle?")
                 vm.ask("en")
@@ -81,7 +81,7 @@ class MaterialReadingQuestionTest {
                 val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
                 val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
                 val vm = StartGoalViewModel(store, SavedStateHandle(), null, null, null).also { models.put("start", it) }
-                vm.setAttached(listOf(photo))
+                vm.composer.show(listOf(photo))
 
                 vm.question.setTextAndPlaceCursorAtEnd("What is the mitotic spindle?")
                 vm.ask("en")

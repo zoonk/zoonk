@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -42,13 +41,11 @@ import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.wait.PressGuard
 import com.zoonk.android.feature.wait.pressGuard
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.BarNoteRoom
@@ -79,37 +76,34 @@ internal val LocalSetupLayout = compositionLocalOf<SetupLayout?> { null }
 @Composable
 internal fun ColumnScope.SetupContent(
     aside: (@Composable () -> Unit)? = null,
-    reversed: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalSetupLayout.current == null || LocalSetupPage.current != null) {
         content()
     } else {
-        SetupColumn(aside = aside, reversed = reversed, content = content)
+        SetupColumn(aside = aside, content = content)
     }
 }
 
 /**
- * One column with the step's actions pinned in a bar under it ([PageActions], [com.zoonk.android.feature.onboarding.start.OnboardingActions]). Across an open book's [fold] it
+ * One column with the step's actions pinned in a bar under it ([PageActions], [com.zoonk.android.feature.onboarding.start.OnboardingActions]). Across an open book's fold it
  * is the page before the fold, with [aside] on the page after it; without an aside, a test's question takes both
  * pages ([QuestionPages]).
  */
 @Composable
 internal fun SetupColumn(
-    fold: PageFold? = null,
     aside: (@Composable () -> Unit)? = null,
-    reversed: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val layout = LocalSetupLayout.current
     if (layout == null) {
-        SetupColumnBody(fold, aside, reversed, content)
+        SetupColumnBody(fold = null, aside, content)
         return
     }
     val pane = aside ?: layout.aside
     PageWithSupportingPane(supportingPane = pane.takeIf { layout.supportingPane }, panesTouch = layout.fold != null) { beside ->
         CompositionLocalProvider(LocalWaitBeside provides (beside || layout.fold != null)) {
-            SetupColumnBody(layout.fold, pane.takeIf { layout.foldAside }, reversed, content)
+            SetupColumnBody(layout.fold, pane.takeIf { layout.foldAside }, content)
         }
     }
 }
@@ -118,17 +112,15 @@ internal fun SetupColumn(
 private fun SetupColumnBody(
     fold: PageFold?,
     aside: (@Composable () -> Unit)?,
-    reversed: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    BottomBarBandSlot { SetupColumnFrame(fold, aside, reversed, content) }
+    BottomBarBandSlot { SetupColumnFrame(fold, aside, content) }
 }
 
 @Composable
 private fun SetupColumnFrame(
     fold: PageFold?,
     aside: (@Composable () -> Unit)?,
-    reversed: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(Modifier.fillMaxSize().imePadding()) {
@@ -145,18 +137,7 @@ private fun SetupColumnFrame(
         Column(
             when {
                 fold != null && aside != null -> {
-                    (
-                        if (reversed) {
-                            Modifier.fillMaxSize().padding(
-                                start = fold.end,
-                            )
-                        } else {
-                            Modifier.width(fold.start).fillMaxHeight()
-                        }
-                    ).semantics {
-                        isTraversalGroup =
-                            true
-                    }
+                    Modifier.width(fold.start).fillMaxHeight().semantics { isTraversalGroup = true }
                 }
 
                 else -> {
@@ -200,7 +181,7 @@ private fun SetupColumnFrame(
 
             val failure = LocalSetupLayout.current?.failure
             when {
-                bar != null && bar.visible && bar.actions != null -> {
+                bar != null && bar.actions != null -> {
                     SpreadScreen(spreads = beside, hasPassage = beside, fillsPage = beside) { SetupActionBar(bar, noteRoom, failure) }
                 }
 
@@ -216,12 +197,7 @@ private fun SetupColumnFrame(
         }
 
         if (fold != null && aside != null) {
-            Box(
-                (if (reversed) Modifier.width(fold.start).fillMaxHeight() else Modifier.fillMaxSize().padding(start = fold.end)).semantics {
-                    isTraversalGroup =
-                        true
-                },
-            ) { aside() }
+            Box(Modifier.fillMaxSize().padding(start = fold.end).semantics { isTraversalGroup = true }) { aside() }
         }
     }
 }
@@ -237,7 +213,6 @@ internal val LocalSetupPage = compositionLocalOf<SetupPage?> { null }
 
 internal data class PageBar(
     val actions: State<@Composable () -> Unit>? = null,
-    val visible: Boolean = true,
     val note: State<(@Composable () -> Unit)?>? = null,
     val readsBeside: Boolean = false,
 )
@@ -245,7 +220,6 @@ internal data class PageBar(
 /** The page's actions, pinned in its bottom bar; [note] sits over the bar, where it moves nothing. */
 @Composable
 internal fun PageActions(
-    visible: Boolean = true,
     readsBeside: Boolean = false,
     note: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
@@ -258,7 +232,7 @@ internal fun PageActions(
     }
     val actions = rememberUpdatedState(content)
     val shownNote = rememberUpdatedState(note)
-    val bar = PageBar(actions, visible, shownNote, readsBeside)
+    val bar = PageBar(actions, shownNote, readsBeside)
     SideEffect { slot.value = bar }
     DisposableEffect(slot) { onDispose { slot.value = null } }
 }
@@ -326,7 +300,6 @@ internal fun ColumnScope.QuestionPages(
             }
         }
 
-        // Number keys pick the question's options or cards, as main's do.
         NumberKeys(if (trailing == null) Modifier.fillMaxWidth() else Modifier.weight(1f).fillMaxWidth()) {
             // The answer's page is the one column's place, so what the learner picked, typed or recorded stays as the book opens or closes.
             Column(

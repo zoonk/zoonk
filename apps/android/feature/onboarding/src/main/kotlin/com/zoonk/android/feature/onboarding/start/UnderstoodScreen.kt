@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.onboarding.start
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -124,9 +123,8 @@ internal fun ColumnScope.UnderstoodScreen(
 ) {
     val locale = currentLocale()
     val resources = LocalResources.current
-    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     val today = LocalDate.now(goalZone(timeZone))
-    val rows = remember(resources, locale, is24Hour, today) { UnderstoodRows(resources, locale, is24Hour, today) }
+    val rows = remember(resources, locale, today) { UnderstoodRows(resources, locale, today) }
     var clearedCountry by rememberSaveable { mutableStateOf(listOf<Int>()) }
     val firstGoalRows =
         listOfNotNull(

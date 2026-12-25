@@ -43,7 +43,6 @@ internal fun PathOnboardingDraft.asksBuddy(
     chosen: Boolean,
 ): Boolean = guide?.firstGoal == true && buddy?.picked == false && !chosen
 
-/** The learner's buddy as the onboarding draws it. */
 internal fun lookOf(buddy: Buddy): BuddyLook =
     BuddyLook(kind = BuddyKind.of(buddy.kind.value), glasses = BuddyGlasses.of(buddy.glasses.value))
 

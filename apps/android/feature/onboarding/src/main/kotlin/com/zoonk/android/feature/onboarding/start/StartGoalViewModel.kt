@@ -21,7 +21,6 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.onboarding.AttachedSource
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -138,16 +137,13 @@ class StartGoalViewModel(
     private val planId: String?,
     private val analytics: EventTracker = EventTracker {},
     attach: Boolean = false,
-    /** Saves the learner's buddy, picked before a first goal is made. */
     private val saveBuddy: suspend (Buddy.Kind, String?) -> Boolean = { _, _ -> false },
 ) : ViewModel() {
     /** This visit to the start screen: the goal it made opens, or its failure shows, only on it. */
     val visit = Visit(::stopWaiting)
 
-    /** The goal the card made, for the screen to open. */
     val created = visit.outcome<CreatedGoal>()
 
-    /** The choice's card opened to change what was read; Done closes it. */
     var editsCard by mutableStateOf(handle.get<Boolean>(EDITS_CARD) ?: false)
         private set
 
@@ -233,7 +229,6 @@ class StartGoalViewModel(
     var gone by mutableStateOf(emptySet<String>())
         private set
 
-    /** A draft whose read hit a limit when started again. */
     var draftLimit by mutableStateOf<GoalError?>(null)
         private set
 
@@ -257,7 +252,6 @@ class StartGoalViewModel(
     internal var unsent by mutableStateOf<UnsentMaterial?>(null)
         private set
 
-    /** The material in the box, kept across a reclaimed process. */
     val composer =
         MaterialComposer(
             store,
@@ -275,14 +269,12 @@ class StartGoalViewModel(
     val materialEditVisit = visit.opening()
     val materialWords = handle.saveable(key = "materialWords", saver = TextFieldState.Saver) { TextFieldState() }
 
-    /** Text held on the device being registered before the goal goes with it. */
     var isRegistering by mutableStateOf(false)
         private set
 
     var turns by mutableStateOf(emptyList<MaterialTurn>())
         private set
 
-    /** The question on its way: asked, waiting for its answer or for the material to be read. */
     var asking by mutableStateOf<String?>(null)
         private set
 
@@ -300,7 +292,6 @@ class StartGoalViewModel(
     var isRetrying by mutableStateOf(false)
         private set
 
-    /** The fact being fixed in place, its save on its way, and the last one that didn't save. */
     var editing by mutableStateOf<String?>(null)
         private set
 
@@ -311,7 +302,6 @@ class StartGoalViewModel(
 
     val failedEdit get() = editFailure.value
 
-    /** The session this flow's words, material and answers belong to. */
     private var sessionKey: String? = saved.owner
     private var sessionHasAccount = saved.owner != null
 
@@ -336,9 +326,6 @@ class StartGoalViewModel(
         handle.saveable(key = "goalWords", saver = TextFieldState.Saver) {
             TextFieldState((saved.screen as? StartScreen.Sending)?.words ?: goal.orEmpty())
         }
-
-    /** Material a screenshot or a test puts in the box, as a draft brings it back. */
-    fun setAttached(attached: List<AttachedSource>) = composer.show(attached)
 
     /** The paperclip, a picture or a held paste from a learner without an account: the box says to make one. */
     fun askSignUp() {
@@ -793,7 +780,6 @@ class StartGoalViewModel(
         editFailure.clear()
     }
 
-    /** Follows the draft the screen shows while it's read; a draft read before needs nothing. */
     fun follow(draft: PathOnboardingDraft) {
         val id = draft.generationId.takeIf { draft.status == PathOnboardingDraft.Status.UNDERSTANDING }
         if (id == followed) return

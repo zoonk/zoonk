@@ -21,7 +21,7 @@ import java.util.Locale
 @Config(qualifiers = "en")
 class UnderstoodRowsTest {
     private val today = LocalDate.of(2026, 10, 28)
-    private val rows = UnderstoodRows(RuntimeEnvironment.getApplication().resources, Locale.US, is24Hour = false, today = today)
+    private val rows = UnderstoodRows(RuntimeEnvironment.getApplication().resources, Locale.US, today)
 
     private fun understanding(json: String): PathGoalUnderstandingGoals = ApiJson.decodeFromString(json)
 

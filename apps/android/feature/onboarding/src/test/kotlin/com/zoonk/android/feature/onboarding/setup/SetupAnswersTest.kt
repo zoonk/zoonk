@@ -230,12 +230,12 @@ class SetupAnswersTest {
         val refused = onPlan.sending(sent.id).refused(sent.id)
 
         assertEquals(TOOLS, refused.current)
-        assertEquals(RefusedAnswer(sent), refused.queue.refused)
+        assertEquals(sent, refused.queue.refusedAnswer)
 
         val fixed = refused.answer(input("""{"question":"tools","answer":{"choice":"none","names":["Python"]}}"""))
 
         assertEquals(PLAN, fixed.current)
-        assertNull(fixed.queue.refused)
+        assertNull(fixed.queue.refusedAnswer)
     }
 
     @Test

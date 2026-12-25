@@ -287,7 +287,7 @@ class StartGoalFlowTest {
         show()
         rule.runOnUiThread {
             val vm = ViewModelProvider(requireNotNull(owner))[StartGoalViewModel::class.java]
-            vm.setAttached(listOf(photo))
+            vm.composer.show(listOf(photo))
         }
         rule.waitForIdle()
 

@@ -39,12 +39,6 @@ internal data class QueuedAnswer(
     val skipsProfile: Boolean = false,
 )
 
-/** A refused answer is back on its question, with what was sent and why it wasn't taken. */
-@Serializable
-internal data class RefusedAnswer(
-    val answer: QueuedAnswer,
-)
-
 @Serializable
 internal data class AnswerQueue(
     val answers: List<QueuedAnswer> = emptyList(),
@@ -58,7 +52,7 @@ internal data class AnswerQueue(
      */
     val given: List<QueuedAnswer> = emptyList(),
     val nextId: Int = 1,
-    val refused: RefusedAnswer? = null,
+    val refusedAnswer: QueuedAnswer? = null,
     /** The answer out now; one at a time, the oldest first. */
     val sending: Int? = null,
     /** An answer that decides what follows: its screen stays until it's saved. */
@@ -71,7 +65,7 @@ internal data class AnswerQueue(
                 sending != null || failed -> null
 
                 // A refusal holds the answers after it, but not one the learner went Back to and waits on.
-                refused != null -> answers.find { it.id == waitingOn }
+                refusedAnswer != null -> answers.find { it.id == waitingOn }
 
                 else -> answers.firstOrNull()
             }
@@ -93,14 +87,13 @@ internal fun nextStep(
     steps: List<PathOnboardingStep>,
 ): PathOnboardingStep = steps.firstOrNull { !answers.covers(it) } ?: PathOnboardingStep.PLAN
 
-/** The steps still ahead as the learner sees them: those whose answers are on their way are done. */
 internal val SetupFlow.stepsAhead: List<PathOnboardingStep> get() = steps.filterNot { queue.answers.covers(it) }
 
 /**
  * A gate waits while any answer before it is on its way. Answers a refusal holds go nowhere until its question is
  * answered again, so a refused gate shows itself and is answered.
  */
-internal val SetupFlow.waitsForAnswers: Boolean get() = current?.isGate == true && queue.answers.isNotEmpty() && queue.refused == null
+internal val SetupFlow.waitsForAnswers: Boolean get() = current?.isGate == true && queue.answers.isNotEmpty() && queue.refusedAnswer == null
 
 /** An answer that decides what follows is out, so its screen stays and nothing else can be answered. */
 internal val SetupFlow.waitingOnAnswer: Boolean get() = queue.waitingOn != null && !queue.failed
@@ -117,7 +110,6 @@ private fun List<PathOnboardingStep>.arriving(next: PathOnboardingStep): List<Pa
         }
     }
 
-/** [step] opens from the screen shown, which its Back returns to. */
 internal fun SetupFlow.opening(step: PathOnboardingStep): SetupFlow = current?.let { copy(current = step, history = history + it) } ?: this
 
 /** The screen before this one, as the learner left it; null on the first. */
@@ -145,14 +137,14 @@ internal fun SetupFlow.answering(
     val answer = QueuedAnswer(queue.nextId, input, step, skipsProfile = skipsProfile)
     val kept = queue.answers.filter { it.step != step || it.id == queue.sending }
     // A refused answer's new one goes first and lets the answers held behind it go.
-    val answersRefused = queue.refused?.answer?.step == step
+    val answersRefused = queue.refusedAnswer?.step == step
     val queued =
         queue.copy(
             answers = if (answersRefused) listOf(answer) + kept else kept + answer,
             failed = false,
             given = if (step.profileQuestion != null) queue.given else queue.given.filter { it.step != step } + answer,
             nextId = answer.id + 1,
-            refused = queue.refused.takeUnless { answersRefused },
+            refusedAnswer = queue.refusedAnswer.takeUnless { answersRefused },
         )
     if (waits || waiting != null) return copy(queue = queued.copy(waitingOn = answer.id))
     val next = nextStep(queued.answers, steps)
@@ -219,7 +211,7 @@ internal fun SetupFlow.retrying(): SetupFlow = copy(queue = queue.copy(failed = 
 internal fun SetupFlow.unsent(): SetupFlow = copy(queue = queue.copy(sending = null))
 
 /**
- * A refused answer leaves the queue and its question comes back with what was sent and why; the answers after it wait
+ * A refused answer leaves the queue and its question comes back with what was sent; the answers after it wait
  * until that question is answered again.
  */
 internal fun SetupFlow.refused(id: Int): SetupFlow {
@@ -231,19 +223,17 @@ internal fun SetupFlow.refused(id: Int): SetupFlow {
         queue =
             queue.copy(
                 answers = queue.answers - answer,
-                refused = RefusedAnswer(answer),
+                refusedAnswer = answer,
                 sending = null,
                 waitingOn = null,
             ),
     )
 }
 
-/** Start over: answers not sent yet are dropped. */
 internal fun SetupFlow.dropped(): SetupFlow = copy(queue = AnswerQueue(nextId = queue.nextId))
 
 private const val SKIP_PROFILE = "skipProfile"
 
-/** The answer's question, as the API names it. */
 private val PathOnboardingAnswerInput.question: String?
     get() =
         (
