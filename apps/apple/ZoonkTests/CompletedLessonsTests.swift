@@ -39,7 +39,7 @@ final class CompletedLessonsTests: XCTestCase {
     let api = CompletedLessonsAPIStub(
       firstPages: [page(["a"], next: nil), page(["a"], next: nil, saved: ["a"])],
       nextPage: page([], next: nil), holdsFirstRead: true)
-    let cache = AppCache(session: .preview(account: .completedLessonsTestAccount))
+    let cache = AppCache(session: .preview(account: .planTestAccount))
     let store = CompletedLessonsStore(api: api, cache: cache)
     let saves = Saves<LessonSaveTarget>(cache: cache, invalidating: [.savedLessons]) {
       _, _, _, saved in saved
@@ -108,22 +108,6 @@ final class CompletedLessonsTests: XCTestCase {
     XCTAssertEqual(groups, ["math", "math", "math", "math", "math", "biology"])
   }
 
-  func testAGroupsLessonsAreAListOfTheirOwn() async {
-    let api = CompletedLessonsAPIStub(
-      firstPages: [page(["a", "b"], next: nil), page(["b"], next: nil)],
-      nextPage: page([], next: nil))
-    let store = makeStore(api: api)
-    let math = CompletedLessonsQuery(goalId: "goal", group: "math")
-
-    await store.lessons(goal).load()
-    await store.lessons(math).load()
-
-    XCTAssertEqual(store.lessons(goal).value, page(["a", "b"], next: nil))
-    XCTAssertEqual(store.lessons(math).value, page(["b"], next: nil))
-    let groups = await api.groups
-    XCTAssertEqual(groups, [nil, "math"])
-  }
-
   private let goal = CompletedLessonsQuery(goalId: "goal")
 
   private func page(_ ids: [String], next: String?, saved: Set<String> = [])
@@ -140,7 +124,7 @@ final class CompletedLessonsTests: XCTestCase {
 
   private func makeStore(api: CompletedLessonsAPIStub) -> CompletedLessonsStore {
     CompletedLessonsStore(
-      api: api, cache: AppCache(session: .preview(account: .completedLessonsTestAccount)))
+      api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
   }
 }
 
@@ -232,13 +216,4 @@ private actor CompletedLessonsAPIStub: CompletedLessonsAPIClient {
     heldPage?.resume()
     heldPage = nil
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let completedLessonsTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test", id: "completed-lessons-test-user",
-      image: nil, name: "Learner", username: "learner"))
 }

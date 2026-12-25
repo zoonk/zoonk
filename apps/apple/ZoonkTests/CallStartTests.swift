@@ -151,7 +151,7 @@ final class CallStartTests: XCTestCase {
     VoiceServices(
       clients: APIClientFactory(
         baseURL: URL(string: "https://api.zoonk.test")!, transport: transport),
-      cache: AppCache(session: .preview(account: .callStartTestFixture)))
+      cache: AppCache(session: .preview(account: .planTestAccount)))
   }
 
   /// It stops starting and opens the call in one main-actor turn, so once it isn't starting, it has
@@ -219,13 +219,4 @@ private actor HeldCallTransport: ClientTransport {
     held?.resume()
     held = nil
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let callStartTestFixture = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test", id: "call-start-test-user",
-      image: nil, name: "Learner", username: "learner"))
 }

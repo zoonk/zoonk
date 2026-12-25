@@ -26,7 +26,7 @@ final class BuddyStoreTests: XCTestCase {
 
   func testPickedBuddyShowsAtOnceAndStaysWhenSaved() async {
     let api = BuddyAPIStub()
-    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .buddyTestAccount)))
+    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
     await store.status.load()
 
     let saved = await store.save(BuddyChoice(kind: .otto, name: "Octo", glasses: .round))
@@ -40,7 +40,7 @@ final class BuddyStoreTests: XCTestCase {
   func testFailedSavePutsThePreviousBuddyBack() async {
     let api = BuddyAPIStub()
     api.saveFailure = APIError.network
-    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .buddyTestAccount)))
+    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
     await store.status.load()
 
     let saved = await store.save(BuddyChoice(kind: .otto, name: "Octo", glasses: .round))
@@ -53,7 +53,7 @@ final class BuddyStoreTests: XCTestCase {
   func testTwoFailedWearsPutBackThePairTheServerTook() async {
     let api = BuddyAPIStub()
     api.saveFailure = APIError.network
-    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .buddyTestAccount)))
+    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
     await store.status.load()
     await store.collection.load()
 
@@ -66,7 +66,7 @@ final class BuddyStoreTests: XCTestCase {
   }
 
   func testExpiredSessionOnSaveSignsOutWithoutRollingBack() async {
-    let session = SessionStore.preview(account: .buddyTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let api = BuddyAPIStub()
     api.saveFailure = APIError.unauthorized
     let store = BuddyStore(api: api, cache: AppCache(session: session))
@@ -86,7 +86,7 @@ final class BuddyStoreTests: XCTestCase {
       "b": BuddyConversations(
         conversations: [.fixture("b"), .fixture("c")], currentId: nil, nextCursor: nil),
     ]
-    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .buddyTestAccount)))
+    let store = BuddyStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
     let list = store.conversations(goalId: "goal")
     await list.load()
 
@@ -102,7 +102,7 @@ final class BuddyStoreTests: XCTestCase {
     let api = BuddyAPIStub()
     api.pages[""] = BuddyConversations(
       conversations: [.fixture("a"), .fixture("b")], currentId: "a", nextCursor: nil)
-    let cache = AppCache(session: .preview(account: .buddyTestAccount))
+    let cache = AppCache(session: .preview(account: .planTestAccount))
     let store = BuddyStore(api: api, cache: cache)
     let clients = APIClientFactory(
       baseURL: URL(string: "https://api.zoonk.test")!, transport: OfflineTransport())
@@ -204,17 +204,4 @@ extension BuddyConversation {
   fileprivate static func fixture(_ id: String) -> BuddyConversation {
     BuddyConversation(id: id, lastAskedAt: .now, title: "Question \(id)")
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let buddyTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "buddy-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
 }

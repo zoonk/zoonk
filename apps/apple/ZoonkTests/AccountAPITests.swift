@@ -11,10 +11,7 @@ final class AccountAPITests: XCTestCase {
       ("EMAIL_SIGN_IN_CODE_LOCKED", .lockedCode),
       ("EMAIL_SIGN_IN_CODE_INVALID", .invalidCode),
     ] {
-      let api = AccountAPI(
-        clients: APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!,
-          transport: EmailPolicyTransport(code: reason)))
+      let api = refusing(reason)
       do {
         _ = try await api.signInWithEmailCode(
           email: "ana@zoonk.test", code: "123456", guestToken: nil)
@@ -28,10 +25,7 @@ final class AccountAPITests: XCTestCase {
   }
 
   func testDisposableEmailRejectionRemainsDistinctWhenRequestingCode() async {
-    let api = AccountAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: EmailPolicyTransport(code: "DISPOSABLE_EMAIL_NOT_ALLOWED")))
+    let api = refusing("DISPOSABLE_EMAIL_NOT_ALLOWED")
 
     do {
       try await api.sendEmailCode(email: "learner@mailinator.com")
@@ -44,10 +38,7 @@ final class AccountAPITests: XCTestCase {
   }
 
   func testMalformedEmailStillOffersEmailValidationRecovery() async {
-    let api = AccountAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: EmailPolicyTransport(code: "VALIDATION_ERROR")))
+    let api = refusing("VALIDATION_ERROR")
 
     do {
       try await api.sendEmailCode(email: "invalid-email")
@@ -60,10 +51,7 @@ final class AccountAPITests: XCTestCase {
   }
 
   func testInvalidAppleSubscriptionResponseRemainsDistinct() async {
-    let api = AccountAPI(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!,
-        transport: InvalidAppleSubscriptionTransport()))
+    let api = refusing("APPLE_TRANSACTION_INVALID")
 
     do {
       _ = try await api.synchronizeAppleSubscription(
@@ -92,43 +80,13 @@ final class AccountAPITests: XCTestCase {
       XCTFail("Unexpected error: \(error)")
     }
   }
-}
 
-private struct EmailPolicyTransport: ClientTransport {
-  let code: String
-
-  func send(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    var headerFields = HTTPFields()
-    headerFields[.contentType] = "application/json"
-
-    return (
-      HTTPResponse(status: .badRequest, headerFields: headerFields),
-      HTTPBody(#"{"error":{"code":"\#(code)","message":"Email cannot be used"}}"#)
-    )
-  }
-}
-
-private struct InvalidAppleSubscriptionTransport: ClientTransport {
-  func send(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    var headerFields = HTTPFields()
-    headerFields[.contentType] = "application/json"
-
-    return (
-      HTTPResponse(status: .badRequest, headerFields: headerFields),
-      HTTPBody(
-        #"{"error":{"code":"APPLE_TRANSACTION_INVALID","message":"The App Store transaction could not be verified"}}"#
-      )
-    )
+  private func refusing(_ code: String) -> AccountAPI {
+    AccountAPI(
+      clients: APIClientFactory(
+        baseURL: URL(string: "https://api.zoonk.test")!,
+        transport: ContractServer(
+          json: Data(#"{"error":{"code":"\#(code)","message":"No"}}"#.utf8), status: 400)))
   }
 }
 
