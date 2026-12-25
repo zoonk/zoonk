@@ -3,7 +3,7 @@ import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { findVerbFormProblems } from "@/lib/verb-form";
 import { isJsonObject } from "@zoonk/utils/json";
-import { normalizeString } from "@zoonk/utils/string";
+import { toLettersAndDigits } from "@zoonk/utils/string";
 
 type WeightRange = { max: number; min: number };
 
@@ -33,16 +33,9 @@ type Output = { flagged: Flagged[]; placements: Placement[]; weightChanges: Weig
 const MIN_SCORE = 6;
 const MAX_SCORE = 10;
 
-function comparable(text: string): string {
-  return normalizeString(text)
-    .replaceAll(/[^\p{L}\p{N} ]/gu, " ")
-    .replaceAll(/\s+/gu, " ")
-    .trim();
-}
-
 function matchesLine({ line, quote }: { line: string; quote: string }): boolean {
-  const a = comparable(line);
-  const b = comparable(quote);
+  const a = toLettersAndDigits(line);
+  const b = toLettersAndDigits(quote);
   return a.length > 0 && b.length > 0 && (a.includes(b) || b.includes(a));
 }
 
