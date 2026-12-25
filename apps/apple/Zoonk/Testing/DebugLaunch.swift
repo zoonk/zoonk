@@ -44,7 +44,7 @@
 
           signInFinished = true
         }
-        .onChange(of: signInFinished && session.authenticatedSession != nil, initial: true) {
+        .onChange(of: signInFinished && session.state != .restoring, initial: true) {
           _, isReady in
           if isReady, !didOpen,
             let path = debugLaunchValue("ZOONK_DEBUG_LINK"),

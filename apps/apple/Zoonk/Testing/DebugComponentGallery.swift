@@ -1132,6 +1132,7 @@
       ) {}
       .lonePage()
       .taskTitle(nil, name: Text(outline.title), reservesActions: true)
+      .toolbar(removing: .title)
       .taskClose {
         Button {
         } label: {

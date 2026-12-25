@@ -199,6 +199,7 @@ private struct LessonPlayerContent: View {
           !endShowsTitle && !isInStory && !isUnwritten ? title : nil, name: title,
           reservesActions: true
         )
+        .toolbar(removing: isUnwritten ? .title : nil)
         .taskClose { closeButton }
         .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
         .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
