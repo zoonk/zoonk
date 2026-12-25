@@ -21,22 +21,13 @@ vi.mock("../../../../../../packages/auth/src/play-integrity/decode-play-integrit
 }));
 
 vi.mock("@zoonk/auth", async () => {
-  const { createRequire } = await import("node:module");
-  /** Better Auth belongs to the auth workspace; don't add it to API just for this harness. */
-  const authRequire = createRequire(
-    new URL("../../../../../../packages/auth/package.json", import.meta.url),
-  );
+  const { authHarness } =
+    await import("../../../../../../packages/auth/src/_test-utils/auth-harness");
 
-  const { betterAuth } = await import(authRequire.resolve("better-auth/minimal"));
-  const { bearer } = await import(authRequire.resolve("better-auth/plugins"));
-
-  const { baseAuthConfig, baseAuthPlugins } =
-    await import("../../../../../../packages/auth/src/server");
+  const { baseAuthConfig, baseAuthPlugins, bearer, betterAuth, guestPlugin } = authHarness;
 
   const { appChallengePlugin } =
     await import("../../../../../../packages/auth/src/plugins/app-challenge");
-
-  const { guestPlugin } = await import("../../../../../../packages/auth/src/plugins/guest");
 
   const { restoreKeyPlugin } =
     await import("../../../../../../packages/auth/src/plugins/restore-key");

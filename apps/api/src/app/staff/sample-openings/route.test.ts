@@ -6,22 +6,11 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
-import { cliTokenFixture } from "../../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { openingCourseFixture } from "../../../../../../packages/core/src/goals/_test-utils/opening-course";
-import { staffRequest } from "../_test-utils/requests";
-import { sendStaffAuthorization } from "../_test-utils/staff-authorization";
+import { signInStaff, staffRequest } from "../_test-utils/requests";
 import { POST as postSampleOpenings } from "./route";
 
-async function signInRepairStaff() {
-  const user = await userFixture({ role: "admin" });
-
-  const { accessToken } = await cliTokenFixture({
-    scopes: [STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE],
-    user,
-  });
-
-  sendStaffAuthorization(`Bearer ${accessToken}`);
-}
+const REPAIR_SCOPES = [STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE];
 
 function sampleOpenings(body: Record<string, unknown>) {
   return postSampleOpenings(staffRequest({ body, path: "/staff/sample-openings" }));
@@ -48,7 +37,7 @@ describe("sample openings", () => {
     );
 
     const lessonId = chapters[0]?.lessons[0]?.id;
-    await signInRepairStaff();
+    await signInStaff({ scopes: REPAIR_SCOPES });
 
     const unnamed = await sampleOpenings({ apply: true });
 
@@ -90,7 +79,7 @@ describe("sample openings", () => {
       .where(eq(tables.lessons.id, lessonId));
 
     vi.mocked(getRun).mockReturnValue({ exists: Promise.resolve(false) } as never);
-    await signInRepairStaff();
+    await signInStaff({ scopes: REPAIR_SCOPES });
 
     const applied = await sampleOpenings({ apply: true, lessonIds: [lessonId] });
 

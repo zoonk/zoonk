@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { type APIResponse, request } from "@playwright/test";
+import { request } from "@playwright/test";
 import { db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { unsignedJwt } from "@zoonk/testing/unsigned-jwt";
 import { createAuthenticatedApiContext } from "./helpers/auth";
+import { expectApiError } from "./helpers/response";
 
 function makeAppleTransaction({ accountToken }: { accountToken: string }) {
   const now = Date.now();
@@ -22,19 +23,6 @@ function makeAppleTransaction({ accountToken }: { accountToken: string }) {
   };
 
   return { signedTransaction: unsignedJwt(transaction), transaction };
-}
-
-async function expectApiError({
-  code,
-  response,
-  status,
-}: {
-  code: string;
-  response: APIResponse;
-  status: number;
-}) {
-  expect(response.status()).toBe(status);
-  await expect(response.json()).resolves.toMatchObject({ error: { code } });
 }
 
 test.describe("Apple subscription API", () => {

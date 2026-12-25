@@ -1,4 +1,4 @@
-import { type APIResponse, request } from "@playwright/test";
+import { request } from "@playwright/test";
 import { NAME_MAX_LENGTH } from "@zoonk/auth/name-rules";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -11,24 +11,9 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { createAuthenticatedApiContext } from "./helpers/auth";
+import { expectApiError } from "./helpers/response";
 
 const baseURL = process.env.E2E_BASE_URL ?? "";
-
-async function expectApiError({
-  code,
-  response,
-  status,
-}: {
-  code: string;
-  response: APIResponse;
-  status: number;
-}) {
-  expect(response.status()).toBe(status);
-
-  const body = await response.json();
-
-  expect(body.error.code).toBe(code);
-}
 
 async function createBearerApiContext({
   uniqueId,
