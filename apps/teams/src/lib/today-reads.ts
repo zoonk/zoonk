@@ -56,3 +56,5 @@ export async function getToKeepRight(company: string) {
   "use cache: private";
   return readyOrMissing(await askTeams(listToKeepRight, { company, input: {} }));
 }
+
+(globalThis as any).probeMark?.("today reads loaded");

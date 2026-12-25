@@ -11,6 +11,8 @@ type Client = { db: Database; pool: Pool };
 function createClient(): Client {
   const pool = createDatabasePool(databaseUrl());
   attachDatabasePool(pool);
+  pool.on("connect", () => (globalThis as any).probeMark?.("connected"));
+  (globalThis as any).probeMark?.("pool made");
   return { db: withTimeLimit(drizzle({ client: pool, jit: true, relations })), pool };
 }
 
