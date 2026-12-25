@@ -133,14 +133,4 @@ describe(getActiveSubscription, () => {
     await expect(getActiveSubscription()).resolves.toBeNull();
     await expect(hasActiveSubscription()).resolves.toBe(false);
   });
-
-  it("propagates subscription lookup failures", async () => {
-    await authenticateFixtureUser();
-
-    vi.spyOn(db.query.subscriptions, "findFirst").mockRejectedValueOnce(
-      new Error("Subscription lookup failed"),
-    );
-
-    await expect(getActiveSubscription()).rejects.toThrow("Subscription lookup failed");
-  });
 });

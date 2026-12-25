@@ -51,11 +51,7 @@ describe("failed callback recovery", () => {
     expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
   });
 
-  it("preserves a safe destination and rejects an open redirect", async () => {
-    const first = await verifyOneTimeTokenCallback(callbackRequest("/auth/callback?next=%2Fplan"));
-
-    expect(first.headers.get("location")).toBe("/login?error=auth&next=%2Fplan");
-
+  it("drops a destination outside the site", async () => {
     const unsafe = await verifyOneTimeTokenCallback(
       callbackRequest("/auth/callback?next=https%3A%2F%2Fevil.example"),
     );

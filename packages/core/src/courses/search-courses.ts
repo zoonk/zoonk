@@ -6,29 +6,14 @@ import {
   db,
   desc,
   getListedCourseWhere,
-  matching,
-  tables,
 } from "@zoonk/db";
 import { clampQueryItems, escapeLike } from "@zoonk/db/utils";
 import { DEFAULT_SEARCH_LIMIT } from "@zoonk/utils/search";
 import { normalizeString } from "@zoonk/utils/string";
-import { getSearchLanguageFilter } from "../_utils/search-language-filter";
 
 type CourseSearchRow = Course & { organization: Organization | null };
 
 type CourseWithOrganization = Course & { organization: Organization };
-
-type SearchCoursesParams = {
-  filterByLanguage?: boolean;
-  query: string;
-  language?: string;
-  limit?: number;
-  offset?: number;
-};
-
-type CourseSearchBucket = { count: number; where: Filter<"courses"> };
-
-type CourseSearchSegment = { skip: number; take: number; where: Filter<"courses"> };
 
 function hasCourseSearchOrganization(course: CourseSearchRow): course is CourseWithOrganization {
   return course.organization !== null;
@@ -60,99 +45,34 @@ function containsTitle(normalizedSearch: string): Filter<"courses"> {
   );
 }
 
-function getCourseSearchBuckets({
-  baseWhere,
-  filterByLanguage,
+export async function searchCourses({
   language,
-  normalizedSearch,
+  limit = DEFAULT_SEARCH_LIMIT,
+  query,
 }: {
-  baseWhere: Filter<"courses">;
-  filterByLanguage?: boolean;
-  language?: string;
-  normalizedSearch: string;
-}): Filter<"courses">[] {
-  const isExactMatch = matchesTitle({ normalizedTitle: normalizedSearch });
-  const exactMatchWhere = { ...baseWhere, ...isExactMatch };
-
-  const containsMatchWhere = {
-    ...baseWhere,
-    NOT: isExactMatch,
-    ...containsTitle(normalizedSearch),
-  };
-
-  if (!language || filterByLanguage) {
-    return [exactMatchWhere, containsMatchWhere];
-  }
-
-  return [
-    { ...exactMatchWhere, language },
-    { ...containsMatchWhere, language },
-    { ...exactMatchWhere, language: { ne: language } },
-    { ...containsMatchWhere, language: { ne: language } },
-  ];
-}
-
-function sumCourseSearchResults(buckets: CourseSearchBucket[]): number {
-  return buckets.reduce((total, bucket) => total + bucket.count, 0);
-}
-
-function getCourseSearchSegment({
-  bucket,
-  bucketsBefore,
-  limit,
-  offset,
-}: {
-  bucket: CourseSearchBucket;
-  bucketsBefore: CourseSearchBucket[];
-  limit: number;
-  offset: number;
-}): CourseSearchSegment | null {
-  const bucketStart = sumCourseSearchResults(bucketsBefore);
-  const bucketEnd = bucketStart + bucket.count;
-  const pageEnd = offset + limit;
-  const overlapStart = Math.max(bucketStart, offset);
-  const overlapEnd = Math.min(bucketEnd, pageEnd);
-
-  if (overlapStart >= overlapEnd) {
-    return null;
-  }
-
-  return { skip: overlapStart - bucketStart, take: overlapEnd - overlapStart, where: bucket.where };
-}
-
-function isCourseSearchSegment(
-  segment: CourseSearchSegment | null,
-): segment is CourseSearchSegment {
-  return segment !== null;
-}
-
-function getCourseSearchSegments({
-  buckets,
-  limit,
-  offset,
-}: {
-  buckets: CourseSearchBucket[];
-  limit: number;
-  offset: number;
-}): CourseSearchSegment[] {
-  return buckets
-    .map((bucket, index) =>
-      getCourseSearchSegment({ bucket, bucketsBefore: buckets.slice(0, index), limit, offset }),
-    )
-    .filter((segment) => isCourseSearchSegment(segment));
-}
-
-async function searchFirstCourseRows({
-  buckets,
-  limit,
-}: {
-  buckets: Filter<"courses">[];
-  limit: number;
+  language: string;
+  limit?: number;
+  query: string;
 }): Promise<CourseWithOrganization[]> {
+  const normalizedSearch = normalizeString(query);
+
+  if (!normalizedSearch) {
+    return [];
+  }
+
+  const take = clampQueryItems(limit);
+  const listed = getListedCourseWhere({ language });
+  const isExactMatch = matchesTitle({ normalizedTitle: normalizedSearch });
+
+  const exactThenContains = [
+    { ...listed, ...isExactMatch },
+    { ...listed, NOT: isExactMatch, ...containsTitle(normalizedSearch) },
+  ];
+
   const pages = await Promise.all(
-    buckets.map((where) =>
+    exactThenContains.map((where) =>
       db.query.courses.findMany({
-        limit,
+        limit: take,
         orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where,
         with: { organization: true },
@@ -163,73 +83,5 @@ async function searchFirstCourseRows({
   return pages
     .flat()
     .filter((course) => hasCourseSearchOrganization(course))
-    .slice(0, limit);
-}
-
-async function searchCourseRows({
-  filterByLanguage,
-  language,
-  limit,
-  normalizedSearch,
-  offset,
-}: {
-  filterByLanguage?: boolean;
-  language?: string;
-  limit: number;
-  normalizedSearch: string;
-  offset: number;
-}): Promise<CourseWithOrganization[]> {
-  const baseWhere = getListedCourseWhere(getSearchLanguageFilter({ filterByLanguage, language }));
-
-  const buckets = getCourseSearchBuckets({
-    baseWhere,
-    filterByLanguage,
-    language,
-    normalizedSearch,
-  });
-
-  if (offset === 0) {
-    return searchFirstCourseRows({ buckets, limit });
-  }
-
-  const countedBuckets = await Promise.all(
-    buckets.map(async (where) => ({
-      count: await db.$count(tables.courses, matching.courses(where)),
-      where,
-    })),
-  );
-
-  const segments = getCourseSearchSegments({ buckets: countedBuckets, limit, offset });
-
-  const pages = await Promise.all(
-    segments.map((segment) =>
-      db.query.courses.findMany({
-        limit: segment.take,
-        offset: segment.skip,
-        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-        where: segment.where,
-        with: { organization: true },
-      }),
-    ),
-  );
-
-  return pages.flat().filter((course) => hasCourseSearchOrganization(course));
-}
-
-export async function searchCourses(
-  params: SearchCoursesParams,
-): Promise<CourseWithOrganization[]> {
-  const normalizedSearch = normalizeString(params.query);
-
-  if (!normalizedSearch) {
-    return [];
-  }
-
-  return searchCourseRows({
-    filterByLanguage: params.filterByLanguage,
-    language: params.language,
-    limit: clampQueryItems(params.limit ?? DEFAULT_SEARCH_LIMIT),
-    normalizedSearch,
-    offset: Math.max(Math.trunc(params.offset ?? 0), 0),
-  });
+    .slice(0, take);
 }

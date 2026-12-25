@@ -59,7 +59,6 @@ function toContext({
 /** Internal workflow bridge: at most one paid call, a single word's IPA. */
 export function planClip({
   analytics,
-  checkEnding,
   destination,
   language,
   reading,
@@ -68,13 +67,11 @@ export function planClip({
   usage,
 }: ClipText & {
   analytics: ClipAnalytics;
-  checkEnding?: boolean;
   skipModels?: readonly string[];
   usage?: LanguageAudioUsage;
 }): Promise<ClipVoicingPlan> {
   return planClipVoicing({
     analytics: toContext({ analytics, destination }),
-    ...(checkEnding === undefined ? {} : { checkEnding }),
     language,
     reading,
     ...(skipModels ? { skipModels } : {}),

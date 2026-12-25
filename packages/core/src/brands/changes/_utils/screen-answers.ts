@@ -91,7 +91,7 @@ function toArrow(from: unknown, to: unknown): string | null {
   return left !== null && right !== null ? `${left} → ${right}` : null;
 }
 
-function keyOf(path: readonly string[]): string {
+export function keyOf(path: readonly string[]): string {
   return path.findLast((part) => !/^\d+$/u.test(part)) ?? "";
 }
 

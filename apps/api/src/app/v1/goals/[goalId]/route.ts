@@ -3,13 +3,13 @@ import { withApiErrorBoundary } from "@/lib/api-handler";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
 import { goalRefusedError, planChangeInvalid, targetRegionNotOffered } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { type NextRequest, NextResponse } from "next/server";
 
 async function editGoal(request: NextRequest, context: RouteContext<"/v1/goals/[goalId]">) {
   const [body, path] = await Promise.all([
-    readBody(request, pathGoalUpdateInputSchema),
+    readBody(request, goalUpdateInputSchema),
     readPathParams(context, goalPathParamsSchema),
   ]);
 

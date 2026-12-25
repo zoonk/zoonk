@@ -9,7 +9,7 @@ import { endBrandConnection } from "./end-connection";
 import { listBrandConnections } from "./list-connections";
 
 vi.mock("@better-auth/cimd/node", async () => {
-  const { fetchToolMetadata } = await import("../../_test-utils/brand-tool");
+  const { fetchToolMetadata } = await import("../../../../auth/src/_test-utils/brand-tools");
   return { fetchClientMetadataResource: fetchToolMetadata };
 });
 

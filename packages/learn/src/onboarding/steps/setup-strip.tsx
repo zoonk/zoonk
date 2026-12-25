@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { useAnimatedProgress } from "@zoonk/ui/hooks/use-animated-progress";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
@@ -26,7 +26,7 @@ export function useLessonOneWait({
   goalKind,
   run,
 }: {
-  goalKind: GoalPathView["kind"];
+  goalKind: GoalView["kind"];
   run: GenerationRun | null;
 }) {
   const opened = useMountTime().getTime();
@@ -51,7 +51,7 @@ function LessonStrip({
   phase,
   run,
 }: StripProps & {
-  goalKind: GoalPathView["kind"];
+  goalKind: GoalView["kind"];
   phase: Extract<SetupWait, { kind: "lesson" }>["phase"];
 }) {
   const t = useExtracted();
@@ -89,7 +89,7 @@ export function SetupStrip({
   wait,
 }: StripProps & {
   arrives?: boolean;
-  goalKind: GoalPathView["kind"];
+  goalKind: GoalView["kind"];
   lessonHref: (lessonId: string) => string;
   wait: SetupWait;
 }) {

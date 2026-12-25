@@ -76,9 +76,6 @@ export async function ItemDetails({ item }: { item: AdminItem }) {
         <DetailField label="Source">
           <ItemSource item={item} />
         </DetailField>
-        <DetailField label="Tells learners apart">
-          {item.discrimination === null ? null : formatCalibration(item.discrimination)}
-        </DetailField>
         <DetailField label="Updated">{formatDateTime(item.updatedAt, { timeZone })}</DetailField>
       </DetailFields>
     </AdminSection>

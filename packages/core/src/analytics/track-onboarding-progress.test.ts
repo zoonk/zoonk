@@ -1,8 +1,7 @@
 import { db, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { after } from "next/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { analytics } from "../_test-utils/test-boundaries";
 import { trackOnboardingProgress } from "./track-onboarding-progress";
@@ -12,11 +11,7 @@ describe(trackOnboardingProgress, () => {
     const user = await userFixture();
     const onboardingId = crypto.randomUUID();
     const goal = await goalFixture({ details: { onboardingId }, userId: user.id });
-    const pending: Parameters<typeof after>[0][] = [];
-
-    vi.mocked(after).mockImplementation((work) => {
-      pending.push(work);
-    });
+    const flush = runDeferredWork();
 
     trackOnboardingProgress({
       at: 1234,
@@ -27,7 +22,7 @@ describe(trackOnboardingProgress, () => {
 
     expect(analytics.trackServerEvent).not.toHaveBeenCalled();
 
-    await Promise.all(pending.map((work) => (typeof work === "function" ? work() : work)));
+    await flush();
 
     expect(analytics.trackServerEvent).toHaveBeenCalledWith(
       expect.objectContaining({

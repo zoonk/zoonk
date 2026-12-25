@@ -2,8 +2,7 @@ import "server-only";
 import { drawBrandCoursePicture } from "@zoonk/ai/tasks/brands/brand-course-picture";
 import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { optimizeImage } from "../../images/optimize-image";
-import { uploadImage } from "../../images/upload-image";
+import { uploadOptimizedImage } from "../../images/upload-optimized-image";
 import { sitePageTags } from "../sites/get-site";
 import { type SavedCourse } from "./save-academy";
 
@@ -15,7 +14,6 @@ const TINT = 0.22;
 /** Neutral paper, for a company whose color nobody found. */
 const NO_COLOR = "#ece9e4";
 
-/** The company's own color, made light. */
 function toBackdrop(color: string | null): string {
   const channels = color?.match(CHANNEL) ?? [];
 
@@ -50,24 +48,14 @@ export async function drawCoursePicture({
     subject: picture,
   });
 
-  const optimized = await optimizeImage({ image: data.image.uint8Array });
-
-  if (optimized.error) {
-    throw optimized.error;
-  }
-
-  const upload = await uploadImage({
+  const url = await uploadOptimizedImage({
     fileName: `companies/courses/${course.slug}.webp`,
-    image: optimized.data,
+    image: data.image.uint8Array,
   });
-
-  if (upload.error) {
-    throw upload.error;
-  }
 
   await db
     .update(tables.courses)
-    .set({ imageUrl: upload.data })
+    .set({ imageUrl: url })
     .where(matching.courses({ id: courseId, imageUrl: { isNull: true } }));
 
   revalidateCourseContent(sitePageTags(course.organizationId));

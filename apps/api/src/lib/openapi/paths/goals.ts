@@ -1,9 +1,5 @@
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
-import {
-  pathGoalCreateInputSchema,
-  pathGoalUpdateInputSchema,
-} from "@zoonk/core/goals/goal-path-contract";
-import { z } from "zod";
+import { goalCreateInputSchema, goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
 import {
   goalCreateResponseSchema,
   goalListResponseSchema,
@@ -22,10 +18,6 @@ import {
   unauthorizedResponse,
 } from "../schemas/responses";
 
-const goalUpdateRequestSchema = z
-  .strictObject(pathGoalUpdateInputSchema.shape)
-  .meta({ id: "GoalUpdateInput", override: { minProperties: 1 } });
-
 export const goalPaths = {
   "/goals": {
     get: {
@@ -41,7 +33,7 @@ export const goalPaths = {
     post: {
       description: `Creates one goal, or several at once (the first is the main goal), each with an empty plan the planner fills. Each goal counts against the learner's plan (free accounts follow up to ${getFreePlanLimits().activeGoals} active goals at once; guests start one); goals the plan allows are created even when a later one isn't, and 429 means none was (403 \`SIGN_UP_REQUIRED\` for a guest once the day's AI budget all guests share is spent). \`pauseGoalId\` makes room by pausing one of the learner's active goals in the same write, so a refused start pauses nothing. The first new goal becomes the one the tabs show. Each goal's research and plan start after the response, and \`firstLesson\` says whether its first lesson can be played meanwhile. A goal from the learner's onboarding card (\`details.onboardingId\`) holds its place on that card (its index among the goals sent, or \`details.onboardingPlace\` for one started later from the card): sending the same card again, after a lost response or from another window, returns the goal already started there, charges nothing and creates nothing, until the learner archives that goal.`,
       operationId: "createGoals",
-      requestBody: jsonBody(pathGoalCreateInputSchema),
+      requestBody: jsonBody(goalCreateInputSchema),
       responses: {
         "201": jsonResponse(goalCreateResponseSchema, "The goals created and the ones refused"),
         ...authenticatedErrors,
@@ -59,7 +51,7 @@ export const goalPaths = {
       description:
         "Updates a goal’s name, status or settings. TargetDate applies to exam goals. Resuming counts against the account’s active-goal limit. Archiving the current goal switches to another active goal when available.",
       operationId: "updateGoal",
-      requestBody: jsonBody(goalUpdateRequestSchema),
+      requestBody: jsonBody(goalUpdateInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...authenticatedResourceErrors,

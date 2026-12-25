@@ -1,13 +1,13 @@
 import { db, tables } from "@zoonk/db";
-import { type PathGoalCreateInput } from "../goals/goal-path-contract";
+import { createPathGoals } from "../goals/create-goals";
+import { type GoalCreateInput } from "../goals/goal-contract";
 import { getSession } from "../users/get-session";
-import { createPathOnboardingGoals } from "../view-models/onboarding/create-onboarding-goals";
 
 /**
  * Confirms goals as the signed-in learner's card sends them: the drafts they name are saved first,
  * still being read, so a goal takes nothing from a reading.
  */
-export async function confirmCardGoals(input: PathGoalCreateInput) {
+export async function confirmCardGoals(input: GoalCreateInput) {
   const session = await getSession();
   const userId = session?.user.id ?? "";
 
@@ -26,5 +26,5 @@ export async function confirmCardGoals(input: PathGoalCreateInput) {
       .onConflictDoNothing();
   }
 
-  return createPathOnboardingGoals(input);
+  return createPathGoals(input);
 }

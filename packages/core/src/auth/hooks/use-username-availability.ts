@@ -2,7 +2,7 @@
 
 import { isUsernameSyntaxValid, normalizeUsername } from "@zoonk/auth/username-rules";
 import { safeAsync } from "@zoonk/utils/error";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 export type UsernameStatus = "idle" | "checking" | "available" | "taken" | "invalid";
 
@@ -27,19 +27,16 @@ export function useUsernameAvailability(currentUsername?: string | null) {
     }
   }
 
-  const setNormalizedUsername = useCallback(
-    (value: string) => {
-      const normalized = normalizeUsername(value);
+  const setNormalizedUsername = (value: string) => {
+    const normalized = normalizeUsername(value);
 
-      if (normalized === username) {
-        return;
-      }
+    if (normalized === username) {
+      return;
+    }
 
-      setUsername(normalized);
-      setAvailability(null);
-    },
-    [username],
-  );
+    setUsername(normalized);
+    setAvailability(null);
+  };
 
   useEffect(() => {
     if (!isUsernameSyntaxValid(username) || username === normalizedCurrentUsername) {

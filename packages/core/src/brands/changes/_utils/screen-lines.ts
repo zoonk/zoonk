@@ -8,6 +8,7 @@ import {
   isTablePart,
   isToldByMark,
   isToldElsewhere,
+  keyOf,
   listColumns,
   sayValue,
 } from "./screen-answers";
@@ -189,14 +190,10 @@ function listLeaves({ after, before }: Sides<unknown>): Leaf[] {
   });
 }
 
-function fieldOf(path: readonly string[]): string {
-  return path.findLast((part) => !/^\d+$/u.test(part)) ?? "";
-}
-
 /** What a new screen holds for the app alone, which its words and place already tell. */
 function isStructure({ after, before, path }: Leaf): boolean {
   const isAdded = (before.parents.at(-1) ?? null) === null;
-  const key = fieldOf(path);
+  const key = keyOf(path);
   const isActivity = key === "template" && entry(after.parents.at(-1), PARTS) !== undefined;
 
   return (
@@ -209,7 +206,7 @@ function isStructure({ after, before, path }: Leaf): boolean {
 function toLine(leaf: Leaf): ReviewLine | null {
   const { after, before, path } = leaf;
   const [was, is] = [sayValue(before), sayValue(after)];
-  const key = fieldOf(path);
+  const key = keyOf(path);
   const correct = correctness(leaf);
 
   if (
@@ -229,7 +226,7 @@ function isUnseen(leaf: Leaf): boolean {
   const { after, before } = leaf;
 
   if (
-    fieldOf(leaf.path) === "id" ||
+    keyOf(leaf.path) === "id" ||
     isStructure(leaf) ||
     isDeepStrictEqual(before.value ?? null, after.value ?? null) ||
     toLine(leaf)

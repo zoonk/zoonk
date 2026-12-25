@@ -30,7 +30,7 @@ function holdUnhandledRejection(event: PromiseRejectionEvent) {
   });
 }
 
-function startWhenBackOnline() {
+function tryLoadSdk() {
   // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
   void loadSdk().catch(() => null);
 }
@@ -41,7 +41,7 @@ function loadSdk(): Promise<SentrySdk> {
     sdk.startSentry();
     globalThis.removeEventListener("error", holdUncaughtError);
     globalThis.removeEventListener("unhandledrejection", holdUnhandledRejection);
-    globalThis.removeEventListener("online", startWhenBackOnline);
+    globalThis.removeEventListener("online", tryLoadSdk);
     started = sdk;
     held.splice(0).forEach((report) => report(sdk));
     return sdk;
@@ -59,8 +59,7 @@ function hold(report: Report) {
   }
 
   held.push(report);
-  // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
-  void loadSdk().catch(() => null);
+  tryLoadSdk();
 }
 
 /**
@@ -71,13 +70,10 @@ function hold(report: Report) {
 export function startSentryAfterPageLoad() {
   globalThis.addEventListener("error", holdUncaughtError);
   globalThis.addEventListener("unhandledrejection", holdUnhandledRejection);
-  globalThis.addEventListener("online", startWhenBackOnline);
+  globalThis.addEventListener("online", tryLoadSdk);
   registerFailureReporter((report) => hold((sdk) => sendFailureReport(sdk, report)));
 
-  void afterPageLoad()
-    .then(loadSdk)
-    // oxlint-disable-next-line zoonk/no-silent-catch -- Sentry is the reporter: a load that failed offline is tried again when the connection is back.
-    .catch(() => null);
+  void afterPageLoad().then(tryLoadSdk);
 }
 
 export function reportError(error: unknown) {

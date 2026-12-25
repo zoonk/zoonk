@@ -17,7 +17,6 @@ export type GoalWithNext = {
 
 export type ReminderMessage = Omit<GoalWithNext, "started"> & {
   bodyVariant: number;
-  otherGoals: number;
   situation: ReminderSituation;
   titleVariant: number;
 };
@@ -31,8 +30,8 @@ function getSituation({ daysToExam, started }: GoalWithNext): ReminderSituation 
 }
 
 /**
- * Names what comes next in the first goal and counts the rest. Wording rotates by the learner's
- * local day, so a title doesn't repeat within a week.
+ * Names what comes next in the first goal. Wording rotates by the learner's local day, so a title
+ * doesn't repeat within a week.
  */
 export function pickReminderMessage({
   goals,
@@ -41,7 +40,7 @@ export function pickReminderMessage({
   goals: readonly [GoalWithNext, ...GoalWithNext[]];
   localDate: Date;
 }): ReminderMessage {
-  const [goal, ...rest] = goals;
+  const [goal] = goals;
   const { daysToExam, goalId, goalTitle, next } = goal;
   const day = Math.round(localDate.getTime() / MS_PER_DAY);
 
@@ -51,7 +50,6 @@ export function pickReminderMessage({
     goalId,
     goalTitle,
     next,
-    otherGoals: rest.length,
     situation: getSituation(goal),
     titleVariant: day % REMINDER_TITLE_VARIANTS,
   };

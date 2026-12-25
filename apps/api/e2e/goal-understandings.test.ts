@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import {
+  onboardingDraftViewSchema,
   onboardingResumeSchema,
-  pathOnboardingDraftViewSchema,
   startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
@@ -102,7 +102,7 @@ test.describe("Goal understandings API", () => {
       data: { goal, language: "en", timeZone: "America/New_York" },
     });
 
-    const draft = await readBody({ response, schema: pathOnboardingDraftViewSchema, status: 201 });
+    const draft = await readBody({ response, schema: onboardingDraftViewSchema, status: 201 });
 
     expect(response.headers().location).toBe(`/v1/goal-understandings/${draft.id}`);
 
@@ -116,26 +116,26 @@ test.describe("Goal understandings API", () => {
     const path = `/v1/goal-understandings/${draft.id}`;
 
     await expect(
-      readBody({ response: await api.get(path), schema: pathOnboardingDraftViewSchema }),
+      readBody({ response: await api.get(path), schema: onboardingDraftViewSchema }),
     ).resolves.toStrictEqual(draft);
 
     await expect(
       readBody({
         response: await api.post(`${path}/generations`),
-        schema: pathOnboardingDraftViewSchema,
+        schema: onboardingDraftViewSchema,
       }),
     ).resolves.toMatchObject({ status: "understood" });
 
     const fixed = await readBody({
       response: await api.patch(path, { data: { field: "title", goal: 0, value: "Weld pipes" } }),
-      schema: pathOnboardingDraftViewSchema,
+      schema: onboardingDraftViewSchema,
     });
 
     expect(fixed.understanding).toMatchObject({ goals: [{ draft: { title: "Weld pipes" } }] });
 
     const clarified = await readBody({
       response: await api.patch(path, { data: { field: "purpose", goal: 0, value: "interview" } }),
-      schema: pathOnboardingDraftViewSchema,
+      schema: onboardingDraftViewSchema,
     });
 
     expect(clarified.understanding).toMatchObject({
@@ -173,7 +173,7 @@ test.describe("Goal understandings API", () => {
     });
 
     await expect(
-      readBody({ response: theirs, schema: pathOnboardingDraftViewSchema, status: 202 }),
+      readBody({ response: theirs, schema: onboardingDraftViewSchema, status: 202 }),
     ).resolves.toMatchObject({ status: "understanding" });
 
     await Promise.all([api.dispose(), other.api.dispose()]);
@@ -185,7 +185,7 @@ test.describe("Goal understandings API", () => {
 
     const response = await api.post("/v1/goal-understandings", { data: start });
 
-    const draft = await readBody({ response, schema: pathOnboardingDraftViewSchema, status: 202 });
+    const draft = await readBody({ response, schema: onboardingDraftViewSchema, status: 202 });
 
     expect(response.headers().location).toBe(`/v1/goal-understandings/${draft.id}`);
     expect(draft).toMatchObject({ status: "understanding", understanding: null });
@@ -193,7 +193,7 @@ test.describe("Goal understandings API", () => {
 
     const stored = await readBody({
       response: await api.get(`/v1/goal-understandings/${draft.id}`),
-      schema: pathOnboardingDraftViewSchema,
+      schema: onboardingDraftViewSchema,
     });
 
     expect(stored.generationId).toBe(draft.generationId);
@@ -204,7 +204,7 @@ test.describe("Goal understandings API", () => {
 
     const again = await readBody({
       response: await api.post("/v1/goal-understandings", { data: start }),
-      schema: pathOnboardingDraftViewSchema,
+      schema: onboardingDraftViewSchema,
       status: 202,
     });
 
@@ -235,7 +235,7 @@ test.describe("Goal understandings API", () => {
 
     const drafts = await Promise.all(
       sent.map((response) =>
-        readBody({ response, schema: pathOnboardingDraftViewSchema, status: 202 }),
+        readBody({ response, schema: onboardingDraftViewSchema, status: 202 }),
       ),
     );
 
@@ -313,7 +313,7 @@ test.describe("Goal understandings API", () => {
       },
     });
 
-    const draft = await readBody({ response, schema: pathOnboardingDraftViewSchema, status: 202 });
+    const draft = await readBody({ response, schema: onboardingDraftViewSchema, status: 202 });
 
     expect(draft).toMatchObject({
       materialIntent: "exam",
@@ -338,7 +338,7 @@ test.describe("Goal understandings API", () => {
     await expect(
       readBody({
         response: await api.get(`/v1/goal-understandings/${draft.id}`),
-        schema: pathOnboardingDraftViewSchema,
+        schema: onboardingDraftViewSchema,
       }),
     ).resolves.toMatchObject({ materialIntent: "exam", sources: [{ id: notes.id }] });
 
@@ -353,13 +353,13 @@ test.describe("Goal understandings API", () => {
 
     const editedDraft = await readBody({
       response: edited,
-      schema: pathOnboardingDraftViewSchema,
+      schema: onboardingDraftViewSchema,
       status: 202,
     });
 
     const reopened = await readBody({
       response: await api.get(`/v1/goal-understandings/${editedDraft.id}`),
-      schema: pathOnboardingDraftViewSchema,
+      schema: onboardingDraftViewSchema,
     });
 
     expect(reopened).toMatchObject({
@@ -378,7 +378,7 @@ test.describe("Goal understandings API", () => {
     });
 
     await expect(
-      readBody({ response: resubmitted, schema: pathOnboardingDraftViewSchema, status: 202 }),
+      readBody({ response: resubmitted, schema: onboardingDraftViewSchema, status: 202 }),
     ).resolves.toMatchObject({
       materialIntent: "exam",
       sources: [{ id: photo.id, readStatus: "unreadable" }],
@@ -405,7 +405,7 @@ test.describe("Goal understandings API", () => {
 
     const started = await readBody({
       response: await api.post(`/v1/goal-understandings/${failed.id}/generations`),
-      schema: pathOnboardingDraftViewSchema,
+      schema: onboardingDraftViewSchema,
       status: 202,
     });
 

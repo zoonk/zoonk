@@ -116,7 +116,6 @@ function toMap(row: MapRow | null): OutlineChapter["map"] {
     : null;
 }
 
-/** One of the company's courses, whole, for its team to put in order. */
 export async function getBrandCourse({
   courseId,
   organizationId,

@@ -61,7 +61,6 @@ export async function replaceFlaggedDrills({
           .set({
             ...toStoredItem(item, { citesSource: true }),
             ...toProvenanceData({ ...provenance, runId: `${provenance.runId}:${index}` }),
-            discrimination: null,
             sourceCitation: group.citation,
             sourceHash: group.sourceHash,
           })

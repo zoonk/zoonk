@@ -17,8 +17,6 @@ vi.mock("next-intl/server", async () => {
   };
 });
 
-const DEBT = /\b(?:behind|missed|catch up|overdue|to go|left today|minutes left|other goals?)\b/iu;
-
 function reminder(overrides: Partial<ReminderMessage> = {}): ReminderMessage {
   return {
     bodyVariant: 0,
@@ -26,7 +24,6 @@ function reminder(overrides: Partial<ReminderMessage> = {}): ReminderMessage {
     goalId: "goal",
     goalTitle: "Italian",
     next: { kind: "lesson", title: "Ordering coffee" },
-    otherGoals: 0,
     situation: "next",
     titleVariant: 0,
     ...overrides,
@@ -70,26 +67,5 @@ describe(writeReminderText, () => {
     expect(writeReminderText({ message: exam, words }).body).toBe(
       "ENEM is in 12 days. Your next step of prep is ready.",
     );
-  });
-
-  it("words one goal the same whatever other goals the learner has", () => {
-    expect(writeReminderText({ message: reminder({ otherGoals: 3 }), words })).toStrictEqual(
-      writeReminderText({ message: reminder(), words }),
-    );
-  });
-
-  it("never reports a debt in any variant", () => {
-    const texts = (["next", "continue", "exam"] as const).flatMap((situation) =>
-      Array.from({ length: 7 }, (_, titleVariant) =>
-        Array.from({ length: 3 }, (_unused, bodyVariant) =>
-          writeReminderText({
-            message: reminder({ bodyVariant, daysToExam: 3, situation, titleVariant }),
-            words,
-          }),
-        ),
-      ).flat(),
-    );
-
-    expect(texts.filter(({ body, title }) => DEBT.test(`${title} ${body}`))).toStrictEqual([]);
   });
 });

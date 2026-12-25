@@ -4,8 +4,7 @@ import {
   goalCountryFieldsSchema,
   goalRebuildSchema,
 } from "@zoonk/core/goals/country-contract";
-import { regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
-import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { goalCreateInputSchema, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
 import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { stopSchema } from "@zoonk/core/stops/goal-next-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
@@ -235,9 +234,7 @@ const learnerSummarySchema = z
           .object({
             displayName: z.string(),
             id: z.string(),
-            input: pathGoalCreateInputSchema.meta({
-              description: "POST /goals as it is to start it",
-            }),
+            input: goalCreateInputSchema.meta({ description: "POST /goals as it is to start it" }),
             languageFlag: z
               .string()
               .nullable()

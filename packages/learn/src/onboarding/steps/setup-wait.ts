@@ -1,4 +1,4 @@
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
 import { type WaitStop } from "./wait-run";
 
@@ -60,14 +60,14 @@ export function getSetupWait({
 }
 
 /** How long each kind's first lesson takes after its goal is made: the measured medians. */
-const LESSON_ONE_SECONDS: Readonly<Record<GoalPathView["kind"], number>> = {
+const LESSON_ONE_SECONDS: Readonly<Record<GoalView["kind"], number>> = {
   exam: 240,
   explain: 120,
   language: 120,
   learn: 120,
 };
 
-export function getLessonOneSeconds(kind: GoalPathView["kind"]): number {
+export function getLessonOneSeconds(kind: GoalView["kind"]): number {
   return LESSON_ONE_SECONDS[kind];
 }
 

@@ -1,6 +1,6 @@
 "use server";
 
-import { pathGoalUpdateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { goalUpdateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { changeOwnLevel } from "@zoonk/core/plans/change-own-level";
@@ -18,7 +18,7 @@ export async function setGoalStatusAction(
   goalId: Unchecked<string>,
   status: unknown,
 ): Promise<GoalStatusOutcome> {
-  const input = pathGoalUpdateInputSchema.safeParse({ status });
+  const input = goalUpdateInputSchema.safeParse({ status });
 
   if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("setGoalStatusAction", input.error);
@@ -39,7 +39,7 @@ async function saveGoalUpdate(
   update: unknown,
   action = "saveGoalUpdate",
 ): Promise<boolean> {
-  const input = pathGoalUpdateInputSchema.safeParse(update);
+  const input = goalUpdateInputSchema.safeParse(update);
 
   if (!input.success || !isUuid(goalId)) {
     await logRefusedInput(action, input.error);

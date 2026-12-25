@@ -7,7 +7,7 @@ import { holdLearnerLock, waitForBlockedStatement } from "../_test-utils/learner
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
-import { createPathOnboardingGoals } from "../view-models/onboarding/create-onboarding-goals";
+import { createPathGoals } from "./create-goals";
 import { updatePathGoal } from "./update-path-goal";
 
 const MONDAY = new Date("2020-09-28T12:00:00Z");
@@ -127,7 +127,7 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
 
     const [created, resumed] = await queueBehindLearnerLock<{ status: string }>(user.id, [
       () =>
-        createPathOnboardingGoals({
+        createPathGoals({
           goals: [{ kind: "learn", language: "en", prompt: "Learn chemistry", title: "Chemistry" }],
         }),
       () => updatePathGoal({ goalId: pausedId, input: { status: "active" } }),
@@ -151,7 +151,7 @@ describe("resuming a goal claims the active slot under the learner lock", () => 
 
       const [created, resumed] = await queueBehindLearnerLock<{ status: string }>(user.id, [
         () =>
-          createPathOnboardingGoals({
+          createPathGoals({
             goals: [
               { kind: "learn", language: "en", prompt: "Learn chemistry", title: "Chemistry" },
             ],

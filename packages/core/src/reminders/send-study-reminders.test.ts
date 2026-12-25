@@ -134,15 +134,6 @@ describe("claiming a study reminder", () => {
     ).resolves.toStrictEqual({ ...CLAIM, status: "claimed" });
   });
 
-  it("lets one of two concurrent claims win", async () => {
-    const { user } = await learnerWithReminder();
-    const claim = () => claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id });
-
-    const results = await Promise.all([claim(), claim()]);
-
-    expect(results.map((result) => result.status).toSorted()).toStrictEqual(["claimed", "notDue"]);
-  });
-
   it("lets one of two concurrent claims win when every write carries the same timestamp", async () => {
     freezeClock();
     const { user } = await learnerWithReminder();
@@ -345,7 +336,6 @@ describe("reading a study reminder's delivery", () => {
         goalId: goal.id,
         goalTitle: "Italian",
         next: { kind: "lesson", title: "What shares are 1" },
-        otherGoals: 0,
         situation: "next",
       },
     });
@@ -401,9 +391,7 @@ describe("reading a study reminder's delivery", () => {
         now: AT_SEVEN_TEN,
         userId: user.id,
       }),
-    ).resolves.toMatchObject({
-      message: { goalId: goal.id, next: { kind }, otherGoals: 1, situation },
-    });
+    ).resolves.toMatchObject({ message: { goalId: goal.id, next: { kind }, situation } });
   });
 
   it("reads the selected phone for push, and nothing once the learner studied after the claim", async () => {

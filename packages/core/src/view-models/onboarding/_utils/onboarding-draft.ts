@@ -82,9 +82,25 @@ function readStoredGoal(goal: unknown): unknown {
   const { dailyMinutes: _dailyMinutes, targetDate, ...fields } = goal.draft;
 
   if (isJsonObject(fields.details)) {
-    const { followUps: _questions, purpose, ...details } = fields.details;
+    const {
+      answered,
+      followUps: _questions,
+      purpose,
+      studyTimeNote: _studyTimeNote,
+      ...details
+    } = fields.details;
+
     const kept = readGoalPurpose(purpose);
-    fields.details = kept ? { ...details, purpose: kept } : details;
+
+    fields.details = {
+      ...details,
+      ...(kept && { purpose: kept }),
+      ...(Array.isArray(answered) && {
+        answered: answered.filter(
+          (step) => step !== "schedule" && (fields.kind === "exam" || step !== "targetDate"),
+        ),
+      }),
+    };
   }
 
   return {

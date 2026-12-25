@@ -1,4 +1,3 @@
-/** Rows on one page of a dashboard list. */
 export const LIST_PAGE_SIZE = 25;
 
 /** A page number from an address is a claim: anything but a whole one from 1 is the first. */

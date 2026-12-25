@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { ClockIcon, MapIcon, PlayIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
@@ -46,7 +46,7 @@ function useLessonRow(guide: OnboardingGuide): Pick<GuideStepRow, "detail" | "ic
   };
 }
 
-function useSentence(kind: GoalPathView["kind"]): string {
+function useSentence(kind: GoalView["kind"]): string {
   const t = useExtracted();
   const name = useBuddyName(useOnboardingBuddy());
 
@@ -132,7 +132,7 @@ export function GoalOverview({
   guide: OnboardingGuide;
   /** What the goal plays, drawn above its name. */
   instrument?: InstrumentChoice | null;
-  kind: GoalPathView["kind"];
+  kind: GoalView["kind"];
   onPress: (press: GoalOverviewPress) => void;
   /** The press on its way, while it's saved. */
   pressed: GoalOverviewPress | null;

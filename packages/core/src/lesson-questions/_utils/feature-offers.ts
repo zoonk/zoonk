@@ -27,9 +27,7 @@ async function findCatalogCourse({
   language: string;
   topic: string | null;
 }): Promise<Extract<TutorToolOffer, { kind: "startGoal" }>["course"]> {
-  const [course] = topic
-    ? await searchCourses({ filterByLanguage: true, language, limit: 1, query: topic })
-    : [];
+  const [course] = topic ? await searchCourses({ language, limit: 1, query: topic }) : [];
 
   if (!course) {
     return null;

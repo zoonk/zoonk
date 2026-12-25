@@ -12,6 +12,7 @@ import {
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { getProductLines } from "../directory/_utils/page-line";
 import { type AcademyPlan } from "./academy-plan";
+import { COURSE_LESSONS_SELECT, listLessonTitles } from "./course-lessons";
 
 type Placed = Pick<Course, "description" | "id" | "language" | "title"> & {
   organizationId: string;
@@ -95,33 +96,18 @@ export async function placeCourse(tx: TransactionClient, course: Placed): Promis
   const shelfId = await findFirstShelf(tx, organizationId);
   const kind = "idea" as const;
 
-  const [[last], chapters] = [
+  const [[last], outline] = [
     await tx
       .select({ position: max(tables.academyCourses.position) })
       .from(tables.academyCourses)
       .where(matching.academyCourses({ kind, shelfId })),
-    await tx.query.courseChapters.findMany({
-      columns: {},
-      orderBy: (row) => [asc(row.level), asc(row.position)],
-      where: { courseId: id },
-      with: {
-        chapter: {
-          columns: {},
-          with: {
-            lessons: {
-              columns: {},
-              orderBy: { position: "asc" },
-              with: { lesson: { columns: { title: true } } },
-            },
-          },
-        },
-      },
-    }),
+    await tx.query.courses.findFirst({ ...COURSE_LESSONS_SELECT, where: { id } }).then(foundRow),
   ];
 
-  const plan = chapters.flatMap(({ chapter }) =>
-    chapter.lessons.map(({ lesson }) => ({ does: null, title: lesson.title })),
-  ) satisfies AcademyPlan;
+  const plan = listLessonTitles(outline, []).map((lesson) => ({
+    does: null,
+    title: lesson,
+  })) satisfies AcademyPlan;
 
   await tx
     .insert(tables.academyCourses)

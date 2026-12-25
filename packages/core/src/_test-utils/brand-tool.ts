@@ -12,8 +12,6 @@ import { mockSession } from "./mock-session";
 
 type Person = Parameters<typeof connectedToolFixture>[0]["user"];
 
-export { fetchToolMetadata } from "../../../auth/src/_test-utils/brand-tools";
-
 /** The next request carries this token, and nobody is signed in beside it. */
 function sendToken(token: string): void {
   mockSession(null);

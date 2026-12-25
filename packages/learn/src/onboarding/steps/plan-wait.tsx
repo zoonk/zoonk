@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { BookOpenIcon, MapIcon, PlayIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
@@ -31,7 +31,7 @@ import { WAITING_RUN } from "./wait-run";
 const MOST_SHARE = 0.9;
 
 type PlanWaitProps = {
-  goalKind: GoalPathView["kind"];
+  goalKind: GoalView["kind"];
   guide: OnboardingGuide;
   lessonHref: (lessonId: string) => string;
   notice: PlanNotice | null;

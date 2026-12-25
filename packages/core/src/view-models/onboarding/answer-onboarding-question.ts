@@ -15,7 +15,7 @@ import {
   moveLanguageGoalToExam,
 } from "../../exams/move-language-goal";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
-import { type GoalPathView, type GoalView } from "../../goals/goal-contract";
+import { type GoalView } from "../../goals/goal-contract";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../../learner/placement/background-placement";
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
@@ -266,11 +266,7 @@ export async function answerPathOnboardingQuestion({
   ...request
 }: Omit<AnswerRequest, "input"> & { input: PathOnboardingAnswerInput }): Promise<
   | Exclude<OnboardingAnswerResult, { status: "saved" | "dayTooShort" }>
-  | {
-      movedTo: GoalPathView | null;
-      onboardingMissions: OnboardingMissionsView | null;
-      status: "saved";
-    }
+  | { movedTo: GoalView | null; onboardingMissions: OnboardingMissionsView | null; status: "saved" }
 > {
   return saveOnboardingQuestion({ ...request, input });
 }

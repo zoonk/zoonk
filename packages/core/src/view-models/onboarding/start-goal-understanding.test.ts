@@ -15,10 +15,10 @@ import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-ou
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { analytics } from "../../_test-utils/test-boundaries";
+import { createPathGoals } from "../../goals/create-goals";
 import { findGoalClarifications } from "../../goals/find-goal-clarifications";
 import { readingKey } from "./_utils/understanding-cache";
-import { createPathOnboardingGoals } from "./create-onboarding-goals";
-import { startGoalUnderstanding, startPathGoalUnderstanding } from "./start-goal-understanding";
+import { startGoalUnderstanding } from "./start-goal-understanding";
 
 function uniqueGoal(text: string) {
   return `${text} ${randomUUID()}`;
@@ -178,7 +178,7 @@ describe(startGoalUnderstanding, () => {
       userId: user.id,
     });
 
-    const result = await startPathGoalUnderstanding({
+    const result = await startGoalUnderstanding({
       answering: { answer: "Interview", draftId: draft.id },
       goal: prompt,
       language: "en",
@@ -189,7 +189,7 @@ describe(startGoalUnderstanding, () => {
     }
 
     const goals = result.draft.understanding.goals.map((item) => item.draft);
-    const created = await createPathOnboardingGoals({ goals, timeZone: "UTC" });
+    const created = await createPathGoals({ goals, timeZone: "UTC" });
 
     expect(created.status).toBe("created");
 
@@ -427,7 +427,7 @@ describe(startGoalUnderstanding, () => {
       userId: user.id,
     });
 
-    const result = await startPathGoalUnderstanding({ goal, language: "en" });
+    const result = await startGoalUnderstanding({ goal, language: "en" });
 
     expect(result.status).toBe("understanding");
   });
@@ -475,7 +475,7 @@ describe(startGoalUnderstanding, () => {
       userId: user.id,
     });
 
-    await expect(startPathGoalUnderstanding({ goal, language: "en" })).resolves.toMatchObject({
+    await expect(startGoalUnderstanding({ goal, language: "en" })).resolves.toMatchObject({
       draft: {
         understanding: { choices: [], question: "Which exam are you taking?", status: "unclear" },
       },

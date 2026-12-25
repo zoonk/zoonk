@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -89,7 +89,7 @@ function useRevealedPlan({
   return { plan, poll, revealed };
 }
 
-type PlanRevealGoal = Pick<GoalPathView, "displayName" | "id" | "kind">;
+type PlanRevealGoal = Pick<GoalView, "displayName" | "id" | "kind">;
 
 export function PlanReveal({
   actions,

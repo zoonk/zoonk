@@ -7,7 +7,6 @@ import { goalContentCountrySchema, suggestedCountriesSchema } from "../../goals/
 import { GOAL_BREADTHS } from "../../goals/goal-breadth";
 import { goalClarificationSchema } from "../../goals/goal-clarifications";
 import { goalDraftSchema, regionChoiceSchema } from "../../goals/goal-contract";
-import { pathGoalDraftSchema } from "../../goals/goal-path-contract";
 import { instrumentChoiceSchema } from "../../goals/instrument-choice-contract";
 import { languageAimViewSchema } from "../../language/aims/language-aim-schemas";
 import { readerScriptFields } from "../../language/reading-script/reading-script-contract";
@@ -72,10 +71,7 @@ const understoodGoalSchema = z
         description:
           "The last published cut-off of the target the words named (a course at an institution, a position) with its source, when it's already known: where the bar was, never a promise. Null otherwise",
       }),
-    draft: goalDraftSchema.meta({
-      description:
-        "Ready for POST /goals once the learner confirms or edits it. `details` holds what the words said, the questions they already answered and the onboarding the goals share (`onboardingId`, the draft's id).",
-    }),
+    draft: goalDraftSchema,
     examCountries: z
       .array(z.string())
       .optional()
@@ -135,14 +131,11 @@ const understoodGoalSchema = z
       .meta({ description: "Whether the goal is about a professional or academic discipline." }),
     suggested: suggestedCountriesSchema.default([]),
   })
-  .meta({ id: "UnderstoodGoal" }) satisfies z.ZodType<UnderstoodGoalView>;
+  .meta({ id: "PathUnderstoodGoal" }) satisfies z.ZodType<UnderstoodGoalView>;
 
 export const goalUnderstandingViewSchema = z
   .discriminatedUnion("status", [
-    z.object({
-      goals: z.array(understoodGoalSchema).min(1).meta({ description: "The main goal first" }),
-      status: z.literal("goals"),
-    }),
+    z.object({ goals: z.array(understoodGoalSchema).min(1), status: z.literal("goals") }),
     z.object({
       question: z.string().meta({ description: "The question as a short title" }),
       status: z.literal("explain"),
@@ -177,7 +170,7 @@ export const goalUnderstandingViewSchema = z
     }),
     z.object({ status: z.literal("unsafe") }),
   ])
-  .meta({ id: "GoalUnderstanding" }) satisfies z.ZodType<GoalUnderstandingView>;
+  .meta({ id: "PathGoalUnderstanding" }) satisfies z.ZodType<GoalUnderstandingView>;
 
 const draftSourceSchema = z
   .object({
@@ -260,11 +253,9 @@ export const onboardingDraftViewSchema = z
         description:
           "The IANA zone the draft counts the learner's today in. A `targetDate` fix is accepted from the day after that today through 3,650 days after it, so a date picker offers exactly those days",
       }),
-    understanding: goalUnderstandingViewSchema
-      .nullable()
-      .meta({ description: "What was understood, with the learner's fixes; null until then" }),
+    understanding: goalUnderstandingViewSchema.nullable(),
   })
-  .meta({ id: "OnboardingDraft" }) satisfies z.ZodType<OnboardingDraftView>;
+  .meta({ id: "PathOnboardingDraft" }) satisfies z.ZodType<OnboardingDraftView>;
 
 export const onboardingResumeSchema = z
   .object({
@@ -289,21 +280,3 @@ export const onboardingResumeSchema = z
       }),
   })
   .meta({ id: "OnboardingResume" }) satisfies z.ZodType<{ resume: OnboardingResumeView | null }>;
-
-const pathUnderstoodGoalSchema = understoodGoalSchema
-  .extend({ draft: pathGoalDraftSchema })
-  .meta({ id: "PathUnderstoodGoal" });
-
-const pathGoalUnderstandingViewSchema = z
-  .discriminatedUnion("status", [
-    z.object({ goals: z.array(pathUnderstoodGoalSchema).min(1), status: z.literal("goals") }),
-    goalUnderstandingViewSchema.options[1],
-    goalUnderstandingViewSchema.options[2],
-    goalUnderstandingViewSchema.options[3],
-    goalUnderstandingViewSchema.options[4],
-  ])
-  .meta({ id: "PathGoalUnderstanding" });
-
-export const pathOnboardingDraftViewSchema = onboardingDraftViewSchema
-  .extend({ understanding: pathGoalUnderstandingViewSchema.nullable() })
-  .meta({ id: "PathOnboardingDraft" });

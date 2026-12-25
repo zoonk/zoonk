@@ -11,7 +11,7 @@ import { getTargetDateBounds } from "../../plans/target-date-bounds";
 import { isInputRangeError } from "../../plans/target-date-range";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { type GoalUnderstandingView } from "./onboarding-contract";
-import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
+import { reviseOnboardingDraft } from "./revise-onboarding-draft";
 
 async function createExam() {
   const examName = `Test Exam ${randomUUID()}`;
@@ -100,7 +100,7 @@ async function setup({
 
 type Goals = Extract<GoalUnderstandingView, { status: "goals" }>;
 
-function readCard(result: Awaited<ReturnType<typeof revisePathOnboardingDraft>>): Goals {
+function readCard(result: Awaited<ReturnType<typeof reviseOnboardingDraft>>): Goals {
   const understanding = result.status === "revised" ? result.draft.understanding : null;
 
   if (understanding?.status !== "goals") {
@@ -123,12 +123,12 @@ function languageGoal(targetLanguage: string) {
   };
 }
 
-describe(revisePathOnboardingDraft, () => {
+describe(reviseOnboardingDraft, () => {
   it("reads an older card and edits only its display name", async () => {
     const { draft } = await setup();
 
     const card = readCard(
-      await revisePathOnboardingDraft({
+      await reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "displayName", goal: 1, value: "English for travel" },
       }),
@@ -146,7 +146,7 @@ describe(revisePathOnboardingDraft, () => {
     const { draft, exam } = await setup();
 
     const card = readCard(
-      await revisePathOnboardingDraft({
+      await reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "title", goal: 1, value: "Speak English at work" },
       }),
@@ -167,7 +167,7 @@ describe(revisePathOnboardingDraft, () => {
     const ownDate = `${new Date().getUTCFullYear() + 2}-09-30`;
 
     const own = readCard(
-      await revisePathOnboardingDraft({
+      await reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "targetDate", goal: 0, value: ownDate },
       }),
@@ -176,7 +176,7 @@ describe(revisePathOnboardingDraft, () => {
     expect(own.goals[0]?.draft.targetDate).toBe(ownDate);
 
     const cleared = readCard(
-      await revisePathOnboardingDraft({
+      await reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "targetDate", goal: 0, value: null },
       }),
@@ -189,7 +189,7 @@ describe(revisePathOnboardingDraft, () => {
     const { draft } = await setup();
 
     const changed = readCard(
-      await revisePathOnboardingDraft({
+      await reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "targetScore", goal: 0, value: "750" },
       }),
@@ -198,7 +198,7 @@ describe(revisePathOnboardingDraft, () => {
     expect(changed.goals[0]?.draft.details?.targetScore).toBe("750");
 
     const removed = readCard(
-      await revisePathOnboardingDraft({
+      await reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "targetScore", goal: 0, value: null },
       }),
@@ -212,10 +212,7 @@ describe(revisePathOnboardingDraft, () => {
     const value = `${new Date().getUTCFullYear() + 11}-01-01`;
 
     await expect(
-      revisePathOnboardingDraft({
-        draftId: draft.id,
-        edit: { field: "targetDate", goal: 0, value },
-      }),
+      reviseOnboardingDraft({ draftId: draft.id, edit: { field: "targetDate", goal: 0, value } }),
     ).rejects.toSatisfy(isInputRangeError);
 
     const stored = foundRow(await db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }));
@@ -232,10 +229,7 @@ describe(revisePathOnboardingDraft, () => {
 
     const refusals = await Promise.all(
       ["2001-01-01", today].map((value) =>
-        revisePathOnboardingDraft({
-          draftId: draft.id,
-          edit: { field: "targetDate", goal: 0, value },
-        })
+        reviseOnboardingDraft({ draftId: draft.id, edit: { field: "targetDate", goal: 0, value } })
           .then(() => null)
           .catch((error: unknown) => (isInputRangeError(error) ? error.issues : error)),
       ),
@@ -250,7 +244,7 @@ describe(revisePathOnboardingDraft, () => {
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
 
     const card = readCard(
-      await revisePathOnboardingDraft({
+      await reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "targetDate", goal: 0, value: tomorrow },
       }),
@@ -284,10 +278,7 @@ describe(revisePathOnboardingDraft, () => {
     });
 
     const edit = (value: string | null) =>
-      revisePathOnboardingDraft({
-        draftId: draft.id,
-        edit: { field: "targetRegion", goal: 0, value },
-      });
+      reviseOnboardingDraft({ draftId: draft.id, edit: { field: "targetRegion", goal: 0, value } });
 
     expect(readCard(await edit("AR")).goals[0]?.draft.targetRegion).toBe("AR");
     await expect(edit("PT")).resolves.toStrictEqual({ status: "invalid" });
@@ -308,7 +299,7 @@ describe(revisePathOnboardingDraft, () => {
     });
 
     const edit = (goal: number) =>
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "readingScript", goal, value: "Cyrl" },
       });
@@ -324,7 +315,7 @@ describe(revisePathOnboardingDraft, () => {
   it("refuses fixes that don't apply to the goal", async () => {
     const { draft } = await setup();
 
-    const result = await revisePathOnboardingDraft({
+    const result = await reviseOnboardingDraft({
       draftId: draft.id,
       edit: { field: "title", goal: 5, value: "More" },
     });
@@ -348,13 +339,13 @@ describe(revisePathOnboardingDraft, () => {
     await goalFixture({ details: { onboardingId: confirmed.id }, userId: user.id });
     const edit = { field: "title" as const, goal: 0, value: "Something else" };
 
-    await expect(revisePathOnboardingDraft({ draftId: reading.id, edit })).resolves.toStrictEqual({
+    await expect(reviseOnboardingDraft({ draftId: reading.id, edit })).resolves.toStrictEqual({
       status: "conflict",
     });
 
-    await expect(revisePathOnboardingDraft({ draftId: confirmed.id, edit })).resolves.toStrictEqual(
-      { status: "conflict" },
-    );
+    await expect(reviseOnboardingDraft({ draftId: confirmed.id, edit })).resolves.toStrictEqual({
+      status: "conflict",
+    });
   });
 
   it("only fixes the learner's own drafts", async () => {
@@ -363,7 +354,7 @@ describe(revisePathOnboardingDraft, () => {
     mockSession(other.id);
 
     await expect(
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "title", goal: 0, value: "Mine" },
       }),
