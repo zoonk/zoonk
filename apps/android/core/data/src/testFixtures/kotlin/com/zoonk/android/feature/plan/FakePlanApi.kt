@@ -67,7 +67,6 @@ class FakePlanApi : PlanApi {
     var repriced: PlanChange? = null
     var shownPlan: Plan = plan()
     var shownSyllabus: PathSyllabus = syllabus()
-    var previewGate: CompletableDeferred<Unit>? = null
     var preview = PathPlanChangePreview(effect = null, ready = true, unchanged = true)
 
     val examChoices = mutableListOf<Pair<String, List<String>>>()
@@ -216,7 +215,6 @@ class FakePlanApi : PlanApi {
         goalId: UUID,
         operations: List<PlanOp>,
     ): PathPlanChangePreview {
-        previewGate?.await()
         previewFailure?.let { throw it }
         return preview
     }

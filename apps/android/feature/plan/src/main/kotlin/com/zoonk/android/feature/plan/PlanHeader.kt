@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,14 +47,12 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.shareLink
 import com.zoonk.api.models.LearnerSummaryGoal
-import kotlinx.datetime.toJavaLocalDate
-import java.time.temporal.ChronoUnit
 
 @Composable
 internal fun PlanHeader(
     page: PlanPageState,
     links: PlanLinks,
-    resume: Resume,
+    atGoalLimit: Boolean,
     isSaving: Boolean,
     onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
     modifier: Modifier = Modifier,
@@ -74,7 +71,10 @@ internal fun PlanHeader(
                     size = ButtonSize.Small,
                 ) { Text(stringResource(R.string.plan_adjust_plan)) }
             }
-            PlanMenu(page, links, resume, isSaving, onSetStatus, rename, report, examInMenu)
+            GoalMenu(page.goal, atGoalLimit, isSaving, onSetStatus, rename) { closing ->
+                PlanItems(page, links, report, examInMenu, closing)
+                HorizontalDivider()
+            }
         }
         page.plan.productCourses?.firstOrNull { it.courseId == page.plan.course?.courseId }?.let { product ->
             Text(
@@ -86,23 +86,6 @@ internal fun PlanHeader(
     }
 }
 
-@Composable
-private fun PlanMenu(
-    page: PlanPageState,
-    links: PlanLinks,
-    resume: Resume,
-    isSaving: Boolean,
-    onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
-    rename: GoalRename?,
-    report: FeedbackSheet?,
-    examInMenu: Boolean,
-) {
-    GoalMenu(page.goal, resume, isSaving, onSetStatus, rename) { closing ->
-        PlanItems(page, links, report, examInMenu, closing)
-        HorizontalDivider()
-    }
-}
-
 /**
  * The goal's own actions (rename, pause or resume, archive), which the Plan offers before its plan
  * shows too: a goal still in setup holds one of the free plan's goals until it's paused or archived.
@@ -111,14 +94,14 @@ private fun PlanMenu(
 @Composable
 internal fun GoalMenu(
     goal: LearnerSummaryGoal,
-    resume: Resume,
+    atGoalLimit: Boolean,
     isSaving: Boolean,
     onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
     rename: GoalRename?,
     planItems: @Composable (closing: (() -> Unit) -> () -> Unit) -> Unit = {},
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    var dialog by rememberSaveable { mutableStateOf<GoalDialog?>(null) }
+    var archiving by rememberSaveable { mutableStateOf(false) }
     val closing: (() -> Unit) -> () -> Unit = { action ->
         {
             expanded = false
@@ -132,17 +115,26 @@ internal fun GoalMenu(
             planItems(closing)
             GoalItems(
                 goal = goal,
-                resume = resume,
+                atGoalLimit = atGoalLimit,
                 isSaving = isSaving,
                 onSetStatus = onSetStatus,
                 onRename = rename?.takeIf { goal.kind != LearnerSummaryGoal.Kind.EXPLAIN }?.onOpen,
                 closing = closing,
-                onDialog = { dialog = it },
+                onArchive = { archiving = true },
             )
         }
     }
 
-    dialog?.let { GoalStatusDialog(it, goal, onSetStatus, onDismiss = { dialog = null }) }
+    if (archiving) {
+        ArchiveGoalDialog(
+            goal.displayName,
+            onArchive = {
+                archiving = false
+                onSetStatus(LearnerSummaryGoal.Status.ARCHIVED)
+            },
+            onDismiss = { archiving = false },
+        )
+    }
     rename?.dialog?.let { RenameGoalDialog(goal.displayName, it, rename) }
 }
 
@@ -238,12 +230,12 @@ private fun PlanItems(
 @Composable
 private fun GoalItems(
     goal: LearnerSummaryGoal,
-    resume: Resume,
+    atGoalLimit: Boolean,
     isSaving: Boolean,
     onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
     onRename: (() -> Unit)?,
     closing: (() -> Unit) -> () -> Unit,
-    onDialog: (GoalDialog) -> Unit,
+    onArchive: () -> Unit,
 ) {
     onRename?.let { MenuItem(R.drawable.ic_edit, stringResource(R.string.plan_rename_goal), closing(it)) }
     if (goal.status != LearnerSummaryGoal.Status.COMPLETED) {
@@ -251,8 +243,8 @@ private fun GoalItems(
             MenuItem(
                 R.drawable.ic_play_arrow,
                 stringResource(R.string.plan_resume_goal),
-                closing { if (resume == Resume.Confirm) onDialog(GoalDialog.Resume) else onSetStatus(LearnerSummaryGoal.Status.ACTIVE) },
-                enabled = !isSaving && resume != Resume.Pending,
+                closing { onSetStatus(LearnerSummaryGoal.Status.ACTIVE) },
+                enabled = !isSaving && !atGoalLimit,
             )
         } else {
             MenuItem(
@@ -266,44 +258,8 @@ private fun GoalItems(
     MenuItem(
         R.drawable.ic_archive,
         stringResource(R.string.plan_archive_goal),
-        closing { onDialog(GoalDialog.Archive) },
+        closing(onArchive),
         enabled = !isSaving,
-    )
-}
-
-private enum class GoalDialog { Archive, Resume }
-
-@Composable
-private fun GoalStatusDialog(
-    dialog: GoalDialog,
-    goal: LearnerSummaryGoal,
-    onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    if (dialog == GoalDialog.Archive) {
-        ArchiveGoalDialog(
-            goal.displayName,
-            onArchive = {
-                onDismiss()
-                onSetStatus(LearnerSummaryGoal.Status.ARCHIVED)
-            },
-            onDismiss = onDismiss,
-        )
-        return
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.plan_resume_title, goal.displayName)) },
-        text = { Text(stringResource(R.string.plan_resume_effect)) },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onDismiss()
-                    onSetStatus(LearnerSummaryGoal.Status.ACTIVE)
-                },
-            ) { Text(stringResource(R.string.plan_resume)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.plan_cancel)) } },
     )
 }
 

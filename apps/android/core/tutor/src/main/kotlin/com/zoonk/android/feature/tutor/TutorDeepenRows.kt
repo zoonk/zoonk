@@ -120,13 +120,13 @@ private fun DonorRow(donor: PlanChangeDeepenDonorsInner) {
                     formatNumber(strength.correct.toDouble(), locale),
                     formatNumber(strength.total.toDouble(), locale),
                 )
-            RowFacts(title, PlanDateWords(correct, correct, date = true))
+            RowFacts(title, PlanDateWords(correct, date = true))
             Meter(
                 share = strength.correct.toFloat() / strength.total,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
             )
         } else {
-            RowFacts(title, stringResource(R.string.tutor_deepen_priority).let { PlanDateWords(it, it) })
+            RowFacts(title, PlanDateWords(stringResource(R.string.tutor_deepen_priority)))
         }
     }
 }

@@ -116,7 +116,7 @@ class PlanArchiveWindowTest {
             scenario.onActivity { it.compose() }
             rule.waitForIdle()
             assertEquals(expected, PlanArchiveWindow.navigator.selectedTab)
-            assertNull(model.event.value)
+            assertNull(navigation.event.value)
             setWindowQualifiers("w411dp-h891dp")
             scenario.recreate()
             scenario.onActivity { it.compose() }

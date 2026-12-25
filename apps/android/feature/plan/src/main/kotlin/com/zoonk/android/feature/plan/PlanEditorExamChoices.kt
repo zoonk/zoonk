@@ -2,18 +2,12 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Suggestion
@@ -23,7 +17,6 @@ import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
 import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
-import com.zoonk.android.ui.components.statusLink
 import com.zoonk.api.models.ExamChoice
 
 /** Main's `OneOptionChoice`: an exam's choice of one as a row of Adjust plan's list, which picks its option from the row. */
@@ -67,37 +60,6 @@ internal fun ExamChoiceSection(
                 enabled = !edits.isPending(PlanPart.ExamChoices) || asked != null,
                 onSave = { edits.chooseExamOption(choice.group, it, null) },
             )
-        }
-    }
-}
-
-/** Main's `PlanChoiceLines`: which options of each exam choice the plan follows, with Change; an unpicked choice is the suggestion's. */
-@Composable
-fun PlanChoiceLines(
-    choices: List<ExamChoice>,
-    onChange: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val picked = choices.filter { it.subjects.isNotEmpty() }
-    if (picked.isEmpty()) return
-    Column(modifier) {
-        picked.forEach { choice ->
-            key(choice.group) {
-                val line = stringResource(R.string.plan_choice_picked, choice.group, joinList(choice.pickedNames()))
-                val link = statusLink(stringResource(R.string.plan_choice_change), onChange)
-                val ink = MaterialTheme.colorScheme.onSurface
-                // One sentence with the change inline, as main's: "Foreign language: Inglês · Change".
-                LinkText(
-                    text =
-                        buildAnnotatedString {
-                            append(line)
-                            append("\u00A0·\u00A0")
-                            withStyle(SpanStyle(color = ink)) { append(link) }
-                        },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }
@@ -147,5 +109,3 @@ internal fun ExamChoiceSuggestion(
         if (failed) SuggestionSaveError()
     }
 }
-
-internal fun ExamChoice.pickedNames(): List<String> = options.filter { it.name in subjects }.map { it.shortName ?: it.name }
