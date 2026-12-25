@@ -60,6 +60,20 @@ async function readOffers(fixture: Awaited<ReturnType<typeof setup>>) {
   };
 }
 
+function failedTestOut(
+  { chapterId, goal, user }: Awaited<ReturnType<typeof setup>>,
+  { endedAt, userId = user.id }: { endedAt?: Date; userId?: string } = {},
+) {
+  return learningEventFixture({
+    contentIds: { chapterId, testOutPassed: "false" },
+    endedAt,
+    goalId: goal.id,
+    kind: "questions",
+    lessonKind: "testOut",
+    userId,
+  });
+}
+
 describe("test-out offers after a failed test", () => {
   it("removes every offer when the plan has nothing the chapter's test can skip", async () => {
     const fixture = await setup();
@@ -83,15 +97,7 @@ describe("test-out offers after a failed test", () => {
       where: { id: fixture.items[0]?.id },
     });
 
-    await learningEventFixture({
-      contentIds: { chapterId: fixture.chapterId, testOutPassed: "false" },
-      correctAnswers: 1,
-      goalId: fixture.goal.id,
-      incorrectAnswers: 7,
-      kind: "questions",
-      lessonKind: "testOut",
-      userId: fixture.user.id,
-    });
+    await failedTestOut(fixture);
 
     vi.setSystemTime(new Date("2026-10-13T04:01:00Z"));
 
@@ -106,15 +112,7 @@ describe("test-out offers after a failed test", () => {
   it("allows studying a full lesson again, while a capsule review does not unlock the offer", async () => {
     const fixture = await setup();
 
-    await learningEventFixture({
-      contentIds: { chapterId: fixture.chapterId, testOutPassed: "false" },
-      correctAnswers: 1,
-      goalId: fixture.goal.id,
-      incorrectAnswers: 7,
-      kind: "questions",
-      lessonKind: "testOut",
-      userId: fixture.user.id,
-    });
+    await failedTestOut(fixture);
 
     vi.setSystemTime(new Date("2026-10-13T04:01:00Z"));
 
@@ -141,16 +139,7 @@ describe("test-out offers after a failed test", () => {
   it("waits for a lesson in that chapter, then offers it again", async () => {
     const fixture = await setup();
 
-    await learningEventFixture({
-      contentIds: { chapterId: fixture.chapterId, testOutPassed: "false" },
-      correctAnswers: 1,
-      endedAt: new Date(),
-      goalId: fixture.goal.id,
-      incorrectAnswers: 7,
-      kind: "questions",
-      lessonKind: "testOut",
-      userId: fixture.user.id,
-    });
+    await failedTestOut(fixture);
 
     await expect(readOffers(fixture)).resolves.toMatchObject({
       chapter: { available: false },
@@ -179,16 +168,7 @@ describe("test-out offers after a failed test", () => {
   it("uses learner-local midnight", async () => {
     const fixture = await setup();
 
-    await learningEventFixture({
-      contentIds: { chapterId: fixture.chapterId, testOutPassed: "false" },
-      correctAnswers: 0,
-      endedAt: new Date("2026-10-13T02:30:00Z"),
-      goalId: fixture.goal.id,
-      incorrectAnswers: 4,
-      kind: "questions",
-      lessonKind: "testOut",
-      userId: fixture.user.id,
-    });
+    await failedTestOut(fixture, { endedAt: new Date("2026-10-13T02:30:00Z") });
 
     await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: true } });
   });
@@ -236,15 +216,7 @@ describe("test-out offers after a failed test", () => {
     const fixture = await setup();
     const other = await userFixture();
 
-    await learningEventFixture({
-      contentIds: { chapterId: fixture.chapterId, testOutPassed: "false" },
-      correctAnswers: 0,
-      goalId: fixture.goal.id,
-      incorrectAnswers: 4,
-      kind: "questions",
-      lessonKind: "testOut",
-      userId: other.id,
-    });
+    await failedTestOut(fixture, { userId: other.id });
 
     await expect(readOffers(fixture)).resolves.toMatchObject({ chapter: { available: true } });
   });

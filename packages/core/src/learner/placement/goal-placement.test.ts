@@ -27,9 +27,9 @@ const DONT_KNOW = { dontKnow: true } as const;
 /** The right option, wherever placement shows it. */
 const RIGHT = "right" as const;
 
-async function setup(rounds = [3, 2]) {
+async function setup() {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ rounds, userId: user.id });
+  const fixture = await learnerGoalFixture({ rounds: [3, 2], userId: user.id });
   mockSession(user.id);
 
   return { ...fixture, user };
@@ -41,17 +41,14 @@ type PlanSkill = {
   area: string | null;
   band?: "beginner" | "intermediate" | "overview";
   builds: number | null;
-  round?: number;
 };
 
 async function graphGoalFixture({
   details = {},
-  inPlan,
   planSkills,
   withItems = planSkills.map((_, index) => index),
 }: {
   details?: Record<string, string | string[]>;
-  inPlan?: number[];
   planSkills: PlanSkill[];
   withItems?: number[];
 }) {
@@ -71,7 +68,7 @@ async function graphGoalFixture({
         area: planSkills[index]?.area ?? null,
         lessons: 1,
         name: skill.name,
-        round: planSkills[index]?.round ?? 0,
+        round: 0,
         skillId: skill.id,
         weight: null,
       })),
@@ -101,8 +98,8 @@ async function graphGoalFixture({
       ),
     ),
     Promise.all(
-      (inPlan ?? planSkills.map((_, index) => index)).map((index, position) =>
-        planItemFixture({ planId: plan.id, position, skillId: skillAt(index), stage: 1 }),
+      planSkills.map((_, index) =>
+        planItemFixture({ planId: plan.id, position: index, skillId: skillAt(index), stage: 1 }),
       ),
     ),
   ]);
@@ -115,12 +112,7 @@ function sortIds(ids: readonly (string | undefined)[]) {
   return ids.toSorted((a, b) => String(a).localeCompare(String(b)));
 }
 
-async function readNext(goalId: string) {
-  const result = await getGoalPlacement({ goalId });
-  return result.status === "ready" ? result.placement : null;
-}
-
-type Placement = Awaited<ReturnType<typeof readNext>>;
+type Placement = Awaited<ReturnType<typeof askPlacement>>;
 
 async function answerNext({
   answer,
