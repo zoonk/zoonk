@@ -7,7 +7,6 @@ import { StepCard, StepHeader } from "../_components/step-card";
 import { TaskActionBar, TaskActions, TaskBody } from "../_components/task-layout";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
-import { PendingMoment } from "../session/pending-moment";
 import { Story } from "../session/story/story";
 import {
   type StoryBeat,
@@ -144,10 +143,4 @@ export function PracticeDone({
       track={track}
     />
   );
-}
-
-export function PracticeSaving() {
-  const t = useExtracted();
-
-  return <PendingMoment action={t("Back")} />;
 }
