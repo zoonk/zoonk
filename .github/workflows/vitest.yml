@@ -132,11 +132,9 @@ jobs:
 
   # The one check branch protection requires: it passes only when every part passed.
   vitest:
-    if: always()
+    if: always() && needs.suites.result != 'success'
     needs: suites
     runs-on: ubuntu-latest
     steps:
-      - name: Every part passed
-        env:
-          SUITES: ${{ needs.suites.result }}
-        run: test "$SUITES" = success
+      - name: A part failed or never ran
+        run: exit 1

@@ -71,13 +71,16 @@ jobs:
         working-directory: scripts/deploy
         run: bundle exec fastlane ios needed
 
-      # `simulator` restores the Swift packages and the generated client without main's Debug build, which a Release
-      # archive can't use.
-      - name: Restore Swift packages
+      # The build adds the app's translations with this package.
+      - name: Set up the translation generator
         if: steps.store.outputs.needed == 'true'
-        uses: ./.github/actions/apple-last-build
+        uses: ./.github/actions/setup-workspace
         with:
-          build: simulator
+          package: "@zoonk/i18n"
+
+      - name: Restore the Swift packages and the API client
+        if: steps.store.outputs.needed == 'true'
+        uses: ./.github/actions/apple-packages
 
       - name: Install the store certificate and profile
         id: signing
@@ -167,22 +170,12 @@ jobs:
         working-directory: scripts/deploy
         run: bundle exec fastlane android needed
 
-      - name: Setup Node.js
+      # The build generates the app's translations with this package.
+      - name: Set up the translation generator
         if: steps.store.outputs.needed == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: ./.github/actions/setup-workspace
         with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        if: steps.store.outputs.needed == 'true'
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-
-      # The build generates the app's translations with these.
-      - name: Install the translation generator
-        if: steps.store.outputs.needed == 'true'
-        run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
+          package: "@zoonk/i18n"
 
       - name: Set up JDK 25
         if: steps.store.outputs.needed == 'true'

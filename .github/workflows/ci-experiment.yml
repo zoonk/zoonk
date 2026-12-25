@@ -12,101 +12,138 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
 
 jobs:
-  lint-chain:
-    if: contains(github.event.head_commit.message, 'lint chain')
+  android-home:
+    if: contains(github.event.head_commit.message, 'home lab')
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
+    env:
+      GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: ./.github/actions/setup-workspace
-        with:
-          package: "@zoonk/i18n"
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 25
-      - uses: ./.github/actions/android-last-build
-        with:
-          build: checks
-      - name: Who makes one analysis wait for another
-        run: |
-          jar=$(find ~/.gradle/caches/modules-2 -name "gradle-9*.jar" -path "*com.android.tools.build/gradle/*" | head -1)
-          mkdir -p /tmp/agp && cd /tmp/agp && unzip -q "$jar" 'com/android/build/gradle/internal/lint/*' 'com/android/build/gradle/options/BooleanOption.class'
-          echo "== classes that call it"
-          grep -l "initializeProjectDependencyLintArtifacts" -r . | sort
-          echo "== parameter names"
-          for c in ArtifactInput MainArtifactInput VariantInputs; do echo "-- $c"; javap -v -p com/android/build/gradle/internal/lint/$c.class | grep -oE '"[A-Za-z]{4,60}"' | sort -u | tr '\n' ' ' | cut -c1-3500; echo; done
-          echo "== calls"
-          for c in $(grep -l "initializeProjectDependencyLintArtifacts" -r . | sort); do
-            echo "-- $c"; javap -c -p "$c" | awk '/^  [a-z].*\(/{if(keep)printf "%s",buf; buf="";keep=0} {buf=buf $0 "\n"} /initializeProjectDependencyLintArtifacts/{keep=1} END{if(keep)printf "%s",buf}' | grep -E "^  [a-z]|: (if|goto|invoke|getstatic|iload|iconst|aload_0)" | grep -vE "checkNotNull|disallowChanges" | cut -c1-230 | head -160
-          done
-          echo "== who reads the option"
-          for c in $(grep -l "LINT_ANALYSIS_PER_COMPONENT" -r . | sort); do echo "-- $c"; javap -c -p "$c" | grep -B3 -A6 LINT_ANALYSIS_PER_COMPONENT | cut -c1-200 | head -30; done
-      - name: Seed mistakes, some seen only across modules
-        run: |
-          cd apps/android
-          cat > core/data/src/main/kotlin/com/zoonk/android/data/LintSeedData.kt <<'K'
-          package com.zoonk.android.data
-
-          import android.content.Context
-          import androidx.annotation.CheckResult
-          import androidx.annotation.RequiresApi
-          import androidx.annotation.StringRes
-
-          @RequiresApi(35)
-          fun lintSeedNewApi(): Int = 1
-
-          @CheckResult
-          fun lintSeedChecked(): Int = 2
-
-          fun lintSeedStringRes(@StringRes id: Int): Int = id
-
-          fun lintSeedPlatform(context: Context): Int = context.deviceId
-          K
-          cat > feature/today/src/main/kotlin/com/zoonk/android/feature/today/LintSeedToday.kt <<'K'
-          package com.zoonk.android.feature.today
-
-          import com.zoonk.android.data.lintSeedChecked
-          import com.zoonk.android.data.lintSeedNewApi
-          import com.zoonk.android.data.lintSeedStringRes
-
-          fun lintSeedToday(): Int {
-              lintSeedChecked()
-              return lintSeedNewApi() + lintSeedStringRes(42)
-          }
-          K
-          cat > core/designsystem/src/main/kotlin/com/zoonk/android/ui/components/LintSeedUi.kt <<'K'
-          package com.zoonk.android.ui.components
-
-          import androidx.compose.material3.Text
-          import androidx.compose.runtime.Composable
-
-          @Composable
-          fun lintSeedUi() {
-              Text("Hard coded")
-          }
-          K
-          echo '<resources><string name="lint_seed_unused">Unused</string></resources>' > core/resources/src/main/res/values/lint_seed.xml
-      - name: Time and compare both modes
-        env:
-          GRADLE_OPTS: -Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8
+      - parallel:
+          - uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+            with:
+              distribution: temurin
+              java-version: 25
+          - uses: ./.github/actions/android-last-build
+            with:
+              build: checks
+      - name: Clean what one build on a reused configuration cache never touches
         run: |
           lscpu | grep "Model name"
+          home=$HOME/.gradle/caches; transforms=$(ls -d $home/*/transforms); journal=$home/journal-1
+          sizes() { echo "-- $1: home $(du -sm $HOME/.gradle | cut -f1) MB, transforms $(du -sm $transforms | cut -f1) MB in $(ls $transforms | wc -l) entries"; }
+          sizes "as restored"
+          echo "== transforms by the day they were made (MB, entries)"
+          for d in $transforms/*/; do echo "$(date -r $d +%m-%d) $(du -sk $d | cut -f1)"; done | awk '{s[$1]+=$2; n[$1]++} END{for (d in s) printf "%s %6d MB %6d\n", d, s[d]/1024, n[d]}' | sort
+          cat $journal/file-access.properties; ls -la $journal $home/*/gc.properties
+          mkdir -p $HOME/.gradle/init.d
+          cat > $HOME/.gradle/init.d/keep-a-day.gradle.kts <<'K'
+          beforeSettings {
+              caches {
+                  cleanup.set(Cleanup.ALWAYS)
+                  createdResources.setRemoveUnusedEntriesAfterDays(1)
+              }
+          }
+          K
           cd apps/android
           lint() {
+            start=$(date +%s)
             ./gradlew --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.jvmargs="$GRADLE_OPTS" \
-              -Pandroid.experimental.lint.reservedMemoryPerTask=512m "$@" --info :app:lintRelease 2>&1 | while IFS= read -r line; do printf '%(%T)T %s\n' -1 "$line"; done > /tmp/gradle.txt || true
+              -Pandroid.experimental.lint.reservedMemoryPerTask=512m :app:lintRelease > /tmp/$1.txt 2>&1 || echo "FAILED"
+            echo "== $1: $(( $(date +%s) - start ))s"
+            grep -E "onfiguration cache|BUILD|actionable|went wrong|FileNotFound|NoClassDef|ClassNotFound|Download" /tmp/$1.txt | cut -c1-240 | head -20
+            sizes "after $1"
           }
-          lint; grep -E "BUILD|actionable|^.{9}e: " /tmp/gradle.txt | head
-          for turn in 1 2; do
-            for mode in true false; do
-              find . -type d -name "lint_partial_results" -path "*/build/*" -prune -print0 | xargs -0 rm -rf
-              start=$(date +%s)
-              lint -Pandroid.experimental.lint.analysisPerComponent=$mode
-              echo "== per component: $mode, turn $turn: $(( $(date +%s) - start ))s"
-              grep -E "lintAnalyze[A-Za-z]* .*started|BUILD|actionable|deprecated" /tmp/gradle.txt | sed -E 's/\(Thread.*//' | cut -c1-170
-              cp app/build/reports/lint-results-release.xml /tmp/report-$mode-$turn.xml || find . -name "lint-results-release*" | head
-            done
+          lint "first run, which stores the configuration"
+          for turn in 1 2 3; do
+            # Every entry looks ten days old, so the run keeps only what it marks as used.
+            rm -f $journal/file-access.bin; sed -i "s/^inceptionTimestamp=.*/inceptionTimestamp=$(date -d '10 days ago' +%s)000/" $journal/file-access.properties
+            find $transforms -mindepth 1 -maxdepth 1 -exec touch -d '10 days ago' {} +
+            echo "internal val homeLabTurn = $turn" > core/data/src/main/kotlin/com/zoonk/android/data/HomeLab.kt
+            lint "turn $turn on a reused configuration"
           done
-          for f in /tmp/report-*.xml; do echo "$f: $(grep -c '<issue$\|<issue ' $f) issues"; grep -oE 'id="[A-Za-z]+"' $f | sort | uniq -c; done
-          diff /tmp/report-true-1.xml /tmp/report-false-1.xml && echo "the reports are the same"
+          rm -f core/data/src/main/kotlin/com/zoonk/android/data/HomeLab.kt
+          echo "// The build logic changed" >> build-logic/convention/build.gradle.kts
+          lint "a new configuration"
+          s=$(date +%s.%N); (cd $HOME && tar -cf - .gradle/caches .gradle/wrapper .m2/repository/org/robolectri* 2>/dev/null | zstd -T0 -q -o /tmp/home.tar.zst); echo "pack $(echo "$(date +%s.%N) - $s" | bc)s"; ls -l /tmp/home.tar.zst
+          mkdir /tmp/out; s=$(date +%s.%N); zstd -dc /tmp/home.tar.zst | tar -xf - -C /tmp/out; echo "write $(echo "$(date +%s.%N) - $s" | bc)s"
+
+  mac-lab:
+    if: contains(github.event.head_commit.message, 'mac lab')
+    runs-on: xcode-27
+    timeout-minutes: 50
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: |
+            /*
+            !/apps/evals/*/
+          sparse-checkout-cone-mode: false
+      - name: The same digest, sooner
+        run: |
+          time sh apps/apple/scripts/xcode-digest.sh
+          time (xcodebuild -version | tee /dev/stderr | shasum -a 256)
+      - parallel:
+          - uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - uses: ./.github/actions/apple-packages
+          - id: last
+            uses: ./.github/actions/apple-last-build
+            with:
+              build: mac
+      - run: |
+          node apps/apple/scripts/reuse-build.mts
+          touch "$RUNNER_TEMP/apple-build-restored"
+      - name: Where the build's time goes
+        run: |
+          sed -i '' 's/xcodebuild -quiet/xcodebuild/' apps/apple/Makefile
+          build() {
+            start=$(date +%s)
+            make -C apps/apple build-mac-tests XCODEBUILD_ARGUMENTS="-clonedSourcePackagesDirPath $RUNNER_TEMP/apple-source-packages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -showBuildTimingSummary COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO" 2>&1 |
+              perl -MPOSIX -ne 'BEGIN{$|=1} print strftime("%H:%M:%S ", localtime), $_' > "$RUNNER_TEMP/$1.txt" || true
+            echo "== $1: $(( $(date +%s) - start ))s, $(wc -l < "$RUNNER_TEMP/$1.txt") lines"
+            echo "-- silences of 3 seconds or more"
+            perl -ne 'next unless /^(\d\d):(\d\d):(\d\d) (.*)/; $t=$1*3600+$2*60+$3; $l=$4; next if $l=~/^\s*$/; $f//=$t; if (defined $p && $t-$p>=3) { printf "%4d +%3ds  %s  ->  %s\n", $p-$f, $t-$p, substr($o,0,90), substr($l,0,110) } $p=$t; $o=$l;' "$RUNNER_TEMP/$1.txt" | head -60
+            sed -n '/Build Timing Summary/,$p' "$RUNNER_TEMP/$1.txt" | cut -c10-150 | head -45
+          }
+          build "on top of main's build"
+          sh apps/apple/scripts/report-compiled.sh "$RUNNER_TEMP/apple-build-restored"
+          build "with nothing to do"
+          echo "// A comment in one file" >> apps/apple/Zoonk/App/AnalyticsEvent.swift
+          build "one file changed"
+          sed -i '' 's/xcodebuild -skip/xcodebuild -quiet -skip/' apps/apple/Makefile
+      - parallel:
+          - name: Run unit tests
+            env:
+              XCODEBUILD_ARGUMENTS: >-
+                -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+                -onlyUsePackageVersionsFromResolvedFile
+                -skipPackageUpdates
+                -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
+            run: |
+              start=$(date +%s)
+              make -C apps/apple test-mac MAC_TEST_ACTION=test-without-building | tail -5
+              echo "tests beside the save: $(( $(date +%s) - start ))s"
+          - uses: ./.github/actions/last-build
+            with:
+              save: "true"
+              retention-days: 1
+              path: apps/apple/DerivedData/Make
+              exclude: Logs Index.noindex Build/ProfileData
+              name: lab-apple-mac
+              fingerprint: lab
+      - name: What the saved build holds
+        run: |
+          ls -l "$RUNNER_TEMP/last-build"
+          zstd -dc --long=31 "$RUNNER_TEMP/last-build/build.tar.zst" | tar -tf - | grep -v '/$' | sort > /tmp/saved.txt
+          (cd apps/apple/DerivedData/Make && find . \( -path ./Logs -o -path ./Index.noindex -o -path ./Build/ProfileData \) -prune -o ! -type d -print | sort) > /tmp/there.txt
+          wc -l /tmp/saved.txt /tmp/there.txt; diff /tmp/saved.txt /tmp/there.txt | head -20
+          cut -d/ -f1-3 /tmp/saved.txt | sort | uniq -c | sort -rn | head -20
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/apple-unit-tests.xcresult" | head -40

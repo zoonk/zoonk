@@ -11,10 +11,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Processor
-      shell: bash
-      run: lscpu | grep "Model name"
-
     # Node comes from the runner's tool cache or GitHub's own releases: pnpm/setup would download it
     # from nodejs.org, whose slow downloads time jobs out.
     - name: Setup Node.js

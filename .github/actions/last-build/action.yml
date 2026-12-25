@@ -17,6 +17,9 @@ inputs:
   retention-days:
     description: How long to keep the artifact after this upload.
     default: "90"
+  exclude:
+    description: Folders of `path`, separated by spaces, that a saved build leaves out.
+    default: ""
   save:
     description: Save the directory instead of restoring it.
     default: "false"
@@ -106,13 +109,18 @@ runs:
       shell: bash
       env:
         DIRECTORY: ${{ inputs.path }}
+        EXCLUDE: ${{ inputs.exclude }}
         FINGERPRINT: ${{ inputs.fingerprint }}
       run: |
         mkdir -p "$RUNNER_TEMP/last-build"
         echo "$FINGERPRINT" > "$RUNNER_TEMP/last-build/fingerprint"
         # The pax format keeps each file's time to the nanosecond. Xcode compares times exactly, so
         # a time cut to the second makes it rebuild every file of a restored build.
-        tar --format=pax -C "${DIRECTORY/#\~/$HOME}" -cf - . | zstd -T0 --long=30 -q -f -o "$RUNNER_TEMP/last-build/build.tar.zst"
+        exclude=()
+        for folder in $EXCLUDE; do exclude+=(--exclude "./$folder"); done
+        # Tests can be running beside this, so they get the processor first.
+        nice tar --format=pax "${exclude[@]}" -C "${DIRECTORY/#\~/$HOME}" -cf - . |
+          nice zstd -T0 --long=30 -q -f -o "$RUNNER_TEMP/last-build/build.tar.zst"
 
     - name: Save the build
       if: steps.pack.outcome == 'success'

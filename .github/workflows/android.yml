@@ -10,8 +10,9 @@ on:
       - packages/utils/src/locale.ts
       - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
       - .github/workflows/android.yml
-      - .github/workflows/native-changes.yml
       - .github/actions/android-last-build/**
+      - .github/actions/native-changes/**
+      - .github/actions/setup-workspace/**
   pull_request:
     branches: [main]
     paths: *paths
@@ -40,19 +41,29 @@ env:
   GRADLE_ARGUMENTS: --no-daemon --console=plain --profile --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
 
 jobs:
+  # A push to a pull request that changes nothing the app reads since the last passing run skips these
+  # jobs. `checks`, the longest, looks for itself while it sets up, so it never waits for this one.
   changes:
-    uses: ./.github/workflows/native-changes.yml
-    # Finding the last passing run reads this workflow's runs.
-    permissions:
-      contents: read
-      actions: read
-    with:
-      app: android
+    if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+    steps:
+      - name: Check out the actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github
+      - name: Look for changes since the last passing run
+        id: changes
+        uses: ./.github/actions/native-changes
+        with:
+          app: android
 
   tests:
     name: tests
     needs: changes
-    if: needs.changes.outputs.changed == 'true'
+    if: ${{ !cancelled() && needs.changes.outputs.changed != 'false' }}
     runs-on: ubuntu-latest
     # A shard takes 7 to 10 minutes when it has no build to start from, which downloads every
     # dependency too.
@@ -68,32 +79,25 @@ jobs:
       - &checkout
         name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - &node
-        name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-      - &pnpm
-        name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-      # The build generates the app's translations with these.
-      - &translations
-        name: Install the translation generator
-        run: pnpm install --frozen-lockfile --prod --ignore-scripts --filter @zoonk/i18n
-      - &java
-        name: Set up JDK 25
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 25
-      - name: Restore the last build
-        id: last
-        if: ${{ !inputs.clean }}
-        uses: ./.github/actions/android-last-build
-        with:
-          build: tests-${{ matrix.shard }}
+      - parallel:
+          # The build generates the app's translations with this package.
+          - &translations
+            name: Set up the translation generator
+            uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - &java
+            name: Set up JDK 25
+            uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+            with:
+              distribution: temurin
+              java-version: 25
+          - name: Restore the last build
+            id: last
+            if: ${{ !inputs.clean }}
+            uses: ./.github/actions/android-last-build
+            with:
+              build: tests-${{ matrix.shard }}
       - name: Run Gradle
         env:
           # On top of the last build compiling takes seconds, so the cores and the memory are free to
@@ -121,8 +125,6 @@ jobs:
   # test shard, alongside it, and a miss caught only after merge turns main red.
   lint:
     name: ${{ matrix.job }}
-    needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.changed == 'true'
     runs-on: ubuntu-latest
     # Either job takes 10 to 12 minutes when it has no build to start from, which downloads every
     # dependency too.
@@ -140,17 +142,22 @@ jobs:
             arguments: -Pandroid.experimental.lint.reservedMemoryPerTask=512m
     steps: &gradle-steps
       - *checkout
-      - *node
-      - *pnpm
-      - *translations
-      - *java
-      - name: Restore the last build
-        if: ${{ !inputs.clean }}
-        uses: ./.github/actions/android-last-build
-        with:
-          build: ${{ matrix.job }}
+      - parallel:
+          - name: Look for changes since the last passing run
+            id: changes
+            uses: ./.github/actions/native-changes
+            with:
+              app: android
+          - *translations
+          - *java
+          - name: Restore the last build
+            if: ${{ !inputs.clean }}
+            uses: ./.github/actions/android-last-build
+            with:
+              build: ${{ matrix.job }}
 
       - name: Run Gradle
+        if: steps.changes.outputs.changed != 'false'
         env:
           GRADLE_OPTS: -Xmx${{ matrix.heap }} -XX:+UseParallelGC -Dfile.encoding=UTF-8
         run: >-
@@ -164,6 +171,7 @@ jobs:
         with:
           name: profile-${{ github.job }}-${{ matrix.job }}
           path: apps/android/build/reports/profile/
+          if-no-files-found: ignore
       - name: Save this build
         if: github.ref == 'refs/heads/main'
         uses: ./.github/actions/android-last-build
@@ -191,7 +199,7 @@ jobs:
   style:
     name: style
     needs: changes
-    if: needs.changes.outputs.changed == 'true'
+    if: ${{ !cancelled() && needs.changes.outputs.changed != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
