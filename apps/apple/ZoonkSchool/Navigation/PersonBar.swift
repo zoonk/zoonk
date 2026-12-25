@@ -103,9 +103,10 @@ private struct WidthCap: Layout {
 private struct AccountMenu: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
-  @Environment(SchoolSessions.self) private var sessions
 
   let person: PersonHere
+
+  @State private var asksToLeave = false
 
   var body: some View {
     let name = person.who.name ?? ""
@@ -113,7 +114,6 @@ private struct AccountMenu: View {
     Menu {
       Section(who) {
         if person.who.kind == .student { StudentMenuItems() }
-
         if let email = person.who.email {
           Button {
             router.show(
@@ -126,9 +126,8 @@ private struct AccountMenu: View {
             }
           }
         }
-
         Button {
-          sessions.signOut(person)
+          asksToLeave = true
         } label: {
           Label {
             Text("Log out", tableName: "Places")
@@ -141,7 +140,9 @@ private struct AccountMenu: View {
       Face(initials: Face.initials(of: name))
     }
     .accessibilityLabel(
-      Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in"))
+      Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in")
+    )
+    .signsOut(person, isAsked: $asksToLeave)
   }
 
   /// Which account this is, when the name alone doesn't say.

@@ -52,7 +52,7 @@ enum SchoolPlace: Hashable, CaseIterable {
     case .today: TodayScreen(person: person)
     case .subjects: SubjectsScreen()
     case .classes: ClassesScreen()
-    case .messages: MessagesScreen()
+    case .messages: MessagesScreen(person: person)
     }
   }
 }

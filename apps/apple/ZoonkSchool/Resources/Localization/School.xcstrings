@@ -1,0 +1,81 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld away" : {
+      "comment" : "A student's days this term.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld away"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld away"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld here" : {
+      "comment" : "A student's days this term.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld here"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld here"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld late" : {
+      "comment" : "A student's days this term.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld late"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld late"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Days at school" : {},
+    "Helped someone" : {},
+    "Hurt someone" : {},
+    "Left the room" : {},
+    "On the phone" : {},
+    "Worked hard" : {}
+  },
+  "version" : "1.0"
+}

@@ -1,15 +1,33 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// Each child of a family, from every school they go to. Someone who also works at a school finds
-/// them under their own day.
+/// What needs an answer, then each child, from every school they go to. Someone who also works at a
+/// school finds them under their own day.
 struct FamilyDay: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+
   let day: FamilyToday
   let schools: [SchoolHere]
   let isOnly: Bool
 
   var body: some View {
-    if isOnly, !day.hasQuestions {
+    if !day.asksNothing {
+      Section {
+        ForEach(day.asked, id: \.deliveryId) {
+          QuestionCard(question: $0, messages: dependencies.familyMessages)
+            .listRowSeparator(.hidden)
+            .followsBlock()
+            .listBlock()
+        }
+        ForEach(day.together, id: \.first?.schoolId) {
+          MeetingsTogetherCard(meetings: $0, messages: dependencies.familyMessages)
+            .listRowSeparator(.hidden)
+            .followsBlock()
+            .listBlock()
+        }
+      }
+    } else if isOnly {
       AllDone(words: LocalizedStringResource("Nothing to do today", table: "Today"))
     }
 
@@ -17,8 +35,38 @@ struct FamilyDay: View {
       let school = schools.first { $0.id == child.schoolId }
 
       Section {
-        ChildHead(child: child, school: school)
-          .listBlock()
+        Button {
+          router.open(ChildPage(childID: child.id))
+        } label: {
+          MarkedRow(alignment: .center, stackedSpacing: 8) {
+            Face(initials: child.initials, size: 48)
+          } content: {
+            VStack(alignment: .leading, spacing: 4) {
+              Text(verbatim: child.name)
+                .typeStyle(.section)
+                .foregroundStyle(Color(.foreground))
+                .multilineTextAlignment(.leading)
+                .accessibilityAddTraits(.isHeader)
+              HStack(spacing: 8) {
+                if let school {
+                  SchoolCrest(school, size: 18, isNamed: true)
+                }
+                if let name = child.className {
+                  Text(verbatim: name)
+                    .typeStyle(.note)
+                    .foregroundStyle(.mutedForeground)
+                }
+              }
+            }
+          } end: {
+            ChildMark(today: child.today, timeZone: school?.timeZone ?? "UTC")
+              .foregroundStyle(Color(.foreground))
+          }
+          .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .listRowSeparator(.hidden)
+        .listBlock()
 
         ForEach(child.coming.indices, id: \.self) { index in
           let coming = child.coming[index]
@@ -45,43 +93,6 @@ struct FamilyDay: View {
     case .test: "checklist"
     case .work: "book"
     case .closed, .unrecognized: "calendar.badge.minus"
-    }
-  }
-}
-
-/// Who, their class, and whether they're at school: at the end of the line, or under the class once
-/// large text leaves no room beside a name.
-private struct ChildHead: View {
-  @Environment(\.stacksContent) private var isStacked
-
-  let child: FamilyChild
-  let school: SchoolHere?
-
-  var body: some View {
-    let mark = ChildMark(today: child.today, timeZone: school?.timeZone ?? "UTC")
-
-    HStack(alignment: isStacked ? .top : .center, spacing: 14) {
-      Face(initials: child.initials, size: 48)
-
-      VStack(alignment: .leading, spacing: 4) {
-        Text(verbatim: child.name)
-          .typeStyle(.section)
-          .accessibilityAddTraits(.isHeader)
-        HStack(spacing: 8) {
-          if let school {
-            SchoolCrest(school, size: 18, isNamed: true)
-          }
-          if let name = child.className {
-            Text(verbatim: name)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          }
-        }
-        if isStacked { mark }
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      if !isStacked { mark }
     }
   }
 }

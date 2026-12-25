@@ -28,23 +28,30 @@ struct ZoonkSchoolApp: App {
   }
 }
 
-/// The app for whoever is signed in, or the way in.
+/// The app for whoever is signed in, the way in, or the one message somebody opened by its link.
 private struct SchoolWindow: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolSessions.self) private var sessions
   @Environment(\.scenePhase) private var scenePhase
   /// Gone once somebody is in: what a child tapped is never there for the next.
   @State private var flow: EnterFlow?
+  /// Over whoever's app this is, and gone as it closes.
+  @State private var message: LinkedMessage?
+  /// The child whose report somebody asked for before they were in.
+  @State private var reportToOpen: String?
 
   var body: some View {
     Group {
       if let flow {
-        EnterScreen(flow: flow, close: sessions.current == nil ? nil : { show(nil) })
+        EnterScreen(flow: flow, close: leaveFlow)
           .id(ObjectIdentifier(flow))
+      } else if let message {
+        LinkedMessageScreen(message: message, close: closeMessage) { goPast(message, $0) }
+          .id(ObjectIdentifier(message))
       } else if let person = sessions.current {
         // One person's screens are theirs alone: when a phone changes hands nothing of the first
         // one's is left to draw or to go back to.
-        PersonApp(person: person)
+        PersonApp(person: person, reportToOpen: $reportToOpen)
           .id(person.id)
       } else {
         Color(.background).ignoresSafeArea()
@@ -55,9 +62,9 @@ private struct SchoolWindow: View {
     .onChange(of: sessions.authenticatedSession, initial: true) { _, session in
       dependencies.cache.followSession()
       // The way in that ended a session goes on with whoever comes next, such as a student's card.
-      if session != nil { show(nil) } else if flow == nil { show(newFlow()) }
+      if session != nil { arrived() } else if flow == nil, message == nil { show(newFlow()) }
     }
-    .onChange(of: flow?.hasJoined) { if flow?.hasJoined == true { show(nil) } }
+    .onChange(of: flow?.hasJoined) { if flow?.hasJoined == true { arrived() } }
     .onChange(of: scenePhase, initial: true) {
       switch scenePhase {
       case .active:
@@ -71,19 +78,82 @@ private struct SchoolWindow: View {
       if scenePhase == .active { await dependencies.sendWhileOpen() }
     }
     .task(id: sessions.authenticatedSession) { await dependencies.today.restore() }
-    .onReconnect { dependencies.waiting.send() }
+    .onReconnect { Task { await dependencies.reconnect() } }
     .task(id: scenePhase) { if scenePhase == .active { await dependencies.clock.run() } }
     .onOpenURL(perform: open)
     .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { $0.webpageURL.map(open) }
+    #if DEBUG
+      .onAppear { StoredPerson.launched?.link.map(open) }
+    #endif
   }
 
-  /// A card's square read by the phone's own camera. Every other address is the browser's: a
-  /// message's opens in it with no code, as long as the app has no page for one message.
+  /// Nil where there's nothing under the way in to go back to.
+  private var leaveFlow: (() -> Void)? {
+    guard sessions.current != nil || message != nil else { return nil }
+
+    return {
+      reportToOpen = nil
+      show(nil)
+    }
+  }
+
+  /// Somebody is in. A message under the way in did its part.
+  private func arrived() {
+    if flow != nil { message = nil }
+    show(nil)
+  }
+
+  private func closeMessage() {
+    message = nil
+    if sessions.current == nil { show(newFlow()) }
+  }
+
+  /// A card's square read by the phone's own camera, or a message the school sent. Either starts
+  /// afresh, whatever was open.
   private func open(_ url: URL) {
-    guard case .card(let held) = SchoolLink(url) else { return }
+    guard let link = SchoolLink(url) else { return }
+    reportToOpen = nil
+
+    switch link {
+    case .card:
+      message = nil
+      enter { $0.open(link) }
+    case .message(let held):
+      message = LinkedMessage(held, client: dependencies.client)
+      show(nil)
+    }
+  }
+
+  /// Past the one message. Its family may be signed in here already; anybody else asks for a code.
+  private func goPast(_ opened: LinkedMessage, _ way: LinkedMessage.Past) {
+    let link = SchoolLink.message(opened.link.held)
+
+    switch way {
+    case .all(let schoolID, let report):
+      reportToOpen = report
+      let family = sessions.here.people.first { person in
+        person.who.schools.contains { $0.isFamily && $0.id == schoolID }
+      }
+
+      if let family {
+        message = nil
+        sessions.open(school: schoolID, as: family)
+      } else {
+        enter { $0.open(link) }
+      }
+    case .ended:
+      message = nil
+      enter { $0.open(link) }
+    case .gone:
+      message = nil
+      enter { $0.go(.familyAddress) }
+    }
+  }
+
+  private func enter(_ begin: (EnterFlow) -> Void) {
     let flow = newFlow()
     show(flow)
-    flow.open(.card(held))
+    begin(flow)
   }
 
   /// One that's replaced drops what it asked, so a late answer signs nobody in.

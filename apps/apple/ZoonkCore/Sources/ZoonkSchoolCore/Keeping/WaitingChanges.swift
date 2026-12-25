@@ -18,7 +18,21 @@ public struct Waiting<Content: Codable & Sendable>: Codable, Sendable {
   public let saidAt: Date
   public let content: Content
   /// A try didn't get through, so it's only on this device for now.
-  public fileprivate(set) var wasTried = false
+  public fileprivate(set) var wasTried: Bool
+
+  public init(
+    key: UUID, kind: String, place: String, owner: String, label: String, saidAt: Date,
+    content: Content, wasTried: Bool = false
+  ) {
+    self.key = key
+    self.kind = kind
+    self.place = place
+    self.owner = owner
+    self.label = label
+    self.saidAt = saidAt
+    self.content = content
+    self.wasTried = wasTried
+  }
 }
 
 extension Waiting: Equatable where Content: Equatable {}
@@ -67,7 +81,8 @@ extension WaitingKind {
   public func isReady(_ content: Content) -> Bool { true }
 }
 
-public struct RefusedChange: Identifiable, Sendable {
+/// One the school turned down. It stays, as the work did, until its person was told.
+public struct RefusedChange: Codable, Identifiable, Sendable {
   public let id: UUID
   public let kind: String
   public let place: String
@@ -79,12 +94,13 @@ public struct RefusedChange: Identifiable, Sendable {
 /// a screen never waits for the disk, and sent one at a time in the order it was said: a slow line
 /// carries one.
 ///
-/// Only the person who did it sees it or sends it. One whose session the school ended finds it again
-/// when they're back within two days, and one who signs out leaves nothing.
+/// Only the person who did it sees it or sends it. However they left, it's there again when they're
+/// back within two days.
 @MainActor
 @Observable
 public final class WaitingChanges {
   private static let prefix = "waiting:"
+  private static let refusedPrefix = "refused:"
 
   private var all: [any WaitingChange] = []
   private var allRefused: [RefusedChange] = []
@@ -97,9 +113,6 @@ public final class WaitingChanges {
   @ObservationIgnored private let now: () -> Date
   @ObservationIgnored private var loading: Task<Void, Never>?
   @ObservationIgnored private var isLoaded = false
-  /// Who signed out here, by their `PersonHere.id`, and whose what was still being read was.
-  @ObservationIgnored private var signedOut: Set<UUID> = []
-  @ObservationIgnored private var forgotten: Set<String> = []
   @ObservationIgnored private var sending: Task<Void, Never>?
 
   public init(
@@ -110,7 +123,6 @@ public final class WaitingChanges {
     self.kept = kept
     self.sessions = sessions
     self.now = now
-    sessions.whenSignedOut { [weak self] in self?.forgetAll(of: $0) }
   }
 
   /// What waits here of whoever's screens these are, the first said first. Another person signed in
@@ -136,6 +148,7 @@ public final class WaitingChanges {
 
   public func acknowledge(_ change: RefusedChange) {
     allRefused.removeAll { $0.id == change.id }
+    kept.forget(name(of: change))
   }
 
   /// Reads what an earlier run of the app left, once.
@@ -152,7 +165,8 @@ public final class WaitingChanges {
       left += (try? await read(kind)) ?? []
     }
 
-    all = left.filter { !forgotten.contains($0.owner) }.sorted { $0.saidAt < $1.saidAt }
+    all = left.sorted { $0.saidAt < $1.saidAt }
+    allRefused = (try? await kept.read(RefusedChange.self, prefix: Self.refusedPrefix)) ?? []
     isLoaded = true
   }
 
@@ -166,12 +180,9 @@ public final class WaitingChanges {
     _ kind: Kind, place: String, label: String,
     content: @escaping (_ before: Waiting<Kind.Content>?) -> Kind.Content
   ) {
-    guard let person = sessions.current else { return }
-    let owner = person.ownerID
+    guard let owner = sessions.current?.ownerID else { return }
 
     let put = { [self] in
-      // They may have signed out while the disk was read.
-      guard !signedOut.contains(person.id) else { return }
       let before = find(kind.name, owner, place) as? Waiting<Kind.Content>
       replace(
         Waiting(
@@ -193,14 +204,6 @@ public final class WaitingChanges {
   /// Takes back what the school no longer needs, such as the answers of a test that's over.
   public func drop(_ kind: some WaitingKind, where isGone: (_ place: String) -> Bool) {
     for one in all where one.kind == kind.name && isGone(one.place) { remove(one) }
-  }
-
-  private func forgetAll(of person: PersonHere) {
-    signedOut.insert(person.id)
-    if !isLoaded { forgotten.insert(person.ownerID) }
-    all.removeAll { $0.owner == person.ownerID }
-    allRefused.removeAll { $0.owner == person.ownerID }
-    kept.forgetAll(of: person.ownerID)
   }
 
   /// Sends everything that can go now, and returns once each was tried.
@@ -271,9 +274,10 @@ public final class WaitingChanges {
       remove(one)
     case .refused:
       remove(one)
-      allRefused.append(
-        RefusedChange(
-          id: one.key, kind: one.kind, place: one.place, label: one.label, owner: one.owner))
+      let refused = RefusedChange(
+        id: one.key, kind: one.kind, place: one.place, label: one.label, owner: one.owner)
+      allRefused.append(refused)
+      kept.keep(refused, as: name(of: refused), of: refused.owner, isUnsent: true)
     case .notYet:
       var tried = one
       tried.wasTried = true
@@ -310,13 +314,15 @@ public final class WaitingChanges {
   private func replace(_ next: Waiting<some Codable & Sendable>) {
     if let before = latest(next) { all.removeAll { $0.key == before.key } }
     all.append(next)
-    kept.keep(next, as: name(of: next), of: next.owner)
+    kept.keep(next, as: name(of: next), of: next.owner, isUnsent: true)
   }
 
   private func remove(_ one: any WaitingChange) {
     all.removeAll { $0.key == one.key }
     kept.forget(name(of: one))
   }
+
+  private func name(of refused: RefusedChange) -> String { "\(Self.refusedPrefix)\(refused.id)" }
 
   private func name(of one: any WaitingChange) -> String {
     "\(Self.prefix)\(one.kind):\(one.owner):\(one.place)"

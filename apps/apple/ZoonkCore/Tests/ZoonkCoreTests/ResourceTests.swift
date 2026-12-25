@@ -50,6 +50,22 @@ final class ResourceTests: XCTestCase {
     XCTAssertEqual(resource.freshState, .loaded(2))
   }
 
+  func testWhatTheDeviceKeptShowsUntilItsReadAndOutlivesAFailedOne() async {
+    let requests = Requests(results: [.failure(APIError.network), .success(2)])
+    let resource = makeResource(requests: requests)
+
+    resource.offer(1)
+    XCTAssertEqual(resource.state, .loaded(1))
+    await resource.load()
+    XCTAssertEqual(resource.state, .loaded(1))
+    XCTAssertTrue(resource.lastReadFailed)
+
+    await resource.load()
+    XCTAssertEqual(resource.state, .loaded(2))
+    resource.offer(1)
+    XCTAssertEqual(resource.state, .loaded(2))
+  }
+
   func testAScreenShowingAnotherSessionsResourceSeesItChange() async throws {
     let session = SessionStore.preview(account: .resourceTestAccount)
     let resource = makeResource(requests: Requests(results: [.success(1)]), session: session)

@@ -2,7 +2,7 @@ import SwiftUI
 import ZoonkSchoolsAPI
 
 /// What a teacher wrote back, first on the page it's about.
-struct TeacherWords: View {
+struct TeacherReplyWords: View {
   let words: String
 
   var body: some View {
@@ -26,7 +26,7 @@ struct RepliedSections: View {
   let reply: TeachersReply
 
   var body: some View {
-    Section { TeacherWords(words: reply.words) }
+    Section { TeacherReplyWords(words: reply.words) }
 
     if !reply.answers.isEmpty {
       Section {

@@ -16,6 +16,63 @@ const OWNERS: Record<string, string> = {
     "An animation cue the character plays, not a request.",
   "Enter/EnterScreen.swift: flow":
     "The way in, a stack of its own with no split: whoever closes it is signed in to nothing.",
+  "Family/Answers.swift: recorder":
+    "a voice nobody stopped is thrown away with the message it answered; one that's on its way goes on",
+  "Family/ChildScreen.swift: takingBack": "the page's own; OneChange still saves what was sent",
+  "Family/ChildSheets.swift: telling":
+    "a sheet the router presents, above anything a layout change can redraw; OneChange still saves what was sent",
+  "Family/ChildSheets.swift: writing":
+    "a sheet the router presents; TalkWriting still sends what was sent",
+  "Family/DetailsScreen.swift: choosing, knowing, pickingUp, reaching":
+    "the page's own, one for each part; OneChange still saves what was sent",
+  "Family/DetailsSheets.swift: asking":
+    "a sheet the router presents; OneChange still saves what was sent",
+  "Family/DetailsSheets.swift: change":
+    "a sheet the router presents; OneChange still saves what was sent",
+  "Family/DetailsSheets.swift: telling":
+    "a sheet the router presents; OneChange still saves what was sent",
+  "Family/FamilyOnToday.swift: booking":
+    "a card of Today's; OneChange still books what was tapped, and only its problem goes",
+  "Family/FamilyOnToday.swift: flow":
+    "a card of Today's; AnswerFlow still sends the answer, and a late one opens nothing",
+  "Family/LinkedMessageScreen.swift: message.flow, message.stopping":
+    "held by the window's LinkedMessage, which a layout change keeps",
+  "Family/ReportCardScreen.swift: reading":
+    "a paper nobody waits for anymore, which the next visit reads again",
+  "Teacher/Classes/QuickNote.swift: change":
+    "The note's sheet, over any pane: closing it is leaving, and the note itself still saves.",
+  "Teacher/Classes/QuickNote.swift: notes.removing":
+    "A class's or a student's page, with no split: the undo itself still goes on.",
+  "Teacher/Writing/MeetingsScreen.swift: cancelling":
+    "The meetings' page, with no split: a time that was taken out stays out.",
+  "Teacher/Writing/MeetingsScreen.swift: offering":
+    "The sheet that offers times, over any pane: closing it is leaving, and the times still save.",
+  "Teacher/Writing/NewMessageScreen.swift: sending":
+    "Writing a message, a task with no split: a message that's on its way still leaves.",
+  "Teacher/Writing/SentMessageScreen.swift: taking":
+    "A sent message's page, with no split: taking it back still goes on.",
+  "Today/HowItWentSheet.swift: change":
+    "The diary's sheet, over any pane: closing it is leaving, and the line itself still saves.",
+  "Student/Buddy/OwnBuddy.swift: saving":
+    "The buddy's sheet, which the router presents: closing it is leaving, and the pick saves anyway.",
+  "Student/CatchUpScreen.swift: opener":
+    "What a student missed, a page with no split, above the rows that leave as they're scrolled.",
+  "Lesson/SchoolLessonEnd.swift: opening":
+    "A school lesson's end, which has no split: whoever leaves it isn't taken to the next lesson.",
+  "Student/Reading/ReadAloudScreen.swift: reading":
+    "A text read aloud, a task with no split: nobody is heard once it's closed or covered.",
+  "Student/SubjectScreen.swift: certificate, opener":
+    "One of a student's subjects, a page with no split, above the rows that leave as they're scrolled.",
+  "Student/AskToTalkScreen.swift: asking":
+    "Asking for a person, a task with no split. The ask itself always goes on.",
+  "Student/Tests/OwnTestScreen.swift: starting":
+    "A test before it starts, a task with no split; the start itself goes on.",
+  "Student/Work/OwnWorkScreen.swift: flow, recorder":
+    "Something to hand in, a page with no split: its recording ends, and what's written is saved.",
+  "Student/Work/WorkFiles.swift: opening":
+    "A document's tile, whose only request is the copy it's about to show: another tap asks again.",
+  "Today/StudentDay.swift: opener":
+    "A student's Today, which has no split, above the rows that leave as they're scrolled.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":
@@ -177,8 +234,12 @@ const OWNERS: Record<string, string> = {
     "A pronunciation round's recording; the round view has no split.",
   "Features/Voice/Speaking/SpeakingScreen.swift: more":
     "The speaking hub owns history pagination above its PaneSplit.",
-  "Lesson/SchoolLessonEnd.swift: opening":
-    "A school lesson's end, which has no split: whoever leaves it isn't taken to the next lesson.",
+  "Messages/TalkScreen.swift: flow":
+    "the talk's own page; AnswerFlow still sends the answer, and a late one opens nothing",
+  "Messages/TheirFiles.swift: opening":
+    "a paper nobody waits for anymore, which the next tap reads again",
+  "Messages/TalkScreen.swift: writing":
+    "the talk's own page; TalkWriting still sends what was sent",
   "Navigation/MakeRoomSheet.swift: request": "A sheet the router presents.",
   "Navigation/ShellToolbar.swift: goalRequest":
     "The tab's own page, above the bar items a resize draws again.",
@@ -190,8 +251,6 @@ const OWNERS: Record<string, string> = {
     "A text read aloud, a task with no split: nobody is heard once it's closed or covered.",
   "Student/SubjectScreen.swift: certificate, opener":
     "One of a student's subjects, a page with no split, above the rows that leave as they're scrolled.",
-  "Student/TalkScreen.swift: asking":
-    "Asking for a person, a task with no split. The ask itself always goes on.",
   "Student/Tests/OwnTestScreen.swift: starting":
     "A test before it starts, a task with no split; the start itself goes on.",
   "Student/Work/OwnWorkScreen.swift: flow, recorder":

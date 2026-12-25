@@ -1,0 +1,272 @@
+import SwiftUI
+import ZoonkSchoolsAPI
+
+/// One message as its person reads it, answers it and hears it, in their own language, which may be
+/// one the app doesn't speak. The same inside its talk and where its link opens it.
+struct QuestionView: View {
+  let message: SeenMessage
+  let messages: FamilyMessages
+  let flow: AnswerFlow
+  /// The page about one child, past a code for whoever came by the link.
+  let openReport: (_ childID: String) -> Void
+
+  private var kind: String { message.kind.rawValue }
+  private var isAlarm: Bool { message.state == .alarm }
+  private var isOver: Bool {
+    !message.mayAnswer || (message.kind == .absence && message.state == .closed)
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 28) {
+      asked
+
+      ForEach(message.lines, id: \.subjectKey) { line in
+        SubjectWords(
+          words: line.words, language: message.writtenIn, subject: line.subject,
+          subjectKey: line.subjectKey)
+      }
+
+      if AskedMessage.opensTheirPage(kind), let childID = message.reportOf {
+        Button {
+          openReport(childID)
+        } label: {
+          Text(verbatim: message.ours.open).wordedIn(message.language)
+        }
+        .buttonStyle(.mainAction)
+        .controlSize(.large)
+      }
+
+      OriginalWords(message: message)
+
+      if message.answer != nil || isAlarm {
+        AfterAnswerCard(message: message, isAlarm: isAlarm)
+      }
+
+      if !isOver { answers }
+
+      if let problem = flow.problem { FailureLine(message: problem.words) }
+
+      FactSegments(
+        [message.sender, SchoolDay.moment(message.sentAt, in: message.timeZone)].compactMap(\.self)
+      )
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+    }
+  }
+
+  private var asked: some View {
+    AccessibilityStack(alignment: .top, spacing: 16) {
+      VStack(alignment: .leading, spacing: 12) {
+        Text(verbatim: message.title)
+          .typeStyle(.pageTitle)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityAddTraits(.isHeader)
+          .writtenIn(message.language)
+
+        if !message.words.isEmpty, message.kind != .report {
+          Text(verbatim: message.words)
+            .typeStyle(.lessonText)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
+            .writtenIn(message.writtenIn)
+        }
+      }
+
+      ReadAloudButton(
+        language: message.writtenIn,
+        lines: [message.title] + message.lines.map(\.words) + [message.words]
+          + (isOver ? [] : message.choices.map(\.label)),
+        recording: { [messages, message] in await messages.voice(message.id) })
+    }
+  }
+
+  @ViewBuilder private var answers: some View {
+    if !message.choices.isEmpty {
+      AnswerButtons(
+        choices: message.choices, chosen: message.answer?.choice, language: message.writtenIn,
+        flow: flow, size: .extraLarge)
+    }
+
+    if message.kind == .file {
+      SendPaper(isDone: message.answer?.choice == "file", flow: flow)
+    }
+
+    if message.kind == .meeting {
+      MeetingTimes(times: messages.times(message.id), flow: flow)
+    }
+
+    if AskedMessage.takesWords(kind) {
+      SayMore(message: message, flow: flow)
+    }
+  }
+}
+
+extension AnswerProblem {
+  var words: LocalizedStringResource {
+    switch self {
+    case .fileNotSent:
+      LocalizedStringResource("That file didn’t get through. Try again.", table: "Family")
+    case .notSent:
+      LocalizedStringResource("That didn’t get through. Try again.", table: "Family")
+    case .timeTaken:
+      LocalizedStringResource("Someone just took that time. Pick another.", table: "Family")
+    }
+  }
+}
+
+/// The words as they were written, one tap from their translation.
+private struct OriginalWords: View {
+  let message: SeenMessage
+
+  @State private var isShown = false
+
+  var body: some View {
+    if let original = message.original {
+      VStack(alignment: .leading, spacing: 12) {
+        let name = Locale.appLanguage.languageTitle(original.language)
+
+        Button {
+          isShown.toggle()
+        } label: {
+          Label {
+            Text(verbatim: name)
+          } icon: {
+            TranslateMark()
+          }
+        }
+        .buttonStyle(.ghost.onEdge(.leading))
+        .controlSize(.large)
+        .accessibilityLabel(Text("As it was written", tableName: "Family"))
+        .accessibilityValue(Text(verbatim: name))
+        .accessibilityAddTraits(isShown ? .isSelected : [])
+
+        if isShown {
+          Text(verbatim: original.words)
+            .typeStyle(.reading)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
+            .writtenIn(original.language)
+            .padding(16)
+            .well()
+        }
+      }
+    } else if message.writtenIn != message.language {
+      // Nobody could translate it, so what's shown is already the sender's.
+      Label {
+        Text(verbatim: Locale.appLanguage.languageTitle(message.writtenIn))
+      } icon: {
+        TranslateMark()
+      }
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
+    }
+  }
+}
+
+/// The system's is two bubbles wide, so it shrinks to one mark's room.
+struct TranslateMark: View {
+  @ScaledMetric(relativeTo: .subheadline) private var side = 18.0
+
+  var body: some View {
+    Image(systemName: "translate")
+      .resizable()
+      .scaledToFit()
+      .frame(width: side, height: side)
+      .accessibilityHidden(true)
+  }
+}
+
+/// What the school does with their answer: it knows, it's looking for their child, or somebody has
+/// to read it first.
+private struct AfterAnswerCard: View {
+  let message: SeenMessage
+  let isAlarm: Bool
+
+  private static let app = Locale.appLanguage.identifier(.bcp47)
+
+  @ScaledMetric(relativeTo: .title3) private var mark = 24.0
+
+  /// Words alone may say that nobody knows where the child is, so nothing here says the school does.
+  private var isToRead: Bool { message.state == .toRead }
+
+  private var detail: String? {
+    isAlarm ? message.calledBy : isToRead ? message.answer?.words : nil
+  }
+
+  var body: some View {
+    HStack(spacing: 16) {
+      Image(systemName: isAlarm ? "phone.arrow.down.left" : "checkmark")
+        .resizable()
+        .scaledToFit()
+        .fontWeight(.semibold)
+        .foregroundStyle(isAlarm ? Color.warning : .success)
+        .frame(width: mark, height: mark)
+        .accessibilityHidden(true)
+
+      VStack(alignment: .leading, spacing: 2) {
+        if isToRead, !isAlarm {
+          Text("Sent", tableName: "Family").typeStyle(.stepHeading).wordedIn(Self.app)
+        } else {
+          Text(verbatim: ours).typeStyle(.stepHeading).writtenIn(message.language)
+        }
+
+        if let detail {
+          Text(verbatim: detail).typeStyle(.reading)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .padding(20)
+    .panel()
+    .wordedIn(message.language)
+    .accessibilityElement(children: .combine)
+    .announcesStatus(isAlarm || !isToRead ? ours : nil)
+  }
+
+  private var ours: String {
+    guard isAlarm else { return message.ours.thanks }
+    return message.calledBy == nil ? message.ours.waitForCall : message.ours.calling
+  }
+}
+
+/// What a teacher wrote, over its subject's own mark.
+struct SubjectWords: View {
+  let words: String
+  let language: String
+  let subject: String
+  let subjectKey: String
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      TeachersWords(words: words, language: language)
+      SubjectName(name: subject, subjectKey: subjectKey)
+    }
+  }
+}
+
+struct TeachersWords: View {
+  let words: String
+  let language: String
+
+  var body: some View {
+    Text(verbatim: words)
+      .typeStyle(.stepHeading.weight(.medium))
+      .fixedSize(horizontal: false, vertical: true)
+      .writtenIn(language)
+  }
+}
+
+struct SubjectName: View {
+  let name: String
+  let subjectKey: String
+
+  var body: some View {
+    HStack(spacing: 8) {
+      SubjectGlyph(subject: SchoolSubject.color(of: subjectKey))
+      Text(verbatim: name)
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
+    }
+  }
+}

@@ -134,7 +134,7 @@ private struct HandInSections: View {
 
   var body: some View {
     if let reply = work.reply, task.state != .handedIn {
-      if !reply.words.isEmpty { Section { TeacherWords(words: reply.words) } }
+      if !reply.words.isEmpty { Section { TeacherReplyWords(words: reply.words) } }
       if !reply.points.isEmpty { TextReply(reply: reply) }
     }
 

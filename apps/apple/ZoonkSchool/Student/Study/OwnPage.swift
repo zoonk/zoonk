@@ -42,6 +42,17 @@ struct PageNotRead: View {
   let error: APIError
   let retry: () async -> Void
 
+  init(error: APIError, retry: @escaping () async -> Void) {
+    self.error = error
+    self.retry = retry
+  }
+
+  /// Nothing where a page was asked for is one that isn't there.
+  init<Value: Equatable & Sendable>(_ read: Resource<Value>) {
+    if case .failed(let error) = read.state { self.error = error } else { error = .notFound }
+    retry = { await read.refresh() }
+  }
+
   var body: some View {
     if error == .notFound {
       StateMessage {

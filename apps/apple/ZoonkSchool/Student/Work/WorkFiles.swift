@@ -189,7 +189,8 @@ private struct RecordTile: View {
 }
 
 extension HandedInFile {
-  fileprivate func label(_ number: Int) -> String {
+  /// "Photo 1" or "File 2": what something sent is called, by its place among the rest.
+  func label(_ number: Int) -> String {
     switch kind {
     case .file:
       String(

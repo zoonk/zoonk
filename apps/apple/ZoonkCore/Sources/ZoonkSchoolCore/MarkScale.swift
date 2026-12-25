@@ -1,11 +1,10 @@
 import Foundation
 
-/// How a place writes marks. A scale newer than this build is nil to a screen, which then shows the
-/// comment alone.
+/// How a place writes marks.
 public enum MarkScale: Hashable, Sendable {
   case number(Numbers)
   case levels([Level])
-  /// Only words, so nothing is measured.
+  /// Only words, so nothing is measured, or a kind newer than this build.
   case comment
 
   public struct Numbers: Hashable, Sendable {

@@ -222,14 +222,16 @@ public final class Resource<Value: Equatable & Sendable>: CachedResource {
     revision += 1
   }
 
-  /// Shows what an earlier run of the app left, until it's read. Nothing where something shows
-  /// already. A read on its way goes on and takes its place, and one with no signal leaves it.
+  /// What the device kept from before: shown while there's nothing else and never fresh, so it's still
+  /// asked for, and a failed read keeps it.
   public func offer(_ value: Value) {
-    guard audience == .everyone || owner == session.authenticatedSession, !storedState.hasContent
-    else {
+    followSession()
+
+    guard canRequest, !storedState.hasContent else {
       return
     }
 
+    isRefreshing = request != nil
     storedState = .loaded(value)
     revision += 1
   }
