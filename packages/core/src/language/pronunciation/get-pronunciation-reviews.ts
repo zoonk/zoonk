@@ -47,7 +47,6 @@ async function findSayableReviews({
   });
 }
 
-/** Due reviews the learner can say inside their sentence, for the round and Today alike. */
 export async function findDuePronunciationReviews({
   language,
   now,
@@ -63,7 +62,6 @@ export async function findDuePronunciationReviews({
   return due.slice(0, take);
 }
 
-/** The learner's next local day with sentences they can say due after now, and how many fall on it. */
 async function findNextPronunciationDay({
   language,
   now,
