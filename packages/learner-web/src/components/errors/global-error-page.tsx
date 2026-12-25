@@ -5,6 +5,8 @@ import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { Suspense, useEffect } from "react";
 import { getPageRetry } from "./page-retry";
 
+export type GlobalErrorProps = { error: Error & { digest?: string }; retry: () => void };
+
 /**
  * What an app's `global-error.tsx` draws, for an error no other boundary caught. Without that file
  * Next.js shows a page of its own, which reports nothing. Every page ships this, so `content` is
@@ -15,12 +17,7 @@ export function GlobalErrorPage({
   error,
   retry,
   title,
-}: {
-  content: React.ComponentType<{ onRetry: () => void }>;
-  error: Error & { digest?: string };
-  retry: () => void;
-  title?: string;
-}) {
+}: GlobalErrorProps & { content: React.ComponentType<{ onRetry: () => void }>; title?: string }) {
   useEffect(() => {
     reportError(error);
   }, [error]);

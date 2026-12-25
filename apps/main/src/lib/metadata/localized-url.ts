@@ -1,10 +1,6 @@
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
-import { getMarkdownAlternate } from "@zoonk/page-markdown/site";
-import {
-  DEFAULT_LOCALE,
-  SUPPORTED_LOCALES,
-  getSupportedLocaleFromLanguage,
-} from "@zoonk/utils/locale";
+import { getPageAlternates } from "@zoonk/page-markdown/site";
+import { SUPPORTED_LOCALES, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
 
 /** Content languages may be regional, so they're normalized to a supported app locale before next-intl builds the path. */
@@ -16,15 +12,9 @@ export function getLocalizedUrl({ href, language }: { href: string; language: st
 
 /** For a page about the product: its address, the same page in every language and its Markdown for AI agents. */
 export function getLocalizedAlternates({ href, language }: { href: string; language: string }) {
-  const canonical = getLocalizedUrl({ href, language });
-
-  const languages = Object.fromEntries(
-    SUPPORTED_LOCALES.map((locale) => [locale, getLocalizedUrl({ href, language: locale })]),
-  );
-
-  return {
-    canonical,
-    languages: { ...languages, "x-default": getLocalizedUrl({ href, language: DEFAULT_LOCALE }) },
-    types: getMarkdownAlternate(canonical),
-  };
+  return getPageAlternates({
+    getUrl: (locale) => getLocalizedUrl({ href, language: locale }),
+    locale: language,
+    locales: SUPPORTED_LOCALES,
+  });
 }

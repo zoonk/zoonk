@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
+import { LOCALE_LABELS, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { CheckIcon, ChevronDownIcon, GlobeIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -18,22 +19,24 @@ const LANGUAGES_MENU_CLASS = cn(
   "supports-[anchor-name:--a]:sm:inset-auto supports-[anchor-name:--a]:sm:bottom-[calc(anchor(top)+0.5rem)] supports-[anchor-name:--a]:sm:left-[anchor(left)] supports-[anchor-name:--a]:sm:m-0 supports-[anchor-name:--a]:sm:[position-anchor:--languages-word] supports-[anchor-name:--a]:sm:[position-try-fallbacks:flip-inline]",
 );
 
-type LanguageChoice<Locale extends string> = { href: string; label: string; locale: Locale };
-
 /**
  * A footer's languages, each by its own name. Even before hydration the links open the right
  * translation. `onPick` saves a pick, which finishes before the page it leads to opens.
  */
-export function LanguageMenu<Locale extends string>({
-  choices,
+export function LanguageMenu({
   current,
+  getPathname,
   label,
   onPick,
+  pathname,
 }: {
-  choices: readonly LanguageChoice<Locale>[];
-  current: Locale;
+  current: SupportedLocale;
+  /** The app's own, from next-intl. */
+  getPathname: (page: { forcePrefix: true; href: string; locale: SupportedLocale }) => string;
   label: string;
-  onPick?: (locale: Locale) => Promise<void>;
+  onPick?: (locale: SupportedLocale) => Promise<void>;
+  /** The page that's open, without its language. */
+  pathname: string;
 }) {
   const [saving, setSaving] = useState(false);
 
@@ -46,7 +49,7 @@ export function LanguageMenu<Locale extends string>({
       >
         <GlobeIcon aria-hidden="true" className="size-4" />
         <span className="sr-only">{`${label}: `}</span>
-        {choices.find(({ locale }) => locale === current)?.label}
+        {LOCALE_LABELS[current]}
         <ChevronDownIcon aria-hidden="true" className="size-3.5 opacity-70" />
       </button>
 
@@ -61,11 +64,11 @@ export function LanguageMenu<Locale extends string>({
         inert={saving}
         popover="auto"
       >
-        {choices.map(({ href, label: name, locale }) => (
+        {SUPPORTED_LOCALES.map((locale) => (
           <a
             aria-current={locale === current ? "true" : undefined}
             className="hover:bg-muted focus-visible:ring-ring/50 flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-sm outline-none focus-visible:ring-[3px] aria-current:font-medium sm:min-h-9"
-            href={href}
+            href={getPathname({ forcePrefix: true, href: pathname, locale })}
             hrefLang={locale}
             key={locale}
             lang={locale}
@@ -96,7 +99,7 @@ export function LanguageMenu<Locale extends string>({
               });
             }}
           >
-            {name}
+            {LOCALE_LABELS[locale]}
             {locale === current && <CheckIcon aria-hidden="true" className="size-4" />}
           </a>
         ))}
