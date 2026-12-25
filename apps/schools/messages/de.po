@@ -11568,7 +11568,7 @@ msgctxt "OJdR-L"
 msgid "Give to another class"
 msgstr "An eine andere Klasse geben"
 
-#. The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.
+#. [whole class] The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.
 #: src/components/tests/give-test.tsx
 msgctxt "5mPrO9"
 msgid "What {name} already knows"

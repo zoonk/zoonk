@@ -44,7 +44,7 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
 
   const firstTitle = t({
     description:
-      "The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.",
+      "[whole class] The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.",
     message: "What {name} already knows",
     values: { name: className },
   });
