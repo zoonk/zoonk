@@ -136,7 +136,7 @@ function watchDrawerEdges(box: HTMLDivElement | null) {
   };
 }
 
-function DrawerContent({ className, ...props }: DrawerPrimitive.Content.Props) {
+function DrawerContent({ className, ref, ...props }: DrawerPrimitive.Content.Props) {
   return (
     <DrawerPrimitive.Content
       className={cn(
@@ -145,8 +145,8 @@ function DrawerContent({ className, ...props }: DrawerPrimitive.Content.Props) {
         className,
       )}
       data-slot="drawer-content"
-      ref={watchDrawerEdges}
       {...props}
+      ref={mergeRefs(watchDrawerEdges, ref)}
     />
   );
 }
