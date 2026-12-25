@@ -144,33 +144,32 @@ async function finishExam({
   return { examBlueprintId, sourceIds: [], status: "ready" };
 }
 
+/**
+ * What the run already researching this exam leaves the learner with; null when they need research of
+ * their own. Its answer is about its own goal, so an exam it stored before that goal changed or went
+ * is looked for first.
+ */
 async function joinRunningResearch({
   context,
+  findExam,
   identity,
   run,
 }: {
   context: ResearchContext<ExamResearchPlan>;
+  findExam: () => ReturnType<typeof findExamBlueprintStep>;
   identity: ExamIdentity;
   run: Run<unknown>;
 }): Promise<ResearchResult | null> {
-  const parsed = researchResultSchema.safeParse(await joinRun(run));
+  const { analytics, goal, uploads } = context;
+  const joined = researchResultSchema.safeParse(await joinRun(run)).data;
+  const refused = joined?.status === "needsUpload" ? joined : null;
+  const answered = joined?.status === "ready" ? joined.examBlueprintId : null;
+  const stored = answered || uploads.length > 0 ? null : await findExam();
+  const examBlueprintId = answered ?? (stored?.isCurrent || refused ? stored?.blueprintId : null);
 
-  if (!parsed.success) {
-    return null;
-  }
-
-  const result = parsed.data;
-
-  if (result.status !== "ready" || !result.examBlueprintId) {
-    return result;
-  }
-
-  return finishExam({
-    analytics: context.analytics,
-    examBlueprintId: result.examBlueprintId,
-    goal: context.goal,
-    isShared: !identity.ownerId,
-  });
+  return examBlueprintId
+    ? finishExam({ analytics, examBlueprintId, goal, isShared: !identity.ownerId })
+    : refused;
 }
 
 /** An edition's year and number ("47º Exame", "1º semestre de 2026"), never the words around them. */
@@ -219,19 +218,22 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
   // Whatever a learner uploads, even a file published somewhere, describes the exam only to them.
   const isPrivate = plan.classTest || uploads.length > 0;
 
-  const lookup = await findExamBlueprintStep({
-    contentCountry: goal.contentCountry,
-    identity: {
-      board: plan.board,
-      country: plan.country,
-      language: plan.language,
-      name: plan.name,
-      ownerId: isPrivate ? goal.userId : null,
-      role: plan.role,
-    },
-    linkedBlueprintId: goal.examBlueprintId,
-    searchTerms: plan.searchTerms,
-  });
+  const findExam = () =>
+    findExamBlueprintStep({
+      contentCountry: goal.contentCountry,
+      identity: {
+        board: plan.board,
+        country: plan.country,
+        language: plan.language,
+        name: plan.name,
+        ownerId: isPrivate ? goal.userId : null,
+        role: plan.role,
+      },
+      linkedBlueprintId: goal.examBlueprintId,
+      searchTerms: plan.searchTerms,
+    });
+
+  const lookup = await findExam();
 
   const { blueprintId, identity } = lookup;
   const isShared = !identity.ownerId;
@@ -240,8 +242,11 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
     return finishExam({ analytics, examBlueprintId: blueprintId, goal, isShared });
   }
 
-  const { conflict } = await claimRunToken(`research:${identity.language}:${lookup.identityKey}`);
-  const joined = conflict ? await joinRunningResearch({ context, identity, run: conflict }) : null;
+  using claim = await claimRunToken(`research:${identity.language}:${lookup.identityKey}`);
+
+  const joined = claim.conflict
+    ? await joinRunningResearch({ context, findExam, identity, run: claim.conflict })
+    : null;
 
   if (joined) {
     return joined;
@@ -287,7 +292,7 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
     };
   }
 
-  return finishExam({ analytics, examBlueprintId, goal, isShared, saved });
+  return await finishExam({ analytics, examBlueprintId, goal, isShared, saved });
 }
 
 async function research({
