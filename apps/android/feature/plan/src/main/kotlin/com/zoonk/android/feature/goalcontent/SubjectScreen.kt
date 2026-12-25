@@ -22,8 +22,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -59,6 +57,7 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Facts
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
@@ -216,7 +215,6 @@ internal class SubjectViewModel(
     private val restoreFailure = visit.outcome<Unit>()
     private val cadenceFailure = visit.outcome<Unit>()
 
-    /** What's saving, and what didn't save on this visit. */
     val state get() = SubjectWrites(restoring, restoreFailure.value != null, tappedCadence, cadenceFailure.value != null)
 
     fun restore(areas: List<String>) {
@@ -254,7 +252,6 @@ internal fun SubjectPage(
     subject: PathSyllabusSubject,
     writes: SubjectWrites,
     actions: SubjectActions,
-    today: LocalDate = LocalDate.now(),
     menu: (@Composable () -> Unit)? = null,
     ask: (@Composable () -> Unit)? = null,
 ) {
@@ -285,7 +282,7 @@ internal fun SubjectPage(
         subjectCovers(subject.covers)
         written?.let { subjectWritten(it, actions.openAnswer, standing = !asideBeside) }
 
-        subjectChapters(subject, today, actions)
+        subjectChapters(subject, actions)
 
         item(key = "more", contentType = "more") { SubjectMore(syllabus, subject, actions, writes) }
 
@@ -373,7 +370,6 @@ internal fun knownLine(subject: PathSyllabusSubject): String? {
     }
 }
 
-/** A write action's state, whichever variant the server sent. */
 private val WrittenPracticeSubjectsInnerWriteActionsInner.status: String?
     get() =
         when (val availability = availability) {
@@ -481,12 +477,7 @@ private fun WriteButton(
             ChooseOnToday(pending.groups, onChoose = openToday, task = task)
         }
         if (writeNow.failed) {
-            Text(
-                stringResource(R.string.essay_finish_failed),
-                Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            InlineFailure(stringResource(R.string.essay_finish_failed), politeness = LiveRegionMode.Assertive)
         }
         Button(onClick = { writeNow.write(null) }, modifier = Modifier.fillMaxWidth(), busy = writeNow.busy, size = ButtonSize.Large) {
             Text(stringResource(R.string.essay_write))

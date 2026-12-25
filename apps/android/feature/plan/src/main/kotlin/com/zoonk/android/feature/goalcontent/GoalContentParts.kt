@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -50,8 +49,6 @@ import com.zoonk.android.ui.components.ProgressMark
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.layoutNoWords
 import com.zoonk.android.ui.components.markSize
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummary
@@ -72,13 +69,6 @@ internal fun SectionNote(
         style = MaterialTheme.typography.bodySmall,
     )
 }
-
-/** "4. Title": a row's number quiet before its words, as the lesson list numbers its rows. */
-@Composable
-internal fun numberedTitle(
-    number: Long,
-    title: String,
-): AnnotatedString = numberedTitle(formatNumber(number.toDouble(), currentLocale(), grouping = false), title)
 
 /** [number] as it's written ("4", or a notice's "1.2"), in the lesson list's quiet data face with its period. */
 @Composable

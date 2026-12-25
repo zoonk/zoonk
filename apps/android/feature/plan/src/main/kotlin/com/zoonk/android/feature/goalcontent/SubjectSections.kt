@@ -28,11 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -45,6 +42,7 @@ import com.zoonk.android.feature.plan.WrittenCadenceChoice
 import com.zoonk.android.feature.plan.farTopicLine
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -74,7 +72,6 @@ import com.zoonk.api.models.PathSyllabusChapter
 import com.zoonk.api.models.PathSyllabusSubject
 import com.zoonk.api.models.PathSyllabusTopic
 import com.zoonk.api.models.WrittenPracticeSubjectsInner
-import java.time.LocalDate
 
 /**
  * Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40% done" where nothing is
@@ -205,12 +202,7 @@ internal fun NotPlannedNotice(
 
 @Composable
 private fun SaveFailed() {
-    Text(
-        text = stringResource(R.string.goalcontent_save_failed),
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    InlineFailure(stringResource(R.string.goalcontent_save_failed))
 }
 
 internal fun PathSyllabusSubject.hasDetails(written: WrittenPracticeSubjectsInner?): Boolean =
@@ -261,7 +253,6 @@ private fun SubjectDetails(
 
 internal fun LazyListScope.subjectChapters(
     subject: PathSyllabusSubject,
-    today: LocalDate,
     actions: SubjectActions,
 ) {
     val chapters = subject.chapters
@@ -285,7 +276,7 @@ internal fun LazyListScope.subjectChapters(
                 if (expanded) {
                     done.forEach { chapter ->
                         ListDivider()
-                        SyllabusChapterRow(chapter, today, actions)
+                        SyllabusChapterRow(chapter, actions)
                     }
                 }
             }
@@ -300,7 +291,7 @@ internal fun LazyListScope.subjectChapters(
         Column {
             shown.forEachIndexed { index, chapter ->
                 if (index > 0 || done.isNotEmpty()) ListDivider()
-                SyllabusChapterRow(chapter, today, actions)
+                SyllabusChapterRow(chapter, actions)
             }
             if (hidden > 0) {
                 ListDivider()
@@ -333,31 +324,32 @@ private fun doneLine(chapters: List<PathSyllabusChapter>): String {
     }
 }
 
+private fun SubjectActions.opening(chapter: PathSyllabusChapter): (() -> Unit)? {
+    val chapterId = chapter.chapterId
+    val farTopic = openFarTopic
+    return when {
+        chapterId != null -> {
+            { openChapter(chapterId) }
+        }
+
+        chapter.writing && chapter.skillId != null && farTopic != null -> {
+            { farTopic(chapter) }
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
 @Composable
 internal fun SyllabusChapterRow(
     chapter: PathSyllabusChapter,
-    today: LocalDate,
     actions: SubjectActions,
 ) {
     val isNext = chapter.state == PathSyllabusChapter.State.CURRENT
-    val chapterId = chapter.chapterId
-    val openFarTopic = actions.openFarTopic
-    val onClick =
-        when {
-            chapterId != null -> {
-                { actions.openChapter(chapterId) }
-            }
-
-            chapter.writing && chapter.skillId != null && openFarTopic != null -> {
-                { openFarTopic(chapter) }
-            }
-
-            else -> {
-                null
-            }
-        }
+    val onClick = actions.opening(chapter)
     val quiet = chapter.state == PathSyllabusChapter.State.DONE || chapter.writing || onClick == null
-    val locale = currentLocale()
 
     ListRow(
         headline = {
@@ -445,9 +437,7 @@ internal fun SubjectMore(
                 practice = practice,
                 asked = writes.tappedCadence,
                 pending = writes.tappedCadence != null,
-                failed = writes.cadenceFailed,
                 onChange = actions.setCadence,
-                inList = true,
             )
             if (writes.cadenceFailed) SaveFailed()
         }
@@ -508,12 +498,11 @@ internal fun SubjectTopics(
     TopicFrequencySource(subject)
 }
 
-/** Without [actions] its chapters only say what's there: none opens. */
 @Composable
 internal fun TopicGroupRow(
     group: TopicGroup<PathSyllabusTopic>,
     showFrequency: Boolean,
-    actions: SubjectActions?,
+    actions: SubjectActions,
     countDigits: Int,
 ) {
     val mark = group.mark
@@ -627,29 +616,9 @@ private fun ChildTopic(child: TopicChild<PathSyllabusTopic>) {
 @Composable
 internal fun TopicChapterLink(
     chapter: PathSyllabusChapter,
-    actions: SubjectActions?,
+    actions: SubjectActions,
 ) {
-    val chapterId = chapter.chapterId
-    val openFarTopic = actions?.openFarTopic
-    val onClick =
-        when {
-            actions == null -> {
-                null
-            }
-
-            chapterId != null -> {
-                { actions.openChapter(chapterId) }
-            }
-
-            chapter.writing && chapter.skillId != null && openFarTopic != null -> {
-                { openFarTopic(chapter) }
-            }
-
-            else -> {
-                null
-            }
-        }
-    val line = if (chapterId == null) writingLine(chapter.far, chapter.plannedLessons) else null
+    val line = if (chapter.chapterId == null) writingLine(chapter.far, chapter.plannedLessons) else null
 
     ListRow(
         headline = { Text(chapter.title, color = MaterialTheme.colorScheme.onSurfaceVariant) },
@@ -657,7 +626,7 @@ internal fun TopicChapterLink(
         headlineStyle = MaterialTheme.typography.bodyMedium,
         leading = { MarkIcon(R.drawable.ic_menu_book) },
         supporting = line?.let { { Text(it) } },
-        onClick = onClick,
+        onClick = actions.opening(chapter),
         chevronSpace = true,
     )
 }
@@ -677,14 +646,11 @@ private fun topicNote(topic: PathSyllabusTopic): String? {
 
 /** Main's `TopicFrequencySource`: where the "Asked a lot" marks come from, behind a quiet "Sources" for the learner who wants to check. */
 @Composable
-private fun TopicFrequencySource(
-    subject: PathSyllabusSubject,
-    modifier: Modifier = Modifier,
-) {
+private fun TopicFrequencySource(subject: PathSyllabusSubject) {
     val source = subject.topicFrequencySource ?: return
     val publisher = sourceHost(source.url)
 
-    QuietDisclosure(stringResource(R.string.plan_sources), modifier) {
+    QuietDisclosure(stringResource(R.string.plan_sources)) {
         // The note pads itself for a page; the sheet already has.
         Column(Modifier.bleed(PAGE_PADDING).padding(top = 8.dp)) {
             SectionNote(

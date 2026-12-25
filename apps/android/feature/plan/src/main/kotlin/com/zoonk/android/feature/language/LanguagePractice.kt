@@ -2,8 +2,6 @@ package com.zoonk.android.feature.language
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,9 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,6 +19,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
@@ -44,7 +40,6 @@ internal class AlphabetSkipModel(
 
     private val failure = visit.outcome<Unit>()
 
-    /** The skip didn't save, on this visit. */
     val failed get() = failure.value != null
 
     fun skip(goalId: UUID) {
@@ -58,7 +53,6 @@ internal class AlphabetSkipModel(
     }
 }
 
-/** [goalId]'s "I can already read it", one per page. */
 @Composable
 internal fun alphabetSkip(
     goalId: UUID,
@@ -100,12 +94,7 @@ internal fun AlphabetRow(
                 Text(stringResource(R.string.language_alphabet_skip))
             }
             if (model.failed) {
-                Text(
-                    stringResource(R.string.language_alphabet_skip_failed),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                InlineFailure(stringResource(R.string.language_alphabet_skip_failed))
             }
         }
     }
