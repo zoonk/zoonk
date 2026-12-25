@@ -102,10 +102,12 @@ jobs:
               name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
               fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
 
-      - parallel: &quick-checks
-          - name: Check Swift formatting
+      - parallel:
+          - &format-check
+            name: Check Swift formatting
             run: make -C apps/apple format-check formatting-check
-          - name: Run ZoonkCore tests
+          - &core-tests
+            name: Run ZoonkCore tests
             run: make -C apps/apple test-core
 
   build:
@@ -144,7 +146,21 @@ jobs:
           node apps/apple/scripts/reuse-build.mts
           touch "$RUNNER_TEMP/apple-build-restored"
 
-      - parallel: *quick-checks
+      # Most of a build on top of the last one is a single compiler process, which leaves cores for
+      # the quick checks.
+      - parallel:
+          - *format-check
+          - *core-tests
+          - name: Build iPhone and iPad app
+            env:
+              # CI only checks that the app compiles, so it skips debug info.
+              XCODEBUILD_ARGUMENTS: >-
+                -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+                -onlyUsePackageVersionsFromResolvedFile
+                -skipPackageUpdates
+                COMPILER_INDEX_STORE_ENABLE=NO
+                GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+            run: make -C apps/apple build
 
       - name: Save ZoonkCore's build
         if: steps.core.outputs.publish == 'true'
@@ -154,17 +170,6 @@ jobs:
           path: apps/apple/ZoonkCore/.build
           name: ${{ steps.core.outputs.name }}
           fingerprint: ${{ steps.core.outputs.fingerprint }}
-
-      - name: Build iPhone and iPad app
-        env:
-          # CI only checks that the app compiles, so it skips debug info.
-          XCODEBUILD_ARGUMENTS: >-
-            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
-            -onlyUsePackageVersionsFromResolvedFile
-            -skipPackageUpdates
-            COMPILER_INDEX_STORE_ENABLE=NO
-            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
-        run: make -C apps/apple build
 
       - &report-compiled
         name: Report what was compiled
@@ -199,20 +204,20 @@ jobs:
           path: ~/.cache/zoonk/api-client
           name: ${{ steps.packages.outputs.api-client-key }}
 
-      - name: Check String Catalogs
-        run: make -C apps/apple strings-check
-
-      - &save
-        name: Save this build
-        if: steps.last.outputs.save-build == 'true'
-        uses: ./.github/actions/last-build
-        with:
-          save: "true"
-          retention-days: 7
-          path: apps/apple/DerivedData/Make
-          exclude: Logs Index.noindex Build/ProfileData
-          name: ${{ steps.last.outputs.build-key }}
-          fingerprint: ${{ steps.last.outputs.build-fingerprint }}
+      - parallel:
+          - name: Check String Catalogs
+            run: make -C apps/apple strings-check
+          - &save
+            name: Save this build
+            if: steps.last.outputs.save-build == 'true'
+            uses: ./.github/actions/last-build
+            with:
+              save: "true"
+              retention-days: 7
+              path: apps/apple/DerivedData/Make
+              exclude: Logs Index.noindex Build/ProfileData
+              name: ${{ steps.last.outputs.build-key }}
+              fingerprint: ${{ steps.last.outputs.build-fingerprint }}
 
   test:
     needs: changes
