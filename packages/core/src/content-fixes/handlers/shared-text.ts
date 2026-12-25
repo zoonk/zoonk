@@ -2,8 +2,8 @@ import { CourseLevel, type TransactionClient, sql } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { conversationScenarioSchema } from "../../language/conversations/conversation-contract";
-import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
-import { PRIVATE_CONTENT, toJson } from "../_utils/resolved-change";
+import { type FixScope, privateProblem } from "../_utils/fix-scope";
+import { toJson } from "../_utils/resolved-change";
 import { isSkillShared } from "../_utils/shared-skill";
 import { changesField, sharedRowHandler } from "./shared-row";
 
@@ -42,7 +42,7 @@ export const skillSet = sharedRowHandler({
     return (
       row && {
         problem:
-          (isPrivateTo(scope, row) ? PRIVATE_CONTENT : undefined) ||
+          privateProblem(scope, row) ||
           (row.mergedIntoId ? `Use surviving Skill ${row.mergedIntoId}.` : undefined) ||
           (await skillProblem(db, id, scope)),
         roots: { skillIds: [id] },
@@ -76,7 +76,7 @@ export const skillSet = sharedRowHandler({
 
 export const scenarioSet = sharedRowHandler({
   fields: { content: conversationScenarioSchema },
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.conversationScenario.findUnique({
       include: { chapter: { select: { ownerId: true, visibility: true } } },
       where: { id },
@@ -84,8 +84,7 @@ export const scenarioSet = sharedRowHandler({
 
     return (
       row && {
-        problem:
-          row.chapter.ownerId || row.chapter.visibility !== "public" ? PRIVATE_CONTENT : undefined,
+        problem: privateProblem(scope, row.chapter),
         row: { content: toJson(row.content) },
         unit: { id: row.chapterId, kind: "chapter" },
       }
@@ -123,7 +122,7 @@ export const tutorAnswerSet = sharedRowHandler({
     return (
       row && {
         problem:
-          (isPrivateTo(scope, row.step.lesson) ? PRIVATE_CONTENT : undefined) ||
+          privateProblem(scope, row.step.lesson) ||
           (row.step.retiredAt !== null || row.step.staged
             ? "Only current screens can be fixed."
             : undefined),
@@ -145,7 +144,7 @@ export const tutorAnswerSet = sharedRowHandler({
 
 export const mediaAltSet = sharedRowHandler({
   fields: { alt: text.nullable() },
-  load: async (db, id) => {
+  load: async (db, id, scope) => {
     const row = await db.mediaAsset.findUnique({
       select: { alt: true, ownerId: true, visibility: true },
       where: { id },
@@ -153,7 +152,7 @@ export const mediaAltSet = sharedRowHandler({
 
     return (
       row && {
-        problem: row.ownerId || row.visibility !== "public" ? PRIVATE_CONTENT : undefined,
+        problem: privateProblem(scope, row),
         row: { alt: row.alt },
         unit: { id, kind: "mediaAsset" },
       }

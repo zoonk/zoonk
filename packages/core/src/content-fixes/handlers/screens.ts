@@ -25,7 +25,6 @@ import {
   syncStepCheckQuestion,
 } from "./check-question";
 import {
-  type FieldChange,
   defineFixHandler,
   fieldChangeSchema,
   fieldTargets,
@@ -34,16 +33,19 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
+import { contentOf } from "./item-content";
 import { prepareScreenContent } from "./screen-content";
 import { redrawScreenReads } from "./screen-reads";
 
-type ContentStored = {
-  fields: FieldChange[];
-  id: string;
-  model: "Step";
-  op: "set";
-  checkItemId?: string;
-};
+const contentStored = z.object({
+  checkItemId: idSchema.optional(),
+  fields: z.array(fieldChangeSchema).min(1),
+  id: idSchema,
+  model: z.literal("Step"),
+  op: z.literal("set"),
+});
+
+type ContentStored = z.infer<typeof contentStored>;
 
 /** A spoken screen copies its sentence; those fields change with the sentence, not the screen. */
 const SENTENCE_FIELDS = ["romanization", "targetText", "translation"] as const;
@@ -182,15 +184,6 @@ export async function deleteWrittenFromScreens(
   await tx.tutorSharedAnswer.deleteMany({ where });
 }
 
-async function withWrittenFromScreen<Stored>(
-  db: TransactionClient,
-  { resolved, stepId }: { resolved: Resolution<Stored>; stepId: string },
-): Promise<Resolution<Stored>> {
-  return resolved.ok
-    ? { ...resolved, effects: [...resolved.effects, ...(await writtenFromScreen(db, stepId))] }
-    : resolved;
-}
-
 async function resolveStepContent(
   db: TransactionClient,
   { id, set }: { id: string; set: Record<string, Json> },
@@ -221,34 +214,16 @@ async function resolveStepContent(
 
   const resolved = resolveContent({ after: set.content ?? null, before, id, step, tables });
 
-  return withWrittenFromScreen(db, {
-    resolved: resolved.ok
-      ? {
-          ...resolved,
-          media: await stepMarksNeed(db, { after: contentOf(resolved.stored.fields), before, id }),
-        }
-      : resolved,
-    stepId: id,
-  });
-}
-
-function contentOf(fields: readonly FieldChange[]) {
-  const content = fields.find((field) => field.field === "content")?.after;
-
-  if (!isJsonObject(content)) {
-    throw new Error("A screen fix holds no content object");
+  if (!resolved.ok) {
+    return resolved;
   }
 
-  return content;
+  return {
+    ...resolved,
+    effects: [...resolved.effects, ...(await writtenFromScreen(db, id))],
+    media: await stepMarksNeed(db, { after: contentOf(resolved.stored.fields), before, id }),
+  };
 }
-
-const contentStored = z.object({
-  checkItemId: idSchema.optional(),
-  fields: z.array(fieldChangeSchema).min(1),
-  id: idSchema,
-  model: z.literal("Step"),
-  op: z.literal("set"),
-});
 
 const SCREEN_RULES =
   "A current screen of a published lesson, of any kind; send the whole content. It keeps its fields, ids, option count and order (setOptions changes options), references and picture requests, and changes what learners read before answering or which answer is right, never both, except a language exercise's words (fillBlank, multipleChoice, matchColumns…), which may change together. A screen with a numeric practice question changes in the same fix as that Item, as the question draws it. A spoken screen's sentence fields and a word or sentence screen change with their Word or Sentence. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal. Its saved answer explanations and shared tutor answers are deleted. A learner who started the lesson before the fix is never marked wrong for it.";

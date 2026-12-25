@@ -1,6 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, sql } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import {
   type LevelTestBank,
@@ -17,6 +16,7 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
+import { contentOf } from "./item-content";
 
 type BankStored = {
   fields: FieldChange[];
@@ -155,16 +155,6 @@ async function resolveBankSet(
     },
     unit: { id, kind: "levelTest" },
   };
-}
-
-function contentOf(fields: readonly FieldChange[]) {
-  const content = fields.find((field) => field.field === "content")?.after;
-
-  if (!isJsonObject(content)) {
-    throw new Error("A level test fix holds no bank");
-  }
-
-  return content;
 }
 
 export const levelTestSet = defineFixHandler({

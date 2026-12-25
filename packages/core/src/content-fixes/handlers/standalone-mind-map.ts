@@ -14,7 +14,6 @@ import {
   toJson,
 } from "../_utils/resolved-change";
 import {
-  type FieldChange,
   type FixContext,
   defineFixHandler,
   fieldChangeSchema,
@@ -38,13 +37,15 @@ const pictureChangeSchema = z
   .object({ after: mapPictureSchema.nullable(), before: mapPictureSchema })
   .nullable();
 
-type Stored = {
-  fields: FieldChange[];
-  id: string;
-  model: typeof MODEL;
-  op: "set";
-  picture: z.infer<typeof pictureChangeSchema>;
-};
+const storedSchema = z.object({
+  fields: z.array(fieldChangeSchema).min(1),
+  id: idSchema,
+  model: z.literal(MODEL),
+  op: z.literal("set"),
+  picture: pictureChangeSchema,
+});
+
+type Stored = z.infer<typeof storedSchema>;
 
 type Proposed = {
   id: string;
@@ -210,13 +211,7 @@ export const standaloneMindMapSet = defineFixHandler({
   resolve,
   revert: (db, stored) =>
     resolve(db, { ...toRevertedSet(stored), restoredPicture: stored.picture?.before }),
-  stored: z.object({
-    fields: z.array(fieldChangeSchema).min(1),
-    id: idSchema,
-    model: z.literal(MODEL),
-    op: z.literal("set"),
-    picture: pictureChangeSchema,
-  }),
+  stored: storedSchema,
   table: sql`mind_maps`,
   targets: (stored) => [
     ...fieldTargets(stored),

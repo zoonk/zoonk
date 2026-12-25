@@ -5,6 +5,8 @@ import { parseItemSetContent } from "../../library/items/item-set-content";
 import { type Json, type Refusal, refuse, toJson } from "../_utils/resolved-change";
 import { checkItemContent } from "./item-content-rules";
 
+const QUESTIONS_DIFFER = "Send every question once, in its existing order.";
+
 export function checkReplacement(
   set: ItemSet & { items: Item[] },
   sent: { content: Json; questions: { id: string; content: Json }[] },
@@ -25,22 +27,17 @@ export function checkReplacement(
     return refuse("An audio set keeps its recording and transcript; a fix cannot revoice it.");
   }
 
-  const questionsSent = sent.questions;
-
-  if (
-    questionsSent.length !== set.items.length ||
-    set.items.some((item, index) => questionsSent[index]?.id !== item.id)
-  ) {
-    return refuse("Send every question once, in its existing order.");
+  if (sent.questions.length !== set.items.length) {
+    return refuse(QUESTIONS_DIFFER);
   }
 
   const questions: { id: string; content: Json }[] = [];
 
-  for (const item of set.items) {
-    const next = questionsSent.find((question) => question.id === item.id);
+  for (const [index, item] of set.items.entries()) {
+    const next = sent.questions[index];
 
-    if (!next) {
-      return refuse("Missing question.");
+    if (next?.id !== item.id) {
+      return refuse(QUESTIONS_DIFFER);
     }
 
     const checked = checkItemContent({
