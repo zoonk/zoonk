@@ -1,5 +1,4 @@
 import Foundation
-import OpenAPIRuntime
 
 protocol MindMapsAPIClient: Sendable {
   func list(token: String, goalId: String) async throws -> GoalMindMaps
