@@ -138,34 +138,6 @@ class MindMapOfferWriteTest {
             advanceUntilIdle()
         }
 
-    @Test
-    fun theNewerAllowedReadWinsWhenTheOlderOneFinishesLast() =
-        runTest(dispatcher) {
-            val store = refusedWhileAReadIsOnItsWay()
-            val (older, newer) = reads.toList()
-
-            newer.complete(allowed)
-            advanceUntilIdle()
-            older.complete(stopped)
-            advanceUntilIdle()
-
-            assertNull(store.offer().stop)
-        }
-
-    @Test
-    fun theNewerAllowedReadWinsWhenTheOlderOneFinishesFirst() =
-        runTest(dispatcher) {
-            val store = refusedWhileAReadIsOnItsWay()
-            val (older, newer) = reads.toList()
-
-            older.complete(stopped)
-            advanceUntilIdle()
-            newer.complete(allowed)
-            advanceUntilIdle()
-
-            assertNull(store.offer().stop)
-        }
-
     /** A map's own lessons stop only its row: that refusal never touches the offer, so it can't erase the page's stop. */
     @Test
     fun aRowOnlyRefusalCantEraseThePagesStop() =

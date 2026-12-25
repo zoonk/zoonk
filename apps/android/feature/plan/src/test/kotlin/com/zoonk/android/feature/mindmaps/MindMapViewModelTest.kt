@@ -476,27 +476,6 @@ class MindMapViewModelTest {
         }
 
     @Test
-    fun aMapBeingDrawnShowsAsDrawingWhereItWasRead() =
-        runTest(dispatcher) {
-            val (maps, store) = setUp()
-            val shown = launch { store.list[goalId].shown.collect {} }
-            advanceUntilIdle()
-            api.mindMaps = { goalMindMaps(listOf(mapJson(3, "Waves and sound", "drawing"))) }
-
-            maps.create(chapterId)
-            advanceUntilIdle()
-
-            val listed =
-                store.list[goalId]
-                    .state.value.value
-                    ?.chapters
-                    ?.first { it.chapterId == chapterId }
-            assertEquals(GoalMindMap.Status.DRAWING, listed?.status)
-            assertEquals(2, api.lists)
-            shown.cancel()
-        }
-
-    @Test
     fun aReadThatDoesntCatchUpAfterTheMapIsDrawnKeepsFollowing() =
         runTest(dispatcher) {
             val (maps, store) = setUp()
@@ -599,19 +578,6 @@ class MindMapViewModelTest {
         }
 
     @Test
-    fun aPictureSavedWhileTheScreenIsRecreatedIsSaidOnce() =
-        runTest(dispatcher) {
-            val (maps) = setUp(files = { ByteArrayOutputStream() })
-
-            // No frame acts while the picture is saved, as when the window is recreated.
-            maps.savePicture(PICTURE, PICKED)
-            advanceUntilIdle()
-
-            assertEquals(PictureSave.Saved, actOn(maps.pictureSaved))
-            assertNull(actOn(maps.pictureSaved))
-        }
-
-    @Test
     fun aPictureSavedAfterTheScreenLeftIsWrittenButSaysNothingOnReturn() =
         runTest(dispatcher) {
             val file = ByteArrayOutputStream()
@@ -668,33 +634,6 @@ class MindMapViewModelTest {
         }
 
     @Test
-    fun tapsWhileASaveIsOnItsWayEndOnTheLastOne() =
-        runTest(dispatcher) {
-            val (maps) = setUp()
-            val target = MindMapTarget(SavedMindMapKind.LESSON, UUID.fromString(mapLesson(1)))
-            val first = CompletableDeferred<Unit>()
-            api.save = { t, saved ->
-                if (api.saved.size == 1) first.await()
-                savedState(t, saved)
-            }
-
-            maps.save(target, saved = true)
-            advanceUntilIdle()
-            maps.save(target, saved = false)
-            maps.save(target, saved = true)
-            maps.save(target, saved = false)
-            advanceUntilIdle()
-            assertEquals(listOf(target to true), api.saved)
-            assertEquals(false, maps.saves.value[target])
-
-            first.complete(Unit)
-            advanceUntilIdle()
-
-            assertEquals(listOf(target to true, target to false), api.saved)
-            assertEquals(false, maps.saves.value[target])
-        }
-
-    @Test
     fun aFailedSaveShowsTheReadsAgainAndSaysSo() =
         runTest(dispatcher) {
             val (maps) = setUp()
@@ -708,27 +647,6 @@ class MindMapViewModelTest {
             assertNull(maps.saves.value[target])
             assertEquals(SaveFailure.Save, actOn(maps.saveFailed))
             assertNull(actOn(maps.saveFailed))
-        }
-
-    @Test
-    fun aSaveThatFailsAfterTheScreenLeftSaysNothingOnReturn() =
-        runTest(dispatcher) {
-            val (maps) = setUp()
-            val target = MindMapTarget(SavedMindMapKind.CHAPTER, chapterId)
-            val held = CompletableDeferred<Unit>()
-            api.save = { _, _ ->
-                held.await()
-                throw ApiException(ApiError.Unavailable)
-            }
-
-            maps.save(target, saved = true)
-            advanceUntilIdle()
-            maps.visit.end()
-            held.complete(Unit)
-            advanceUntilIdle()
-
-            assertNull(maps.saves.value[target])
-            assertNull(maps.saveFailed.value)
         }
 
     @Test

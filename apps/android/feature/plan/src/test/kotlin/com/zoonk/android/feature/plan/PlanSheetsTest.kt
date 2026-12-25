@@ -94,14 +94,4 @@ class PlanSheetsTest {
         compose.onNodeWithText(appString(R.string.plan_save_failed)).assertDoesNotExist()
         assertEquals(0, done)
     }
-
-    private companion object {
-        val BASES =
-            """
-            "bases":{"daysLeft":12,"knownCount":0,"items":[
-             {"area":"Matemática","choice":"essential","choices":["deep","essential","quick","skip"],
-              "minutes":{"deep":120,"essential":40,"quick":10},"name":"Frações","neededFor":["Probabilidade"],
-              "skillId":"6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1b01","studied":false}]}
-            """.trimIndent()
-    }
 }

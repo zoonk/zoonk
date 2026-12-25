@@ -4,6 +4,8 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.knownValue
+import com.zoonk.api.models.LanguageUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -32,7 +34,7 @@ class LanguageUnitStoreTest {
             val unit =
                 LanguageUnitStore({ _, _ ->
                     reads++
-                    languageUnit()
+                    knownValue<LanguageUnit>("LanguageUnit.lessons.state")
                 }, cache).unit(UUID.randomUUID())
             val screen = launch { unit.shown.collect {} }
             advanceUntilIdle()
