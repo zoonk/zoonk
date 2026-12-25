@@ -63,7 +63,6 @@ val beforeAfterRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_badge_before_after, R.drawable.ic_compare_arrows) },
         canvas = { BeforeAfterActivity(it) },
-        numericQuestionAsTitle = { (it as BeforeAfterContent).value.practice == null },
         asksFirst = { (it as BeforeAfterContent).value.check is NumericCheckValue },
     )
 

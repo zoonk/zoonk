@@ -1,4 +1,4 @@
-const ENVIRONMENT = /(?<!\\)\\begin\{/u;
+const ENVIRONMENT = /(?<!\\)\\begin\s*\{/u;
 
 /** A matrix or a system of equations, where a double backslash starts a new row. */
 export function hasRows(text: string): boolean {

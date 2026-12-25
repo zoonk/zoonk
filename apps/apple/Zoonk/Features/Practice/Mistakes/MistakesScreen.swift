@@ -5,7 +5,7 @@ struct MistakesScreen: View {
   @Environment(\.practiceHooks) private var hooks
   @Environment(LearnerSummaryStore.self) private var summary
   @State private var lesson = NotebookLesson()
-  /// The next page of the page's own list, and of the fixed ones beside it.
+  /// The next page of the picked list, and of the fixed ones, which can sit beside it.
   @State private var more = VisitRequest<APIError>()
   @State private var moreFixed = VisitRequest<APIError>()
   @State private var status = MistakeListStatus.open
@@ -48,10 +48,11 @@ struct MistakesScreen: View {
             selection: selection, includesFixed: !isBeside, includesUnavailable: hasUnavailable)
         }
 
-        MistakeListSections(resource: shown, more: more, goalId: goalId, status: selection)
+        MistakeListSections(
+          resource: shown, more: selection == .fixed ? moreFixed : more, goalId: goalId,
+          status: selection)
       }
       .loads(selection == .open ? [open] : [open, shown])
-      .onChange(of: selection) { more.leave() }
     }
     .bottomBar {
       if let availability = open.value?.availability, availability.resume || availability.ready > 0
@@ -80,6 +81,10 @@ struct MistakesScreen: View {
         localized: "Mistakes notebook", table: "Practice")
     )
     .environment(lesson)
+    .onChange(of: status) {
+      more.leave()
+      moreFixed.leave()
+    }
     .onVisitEnd {
       lesson.leave()
       more.leave()

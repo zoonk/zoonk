@@ -112,7 +112,7 @@ data class TypesetMath(
  * `\begin` as well, so beside a plain `\begin` it's a row break.
  */
 private val OVER_ESCAPED = Regex("""(?:\\\\){2}|\\\\[A-Za-z]+""")
-private val ENVIRONMENT = Regex("""(?<!\\)\\begin\{""")
+private val ENVIRONMENT = Regex("""(?<!\\)\\begin\s*\{""")
 
 /** A raised ring is a degree sign (`90^\circ`); on the line it composes functions (`f \circ g`). */
 private val RAISED_RING = Regex("""(\^\s*\{?\s*)\\circ(?![A-Za-z])""")
@@ -346,7 +346,8 @@ private class MathParser(
 
     /** The end of a row, with its optional gap: `\\[4pt]`. */
     private fun rowBreak(style: Script): Piece {
-        optional(style)
+        // A bracket after a space starts the next row instead.
+        if (source.getOrNull(index) == '[') optional(style)
         skipWhitespace()
         if (source.startsWith("\\end{", index)) return Piece.Empty
         return run("\n", style, italic = false).copy(spoken = ", ")

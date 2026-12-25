@@ -154,7 +154,9 @@ function readArrow({ at, reader }: { at: number; reader: Reader }): Read {
 
 /** The end of a row in a matrix or a system, with its optional gap: `\\[4pt]`. */
 function readRowBreak({ at, reader }: { at: number; reader: Reader }): Read {
-  const end = readOptional({ at, reader })?.end ?? at;
+  // A bracket after a space starts the next row instead.
+  const hasGap = reader.source[at] === "[";
+  const end = (hasGap && readOptional({ at, reader })?.end) || at;
   const next = skipSpaces({ at: end, source: reader.source });
   const isLast = reader.source.startsWith(String.raw`\end{`, next);
 

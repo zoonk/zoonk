@@ -272,7 +272,7 @@ private struct ABCReader {
       if !inBody { voice = firstVoice }
       inBody = true
     case "V":
-      voice = value.prefix { $0 != " " }
+      voice = value.prefix { !$0.isWhitespace }
       firstVoice = firstVoice ?? voice
     default:
       break

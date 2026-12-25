@@ -198,6 +198,8 @@ struct ExamList: View {
 
     if exam.takesResult {
       ExamResultSection(exam: exam, form: $result, saving: resultSave)
+        // Read again, the exam says what's saved, also when it was corrected elsewhere.
+        .onChange(of: exam.result) { result.saved = nil }
     }
   }
 

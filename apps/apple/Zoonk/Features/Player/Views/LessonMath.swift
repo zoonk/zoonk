@@ -29,9 +29,7 @@ enum LessonMath {
   /// Structured AI output can over-escape a command (`\\rightarrow`); main accepts it, so this does
   /// too. Over-escaping doubles `\begin` as well, so beside a plain `\begin` it's a row break.
   private static func repaired(_ latex: String) -> String {
-    guard latex.replacing(#"\\begin{"#, with: "").contains(#"\begin{"#) == false else {
-      return latex
-    }
+    guard !latex.replacing(#"\\begin"#, with: "").contains(/\\begin\s*\{/) else { return latex }
 
     return latex.replacing(/(\\\\){2}|\\\\[A-Za-z]+/) {
       $0.output.0.dropFirst($0.output.0.last == "\\" ? 2 : 1)
@@ -285,7 +283,8 @@ enum LessonMath {
 
     /// The end of a row, with its optional gap: `\\[4pt]`.
     private mutating func rowBreak(style: Style) -> Piece {
-      _ = optional(style: style)
+      // A bracket after a space starts the next row instead.
+      if index < source.count, source[index] == "[" { _ = optional(style: style) }
       skipSpaces()
       guard !source[index...].starts(with: Array(#"\end{"#)) else { return Piece() }
       return Piece(text: run("\n", style: style, italic: false).text, spoken: ", ")

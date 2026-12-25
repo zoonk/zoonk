@@ -122,5 +122,11 @@
     "spoken": "x = 2, y = 3"
   },
   { "latex": "\\begin{array}{cc}1&2\\\\3&4\\end{array}", "symbols": "1234", "spoken": "1 2, 3 4" },
-  { "latex": "\\\\begin{pmatrix}a\\\\\\\\b\\\\end{pmatrix}", "symbols": "(ab)", "spoken": "a, b" }
+  { "latex": "\\\\begin{pmatrix}a\\\\\\\\b\\\\end{pmatrix}", "symbols": "(ab)", "spoken": "a, b" },
+  {
+    "latex": "\\begin {pmatrix}a&b\\\\c&d\\end {pmatrix}",
+    "symbols": "(abcd)",
+    "spoken": "a b, c d"
+  },
+  { "latex": "\\begin{matrix}a\\\\ [b,c]\\end{matrix}", "symbols": "a[b,c]", "spoken": "a, [b,c]" }
 ]
