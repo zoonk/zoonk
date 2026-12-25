@@ -218,7 +218,7 @@ export default function MotionPage() {
         })}
 
         <DocSection
-          intro="Done, the first screen of a lesson's story: Brain Power counts up as the answers' marks fill. The whole story, one screen for each thing earned: `/kit/show?piece=stage&state=story`."
+          intro="Done, the first screen of a lesson's story: Brain Power counts up as the answers' marks fill. The whole story, one screen for each thing earned: `/kit/show?piece=story&state=every`."
           title="A story's beat, in order"
         >
           <MotionSpecimen>

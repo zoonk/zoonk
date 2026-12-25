@@ -21,7 +21,6 @@ function Arriving() {
   );
 }
 
-/** What someone brought to a company from its page on zoonk.com, at its own address. */
 async function CompanyRequest({ params }: Pick<Props, "params">) {
   const [{ requestId }, language] = await Promise.all([params, getAppLocale()]);
   const result = await getBrandRequest({ requestId });

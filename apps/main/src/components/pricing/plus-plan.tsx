@@ -8,6 +8,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { type PriceInfo, formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
+import { type ComponentType } from "react";
 import { getMonthlyEquivalent, getYearlySavings } from "./billing-prices";
 import {
   PLAN_CARD_CLASS,
@@ -40,6 +41,9 @@ const DEFAULT_PERIOD = "monthly";
 const PLUS_PLAN_ID = "plus-plan";
 
 export type BillingPeriod = (typeof BILLING_PERIODS)[number];
+
+/** `note` is the monthly equivalent of a yearly price. */
+export type PriceWords = { amount: string; note?: string; per?: string };
 
 export const BILLING_PERIOD_PARAM = "period";
 
@@ -128,13 +132,28 @@ export async function PlusAction({
   );
 }
 
-async function PlusPrices({
+function CardPrice({ amount, note, per }: PriceWords) {
+  return (
+    <>
+      <PlanPrice amount={amount} per={per} />
+      {note && <p className="text-muted-foreground text-compact">{note}</p>}
+    </>
+  );
+}
+
+export async function PlusPrices({
   billingSwitch,
   monthlyPrice,
+  noteClassName,
+  price: Price,
+  variantClassName,
   yearlyPrice,
 }: {
   billingSwitch: string;
   monthlyPrice: PriceInfo | null;
+  noteClassName: string;
+  price: ComponentType<PriceWords>;
+  variantClassName: string;
   yearlyPrice: PriceInfo | null;
 }) {
   const t = await getExtracted();
@@ -142,11 +161,11 @@ async function PlusPrices({
   const monthlyEquivalent = getMonthlyEquivalent({ yearlyPrice });
 
   if (!monthlyPrice) {
-    return <p className="text-muted-foreground text-sm">{t("Price shown at checkout")}</p>;
+    return <p className={noteClassName}>{t("Price shown at checkout")}</p>;
   }
 
   const monthly = (
-    <PlanPrice
+    <Price
       amount={formatPrice(monthlyPrice.amount, monthlyPrice.currency, locale)}
       per={t("per month")}
     />
@@ -158,30 +177,18 @@ async function PlusPrices({
 
   return (
     <div className="grid">
-      <Variant
-        className="col-start-1 row-start-1 flex flex-col gap-2"
-        name={billingSwitch}
-        stacked
-        value="monthly"
-      >
+      <Variant className={variantClassName} name={billingSwitch} stacked value="monthly">
         {monthly}
       </Variant>
 
-      <Variant
-        className="col-start-1 row-start-1 flex flex-col gap-2"
-        name={billingSwitch}
-        stacked
-        value="yearly"
-      >
-        <PlanPrice
+      <Variant className={variantClassName} name={billingSwitch} stacked value="yearly">
+        <Price
           amount={formatPrice(yearlyPrice.amount, yearlyPrice.currency, locale)}
-          per={t("per year")}
-        />
-        <p className="text-muted-foreground text-compact">
-          {t("That’s {amount} a month.", {
+          note={t("That’s {amount} a month.", {
             amount: formatPrice(monthlyEquivalent.amount, monthlyEquivalent.currency, locale),
           })}
-        </p>
+          per={t("per year")}
+        />
       </Variant>
     </div>
   );
@@ -276,6 +283,9 @@ export async function PlusPlan({
         <PlusPrices
           billingSwitch={billingSwitch}
           monthlyPrice={monthlyPrice}
+          noteClassName="text-muted-foreground text-sm"
+          price={CardPrice}
+          variantClassName="col-start-1 row-start-1 flex flex-col gap-2"
           yearlyPrice={yearlyPrice}
         />
       </div>

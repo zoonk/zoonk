@@ -82,7 +82,6 @@ async function FreePlanAnswer({ viewerState }: { viewerState?: PlusViewerState }
   );
 }
 
-/** The questions about paying, on pricing and the subscription page. */
 export async function PlusQuestionItems({
   firstOpen = false,
   viewerState,

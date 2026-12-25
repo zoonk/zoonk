@@ -158,8 +158,8 @@ export async function getSolutionPlan(slug: PlanSolution): Promise<DemoPlan> {
 
   const plans: Record<PlanSolution, ExampleLessons> = {
     "career-change": {
-      next: career.topics[2].title,
-      title: career.topics[0].title,
+      next: career.topics[1],
+      title: career.topics[0],
       titles: [
         t({
           description: "A lesson's title in an example study plan on a public page.",

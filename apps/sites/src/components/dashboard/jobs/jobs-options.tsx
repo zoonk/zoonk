@@ -13,12 +13,12 @@ import {
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
+import { BeingReadSpinner } from "../../being-read-spinner";
 import { ConfirmDialog } from "../confirm-dialog";
 import { useBrandAction } from "../use-brand-action";
 import { toShownAddress } from "./web-address";
@@ -30,16 +30,7 @@ function PageValue({ jobsPage }: { jobsPage: NonNullable<CompanyJobs["jobsPage"]
   return (
     <ListRowTrailing className="min-w-0 font-sans">
       <span className="truncate">{toShownAddress(url)}</span>
-      {state === "reading" && (
-        <Spinner
-          aria-label={t({
-            description: "[being-read] Our AI is reading the document or jobs page.",
-            id: "beingRead",
-            message: "Reading",
-          })}
-          className="size-3.5 shrink-0"
-        />
-      )}
+      {state === "reading" && <BeingReadSpinner className="size-3.5 shrink-0" />}
       {(state === "empty" || state === "unreadable") && (
         <TriangleAlertIcon
           aria-label={t("Couldn’t be read")}

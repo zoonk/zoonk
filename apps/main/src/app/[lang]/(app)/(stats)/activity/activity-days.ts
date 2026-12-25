@@ -15,7 +15,6 @@ const INTENSITY_CLASSES = [
   "bg-success",
 ] as const;
 
-/** Each day's shade, darker for more minutes than the other days. */
 function getActivityDayClasses(days: LearningActivityDay[]): string[] {
   const maximumTimeSpentSeconds = Math.max(0, ...days.map((day) => day.timeSpentSeconds));
 
@@ -30,7 +29,6 @@ function getActivityDayClasses(days: LearningActivityDay[]): string[] {
   });
 }
 
-/** Each day's shade and what its tooltip says, and the legend that reads the shades. */
 export async function getActivityDays(days: LearningActivityDay[]) {
   const [t, legend, locale] = await Promise.all([
     getExtracted(),

@@ -1,7 +1,8 @@
 import { type Post, getPostNote } from "@/lib/posts";
+import { Scene } from "@zoonk/ui/components/poster";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import Link from "next/link";
-import { BuddyPiece, CoverPiece, Headline, type Placed, Scene, ScreenPiece } from "./scene";
+import { BuddyPiece, CoverPiece, Headline, type Placed, ScreenPiece } from "./scene";
 
 /** A poster on the wall: its size in the design and how many of the wall's twelve columns it takes. */
 const POSTERS = {

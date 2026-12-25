@@ -1141,6 +1141,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
+      '@zoonk/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig

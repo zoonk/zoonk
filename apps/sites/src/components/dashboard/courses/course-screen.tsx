@@ -28,7 +28,6 @@ import { WaitingDot } from "./waiting-dot";
 
 type Chapter = BrandCourseDetail["chapters"][number];
 
-/** What's open over the course. */
 type Editing =
   | { chapterId: string; kind: "map" }
   | { chapterId: string | null; kind: "order" }
@@ -146,7 +145,6 @@ function ChapterSection({
   );
 }
 
-/** What someone opened over the course: its own sheet, until they're done or close it. */
 function OpenEditing({
   editing,
   edits: { course, orderChapters, orderLessons },
@@ -192,7 +190,6 @@ type ScreenProps = {
   saved: BrandCourseDetail;
 };
 
-/** A course as its team keeps it: chapters, their lessons, and what can be done with each. */
 export function CourseScreen({ canEdit, children, color, saved }: ScreenProps) {
   const t = useExtracted();
   const edits = useCourseEdits(saved);

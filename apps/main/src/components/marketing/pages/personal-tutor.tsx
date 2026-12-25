@@ -93,7 +93,6 @@ async function AnotherWaySection() {
   );
 }
 
-/** The four buddies a learner can pick, each a poster of their own. */
 async function BuddiesSection() {
   const [t, tNames] = await Promise.all([getExtracted("marketing"), getExtracted("buddyNames")]);
 

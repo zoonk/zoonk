@@ -17,7 +17,6 @@ export function WriteCourseButton({ problemId }: { problemId: string }) {
   );
 }
 
-/** The same, as a problem's one main action. */
 export function WriteCourseBar({ problemId }: { problemId: string }) {
   const t = useExtracted();
   const { starting, write } = useWriteCourse();

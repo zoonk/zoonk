@@ -15,7 +15,6 @@ export type HomePictureCourse = Pick<AcademyCourse, "id" | "imageUrl" | "lessons
 
 const PANEL_CLASS = "bg-background rounded-2xl px-4 py-3.5 text-sm shadow-xs";
 
-/** Someone types what they want to do, the way the academy's box asks. */
 function AskedPicture({ example }: { example: string }) {
   const label = useWantLabel();
 
@@ -28,7 +27,6 @@ function AskedPicture({ example }: { example: string }) {
   );
 }
 
-/** Someone asks their own AI, and what it made waits for them. */
 function AiPicture() {
   const t = useExtracted();
 
@@ -53,7 +51,6 @@ function AiPicture() {
   );
 }
 
-/** A lesson of theirs with the cursor in its name. */
 function LessonPicture({ courses }: { courses: readonly HomePictureCourse[] }) {
   const [course] = courses;
   const name = course?.lessons[0] ?? course?.title;
@@ -68,7 +65,6 @@ function LessonPicture({ courses }: { courses: readonly HomePictureCourse[] }) {
   );
 }
 
-/** Them, and room for others. */
 function TeamPicture() {
   const person = useDashboard()?.person;
 
@@ -91,7 +87,6 @@ function TeamPicture() {
   );
 }
 
-/** One of their jobs, with a way to get ready for it. */
 function JobPicture() {
   const t = useExtracted();
 

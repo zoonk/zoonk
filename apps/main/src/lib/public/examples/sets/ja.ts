@@ -3,21 +3,9 @@ import { type ExampleSet } from "../example-set";
 const WRITING_GOAL = "英検2級に合格する";
 
 export const ja: ExampleSet = {
-  career: {
-    goal: "データアナリストになる",
-    name: "データアナリストになる",
-    skipped: "SQLの基礎",
-    topics: [
-      { lessons: 6, title: "SQLのJOIN" },
-      { lessons: 8, title: "集計とGROUP BY" },
-      { lessons: 20, title: "データ分析のためのPython" },
-      { lessons: 10, title: "Power BIでダッシュボード作成" },
-      { lessons: 6, title: "ポートフォリオと技術面接" },
-    ],
-  },
+  career: { goal: "データアナリストになる", topics: ["SQLのJOIN", "データ分析のためのPython"] },
   exam: {
     goal: "共通テストに備える",
-    headline: "共通テスト対策",
     label: "共通テスト",
     lessons: {
       next: "図形と計量",
@@ -25,22 +13,6 @@ export const ja: ExampleSet = {
       titles: ["グラフと頂点", "最大値と最小値", "2次不等式の解き方"],
     },
     more: [WRITING_GOAL, "TOEICで800点を取る"],
-    topics: [
-      "2次関数",
-      "図形と計量",
-      "古文の助動詞",
-      "データの分析",
-      "化学平衡",
-      "場合の数と確率",
-      "リーディング",
-      "漢文の句法",
-      "整数の性質",
-      "評論文",
-      "リスニング",
-      "三角比",
-      "図形の性質",
-      "現代文",
-    ],
   },
   exams: "共通テスト、大学の個別試験、資格試験、TOEIC、学校の定期テスト",
   goals: {
@@ -58,9 +30,7 @@ export const ja: ExampleSet = {
       "不確定性原理",
       "量子もつれ",
     ],
-    laterChapters: 7,
     name: "ゼロから学ぶ量子力学",
-    subjects: "量子力学、美術史、株式市場のしくみ",
   },
   writing: {
     goal: WRITING_GOAL,

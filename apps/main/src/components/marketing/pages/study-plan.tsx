@@ -38,7 +38,6 @@ async function TodayScene({ goal }: { goal: string }) {
   );
 }
 
-/** Three goals and the plan each one gets. */
 async function GoalPlans() {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 

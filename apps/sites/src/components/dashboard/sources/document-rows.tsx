@@ -12,9 +12,9 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Badge } from "@zoonk/ui/components/badge";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { LockIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
+import { BeingReadSpinner } from "../../being-read-spinner";
 import { ORIGIN_ICONS, usePageCount } from "./document-words";
 import { type Company, WebsiteMark } from "./website-mark";
 
@@ -22,16 +22,7 @@ function DocumentState({ document }: { document: DocumentSummary }) {
   const t = useExtracted();
 
   if (document.reading) {
-    return (
-      <Spinner
-        aria-label={t({
-          description: "[being-read] Our AI is reading the document or jobs page.",
-          id: "beingRead",
-          message: "Reading",
-        })}
-        className="size-3.5"
-      />
-    );
+    return <BeingReadSpinner className="size-3.5" />;
   }
 
   return (

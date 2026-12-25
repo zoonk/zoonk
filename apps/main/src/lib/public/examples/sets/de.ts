@@ -1,21 +1,9 @@
 import { type ExampleSet } from "../example-set";
 
 export const de: ExampleSet = {
-  career: {
-    goal: "Data Analyst werden",
-    name: "Data Analyst",
-    skipped: "SQL-Grundlagen",
-    topics: [
-      { lessons: 6, title: "JOINs in SQL" },
-      { lessons: 8, title: "Aggregationen und GROUP BY" },
-      { lessons: 20, title: "Python für die Datenanalyse" },
-      { lessons: 10, title: "Dashboards in Power BI" },
-      { lessons: 6, title: "Portfolio und Fachinterviews" },
-    ],
-  },
+  career: { goal: "Data Analyst werden", topics: ["JOINs in SQL", "Python für die Datenanalyse"] },
   exam: {
     goal: "fürs Abitur lernen",
-    headline: "Das Abitur schaffen",
     label: "Abitur",
     lessons: {
       next: "Integrale",
@@ -23,22 +11,6 @@ export const de: ExampleSet = {
       titles: ["Was die Ableitung misst", "Die Potenzregel", "Die Kettenregel"],
     },
     more: ["beim TOEFL gut abschneiden", "die IHK-Abschlussprüfung bestehen"],
-    topics: [
-      "Ableitungen",
-      "Gedichtanalyse",
-      "Integrale",
-      "Vektoren",
-      "Kalter Krieg",
-      "Erörterung",
-      "Binomialverteilung",
-      "Ebenen im Raum",
-      "Exponentialfunktionen",
-      "Weimarer Republik",
-      "Kurvendiskussion",
-      "Epochen der Literatur",
-      "Hypothesentest",
-      "Wahrscheinlichkeit",
-    ],
   },
   exams: "Abitur, IHK-Prüfung, Staatsexamen, Einbürgerungstest oder eine Klassenarbeit",
   goals: {
@@ -56,9 +28,7 @@ export const de: ExampleSet = {
       "Die Unschärferelation",
       "Verschränkung",
     ],
-    laterChapters: 7,
     name: "Quantenphysik von Grund auf",
-    subjects: "Quantenphysik, Kunstgeschichte, wie die Börse funktioniert",
   },
   writing: {
     goal: "einen Aufsatz fürs Deutsch-Abitur schreiben",

@@ -1,7 +1,6 @@
 import { Scene } from "@zoonk/ui/components/poster";
 import { Cast, Mark, Piece } from "./pieces";
 
-/** What lies around the first screen's words. */
 export function HeroPieces() {
   return (
     <Scene height={940} phone={330} width={1440}>

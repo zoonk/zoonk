@@ -31,7 +31,6 @@ function changeLists(
   };
 }
 
-/** The page's courses as they'll be once each edit lands, which is live at once and can be undone. */
 export function usePageCourses(saved: PageCoursesState) {
   const t = useExtracted();
   const { publish } = usePublish();

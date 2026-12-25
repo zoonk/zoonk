@@ -14,7 +14,6 @@ export async function DaysStudied({ days }: { days: number }) {
   );
 }
 
-/** What the studied days add up to, under their calendar. */
 export async function ActivityTotals({
   activity,
 }: {

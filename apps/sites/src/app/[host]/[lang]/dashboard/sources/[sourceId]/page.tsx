@@ -1,3 +1,4 @@
+import { BeingReadSpinner } from "@/components/being-read-spinner";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { ListPages } from "@/components/dashboard/list-pages";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
@@ -18,7 +19,6 @@ import { type BrandDashboard, getBrandDashboard } from "@zoonk/core/brands/sites
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -50,18 +50,7 @@ async function FirstReading({ document }: { document: DocumentSummary }) {
 
   return (
     <BackToSources title={<SourceName document={document} />}>
-      <WebsitePanel
-        mark={
-          <Spinner
-            aria-label={t({
-              description: "[being-read] Our AI is reading the document or jobs page.",
-              id: "beingRead",
-              message: "Reading",
-            })}
-            className="size-8"
-          />
-        }
-      />
+      <WebsitePanel mark={<BeingReadSpinner className="size-8" />} />
       <RefreshUntilReady again={t("Check again")} />
     </BackToSources>
   );

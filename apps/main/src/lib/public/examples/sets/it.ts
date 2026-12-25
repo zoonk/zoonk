@@ -3,19 +3,10 @@ import { type ExampleSet } from "../example-set";
 export const it: ExampleSet = {
   career: {
     goal: "diventare data analyst",
-    name: "Data analyst",
-    skipped: "Basi di SQL",
-    topics: [
-      { lessons: 6, title: "JOIN in SQL" },
-      { lessons: 8, title: "Aggregazioni e GROUP BY" },
-      { lessons: 20, title: "Python per l'analisi dei dati" },
-      { lessons: 10, title: "Dashboard con Power BI" },
-      { lessons: 6, title: "Portfolio e colloqui tecnici" },
-    ],
+    topics: ["JOIN in SQL", "Python per l'analisi dei dati"],
   },
   exam: {
     goal: "prepararmi alla maturità",
-    headline: "Passare la maturità",
     label: "Maturità",
     lessons: {
       next: "Studio di funzione",
@@ -27,22 +18,6 @@ export const it: ExampleSet = {
       ],
     },
     more: ["superare il test di medicina", "vincere un concorso pubblico"],
-    topics: [
-      "Derivate",
-      "Limiti",
-      "Analisi del testo",
-      "Integrali",
-      "Prima guerra mondiale",
-      "Probabilità",
-      "Studio di funzione",
-      "Geometria analitica",
-      "Il tema argomentativo",
-      "Dante",
-      "Leopardi",
-      "Equazioni differenziali",
-      "Statistica",
-      "Il Novecento",
-    ],
   },
   exams:
     "la maturità, il test di medicina, un concorso pubblico, l'esame della patente o una verifica a scuola",
@@ -61,9 +36,7 @@ export const it: ExampleSet = {
       "Il principio di indeterminazione",
       "L'entanglement",
     ],
-    laterChapters: 7,
     name: "Fisica quantistica da zero",
-    subjects: "La fisica quantistica, la storia dell'arte, come funziona la Borsa",
   },
   writing: {
     goal: "prepararmi alla prima prova della maturità",

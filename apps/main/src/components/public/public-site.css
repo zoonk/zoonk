@@ -272,7 +272,6 @@
   }
 }
 
-/* A page in the phone's menu: its small poster, its name and what it's for. */
 .st-sheet-row {
   display: flex;
   align-items: center;
@@ -611,7 +610,6 @@
   }
 }
 
-/* Goals that fill the box at a press. */
 .st-choices {
   display: flex;
   flex-wrap: wrap;
@@ -685,7 +683,6 @@
   opacity: 0.66;
 }
 
-/* Real lessons a visitor can open now, as cards on the field. */
 .st-try {
   padding-bottom: calc(150 * var(--u));
 

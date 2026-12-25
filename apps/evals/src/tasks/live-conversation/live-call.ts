@@ -1,6 +1,7 @@
 import { directOpenAI } from "@zoonk/ai/direct-providers";
 import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { wait } from "@zoonk/utils/wait";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
 
 export type LiveCallScript = LanguageConversationSetup["script"];
@@ -63,12 +64,6 @@ export type LiveCall = {
   close: () => Promise<LiveCallUsage>;
 };
 
-function sleep(ms: number) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
 export async function waitFor(condition: () => boolean, deadline: number): Promise<boolean> {
   if (condition()) {
     return true;
@@ -78,7 +73,7 @@ export async function waitFor(condition: () => boolean, deadline: number): Promi
     return false;
   }
 
-  await sleep(POLL_MS);
+  await wait(POLL_MS);
   return waitFor(condition, deadline);
 }
 

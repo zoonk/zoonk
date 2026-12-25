@@ -17,7 +17,6 @@ import { BrandsSiteLink } from "./brands-link";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
 
-/** Things people use, lying around the box, with Zu looking at them. */
 async function BrandsHero({ children }: { children: ReactNode }) {
   const t = await getExtracted();
 
@@ -98,7 +97,6 @@ async function BrandsClosing() {
   );
 }
 
-/** Brands: what someone uses, found by the company that makes it. */
 export async function BrandsPage() {
   const language = await getAppLocale();
 

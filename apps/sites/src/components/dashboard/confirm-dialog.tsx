@@ -30,7 +30,6 @@ export function ConfirmDialog({
   busy: boolean;
   /** What it costs, when it spends. */
   children?: React.ReactNode;
-  /** The button's words: what it does. */
   confirm: string;
   description?: React.ReactNode;
   onConfirm: () => void;

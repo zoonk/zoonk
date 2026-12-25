@@ -119,7 +119,6 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
   );
 }
 
-/** What every public page ends on: the goal box's field where the page has one, then the footer. */
 export function PublicBand({ closing, pathname }: { closing?: ReactNode; pathname?: string }) {
   return (
     <>

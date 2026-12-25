@@ -13,7 +13,6 @@ import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 import { ToolBoxLink } from "../tool-box-link";
 
-/** The three questions a visitor asks first, the first one open. */
 async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   const [t, aiQuestion] = await Promise.all([getExtracted("marketing"), getAiLessonsQuestion()]);
 

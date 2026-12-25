@@ -6668,28 +6668,24 @@ msgid "Manage Plus"
 msgstr "Manage Plus"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "Lxn0Fm"
 msgid "Price shown at checkout"
 msgstr "Price shown at checkout"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "Rw82_V"
 msgid "per month"
 msgstr "per month"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
-msgctxt "qxHg3H"
-msgid "per year"
-msgstr "per year"
-
-#: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "oLbqin"
 msgid "That’s {amount} a month."
 msgstr "That’s {amount} a month."
+
+#: src/components/pricing/plus-plan.tsx
+msgctxt "qxHg3H"
+msgid "per year"
+msgstr "per year"
 
 #: src/components/pricing/plus-plan.tsx
 msgctxt "u2XWYU"

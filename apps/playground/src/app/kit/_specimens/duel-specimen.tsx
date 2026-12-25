@@ -5,6 +5,7 @@ import { CheckpointDuelView } from "@zoonk/learn/checkpoints/checkpoint-duel-vie
 import { CheckpointScreen } from "@zoonk/learn/checkpoints/checkpoint-screen";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { type StoryHost, StoryHostProvider } from "@zoonk/learn/session/story/story-host";
+import { wait } from "@zoonk/utils/wait";
 import { useRef } from "react";
 import { ADAPTERS, BUDDY, ignore as ignoreMark } from "../../design/moments/celebration-specimens";
 import {
@@ -53,12 +54,6 @@ const HOST: StoryHost = {
 };
 
 const QUIET_HOST: StoryHost = { ...HOST, soundsEnabled: false };
-
-function wait(ms: number) {
-  return new Promise<void>((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
 
 function Screen({
   actions,

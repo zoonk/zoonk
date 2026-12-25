@@ -22,7 +22,6 @@ function clean({ description, title }: Words): Words {
   return { description: description.trim(), title: title.trim() };
 }
 
-/** What a course, a chapter or a lesson is called and says it covers. */
 export function EditPart({ onClose, part }: { onClose: () => void; part: CoursePart }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();

@@ -20,7 +20,6 @@ const pageSchema = z.object({ url: z.url({ protocol: /^https?$/u }) });
 
 type MadePage = { status: "failed" | "invalid" } | { status: "ready"; url: string };
 
-/** Asks the API for the page of the company at `website`, and answers with the address to open. */
 export async function makePageAction(
   values: Unchecked<{ locale: string; website: string }>,
 ): Promise<MadePage> {

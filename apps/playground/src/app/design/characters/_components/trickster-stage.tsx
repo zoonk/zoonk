@@ -7,6 +7,7 @@ import {
   TricksterActor,
 } from "@zoonk/ui/components/trickster-actor";
 import { type SoundName, playSound, preloadSounds } from "@zoonk/ui/lib/sounds";
+import { wait } from "@zoonk/utils/wait";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Stage, stageRate, useStageSwitches } from "./stage";
 
@@ -43,12 +44,6 @@ const ACTS: readonly {
 const SOUNDS = ACTS.flatMap((act) => (act.sound ? [act.sound] : []));
 
 const BEAT_BETWEEN_MS = 700;
-
-function wait(ms: number) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
 
 async function perform(actor: ActorHandle<TricksterActName>, take: Take, rate: number) {
   if (take === "smugThenDefeat") {

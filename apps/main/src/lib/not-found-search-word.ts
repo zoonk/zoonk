@@ -1,16 +1,9 @@
+import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
+
 const LONGEST_WORD = 40;
 const ID_LIKE = /^[\da-f-]{8,}$/iu;
 const MIXED = /\p{L}\d|\d\p{L}/u;
 const LETTERS = /\p{L}{2}/u;
-
-function decode(segment: string): string {
-  try {
-    return decodeURIComponent(segment);
-    // oxlint-disable-next-line zoonk/no-silent-catch -- A path that isn't valid percent-encoding is searched as typed.
-  } catch {
-    return segment;
-  }
-}
 
 /** Ids and codes run letters and digits together; a word someone was looking for doesn't. */
 function isWord(segment: string): boolean {
@@ -25,7 +18,7 @@ export function getNotFoundSearchWord(pathname: string): string {
   const word = pathname
     .split("/")
     .map((segment) =>
-      decode(segment)
+      decodeRouteParam(segment)
         .replaceAll(/[-_+.\s]+/gu, " ")
         .trim(),
     )

@@ -4,7 +4,6 @@ import { TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useViewerDay } from "../use-viewer-day";
 
-/** A charge that failed, what happens because of it and when. */
 export function PaymentFailed({ sponsorEndsAt }: { sponsorEndsAt: string }) {
   const t = useExtracted();
   const day = useViewerDay();

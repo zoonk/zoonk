@@ -1,3 +1,4 @@
+import { wait } from "@zoonk/utils/wait";
 import { type CodeRunOutcome, type RunCode } from "../../lesson/lesson-player-types";
 
 const ASK_AGAIN_MS = 1000;
@@ -27,9 +28,7 @@ export async function runOnServer({
     return outcome;
   }
 
-  await new Promise((resolve) => {
-    setTimeout(resolve, ASK_AGAIN_MS);
-  });
+  await wait(ASK_AGAIN_MS);
 
   return keepWaiting()
     ? runOnServer({ keepWaiting, runCode, ...input })

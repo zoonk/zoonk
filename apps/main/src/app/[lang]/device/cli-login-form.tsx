@@ -32,7 +32,6 @@ function getAccessPath({ access, userCode }: Access & { userCode: string }) {
   return `?${new URLSearchParams({ access, user_code: userCode }).toString()}`;
 }
 
-/** The code the terminal shows, large, to hold against it; the form sends it as it is. */
 function CodeReadout({ userCode }: { userCode: string }) {
   const t = useExtracted("deviceLogin");
 
