@@ -63,6 +63,9 @@ private struct NotationLayout {
   /// The key each bar's line would start in: a change at its first note counts.
   private let startKeys: [Int]
 
+  /// Ties from a bar's last note, drawn once the next bar on the line places the note they hold.
+  private var pendingTies: [(from: Placed, pitch: ABCTune.Pitch)] = []
+
   private var items: [NotationDrawing.Item] = []
   private var placedCenters: [NotationElementID: CGFloat] = [:]
   private var scale: CGFloat { space / MusicGlyph.staffSpace }
@@ -262,6 +265,7 @@ private struct NotationLayout {
       x = drawBar(bar, from: x, stretch: stretch, startsLine: bar == bars.first)
     }
 
+    drawPendingTies(to: x - space * 0.3)
     drawStaff(to: x)
 
     if let tabSpace {
@@ -445,7 +449,8 @@ private struct NotationLayout {
 
     let barEnd = x + space * 0.6 * stretch
 
-    drawElements(placed, barEnd: barEnd)
+    if let first = placed.first { drawPendingTies(to: first.x - space * 0.2) }
+    drawElements(placed)
     drawBarLine(data, at: barEnd)
 
     if let ending = data.ending {
@@ -526,7 +531,7 @@ private struct NotationLayout {
     base <= 0.03125 ? 3 : base <= 0.0625 ? 2 : base <= 0.125 ? 1 : 0
   }
 
-  private mutating func drawElements(_ placed: [Placed], barEnd: CGFloat) {
+  private mutating func drawElements(_ placed: [Placed]) {
     // Where the beam ends each stem it joins.
     var beamed: [Int: CGFloat] = [:]
 
@@ -563,11 +568,12 @@ private struct NotationLayout {
         add(.text("\(tuplet.number)", at: CGPoint(x: centerX, y: edge), kind: .tupletNumber))
       }
 
-      // A tie over the bar line reaches it; the next bar's note carries on the sound.
       for pitch in item.element.pitches where pitch.isTied {
-        drawTie(
-          from: item, pitch: pitch,
-          toX: index + 1 < placed.count ? placed[index + 1].x - space * 0.2 : barEnd - space * 0.3)
+        if index + 1 < placed.count {
+          drawTie(from: item, pitch: pitch, toX: placed[index + 1].x - space * 0.2)
+        } else {
+          pendingTies.append((item, pitch))
+        }
       }
     }
 
@@ -880,6 +886,13 @@ private struct NotationLayout {
     path.addLine(to: CGPoint(x: startX, y: beamY(startX) + offset + inward * thickness))
     path.closeSubpath()
     add(.fill(path))
+  }
+
+  /// A tie over the bar line reaches the note it holds in the next bar, or the end of the line when
+  /// that note starts the next.
+  private mutating func drawPendingTies(to x: CGFloat) {
+    for tie in pendingTies { drawTie(from: tie.from, pitch: tie.pitch, toX: x) }
+    pendingTies = []
   }
 
   private mutating func drawTie(from start: Placed, pitch: ABCTune.Pitch, toX: CGFloat) {

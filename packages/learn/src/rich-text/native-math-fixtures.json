@@ -96,7 +96,7 @@
     "symbols": "argmaxxf(x)",
     "spoken": "argmax sub x f(x)"
   },
-  { "latex": "(f \\circ g)(x)", "symbols": "(f∘g)(x)", "spoken": "(f composed with g)(x)" },
+  { "latex": "(f \\circ g)(x)", "symbols": "(f°g)(x)", "spoken": "(f composed with g)(x)" },
   { "latex": "90^\\circ + 45^{\\circ}", "symbols": "90°+45°", "spoken": "90° + 45°" },
   { "latex": "\\int_0^2 x\\,dx", "symbols": "∫02xdx", "spoken": "∫ from 0 to 2 x dx" },
   {

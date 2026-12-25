@@ -13,6 +13,17 @@ enum LessonMath {
     var parser = Parser(source: Array(source))
     var piece = parser.parse(until: nil, style: .normal)
 
+    // The font has no composition ring, and the system's is as faint as a dot. Its degree sign is the
+    // same ring in the letters' weight, so that stands on the line instead.
+    while let ring = piece.text.range(of: "∘") {
+      let style = piece.text[ring][Style.self] ?? .normal
+      let lowered = Style(offset: style.offset - 0.33 * style.size, size: style.size)
+      piece.text[ring][Style.self] = lowered
+      piece.text[ring][AttributeScopes.SwiftUIAttributes.BaselineOffsetAttribute.self] =
+        lowered.baselineOffset
+      piece.text.characters.replaceSubrange(ring, with: "°")
+    }
+
     // Keep short terms together between natural breaks in prose or before ±, even in a compound formula.
     let terms = piece.text.characters.split(separator: " ")
     if terms.allSatisfy({ $0.count <= 20 }) {

@@ -170,11 +170,13 @@ private data class Piece(
     val plain: String get() = text.text
 
     fun forDisplay(): AnnotatedString {
-        if (BREAKABLE_GAP !in plain || plain.split(' ').any { it.length > SHORT_FORMULA }) return text
+        val keepsTogether = plain.split(' ').none { it.length > SHORT_FORMULA }
+        val shown = if (keepsTogether) plain.replace(BREAKABLE_GAP, OPERATOR_GAP.single()) else plain
 
         return buildAnnotatedString {
-            append(AnnotatedString(plain.replace(BREAKABLE_GAP, OPERATOR_GAP.single()), text.spanStyles))
+            append(AnnotatedString(shown.replace(RING, '°'), text.spanStyles))
             text.getStringAnnotations(0, text.length).forEach { addStringAnnotation(it.tag, it.item, it.start, it.end) }
+            plain.indices.filter { plain[it] == RING }.forEach { addStyle(SpanStyle(baselineShift = ON_THE_LINE), it, it + 1) }
         }
     }
 
@@ -192,6 +194,13 @@ private const val OPERATOR_GAP = "\u00A0"
 private const val SHORT_FORMULA = 20
 
 private const val BREAKABLE_GAP = '\u2005'
+
+/**
+ * Function composition. The font has no such ring, and the system's is as faint as a dot. Its degree sign is the same ring in
+ * the letters' weight, so that stands on the line instead.
+ */
+private const val RING = '∘'
+private val ON_THE_LINE = BaselineShift(-0.33f)
 
 private const val FUNCTION_GAP = "\u2006"
 
