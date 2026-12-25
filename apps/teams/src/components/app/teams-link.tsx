@@ -4,7 +4,7 @@ import { type LearnLinkComponentProps } from "@zoonk/learn/learn-context";
 import { LinkPendingMark } from "@zoonk/learner-web/components/learn/link-pending-mark";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { cn } from "@zoonk/ui/lib/utils";
-import { usePrefetchTurn } from "./use-prefetch-turn";
+import { usePrefetchTurn } from "./prefetch-turns";
 
 /** What the learn kit's links open pages with: a plain link, since a lesson here opens from what a company gave. */
 export function TeamsLink({

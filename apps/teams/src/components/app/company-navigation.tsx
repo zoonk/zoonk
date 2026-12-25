@@ -10,8 +10,9 @@ import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
-import { AfterPage } from "./company-context";
+import { AfterPage, useOpenedCompany } from "./company-context";
 import { useCompanyPlaces } from "./company-places";
+import { PrefetchTurns } from "./prefetch-turns";
 
 const SKELETON_ROWS = ["today", "courses", "practice"];
 
@@ -37,6 +38,16 @@ function NavigationSkeleton() {
   );
 }
 
+function MenuTurns({ children }: { children: React.ReactNode }) {
+  const opened = useOpenedCompany();
+
+  return (
+    <PrefetchTurns isServerNew={opened?.status === "open" && opened.isServerNew}>
+      {children}
+    </PrefetchTurns>
+  );
+}
+
 function SideNavigation() {
   const label = useNavigationLabel();
   const mine = useCompanyPlaces();
@@ -55,7 +66,9 @@ function SideNavigation() {
 export function CompanySideNavigation() {
   return (
     <AfterPage fallback={<NavigationSkeleton />}>
-      <SideNavigation />
+      <MenuTurns>
+        <SideNavigation />
+      </MenuTurns>
     </AfterPage>
   );
 }
@@ -75,7 +88,9 @@ function SideFooter() {
 export function CompanySideFooter() {
   return (
     <AfterPage fallback={null}>
-      <SideFooter />
+      <MenuTurns>
+        <SideFooter />
+      </MenuTurns>
     </AfterPage>
   );
 }
@@ -100,7 +115,9 @@ function TabBar() {
 export function CompanyTabBar() {
   return (
     <AfterPage fallback={<PlaceTabBarSkeleton />}>
-      <TabBar />
+      <MenuTurns>
+        <TabBar />
+      </MenuTurns>
     </AfterPage>
   );
 }

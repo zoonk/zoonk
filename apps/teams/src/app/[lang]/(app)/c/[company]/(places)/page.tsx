@@ -1,4 +1,5 @@
 import { CompanyRootPage } from "@/components/app/company-page";
+import { PrefetchTurns } from "@/components/app/prefetch-turns";
 import { DayOne } from "@/components/company/day-one";
 import { NewPeopleToMe } from "@/components/path/new-people";
 import { QuestionsRow } from "@/components/required/questions-row";
@@ -9,6 +10,7 @@ import { NowOwnsRow } from "@/components/today/now-owns-row";
 import { StillRightRows } from "@/components/today/still-right-rows";
 import { getOffer } from "@/lib/billing";
 import { getFirstName } from "@/lib/first-name";
+import { isServerNew } from "@/lib/is-server-new";
 import { getMyPlace } from "@/lib/my-company";
 import { runsCompany } from "@/lib/places";
 import { missing } from "@/lib/ready-or-missing";
@@ -53,6 +55,16 @@ async function Title({ params }: Pick<Props, "params">) {
 }
 
 async function Today({ params }: Pick<Props, "params">) {
+  await readDay(params);
+
+  return (
+    <PrefetchTurns isServerNew={isServerNew()}>
+      <WhatToDo params={params} />
+    </PrefetchTurns>
+  );
+}
+
+async function WhatToDo({ params }: Pick<Props, "params">) {
   const { company, day, home, mine } = await readDay(params);
 
   if (day) {

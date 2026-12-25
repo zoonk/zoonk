@@ -27,14 +27,9 @@ export function CompanyProvider({
   return <CompanyContext value={opening}>{children}</CompanyContext>;
 }
 
-/** The answer on its way, for what mustn't wait for it. Null outside a company. */
-export function useCompanyOpening(): Promise<OpenedCompany> | null {
-  return use(CompanyContext);
-}
-
 /** It waits for the answer. Null outside a company. */
 export function useOpenedCompany(): OpenedCompany | null {
-  const opening = useCompanyOpening();
+  const opening = use(CompanyContext);
   return opening && use(opening);
 }
 
