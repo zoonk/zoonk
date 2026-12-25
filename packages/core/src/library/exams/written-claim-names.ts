@@ -24,7 +24,6 @@ function toWordLine(text: string): string {
   return ` ${normalizeText(text.replaceAll(LIST_LABEL, " ")).match(WORD_PATTERN)?.join(" ") ?? ""} `;
 }
 
-/** A document's own text, with its footnote marks dropped when `marked` is false. */
 function toDocumentLine({ marked, text }: { marked: boolean; text: string }): string {
   return toWordLine(marked ? text : normalizeText(text).replaceAll(FOOTNOTE_MARK, ""));
 }
@@ -108,7 +107,6 @@ function quotesRow({
   });
 }
 
-/** Whether some stretch sits in `line` over the character at `position`. */
 function coversPosition({
   line,
   position,

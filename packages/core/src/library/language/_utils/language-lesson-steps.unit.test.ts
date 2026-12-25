@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { parseStepContent } from "../../steps/contract/step-contract";
 import {
   languageConversation,
   languageLessonDraft,
@@ -22,12 +21,6 @@ function build(content = languageLessonDraft(), learnerLanguage = "pt") {
 }
 
 describe(buildLanguageLessonSteps, () => {
-  it("stores every screen in the step contract", () => {
-    for (const step of build()) {
-      expect(() => parseStepContent(step.kind, step.content)).not.toThrow();
-    }
-  });
-
   it("points word and sentence screens at their shared rows", () => {
     const steps = build();
 

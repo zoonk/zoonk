@@ -243,16 +243,7 @@ describe(resolveLibraryIdentity, () => {
       name,
     });
 
-    const result = await resolveLibraryIdentity({
-      request: {
-        description: "",
-        kind: "skill",
-        language: "en",
-        name,
-        targetLanguage: null,
-        teamId: null,
-      },
-    });
+    const result = await resolveLibraryIdentity({ request: skillRequest(name) });
 
     expect(result).toMatchObject({ id: survivor.id, kind: "existing", match: "exact" });
   });
@@ -278,16 +269,7 @@ describe(resolveLibraryIdentity, () => {
     mockSearchTerms([word]);
     const decisionSpy = mockDecision(null);
 
-    await resolveLibraryIdentity({
-      request: {
-        description: "",
-        kind: "skill",
-        language: "en",
-        name: `Interpret a chart ${uniqueWord()}`,
-        targetLanguage: null,
-        teamId: null,
-      },
-    });
+    await resolveLibraryIdentity({ request: skillRequest(`Interpret a chart ${uniqueWord()}`) });
 
     expect(getCandidateIds(decisionSpy)).toStrictEqual([survivor.id]);
   });

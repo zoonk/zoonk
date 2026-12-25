@@ -4,10 +4,8 @@ import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import { toStepData } from "../../lessons/_utils/step-data";
 import { startLessonVersion } from "../../lessons/lesson-versions";
-import { STEP_CONTRACT_VERSION } from "../../steps/contract/step-contract";
 import { type AlphabetStepToSave } from "./alphabet-lesson-steps";
 
-/** Plans read a lesson's title, so callers lock its plan sources first. */
 export async function saveAlphabetVersion(
   tx: TransactionClient,
   {
@@ -40,13 +38,7 @@ export async function saveAlphabetVersion(
       .insert(tables.steps)
       .values(
         steps.map((step, position) => ({
-          ...toStepData({
-            content: step.content,
-            contractVersion: STEP_CONTRACT_VERSION,
-            kind: step.kind,
-            position,
-            provenance: step.provenance,
-          }),
+          ...toStepData({ content: step.content, kind: step.kind, provenance: step.provenance }),
           lessonId,
           position,
           version,

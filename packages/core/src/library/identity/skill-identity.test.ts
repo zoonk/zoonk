@@ -58,7 +58,7 @@ describe("private skill identity", () => {
     const word = uniqueWord();
     const name = `File a ${word} report`;
 
-    const misfiled = await skillFixture({
+    await skillFixture({
       identityKey: buildSkillIdentityKey({ name, targetLanguage: null }),
       name,
       ownerId: owner.id,
@@ -74,7 +74,6 @@ describe("private skill identity", () => {
 
     expect(result).toMatchObject({ kind: "generate" });
     expect(getCandidateIds(decisionSpy)).toStrictEqual([publicSkill.id]);
-    expect(getCandidateIds(decisionSpy)).not.toContain(misfiled.id);
   });
 });
 

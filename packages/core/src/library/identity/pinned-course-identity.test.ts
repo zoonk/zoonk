@@ -83,7 +83,7 @@ describe("chapter identity of pinned courses", () => {
     const word = uniqueWord();
     const { general, main, pinned } = await productCourses();
 
-    const [fromMain, fromPinned] = await Promise.all([
+    const [fromMain] = await Promise.all([
       homedChapter({ course: main, word }),
       homedChapter({ course: pinned, word }),
     ]);
@@ -94,7 +94,6 @@ describe("chapter identity of pinned courses", () => {
     );
 
     expect(candidates).toStrictEqual([fromMain.id]);
-    expect(candidates).not.toContain(fromPinned.id);
   });
 
   it("offers a pinned course no chapter to reuse", async () => {

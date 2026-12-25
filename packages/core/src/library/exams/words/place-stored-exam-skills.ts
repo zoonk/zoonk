@@ -16,7 +16,7 @@ import { toExamOutline } from "../../curriculum/exam-curriculum-outline";
 import { hasUnplacedAreas } from "../../curriculum/settle-notice-areas";
 import { loadLearnerBlueprint } from "./learner-exam";
 import { inLanguage, lockExamPlans } from "./lock-exam-language";
-import { renameSettingNames } from "./rename-stored-names";
+import { renameSettingNames } from "./rename-named-values";
 import {
   listSettledAreaNames,
   renameLessonSubjects,

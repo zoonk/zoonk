@@ -176,11 +176,8 @@ async function compareTranscript({
 }
 
 /**
- * A word is wrong only when both listens hear it wrong. Grading labeled text-to-speech clips end to
- * end (4 Dec 2026, 2 runs each), correct readings passed 44 of 44 times against 41 with one listen
- * and real mistakes were caught 27 of 36 times against 29. A quiet opening "Dalla" that the
- * transcriber wrote as "Alla" passed 45 of 58 times against 36. A listen that fails leaves the
- * other to grade alone.
+ * A word is wrong only when both listens hear it wrong. A listen that fails leaves the other to
+ * grade alone.
  */
 const JUDGE_LISTENS = 2;
 
@@ -257,11 +254,7 @@ async function assessWordByWord(
 
 /**
  * A word the models flagged counts as said right when Azure's recognizer, never told the sentence,
- * heard that word in its place: a listener understood it without the text to lean on. On 170 real
- * recordings (4 Dec 2026, 2 runs each), right readings marked wrong fell from 13 of 220 grades to 7
- * and words said right but flagged from 27 to 12, the 40 planted word swaps were all still caught,
- * and the wait fell from 10.3 s to 8.9 s at p90. Of the words experts scored as slips, it caught 90
- * of 138 against 95: the ones it let pass were words Azure heard as written.
+ * heard that word in its place: a listener understood it without the text to lean on.
  */
 function clearRecognizedWords({
   heard,

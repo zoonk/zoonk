@@ -6,7 +6,6 @@ import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
 import { toStepData } from "../../lessons/_utils/step-data";
 import { startLessonVersion } from "../../lessons/lesson-versions";
-import { STEP_CONTRACT_VERSION } from "../../steps/contract/step-contract";
 import { type LanguageStepToSave } from "./language-lesson-steps";
 
 type SaveLanguageLessonInput = {
@@ -111,9 +110,7 @@ export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promis
           steps.map((step, position) => ({
             ...toStepData({
               content: step.content,
-              contractVersion: STEP_CONTRACT_VERSION,
               kind: step.kind,
-              position,
               provenance,
               sentenceId: step.sentenceId,
               skillId,

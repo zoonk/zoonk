@@ -13,7 +13,6 @@ import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { type SourceVersion, reconcileItemReviewFlags } from "../sources/content-review-flags";
 import { type KeyCheckedItem, type KeyedFormat } from "./check-item-keys";
-import { type RejectedItem } from "./create-items";
 import { toCheckedItem } from "./item-checks";
 import { toStoredItem } from "./item-content";
 import { parseItemSetContent } from "./item-set-content";
@@ -53,10 +52,7 @@ export async function createItemSet({
   provenance,
   optionLanguage = null,
   source = null,
-}: ItemSetToStore): Promise<{
-  rejected: RejectedItem[];
-  set: (ItemSet & { items: Item[] }) | null;
-}> {
+}: ItemSetToStore): Promise<(ItemSet & { items: Item[] }) | null> {
   parseItemSetContent({ content, kind });
 
   const checked = items.map(({ format, item, skillId }, index) => ({
@@ -74,17 +70,13 @@ export async function createItemSet({
 
   const passing = checked.filter((question) => question.problems.length === 0);
 
-  const rejected = checked.flatMap(({ index, problems }) =>
-    problems.length > 0 ? [{ index, problems }] : [],
-  );
-
   if (passing.length === 0 || passing.length < minItems) {
-    return { rejected, set: null };
+    return null;
   }
 
   const shared = { examBlueprintId, language, mockOnly };
 
-  const set = await db.transaction(async (transaction) => {
+  return db.transaction(async (transaction) => {
     const existing = await transaction.query.itemSets.findFirst({
       where: {
         RAW: (row) => jsonAt(row.content).eq(content),
@@ -138,6 +130,4 @@ export async function createItemSet({
 
     return { ...created, items: createdItems };
   });
-
-  return { rejected, set };
 }

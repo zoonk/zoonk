@@ -17,6 +17,17 @@ const MOCK_NAME_KEYS = new Set([
 const LISTENING_KEYS = new Set(["task"]);
 const PLAN_CHANGE_NAME_KEYS = new Set(["area", "areas", "group", "name", "subjects"]);
 
+const SETTING_NAME_KEYS = new Set([
+  "area",
+  "examSubjects",
+  "focusAreas",
+  "group",
+  "pastBasicsAreas",
+  "reducedAreas",
+  "skippedAreas",
+  "subjects",
+]);
+
 /** Renames each name stored under `keys` wherever it sits, so a record's names move together. */
 export function renameNamedValues(
   value: unknown,
@@ -119,4 +130,9 @@ export function renameMockNames(value: unknown, names: PartNames): unknown {
 /** A plan change names the areas, parts and picks it changed or would change, which later focus and start checks compare by name. */
 export function renamePlanChangeNames(payload: unknown, names: Names): unknown {
   return renameNamedValues(payload, names, PLAN_CHANGE_NAME_KEYS);
+}
+
+/** A plan's settings with its picks and its focused, skipped and reduced areas renamed. */
+export function renameSettingNames(settings: unknown, names: Names): unknown {
+  return renameNamedValues(settings, names, SETTING_NAME_KEYS);
 }

@@ -8,7 +8,6 @@ import { readBlueprintContent } from "./save-exam-blueprint";
 
 type ExamDaysFound = NonNullable<NonNullable<ExamEdition["expectedFrom"]>["found"]>;
 
-/** What staff see of an exam's days lookup: the last one, and whether Check now runs the next. */
 type SkipReason = ExamDaysSkip | "dated" | "noNotice";
 
 export type ExamDaysLookupView = {

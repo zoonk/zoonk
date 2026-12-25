@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AIR_FRYER_ITEM, OVEN_ITEM } from "./_test-utils/air-fryer-batch";
+import { generatedMultipleChoice } from "./_test-utils/generated-items";
 import { findKeyMismatch } from "./key-mismatch";
 
 const STATEMENT = {
@@ -15,20 +15,20 @@ const STATEMENT = {
 } as const;
 
 describe(findKeyMismatch, () => {
-  it("drops the air fryer when the solver finds no right option", () => {
+  it("drops an item when the solver finds no right option", () => {
     expect(
       findKeyMismatch({
-        item: AIR_FRYER_ITEM,
-        solution: { format: "multipleChoice", picks: [], work: "1,2 × 0,5 × 25 × 0,80 = 12,00" },
+        item: generatedMultipleChoice(),
+        solution: { format: "multipleChoice", picks: [], work: "10 ÷ 2 = 5, not listed" },
       }),
-    ).toBe("The solver found no right option: 1,2 × 0,5 × 25 × 0,80 = 12,00");
+    ).toBe("The solver found no right option: 10 ÷ 2 = 5, not listed");
   });
 
   it("keeps an item whose keyed option the solver picks", () => {
     expect(
       findKeyMismatch({
-        item: OVEN_ITEM,
-        solution: { format: "multipleChoice", picks: [0], work: "20 kWh ÷ 1,5 ÷ 30 = 4/9 h" },
+        item: generatedMultipleChoice(),
+        solution: { format: "multipleChoice", picks: [0], work: "10 ÷ 2 = 5" },
       }),
     ).toBeNull();
   });
@@ -36,12 +36,10 @@ describe(findKeyMismatch, () => {
   it("names both options when the solver picks another one", () => {
     expect(
       findKeyMismatch({
-        item: OVEN_ITEM,
+        item: generatedMultipleChoice(),
         solution: { format: "multipleChoice", picks: [1, 0], work: "Both." },
       }),
-    ).toBe(
-      'Keyed "26 minutos e 40 segundos", but the solver picked "24 minutos", "26 minutos e 40 segundos": Both.',
-    );
+    ).toBe('Keyed "5", but the solver picked "20", "5": Both.');
   });
 
   it.each([

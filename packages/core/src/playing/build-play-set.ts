@@ -2,8 +2,8 @@ import "server-only";
 import { type Goal, db, desc, jsonAt } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { z } from "zod";
-import { instrumentIdentityKey } from "../library/instruments/contract";
-import { type MethodPart, toPlayFields } from "../library/instruments/instrument-course-content";
+import { type MethodPart, instrumentIdentityKey } from "../library/instruments/contract";
+import { toPlayFields } from "../library/instruments/instrument-course-content";
 import { methodOf } from "../library/instruments/method/method-of";
 import {
   type InstrumentId,

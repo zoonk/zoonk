@@ -34,7 +34,7 @@ describe(createItemSet, () => {
     const content = listeningContent();
     const provenance = generatedProvenance();
 
-    const { rejected, set } = await createItemSet({
+    const set = await createItemSet({
       content,
       examBlueprintId: blueprint.id,
       items,
@@ -42,8 +42,6 @@ describe(createItemSet, () => {
       language: "pt",
       provenance,
     });
-
-    expect(rejected).toStrictEqual([]);
 
     expect(set).toMatchObject({
       content,
@@ -94,7 +92,7 @@ describe(createItemSet, () => {
       skillId: items[1]?.skillId ?? "",
     };
 
-    const { rejected, set } = await createItemSet({
+    const set = await createItemSet({
       content: listeningContent(),
       examBlueprintId: blueprint.id,
       items: [first, flawed, third].flatMap((entry) => (entry ? [entry] : [])),
@@ -102,8 +100,6 @@ describe(createItemSet, () => {
       language: "pt",
       provenance: generatedProvenance(),
     });
-
-    expect(rejected.map(({ index }) => index)).toStrictEqual([1]);
 
     const stored = await db.query.items.findMany({
       orderBy: { setPosition: "asc" },
@@ -132,13 +128,13 @@ describe(createItemSet, () => {
     const first = await createItemSet(input);
     const retried = await createItemSet(input);
 
-    expect(retried.set?.id).toBe(first.set?.id);
+    expect(retried?.id).toBe(first?.id);
 
     await expect(
       db.$count(tables.itemSets, eq(tables.itemSets.runId, provenance.runId)),
     ).resolves.toBe(1);
 
-    await expect(db.$count(tables.items, eq(tables.items.setId, first.set!.id))).resolves.toBe(3);
+    await expect(db.$count(tables.items, eq(tables.items.setId, first!.id))).resolves.toBe(3);
   });
 
   it("stores a second set a run writes as a set of its own", async () => {
@@ -149,7 +145,7 @@ describe(createItemSet, () => {
     const first = await createItemSet({ ...shared, content: listeningContent(), provenance });
     const second = await createItemSet({ ...shared, content: listeningContent(), provenance });
 
-    expect(second.set?.id).not.toBe(first.set?.id);
+    expect(second?.id).not.toBe(first?.id);
 
     await expect(
       db.$count(tables.itemSets, eq(tables.itemSets.runId, provenance.runId)),

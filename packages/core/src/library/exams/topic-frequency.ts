@@ -40,17 +40,6 @@ function sharesStems({ name, topic }: { name: string; topic: string }): boolean 
   return wanted.length > 0 && wanted.every((stem) => own.has(stem));
 }
 
-function findOnly({
-  matches,
-  topics,
-}: {
-  matches: (topic: string) => boolean;
-  topics: readonly string[];
-}): string | null {
-  const found = topics.filter((item) => matches(item));
-  return found.length === 1 ? (found[0] ?? null) : null;
-}
-
 function findTopic({ subject, topic }: { subject: Subject; topic: string }): string | null {
   const wanted = toTopicKey(topic);
   const exact = subject.topics.find((item) => toTopicKey(item) === wanted);
@@ -64,42 +53,12 @@ function findTopic({ subject, topic }: { subject: Subject; topic: string }): str
     return key.includes(wanted) || wanted.includes(key);
   });
 
-  if (containing.length > 0) {
-    return containing.length === 1 ? (containing[0] ?? null) : null;
-  }
+  const found =
+    containing.length > 0
+      ? containing
+      : subject.topics.filter((item) => sharesStems({ name: topic, topic: item }));
 
-  return findOnly({
-    matches: (item) => sharesStems({ name: topic, topic: item }),
-    topics: subject.topics,
-  });
-}
-
-function readPaperLevels({
-  structure,
-  topicFrequency,
-}: {
-  structure: ExamStructure;
-  topicFrequency: TopicFrequency;
-}): TopicLevel[] {
-  return topicFrequency.flatMap((entry) => {
-    const subject = findSubject({ name: entry.subject, structure });
-    const topic = subject ? findTopic({ subject, topic: entry.topic }) : null;
-
-    return subject && topic ? [{ level: entry.level, subject: subject.name, topic }] : [];
-  });
-}
-
-function readLookupLevels(structure: ExamStructure): TopicLevel[] {
-  return (structure.pastTopicFrequency?.subjects ?? []).flatMap((found) => {
-    const subject = findSubject({ name: found.name, structure });
-
-    return subject
-      ? found.topics.flatMap((entry) => {
-          const topic = findTopic({ subject, topic: entry.topic });
-          return topic ? [{ level: entry.level, subject: subject.name, topic }] : [];
-        })
-      : [];
-  });
+  return found.length === 1 ? (found[0] ?? null) : null;
 }
 
 function toLevelKey(level: Pick<TopicLevel, "subject" | "topic">): string {
@@ -113,10 +72,16 @@ export function listTopicLevels({
   structure: ExamStructure;
   topicFrequency: TopicFrequency;
 }): TopicLevel[] {
-  const levels = [
-    ...readPaperLevels({ structure, topicFrequency }),
-    ...readLookupLevels(structure),
-  ];
+  const lookedUp = (structure.pastTopicFrequency?.subjects ?? []).flatMap(({ name, topics }) =>
+    topics.map(({ level, topic }) => ({ level, subject: name, topic })),
+  );
+
+  const levels = [...topicFrequency, ...lookedUp].flatMap((entry) => {
+    const subject = findSubject({ name: entry.subject, structure });
+    const topic = subject ? findTopic({ subject, topic: entry.topic }) : null;
+
+    return subject && topic ? [{ level: entry.level, subject: subject.name, topic }] : [];
+  });
 
   return levels.filter(
     (level, index) =>

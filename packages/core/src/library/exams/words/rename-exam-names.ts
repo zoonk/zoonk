@@ -12,13 +12,17 @@ import { type ExamText } from "./exam-text";
 import { type ExamWords, localizeExam } from "./exam-words";
 import { inLanguage } from "./lock-exam-language";
 import { renameLearnerRecords } from "./rename-learner-records";
-import { renameListeningTask, renameMockNames, renamePlanChangeNames } from "./rename-named-values";
+import {
+  renameListeningTask,
+  renameMockNames,
+  renamePlanChangeNames,
+  renameSettingNames,
+} from "./rename-named-values";
 import { renameOpenUndo } from "./rename-open-undo";
 import {
   type ExamRenames,
   examRenames,
   renameGraphNames,
-  renameSettingNames,
   renameWritingNames,
 } from "./rename-stored-names";
 import { renameWritingAttempts } from "./rename-writing-attempts";

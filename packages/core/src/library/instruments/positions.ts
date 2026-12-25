@@ -47,7 +47,6 @@ export function midiOf(note: string): number {
   return midi;
 }
 
-/** The open strings as they sound, in the instrument's order. */
 function openStrings({ strings }: { strings: readonly string[] }): number[] {
   return strings.map((note) => midiOf(note));
 }
@@ -239,7 +238,6 @@ export function chordPosition({
   return null;
 }
 
-/** What a chord's position sounds, in the order of its strings or keys. */
 export function chordMidis(position: PositionOf<"frets"> | PositionOf<"keys">): number[] {
   return position.kind === "keys"
     ? position.keys.map((key) => key.midi)

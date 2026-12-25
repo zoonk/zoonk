@@ -21,9 +21,6 @@ export const tr: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: { text: "Bir şey kaçarsa devam et. Çoğu kişi fark etmez.", title: "Bir nefes al" },
-        },
         "first-sound": {
           body: {
             picture: "Bir yayın ucunu yuvarlak biçimde tutan bir el",
@@ -74,9 +71,6 @@ export const tr: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: { text: "Bir şey kaçarsa devam et. Çoğu kişi fark etmez.", title: "Bir nefes al" },
-        },
         "fifth-note": {
           body: {
             text: "Başta dudakların yorulması normal. Gerektiğinde kısa bir ara ver.",
@@ -119,9 +113,6 @@ export const tr: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: { text: "Bir şey kaçarsa devam et. Çoğu kişi fark etmez.", title: "Bir nefes al" },
-        },
         "first-chord": {
           body: {
             text: "Onları uçlarına bastır. Başta parmak uçlarının hassaslaşması normal, ağrı değil.",
@@ -173,9 +164,6 @@ export const tr: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: { text: "Bir şey kaçarsa devam et. Çoğu kişi fark etmez.", title: "Bir nefes al" },
-        },
         "first-chord": {
           body: { text: "Tuşlara tek bir tuşmuş gibi aynı anda bas.", title: "Hepsi birden" },
         },
@@ -228,10 +216,7 @@ export const tr: LanguageWords = {
     voice: {
       lessons: {
         "amazing-grace": { canDo: "Amazing Grace’i söylemek" },
-        concert: {
-          body: { text: "Bir şey kaçarsa devam et. Çoğu kişi fark etmez.", title: "Bir nefes al" },
-          canDo: "Art arda birkaç ezgi söylemek",
-        },
+        concert: { canDo: "Art arda birkaç ezgi söylemek" },
         "fifth-note": {
           body: {
             text: "Çenen gevşek olsun. Sıkışırsa daha yumuşak söyle.",
@@ -283,9 +268,6 @@ export const tr: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: { text: "Bir şey kaçarsa devam et. Çoğu kişi fark etmez.", title: "Bir nefes al" },
-        },
         "fifth-note": {
           body: {
             text: "Başta dudakların yorulması normal. Gerektiğinde kısa bir ara ver.",
@@ -392,6 +374,7 @@ export const tr: LanguageWords = {
       title: "Bir ezgiye akorlar",
     },
     concert: {
+      body: { text: "Bir şey kaçarsa devam et. Çoğu kişi fark etmez.", title: "Bir nefes al" },
       bridge: { text: "İstersen dinlemesi için birini çağır.", title: "Art arda dört ezgi" },
       canDo: "Art arda birkaç ezgi çalmak",
       result: "Art arda dört ezgi bir konser eder.",
@@ -426,7 +409,6 @@ export const tr: LanguageWords = {
         title: "Ekranı görebileceğin bir yere koy",
       },
       canDo: "Üç nota ve bir ezginin başını çalmak",
-      newThing: { text: "Her birinin bir yeri var. Önce dinle, sonra bul.", title: "Üç nota" },
       result: "Bu üç nota gerçek bir ezginin başı.",
       skill: "İlk notalar",
       title: "İlk notaların",

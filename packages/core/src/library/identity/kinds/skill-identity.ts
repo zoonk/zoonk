@@ -6,7 +6,7 @@ import { contentIdentityKey, getContentCountryScope } from "../../content-countr
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { getPrivateReaderId, toPrivateTo } from "../../private-to";
 import { findSurvivingSkill } from "../../skills/_utils/find-surviving-skill";
-import { listChaptersCourses } from "../_utils/candidate-courses";
+import { CHAPTER_COURSES_QUERY, listChaptersCourses } from "../_utils/candidate-courses";
 import { type IdentityKindSearch, type SkillIdentityRequest } from "../_utils/identity-requests";
 import { SKILL_DOCUMENT } from "../_utils/search-documents";
 import { type TextSearch, findRankedIds } from "../_utils/text-search-sql";
@@ -70,25 +70,7 @@ export async function loadSkillCandidates(
 ): Promise<LibraryIdentityCandidate[]> {
   const skills = await db.query.skills.findMany({
     where: { id: { in: [...ids] } },
-    with: {
-      chapters: {
-        columns: {},
-        orderBy: { createdAt: "asc" },
-        with: {
-          chapter: {
-            columns: {},
-            with: {
-              courses: {
-                columns: {},
-                orderBy: { createdAt: "asc" },
-                with: { course: { columns: { title: true } } },
-              },
-              homeCourse: { columns: { title: true } },
-            },
-          },
-        },
-      },
-    },
+    with: { chapters: CHAPTER_COURSES_QUERY },
   });
 
   return skills.map((skill) => ({

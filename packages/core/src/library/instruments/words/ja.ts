@@ -15,12 +15,6 @@ export const ja: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: {
-            text: "うまくいかない音があっても、そのまま続けます。ほとんどの人は気づきません。",
-            title: "ひと息つきましょう",
-          },
-        },
         "first-sound": {
           body: {
             picture: "弓の端に丸くそえた手",
@@ -68,12 +62,6 @@ export const ja: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: {
-            text: "うまくいかない音があっても、そのまま続けます。ほとんどの人は気づきません。",
-            title: "ひと息つきましょう",
-          },
-        },
         "fifth-note": {
           body: {
             text: "最初は唇が疲れて当然です。必要なときは少し休みましょう。",
@@ -119,12 +107,6 @@ export const ja: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: {
-            text: "うまくいかない音があっても、そのまま続けます。ほとんどの人は気づきません。",
-            title: "ひと息つきましょう",
-          },
-        },
         "first-chord": {
           body: {
             text: "指先を立てて置きます。最初は指先がひりひりしますが、痛むときは休みましょう。",
@@ -176,12 +158,6 @@ export const ja: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: {
-            text: "うまくいかない音があっても、そのまま続けます。ほとんどの人は気づきません。",
-            title: "ひと息つきましょう",
-          },
-        },
         "first-chord": {
           body: { text: "一つの鍵盤のつもりで、同時に押しましょう。", title: "全部いっぺんに" },
         },
@@ -232,13 +208,7 @@ export const ja: LanguageWords = {
     voice: {
       lessons: {
         "amazing-grace": { canDo: "「アメイジング・グレイス」を歌う" },
-        concert: {
-          body: {
-            text: "うまくいかない音があっても、そのまま続けます。ほとんどの人は気づきません。",
-            title: "ひと息つきましょう",
-          },
-          canDo: "いくつもの曲を続けて歌う",
-        },
+        concert: { canDo: "いくつもの曲を続けて歌う" },
         "fifth-note": {
           body: {
             text: "あごの力を抜きます。苦しくなったら、小さな声で歌いましょう。",
@@ -293,12 +263,6 @@ export const ja: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: {
-            text: "うまくいかない音があっても、そのまま続けます。ほとんどの人は気づきません。",
-            title: "ひと息つきましょう",
-          },
-        },
         "fifth-note": {
           body: {
             text: "最初は唇が疲れて当然です。必要なときは少し休みましょう。",
@@ -414,6 +378,10 @@ export const ja: LanguageWords = {
       title: "曲につけるコード",
     },
     concert: {
+      body: {
+        text: "うまくいかない音があっても、そのまま続けます。ほとんどの人は気づきません。",
+        title: "ひと息つきましょう",
+      },
       bridge: { text: "よかったら、誰かに聴いてもらいましょう。", title: "四曲続けて" },
       canDo: "いくつもの曲を続けて演奏する",
       result: "四曲続ければ、もうコンサートです。",
@@ -448,10 +416,6 @@ export const ja: LanguageWords = {
         title: "画面を見える場所に置いてください",
       },
       canDo: "三つの音と曲の出だしを演奏する",
-      newThing: {
-        text: "それぞれに場所があります。まず聴いてから、探してみましょう。",
-        title: "三つの音",
-      },
       result: "この三つの音は、本物の曲の出だしです。",
       skill: "最初の音",
       title: "最初の音",

@@ -4,56 +4,11 @@ import { scopeExamStructure } from "../../exams/choices/exam-scope";
 import { buildExamMap } from "../../exams/map/exam-map";
 import { getAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { cacdStructure } from "./_test-utils/cacd-structure";
-import { type ExamStructure, type ScoredPart, examStructureSchema } from "./blueprint-contract";
+import { exam, part, subject } from "./_test-utils/exam-structure";
+import { type ExamStructure, examStructureSchema } from "./blueprint-contract";
 import { listPlanShares, listSubjectShares } from "./subject-shares";
 
-type Subject = ExamStructure["subjects"][number];
-type Mock = NonNullable<ExamStructure["mock"]>;
-
 const citation = { passage: "…", sourceId: "notice" };
-
-function subject(name: string, extra: Partial<Subject>): Subject {
-  return { citation, name, questions: null, topics: [], weight: null, ...extra };
-}
-
-function part(name: string, questions: number, maxPoints: number): ScoredPart {
-  return { citation, maxPoints, minimum: null, name, qualifying: false, questions };
-}
-
-function scored({
-  finalShares,
-  marking,
-  parts,
-  sections = [],
-  subjects,
-}: {
-  finalShares: { parts: string[]; share: number }[];
-  marking?: Mock["scoring"]["marking"];
-  parts?: ScoredPart[];
-  sections?: Mock["sections"];
-  subjects: Subject[];
-}): ExamStructure {
-  return {
-    formats: [],
-    mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
-      scoring: {
-        description: "",
-        finalShares: finalShares.map((term) => ({ ...term, citation })),
-        marking,
-        method: "raw",
-        parts,
-      },
-      sections,
-      timeLimitMinutes: null,
-      totalQuestions: null,
-    },
-    rules: [],
-    subjects,
-  };
-}
 
 function roundShare(share: number | null | undefined): number | null | undefined {
   return typeof share === "number" ? Number(share.toFixed(8)) : share;
@@ -100,7 +55,7 @@ const p1OnlyThenShared = [
 
 describe("subjects tested in multiple counted parts", () => {
   it("adds both parts' shares to the subject they both test", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: p1OnlyThenShared,
       subjects: [subject("A", { group: "P1", otherGroups: ["P2"] }), subject("B", { group: "P2" })],
     });
@@ -109,7 +64,7 @@ describe("subjects tested in multiple counted parts", () => {
   });
 
   it("uses each part's own points, including where the questions field lives", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: [
         { parts: ["P1"], share: 0.5 },
         { parts: ["P2"], share: 0.5 },
@@ -135,7 +90,7 @@ describe("subjects tested in multiple counted parts", () => {
   });
 
   it("reserves a stated weight only after accounting for the subject's whole first term", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: p1OnlyThenShared,
       subjects: [
         subject("A", { group: "P1", otherGroups: ["P2"], weight: 0.7 }),
@@ -147,7 +102,7 @@ describe("subjects tested in multiple counted parts", () => {
   });
 
   it("keeps the formula when a weight conflicts with an already fixed contribution", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: p1OnlyThenShared,
       subjects: [
         subject("A", { group: "P1", otherGroups: ["P2"], weight: 0.2 }),
@@ -159,7 +114,7 @@ describe("subjects tested in multiple counted parts", () => {
   });
 
   it("keeps a subject's counted place when its own named test only qualifies", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: [{ parts: ["P2"], share: 1 }],
       parts: [{ ...part("A", 5, 5), qualifying: true }],
       subjects: [subject("A", { group: "P1", otherGroups: ["P2"] }), subject("B", { group: "P2" })],
@@ -169,7 +124,7 @@ describe("subjects tested in multiple counted parts", () => {
   });
 
   it("splits a single term across the places it names", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: [{ parts: ["P1", "P2"], share: 1 }],
       subjects: [subject("A", { group: "P1", otherGroups: ["P2"] }), subject("B", { group: "P2" })],
     });
@@ -180,7 +135,7 @@ describe("subjects tested in multiple counted parts", () => {
   });
 
   it("reserves a stated weight after accounting for a first term split by known points", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: p1OnlyThenShared,
       subjects: [
         subject("A", {
@@ -201,7 +156,7 @@ describe("subjects tested in multiple counted parts", () => {
   });
 
   it("keeps a stated weight over each part's count split evenly between its subjects", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: [
         { parts: ["P1"], share: 0.5 },
         { parts: ["P2"], share: 0.5 },
@@ -219,7 +174,7 @@ describe("subjects tested in multiple counted parts", () => {
 
 describe("subjects counted inside another", () => {
   it("gives a nested subject its weighted parent's share by points", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: [],
       subjects: [
         subject("Languages", { questions: 45, weight: 0.5 }),
@@ -232,7 +187,7 @@ describe("subjects counted inside another", () => {
   });
 
   it("keeps a nested subject out of a part its parent sits in but it doesn't", () => {
-    const structure = scored({
+    const structure = exam({
       finalShares: [
         { parts: ["P1"], share: 0.5 },
         { parts: ["P2"], share: 0.5 },
@@ -251,7 +206,7 @@ const FIRST = "Prova de Conhecimentos Gerais";
 const SECOND = "Prova de Conhecimentos Específicos e Redação";
 
 function unesp(stated: boolean): ExamStructure {
-  return scored({
+  return exam({
     finalShares: [
       { parts: [FIRST], share: 0.5 },
       { parts: [SECOND], share: 0.5 },

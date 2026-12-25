@@ -569,18 +569,6 @@ describe("a number's column and label", () => {
       },
     ]);
   });
-});
-
-describe("a number the quote cuts short", () => {
-  const exam = content({
-    subjects: [subject({ group: "Paper 1", name: "Humanas", otherGroups: ["Paper 2"] })],
-  });
-
-  function read(text: string, findings: PartNumbersFinding[]) {
-    return partNumbersOf(
-      applyPartNumbers({ content: exam, documents: [{ sourceId: "guide", text }], findings }),
-    ).Humanas;
-  }
 
   it("rejects a count the page writes as a longer number", () => {
     const text = ["Paper 2", "| Humanas | 1.000 questões |"].join("\n");
@@ -603,6 +591,10 @@ describe("a number the quote cuts short", () => {
 });
 
 describe("checks beyond the quote", () => {
+  const physicsExam = content({
+    subjects: [subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] })],
+  });
+
   it("rejects a count shared with a subject that has its own minimum", () => {
     const passage = "24 questions covering Physics and Chemistry";
 
@@ -624,14 +616,10 @@ describe("checks beyond the quote", () => {
   });
 
   it("never takes a total row's number for the subject quoted above it", () => {
-    const exam = content({
-      subjects: [subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] })],
-    });
-
     const passage = "Physics: 4 questions\nTotal: 40 questions";
 
     const result = applyPartNumbers({
-      content: exam,
+      content: physicsExam,
       documents: [{ sourceId: "guide", text: `Paper 2\n${passage}` }],
       findings: [finding(2, { questions: stated(passage, 40, "questions") })],
     });
@@ -640,16 +628,12 @@ describe("checks beyond the quote", () => {
   });
 
   it("never lends the next field's label to the number before it", () => {
-    const exam = content({
-      subjects: [subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] })],
-    });
-
     const passage = "Physics: Questions: 4 Points: 40";
 
     const read = (value: number) =>
       partNumbersOf(
         applyPartNumbers({
-          content: exam,
+          content: physicsExam,
           documents: [{ sourceId: "guide", text: `Paper 2\n${passage}` }],
           findings: [finding(2, { maxPoints: stated(passage, value, "Points") })],
         }),
@@ -660,12 +644,8 @@ describe("checks beyond the quote", () => {
   });
 
   it("asks a quote that stops before the entry's other number for its label", () => {
-    const exam = content({
-      subjects: [subject({ group: "Paper 1", name: "Physics", otherGroups: ["Paper 2"] })],
-    });
-
     const result = applyPartNumbers({
-      content: exam,
+      content: physicsExam,
       documents: [{ sourceId: "guide", text: "Paper 2\nPhysics: 4 questions, 40 points" }],
       findings: [finding(2, { maxPoints: stated("Physics: 4 questions", 4, "points") })],
     });
