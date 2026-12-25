@@ -5,6 +5,7 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -101,9 +102,7 @@ describe(getPathGoalPreparation, () => {
 
     await Promise.all([
       db.update(tables.goals).set({ kind: "exam" }).where(eq(tables.goals.id, goal.id)),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
       learnerSkillFixture({
         createdAt: daysAgo(10),
         difficulty: 5,
@@ -681,9 +680,7 @@ describe(getPathGoalPreparation, () => {
 
     await Promise.all([
       db.update(tables.goals).set({ kind: "exam" }).where(eq(tables.goals.id, goal.id)),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
     async function finishMock({

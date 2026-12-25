@@ -2,7 +2,7 @@ import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation
 import { auth } from "@zoonk/auth";
 import { db, eq, foundRow, matching, sql, sum, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -11,6 +11,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
@@ -148,32 +149,22 @@ async function connectedCall({
   userId: string;
 }) {
   if (studyBlockId) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", referenceId: userId, status: "active" });
+    await subscriptionFixture({ provider: "stripe", referenceId: userId });
   }
 
   const chapter = chapterId ? { id: chapterId } : await libraryChapterFixture();
 
-  const row = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        chapterId: chapter.id,
-        goalId,
-        kind: studyBlockId ? "checkpoint" : "practice",
-        language: "en",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        startedAt: NOW,
-        studyBlockId,
-        targetLanguage: "es",
-        titleSnapshot: "A call",
-        userId,
-      })
-      .returning(),
-  );
+  const row = await languageConversationFixture({
+    chapterId: chapter.id,
+    goalId,
+    kind: studyBlockId ? "checkpoint" : "practice",
+    language: "en",
+    startedAt: NOW,
+    studyBlockId,
+    targetLanguage: "es",
+    titleSnapshot: "A call",
+    userId,
+  });
 
   await connectTestCall(row.id);
   return row;

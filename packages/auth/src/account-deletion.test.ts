@@ -3,6 +3,7 @@ import { del, list } from "@vercel/blob";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { feedbackFixture } from "@zoonk/testing/fixtures/feedback";
 import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureAccountDeletionCleanup,
@@ -170,19 +171,12 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
   it("cancels Stripe billing before removing the local subscription", async () => {
     const user = await createTestUser();
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          id: randomUUID(),
-          plan: "plus",
-          provider: "stripe",
-          referenceId: user.id,
-          status: "active",
-          stripeSubscriptionId: `sub_${randomUUID()}`,
-        })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({
+      id: randomUUID(),
+      provider: "stripe",
+      referenceId: user.id,
+      stripeSubscriptionId: `sub_${randomUUID()}`,
+    });
 
     mocks.cancelStripeSubscription.mockImplementationOnce(async () => {
       await expect(
@@ -208,30 +202,21 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
 
     const [live, ended] = await Promise.all(
       ["active", "canceled"].map((status) =>
-        db
-          .insert(tables.subscriptions)
-          .values({
-            plan: "plus",
-            provider: "stripe",
-            referenceId: user.id,
-            status,
-            stripeSubscriptionId: `sub_${randomUUID()}`,
-          })
-          .returning()
-          .then(foundRow),
+        subscriptionFixture({
+          provider: "stripe",
+          referenceId: user.id,
+          status,
+          stripeSubscriptionId: `sub_${randomUUID()}`,
+        }),
       ),
     );
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: randomUUID(),
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      });
+    await subscriptionFixture({
+      provider: "apple",
+      providerSubscriptionId: randomUUID(),
+      referenceId: user.id,
+      userId: user.id,
+    });
 
     await captureAccountDeletionCleanup({
       operation: () => deleteUserDependenciesBeforeAuthDelete(user),

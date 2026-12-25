@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { type APIResponse, request } from "@playwright/test";
 import { NAME_MAX_LENGTH } from "@zoonk/auth/name-rules";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
@@ -9,6 +8,7 @@ import { appleAccountFixture } from "@zoonk/testing/fixtures/accounts";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
@@ -51,15 +51,7 @@ async function createBearerApiContext({
   ]);
 
   if (withSubscription) {
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        id: randomUUID(),
-        plan: "plus",
-        provider: "zoonk",
-        referenceId: user.id,
-        status: "active",
-      });
+    await subscriptionFixture({ plan: "plus", provider: "zoonk", referenceId: user.id });
   }
 
   const apiContext = await request.newContext({

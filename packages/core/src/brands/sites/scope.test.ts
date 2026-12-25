@@ -3,6 +3,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { headers } from "next/headers";
@@ -207,9 +208,7 @@ describe("Company boundaries", () => {
     const organizationId = organization.id;
     const userId = owner.id;
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "brand", referenceId: organizationId, status: "active" });
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
 
     account.mockResolvedValue({ session: { id: randomUUID() }, user: owner });
     visit(hostname);
@@ -274,12 +273,12 @@ describe("Company boundaries", () => {
     const organizationId = randomUUID();
     const periodStart = new Date();
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ periodStart, plan: "brand", referenceId: organizationId, status: "past_due" })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({
+      periodStart,
+      plan: "brand",
+      referenceId: organizationId,
+      status: "past_due",
+    });
 
     const cutoff = periodStart.getTime() + MS_PER_WEEK;
 
@@ -311,12 +310,7 @@ describe("Company boundaries", () => {
 
     await expect(getSite(hostname)).resolves.toBeNull();
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "brand", referenceId: organizationId, status: "active" })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({ plan: "brand", referenceId: organizationId });
 
     visit(hostname);
 

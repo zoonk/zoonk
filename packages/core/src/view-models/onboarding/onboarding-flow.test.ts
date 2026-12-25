@@ -11,6 +11,7 @@ import {
   learnerSourceFixture,
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
@@ -78,9 +79,7 @@ async function useLearner({ plus = false } = {}) {
   const user = await userFixture();
 
   if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
   }
 
   mockSession(user.id);

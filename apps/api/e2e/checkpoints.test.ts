@@ -11,6 +11,7 @@ import {
 } from "@zoonk/testing/fixtures/language";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import {
   challengeGenerationSchema,
   challengeStartResponseSchema,
@@ -88,11 +89,7 @@ async function createGoalAtBoss(
 async function createLanguageBoss(userId: string) {
   const [fixture] = await Promise.all([
     languageGoalFixture({ userId }),
-    db
-      .insert(tables.subscriptions)
-      .values({ id: randomUUID(), plan: "plus", referenceId: userId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ id: randomUUID(), provider: "stripe", referenceId: userId }),
   ]);
 
   const { checkpoint } = await reachLanguageCheckpointFixture(fixture);

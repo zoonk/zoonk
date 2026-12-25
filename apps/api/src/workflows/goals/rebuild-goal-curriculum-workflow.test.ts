@@ -1,4 +1,5 @@
 import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { owedRebuildFixture } from "@zoonk/testing/fixtures/follow-ups";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -12,17 +13,7 @@ describe(rebuildGoalCurriculumWorkflow, () => {
     const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
     await planFixture({ goalId: goal.id });
 
-    const followUp = foundRow(
-      await db
-        .insert(tables.followUps)
-        .values({
-          input: { goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          userId: user.id,
-        })
-        .returning(),
-    );
+    const followUp = await owedRebuildFixture(goal);
 
     mockHookConflict(
       { returnValue: Promise.resolve(null), runId: "another-owner" },
@@ -47,17 +38,7 @@ describe(rebuildGoalCurriculumWorkflow, () => {
     const goal = await goalFixture({ kind: "exam", planRevealedAt: null, userId: user.id });
     await planFixture({ goalId: goal.id });
 
-    const followUp = foundRow(
-      await db
-        .insert(tables.followUps)
-        .values({
-          input: { goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          userId: user.id,
-        })
-        .returning(),
-    );
+    const followUp = await owedRebuildFixture(goal);
 
     await db
       .insert(tables.followUps)
@@ -101,17 +82,7 @@ describe(rebuildGoalCurriculumWorkflow, () => {
 
       await planFixture({ goalId: goal.id });
 
-      const followUp = foundRow(
-        await db
-          .insert(tables.followUps)
-          .values({
-            input: { goalId: goal.id },
-            key: goal.id,
-            kind: "rebuildGoalCurriculum",
-            userId: user.id,
-          })
-          .returning(),
-      );
+      const followUp = await owedRebuildFixture(goal);
 
       await (ending === "done"
         ? db

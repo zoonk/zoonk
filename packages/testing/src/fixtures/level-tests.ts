@@ -13,14 +13,17 @@ export function fixtureLanguageCode(): string {
 }
 
 /**
- * Two reading and two listening questions per level, ids like `reading-B1-0`, each keyed on its
- * first option.
+ * `count` reading and `count` listening questions per level, ids like `reading-B1-0`, each keyed on
+ * its first option unless `answerIndex` says another.
  */
-export function levelTestQuestions<Level extends string>(levels: readonly Level[]) {
+export function levelTestQuestions<Level extends string>(
+  levels: readonly Level[],
+  { answerIndex = 0, count = 2 }: { answerIndex?: number; count?: number } = {},
+) {
   return levels.flatMap((level) =>
     (["reading", "listening"] as const).flatMap((skill) =>
-      [0, 1].map((index) => ({
-        answerIndex: 0,
+      Array.from({ length: count }, (_, index) => ({
+        answerIndex,
         id: `${skill}-${level}-${index}`,
         level,
         options: ["a", "b", "c", "d"],

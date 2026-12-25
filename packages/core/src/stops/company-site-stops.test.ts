@@ -6,6 +6,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -66,14 +67,6 @@ async function openOnSite({ chapters, goal, lessons, skills, user }: Fixture) {
   ]);
 
   mockSiteSession({ organizationId, userId: user.id });
-}
-
-function subscribe(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-    .returning()
-    .then(foundRow);
 }
 
 async function settleBefore({ fixture, position }: { fixture: Fixture; position: number }) {
@@ -151,7 +144,7 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
     });
 
     await Promise.all([
-      subscribe(fixture.user.id),
+      subscriptionFixture({ referenceId: fixture.user.id }),
       settleBefore({ fixture, position: 2 }),
       db
         .update(tables.chapters)
@@ -229,7 +222,7 @@ const REACHED: Record<GoalStop["kind"], () => Promise<Reached>> = {
     const { blueprint, fixture } = await examGoal(FIRST_LONG_TASK);
 
     await Promise.all([
-      subscribe(fixture.user.id),
+      subscriptionFixture({ referenceId: fixture.user.id }),
       db
         .update(tables.items)
         .set({ examBlueprintId: blueprint.id, mockOnly: true })

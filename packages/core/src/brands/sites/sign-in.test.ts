@@ -3,6 +3,7 @@ import { authorizeSite, siteLoginState } from "@zoonk/auth/site-login";
 import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { auth } from "../../../../auth/src/testing";
@@ -22,15 +23,7 @@ async function companyWithDomain() {
     db
       .insert(tables.brandDomains)
       .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt: new Date() }),
-    db
-      .insert(tables.subscriptions)
-      .values({
-        periodStart: new Date(),
-        plan: "brand",
-        provider: "stripe",
-        referenceId: organizationId,
-        status: "active",
-      }),
+    subscriptionFixture({ periodStart: new Date(), plan: "brand", referenceId: organizationId }),
   ]);
 
   const site = await findLiveSite(hostname);

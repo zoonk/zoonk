@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -89,9 +90,7 @@ async function speakingSetup() {
         skillId: reading.id,
       }),
     ),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+    subscriptionFixture({ referenceId: user.id }),
   ]);
 
   mockSession(user.id);

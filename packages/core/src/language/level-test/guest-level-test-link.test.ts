@@ -1,4 +1,5 @@
 import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -27,19 +28,7 @@ async function createAnsweredTest(targetLanguage = "fr") {
   const levels = CEFR_LEVELS.slice(0, 5);
 
   const bank: LevelTestBank = {
-    questions: levels.flatMap((level) =>
-      (["reading", "listening"] as const).flatMap((skill) =>
-        [0, 1].map((index) => ({
-          answerIndex: 1,
-          id: `${skill}-${level}-${index}`,
-          level,
-          options: ["a", "b", "c", "d"],
-          passage: `${skill} passage ${level}`,
-          question: "What does this say?",
-          skill,
-        })),
-      ),
-    ),
+    questions: levelTestQuestions(levels, { answerIndex: 1 }),
     speaking: levels.map((level) => ({ level, sentence: `Say ${level}`, translation: "Say it" })),
   };
 

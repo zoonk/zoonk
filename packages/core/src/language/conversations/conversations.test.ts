@@ -9,6 +9,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -474,9 +475,7 @@ describe("language conversations", () => {
       const { goal, user } = await languageGoalFixture();
 
       if (tier === "plus") {
-        await db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+        await subscriptionFixture({ referenceId: user.id });
       }
 
       mockSession(user.id);
@@ -996,9 +995,7 @@ describe("language conversations", () => {
     const { checkpoints, goal, renting, user } = await languageGoalFixture();
     const closer = pick(checkpoints, 1);
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
 
     mockSession(user.id);
     const session = await studySessionFixture({ goalId: goal.id, userId: user.id });

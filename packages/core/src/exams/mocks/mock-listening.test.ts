@@ -7,6 +7,7 @@ import {
   listeningSetFixture,
 } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
@@ -72,9 +73,7 @@ async function listeningSetup({
         skillId: reading.id,
       }),
     ),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+    subscriptionFixture({ referenceId: user.id }),
   ]);
 
   mockSession(user.id);

@@ -1,4 +1,5 @@
 import { db, eq, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { getAllowance } from "../entitlements/get-allowance";
@@ -23,9 +24,7 @@ async function reachedUnitCall({ plus = false } = {}) {
   await settleItems({ ids: items.slice(0, 2).map(({ id }) => id) });
 
   if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
   }
 
   return { ...fixture, call: pick(items, 2) };

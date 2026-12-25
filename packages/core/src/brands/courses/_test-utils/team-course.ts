@@ -11,6 +11,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { brandMemberFixture } from "../../../_test-utils/brand-member";
 import { answerInSteps, mockAnswer } from "../../problems/_test-utils/company-requests";
 import { createAnswerCourse } from "../../problems/answer-course";
@@ -26,11 +27,7 @@ export async function teamCourse() {
   const [source, teammate] = await Promise.all([
     sourceFixture({ extractedText: SECRET, organizationId, visibility: "private" }),
     brandMemberFixture({ organizationId, role: "member" }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "brand", referenceId: organizationId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ plan: "brand", referenceId: organizationId }),
   ]);
 
   const { id: documentId } = foundRow(

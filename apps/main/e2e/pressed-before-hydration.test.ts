@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { type Page, type Request } from "@playwright/test";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { expect, test } from "./fixtures";
 import { ANSWERED, createMappedGoal } from "./onboarding-fixtures";
 import { LESSON_QUESTION, openAs } from "./study-flow";
@@ -349,21 +350,14 @@ test.describe("Presses made before the page hydrates", () => {
     noProgressUser,
     userWithoutProgress: page,
   }) => {
-    const saved = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          periodEnd: new Date(Date.now() + 86_400_000),
-          periodStart: new Date(),
-          plan: "plus",
-          provider: "stripe",
-          referenceId: noProgressUser.id,
-          status: "active",
-          stripeCustomerId: `cus_test_e2e_${randomUUID()}`,
-          stripeSubscriptionId: `sub_test_e2e_${randomUUID()}`,
-        })
-        .returning(),
-    );
+    const saved = await subscriptionFixture({
+      periodEnd: new Date(Date.now() + 86_400_000),
+      periodStart: new Date(),
+      provider: "stripe",
+      referenceId: noProgressUser.id,
+      stripeCustomerId: `cus_test_e2e_${randomUUID()}`,
+      stripeSubscriptionId: `sub_test_e2e_${randomUUID()}`,
+    });
 
     const path = "/subscription";
     const cancellations = count(page, isActionOn(path));

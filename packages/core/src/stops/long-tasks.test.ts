@@ -1,4 +1,5 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { CGU } from "../exams/mocks/_test-utils/cgu-written";
@@ -56,9 +57,7 @@ async function examGoalFixture({
     .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } }));
 
   if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: fixture.user.id, status: "active" });
+    await subscriptionFixture({ referenceId: fixture.user.id });
   }
 
   const next = pick(

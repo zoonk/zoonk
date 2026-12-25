@@ -16,6 +16,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { essayViewResponseSchema } from "../src/lib/openapi/schemas/essays";
 import { createBearerLearner } from "./helpers/bearer";
@@ -338,9 +339,7 @@ test.describe("Essays API", () => {
 
       await Promise.all([
         fillWritingAllowance({ localDate: today, userId }),
-        db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" }),
+        subscriptionFixture({ referenceId: userId }),
       ]);
 
       const refusal = await readBody({

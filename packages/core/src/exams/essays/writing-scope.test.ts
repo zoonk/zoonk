@@ -2,6 +2,7 @@ import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -267,14 +268,7 @@ describe("written tasks scoped to the learner's subjects", () => {
         status: "ready",
       });
 
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "plus",
-          provider: "zoonk",
-          referenceId: developer.userId,
-          status: "active",
-        });
+      await subscriptionFixture({ referenceId: developer.userId });
 
       mockSession(developer.userId);
 

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { calculateBeltLevel } from "@zoonk/utils/belt-level";
@@ -193,26 +194,21 @@ describe("a mock's mission moment", () => {
     });
 
     const [call] = await Promise.all([
-      db
-        .insert(tables.languageConversations)
-        .values({
-          endedAt: SESSION_NOW,
-          goalId: goal.id,
-          kind: "examSpeaking",
-          language: "pt",
-          level: "B2",
-          minutes: 6,
-          scenario: {},
-          sectionId,
-          spokenSeconds: 300,
-          startedAt: SESSION_NOW,
-          status: "completed",
-          targetLanguage: "es",
-          titleSnapshot: "Tarea 1",
-          userId: user.id,
-        })
-        .returning()
-        .then(foundRow),
+      languageConversationFixture({
+        endedAt: SESSION_NOW,
+        goalId: goal.id,
+        kind: "examSpeaking",
+        level: "B2",
+        minutes: 6,
+        scenario: {},
+        sectionId,
+        spokenSeconds: 300,
+        startedAt: SESSION_NOW,
+        status: "completed",
+        targetLanguage: "es",
+        titleSnapshot: "Tarea 1",
+        userId: user.id,
+      }),
       studySessionFixture({
         goalId: goal.id,
         localDate: new Date("2026-09-30T00:00:00Z"),

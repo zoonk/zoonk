@@ -5,6 +5,7 @@ import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -104,13 +105,7 @@ async function deleLearner({ plus = true, title = "DELE B2" } = {}) {
       title,
       userId: user.id,
     }),
-    plus
-      ? db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-          .returning()
-          .then(foundRow)
-      : null,
+    plus ? subscriptionFixture({ referenceId: user.id }) : null,
   ]);
 
   mockSession(user.id);
@@ -272,11 +267,7 @@ describe("exam speaking tasks", () => {
         title: "Francês com a família",
         userId: user.id,
       }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-        .returning()
-        .then(foundRow),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
     mockSession(user.id);

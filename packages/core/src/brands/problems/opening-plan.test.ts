@@ -4,6 +4,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -71,11 +72,7 @@ async function hiringCompany({ pays = true }: { pays?: boolean } = {}) {
     job({ organizationId, slug: "mechanic" }),
     document({ organizationId, text: CULTURE }),
     document({ audience: "team", organizationId, text: TEAM_ONLY }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ plan: "brand", referenceId: organizationId }),
   ]);
 
   return { brandSlug: organization.slug, opening, organizationId };
@@ -355,9 +352,7 @@ describe(startOpeningPlan, () => {
 
     const subscriber = await applicant(leaving.organizationId);
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "stripe", referenceId: subscriber.id, status: "active" });
+    await subscriptionFixture({ provider: "stripe", referenceId: subscriber.id });
 
     mockVisitor({ organizationId: leaving.organizationId, user: subscriber });
 

@@ -11,7 +11,7 @@ import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabu
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -105,32 +105,21 @@ function callQuestionsPath(conversationId: string) {
 }
 
 function callFixture({ status, userId }: { status: "completed" | "ready"; userId: string }) {
-  return db
-    .insert(tables.languageConversations)
-    .values({
-      feedback:
-        status === "completed"
-          ? {
-              communication: "You asked about the apartment.",
-              corrections: [],
-              kind: "call",
-              pronunciation: [],
-              strength: "Is it still available?",
-            }
-          : undefined,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      minutes: 2,
-      scenario: RENTING_SCENARIO,
-      spoke: status === "completed",
-      status,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId,
-    })
-    .returning()
-    .then(foundRow);
+  return languageConversationFixture({
+    feedback:
+      status === "completed"
+        ? {
+            communication: "You asked about the apartment.",
+            corrections: [],
+            kind: "call",
+            pronunciation: [],
+            strength: "Is it still available?",
+          }
+        : undefined,
+    spoke: status === "completed",
+    status,
+    userId,
+  });
 }
 
 test.describe("Tutor threads beyond lessons", () => {

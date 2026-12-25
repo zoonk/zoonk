@@ -9,6 +9,7 @@ import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { pronunciationReviewFixture } from "@zoonk/testing/fixtures/pronunciation-reviews";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
@@ -145,13 +146,7 @@ async function examSetup({
         })),
       },
     }),
-    plus
-      ? db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-          .returning()
-          .then(foundRow)
-      : null,
+    plus ? subscriptionFixture({ referenceId: user.id }) : null,
   ]);
 
   mockSession(user.id);
@@ -313,12 +308,7 @@ describe("app tools the buddy offers", () => {
     await offerTutorTool({ ...asked, tool: "mockExam" });
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
 
-    const membership = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" })
-        .returning(),
-    );
+    const membership = await subscriptionFixture({ referenceId: goal.userId });
 
     const kept = keepRequestReads(subscription.readActiveSubscription);
     const read = vi.spyOn(subscription, "readActiveSubscription").mockImplementation(kept);
@@ -508,12 +498,7 @@ describe("every feature the buddy can suggest", () => {
         })),
       );
 
-    const membership = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" })
-        .returning(),
-    );
+    const membership = await subscriptionFixture({ referenceId: goal.userId });
 
     const read = async () => {
       const result = await getLessonQuestionThread({ target: buddyTarget(goal.id) });

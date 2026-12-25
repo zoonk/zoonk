@@ -1,4 +1,6 @@
 import { db, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { settleConversation } from "../language/conversations/_utils/settle-conversation";
@@ -9,14 +11,6 @@ import { playLesson, readNext, skippedStop, startedStop } from "./_test-utils/pl
 import { getGoalNext } from "./get-goal-next";
 import { startStop } from "./start-stop";
 
-function subscribe(userId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-    .returning()
-    .then(foundRow);
-}
-
 async function studiedUnit({ plus, units = 2 }: { plus: boolean; units?: number }) {
   const fixture = await pathGoalFixture({
     chapters: ["At the café", "At the station"]
@@ -26,7 +20,7 @@ async function studiedUnit({ plus, units = 2 }: { plus: boolean; units?: number 
   });
 
   const { items, user } = fixture;
-  const subscription = plus ? await subscribe(user.id) : null;
+  const subscription = plus ? await subscriptionFixture({ referenceId: user.id }) : null;
   const unit = pick(fixture.chapters, 0).chapter;
   const [first, second] = items;
   const closer = pick(items, 2);
@@ -61,26 +55,20 @@ async function finishCall({
 }) {
   const reviewRunId = `wrun_${crypto.randomUUID()}`;
 
-  const { id } = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        chapterId,
-        goalId,
-        kind: blockId ? "checkpoint" : "practice",
-        language: "en",
-        level: "A2",
-        minutes: 1,
-        reviewRunId,
-        scenario: {},
-        startedAt: PATH_NOW,
-        studyBlockId: blockId,
-        targetLanguage: "es",
-        titleSnapshot: "At the café",
-        userId,
-      })
-      .returning(),
-  );
+  const { id } = await languageConversationFixture({
+    chapterId,
+    goalId,
+    kind: blockId ? "checkpoint" : "practice",
+    language: "en",
+    minutes: 1,
+    reviewRunId,
+    scenario: {},
+    startedAt: PATH_NOW,
+    studyBlockId: blockId,
+    targetLanguage: "es",
+    titleSnapshot: "At the café",
+    userId,
+  });
 
   const row = foundRow(
     await db.query.languageConversations.findFirst({
@@ -123,7 +111,7 @@ describe("what closes a language unit", () => {
       practiceKey: null,
     });
 
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
 
     const plus = await readNext(goal.id);
 
@@ -153,7 +141,7 @@ describe("what closes a language unit", () => {
       await db.insert(tables.userProgress).values({ userId: user.id });
 
       if (plus) {
-        await subscribe(user.id);
+        await subscriptionFixture({ referenceId: user.id });
       }
 
       const unit = pick(chapters, 0);
@@ -189,7 +177,7 @@ describe("what closes a language unit", () => {
     freezeClock(PATH_NOW);
     const { closer, goal, practiceKey, user } = await studiedUnit({ plus: false });
 
-    await subscribe(user.id);
+    await subscriptionFixture({ referenceId: user.id });
 
     const started = await startStop({ goalId: goal.id, stopKey: practiceKey, timeZone: PATH_ZONE });
 

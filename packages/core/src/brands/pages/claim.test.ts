@@ -4,6 +4,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
@@ -411,9 +412,7 @@ describe("Page claims", () => {
     const { organizationId } = page;
     await finishBrandClaim(await startEmail(page, owner));
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "company", referenceId: organizationId, status: "active" });
+    await subscriptionFixture({ plan: "company", referenceId: organizationId });
 
     await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
 

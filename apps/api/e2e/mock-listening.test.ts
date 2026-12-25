@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningContent, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { mockViewResponseSchema } from "../src/lib/openapi/schemas/mock-exam";
 import { mockPlayResponseSchema } from "../src/lib/openapi/schemas/mock-parts";
 import { anytimeMockResponseSchema } from "../src/lib/openapi/schemas/mocks";
@@ -57,11 +57,7 @@ async function createListeningExamGoal(userId: string) {
     }),
     skillFixture({ name: `Note details heard ${unique}` }),
     skillFixture({ name: `Read for gist ${unique}` }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: userId }),
   ]);
 
   const goal = await goalFixture({

@@ -15,9 +15,12 @@ import {
   LIVE_CALL_SDP_OFFER,
   RENTING_SCENARIO,
   alphabetLessonFixture,
+  languageConversationFixture,
   languageGoalFixture,
 } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { languageLevelTestResultSchema } from "../src/lib/openapi/schemas/language";
@@ -31,19 +34,10 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const FREE_CALL_SECONDS = 120;
 
 async function ensureLevelTestBank() {
-  const questions = LEVELS.flatMap((level) =>
-    (["reading", "listening"] as const).flatMap((skill) =>
-      [0, 1].map((index) => ({
-        answerIndex: 0,
-        id: `${skill}-${level}-${index}`,
-        level,
-        options: ["Certa", "Errada 1", "Errada 2", "Errada 3"],
-        passage: `A ${skill} passage at ${level}.`,
-        question: "O que diz o texto?",
-        skill,
-      })),
-    ),
-  );
+  const questions = levelTestQuestions(LEVELS).map((question) => ({
+    ...question,
+    options: ["Certa", "Errada 1", "Errada 2", "Errada 3"],
+  }));
 
   // The bank's run is still voicing its listening messages, so the test asks them before their clips.
   const content = {
@@ -154,11 +148,7 @@ test.describe("Language goal API", () => {
     const [freeGoal, plusGoal] = await Promise.all([
       languageGoalFixture({ userId: free.user.id }),
       languageGoalFixture({ userId: plus.user.id }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: plus.user.id, status: "active" })
-        .returning()
-        .then(foundRow),
+      subscriptionFixture({ referenceId: plus.user.id }),
     ]);
 
     await db
@@ -191,38 +181,30 @@ test.describe("Language goal API", () => {
     expect(refused.status()).toBe(402);
     expect(await refused.json()).toMatchObject({ error: { code: "PLUS_REQUIRED" } });
 
-    const waiting = foundRow(
-      await db
-        .insert(tables.languageConversations)
-        .values({
-          goalId: plusGoal.goal.id,
-          kind: "examSpeaking",
-          language: "pt",
-          level: "B2",
-          minutes: 2,
-          scenario: {
-            ...RENTING_SCENARIO,
-            examTask: {
-              card: {
-                instructions: ["Answer the examiner's questions about yourself."],
-                photos: [],
-                prompts: [],
-                summary: "Responda às perguntas da examinadora sobre você.",
-                table: null,
-                text: null,
-              },
-              exam: "cambridge",
-              level: "B2",
-              task: "p1",
-            },
-            objectives: [{ description: "Answer the examiner's questions", label: "Part 1" }],
+    const waiting = await languageConversationFixture({
+      goalId: plusGoal.goal.id,
+      kind: "examSpeaking",
+      level: "B2",
+      scenario: {
+        ...RENTING_SCENARIO,
+        examTask: {
+          card: {
+            instructions: ["Answer the examiner's questions about yourself."],
+            photos: [],
+            prompts: [],
+            summary: "Responda às perguntas da examinadora sobre você.",
+            table: null,
+            text: null,
           },
-          targetLanguage: "en",
-          titleSnapshot: "Part 1: Interview",
-          userId: plus.user.id,
-        })
-        .returning(),
-    );
+          exam: "cambridge",
+          level: "B2",
+          task: "p1",
+        },
+        objectives: [{ description: "Answer the examiner's questions", label: "Part 1" }],
+      },
+      titleSnapshot: "Part 1: Interview",
+      userId: plus.user.id,
+    });
 
     const [started, missing] = await Promise.all([
       plus.apiContext.post("/v1/language-conversations", {

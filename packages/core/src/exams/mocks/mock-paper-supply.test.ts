@@ -1,7 +1,7 @@
-import { db, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { examStructureSchema } from "../../library/exams/blueprint-contract";
@@ -96,9 +96,7 @@ async function paperSetup() {
     },
   });
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+  await subscriptionFixture({ referenceId: user.id });
 
   const written = new Set(
     skills.flatMap((skill, index) => (AREAS[index] === WRITTEN ? [skill.id] : [])),

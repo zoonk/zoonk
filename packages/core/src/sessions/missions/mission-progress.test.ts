@@ -1,5 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
@@ -45,23 +46,19 @@ async function goalActivityFixture({ goalId, userId }: { goalId: string; userId:
         requestId: crypto.randomUUID(),
         threadId: thread.id,
       }),
-    db
-      .insert(tables.languageConversations)
-      .values({
-        endedAt: new Date(),
-        goalId,
-        kind: "practice",
-        language: "en",
-        level: "A2",
-        minutes: 5,
-        scenario: {},
-        spokenSeconds: 60,
-        startedAt: new Date(),
-        status: "completed",
-        targetLanguage: "es",
-        titleSnapshot: "At the market",
-        userId,
-      }),
+    languageConversationFixture({
+      endedAt: new Date(),
+      goalId,
+      language: "en",
+      minutes: 5,
+      scenario: {},
+      spokenSeconds: 60,
+      startedAt: new Date(),
+      status: "completed",
+      targetLanguage: "es",
+      titleSnapshot: "At the market",
+      userId,
+    }),
     learningEventFixture({ goalId, kind: "review", lessonKind: "pronunciationReview", userId }),
   ]);
 }

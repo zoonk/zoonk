@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pressAsOwner } from "../../_test-utils/brand-member";
@@ -87,9 +88,7 @@ describe("Custom domains", () => {
 
     await expect(connect()).resolves.toMatchObject({ status: "refused" });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "brand", referenceId: organizationId, status: "active" });
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
 
     await expect(connect()).resolves.toStrictEqual({ status: "done" });
 
@@ -167,9 +166,7 @@ describe("Custom domains", () => {
 
     const [mine, theirs] = await Promise.all(
       [first, second].map(async ({ organization }) => {
-        await db
-          .insert(tables.subscriptions)
-          .values({ plan: "brand", referenceId: organization.id, status: "active" });
+        await subscriptionFixture({ plan: "brand", referenceId: organization.id });
 
         return db
           .insert(tables.brandDomains)

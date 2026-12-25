@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -21,9 +22,7 @@ async function useLearner({ plus = false }: { plus?: boolean } = {}) {
   const user = await userFixture();
 
   if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
   }
 
   mockSession(user.id);
@@ -263,9 +262,7 @@ describe(claimUsage, () => {
       goalFixture({ userId: free.id }),
       goalFixture({ userId: free.id }),
       goalFixture({ userId: free.id }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: plus.id, status: "active" }),
+      subscriptionFixture({ referenceId: plus.id }),
       usageRecordsFixture({ count: 10, createdAt: NOW, kind: "goal", userId: plus.id }),
     ]);
 

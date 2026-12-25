@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type LanguageConversation, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-import { fixtureProvenance } from "./_utils/fixture-attrs";
+import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 import { courseFixture } from "./courses";
 import {
   goalFixture,
@@ -24,6 +24,27 @@ export const RENTING_SCENARIO = {
   situation: "Você liga para a proprietária de um apartamento.",
   title: "Ligar para marcar uma visita",
 };
+
+/** A Portuguese speaker's A2 practice call about renting a flat, in English. */
+export function languageConversationFixture(
+  attrs: FixtureAttrs<LanguageConversation, "feedback" | "scenario"> &
+    Pick<LanguageConversation, "userId">,
+) {
+  return db
+    .insert(tables.languageConversations)
+    .values({
+      kind: "practice",
+      language: "pt",
+      level: "A2",
+      minutes: 2,
+      scenario: RENTING_SCENARIO,
+      targetLanguage: "en",
+      titleSnapshot: RENTING_SCENARIO.title,
+      ...attrs,
+    })
+    .returning()
+    .then(foundRow);
+}
 
 const TEST_DTLS_FINGERPRINT =
   "sha-256 6B:8B:F0:65:5F:78:E2:51:3B:AC:6F:F3:3F:46:1B:35:DC:B8:5F:64:1A:24:C2:43:F0:A1:58:D0:A1:2C:19:08";

@@ -7,6 +7,7 @@ import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { owedRebuildFixture } from "@zoonk/testing/fixtures/follow-ups";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -394,17 +395,7 @@ describe("a learner's owed rebuild", () => {
 
       await planFixture({ goalId: goal.id });
 
-      const followUp = foundRow(
-        await db
-          .insert(tables.followUps)
-          .values({
-            input: { goalId: goal.id },
-            key: goal.id,
-            kind: "rebuildGoalCurriculum",
-            userId: user.id,
-          })
-          .returning(),
-      );
+      const followUp = await owedRebuildFixture(goal);
 
       const initialId = await startOnce(
         heldInitialCurriculum,

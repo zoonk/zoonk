@@ -5,6 +5,7 @@ import { mistakeFixture, playableMistakeFixture } from "@zoonk/testing/fixtures/
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -130,9 +131,7 @@ describe("the learner's data the buddy looks up", () => {
     ]);
 
     await Promise.all([
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
       learningProfileFixture({
         activeGoalId: goal.id,
         buddyKind: "noodle",

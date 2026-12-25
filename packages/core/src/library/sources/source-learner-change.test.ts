@@ -3,6 +3,7 @@ import { get } from "@vercel/blob";
 import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -72,9 +73,7 @@ describe("source writes", () => {
     async (attached) => {
       const { goal, plan, user } = await setup();
 
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+      await subscriptionFixture({ referenceId: user.id });
 
       const source = await sourceFixture({ extractedText: "Physics notes on motion" });
 

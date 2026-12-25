@@ -1,10 +1,11 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { languageConversationFixture, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { chapterSkillFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -261,9 +262,7 @@ describe("language view models", () => {
       })
       .where(eq(tables.goals.id, setup.goal.id));
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: setup.user.id, status: "active" });
+    await subscriptionFixture({ referenceId: setup.user.id });
 
     mockSession(setup.user.id);
 
@@ -459,22 +458,14 @@ describe("language view models", () => {
     const { arriving, goal, renting, user } = setup;
     mockSession(user.id);
 
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        chapterId: arriving.id,
-        endedAt: new Date(),
-        kind: "checkpoint",
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        status: "completed",
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        unitEvidence: true,
-        userId: user.id,
-      });
+    await languageConversationFixture({
+      chapterId: arriving.id,
+      endedAt: new Date(),
+      kind: "checkpoint",
+      status: "completed",
+      unitEvidence: true,
+      userId: user.id,
+    });
 
     const [progress, units] = await Promise.all([
       getLanguageProgressView({ goalId: goal.id }),

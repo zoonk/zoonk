@@ -1,7 +1,8 @@
 import { mockOptionsResponseSchema } from "@/lib/openapi/schemas/mocks";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -68,9 +69,7 @@ describe("the written mock API", () => {
       status: 402,
     });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
 
     const waiting = await startMock(request(goal.id), context(goal.id));
 
@@ -106,11 +105,7 @@ describe("the written mock API", () => {
           timezone: "UTC",
           userId: user.id,
         }),
-        db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-          .returning()
-          .then(foundRow),
+        subscriptionFixture({ referenceId: user.id }),
         db
           .insert(tables.writingAdmissions)
           .values(
@@ -169,11 +164,7 @@ describe("the written mock API", () => {
 
     const [goal] = await Promise.all([
       goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id }),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-        .returning()
-        .then(foundRow),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
     mockSession(user.id);

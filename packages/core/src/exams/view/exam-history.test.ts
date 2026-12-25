@@ -2,6 +2,7 @@ import { db, desc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -414,13 +415,7 @@ async function progressSetup({ plus }: { plus: boolean }) {
           userId: user.id,
         })),
       ),
-    plus
-      ? db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-          .returning()
-          .then(foundRow)
-      : null,
+    plus ? subscriptionFixture({ referenceId: user.id }) : null,
   ]);
 
   mockSession(user.id);

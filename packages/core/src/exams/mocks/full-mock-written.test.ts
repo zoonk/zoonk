@@ -9,6 +9,7 @@ import {
 } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { observeDatabaseQueries } from "@zoonk/testing/statement-counter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -170,12 +171,7 @@ async function setup({ objectiveCount = 0, plus = true, shortOnly = false, struc
       ),
     ),
     planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: control.id }),
-    plus &&
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-        .returning()
-        .then(foundRow),
+    plus && subscriptionFixture({ referenceId: user.id }),
   ]);
 
   mockSession(user.id);

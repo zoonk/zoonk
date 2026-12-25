@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { SignJWT, exportJWK, exportPKCS8, generateKeyPair } from "jose";
@@ -284,22 +285,16 @@ async function wakeAtCheckpoint(subscriptionId: string) {
 function claimDirectly({ purchaseToken, userId }: { purchaseToken: string; userId: string }) {
   const now = new Date();
 
-  return db
-    .insert(tables.subscriptions)
-    .values({
-      billingInterval: "month",
-      periodEnd: new Date(now.getTime() + 30 * MS_PER_DAY),
-      periodStart: now,
-      plan: "plus",
-      provider: "google",
-      providerSignedAt: now,
-      providerSubscriptionId: purchaseToken,
-      referenceId: userId,
-      status: "active",
-      userId,
-    })
-    .returning()
-    .then(foundRow);
+  return subscriptionFixture({
+    billingInterval: "month",
+    periodEnd: new Date(now.getTime() + 30 * MS_PER_DAY),
+    periodStart: now,
+    provider: "google",
+    providerSignedAt: now,
+    providerSubscriptionId: purchaseToken,
+    referenceId: userId,
+    userId,
+  });
 }
 
 function makePurchaseToken() {

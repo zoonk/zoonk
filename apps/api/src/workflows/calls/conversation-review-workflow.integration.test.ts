@@ -9,7 +9,12 @@ import { completeLanguageConversation } from "@zoonk/core/language/conversations
 import { prepareSpeakingMock } from "@zoonk/core/language/conversations/prepare-language-calls";
 import { getSession } from "@zoonk/core/users/get-session";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import {
+  RENTING_SCENARIO,
+  languageConversationFixture,
+  languageGoalFixture,
+} from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { BLOCKED_TEST_CALL } from "@zoonk/utils/blocked-test-call";
@@ -82,22 +87,7 @@ async function liveCall() {
   const user = await userFixture();
   const startedAt = new Date();
 
-  const conversation = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        kind: "practice",
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        startedAt,
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        userId: user.id,
-      })
-      .returning(),
-  );
+  const conversation = await languageConversationFixture({ startedAt, userId: user.id });
 
   const connection = foundRow(
     await db
@@ -268,9 +258,7 @@ describe(conversationReviewWorkflow, () => {
         .update(tables.goals)
         .set({ details: { level: "A2", reason: "Preciso do TOEFL", targetLevel: "B1+" } })
         .where(eq(tables.goals.id, goal.id)),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
     vi.mocked(generateSpeakingMockScenario).mockResolvedValue(

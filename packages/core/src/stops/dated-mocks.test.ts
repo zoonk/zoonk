@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { CGU } from "../exams/mocks/_test-utils/cgu-written";
@@ -51,9 +52,7 @@ async function examGoal({ days, targetDate }: { days: 1 | 2; targetDate: string 
       .update(tables.items)
       .set({ examBlueprintId: blueprint.id })
       .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } })),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: fixture.user.id, status: "active" }),
+    subscriptionFixture({ referenceId: fixture.user.id }),
   ]);
 
   const firstBlock = fixture.items.find((item) => item.kind !== "lesson")?.position ?? 0;

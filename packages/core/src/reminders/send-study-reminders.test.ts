@@ -12,6 +12,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -376,9 +377,7 @@ describe("reading a study reminder's delivery", () => {
       }
     } else {
       await Promise.all([
-        db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+        subscriptionFixture({ referenceId: user.id }),
         studiedLessonsFixture({ completedAt: PATH_NOW, count: 15, goalId: goal.id }),
       ]);
     }

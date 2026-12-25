@@ -1,6 +1,7 @@
 import { db, eq, matching, tables } from "@zoonk/db";
 import { studiedLessonsFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { PATH_NOW, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
@@ -81,9 +82,7 @@ describe(listGoalPreparation, () => {
       goal: { examBlueprintId: blueprint.id, kind: "exam" },
     });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
 
     await studiedLessonsFixture({ completedAt: PATH_NOW, count: 11, goalId: goal.id });
 

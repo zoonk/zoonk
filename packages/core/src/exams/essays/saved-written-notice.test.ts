@@ -1,5 +1,6 @@
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -330,9 +331,7 @@ describe("written preparation for the saved CGU notice", () => {
         choice ? { input: { taskKey: long.key }, status: "needsPrompt" } : { status: "notFound" },
       );
 
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+      await subscriptionFixture({ referenceId: user.id });
 
       await expect(
         startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),

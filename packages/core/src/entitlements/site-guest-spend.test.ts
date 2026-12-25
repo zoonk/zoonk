@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,15 +44,12 @@ async function page({ claimed = false } = {}) {
 async function subscribe(organizationId: string) {
   const now = Date.now();
 
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      periodEnd: new Date(now + MS_PER_DAY),
-      periodStart: new Date(now - MS_PER_DAY),
-      plan: "company",
-      referenceId: organizationId,
-      status: "active",
-    });
+  await subscriptionFixture({
+    periodEnd: new Date(now + MS_PER_DAY),
+    periodStart: new Date(now - MS_PER_DAY),
+    plan: "company",
+    referenceId: organizationId,
+  });
 }
 
 /** Leaves the unpaid pages' day with this much to spend. */

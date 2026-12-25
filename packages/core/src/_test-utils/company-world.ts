@@ -9,17 +9,10 @@ import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { answerExplanationFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { COMPANY_WRITER } from "../library/courses/whole-course";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { companyAcademy } from "./company-academy";
-
-export function subscribe(organizationId: string) {
-  return db
-    .insert(tables.subscriptions)
-    .values({ plan: "brand", referenceId: organizationId, status: "active" })
-    .returning()
-    .then(foundRow);
-}
 
 const CHAPTER_MAP = {
   branches: ["Ask", "Remind", "Get paid"].map((title) => ({
@@ -166,7 +159,7 @@ export async function companyWorld() {
       where: { lessonId: first.lesson.id, ...CURRENT_STEPS },
     }),
     courseChapterFixture({ chapterId: chapter.id, courseId, position: 1 }),
-    subscribe(organizationId),
+    subscriptionFixture({ plan: "brand", referenceId: organizationId }),
     db
       .insert(tables.brandPages)
       .values({

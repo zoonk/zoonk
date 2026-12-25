@@ -1,8 +1,8 @@
 import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { auth } from "@zoonk/auth";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
@@ -24,24 +24,13 @@ export async function authenticatedCallFixture() {
     goalFixture({ kind: "language", language: "pt", targetLanguage: "en", userId: user.id }),
   ]);
 
-  const conversation = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        chapterId: chapter.id,
-        goalId: goal.id,
-        kind: "practice",
-        language: "pt",
-        level: "A2",
-        liveModel: GEMINI_LIVE_MODEL,
-        minutes: 1,
-        scenario: RENTING_SCENARIO,
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        userId: user.id,
-      })
-      .returning(),
-  );
+  const conversation = await languageConversationFixture({
+    chapterId: chapter.id,
+    goalId: goal.id,
+    liveModel: GEMINI_LIVE_MODEL,
+    minutes: 1,
+    userId: user.id,
+  });
 
   const signIn = await auth.api.signInEmail({
     body: { email: user.email, password: user.password },

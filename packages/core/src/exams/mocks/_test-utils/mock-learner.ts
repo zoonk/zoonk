@@ -1,5 +1,6 @@
-import { type Skill, db, tables } from "@zoonk/db";
+import { type Skill } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { startAnytimeMock } from "../start-anytime-mock";
 
@@ -40,11 +41,7 @@ export async function mockLearnerFixture({
     ...skills.map(({ skill }, position) =>
       planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
     ),
-    plus
-      ? db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-      : null,
+    plus ? subscriptionFixture({ referenceId: userId }) : null,
   ]);
 
   mockSession(userId);

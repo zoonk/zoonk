@@ -1,4 +1,4 @@
-import { db, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 
@@ -7,18 +7,12 @@ describe("Apple subscription constraints", () => {
     const user = await userFixture();
 
     await expect(
-      db
-        .insert(tables.subscriptions)
-        .values({
-          periodEnd: new Date(Date.now() + 86_400_000),
-          plan: "plus",
-          provider: "apple",
-          referenceId: user.id,
-          status: "active",
-          userId: user.id,
-        })
-        .returning()
-        .then(foundRow),
+      subscriptionFixture({
+        periodEnd: new Date(Date.now() + 86_400_000),
+        provider: "apple",
+        referenceId: user.id,
+        userId: user.id,
+      }),
     ).rejects.toThrow();
   });
 });

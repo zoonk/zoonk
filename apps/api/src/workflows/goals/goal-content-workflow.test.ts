@@ -53,6 +53,7 @@ import {
   learnerSourceFixture,
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -1081,9 +1082,7 @@ describe(goalContentWorkflow, () => {
 
     const { goal, user } = await newGoal();
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
 
     await goalContentWorkflow({ goalId: goal.id });
 

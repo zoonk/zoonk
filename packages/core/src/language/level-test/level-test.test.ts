@@ -2,6 +2,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   fixtureLanguageCode,
+  levelTestQuestions,
   storeLevelTestBankFixture,
 } from "@zoonk/testing/fixtures/level-tests";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -37,19 +38,7 @@ import { startLanguageLevelTest } from "./start-language-level-test";
 const TEST_LEVELS = CEFR_LEVELS;
 
 const BANK: LevelTestBank = {
-  questions: TEST_LEVELS.flatMap((level) =>
-    (["reading", "listening"] as const).flatMap((skill) =>
-      [0, 1].map((index) => ({
-        answerIndex: 1,
-        id: `${skill}-${level}-${index}`,
-        level,
-        options: ["a", "b", "c", "d"],
-        passage: `${skill} passage ${level}`,
-        question: "O que diz a mensagem?",
-        skill,
-      })),
-    ),
-  ),
+  questions: levelTestQuestions(TEST_LEVELS, { answerIndex: 1 }),
   speaking: TEST_LEVELS.map((level) => ({ level, sentence: `Say ${level}`, translation: "Diga" })),
 };
 

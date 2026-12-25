@@ -6,6 +6,7 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { expect, test } from "./fixtures";
 import { sendGoal } from "./onboarding-fixtures";
 import { openAs } from "./study-flow";
@@ -242,9 +243,7 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
       page.getByRole("menuitem", { name: `${STATISTICS.subject} Pause a goal to start it` }),
     ).toBeVisible();
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
 
     await page.reload();
     await switcher.click();

@@ -5,6 +5,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { pickItemInMock } from "../../../_test-utils/shown-choice";
@@ -61,9 +62,7 @@ export async function scheduledMockSetup(
     .set({ examBlueprintId: blueprint.id, mockOnly: true })
     .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } }));
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+  await subscriptionFixture({ referenceId: user.id });
 
   // An older plan's mock block names a plan item that no longer exists.
   const planItemId = randomUUID();

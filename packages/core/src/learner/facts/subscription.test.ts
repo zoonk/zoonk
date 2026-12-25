@@ -1,4 +1,5 @@
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -21,12 +22,7 @@ describe("display subscription request fact", () => {
   it("returns the complete row only for its derived actor and keeps visitors without a query", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: owner.id, status: "trialing" })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({ referenceId: owner.id, status: "trialing" });
 
     const fact = await countDatabaseStatements(() => readActiveSubscription(owner.id));
 
@@ -51,20 +47,13 @@ describe("display subscription request fact", () => {
   it("displays the request instant but rechecks Apple expiry at a fresh write instant", async () => {
     const user = await userFixture();
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          periodEnd: new Date("2026-07-12T12:01:00Z"),
-          plan: "plus",
-          provider: "apple",
-          providerSubscriptionId: `request-fact-${user.id}`,
-          referenceId: user.id,
-          status: "active",
-          userId: user.id,
-        })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({
+      periodEnd: new Date("2026-07-12T12:01:00Z"),
+      provider: "apple",
+      providerSubscriptionId: `request-fact-${user.id}`,
+      referenceId: user.id,
+      userId: user.id,
+    });
 
     mockSession(user.id);
     vi.spyOn(requestClock, "getRequestInstant").mockResolvedValue(new Date("2026-07-12T12:00:00Z"));
@@ -87,12 +76,7 @@ describe("display subscription request fact", () => {
   it("does not use a previous display result to authorize a canceled subscription", async () => {
     const user = await userFixture();
 
-    const subscription = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-        .returning(),
-    );
+    const subscription = await subscriptionFixture({ referenceId: user.id });
 
     mockSession(user.id);
 

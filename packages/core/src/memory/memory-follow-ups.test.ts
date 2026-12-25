@@ -3,9 +3,9 @@ import {
   extractMemoryFacts,
 } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { type LanguageConversationKind, db, foundRow, tables } from "@zoonk/db";
+import { type LanguageConversationKind, db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { RENTING_SCENARIO, languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -43,22 +43,11 @@ async function practiceCall({
         userId: user.id,
       });
 
-  const conversation = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        goalId: goal?.id,
-        kind,
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        userId: user.id,
-      })
-      .returning(),
-  );
+  const conversation = await languageConversationFixture({
+    goalId: goal?.id,
+    kind,
+    userId: user.id,
+  });
 
   return { conversationId: conversation.id, timeZone: "America/Sao_Paulo", userId: user.id };
 }

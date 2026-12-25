@@ -1,8 +1,8 @@
 import { db, foundRow } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, pressAsOwner, signInAs } from "../../_test-utils/brand-member";
-import { subscribe } from "../../_test-utils/company-world";
 import { type BrandActionInput } from "../approvals/brand-actions";
 import { runBrandAction } from "../approvals/run-brand-action";
 import { proposeBrandChanges } from "../changes/propose-brand-changes";
@@ -18,7 +18,7 @@ async function hiringCompany({ pays = false }: { pays?: boolean } = {}) {
   const [admin, member] = await Promise.all([
     brandMemberFixture({ organizationId, role: "admin" }),
     brandMemberFixture({ organizationId, role: "member" }),
-    subscribe(organizationId),
+    subscriptionFixture({ plan: "brand", referenceId: organizationId }),
   ]);
 
   return { admin: admin.user, member: member.user, organizationId, owner, site };

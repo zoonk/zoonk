@@ -1,6 +1,7 @@
 import { db, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -75,9 +76,7 @@ describe("GET request instant", () => {
     const goal = await goalFixture({ kind, userId: user.id });
 
     if (tier === "plus") {
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+      await subscriptionFixture({ referenceId: user.id });
     }
 
     mockSession(tier === "visitor" ? null : user.id);

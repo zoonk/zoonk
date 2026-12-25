@@ -4,6 +4,7 @@ import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -72,9 +73,7 @@ async function examGoalFixture(reason: string) {
     .set({ details: { level: "A2", reason, targetLevel: "B1+" } })
     .where(eq(tables.goals.id, setup.goal.id));
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: setup.user.id, status: "active" });
+  await subscriptionFixture({ referenceId: setup.user.id });
 
   mockSession(setup.user.id);
   return setup;

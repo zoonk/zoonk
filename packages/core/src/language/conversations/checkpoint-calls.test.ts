@@ -5,6 +5,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,9 +34,7 @@ async function reachedCheckpointFixture({ speaking }: { speaking: number }) {
     throw new Error("Expected each unit's checkpoint");
   }
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+  await subscriptionFixture({ referenceId: user.id });
 
   const [session] = await Promise.all([
     studySessionFixture({ goalId: goal.id, userId: user.id }),
@@ -415,9 +414,7 @@ async function upcomingCallFixture({ speaking }: { speaking: number }) {
   }
 
   await Promise.all([
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+    subscriptionFixture({ referenceId: user.id }),
     db
       .insert(tables.languageSkillLevels)
       .values({

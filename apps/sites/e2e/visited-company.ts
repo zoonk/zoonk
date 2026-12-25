@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type BrandSite, db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
 const DAYS_LEFT = 20;
@@ -77,17 +78,12 @@ export async function addCourse(
 
 /** The company pays for its page, so it can have an address of its own. */
 export function subscribeCompany(organizationId: string, periodEnd?: Date) {
-  return db
-    .insert(tables.subscriptions)
-    .values({
-      periodEnd,
-      periodStart: new Date(),
-      plan: "brand",
-      referenceId: organizationId,
-      status: "active",
-    })
-    .returning()
-    .then(foundRow);
+  return subscriptionFixture({
+    periodEnd,
+    periodStart: new Date(),
+    plan: "brand",
+    referenceId: organizationId,
+  });
 }
 
 /** A company that pays for its page and has an address of its own. */

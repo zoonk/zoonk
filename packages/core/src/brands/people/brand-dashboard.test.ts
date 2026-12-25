@@ -3,6 +3,7 @@ import { type Goal, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -31,22 +32,15 @@ import { listBrandPeople } from "./list-brand-people";
 
 type Company = Awaited<ReturnType<typeof brandSiteFixture>>;
 
-async function subscribe(organizationId: string) {
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      periodStart: new Date(),
-      plan: "brand",
-      referenceId: organizationId,
-      status: "active",
-    });
-}
-
 async function companyFixture({ subscribed = true }: { subscribed?: boolean } = {}) {
   const company = await brandSiteFixture();
 
   if (subscribed) {
-    await subscribe(company.organization.id);
+    await subscriptionFixture({
+      periodStart: new Date(),
+      plan: "brand",
+      referenceId: company.organization.id,
+    });
   }
 
   return company;

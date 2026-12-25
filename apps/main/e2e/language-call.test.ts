@@ -4,7 +4,8 @@ import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-questio
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { languageConversationFixture, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
@@ -33,40 +34,29 @@ function createFinishedCall({
   goalId: string;
   userId: string;
 }) {
-  return db
-    .insert(tables.languageConversations)
-    .values({
-      chapterId,
-      endedAt: new Date(),
-      feedback: {
-        communication: "You kept the call going.",
-        corrections: [
-          {
-            occurrences: [{ better: "Can I see it on Saturday?", said: "I want see Saturday." }],
-            why: "Pergunte com “Can I”.",
-          },
-        ],
-        kind: "call",
-        pronunciation: [],
-        strength: "Is it still available?",
-      },
-      goalId,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: "google/gemini-live-1",
-      minutes: 2,
-      scenario: RENTING_SCENARIO,
-      spoke: true,
-      spokenSeconds: 70,
-      startedAt: new Date(),
-      status: "completed",
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId,
-    })
-    .returning()
-    .then(foundRow);
+  return languageConversationFixture({
+    chapterId,
+    endedAt: new Date(),
+    feedback: {
+      communication: "You kept the call going.",
+      corrections: [
+        {
+          occurrences: [{ better: "Can I see it on Saturday?", said: "I want see Saturday." }],
+          why: "Pergunte com “Can I”.",
+        },
+      ],
+      kind: "call",
+      pronunciation: [],
+      strength: "Is it still available?",
+    },
+    goalId,
+    liveModel: "google/gemini-live-1",
+    spoke: true,
+    spokenSeconds: 70,
+    startedAt: new Date(),
+    status: "completed",
+    userId,
+  });
 }
 
 function onboardingGoal(userId: string) {
@@ -83,19 +73,11 @@ function onboardingGoal(userId: string) {
 }
 
 function levelTestBankContent() {
-  const questions = LEVELS.flatMap((level) =>
-    (["reading", "listening"] as const).flatMap((skill) =>
-      [0, 1].map((index) => ({
-        answerIndex: 0,
-        id: `${skill}-${level}-${index}`,
-        level,
-        options: [`Right ${level}`, "Wrong one", "Wrong two", "Wrong three"],
-        passage: `A short ${skill} text at ${level}.`,
-        question: `Question at ${level}?`,
-        skill,
-      })),
-    ),
-  );
+  const questions = levelTestQuestions(LEVELS).map((question) => ({
+    ...question,
+    options: [`Right ${question.level}`, "Wrong one", "Wrong two", "Wrong three"],
+    passage: `A short ${question.skill} text at ${question.level}.`,
+  }));
 
   return {
     confirmations: [],

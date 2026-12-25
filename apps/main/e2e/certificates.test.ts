@@ -10,6 +10,7 @@ import {
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { type Page, expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
 import { ANSWERED } from "./onboarding-fixtures";
@@ -101,16 +102,7 @@ test.describe("Course certificates", () => {
       db.query.users
         .findFirst({ columns: { name: true }, where: { id: noProgressUser.id } })
         .then(foundRow),
-      db
-        .insert(tables.subscriptions)
-        .values({
-          plan: "plus",
-          provider: "zoonk",
-          referenceId: noProgressUser.id,
-          status: "active",
-        })
-        .returning()
-        .then(foundRow),
+      subscriptionFixture({ referenceId: noProgressUser.id }),
     ]);
 
     await finishLastLesson(page, lesson.id);

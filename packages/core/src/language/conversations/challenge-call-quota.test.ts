@@ -5,6 +5,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -55,11 +56,7 @@ async function reachedChallenge() {
       })
       .returning()
       .then(foundRow),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: user.id }),
   ]);
 
   const block = await studySessionBlockFixture({

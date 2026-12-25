@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { signUp } from "../guests/_test-utils/guest-auth";
 import { postStripeWebhook, stripeSubscription } from "./_test-utils/stripe-webhook";
@@ -55,15 +56,13 @@ describe("company events", () => {
       metadata: { kind: "company" },
     });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        plan: "company",
-        referenceId: organizationId,
-        status: "canceled",
-        stripeCustomerId,
-        stripeSubscriptionId: `sub_${randomUUID()}`,
-      });
+    await subscriptionFixture({
+      plan: "company",
+      referenceId: organizationId,
+      status: "canceled",
+      stripeCustomerId,
+      stripeSubscriptionId: `sub_${randomUUID()}`,
+    });
 
     const responses = await Promise.all([
       deliver("customer.subscription.updated", subscription),
@@ -106,14 +105,11 @@ describe("company events", () => {
     const subscription = stripeSubscription({ customer: `cus_${userId}` });
     stripe.retrieve.mockResolvedValue({ ...subscription, status: "past_due" });
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        plan: "plus",
-        referenceId: userId,
-        status: "active",
-        stripeSubscriptionId: subscription.id,
-      });
+    await subscriptionFixture({
+      provider: "stripe",
+      referenceId: userId,
+      stripeSubscriptionId: subscription.id,
+    });
 
     await deliver("customer.subscription.updated", subscription);
 

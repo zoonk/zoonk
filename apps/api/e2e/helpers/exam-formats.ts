@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { db, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { citation } from "./exams";
 
 const FORMATS_QUICK_QUESTIONS = 3;
@@ -113,11 +113,7 @@ export async function createFormatsExamGoal(userId: string) {
       },
     }),
     skillFixture({ name: `Paper 1 ${randomUUID()}` }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: userId }),
   ]);
 
   const goal = await goalFixture({

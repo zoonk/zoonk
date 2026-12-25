@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { getString } from "@zoonk/utils/json";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
@@ -119,17 +120,13 @@ describe("access guards", () => {
     const { headers, userId } = await signUpLearner({ email: createTestEmail() });
     const dayFromNow = new Date(Date.now() + 86_400_000);
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: dayFromNow,
-        plan: "plus",
-        provider: "apple",
-        providerSubscriptionId: randomUUID(),
-        referenceId: userId,
-        status: "active",
-        userId,
-      });
+    await subscriptionFixture({
+      periodEnd: dayFromNow,
+      provider: "apple",
+      providerSubscriptionId: randomUUID(),
+      referenceId: userId,
+      userId,
+    });
 
     await expect(
       guestAuth.api.upgradeSubscription({ body: UPGRADE_BODY, headers }),

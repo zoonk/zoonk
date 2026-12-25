@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { anytimeMockResponseSchema } from "../../src/lib/openapi/schemas/mocks";
 import { readBody } from "./response";
@@ -57,11 +57,7 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
     }),
     skillFixture({ name: "Statutes" }),
     libraryLessonFixture({ title: "Statutes" }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: userId }),
   ]);
 
   const goal = await goalFixture({
@@ -128,11 +124,7 @@ export async function createBreakExamGoal(userId: string) {
       },
     }),
     Promise.all(BREAK_AREAS.map((area) => skillFixture({ name: `${area} ${randomUUID()}` }))),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: userId }),
   ]);
 
   const goal = await goalFixture({

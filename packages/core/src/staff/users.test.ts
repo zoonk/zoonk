@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { findStaffUser } from "./users";
@@ -38,9 +39,7 @@ describe("staff user lookup", () => {
       .set({ banReason: "Fixture ban", banned: true, username })
       .where(eq(tables.users.id, user.id));
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
 
     await Promise.all(
       [user.email.toUpperCase(), username.toUpperCase(), user.id].map(async (query) => {
