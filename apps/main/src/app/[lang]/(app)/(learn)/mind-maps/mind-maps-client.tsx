@@ -17,25 +17,15 @@ function ownMapHref(id: string) {
 }
 
 /** The page of a learner with no goal of chapters: the maps they made, or the maker for a first. */
-export function OwnMindMapsClient({ listed, maps }: { listed: boolean; maps: OwnMindMapView[] }) {
-  return (
-    <OwnMindMapsScreen
-      back={HREFS.back}
-      href={ownMapHref}
-      listed={listed}
-      maker={<MapMaker />}
-      maps={maps}
-    />
-  );
+export function OwnMindMapsClient({ maps }: { maps: OwnMindMapView[] }) {
+  return <OwnMindMapsScreen back={HREFS.back} href={ownMapHref} maker={<MapMaker />} maps={maps} />;
 }
 
 export function MindMapsClient({
-  listed,
   mindMaps,
   own,
   tier,
 }: {
-  listed: boolean;
   mindMaps: MindMapsPage;
   own: OwnMindMapView[];
   tier: EntitlementTier;
@@ -47,7 +37,7 @@ export function MindMapsClient({
     <MindMapsScreen
       actions={actions}
       hrefs={HREFS}
-      listed={listed}
+      listed
       mindMaps={mindMaps}
       subject={query.get("subject")}
       tab={readMindMapsPageTab(query.get("tab"))}

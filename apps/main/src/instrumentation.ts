@@ -9,10 +9,6 @@ export async function register() {
     // Better Auth serves sign-ins, sign-ups and Stripe's webhooks here as well as in the API.
     registerServerSinks();
   }
-
-  if (process.env.NEXT_RUNTIME === "edge") {
-    await import("../sentry.edge.config");
-  }
 }
 
 export const onRequestError = reportRequestError;

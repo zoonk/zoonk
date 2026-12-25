@@ -14,12 +14,14 @@ import { captureAnalytics } from "./analytics";
 import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import {
+  QUANTUM,
   addOrderQuestions,
   mapGoalSkills,
   personalizeGoal,
   planReveal,
   reachGoalOverview,
   reachProfileQuestion,
+  sendGoal,
 } from "./onboarding-fixtures";
 import { openAs } from "./study-flow";
 
@@ -38,19 +40,6 @@ async function storeUnderstanding(
   await goalUnderstandingFixture({ goal, result, userId: await ensureGuest(page) });
   return goal;
 }
-
-const QUANTUM: Understanding = {
-  goals: [
-    {
-      countryDependent: false,
-      kind: "learn",
-      subject: "quantum physics",
-      subjectIsDiscipline: true,
-      title: "Understand quantum physics",
-    },
-  ],
-  route: "goals",
-};
 
 const ARGENTINE_SPANISH: Understanding = {
   goals: [
@@ -76,9 +65,7 @@ test.describe("Onboarding from a typed goal", () => {
       words: "learn argentine spanish before i move to buenos aires",
     });
 
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await reachGoalOverview(page);
 
     await expect(page.getByRole("heading", { name: "Spanish" })).toBeVisible();
@@ -145,9 +132,7 @@ test.describe("Onboarding from a typed goal", () => {
     const goal = `learn Spanish in Argentina ${uniqueTag()}`;
 
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId: noProgressUser.id });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
@@ -204,9 +189,7 @@ test.describe("Onboarding from a typed goal", () => {
     const goal = `learn Spanish in Argentina ${uniqueTag()}`;
 
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId: noProgressUser.id });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
 
     await reachGoalOverview(page);
 
@@ -245,9 +228,7 @@ test.describe("Onboarding from a typed goal", () => {
     const goal = `learn Spanish in Argentina ${uniqueTag()}`;
     const userId = noProgressUser.id;
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
@@ -278,9 +259,7 @@ test.describe("Onboarding from a typed goal", () => {
     const userId = noProgressUser.id;
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
     await goalUnderstandingFixture({ goal: correction, result: QUANTUM, userId });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
@@ -327,9 +306,7 @@ test.describe("Onboarding from a typed goal", () => {
     const userId = noProgressUser.id;
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
     await goalUnderstandingFixture({ goal: correction, result: QUANTUM, userId });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
     await page.getByRole("button", { name: "Back to Spanish" }).click();
 
@@ -358,9 +335,7 @@ test.describe("Onboarding from a typed goal", () => {
       words: "understand quantum physics",
     });
 
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
@@ -419,9 +394,7 @@ test.describe("Onboarding from a typed goal", () => {
       words: "i want to understand quantum physics",
     });
 
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
 
     const noodle = page.getByRole("radio", { name: /^Noodle/u });
     const name = page.getByRole("textbox", { exact: true, name: "Name" });

@@ -145,11 +145,6 @@ msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "새 목표"
 
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "내 레슨"
-
 #. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 msgctxt "hdvDgN"
@@ -214,6 +209,11 @@ msgstr "컬렉션"
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "오답 노트"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "내 레슨"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/certificates/page.tsx
@@ -912,17 +912,6 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "첫 레슨을 마치면 볼 수 있어요."
 
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "지난 12개월"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "최근 6개월"
-
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -934,12 +923,23 @@ msgctxt "QbGIBZ"
 msgid "Your stats"
 msgstr "내 통계"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "지난 12개월"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "최근 6개월"
+
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "eos-eP"
 msgid "No study"
 msgstr "학습 없음"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-outline.tsx
@@ -948,34 +948,34 @@ msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {레슨 #개}}"
 
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
+msgctxt "MnYAxL"
+msgid "Activity by day"
+msgstr "일별 활동"
+
 #. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.I5NMJ8"
 msgid "More"
 msgstr "많음"
 
 #. Legend of a heatmap, from the lightest to the darkest squares.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "활동량이 적은 쪽부터 많은 쪽까지"
 
 #. [activity-legend] The light end of a heatmap's legend: less activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.mFYgAX"
 msgid "Less"
 msgstr "적음"
 
 #. [activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegendStudyTime"
 msgid "Study time"
 msgstr "학습 시간"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "MnYAxL"
-msgid "Activity by day"
-msgstr "일별 활동"
 
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 msgctxt "1e-UpX"
@@ -1146,26 +1146,6 @@ msgctxt "6zhrlX"
 msgid "By day"
 msgstr "요일별"
 
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "00_IyC"
-msgid "Night"
-msgstr "새벽"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "_kzk_m"
-msgid "Morning"
-msgstr "아침"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mF-J9o"
-msgid "Afternoon"
-msgstr "오후"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mPEpnN"
-msgid "Evening"
-msgstr "저녁"
-
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
 msgctxt "a8DVCO"
 msgid "Best days"
@@ -1180,6 +1160,26 @@ msgstr "비슷한 점수"
 msgctxt "IrWIWh"
 msgid "Answer more questions to see when you do best."
 msgstr "언제 가장 잘 푸는지 확인하려면 문제를 더 풀어 보세요."
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "00_IyC"
+msgid "Night"
+msgstr "새벽"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "_kzk_m"
+msgid "Morning"
+msgstr "아침"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "mF-J9o"
+msgid "Afternoon"
+msgstr "오후"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "mPEpnN"
+msgid "Evening"
+msgstr "저녁"
 
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"

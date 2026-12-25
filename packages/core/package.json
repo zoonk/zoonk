@@ -298,6 +298,7 @@
     "./exams/final-stretch/final-stretch-rules": "./src/exams/final-stretch/final-stretch-rules.ts",
     "./exams/kept-month": "./src/exams/kept-month.ts",
     "./exams/listening/prepare-listening-part": "./src/exams/listening/prepare-listening-part.ts",
+    "./exams/mocks/_test-utils/cgu-written": "./src/exams/mocks/_test-utils/cgu-written.ts",
     "./exams/mocks/adapt-plan-from-mock": "./src/exams/mocks/adapt-plan-from-mock.ts",
     "./exams/mocks/end-mock-break": "./src/exams/mocks/end-mock-break.ts",
     "./exams/mocks/finish-mock": "./src/exams/mocks/finish-mock.ts",

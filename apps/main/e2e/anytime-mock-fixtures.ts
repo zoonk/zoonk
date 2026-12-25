@@ -6,8 +6,8 @@ import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
-import { AREAS, getStructure, writtenEssayContent } from "./anytime-mock-exams";
+import { TWO_AREAS, examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { getStructure, writtenEssayContent } from "./anytime-mock-exams";
 
 const SHORT_ID_LENGTH = 6;
 const LOWERCASE_A_CODE_POINT = 97;
@@ -17,7 +17,7 @@ const SKILLS_PER_AREA = 2;
 type Question = { area: string; right: string; skill: string; wrong: string };
 
 function areaOf(index: number): string {
-  return AREAS[Math.floor(index / SKILLS_PER_AREA)] ?? "";
+  return TWO_AREAS[Math.floor(index / SKILLS_PER_AREA)] ?? "";
 }
 
 export async function createAnytimeMockLearner({
@@ -45,7 +45,7 @@ export async function createAnytimeMockLearner({
       structure: getStructure({ written }),
     }),
     Promise.all(
-      AREAS.flatMap((area) =>
+      TWO_AREAS.flatMap((area) =>
         Array.from({ length: SKILLS_PER_AREA }, (_, index) =>
           skillFixture({ name: `${area} topic ${index + 1} ${id}` }),
         ),

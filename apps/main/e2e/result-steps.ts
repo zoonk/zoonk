@@ -17,15 +17,11 @@ async function readStep(page: Page): Promise<{ current: number; total: number }>
   return { current: Number(groups?.current ?? 1), total: Number(groups?.total ?? 1) };
 }
 
-async function nextStep(page: Page, { keyboard = false }: { keyboard?: boolean } = {}) {
+async function nextStep(page: Page) {
   const { current, total } = await readStep(page);
   const reached = page.getByRole("img", { name: `Step ${current + 1} of ${total}` });
 
-  if (keyboard) {
-    await page.keyboard.press("Enter");
-  } else {
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-  }
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect(reached).toBeVisible();
 }

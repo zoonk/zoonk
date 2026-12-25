@@ -3,7 +3,12 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  TWO_AREAS,
+  TWO_AREA_MOCK_STRUCTURE,
+  examBlueprintFixture,
+  sourceFixture,
+} from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -31,45 +36,16 @@ vi.mock(import("../../milestones/award-milestones"), async (importOriginal) => {
   return { ...actual, awardMilestonesIn: vi.fn(actual.awardMilestonesIn) };
 });
 
-const CITATION = { passage: "From the notice.", sourceId: "source" };
-const AREAS = ["Mathematics", "Languages"] as const;
 const SKILLS_PER_AREA = 2;
 const UTC = "UTC";
-
-const STRUCTURE = {
-  formats: [],
-  mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
-    scoring: { description: "", method: "raw" },
-    sections: AREAS.map((name) => ({
-      day: null,
-      kind: "objective",
-      minutes: 12,
-      name,
-      questions: 8,
-    })),
-    timeLimitMinutes: 24,
-    totalQuestions: 16,
-  },
-  rules: [],
-  subjects: AREAS.map((name) => ({
-    citation: CITATION,
-    name,
-    questions: 8,
-    topics: [],
-    weight: null,
-  })),
-};
 
 const MATH_SHAPE = { area: "Mathematics", day: null, kind: "area" } as const;
 
 async function anytimeSetup({
-  areas = AREAS,
+  areas = TWO_AREAS,
   itemsPerSkill = 4,
   plus = true,
-  structure = STRUCTURE,
+  structure = TWO_AREA_MOCK_STRUCTURE,
 }: { areas?: readonly string[]; itemsPerSkill?: number; plus?: boolean; structure?: object } = {}) {
   const [user, blueprint, skills] = await Promise.all([
     userFixture(),
@@ -216,10 +192,10 @@ describe("mocks taken any time", () => {
   it("prepares the other exam day even when the first day is already ready", async () => {
     const { goal, skills, user } = await anytimeSetup({
       structure: {
-        ...STRUCTURE,
+        ...TWO_AREA_MOCK_STRUCTURE,
         mock: {
-          ...STRUCTURE.mock,
-          sections: STRUCTURE.mock.sections.map((section, index) => ({
+          ...TWO_AREA_MOCK_STRUCTURE.mock,
+          sections: TWO_AREA_MOCK_STRUCTURE.mock.sections.map((section, index) => ({
             ...section,
             day: index + 1,
           })),
@@ -289,14 +265,17 @@ describe("mocks taken any time", () => {
     const { goal } = await anytimeSetup({
       itemsPerSkill: 0,
       structure: {
-        ...STRUCTURE,
+        ...TWO_AREA_MOCK_STRUCTURE,
         mock: {
-          ...STRUCTURE.mock,
-          sections: [{ ...STRUCTURE.mock.sections[0], questions: 100 }],
+          ...TWO_AREA_MOCK_STRUCTURE.mock,
+          sections: [{ ...TWO_AREA_MOCK_STRUCTURE.mock.sections[0], questions: 100 }],
           timeLimitMinutes: 200,
           totalQuestions: 100,
         },
-        subjects: STRUCTURE.subjects.map((subject) => ({ ...subject, questions: 600 })),
+        subjects: TWO_AREA_MOCK_STRUCTURE.subjects.map((subject) => ({
+          ...subject,
+          questions: 600,
+        })),
       },
     });
 
@@ -312,7 +291,7 @@ describe("mocks taken any time", () => {
 
     expect(
       papers.filter(({ key }) =>
-        AREAS.some((area) => key === mockPaperKey({ area, day: null, kind: "area" })),
+        TWO_AREAS.some((area) => key === mockPaperKey({ area, day: null, kind: "area" })),
       ),
     ).toHaveLength(1);
 

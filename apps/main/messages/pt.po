@@ -145,11 +145,6 @@ msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "Novo objetivo"
 
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "Suas aulas"
-
 #. The sizes of mock exam the learner can take: the whole exam, or one part of it such as one subject.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 msgctxt "hdvDgN"
@@ -214,6 +209,11 @@ msgstr "Coleção"
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "Caderno de erros"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Suas aulas"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/certificates/page.tsx
@@ -912,17 +912,6 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "Elas aparecem depois da sua primeira aula."
 
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "Últimos 12 meses"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "Últimos 6 meses"
-
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -934,12 +923,23 @@ msgctxt "QbGIBZ"
 msgid "Your stats"
 msgstr "Suas estatísticas"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "Últimos 12 meses"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "Últimos 6 meses"
+
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "eos-eP"
 msgid "No study"
 msgstr "Sem estudo"
 
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 #: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-outline.tsx
@@ -948,34 +948,34 @@ msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# aula} other {# aulas}}"
 
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
+msgctxt "MnYAxL"
+msgid "Activity by day"
+msgstr "Atividade por dia"
+
 #. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.I5NMJ8"
 msgid "More"
 msgstr "Mais"
 
 #. Legend of a heatmap, from the lightest to the darkest squares.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "Nível de atividade, do menor para o maior"
 
 #. [activity-legend] The light end of a heatmap's legend: less activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.mFYgAX"
 msgid "Less"
 msgstr "Menos"
 
 #. [activity-legend] Names the legend of a calendar of the days the learner studied: a darker square means more minutes studied that day.
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegendStudyTime"
 msgid "Study time"
 msgstr "Tempo de estudo"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
-msgctxt "MnYAxL"
-msgid "Activity by day"
-msgstr "Atividade por dia"
 
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
 msgctxt "1e-UpX"
@@ -1146,26 +1146,6 @@ msgctxt "6zhrlX"
 msgid "By day"
 msgstr "Por dia"
 
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "00_IyC"
-msgid "Night"
-msgstr "Madrugada"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "_kzk_m"
-msgid "Morning"
-msgstr "Manhã"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mF-J9o"
-msgid "Afternoon"
-msgstr "Tarde"
-
-#: src/app/[lang]/(app)/(stats)/patterns/pattern-names.ts
-msgctxt "mPEpnN"
-msgid "Evening"
-msgstr "Noite"
-
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-summary.tsx
 msgctxt "a8DVCO"
 msgid "Best days"
@@ -1180,6 +1160,26 @@ msgstr "Pontuações parecidas"
 msgctxt "IrWIWh"
 msgid "Answer more questions to see when you do best."
 msgstr "Responda a mais perguntas para ver quando você se sai melhor."
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "00_IyC"
+msgid "Night"
+msgstr "Madrugada"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "_kzk_m"
+msgid "Morning"
+msgstr "Manhã"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "mF-J9o"
+msgid "Afternoon"
+msgstr "Tarde"
+
+#: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
+msgctxt "mPEpnN"
+msgid "Evening"
+msgstr "Noite"
 
 #: src/app/[lang]/(app)/(stats)/patterns/time-rings.tsx
 msgctxt "Vs3Dde"

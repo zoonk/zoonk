@@ -8,7 +8,7 @@ import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/l
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
-import { createLanguageLearner } from "./language-learner";
+import { createLanguageLearner, createPracticeCall } from "./language-learner";
 import {
   CHARACTER_CHECK_IN,
   CHARACTER_GOODBYE,
@@ -23,36 +23,6 @@ import { stubBuddy } from "./tutor-answer";
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"] as const;
 const ANSWERED = ["reason", "level", "buddy", "followUps"];
 const CLIP_URL = "https://audio.e2e.zoonk.test/listening.wav";
-
-function createCall({
-  chapterId,
-  goalId,
-  minutes = 2,
-  userId,
-}: {
-  chapterId: string;
-  goalId: string;
-  minutes?: number;
-  userId: string;
-}) {
-  return db
-    .insert(tables.languageConversations)
-    .values({
-      chapterId,
-      goalId,
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      liveModel: "google/gemini-live-1",
-      minutes,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId,
-    })
-    .returning()
-    .then(foundRow);
-}
 
 function createFinishedCall({
   chapterId,
@@ -99,22 +69,16 @@ function createFinishedCall({
     .then(foundRow);
 }
 
-function onboardingGoal({
-  details,
-  ...goal
-}: {
-  details: Record<string, string>;
-  language: string;
-  prompt: string;
-  targetLanguage: string;
-  title: string;
-  userId: string;
-}) {
+function onboardingGoal(userId: string) {
   return goalFixture({
-    details: { answered: [...ANSWERED, ...PROFILE_QUESTIONS], level: "A2", ...details },
+    details: { answered: [...ANSWERED, ...PROFILE_QUESTIONS], level: "A2", reason: "Trabalho" },
     kind: "language",
+    language: "pt",
     planRevealedAt: null,
-    ...goal,
+    prompt: "quero melhorar meu inglês",
+    targetLanguage: "en",
+    title: "Inglês para o trabalho",
+    userId,
   });
 }
 
@@ -208,9 +172,9 @@ test.describe("Language calls", () => {
   test("a quiet learner is checked on, then the call says goodbye, hangs up and saves, and other pages still open by their link", async ({
     browser,
   }) => {
-    const { goal, renting, user } = await createLanguageLearner();
-    const call = await createCall({ chapterId: renting.id, goalId: goal.id, userId: user.id });
-    const page = await openAs(browser, user);
+    const learner = await createLanguageLearner();
+    const call = await createPracticeCall(learner, { minutes: 2 });
+    const page = await openAs(browser, learner.user);
 
     await answerLiveCalls(page, "answers");
     await page.clock.install();
@@ -264,9 +228,9 @@ test.describe("Language calls", () => {
   test("a learner who keeps answering gets a goodbye as the last answer, before the time runs out", async ({
     browser,
   }) => {
-    const { goal, renting, user } = await createLanguageLearner();
-    const call = await createCall({ chapterId: renting.id, goalId: goal.id, userId: user.id });
-    const page = await openAs(browser, user);
+    const learner = await createLanguageLearner();
+    const call = await createPracticeCall(learner, { minutes: 2 });
+    const page = await openAs(browser, learner.user);
 
     await answerLiveCalls(page, "answers");
     await page.clock.install();
@@ -305,9 +269,9 @@ test.describe("Language calls", () => {
   test("a blocked microphone offers to type instead, before anything is reserved", async ({
     browser,
   }) => {
-    const { goal, renting, user } = await createLanguageLearner();
-    const call = await createCall({ chapterId: renting.id, goalId: goal.id, userId: user.id });
-    const page = await openAs(browser, user);
+    const learner = await createLanguageLearner();
+    const call = await createPracticeCall(learner, { minutes: 2 });
+    const page = await openAs(browser, learner.user);
 
     await blockMicrophone(page);
     await answerLiveCalls(page, "answers");
@@ -342,9 +306,9 @@ test.describe("Language calls", () => {
   test("a call that doesn't connect says so, takes typed replies while it rings and calls again", async ({
     browser,
   }) => {
-    const { goal, renting, user } = await createLanguageLearner();
-    const call = await createCall({ chapterId: renting.id, goalId: goal.id, userId: user.id });
-    const page = await openAs(browser, user);
+    const learner = await createLanguageLearner();
+    const call = await createPracticeCall(learner, { minutes: 2 });
+    const page = await openAs(browser, learner.user);
 
     await answerLiveCalls(page, "silent");
     const answered = page.waitForResponse("**/live-session/**");
@@ -447,7 +411,7 @@ test.describe("Language practice in the plan", () => {
   test("the level test's questions give way to a saved result until the learner starts a retake", async ({
     noProgressUser,
     userWithoutProgress: page,
-  }, testInfo) => {
+  }) => {
     const [{ goal }] = await Promise.all([
       languageGoalFixture({ userId: noProgressUser.id }),
       ensureLevelTestBank(),
@@ -478,7 +442,6 @@ test.describe("Language practice in the plan", () => {
 
     await expect(retake).toBeVisible();
 
-    await page.screenshot({ path: testInfo.outputPath("plan-saved-language-result.png") });
     await retake.click();
 
     await expect(page.getByRole("button", { exact: true, name: "Start" })).toBeVisible();
@@ -491,18 +454,8 @@ test.describe("Language practice in the plan", () => {
   test("onboarding's level test says where the learner is and ends on reading alone when they can't listen", async ({
     noProgressUser,
     userWithoutProgress: page,
-  }, testInfo) => {
-    const [goal] = await Promise.all([
-      onboardingGoal({
-        details: { reason: "Trabalho" },
-        language: "pt",
-        prompt: "quero melhorar meu inglês",
-        targetLanguage: "en",
-        title: "Inglês para o trabalho",
-        userId: noProgressUser.id,
-      }),
-      ensureLevelTestBank(),
-    ]);
+  }) => {
+    const [goal] = await Promise.all([onboardingGoal(noProgressUser.id), ensureLevelTestBank()]);
 
     await page.goto(`/start/${goal.id}`);
 
@@ -522,7 +475,6 @@ test.describe("Language practice in the plan", () => {
 
     await expect(page.getByRole("heading", { name: "Continue your test" })).toBeVisible();
 
-    await page.screenshot({ path: testInfo.outputPath("today-test-in-progress.png") });
     await page.getByRole("link", { exact: true, name: "Continue" }).click();
 
     await answerReading(page, [2, 3, 4]);
@@ -601,13 +553,10 @@ test.describe("Language practice in the plan", () => {
     // This goal's plan has no lesson yet, so the result highlights none.
     await expect(page.getByRole("main").locator("[data-highlighted]")).toBeHidden();
 
-    await page.screenshot({ path: testInfo.outputPath("level-result-no-next-lesson.png") });
-
     await leave.click();
 
     await expect(page.getByRole("heading", { name: "Your test result is ready" })).toBeVisible();
 
-    await page.screenshot({ path: testInfo.outputPath("today-result-ready.png") });
     await page.goto("/plan");
 
     await expect(page.getByRole("heading", { name: "Your test result is ready" })).toBeVisible();
@@ -649,14 +598,7 @@ test.describe("Language practice in the plan", () => {
     const lessonTitle = `Ordering at a cafe ${uniqueTag(6)}`;
 
     const [goal, { lesson }] = await Promise.all([
-      onboardingGoal({
-        details: { reason: "Trabalho" },
-        language: "pt",
-        prompt: "quero melhorar meu inglês",
-        targetLanguage: "en",
-        title: "Inglês para o trabalho",
-        userId: noProgressUser.id,
-      }),
+      onboardingGoal(noProgressUser.id),
       playableLessonFixture({ lesson: { title: lessonTitle }, steps: ["check"] }),
       ensureLevelTestBank(),
     ]);

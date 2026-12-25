@@ -1,4 +1,5 @@
-import { type Page, test as base } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { test as base } from "@zoonk/e2e/fixtures";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { type E2EUser, createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { resetGuestSpend } from "@zoonk/testing/fixtures/usage";
@@ -17,11 +18,6 @@ export const test = base.extend<{
     const page = await ctx.newPage();
     await use(page);
     await ctx.close();
-  },
-
-  // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright requires destructuring pattern
-  baseURL: async ({}, use) => {
-    await use(getBaseURL());
   },
 
   /** Their pages would keep prefetching and polling while the worker's later tests run. */

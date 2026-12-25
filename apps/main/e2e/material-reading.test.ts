@@ -243,29 +243,6 @@ test.describe("Material that's read after it's added", () => {
     await expect(page.getByText("Reading your material…")).toBeHidden();
   });
 
-  test("a goal sent while its material is still being added waits for it and goes with it", async ({
-    noProgressUser: user,
-    userWithoutProgress: page,
-  }) => {
-    const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
-
-    // The words it went with can't change while it waits.
-    await expect(page.getByRole("textbox", { name: "I want to" })).toHaveAttribute("readonly");
-
-    finishAdding();
-
-    await expect(page).toHaveURL(DRAFT_URL);
-
-    const [draft, upload] = await Promise.all([
-      db.query.onboardingDrafts.findFirst({ where: { prompt: words } }).then(foundRow),
-      db.query.learnerSources
-        .findFirst({ where: { origin: "upload", userId: user.id } })
-        .then(foundRow),
-    ]);
-
-    expect(draft.sourceIds).toEqual([upload.sourceId]);
-  });
-
   test("nothing tapped while the goal waits for its material changes what it goes with", async ({
     noProgressUser: user,
     userWithoutProgress: page,
@@ -273,6 +250,8 @@ test.describe("Material that's read after it's added", () => {
     const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
     const attached = page.getByRole("list", { name: "Your material" });
 
+    // The words it went with can't change while it waits.
+    await expect(page.getByRole("textbox", { name: "I want to" })).toHaveAttribute("readonly");
     await expect(page.getByRole("button", { name: "Understand quantum physics" })).toBeHidden();
 
     await attached.getByRole("button", { exact: true, name: LONG_NOTES_TITLE }).click();

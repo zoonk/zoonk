@@ -7,12 +7,10 @@ import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
-import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { expect, test } from "./fixtures";
-import { followRun } from "./generation-run";
-import { confirmLessonWriter } from "./lesson-writer";
+import { type StreamEvent, followRun } from "./generation-run";
+import { confirmLessonWriter, writeLessonElsewhere } from "./lesson-writer";
 import { openAs } from "./study-flow";
 
 /** Another local server may be listening on the E2E API port, so the request fails on purpose. */
@@ -20,7 +18,7 @@ async function failLessonWriting(page: Page) {
   await page.route("**/v1/library/lessons/*/generations", (route) => route.abort());
 }
 
-async function answerLessonWriting(page: Page, runs: { events: object[]; id: string }[]) {
+async function answerLessonWriting(page: Page, runs: { events: StreamEvent[]; id: string }[]) {
   const asked: string[] = [];
 
   await page.route("**/v1/library/lessons/*/generations", async (route) => {
@@ -29,20 +27,7 @@ async function answerLessonWriting(page: Page, runs: { events: object[]; id: str
     await route.fulfill({ json: { generationId: run?.id, status: "generating" }, status: 202 });
   });
 
-  await Promise.all(
-    runs.flatMap((run) => [
-      page.route(`**/v1/generations/${run.id}/events**`, (route) =>
-        route.fulfill({
-          body: run.events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""),
-          contentType: "text/event-stream",
-          status: 200,
-        }),
-      ),
-      page.route(`**/v1/generations/${run.id}`, (route) =>
-        route.fulfill({ json: { id: run.id, status: "running" }, status: 200 }),
-      ),
-    ]),
-  );
+  await Promise.all(runs.map(({ events, id }) => followRun({ events, page, runId: id })));
 
   return asked;
 }
@@ -88,29 +73,6 @@ async function createWaitingLearner() {
   ]);
 
   return { goal, unwritten, user, written: written.lesson };
-}
-
-/** As the API's workflows do: from another app, whose cache revalidation never reaches this one. */
-async function writeLessonElsewhere(lessonId: string) {
-  await Promise.all([
-    libraryStepFixture({
-      content: playableStepContent.explanation,
-      kind: "explanation",
-      lessonId,
-      position: 0,
-    }),
-    libraryStepFixture({
-      content: playableStepContent.check,
-      kind: "check",
-      lessonId,
-      position: 1,
-    }),
-  ]);
-
-  await db
-    .update(tables.lessons)
-    .set({ contentStatus: "completed" })
-    .where(eq(tables.lessons.id, lessonId));
 }
 
 test("loading an unwritten lesson asks for nothing, and it opens once another app writes it, though this app saw it unwritten", async ({

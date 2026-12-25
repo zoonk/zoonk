@@ -52,7 +52,7 @@ async function MindMapsBody() {
   const ownMaps = own.status === "ready" ? own.mindMaps : [];
 
   if (!goal || !hasChapterMindMaps(goal.kind)) {
-    return <OwnMindMapsClient listed maps={ownMaps} />;
+    return <OwnMindMapsClient maps={ownMaps} />;
   }
 
   if (result?.status !== "ready") {
@@ -63,7 +63,6 @@ async function MindMapsBody() {
     // A switch of goal on this page starts its lists over: rows kept for one goal never show in another.
     <MindMapsClient
       key={goal.id}
-      listed
       mindMaps={toMindMapsPage(result.mindMaps)}
       own={ownMaps}
       tier={allowance?.tier ?? "free"}

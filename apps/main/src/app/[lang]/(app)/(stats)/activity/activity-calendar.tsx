@@ -1,5 +1,5 @@
+import { type LearningActivityDay } from "@zoonk/core/progress/get-learning-activity";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { type ChartPointDetail } from "@zoonk/ui/components/chart-inspector";
 import {
   ContributionCalendar,
   ContributionCalendarCaption,
@@ -26,26 +26,16 @@ import {
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { formatIsoDate, formatWeekdayName } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
+import { getActivityDays } from "./activity-days";
 
-export type StatsCalendarDay = {
-  date: Date;
-  /** Whether the day has something to read, so the keyboard starts on the latest such day. */
-  hasValue: boolean;
-  intensityClass: string;
-};
-
-export type StatsCalendarLegend = {
-  /** The swatches, from the lightest to the darkest. */
-  classes: readonly string[];
-  high: string;
-  label: string;
-  low: string;
-  /** What a darker square means, as in "Study time". */
-  title: string;
-};
+const TITLE_ID = "activity-chart-title";
 
 /** What each shade of a day means, from the lightest to the darkest. */
-function StatsLegend({ legend }: { legend: StatsCalendarLegend }) {
+function ActivityLegend({
+  legend,
+}: {
+  legend: Awaited<ReturnType<typeof getActivityDays>>["legend"];
+}) {
   return (
     <ContributionCalendarLegend aria-label={legend.title} aria-description={legend.label}>
       <ContributionCalendarLegendLabel>{legend.low}</ContributionCalendarLegendLabel>
@@ -58,24 +48,11 @@ function StatsLegend({ legend }: { legend: StatsCalendarLegend }) {
 }
 
 /**
- * The year of days every statistics page draws: one square a day, a legend, and the day's value on
- * hover or with the arrow keys. Dates use DailyProgress's date-only UTC convention, so a stored
- * local date never shifts as it's formatted.
+ * One square a day, a legend, and the day's value on hover or with the arrow keys. Dates use
+ * DailyProgress's date-only UTC convention, so a stored local date never shifts as it's formatted.
  */
-export async function StatsCalendar({
-  days,
-  details,
-  gridLabel,
-  legend,
-  titleId,
-}: {
-  days: StatsCalendarDay[];
-  /** One per day, in the same order: what the tooltip says. */
-  details: ChartPointDetail[];
-  gridLabel: string;
-  legend: StatsCalendarLegend;
-  titleId: string;
-}) {
+export async function ActivityCalendar({ days }: { days: LearningActivityDay[] }) {
+  const { details, gridLabel, legend, shaded } = await getActivityDays(days);
   const t = await getExtracted();
   const locale = await getAppLocale();
 
@@ -85,14 +62,14 @@ export async function StatsCalendar({
   };
 
   const keyboardStartDate = getContributionCalendarKeyboardStartDate({
-    days,
+    days: shaded,
     hasActivity: (day) => day.hasValue,
   });
 
-  const startIndex = days.findIndex((day) => day.date.getTime() === keyboardStartDate?.getTime());
+  const startIndex = shaded.findIndex((day) => day.date.getTime() === keyboardStartDate?.getTime());
 
   const weeks = groupContributionCalendarDaysByWeek(
-    days.map((day, index) => ({ ...day, index })),
+    shaded.map((day, index) => ({ ...day, index })),
   ).map((week) => {
     const monthDate = getContributionCalendarMonthDate(week);
 
@@ -125,14 +102,14 @@ export async function StatsCalendar({
 
   return (
     <ContributionCalendar
-      aria-labelledby={titleId}
+      aria-labelledby={TITLE_ID}
       defaultIndex={Math.max(0, startIndex)}
       details={details}
       recentOnPhone
       weeks={weeks.length}
     >
       <ContributionCalendarCaption>
-        <ContributionCalendarTitle id={titleId}>
+        <ContributionCalendarTitle id={TITLE_ID}>
           <span className="max-sm:hidden">{t("Past 12 months")}</span>
           <span className="sm:hidden">
             {t({
@@ -143,16 +120,16 @@ export async function StatsCalendar({
           </span>
         </ContributionCalendarTitle>
 
-        <StatsLegend legend={legend} />
+        <ActivityLegend legend={legend} />
       </ContributionCalendarCaption>
 
-      <StatsCalendarBody weekdays={weekdays}>
+      <ActivityCalendarBody weekdays={weekdays}>
         <ContributionCalendarViewport>
           <ContributionCalendarContent>
             <ContributionCalendarGrid aria-label={gridLabel}>{weekNodes}</ContributionCalendarGrid>
           </ContributionCalendarContent>
         </ContributionCalendarViewport>
-      </StatsCalendarBody>
+      </ActivityCalendarBody>
     </ContributionCalendar>
   );
 }
@@ -161,7 +138,7 @@ export async function StatsCalendar({
  * Weeks start on Sunday, so Monday, Wednesday and Friday are named, as calendars of days usually do.
  * The days fit the width the weekday column leaves, the same while loading and loaded.
  */
-function StatsCalendarBody({
+function ActivityCalendarBody({
   children,
   weekdays,
 }: {
@@ -184,16 +161,16 @@ function StatsCalendarBody({
   );
 }
 
-export function StatsCalendarSkeleton() {
+export function ActivityCalendarSkeleton() {
   return (
     <ContributionCalendar aria-hidden="true">
       <ContributionCalendarCaption>
         <Skeleton className="h-3.5 w-28" />
         <ContributionCalendarLegendSkeleton />
       </ContributionCalendarCaption>
-      <StatsCalendarBody>
+      <ActivityCalendarBody>
         <ContributionCalendarGridSkeleton />
-      </StatsCalendarBody>
+      </ActivityCalendarBody>
     </ContributionCalendar>
   );
 }

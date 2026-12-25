@@ -195,20 +195,6 @@ async function watchMicrophone(page: Page) {
   });
 }
 
-async function microphoneRequests(page: Page) {
-  return page.evaluate(() => {
-    const read: unknown = Reflect.get(globalThis, "e2eMicrophoneRequests");
-
-    const guard = {
-      isRead(value: unknown): value is () => unknown {
-        return typeof value === "function";
-      },
-    };
-
-    if (!guard.isRead(read)) {
-      throw new TypeError("Missing watched microphone");
-    }
-
-    return read();
-  });
+function microphoneRequests(page: Page) {
+  return page.evaluate<unknown>("globalThis.e2eMicrophoneRequests()");
 }

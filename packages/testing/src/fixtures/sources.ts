@@ -51,6 +51,35 @@ export const FE_STRUCTURE = {
   })),
 };
 
+export const TWO_AREAS = ["Mathematics", "Languages"] as const;
+
+export const TWO_AREA_MOCK_STRUCTURE = {
+  formats: [],
+  mock: {
+    adaptive: false,
+    citations: [],
+    order: null,
+    scoring: { description: "", method: "raw" },
+    sections: TWO_AREAS.map((name) => ({
+      day: null,
+      kind: "objective",
+      minutes: 12,
+      name,
+      questions: 8,
+    })),
+    timeLimitMinutes: 24,
+    totalQuestions: 16,
+  },
+  rules: [],
+  subjects: TWO_AREAS.map((name) => ({
+    citation: { passage: "From the notice.", sourceId: "notice" },
+    name,
+    questions: 8,
+    topics: [],
+    weight: null,
+  })),
+};
+
 export async function examBlueprintFixture(
   attrs?: FixtureAttrs<ExamBlueprint, "edition" | "structure" | "topicFrequency">,
 ) {
