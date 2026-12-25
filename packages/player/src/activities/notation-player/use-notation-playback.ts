@@ -6,6 +6,7 @@ import { useInstrument } from "../_utils/use-instrument";
 import { type Abcjs, tuneSound } from "./use-abc-notation";
 
 const PLAYING_CLASS = "notation-playing";
+const MS_PER_SECOND = 1000;
 
 function eventElements(event: NoteTimingEvent): Element[] {
   return (event.elements ?? []).flat();
@@ -24,6 +25,23 @@ export function useNotationPlayback({
   const [bar, setBar] = useState<number | null>(null);
   const timing = useRef<TimingCallbacks | null>(null);
   const lit = useRef<Element[]>([]);
+
+  // Another width draws the staff anew, so the notes left to play light up on the new one.
+  useEffect(() => {
+    const callbacks = timing.current;
+
+    if (!tune || !callbacks) {
+      return;
+    }
+
+    const seconds = callbacks.currentMillisecond() / MS_PER_SECOND;
+    callbacks.stop();
+    callbacks.replaceTarget(tune);
+
+    if (seconds > 0) {
+      callbacks.start(seconds, "seconds");
+    }
+  }, [tune]);
 
   function light(elements: Element[]) {
     lit.current.forEach((element) => element.classList.remove(PLAYING_CLASS));
