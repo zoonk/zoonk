@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Browser, type Page } from "@playwright/test";
+import { escapeHtml } from "../../packages/utils/src/escape-html.ts";
 import { LIST_GROUP } from "./alignment-table.mts";
 import { slug } from "./measure.mts";
 import { OVERLAYS } from "./overlays.mts";
@@ -49,14 +50,6 @@ function common(samples: RoleCapture[], key: Metric) {
   return [...groups].toSorted((a, b) => b[1].length - a[1].length)[0]?.[0];
 }
 
-function escape(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
 export function roleSheetHtml({
   role,
   viewport,
@@ -77,23 +70,23 @@ export function roleSheetHtml({
 
       if (here.length === 0) {
         return [
-          `<tr><th>${escape(path)}</th><td colspan="6">No visible slot in captured states</td></tr>`,
+          `<tr><th>${escapeHtml(path)}</th><td colspan="6">No visible slot in captured states</td></tr>`,
         ];
       }
 
       return here.map(
         (sample) =>
-          `<tr><th>${escape(path)}<br>${escape(sample.state)} #${sample.index + 1}</th><td><img src="${escape(pathToFileURL(sample.file).href)}"></td>${METRICS.map(
+          `<tr><th>${escapeHtml(path)}<br>${escapeHtml(sample.state)} #${sample.index + 1}</th><td><img src="${escapeHtml(pathToFileURL(sample.file).href)}"></td>${METRICS.map(
             (key) => {
               const value = metric(sample, key);
-              return `<td${value === modes[key] ? "" : ' class="diff"'}>${escape(value)}</td>`;
+              return `<td${value === modes[key] ? "" : ' class="diff"'}>${escapeHtml(value)}</td>`;
             },
           ).join("")}</tr>`,
       );
     })
     .join("");
 
-  return `<!doctype html><meta charset="utf-8"><title>${escape(role)} (${escape(viewport)})</title><style>body{font:13px system-ui;background:white;color:#111;margin:16px}table{border-collapse:collapse}td,th{padding:8px;border:1px solid #ccc;vertical-align:top;text-align:left}img{display:block;max-width:650px;max-height:350px}.diff{background:#fff0b3}h1{font-size:18px}</style><h1>${escape(role)} (${escape(viewport)})</h1><p>Yellow cells differ from the most common value. Ties use the first captured value. Numbers are CSS px; gap is computed column-gap; glyph is the first SVG's box. Crops show the visible viewport portion. Differences are comparisons, not failures.</p><table><thead><tr><th>Page / state</th><th>Crop</th>${METRICS.map((key) => `<th>${key}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  return `<!doctype html><meta charset="utf-8"><title>${escapeHtml(role)} (${escapeHtml(viewport)})</title><style>body{font:13px system-ui;background:white;color:#111;margin:16px}table{border-collapse:collapse}td,th{padding:8px;border:1px solid #ccc;vertical-align:top;text-align:left}img{display:block;max-width:650px;max-height:350px}.diff{background:#fff0b3}h1{font-size:18px}</style><h1>${escapeHtml(role)} (${escapeHtml(viewport)})</h1><p>Yellow cells differ from the most common value. Ties use the first captured value. Numbers are CSS px; gap is computed column-gap; glyph is the first SVG's box. Crops show the visible viewport portion. Differences are comparisons, not failures.</p><table><thead><tr><th>Page / state</th><th>Crop</th>${METRICS.map((key) => `<th>${key}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 export async function captureRoles(

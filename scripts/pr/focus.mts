@@ -1,6 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
+import { escapeHtml } from "../../packages/utils/src/escape-html.ts";
 import { type Box } from "./pixels.mts";
 
 /** Chosen to stand out on Zoonk's light and dark screens, whose accents are blue and neutral. */
@@ -79,15 +80,11 @@ async function cropOf({
   return { buffer, height: box.height * zoom, width: box.width * zoom };
 }
 
-function escapeText(text: string): string {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
-
 function labelSvg({ text, size, width }: { size: number; text: string; width: number }): Buffer {
   const height = Math.round(size * LABEL_LINE);
 
   return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="0" y="${Math.round(size * LABEL_BASELINE)}" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="${size}" font-weight="600" fill="${LABEL}">${escapeText(text)}</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="0" y="${Math.round(size * LABEL_BASELINE)}" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="${size}" font-weight="600" fill="${LABEL}">${escapeHtml(text)}</text></svg>`,
   );
 }
 
