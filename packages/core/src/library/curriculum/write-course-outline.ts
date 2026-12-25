@@ -1,7 +1,6 @@
 import "server-only";
 import { type ServiceTier, chooseServiceTier } from "@zoonk/ai/provider-options";
 import {
-  type CourseOutlineParams,
   generateCourseOutline,
   streamCourseOutline,
 } from "@zoonk/ai/tasks/curriculum/course-outline";
@@ -31,48 +30,6 @@ import {
   type saveOutlineChapter,
 } from "./save-outline-chapter";
 
-type BandDraft = { input: BandInput; serviceTier?: ServiceTier };
-
-type ReleaseDraft = {
-  course: Awaited<ReturnType<typeof loadWhatsNewOutline>>;
-  skills: GoalSkillRef[];
-  whatsNew: WhatsNew;
-  workflowRunId: string;
-};
-
-function outlineParams(request: BandDraft | ReleaseDraft): CourseOutlineParams {
-  if ("input" in request) {
-    return { ...toOutlineParams(request.input), serviceTier: request.serviceTier };
-  }
-
-  const { course, skills, whatsNew, workflowRunId } = request;
-
-  return {
-    analytics: toContentAnalytics({ scope: EVERYONE, workflowRunId }),
-    country: course.country,
-    courseTitle: course.courseTitle,
-    language: course.language,
-    level: whatsNew.level,
-    otherLevelChapters: course.chapterTitles,
-    practitioner: course.audience === "practitioner",
-    requiredSkills: skills,
-    serviceTier: chooseServiceTier({ wait: "later" }),
-    whatsNew: whatsNew.title,
-  };
-}
-
-async function draftOutline(request: BandDraft | ReleaseDraft) {
-  const { data, provenance } = await generateCourseOutline(outlineParams(request));
-
-  return {
-    chapters:
-      "input" in request
-        ? pickChapters({ outline: data, plan: request.input.plan })
-        : data.chapters,
-    provenance,
-  };
-}
-
 /** Code keeps the one chapter, under the title and skills the comparison gave it. */
 export async function outlineWhatsNewChapter({
   courseId,
@@ -88,9 +45,22 @@ export async function outlineWhatsNewChapter({
   const course = await loadWhatsNewOutline(courseId);
 
   const {
-    chapters: [chapter],
+    data: {
+      chapters: [chapter],
+    },
     provenance,
-  } = await draftOutline({ course, skills, whatsNew, workflowRunId });
+  } = await generateCourseOutline({
+    analytics: toContentAnalytics({ scope: EVERYONE, workflowRunId }),
+    country: course.country,
+    courseTitle: course.courseTitle,
+    language: course.language,
+    level: whatsNew.level,
+    otherLevelChapters: course.chapterTitles,
+    practitioner: course.audience === "practitioner",
+    requiredSkills: skills,
+    serviceTier: chooseServiceTier({ wait: "later" }),
+    whatsNew: whatsNew.title,
+  });
 
   if (!chapter || chapter.lessons.length === 0) {
     throw new UnusableOutputError(
@@ -134,7 +104,12 @@ export async function writeOutlineBand({
     return streamWaitedBand({ input, saveEarly, serviceTier, waitedKey });
   }
 
-  const { chapters: kept, provenance } = await draftOutline({ input, serviceTier });
+  const { data, provenance } = await generateCourseOutline({
+    ...toOutlineParams(input),
+    serviceTier,
+  });
+
+  const kept = pickChapters({ outline: data, plan: input.plan });
 
   return {
     chapters: waitedKey ? withoutWaitedChapter({ chapters: kept, waitedKey }) : kept,
@@ -175,7 +150,7 @@ async function streamWaitedBand({
   const { analytics, courseId, plan, scope, workflowRunId } = input;
 
   const outline = await streamCourseOutline({
-    ...outlineParams({ input, serviceTier }),
+    ...toOutlineParams(input),
     isEarlyChapter: (chapter) => chapter.skillKeys.includes(waitedKey),
     saveEarlyChapter: async ({ before, chapter, provenance }) => {
       const kept = pickChapters({ outline: { chapters: before, uncoveredSkillKeys: [] }, plan });
@@ -204,6 +179,7 @@ async function streamWaitedBand({
 
       return { chapterId: saved.chapterId, goalIds, position };
     },
+    serviceTier,
   });
 
   if (outline.early && outline.provenance.model !== outline.provenance.requestedModel) {

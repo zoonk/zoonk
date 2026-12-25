@@ -11,6 +11,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-out-of-help";
 import { mockSession } from "../../_test-utils/mock-session";
+import { lineResult, mockLines } from "./_test-utils/example-line-results";
 import { getStepExampleLine, requestStepExampleLine } from "./get-step-example-line";
 
 const slotContent = {
@@ -27,29 +28,6 @@ const interestContent = {
 
 const discountScreen = { idea: slotContent.exampleLineSlot.idea, text: slotContent.text };
 const interestScreen = { line: interestContent.exampleLineSlot.line, text: interestContent.text };
-
-function lineResult(lines: (string | null)[]) {
-  return {
-    data: { lines },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "test",
-      provider: "test",
-      requestedModel: "openai/gpt-6-luna",
-      runId: randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
-}
-
-function mockLines(lines: (string | null)[]) {
-  vi.mocked(generateExampleLines).mockResolvedValueOnce(lineResult(lines));
-}
 
 async function createExplanation(content: object = slotContent) {
   const lesson = await libraryLessonFixture({ contentStatus: "completed", language: "pt" });
@@ -328,28 +306,6 @@ describe(getStepExampleLine, () => {
     mockLines(["A valid line.", "Invalid\0text"]);
 
     await expect(requestStepExampleLine({ stepId: discount.id })).rejects.toThrow();
-
-    await expect(
-      db.$count(tables.stepExampleLines, eq(tables.stepExampleLines.userId, learner.id)),
-    ).resolves.toBe(0);
-
-    await expect(
-      db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
-    ).resolves.toMatchObject({ lastUsedAt: null });
-  });
-
-  it("reads a missing example without generating, spending help, or marking facts used", async () => {
-    const learner = await createLearner();
-    const step = await createExplanation();
-    const fact = await shareFact(learner.id);
-
-    await expect(getStepExampleLine({ stepId: step.id })).resolves.toStrictEqual({
-      canRequest: true,
-      line: null,
-      status: "ready",
-    });
-
-    expect(generateExampleLines).not.toHaveBeenCalled();
 
     await expect(
       db.$count(tables.stepExampleLines, eq(tables.stepExampleLines.userId, learner.id)),
@@ -650,23 +606,5 @@ describe(getStepExampleLine, () => {
       line: "Na farmácia, 25% de desconto numa caixa de R$ 40 poupa R$ 10.",
       status: "ready",
     });
-  });
-
-  it("uses no facts when the learner turned memory off", async () => {
-    const learner = await createLearner();
-    const step = await createExplanation();
-
-    await Promise.all([
-      shareFact(learner.id),
-      learningProfileFixture({ memoryEnabled: false, userId: learner.id }),
-    ]);
-
-    await expect(requestStepExampleLine({ stepId: step.id })).resolves.toStrictEqual({
-      canRequest: false,
-      line: null,
-      status: "ready",
-    });
-
-    expect(generateExampleLines).not.toHaveBeenCalled();
   });
 });

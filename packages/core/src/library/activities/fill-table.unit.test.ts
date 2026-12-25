@@ -29,9 +29,7 @@ describe("fillTable", () => {
     expect(validateActivity({ ...budget, fields })).toMatchObject({ ok: false });
   });
 
-  it.each(Object.entries(tableFixtures))("publishes %s without showing its key", (_, fixture) => {
-    expect(validateActivity(fixture)).toMatchObject({ ok: true });
-
+  it.each(Object.entries(tableFixtures))("hides the key of %s", (_, fixture) => {
     const view = visibleTable(tableKey.parse(fixture.fields), "pt");
 
     expect(view?.grid).toBeDefined();

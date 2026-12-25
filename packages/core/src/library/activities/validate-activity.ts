@@ -80,22 +80,15 @@ function fieldIssues(
   ];
 }
 
-function ruleIssues(content: ActivityStepContent): ActivityIssue[] {
-  const template = getActivityTemplate(content.template);
-
-  if (!template) {
-    return [issue("unknownTemplate", "template", `Unknown template "${content.template}"`)];
-  }
-
-  return [...fieldIssues(template, content), ...checkIssues(template, content)];
-}
-
 export function validateActivity(input: unknown): ActivityValidationResult {
   if (!isJsonObject(input)) {
     return { issues: [issue("invalidSchema", "", "An activity must be an object")], ok: false };
   }
 
-  if (typeof input.template !== "string" || !getActivityTemplate(input.template)) {
+  const template =
+    typeof input.template === "string" ? getActivityTemplate(input.template) : undefined;
+
+  if (!template) {
     return {
       issues: [
         issue(
@@ -123,7 +116,7 @@ export function validateActivity(input: unknown): ActivityValidationResult {
     return { issues: parsed.error.issues.map((zodIssue) => toIssue(zodIssue)), ok: false };
   }
 
-  const issues = ruleIssues(parsed.data);
+  const issues = [...fieldIssues(template, parsed.data), ...checkIssues(template, parsed.data)];
 
   if (issues.length > 0) {
     return { issues, ok: false };

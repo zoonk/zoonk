@@ -11,7 +11,6 @@ function place({ order, size }: { order: string[]; size: number }) {
   return placeUncoveredMembers({ members, order });
 }
 
-/** The graph's order once each placed member is in it. */
 function teach({ order, size }: { order: string[]; size: number }): string[] {
   const placed = place({ order, size });
 

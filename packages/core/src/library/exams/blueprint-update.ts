@@ -63,7 +63,6 @@ async function listReadDocuments({
   return [...new Set([...(next.edition.sourceIds ?? []), ...kept.map((source) => source.id)])];
 }
 
-/** The stored reading's own facts, the board it was read for. */
 type Stored = { board: string | null; read: BlueprintContent };
 
 type Reading = { board?: string | null; content: BlueprintContent; notDownloaded?: string[] };

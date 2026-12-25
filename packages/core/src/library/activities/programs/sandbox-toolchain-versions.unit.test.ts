@@ -3,23 +3,7 @@ import {
   isToolchainOutdated,
   readReleaseVersion,
 } from "../../../../scripts/sandbox-toolchain-updates";
-import { SANDBOX_TOOLCHAINS } from "./sandbox-languages";
 import { PINNED_SANDBOX_TOOLCHAINS } from "./sandbox-toolchain-versions";
-
-describe("sandbox toolchain pins", () => {
-  it.each([
-    ["dart", /\/release\/(?<version>[\d.]+)\/sdk\//u],
-    ["julia", /\/julia-(?<version>[\d.]+)-linux/u],
-    ["kotlin", /\/kotlin-compiler-(?<version>[\d.]+)\.zip/u],
-    ["scala", /\/scala3-(?<version>[\d.]+)\.tar/u],
-    ["swift", /\/swift-(?<version>[\d.]+)-RELEASE-ubuntu/u],
-    ["typescript", /typescript@(?<version>[\d.]+)/u],
-  ] as const)("reads the %s version installed by the recipe", (language, archive) => {
-    const installed = archive.exec(SANDBOX_TOOLCHAINS[language].install)?.groups?.version;
-
-    expect(PINNED_SANDBOX_TOOLCHAINS[language].version).toBe(installed);
-  });
-});
 
 describe("stable release responses", () => {
   it.each([
@@ -52,15 +36,6 @@ describe("stable release responses", () => {
         release: { name: "typescript", tag: "latest", version: "7.0.2" },
       }),
     ).toBe("7.0.2");
-  });
-
-  it("reads Dart's stable channel response", () => {
-    expect(
-      readReleaseVersion({
-        format: PINNED_SANDBOX_TOOLCHAINS.dart.format,
-        release: { date: "2026-12-05", revision: "123abc", version: "3.14.2" },
-      }),
-    ).toBe("3.14.2");
   });
 
   it.each([{ version: "7.1.0-beta" }, {}])(

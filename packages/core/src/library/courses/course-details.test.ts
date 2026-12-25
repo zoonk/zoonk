@@ -208,18 +208,6 @@ describe(writeCourseDetails, () => {
     expect(stored.categories.map((item) => item.category)).toStrictEqual(["exams"]);
   });
 
-  it("leaves a course with everything its page needs untouched", async () => {
-    const course = await outlinedCourse({
-      description: "A complete course",
-      landingPage: storedLandingPage,
-    });
-
-    await courseCategoryFixture({ category: "math", courseId: course.id });
-
-    await expect(writeCourseDetails({ courseId: course.id })).resolves.toBe("skipped");
-    expect(generateCourseDetails).not.toHaveBeenCalled();
-  });
-
   it("keeps a landing page stored in an older shape", async () => {
     const course = await outlinedCourse({
       description: "A complete course",

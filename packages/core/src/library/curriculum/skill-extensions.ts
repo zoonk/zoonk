@@ -75,7 +75,7 @@ function loadSkillPlacements({
             where: { lesson: { ...visible, setAsideAt: { isNull: true } } },
             with: {
               lesson: {
-                columns: { id: true, title: true },
+                columns: { title: true },
                 with: { skills: { columns: { skillId: true }, where: inSkills } },
               },
             },
