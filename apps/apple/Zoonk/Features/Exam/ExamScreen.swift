@@ -114,8 +114,6 @@ struct ExamList: View {
       .reportProblemSheet($reporting)
   }
 
-  /// Main's wide page: the countdown over the mocks, the map and speaking, with the subjects and the
-  /// exam's rows beside.
   private var panes: some View {
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ScrollViewReader { proxy in
@@ -183,7 +181,7 @@ struct ExamList: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     } else if pinsSpeakingAction {
-      ExamSpeakingMockAction(goalId: exam.goalId, label: startSpeakingMock)
+      ExamSpeakingMockAction(goalId: exam.goalId)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
     }
@@ -227,8 +225,6 @@ struct ExamList: View {
     options?.offersMock == true && exam.runningMocks.isEmpty
   }
 
-  /// Main's aside: from the day before on the mocks as one row, then the format and the scoring as
-  /// rows that open a sheet.
   @ViewBuilder
   private var about: some View {
     let mocksRow = exam.isLastDays && (MockColumns.has(exam) || offersMock)
@@ -312,9 +308,6 @@ private struct ExamHero: View {
   }
 }
 
-/// Main's `Days` in the exam's hero: a leaf for each exam day, with how many days are left under
-/// them in the last 30; the day before and on the day, that day's leaf ringed with "Tomorrow" or
-/// "Today"; an exam known only by its month writes the month.
 private struct ExamDays: View {
   let exam: ExamView
 
@@ -647,7 +640,6 @@ private struct ExamResultForm {
   var saved = false
 }
 
-/// Main's `MockColumns`: the mocks as columns, up to the exam's flag, until the day before.
 private struct ExamMocksSection: View {
   @Environment(AppRouter.self) private var router
   let exam: ExamView
@@ -674,13 +666,11 @@ private struct ExamMocksSection: View {
 }
 
 extension ExamView {
-  /// The day before, exam day and after it.
   fileprivate var isLastDays: Bool {
     stage == .dayBefore || stage == .examDay || stage == .afterExam
   }
 }
 
-/// Main's `ExamSubjects`: each subject's latest share right as a short meter, and the share.
 private struct ExamSubjectsSection: View {
   let exam: ExamView
 
@@ -702,7 +692,6 @@ private struct ExamSubjectsSection: View {
   }
 }
 
-/// From the day before on, the mocks wait in one row.
 private struct ExamMocksRow: View {
   static let title = Text("Mock exams", tableName: "Exam", comment: "The exam's mocks")
 
@@ -859,9 +848,6 @@ struct ExamFormatSection: View {
   }
 }
 
-/// Main's `ExamMapSection`, for an exam with no format: its subjects under the notice's groups, each
-/// opening to its topics, with "Asked a lot" only where it sets some apart, and where the question
-/// counts come from.
 private struct ExamMapSection: View {
   let map: ExamView.Map
 
@@ -964,7 +950,6 @@ private struct ExamMapSubjectRow: View {
   }
 }
 
-/// Main's speaking on the exam page: the speaking paper's tasks in place, or the speaking mock.
 private struct ExamSpeakingSection: View {
   static let place = "exam-speaking"
 
@@ -1031,7 +1016,7 @@ struct SpeakingMockSection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .noticeCard()
       } else if !pinsAction {
-        ExamSpeakingMockAction(goalId: goalId, label: startSpeakingMock)
+        ExamSpeakingMockAction(goalId: goalId)
           .buttonStyle(.outline)
       }
     }
@@ -1050,20 +1035,15 @@ extension ExamView.SpeakingMock {
 }
 
 /// The section above names the mock, so its start is the verb alone, in the bar or under it.
-private var startSpeakingMock: Text {
-  Text("Start", tableName: "Exam", comment: "[start-button] Starts the speaking mock exam")
-}
-
 private struct ExamSpeakingMockAction: View {
   @Environment(AppRouter.self) private var router
   let goalId: String
-  let label: Text
 
   var body: some View {
     Button {
       router.open(.call(.speakingMock(goalId: goalId)))
     } label: {
-      label
+      Text("Start", tableName: "Exam", comment: "[start-button] Starts the speaking mock exam")
     }
   }
 }
@@ -1088,59 +1068,55 @@ private struct ExamScoringSheet: View {
 
   @ViewBuilder
   private var sheetRows: some View {
-    let rule = scoringRule
-
-    Group {
-      if let rule {
-        NoteRow(Text(rule.title), systemImage: "scalemass") {
-          Text(rule.rule)
-          if let calibration = exam.calibration,
-            calibration.sure.answered + calibration.unsure.answered > 0
-          {
-            Text(
-              "In your mock exams: \(calibration.sure.right) of \(calibration.sure.answered) right when sure, \(calibration.unsure.right) of \(calibration.unsure.answered) right when not sure.",
-              tableName: "Exam"
-            )
-            .foregroundStyle(Color(.foreground))
-            if calibration.advice == .blankUnsure {
-              Text(
-                "When you’re not sure, leave it blank: those answers cost more than they earn.",
-                tableName: "Exam")
-            } else if calibration.advice == .keepAnswering {
-              Text(
-                "When you’re not sure, still answer: those answers earn points.",
-                tableName: "Exam")
-            }
-          }
-        }
-      }
-
-      if let scale = exam.scoring.noticeScale {
-        NoteRow(
-          scale.name.map {
-            Text("Scored on the \($0) scale", tableName: "Exam", comment: "Notice scale")
-          } ?? Text("Scored on its own scale", tableName: "Exam", comment: "Notice scale"),
-          systemImage: "gauge.with.dots.needle.33percent"
-        ) {
+    if let rule = scoringRule {
+      NoteRow(Text(rule.title), systemImage: "scalemass") {
+        Text(rule.rule)
+        if let calibration = exam.calibration,
+          calibration.sure.answered + calibration.unsure.answered > 0
+        {
           Text(
-            "From \(MockLabels.number(scale.min)) to \(MockLabels.number(scale.max)).",
-            tableName: "Exam", comment: "The scale's range")
-          if let pass = scale.passScore {
+            "In your mock exams: \(calibration.sure.right) of \(calibration.sure.answered) right when sure, \(calibration.unsure.right) of \(calibration.unsure.answered) right when not sure.",
+            tableName: "Exam"
+          )
+          .foregroundStyle(Color(.foreground))
+          if calibration.advice == .blankUnsure {
             Text(
-              "To pass: \(MockLabels.number(pass)) or more.", tableName: "Exam",
-              comment: "The pass score")
+              "When you’re not sure, leave it blank: those answers cost more than they earn.",
+              tableName: "Exam")
+          } else if calibration.advice == .keepAnswering {
+            Text(
+              "When you’re not sure, still answer: those answers earn points.",
+              tableName: "Exam")
           }
         }
       }
+    }
 
-      if let passMarks = exam.passMarks {
-        NoteRow(
-          Text("To pass", tableName: "Exam", comment: "What it takes to pass"),
-          systemImage: "flag"
-        ) {
-          ForEach(passMarks.texts, id: \.self) { text in
-            Text(text)
-          }
+    if let scale = exam.scoring.noticeScale {
+      NoteRow(
+        scale.name.map {
+          Text("Scored on the \($0) scale", tableName: "Exam", comment: "Notice scale")
+        } ?? Text("Scored on its own scale", tableName: "Exam", comment: "Notice scale"),
+        systemImage: "gauge.with.dots.needle.33percent"
+      ) {
+        Text(
+          "From \(MockLabels.number(scale.min)) to \(MockLabels.number(scale.max)).",
+          tableName: "Exam", comment: "The scale's range")
+        if let pass = scale.passScore {
+          Text(
+            "To pass: \(MockLabels.number(pass)) or more.", tableName: "Exam",
+            comment: "The pass score")
+        }
+      }
+    }
+
+    if let passMarks = exam.passMarks {
+      NoteRow(
+        Text("To pass", tableName: "Exam", comment: "What it takes to pass"),
+        systemImage: "flag"
+      ) {
+        ForEach(passMarks.texts, id: \.self) { text in
+          Text(text)
         }
       }
     }
