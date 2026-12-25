@@ -4,6 +4,7 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { isAiToolOn } from "../ai/ai-tools";
+import { byClassName } from "../classes/class-order";
 import { nameCourses } from "../classes/name-courses";
 import { localizedSchema } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
@@ -84,7 +85,7 @@ export const listClassNames = defineSchoolList({
     return {
       asks: school !== undefined && isAiToolOn(school.settings, "questions"),
       classes: classes
-        .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+        .toSorted((a, b) => byClassName(a.name, b.name))
         .map(({ gradeKeys, id, name, subjects }) => ({
           gradeKeys,
           id,

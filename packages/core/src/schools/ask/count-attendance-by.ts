@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { EXPECTED, IS_AWAY, WAS_DUE } from "../attendance/days-away";
 
 /** What attendance can be split by, as the database says each one's key. */
 const KEYS = {
@@ -87,17 +88,14 @@ export const countAttendanceBy = defineSchoolRead({
       await db.execute<AttendancePart>(sql`
       WITH came AS (
         SELECT roll.day, roll.class_id, enrollment.grade_key, enrollment.person_id,
-          bool_and(mark.meaning IS NOT NULL AND mark.meaning IN ('excused', 'unexcused')) AS is_away
-        FROM attendance_rolls roll
-          CROSS JOIN LATERAL unnest(roll.expected) AS due(id)
-          JOIN enrollments enrollment ON enrollment.id = due.id
+          ${IS_AWAY} AS is_away
+        FROM ${EXPECTED}
           LEFT JOIN class_subjects subject ON subject.id = roll.class_subject_id
-          LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = due.id
         WHERE roll.day BETWEEN ${parseIsoDay(from)}::date AND ${parseIsoDay(to)}::date
           AND (${inClasses.length === 0} OR roll.class_id = ANY (${sql.param(inClasses)}::uuid[]))
           AND (${gradeKeys.length === 0} OR enrollment.grade_key = ANY (${sql.param(gradeKeys)}::text[]))
           AND (${subjectKeys.length === 0} OR subject.subject_key = ANY (${sql.param(subjectKeys)}::text[]))
-          AND mark.meaning IS DISTINCT FROM 'notExpected'
+          AND ${WAS_DUE}
         GROUP BY 1, 2, 3, 4
       )
       SELECT ${KEYS[by]} AS key, count(*)::int AS "of", (count(*) FILTER (WHERE is_away))::int AS away,

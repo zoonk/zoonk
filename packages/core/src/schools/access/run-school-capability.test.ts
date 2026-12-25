@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { headers } from "next/headers";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { leaveClass } from "../_test-utils/leave-class";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signInWithSchoolSession } from "../_test-utils/sign-in";
 import {
@@ -386,12 +387,7 @@ describe("a school's capabilities", () => {
 
       expect(listed).toStrictEqual({ data: [{ id: homeElsewhere.personId }], status: "ready" });
 
-      await workInSchool(home.schoolId, ({ db: client }) =>
-        client
-          .update(tables.enrollments)
-          .set({ endsOn: new Date("2026-01-01") })
-          .where(eq(tables.enrollments.id, homeElsewhere.enrollmentId)),
-      );
+      await leaveClass(homeElsewhere);
 
       await expect(askSchool(listPeople, { schoolId: home.schoolId })).resolves.toStrictEqual({
         status: "notFound",

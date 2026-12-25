@@ -9,6 +9,7 @@ import { getRoleAccess } from "../access/roles";
 import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
+import { byClassAndName } from "../classes/class-order";
 import { getFullName, getInitials } from "../day/shown-name";
 import { findPlace } from "../places/find-place";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
@@ -277,10 +278,7 @@ export const seeToTalk = defineSchoolRead({
         name: getFullName(person),
       })),
       talks: rows.toSorted(
-        (a, b) =>
-          STATES.indexOf(a.state) - STATES.indexOf(b.state) ||
-          a.className.localeCompare(b.className, undefined, { numeric: true }) ||
-          a.name.localeCompare(b.name),
+        (a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state) || byClassAndName(a, b),
       ),
     };
   },

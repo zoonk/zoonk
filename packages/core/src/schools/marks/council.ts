@@ -1,5 +1,4 @@
 import "server-only";
-import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -16,6 +15,7 @@ import { liveRole } from "../roles/role-rules";
 import { findSchoolPlace } from "../schools/school-place";
 import { toSchoolDay } from "../work/given-rows";
 import { type BookSubject } from "./book-rows";
+import { holdYearEnds } from "./hold-class-year";
 import { saveResult } from "./hold-subject";
 import { DECISIONS, readYearEnds } from "./judge-year";
 import { type MarkBook, readMarkBook } from "./read-mark-book";
@@ -254,13 +254,7 @@ export const decideYear = defineSchoolChange({
     { db, may, now, school },
     { classId, decision, enrollmentId, isShared, present, why },
   ) => {
-    if (!may("see", "results")) {
-      return refuse("someoneAbove");
-    }
-
-    await db.execute(sql`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
-    const book = await readMarkBook({ classId, db, now, school });
-    const ends = await readYearEnds({ book, db });
+    const ends = await holdYearEnds({ classId, db, may, now, school });
     const end = ends.find(({ student }) => student.enrollmentId === enrollmentId);
 
     if (!end?.result.councilMayDecide) {

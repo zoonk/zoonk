@@ -212,10 +212,7 @@ export const takeBackTerm = defineSchoolChange({
   input: ofTerm,
   name: "takeBackTerm",
   output: z.object({}),
-  run: async ({ db, now }, shared) => {
-    await takeBackResults({ db, now, shared });
-    return { after: { shared: false }, before: { shared: true }, output: {} };
-  },
+  run: ({ db, now }, shared) => takeBackResults({ db, now, shared }),
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 

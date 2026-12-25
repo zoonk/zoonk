@@ -4,8 +4,8 @@ import {
   type WrittenTestQuestion,
   writeTestQuestion,
 } from "@zoonk/ai/tasks/schools/write-test-question";
-import { db, eq, foundRow, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setSettings } from "../_test-utils/set-settings";
 import { type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { changeTest } from "./draft-test";
@@ -105,14 +105,7 @@ describe(writeQuestionForTest, () => {
 
     const other = await school.draft();
 
-    const { settings } = foundRow(
-      await db.query.schools.findFirst({ where: { id: school.schoolId } }),
-    );
-
-    await db
-      .update(tables.schools)
-      .set({ settings: { ...(settings as object), aiTools: { plansAndTests: false } } })
-      .where(eq(tables.schools.id, school.schoolId));
+    await setSettings(school.schoolId, { aiTools: { plansAndTests: false } });
 
     await expect(
       writeQuestionForTest({ assignmentId: other, skillId: school.skillId }),

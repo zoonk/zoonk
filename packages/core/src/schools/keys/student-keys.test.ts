@@ -4,7 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
-import { endOfPlan } from "../_test-utils/plan-end";
+import { endPlan } from "../_test-utils/plan-end";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signInWithSchoolSession, signOutOfSchool } from "../_test-utils/sign-in";
 import { isStudentsSchoolGone } from "../access/reader";
@@ -628,10 +628,7 @@ describe("what a school opened before it left", () => {
     const token = await signInWithSchoolSession({ personId: school.personId(ava), schoolId });
 
     async function enter(daysSincePlan: number) {
-      await db
-        .update(tables.subscriptions)
-        .set({ periodEnd: endOfPlan(daysSincePlan) })
-        .where(eq(tables.subscriptions.referenceId, schoolId));
+      await endPlan([schoolId], daysSincePlan);
 
       signOutOfSchool();
       const found = await findSignInClass(code);

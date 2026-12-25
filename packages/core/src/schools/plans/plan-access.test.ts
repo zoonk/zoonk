@@ -4,7 +4,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { endOfPlan } from "../_test-utils/plan-end";
+import { endPlan } from "../_test-utils/plan-end";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import {
   defineSchoolChange,
@@ -62,13 +62,8 @@ describe("a school's plan", () => {
     world = await makeSchoolWorld();
   });
 
-  /** The town's contract, on which both its schools stand, ends this many days ago. */
-  function endPlan(daysAgo: number) {
-    return db
-      .update(tables.subscriptions)
-      .set({ periodEnd: endOfPlan(daysAgo) })
-      .where(eq(tables.subscriptions.referenceId, world.townId));
-  }
+  /** The town's contract, on which both its schools stand. */
+  const endTownPlan = (daysAgo: number) => endPlan([world.townId], daysAgo);
 
   async function walk(persona: Persona) {
     const { classId } = world.home;
@@ -87,7 +82,7 @@ describe("a school's plan", () => {
   }
 
   it("goes on 60 days after a payment was due, for a teacher, a student and a principal", async () => {
-    await endPlan(-200);
+    await endTownPlan(-200);
 
     const contract = foundRow(
       await db.query.organizationContracts.findFirst({ where: { organizationId: world.townId } }),
@@ -114,11 +109,11 @@ describe("a school's plan", () => {
   });
 
   it("works for 30 days after its last, is only read for 90 more, and then is gone", async () => {
-    await endPlan(1);
+    await endTownPlan(1);
 
     await expect(walk("homeroom")).resolves.toMatchObject({ changed: "ready", seen: "ready" });
 
-    await endPlan(31);
+    await endTownPlan(31);
 
     await expect(walk("homeroom")).resolves.toMatchObject({ changed: "planEnded", seen: "ready" });
 
@@ -143,7 +138,7 @@ describe("a school's plan", () => {
       ).resolves.toStrictEqual({ reason: "planEnded", status: "refused" });
     });
 
-    await endPlan(121);
+    await endTownPlan(121);
 
     await expect(walk("homeroom")).resolves.toMatchObject({
       changed: "notFound",
@@ -152,7 +147,7 @@ describe("a school's plan", () => {
   });
 
   it("shows a town only the schools its contract covers", async () => {
-    await endPlan(-200);
+    await endTownPlan(-200);
 
     await db
       .update(tables.organizationContracts)

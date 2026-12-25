@@ -12,6 +12,15 @@ const FRIDAY = 5;
 
 export const classAt = (day: number) => ({ day, ends: "09:50", starts: "09:00" });
 
+/** Grace, who teaches 6A its math. */
+export const toMathTeacher = (email: string) =>
+  ({
+    email,
+    name: ["Grace", "Lin"],
+    place: { inClass: "6A", subject: "math" },
+    role: "teacher",
+  }) as const;
+
 /** A teacher signed in, with one math class on Mondays, Wednesdays and Fridays at 9:00 that follows three items. */
 export async function makeMathTeacher() {
   const teacher = await userFixture({ name: "Grace Lin" });
@@ -20,12 +29,7 @@ export async function makeMathTeacher() {
   const school = await makeOneSchool({
     classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
     staff: [
-      {
-        email: teacher.email,
-        name: ["Grace", "Lin"],
-        place: { inClass: "6A", subject: "math" },
-        role: "teacher",
-      },
+      toMathTeacher(teacher.email),
       // With the principal, whoever a student may ask for: without two of them nobody of the class gets in.
       { name: ["Nadia", "Yoon"], role: "counselor" },
     ],

@@ -9,7 +9,7 @@ import {
 } from "../../library/_utils/shared-rows";
 import { listSkillsToPractice, readPracticeSkill } from "../../library/items/practice-bank";
 import { askSchool } from "../access/run-school-capability";
-import { type SchoolAnswer } from "../access/school-answer";
+import { type SchoolAnswer, withData } from "../access/school-answer";
 import { shaped } from "../access/shaped";
 import { listItemSkills } from "../library/item-lessons";
 import { defineSchoolTask } from "../phone/define-school-task";
@@ -207,36 +207,31 @@ async function makeSet({
 export async function getTestRoom(assignmentId: string): Promise<SchoolAnswer<RoomToAsk | null>> {
   "use cache: private";
 
-  const answer = await askSchool(seeCardTest, { assignmentId });
+  return withData(await askSchool(seeCardTest, { assignmentId }), async (test) => {
+    const { classId, classSubjectId, content, title } = test;
+    const room = await askSchool(seeRoom, { classId, classSubjectId });
 
-  if (answer.status !== "ready" || !answer.data) {
-    return answer.status === "ready" ? { data: null, status: "ready" } : answer;
-  }
+    return withData(room, async (seen) => {
+      const { askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...rest } = seen;
+      const asked = listAsked({ content }).map((one) => toRoomQuestion({ ...one, level: 0 }));
 
-  const { classId, classSubjectId, content, title } = answer.data;
-  const room = await askSchool(seeRoom, { classId, classSubjectId });
-
-  if (room.status !== "ready" || !room.data) {
-    return room.status === "ready" ? { data: null, status: "ready" } : room;
-  }
-
-  const { askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...rest } = room.data;
-
-  return {
-    data: {
-      ...rest,
-      lessons: [],
-      set: {
-        questions: listAsked({ content }).map((asked) => toRoomQuestion({ ...asked, level: 0 })),
-        sealed: sealRoomSet({ classSubjectId, content, testId: assignmentId, title }),
-        skillId: assignmentId,
-        testId: assignmentId,
-        title,
-      },
-      skills: [],
-    },
-    status: "ready",
-  };
+      return {
+        data: {
+          ...rest,
+          lessons: [],
+          set: {
+            questions: asked,
+            sealed: sealRoomSet({ classSubjectId, content, testId: assignmentId, title }),
+            skillId: assignmentId,
+            testId: assignmentId,
+            title,
+          },
+          skills: [],
+        },
+        status: "ready",
+      };
+    });
+  });
 }
 
 /** A class ready to be asked, with its questions already on the teacher's phone. Null in a year that's over. */
@@ -254,41 +249,37 @@ export async function getRoom({
 }): Promise<SchoolAnswer<RoomToAsk | null>> {
   "use cache: private";
 
-  const answer = await askSchool(seeRoom, { classId, classSubjectId });
+  return withData(await askSchool(seeRoom, { classId, classSubjectId }), async (room) => {
+    const { askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...rest } = room;
+    const age = getYoungest(room);
+    const lessonIds = await listLessonsNow(room);
 
-  if (answer.status !== "ready" || !answer.data) {
-    return answer.status === "ready" ? { data: null, status: "ready" } : answer;
-  }
+    const [names, skills] = await Promise.all([
+      getLessonNameRows(toIdKey(lessonIds)),
+      age === null ? [] : listSkills({ age, lessonIds }),
+    ]);
 
-  const room = answer.data;
-  const { askedItemIds: _asked, courses: _courses, lessonIds: _lessons, ...rest } = room;
-  const age = getYoungest(room);
-  const lessonIds = await listLessonsNow(room);
+    const skill = skills.find(({ id }) => id === skillId) ?? skills[0];
 
-  const [names, skills] = await Promise.all([
-    getLessonNameRows(toIdKey(lessonIds)),
-    age === null ? [] : listSkills({ age, lessonIds }),
-  ]);
+    const planned = sessionId
+      ? await makePlanSet({ classSubjectId: room.classSubjectId, sessionId })
+      : null;
 
-  const skill = skills.find(({ id }) => id === skillId) ?? skills[0];
-
-  const planned = sessionId
-    ? await makePlanSet({ classSubjectId: room.classSubjectId, sessionId })
-    : null;
-
-  return {
-    data: {
-      ...rest,
-      lessons: lessonIds.flatMap((id) => {
-        const title = names.find((row) => row.id === id)?.title;
-        return title ? [{ id, title }] : [];
-      }),
-      set:
-        planned ?? (skill && age !== null ? await makeSet({ age, room, skillId: skill.id }) : null),
-      skills,
-    },
-    status: "ready",
-  };
+    return {
+      data: {
+        ...rest,
+        lessons: lessonIds.flatMap((id) => {
+          const title = names.find((row) => row.id === id)?.title;
+          return title ? [{ id, title }] : [];
+        }),
+        set:
+          planned ??
+          (skill && age !== null ? await makeSet({ age, room, skillId: skill.id }) : null),
+        skills,
+      },
+      status: "ready",
+    };
+  });
 }
 
 export const openRoom = defineSchoolTask({

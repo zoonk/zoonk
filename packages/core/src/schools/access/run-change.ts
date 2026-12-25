@@ -16,7 +16,7 @@ import {
 import { holdGrant } from "./hold-grant";
 import { findLate, holdIfLate } from "./hold-late-change";
 import { type OpenedSchools, type SchoolsDb, openSchools } from "./in-schools";
-import { type SchoolReader } from "./reader";
+import { type Asking, type SchoolReader } from "./reader";
 import { claimReceipt, fillReceipt } from "./receipts";
 import { runRead } from "./run-read";
 import { ALREADY_SENT, NOT_FOUND, type Outcome, type SchoolAnswer } from "./school-answer";
@@ -206,11 +206,7 @@ export async function checkChange({
   capability,
   reader,
   sent,
-}: {
-  capability: ChangeCapability;
-  reader: SchoolReader;
-  sent: unknown;
-}): Promise<SchoolAnswer<{ schoolId: string }>> {
+}: Asking<ChangeCapability>): Promise<SchoolAnswer<{ schoolId: string }>> {
   const prepared = capability.prepare(sent);
 
   if (prepared.status === "invalid") {
@@ -263,12 +259,7 @@ async function makeChange({
   key,
   reader,
   sent,
-}: {
-  capability: ChangeCapability;
-  key?: string;
-  reader: SchoolReader;
-  sent: unknown;
-}): Promise<Outcome> {
+}: Asking<ChangeCapability> & { key?: string }): Promise<Outcome> {
   const prepared = capability.prepare(sent);
 
   if (prepared.status === "invalid") {

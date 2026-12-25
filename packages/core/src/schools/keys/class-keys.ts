@@ -27,6 +27,12 @@ function mustLetStudentsIn(school: SchoolFacts): void {
   }
 }
 
+/** Everyone in a class whose students may sign in, each with a number. */
+function numberWhoGetsIn(asked: Parameters<typeof numberStudents>[0]) {
+  mustLetStudentsIn(asked.school);
+  return numberStudents(asked);
+}
+
 /** What has to happen before this class's students can sign in, or `year` when theirs is over for good. */
 function findMissing({ isClosed, school }: { isClosed: boolean; school: SchoolFacts }) {
   if (isClosed) {
@@ -121,8 +127,7 @@ export const openClassCode = defineSchoolChange({
   name: "openClassCode",
   output: z.object({ code: z.string() }),
   run: async ({ db, now, school }, { classId, isNew }) => {
-    mustLetStudentsIn(school);
-    await numberStudents({ classId, db, now, school });
+    await numberWhoGetsIn({ classId, db, now, school });
 
     const owner = { classId };
     const live = await listLiveKeys({ db, kind: "classCode", now, owners: [owner] });
@@ -179,8 +184,7 @@ export const makeClassCards = defineSchoolChange({
   name: "makeClassCards",
   output: z.object({ cards: z.array(cardSchema) }),
   run: async ({ db, now, school }, { classId }) => {
-    mustLetStudentsIn(school);
-    const students = await numberStudents({ classId, db, now, school });
+    const students = await numberWhoGetsIn({ classId, db, now, school });
     const owners = students.map(({ id }) => ({ enrollmentId: id }));
     const keys = await ensureKeys({ db, kind: "card", now, owners });
 
@@ -250,8 +254,7 @@ export const openClassPictures = defineSchoolChange({
   name: "openClassPictures",
   output: z.object({ students: z.array(studentPicturesSchema) }),
   run: async ({ db, now, school }, { classId }) => {
-    mustLetStudentsIn(school);
-    const students = await numberStudents({ classId, db, now, school });
+    const students = await numberWhoGetsIn({ classId, db, now, school });
 
     const owners = students
       .filter(({ gradeKey }) => getSignInWay({ gradeKey, school }) === "pictures")

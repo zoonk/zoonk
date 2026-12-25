@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { vi } from "vitest";
 import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
 import { getSession } from "../../users/get-session";
+import { recordSecondStep } from "../access/second-step";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import { type SchoolSessionInput, addSchoolSession } from "./school-session";
 
@@ -65,4 +66,15 @@ export function asSomeone<T>(identity: Identity, run: () => Promise<T>): Promise
   });
 
   return identities.run(identity, run);
+}
+
+export async function identifyAccount(account: Account): Promise<Identity> {
+  const sessionId = await addSession(account);
+  await recordSecondStep({ sessionId, userId: account.id });
+  return { account, request: new Headers(), sessionId };
+}
+
+/** Runs as an account past its second step, beside anybody else. */
+export async function asAccount<T>(account: Account, run: () => Promise<T>): Promise<T> {
+  return asSomeone(await identifyAccount(account), run);
 }

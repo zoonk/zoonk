@@ -4,10 +4,12 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool, closeTerms, writeColumns } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
 import { writeItems } from "../_test-utils/written-item";
+import { type SchoolsDb } from "../access/in-schools";
 import { askSchool } from "../access/run-school-capability";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
@@ -61,6 +63,30 @@ describe("a class diary", () => {
     vi.useRealTimers();
   });
 
+  /** The class began one day, and Dee came to it on another. */
+  async function beginClass(
+    db: SchoolsDb,
+    { begins, deeComes }: { begins: string; deeComes: string },
+  ) {
+    await db
+      .update(tables.schoolClasses)
+      .set({ createdAt: parseIsoDay(begins) })
+      .where(eq(tables.schoolClasses.id, school.classId(CLASS)));
+
+    await db
+      .update(tables.enrollments)
+      .set({ startsOn: parseIsoDay(deeComes) })
+      .where(eq(tables.enrollments.id, school.enrollmentId(DEE)));
+  }
+
+  const toRoll = (day: string, expected: readonly (readonly [string, string])[]) => ({
+    classId: school.classId(CLASS),
+    day: parseIsoDay(day),
+    expected: expected.map((name) => school.enrollmentId(name)),
+    id: randomUUID(),
+    takenAt: parseIsoDay(day),
+  });
+
   it("says who was there, leaves a day nobody took empty and a day before somebody came crossed", async () => {
     const [first = "", second = "", third = "", fourth = "", fifth = ""] = days;
     const classId = school.classId(CLASS);
@@ -68,26 +94,9 @@ describe("a class diary", () => {
     goTo(fifth);
 
     await school.within(async (db) => {
-      await db
-        .update(tables.schoolClasses)
-        .set({ createdAt: parseIsoDay(first) })
-        .where(eq(tables.schoolClasses.id, classId));
-
-      await db
-        .update(tables.enrollments)
-        .set({ startsOn: parseIsoDay(third) })
-        .where(eq(tables.enrollments.id, school.enrollmentId(DEE)));
-
-      const roll = (day: string, present: readonly (readonly [string, string])[]) => ({
-        classId,
-        day: parseIsoDay(day),
-        expected: present.map((name) => school.enrollmentId(name)),
-        id: randomUUID(),
-        takenAt: parseIsoDay(day),
-      });
-
-      const one = roll(first, [ANA, BO]);
-      const three = roll(third, [ANA, BO, DEE]);
+      await beginClass(db, { begins: first, deeComes: third });
+      const one = toRoll(first, [ANA, BO]);
+      const three = toRoll(third, [ANA, BO, DEE]);
       await db.insert(tables.attendanceRolls).values([one, three]);
 
       await db.insert(tables.attendanceMarks).values([
@@ -154,26 +163,9 @@ describe("a class diary", () => {
     goTo(third);
 
     await school.within(async (db) => {
-      await db
-        .update(tables.schoolClasses)
-        .set({ createdAt: parseIsoDay(first) })
-        .where(eq(tables.schoolClasses.id, classId));
-
-      await db
-        .update(tables.enrollments)
-        .set({ startsOn: parseIsoDay(second) })
-        .where(eq(tables.enrollments.id, school.enrollmentId(DEE)));
-
-      const roll = (day: string, students: readonly (typeof ANA | typeof BO)[]) => ({
-        classId,
-        day: parseIsoDay(day),
-        expected: students.map((name) => school.enrollmentId(name)),
-        id: randomUUID(),
-        takenAt: parseIsoDay(day),
-      });
-
-      const one = roll(first, [ANA, BO]);
-      await db.insert(tables.attendanceRolls).values([one, roll(second, [ANA, BO])]);
+      await beginClass(db, { begins: first, deeComes: second });
+      const one = toRoll(first, [ANA, BO]);
+      await db.insert(tables.attendanceRolls).values([one, toRoll(second, [ANA, BO])]);
 
       await db
         .insert(tables.attendanceMarks)
@@ -390,16 +382,7 @@ describe("a class diary", () => {
   it("isn't there while the school has attendance turned off", async () => {
     const classId = school.classId(CLASS);
 
-    await school.within(async (db) => {
-      const { settings } = foundRow(
-        await db.query.schools.findFirst({ where: { id: school.schoolId } }),
-      );
-
-      await db
-        .update(tables.schools)
-        .set({ settings: { ...(settings as object), toolsOff: ["attendance"] } })
-        .where(eq(tables.schools.id, school.schoolId));
-    });
+    await setSettings(school.schoolId, { toolsOff: ["attendance"] });
 
     const seen = await askSchool(seeDiary, { classId });
     const file = await askSchool(seeDiaryToPrint, { classId });

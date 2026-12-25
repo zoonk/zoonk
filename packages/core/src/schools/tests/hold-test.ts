@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { type Assignment, foundRow, sql } from "@zoonk/db";
+import { type Assignment, sql } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import {
@@ -9,6 +9,7 @@ import {
   readAssignmentContent,
   testDraftSchema,
 } from "../work/assignment-content";
+import { readAssignment } from "../work/read-assignment";
 import { toJson } from "../work/to-json";
 import { readTestRules } from "./test-rules";
 
@@ -31,17 +32,20 @@ export function parseTest({
 }
 
 export async function readTest(db: ReadsOf<"assignments">, assignmentId: string) {
-  const row = foundRow(
-    await db.query.assignments.findFirst({
-      where: { id: assignmentId },
-      with: { classSubject: { with: { schoolClass: { with: { year: true } } } } },
-    }),
-  );
-
+  const row = await readAssignment(db, assignmentId);
   return row.kind === "test" ? { ...parseTest(row), row } : null;
 }
 
 export type ReadTest = NonNullable<Awaited<ReturnType<typeof readTest>>>;
+
+/** One given on paper, which is all that has sheets to print and read. Null for any other. */
+export async function readPaperTest(
+  db: ReadsOf<"assignments">,
+  assignmentId: string,
+): Promise<ReadTest | null> {
+  const test = await readTest(db, assignmentId);
+  return test?.isGiven && test.rules.way === "paper" ? test : null;
+}
 
 /** A test held until the change is saved, so two people changing it take turns. */
 export async function holdTest(db: SchoolsDb, assignmentId: string): Promise<ReadTest> {

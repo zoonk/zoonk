@@ -1,7 +1,6 @@
-import { tables } from "@zoonk/db";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
-import { type OneSchool } from "../_test-utils/term-marks";
+import { type OneSchool, writeResults } from "../_test-utils/term-marks";
 import { askSchool } from "../access/run-school-capability";
 import { seeResults } from "./see-results";
 
@@ -43,35 +42,10 @@ describe("a school's results in one picture", () => {
     await school.signIn();
   });
 
-  function close({
-    className,
-    isClosed = true,
-    students,
-    termKey,
-    value,
-  }: {
-    className: string;
-    isClosed?: boolean;
-    students: readonly (readonly [string, string])[];
-    termKey: string;
-    value: number;
-  }) {
-    return school.within((db) =>
-      db
-        .insert(tables.termResults)
-        .values(
-          students.map((name) => ({
-            calculated: { gradeKey: className.slice(0, 1), parts: [], value },
-            classId: school.classId(className),
-            classSubjectId: school.subjectId(className, "math"),
-            closedAt: isClosed ? NOW : null,
-            enrollmentId: school.enrollmentId(name),
-            present: [],
-            termKey,
-          })),
-        ),
-    );
-  }
+  type Result = Parameters<typeof writeResults>[1];
+
+  const close = (result: Omit<Result, "closedAt"> & { closedAt?: null }) =>
+    writeResults(school, { closedAt: NOW, ...result });
 
   it("averages what's closed, beside the term before, and never shows a handful of students", async () => {
     const { schoolId } = school;
@@ -86,7 +60,7 @@ describe("a school's results in one picture", () => {
     await close({ className: "6A", students: SIX_A, termKey: before, value: 7 });
     await close({ className: "6A", students: SIX_A, termKey: now, value: 9 });
     await close({ className: "6B", students: SIX_B, termKey: now, value: 7.9 });
-    await close({ className: "6B", isClosed: false, students: SIX_B, termKey: before, value: 1 });
+    await close({ className: "6B", closedAt: null, students: SIX_B, termKey: before, value: 1 });
     await close({ className: "7A", students: SEVEN, termKey: now, value: 5 });
     await close({ className: "7B", students: SEVEN_B, termKey: now, value: 8 });
     await close({ className: "8A", students: EIGHT, termKey: now, value: 5 });

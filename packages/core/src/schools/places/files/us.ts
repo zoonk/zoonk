@@ -1,6 +1,7 @@
 import { type PlaceFile } from "../place-file-schema";
 import { type Source } from "../source-schema";
 import { numberedGrades } from "./numbered-grades";
+import { US_CODES } from "./us-attendance";
 
 const READ_ON = "2026-12-23";
 
@@ -23,22 +24,7 @@ export const UNITED_STATES: PlaceFile = {
   /** Cards aren't offered here. */
   answerCards: false,
   attendance: {
-    codes: [
-      { key: "unexcused", label: { en: "Absent", es: "Falta" }, meaning: "unexcused", short: "A" },
-      {
-        key: "excused",
-        label: { en: "Excused", es: "Falta justificada" },
-        meaning: "excused",
-        short: "E",
-      },
-      { key: "tardy", label: { en: "Tardy", es: "Llegó tarde" }, meaning: "late", short: "T" },
-      {
-        key: "not-expected",
-        label: { en: "Not expected", es: "No le tocaba venir" },
-        meaning: "not-expected",
-        short: "N",
-      },
-    ],
+    codes: [US_CODES.unexcused, US_CODES.excused, US_CODES.tardy, US_CODES.notExpected],
     taken: [{ every: "day" }],
     warnAt: { share: 0.5 },
   },

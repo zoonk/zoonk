@@ -11,7 +11,7 @@ import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
-import { type SchoolAnswer } from "../access/school-answer";
+import { type SchoolAnswer, withData } from "../access/school-answer";
 import { type TextToRead, listTextsFor, readReadingText } from "../reading/reading-texts";
 import { getCourseUnits } from "../student/get-my-day";
 import { type ExamToGive, listExamsToGive } from "../tests/official-exams";
@@ -113,65 +113,62 @@ export async function getGiveMenu({
 }): Promise<SchoolAnswer<GiveMenu | null>> {
   "use cache: private";
 
-  const answer = await askSchool(seeToGive, { classSubjectId });
+  return withData(await askSchool(seeToGive, { classSubjectId }), async (room) => {
+    const given = new Set(room.lessonIds);
+    const age = getOldest(room);
 
-  if (answer.status !== "ready" || !answer.data) {
-    return answer.status === "ready" ? { data: null, status: "ready" } : answer;
-  }
+    const courses = await Promise.all(
+      toIdKey(room.courses.map(({ courseId }) => courseId)).map((id) => getCourseUnits(id)),
+    );
 
-  const room = answer.data;
-  const given = new Set(room.lessonIds);
-  const age = getOldest(room);
+    const lessons = courses
+      .filter(({ stage }) => age !== null && isOldEnough({ age, stage }))
+      .flatMap(({ units }) => {
+        const inOrder = units.flatMap((unit) => unit.lessons);
+        const last = inOrder.findLastIndex(({ id }) => given.has(id));
+        return inOrder.slice(last + 1, last + 1 + MOST_LESSONS);
+      });
 
-  const courses = await Promise.all(
-    toIdKey(room.courses.map(({ courseId }) => courseId)).map((id) => getCourseUnits(id)),
-  );
+    const own = await listWrittenLessons(room.ownLessonIds.filter((id) => !given.has(id)));
 
-  const lessons = courses
-    .filter(({ stage }) => age !== null && isOldEnough({ age, stage }))
-    .flatMap(({ units }) => {
-      const inOrder = units.flatMap((unit) => unit.lessons);
-      const last = inOrder.findLastIndex(({ id }) => given.has(id));
-      return inOrder.slice(last + 1, last + 1 + MOST_LESSONS);
-    });
+    const recent = room.lessonIds.slice(-RECENT_LESSONS);
+    const taught = await getLessonSkillRows(toIdKey(recent));
+    const skillIds = toIdKey(taught.map(({ skillId }) => skillId));
 
-  const own = await listWrittenLessons(room.ownLessonIds.filter((id) => !given.has(id)));
+    const [exams, ownTests, names, askable] = await Promise.all([
+      listExamsToGive(room),
+      listTestsFor({ classSubjectId, room }),
+      getSkillNameRows(skillIds),
+      age === null
+        ? new Set<string>()
+        : listSkillsToPractice({
+            skillIds,
+            stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
+          }),
+    ]);
 
-  const recent = room.lessonIds.slice(-RECENT_LESSONS);
-  const taught = await getLessonSkillRows(toIdKey(recent));
-  const skillIds = toIdKey(taught.map(({ skillId }) => skillId));
+    const newest = taught.toSorted(
+      (a, b) => recent.indexOf(b.lessonId) - recent.indexOf(a.lessonId),
+    );
 
-  const [exams, ownTests, names, askable] = await Promise.all([
-    listExamsToGive(room),
-    listTestsFor({ classSubjectId, room }),
-    getSkillNameRows(skillIds),
-    age === null
-      ? new Set<string>()
-      : listSkillsToPractice({
-          skillIds,
-          stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
-        }),
-  ]);
-
-  const newest = taught.toSorted((a, b) => recent.indexOf(b.lessonId) - recent.indexOf(a.lessonId));
-
-  return {
-    data: {
-      ...toRoom(room),
-      exams,
-      hasCourse: room.courses.length > 0,
-      lessons: [
-        ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
-        ...lessons,
-      ],
-      ownTests,
-      skills: [...new Set(newest.map(({ skillId }) => skillId))]
-        .filter((id) => askable.has(id))
-        .slice(0, MOST_SKILLS)
-        .map((id) => ({ id, name: names.find((row) => row.id === id)?.name ?? "" })),
-    },
-    status: "ready",
-  };
+    return {
+      data: {
+        ...toRoom(room),
+        exams,
+        hasCourse: room.courses.length > 0,
+        lessons: [
+          ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
+          ...lessons,
+        ],
+        ownTests,
+        skills: [...new Set(newest.map(({ skillId }) => skillId))]
+          .filter((id) => askable.has(id))
+          .slice(0, MOST_SKILLS)
+          .map((id) => ({ id, name: names.find((row) => row.id === id)?.name ?? "" })),
+      },
+      status: "ready",
+    };
+  });
 }
 
 export type ToGive = GiveRoom & {
@@ -231,56 +228,54 @@ export async function getToGive({
 }): Promise<SchoolAnswer<ToGive | null>> {
   "use cache: private";
 
-  const answer = await askSchool(seeToGive, { classSubjectId });
+  return withData(
+    await askSchool(seeToGive, { classSubjectId }),
+    async (room): Promise<SchoolAnswer<ToGive>> => {
+      const age = getYoungestOf({ personIds, students: room.students }) ?? getOldest(room);
 
-  if (answer.status !== "ready" || !answer.data) {
-    return answer.status === "ready" ? { data: null, status: "ready" } : answer;
-  }
+      if (skillId && age !== null) {
+        const { askedItemIds } = room;
+        const practice = await getPracticeToGive({ age, askedItemIds, skillId });
 
-  const room = answer.data;
-  const age = getYoungestOf({ personIds, students: room.students }) ?? getOldest(room);
+        return {
+          data: {
+            ...toReceivers({ room, stage: practice?.stage ?? null }),
+            what: practice && { kind: "practice", ...practice },
+          },
+          status: "ready",
+        };
+      }
 
-  if (skillId && age !== null) {
-    const { askedItemIds } = room;
-    const practice = await getPracticeToGive({ age, askedItemIds, skillId });
+      if (textId) {
+        const text = room.canListen ? await readReadingText(textId) : null;
 
-    return {
-      data: {
-        ...toReceivers({ room, stage: practice?.stage ?? null }),
-        what: practice && { kind: "practice", ...practice },
-      },
-      status: "ready",
-    };
-  }
+        return {
+          data: { ...toRoom(room), isForAll: true, what: text && { kind: "readAloud", ...text } },
+          status: "ready",
+        };
+      }
 
-  if (textId) {
-    const text = room.canListen ? await readReadingText(textId) : null;
+      const lesson =
+        lessonId && age !== null
+          ? await findLessonToGive({ age, lessonId, ownLessonIds: room.ownLessonIds })
+          : null;
 
-    return {
-      data: { ...toRoom(room), isForAll: true, what: text && { kind: "readAloud", ...text } },
-      status: "ready",
-    };
-  }
-
-  const lesson =
-    lessonId && age !== null
-      ? await findLessonToGive({ age, lessonId, ownLessonIds: room.ownLessonIds })
-      : null;
-
-  return {
-    data: {
-      ...(lesson
-        ? toReceivers({ room, stage: lesson.stage })
-        : { ...toRoom(room), isForAll: true }),
-      what: lesson && {
-        kind: "lesson",
-        lessonId: lesson.id,
-        minutes: lesson.estimatedMinutes,
-        title: lesson.title,
-      },
+      return {
+        data: {
+          ...(lesson
+            ? toReceivers({ room, stage: lesson.stage })
+            : { ...toRoom(room), isForAll: true }),
+          what: lesson && {
+            kind: "lesson",
+            lessonId: lesson.id,
+            minutes: lesson.estimatedMinutes,
+            title: lesson.title,
+          },
+        },
+        status: "ready",
+      };
     },
-    status: "ready",
-  };
+  );
 }
 
 /** What this class could read aloud, the easiest first. Null where the school doesn't listen. */
@@ -291,21 +286,12 @@ export async function getTextsToGive({
 }): Promise<SchoolAnswer<TextToRead[] | null>> {
   "use cache: private";
 
-  const answer = await askSchool(seeToGive, { classSubjectId });
-
-  if (answer.status !== "ready") {
-    return answer;
-  }
-
-  const { data: room } = answer;
-  const age = room && getOldest(room);
-
-  return {
-    data: room?.canListen
-      ? await listTextsFor({ age: age ?? null, languages: [...room.languages].toSorted() })
+  return withData(await askSchool(seeToGive, { classSubjectId }), async (room) => ({
+    data: room.canListen
+      ? await listTextsFor({ age: getOldest(room), languages: [...room.languages].toSorted() })
       : null,
     status: "ready",
-  };
+  }));
 }
 
 /** What a text could be read for in this class. */

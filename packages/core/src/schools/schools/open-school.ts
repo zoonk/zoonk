@@ -5,11 +5,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
-import { getSession } from "../../users/get-session";
 import { AREA_NAMES } from "../access/areas";
 import { setUpNewSchool } from "../access/in-schools";
 import { getSchoolTag } from "../access/school-tags";
-import { getSchoolCaller } from "../access/who";
+import { getSignedInAdult } from "../access/signed-in-adult";
 import { readPersonName } from "../imports/read-person-name";
 import { pickStages, toSchoolSearch } from "../official-schools/official-school";
 import { findPlace } from "../places/find-place";
@@ -30,6 +29,11 @@ function isCountry(code: string): boolean {
   return new Intl.DisplayNames("en", { fallback: "none", type: "region" }).of(code) !== undefined;
 }
 
+const country = z
+  .string()
+  .regex(/^[A-Z]{2}$/u, { abort: true })
+  .refine((code) => isCountry(code));
+
 const shared = {
   /** Made by the device, so a second tap opens the same school. */
   key: uuidSchema(),
@@ -44,25 +48,8 @@ const inputSchema = z.discriminatedUnion("from", [
     from: z.literal("list"),
     officialSchoolId: uuidSchema(),
   }),
-  z.strictObject({
-    ...shared,
-    from: z.literal("typed"),
-    name: text,
-    place: z
-      .string()
-      .regex(/^[A-Z]{2}$/u, { abort: true })
-      .refine((code) => isCountry(code)),
-    town: text,
-  }),
-  z.strictObject({
-    ...shared,
-    from: z.literal("alone"),
-    name: text,
-    place: z
-      .string()
-      .regex(/^[A-Z]{2}$/u, { abort: true })
-      .refine((code) => isCountry(code)),
-  }),
+  z.strictObject({ ...shared, from: z.literal("typed"), name: text, place: country, town: text }),
+  z.strictObject({ ...shared, from: z.literal("alone"), name: text, place: country }),
 ]);
 
 export type OpenSchoolInput = z.input<typeof inputSchema>;
@@ -216,9 +203,9 @@ async function writeFirstPerson({
  * team confirms who answers for its records, the database keeps first names or numbers there and no more.
  */
 export async function openSchool(sent: OpenSchoolInput): Promise<OpenSchoolAnswer> {
-  const [session, caller] = await Promise.all([getSession(), getSchoolCaller()]);
+  const adult = await getSignedInAdult();
 
-  if (!session || caller?.kind !== "adult") {
+  if (!adult) {
     return { status: "signedOut" };
   }
 
@@ -229,7 +216,7 @@ export async function openSchool(sent: OpenSchoolInput): Promise<OpenSchoolAnswe
   }
 
   const input = parsed.data;
-  const { userId } = caller;
+  const { userId } = adult;
   const id = getHashedUuid(`school ${userId} ${input.key}`);
 
   const answer = await db.transaction(async (tx): Promise<OpenSchoolAnswer> => {
@@ -250,7 +237,7 @@ export async function openSchool(sent: OpenSchoolInput): Promise<OpenSchoolAnswe
       .values({ id, kind: "school", name: found.name, slug: `school-${id}` });
 
     await tx.insert(tables.schools).values({ ...found, id, timeZone: input.timeZone });
-    await writeFirstPerson({ account: session.user, id, kind: found.kind, tx });
+    await writeFirstPerson({ account: adult.user, id, kind: found.kind, tx });
 
     return { schoolId: id, status: "opened" };
   });

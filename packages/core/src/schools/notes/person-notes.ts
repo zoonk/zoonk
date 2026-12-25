@@ -5,9 +5,9 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
-import { getFullName } from "../day/shown-name";
 import { startTellingHelpers } from "../due/start-due-work";
 import { reportNote, unreportNote } from "../safety/open-asks";
+import { nameWriters } from "./name-writers";
 import { listNoteKinds } from "./note-kinds";
 
 const MAX_WORDS = 1000;
@@ -50,11 +50,7 @@ export const seeNotes = defineSchoolRead({
       where: { area: "notes", personId, ...(!isStaff && { familySees: true }) },
     });
 
-    const writers = await db.query.schoolPeople.findMany({
-      where: { id: { in: notes.flatMap(({ writtenById }) => writtenById ?? []) } },
-    });
-
-    const nameOf = new Map(writers.map((writer) => [writer.id, getFullName(writer)]));
+    const nameOf = await nameWriters(db, notes);
     const kinds = listNoteKinds(school.settings);
     const mayFix = isStaff && may("change", "notes");
 

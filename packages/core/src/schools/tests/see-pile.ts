@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
 import { shownNameSchema } from "../day/see-class";
-import { readTest } from "./hold-test";
+import { readPaperTest } from "./hold-test";
 import { layoutsSchema, toLayouts } from "./paper-layouts";
 import { getTestNumber } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
@@ -43,9 +43,9 @@ export const seePile = defineSchoolRead({
   name: "seePile",
   output: pileSchema.nullable(),
   run: async ({ actor, db, now, school }, { assignmentId }) => {
-    const test = await readTest(db, assignmentId);
+    const test = await readPaperTest(db, assignmentId);
 
-    if (!test?.isGiven || test.rules.way !== "paper") {
+    if (!test) {
       return null;
     }
 

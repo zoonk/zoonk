@@ -1,11 +1,10 @@
 import "server-only";
-import { matching, sql, tables } from "@zoonk/db";
+import { matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { readYearEnds } from "./judge-year";
+import { holdClassYear, holdYearEnds } from "./hold-class-year";
 import { sharingSchema, showSharing } from "./plan-sharing";
-import { readMarkBook } from "./read-mark-book";
 import { shareResults, takeBackResults } from "./share-results";
 
 const ofClass = z.strictObject({ classId: uuidSchema() });
@@ -19,12 +18,7 @@ export const shareYear = defineSchoolChange({
   name: "shareYear",
   output: sharingSchema,
   run: async ({ db, may, now, school }, { classId }) => {
-    if (!may("see", "results")) {
-      return refuse("someoneAbove");
-    }
-
-    await db.execute(sql`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
-    const ends = await readYearEnds({ book: await readMarkBook({ classId, db, now, school }), db });
+    const ends = await holdYearEnds({ classId, db, may, now, school });
 
     if (ends.length === 0 || ends.some(({ isClosed }) => !isClosed)) {
       return refuse("notClosed");
@@ -59,11 +53,7 @@ export const takeBackYear = defineSchoolChange({
   name: "takeBackYear",
   output: z.object({}),
   run: async ({ db, may, now }, { classId }) => {
-    if (!may("see", "results")) {
-      return refuse("someoneAbove");
-    }
-
-    await db.execute(sql`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
+    await holdClassYear({ classId, db, may });
 
     const seen = await db.$count(
       tables.termResults,
@@ -79,8 +69,7 @@ export const takeBackYear = defineSchoolChange({
       return refuse("alreadySeen");
     }
 
-    await takeBackResults({ db, now, shared: { yearOfClassId: classId } });
-    return { after: { shared: false }, before: { shared: true }, output: {} };
+    return takeBackResults({ db, now, shared: { yearOfClassId: classId } });
   },
   target: wholeClass,
 });

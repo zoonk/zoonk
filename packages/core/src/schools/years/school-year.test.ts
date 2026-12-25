@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
+import { ready } from "../_test-utils/test-school";
 import { defineSchoolList } from "../access/define-school-capability";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { openOn } from "../access/school-day";
@@ -36,16 +37,9 @@ function setToday(day: string) {
   vi.setSystemTime(new Date(`${day}T12:00:00Z`));
 }
 
-async function ready<T>(
-  answer: Promise<{ status: string } | { data: T; status: "ready" }>,
-): Promise<T> {
-  const result = await answer;
-
-  if (!("data" in result)) {
-    throw new Error(JSON.stringify(result));
-  }
-
-  return result.data;
+async function readDayLengths(yearId: string) {
+  const { calendars } = await ready(askSchool(seeSchoolYear, { yearId }));
+  return calendars.map(({ minutesADay }) => minutesADay);
 }
 
 describe("a school's year", () => {
@@ -235,25 +229,20 @@ describe("a school's year", () => {
 
     const { yearId } = school;
 
-    const read = async (id: string) => {
-      const { calendars } = await ready(askSchool(seeSchoolYear, { yearId: id }));
-      return calendars.map(({ minutesADay }) => minutesADay);
-    };
-
     const { calendars } = await ready(askSchool(seeSchoolYear, { yearId }));
     const [first] = calendars;
 
-    await expect(read(yearId)).resolves.toStrictEqual([240, 300]);
+    await expect(readDayLengths(yearId)).resolves.toStrictEqual([240, 300]);
 
     await ready(
       changeSchool(setDayLength, { for: first?.names.map(({ key }) => key), minutes: 260, yearId }),
     );
 
-    await expect(read(yearId)).resolves.toStrictEqual([260, 300]);
+    await expect(readDayLengths(yearId)).resolves.toStrictEqual([260, 300]);
 
     const next = await ready(changeSchool(makeNextYear, { groups: [], yearId }));
 
-    await expect(read(next.yearId)).resolves.toStrictEqual([260, 300]);
+    await expect(readDayLengths(next.yearId)).resolves.toStrictEqual([260, 300]);
   });
 
   it("counts Texas by its minutes", async () => {

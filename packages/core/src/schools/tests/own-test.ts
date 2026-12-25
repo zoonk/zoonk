@@ -1,15 +1,16 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolActor, defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
+import { type FoundTarget } from "../access/targets";
 import { signedQuestionsSchema } from "../places/signing-schema";
 import { readSignedQuestions } from "../signing/read-signing";
 import { findStudentInClass } from "../work/student-in-class";
 import { findLatestTry } from "../work/work-decision";
-import { readTest } from "./hold-test";
+import { type ReadTest, readTest } from "./hold-test";
 import { listLevels, showOpen } from "./own-questions";
 import { findOwnTestState } from "./own-state";
 import { countFirst } from "./pick-test";
@@ -46,21 +47,22 @@ const testToTakeSchema = z.object({
 export type TestToTake = z.output<typeof testToTakeSchema>;
 
 /** The test as it was given to this student: nothing for a draft, one on paper, or somebody else's. */
-export async function findOwnTest({
-  assignmentId,
-  classId,
-  db,
-  now,
-  personId,
-  school,
-}: {
-  assignmentId: string;
-  classId: string | null;
-  db: SchoolsDb;
-  now: Date;
-  personId: string;
-  school: SchoolFacts;
-}) {
+export async function findOwnTest(
+  {
+    actor: { personId },
+    db,
+    now,
+    school,
+    target: { classId },
+  }: {
+    actor: Pick<SchoolActor, "personId">;
+    db: SchoolsDb;
+    now: Date;
+    school: SchoolFacts;
+    target: Pick<FoundTarget, "classId">;
+  },
+  assignmentId: string,
+) {
   const [found, test] = [
     await findStudentInClass({ classId, db, now, personId, school }),
     await readTest(db, assignmentId),
@@ -71,6 +73,25 @@ export async function findOwnTest({
   return found && test?.isGiven && test.rules.way === "screens"
     ? { ...found, sheet: sheet ?? null, test }
     : null;
+}
+
+/** A student's tries at a test, and what they can do with it now. */
+export async function readOwnTries({
+  db,
+  now,
+  student,
+  test: { row, rules },
+}: {
+  db: SchoolsDb;
+  now: Date;
+  student: { id: string };
+  test: ReadTest;
+}) {
+  const works = await db.query.works.findMany({
+    where: { assignmentId: row.id, enrollmentId: student.id },
+  });
+
+  return { state: findOwnTestState({ now, rules, test: row, works }), works };
 }
 
 /** Whoever joined after it was given gets the first version. */
@@ -86,28 +107,17 @@ export const seeTestToTake = defineSchoolRead({
   isOnPhone: true,
   name: "seeTestToTake",
   output: testToTakeSchema.nullable(),
-  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
-    const own = await findOwnTest({
-      assignmentId,
-      classId: target.classId,
-      db,
-      now,
-      personId: actor.personId,
-      school,
-    });
+  run: async (given, { assignmentId }) => {
+    const { actor, db, now, school } = given;
+    const own = await findOwnTest(given, assignmentId);
 
     if (!own) {
       return null;
     }
 
     const { sheet, student, test } = own;
-
-    const works = await db.query.works.findMany({
-      where: { assignmentId, enrollmentId: student.id },
-    });
-
     const { row, rules } = test;
-    const state = findOwnTestState({ now, rules, test: row, works });
+    const { state, works } = await readOwnTries({ db, now, student, test });
     const closesAt = row.dueAt;
     const latest = findLatestTry(works);
     const going = latest && !isTryOver({ closesAt, now, work: latest }) ? latest : null;

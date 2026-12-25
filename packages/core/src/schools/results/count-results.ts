@@ -123,36 +123,57 @@ export async function hasResults(
   return has ?? { answers: false, marks: false };
 }
 
-export type SkillRow = { count: number; right: number; skillId: string; students: number };
+type Square = {
+  gradeKey: string;
+  subjectKey: string;
+  term: Term;
+  timeZone: string;
+  yearId: string;
+};
 
-/** The skills of one square: what a grade answered in a subject this term. */
-export function countSkills(
-  db: SchoolsDb,
-  {
-    gradeKey,
-    subjectKey,
-    term,
-    timeZone,
-    yearId,
-  }: { gradeKey: string; subjectKey: string; term: Term; timeZone: string; yearId: string },
-): Promise<SkillRow[]> {
+/** What a grade answered in a subject in a term, the first time each was asked. Each `answer` was `asked` in a class. */
+function answeredIn({ gradeKey, subjectKey, term, timeZone, yearId }: Square) {
   const { after, from } = getTermSpan({ term, timeZone });
 
-  return db
-    .execute<SkillRow>(sql`
-    SELECT answer.skill_id AS "skillId", count(*)::int AS count,
-      count(DISTINCT answer.person_id)::int AS students,
-      (count(*) FILTER (WHERE answer.verdict = 'right'))::int AS "right"
-    FROM school_classes class
+  return sql`FROM school_classes class
       JOIN class_subjects subject ON subject.class_id = class.id AND subject.subject_key = ${subjectKey}
       JOIN assignments asked ON asked.class_subject_id = subject.id
       JOIN work_answers answer ON answer.assignment_id = asked.id
       JOIN works work ON work.id = answer.work_id
       JOIN enrollments enrollment ON enrollment.id = work.enrollment_id
     WHERE class.year_id = ${yearId}::uuid AND enrollment.grade_key = ${gradeKey}
-      AND answer.round = 1 AND answer.verdict IN ('right', 'wrong') AND answer.skill_id IS NOT NULL
-      AND answer.answered_at >= ${from}::timestamp
-      AND answer.answered_at < ${after}::timestamp
+      AND answer.round = 1 AND answer.verdict IN ('right', 'wrong')
+      AND answer.answered_at >= ${from}::timestamp AND answer.answered_at < ${after}::timestamp`;
+}
+
+const RIGHT = sql`(count(*) FILTER (WHERE answer.verdict = 'right'))::int`;
+
+export type SkillRow = { count: number; right: number; skillId: string; students: number };
+
+/** The skills of one square: what a grade answered in a subject this term. */
+export function countSkills(db: SchoolsDb, square: Square): Promise<SkillRow[]> {
+  return db
+    .execute<SkillRow>(sql`
+    SELECT answer.skill_id AS "skillId", count(*)::int AS count,
+      count(DISTINCT answer.person_id)::int AS students,
+      ${RIGHT} AS "right"
+    ${answeredIn(square)} AND answer.skill_id IS NOT NULL
     GROUP BY 1`)
+    .then(({ rows }) => rows);
+}
+
+export type StudentRow = { classId: string; count: number; personId: string; right: number };
+
+/** The same for one skill, by student and the class that was asked. */
+export function countStudentsOfSkill(
+  db: SchoolsDb,
+  { skillId, ...square }: Square & { skillId: string },
+): Promise<StudentRow[]> {
+  return db
+    .execute<StudentRow>(sql`
+    SELECT answer.person_id AS "personId", asked.class_id AS "classId", count(*)::int AS count,
+      ${RIGHT} AS "right"
+    ${answeredIn(square)} AND answer.skill_id = ${skillId}::uuid
+    GROUP BY 1, 2`)
     .then(({ rows }) => rows);
 }

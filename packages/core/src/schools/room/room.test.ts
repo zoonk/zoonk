@@ -6,8 +6,9 @@ import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { writeSchoolCourse } from "../_test-utils/seeded-lesson";
+import { wheelQuestion } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
+import { FIRST_VERSION } from "../work/assignment-content";
 import { seeAssignment } from "../work/see-class-work";
 import { type ShowOnBoard, showOnBoard } from "./board";
 import { openBoard } from "./board-code";
@@ -31,33 +32,7 @@ let set: RoomSet;
 let sealed: string;
 let skillId: string;
 
-function makeQuestion(right: number): GivenQuestion {
-  return {
-    citation: null,
-    content: {
-      context: null,
-      fixedOrder: true,
-      image: null,
-      options: ["a cart", "a kite", "a drum"].map((text, index) => ({
-        isCorrect: index === right,
-        misconception: null,
-        reason: "It has wheels.",
-        text,
-      })),
-      question: "Which one rolls?",
-      select: 1,
-      visual: null,
-    },
-    format: "multipleChoice",
-    id: randomUUID(),
-    itemId: null,
-    language: "en",
-    picture: null,
-    points: 1,
-    set: null,
-    skillId,
-  };
-}
+const makeQuestion = (right: number) => wheelQuestion({ fixedOrder: true, right, skillId });
 
 const questionAt = (place: number) => set.content.questions[place]?.id ?? "";
 

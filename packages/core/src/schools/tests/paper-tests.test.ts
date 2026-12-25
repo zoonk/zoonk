@@ -4,15 +4,8 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
 import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
-import {
-  ANA,
-  BO,
-  DEE,
-  type TestSchool,
-  makeTestSchool,
-  ready,
-  toOptions,
-} from "../_test-utils/test-school";
+import { ANA, BO, DEE, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
+import { toOptions } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { getTestRoom } from "../room/get-room";
 import { saveRoom } from "../room/save-room";

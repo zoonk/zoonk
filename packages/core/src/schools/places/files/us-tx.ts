@@ -1,6 +1,7 @@
 import { type PlaceFile } from "../place-file-schema";
 import { type NumberScale } from "../place-schema";
 import { type Source } from "../source-schema";
+import { US_CODES } from "./us-attendance";
 
 const READ_ON = "2026-12-23";
 const KINDERGARTEN_TO_12 = ["elementary", "middle", "high"];
@@ -37,14 +38,8 @@ const HUNDRED_POINTS: Omit<NumberScale, "key"> = {
 export const TEXAS: PlaceFile = {
   attendance: {
     codes: [
-      { key: "unexcused", label: { en: "Absent", es: "Falta" }, meaning: "unexcused", short: "A" },
-      {
-        key: "excused",
-        label: { en: "Excused", es: "Falta justificada" },
-        meaning: "excused",
-        short: "E",
-        source: educationCode("25.087", "(a)"),
-      },
+      US_CODES.unexcused,
+      { ...US_CODES.excused, source: educationCode("25.087", "(a)") },
       {
         key: "holy-day",
         label: { en: "Religious holy day", es: "Día religioso" },
@@ -84,13 +79,8 @@ export const TEXAS: PlaceFile = {
         short: "M",
         source: educationCode("25.087", "(b-4)"),
       },
-      { key: "tardy", label: { en: "Tardy", es: "Llegó tarde" }, meaning: "late", short: "T" },
-      {
-        key: "not-expected",
-        label: { en: "Not expected", es: "No le tocaba venir" },
-        meaning: "not-expected",
-        short: "N",
-      },
+      US_CODES.tardy,
+      US_CODES.notExpected,
     ],
     minimums: [
       {

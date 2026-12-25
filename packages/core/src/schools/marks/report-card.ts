@@ -8,24 +8,6 @@ import { type PaperFacts, type PaperStudent } from "./paper-facts";
 const NOTHING = "–";
 const HUNDRED = 100;
 
-/** One printed report card, in the shape `@zoonk/print` draws. */
-export type ReportCardContent = {
-  columns: { isResult?: boolean; label: string }[];
-  comments: { from: string; text: string }[];
-  details: string[];
-  facts: { label: string; value: string }[];
-  note: string | null;
-  rows: { label: string; values: string[] }[];
-  signatures: string[];
-  /** What each habit's letter stands for. */
-  skillKey: { code: string; label: string }[];
-  /** Where each official skill has a level: one table, with a heading for each subject. */
-  skills: SkillGroup[];
-  /** The terms its levels are of, in order. Empty with no skills. */
-  skillColumns: string[];
-  student: string;
-};
-
 type SkillGroup = { heading: string; rows: { label: string; values: string[] }[] };
 
 type Subject = PaperStudent["subjects"][number];
@@ -264,7 +246,7 @@ function listSkillKey({ facts, listed }: Sheet, subjects: readonly Subject[]) {
 }
 
 /** What isn't a subject's: attendance, the mark to pass and how the year ended. */
-function listFacts(sheet: Sheet): ReportCardContent["facts"] {
+function listFacts(sheet: Sheet) {
   const {
     facts: { language, words },
     shows,
@@ -317,7 +299,7 @@ function listComments(sheet: Sheet, named: { label: string; subject: Subject }[]
  * mark, the United States' number and letter, England's words with attendance. The template is a list of
  * what to show, so a new country adds a file and no code.
  */
-export function toReportCard({ facts, student, termKey }: Asked): ReportCardContent {
+export function toReportCard({ facts, student, termKey }: Asked) {
   const { className, language, languages, subjects, template, terms, words, yearName } = facts;
   const upTo = termKey === null ? terms.length : terms.findIndex(({ key }) => key === termKey) + 1;
   const listed = terms.slice(0, upTo);
@@ -375,3 +357,6 @@ export function toReportCard({ facts, student, termKey }: Asked): ReportCardCont
     student: student.name,
   };
 }
+
+/** One printed report card, in the shape `@zoonk/print` draws. */
+export type ReportCardContent = ReturnType<typeof toReportCard>;

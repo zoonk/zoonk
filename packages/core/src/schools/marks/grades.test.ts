@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toMathTeacher } from "../_test-utils/math-teacher";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool, signInWithSchoolSession } from "../_test-utils/sign-in";
 import { type OneSchool, writeColumns } from "../_test-utils/term-marks";
+import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { moveStudent } from "../people/enrollments";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
@@ -22,16 +24,6 @@ const BEN = ["Ben", "Ito"] as const;
 const NOAH = ["Noah", "Reyes"] as const;
 const BLANK = { is: "blank" } as const;
 const mark = (value: number) => ({ is: "mark", value }) as const;
-
-async function ready<T>(answer: Promise<{ status: string } | { data: T; status: "ready" }>) {
-  const result = await answer;
-
-  if (!("data" in result)) {
-    throw new Error(JSON.stringify(result));
-  }
-
-  return result.data;
-}
 
 function setNow(moment: string) {
   vi.setSystemTime(new Date(moment));
@@ -57,15 +49,7 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
         { children: [{ maySee: true, name: AVA }], name: ["Maya", "Moss"], relation: "mother" },
       ],
       place: "US-OR",
-      staff: [
-        {
-          email: teacher.email,
-          name: ["Grace", "Lin"],
-          place: { inClass: "6A", subject: "math" },
-          role: "teacher",
-        },
-        { name: ["Nadia", "Yoon"], role: "counselor" },
-      ],
+      staff: [toMathTeacher(teacher.email), { name: ["Nadia", "Yoon"], role: "counselor" }],
       timeZone: "America/Los_Angeles",
     });
 
@@ -221,8 +205,12 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
             },
       );
 
-      const marks = await ready(askSchool(seeSharedMarks, { personId }));
-      return marks?.terms[0]?.subjects[0]?.value ?? null;
+      // Null until something of theirs was shared.
+      const marks = await askSchool(seeSharedMarks, { personId });
+
+      expect(marks.status).toBe("ready");
+
+      return marks.status === "ready" ? (marks.data?.terms[0]?.subjects[0]?.value ?? null) : null;
     };
 
     const readIsOut = async () => {

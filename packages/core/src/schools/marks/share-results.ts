@@ -122,7 +122,7 @@ export async function shareResults({
   return sharing;
 }
 
-/** Until the first student may have seen it. After that it can only be put right. */
+/** Until the first student may have seen it. After that it can only be put right. Answers with what the change did. */
 export async function takeBackResults({
   db,
   now,
@@ -131,7 +131,7 @@ export async function takeBackResults({
   db: SchoolsDb;
   now: Date;
   shared: Shared;
-}): Promise<void> {
+}) {
   const shownAt = await readShownAt(db, shared);
 
   if (shownAt && shownAt <= now) {
@@ -139,4 +139,5 @@ export async function takeBackResults({
   }
 
   await writeShownAt(db, { shared, sharing: null });
+  return { after: { shared: false }, before: { shared: true }, output: {} };
 }

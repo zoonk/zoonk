@@ -2,10 +2,17 @@ import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
-import { type OneSchool, closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
+import {
+  type OneSchool,
+  closeTerms,
+  goToYearEnd,
+  writeColumns,
+  writeDays,
+} from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { listRollSlots } from "../attendance/roll-slots";
@@ -33,13 +40,7 @@ async function readStudent(school: OneSchool, className: string) {
 }
 
 describe("attendance in a year's result", { timeout: A_WHOLE_YEAR_MS }, () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  beforeEach(() => freezeClock());
 
   it("counts the lessons missed in the class a student left, in each subject", async () => {
     const school = await makeOneSchool({
@@ -51,8 +52,7 @@ describe("attendance in a year's result", { timeout: A_WHOLE_YEAR_MS }, () => {
       year: 2026,
     });
 
-    const { rules } = await school.within((db) => readYear(db, school.yearId));
-    vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
+    const rules = await goToYearEnd(school);
     const movedOn = addIsoDays({ day: rules.starts, days: 60 });
     const later = randomUUID();
 

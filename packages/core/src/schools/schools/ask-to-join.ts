@@ -6,9 +6,8 @@ import { logWarning } from "@zoonk/utils/logger";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { ADMIN_URL } from "@zoonk/utils/url";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getSession } from "../../users/get-session";
 import { getSchoolTag } from "../access/school-tags";
-import { getSchoolCaller } from "../access/who";
+import { getSignedInAdult } from "../access/signed-in-adult";
 import { workInSchool } from "../access/work-in-school";
 import { keepJoinAsk } from "../invitations/join-asks";
 import { SCHOOLS_TEAM } from "../plans/ask-to-talk";
@@ -62,9 +61,9 @@ async function askOurTeam({
  * of who they are: they invite the person, or don't.
  */
 export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Answer> {
-  const [session, caller] = await Promise.all([getSession(), getSchoolCaller()]);
+  const adult = await getSignedInAdult();
 
-  if (!session || caller?.kind !== "adult") {
+  if (!adult) {
     return { status: "signedOut" };
   }
 
@@ -86,7 +85,7 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
       // Our team answers where nobody can, so it isn't left waiting for whoever comes in first.
       isAnswered: nobodysIn,
       now: new Date(),
-      userId: caller.userId,
+      userId: adult.userId,
     }),
     deciders: await client.query.schoolRoles.findMany({
       columns: { personId: true },
@@ -106,10 +105,10 @@ export async function askToJoin({ schoolId }: { schoolId: string }): Promise<Ans
     with: { user: { columns: { email: true } } },
   });
 
-  const { email, name } = session.user;
+  const { email, name } = adult.user;
 
   if (nobodysIn) {
-    await askOurTeam({ account: { email, name }, school, userId: caller.userId });
+    await askOurTeam({ account: { email, name }, school, userId: adult.userId });
     return { status: "asked" };
   }
 
