@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { DbNull, type TeamsProof, type TransactionClient, prisma } from "@zoonk/db";
 import { addDays, latest } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { deleteStoredFiles } from "../../files/delete-stored-files";
@@ -70,7 +70,10 @@ async function findUnusedFiles(db: SystemDb, proofs: readonly TeamsProof[]): Pro
   }
 
   const [standing, waiting] = await Promise.all([
-    db.teamsProof.findMany({ select: { fileUrl: true }, where: { fileUrl: { in: files } } }),
+    db.teamsProof.findMany({
+      select: { fileUrl: true },
+      where: { fileUrl: { in: files }, id: { notIn: proofs.map(({ id }) => id) } },
+    }),
     db.teamsWork.findMany({
       select: { signature: true },
       where: { doneOn: null, signature: { not: DbNull } },
@@ -147,6 +150,12 @@ export async function forgetProofs(
     return 0;
   }
 
+  const files = await findUnusedFiles(db, proofs);
+
+  if (files.length > 0) {
+    await db.teamsCompany.updateMany({ data: { filesToRemove: { push: files } }, where: {} });
+  }
+
   const { count } = await db.teamsProof.deleteMany({
     where: { id: { in: proofs.map(({ id }) => id) } },
   });
@@ -157,8 +166,6 @@ export async function forgetProofs(
     where: { doneOn: { not: null }, id: { in: proofs.flatMap(({ workId }) => workId ?? []) } },
   });
 
-  const files = await findUnusedFiles(db, proofs);
-
   await Promise.all(
     files.map((file) =>
       db.teamsImport.updateMany({
@@ -168,10 +175,25 @@ export async function forgetProofs(
     ),
   );
 
-  // Last, so a file that couldn't be deleted leaves its records for another day.
-  if (files.length > 0) {
-    await deleteStoredFiles(files);
+  return count;
+}
+
+/** After the write that forgot them. What couldn't go is there the next morning, and one that's gone goes again. */
+export async function removeForgottenFiles(organizationId: string): Promise<void> {
+  const db = systemDb(prisma, organizationId);
+
+  const { filesToRemove } = await db.teamsCompany.findFirstOrThrow({
+    select: { filesToRemove: true },
+  });
+
+  if (filesToRemove.length === 0) {
+    return;
   }
 
-  return count;
+  await deleteStoredFiles(filesToRemove);
+
+  await db.teamsCompany.updateMany({
+    data: { filesToRemove: [] },
+    where: { filesToRemove: { equals: filesToRemove } },
+  });
 }

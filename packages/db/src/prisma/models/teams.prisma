@@ -160,6 +160,8 @@ model TeamsCompany {
   freeTrainingId    String?                 @map("free_training_id") @db.Uuid
   /// Once somebody proved theirs. Whoever has the domain next is offered this company.
   emailDomain       String?                 @map("email_domain")
+  /// What no record names anymore, until our storage has deleted it.
+  filesToRemove     String[]                @default([]) @map("files_to_remove")
   /// Everything can still be read after it, and nothing new starts.
   closedAt          DateTime?               @map("closed_at")
   createdAt         DateTime                @default(now()) @map("created_at")

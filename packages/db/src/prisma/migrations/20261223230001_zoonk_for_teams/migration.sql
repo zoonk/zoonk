@@ -79,6 +79,7 @@ ALTER TYPE "ContractProduct" ADD VALUE 'brands';
 
 -- AlterEnum
 ALTER TYPE "FollowUpKind" ADD VALUE 'teams';
+ALTER TYPE "FollowUpKind" ADD VALUE 'remove_files';
 
 -- AlterTable
 ALTER TABLE "brand_charges" ADD COLUMN     "work" "BrandChargeWork",
@@ -243,6 +244,7 @@ CREATE TABLE "teams_companies" (
     "free_practice_by_id" UUID,
     "free_training_id" UUID,
     "email_domain" TEXT,
+    "files_to_remove" TEXT[] DEFAULT ARRAY[]::TEXT[],
     "closed_at" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

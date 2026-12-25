@@ -64,6 +64,7 @@ const ENDS_ITS_ROW = new Set<OwedFollowUp["kind"]>([
   "gradeMockEssays",
   "prepareMockSupply",
   "rebuildGoalCurriculum",
+  "removeFiles",
   "suggestProfileTools",
 ]);
 
@@ -224,10 +225,10 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "classifyMistakeCause":
     case "drawTutorFigure":
     case "endWebPlusBesideStore":
+    case "removeFiles":
     case "voiceContentFix":
     case "voiceWord":
-      await startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
-      return;
+      return startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
     // These read the state as of when they run, and a run that's working may have read it before
     // this ask. So each ask (a row at a revision) gets one run of its own, which waits its turn.
     case "findMistakePattern":
@@ -263,8 +264,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return;
     }
     case "answerResearchUpload":
-      await startResearchUploadAnswer({ answerId: followUp.input.answerId, userId });
-      return;
+      return startResearchUploadAnswer({ answerId: followUp.input.answerId, userId });
     case "checkSpeechClip":
       await startSpeechClipChecks({
         analytics: { distinctId: userId },

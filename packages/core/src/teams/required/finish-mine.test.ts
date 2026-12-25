@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { listOwed } from "../../_test-utils/follow-ups";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -395,10 +396,11 @@ describe("a certificate from another school", () => {
       sent: { certificateId: world.sentCertificateId, counts: null },
     });
 
-    expect(answer).toMatchObject({
-      added: false,
-      unusedFile: expect.stringContaining(world.people.noah.id),
-    });
+    expect(answer).toStrictEqual({ added: false });
+
+    await expect(listOwed(world.people.maya.userId)).resolves.toMatchObject([
+      { input: { files: [expect.stringContaining(world.people.noah.id)] }, kind: "removeFiles" },
+    ]);
 
     await expect(
       world.db.teamsImport.findFirst({ where: { id: world.sentCertificateId } }),

@@ -8,6 +8,7 @@ import { sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { endStay } from "../people/stays";
 import { closeLastDays } from "../today/company-day";
+import { removeForgottenFiles } from "./forget-proofs";
 
 const NOW = new Date();
 const TODAY = toUTCMidnight(NOW);
@@ -163,6 +164,24 @@ describe("how long a proof is kept", () => {
     await expect(readKept()).resolves.toStrictEqual(new Set([first, now]));
   });
 
+  it("goes for good when its photo can't go yet, which goes the next morning and never twice", async () => {
+    const { db, organizationId } = world;
+    const fileUrl = sheetOf(organizationId);
+    const old = await prove("nina", { fileUrl, keepUntil: YESTERDAY, validUntil: YESTERDAY });
+    vi.mocked(del).mockRejectedValueOnce(new Error("The store is down"));
+
+    await readKept();
+
+    await expect(removeForgottenFiles(organizationId)).rejects.toThrow("The store is down");
+    await expect(db.teamsProof.count({ where: { id: old } })).resolves.toBe(0);
+
+    vi.mocked(del).mockClear();
+    await removeForgottenFiles(organizationId);
+    await removeForgottenFiles(organizationId);
+
+    expect(vi.mocked(del).mock.calls.map(([files]) => files)).toStrictEqual([[fileUrl]]);
+  });
+
   it("takes the photo of a sheet with the last record that stands on it, and what they had signed", async () => {
     const { db, organizationId, refunds } = world;
     const [shared, alone] = [sheetOf(organizationId), sheetOf(organizationId)];
@@ -178,6 +197,11 @@ describe("how long a proof is kept", () => {
     await prove("nina", { ...over, fileUrl: shared });
     await prove("marcus", { fileUrl: shared, keepUntil: TOMORROW });
     await readKept();
+
+    // Not before its record is gone for good.
+    expect(vi.mocked(del)).not.toHaveBeenCalled();
+
+    await removeForgottenFiles(organizationId);
 
     expect(vi.mocked(del).mock.calls.map(([files]) => files)).toStrictEqual([[alone]]);
 
