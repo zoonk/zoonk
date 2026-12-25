@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { toCookieHeaders } from "./guests/_test-utils/guest-auth";
 import {
   authorizeSite,
   endSiteLogins,
@@ -29,12 +30,7 @@ async function login() {
     returnHeaders: true,
   });
 
-  const headers = new Headers({
-    cookie: account.headers
-      .getSetCookie()
-      .map((value) => value.split(";")[0])
-      .join("; "),
-  });
+  const headers = toCookieHeaders(account.headers);
 
   const { challenge, state, verifier } = siteLoginState();
   const code = await authorizeSite({ challenge, headers, site, state });

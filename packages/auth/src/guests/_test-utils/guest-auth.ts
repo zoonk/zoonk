@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { bearer, oneTimeToken } from "better-auth/plugins";
+import { plainPasswords } from "../../_test-utils/plain-passwords";
 import { accessGuardsPlugin } from "../../plugins/access-guards";
 import { guestPlugin } from "../../plugins/guest";
 import { baseAuthConfig, baseAuthPlugins } from "../../server";
@@ -12,13 +13,7 @@ const PASSWORD = "guest-test-password";
 export const guestAuth = betterAuth({
   ...baseAuthConfig,
   baseURL: "http://localhost:3000",
-  emailAndPassword: {
-    enabled: true,
-    password: {
-      hash: async (password) => password,
-      verify: async ({ hash, password }) => hash === password,
-    },
-  },
+  emailAndPassword: plainPasswords,
   plugins: [
     ...baseAuthPlugins,
     oneTimeToken({ storeToken: "plain" }),

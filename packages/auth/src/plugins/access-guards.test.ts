@@ -3,6 +3,7 @@ import { prisma } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
+import { plainPasswords } from "../_test-utils/plain-passwords";
 import { captureAccountDeletionCleanup } from "../account-deletion";
 import { BETTER_AUTH_BASE_PATH } from "../config";
 import {
@@ -10,6 +11,7 @@ import {
   guestAuth,
   signInAsGuest,
   signUp as signUpLearner,
+  toCookieHeaders,
 } from "../guests/_test-utils/guest-auth";
 import { baseAuthConfig, baseAuthPlugins } from "../server";
 import { accessGuardsPlugin } from "./access-guards";
@@ -34,13 +36,7 @@ const UPGRADE_BODY = { cancelUrl: "/", plan: "plus", successUrl: "/" };
 const organizationAuth = betterAuth({
   ...baseAuthConfig,
   baseURL: "http://localhost:3000",
-  emailAndPassword: {
-    enabled: true,
-    password: {
-      hash: async (password) => password,
-      verify: async ({ hash, password }) => hash === password,
-    },
-  },
+  emailAndPassword: plainPasswords,
   plugins: [...baseAuthPlugins, accessGuardsPlugin()],
   rateLimit: { enabled: false },
   secret: "access-guards-test-secret-with-enough-entropy",
@@ -65,12 +61,7 @@ async function signInAsBrandOwner() {
     data: { organizationId: organization.id, role: "owner", userId: signUp.response.user.id },
   });
 
-  const cookie = signUp.headers
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
-
-  return { headers: new Headers({ cookie }), organization };
+  return { headers: toCookieHeaders(signUp.headers), organization };
 }
 
 async function signUpProfileLearner() {
@@ -79,12 +70,7 @@ async function signUpProfileLearner() {
     returnHeaders: true,
   });
 
-  const cookie = signUp.headers
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
-
-  return { headers: new Headers({ cookie }), userId: signUp.response.user.id };
+  return { headers: toCookieHeaders(signUp.headers), userId: signUp.response.user.id };
 }
 
 const INVALID_PROFILE_UPDATE = { code: "INVALID_PROFILE_UPDATE", status: 400 };

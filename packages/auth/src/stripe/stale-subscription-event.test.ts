@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getActiveSubscriptionQuery } from "../active-subscription";
-import { guestAuth, signUp } from "../guests/_test-utils/guest-auth";
+import { signUp } from "../guests/_test-utils/guest-auth";
+import { postStripeWebhook, stripeSubscription } from "./_test-utils/stripe-webhook";
 import { type SubscriptionChange, registerSubscriptionChangeSink } from "./subscription-events";
 import type Stripe from "stripe";
 
@@ -24,45 +25,14 @@ const now = Math.floor(Date.now() / 1000);
 
 type State = { cancelAtPeriodEnd?: boolean; status: Stripe.Subscription.Status };
 
-function stripeSubscription(id: string, { cancelAtPeriodEnd = false, status }: State) {
-  return {
-    cancel_at: null,
-    cancel_at_period_end: cancelAtPeriodEnd,
-    canceled_at: cancelAtPeriodEnd ? now : null,
-    customer: `cus_${id}`,
-    ended_at: null,
-    id,
-    items: {
-      data: [
-        {
-          current_period_end: now + 30 * 86_400,
-          current_period_start: now,
-          id: `si_${id}`,
-          price: { id: "price_plus", lookup_key: "plus_monthly", recurring: { interval: "month" } },
-          quantity: 1,
-        },
-      ],
-    },
-    metadata: {},
-    status,
-    // Only the fields the webhook reads; Stripe's type requires dozens more.
-  } as unknown as Stripe.Subscription;
-}
-
-function deliverUpdated(object: Stripe.Subscription) {
+function deliverUpdated(object: ReturnType<typeof stripeSubscription>) {
   stripe.constructEvent.mockResolvedValue({
     created: now,
     data: { object },
     type: "customer.subscription.updated",
   });
 
-  return guestAuth.handler(
-    new Request("http://localhost:3000/api/auth/stripe/webhook", {
-      body: "{}",
-      headers: { "stripe-signature": "signed" },
-      method: "POST",
-    }),
-  );
+  return postStripeWebhook();
 }
 
 /** A website subscriber whose row matches what Stripe holds now. */
@@ -81,7 +51,7 @@ async function subscriber(live: State) {
     },
   });
 
-  stripe.retrieve.mockResolvedValue(stripeSubscription(id, live));
+  stripe.retrieve.mockResolvedValue(stripeSubscription({ id, ...live }));
   return { id, userId };
 }
 
@@ -108,7 +78,7 @@ describe("a Stripe subscription update delivered after a newer one", () => {
   it("keeps Plus off a renewal Stripe couldn't charge when the older 'active' arrives", async () => {
     const { id, userId } = await subscriber({ status: "past_due" });
 
-    const response = await deliverUpdated(stripeSubscription(id, { status: "active" }));
+    const response = await deliverUpdated(stripeSubscription({ id, status: "active" }));
 
     expect(response.status).toBe(200);
     await expect(savedRow(id)).resolves.toMatchObject({ status: "past_due" });
@@ -118,7 +88,7 @@ describe("a Stripe subscription update delivered after a newer one", () => {
   it("keeps Plus for a learner who paid after a failed renewal when the older 'past_due' arrives", async () => {
     const { id, userId } = await subscriber({ status: "active" });
 
-    const response = await deliverUpdated(stripeSubscription(id, { status: "past_due" }));
+    const response = await deliverUpdated(stripeSubscription({ id, status: "past_due" }));
 
     expect(response.status).toBe(200);
     await expect(savedRow(id)).resolves.toMatchObject({ status: "active" });
@@ -129,7 +99,7 @@ describe("a Stripe subscription update delivered after a newer one", () => {
     const { id } = await subscriber({ status: "active" });
 
     const response = await deliverUpdated(
-      stripeSubscription(id, { cancelAtPeriodEnd: true, status: "active" }),
+      stripeSubscription({ cancelAtPeriodEnd: true, id, status: "active" }),
     );
 
     expect(response.status).toBe(200);
@@ -139,7 +109,7 @@ describe("a Stripe subscription update delivered after a newer one", () => {
 
   it("counts a cancel made in Stripe once its update arrives", async () => {
     const { id, userId } = await subscriber({ status: "active" });
-    const canceled = stripeSubscription(id, { cancelAtPeriodEnd: true, status: "active" });
+    const canceled = stripeSubscription({ cancelAtPeriodEnd: true, id, status: "active" });
     stripe.retrieve.mockResolvedValue(canceled);
 
     const first = await deliverUpdated(canceled);

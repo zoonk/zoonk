@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { guestAuth, signUp } from "../guests/_test-utils/guest-auth";
+import { signUp } from "../guests/_test-utils/guest-auth";
+import { postStripeWebhook, stripeSubscription } from "./_test-utils/stripe-webhook";
 import { registerCompanyEventHandler } from "./company-events";
 import type Stripe from "stripe";
 
@@ -19,44 +20,10 @@ vi.mock("./client", () => ({
   },
 }));
 
-const DAY = 86_400;
-
-function plusSubscription({ customer, kind }: { customer: string; kind?: string }) {
-  const now = Math.floor(Date.now() / 1000);
-
-  return {
-    cancel_at: null,
-    cancel_at_period_end: false,
-    canceled_at: null,
-    customer,
-    ended_at: null,
-    id: `sub_${randomUUID()}`,
-    items: {
-      data: [
-        {
-          current_period_end: now + DAY,
-          current_period_start: now,
-          id: "si_1",
-          price: { id: "price_plus", lookup_key: "plus_monthly", recurring: { interval: "month" } },
-        },
-      ],
-    },
-    metadata: kind ? { kind } : {},
-    object: "subscription",
-    status: "active",
-  };
-}
-
 function deliver(type: Stripe.Event["type"], object: unknown) {
   stripe.constructEvent.mockResolvedValue({ created: 1, data: { object }, type });
 
-  return guestAuth.handler(
-    new Request("http://localhost:3000/api/auth/stripe/webhook", {
-      body: "{}",
-      headers: { "stripe-signature": "signed" },
-      method: "POST",
-    }),
-  );
+  return postStripeWebhook();
 }
 
 async function companyCustomer() {
@@ -79,7 +46,11 @@ describe("company events", () => {
     const { organizationId, stripeCustomerId } = await companyCustomer();
     const handled = vi.fn(async () => {});
     registerCompanyEventHandler(handled);
-    const subscription = plusSubscription({ customer: stripeCustomerId, kind: "company" });
+
+    const subscription = stripeSubscription({
+      customer: stripeCustomerId,
+      metadata: { kind: "company" },
+    });
 
     const responses = await Promise.all([
       deliver("customer.subscription.created", subscription),
@@ -119,7 +90,7 @@ describe("company events", () => {
     const handled = vi.fn(async () => {});
     registerCompanyEventHandler(handled);
     const { userId } = await signUp({ email: `plus-${randomUUID()}@example.test` });
-    const subscription = plusSubscription({ customer: `cus_${userId}` });
+    const subscription = stripeSubscription({ customer: `cus_${userId}` });
     stripe.retrieve.mockResolvedValue({ ...subscription, status: "past_due" });
 
     await prisma.subscription.create({

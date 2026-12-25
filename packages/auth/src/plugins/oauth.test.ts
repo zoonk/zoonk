@@ -3,6 +3,8 @@ import { DEVICE_CODE_GRANT_TYPE } from "@better-auth/oauth-provider";
 import { prisma } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
+import { browserRequest } from "../_test-utils/browser-request";
+import { plainPasswords } from "../_test-utils/plain-passwords";
 import { CLI_CLIENT_ID, STAFF_READ_SCOPE } from "../cli-login-contract";
 import { BETTER_AUTH_BASE_PATH } from "../config";
 import { baseAuthConfig, baseAuthPlugins, fullPlugins } from "../server";
@@ -14,13 +16,7 @@ const CLI_SCOPES = `${STAFF_READ_SCOPE} offline_access`;
 const auth = betterAuth({
   ...baseAuthConfig,
   baseURL: ORIGIN,
-  emailAndPassword: {
-    enabled: true,
-    password: {
-      hash: async (password) => password,
-      verify: async ({ hash, password }) => hash === password,
-    },
-  },
+  emailAndPassword: plainPasswords,
   plugins: [...baseAuthPlugins, ...fullPlugins],
   rateLimit: { enabled: false },
   secret: "cli-login-plugin-test-secret-with-enough-entropy",
@@ -49,34 +45,8 @@ function cliPost(
   );
 }
 
-function browserRequest({
-  body,
-  cookie,
-  method = "POST",
-  path,
-}: {
-  body?: unknown;
-  cookie?: string;
-  method?: "GET" | "POST";
-  path: string;
-}): Promise<Response> {
-  const headers = new Headers({ "content-type": "application/json", origin: ORIGIN });
-
-  if (cookie) {
-    headers.set("cookie", cookie);
-  }
-
-  return auth.handler(
-    new Request(`${ORIGIN}${BETTER_AUTH_BASE_PATH}${path}`, {
-      body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
-      headers,
-      method,
-    }),
-  );
-}
-
 async function signUp() {
-  const response = await browserRequest({
+  const response = await browserRequest(auth, {
     body: { email: `cli-login-${randomUUID()}@example.test`, name: "Admin", password: PASSWORD },
     path: "/sign-up/email",
   });
@@ -115,7 +85,7 @@ function pollToken(deviceCode: string) {
 }
 
 async function approve({ cookie, userCode }: { cookie: string; userCode: string }) {
-  const verify = await browserRequest({
+  const verify = await browserRequest(auth, {
     cookie,
     method: "GET",
     path: `/device?user_code=${userCode}`,
@@ -123,7 +93,11 @@ async function approve({ cookie, userCode }: { cookie: string; userCode: string 
 
   expect(verify.status).toBe(200);
 
-  const approval = await browserRequest({ body: { userCode }, cookie, path: "/device/approve" });
+  const approval = await browserRequest(auth, {
+    body: { userCode },
+    cookie,
+    path: "/device/approve",
+  });
 
   expect(approval.status).toBe(200);
 }
@@ -211,7 +185,7 @@ describe("CLI login", () => {
 
     expect(rows).toMatchObject([{ clientId: CLI_CLIENT_ID, sessionId: null }]);
 
-    await browserRequest({ cookie, path: "/sign-out" });
+    await browserRequest(auth, { cookie, path: "/sign-out" });
     await prisma.session.deleteMany({ where: { userId } });
 
     await expect(
@@ -345,13 +319,13 @@ describe("CLI login", () => {
   it("refuses to register OAuth clients or verify tokens over HTTP", async () => {
     const { cookie } = await signUp();
 
-    const created = await browserRequest({
+    const created = await browserRequest(auth, {
       body: { client_name: "Mine", redirect_uris: ["https://example.test/callback"] },
       cookie,
       path: "/oauth2/create-client",
     });
 
-    const verified = await browserRequest({
+    const verified = await browserRequest(auth, {
       body: { token: "anything" },
       path: "/cli/verify-access-token",
     });
