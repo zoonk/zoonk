@@ -22,7 +22,6 @@ export function mockSearchTermsFor(write: (subject: LibraryIdentitySubject) => s
   );
 }
 
-/** Two saves race only when neither can find what the other saved, so both wait here for each other. */
 export function holdUntilBothSearch() {
   const bothSearching = Promise.withResolvers<null>();
   const writeTerms = vi.mocked(generateSearchTerms).getMockImplementation();
