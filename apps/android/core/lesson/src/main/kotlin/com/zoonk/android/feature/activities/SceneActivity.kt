@@ -53,7 +53,7 @@ val sceneRenderer =
         badge = { null },
         canvas = { SceneActivity(it) },
         practice =
-            PracticeTool(read = { task, answer ->
+            PracticeTool(ready = { task, answer ->
                 val fields = (task.content as SceneContent).value.fields
                 val frames = (answer as? SceneAnswer)?.value?.frames.orEmpty()
                 val ready =
@@ -65,7 +65,7 @@ val sceneRenderer =
                                 f.none || f.marked.isNotEmpty()
                             }
                         }
-                PracticeReading(ready)
+                ready
             }),
     )
 

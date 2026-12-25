@@ -21,7 +21,10 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.Resource
+import com.zoonk.android.feature.activities.BarActionSlot
+import com.zoonk.android.feature.activities.LocalBarActionSlot
 import com.zoonk.android.feature.activities.LocalCanvasQuestion
+import com.zoonk.android.feature.activities.PlacedAction
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.rememberCanvasQuestion
@@ -153,6 +156,7 @@ internal fun MistakeLessonQuestion(
     val lesson = state.lesson ?: return
     val screen = lesson.screen()
     val stepKeys = remember { StepKeys() }
+    val barAction = remember(state.run.index) { BarActionSlot() }
     val canvasQuestion = rememberCanvasQuestion(state.run.index)
     val actions =
         object : StepActions {
@@ -175,7 +179,6 @@ internal fun MistakeLessonQuestion(
                     current.run.stage == DrillStage.Ideas -> viewModel.startDrill()
                     current.run.phase is RunPhase.Checked -> viewModel.next(current.read.questions)
                     primary?.enabled != true -> Unit
-                    primary.turn != null -> select(LessonAnswer.Activity(requireNotNull(primary.turn).answer))
                     else -> viewModel.checkLesson()
                 }
             }
@@ -204,7 +207,8 @@ internal fun MistakeLessonQuestion(
     val saveReport = rememberSaveFailureReport(app, "mistake-practice")
     val checked = state.run.phase is RunPhase.Checked
     val primary = screen.primary
-    val primaryLabel = primary?.turn?.label ?: primary?.label?.actionLabel() ?: R.string.practice_continue
+    val placed = barAction.placed
+    val primaryLabel = primary?.label?.actionLabel() ?: R.string.practice_continue
     val skipping = (state.run.phase as? RunPhase.Checking)?.sender == AnswerSender.NotSure
     val offer =
         notSureOffer(
@@ -354,6 +358,8 @@ internal fun MistakeLessonQuestion(
                     language.prompt?.let { PromptAudioBarButton(task.step, lesson, actions, it) }
                     if (records) {
                         SpokenRecordAction(task.step, actions, width)
+                    } else if (placed != null) {
+                        PlacedAction(placed, width)
                     } else {
                         Button(
                             onClick = actions::runPrimary,
@@ -378,6 +384,7 @@ internal fun MistakeLessonQuestion(
             LocalBoardMisses provides boardMisses,
             LocalCanvasQuestion provides canvasQuestion,
             LocalOptionKeys provides true,
+            LocalBarActionSlot provides barAction,
         ) {
             if (ideas) {
                 if (part.showsScreen) DrillIdeas(task.drill)

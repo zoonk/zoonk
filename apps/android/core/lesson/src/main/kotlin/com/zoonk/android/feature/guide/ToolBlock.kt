@@ -17,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
@@ -40,7 +39,6 @@ import com.zoonk.android.feature.player.model.drawnFrom
 import com.zoonk.android.feature.player.steps.ActivityPanelNote
 import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.api.models.GuideBlock
 import com.zoonk.api.models.GuideTool
 import kotlinx.serialization.json.Json
@@ -153,11 +151,6 @@ internal fun ToolBlock(
                 if (isStill) {
                     Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
                 }
-            }
-            // The lesson's own screen moves a run on from its bar, where a guide keeps Continue.
-            val turn = if (free == null) null else renderer.practice.read(content, freeAnswer)?.turn
-            turn?.let {
-                OutlinedButton(onClick = { freeAnswer = it.answer }, Modifier.fillMaxWidth()) { Text(stringResource(it.label)) }
             }
         }
     }

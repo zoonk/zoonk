@@ -71,7 +71,7 @@ val sketchRenderer =
         practice =
             PracticeTool(
                 title = { (it.content as SketchContent).value.fields.comparison },
-                read = { _, answer ->
+                ready = { _, answer ->
                     val remaining =
                         if (answer is SketchPhotoAnswerValue) {
                             0.0
@@ -80,7 +80,7 @@ val sketchRenderer =
                                 (answer as? SketchAnswerValue)?.value?.strokes.orEmpty(),
                             )
                         }
-                    PracticeReading(remaining == 0.0)
+                    remaining == 0.0
                 },
             ),
         canvas = { props ->

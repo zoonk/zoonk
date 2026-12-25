@@ -26,7 +26,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.PracticeReading
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
@@ -40,10 +39,10 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentMarkTextFieldsPass
 
 private val Fields.targets get() = passages.filter { it.target != null }
 
-private fun Fields.progress(ids: List<String>): PracticeReading {
+private fun Fields.isMarked(ids: List<String>): Boolean {
     val marked = ids.toSet()
     val valid = marked.size == ids.size && passages.count { it.id in marked } == ids.size
-    return PracticeReading(valid && ids.size == targets.size)
+    return valid && ids.size == targets.size
 }
 
 val markTextRenderer =
@@ -53,7 +52,7 @@ val markTextRenderer =
         explain = ActivityExplain { MarkResults((it.content as MarkText).value.fields, it.answer.selectionIds.orEmpty()) },
         practice =
             PracticeTool(
-                read = { task, answer -> (task.content as MarkText).value.fields.progress(answer.selectionIds.orEmpty()) },
+                ready = { task, answer -> (task.content as MarkText).value.fields.isMarked(answer.selectionIds.orEmpty()) },
             ),
     )
 

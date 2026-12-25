@@ -86,7 +86,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
+import com.zoonk.android.feature.activities.BarAction
+import com.zoonk.android.feature.activities.BarActionSlot
+import com.zoonk.android.feature.activities.LocalBarActionSlot
 import com.zoonk.android.feature.activities.LocalCanvasQuestion
+import com.zoonk.android.feature.activities.PlacedAction
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.play.playSet
 import com.zoonk.android.feature.activities.rememberCanvasQuestion
@@ -333,7 +337,6 @@ fun LessonPlayer(
                     val primary = screen.primary?.takeIf { it.enabled } ?: return
 
                     when {
-                        primary.turn != null -> select(LessonAnswer.Activity(requireNotNull(primary.turn).answer))
                         primary.reveals -> screen.step?.let { dontKnow(it.id) }
                         primary.isCheck -> viewModel.check()
                         primary.label == PrimaryLabel.TryAgain -> viewModel.dispatch(LessonAction.TryAgain)
@@ -369,6 +372,7 @@ fun LessonPlayer(
         }
     val primaryFocus = remember { FocusRequester() }
     val barKeys = remember { TaskBarKeys() }
+    val barAction = remember { BarActionSlot() }
     val shownScript by viewModel.shownScript.collectAsStateWithLifecycle()
     // What the learner entered on a screen was in the letters it showed, so another alphabet starts each screen clean.
     val canvasWork = key(shownScript) { rememberSaveableStateHolder() }
@@ -646,6 +650,7 @@ fun LessonPlayer(
                                     primaryFocus,
                                     onBack = { viewModel.dispatch(LessonAction.GoBack) },
                                     ask = askButton,
+                                    placed = barAction.placed,
                                 )
                             }
                         }
@@ -704,6 +709,7 @@ fun LessonPlayer(
                             simpler?.takeIf { tutor.canAsk }?.let { AskSimpler(tutor.identity.look) { ask(TutorOffer(it, asked = true)) } },
                         LocalOptionKeys provides true,
                         LocalStepMenuItem provides stepMenuItem,
+                        LocalBarActionSlot provides barAction,
                         LocalVisibleAnswer provides visibleAnswer,
                     ) {
                         Content(
@@ -1257,6 +1263,7 @@ private fun ActionBar(
     backEnabled: Boolean = screen.canGoBack,
     onPrimary: () -> Unit = actions::runPrimary,
     ask: @Composable () -> Unit,
+    placed: BarAction? = null,
 ) {
     val primary = screen.primary ?: return
 
@@ -1287,6 +1294,8 @@ private fun ActionBar(
             if (step != null && prompt != null) PromptAudioBarButton(step, state, actions, prompt)
             if (records && step != null) {
                 SpokenRecordAction(step, actions, width.focusMoveTarget(primaryFocus))
+            } else if (placed != null) {
+                PlacedAction(placed, width.focusMoveTarget(primaryFocus))
             } else {
                 Button(
                     busy = primary.busy,
@@ -1294,7 +1303,7 @@ private fun ActionBar(
                     modifier = width.focusMoveTarget(primaryFocus),
                     enabled = primary.enabled,
                     trailingIcon = if (barKeys != null) enterHint() else null,
-                ) { Text(stringResource(primary.turn?.label ?: primary.label.actionLabel())) }
+                ) { Text(stringResource(primary.label.actionLabel())) }
             }
         }
     }

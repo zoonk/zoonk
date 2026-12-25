@@ -38,7 +38,7 @@ private val attempt = Regex("\\p{L}[\\p{L}\\p{N}]")
 
 private fun String.writingKey() = Normalizer.normalize(this, Normalizer.Form.NFKC).lowercase().replace(punctuation, "")
 
-private fun Fields.progress(pairs: Map<String, String>): PracticeReading {
+private fun Fields.isWritten(pairs: Map<String, String>): Boolean {
     val sources = listOf(situation) + parts.map { it.original.orEmpty() }
     val copied =
         (sources + sources.joinToString(" "))
@@ -54,7 +54,7 @@ private fun Fields.progress(pairs: Map<String, String>): PracticeReading {
                 .distinct()
                 .size
     val valid = pairs.size == parts.size && pairs.values.all { it.length <= WRITING_LIMIT }
-    return PracticeReading(valid && remaining == 0)
+    return valid && remaining == 0
 }
 
 private val ActivityProps.feedback get() = (readings as? WritingResult)?.value?.feedback
@@ -65,7 +65,7 @@ val shortWritingRenderer =
         canvas = { ShortWriting(it) },
         practice =
             PracticeTool(
-                read = { task, answer -> (task.content as Writing).value.fields.progress(answer.assignmentPairs.orEmpty()) },
+                ready = { task, answer -> (task.content as Writing).value.fields.isWritten(answer.assignmentPairs.orEmpty()) },
                 retry = { _, answer -> answer },
                 title = { stringResource(R.string.player_worked_example_result) },
                 feedback = { props, explanation ->
@@ -122,7 +122,7 @@ private fun ShortWriting(props: ActivityProps) {
             }
             if (edits.isNotEmpty() && !props.isLocked) SideEffect { props.onAnswerChange(assignmentAnswer(pairs + edits)) }
         }
-        if (fields.parts.all { !pairs[it.id].isNullOrBlank() } && !fields.progress(pairs).ready) {
+        if (fields.parts.all { !pairs[it.id].isNullOrBlank() } && !fields.isWritten(pairs)) {
             Caption(stringResource(R.string.player_in_your_own_words), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
     }

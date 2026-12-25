@@ -112,16 +112,12 @@
         <item quantity="other">%d extra taps.</item>
     </plurals>
     <string name="activities_music_sound_check_title">Set up your sound</string>
-    <plurals name="activities_music_sound_check_intro">
-        <item quantity="one">Speakers and headphones can play a little late. Tap along with %1$d click so your taps are timed right.</item>
-        <item quantity="other">Speakers and headphones can play a little late. Tap along with %1$d clicks so your taps are timed right.</item>
-    </plurals>
+    <string name="activities_music_sound_check_intro">Start the beat, then tap along</string>
     <string name="activities_music_sound_check_listen">Listen to the clicks…</string>
     <string name="activities_music_sound_check_tap">Tap with each click · %1$d of %2$d</string>
     <string name="activities_music_sound_check_failed">We couldn’t match enough taps to the clicks. Try again, tapping with each one.</string>
     <string name="activities_music_sound_check_done">All set.</string>
-    <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
-    <string name="activities_music_sound_check_start">Start</string>
+    <string name="activities_music_sound_check_start">Start the beat</string>
     <string name="activities_music_skip_for_now">Skip for now</string>
     <string name="activities_music_continue">Continue</string>
     <string name="activities_music_hear_your_notes">Hear your notes</string>

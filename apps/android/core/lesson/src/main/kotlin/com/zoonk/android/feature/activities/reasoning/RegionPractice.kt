@@ -51,7 +51,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.LocalActivityNote
-import com.zoonk.android.feature.activities.PracticeReading
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.selectionAnswer
 import com.zoonk.android.feature.activities.selectionIds
@@ -129,14 +128,14 @@ private val regions by lazy {
 internal val regionPractice =
     PracticeTool(
         solution = { null },
-        read = { task, answer ->
+        ready = { task, answer ->
             val fields = (task.content as MapContent).value.fields
             fields.target?.let { target ->
                 val picked = answer.selectionIds.orEmpty()
                 val count = target.count.toInt()
                 val choices = regions[fields.baseMapId].orEmpty()
                 val valid = picked.size == count && picked.distinct().size == count && choices.keys.containsAll(picked)
-                PracticeReading(valid)
+                valid
             }
         },
     )

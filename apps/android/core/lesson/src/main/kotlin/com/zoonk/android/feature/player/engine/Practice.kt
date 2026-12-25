@@ -72,9 +72,9 @@ fun LessonStep.practiceReady(answer: LessonAnswer?): Boolean {
     if (value.playedTurns != null) return true
     task.frame.renderer
         ?.practice
-        ?.read
+        ?.ready
         ?.invoke(task, value)
-        ?.let { return it.ready }
+        ?.let { return it }
     return task.frame.check !is ActivityCheck.ActivityCheckNumericValue || task.practiceValue(value) != null
 }
 

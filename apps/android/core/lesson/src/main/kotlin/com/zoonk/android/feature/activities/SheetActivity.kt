@@ -48,10 +48,10 @@ val sheetRenderer =
         canvas = { SheetActivity(it) },
         practice =
             PracticeTool(
-                read = { task, answer ->
+                ready = { task, answer ->
                     val fields = (task.content as Sheet).value.fields
                     val inputs = answer.controls
-                    PracticeReading(inputs != null && fields.complete(inputs))
+                    inputs != null && fields.complete(inputs)
                 },
                 title = { stringResource(R.string.player_full) },
             ),

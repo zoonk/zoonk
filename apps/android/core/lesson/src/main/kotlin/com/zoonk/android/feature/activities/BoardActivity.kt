@@ -121,17 +121,17 @@ val boardRenderer =
             },
         practice =
             PracticeTool(
-                read = { task, answer ->
+                ready = { task, answer ->
                     when (val fields = (task.content as Board).value.fields) {
                         is BoardRunValue -> {
-                            fields.value.readRun(answer)
+                            (fields.value.runFor(answer) ?: Run(0, fields.value.limits.high)).day == fields.value.days
                         }
 
                         is BoardPlacementValue -> {
                             val cards = fields.value.cards
                             val pairs = answer.assignmentPairs.orEmpty()
                             val placed = cards.indices.count { index -> stages.any { it.value == pairs["$index"] } }
-                            PracticeReading(placed == cards.size && pairs.size == placed)
+                            placed == cards.size && pairs.size == placed
                         }
                     }
                 },
@@ -156,13 +156,6 @@ private fun BoardActivity(props: ActivityProps) {
         is BoardRunValue -> RunBoard(props, fields.value)
         is BoardPlacementValue -> PlacementBoard(props, fields.value)
     }
-}
-
-private fun Fields.readRun(answer: ActivityAnswer?): PracticeReading {
-    val run = runFor(answer) ?: Run(0, limits.high)
-    val done = run.day == days
-    val turn = if (done) null else PracticeTurn(R.string.player_board_advance, run.copy(day = run.day + 1).answer())
-    return PracticeReading(done, turn)
 }
 
 @Composable
@@ -227,6 +220,11 @@ private fun RunBoard(
                 decrease = change.takeIf { enabled && run.limit == fields.limits.high },
                 increase = change.takeIf { enabled && run.limit == fields.limits.low },
             )
+            if (run.day < fields.days) {
+                ActivityBarAction(stringResource(R.string.player_board_advance), enabled = !props.isLocked) {
+                    props.onAnswerChange(run.copy(day = run.day + 1).answer())
+                }
+            }
         }
     }
 }
