@@ -40,10 +40,8 @@ const USER_PARENTS = [{ href: "/users", label: "Users" }];
 
 export default function UserDetailPage({ params, searchParams }: PageProps<"/users/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<UserDetailSkeleton />}>
-        <UserDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<UserDetailSkeleton />}>
+      <UserDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }

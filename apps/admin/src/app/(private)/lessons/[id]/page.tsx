@@ -17,7 +17,6 @@ import { libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
 import { readQueryParam } from "@/lib/query-param";
 import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { Suspense } from "react";
 import { LessonLanguageResources } from "./lesson-language-resources";
 import { LessonScreens } from "./lesson-screens";
 import { LessonAbout, LessonDetails, LessonOutline } from "./lesson-summary";
@@ -35,10 +34,8 @@ const LESSON_TABS = [
 
 export default function LibraryLessonPage({ params, searchParams }: PageProps<"/lessons/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<LessonSkeleton />}>
-        <LessonContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<LessonSkeleton />}>
+      <LessonContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }

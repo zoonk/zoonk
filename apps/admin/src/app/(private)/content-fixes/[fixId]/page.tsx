@@ -17,7 +17,6 @@ import { getMainPageUrl } from "@zoonk/utils/url";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { ContentFixChanges } from "../_components/content-fix-changes";
 import { FixReviewBar, ReviewBarSkeleton } from "../_components/content-fix-decision";
 import { ContentFixEffects } from "../_components/content-fix-effects";
@@ -58,10 +57,8 @@ export const metadata: Metadata = { title: "Content fix" };
 
 export default function ContentFixPage({ params }: Props) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<ContentFixSkeleton />}>
-        <ContentFixContent params={params} />
-      </Suspense>
+    <AdminDetailPage fallback={<ContentFixSkeleton />}>
+      <ContentFixContent params={params} />
     </AdminDetailPage>
   );
 }

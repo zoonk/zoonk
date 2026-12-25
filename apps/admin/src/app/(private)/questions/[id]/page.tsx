@@ -18,7 +18,6 @@ import { readRecord } from "@/lib/read-record";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
-import { Suspense } from "react";
 import { DismissAiFailureButton } from "../../ai/dismiss-ai-failure-button";
 import { QuestionAskedIn, QuestionWrittenBy } from "./question-details";
 
@@ -51,10 +50,8 @@ function QuestionText({ question }: { question: string }) {
 
 export default function QuestionDetailPage({ params, searchParams }: PageProps<"/questions/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<QuestionDetailSkeleton />}>
-        <QuestionDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<QuestionDetailSkeleton />}>
+      <QuestionDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }

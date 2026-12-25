@@ -30,10 +30,8 @@ const ITEM_TABS = [
 
 export default function ItemDetailPage({ params, searchParams }: PageProps<"/items/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<ItemDetailSkeleton />}>
-        <ItemDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<ItemDetailSkeleton />}>
+      <ItemDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }

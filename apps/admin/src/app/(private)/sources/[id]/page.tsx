@@ -32,10 +32,8 @@ const SOURCE_TABS = [
 
 export default function SourceDetailPage({ params, searchParams }: PageProps<"/sources/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<SourceDetailSkeleton />}>
-        <SourceDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<SourceDetailSkeleton />}>
+      <SourceDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }

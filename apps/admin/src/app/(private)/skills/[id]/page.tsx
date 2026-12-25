@@ -31,10 +31,8 @@ const SKILL_TABS = [
 
 export default function SkillDetailPage({ params, searchParams }: PageProps<"/skills/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<SkillDetailSkeleton />}>
-        <SkillDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<SkillDetailSkeleton />}>
+      <SkillDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }

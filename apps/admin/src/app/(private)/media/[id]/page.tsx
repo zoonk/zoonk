@@ -14,7 +14,6 @@ import { languageName } from "@/lib/language-filter";
 import { readRecord } from "@/lib/read-record";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
-import { Suspense } from "react";
 import { formatMediaUsage } from "../_utils/media-format";
 import { MediaPreview } from "../media-preview";
 import { MediaDetails, MediaPrompt, MediaWrittenBy } from "./media-overview";
@@ -40,10 +39,8 @@ const MEDIA_TABS = [
 
 export default function MediaDetailPage({ params, searchParams }: PageProps<"/media/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<MediaDetailSkeleton />}>
-        <MediaDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<MediaDetailSkeleton />}>
+      <MediaDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }

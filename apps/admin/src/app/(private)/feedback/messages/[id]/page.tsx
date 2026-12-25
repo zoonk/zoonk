@@ -11,7 +11,6 @@ import { formatDateTime } from "@/lib/format";
 import { readRecord } from "@/lib/read-record";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
-import { Suspense } from "react";
 import {
   feedbackStatusLabels,
   getFeedbackLearnerLabel,
@@ -26,10 +25,8 @@ const MESSAGE_PARENTS = [{ href: "/feedback/messages", label: "Feedback" }];
 
 export default function FeedbackMessagePage({ params }: PageProps<"/feedback/messages/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<MessageDetailSkeleton />}>
-        <MessageDetailContent params={params} />
-      </Suspense>
+    <AdminDetailPage fallback={<MessageDetailSkeleton />}>
+      <MessageDetailContent params={params} />
     </AdminDetailPage>
   );
 }

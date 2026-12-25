@@ -19,10 +19,8 @@ const COURSE_PARENTS = [{ href: "/courses", label: "Courses" }];
 
 export default function CoursePage({ params }: PageProps<"/courses/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<CourseSkeleton />}>
-        <CourseContent params={params} />
-      </Suspense>
+    <AdminDetailPage fallback={<CourseSkeleton />}>
+      <CourseContent params={params} />
     </AdminDetailPage>
   );
 }

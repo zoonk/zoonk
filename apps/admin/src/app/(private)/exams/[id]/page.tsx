@@ -40,10 +40,8 @@ const EXAM_TABS = [
 
 export default function ExamDetailPage({ params, searchParams }: PageProps<"/exams/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<ExamDetailSkeleton />}>
-        <ExamDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<ExamDetailSkeleton />}>
+      <ExamDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }
