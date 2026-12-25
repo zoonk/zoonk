@@ -126,57 +126,64 @@ async function checkShownMindMap(run: MindMapRun): Promise<ChapterMindMapResult>
   return { hasImage: false };
 }
 
-export async function chapterMindMapWorkflow({
-  analytics,
-  chapterId,
-  lessons,
-  redraw,
-}: ChapterMindMapInput): Promise<ChapterMindMapResult> {
+async function makeMap({
+  input: { analytics, chapterId, lessons, redraw },
+  run,
+}: {
+  input: ChapterMindMapInput;
+  run: MindMapRun;
+}): Promise<ChapterMindMapResult> {
+  const { runId } = run.analytics;
+
+  if (!redraw && !(await claimChapterMapStep({ chapterId, runId }))) {
+    return { hasImage: false };
+  }
+
+  if (lessons && lessons.ids.length > 0) {
+    await writeLessons({ analytics, chapterId, lessons });
+  }
+
+  const claimed = redraw
+    ? await claimMindMapRedrawStep({ chapterId, runId })
+    : await writeMindMapStructureStep(run);
+
+  if (!claimed) {
+    return { hasImage: false };
+  }
+
+  await drawMindMapStep(run);
+  const result = await checkShownMindMap(run);
+
+  if (redraw) {
+    await finishMindMapRedrawStep({ chapterId, runId });
+  }
+
+  return result;
+}
+
+/** A failed map can be asked for again at once, so its hold ends before it reads as failed. */
+export async function chapterMindMapWorkflow(
+  input: ChapterMindMapInput,
+): Promise<ChapterMindMapResult> {
   "use workflow";
 
-  const { workflowRunId } = getWorkflowMetadata();
-
-  const run = {
-    analytics: {
-      distinctId: analytics?.distinctId,
-      goalId: analytics?.goalId,
-      holdId: analytics?.holdId,
-      runId: workflowRunId,
-    },
-    chapterId,
-  };
+  const { workflowRunId: runId } = getWorkflowMetadata();
+  const { analytics, chapterId } = input;
+  const { distinctId, goalId, holdId } = analytics ?? {};
 
   try {
-    if (!redraw && !(await claimChapterMapStep({ chapterId, runId: workflowRunId }))) {
-      return { hasImage: false };
+    try {
+      return await makeMap({
+        input,
+        run: { analytics: { distinctId, goalId, holdId, runId }, chapterId },
+      });
+    } finally {
+      if (holdId) {
+        await settleHoldStep(holdId);
+      }
     }
-
-    if (lessons && lessons.ids.length > 0) {
-      await writeLessons({ analytics, chapterId, lessons });
-    }
-
-    const claimed = redraw
-      ? await claimMindMapRedrawStep({ chapterId, runId: workflowRunId })
-      : await writeMindMapStructureStep(run);
-
-    if (!claimed) {
-      return { hasImage: false };
-    }
-
-    await drawMindMapStep(run);
-    const result = await checkShownMindMap(run);
-
-    if (redraw) {
-      await finishMindMapRedrawStep({ chapterId, runId: workflowRunId });
-    }
-
-    return result;
   } catch (error) {
-    await failMindMapStep({ chapterId, runId: workflowRunId });
+    await failMindMapStep({ chapterId, runId });
     throw error;
-  } finally {
-    if (analytics?.holdId) {
-      await settleHoldStep(analytics.holdId);
-    }
   }
 }
