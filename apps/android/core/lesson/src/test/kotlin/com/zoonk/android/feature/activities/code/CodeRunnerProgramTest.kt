@@ -39,8 +39,11 @@ class CodeRunnerProgramTest {
     fun findsTheFeedbackForTheOutputALikelyMistakePrints() {
         val mistakes = listOf(Mistake(feedback = "range stops before its end.", output = "4950"))
 
-        assertEquals(mistakes[0], mistakeFor("4950\n", mistakes))
-        assertNull(mistakeFor("5050\n", mistakes))
+        assertEquals(RunHint.Authored("range stops before its end."), runHint("5050", "4950\n", mistakes = mistakes))
+        assertEquals(
+            RunHint.Message(R.string.activities_code_hint_differs, listOf(1, "4951", "5050")),
+            runHint("5050", "4951\n", mistakes = mistakes),
+        )
     }
 
     @Test
@@ -78,7 +81,7 @@ class CodeRunnerProgramTest {
             runHint("Producto: Botella\nBotella", "Botella", listOf("Botella"), 0),
         )
         assertEquals(
-            RunHint.InputPartlyRead(1, 2),
+            RunHint.Message(R.string.activities_code_hint_input_partly_read, listOf(1, 2)),
             runHint("a\nb", "a", listOf("x", "y"), 1),
         )
         assertEquals(
