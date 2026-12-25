@@ -4,8 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { checkLanguageLesson } from "./language-lesson-check";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./language-lesson-check.prompt.md", () => ({
   default:
     "Find errors in {{TARGET_LANGUAGE}} for {{LEARNER_LANGUAGE}} readers.\n{{RESPELLING_RULES}}",

@@ -4,8 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { writeGoalConnections } from "./goal-connections";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./goal-connections.prompt.md", () => ({ default: "" }));
 
 vi.mock("ai", async (importOriginal) => {

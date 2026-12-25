@@ -2,8 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blockTestProviderFetch } from "../../../_utils/block-test-provider-fetch";
 import { createGptLiveSession, hangUpGptLiveSession, isGptLiveSessionOn } from "./gpt-live-session";
 
-vi.mock("server-only", () => ({}));
-
 /** Only the network is replaced: OpenAI's answers below are the ones it gave on real calls. */
 vi.mock("../../../_utils/block-test-provider-fetch", () => ({ blockTestProviderFetch: vi.fn() }));
 

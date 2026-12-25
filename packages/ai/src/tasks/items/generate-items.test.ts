@@ -6,8 +6,6 @@ import { generateItems } from "./generate-items";
 import { withItemRules } from "./item-rules";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./generate-items.prompt.md", () => ({
   default:
     "# Goal{{#practice}}{{/practice}}{{#mock}}\n# Mock{{#wrongPenalty}}, costly{{/wrongPenalty}}{{#usedSituations}}, new{{/usedSituations}}{{/mock}}",

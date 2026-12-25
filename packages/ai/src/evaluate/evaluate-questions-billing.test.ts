@@ -7,8 +7,6 @@ const MODEL = "openai/gpt-6-luna";
 
 const answers = vi.hoisted(() => ({ text: "" }));
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("../gateway", async () => {
   const { MockLanguageModelV4: Mock } = await import("ai/test");
 

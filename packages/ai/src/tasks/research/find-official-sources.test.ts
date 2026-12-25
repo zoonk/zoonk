@@ -7,8 +7,6 @@ import { type ExamResearchPlan } from "./research-plan";
 import type * as SearchTools from "./research-search-tools";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./find-official-sources.prompt.md", () => ({
   default: "Find the documents.\n{{#unreadable}}\nFind copies on other sites.\n{{/unreadable}}\n",
 }));

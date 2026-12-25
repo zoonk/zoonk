@@ -27,8 +27,6 @@ const {
   writeWordIpaMock: vi.fn(),
 }));
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./generate-language-audio-alphabet-symbol.prompt.md", () => ({
   default: "This audio is for one card in an alphabet lesson.",
 }));

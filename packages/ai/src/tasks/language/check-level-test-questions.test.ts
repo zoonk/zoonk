@@ -4,7 +4,6 @@ import {
   findLevelTestQuestionProblem,
 } from "./check-level-test-questions";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./check-level-test-questions.prompt.md", () => ({ default: "Check the questions." }));
 
 const floorQuestion = {

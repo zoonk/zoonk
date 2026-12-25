@@ -11,7 +11,6 @@ import {
 } from "./lesson-laws";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
 vi.mock("./lesson-laws.prompt.md", () => ({ default: "Name the laws." }));
 vi.mock("../research/research-plan.prompt.md", () => ({ default: "Plan the research." }));
 

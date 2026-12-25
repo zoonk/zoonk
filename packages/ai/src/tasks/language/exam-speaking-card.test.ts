@@ -8,8 +8,6 @@ import {
 } from "./exam-speaking-card";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./exam-speaking-card.prompt.md", () => ({
   default: readFileSync(new URL("exam-speaking-card.prompt.md", import.meta.url), "utf8"),
 }));

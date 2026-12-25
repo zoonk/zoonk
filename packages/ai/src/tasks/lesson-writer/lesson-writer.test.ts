@@ -18,8 +18,6 @@ function outputRules(systemPrompt: string) {
   return systemPrompt.split(OUTPUT_FORMAT)[1];
 }
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };

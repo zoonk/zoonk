@@ -5,8 +5,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { generateConversationScenario } from "./conversation-scenario";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./conversation-scenario.prompt.md", () => ({
   default: readFileSync(new URL("conversation-scenario.prompt.md", import.meta.url), "utf8"),
 }));

@@ -6,8 +6,6 @@ import { writeLevelTestBankParts } from "./level-test-bank-parts";
 import { generateLevelTestConfirmations } from "./level-test-confirmations";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./level-test-bank.prompt.md", () => ({
   default: "Questions.\n{{LEVELS}}\n{{LANGUAGE_RULES}}\n",
 }));
