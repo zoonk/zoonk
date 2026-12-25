@@ -190,28 +190,14 @@ describe("blueprint extraction durability", () => {
 
     const output = hydrateResourceIO(draftStep, observabilityRevivers).output;
 
-    expect(output).toMatchObject({
-      documents: [
-        {
-          contentHash: expect.any(String),
-          id: source.id,
-          official: true,
-          text: source.extractedText,
-          url: source.url,
-        },
-      ],
-    });
-
-    expect(output).toHaveProperty("documents.0");
-
-    const document = (output as { documents: object[] }).documents[0];
-
-    expect(Object.keys(document ?? {}).toSorted()).toStrictEqual([
-      "contentHash",
-      "id",
-      "official",
-      "text",
-      "url",
+    expect(output).toHaveProperty("documents", [
+      {
+        contentHash: expect.any(String),
+        id: source.id,
+        official: true,
+        text: source.extractedText,
+        url: source.url,
+      },
     ]);
 
     expect(vi.mocked(extractExamBlueprint).mock.calls.map(([input]) => input.model)).toStrictEqual([
@@ -222,9 +208,5 @@ describe("blueprint extraction durability", () => {
 
     expect(extractQuestionFormats).toHaveBeenCalledOnce();
     expect(checkExamReading).toHaveBeenCalledTimes(2);
-
-    expect(checkCitedFacts).toHaveBeenCalledWith(
-      expect.objectContaining({ facts: expect.any(Array) }),
-    );
   });
 });

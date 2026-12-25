@@ -1,7 +1,11 @@
 import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
+import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type ResearchGoal } from "@zoonk/core/library/sources/plan-research";
-import { toPlanAnalytics } from "@zoonk/core/library/sources/research-analytics";
+import {
+  type ResearchAnalytics,
+  toPlanAnalytics,
+} from "@zoonk/core/library/sources/research-analytics";
 import { createHook, getWorkflowMetadata } from "workflow";
 import { type Run } from "workflow/api";
 import { asGoalLearner } from "../_shared/as-goal-learner";
@@ -9,12 +13,10 @@ import { claimRunToken, joinRun, startOnce } from "../_shared/run-token";
 import { waitForAnswer } from "../_shared/wait-for-answer";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { getGoalContentToken, goalContentWorkflow } from "../goals/goal-content-workflow";
-import { type ResearchAnalytics, toResearchAnalytics } from "./_utils/research-analytics";
+import { toResearchAnalytics } from "./_utils/research-analytics";
 import { lookUpExamDays } from "./exam-days";
-import { ensureExamWords } from "./exam-words";
 import {
   type SavedBlueprint,
-  describeExam,
   readExamBlueprint,
   reconcileReadExamBlueprint,
 } from "./read-exam-blueprint";
@@ -24,6 +26,7 @@ import { type ResearchContext, findAndStoreSources, researchSources } from "./re
 import { detectResearchTopic } from "./research-topic";
 import { lookUpChoiceOptionsStep } from "./steps/choice-options-step";
 import { lookUpCourseWeightsStep } from "./steps/course-weights-step";
+import { ensureExamWords } from "./steps/exam-words-steps";
 import { findExamBlueprintStep } from "./steps/find-exam-blueprint-step";
 import {
   linkGoalToBlueprintStep,
@@ -113,7 +116,6 @@ async function finishExam({
     return { reason: "noOfficialSource", status: "needsUpload" };
   }
 
-  // The lookups only add to the notice and the plan, so one that fails is left to the next research.
   if (isShared) {
     await Promise.all([
       // oxlint-disable-next-line zoonk/no-silent-catch -- The lookups only add to the notice and the plan, and the next research or freshness check runs a failed one again.
@@ -267,7 +269,7 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
           !blueprintId && uploads.length === 0
             ? recordNoticeFormatsStep({
                 analytics,
-                exam: describeExam(identity),
+                exam: formatExamName(identity),
                 goalId: goal.id,
                 sourceIds,
               })

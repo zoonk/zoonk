@@ -1,6 +1,6 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type ExamText } from "@zoonk/core/library/exams/words/exam-text";
-import { type ResearchAnalytics } from "./_utils/research-analytics";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { ensureExamWords } from "./steps/exam-words-steps";
 
 /** A registration may land while a previous language is being worded. Check under the write lock again. */

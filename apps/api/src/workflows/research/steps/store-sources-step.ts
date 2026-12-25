@@ -1,6 +1,6 @@
 import { type FoundSourceDocument } from "@zoonk/ai/tasks/research/find-official-sources";
 import { writeSourceSearchTerms } from "@zoonk/core/library/identity/write-search-terms";
-import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { type SourceTopic } from "@zoonk/core/library/sources/source-contract";
 import { isOfficialSite } from "@zoonk/core/library/sources/source-lookup-identity";
 import {
@@ -9,9 +9,7 @@ import {
   listReadableSourceIds,
   storeWebSource,
 } from "@zoonk/core/library/sources/web-sources";
-import { safeAsync } from "@zoonk/utils/error";
-import { FatalError } from "workflow";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { failPermanently } from "../../_shared/fail-permanently";
 import { readPublicPages } from "../read-upload-workflow";
 
 export type StoredSource = {
@@ -61,7 +59,7 @@ async function storeDownloadedSourceStep(input: StoreSourceInput): Promise<strin
 
   const { officialDomains } = input;
 
-  const { data, error } = await safeAsync(() =>
+  const source = await failPermanently(() =>
     storeWebSource({
       ...input.document,
       ...(officialDomains && {
@@ -73,15 +71,7 @@ async function storeDownloadedSourceStep(input: StoreSourceInput): Promise<strin
     }),
   );
 
-  if (error instanceof PermanentDocumentError) {
-    throw new FatalError(error.message);
-  }
-
-  if (error) {
-    throw error;
-  }
-
-  return data.id;
+  return source.id;
 }
 
 export async function storeSource(input: StoreSourceInput): Promise<StoredSource> {

@@ -143,10 +143,6 @@ export async function writeLessonContentStep(input: WriteInput): Promise<LessonW
 
   const written = await write({ input, lesson });
 
-  if (written.status === "drafted" || written.status === "languageDrafted") {
-    return written;
-  }
-
   if (written.status !== "heldBack") {
     return written;
   }

@@ -20,9 +20,9 @@ import {
   EGE_WORDS,
 } from "../../../../../packages/core/src/library/exams/words/_test-utils/ege-exam";
 import { taskResult } from "../_test-utils/recorded-outputs";
-import { ensureExamWords } from "./exam-words";
 import { publishWithExamWords } from "./publish-exam-words";
 import { recordExamDaysStep } from "./steps/exam-days-step";
+import { ensureExamWords } from "./steps/exam-words-steps";
 
 describe(publishWithExamWords, () => {
   it("publishes a provisional lookup with its day named in the registered language", async () => {

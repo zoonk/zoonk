@@ -12,6 +12,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { heldBackDraft } from "../_test-utils/held-back-draft";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
@@ -26,20 +27,11 @@ const recordedDraft = recordedOutput<RecordedDraft>("lesson-draft");
 const SOL = "openai/gpt-6-sol";
 const OPUS = "anthropic/claude-opus-5.6";
 
-const heldBack: RecordedDraft = {
-  ...recordedDraft,
-  screens: recordedDraft.screens.map((screen, index) =>
-    index === 2 && screen.kind === "explanation"
-      ? { ...screen, text: `It's worth noting that ${screen.text}` }
-      : screen,
-  ),
-};
-
 function mockDrafts(held: number) {
   Array.from({ length: held }).forEach(() =>
     vi
       .mocked(writeLessonDraft)
-      .mockImplementationOnce(async (params) => taskResult(heldBack, params.model)),
+      .mockImplementationOnce(async (params) => taskResult(heldBackDraft, params.model)),
   );
 }
 
@@ -84,7 +76,7 @@ describe("lesson content redrafts", () => {
     );
 
     vi.mocked(fixLessonDraft).mockResolvedValue(
-      taskResult({ changedScreens: [2], lesson: heldBack }),
+      taskResult({ changedScreens: [2], lesson: heldBackDraft }),
     );
   });
 

@@ -1,4 +1,5 @@
 import { type FoundSourceDocument } from "@zoonk/ai/tasks/research/find-official-sources";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import {
   type SourceToLookUp,
   getLookupTopic,
@@ -7,7 +8,6 @@ import {
 import { type ReplacedSource } from "@zoonk/core/library/sources/write-source-notice";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getWorkflowMetadata } from "workflow";
-import { type ResearchAnalytics } from "./_utils/research-analytics";
 import { findSourcesStep } from "./steps/find-sources-step";
 import { planSharedSourceSearchStep } from "./steps/plan-research-step";
 import {

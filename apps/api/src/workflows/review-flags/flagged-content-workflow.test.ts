@@ -28,34 +28,26 @@ import { flaggedContentWorkflow } from "./flagged-content-workflow";
 const LAW_TEXT =
   "Art. 13. A posse ocorrerá no prazo de quinze dias contados da publicação do ato de provimento.";
 
+type WrittenDrills = Awaited<ReturnType<typeof generateStatuteDrills>>["data"];
+
 function drillResult() {
-  return {
-    data: {
-      drills: [
-        {
-          context: null,
-          difficulty: "medium",
-          format: "trueFalse",
-          isTrue: true,
-          misconception: null,
-          reason: "O art. 13 agora fixa quinze dias.",
-          reference: "Art. 13",
-          statement: "A posse ocorrerá no prazo de quinze dias contados da publicação do ato.",
-        },
-      ],
-      dropped: [],
-    },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "test",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-luna",
-      runId: "drills-run",
-      usage: {},
-    },
-  } as unknown as Awaited<ReturnType<typeof generateStatuteDrills>>;
+  return taskResult<WrittenDrills>({
+    drills: [
+      {
+        context: null,
+        difficulty: "medium",
+        format: "trueFalse",
+        image: null,
+        isTrue: true,
+        misconception: null,
+        reason: "O art. 13 agora fixa quinze dias.",
+        reference: "Art. 13",
+        statement: "A posse ocorrerá no prazo de quinze dias contados da publicação do ato.",
+        visual: null,
+      },
+    ],
+    dropped: [],
+  });
 }
 
 async function flagLawChange(sourceId: string): Promise<string[]> {

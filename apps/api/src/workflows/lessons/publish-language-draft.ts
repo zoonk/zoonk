@@ -17,10 +17,7 @@ export async function publishLanguageDraft({
   const stored = await storeLanguageDraftStep({ draft, input });
 
   if (stored) {
-    await voiceSilentRows({
-      ...(input.analytics ? { analytics: input.analytics } : {}),
-      items: stored.silent,
-    });
+    await voiceSilentRows({ analytics: input.analytics, items: stored.silent });
   }
 
   return saveLanguageDraftStep({ input, rows: stored?.rows ?? null });

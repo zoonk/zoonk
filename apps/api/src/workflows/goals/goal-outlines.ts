@@ -3,7 +3,7 @@ import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { startOnce } from "../_shared/run-token";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
-import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { type GoalRunContext } from "./goal-run-context";
 import {
   endLessonsAskStep,
@@ -128,7 +128,7 @@ export async function listPlanOutlines({
   goalId: string;
   skillIds: string[];
 }): Promise<PlanOutline[]> {
-  await ensureGoalExamWordsStep(goalId);
+  await ensureExamWords({ goalId });
 
   const [extensions, needs, firstSkillId] = await Promise.all([
     listSkillExtensionsStep({ goalId, skillIds }),

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { trackSystemEvent } from "@zoonk/core/analytics/server";
 import { type WritingPromptStepName } from "@zoonk/core/library/generation/generation-steps";
 import { admitWritingPromptWork } from "@zoonk/core/library/items/_utils/writing-prompt-spend";
@@ -101,21 +100,12 @@ export async function ensureWritingPrompts(
 
   const { poolToken } = supply;
 
-  const runToken = writingToken("writing-prompt", [
-    input.userId,
-    input.goalId,
-    String(input.count),
-    poolToken,
-  ]);
+  const runToken = `writing-prompt:${input.userId}:${input.goalId}:${input.count}:${poolToken}`;
 
   const runId = await startOnce(writingPromptWorkflow, [{ input, poolToken }], runToken);
 
   const current = await loadWritingSupply(input);
   return !current || current.missing === 0 ? { status: "ready" } : { runId, status: "writing" };
-}
-
-function writingToken(prefix: string, parts: string[]): string {
-  return `${prefix}:${createHash("sha256").update(JSON.stringify(parts)).digest("hex")}`;
 }
 
 async function readWritingResultStep(runId: string) {

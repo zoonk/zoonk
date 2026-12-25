@@ -65,38 +65,9 @@ import {
   updateInstrumentCoursesStep,
 } from "./steps/sweep-steps";
 
-type SweepCounts = {
-  abandonedAiCalls: number;
-  accessRecordsPurged: number;
-  courseReleaseUpdates: number;
-  sessionsPurged: number;
-  evaluationRunsPurged: number;
-  flaggedContentStarted: boolean;
-  followUpsStarted: number;
-  freshnessChecks: number;
-  guestsDeleted: number;
-  itemsRecalibrated: number;
-  lessonClips: number;
-  levelTestAudio: number;
-  levelTestBankChecks: number;
-  levelTestQuestionsRemoved: number;
-  memoryFactsPurged: number;
-  oauthRecordsPurged: number;
-  pictureChecks: number;
-  pictureRedraws: number;
-  speechClipChecks: number;
-  retiredStepsDeleted: number;
-  sentenceOrders: number;
-  silentAudio: number;
-  skillLevels: number;
-  spokenTakesCounted: number;
-  spokenTakesDeleted: number;
-  verificationsPurged: number;
-};
-
-export type DailySweepsResult =
+type DailySweepsResult =
   | { runId: string; status: "alreadyRan" }
-  | (SweepCounts & { status: "swept" });
+  | (Awaited<ReturnType<typeof sweep>> & { status: "swept" });
 
 async function checkFreshness(): Promise<number> {
   const targets = await listDueFreshnessTargetsStep();
@@ -257,15 +228,8 @@ async function startExamNoticeRepairs(): Promise<void> {
   } while (after);
 }
 
-const NOTHING_PURGED = { oauthRecordsPurged: 0, recordsPurged: 0, sessionsPurged: 0 };
-
-/** A branch that failed was reported by `settleEach` and counts as nothing done. */
-function countOf(count: number | undefined): number {
-  return count ?? 0;
-}
-
-async function sweep(): Promise<SweepCounts> {
-  const swept = await settleEach({
+function sweep() {
+  return settleEach({
     abandonedAiCalls: failAbandonedCallsStep(),
     access: purgeExpiredAuthRecordsStep(),
     brandDocumentChecks: checkOwedDocuments(),
@@ -307,37 +271,6 @@ async function sweep(): Promise<SweepCounts> {
     spokenTakesDeleted: deleteExpiredSpokenTakes(),
     verifications: purgeExpiredVerificationsStep(),
   });
-
-  const access = swept.access ?? NOTHING_PURGED;
-
-  return {
-    abandonedAiCalls: countOf(swept.abandonedAiCalls),
-    accessRecordsPurged: access.recordsPurged,
-    courseReleaseUpdates: countOf(swept.courseReleases),
-    evaluationRunsPurged: countOf(swept.runs),
-    flaggedContentStarted: swept.flagged === true,
-    followUpsStarted: countOf(swept.followUps),
-    freshnessChecks: countOf(swept.checks),
-    guestsDeleted: countOf(swept.guests),
-    itemsRecalibrated: countOf(swept.items),
-    lessonClips: countOf(swept.lessonClips),
-    levelTestAudio: countOf(swept.levelTestAudio),
-    levelTestBankChecks: countOf(swept.levelTestBanks),
-    levelTestQuestionsRemoved: countOf(swept.levelTestAnswers),
-    memoryFactsPurged: countOf(swept.facts),
-    oauthRecordsPurged: access.oauthRecordsPurged,
-    pictureChecks: countOf(swept.pictures),
-    pictureRedraws: countOf(swept.pictureRedraws),
-    retiredStepsDeleted: countOf(swept.retired),
-    sentenceOrders: countOf(swept.sentenceOrders),
-    sessionsPurged: access.sessionsPurged,
-    silentAudio: countOf(swept.silentAudio),
-    skillLevels: countOf(swept.skillLevels),
-    speechClipChecks: countOf(swept.speechClips),
-    spokenTakesCounted: countOf(swept.spokenTakesCounted),
-    spokenTakesDeleted: countOf(swept.spokenTakesDeleted),
-    verificationsPurged: countOf(swept.verifications),
-  };
 }
 
 /** `executionId` is Vercel's id for one scheduled run, the same in every delivery of it. */

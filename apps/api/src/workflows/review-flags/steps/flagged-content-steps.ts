@@ -81,14 +81,15 @@ export async function rewriteFlaggedDrills(input: FlaggedDrillsRewrite): Promise
   return replaceFlaggedDrillsStep({ ...input, drills: kept, provenance });
 }
 
-export async function recordFailedDrillRewriteStep(group: FlaggedDrillGroup): Promise<void> {
+export async function recordFailedRewriteStep({
+  itemIds,
+  preparedAt,
+}: {
+  itemIds: string[];
+  preparedAt: Date;
+}): Promise<void> {
   "use step";
-  await recordFailedDrillRewrites({ itemIds: group.itemIds, preparedAt: group.preparedAt });
-}
-
-export async function recordFailedItemRewriteStep(rewrite: FlaggedItemRewrite): Promise<void> {
-  "use step";
-  await recordFailedDrillRewrites({ itemIds: rewrite.itemIds, preparedAt: rewrite.preparedAt });
+  await recordFailedDrillRewrites({ itemIds, preparedAt });
 }
 
 async function retireRewrittenItemsStep(rewrite: FlaggedItemRewrite): Promise<void> {

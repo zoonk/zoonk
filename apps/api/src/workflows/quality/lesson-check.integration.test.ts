@@ -1,17 +1,18 @@
-import { randomUUID } from "node:crypto";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { db } from "@zoonk/db";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { writeLessonContent } from "../../../../../packages/core/src/_test-utils/write-lesson-content";
-import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
-import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
+import {
+  FIX,
+  fixedDraft,
+  publishRecordedLesson,
+  recordedDraft,
+  wrongReview,
+} from "../_test-utils/fixed-lesson";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { lessonCheckWorkflow } from "./lesson-check-workflow";
 
 vi.mock("@zoonk/ai/tasks/lesson-marks/lesson-marks", async (importOriginal) => ({
@@ -39,47 +40,13 @@ vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", async (importOriginal) =
   checkLessonQuality: vi.fn(),
 }));
 
-type Draft = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
-const recorded = recordedOutput<Draft>("lesson-draft");
-const [recordedSpec] = recordedOutput<{ lessons: object[] }>("lesson-spec").lessons;
-const FIX = "A vaccine never gives you the disease.";
-
-const fixed: Draft = {
-  ...recorded,
-  screens: recorded.screens.map((screen, index) =>
-    index === 2 && screen.kind === "explanation"
-      ? { ...screen, text: `${screen.text} ${FIX}` }
-      : screen,
-  ),
-};
-
-async function publishedLesson() {
-  const workflowRunId = randomUUID();
-  const chapter = await libraryChapterFixture();
-
-  const lesson = await recordedLessonFixture({
-    contentRunId: workflowRunId,
-    contentStatus: "running",
-    homeChapterId: chapter.id,
-    spec: recordedSpec,
-    specStatus: "completed",
-  });
-
-  await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
-  const written = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-  if (written.status !== "published") {
-    throw new Error(`The test lesson wasn't published: ${written.status}`);
-  }
-
-  await completeLessonContent({ lessonId: lesson.id, workflowRunId });
-  return { lesson, plan: written.check };
-}
-
 describe("a fixed lesson version", () => {
   it("replaces the version learners get once its marks are saved and its pictures have failed", async () => {
-    vi.mocked(writeLessonDraft).mockReset().mockResolvedValue(taskResult(recorded));
-    vi.mocked(fixLessonDraft).mockResolvedValue(taskResult({ changedScreens: [2], lesson: fixed }));
+    vi.mocked(writeLessonDraft).mockReset().mockResolvedValue(taskResult(recordedDraft));
+
+    vi.mocked(fixLessonDraft).mockResolvedValue(
+      taskResult({ changedScreens: [2], lesson: fixedDraft }),
+    );
 
     vi.mocked(tagLesson).mockImplementation(
       async ({ ideas, screens }) =>
@@ -96,20 +63,9 @@ describe("a fixed lesson version", () => {
         }) as never,
     );
 
-    const { lesson, plan } = await publishedLesson();
+    const { lesson, plan } = await publishRecordedLesson();
 
-    vi.mocked(checkLessonQuality).mockResolvedValueOnce(
-      taskResult({
-        issues: [
-          {
-            fix: "Say that vaccines train the immune system without causing the disease.",
-            problem: "Screen 3 says the vaccine gives a mild case of the disease.",
-            screen: 2,
-          },
-        ],
-      }),
-    );
-
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(wrongReview);
     vi.mocked(checkLessonQuality).mockResolvedValue(taskResult({ issues: [] }));
 
     const run = await start(lessonCheckWorkflow, [{ lessonId: lesson.id, plan }]);

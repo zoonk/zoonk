@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 /** A 256 px circle on a transparent square, so the icon's file checks run for real. */
 const TEST_ICON = new Uint8Array(
   Buffer.from(
@@ -23,3 +25,13 @@ export const drawnIcon = {
   prompt: "test prompt",
   provenance: iconProvenance,
 };
+
+const WORD_LENGTH = 8;
+
+export function randomWord() {
+  return `zq${randomUUID().replaceAll(/[\d-]/gu, "").slice(0, WORD_LENGTH)}`;
+}
+
+export function iconNeed(name: string) {
+  return { description: `A drawing of a ${name}`, name, searchWords: [] };
+}

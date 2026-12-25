@@ -30,7 +30,7 @@ export async function lessonClipsWorkflow({
 
   const voiced = await settle(
     "lessonClipLines",
-    owed.lines.map((line) => voiceSharedClip({ ...line, ...(analytics ? { analytics } : {}) })),
+    owed.lines.map((line) => voiceSharedClip({ ...line, analytics })),
   );
 
   await settleLessonClipsStep({

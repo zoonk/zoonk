@@ -7,42 +7,17 @@ import {
   generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import {
-  publishAlphabetLesson,
-  writeAlphabetLesson,
-} from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
 import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { safeAsync } from "@zoonk/utils/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CYRILLIC, publishCyrillic } from "../_test-utils/published-alphabet-lesson";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { writeAlphabetLesson as runAlphabetWrite } from "../language/alphabet-lesson";
 import * as initialSteps from "../language/steps/alphabet-lesson-steps";
 import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
 import * as reviewSteps from "./steps/alphabet-review-steps";
-
-const CYRILLIC: AlphabetLessonContent = {
-  canDo: "Leia e pronuncie в, х, о e к.",
-  description: "Suas primeiras letras russas.",
-  intro: [{ text: "Leia da esquerda para a direita.", title: "Direção" }],
-  letters: [
-    ["в", "v", "ва", "Como o v de “vida”; ouça ва (va)."],
-    ["х", "kh", "ха", "Mais atrás que o h de “hora”; ouça ха (kha)."],
-    ["о", "o", "о", "Como o ô de “avô”."],
-    ["к", "k", "ка", "Como o c de “casa”; ouça ка (ka)."],
-  ].map(([symbol = "", readingAid = "", audioText = "", pronunciation = ""]) => ({
-    audioText,
-    forms: [],
-    ipa: "/x/",
-    pronunciation,
-    readingAid,
-    symbol,
-  })),
-  script: "Cirílico",
-  summary: ["Leia uma letra por vez."],
-  title: "Primeiras letras russas",
-};
 
 const SILENT_H = { problem: "The h of “hora” is silent.", screen: 2 } as const;
 
@@ -74,34 +49,6 @@ function fixX(changes: Partial<AlphabetLessonContent["letters"][number]>) {
       "openai/gpt-6-luna-fix",
     ),
   );
-}
-
-async function publishCyrillic() {
-  const user = await userFixture();
-  const workflowRunId = randomUUID();
-
-  vi.mocked(generateAlphabetLesson).mockResolvedValueOnce(
-    taskResult(CYRILLIC, "openai/gpt-6-luna"),
-  );
-
-  const written = await writeAlphabetLesson({
-    learnerLanguage: `x${randomUUID().slice(0, 8)}`,
-    targetLanguage: "ru",
-    workflowRunId,
-  });
-
-  if (written.status !== "written") {
-    throw new Error(`The alphabet lesson wasn't written: ${written.status}`);
-  }
-
-  await publishAlphabetLesson({
-    ...written,
-    audioUrls: Object.fromEntries(written.clips.map((text) => [text, `https://blob.test/${text}`])),
-    userId: user.id,
-    workflowRunId,
-  });
-
-  return written.lessonId;
 }
 
 function readSteps(lessonId: string) {
@@ -207,7 +154,7 @@ describe(alphabetReviewWorkflow, () => {
   it.each(["lost", "failed", "committed"] as const)(
     "settles a %s review save without deleting saved clips",
     async (outcome) => {
-      const lessonId = await publishCyrillic();
+      const { lessonId } = await publishCyrillic();
 
       vi.mocked(checkLessonQuality)
         .mockResolvedValueOnce(review([SILENT_H]))
@@ -255,7 +202,7 @@ describe(alphabetReviewWorkflow, () => {
   );
 
   it("keeps a published lesson whose review finds nothing wrong", async () => {
-    const lessonId = await publishCyrillic();
+    const { lessonId } = await publishCyrillic();
 
     vi.mocked(checkLessonQuality).mockResolvedValue(review([]));
 
@@ -282,14 +229,14 @@ describe(alphabetReviewWorkflow, () => {
   });
 
   it("leaves a lesson whose reviewed version was replaced", async () => {
-    const lessonId = await publishCyrillic();
+    const { lessonId } = await publishCyrillic();
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 2 })).resolves.toBe("replaced");
     expect(checkLessonQuality).not.toHaveBeenCalled();
   });
 
   it("sets aside a fixed candidate that fails its second review before voicing", async () => {
-    const lessonId = await publishCyrillic();
+    const { lessonId } = await publishCyrillic();
     vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
     fixX({ audioText: "хо", pronunciation: "Como o r de rato; ouça хо (kho)." });
 
@@ -299,7 +246,7 @@ describe(alphabetReviewWorkflow, () => {
   });
 
   it("publishes a fix of the flagged letter as the lesson's next version, re-voicing only its new audio", async () => {
-    const lessonId = await publishCyrillic();
+    const { lessonId } = await publishCyrillic();
     const published = await readSteps(lessonId);
 
     vi.mocked(checkLessonQuality)
@@ -355,7 +302,7 @@ describe(alphabetReviewWorkflow, () => {
   });
 
   it("keeps a staff correction approved while the fix was being written, neither replacing nor setting it aside", async () => {
-    const lessonId = await publishCyrillic();
+    const { lessonId } = await publishCyrillic();
     const published = await readSteps(lessonId);
     const card = published[X_CARD];
 
@@ -387,7 +334,7 @@ describe(alphabetReviewWorkflow, () => {
   });
 
   it("publishes a fix of the whole lesson's words and keeps every letter card", async () => {
-    const lessonId = await publishCyrillic();
+    const { lessonId } = await publishCyrillic();
     const published = await readSteps(lessonId);
 
     const words = {
@@ -424,7 +371,7 @@ describe(alphabetReviewWorkflow, () => {
   });
 
   it("takes a wrong lesson out of play when its fix leaves the flagged letter as it was", async () => {
-    const lessonId = await publishCyrillic();
+    const { lessonId } = await publishCyrillic();
 
     vi.mocked(checkLessonQuality)
       .mockResolvedValueOnce(review([SILENT_H]))
@@ -442,7 +389,7 @@ describe(alphabetReviewWorkflow, () => {
   });
 
   it("takes a wrong lesson out of play when its fix can't be voiced", async () => {
-    const lessonId = await publishCyrillic();
+    const { lessonId } = await publishCyrillic();
 
     vi.mocked(checkLessonQuality)
       .mockResolvedValueOnce(review([SILENT_H]))
@@ -458,7 +405,7 @@ describe(alphabetReviewWorkflow, () => {
   });
 
   it("takes a wrong lesson out of play when its fix fails the lesson's checks", async () => {
-    const lessonId = await publishCyrillic();
+    const { lessonId } = await publishCyrillic();
 
     vi.mocked(checkLessonQuality)
       .mockResolvedValueOnce(review([SILENT_H]))

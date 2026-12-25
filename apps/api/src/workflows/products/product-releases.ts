@@ -1,7 +1,7 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { isUnusableOutput } from "@zoonk/ai/unusable-output";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { claimRunToken, startOnce, waitForRunToken } from "../_shared/run-token";
-import { type ResearchAnalytics } from "../research/_utils/research-analytics";
 import { readReleasePage } from "../research/release-page";
 import { findProductByIdStep } from "../research/steps/product-steps";
 import { courseReleaseWorkflow } from "./course-release-workflow";

@@ -19,7 +19,7 @@ import {
 } from "../../../../../packages/core/src/library/exams/words/_test-utils/ege-exam";
 import { POST as postExamChoice } from "../../app/v1/goals/[goalId]/plan/exam-choices/route";
 import { taskResult } from "../_test-utils/recorded-outputs";
-import { ensureExamWords } from "./exam-words";
+import { ensureExamWords } from "./steps/exam-words-steps";
 
 vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 

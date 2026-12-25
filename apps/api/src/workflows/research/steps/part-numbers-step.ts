@@ -1,7 +1,7 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type BlueprintReading } from "@zoonk/core/library/exams/extract-blueprint";
 import { readPartNumbers } from "@zoonk/core/library/exams/read-part-numbers";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 
 export async function readPartNumbersStep({
   analytics,

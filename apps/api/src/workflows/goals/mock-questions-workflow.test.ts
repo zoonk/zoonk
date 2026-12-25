@@ -16,7 +16,7 @@ import {
 
 vi.mock("@sentry/nextjs", () => ({ flush: vi.fn() }));
 
-vi.mock("../research/steps/exam-words-steps", () => ({ ensureGoalExamWordsStep: vi.fn() }));
+vi.mock("../research/steps/exam-words-steps", () => ({ ensureExamWords: vi.fn() }));
 
 vi.mock("./mock-question-writes", () => ({
   prepareMockRecordings: vi.fn(),

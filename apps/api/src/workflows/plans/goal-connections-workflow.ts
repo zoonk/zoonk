@@ -75,9 +75,6 @@ export async function goalConnectionsWorkflow({
         language: inputs.goal.language,
         request,
       }).catch(async (error: unknown) => {
-        // A writer that fails every retry (a refusal, a blank line it keeps leaving) won't do
-        // better tomorrow: the plan is marked so the sweep stops paying for it, and a skill the
-        // plan gains later owes its sentences again.
         await savePlanConnectionsStep({ connections: {}, request });
         throw error;
       })

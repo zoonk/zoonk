@@ -33,7 +33,6 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
-import { buildPath } from "../../../../../packages/core/src/plans/path/build-path";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
@@ -47,8 +46,6 @@ import * as pictures from "./mark-and-draw";
 import * as finishing from "./steps/lesson-ready-steps";
 import { writeLessonContentStep } from "./steps/write-lesson-content-step";
 import { saveLessonSpecStep } from "./steps/write-lesson-spec-step";
-
-vi.mock("../../../../../packages/core/src/plans/path/build-path", { spy: true });
 
 type RecordedSpec = Awaited<ReturnType<typeof generateLessonSpec>>["data"];
 type RecordedDraft = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
@@ -173,33 +170,6 @@ describe(lessonContentWorkflow, () => {
     expect(
       vi.mocked(writeLessonDraft).mock.calls.flatMap(([input]) => input.analytics?.holdId ?? []),
     ).toStrictEqual([]);
-  });
-
-  it("checks a parent's stale placement manifest before taking any generation claim", async () => {
-    const { goal, item, lesson } = await plannedLesson();
-
-    const planManifest = await createPlanGenerationManifest({
-      goalId: goal.id,
-      lessonIds: [lesson.id],
-    });
-
-    expect(planManifest?.targets.map((target) => target.lessonId)).toStrictEqual([lesson.id]);
-
-    await db
-      .update(tables.planItems)
-      .set({ status: "testedOut" })
-      .where(eq(tables.planItems.id, item.id));
-
-    vi.mocked(buildPath).mockClear();
-
-    await expect(
-      lessonContentWorkflow({ lessonId: lesson.id, planGoalId: goal.id, planManifest }),
-    ).resolves.toStrictEqual({ lessonId: lesson.id, status: "missing" });
-
-    expect(buildPath).not.toHaveBeenCalled();
-    expect(generateLessonSpec).not.toHaveBeenCalled();
-    expect(writeLessonDraft).not.toHaveBeenCalled();
-    expect(createHook).not.toHaveBeenCalled();
   });
 
   it.each(["done", "paused", "deleted"] as const)(

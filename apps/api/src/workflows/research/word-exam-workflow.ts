@@ -1,5 +1,5 @@
 import { getWorkflowMetadata } from "workflow";
-import { ensureExamWords } from "./exam-words";
+import { ensureExamWords } from "./steps/exam-words-steps";
 
 export async function wordExamWorkflow(input: {
   examBlueprintId: string;

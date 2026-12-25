@@ -2,7 +2,12 @@ import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -134,17 +139,10 @@ describe("session preparation records admission for its children", () => {
           .update(tables.plans)
           .set({
             graph: {
-              skills: [
-                {
-                  area: null,
-                  courseIds: [course.id],
-                  lessons: 2,
-                  name: skill.name,
-                  round: 0,
-                  skillId: skill.id,
-                  weight: null,
-                },
-              ],
+              skills: plannedSkills([{ ...skill, lessons: 2 }]).map((entry) => ({
+                ...entry,
+                courseIds: [course.id],
+              })),
             },
           })
           .where(eq(tables.plans.id, plan.id))
