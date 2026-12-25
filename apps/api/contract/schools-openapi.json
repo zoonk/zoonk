@@ -10828,6 +10828,7 @@
         "type": "object",
         "properties": {
           "answer": {
+            "nullable": true,
             "anyOf": [
               {
                 "type": "object",

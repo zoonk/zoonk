@@ -5,7 +5,8 @@ import ZoonkCore
 public struct SaidOnTest<Answer: Codable & Equatable & Sendable>: Codable, Equatable, Sendable {
   public let workID: String
   public let questionID: String
-  public let answer: Answer
+  /// Nil once they cleared what they had said.
+  public let answer: Answer?
   /// By the school's clock, so what's said last counts whichever arrives last.
   public let at: Date
   public let durationMs: Int

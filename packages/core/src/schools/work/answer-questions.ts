@@ -53,11 +53,14 @@ export async function answerQuestions({
   answers,
   assignmentId,
   db,
+  replaced,
   timeZone,
 }: {
   answers: readonly ShownAnswer[];
   assignmentId: string;
   db: RecorderDb;
+  /** Taken back for these: they said something else since. */
+  replaced?: readonly WorkAnswer[];
   /** The school's. */
   timeZone: string;
 }): Promise<RecordedAnswer[]> {
@@ -104,6 +107,7 @@ export async function answerQuestions({
   const recorded = await recordAnswers({
     answers: graded.filter((answer) => answer !== null),
     db,
+    replaced,
     timeZone,
   });
 

@@ -1,5 +1,5 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool, signInWithSchoolSession } from "../_test-utils/sign-in";
 import { type OneSchool, closeTerms, writeColumns } from "../_test-utils/term-marks";
@@ -74,12 +74,12 @@ describe("a child with a class in this year and one in the next", { timeout: 60_
     );
 
     await ready(changeSchool(openSchoolYear, { yearId: made.yearId }));
-    vi.setSystemTime(new Date("2026-12-02T15:00:00Z"));
   }, 60_000);
 
-  beforeEach(() => school.signIn());
-
-  afterAll(() => vi.useRealTimers());
+  beforeEach(async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-02T15:00:00Z"), toFake: ["Date"] });
+    await school.signIn();
+  });
 
   it("shows her family this year's marks and days, and her teachers of today", async () => {
     await signInToSchool(mother);

@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { signInWithSchoolSession } from "../_test-utils/sign-in";
 import {
   ANA,
   BO,
@@ -300,6 +303,92 @@ describe("a test on a screen", () => {
 
     await expect(readList()).resolves.toMatchObject({ done: 1, toCheck: 0 });
     await expect(readQueue()).resolves.toMatchObject({ items: [] });
+  });
+
+  it("takes back what a student clears, and shows it to nobody before they're done", async () => {
+    const assignmentId = await giveOnScreens(school, null);
+    const seeSheet = { assignmentId, enrollmentId: school.enrollmentId(ANA) };
+
+    const countKnown = () =>
+      school.within((client) =>
+        client.$count(
+          tables.masteries,
+          matching.masteries({
+            lastReviewedAt: { isNotNull: true },
+            personId: school.personId(ANA),
+          }),
+        ),
+      );
+
+    const { said, workId } = await school.asStudent(ANA, async () => {
+      const started = await ready(changeSchool(startTest, { assignmentId }));
+      const { open } = await see(assignmentId);
+      const [first] = open?.questions ?? [];
+      const place = first?.options?.indexOf("a cart") ?? -1;
+      const answered = say(started.workId, first?.questionId ?? "", place);
+      await ready(changeSchool(answerTest, answered));
+      return { said: answered, workId: started.workId };
+    });
+
+    await expect(countKnown()).resolves.toBe(1);
+    await expect(askSchool(seeStudentTest, seeSheet)).resolves.toMatchObject({ data: null });
+
+    at(1);
+
+    await school.asStudent(ANA, async () => {
+      const cleared = { ...say(workId, said.questionId), answer: null };
+      await ready(changeSchool(answerTest, cleared));
+      // The number they cleared, sent again by a page that never heard back.
+      await ready(changeSchool(answerTest, said));
+
+      await expect(see(assignmentId)).resolves.toMatchObject({
+        open: { questions: [{ own: null }, {}, {}] },
+      });
+
+      await ready(changeSchool(handInTest, { workId }));
+    });
+
+    await expect(countKnown()).resolves.toBe(0);
+
+    const sheet = await ready(askSchool(seeStudentTest, seeSheet));
+
+    expect(sheet.rows.every(({ choice }) => choice === null)).toBe(true);
+  });
+
+  it("saves an answer that comes in while the class gets more time", async () => {
+    const assignmentId = await giveOnScreens(school);
+
+    const sent = await school.asStudent(ANA, async () => {
+      const { workId } = await ready(changeSchool(startTest, { assignmentId }));
+      const { open } = await see(assignmentId);
+      return say(workId, open?.questions[0]?.questionId ?? "");
+    });
+
+    await signInWithSchoolSession({ personId: school.personId(ANA), schoolId: school.schoolId });
+
+    const saving = await school.within(async (client) => {
+      await client.execute(
+        sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`,
+      );
+
+      const [holder] = (await client.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
+        .rows;
+
+      const answering = asAnotherRequest(() => changeSchool(answerTest, sent));
+
+      await asAnotherRequest(() => waitForBlockedStatement(holder?.pid ?? 0, /FROM assignments/u));
+
+      await client
+        .update(tables.works)
+        .set({ endsAt: new Date(START.getTime() + 60 * 60_000) })
+        .where(eq(tables.works.id, sent.workId));
+
+      return { answering };
+    });
+
+    await expect(saving.answering).resolves.toMatchObject({
+      data: { isOver: false, leftMs: 60 * 60_000 },
+    });
   });
 
   it("keeps the last answer to each question, says nothing of what's right, and is done once", async () => {

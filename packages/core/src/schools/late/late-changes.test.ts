@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -67,8 +67,8 @@ describe("attendance a phone sends after its person left", () => {
     );
   });
 
-  afterAll(() => {
-    vi.useRealTimers();
+  beforeEach(() => {
+    vi.useFakeTimers({ now: NEXT_MORNING, toFake: ["Date"] });
   });
 
   it("waits for the office, which reads who was away and keeps it once", async () => {

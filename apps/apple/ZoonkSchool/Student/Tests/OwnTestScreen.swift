@@ -244,10 +244,11 @@ private struct TakenTest: View {
     Binding {
       drafts[asked.id] ?? running.answers[asked.id].map { $0.shown(for: asked.question) }
     } set: { next in
-      // A pick stays picked: nothing takes an answer back.
-      guard let next else { return }
+      // A pick stays picked. Only what's typed is taken back.
+      let isPick = (next ?? drafts[asked.id] ?? running.answers[asked.id])?.isPick ?? true
+      guard next != nil || !isPick else { return }
       drafts[asked.id] = next
-      if let answer = next.complete { run.say(answer.said, isTyped: !next.isPick) }
+      run.say(next?.said, isTyped: !isPick)
     }
   }
 
@@ -281,9 +282,13 @@ private struct TakenTest: View {
 }
 
 extension PracticeAnswer {
-  /// As the school's side reads it: a true or false is one of two choices there.
-  fileprivate var said: PracticeAnswer {
-    if case .trueFalse(let isTrue) = self { .choice(isTrue ? 0 : 1) } else { self }
+  /// As the school's side reads it: a true or false is one of two choices there. Nil while it says
+  /// nothing.
+  fileprivate var said: PracticeAnswer? {
+    switch complete {
+    case .trueFalse(let isTrue): .choice(isTrue ? 0 : 1)
+    case let answer: answer
+    }
   }
 
   fileprivate func shown(for question: PracticeQuestion) -> PracticeAnswer {

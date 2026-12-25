@@ -64,6 +64,25 @@ struct OwnTestRunTests {
     #expect(school.said.map(\.answer) == [12])
   }
 
+  @Test func aNumberTheyClearIsTakenBackAndStaysSoWhenTheTestOpensAgain() async throws {
+    let first = await open()
+    first.run.say(nil, isTyped: true)
+    first.run.goOn()
+    #expect(first.waiting.own.isEmpty)
+    first.run.say(12, isTyped: false)
+    await first.waiting.sendAll()
+    first.run.say(nil, isTyped: true)
+    #expect(first.run.running?.answered == [false, false])
+    first.run.close()
+    await first.waiting.sendAll()
+    #expect(school.said.map(\.answer) == [12, nil])
+    await first.kept.settle()
+
+    let again = await open()
+    await again.run.take(school.test)
+    #expect(again.run.running?.answers == [:])
+  }
+
   @Test func theYearsFirstTestAsksItsNextQuestionFromTheAnswerAndWaitsForTheLine() async throws {
     school.isFirst = true
     let app = await open()
@@ -232,7 +251,9 @@ private final class School: OwnTestAPI {
 
   /// As it's read now.
   var test: OwnTest<String, Int> {
-    test(said: Dictionary(said.map { ($0.questionID, ($0.answer, $0.at)) }) { $1 })
+    test(
+      said: Dictionary(said.map { ($0.questionID, $0) }) { $1 }
+        .compactMapValues { said in said.answer.map { ($0, said.at) } })
   }
 
   private var endsAt: Date? { left.map { .now + $0 } }

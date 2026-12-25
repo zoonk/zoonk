@@ -9,16 +9,16 @@ export type SchoolAnswer<Data> =
   | { name?: string; now?: unknown; reason: string; status: "refused" }
   | { status: "held" | "notFound" | "secondStepNeeded" | "signedOut" };
 
-/** What a page makes of an answer. Null stays null, and what isn't ready is said as it came. */
-export async function answerWith<Seen, Made>(
-  answer: SchoolAnswer<Seen | null>,
-  make: (seen: Seen) => Made | Promise<Made>,
+/** Goes on from what an answer has. One with nothing in it, or that isn't ready, is the answer. */
+export async function withData<Data, Made>(
+  answer: SchoolAnswer<Data | null>,
+  goOn: (data: Data) => Promise<SchoolAnswer<Made | null>>,
 ): Promise<SchoolAnswer<Made | null>> {
   if (answer.status !== "ready") {
     return answer;
   }
 
-  return { data: answer.data === null ? null : await make(answer.data), status: "ready" };
+  return answer.data === null ? { data: null, status: "ready" } : goOn(answer.data);
 }
 
 export type Outcome = SchoolAnswer<unknown>;

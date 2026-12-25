@@ -113,9 +113,8 @@ internal class OwnTestViewModel(
                 saidAt == null || said.at > saidAt
             }
         if (run?.workId == open.workId) return
-        val answers =
-            open.questions.mapNotNull { asked -> asked.own?.let { asked.question.itemId to it } }.toMap() +
-                here.associate { it.questionId to it.answer }
+        val said = open.questions.associate { it.question.itemId to it.own } + here.associate { it.questionId to it.answer }
+        val answers = said.mapNotNull { (id, answer) -> answer?.let { id to it } }.toMap()
         val blank = open.questions.indexOfFirst { it.question.itemId !in answers }
         isOver = false
         run =
@@ -158,15 +157,19 @@ internal class OwnTestViewModel(
         }
     }
 
-    /** A pick is sent at once. What's typed waits for a pause, or for the next question. */
+    /**
+     * A pick is sent at once. What's typed waits for a pause, or for the next question. What's cleared is taken back,
+     * unless nothing was there.
+     */
     fun say(
         question: Question,
-        answer: Answer,
+        answer: Answer?,
         isTyped: Boolean,
     ) {
         val now = run ?: return
+        if (answer == null && question.itemId !in now.answers) return
         if (held?.questionId != question.itemId) flush()
-        run = now.copy(answers = now.answers + (question.itemId to answer))
+        run = now.copy(answers = if (answer == null) now.answers - question.itemId else now.answers + (question.itemId to answer))
         held =
             SaidOnTest(
                 workId = now.workId,
@@ -175,7 +178,7 @@ internal class OwnTestViewModel(
                 at = store.now(),
                 durationMs = time.durationMs(),
                 submissionId = UUID.randomUUID().toString(),
-            )
+            ).takeUnless { answer == null && now.isFirst }
         typing?.cancel()
         when {
             now.isFirst -> {}

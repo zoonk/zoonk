@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
-import { Client, type Pool, type QueryConfig } from "pg";
+import { type Pool, type QueryConfig } from "pg";
 
 type Opening = {
   isReadOnly: boolean;
@@ -50,8 +50,8 @@ export function addOpenTogether(pool: Pool): void {
 
     // Looked up each time, as pg does: a test that watches statements does it on connections already open.
     const send: Run = (...args) => {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The driver's own query, awaited here.
-      const run = (logged ?? Reflect.get(Client.prototype, "query")) as Run;
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The pool's own client's query, awaited here.
+      const run = (logged ?? Reflect.get(Object.getPrototypeOf(client), "query")) as Run;
       return Reflect.apply(run, client, args);
     };
 

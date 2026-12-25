@@ -35,19 +35,24 @@ async function readEarlier(open: OpenTest, said: ReadonlyMap<string, UnsentAnswe
   return left.filter((one) => !said.has(one[0]) && isNewerThan(open, one));
 }
 
+/** A question whose answer they cleared has none. */
 function addAnswers(
   answers: ReadonlyMap<string, TestAnswer>,
-  unsent: readonly [string, UnsentAnswer][],
+  said: readonly (readonly [string, Pick<UnsentAnswer, "answer">])[],
 ): Map<string, TestAnswer> {
-  return new Map([
+  const all = new Map<string, TestAnswer | null>([
     ...answers,
-    ...unsent.map(([questionId, { answer }]) => [questionId, answer] as const),
+    ...said.map(([questionId, { answer }]) => [questionId, answer] as const),
   ]);
+
+  return new Map([...all].flatMap(([id, answer]) => (answer ? [[id, answer] as const] : [])));
 }
 
-function sayNow(answer: TestAnswer, durationMs: number): UnsentAnswer {
+function sayNow(answer: TestAnswer | null, durationMs: number): UnsentAnswer {
   return { answer, at: getServerTime(), durationMs, submissionId: crypto.randomUUID() };
 }
+
+type Said = { answer: TestAnswer | null; isTyped: boolean; questionId: string };
 
 /** Which question is on the screen, and for how long. */
 function useQuestionTime() {
@@ -283,19 +288,23 @@ export function useTestRun({
     isSignedOut,
     isUnsent,
     questions,
-    /** A pick is sent at once. What's typed waits for a pause, or for the next question. */
-    say: ({
-      answer,
-      isTyped,
-      questionId,
-    }: {
-      answer: TestAnswer;
-      isTyped: boolean;
-      questionId: string;
-    }) => {
-      waiting.current.set(questionId, sayNow(answer, questionTime.read()));
+    /**
+     * A pick is sent at once. What's typed waits for a pause, or for the next question. What's cleared is taken
+     * back, unless nothing was there.
+     */
+    say: ({ answer, isTyped, questionId }: Said) => {
+      if (!answer && !answers.has(questionId)) {
+        return;
+      }
+
+      if (!answer && isFirst) {
+        waiting.current.delete(questionId);
+      } else {
+        waiting.current.set(questionId, sayNow(answer, questionTime.read()));
+      }
+
       keepUnsent({ unsent: waiting.current, workId });
-      setAnswers((before) => new Map(before).set(questionId, answer));
+      setAnswers((before) => addAnswers(before, [[questionId, { answer }]]));
 
       // In the year's first test the next question follows from this one, so it's sent with Next.
       if (!isFirst) {

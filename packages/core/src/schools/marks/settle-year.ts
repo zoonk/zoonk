@@ -1,11 +1,18 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { eq, foundRow, sql, tables } from "@zoonk/db";
+import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { oweYearWords } from "../families/tell-year";
 import { toJson } from "../work/to-json";
-import { judgeYear, readClosedYears, readYearAttendance, toClosedYear } from "./judge-year";
+import {
+  endDifferently,
+  judgeYear,
+  readClosedYears,
+  readYearAttendance,
+  toClosedYear,
+} from "./judge-year";
 import { planSharing } from "./plan-sharing";
 import { readMarkBook } from "./read-mark-book";
 
@@ -60,11 +67,13 @@ type ClosedYear = Awaited<ReturnType<typeof readClosedYears>>[number];
 async function settleClass({
   classId,
   closed,
+  mayChangeEnds,
   ...asked
 }: {
   classId: string;
   closed: readonly ClosedYear[];
   db: SchoolsDb;
+  mayChangeEnds: boolean;
   now: Date;
   school: SchoolFacts;
 }): Promise<string[]> {
@@ -76,9 +85,13 @@ async function settleClass({
     const student = book.students.find(({ personId }) => personId === enrollment.personId);
     const next = student && toJson(toClosedYear(judgeYear({ attendance, book, student })));
 
-    return next && !isDeepStrictEqual(next, calculated)
+    if (!next || isDeepStrictEqual(next, calculated)) {
+      return [];
+    }
+
+    return mayChangeEnds || !endDifferently(next, calculated)
       ? [{ calculated: next, enrollmentId, id }]
-      : [];
+      : refuse("someoneAbove");
   });
 
   for (const { calculated, id } of changed) {
@@ -94,7 +107,10 @@ async function settleClass({
   return changed.map(({ enrollmentId }) => enrollmentId);
 }
 
-/** After an attendance changed: the days somebody missed may have decided a year that's closed already. */
+/**
+ * After an attendance changed: the days somebody missed may have decided a year that's closed already. Whether
+ * they passed is for whoever closes a year to change, so anyone else is refused.
+ */
 export async function settleAttendance({
   classId,
   enrollmentIds,
@@ -103,6 +119,7 @@ export async function settleAttendance({
   classId: string;
   db: SchoolsDb;
   enrollmentIds: readonly string[];
+  mayChangeEnds: boolean;
   now: Date;
   school: SchoolFacts;
 }): Promise<void> {
@@ -140,11 +157,13 @@ export async function settleAttendance({
  * whichever class closed it. A year that comes out the same is left alone, and what people decided stays.
  */
 export async function settleYear({
+  mayChangeEnds = true,
   personIds,
   yearId,
   ...asked
 }: {
   db: SchoolsDb;
+  mayChangeEnds?: boolean;
   now: Date;
   personIds: readonly string[];
   school: SchoolFacts;
@@ -163,7 +182,7 @@ export async function settleYear({
 
   for (const [classId, own] of Map.groupBy(closed, (one) => one.classId)) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    enrollmentIds.push(...(await settleClass({ ...asked, classId, closed: own })));
+    enrollmentIds.push(...(await settleClass({ ...asked, classId, closed: own, mayChangeEnds })));
   }
 
   await shareYearAgain({ db, enrollmentIds, now, school });

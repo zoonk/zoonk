@@ -1,9 +1,12 @@
-import { changeSettings } from "../settings/change-settings";
-import { withinSchool } from "./within-school";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { type SchoolSettings, schoolSettingsSchema } from "../schools/school-settings";
 
-type Settings = ReturnType<Parameters<typeof changeSettings>[1]["toNext"]>;
+/** Puts these in a school's settings, beside what's there. */
+export async function setSettings(id: string, changed: Partial<SchoolSettings>): Promise<void> {
+  const { settings } = foundRow(await db.query.schools.findFirst({ where: { id } }));
 
-/** What a school decided, with whoever may decide it left out. What isn't named stays. */
-export async function setSettings(schoolId: string, settings: Settings): Promise<void> {
-  await withinSchool(schoolId, (db) => changeSettings(db, { schoolId, toNext: () => settings }));
+  await db
+    .update(tables.schools)
+    .set({ settings: { ...schoolSettingsSchema.parse(settings), ...changed } })
+    .where(eq(tables.schools.id, id));
 }

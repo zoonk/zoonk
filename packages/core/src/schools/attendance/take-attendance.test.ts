@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { toSeen } from "../_test-utils/seen-roll";
 import { startCase } from "../absences/hold-absence";
@@ -88,6 +88,10 @@ describe("taking attendance", () => {
     ben = students.find(({ name }) => name.short === "Ben")?.enrollmentId ?? "";
   });
 
+  beforeEach(() => {
+    vi.useFakeTimers({ now: MORNING, toFake: ["Date"] });
+  });
+
   afterEach(() =>
     world.within(async (db) => {
       await db.delete(tables.absences);
@@ -95,10 +99,6 @@ describe("taking attendance", () => {
       await db.delete(tables.attendanceRolls);
     }),
   );
-
-  afterAll(() => {
-    vi.useRealTimers();
-  });
 
   it("saves once what a phone sends twice at the same moment, and owes one message", async () => {
     const roll = await see();
