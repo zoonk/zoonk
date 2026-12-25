@@ -118,7 +118,7 @@ export function HowItWent({
             placeholder={t("For next class")}
             value={note}
           />
-          {hasBoard && <PickPhotos board={board} />}
+          {hasBoard && <PickPhotos board={board} isSending={isSaving} />}
           {failed && <ChangeSaveError />}
         </DrawerContent>
         <DrawerFooter>

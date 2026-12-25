@@ -63,16 +63,20 @@ internal class HowItWentViewModel(
                     if (started != visit.number) return@use
                     if (read !is ReadToSend.Ready) {
                         isUnusable = true
-                    } else if (photos.size < MOST_PHOTOS) {
-                        photos += BoardPhoto(read.file)
+                    } else {
+                        take(read.file)
                     }
                 }
             }
         }
     }
 
+    internal fun take(file: FileToSend) {
+        if (photos.size < MOST_PHOTOS) photos += BoardPhoto(file)
+    }
+
     fun remove(photo: BoardPhoto) {
-        photos -= photo
+        if (!photo.hasLeft) photos -= photo
     }
 
     /** Said twice it's the same thing, so nothing is lost by sending it again. */
@@ -104,6 +108,8 @@ internal class HowItWentViewModel(
         started: Int,
     ): Boolean {
         photos.filterNot { it.isSent }.forEach { photo ->
+            // It may have been taken out while another was on its way. A closed sheet takes none out: its class is saved.
+            if (started == visit.number && photo !in photos) return@forEach
             photo.hasLeft = true
             when (val sent = store.sendBoardPhoto(meeting, photo.id, photo.file)) {
                 is MutationResult.Done -> {
@@ -115,7 +121,7 @@ internal class HowItWentViewModel(
                     if (sent.refusal == null) {
                         hasFailed = true
                     } else {
-                        remove(photo)
+                        photos -= photo
                         isUnusable = true
                     }
                     return false
