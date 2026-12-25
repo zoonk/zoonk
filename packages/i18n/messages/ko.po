@@ -114,11 +114,6 @@ msgctxt "0coplJ"
 msgid "Account unavailable"
 msgstr "계정을 불러올 수 없어요"
 
-#. Accessibility status while the next course page loads.
-msgctxt "0hVy1i"
-msgid "Loading more courses"
-msgstr "코스를 더 불러오고 있어요"
-
 #. A rhythm's tempo in beats per minute
 msgctxt "0lDYRB"
 msgid "{arg1} bpm"
@@ -604,11 +599,6 @@ msgstr "{count, plural, other {#초 후 실행을 중단했어요. 끝나지 않
 msgctxt "8LjmtX"
 msgid "{count, plural, one {{arg1} of {arg2} lesson done} other {{arg1} of {arg2} lessons done}}"
 msgstr "{count, plural, other {레슨 {arg1}개 완료(총 {arg2}개)}}"
-
-#. Message when another course page cannot load because the device is offline.
-msgctxt "8PTOkB"
-msgid "Couldn’t load more while offline."
-msgstr "오프라인 상태라 더 불러오지 못했어요."
 
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 msgctxt "8RCbuD"
@@ -1478,11 +1468,6 @@ msgstr "검색어 지우기"
 msgctxt "O1L5Ru"
 msgid "It’s a record of completion on Zoonk, not academic credit."
 msgstr "Zoonk에서 학습을 완료했다는 기록이에요. 학점으로 인정되지는 않아요."
-
-#. A mission the result just completed
-msgctxt "O7X9ak"
-msgid "Just done"
-msgstr "방금 완료"
 
 #. An item once checked, for TalkBack, like "Melting ice, wrong group".
 msgctxt "O9Mbwq"
@@ -3717,11 +3702,6 @@ msgstr "{count, plural, other {모의고사 #회}}"
 msgctxt "zhiTed"
 msgid "{count, plural, one {# you already know} other {# you already know}}"
 msgstr "{count, plural, other {#개 이미 아는 챕터}}"
-
-#. Message when another course page cannot be loaded.
-msgctxt "zlsvfD"
-msgid "Couldn’t load more courses."
-msgstr "코스를 더 불러오지 못했어요."
 
 #. The white belt's color, under it on the belt rack
 #. Each belt's one-word name under its drawing in the row of every belt.
