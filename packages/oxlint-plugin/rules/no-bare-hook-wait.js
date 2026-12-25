@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { findDefinition } from "../utils/find-definition.js";
 
 function isCreateHookCall(node) {
   return (
@@ -6,18 +7,6 @@ function isCreateHookCall(node) {
     node.callee.type === "Identifier" &&
     node.callee.name === "createHook"
   );
-}
-
-function findDefinition({ node, sourceCode }) {
-  for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
-    const definition = scope.set.get(node.name)?.defs[0];
-
-    if (definition) {
-      return definition;
-    }
-  }
-
-  return null;
 }
 
 /** `createHook(...)` itself, or a name its own scope binds to one. */

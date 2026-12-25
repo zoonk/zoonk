@@ -397,7 +397,7 @@ describe(gradeStepAnswer, () => {
       answerText: "4 °C",
       correctAnswer: "5 °C",
       expected: { kind: "numeric", value: 5 },
-      feedback: "−3 + 8 = 5, so it's 5 °C at noon.",
+      feedback: "Start at −3 and go up 8: it takes 3 to reach zero, then 5 more.",
       isCorrect: false,
     });
 

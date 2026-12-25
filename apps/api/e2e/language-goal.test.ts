@@ -104,7 +104,7 @@ test.describe("Language goal API", () => {
 
     const [{ goal }, lesson, other] = await Promise.all([
       languageGoalFixture({ userId: user.id }),
-      alphabetLessonFixture({ identityKey: getAlphabetIdentityKey("ru"), targetLanguage: "ru" }),
+      alphabetLessonFixture({ identityKey: getAlphabetIdentityKey("ru") }),
       goalFixture({ userId: user.id }),
     ]);
 

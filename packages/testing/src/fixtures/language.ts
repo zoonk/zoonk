@@ -173,11 +173,8 @@ export async function languageGoalFixture({ userId }: { userId?: string } = {}) 
 export async function reachLanguageCheckpointFixture({
   checkpoints,
   goal,
-  nextLessonTodo = false,
   plan,
-}: Pick<Awaited<ReturnType<typeof languageGoalFixture>>, "checkpoints" | "goal" | "plan"> & {
-  nextLessonTodo?: boolean;
-}) {
+}: Pick<Awaited<ReturnType<typeof languageGoalFixture>>, "checkpoints" | "goal" | "plan">) {
   const checkpoint = checkpoints[1];
 
   if (!checkpoint) {
@@ -210,7 +207,7 @@ export async function reachLanguageCheckpointFixture({
     position: 11,
     skillId: skill.id,
     stage: 3,
-    status: nextLessonTodo ? "todo" : "done",
+    status: "done",
     titleSnapshot: next.lesson.title,
   });
 
@@ -218,42 +215,17 @@ export async function reachLanguageCheckpointFixture({
   return { checkpoint, nextItem, nextLesson: next.lesson };
 }
 
-const FIRST_LETTERS: Record<
-  "ja" | "ko" | "ru",
-  { letters: [symbol: string, readingAid: string][]; script: string }
-> = {
-  ja: {
-    letters: [
-      ["あ", "a"],
-      ["か", "ka"],
-    ],
-    script: "hiragana",
-  },
-  ko: {
-    letters: [
-      ["ㅏ", "a"],
-      ["ㄴ", "n"],
-    ],
-    script: "hangul",
-  },
-  ru: {
-    letters: [
-      ["Д", "d"],
-      ["Ж", "zh"],
-    ],
-    script: "cirílico",
-  },
-};
+const CYRILLIC = {
+  letters: [
+    ["Д", "d"],
+    ["Ж", "zh"],
+  ],
+  script: "cirílico",
+} as const;
 
 /** Pass core's `getAlphabetIdentityKey` for the script; concurrent calls get one lesson. */
-export async function alphabetLessonFixture({
-  identityKey,
-  targetLanguage,
-}: {
-  identityKey: string;
-  targetLanguage: keyof typeof FIRST_LETTERS;
-}) {
-  const { letters, script } = FIRST_LETTERS[targetLanguage];
+export async function alphabetLessonFixture({ identityKey }: { identityKey: string }) {
+  const { letters, script } = CYRILLIC;
   const title = `Seu primeiro ${script}`;
 
   await db
@@ -267,8 +239,8 @@ export async function alphabetLessonFixture({
       language: "pt",
       level: "beginner",
       normalizedTitle: normalizeString(title),
-      slug: `alphabet-${targetLanguage}-${randomUUID()}`,
-      targetLanguage,
+      slug: `alphabet-ru-${randomUUID()}`,
+      targetLanguage: "ru",
       title,
       ...fixtureProvenance(),
     })
@@ -286,8 +258,7 @@ export async function alphabetLessonFixture({
     ...letters.map(([symbol, readingAid], index) => ({
       content: {
         audioText: symbol,
-        audioUrl:
-          index === 0 ? `https://audio.zoonk.test/${targetLanguage}-${readingAid}.mp3` : null,
+        audioUrl: index === 0 ? `https://audio.zoonk.test/ru-${readingAid}.mp3` : null,
         forms: [],
         pronunciation: `Como o ${readingAid} de casa.`,
         readingAid,

@@ -65,11 +65,8 @@ export function getDateInTimeZone({ date, timeZone }: { date: Date; timeZone: st
 
 /** `hourCycle: "h23"` keeps midnight at 0, not 24. */
 export function getHourInTimeZone({ date, timeZone }: { date: Date; timeZone: string }): number {
-  const hour = hourFormatter(timeZone)
-    .formatToParts(date)
-    .find((part) => part.type === "hour")?.value;
-
-  return Number(hour);
+  const dateParts = hourFormatter(timeZone).formatToParts(date);
+  return getNumericDatePart({ dateParts, type: "hour" });
 }
 
 export function getTimeZoneOffsetMs({ date, timeZone }: { date: Date; timeZone: string }): number {

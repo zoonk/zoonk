@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { db, foundRow, sql, tables } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 
 /** A private-use language with a random script subtag so test pairs stay distinct and Intl-readable. */
 export function fixtureLanguageCode(): string {
@@ -45,32 +45,25 @@ export async function levelTestBankFixture({ levels }: { levels: readonly string
  * A stored bank whose run is still voicing its listening messages, so the test asks them before
  * their clips exist; a bank that stopped voicing leaves out the messages that have none.
  */
-export async function storeLevelTestBankFixture({
+export function storeLevelTestBankFixture({
   content,
   pair,
 }: {
-  content: unknown;
+  content: object;
   pair: { language: string; targetLanguage: string };
 }) {
-  const bank = foundRow(
-    await db
-      .insert(tables.languageLevelTests)
-      .values({
-        ...pair,
-        audioOwedAt: new Date(),
-        content,
-        model: "test",
-        promptVersion: "test",
-        runId: randomUUID(),
-      })
-      .returning(),
-  );
-
-  await db.execute(sql`
-    UPDATE language_level_tests SET content = content || '{"voicing":true}'::jsonb
-    WHERE id = ${bank.id}`);
-
-  return bank;
+  return db
+    .insert(tables.languageLevelTests)
+    .values({
+      ...pair,
+      audioOwedAt: new Date(),
+      content: { ...content, voicing: true },
+      model: "test",
+      promptVersion: "test",
+      runId: randomUUID(),
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /** `count` kept level tests that each gave `picks`: question id to option, null for "I don't know". */

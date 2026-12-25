@@ -3,10 +3,8 @@ import { defineRule } from "@oxlint/plugins";
 const RAW_READERS = new Set([
   "examEditionSchema",
   "examStructureSchema",
-  "getCachedBlueprintRow",
   "readBlueprintContent",
   "readExamBlueprint",
-  "readOfficialExamStructure",
   "toExamText",
 ]);
 
@@ -38,7 +36,6 @@ const OFFICIAL_FILES = [
   "library/exams/find-same-exam.ts",
   "library/exams/notice-formats.ts",
   "library/exams/notice-reading.ts",
-  "library/exams/official-exam-structure.ts",
   "library/exams/record-choice-options.ts",
   "library/exams/record-exam-days.ts",
   "library/exams/record-subject-questions.ts",
@@ -78,8 +75,6 @@ const OFFICIAL_FILES = [
   "lookahead/item-exam.ts",
   "lookahead/placement-item-skills.ts",
   "lookahead/plan-outline-needs.ts",
-  "lookahead/short-plan-practice.ts",
-  "lookahead/writing-preparation.ts",
   "plans/_utils/linked-plan.ts",
   "plans/_utils/planner-exam-facts.ts",
   "view-models/onboarding/_utils/exam-facts.ts",

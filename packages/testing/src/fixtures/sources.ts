@@ -148,12 +148,10 @@ export async function sourceChangeNoticeFixture(
 
 export async function unnoticedSourceChangeFixture({
   changedAt = new Date(),
-  changes = "- Test source text before it changed.\n+ Test source text after it changed.",
   previousHash = `test-hash-${randomUUID()}`,
   sourceId,
 }: {
   changedAt?: Date;
-  changes?: string;
   previousHash?: string;
   sourceId: string;
 }) {
@@ -162,7 +160,8 @@ export async function unnoticedSourceChangeFixture({
       .update(tables.sources)
       .set({
         unnoticedChangedAt: changedAt,
-        unnoticedChanges: changes,
+        unnoticedChanges:
+          "- Test source text before it changed.\n+ Test source text after it changed.",
         unnoticedFromHash: previousHash,
         unnoticedRevision: sql`${tables.sources.unnoticedRevision} + ${1}`,
       })

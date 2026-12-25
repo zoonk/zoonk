@@ -19,7 +19,7 @@ import { Belt } from "@zoonk/ui/components/belt";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { formatMetricPercent, formatWholeNumber } from "@zoonk/utils/number";
+import { formatMetricPercent } from "@zoonk/utils/number";
 import { CalendarCheckIcon, CircleCheckIcon, CircleIcon, CrownIcon } from "lucide-react";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { ProgressContent } from "../_components/progress-content";
@@ -76,7 +76,7 @@ async function DaysStudiedRow({ activity }: { activity: CurrentUserProgress["act
       href={getMenu("activity").url}
       mark={<CalendarCheckIcon aria-hidden="true" className="text-success" />}
       title={t("Days studied")}
-      value={learningDays > 0 ? formatWholeNumber({ format, value: learningDays }) : DASH}
+      value={learningDays > 0 ? format.number(learningDays) : DASH}
     />
   );
 }

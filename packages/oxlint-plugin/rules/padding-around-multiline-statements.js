@@ -19,10 +19,6 @@ function isMultilineStatement(statement) {
   return statement.loc.start.line !== statement.loc.end.line;
 }
 
-function hasUsableRange(statement) {
-  return Array.isArray(statement.range) && statement.range.length === 2;
-}
-
 /** A comment in the gap may belong to either statement, so the fix can't place the blank line. */
 function isPlainWhitespaceGap({ sourceText, previousStatement, nextStatement }) {
   const gap = sourceText.slice(previousStatement.range[1], nextStatement.range[0]);
@@ -42,10 +38,6 @@ function getStatementIndentation({ sourceText, statement }) {
 }
 
 function shouldCheckStatementPair({ sourceText, previousStatement, nextStatement }) {
-  if (!hasUsableRange(previousStatement) || !hasUsableRange(nextStatement)) {
-    return false;
-  }
-
   if (isModuleBoundaryStatement(previousStatement) || isModuleBoundaryStatement(nextStatement)) {
     return false;
   }

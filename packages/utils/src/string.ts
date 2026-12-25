@@ -42,9 +42,7 @@ export function spellOutSymbols(str: string): string {
 
 export function toSlug(str: string): string {
   return spellOutSymbols(
-    removeAccents(str.trim())
-      .normalize("NFC")
-      .replaceAll(/(?<prefix>^|\s)\.(?=\p{L})/gu, "$<prefix>dot "),
+    removeAccents(str.trim()).replaceAll(/(?<prefix>^|\s)\.(?=\p{L})/gu, "$<prefix>dot "),
   )
     .toLowerCase()
     .replaceAll(/[^\p{L}\p{N}\p{M}\s-]/gu, "")

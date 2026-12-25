@@ -23,16 +23,6 @@ const METRIC_PERCENT_OPTIONS = {
   trailingZeroDisplay: "stripIfInteger",
 } satisfies LocalizedNumberOptions;
 
-export function formatWholeNumber({
-  format,
-  value,
-}: {
-  format: LocalizedNumberFormatter;
-  value: number;
-}): string {
-  return format.number(value);
-}
-
 /** Takes 0–100; Intl's percent style expects a ratio. */
 export function formatMetricPercent({
   format,

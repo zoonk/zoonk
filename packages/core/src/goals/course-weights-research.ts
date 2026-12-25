@@ -10,7 +10,7 @@ import { formatExamName } from "../exams/exam-name";
 import { oweAskedLessons } from "../follow-ups/owe-asked-lessons";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { readOfficialExamStructure } from "../library/exams/official-exam-structure";
+import { examStructureSchema } from "../library/exams/blueprint-contract";
 import { requireExamWording } from "../library/exams/words/exam-publication";
 import { readLearnerExamStructure, toLearnerBlueprint } from "../library/exams/words/learner-exam";
 import { lockSourceBlueprint } from "../plans/_utils/plan-source-publication";
@@ -61,7 +61,7 @@ export async function findCourseWeightsLookup({
   const blueprint = goal?.examBlueprint;
   const details = isJsonObject(goal?.details) ? goal.details : {};
   const target = blueprint ? getCutoffTarget({ details, role: blueprint.role }) : null;
-  const structure = readOfficialExamStructure(blueprint?.structure);
+  const structure = examStructureSchema.safeParse(blueprint?.structure).data;
 
   if (
     goal?.kind !== "exam" ||
@@ -117,7 +117,7 @@ async function copyToGoal({
     wording: "store",
   });
 
-  const official = readOfficialExamStructure(goal.examBlueprint.structure)?.subjects ?? [];
+  const official = examStructureSchema.safeParse(goal.examBlueprint.structure).data?.subjects ?? [];
   const localized = readLearnerExamStructure(blueprint)?.subjects ?? [];
   const byName = new Map(official.map(({ name }, index) => [name, localized[index]?.name]));
 
