@@ -52,11 +52,18 @@ export const openLesson = defineOwnChange({
   run: async ({ loaded, now, ...asking }, { version, ...named }) => {
     const { db, tx } = asking;
     const { lesson } = await openForChange(asking, { ...named, version });
-    const held = lesson.part && (await holdPart(tx, { db, partId: lesson.part.id }));
 
-    if (!loaded || (held && lesson.version !== version)) {
+    if (!loaded || (lesson.part && lesson.version !== version)) {
       return notThere();
     }
+
+    if (!lesson.part) {
+      return { run: null };
+    }
+
+    // Before its part, as a first answer does, or the two wait for each other.
+    await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
+    const held = await holdPart(tx, { db, partId: lesson.part.id });
 
     if (!held) {
       return { run: null };
@@ -66,7 +73,6 @@ export const openLesson = defineOwnChange({
       await db.teamsOwnPart.updateMany({ data: { lastSeenAt: now }, where: { id: held.part.id } });
     }
 
-    await pinLessons(tx, { lessons: [{ id: lesson.id, version }], now });
     return { run: await toOwnRun({ held, loaded }) };
   },
 });
