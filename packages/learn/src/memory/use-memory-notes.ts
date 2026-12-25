@@ -11,9 +11,9 @@ import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
-import { useChangeSaveFailed } from "../_components/save-error";
 import { type FocusTarget, useKeepFocus } from "../_utils/use-keep-focus";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
+import { useSheetSave } from "../_utils/use-sheet-save";
 import { type MemoryUndoOutcome, toMemoryChangeReferences } from "./memory-updated";
 
 export type MemoryActions = {
@@ -74,7 +74,7 @@ export function useMemoryNotes({
   const [enabled, setOptimisticEnabled] = useOptimistic(memory.enabled);
   const { run } = useOptimisticSave();
   const offerUndo = useUndoToast(actions.undo);
-  const saveFailed = useChangeSaveFailed();
+  const saveFromSheet = useSheetSave();
   const keepFocus = useKeepFocus(facts, whenEmpty);
 
   return {
@@ -96,19 +96,9 @@ export function useMemoryNotes({
         () => actions.setEnabled(next),
       ),
     /** Called inside the edit sheet's save, so the row shows the new text while it saves. */
-    updateFact: async (factId: string, statement: string) => {
+    updateFact: (factId: string, statement: string) => {
       editFacts({ id: factId, statement });
-      const saved = await untilNavigation(actions.updateFact({ factId, statement }));
-
-      if (saved === LEFT) {
-        return false;
-      }
-
-      if (!saved) {
-        saveFailed();
-      }
-
-      return saved;
+      return saveFromSheet(() => actions.updateFact({ factId, statement }));
     },
   };
 }
