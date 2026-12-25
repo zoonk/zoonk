@@ -70,14 +70,8 @@ private struct StudentName: View {
   let initials: String
 
   var body: some View {
-    PageHeader(name) {
-      Face(initials: initials, size: 48)
-    } beside: {
-      EmptyView()
-    } trailing: {
-      EmptyView()
-    }
-    .listBlock()
+    PageHeader(name, mark: Face(initials: initials, size: 48))
+      .listBlock()
   }
 }
 

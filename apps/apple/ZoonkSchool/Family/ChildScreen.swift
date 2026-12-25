@@ -59,13 +59,7 @@ private struct ChildScreen: View {
 
     ZoonkList {
       Section {
-        PageHeader(child.name) {
-          Face(initials: child.initials, size: 40)
-        } beside: {
-          EmptyView()
-        } trailing: {
-          EmptyView()
-        }
+        PageHeader(child.name, mark: Face(initials: child.initials, size: 40))
 
         sayAway.followsBlock().listBlock()
       }
