@@ -103,7 +103,6 @@
     "Sounds" : {
       "comment" : "Switch for the lessons' sounds"
     },
-    "That didn’t save. Try again." : {},
     "Try again" : {
       "comment" : "Retries loading a settings page"
     },

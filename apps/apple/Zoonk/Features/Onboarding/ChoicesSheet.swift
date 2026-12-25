@@ -46,10 +46,7 @@ struct ChoicesSheet<Value: Hashable>: View {
         } footer: {
           SectionFooter {
             if request.outcome == false {
-              FailureLine(
-                message: LocalizedStringResource(
-                  "That didn’t save. Try again.", table: "Onboarding",
-                  comment: "A change couldn't be saved"))
+              FailureLine(message: .didntSave)
             }
           }
         }

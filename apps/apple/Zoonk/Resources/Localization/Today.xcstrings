@@ -448,9 +448,6 @@
     "Thanks. We’re reading it now, and your plan will update in a few minutes." : {
       "comment" : "After the learner uploaded the document research asked for"
     },
-    "That didn’t save. Try again." : {
-      "comment" : "A change couldn't be saved"
-    },
     "The Focus test shows what to study most." : {
       "comment" : "Today's suggestion of the Focus test, in one line"
     },

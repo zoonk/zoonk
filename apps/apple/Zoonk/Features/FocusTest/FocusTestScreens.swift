@@ -7,10 +7,7 @@ struct FocusTestSaveFailure: View {
   var body: some View {
     if failed {
       Section {
-        FailureLine(
-          message: LocalizedStringResource(
-            "That didn’t save. Try again.", table: "Onboarding",
-            comment: "A change couldn't be saved"))
+        FailureLine(message: .didntSave)
       }
     }
   }

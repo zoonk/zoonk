@@ -171,7 +171,7 @@
       }
     },
     "That didn’t save. Try again." : {
-      "comment" : "Under a field in a sheet: the text edited there didn't save"
+      "comment" : "A change couldn't be saved"
     },
     "This question comes back another day to make sure." : {
       "comment" : "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day."

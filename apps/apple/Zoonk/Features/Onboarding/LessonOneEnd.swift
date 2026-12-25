@@ -34,7 +34,7 @@ struct LessonOneEnd: View {
       .listRowSeparator(.hidden)
     }
     .taskProgressBar(end.dots)
-    .bottomBar(note: seeFailed ? BarNote(SetupNote.notSaved) : nil) {
+    .bottomBar(note: seeFailed ? BarNote(.didntSave) : nil) {
       if lead.questionsLater {
         BusyButton(isBusy: isSeeing, action: seePlan) {
           Text(Self.seePlan)

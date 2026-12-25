@@ -64,7 +64,7 @@ struct LanguageTestResultView: View {
       }
     }
     .bottomBar(
-      note: undo?.failure ?? (failed && pressed == nil ? BarNote(TestCopy.saveFailure) : nil)
+      note: undo?.failure ?? (failed && pressed == nil ? BarNote(.didntSave) : nil)
     ) {
       undo?.button
       StepButtons(

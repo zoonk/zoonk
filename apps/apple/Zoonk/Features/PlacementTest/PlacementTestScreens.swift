@@ -181,7 +181,7 @@ struct PlacementResultUndo {
   var restored: Text? { announcement.map { Text(verbatim: $0) } }
 
   var failure: BarNote? {
-    request.outcome == false && !request.isRunning ? BarNote(TestCopy.saveFailure) : nil
+    request.outcome == false && !request.isRunning ? BarNote(.didntSave) : nil
   }
 
   @ViewBuilder var button: some View {

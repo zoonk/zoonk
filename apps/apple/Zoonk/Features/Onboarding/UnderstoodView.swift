@@ -872,7 +872,7 @@ private struct UnderstoodRowView: View {
       .disabled(isSaving)
 
       if failed {
-        FailureLine(message: TestCopy.saveFailure)
+        FailureLine(message: .didntSave)
           .typeStyle(.note)
       }
     }
@@ -1042,7 +1042,7 @@ private struct RowEditor: View {
       }
 
       if failed {
-        FailureLine(message: TestCopy.saveFailure)
+        FailureLine(message: .didntSave)
           .typeStyle(.note)
       }
     }

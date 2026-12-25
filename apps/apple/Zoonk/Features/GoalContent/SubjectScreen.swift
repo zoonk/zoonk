@@ -414,11 +414,7 @@ private struct SubjectContent: View {
     }
 
     if cadenceChange.outcome == false {
-      FailureLine(
-        message: LocalizedStringResource(
-          "That didn’t save. Try again.", table: "Plan",
-          comment: "A plan suggestion's change or its Undo didn't save; trying again may work")
-      )
+      FailureLine(message: .didntSave)
       .listRowSeparator(.hidden)
     }
   }

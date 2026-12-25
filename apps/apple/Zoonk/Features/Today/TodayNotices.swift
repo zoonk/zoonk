@@ -75,11 +75,7 @@ struct TodayExamChoiceSection: View {
   @ViewBuilder
   private var failure: some View {
     if editor?.failed == true {
-      FailureLine(
-        message: LocalizedStringResource(
-          "That didn’t save. Try again.", table: "Today",
-          comment: "A change couldn't be saved")
-      )
+      FailureLine(message: .didntSave)
       .typeStyle(.note)
     } else if editor?.undoRefused == true {
       UndoRefusedLine()
@@ -154,7 +150,7 @@ private struct TodayPromptSheet<Details: View, Actions: View>: View {
   var body: some View {
     SuggestionSheet {
       SuggestionSheetBody(
-        note: failed ? BarNote(SuggestionSaveError.message) : nil, tracksInsets: tracksInsets
+        note: failed ? BarNote(.didntSave) : nil, tracksInsets: tracksInsets
       ) {
         details
       } actions: {

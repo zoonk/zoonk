@@ -940,9 +940,6 @@
     "Test what you know" : {
 
     },
-    "That didn’t save. Try again." : {
-      "comment" : "A change couldn't be saved"
-    },
     "That’s all the goals you can study at once" : {
       "comment" : "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
     },

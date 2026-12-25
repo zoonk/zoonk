@@ -361,10 +361,10 @@ struct Story: View {
   private func choiceNote(_ choice: Choice?) -> BarNote? {
     switch choice {
     case .glasses:
-      if case .failed = wearing.outcome { return Self.saveFailure }
+      if case .failed = wearing.outcome { return BarNote(.didntSave) }
       return nil
     case .nextLevel:
-      return keepingGoing.outcome == false ? Self.saveFailure : nil
+      return keepingGoing.outcome == false ? BarNote(.didntSave) : nil
     case .reminder:
       switch reminding.outcome {
       case .denied:
@@ -382,17 +382,13 @@ struct Story: View {
               openURL(url)
             }
           })
-      case .failed: return Self.saveFailure
+      case .failed: return BarNote(.didntSave)
       case .on, nil: return nil
       }
     case nil:
       return nil
     }
   }
-
-  private static let saveFailure = BarNote(
-    LocalizedStringResource(
-      "That didn’t save. Try again.", table: "Today", comment: "A change couldn't be saved"))
 
   /// The system asks for permission only here, after the learner's yes.
   private func remind(then leave: @escaping () -> Void) {

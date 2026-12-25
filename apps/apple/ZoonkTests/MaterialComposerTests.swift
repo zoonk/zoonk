@@ -615,7 +615,7 @@ final class MaterialComposerTests: XCTestCase {
     visit.window.frame.size.width = 1200
     try await waitForLayout(in: visit.window)
     try await visit.server.release()
-    let failure = String(localized: SuggestionSaveError.message)
+    let failure = String(localized: .didntSave)
     try await waitForTestCondition { self.spoken(in: visit.window).contains(failure) }
 
     visit.window.frame.size.width = 420

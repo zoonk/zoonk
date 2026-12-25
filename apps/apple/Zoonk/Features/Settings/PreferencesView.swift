@@ -198,10 +198,7 @@ private struct BuddyCard: View {
 struct SettingsSaveError: View {
   var body: some View {
     Section {
-      FailureLine(
-        message: LocalizedStringResource(
-          "That didn’t save. Try again.", table: "Settings"),
-        systemImage: "exclamationmark.circle")
+      FailureLine(message: .didntSave, systemImage: "exclamationmark.circle")
     }
   }
 }

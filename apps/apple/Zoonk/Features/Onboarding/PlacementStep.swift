@@ -170,7 +170,7 @@ struct TestOutcome<Lead: View>: View {
     }
     .bottomBar(
       note: undo?.failure
-        ?? (failed && !isSaving ? BarNote(failureMessage ?? TestCopy.saveFailure) : nil)
+        ?? (failed && !isSaving ? BarNote(failureMessage ?? .didntSave) : nil)
     ) {
       undo?.button
       StepButtons(

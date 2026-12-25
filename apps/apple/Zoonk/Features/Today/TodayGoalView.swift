@@ -252,7 +252,7 @@ struct TodayGoalView: View {
 
   private var barNote: BarNote? {
     if view.examOver {
-      return examOver.request.outcome == true ? BarNote(SuggestionSaveError.message) : nil
+      return examOver.request.outcome == true ? BarNote(.didntSave) : nil
     }
 
     switch failed {
@@ -262,7 +262,7 @@ struct TodayGoalView: View {
           "We couldn’t open the next step. Try again.", table: "Today",
           comment: "Opening the day's next step failed"))
     case .keepGoing, .prepare, .skip:
-      return BarNote(SuggestionSaveError.message)
+      return BarNote(.didntSave)
     case .mission, .stop, nil:
       return SkipUndo.note(today: store, plans: plans, undo: undoSkip)
     }

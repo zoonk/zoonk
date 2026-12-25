@@ -26,7 +26,7 @@ struct PlacementWaitScreen: View {
 
   /// Leaving didn't save: said beside the way out, which stays the retry.
   static func skipNote(failed: Bool) -> BarNote? {
-    failed ? BarNote(TestCopy.saveFailure) : nil
+    failed ? BarNote(.didntSave) : nil
   }
 
   static let questionsReady = LocalizedStringResource(

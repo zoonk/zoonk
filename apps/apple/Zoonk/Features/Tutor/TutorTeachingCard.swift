@@ -61,9 +61,7 @@ struct TutorTeachingCard: View {
       }
 
       if request?.outcome == .failed {
-        FailureLine(
-          message: LocalizedStringResource("That didn’t save. Try again.", table: "Tutor")
-        )
+        FailureLine(message: .didntSave)
         .typeStyle(.note)
       }
 

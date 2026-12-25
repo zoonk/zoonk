@@ -107,7 +107,7 @@ struct PlanSuggestionSection: View {
       if isShowing {
         slot(item)
           .environment(
-            \.suggestionSheetNote, failed(item) ? BarNote(SuggestionSaveError.message) : nil)
+            \.suggestionSheetNote, failed(item) ? BarNote(.didntSave) : nil)
       }
     }
     .disabled(currentAnswer?.editor.isSaving == true)
