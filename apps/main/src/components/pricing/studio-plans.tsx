@@ -1,7 +1,6 @@
 import { Cast } from "@/components/marketing/poster-art";
 import { CheckItem } from "@/components/public/check-mark";
 import { PageStartMark } from "@/components/public/page-start";
-import { Variant } from "@/components/public/variant-switch";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -10,14 +9,12 @@ import { Scene } from "@zoonk/ui/components/poster";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type PriceInfo, formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
-import { type ReactNode } from "react";
-import { getMonthlyEquivalent } from "./billing-prices";
 import { PlanNextStep } from "./for-viewer";
 import { FreePlanAction, getFreePlanItems } from "./free-plan";
 import { PlanSummary, keepNumbersWithWords } from "./plan-includes";
 import { getPlusBenefits } from "./plus-benefits";
 import { PLUS_CTA_CLASS } from "./plus-cta";
-import { BillingSwitch, PlusAction } from "./plus-plan";
+import { BillingSwitch, PlusAction, PlusPrices, type PriceWords } from "./plus-plan";
 import { getPlanSummaries } from "./pricing-words";
 
 const BILLING_SWITCH = "pricing-billing";
@@ -37,7 +34,7 @@ function splitPrice(text: string) {
   };
 }
 
-function Price({ amount, per }: { amount: string; per?: ReactNode }) {
+function Price({ amount, note, per }: PriceWords) {
   const { after, before, number } = splitPrice(amount);
 
   return (
@@ -48,7 +45,12 @@ function Price({ amount, per }: { amount: string; per?: ReactNode }) {
         <b>{number}</b>
         {after && <i>{after}</i>}
       </span>
-      {per && <span className="st-price-per">{per}</span>}
+      {per && (
+        <span className="st-price-per">
+          {per}
+          {note && <span className="block">{note}</span>}
+        </span>
+      )}
     </p>
   );
 }
@@ -120,56 +122,6 @@ async function FreePlate({ currency }: { currency: string | null }) {
   );
 }
 
-async function PlusPrices({
-  monthlyPrice,
-  yearlyPrice,
-}: {
-  monthlyPrice: PriceInfo | null;
-  yearlyPrice: PriceInfo | null;
-}) {
-  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
-  const monthlyEquivalent = getMonthlyEquivalent({ yearlyPrice });
-
-  if (!monthlyPrice) {
-    return <p className="st-pnote">{t("Price shown at checkout")}</p>;
-  }
-
-  const monthly = (
-    <Price
-      amount={formatPrice(monthlyPrice.amount, monthlyPrice.currency, locale)}
-      per={t("per month")}
-    />
-  );
-
-  if (!yearlyPrice || !monthlyEquivalent) {
-    return monthly;
-  }
-
-  return (
-    <div className="grid">
-      <Variant className="st-price-variant" name={BILLING_SWITCH} stacked value="monthly">
-        {monthly}
-      </Variant>
-
-      <Variant className="st-price-variant" name={BILLING_SWITCH} stacked value="yearly">
-        <Price
-          amount={formatPrice(yearlyPrice.amount, yearlyPrice.currency, locale)}
-          per={
-            <>
-              {t("per year")}
-              <span className="block">
-                {t("That’s {amount} a month.", {
-                  amount: formatPrice(monthlyEquivalent.amount, monthlyEquivalent.currency, locale),
-                })}
-              </span>
-            </>
-          }
-        />
-      </Variant>
-    </div>
-  );
-}
-
 async function PlusPlate({
   monthlyPrice,
   yearlyPrice,
@@ -201,7 +153,14 @@ async function PlusPlate({
       </div>
 
       <div>
-        <PlusPrices monthlyPrice={monthlyPrice} yearlyPrice={yearlyPrice} />
+        <PlusPrices
+          billingSwitch={BILLING_SWITCH}
+          monthlyPrice={monthlyPrice}
+          noteClassName="st-pnote"
+          price={Price}
+          variantClassName="st-price-variant"
+          yearlyPrice={yearlyPrice}
+        />
       </div>
 
       <div className="st-plan-next">

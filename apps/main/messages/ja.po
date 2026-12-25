@@ -6668,28 +6668,24 @@ msgid "Manage Plus"
 msgstr "Plusの契約を管理する"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "Lxn0Fm"
 msgid "Price shown at checkout"
 msgstr "料金はお支払い時に表示されます"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "Rw82_V"
 msgid "per month"
 msgstr "／月"
 
 #: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
-msgctxt "qxHg3H"
-msgid "per year"
-msgstr "／年"
-
-#: src/components/pricing/plus-plan.tsx
-#: src/components/pricing/studio-plans.tsx
 msgctxt "oLbqin"
 msgid "That’s {amount} a month."
 msgstr "1か月あたり{amount}です。"
+
+#: src/components/pricing/plus-plan.tsx
+msgctxt "qxHg3H"
+msgid "per year"
+msgstr "／年"
 
 #: src/components/pricing/plus-plan.tsx
 msgctxt "u2XWYU"
