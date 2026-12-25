@@ -103,17 +103,17 @@ private struct MapExplorerCanvas: View {
       if showsProgress {
         ViewThatFits(in: .horizontal) {
           HStack(alignment: .firstTextBaseline) {
-            ActivityCaption(MapWords.name(fields.baseMapId))
+            mapName
             Spacer()
             progress
           }
           VStack(alignment: .leading, spacing: 4) {
-            ActivityCaption(MapWords.name(fields.baseMapId))
+            mapName
             progress
           }
         }
       } else {
-        ActivityCaption(MapWords.name(fields.baseMapId))
+        mapName
       }
 
       let layout = ExplorerMapLayout(map: map, points: points)
@@ -149,14 +149,19 @@ private struct MapExplorerCanvas: View {
       if let selected {
         let place = fields.places[selected]
 
-        VStack(alignment: .leading, spacing: 4) {
-          Text(
-            "\(selected + 1). \(place.label)", tableName: "Activities",
-            comment: "[numbered-label] A map place's number, then its name"
-          )
-          .typeStyle(.body.weight(.semibold))
-          LessonRichText(place.reveals)
-            .typeStyle(.body)
+        HStack(alignment: .top, spacing: 12) {
+          Text(selected + 1, format: .number)
+            .typeStyle(mapPinNumberStyle)
+            .foregroundStyle(Color(.systemBackground))
+            .frame(width: 32, height: 32)
+            .background(BaseMapGeometry.Tone.pin, in: .circle)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+          VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: place.label).typeStyle(.body.weight(.semibold))
+            LessonRichText(place.reveals)
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+          }
         }
         .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,6 +169,10 @@ private struct MapExplorerCanvas: View {
         .activityBox(cornerRadius: Radius.xl)
       }
     }
+  }
+
+  private var mapName: some View {
+    MapWords.name(fields.baseMapId).typeStyle(.body.weight(.medium))
   }
 
   private var progress: some View {
@@ -247,9 +256,14 @@ private struct MapExplorerCanvas: View {
             : isVisited ? BaseMapGeometry.Tone.groupA.fill : Color(.systemBackground),
           in: .circle
         )
-        .background(Color(.systemBackground), in: .circle)
         .overlay { Circle().strokeBorder(BaseMapGeometry.Tone.pin, lineWidth: 2) }
-        .shadow(radius: 2, y: 1)
+        // Only the disc casts it: under a see-through pin, the number and the ring would too.
+        .background {
+          Circle().fill(Color(.systemBackground).shadow(.drop(radius: 2, y: 1)))
+        }
+        .background {
+          if isSelected { Circle().fill(BaseMapGeometry.Tone.pin.opacity(0.3)).padding(-4) }
+        }
         .frame(width: 44, height: 44)
         .contentShape(.circle)
     }
