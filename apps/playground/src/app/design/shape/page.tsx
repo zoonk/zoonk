@@ -13,7 +13,7 @@ export default function ShapePage() {
   return (
     <>
       <DocHeader title="Spacing and shape">
-        A 4px grid, two edges per column, four control heights, a few radii with one job each,
+        A 4px grid, two edges per column, four control sizes, a few radii with one job each,
         measures for what has to stay readable, and no shadows on content.
       </DocHeader>
 
@@ -32,7 +32,7 @@ export default function ShapePage() {
 
       <DocSection
         id="control-heights"
-        intro="Four heights, each `Button` size's. A filled and an outlined button of one size are the same size."
+        intro="Four sizes, each one of `Button`'s. A filled and an outlined button of one size are the same size."
         title="Control heights"
       >
         <ControlSizes />

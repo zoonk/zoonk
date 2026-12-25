@@ -44,7 +44,11 @@ export type ControlSize = {
 };
 
 export const CONTROL_SIZES: readonly ControlSize[] = [
-  { height: "44px", size: "lg", use: "A screen's action, a bar's buttons and every input." },
+  {
+    height: "44px on touch, 36px with a mouse",
+    size: "lg",
+    use: "A screen's action, and as tall as every input. In a bottom bar it stays 44px with a mouse too.",
+  },
   { height: "36px", iconSize: "icon", size: "default", use: "A button on a page or in a panel." },
   {
     height: "30px",
@@ -59,7 +63,8 @@ export const CONTROL_RULES: readonly string[] = [
   "Controls on one row share one height, and an icon button is as tall as the button beside it (`icon-sm` beside `sm`). A chip is 22px.",
   "A filled and an outlined button of one size draw at the same size.",
   "A bar's buttons are 8px apart, and the bar pads 12px above and below them. With a main and a second action, both are one height; a third is a quiet option in the column.",
-  "A top bar's button is 44px on a phone and 40px from `lg` (`bar`, `icon-bar`).",
+  "The control height (`--control-height`) follows the device's main pointer, never the screen's width: 44px on touch and 36px with a mouse. Large buttons, inputs, selects and a top bar's buttons (`bar`, `icon-bar`) take it.",
+  "A bottom bar's buttons, and what sits level with them, are 44px with every pointer (`keep-touch-size`).",
 ];
 
 export const MEASURES: readonly ShapeRule[] = [
@@ -73,11 +78,11 @@ export const MEASURES: readonly ShapeRule[] = [
 ];
 
 export const SHAPE_RULES: readonly string[] = [
-  "Space between blocks is a multiple of 4px; 2px steps (2, 6, 10) belong inside a control. Rows are 44 to 56px tall; everything tappable takes 44px to press (`hit-area`).",
+  "Space between blocks is a multiple of 4px; 2px steps (2, 6, 10) belong inside a control. A row is at least 44px tall on touch and 36px with a mouse; everything tappable takes 44px to press (`hit-area`).",
   "Content is flat: no shadows. A panel reads by its tone and one hairline; only overlays (menus, the palette, sheets) cast one soft shadow.",
   "Meters are 6px in the app and 8px on public pages, parts 2px apart with 3px corners (`MeterParts`); a task header's segments are 4px.",
   "Public bands keep 96px above and below on a laptop and 48px on a phone; an app page has no bands.",
-  "Each button height has one label size: 44px with 15px (`lg`), 36px with 14px, 30px with 13px (`sm`), 24px with 12px (`xs`). No call site sets a button's height or its label's size.",
+  "Each button height has one label size: 44px with 15px (`lg` on touch), 36px with 14px (`lg` with a mouse, and the default), 30px with 13px (`sm`), 24px with 12px (`xs`). No call site sets a button's height or its label's size.",
   "Nothing is a pill except avatars, dots and rings.",
 ];
 
