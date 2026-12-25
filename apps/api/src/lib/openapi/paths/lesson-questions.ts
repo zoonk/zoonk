@@ -113,14 +113,10 @@ export const lessonQuestionPaths = {
       operationId: "listBuddyConversations",
       requestParams: { path: goalPathParamsSchema, query: buddyConversationsQuerySchema },
       responses: {
-        "200": {
-          content: {
-            "application/json": {
-              schema: buddyConversationsSchema.meta({ id: "BuddyConversations" }),
-            },
-          },
-          description: "A page of Buddy conversations, with the current id and next-page cursor",
-        },
+        "200": jsonResponse(
+          buddyConversationsSchema.meta({ id: "BuddyConversations" }),
+          "A page of Buddy conversations, with the current id and next-page cursor",
+        ),
         "400": badRequestResponse,
         "401": unauthorizedResponse,
         "404": notFoundResponse,

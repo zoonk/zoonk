@@ -1,5 +1,4 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
-import { z } from "zod";
 import {
   goalGenerationQuerySchema,
   goalGenerationRunSchema,
@@ -9,6 +8,7 @@ import {
 } from "../schemas/content-generation";
 import { goalPathParamsSchema, lessonPathParamsSchema } from "../schemas/paths";
 import {
+  acceptedResponse,
   authenticatedErrors,
   authenticatedResourceErrors,
   errorResponse,
@@ -21,12 +21,6 @@ import {
 } from "../schemas/responses";
 
 const TAG = "Content generation";
-
-const location = z.object({
-  Location: z
-    .string()
-    .meta({ description: "The run's status URL: GET /generations/{generationId}" }),
-});
 
 export const contentGenerationPaths = {
   "/goals/{goalId}/generations": {
@@ -48,11 +42,7 @@ export const contentGenerationPaths = {
       operationId: "createGoalGeneration",
       requestParams: { path: goalPathParamsSchema, query: goalGenerationQuerySchema },
       responses: {
-        "202": {
-          content: { "application/json": { schema: goalGenerationSchema } },
-          description: "The run writing the goal's content",
-          headers: location,
-        },
+        "202": acceptedResponse(goalGenerationSchema, "The run writing the goal's content"),
         ...authenticatedErrors,
         "402": paymentRequiredResponse,
         "403": guestRefusalResponse,
@@ -71,11 +61,7 @@ export const contentGenerationPaths = {
       requestParams: { path: lessonPathParamsSchema },
       responses: {
         "200": jsonResponse(lessonGenerationSchema, "The lesson is ready"),
-        "202": {
-          content: { "application/json": { schema: lessonGenerationSchema } },
-          description: "A run is writing the lesson",
-          headers: location,
-        },
+        "202": acceptedResponse(lessonGenerationSchema, "A run is writing the lesson"),
         ...authenticatedErrors,
         "402": paymentRequiredResponse,
         "403": guestRefusalResponse,

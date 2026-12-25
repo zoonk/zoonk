@@ -1,16 +1,15 @@
-import { errorSchema } from "../schemas/common";
 import {
   authenticatedErrors,
+  errorResponse,
   jsonBody,
   jsonResponse,
   smallAiHelpRefusalResponses,
 } from "../schemas/responses";
 import { speechClipRequestSchema, speechClipResponseSchema } from "../schemas/speech-clips";
 
-const speechUnavailableResponse = {
-  content: { "application/json": { schema: errorSchema } },
-  description: "`SPEECH_UNAVAILABLE`: no voice could read the text this time; try again later",
-} as const;
+const speechUnavailableResponse = errorResponse(
+  "`SPEECH_UNAVAILABLE`: no voice could read the text this time; try again later",
+);
 
 export const speechClipPaths = {
   "/speech-clips": {

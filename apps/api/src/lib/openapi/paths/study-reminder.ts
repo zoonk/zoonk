@@ -21,10 +21,10 @@ import {
 } from "../schemas/study-reminder";
 import { PUBLIC_SECURITY } from "../security";
 
-const reminderResponse = {
-  content: { "application/json": { schema: studyReminderResponseSchema } },
-  description: "Every reminder setting as saved",
-};
+const reminderResponse = jsonResponse(
+  studyReminderResponseSchema,
+  "Every reminder setting as saved",
+);
 
 const oneClickBodySchema = z
   .object({ "List-Unsubscribe": z.literal("One-Click") })

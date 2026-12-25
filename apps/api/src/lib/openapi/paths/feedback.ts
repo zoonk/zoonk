@@ -1,7 +1,6 @@
 import { feedbackResponseSchema, feedbackSubmissionSchema } from "../schemas/feedback";
 import {
   forbiddenResponse,
-  internalErrorResponse,
   jsonBody,
   jsonResponse,
   validationErrorResponse,
@@ -19,7 +18,6 @@ export const feedbackPaths = {
         "200": jsonResponse(feedbackResponseSchema, "Feedback received"),
         "400": validationErrorResponse,
         "403": forbiddenResponse,
-        "500": internalErrorResponse,
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,
       summary: "Submit a feedback message",
