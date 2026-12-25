@@ -31,13 +31,17 @@ function OwnTestBody({ test: { classes, day, title, today } }: { test: OwnTest }
   const locale = useAppLocale();
   const format = useFormatter();
 
+  const names = classes
+    .map(({ name }) => name)
+    .toSorted((a, b) => a.localeCompare(b, locale, { numeric: true }));
+
   return (
     <ListRowBody>
       <ListRowContent>
         <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
       </ListRowContent>
       <ListRowTrailing className="font-sans">
-        <span>{format.list(classes.map(({ name }) => name))}</span>
+        <span>{format.list(names)}</span>
         <span>{formatIsoDate({ isoDate: day, locale, today })}</span>
       </ListRowTrailing>
     </ListRowBody>

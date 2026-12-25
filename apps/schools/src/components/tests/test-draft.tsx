@@ -196,18 +196,15 @@ export function TestDraft({
         </BottomBar>
       }
       action={
-        <Button
-          className="whitespace-nowrap"
-          onClick={() => setIsAdding(true)}
-          size="lg"
-          variant="outline"
-        >
-          <PlusIcon aria-hidden="true" data-icon="inline-start" />
-          {t({
-            description: "[test-question] Puts one more question in a test.",
-            id: "addTestQuestion",
-            message: "Add a question",
-          })}
+        <Button onClick={() => setIsAdding(true)} size="lg" variant="outline">
+          <PlusIcon aria-hidden="true" />
+          <span className="max-sm:sr-only">
+            {t({
+              description: "[test-question] Puts one more question in a test.",
+              id: "addTestQuestion",
+              message: "Add a question",
+            })}
+          </span>
         </Button>
       }
       subtitle={[
