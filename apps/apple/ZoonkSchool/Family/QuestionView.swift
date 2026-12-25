@@ -182,6 +182,8 @@ private struct AfterAnswerCard: View {
   let message: SeenMessage
   let isAlarm: Bool
 
+  private static let app = Locale.appLanguage.identifier(.bcp47)
+
   @ScaledMetric(relativeTo: .title3) private var mark = 24.0
 
   /// Words alone may say that nobody knows where the child is, so nothing here says the school does.
@@ -203,7 +205,7 @@ private struct AfterAnswerCard: View {
 
       VStack(alignment: .leading, spacing: 2) {
         if isToRead, !isAlarm {
-          Text("Sent", tableName: "Family").typeStyle(.stepHeading)
+          Text("Sent", tableName: "Family").typeStyle(.stepHeading).wordedIn(Self.app)
         } else {
           Text(verbatim: ours).typeStyle(.stepHeading).writtenIn(message.language)
         }
@@ -217,6 +219,7 @@ private struct AfterAnswerCard: View {
     }
     .padding(20)
     .panel()
+    .wordedIn(message.language)
     .accessibilityElement(children: .combine)
     .announcesStatus(isAlarm || !isToRead ? ours : nil)
   }

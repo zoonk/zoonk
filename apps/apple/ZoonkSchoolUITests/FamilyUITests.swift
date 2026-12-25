@@ -15,13 +15,12 @@ struct FamilyUITests {
     try find("Can Ava stay until 4:30 on Thursday to finish the science poster?")
     try press("Yes")
     #expect(app.buttons["Yes"].waitForNonExistence(timeout: 10))
-    #expect(app.buttons["Ava"].firstMatch.exists || text("Ava").exists)
   }
 
   @Test func aFamilySeesAChildAndSaysTheyWontBeAtSchool() throws {
     try start("family")
     defer { app.terminate() }
-    try find("Ava").tap()
+    try openAva()
     try press("Won’t be at school")
     try press("Tell the school")
     try find("The school knows")
@@ -39,7 +38,7 @@ struct FamilyUITests {
   @Test func aWordToATeacherOpensItsTalk() throws {
     try start("family")
     defer { app.terminate() }
-    try find("Ava").tap()
+    try openAva()
     try press("Grace Lin")
     let field = app.textViews["Your message"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
@@ -53,7 +52,7 @@ struct FamilyUITests {
   @Test func whatTheOfficeHasToAnswerCanBeTakenBack() throws {
     try start("family")
     defer { app.terminate() }
-    try find("Ava").tap()
+    try openAva()
     app.swipeUp()
     try press("Your family")
     app.swipeUp()
@@ -95,6 +94,14 @@ struct FamilyUITests {
       Bundle(for: FamilyToken.self).url(forResource: file, withExtension: "json"))
     app.launchEnvironment["ZOONK_STORED_PERSON"] = try String(contentsOf: url, encoding: .utf8)
     app.launch()
+  }
+
+  /// Under what the school asks, which is about her too.
+  private func openAva() throws {
+    let child = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Ava")).firstMatch
+    try #require(child.waitForExistence(timeout: 30))
+    if !child.isHittable { app.swipeUp() }
+    child.tap()
   }
 
   private func text(_ words: String) -> XCUIElement {

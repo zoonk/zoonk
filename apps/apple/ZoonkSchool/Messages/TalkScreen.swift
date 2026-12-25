@@ -68,6 +68,7 @@ private struct TalkView: View {
           if let question {
             AskedInTalk(deliveryID: question.deliveryId, messages: dependencies.familyMessages)
               .id(question.deliveryId)
+              .followsBlock()
               .listBlock()
           }
         }
