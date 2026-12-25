@@ -98,7 +98,7 @@ final class TalksStore {
       try await client.ask(session) {
         try await Data(
           collecting: $0.openMessageFile(
-            path: .init(deliveryId: deliveryID, which: .said)
+            path: .init(deliveryId: deliveryID, which: "said")
           ).ok.body.binary, upTo: Self.mostVoice)
       }
     }
