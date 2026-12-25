@@ -1,7 +1,8 @@
 import "server-only";
-import { type Work, type WorkAnswer, asc, foundRow, sql } from "@zoonk/db";
+import { type Work, type WorkAnswer, asc, sql } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type ReadsOf } from "../access/in-schools";
+import { readAssignment } from "./read-assignment";
 
 type WorkDb = ReadsOf<"assignments" | "workAnswers" | "works">;
 
@@ -24,12 +25,7 @@ export async function holdWork(db: ReadsOf<"assignments" | "works">, workId: str
     return null;
   }
 
-  const assignment = foundRow(
-    await db.query.assignments.findFirst({
-      where: { id: work.assignmentId },
-      with: { classSubject: { with: { schoolClass: { with: { year: true } } } } },
-    }),
-  );
+  const assignment = await readAssignment(db, work.assignmentId);
 
   if (assignment.classSubject.schoolClass.year.state !== "open") {
     return refuse("yearClosed");

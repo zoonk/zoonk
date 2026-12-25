@@ -7,7 +7,7 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
 import { shownNameSchema } from "../day/see-class";
 import { showQuestion } from "../work/show-question";
-import { readTest } from "./hold-test";
+import { readPaperTest } from "./hold-test";
 import { layoutsSchema, toLayouts } from "./paper-layouts";
 import { getTestNumber, sheetSchema } from "./test-rules";
 import { listWhoTakes } from "./who-takes";
@@ -43,9 +43,9 @@ export const seeTestPaper = defineSchoolRead({
   name: "seeTestPaper",
   output: paperSchema.nullable(),
   run: async ({ db, now, school }, { assignmentId }) => {
-    const test = await readTest(db, assignmentId);
+    const test = await readPaperTest(db, assignmentId);
 
-    if (!test?.isGiven || test.rules.way !== "paper") {
+    if (!test) {
       return null;
     }
 
