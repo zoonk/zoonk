@@ -139,7 +139,11 @@ jobs:
             target: lint
             tasks: ":app:lintRelease"
             heap: 6g
-            arguments: -Pandroid.experimental.lint.reservedMemoryPerTask=512m
+            # The second one analyzes the modules side by side. By default each waits for the ones it
+            # depends on, which leaves half the cores idle, and the report is the same.
+            arguments: >-
+              -Pandroid.experimental.lint.reservedMemoryPerTask=512m
+              -Pandroid.experimental.lint.analysisPerComponent=false
     steps: &gradle-steps
       - *checkout
       - parallel:
