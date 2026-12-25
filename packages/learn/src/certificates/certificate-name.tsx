@@ -10,14 +10,12 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
-import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { NameHint } from "../_components/name-hint";
-import { useChangeSaveFailed } from "../_components/save-error";
 import { SheetHeader } from "../_components/sheet-header";
+import { useOptimisticSave } from "../_utils/use-optimistic-save";
 
 /** Resolves false when it didn't save. The profile name is the one every certificate shows. */
 export type SaveCertificateName = (name: string) => Promise<boolean>;
@@ -39,8 +37,7 @@ function useNameSave({
   save: SaveCertificateName;
 }) {
   const [name, setName] = useState(current ?? "");
-  const saveFailed = useChangeSaveFailed();
-  const [pending, startTransition] = useTransition();
+  const { isPending: pending, run } = useOptimisticSave();
   const { isTooLong, valid } = checkName({ current, name });
   const canSave = !pending && valid;
 
@@ -51,19 +48,11 @@ function useNameSave({
       return;
     }
 
-    startTransition(async () => {
-      const { data: saved } = await safeAsync(() => untilNavigation(save(check.trimmed)));
-
-      if (saved === LEFT) {
-        return;
-      }
-
-      if (saved) {
-        onSaved?.(check.trimmed);
-      } else {
-        saveFailed();
-      }
-    });
+    run(
+      null,
+      () => save(check.trimmed),
+      () => onSaved?.(check.trimmed),
+    );
   };
 
   return { canSave, isTooLong, name, pending, setName, submit };

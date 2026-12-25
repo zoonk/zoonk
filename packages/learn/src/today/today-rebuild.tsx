@@ -1,9 +1,7 @@
 "use client";
 
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { useTransition } from "react";
+import { startTransition } from "react";
 import {
   ListRow,
   ListRowContent,
@@ -12,7 +10,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
-import { useChangeSaveFailed } from "../_components/save-error";
+import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import {
   type StoppedRebuild,
   StoppedRebuildAction,
@@ -23,26 +21,10 @@ import { useTodayScreen } from "./today-context";
 
 function StoppedAction({ rebuild }: { rebuild: StoppedRebuild }) {
   const { actions } = useTodayScreen();
-  const [retrying, startRetry] = useTransition();
-  const saveFailed = useChangeSaveFailed();
+  const { isPending: retrying, run } = useOptimisticSave();
 
-  const retry = () => {
-    startRetry(async () => {
-      const { data: started } = await safeAsync(() => untilNavigation(actions.retryRebuild()));
-
-      if (started === LEFT) {
-        return;
-      }
-
-      startRetry(() => {
-        if (started) {
-          actions.reread();
-        } else {
-          saveFailed();
-        }
-      });
-    });
-  };
+  const retry = () =>
+    run(null, actions.retryRebuild, () => startTransition(() => actions.reread()));
 
   return <StoppedRebuildAction onRetry={retry} rebuild={rebuild} retrying={retrying} />;
 }

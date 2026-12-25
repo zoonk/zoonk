@@ -4,11 +4,9 @@ import { type GoalRebuild } from "@zoonk/core/goals/country-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
-import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { LockIcon, RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { CreateAccountLink } from "../_components/create-account-link";
 import {
   NoticeCard,
@@ -18,8 +16,8 @@ import {
   NoticeCardLeading,
   NoticeCardTitle,
 } from "../_components/notice-card";
-import { useChangeSaveFailed } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";
+import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { usePlanScreen } from "./plan-context";
 
 /** A rebuild that stopped: its run broke, or the learner's allowance refused it. */
@@ -121,22 +119,7 @@ function StoppedNotice({
   rebuild: StoppedRebuild;
 }) {
   const words = useRebuildWords()[rebuild];
-  const [retrying, startRetry] = useTransition();
-  const saveFailed = useChangeSaveFailed();
-
-  const retry = () => {
-    startRetry(async () => {
-      const { data: started } = await safeAsync(() => untilNavigation(onRetry()));
-
-      if (started === LEFT) {
-        return;
-      }
-
-      if (!started) {
-        saveFailed();
-      }
-    });
-  };
+  const { isPending: retrying, run } = useOptimisticSave();
 
   return (
     <NoticeCard>
@@ -147,7 +130,11 @@ function StoppedNotice({
         <NoticeCardTitle>{words.title}</NoticeCardTitle>
         {words.body && <NoticeCardDescription>{words.body}</NoticeCardDescription>}
         <NoticeCardActions>
-          <StoppedRebuildAction onRetry={retry} rebuild={rebuild} retrying={retrying} />
+          <StoppedRebuildAction
+            onRetry={() => run(null, onRetry)}
+            rebuild={rebuild}
+            retrying={retrying}
+          />
         </NoticeCardActions>
       </NoticeCardContent>
     </NoticeCard>

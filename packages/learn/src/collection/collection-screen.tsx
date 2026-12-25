@@ -9,14 +9,11 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BuddyGlassesArt } from "@zoonk/ui/components/buddy-glasses-art";
 import { ChallengeMedal } from "@zoonk/ui/components/challenge-medal";
 import { DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
-import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type BuddyGlasses } from "@zoonk/utils/buddy";
-import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useId, useOptimistic, useState, useTransition } from "react";
+import { useId, useOptimistic, useState } from "react";
 import { DetailContent, DetailLayout } from "../_components/detail-page";
 import {
   ListGroup,
@@ -27,7 +24,7 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
-import { useChangeSaveErrorMessage } from "../_components/save-error";
+import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { BuddyArt } from "../buddies/buddy-art";
 import { useBuddyGlassesName } from "../buddies/buddy-labels";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
@@ -69,23 +66,13 @@ function useWornGlasses({
   wear: CollectionActions["wear"];
 }) {
   const [worn, setWorn] = useOptimistic(initial);
-  const [, startTransition] = useTransition();
-  const failedMessage = useChangeSaveErrorMessage();
+  const { run } = useOptimisticSave();
 
-  const put = (glasses: BuddyGlasses) => {
-    startTransition(async () => {
-      setWorn(glasses);
-      const { data: saved } = await safeAsync(() => untilNavigation(wear(glasses)));
-
-      if (saved === LEFT) {
-        return;
-      }
-
-      if (!saved) {
-        showErrorToast(failedMessage);
-      }
-    });
-  };
+  const put = (glasses: BuddyGlasses) =>
+    run(
+      () => setWorn(glasses),
+      () => wear(glasses),
+    );
 
   return { put, worn };
 }
