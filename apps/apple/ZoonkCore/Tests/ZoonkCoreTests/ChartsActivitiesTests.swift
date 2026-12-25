@@ -65,6 +65,30 @@ final class ChartsActivitiesTests: XCTestCase {
       "R$\u{00A0}1.200")
   }
 
+  func testMoneyKeepsTheSignItsUnitWrites() {
+    let amounts: [(Double, String, String, String)] = [
+      (12.5, "zł", "pl", "12,50\u{00A0}zł"),
+      (5000, "₺", "tr", "₺5.000"),
+      (5000, "₩", "ko", "₩5,000"),
+      (5000, "₺", "en", "₺5,000"),
+      (12.5, "zł", "en", "zł\u{00A0}12.50"),
+      (12.5, "$", "es_MX", "$12.50"),
+      (-12.5, "$", "en", "\u{2212}$12.50"),
+      (500, "¥", "fr", "500\u{00A0}¥"),
+      (5, "US$", "pt", "US$\u{00A0}5"),
+      (12.5, "PLN", "en", "PLN\u{00A0}12.50"),
+      (5000, "₺ per kilo", "en", "₺5,000 per kilo"),
+    ]
+
+    for (value, unit, locale, text) in amounts {
+      XCTAssertEqual(
+        ActivityNumberFormat.format(value, unit: unit, locale: Locale(identifier: locale)), text)
+    }
+
+    XCTAssertTrue(ActivityNumberFormat.unitLeads("₺", locale: Locale(identifier: "tr")))
+    XCTAssertFalse(ActivityNumberFormat.unitLeads("zł", locale: Locale(identifier: "pl")))
+  }
+
   /// Postgres stores the fields shorter keys first, but main hashes them after core's schema parse,
   /// which writes keys alphabetically, as the app encodes them.
   func testSeedsARealSimulationLikeMain() throws {
