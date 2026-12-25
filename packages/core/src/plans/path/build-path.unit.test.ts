@@ -170,6 +170,21 @@ describe(buildPath, () => {
     },
   );
 
+  it("brings a topic missed in a mock ahead of others worth the same", () => {
+    const skills = ["fractions", "ratios", "probability"].map((id) => skill(id, { weight: 1 }));
+
+    const input = pathInput({
+      goal: { kind: "exam" },
+      graph: { skills },
+      prerequisites: new Map(),
+    });
+
+    const missed = { ...input, mockMisses: new Map([["probability", "missed" as const]]) };
+
+    expect(listSkills(buildPath(input))).toStrictEqual(["fractions", "ratios", "probability"]);
+    expect(listSkills(buildPath(missed))).toStrictEqual(["probability", "fractions", "ratios"]);
+  });
+
   it("keeps a started stage whole when new evidence reorders the exam; held-back lessons stay out", () => {
     const ids = ["a", "b", "c", "d"];
 
