@@ -1,10 +1,8 @@
+import { sumOf } from "@zoonk/utils/number";
+
 const PERCENT = 100;
 
 export type GenerationTimelineStepStatus = "active" | "completed" | "failed" | "pending";
-
-function sum(values: readonly number[]): number {
-  return values.reduce((total, value) => total + value, 0);
-}
 
 function isRunning(status: GenerationTimelineStepStatus | undefined): boolean {
   return status === "active" || status === "failed";
@@ -25,16 +23,16 @@ export function getSegmentFills({
   weights: readonly number[];
 }): number[] {
   const sizes = weights.map((weight) => Math.max(0, weight));
-  const reached = (Math.min(PERCENT, Math.max(0, value)) / PERCENT) * sum(sizes);
+  const reached = (Math.min(PERCENT, Math.max(0, value)) / PERCENT) * sumOf(sizes);
 
   if (value < PERCENT && statuses.every((status) => status === "completed")) {
     return sizes.map((size, index) =>
-      size > 0 ? Math.min(1, Math.max(0, (reached - sum(sizes.slice(0, index))) / size)) : 0,
+      size > 0 ? Math.min(1, Math.max(0, (reached - sumOf(sizes.slice(0, index))) / size)) : 0,
     );
   }
 
-  const done = sum(sizes.filter((_, index) => statuses[index] === "completed"));
-  const running = sum(sizes.filter((_, index) => isRunning(statuses[index])));
+  const done = sumOf(sizes.filter((_, index) => statuses[index] === "completed"));
+  const running = sumOf(sizes.filter((_, index) => isRunning(statuses[index])));
   const runningFill = running === 0 ? 0 : Math.min(1, Math.max(0, (reached - done) / running));
 
   return sizes.map((size, index) => {
