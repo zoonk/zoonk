@@ -1,5 +1,6 @@
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { liveCallFetch } from "../../../_utils/live-call-fetch";
+import { getOpenAiAuthorization } from "../_utils/openai-key";
 
 /**
  * Not through the AI SDK: its GPT-Live session refuses `speech_eagerness`, and it can neither hang a
@@ -33,10 +34,7 @@ export async function callGptLive({
 }): Promise<GptLiveAnswer> {
   const response = await liveCallFetch(`${API_URL}${path}`, {
     ...(body !== undefined && { body: JSON.stringify(body) }),
-    headers: {
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY?.trim() ?? ""}`,
-      "Content-Type": "application/json",
-    },
+    headers: { ...getOpenAiAuthorization(), "Content-Type": "application/json" },
     method,
     signal,
   });

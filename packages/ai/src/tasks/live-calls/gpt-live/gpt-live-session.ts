@@ -8,7 +8,7 @@ import { GPT_LIVE_MODEL } from "./gpt-live-model";
 import { getGptLiveStartupInput } from "./gpt-live-startup-input";
 import { describeGptLiveUsage } from "./gpt-live-usage";
 
-export { isGptLiveAvailable } from "./gpt-live-availability";
+export { isOpenAiCallAvailable as isGptLiveAvailable } from "../_utils/openai-key";
 
 /** OpenAI answers a hangup within a second; one for a session that already ended took 6 s. */
 const REQUEST_TIMEOUT_MS = 15_000;

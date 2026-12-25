@@ -1,10 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blockTestProviderFetch } from "../../../_utils/block-test-provider-fetch";
-import {
-  createGptRealtimeSession,
-  hangUpGptRealtimeSession,
-  isGptRealtimeAvailable,
-} from "./gpt-realtime-session";
+import { createGptRealtimeSession, hangUpGptRealtimeSession } from "./gpt-realtime-session";
 
 vi.mock("server-only", () => ({}));
 
@@ -25,23 +21,6 @@ function openAiSays(status: number, body = "", headers: Record<string, string> =
 describe("a GPT Realtime call", () => {
   beforeEach(() => {
     vi.mocked(blockTestProviderFetch).mockReset();
-  });
-
-  it("uses practice's own key, never the one other calls use", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "for-other-calls");
-    vi.stubEnv("OPENAI_PRACTICE_API_KEY", "");
-
-    expect(isGptRealtimeAvailable()).toBe(false);
-
-    vi.stubEnv("OPENAI_PRACTICE_API_KEY", "for-practice");
-    openAiSays(200);
-    await hangUpGptRealtimeSession("rtc_1");
-
-    expect(isGptRealtimeAvailable()).toBe(true);
-
-    expect(vi.mocked(blockTestProviderFetch).mock.lastCall?.[1]).toMatchObject({
-      headers: { Authorization: "Bearer for-practice" },
-    });
   });
 
   it("answers by itself and stops when the person goes on, as the character we fixed", async () => {

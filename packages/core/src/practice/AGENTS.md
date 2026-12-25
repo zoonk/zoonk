@@ -33,7 +33,7 @@ She answers at once, and our rules hold the doors. Waiting for the marks took 3.
 - **What the browser sends about a call is a claim.** The person's line is marked like a typed one, and hers is only kept as words. A door is opened again on our server, for the live connection, and paid for once.
 - **A call goes on from our own saved lines** after a drop, never from what the browser remembers.
 - **Its money is the practice's.** What was set aside when it started pays for every connection, so nothing the company turns off cuts it, and the hold ends with the practice.
-- **Our minutes hold the time, never what OpenAI bills.** It bills by the token, and somebody can change the session from their own browser, `max_output_tokens` included. So practice has an OpenAI project and a key of its own (`OPENAI_PRACTICE_API_KEY`), with a hard monthly limit there, and that limit is what holds the cost.
+- **A call is charged by the minute and billed to us by the token.** Five minutes a call and twenty a day keep the two close. There's no monthly limit of ours at OpenAI on purpose: once reached, it would stop every company's calls.
 
 ## What a mark means
 

@@ -1,14 +1,14 @@
 import "server-only";
 import { liveCallFetch } from "../../../_utils/live-call-fetch";
 import { assertLiveCallBudget } from "../../../local-spend/live-call-budget";
-import { getGptRealtimeKey } from "./gpt-realtime-availability";
+import { getOpenAiAuthorization } from "../_utils/openai-key";
 import {
   GPT_REALTIME_MODEL,
   GPT_REALTIME_TRANSCRIPTION,
   getGptRealtimeVoice,
 } from "./gpt-realtime-model";
 
-export { isGptRealtimeAvailable } from "./gpt-realtime-availability";
+export { isOpenAiCallAvailable as isGptRealtimeAvailable } from "../_utils/openai-key";
 
 /** https://developers.openai.com/api/docs/guides/realtime-webrtc?api=realtime */
 const API_URL = "https://api.openai.com/v1/realtime/calls";
@@ -21,18 +21,11 @@ const NOT_FOUND = 404;
  */
 const SILENCE_MS = 200;
 
-/**
- * Three or four sentences, thought about: far more than one answer on a call takes. It keeps our own page's calls
- * short, and a changed browser can raise it.
- */
+/** Three or four sentences, thought about: far more than one answer on a call takes. */
 const MAX_ANSWER_TOKENS = 1200;
 
 function callOpenAi(url: string, init: Omit<RequestInit, "headers" | "method">): Promise<Response> {
-  return liveCallFetch(url, {
-    ...init,
-    headers: { Authorization: `Bearer ${getGptRealtimeKey()}` },
-    method: "POST",
-  });
+  return liveCallFetch(url, { ...init, headers: getOpenAiAuthorization(), method: "POST" });
 }
 
 async function toError(action: string, response: Response): Promise<Error> {
