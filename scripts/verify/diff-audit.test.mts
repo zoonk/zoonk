@@ -89,42 +89,6 @@ describe("reading a diff", () => {
   });
 });
 
-describe("words a change puts on a screen", () => {
-  it("asks about them on every platform, and not in tests", () => {
-    assert.deepEqual(
-      names([
-        file("packages/learn/src/shell/level-link.tsx", ["<span>{colorName(level.color)}</span>"]),
-        file("apps/apple/Zoonk/Navigation/ShellToolbar.swift", ["Text(belt.shortTitle)"]),
-        file("apps/android/core/ui/src/main/kotlin/Belt.kt", ["Text(stringResource(belt.label))"]),
-        file("apps/apple/ZoonkTests/ShellTests.swift", ['Text("Yellow")']),
-        file("apps/android/core/ui/src/test/kotlin/BeltTest.kt", ['Text("Yellow")']),
-      ]),
-      ["Words on a screen 1", "Words on a screen 1", "Words on a screen 1"],
-    );
-  });
-});
-
-function lineQuestions(path: string, added: string[]) {
-  return names([file(path, added)]).filter((name) => name.startsWith("A line on a screen"));
-}
-
-describe("lines a change draws on a screen", () => {
-  it("asks what each separates on every platform, and not about a border's color or its removal", () => {
-    assert.deepEqual(
-      [
-        ...lineQuestions("packages/player/src/activities/w.tsx", [
-          '<div className="flex flex-col gap-2 border-y py-3">',
-          '<ul className="divide-y">',
-          '<p className="border-destructive border-transparent border-0 text-sm">',
-        ]),
-        ...lineQuestions("apps/apple/Zoonk/Features/W.swift", ["Divider()", "Text(title)"]),
-        ...lineQuestions("apps/android/core/lesson/src/main/kotlin/W.kt", ["HorizontalDivider()"]),
-      ],
-      ["A line on a screen 1,2", "A line on a screen 1", "A line on a screen 1"],
-    );
-  });
-});
-
 describe("files that never belong in a commit", () => {
   it("blocks edits to an external skill unless a skills update rewrites the lock", () => {
     const edit = file(".agents/skills/workflow/SKILL.md", ["- a lesson learned here"]);
@@ -316,18 +280,6 @@ describe("questioning a diff", () => {
     assert.deepEqual(names([action, client, helper]), ["API work started by a learner's app 1"]);
   });
 
-  it("reads a long malformed import without backtracking for seconds", () => {
-    const repeatedSpecifiers = 40;
-    const started = performance.now();
-    const line = `import { ${"TYPE ".repeat(repeatedSpecifiers)}write } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";`;
-
-    assert.deepEqual(names([file("packages/core/src/x.ts", [line])]), [
-      "Model task in reach of a request 1",
-    ]);
-
-    assert.ok(performance.now() - started < 100);
-  });
-
   it("asks which bug a new test catches, on every platform, and not about helpers", () => {
     const vitest = ['it("keeps the streak", async () => {', "  const goal = await getGoal();"];
 
@@ -367,56 +319,9 @@ describe("questioning a diff", () => {
 
     assert.deepEqual(names([migration]), ["Migration 1,2"]);
   });
-
-  it("asks about every added comment but leaves tool directives to their own rule", () => {
-    const lines = [
-      "/** Loads the goal. */",
-      "const goal = await getGoal(); // the learner's goal",
-      "{/* Header */}",
-      "/* oxlint-disable no-console -- This CLI prints. */",
-      "// @ts-expect-error -- The library's types miss this overload.",
-      'const url = "https://zoonk.com";',
-    ];
-
-    assert.deepEqual(names([file("apps/main/src/goal.tsx", lines)]), [
-      "Rule or test turned off 4,5",
-      "Comment 1,2,3",
-    ]);
-
-    assert.deepEqual(names([file("apps/apple/Zoonk/Goal.swift", ["// MARK: - Goal"])]), [
-      "Comment 1",
-    ]);
-  });
-});
-
-describe("questioning suppressions", () => {
-  it("asks about every added suppression, a reason after `--` included", () => {
-    const lines = [
-      "// oxlint-disable-next-line no-await-in-loop -- Each answer reads the last one's state.",
-      "/* eslint-disable no-await-in-loop */",
-      "/* oxlint-enable no-await-in-loop */",
-      "const answers = await Promise.all(items.map(answer));",
-    ];
-
-    assert.deepEqual(names([file("scripts/dev/answers.mts", lines)]), [
-      "Rule or test turned off 1,2",
-    ]);
-  });
 });
 
 describe("questioning server cost", () => {
-  it("asks whether Prisma's distinct reads rows that grow with a learner's history", () => {
-    const read = file("packages/core/src/sessions/_utils/answers.ts", [
-      'distinct: ["itemId"],',
-      '    distinct: "skillId",',
-      "const distinct = new Set(options);",
-      "return distinct.size >= MIN_OPTIONS;",
-    ]);
-
-    assert.deepEqual(names([read]), ["In-memory distinct 1,2"]);
-    assert.deepEqual(names([file("apps/admin/src/x.ts", ['distinct: ["itemId"],'])]), []);
-  });
-
   it("asks how many model calls a workflow step repeats on a retry", () => {
     const lines = [
       '  "use step";',

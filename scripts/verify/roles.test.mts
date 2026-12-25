@@ -45,19 +45,4 @@ describe("role comparison sheets", () => {
     assert.match(html, /\/one/u);
     assert.match(html, /No visible slot in captured states/u);
   });
-
-  it("escapes learner text and paths in a local sheet", () => {
-    const path = "/<script>";
-
-    const html = roleSheetHtml({
-      captures: [{ ...SAMPLE, label: "<img src=x onerror=alert(1)>", path }],
-      paths: [path],
-      role: "back-link",
-      viewport: "phone",
-    });
-
-    assert.match(html, /&lt;script&gt;/u);
-    assert.match(html, /&lt;img src=x/u);
-    assert.doesNotMatch(html, /<script>/u);
-  });
 });

@@ -42,7 +42,7 @@ function toGamma(linear: number): number {
     : Math.sign(linear) * (SRGB.scale * magnitude ** (1 / SRGB.exponent) - SRGB.offset);
 }
 
-function toLinear(channel: number): number {
+export function toLinear(channel: number): number {
   const magnitude = Math.abs(channel);
 
   return magnitude <= SRGB.gammaLimit
