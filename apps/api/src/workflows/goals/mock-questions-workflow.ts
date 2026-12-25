@@ -144,7 +144,7 @@ async function writePaper({
   const asked = countQuestions(supply);
 
   // A writer that never shortens the paper would be paid again on every daily pass.
-  if (questions.data?.written && left && asked > 0 && countQuestions(left) >= asked) {
+  if (questions.data && left && asked > 0 && countQuestions(left) >= asked) {
     await reportFromWorkflow("A mock paper is as short after its questions were written", {
       details: { paper: supply.key },
     });
