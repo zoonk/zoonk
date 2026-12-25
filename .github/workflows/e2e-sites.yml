@@ -15,6 +15,7 @@ on:
     types: [opened, synchronize, reopened]
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -34,11 +35,15 @@ env:
   TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
+# Each app builds on its own runner, into turbo's remote cache, so they don't compete for 4 cores.
 jobs:
   build:
-    name: e2e (build sites)
+    name: e2e (build ${{ matrix.app }})
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
+    strategy:
+      matrix:
+        app: [sites, api]
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -50,8 +55,15 @@ jobs:
         with:
           database: zoonk_e2e
 
-      - name: Set up the workspace
-        uses: ./.github/actions/setup-workspace
+      - parallel:
+          - name: Restore the API's build cache
+            if: matrix.app == 'api'
+            uses: ./.github/actions/last-build
+            with:
+              name: nextjs-e2e-api-${{ runner.arch }}
+              path: apps/api/.next-e2e/cache
+          - name: Set up the workspace
+            uses: ./.github/actions/setup-workspace
 
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
@@ -62,9 +74,9 @@ jobs:
           - name: Generate the Prisma client
             run: pnpm --filter @zoonk/db db:generate
 
-      - name: Build Sites and the API
+      - name: Build the app
         run: >-
-          pnpm turbo run build:e2e --filter sites --filter api --env-mode=loose
+          pnpm turbo run build:e2e --filter ${{ matrix.app }} --env-mode=loose
           --log-order=stream --log-prefix=none
 
   suites:

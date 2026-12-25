@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { isJsonObject } from "../../packages/utils/src/json.ts";
 import { parseShardSpec, partitionWeightedItems } from "./shard-partition.mts";
 
-const SUITES = ["api", "main", "player", "sites"] as const;
+const SUITES = ["main", "player", "sites"] as const;
 
 export type ShardSuite = (typeof SUITES)[number];
 export type OutputFormat = "path" | "playwright-regex";
@@ -13,12 +13,7 @@ const PLAYWRIGHT_FILE_PATTERN = /\.(?:spec|test)\.[cm]?[jt]sx?$/u;
 const VITEST_FILE_PATTERN = /\.test\.tsx?$/u;
 const TEST_CALL_PATTERN = /(?:^|\s)(?:test|it)(?:\.(?:skip|only|fixme|fail|slow))?\s*\(/gu;
 
-const FALLBACK_SECONDS_PER_TEST: Record<ShardSuite, number> = {
-  api: 1,
-  main: 4.5,
-  player: 1.5,
-  sites: 2,
-};
+const FALLBACK_SECONDS_PER_TEST: Record<ShardSuite, number> = { main: 4.5, player: 1.5, sites: 2 };
 
 export function toPlaywrightFileRegex(relativePath: string): string {
   const escaped = relativePath.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
