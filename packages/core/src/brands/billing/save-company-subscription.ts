@@ -174,8 +174,13 @@ async function saveRead(
   tx: TransactionClient,
   subscription: Stripe.Subscription,
 ): Promise<(SavedSubscription & { changed: boolean }) | Unplaced> {
-  const customer = foundRow(getStripeId(subscription.customer));
-  const organizationId = await findPayer(tx, customer);
+  const saved = await tx.query.subscriptions.findFirst({
+    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
+  });
+
+  // One we know stays whose it was, also once they have another customer.
+  const organizationId =
+    saved?.referenceId ?? (await findPayer(tx, foundRow(getStripeId(subscription.customer))));
 
   if (!organizationId) {
     return { organizationId: null, subscription };
@@ -183,10 +188,6 @@ async function saveRead(
 
   await lockBill(tx, organizationId);
   const terms = await readBillTerms(tx, organizationId);
-
-  const saved = await tx.query.subscriptions.findFirst({
-    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
-  });
 
   const row = toRow(subscription, saved?.startedAt ?? null);
   const now = new Date();

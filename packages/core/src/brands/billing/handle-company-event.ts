@@ -1,6 +1,6 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { type BrandPeriod, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -10,8 +10,10 @@ import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { TEAMS_PLAN } from "../../teams/money/_utils/teams-plan";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
-import { cancelNow } from "./_utils/ask-stripe-once";
+import { cancelNow, isCustomerGone } from "./_utils/ask-stripe-once";
+import { readBillLines } from "./_utils/bill-lines";
 import { readBillTerms } from "./_utils/bill-terms";
+import { closePeriod } from "./_utils/close-period";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { lockBill } from "./_utils/lock-bill";
 import { openContractMonths } from "./_utils/period";
@@ -50,6 +52,27 @@ async function readPayer(subscription: Stripe.Subscription) {
   };
 }
 
+/** Stripe has nobody to ask for it anymore, so our team reads that it's still owed, and nothing asks again. */
+async function closeUnbilled(periods: readonly BrandPeriod[]): Promise<void> {
+  await inTurn(periods, async (period) => {
+    const now = new Date();
+
+    await db.transaction(async (tx) => {
+      await closePeriod(tx, period);
+      const owes = (await readBillLines(tx, period)).length > 0;
+
+      await tx
+        .update(tables.brandPeriods)
+        .set({ billedAt: now, unpaidSince: owes ? now : null })
+        .where(eq(tables.brandPeriods.id, period.id));
+    });
+  });
+
+  reportFailure("A company's customer was deleted in Stripe, so its last bill can't be sent", {
+    key: periods[0]?.organizationId,
+  });
+}
+
 /**
  * Each ended month goes to the card of its own plan, whichever news woke us: a company can have changed cards the day
  * before.
@@ -67,6 +90,11 @@ async function billEndedPeriods(organizationId: string): Promise<void> {
     const payer = await readPayer(
       await stripeClient.subscriptions.retrieve(foundRow(stripeSubscriptionId)),
     );
+
+    if (await isCustomerGone(payer.customerId)) {
+      await closeUnbilled(plans.get(id) ?? []);
+      return;
+    }
 
     const [first, ...later] = plans.get(id) ?? [];
 
@@ -325,6 +353,8 @@ async function syncWithStripe(organizationId: string): Promise<void> {
     const customer = company.stripeCustomerId;
     await expireCheckouts({ customer, organizationId });
     await syncAll(customer);
+    // One of a customer it had before is still theirs.
+    await billEndedPeriods(organizationId);
     await checkUnpaid({ customer, organizationId });
   }
 }

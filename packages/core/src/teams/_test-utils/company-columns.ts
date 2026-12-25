@@ -46,6 +46,8 @@ export const COMPANY_COLUMNS = {
     freeTrainingId: "internal",
     helpOn: "internal",
     languages: "internal",
+    lastClosedAt: "internal",
+    lastOpenedAt: "internal",
     lawFacts: "internal",
     noticeLine: "internal",
     organizationId: "internal",

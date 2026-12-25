@@ -22,7 +22,7 @@ type Card = { now: Date; startsAt: Date; status: string; subscriptionId: string 
 
 /**
  * Stripe says it isn't paid. The plan goes on for a week from the start of that month, or until now when we hear
- * later than that. Stripe giving up on the payment ends the week. A month it never paid before keeps it closed,
+ * later than that. Stripe giving up on the payment ends the week, and so does Stripe pausing the plan. A month it never paid before keeps it closed,
  * so a new one gives no other week.
  */
 export async function pauseCard(
@@ -44,7 +44,7 @@ export async function pauseCard(
       .where(matching.brandPeriods({ startsAt: { eq: startsAt }, subscriptionId }));
   }
 
-  if (status === "unpaid") {
+  if (status === "unpaid" || status === "paused") {
     await tx
       .update(tables.brandPeriods)
       .set({ pausedAt: now })

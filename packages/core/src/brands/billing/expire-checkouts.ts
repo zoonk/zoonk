@@ -5,7 +5,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getStart, isRunning } from "../../contracts/contract";
 import { readContracts } from "../../contracts/read-contracts";
 import { listTeamsBillSettings } from "../../teams/money/_utils/teams-bill-settings";
-import { expireCheckout } from "./_utils/ask-stripe-once";
+import { expireCheckout, isCustomerGone } from "./_utils/ask-stripe-once";
 
 /** Stripe expires a page by itself in a day, and our job can miss some hours of it. */
 const PAGE_LIVES_MS = 2 * MS_PER_DAY;
@@ -37,7 +37,11 @@ export async function expireCheckouts({
   const now = new Date();
   const since = await findNotForSaleSince(organizationId, now);
 
-  if (!since || now.getTime() - since.getTime() > PAGE_LIVES_MS) {
+  if (
+    !since ||
+    now.getTime() - since.getTime() > PAGE_LIVES_MS ||
+    (await isCustomerGone(customer))
+  ) {
     return;
   }
 

@@ -213,10 +213,11 @@ describe("closing a company's month", () => {
       expect(cancel).toHaveBeenCalledOnce();
       expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
 
+      // It's saved, and has no month.
       await expect(
         db.$count(
-          tables.subscriptions,
-          matching.subscriptions({ provider: "stripe", referenceId: organizationId }),
+          tables.brandPeriods,
+          matching.brandPeriods({ organizationId, subscription: { provider: "stripe" } }),
         ),
       ).resolves.toBe(0);
     },

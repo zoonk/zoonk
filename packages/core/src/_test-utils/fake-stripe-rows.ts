@@ -114,3 +114,12 @@ export function makeRefunds(refunds: Row[], insert: ReturnType<typeof makeInsert
     },
   };
 }
+
+export function makeCustomers(customers: Row[], insert: ReturnType<typeof makeInsert>["insert"]) {
+  return {
+    create: async (input: Record<string, unknown>, options?: Options) =>
+      insert(customers, input, options),
+    retrieve: async (id: string) =>
+      customers.find((one) => one.id === id) ?? { deleted: false, id },
+  };
+}

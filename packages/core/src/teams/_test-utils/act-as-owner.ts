@@ -7,7 +7,7 @@ import { openTeamsCheckout } from "../money/teams-checkout";
 import { signedInAs } from "./sign-in";
 
 /** Nobody presses two things at the same moment. */
-export const passMinute = () => vi.setSystemTime(Date.now() + MS_PER_MINUTE);
+const passMinute = () => vi.setSystemTime(Date.now() + MS_PER_MINUTE);
 
 /** What its owner reads and presses. */
 export function makeOwner({

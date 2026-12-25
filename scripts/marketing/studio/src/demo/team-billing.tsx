@@ -36,6 +36,7 @@ function toMonth(
     firstDay: new Date(from),
     fixedCents: 0,
     id: toId(Date.parse(from)),
+    isUnpaid: false,
     lastDay: new Date(to),
     people: { cents: people * prices.person, count: people },
     personCents: prices.person,

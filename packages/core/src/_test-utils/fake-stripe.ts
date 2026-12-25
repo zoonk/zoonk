@@ -8,6 +8,7 @@ import {
   change,
   get,
   makeCheckouts,
+  makeCustomers,
   makeInsert,
   makeRefunds,
   makeRows,
@@ -129,10 +130,7 @@ export function createFakeStripe() {
   const client = {
     billingPortal,
     checkout: makeCheckouts(rows.checkouts, insert),
-    customers: {
-      create: async (input: Record<string, unknown>, options?: Options) =>
-        insert(rows.customers, input, options),
-    },
+    customers: makeCustomers(rows.customers, insert),
     invoiceItems: {
       create: async (input: Record<string, unknown> & { invoice: string }, options?: Options) => {
         if (get(rows.invoices, input.invoice).status !== "draft") {

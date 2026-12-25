@@ -214,11 +214,6 @@ export function describeCards(
   return described;
 }
 
-/** Paid while another plan had its days, or the company was closed. */
-export function hasNoDay({ startsOn, stopsOn }: Pick<Card, "startsOn" | "stopsOn">): boolean {
-  return startsOn !== null && stopsOn !== null && stopsOn < startsOn;
-}
-
 /** Somebody can get in with it. One that failed goes on until `pauseCard` closes it. */
 export function isOpen({ brandPeriods, isOver }: Card, now: Date): boolean {
   return !isOver && !brandPeriods.some((month) => isPausedAt(month, now));

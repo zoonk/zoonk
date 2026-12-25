@@ -5,6 +5,7 @@ import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-cur
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
+import { isCustomerGone } from "../../brands/billing/_utils/ask-stripe-once";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
 import { type BillingPressAnswer } from "../../brands/billing/billing-ask";
@@ -51,7 +52,7 @@ async function ensureCustomer({ email, organizationId }: Checkout): Promise<stri
         }),
       );
 
-      if (stripeCustomerId) {
+      if (stripeCustomerId && !(await isCustomerGone(stripeCustomerId))) {
         return stripeCustomerId;
       }
 
@@ -61,7 +62,8 @@ async function ensureCustomer({ email, organizationId }: Checkout): Promise<stri
           metadata: { customerType: "organization", kind: COMPANY_KIND, organizationId },
           name,
         },
-        { idempotencyKey: `teams-customer-${organizationId}` },
+        // Another one after the last was deleted, and the same one to whoever asks twice.
+        { idempotencyKey: `teams-customer-${organizationId}-${stripeCustomerId ?? "first"}` },
       );
 
       foundRow(

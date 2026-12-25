@@ -17,6 +17,14 @@ async function unlessDone(
   }
 }
 
+/**
+ * Somebody can delete a customer in Stripe's dashboard, which ends its plan at once. Stripe refuses everything about one
+ * after that: a page to pay on, a list of them, a bill.
+ */
+export async function isCustomerGone(customerId: string): Promise<boolean> {
+  return (await stripeClient.customers.retrieve(customerId)).deleted === true;
+}
+
 /** Nothing goes back by itself: what a plan cost is on the bill we make for its days. */
 export function cancelNow(subscriptionId: string): Promise<void> {
   return unlessDone(
