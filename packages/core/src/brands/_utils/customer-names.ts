@@ -45,19 +45,26 @@ function continuesWord(char: string | undefined): boolean {
   return char !== undefined && LETTER.test(char) && !isWrittenJoined(char);
 }
 
-function isDictionaryWord({ end, start, text }: { end: number; start: number; text: string }) {
-  const edges = new Set([...wordSegmenter.segment(text)].map(({ index }) => index)).add(
-    text.length,
-  );
-
-  return edges.has(start) && edges.has(end);
+function listWordEdges(text: string): Set<number> {
+  const starts = Array.from(wordSegmenter.segment(text), ({ index }) => index);
+  return new Set([...starts, text.length]);
 }
 
 /**
  * A name written joined to its neighbors counts anywhere, except two kinds that are often part of an
  * ordinary word: one in kana alone ("リン" in "リンク") and one kanji ("林" in "森林").
  */
-function isNameAt({ name, start, text }: { name: string; start: number; text: string }): boolean {
+function isNameAt({
+  edges,
+  name,
+  start,
+  text,
+}: {
+  edges: ReadonlySet<number>;
+  name: string;
+  start: number;
+  text: string;
+}): boolean {
   const end = start + name.length;
   const isHonored = HONORIFIC.test(text.slice(end));
 
@@ -66,7 +73,7 @@ function isNameAt({ name, start, text }: { name: string; start: number; text: st
   }
 
   if (ONLY_KANA.test(name)) {
-    return isHonored || isDictionaryWord({ end, start, text });
+    return isHonored || (edges.has(start) && edges.has(end));
   }
 
   return isWrittenJoined(name) || !(continuesWord(text[start - 1]) || continuesWord(text[end]));
@@ -74,10 +81,12 @@ function isNameAt({ name, start, text }: { name: string; start: number; text: st
 
 /** Case-insensitive on folded text too, since Greek writes the last letter of "Νικος" its own way. */
 function findNames(text: string, names: readonly string[]): { name: string; start: number }[] {
+  const edges = listWordEdges(text);
+
   return listPatterns(names)
     .flatMap((pattern) => [...text.matchAll(new RegExp(pattern, "giu"))])
     .map((match) => ({ name: match[0], start: match.index }))
-    .filter(({ name, start }) => isNameAt({ name, start, text }));
+    .filter(({ name, start }) => isNameAt({ edges, name, start, text }));
 }
 
 /** `names` are as people or files write them: full names, or the address someone writes from. */

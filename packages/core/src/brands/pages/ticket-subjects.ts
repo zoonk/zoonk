@@ -212,7 +212,7 @@ export function ticketSubjects(csv: string): { tickets: Ticket[]; total: number 
 
   const tickets = Array.from({ length: read }, (_, position) => {
     const row = found.rows[Math.round((position * (total - 1)) / Math.max(1, read - 1))] ?? [];
-    const names = found.people.flatMap((column) => row[column] ?? []);
+    const names = found.people.map((column) => (row[column] ?? "").slice(0, MAX_CELL));
     return { names, text: clean(row[found.index] ?? "", names) };
   }).filter((ticket) => /\p{L}/u.test(ticket.text));
 
