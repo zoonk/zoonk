@@ -1520,9 +1520,9 @@ msgstr "¿Qué pasa con nuestros datos si nos vamos?"
 
 #. The page on student safety and data in search results.
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "QFNf8s"
-msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and AI off until the school turns it on."
-msgstr "Cómo protege Zoonk para escuelas a los estudiantes y sus datos: sin anuncios, nada se vende, ninguna IA se entrena con sus trabajos, y la IA está apagada hasta que la escuela la active."
+msgctxt "vYbJGy"
+msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and none for students until the school turns it on."
+msgstr "Cómo protege Zoonk para escuelas a los estudiantes y sus datos: sin anuncios, nada se vende, ninguna IA se entrena con sus trabajos, y la IA para estudiantes está apagada hasta que la escuela la active."
 
 #. The title of the page on how students and their data are protected, in search results and the browser tab.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1551,14 +1551,14 @@ msgid "What a student writes, says or gets wrong never teaches a model."
 msgstr "Lo que un estudiante escribe, dice o contesta mal nunca le enseña a un modelo."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "07pSiJ"
-msgid "AI is off to start."
-msgstr "La IA empieza apagada."
+msgctxt "XE3EXZ"
+msgid "For students, AI is off to start."
+msgstr "Para los estudiantes, la IA empieza apagada."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "LWSoOw"
-msgid "Nothing reads or answers a student until your school turns it on, grade by grade. A family can say no for their child."
-msgstr "Nada lee ni le responde a un estudiante hasta que tu escuela la activa, grado por grado. Una familia puede decir que no para su hijo."
+msgctxt "NBk8Cj"
+msgid "Nothing answers a student or reads their work until your school turns it on. A family can say no for their child."
+msgstr "Nada le responde a un estudiante ni lee sus trabajos hasta que tu escuela la activa. Una familia puede decir que no para su hijo."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rJEYQS"
@@ -1586,9 +1586,9 @@ msgid "Everything on record."
 msgstr "Todo queda registrado."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "xeOLGM"
-msgid "Your school sees who opened or changed a student’s record. Nobody can edit that list."
-msgstr "Tu escuela ve quién abrió o cambió los datos de un estudiante. Nadie puede editar esa lista."
+msgctxt "ElCBMC"
+msgid "Your school sees who changed a student’s record, and who opened its private parts, such as health and custody. Nobody can edit that list."
+msgstr "Tu escuela ve quién cambió los datos de un estudiante y quién abrió sus partes privadas, como salud y custodia. Nadie puede editar esa lista."
 
 #. Answers “Does a child need an email or a phone?”
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1669,6 +1669,18 @@ msgstr "Puede pedir ayuda a un adulto de la escuela desde cualquier página, sin
 msgctxt "RPWash"
 msgid "What if a student needs help?"
 msgstr "¿Y si un estudiante necesita ayuda?"
+
+#. Answers “What if something goes wrong with our records?”
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "i7t7bS"
+msgid "If anyone gets to them who shouldn’t, we tell your school as soon as we know: what happened, whose records, and what we’re doing about it."
+msgstr "Si alguien que no debe llega a ellos, le avisamos a tu escuela en cuanto lo sepamos: qué pasó, de quién son los datos y qué estamos haciendo."
+
+#. A school asks what happens if somebody gets to its students' records.
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "Zv5ukB"
+msgid "What if something goes wrong with our records?"
+msgstr "¿Y si algo pasa con nuestros datos?"
 
 #. Answers “Can we take our data with us?”
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1860,9 +1872,9 @@ msgstr "La misma buena clase <em>en cada escuela.</em>"
 
 #. Under “The same good class in every school.”
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "8VOhGf"
-msgid "Every teacher starts from your official curriculum, with a lesson, an activity, a worksheet and a check for each code."
-msgstr "Cada docente parte de tu plan de estudios oficial, con una lección, una actividad, una hoja de trabajo y preguntas rápidas para cada código."
+msgctxt "Y9t3x8"
+msgid "Every teacher starts from your official curriculum. For students aged 8 and up, each code has a lesson, an activity, a worksheet and a check."
+msgstr "Cada docente parte de tu plan de estudios oficial. Para estudiantes desde los 8 años, cada código tiene una lección, una actividad, una hoja de trabajo y preguntas rápidas."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -10730,9 +10742,9 @@ msgstr "Escribe el código. <em>Recibe la clase.</em>"
 
 #. Under “Type the code. Get the class.”
 #: src/components/site/home-ideas.tsx
-msgctxt "_IM3DS"
-msgid "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum. The first time anyone asks for a code, we write it for you."
-msgstr "Una lección, algo para hacer sin pantallas, una hoja de trabajo y preguntas rápidas, todo según tu plan de estudios oficial. La primera vez que alguien pide un código, lo escribimos para ti."
+msgctxt "7hjxCx"
+msgid "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum, for students aged 8 and up. The first time anyone asks for a code, we write it for you."
+msgstr "Una lección, algo para hacer sin pantallas, una hoja de trabajo y preguntas rápidas, todo según tu plan de estudios oficial, para estudiantes desde los 8 años. La primera vez que alguien pide un código, lo escribimos para ti."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/home-ideas.tsx
@@ -10955,9 +10967,9 @@ msgid "Start"
 msgstr "Empezar"
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.2tnKBy"
-msgid "Lessons and plans for your curriculum"
-msgstr "Lecciones y planes para tu plan de estudios"
+msgctxt "prices.04QFy0"
+msgid "Lessons and plans for your curriculum, from age 8"
+msgstr "Lecciones y planes para tu plan de estudios, desde los 8 años"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.d6fuvN"
@@ -11022,9 +11034,9 @@ msgid "Homework and writing they hand in on a screen"
 msgstr "Tareas y textos que se entregan en pantalla"
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.0Oy5Za"
-msgid "Practice from each student’s own mistakes"
-msgstr "Práctica a partir de los errores de cada estudiante"
+msgctxt "prices.U98poE"
+msgid "Practice on what your students still get wrong"
+msgstr "Práctica de lo que tus estudiantes todavía fallan"
 
 #. The name of the plan that runs a school and teaches every student.
 #: src/components/site/price-board.tsx

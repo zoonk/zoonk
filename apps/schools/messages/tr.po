@@ -1520,9 +1520,9 @@ msgstr "Ayrılırsak verilerimize ne olur?"
 
 #. The page on student safety and data in search results.
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "QFNf8s"
-msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and AI off until the school turns it on."
-msgstr "Okullar için Zoonk öğrencileri ve verilerini nasıl korur: reklam yok, satılan bir şey yok, ödevleriyle eğitilen yapay zekâ yok. Okul açana kadar yapay zekâ kapalı."
+msgctxt "vYbJGy"
+msgid "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and none for students until the school turns it on."
+msgstr "Okullar için Zoonk öğrencileri ve verilerini nasıl korur: reklam yok, satılan bir şey yok, ödevleriyle eğitilen yapay zekâ yok. Okul açana kadar öğrenciler için yapay zekâ kapalı."
 
 #. The title of the page on how students and their data are protected, in search results and the browser tab.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1551,14 +1551,14 @@ msgid "What a student writes, says or gets wrong never teaches a model."
 msgstr "Bir öğrencinin yazdığı, söylediği ya da yanlış yaptığı hiçbir şey bir modeli eğitmez."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "07pSiJ"
-msgid "AI is off to start."
-msgstr "Yapay zekâ başta kapalıdır."
+msgctxt "XE3EXZ"
+msgid "For students, AI is off to start."
+msgstr "Öğrenciler için yapay zekâ başta kapalıdır."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "LWSoOw"
-msgid "Nothing reads or answers a student until your school turns it on, grade by grade. A family can say no for their child."
-msgstr "Okulunuz sınıf düzeyine göre açana kadar hiçbir şey öğrencinin yazdığını okumaz, ona cevap vermez. Aile, çocuğu için hayır diyebilir."
+msgctxt "NBk8Cj"
+msgid "Nothing answers a student or reads their work until your school turns it on. A family can say no for their child."
+msgstr "Okulunuz açana kadar hiçbir şey öğrenciye cevap vermez, yazdıklarını okumaz. Aile, çocuğu için hayır diyebilir."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rJEYQS"
@@ -1586,9 +1586,9 @@ msgid "Everything on record."
 msgstr "Her şey kayıt altında."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "xeOLGM"
-msgid "Your school sees who opened or changed a student’s record. Nobody can edit that list."
-msgstr "Okulunuz, bir öğrencinin kaydını kimin açtığını ya da değiştirdiğini görür. Bu listeyi kimse değiştiremez."
+msgctxt "ElCBMC"
+msgid "Your school sees who changed a student’s record, and who opened its private parts, such as health and custody. Nobody can edit that list."
+msgstr "Okulunuz, bir öğrencinin kaydını kimin değiştirdiğini ve sağlık ya da velayet gibi özel bölümlerini kimin açtığını görür. Bu listeyi kimse değiştiremez."
 
 #. Answers “Does a child need an email or a phone?”
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1669,6 +1669,18 @@ msgstr "Nedenini söylemeden, her sayfadan okuldaki bir yetişkini isteyebilir. 
 msgctxt "RPWash"
 msgid "What if a student needs help?"
 msgstr "Bir öğrencinin yardıma ihtiyacı olursa ne olur?"
+
+#. Answers “What if something goes wrong with our records?”
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "i7t7bS"
+msgid "If anyone gets to them who shouldn’t, we tell your school as soon as we know: what happened, whose records, and what we’re doing about it."
+msgstr "Erişmemesi gereken biri kayıtlara ulaşırsa öğrenir öğrenmez okulunuza haber veririz: ne oldu, kimin kayıtları ve ne yapıyoruz."
+
+#. A school asks what happens if somebody gets to its students' records.
+#: src/app/[lang]/(site)/safety/page.tsx
+msgctxt "Zv5ukB"
+msgid "What if something goes wrong with our records?"
+msgstr "Kayıtlarımızla ilgili bir sorun olursa?"
 
 #. Answers “Can we take our data with us?”
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -1860,9 +1872,9 @@ msgstr "<em>Her okulda</em> aynı iyi ders."
 
 #. Under “The same good class in every school.”
 #: src/app/[lang]/(site)/towns/page.tsx
-msgctxt "8VOhGf"
-msgid "Every teacher starts from your official curriculum, with a lesson, an activity, a worksheet and a check for each code."
-msgstr "Her öğretmen resmî müfredattan başlar. Her kod için bir ders, bir etkinlik, bir çalışma kâğıdı ve hızlı bir kontrol vardır."
+msgctxt "Y9t3x8"
+msgid "Every teacher starts from your official curriculum. For students aged 8 and up, each code has a lesson, an activity, a worksheet and a check."
+msgstr "Her öğretmen resmî müfredattan başlar. 8 yaş ve üzeri öğrenciler için her kodun bir dersi, bir etkinliği, bir çalışma kâğıdı ve hızlı bir kontrolü vardır."
 
 #. Describes a picture for people who can't see it.
 #: src/app/[lang]/(site)/towns/page.tsx
@@ -10730,9 +10742,9 @@ msgstr "Kodu yazın. <em>Ders hazır olsun.</em>"
 
 #. Under “Type the code. Get the class.”
 #: src/components/site/home-ideas.tsx
-msgctxt "_IM3DS"
-msgid "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum. The first time anyone asks for a code, we write it for you."
-msgstr "Bir ders, ekransız bir etkinlik, bir çalışma kâğıdı ve hızlı bir kontrol. Hepsi resmî müfredatınıza uygun. Bir kod ilk kez istendiğinde sizin için hazırlarız."
+msgctxt "7hjxCx"
+msgid "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum, for students aged 8 and up. The first time anyone asks for a code, we write it for you."
+msgstr "Bir ders, ekransız bir etkinlik, bir çalışma kâğıdı ve hızlı bir kontrol. Hepsi resmî müfredatınıza uygun, 8 yaş ve üzeri öğrenciler için. Bir kod ilk kez istendiğinde sizin için hazırlarız."
 
 #. Describes a picture for people who can't see it.
 #: src/components/site/home-ideas.tsx
@@ -10955,9 +10967,9 @@ msgid "Start"
 msgstr "Başla"
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.2tnKBy"
-msgid "Lessons and plans for your curriculum"
-msgstr "Müfredatınıza uygun dersler ve planlar"
+msgctxt "prices.04QFy0"
+msgid "Lessons and plans for your curriculum, from age 8"
+msgstr "Müfredatınıza uygun dersler ve planlar, 8 yaştan itibaren"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.d6fuvN"
@@ -11022,9 +11034,9 @@ msgid "Homework and writing they hand in on a screen"
 msgstr "Ekrandan teslim edilen ödevler ve yazılar"
 
 #: src/components/site/price-board.tsx
-msgctxt "prices.0Oy5Za"
-msgid "Practice from each student’s own mistakes"
-msgstr "Her öğrencinin kendi yanlışlarından alıştırmalar"
+msgctxt "prices.U98poE"
+msgid "Practice on what your students still get wrong"
+msgstr "Öğrencilerinizin hâlâ yanlış yaptığı konularda alıştırma"
 
 #. The name of the plan that runs a school and teaches every student.
 #: src/components/site/price-board.tsx
