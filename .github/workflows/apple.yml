@@ -254,12 +254,8 @@ jobs:
           - name: Run unit tests
             id: tests
             env:
-              XCODEBUILD_ARGUMENTS: >-
-                -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
-                -onlyUsePackageVersionsFromResolvedFile
-                -skipPackageUpdates
-                -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
-            run: make -C apps/apple test-mac MAC_TEST_ACTION=test-without-building
+              XCODEBUILD_ARGUMENTS: -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
+            run: make -C apps/apple run-mac-tests
           - *save
 
       - name: Report unit test results
