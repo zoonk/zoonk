@@ -2,6 +2,7 @@ import "server-only";
 import { type Filter, type Subscription, type TransactionClient, db } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { io } from "next/cache";
+import { COMPANY_PLAN } from "../billing/_utils/company-plan";
 
 /** A failed renewal keeps its access for a week from the start of the unpaid period. */
 function liveSubscriptionWhere(now: Date): Filter<"subscriptions"> {
@@ -40,6 +41,7 @@ export async function findCardToChange(organizationId: string): Promise<Subscrip
     orderBy: { id: "asc" },
     where: {
       endedAt: { isNull: true },
+      plan: COMPANY_PLAN.name,
       provider: "stripe",
       referenceId: organizationId,
       status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
