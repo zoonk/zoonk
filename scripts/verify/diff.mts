@@ -73,7 +73,17 @@ function copiesBase(): string {
 }
 
 const baseRef = values.base ?? (values.copies ? copiesBase() : "HEAD");
-const base = git(["merge-base", "--", "HEAD", baseRef]).trim();
+const base = mergeBase();
+
+function mergeBase(): string {
+  try {
+    return git(["merge-base", "--", "HEAD", baseRef]).trim();
+  } catch (error) {
+    throw new Error(`No history shared with ${baseRef}. Fetch it first: git fetch origin main`, {
+      cause: error,
+    });
+  }
+}
 
 function read(path: string): string {
   try {
@@ -83,22 +93,33 @@ function read(path: string): string {
   }
 }
 
-function readBase(path: string): string {
-  try {
-    return execFileSync("git", ["show", `${base}:${path}`], {
-      cwd: repository,
-      encoding: "utf8",
-      maxBuffer: OUTPUT_LIMIT,
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-  } catch {
-    return "";
-  }
-}
-
 function lines(output: string): string[] {
   return output.split("\n").filter(Boolean);
 }
+
+function readBefore(): Map<string, string> {
+  const paths = lines(git(["diff", "--name-only", "--no-renames", "--diff-filter=a", base, "--"]));
+
+  const output = execFileSync("git", ["cat-file", "--batch"], {
+    cwd: repository,
+    input: paths.map((path) => `${base}:${path}\n`).join(""),
+    maxBuffer: OUTPUT_LIMIT,
+  });
+
+  const before = new Map<string, string>();
+  let at = 0;
+
+  for (const path of paths) {
+    const start = output.indexOf("\n", at) + 1;
+    const end = start + Number(output.toString("utf8", at, start).trim().split(" ").at(-1));
+    before.set(path, output.toString("utf8", start, end));
+    at = end + 1;
+  }
+
+  return before;
+}
+
+const before = readBefore();
 
 const untracked: ChangedFile[] = lines(git(["ls-files", "--others", "--exclude-standard"]))
   .map((path) => ({ content: read(path), path }))
@@ -147,13 +168,13 @@ const testWeightReason = git([
 ]).trim();
 
 const flags = values.copies
-  ? auditClones(files, tracked, { read, readBase })
+  ? auditClones(files, tracked, { before, read })
   : [
       ...auditDiff(files, (path) => /^\s*["']use client["']/mu.test(read(path))),
       ...auditTestWeight(files, { isBranch: baseRef !== "HEAD", reason: testWeightReason }),
       ...auditWaterfalls(files, read),
-      ...auditDuplication(files, tracked, { read, readBase }),
-      ...auditStrings(files, { read, readBase }),
+      ...auditDuplication(files, tracked, { before, read }),
+      ...auditStrings(files, { read, readBase: (path) => before.get(path) ?? "" }),
     ];
 
 function workspaces(): Workspace[] {

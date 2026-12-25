@@ -3,6 +3,7 @@ import { type ChangedFile, type Flag } from "./diff-audit.mts";
 type Token = { line: number; text: string };
 type Copy = { end: number; path: string; start: number };
 type Clone = { added: Copy; copy: Copy };
+type Found = Clone & { copyStart: number };
 
 const MIN_TOKENS = 50;
 const MIN_LINES = 6;
@@ -15,7 +16,7 @@ const CODE = /^(?:apps|packages|scripts)\/.*\.(?:[cm]?[jt]sx?|kts?|swift)$/u;
  * seeds, eval cases and generated output.
  */
 const SCAFFOLDING =
-  /(?:^|\/)(?:generated|fixtures|seed|testFixtures)\/|Fixtures?\.(?:kt|swift)$|-(?:cases?|inputs)\.ts$|^packages\/db\/src\/tables\/|^(?:packages\/ai|apps\/evals)\/src\/tasks\/|^apps\/api\/src\/app\/.*\/route\.ts$/u;
+  /(?:^|\/)(?:generated|fixtures|seed|testFixtures)\/|Fixtures?\.(?:kt|swift)$|\/test-(?:cases|inputs)\.ts$|^packages\/db\/src\/tables\/|^(?:packages\/ai|apps\/evals)\/src\/tasks\/|^apps\/api\/src\/app\/.*\/route\.ts$/u;
 
 /** Swift and Kotlin end an import with its line, where TypeScript ends one with a semicolon. */
 const NATIVE = /\.(?:kts?|swift)$/u;
@@ -24,10 +25,10 @@ const NATIVE_IMPORT = /^(?:@\w+ )?(?:import|package) .*$/gmu;
 /** How much of a block the change must have written, so touching up an old copy isn't adding one. */
 const WRITTEN = 0.8;
 
-/** Rewriting two old copies the same way can leave them sharing slightly more than before. */
-const REWRITE_DRIFT = 1.25;
+/** How long a repeat has to be for two places to count as already repeating each other. */
+const OLD_COPY_TOKENS = 25;
 
-const ON_PURPOSE = /(?:\/\/|\/\*)\s*copied-on-purpose:\s*\S+\s+\S+/u;
+const ON_PURPOSE = /(?:\/\/|\*)[^\S\n]*copied-on-purpose:[^\S\n]*\S+[^\S\n]+\S+/u;
 
 const LEXEME =
   /\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[\p{L}_$][\p{L}\p{N}_$]*|\d[\w.]*|\S/gu;
@@ -92,11 +93,11 @@ function tokensOf(path: string, source: string): Token[] {
     : withoutImports(lex(source));
 }
 
+/** The reason sits in the block, or above it with no blank line between. */
 function isOnPurpose({ end, start }: Copy, source: string): boolean {
-  return source
-    .split("\n")
-    .slice(Math.max(0, start - 2), end)
-    .some((line) => ON_PURPOSE.test(line));
+  const all = source.split("\n");
+  const above = all.slice(0, start - 1).findLastIndex((line) => line.trim() === "");
+  return ON_PURPOSE.test(all.slice(above + 1, end).join("\n"));
 }
 
 function power(base: number, exponent: number): number {
@@ -119,6 +120,16 @@ function windowHashes(ids: number[]): number[] {
   }
 
   return hashes;
+}
+
+function countHashes(files: number[][]): Map<number, number> {
+  const counts = new Map<number, number>();
+
+  for (const hash of files.flat()) {
+    counts.set(hash, (counts.get(hash) ?? 0) + 1);
+  }
+
+  return counts;
 }
 
 function sameWindow(a: number[], at: number, b: number[], bt: number): boolean {
@@ -146,13 +157,12 @@ function lineSpan(tokens: Token[], first: number, last: number): { end: number; 
   return { end: tokens[last + MIN_TOKENS - 1]?.line ?? 0, start: tokens[first]?.line ?? 0 };
 }
 
-/** How many blocks two files share, or how many one file holds twice. */
-function sharedBlocks(path: string, other: string, read: (path: string) => string): number {
+function countShared(path: string, other: string, read: (path: string) => string): number {
   const blocks = (name: string) => {
     const tokens = tokensOf(name, read(name)).map(({ text }) => text);
 
-    return Array.from({ length: Math.max(0, tokens.length - MIN_TOKENS + 1) }, (_, start) =>
-      tokens.slice(start, start + MIN_TOKENS).join("\n"),
+    return Array.from({ length: Math.max(0, tokens.length - OLD_COPY_TOKENS + 1) }, (_, start) =>
+      tokens.slice(start, start + OLD_COPY_TOKENS).join("\n"),
     );
   };
 
@@ -172,7 +182,7 @@ function overlaps(a: Copy, b: Copy): boolean {
   return a.path === b.path && a.start <= b.end && b.start <= a.end;
 }
 
-function before(a: Copy, b: Copy): boolean {
+function comesFirst(a: Copy, b: Copy): boolean {
   return a.path === b.path ? a.start < b.start : a.path < b.path;
 }
 
@@ -184,7 +194,7 @@ function render(clones: Clone[]): Flag[] {
         (other) =>
           overlaps(other.added, clone.copy) &&
           overlaps(other.copy, clone.added) &&
-          before(other.added, clone.added),
+          comesFirst(other.added, clone.added),
       ),
   );
 
@@ -235,17 +245,24 @@ function render(clones: Clone[]): Flag[] {
  * Blocks of at least `MIN_TOKENS` tokens and `MIN_LINES` lines that the change adds and that also
  * appear elsewhere in the tree, tests and native code included, ignoring whitespace, comments and
  * imports. Another added block counts too, so two parallel changes that wrote the same thing are
- * caught when combined. Two files that shared as much before the change are left out: rewriting old
- * copies isn't adding one.
+ * caught when combined. A block counts only when the tree holds more of it than before, so moving,
+ * renaming or splitting a file adds none, and neither does rewriting old copies alike.
  */
 export function auditClones(
   files: ChangedFile[],
   paths: string[],
-  { read, readBase }: { read: (path: string) => string; readBase: (path: string) => string },
+  {
+    before,
+    read,
+  }: {
+    /** What each file the change touched or deleted held before it. */
+    before: ReadonlyMap<string, string>;
+    read: (path: string) => string;
+  },
 ): Flag[] {
-  const changed = files.filter((file) => isCode(file.path) && file.added.length > 0);
+  const changed = files.filter((file) => isCode(file.path));
 
-  if (changed.length === 0) {
+  if (changed.every((file) => file.added.length === 0)) {
     return [];
   }
 
@@ -258,18 +275,54 @@ export function auditClones(
       return id;
     });
 
-  const added = changed.map((file) => {
+  const then = countHashes(
+    [...before]
+      .filter(([path]) => isCode(path))
+      .map(([path, source]) => windowHashes(encode(tokensOf(path, source)))),
+  );
+
+  const touched = changed.map((file) => {
     const tokens = tokensOf(file.path, read(file.path));
     const lines = new Set(file.added.map(({ line }) => line));
     const ids = encode(tokens);
+    const hashes = windowHashes(ids);
 
-    const windows = windowHashes(ids).flatMap((hash, start) => {
-      const written = tokens.slice(start, start + MIN_TOKENS).filter(({ line }) => lines.has(line));
-      return written.length >= MIN_TOKENS * WRITTEN ? [{ hash, start }] : [];
-    });
+    const written = new Set(
+      hashes.keys().filter((start) => {
+        const block = tokens.slice(start, start + MIN_TOKENS);
+        return block.filter(({ line }) => lines.has(line)).length >= MIN_TOKENS * WRITTEN;
+      }),
+    );
 
-    return { ids, path: file.path, tokens, windows };
+    return { hashes, ids, path: file.path, tokens, written };
   });
+
+  const now = countHashes(touched.map(({ hashes }) => hashes));
+
+  const added = touched.map((file) => ({
+    ...file,
+    windows: [...file.hashes.entries()]
+      .filter(([start, hash]) => file.written.has(start) && isMore(hash))
+      .map(([start, hash]) => ({ hash, start })),
+  }));
+
+  function isMore(hash: number): boolean {
+    return (now.get(hash) ?? 0) > (then.get(hash) ?? 0);
+  }
+
+  /**
+   * The change rewrote both places, which already repeated each other. A new copy always adds more
+   * short blocks than the difference, so what stays under it is an old copy that got longer.
+   */
+  function isRewrite({ added: mine, copy, copyStart }: Found): boolean {
+    const other = added.find(({ path }) => path === copy.path);
+    const count = (source: (path: string) => string) => countShared(mine.path, copy.path, source);
+
+    return (
+      other?.written.has(copyStart) === true &&
+      count(read) - count((name) => before.get(name) ?? "") <= MIN_TOKENS - OLD_COPY_TOKENS
+    );
+  }
 
   const wanted = new Map<number, { file: (typeof added)[number]; start: number }[]>();
 
@@ -283,7 +336,7 @@ export function auditClones(
 
   const clones = [...new Set(paths)]
     .filter((path) => isCode(path))
-    .flatMap((path): Clone[] => {
+    .flatMap((path): Found[] => {
       const tokens = tokensOf(path, read(path));
       const ids = encode(tokens);
       const matches = new Map<string, [number, number][]>();
@@ -304,7 +357,7 @@ export function auditClones(
       return [...matches].flatMap(([key, starts]) => {
         const file = added.find((candidate) => key.startsWith(`${candidate.path}\n`));
 
-        return runs(starts).flatMap((run): Clone[] => {
+        return runs(starts).flatMap((run): Found[] => {
           const [first, last] = [run[0], run.at(-1)];
 
           if (!file || !first || !last) {
@@ -315,7 +368,13 @@ export function auditClones(
           const theirs = lineSpan(tokens, first[1], last[1]);
 
           return mine.end - mine.start + 1 >= MIN_LINES
-            ? [{ added: { ...mine, path: file.path }, copy: { ...theirs, path } }]
+            ? [
+                {
+                  added: { ...mine, path: file.path },
+                  copy: { ...theirs, path },
+                  copyStart: first[1],
+                },
+              ]
             : [];
         });
       });
@@ -323,11 +382,10 @@ export function auditClones(
 
   return render(
     clones.filter(
-      ({ added: mine, copy }) =>
-        !isOnPurpose(mine, read(mine.path)) &&
-        !isOnPurpose(copy, read(copy.path)) &&
-        sharedBlocks(mine.path, copy.path, read) >
-          sharedBlocks(mine.path, copy.path, readBase) * REWRITE_DRIFT,
+      (clone) =>
+        !isOnPurpose(clone.added, read(clone.added.path)) &&
+        !isOnPurpose(clone.copy, read(clone.copy.path)) &&
+        !isRewrite(clone),
     ),
   );
 }

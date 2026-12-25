@@ -22,11 +22,17 @@ const NOTICE = [
 
 const SHORT_LINES = 4;
 const LAST_LINE = 15;
+const SHORT_COPY = 7;
+const LONGER_COPY = 9;
 
 const IMPORTS = Array.from(
   { length: 12 },
   (_, index) => `import { piece${index}, other${index} } from "@zoonk/ui/piece-${index}";`,
 ).join("\n");
+
+function firstLines(count: number): string {
+  return NOTICE.split("\n").slice(0, count).join("\n");
+}
 
 function added(path: string, source: string, lines?: number[]): ChangedFile {
   return {
@@ -46,8 +52,8 @@ function audit(
   base: Record<string, string> = {},
 ) {
   return auditClones(files, Object.keys(sources), {
+    before: new Map(Object.entries(base)),
     read: (path) => sources[path] ?? "",
-    readBase: (path) => base[path] ?? "",
   });
 }
 
@@ -94,17 +100,61 @@ describe("finding near-duplicate code", () => {
     assert.equal(audit([added("apps/main/src/a.test.tsx", NOTICE)], sources).length, found);
   });
 
-  it("leaves alone two old copies the change rewrote alike", () => {
-    const base = { "apps/main/src/a.tsx": NOTICE, "apps/main/src/b.tsx": NOTICE };
-    const rewritten = NOTICE.replaceAll("Sign in again", "Log in");
+  it.each([
+    ["two lines", "// copied-on-purpose: Next splits only an import\n// written in the app."],
+    ["a block", "/**\n * The app's own.\n * copied-on-purpose: Next splits only its import.\n */"],
+  ])("reads a reason written as %s", (_, comment) => {
+    const sources = {
+      "apps/main/src/a.test.tsx": NOTICE,
+      "apps/main/src/b.test.tsx": `${comment}\n${NOTICE}`,
+    };
+
+    assert.deepEqual(audit([added("apps/main/src/a.test.tsx", NOTICE)], sources), []);
+  });
+
+  it("leaves alone an old copy whose file is renamed or split", () => {
+    const base = { "apps/main/src/old.tsx": NOTICE };
+    const sources = { "apps/main/src/kept.tsx": NOTICE, "apps/main/src/new.tsx": NOTICE };
+
+    assert.deepEqual(audit([added("apps/main/src/new.tsx", NOTICE)], sources, base), []);
+  });
+
+  it("counts a new copy beside files that already share code or only lose lines", () => {
+    const shared = NOTICE.replaceAll("Sign in again", "Log in").replaceAll("Icon", "Mark");
+    const path = "apps/main/src/a.tsx";
+    const other = "apps/main/src/b.tsx";
+    const source = `${shared}\n${NOTICE}`;
+    const { length } = shared.split("\n");
+    const lines = NOTICE.split("\n").map((_, index) => length + index + 1);
+
+    const files = [
+      added(path, source, lines),
+      { added: [], created: false, path: other, removed: ["export const gone = 1;"] },
+    ];
+
+    const flags = audit(
+      files,
+      { [other]: source, [path]: source },
+      { [other]: `${source}\nexport const gone = 1;`, [path]: shared },
+    );
+
+    assert.equal(flags.length, 1);
+  });
+
+  it.each([
+    ["whole copies", NOTICE, NOTICE.replaceAll("Sign in again", "Log in")],
+    ["copies that were too short to report", firstLines(SHORT_COPY), firstLines(LONGER_COPY)],
+  ])("leaves alone two old places the change rewrote alike: %s", (_, old, rewritten) => {
+    const base = { "apps/main/src/a.tsx": old, "apps/main/src/b.tsx": old };
     const sources = { "apps/main/src/a.tsx": rewritten, "apps/main/src/b.tsx": rewritten };
     const files = Object.entries(sources).map(([path, source]) => added(path, source));
 
     assert.deepEqual(audit(files, sources, base), []);
+    assert.equal(audit(files, sources).length, 1);
   });
 
   it("ignores blocks the change didn't touch, short repeats, imports and scaffolding", () => {
-    const short = NOTICE.split("\n").slice(0, SHORT_LINES).join("\n");
+    const short = firstLines(SHORT_LINES);
 
     const sources = {
       "apps/main/src/a.tsx": `${IMPORTS}\n${short}\nexport const a = 1;`,
