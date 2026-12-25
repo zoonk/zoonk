@@ -48,7 +48,6 @@ export function toChoiceOptionsFinding({
     raw.status !== "found" ||
     !isOptionCount(raw.options) ||
     !url ||
-    !URL.canParse(url) ||
     !isSearched(url) ||
     !isFromCurrentBoard({ board: countedBoard, current: board })
   ) {

@@ -62,7 +62,6 @@ export function getLanguageAudioPrompt({
   model = speechModels.geminiFlash,
   reading,
   usagePrompt = "",
-  voice = DEFAULT_LANGUAGE_AUDIO_VOICE,
 }: {
   /** For a single word English spells the same. */
   ipa?: string;
@@ -70,7 +69,6 @@ export function getLanguageAudioPrompt({
   model?: SpeechModelName;
   reading?: WordReading;
   usagePrompt?: string;
-  voice?: TTSVoice;
 }): { instructions: string; promptVersion: string } {
   const languageName = getPromptLanguageName({ language });
   const isEnglish = getBaseLanguage(language) === "en";
@@ -88,7 +86,12 @@ export function getLanguageAudioPrompt({
     .filter(Boolean)
     .join("\n\n");
 
-  const sent = getSpeechRequest({ instructions, language, model, voice });
+  const sent = getSpeechRequest({
+    instructions,
+    language,
+    model,
+    voice: DEFAULT_LANGUAGE_AUDIO_VOICE,
+  });
 
   return {
     instructions,

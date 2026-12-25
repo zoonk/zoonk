@@ -58,11 +58,6 @@ const GOAL_TUTOR_TASK = "goal-tutor";
  */
 const MAX_STEPS = 5;
 
-/**
- * Left to its own judgment the buddy answered from outdated law (STF, ADI 1194), so a classifier
- * (`decideFirstStep`) makes the first step search. The model only proposes the queries: what
- * goes out holds none of the learner's data.
- */
 const SEARCH_TOOL = "searchWeb";
 const LOOKUP_TOOL = "lookUp";
 const EMPTY_ANSWER_MESSAGE = "AI provider returned an empty goal tutor answer";

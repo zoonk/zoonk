@@ -34,7 +34,6 @@ export type GoalTutorPlanChangeEffect = {
   topics: string[];
 } | null;
 
-/** The change itself only happens once the learner confirms it on the card. */
 /** One answer per change asked, in order: on the card, or why not. */
 type Entries = { entries: PlanChangeEntryResult[] };
 

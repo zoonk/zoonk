@@ -89,7 +89,7 @@ export function getSectionCall(key: string): number | null {
 
 type Prerequisites = ReadonlyMap<string, readonly string[]>;
 
-function dependsOn({
+export function dependsOn({
   key,
   on,
   prerequisites,

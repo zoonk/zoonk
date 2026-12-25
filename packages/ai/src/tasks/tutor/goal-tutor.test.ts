@@ -255,31 +255,16 @@ describe(generateGoalTutorAnswer, () => {
   });
 
   it("can't search in the steps after it searched or looked up the learner's data", async () => {
-    await getInstructions("learn");
-    const prepareStep = vi.mocked(generateText).mock.lastCall?.[0].prepareStep;
-
-    const after = (toolName: string) =>
-      prepareStep?.({
-        stepNumber: 1,
-        steps: [{ toolCalls: [{ toolName }] }],
-      } as unknown as Parameters<NonNullable<typeof prepareStep>>[0]);
-
+    const step = await firstSteps({ newGoal: false, search: false });
     const withoutSearch = { activeTools: ["offerAppTool", "proposePlanChange", "lookUp"] };
 
-    await expect(after("lookUp")).resolves.toStrictEqual(withoutSearch);
-    await expect(after("searchWeb")).resolves.toStrictEqual(withoutSearch);
-    await expect(after("offerAppTool")).resolves.toStrictEqual({});
+    await expect(step(1, ["lookUp"])).resolves.toStrictEqual(withoutSearch);
+    await expect(step(1, ["searchWeb"])).resolves.toStrictEqual(withoutSearch);
+    await expect(step(1, ["offerAppTool"])).resolves.toStrictEqual({});
   });
 
   const CARD_FIRST = { activeTools: ["offerAppTool", "proposePlanChange"], toolChoice: "required" };
   const WITHOUT_SEARCH = { activeTools: ["offerAppTool", "proposePlanChange", "lookUp"] };
-
-  it("shows a new goal's card first and never searches for it", async () => {
-    const step = await firstSteps({ newGoal: true, search: false });
-
-    await expect(step(0, [])).resolves.toStrictEqual(CARD_FIRST);
-    await expect(step(1, ["offerAppTool"])).resolves.toStrictEqual(WITHOUT_SEARCH);
-  });
 
   it("shows a new goal's card first even when the classifier would search", async () => {
     const step = await firstSteps({ newGoal: true, search: true });

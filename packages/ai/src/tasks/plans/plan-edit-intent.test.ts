@@ -2,14 +2,13 @@ import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createGenerateTextResult } from "../_test-utils/generate-text-result";
-import { type PlanEditInput, interpretPlanEdit } from "./plan-edit-intent";
+import { type PlanEditParams, interpretPlanEdit } from "./plan-edit-intent";
 import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 
 vi.mock("./plan-edit-intent.prompt.md", () => ({
-  default:
-    "Changes.{{#exam}} Date.{{/exam}}{{#language}} Activities.{{/language}}{{#written}} Cadence.{{/written}}",
+  default: "Changes.{{#exam}} Date.{{/exam}}{{#written}} Cadence.{{/written}}",
 }));
 
 vi.mock("ai", async (importOriginal) => {
@@ -27,16 +26,17 @@ const changeShape = z.object({
   }),
 });
 
-const learnInput: PlanEditInput = {
+const learnInput: PlanEditParams = {
   areas: ["Mechanics", "Optics"],
   goalKind: "learn",
+  kind: "focusAreas",
   language: "en",
   request: "more mechanics",
   targetDate: null,
   today: "2026-09-28",
 };
 
-async function readCall(input: PlanEditInput) {
+async function readCall(input: PlanEditParams) {
   const { systemPrompt, userPrompt } = await interpretPlanEdit(input);
   const [options] = vi.mocked(generateText).mock.calls[0] ?? [];
   const format = await options?.output?.responseFormat;
@@ -61,30 +61,23 @@ describe(interpretPlanEdit, () => {
     );
   });
 
-  it("offers a plan without exam, language or lesson context only the changes it can take", async () => {
+  it("offers only the kind asked for, with its fields and the inputs the plan has", async () => {
     const { fields, kinds, systemPrompt, userPrompt } = await readCall(learnInput);
 
     expect(fields).toStrictEqual(["areas", "bias", "kind", "parts", "start", "topics"]);
-    expect(kinds).not.toContain("skipActivities");
-    expect(kinds).not.toContain("setWrittenCadence");
-    expect(kinds).not.toContain("setTargetDate");
+    expect(kinds).toStrictEqual(["focusAreas"]);
     expect(systemPrompt).toBe("Changes.");
     expect(userPrompt).not.toMatch(/LANGUAGE_FOCUS|TARGET_DATE|WRITTEN_PARTS|EXAM_STRATEGY/u);
   });
 
-  it("offers an exam with a written test its date and the test's cadence", async () => {
-    const { fields, kinds, systemPrompt, userPrompt } = await readCall({
+  it("gives an exam with a written test the rules on its date and the test", async () => {
+    const { systemPrompt, userPrompt } = await readCall({
       ...learnInput,
       goalKind: "exam",
       targetDate: "2026-11-08",
       writtenParts: ["Essay"],
     });
 
-    expect(fields).toContain("cadence");
-    expect(fields).toContain("date");
-    expect(kinds).toContain("setWrittenCadence");
-    expect(kinds).toContain("setTargetDate");
-    expect(kinds).not.toContain("skipActivities");
     expect(systemPrompt).toBe("Changes. Date. Cadence.");
     expect(userPrompt).toContain("WRITTEN_PARTS: Essay");
   });
@@ -125,14 +118,5 @@ describe(interpretPlanEdit, () => {
     });
 
     expect(data.operations).toMatchObject([{ kind: "deepenTopic", lessons: 5 }]);
-  });
-
-  it("offers a language plan its kinds of practice", async () => {
-    const { fields, kinds, systemPrompt } = await readCall({ ...learnInput, goalKind: "language" });
-
-    expect(fields).toContain("activities");
-    expect(kinds).toContain("skipActivities");
-    expect(kinds).not.toContain("setWrittenCadence");
-    expect(systemPrompt).toBe("Changes. Activities.");
   });
 });

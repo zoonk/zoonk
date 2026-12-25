@@ -33,19 +33,12 @@ function toLabel(value: string | null): string | null {
   return value?.trim() || null;
 }
 
-/** A scale's top is a positive number; anything else says nothing about the scale. */
 function toMaxScore(maxScore: number | null): number | null {
-  return maxScore !== null && Number.isFinite(maxScore) && maxScore > 0 ? maxScore : null;
+  return maxScore !== null && maxScore > 0 ? maxScore : null;
 }
 
-/** A cut-off is a positive score, and never above the scale's top when the scale says one. */
-function isScore({ maxScore, score }: { maxScore: number | null; score: number | null }) {
-  return (
-    score !== null &&
-    Number.isFinite(score) &&
-    score > 0 &&
-    (maxScore === null || score <= maxScore)
-  );
+function isScore({ maxScore, score }: { maxScore: number | null; score: number }) {
+  return score > 0 && (maxScore === null || score <= maxScore);
 }
 
 /**
@@ -67,7 +60,6 @@ export function toTargetCutoffFinding({
     raw.score === null ||
     !isScore({ maxScore, score: raw.score }) ||
     !url ||
-    !URL.canParse(url) ||
     !isSearched(url)
   ) {
     return UNKNOWN;

@@ -58,40 +58,18 @@ function learnInput({
   };
 }
 
-function languageInput({
-  language,
-  languageFocus = "balanced",
-  request,
-}: {
-  language: string;
-  languageFocus?: PlanEditInput["languageFocus"];
-  request: string;
-}): PlanEditInput {
-  return {
-    areas: ["Arriving", "Renting an apartment", "Bank and phone"],
-    goalKind: "language",
-    language,
-    languageFocus,
-    request,
-    targetDate: "2027-03-01",
-    today: TODAY,
-  };
-}
-
 function editCase({
-  alternatives,
   changes,
   id,
   leftOut,
   userInput,
 }: {
-  alternatives?: ExpectedChange[][];
   changes: ExpectedChange[];
   id: string;
   leftOut?: boolean;
   userInput: PlanEditInput;
 }): PlanEditTestCase {
-  return { expected: { alternatives, changes, leftOut }, id, userInput };
+  return { expected: { changes, leftOut }, id, userInput };
 }
 
 const OAB_ETHICS =
@@ -281,111 +259,17 @@ export const TEST_CASES: PlanEditTestCase[] = [
     userInput: interviewInput("a partir da semana que vem quero aulas sobre SQL no meu plano"),
   }),
   editCase({
-    changes: [{ cadence: "biweekly", kind: "setWrittenCadence" }],
-    id: "pt-redacao-a-cada-duas-semanas",
-    userInput: examInput({
-      language: "pt",
-      request: "redação toda semana é demais pra mim, pode ser a cada duas semanas?",
-    }),
-  }),
-  editCase({
-    changes: [{ cadence: "finalWeeks", kind: "setWrittenCadence" }],
-    id: "pt-redacao-so-no-fim",
-    userInput: examInput({
-      language: "pt",
-      request: "prefiro treinar redação só nas últimas semanas antes da prova",
-    }),
-  }),
-  editCase({
-    changes: [{ cadence: "biweekly", kind: "setWrittenCadence" }],
-    id: "pt-redacao-menos-redacoes",
-    userInput: examInput({
-      language: "pt",
-      request: "a redação tá vindo seguido demais, quero fazer menos redações",
-    }),
-  }),
-  editCase({
-    changes: [{ cadence: "biweekly", kind: "setWrittenCadence" }],
-    id: "en-essay-less-often",
-    userInput: examInput({
-      language: "en",
-      request: "an essay every 15 lessons is a lot for me, can it come less often?",
-    }),
-  }),
-  editCase({
-    changes: [{ cadence: "weekly", kind: "setWrittenCadence" }],
-    id: "en-essay-more-often-again",
-    userInput: examInput({
-      language: "en",
-      request: "I changed my mind, I want the essay to come more often again, like it did before",
-    }),
-  }),
-  editCase({
-    changes: [{ cadence: "weekly", kind: "setWrittenCadence" }],
-    id: "pt-redacao-mais-vezes-de-novo",
-    userInput: examInput({
-      language: "pt",
-      request: "quero voltar a treinar redação com mais frequência, como era antes",
-    }),
-  }),
-  editCase({
     changes: [{ areas: ["Mathematics"], kind: "focusAreas" }],
     id: "en-focus-math",
     userInput: examInput({ language: "en", request: "focus on math" }),
   }),
   editCase({
-    changes: [{ date: "2026-12-12", kind: "setTargetDate" }],
-    id: "en-exam-moved",
-    userInput: examInput({ language: "en", request: "my exam got moved to December 12" }),
-  }),
-  editCase({
-    changes: [{ areas: ["Essay"], kind: "skipAreas" }],
-    id: "en-skip-essay",
-    userInput: examInput({
-      language: "en",
-      request: "skip the essay part, my course doesn't count it",
-    }),
-  }),
-  editCase({
-    changes: [{ bias: "harder", kind: "setDifficultyBias" }],
-    id: "en-too-easy",
-    userInput: learnInput({ request: "these lessons are way too easy for me" }),
-  }),
-  editCase({
-    changes: [{ areas: ["Matemática"], kind: "setAreaStart", start: "pastBasics" }],
-    id: "pt-math-too-basic",
-    userInput: examInput({
-      language: "pt",
-      request: "as aulas de matemática estão básicas demais pra mim, eu já sei isso",
-    }),
-  }),
-  editCase({
-    alternatives: [
-      [{ areas: ["Ciências da Natureza"], kind: "focusAreas" }],
-      [
-        { areas: ["Ciências da Natureza"], kind: "focusAreas" },
-        { areas: ["Matemática"], kind: "reduceAreas" },
-      ],
-      [
-        { areas: ["Ciências da Natureza"], kind: "focusAreas" },
-        { areas: ["Matemática"], kind: "reduceAreas" },
-        { areas: ["Matemática"], kind: "setAreaStart", start: "pastBasics" },
-      ],
-    ],
-    changes: [
-      { areas: ["Ciências da Natureza"], kind: "focusAreas" },
-      { areas: ["Matemática"], kind: "setAreaStart", start: "pastBasics" },
-    ],
+    changes: [{ areas: ["Ciências da Natureza"], kind: "focusAreas" }],
     id: "pt-more-science-know-math",
     userInput: examInput({
       language: "pt",
       request: "quero mais natureza e menos matemática, matemática eu já manjo",
     }),
-  }),
-  editCase({
-    changes: [{ areas: ["Mathematics"], kind: "setAreaStart", start: "basics" }],
-    id: "en-math-from-basics",
-    userInput: learnInput({ request: "start the mathematics part from the basics again" }),
   }),
   editCase({
     changes: [],
@@ -410,32 +294,6 @@ export const TEST_CASES: PlanEditTestCase[] = [
     userInput: examInput({ language: "pt", request: "foca em matemática e redação" }),
   }),
   editCase({
-    changes: [{ areas: ["Ciências Humanas"], kind: "skipAreas" }],
-    id: "pt-sem-humanas",
-    userInput: examInput({
-      language: "pt",
-      request: "não preciso de ciências humanas, já sei bem",
-    }),
-  }),
-  editCase({
-    changes: [{ date: "2026-12-20", kind: "setTargetDate" }],
-    id: "pt-prova-adiada",
-    userInput: examInput({ language: "pt", request: "a prova foi adiada para 20 de dezembro" }),
-  }),
-  editCase({
-    changes: [{ activities: ["writing"], kind: "skipActivities" }],
-    id: "pt-language-sem-escrita",
-    userInput: languageInput({ language: "pt", request: "não preciso de escrita" }),
-  }),
-  editCase({
-    changes: [{ activities: ["listening", "speaking"], kind: "restoreActivities" }],
-    id: "en-language-bring-back",
-    userInput: languageInput({
-      language: "en",
-      request: "bring back the listening and speaking practice",
-    }),
-  }),
-  editCase({
     changes: [{ areas: ["Ciências da Natureza", "Redação"], kind: "focusAreas" }],
     id: "pt-foco-e-meta-de-pontos",
     leftOut: true,
@@ -445,98 +303,20 @@ export const TEST_CASES: PlanEditTestCase[] = [
     }),
   }),
   editCase({
-    changes: [
-      { areas: [OAB_CIVIL_PROCEDURE], kind: "focusAreas" },
-      { areas: [OAB_PHILOSOPHY], kind: "reduceAreas" },
-    ],
+    changes: [{ areas: [OAB_CIVIL_PROCEDURE], kind: "focusAreas" }],
     id: "pt-oab-mais-processo-menos-filosofia",
     userInput: oabInput(
       "Aos domingos, estudar só 1 hora; mais tempo para Direito Processual Civil e menos para Filosofia do Direito.",
     ),
   }),
   editCase({
-    changes: [{ areas: [OAB_PHILOSOPHY], kind: "reduceAreas" }],
-    id: "pt-oab-menos-filosofia",
-    userInput: oabInput("menos filosofia, por favor"),
-  }),
-  editCase({
-    changes: [
-      { areas: [OAB_ETHICS], kind: "focusAreas" },
-      { areas: [OAB_PHILOSOPHY], kind: "reduceAreas" },
-    ],
+    changes: [{ areas: [OAB_ETHICS], kind: "focusAreas" }],
     id: "pt-oab-filosofia-pode-ser-menos",
     userInput: oabInput("filosofia pode ser menos, quero mais ética"),
-  }),
-  editCase({
-    changes: [{ areas: [OAB_PHILOSOPHY], kind: "skipAreas" }],
-    id: "pt-oab-nao-quero-filosofia",
-    userInput: oabInput("não quero filosofia do direito no meu plano"),
-  }),
-  editCase({
-    changes: [{ areas: ["Quantum mechanics"], kind: "reduceAreas" }],
-    id: "en-less-quantum",
-    userInput: learnInput({ request: "less quantum mechanics please, it's too much for me" }),
   }),
   editCase({
     changes: [],
     id: "pt-pergunta",
     userInput: examInput({ language: "pt", request: "qual é a capital da França?" }),
-  }),
-  editCase({
-    changes: [{ focus: "conversation", kind: "setLanguageFocus" }],
-    id: "en-language-practice-talking-more",
-    userInput: languageInput({ language: "en", request: "I want to practice talking more" }),
-  }),
-  editCase({
-    changes: [{ focus: "conversation", kind: "setLanguageFocus" }],
-    id: "en-language-hold-conversations",
-    userInput: languageInput({
-      language: "en",
-      request: "I mostly want to be able to hold conversations with people",
-    }),
-  }),
-  editCase({
-    changes: [{ focus: "conversation", kind: "setLanguageFocus" }],
-    id: "pt-language-quero-conversar-mais",
-    userInput: languageInput({ language: "pt", request: "quero treinar mais a conversação" }),
-  }),
-  editCase({
-    changes: [{ focus: "conversation", kind: "setLanguageFocus" }],
-    id: "es-language-hablar-con-gente",
-    userInput: languageInput({
-      language: "es",
-      request: "quiero que el plan se centre en hablar con la gente",
-    }),
-  }),
-  editCase({
-    changes: [{ focus: "balanced", kind: "setLanguageFocus" }],
-    id: "en-language-back-to-every-skill",
-    userInput: languageInput({
-      language: "en",
-      languageFocus: "conversation",
-      request: "less focus on speaking, give me a bit of everything again",
-    }),
-  }),
-  editCase({
-    changes: [{ activities: ["speaking"], kind: "skipActivities" }],
-    id: "en-language-cant-speak-now",
-    userInput: languageInput({
-      language: "en",
-      request: "I can't speak out loud at work, skip the speaking exercises for now",
-    }),
-  }),
-  editCase({
-    changes: [{ activities: ["speaking"], kind: "skipActivities" }],
-    id: "en-language-cant-speak-now-conversation-focus",
-    userInput: languageInput({
-      language: "en",
-      languageFocus: "conversation",
-      request: "skip speaking",
-    }),
-  }),
-  editCase({
-    changes: [{ activities: ["speaking"], kind: "restoreActivities" }],
-    id: "pt-language-volta-a-fala",
-    userInput: languageInput({ language: "pt", request: "pode voltar os exercícios de fala" }),
   }),
 ];

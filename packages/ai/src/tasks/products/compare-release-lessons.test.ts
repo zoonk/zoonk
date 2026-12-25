@@ -1,5 +1,6 @@
 import { generateText } from "ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { compareReleaseLessons } from "./compare-release-lessons";
 import type * as Ai from "ai";
 
@@ -10,8 +11,6 @@ vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };
 });
-
-const MODEL = "openai/gpt-6.1-terra";
 
 const LESSON = { canDo: "Export a file", ideas: ["File, then Export"], title: "Export" };
 
@@ -25,25 +24,6 @@ const WHATS_NEW = {
   title: "What's new in version 8",
 };
 
-function answer(output: unknown) {
-  const usage = {
-    inputTokenDetails: { cacheReadTokens: 0, cacheWriteTokens: 0, noCacheTokens: 100 },
-    inputTokens: 100,
-    outputTokenDetails: { reasoningTokens: 0, textTokens: 50 },
-    outputTokens: 50,
-    totalTokens: 150,
-  };
-
-  const step = {
-    model: { modelId: MODEL, provider: "gateway" },
-    providerMetadata: {},
-    response: { modelId: MODEL },
-    usage,
-  };
-
-  return { finalStep: step, finishReason: "stop", output, steps: [step], usage };
-}
-
 const PARAMS = {
   from: "Version 7",
   language: "en",
@@ -54,7 +34,7 @@ const PARAMS = {
 };
 
 function compare(output: unknown) {
-  vi.mocked(generateText).mockResolvedValue(answer(output) as never);
+  vi.mocked(generateText).mockResolvedValue(createGenerateTextResult(output));
   return compareReleaseLessons(PARAMS);
 }
 

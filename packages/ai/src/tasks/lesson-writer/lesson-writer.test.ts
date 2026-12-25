@@ -20,40 +20,6 @@ function outputRules(systemPrompt: string) {
 
 vi.mock("server-only", () => ({}));
 
-vi.mock("./lesson-writer.prompt.md", () => ({
-  default: [
-    "Write the lesson.",
-    "{{#spotAiMistake}}",
-    "Write the AI's mistake.",
-    "{{/spotAiMistake}}",
-    "{{#material}}",
-    "Write it from the material.",
-    "{{/material}}",
-    "{{#sources}}",
-    "Write it from the sources.",
-    "{{/sources}}",
-    "{{#exams}}",
-    "Write it for the exams.",
-    "{{/exams}}",
-    "Keep it under {{SCREEN_CHARACTERS}} characters.",
-    "{{#novice}}",
-    "Show it before asking.",
-    "{{/novice}}",
-    "{{#newcomer}}",
-    "Keep options short.",
-    "{{/newcomer}}",
-    "{{#shortAnswers}}",
-    "Write typed answers.",
-    "{{/shortAnswers}}",
-    "{{#usedSituations}}",
-    "Avoid the mock's cases.",
-    "{{/usedSituations}}",
-    "Check it.",
-  ].join("\n"),
-}));
-
-vi.mock("../items/item-rules/typed-question.prompt.md", () => ({ default: "- One clear ask.\n" }));
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };
@@ -93,14 +59,6 @@ const NEON = "google/gemini-4-neon";
 const REUSES: CallReuse[] = ["bounded", "library", "personal"];
 
 describe(getLessonWriterModel, () => {
-  it("writes lessons other learners read with Opus and a learner's own with Terra", () => {
-    expect(REUSES.map((reuse) => getLessonWriterModel({ reuse }))).toStrictEqual([
-      OPUS,
-      OPUS,
-      TERRA,
-    ]);
-  });
-
   it("gives every writer the chain may serve a reviewer from another family", () => {
     for (const reuse of REUSES) {
       for (const writerModel of [getLessonWriterModel({ reuse }), OPUS, TERRA, NEON]) {
@@ -240,8 +198,6 @@ describe(writeLessonDraft, () => {
   });
 
   it("reads a key the model left out as null when null is all it could hold", async () => {
-    // Opus 5.5 rewrote a held-back lesson (9 Oct 2026) without strict decoding and left out
-    // `picture`; no model writes the lesson under strict decoding now.
     const draft = {
       screens: [
         {

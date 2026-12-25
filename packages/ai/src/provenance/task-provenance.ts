@@ -58,10 +58,6 @@ function toTaskUsage(usage: LanguageModelUsage): TaskUsage {
   };
 }
 
-function getServedModel(step: GenerationStep): string {
-  return readGatewayMetadata(step.providerMetadata).servedModel ?? step.response.modelId;
-}
-
 /** What one call cost, at the model, tier and speed that answered it. */
 export function describeStep(step: GenerationStep): {
   gatewayCharge?: GatewayCharge;
@@ -74,7 +70,7 @@ export function describeStep(step: GenerationStep): {
 
   return {
     gatewayCharge: gateway.charge,
-    model: getServedModel(step),
+    model: gateway.servedModel ?? step.response.modelId,
     serviceTier: gateway.serviceTier,
     speed: gateway.speed,
     usage: toTaskUsage(step.usage),
@@ -84,21 +80,13 @@ export function describeStep(step: GenerationStep): {
 /** Steps can differ in fallback model, tier and context length. */
 function priceStep(step: GenerationStep) {
   const gateway = readGatewayMetadata(step.providerMetadata);
-  const model = getServedModel(step);
+  const { gatewayCharge, ...call } = describeStep(step);
 
   return {
-    costUsd: computeCallCostUsd({
-      charge: gateway.charge,
-      model,
-      serviceTier: gateway.serviceTier,
-      speed: gateway.speed,
-      usage: toTaskUsage(step.usage),
-    }),
+    ...call,
+    costUsd: computeCallCostUsd({ charge: gatewayCharge, ...call }),
     gatewayCostUsd: gateway.costUsd,
-    model,
     provider: gateway.servedProvider ?? step.model.provider,
-    serviceTier: gateway.serviceTier,
-    speed: gateway.speed,
   };
 }
 

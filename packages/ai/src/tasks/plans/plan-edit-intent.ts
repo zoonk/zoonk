@@ -1,5 +1,5 @@
 import "server-only";
-import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
+import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type LanguageModelUsage, Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -8,13 +8,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import {
-  AREA_STARTS,
-  LANGUAGE_ACTIVITIES,
-  type PlanEdit,
-  WRITTEN_CADENCES,
-  normalizePlanEdit,
-} from "./normalize-plan-edit";
+import { AREA_STARTS, type PlanEdit, normalizePlanEdit } from "./normalize-plan-edit";
 import {
   DEEPENING_SCOPES,
   type DeepeningLesson,
@@ -32,36 +26,15 @@ import { formatMemory, formatToday } from "./plan-prompt-format";
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"] as const;
 
-export { type PlanEditTopic } from "./plan-edit-topics";
+const PLAN_EDIT_KINDS = ["focusAreas", "addTopics", "deepenTopic", "reviseDeepening"] as const;
 
-export const PLAN_EDIT_KINDS = [
-  "setTargetDate",
-  "focusAreas",
-  "reduceAreas",
-  "skipAreas",
-  "restoreAreas",
-  "skipActivities",
-  "restoreActivities",
-  "setDifficultyBias",
-  "setLanguageFocus",
-  "setAreaStart",
-  "setWrittenCadence",
-  "addExamStrategy",
-  "addTopics",
-  "deepenTopic",
-  "reviseDeepening",
-] as const;
-
+/** The changes whose words must find their skills or topics; core applies the others as asked. */
 export type PlanEditKind = (typeof PLAN_EDIT_KINDS)[number];
 
 /** Flat, with nullable fields, so every provider's structured output reads it the same way. */
 const changeSchema = z.object({
-  activities: z.array(z.enum(LANGUAGE_ACTIVITIES)).nullable(),
   areas: z.array(z.string()).nullable(),
   bias: z.enum(["easier", "standard", "harder"]).nullable(),
-  cadence: z.enum(WRITTEN_CADENCES).nullable(),
-  date: z.string().nullable(),
-  focus: z.enum(LANGUAGE_FOCUSES).nullable(),
   kind: z.enum(PLAN_EDIT_KINDS),
   lessons: z.int().nullable(),
   parts: z
@@ -81,7 +54,7 @@ const schema = z.object({
   understood: z.boolean(),
 });
 
-type ContextField = "activities" | "cadence" | "date" | "focus" | "lessons" | "scope";
+type ContextField = "lessons" | "scope";
 type FullChange = z.infer<typeof changeSchema>;
 
 type RawPlanEdit = Omit<z.infer<typeof schema>, "changes"> & {
@@ -109,18 +82,14 @@ export type PlanEditInput = {
 
 export type PlanEditParams = PlanEditInput & {
   analytics?: AiGenerationContext;
-  /**
-   * The one kind of change the words are for, when the caller already knows it: the answer can't
-   * be another, so a request is never read as a change nobody asked for.
-   */
-  kind?: PlanEditKind;
+  /** The answer can't be another kind, so a request is never read as a change nobody asked for. */
+  kind: PlanEditKind;
   lessons?: number | null;
   model?: string;
   reasoning?: Reasoning;
   useFallback?: boolean;
 };
 
-/** Each kind of change, with its fields and rules, only when the plan can take it. */
 function getPlanEditVariants(input: PlanEditInput) {
   return {
     exam: input.goalKind === "exam",
@@ -136,42 +105,30 @@ function getPlanEditVariants(input: PlanEditInput) {
 type PlanEditVariants = ReturnType<typeof getPlanEditVariants>;
 
 const KIND_VARIANTS: Partial<Record<PlanEditKind, keyof PlanEditVariants>> = {
-  addExamStrategy: "examStrategy",
   deepenTopic: "lesson",
-  restoreActivities: "language",
   reviseDeepening: "proposal",
-  setLanguageFocus: "languageFocus",
-  setTargetDate: "exam",
-  setWrittenCadence: "written",
-  skipActivities: "language",
 };
 
 const FIELD_KINDS: [ContextField, PlanEditKind[]][] = [
-  ["activities", ["skipActivities", "restoreActivities"]],
-  ["cadence", ["setWrittenCadence"]],
-  ["date", ["setTargetDate"]],
-  ["focus", ["setLanguageFocus"]],
   ["lessons", ["deepenTopic", "reviseDeepening"]],
   ["scope", ["deepenTopic"]],
 ];
 
-/** A field only for a call that can return a kind that uses it. */
+/** A field only for a call whose kind uses it. */
 function getPlanEditSchema({
-  only,
+  kind,
   variants,
 }: {
-  only?: PlanEditKind;
+  kind: PlanEditKind;
   variants: PlanEditVariants;
 }): z.ZodType<RawPlanEdit> {
-  const kinds = PLAN_EDIT_KINDS.filter((kind) => {
-    const variant = KIND_VARIANTS[kind];
-    return (only === undefined || kind === only) && (variant === undefined || variants[variant]);
-  });
+  const variant = KIND_VARIANTS[kind];
+  const kinds = variant === undefined || variants[variant] ? [kind] : [];
 
   const omitted: Partial<Record<ContextField, true>> = {};
 
   for (const [field, fieldKinds] of FIELD_KINDS) {
-    if (!fieldKinds.some((kind) => kinds.includes(kind))) {
+    if (!kinds.some((offered) => fieldKinds.includes(offered))) {
       omitted[field] = true;
     }
   }
@@ -280,7 +237,7 @@ export async function interpretPlanEdit(
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object<RawPlanEdit>({ schema: getPlanEditSchema({ only: kind, variants }) }),
+        output: Output.object<RawPlanEdit>({ schema: getPlanEditSchema({ kind, variants }) }),
         prompt: userPrompt,
         providerOptions,
         reasoning,
@@ -307,7 +264,7 @@ function toClassifierInput(input: PlanEditInput): Record<string, string> {
   };
 }
 
-/** Evaluation models can pick a kind but not fill dates or areas. */
+/** Evaluation models can pick a kind but not fill its areas or topics. */
 export const planEditKindClassifier = {
   instructions: getPlanEditPrompt({
     exam: true,
@@ -319,27 +276,12 @@ export const planEditKindClassifier = {
     written: true,
   }),
   labels: {
-    addExamStrategy: "Add the optional exam strategy lessons currently offered by the plan.",
     addTopics:
       "Add topics or a project the plan doesn't teach yet, or more lessons on a topic it teaches, such as more of the learner's field or a portfolio project.",
     deepenTopic: "Add more lessons about the lesson or step the learner is studying.",
     focusAreas: "More time and depth for some areas of the plan, which come first.",
     none: "Not a change to the plan, unclear, or a different goal.",
-    reduceAreas: "Less time for some areas the learner wants less of, which stay in the plan.",
-    restoreActivities: "Bring back a kind of language practice that was left out.",
-    restoreAreas:
-      "Bring back areas that were skipped, or give areas with less time their usual time.",
     reviseDeepening: "Revise the prior deepening, such as choosing the areas that make room.",
-    setAreaStart:
-      "Some areas' lessons are too basic: start them past the basics, or from them again.",
-    setDifficultyBias: "Lessons feel too easy or too hard.",
-    setLanguageFocus:
-      "A language plan that leans toward speaking and holding conversations with people, or back to every skill alike.",
-    setTargetDate: "A new date for the exam.",
-    setWrittenCadence:
-      "How often to practice the exam's written tests (an essay): as often as recommended, half as often or only near the exam.",
-    skipActivities: "Leave a kind of language practice (words, listening, writing, speaking) out.",
-    skipAreas: "Leave some areas out of the plan.",
-  } satisfies Record<(typeof PLAN_EDIT_KINDS)[number] | "none", string>,
+  } satisfies Record<PlanEditKind | "none", string>,
   toInput: toClassifierInput,
 };

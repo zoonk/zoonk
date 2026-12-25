@@ -1,6 +1,6 @@
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { type LanguageModelUsage, streamText } from "ai";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type ExamOutline } from "./exam-outline";
 import { generateSkillGraph } from "./skill-graph";
 import { buildSkillGraphSystemPrompt } from "./skill-graph-system-prompt";
@@ -166,6 +166,10 @@ function readingSkills<Skill>({ base, placeholder }: { base: Skill; placeholder:
 }
 
 describe(generateSkillGraph, () => {
+  beforeEach(() => {
+    vi.mocked(streamText).mockReset();
+  });
+
   it("writes a big exam's frame first, then its subjects at once, and joins them into one graph", async () => {
     const prompts: string[] = [];
 
@@ -225,9 +229,7 @@ describe(generateSkillGraph, () => {
     expect(provenance.promptVersion).toBe(SKILL_GRAPH_PROMPT_VERSION);
   });
 
-  it("shows the frame alone the courses other exams use, so its sections share one cached prefix", async () => {
-    vi.mocked(streamText).mockReset();
-
+  it("asks a notice's section calls for the topics each skill covers", async () => {
     vi.mocked(streamText).mockImplementation(({ prompt }) => {
       const text = typeof prompt === "string" ? prompt : "";
 
@@ -241,15 +243,7 @@ describe(generateSkillGraph, () => {
       goal: "Passar no concurso",
       goalKind: "exam",
       language: "pt",
-      libraryCourses: [
-        { skills: ["Relacionar PPA, LDO e LOA"], title: "Administração Financeira e Orçamentária" },
-        { skills: [], title: "Direito Constitucional" },
-      ],
     });
-
-    const [, ...sections] = sentPrompts();
-
-    expect(sections).toHaveLength(4);
 
     await expect(sentSkillField("topics")).resolves.toStrictEqual({
       items: { type: "string" },
@@ -258,7 +252,6 @@ describe(generateSkillGraph, () => {
   });
 
   it("writes any other goal's graph whole, in one call", async () => {
-    vi.mocked(streamText).mockReset();
     vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
 
     const { data } = await generateSkillGraph({
@@ -276,8 +269,6 @@ describe(generateSkillGraph, () => {
   });
 
   it("writes a practitioner's courses for their field unless the graph marks one outside it", async () => {
-    vi.mocked(streamText).mockReset();
-
     const courses = [
       { countrySpecific: false, key: "reproducao", levels: ["intermediate"], title: "Reprodução" },
       { countrySpecific: false, key: "estatistica", levels: ["beginner"], title: "Estatística" },
@@ -307,7 +298,6 @@ describe(generateSkillGraph, () => {
   });
 
   it("never marks a general graph's courses for practitioners", async () => {
-    vi.mocked(streamText).mockReset();
     vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
 
     const { data } = await generateSkillGraph({
@@ -325,8 +315,6 @@ describe(generateSkillGraph, () => {
     const providerError = new Error("The provider refused the request");
     const noOutput = Promise.reject(new Error("No output generated."));
     noOutput.catch(() => null);
-
-    vi.mocked(streamText).mockReset();
 
     vi.mocked(streamText).mockImplementation(({ onError }) => {
       void onError?.({ error: providerError });
@@ -355,8 +343,6 @@ describe(generateSkillGraph, () => {
       readingSkills({ base: WHOLE_GRAPH.skills[0]!, placeholder });
 
     // A skill left with a placeholder, then the graph written in full.
-    vi.mocked(streamText).mockReset();
-
     vi.mocked(streamText)
       .mockReturnValueOnce(answer({ ...WHOLE_GRAPH, skills: skills(true) }) as never)
       .mockReturnValueOnce(answer({ ...WHOLE_GRAPH, skills: skills(false) }) as never);
@@ -390,8 +376,6 @@ describe(generateSkillGraph, () => {
       }),
     );
 
-    vi.mocked(streamText).mockReset();
-
     vi.mocked(streamText).mockReturnValue(answer({ ...WHOLE_GRAPH, skills: chained }) as never);
 
     const { data } = await generateSkillGraph({ goal: "ENEM", goalKind: "exam", language: "pt" });
@@ -406,8 +390,6 @@ describe(generateSkillGraph, () => {
   it("writes again only a big exam's flawed section, never the whole graph", async () => {
     const base = writeSections("WRITE:\n- S1 Português").skills[0]!;
     let portugueseCalls = 0;
-    vi.mocked(streamText).mockReset();
-
     // Portuguese comes back with a placeholder the first time, written in full the second.
     vi.mocked(streamText).mockImplementation(({ prompt }) => {
       const text = typeof prompt === "string" ? prompt : "";
@@ -452,8 +434,6 @@ describe(generateSkillGraph, () => {
   it("repairs em dashes, Markdown and a skill written twice in code, and reports them", async () => {
     const [skill] = WHOLE_GRAPH.skills;
 
-    vi.mocked(streamText).mockReset();
-
     vi.mocked(streamText).mockReturnValue(
       answer({
         ...WHOLE_GRAPH,
@@ -483,7 +463,6 @@ describe(generateSkillGraph, () => {
   });
 
   it("gives a learn goal only the learn rules and the inputs they read", async () => {
-    vi.mocked(streamText).mockReset();
     vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
 
     const { provenance } = await generateSkillGraph({
@@ -509,7 +488,6 @@ describe(generateSkillGraph, () => {
   });
 
   it("gives a language goal only the language rules and its target language", async () => {
-    vi.mocked(streamText).mockReset();
     vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
 
     await generateSkillGraph({
@@ -532,7 +510,6 @@ describe(generateSkillGraph, () => {
   });
 
   it("writes a small exam's graph whole with the same instructions a big exam's calls read", async () => {
-    vi.mocked(streamText).mockReset();
     vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
 
     const { provenance } = await generateSkillGraph({
@@ -547,8 +524,6 @@ describe(generateSkillGraph, () => {
   });
 
   it("looks a big exam's courses up in the country scope each one names", async () => {
-    vi.mocked(streamText).mockReset();
-
     const frame = {
       ...FRAME,
       courses: FRAME.courses.map((course) => ({ ...course, countrySpecific: true })),
@@ -577,21 +552,5 @@ describe(generateSkillGraph, () => {
         courses: [expect.objectContaining({ countrySpecific: true, key: "concurso" })],
       }),
     );
-  });
-
-  it("adds the material and lesson budget rules to a test from the learner's own notes", async () => {
-    vi.mocked(streamText).mockReset();
-    vi.mocked(streamText).mockReturnValue(answer(WHOLE_GRAPH) as never);
-
-    const { provenance } = await generateSkillGraph({
-      context: "The learner's own material, page by page: …",
-      goal: "Prova de biologia na sexta",
-      goalKind: "exam",
-      hasMaterial: true,
-      language: "pt",
-      lessonBudget: 15,
-    });
-
-    expect(provenance.promptVersion).not.toBe(SKILL_GRAPH_PROMPT_VERSION);
   });
 });

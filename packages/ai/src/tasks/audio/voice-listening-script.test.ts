@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type captureAiGeneration } from "../../provenance/ai-generation-sink";
 import { createWavAudio } from "./_test-utils/wav-fixture";
 import { type generateSpeechWithProvider } from "./speech-provider";
-import { voiceListeningPart, voiceListeningScript } from "./voice-listening-script";
+import { voiceListeningPart } from "./voice-listening-script";
 
 const { captureAiGenerationMock, generateSpeechWithProviderMock } = vi.hoisted(() => ({
   captureAiGenerationMock: vi.fn<typeof captureAiGeneration>(),
@@ -23,10 +23,12 @@ vi.mock("../../provenance/ai-generation-sink", () => ({
 const FLASH = "google/gemini-3.8-flash-tts";
 const FLASH_LITE = "google/gemini-3.8-flash-lite-tts";
 
-const LINES = [
-  { accent: "British English", text: "Good morning, how can I help?", voice: "Kore" },
-  { accent: "Australian English", text: "I'd like to book the small hall.", voice: "Puck" },
-] as const;
+const PART = {
+  accent: "Australian English",
+  text: "I'd like to book the small hall.",
+  turn: 0,
+  voice: "Puck",
+} as const;
 
 function speaks(seconds: number) {
   return {
@@ -35,118 +37,65 @@ function speaks(seconds: number) {
   };
 }
 
-describe(voiceListeningScript, () => {
+describe(voiceListeningPart, () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    generateSpeechWithProviderMock.mockResolvedValue(speaks(2));
+    generateSpeechWithProviderMock.mockReset().mockResolvedValue(speaks(2));
   });
 
-  it("voices each turn in its speaker's voice and accent and joins them into one recording", async () => {
-    const { data, error } = await voiceListeningScript({
-      language: "en",
-      lines: LINES,
-      serviceTier: "flex",
-    });
-
-    expect(error).toBeNull();
-    expect(data?.format).toBe("mp3");
-    // Two seconds a turn and the pause between the speakers.
-    expect(data?.durationMs).toBe(4600);
-
-    expect(data?.provenance).toMatchObject({
-      model: FLASH_LITE,
-      usage: { audioSeconds: 4, inputTokens: expect.any(Number) },
-    });
+  it("voices a line in its speaker's voice and accent, at the tier asked for", async () => {
+    await voiceListeningPart({ attempt: 1, language: "en", part: PART, serviceTier: "flex" });
 
     expect(generateSpeechWithProviderMock.mock.calls.map(([input]) => input)).toStrictEqual([
-      {
-        instructions: expect.stringContaining("unmistakable British English accent"),
-        language: "en",
-        model: FLASH_LITE,
-        serviceTier: "flex",
-        text: LINES[0].text,
-        voice: "Kore",
-      },
       {
         instructions: expect.stringContaining("unmistakable Australian English accent"),
         language: "en",
         model: FLASH_LITE,
         serviceTier: "flex",
-        text: LINES[1].text,
+        text: PART.text,
         voice: "Puck",
       },
     ]);
   });
 
-  it("voices a line Flash Lite fails on Flash, in the same voice", async () => {
-    generateSpeechWithProviderMock
-      .mockResolvedValueOnce(speaks(2))
-      .mockResolvedValueOnce({
-        audio: createWavAudio({ amplitude: 0, durationSeconds: 2 }),
-        providerMetadata: {},
-      });
-
-    const { error } = await voiceListeningScript({ language: "en", lines: LINES });
-
-    expect(error).toBeNull();
-
-    expect(
-      generateSpeechWithProviderMock.mock.calls.map(([input]) => [input.model, input.voice]),
-    ).toStrictEqual([
-      [FLASH_LITE, "Kore"],
-      [FLASH_LITE, "Puck"],
-      [FLASH, "Puck"],
-    ]);
-
-    // The silent line was still paid for.
-    expect(
-      captureAiGenerationMock.mock.calls.map(([generation]) => generation.provenance.model),
-    ).toStrictEqual([FLASH_LITE, FLASH_LITE, FLASH]);
-  });
-
-  it("voices a language Flash Lite doesn't speak on Flash alone", async () => {
-    generateSpeechWithProviderMock.mockResolvedValue(speaks(2));
-
-    await voiceListeningScript({ language: "sv", lines: LINES });
-
-    expect(
-      new Set(generateSpeechWithProviderMock.mock.calls.map(([input]) => input.model)),
-    ).toStrictEqual(new Set([FLASH]));
-  });
-
-  it("fails the recording when a line fails on every model, instead of leaving a gap", async () => {
-    generateSpeechWithProviderMock.mockImplementation(async ({ voice }) => {
-      if (voice === "Puck") {
-        throw new Error("Unavailable");
-      }
-
-      return speaks(2);
+  it("refuses a silent recording, which was still paid for, so the next attempt uses Flash", async () => {
+    generateSpeechWithProviderMock.mockResolvedValueOnce({
+      audio: createWavAudio({ amplitude: 0, durationSeconds: 2 }),
+      providerMetadata: {},
     });
 
-    const { data, error } = await voiceListeningScript({ language: "en", lines: LINES });
+    await expect(voiceListeningPart({ attempt: 1, language: "en", part: PART })).rejects.toThrow(
+      "silent",
+    );
 
-    expect(data).toBeNull();
-    expect(error?.message).toBe("Unavailable");
+    await voiceListeningPart({ attempt: 2, language: "en", part: PART });
+
+    expect(
+      captureAiGenerationMock.mock.calls.map(([generation]) => generation.provenance.model),
+    ).toStrictEqual([FLASH_LITE, FLASH]);
   });
-});
 
-describe(voiceListeningPart, () => {
+  it("voices a language Flash Lite doesn't speak on Flash from the first attempt", async () => {
+    await voiceListeningPart({ attempt: 1, language: "sv", part: PART });
+
+    expect(generateSpeechWithProviderMock).toHaveBeenCalledOnce();
+    expect(generateSpeechWithProviderMock.mock.lastCall?.[0].model).toBe(FLASH);
+  });
+
   it("uses one speech call per durable attempt and preserves the original WAV on recovery", async () => {
-    const part = { ...LINES[0], turn: 0 };
     const response = speaks(1);
 
     generateSpeechWithProviderMock
-      .mockReset()
       .mockRejectedValueOnce(new Error("Unavailable"))
       .mockResolvedValueOnce(response);
 
-    await expect(voiceListeningPart({ attempt: 1, language: "en", part })).rejects.toThrow(
+    await expect(voiceListeningPart({ attempt: 1, language: "en", part: PART })).rejects.toThrow(
       "Unavailable",
     );
 
     expect(generateSpeechWithProviderMock).toHaveBeenCalledOnce();
 
-    const recovered = await voiceListeningPart({ attempt: 2, language: "en", part });
+    const recovered = await voiceListeningPart({ attempt: 2, language: "en", part: PART });
 
     expect(recovered.audio).toBe(response.audio);
     expect(recovered.provenance).toMatchObject({ model: FLASH, requestedModel: FLASH_LITE });
@@ -154,8 +103,8 @@ describe(voiceListeningPart, () => {
     expect(
       generateSpeechWithProviderMock.mock.calls.map(([input]) => [input.model, input.voice]),
     ).toStrictEqual([
-      [FLASH_LITE, part.voice],
-      [FLASH, part.voice],
+      [FLASH_LITE, PART.voice],
+      [FLASH, PART.voice],
     ]);
   });
 });

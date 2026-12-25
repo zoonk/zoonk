@@ -4,7 +4,7 @@ import { assertLiveCallBudget } from "../../../local-spend/live-call-budget";
 import { computeCallCostUsd } from "../../../pricing/call-cost";
 import { type AiGenerationContext } from "../../../provenance/ai-generation-event";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
-import { type LiveCallTurn } from "../_utils/live-call-turn";
+import { type ConversationTurn } from "../_utils/conversation-transcript";
 import { LIVE_CONVERSATION_PROMPT_VERSION } from "../live-conversation-instructions";
 import { type GptLiveAnswer, callGptLive } from "./gpt-live-api";
 import { GPT_LIVE_MODEL } from "./gpt-live-model";
@@ -64,7 +64,7 @@ export async function createGptLiveSession({
   instructions: string;
   sdp: string;
   signal: AbortSignal;
-  turns: readonly LiveCallTurn[];
+  turns: readonly ConversationTurn[];
   voice: string;
 }): Promise<{ sdp: string; sessionId: string }> {
   await assertLiveCallBudget();

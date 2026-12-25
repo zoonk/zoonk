@@ -11,7 +11,11 @@ function task(description: string): Section["tasks"][number] {
   return { count: 1, description, passages: [{ document: 1, passage: description }], plays: null };
 }
 
-function section(name: string, kind: Section["kind"], tasks: Section["tasks"] = []): Section {
+export function section(
+  name: string,
+  kind: Section["kind"],
+  tasks: Section["tasks"] = [],
+): Section {
   return {
     breakAfterMinutes: null,
     day: null,
@@ -27,7 +31,11 @@ function section(name: string, kind: Section["kind"], tasks: Section["tasks"] = 
   };
 }
 
-function subject(name: string, group: string, choiceGroup: string | null = null): Subject {
+export function subject(
+  name: string,
+  group: string | null,
+  choiceGroup: string | null = null,
+): Subject {
   return {
     choiceGroup,
     group,
@@ -45,7 +53,18 @@ function subject(name: string, group: string, choiceGroup: string | null = null)
   };
 }
 
-export function reading(): BlueprintExtraction {
+export function reading({
+  sections = [
+    section("Prova objetiva", "objective"),
+    section("Prova discursiva", "written", [task(TASK), task(CASE)]),
+  ],
+  subjects = [
+    subject("Ética", "Conhecimentos gerais"),
+    subject("Auditoria", "Conhecimentos específicos", "Área"),
+    subject("Sistemas", "Conhecimentos específicos", "Área"),
+    subject("Prova discursiva", "Prova discursiva"),
+  ],
+}: { sections?: Section[]; subjects?: Subject[] } = {}): BlueprintExtraction {
   return {
     choiceGroups: [],
     dates: [],
@@ -72,21 +91,13 @@ export function reading(): BlueprintExtraction {
         totalMinimum: null,
         wrongPenalty: null,
       },
-      sections: [
-        section("Prova objetiva", "objective"),
-        section("Prova discursiva", "written", [task(TASK), task(CASE)]),
-      ],
+      sections,
       timeLimitMinutes: null,
       totalQuestions: null,
     },
     reusePolicy: { document: null, passage: null, pastQuestions: "unknown" },
     rules: [],
-    subjects: [
-      subject("Ética", "Conhecimentos gerais"),
-      subject("Auditoria", "Conhecimentos específicos", "Área"),
-      subject("Sistemas", "Conhecimentos específicos", "Área"),
-      subject("Prova discursiva", "Prova discursiva"),
-    ],
+    subjects,
     testedLanguage: null,
     topicFrequency: [],
   };

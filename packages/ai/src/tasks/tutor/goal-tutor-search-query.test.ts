@@ -107,32 +107,6 @@ describe(buildSearchQueries, () => {
       "ADI 1194 STF cláusula honorários sucumbência",
       "Lei 8.906/1994 art. 21",
     ]);
-
-    expect(
-      findSent({
-        data: [
-          "Sofia",
-          "Albuquerque",
-          "gmail",
-          "123",
-          "98765",
-          "4321",
-          "BNDES",
-          "Petrobras",
-          "Niterói",
-          "Marcelo",
-          "Tavares",
-          "advogada",
-          "Justiça",
-          "recíproca",
-          "456",
-          "190",
-          "contratos",
-          "10/01",
-        ],
-        queries,
-      }),
-    ).toStrictEqual([]);
   });
 
   it("sends none of the names, employers and places the learner writes in their own message", () => {

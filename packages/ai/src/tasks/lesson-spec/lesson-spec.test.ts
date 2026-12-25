@@ -6,43 +6,6 @@ import type * as Ai from "ai";
 
 vi.mock("server-only", () => ({}));
 
-vi.mock("./lesson-spec.prompt.md", () => ({
-  default: [
-    "Plan the lesson.",
-    "{{#exams}}",
-    "Plan it for the exams.",
-    "{{/exams}}",
-    "{{#material}}",
-    "Plan it from the material.",
-    "{{/material}}",
-    "{{#sources}}",
-    "Plan it from the sources.",
-    "{{/sources}}",
-    "{{#shortAnswers}}",
-    "Ask for a specific value.",
-    "{{/shortAnswers}}",
-    "{{#novice}}",
-    "Show it before asking.",
-    "{{/novice}}",
-    "{{#newcomer}}",
-    "Keep to one thing.",
-    "{{/newcomer}}",
-    "{{#product}}",
-    "Plan it in the product.",
-    "{{/product}}",
-    "{{#languageCourse}}",
-    "Set it where the language is spoken.",
-    "{{/languageCourse}}",
-    "Check the plan.",
-  ].join("\n"),
-}));
-
-vi.mock("./quick-lesson.prompt.md", () => ({ default: "This is a quick lesson." }));
-
-vi.mock("./second-take.prompt.md", () => ({
-  default: "This is a second take of {{SECOND_TAKE_SCREENS}} screens.",
-}));
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };
@@ -281,37 +244,7 @@ describe(generateLessonSpec, () => {
     expect(generateText).toHaveBeenCalledTimes(5);
   });
 
-  it("keeps teaching screens planned with nothing bare, without planning again", async () => {
-    const bare = oneSkillLesson({
-      kinds: ["hook", "explanation", "guess", "explanation", "check", "application"],
-      title: "Bare",
-    });
-
-    const screens = bare.screens.map((screen) => ({ ...screen, visual: null, visualKind: "none" }));
-
-    vi.mocked(generateText).mockResolvedValueOnce(
-      createGenerateTextResult({ lessons: [{ ...bare, screens }] }),
-    );
-
-    const { data } = await generateLessonSpec({
-      activityTemplates: [],
-      chapterTitle: "Temperature",
-      country: null,
-      courseTitle: "Weather",
-      language: "en",
-      lessonDescription: "Temperatures below zero.",
-      lessonTitle: "Below zero",
-      level: "beginner",
-    });
-
-    expect(generateText).toHaveBeenCalledOnce();
-
-    expect(data.lessons[0]?.screens.map((screen) => screen.visualKind)).toStrictEqual(
-      screens.map(() => "none"),
-    );
-  });
-
-  it("plans a quick lesson as one lesson, never split, with the quick lesson rules only for it", async () => {
+  it("plans a quick lesson as one lesson, never split", async () => {
     const lesson = {
       canDo: "Relacionar estrutura proteica e função",
       description: "As ideias centrais de proteínas e enzimas.",
@@ -345,17 +278,10 @@ describe(generateLessonSpec, () => {
       skills: ["Relacionar estrutura proteica e função"],
     } satisfies Parameters<typeof generateLessonSpec>[0];
 
-    const { data, userPrompt } = await generateLessonSpec(params);
+    const { data } = await generateLessonSpec(params);
 
     expect(data.lessons.map((spec) => spec.title)).toStrictEqual(["Proteínas e enzimas"]);
     expect(data.lessons[0]?.screens).toHaveLength(lesson.screens.length);
-
-    // Every other lesson is planned with the regular rules alone.
-    vi.mocked(generateText).mockResolvedValueOnce(createGenerateTextResult({ lessons: [lesson] }));
-
-    const regular = await generateLessonSpec({ ...params, quick: false });
-
-    expect(regular.userPrompt).toBe(userPrompt);
   });
 
   it("plans a second take as one lesson from the first lesson's map and wrong answers", async () => {

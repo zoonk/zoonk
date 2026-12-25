@@ -24,12 +24,7 @@ export const checkWriteListeningSetOutput: TaskCodeChecks = ({ output, testCase 
   const input = testCase.userInput as WriteListeningSetCase;
   const saved = JSON.parse(output) as WriteListeningSetOutput;
 
-  const request = {
-    count: input.count,
-    formats: input.formats,
-    optionCount: input.optionCount ?? null,
-    skillCount: input.skills.length,
-  };
+  const request = { count: input.count, formats: input.formats, skillCount: input.skills.length };
 
   const raw = saved.renderProblems ?? findListeningRenderProblems(saved.set);
 

@@ -1,22 +1,17 @@
 import { createFixedScore } from "@/lib/score";
 import { type ClassificationOutcome, type TaskScorer } from "@/lib/types";
+import { type PlanEditKind } from "@zoonk/ai/tasks/plans/plan-edit-intent";
 import { isJsonObject } from "@zoonk/utils/json";
 
 export type ExpectedChange = {
-  activities?: string[];
   areas?: string[];
-  bias?: string;
-  cadence?: string;
   clearDonorRestriction?: true;
-  date?: string | null;
-  focus?: string;
-  kind: string;
+  kind: Exclude<PlanEditKind, "reviseDeepening">;
   lessons?: number;
   objective?: string | null;
   payFrom?: string[] | null;
   revise?: boolean;
   parts?: { area: string; skillIds: string[] }[];
-  start?: string;
   topics?: (string | null)[];
   topicsAvoid?: string[];
 };
@@ -122,16 +117,10 @@ function matches(operation: GeneratedOperation, expected: ExpectedChange): boole
         : sameSet(operation.payFrom, expected.payFrom)),
     expected.revise === undefined || operation.revise === expected.revise,
     expected.areas === undefined || sameSet(operation.areas, expected.areas),
-    expected.activities === undefined || sameSet(operation.activities, expected.activities),
-    expected.bias === undefined || operation.bias === expected.bias,
-    expected.cadence === undefined || operation.cadence === expected.cadence,
-    expected.focus === undefined || operation.focus === expected.focus,
     expected.clearDonorRestriction === undefined || operation.clearDonorRestriction === true,
-    expected.start === undefined || operation.start === expected.start,
     expected.parts === undefined || matchesParts(operation.parts, expected.parts),
     expected.topics === undefined || matchesTopics(operation.topics, expected.topics),
     expected.topicsAvoid === undefined || avoidsWords(operation.topics, expected.topicsAvoid),
-    expected.date === undefined || operation.targetDate === expected.date,
   ];
 
   return checks.every(Boolean);

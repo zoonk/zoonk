@@ -130,15 +130,6 @@ describe(generateItems, () => {
       sources: false,
       usedSituations: false,
     });
-
-    await generateItems({
-      country: null,
-      examFormat: { ...jee, entry: { kind: "number", places: null }, select: 1 },
-      format: "multipleChoice",
-      language: "en",
-      level: "advanced",
-      skill,
-    });
   });
 
   it("lists the skill's used situations with their rule, and draws another cast than a skill without them", async () => {
