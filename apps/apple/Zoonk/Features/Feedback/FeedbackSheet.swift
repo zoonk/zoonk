@@ -71,7 +71,6 @@ struct FeedbackSheet: View {
 
   let api: any FeedbackAPIClient
   var context: FeedbackContext?
-  var isReport = false
 
   var body: some View {
     OwnedFeedbackForm(
@@ -81,7 +80,6 @@ struct FeedbackSheet: View {
 
 private struct OwnedFeedbackForm: View {
   @State var store: FeedbackFormStore
-  let isReport: Bool
 
   var body: some View {
     FeedbackForm(store: store, isReport: false)
