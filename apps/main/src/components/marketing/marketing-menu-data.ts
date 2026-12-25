@@ -78,7 +78,6 @@ export async function getMenuSolutions(current?: MarketingPlace["current"]): Pro
   }));
 }
 
-/** What the Solutions menu lists under its solutions: the catalog, the companies and the apps. */
 export async function getSolutionsMenuPages(current?: MarketingPlace["current"]) {
   const t = await getExtracted("marketing");
 

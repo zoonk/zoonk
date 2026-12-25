@@ -5,7 +5,6 @@ import {
   isSolutionSlug,
 } from "./marketing-pages";
 
-/** Where a public page sits in the site's menus: the header's word, and the row or chip under it. */
 export type MarketingPlace = {
   current?: MarketingSlug | SolutionsMenuPage;
   section?: "features" | "pricing" | "solutions";

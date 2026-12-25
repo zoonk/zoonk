@@ -4,7 +4,6 @@ import { type ComponentProps } from "react";
 
 type MenuChip = { current: boolean; href: ComponentProps<typeof Link>["href"]; name: string };
 
-/** The pages a menu lists by name alone, under the ones it pictures. */
 export function MenuChips({
   className,
   label,

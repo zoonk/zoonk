@@ -223,6 +223,10 @@
     background: var(--st-fill2);
   }
 
+  &[aria-current="page"] {
+    color: var(--st-accent);
+  }
+
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--st-accent);
   }

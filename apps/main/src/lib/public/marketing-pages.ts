@@ -45,7 +45,6 @@ export const FEATURE_SLUGS: readonly FeatureSlug[] = FEATURE_GROUPS.flatMap((gro
 
 export type MarketingSlug = FeatureSlug | SolutionSlug;
 
-/** Pages of their own that the Solutions menu lists under its solutions. */
 export type SolutionsMenuPage = "brands" | "courses" | "download";
 
 /**
