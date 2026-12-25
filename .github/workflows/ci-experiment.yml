@@ -123,6 +123,70 @@ jobs:
           done
           du -sh "$ANDROID_HOME" "$HOME/android-sdk" 2>/dev/null; ls "$HOME/android-sdk" "$HOME/android-sdk"/* 2>/dev/null || true
 
+  lint-profile:
+    if: contains(github.event.head_commit.message, 'profile lab')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        plan: [profile, heap, fork]
+    env:
+      GRADLE_ARGUMENTS: --no-daemon --console=plain --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - parallel:
+          - uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+            with:
+              distribution: temurin
+              java-version: 25
+          - uses: ./.github/actions/android-last-build
+            with:
+              build: checks
+      - name: Where lint's time goes
+        env:
+          PLAN: ${{ matrix.plan }}
+        run: |
+          lscpu | grep -E "Model name|^CPU\(s\)|Thread"; free -m | head -2
+          # usage: lint <name> <jvm arguments> <gradle arguments>
+          lint() {
+            find apps/android -type d -name "lint_partial_results" -path "*/build/*" -prune -print0 | xargs -0 rm -rf
+            start=$(date +%s)
+            make -C apps/android lint LINT_TASKS=":app:lintRelease" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"-Dfile.encoding=UTF-8 $2\" $3 --info" 2>&1 |
+              while IFS= read -r line; do printf '%(%T)T %s\n' -1 "$line"; done > /tmp/gradle.txt || true
+            echo "== $1: $(( $(date +%s) - start ))s"
+            grep -E "BUILD|actionable|went wrong" /tmp/gradle.txt
+            first=$(grep -m1 -E ":lintAnalyzeRelease .*started" /tmp/gradle.txt | cut -c1-8); last=$(grep -E ":lintAnalyzeRelease|lintReportRelease" /tmp/gradle.txt | tail -1 | cut -c1-8)
+            echo "   analysis: $(( $(date -d "$last" +%s) - $(date -d "$first" +%s) ))s ($first to $last)"
+          }
+          look() {
+            for view in gc-configuration gc-pauses hot-methods contention-by-site contention-by-class allocation-by-class; do echo "-- $view"; jfr view --width 170 $view "$1" 2>&1 | head -45; done
+            echo "-- load by ten seconds: user, machine"
+            jfr print --events jdk.CPULoad "$1" | awk '/startTime/{t=$3} /jvmUser/{u=$3} /machineTotal/{k=substr(t,1,7); n[k]++; a[k]+=u; m[k]+=$3} END{for(k in n) printf "%s0 %5.1f %5.1f\n",k,a[k]/n[k],m[k]/n[k]}' | sort
+          }
+          today="-Xmx6g -XX:+UseParallelGC"; reserve="-Pandroid.experimental.lint.reservedMemoryPerTask=512m"; free="-Pandroid.experimental.lint.analysisPerComponent=false"
+          case $PLAN in
+            profile)
+              lint "chain, as today" "$today -XX:StartFlightRecording=filename=/tmp/chain.jfr,settings=profile" "$reserve"; look /tmp/chain.jfr
+              lint "no chain" "$today -XX:StartFlightRecording=filename=/tmp/free.jfr,settings=profile" "$reserve $free"; look /tmp/free.jfr
+              lint "no chain, no recording" "$today" "$reserve $free" ;;
+            heap)
+              lint "no chain" "$today" "$reserve $free"
+              lint "no chain, 10 GB" "-Xmx10g -Xms10g -XX:+UseParallelGC" "$reserve $free"
+              lint "no chain, 10 GB, 6 GB young" "-Xmx10g -Xms10g -Xmn6g -XX:+UseParallelGC" "$reserve $free"
+              lint "no chain" "$today" "$reserve $free" ;;
+            fork)
+              lint "no chain" "$today" "$reserve $free"
+              lint "no chain, own processes" "-Xmx3g -XX:+UseParallelGC" "$reserve $free -Pandroid.experimental.runLintInProcess=false"
+              lint "no chain, own processes, 2 GB each" "-Xmx3g -XX:+UseParallelGC" "$reserve $free -Pandroid.experimental.runLintInProcess=false -Pandroid.experimental.lint.heapSize=2g"
+              lint "no chain" "$today" "$reserve $free" ;;
+          esac
+          grep -E "went wrong|^.{9}> |rror:" /tmp/gradle.txt | cut -c1-300 | head -20
+
   checkout-lab:
     if: contains(github.event.head_commit.message, 'checkout lab')
     runs-on: ubuntu-26.04-arm
