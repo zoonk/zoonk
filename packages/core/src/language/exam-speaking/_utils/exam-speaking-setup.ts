@@ -1,6 +1,6 @@
 import "server-only";
 import { SPEAKING_EXAM_LANGUAGES } from "@zoonk/ai/tasks/language/exam-speaking-exams";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import {
   type EntitlementViewer,
@@ -97,9 +97,9 @@ export async function findExamSpeakingSetup({
   goalId: string;
   userId: string;
 }): Promise<ExamSpeakingSetup | null> {
-  const goal = await prisma.goal.findFirst({
-    include: { examBlueprint: { select: { name: true } } },
+  const goal = await db.query.goals.findFirst({
     where: { id: goalId, kind: { in: ["exam", "language"] }, userId },
+    with: { examBlueprint: { columns: { name: true } } },
   });
 
   const format = goal ? await readGoalSpeakingFormat(goal) : null;
@@ -124,7 +124,7 @@ export async function findCallStartLimit(
 
   const decision = evaluateUsage({
     costMicros: getEstimatedCostMicros({ generated: false, kind: "conversation" }),
-    counts: await countUsage({ client: prisma, kind: "conversation", now, userId: viewer.userId }),
+    counts: await countUsage({ client: db, kind: "conversation", now, userId: viewer.userId }),
     generated: false,
     kind: "conversation",
     now,

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
@@ -9,9 +9,9 @@ import { listBrands, searchBrands } from "./list-brands";
 const language = "en";
 
 async function subscribe(organizationId: string) {
-  await prisma.subscription.create({
-    data: { plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" },
-  });
+  await db
+    .insert(tables.subscriptions)
+    .values({ plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" });
 }
 
 async function listed(ids: string[]) {

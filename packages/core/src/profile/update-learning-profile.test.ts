@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
@@ -18,9 +18,9 @@ async function useLearner() {
 }
 
 async function planInputs(userId: string) {
-  const plans = await prisma.plan.findMany({
+  const plans = await db.query.plans.findMany({
+    columns: { inputVersion: true },
     orderBy: { id: "asc" },
-    select: { inputVersion: true },
     where: { goal: { userId } },
   });
 
@@ -31,7 +31,7 @@ async function plannedLearner(isAnonymous = false) {
   const user = await userFixture();
 
   if (isAnonymous) {
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
   }
 
   const goals = await Promise.all([
@@ -52,12 +52,14 @@ async function plannedLearner(isAnonymous = false) {
 
 async function waitForBlockedBy(holderPID: number) {
   await vi.waitFor(async () => {
-    const [row] = await prisma.$queryRaw<{ blocked: boolean }[]>`
+    const [row] = (
+      await db.execute<{ blocked: boolean }>(sql`
       SELECT EXISTS (
         SELECT 1 FROM pg_stat_activity AS backend
         WHERE ${holderPID}::int = ANY(pg_blocking_pids(backend.pid))
       ) AS blocked
-    `;
+    `)
+    ).rows;
 
     expect(row?.blocked).toBe(true);
   });
@@ -73,10 +75,15 @@ async function saveDuringConcurrentSoundChange({
   const locked = Promise.withResolvers<number>();
   const resume = Promise.withResolvers<null>();
 
-  const first = prisma.$transaction(async (tx) => {
+  const first = db.transaction(async (tx) => {
     await markLearnerChanged(tx, { userId });
-    await tx.userLearningProfile.update({ data: { soundsEnabled: true }, where: { userId } });
-    const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+
+    await tx
+      .update(tables.userLearningProfiles)
+      .set({ soundsEnabled: true })
+      .where(eq(tables.userLearningProfiles.userId, userId));
+
+    const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)).rows;
 
     locked.resolve(backend?.pid ?? 0);
     await resume.promise;
@@ -148,16 +155,16 @@ describe(updateLearningProfile, () => {
 
     await expect(planInputs(user.id)).resolves.toStrictEqual([0, 0]);
 
-    const saved = await prisma.userLearningProfile.findUniqueOrThrow({
-      where: { userId: user.id },
-    });
+    const saved = foundRow(
+      await db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
+    );
 
     await updateLearningProfile(input);
 
     await expect(planInputs(user.id)).resolves.toStrictEqual([0, 0]);
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+      db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toStrictEqual(saved);
 
     expect(revalidateTag).toHaveBeenCalledOnce();
@@ -171,8 +178,8 @@ describe(updateLearningProfile, () => {
     ).resolves.toMatchObject({ status: "updated" });
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId: user.id } }),
-    ).resolves.toBeNull();
+      db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
+    ).resolves.toBeUndefined();
 
     await expect(planInputs(user.id)).resolves.toStrictEqual([0, 0]);
     expect(revalidateTag).not.toHaveBeenCalled();
@@ -195,7 +202,7 @@ describe(updateLearningProfile, () => {
       ]);
 
       await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+        db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }).then(foundRow),
       ).resolves.toMatchObject({ buddyKind: "otto", soundsEnabled: true });
 
       expect(revalidateTag).toHaveBeenCalledOnce();
@@ -241,8 +248,8 @@ describe(updateLearningProfile, () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId: user.id } }),
-    ).resolves.toBeNull();
+      db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it("saves a guest's usage data choice without changing plan inputs", async () => {
@@ -363,7 +370,10 @@ describe("home country", () => {
     await expect(planInputs(user.id)).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.followUp.count({ where: { kind: "rebuildGoalCurriculum", userId: user.id } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "rebuildGoalCurriculum", userId: user.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -375,7 +385,7 @@ describe("home country", () => {
     });
 
     await expect(
-      prisma.userLearningProfile.findUnique({ where: { userId: user.id } }),
-    ).resolves.toBeNull();
+      db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
+    ).resolves.toBeUndefined();
   });
 });

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
-import { listSeedEmails } from "@zoonk/db/prisma/seed/emails";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { listSeedEmails } from "@zoonk/db/seed/emails";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   catalogCourseFixture,
@@ -62,15 +62,17 @@ describe(findTestLearners, () => {
 
     const [learner, guest] = await Promise.all([
       userFixture(),
-      prisma.user.create({
-        data: { email: `guest-${randomUUID()}@example.test`, isAnonymous: true, name: "Guest" },
-      }),
+      db
+        .insert(tables.users)
+        .values({ email: `guest-${randomUUID()}@example.test`, isAnonymous: true, name: "Guest" })
+        .returning()
+        .then(foundRow),
       // The persona tests seed the same accounts at the same time, so one statement inserts only
       // the missing ones and waits for their writes instead of failing on them.
-      prisma.user.createMany({
-        data: keptEmails.map((email) => ({ email, name: "Kept" })),
-        skipDuplicates: true,
-      }),
+      db
+        .insert(tables.users)
+        .values(keptEmails.map((email) => ({ email, name: "Kept" })))
+        .onConflictDoNothing(),
     ]);
 
     const learners = await findTestLearners();
@@ -91,9 +93,11 @@ describe(removeTestLearner, () => {
       goalFixture({ userId: learner.id }),
       usageRecordsFixture({ count: 2, userId: learner.id }),
       // No foreign key ties billing to the user, so only the account deletion's cleanup removes it.
-      prisma.subscription.create({
-        data: { plan: "plus", referenceId: learner.id, status: "active" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", referenceId: learner.id, status: "active" })
+        .returning()
+        .then(foundRow),
     ]);
 
     const plan = await planFixture({ goalId: goal.id });
@@ -106,16 +110,16 @@ describe(removeTestLearner, () => {
 
     const [removed, kept] = await Promise.all([
       Promise.all([
-        prisma.user.count({ where: { id: learner.id } }),
-        prisma.goal.count({ where: { userId: learner.id } }),
-        prisma.usageRecord.count({ where: { userId: learner.id } }),
-        prisma.subscription.count({ where: { referenceId: learner.id } }),
-        prisma.course.count({ where: { id: own.course.id } }),
-        prisma.lesson.count({ where: { id: { in: ownLessonIds } } }),
+        db.$count(tables.users, eq(tables.users.id, learner.id)),
+        db.$count(tables.goals, eq(tables.goals.userId, learner.id)),
+        db.$count(tables.usageRecords, eq(tables.usageRecords.userId, learner.id)),
+        db.$count(tables.subscriptions, eq(tables.subscriptions.referenceId, learner.id)),
+        db.$count(tables.courses, eq(tables.courses.id, own.course.id)),
+        db.$count(tables.lessons, matching.lessons({ id: { in: [...ownLessonIds] } })),
       ]),
       Promise.all([
-        prisma.course.count({ where: { id: shared.course.id } }),
-        prisma.lesson.count({ where: { id: { in: sharedLessonIds } } }),
+        db.$count(tables.courses, eq(tables.courses.id, shared.course.id)),
+        db.$count(tables.lessons, matching.lessons({ id: { in: [...sharedLessonIds] } })),
       ]),
     ]);
 

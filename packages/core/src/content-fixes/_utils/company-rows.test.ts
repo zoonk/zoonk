@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type LibraryVisibility, prisma } from "@zoonk/db";
+import { type LibraryVisibility, db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import {
@@ -48,24 +48,42 @@ async function lessonWithEverything(organizationId: string, visibility: LibraryV
 
   const [explanation, buddyAnswer] = await Promise.all([
     answerExplanationFixture({ model: COMPANY_WRITER, stepId: step.id }),
-    prisma.tutorSharedAnswer.create({
-      data: {
+    db
+      .insert(tables.tutorSharedAnswers)
+      .values({
         ...written,
         answer: "test",
         question: "test",
         stepId: step.id,
         suggestion: "simpler",
-      },
-    }),
-    prisma.stepOptionPicture.create({
-      data: { mediaAssetId: optionPicture.id, optionId: "first", stepId: step.id },
-    }),
-    prisma.lessonSource.create({ data: { lessonId, sourceId: readSource.id } }),
-    prisma.lessonSkill.create({ data: { lessonId, skillId: skill.id } }),
-    prisma.lessonWord.create({ data: { ...taught, wordId: word.id } }),
-    prisma.lessonSentence.create({
-      data: { ...taught, explanation: "test", sentenceId: sentence.id },
-    }),
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.stepOptionPictures)
+      .values({ mediaAssetId: optionPicture.id, optionId: "first", stepId: step.id })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.lessonSources)
+      .values({ lessonId, sourceId: readSource.id })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.lessonSkills)
+      .values({ lessonId, skillId: skill.id })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.lessonWords)
+      .values({ ...taught, wordId: word.id })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.lessonSentences)
+      .values({ ...taught, explanation: "test", sentenceId: sentence.id })
+      .returning()
+      .then(foundRow),
   ]);
 
   return {
@@ -125,18 +143,16 @@ describe("rows a company reaches through a lesson", () => {
       const team = { organizationId, seesTeam: true };
       const id = teamRows[kind];
       const unknown = randomUUID();
-      const refused = await companyRowProblem(prisma, unknown, tool);
+      const refused = await companyRowProblem(db, unknown, tool);
 
       // The same words as for an id that doesn't exist, so asking tells nothing.
-      await expect(companyRowProblem(prisma, id, tool)).resolves.toBe(
-        refused?.replace(unknown, id),
-      );
+      await expect(companyRowProblem(db, id, tool)).resolves.toBe(refused?.replace(unknown, id));
 
-      await expect(companyRowProblem(prisma, id, team)).resolves.toBeNull();
-      await expect(companyRowProblem(prisma, publicRows[kind], tool)).resolves.toBeNull();
+      await expect(companyRowProblem(db, id, team)).resolves.toBeNull();
+      await expect(companyRowProblem(db, publicRows[kind], tool)).resolves.toBeNull();
 
       await expect(
-        companyRowProblem(prisma, publicRows[kind], { organizationId: otherId, seesTeam: true }),
+        companyRowProblem(db, publicRows[kind], { organizationId: otherId, seesTeam: true }),
       ).resolves.not.toBeNull();
     },
   );
@@ -145,9 +161,9 @@ describe("rows a company reaches through a lesson", () => {
     const topic = await skillFixture({ organizationId, visibility: "private" });
     const tool = { organizationId, seesTeam: false };
 
-    await expect(companyRowProblem(prisma, topic.id, tool)).resolves.not.toBeNull();
+    await expect(companyRowProblem(db, topic.id, tool)).resolves.not.toBeNull();
 
-    await expect(findTeamIds(prisma, topic.id, { organizationId })).resolves.toStrictEqual(
+    await expect(findTeamIds(db, topic.id, { organizationId })).resolves.toStrictEqual(
       new Set([topic.id]),
     );
   });
@@ -155,7 +171,7 @@ describe("rows a company reaches through a lesson", () => {
   it("tells which of them only the team sees", async () => {
     const named = [Object.values(publicRows), Object.values(teamRows)];
 
-    await expect(findTeamIds(prisma, named, { organizationId })).resolves.toStrictEqual(
+    await expect(findTeamIds(db, named, { organizationId })).resolves.toStrictEqual(
       new Set(Object.values(teamRows)),
     );
   });

@@ -3,7 +3,8 @@ import {
   type CourseFormat,
   type GenerationStatus,
   type TransactionClient,
-  prisma,
+  asc,
+  db,
 } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { MASTERY_LEVELS } from "../../library/courses/course-levels";
@@ -13,40 +14,44 @@ import { getExamCourseSkills } from "./exam-course-skills";
 
 export async function loadCourseOutline(
   { courseId, userId }: { courseId: string; userId: string | null },
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<CourseOutlineChapter[]> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const placements = await db.courseChapter.findMany({
-    include: {
+  const placements = await client.query.courseChapters.findMany({
+    orderBy: (row) => [asc(row.level), asc(row.position)],
+    where: { chapter: visible, courseId },
+    with: {
       chapter: {
-        select: {
+        columns: {},
+        with: {
           goalSkills: {
+            columns: {},
             orderBy: { createdAt: "asc" },
-            select: { skill: { select: { id: true, name: true } } },
             where: { skill: visible },
+            with: { skill: { columns: { id: true, name: true } } },
           },
           lessons: {
+            columns: {},
             orderBy: { position: "asc" },
-            select: {
+            where: { lesson: { ...visible, setAsideAt: { isNull: true } } },
+            with: {
               lesson: {
-                select: {
-                  id: true,
+                columns: { id: true },
+                with: {
                   skills: {
+                    columns: {},
                     orderBy: { createdAt: "asc" },
-                    select: { skill: { select: { id: true, name: true } } },
                     where: { skill: visible },
+                    with: { skill: { columns: { id: true, name: true } } },
                   },
                 },
               },
             },
-            where: { lesson: { ...visible, setAsideAt: null } },
           },
         },
       },
     },
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    where: { chapter: visible, courseId },
   });
 
   return placements.map((placement) => ({

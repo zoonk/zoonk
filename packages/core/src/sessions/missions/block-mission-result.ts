@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
 import { type Mission } from "../missions";
 import { type MissionPick } from "./catalog";
@@ -15,8 +15,8 @@ export async function readBlockMissionResult(
   { blockId, userId }: { blockId: string | undefined; userId: string },
 ): Promise<BlockMissionResult | null> {
   const block = blockId
-    ? await tx.studySessionBlock.findFirst({
-        select: { id: true, payload: true },
+    ? await tx.query.studySessionBlocks.findFirst({
+        columns: { id: true, payload: true },
         where: { id: blockId, session: { userId } },
       })
     : null;
@@ -41,11 +41,11 @@ export async function keepBlockMissionResult(
 
   const result = { completed, story: { completed, offered: missions } };
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE study_session_blocks
     SET payload = jsonb_set(payload, '{missionResult}', ${JSON.stringify(result)}::jsonb)
     WHERE id = ${blockId}::uuid
-  `;
+  `);
 
   return result;
 }

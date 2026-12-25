@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSession } from "../users/get-session";
@@ -39,7 +39,7 @@ export async function listCurrentUserMilestoneWins({
     return { status: "invalidCursor" };
   }
 
-  const rows = await prisma.$queryRaw<WinRow[]>`
+  const { rows } = await db.execute<WinRow>(sql`
     WITH page AS (
       SELECT id, key, earned_at, user_id FROM milestones
       WHERE user_id = ${session.user.id}::uuid AND kind = 'badge'
@@ -60,7 +60,7 @@ export async function listCurrentUserMilestoneWins({
       LIMIT 1
     ) event ON true
     ORDER BY page.earned_at DESC, page.id DESC
-  `;
+  `);
 
   const page = rows.slice(0, PAGE_SIZE);
   const last = page.at(-1);

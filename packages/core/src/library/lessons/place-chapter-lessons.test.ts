@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -31,7 +31,7 @@ describe(placeChapterLessons, () => {
     ).rejects.toThrow("Private content");
 
     await expect(
-      prisma.chapterLesson.findMany({ where: { chapterId: chapter.id } }),
+      db.query.chapterLessons.findMany({ where: { chapterId: chapter.id } }),
     ).resolves.toMatchObject([{ lessonId: shared.id, position: 0 }]);
   });
 

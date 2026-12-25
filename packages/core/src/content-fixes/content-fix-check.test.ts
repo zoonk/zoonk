@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
@@ -29,7 +29,10 @@ describe("content fix check", () => {
       status: "checked",
     });
 
-    await expect(prisma.contentFix.count({ where: { proposerId: proposer.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.contentFixes, eq(tables.contentFixes.proposerId, proposer.id)),
+    ).resolves.toBe(0);
+
     await expect(listOwed(proposer.id)).resolves.toStrictEqual([]);
 
     const proposed = await proposeContentFix(input);

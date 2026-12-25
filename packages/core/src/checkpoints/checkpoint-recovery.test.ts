@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -19,10 +19,10 @@ async function startedBoss() {
   const user = await userFixture();
   const fixture = await sessionGoalFixture({ lessons: 2, userId: user.id });
 
-  await prisma.planItem.updateMany({
-    data: { status: "done" },
-    where: { planId: fixture.plan.id },
-  });
+  await db
+    .update(tables.planItems)
+    .set({ status: "done" })
+    .where(eq(tables.planItems.planId, fixture.plan.id));
 
   const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
   mockSession(user.id);
@@ -33,7 +33,7 @@ async function startedBoss() {
   }
 
   const { blockId, sessionId } = started.destination;
-  const row = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const row = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
 
   return {
     ...fixture,
@@ -56,10 +56,11 @@ describe("challenge recovery after question removal", () => {
 
   it("ends an empty duel without a verdict or reward and can start again the next day", async () => {
     const { boss, itemIds, ref, skills, user } = await startedBoss();
-    await prisma.item.deleteMany({ where: { id: { in: itemIds } } });
+    await db.delete(tables.items).where(matching.items({ id: { in: [...itemIds] } }));
 
-    await prisma.studySession.update({
-      data: {
+    await db
+      .update(tables.studySessions)
+      .set({
         missions: {
           picks: [
             { anchor: {}, done: 1, kind: "practice", total: 1 },
@@ -67,9 +68,8 @@ describe("challenge recovery after question removal", () => {
           ],
           version: 1,
         },
-      },
-      where: { id: ref.sessionId },
-    });
+      })
+      .where(eq(tables.studySessions.id, ref.sessionId));
 
     const finished = await finishStudyBlock({ ...ref, input: {} });
 
@@ -79,17 +79,18 @@ describe("challenge recovery after question removal", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: ref.blockId } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: ref.blockId } }).then(foundRow),
     ).resolves.toMatchObject({ brainPower: 0, status: "skipped" });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
+      db.query.planItems.findFirst({ where: { id: boss.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "todo" });
 
     await expect(
-      prisma.learningEvent.count({
-        where: { kind: { in: ["checkpoint", "mock"] }, userId: user.id },
-      }),
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ kind: { in: ["checkpoint", "mock"] }, userId: user.id }),
+      ),
     ).resolves.toBe(0);
 
     await expect(getCheckpoint(ref.blockId)).resolves.toMatchObject({
@@ -123,13 +124,17 @@ describe("challenge recovery after question removal", () => {
 
   it("resumes an empty challenge whose end committed before the response failed", async () => {
     const { itemIds, ref } = await startedBoss();
-    const row = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: ref.blockId } });
-    await prisma.item.deleteMany({ where: { id: { in: itemIds } } });
 
-    await prisma.studySessionBlock.update({
-      data: { payload: { ...readBlockPayload(row), checkpointAbandoned: true }, status: "skipped" },
-      where: { id: ref.blockId },
-    });
+    const row = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: ref.blockId } }),
+    );
+
+    await db.delete(tables.items).where(matching.items({ id: { in: [...itemIds] } }));
+
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ payload: { ...readBlockPayload(row), checkpointAbandoned: true }, status: "skipped" })
+      .where(eq(tables.studySessionBlocks.id, ref.blockId));
 
     await expect(finishStudyBlock({ ...ref, input: {} })).resolves.toMatchObject({
       completion: { brainPower: 0, checkpoint: null, total: 0 },
@@ -146,9 +151,9 @@ describe("challenge recovery after question removal", () => {
       const { itemIds, ref } = await startedBoss();
       await answerBlockInOrder({ ...ref, count: 1, right });
 
-      await prisma.item.deleteMany({
-        where: { id: { in: deleteAnswered ? itemIds : itemIds.slice(1) } },
-      });
+      await db
+        .delete(tables.items)
+        .where(matching.items({ id: { in: deleteAnswered ? itemIds : itemIds.slice(1) } }));
 
       await expect(finishStudyBlock({ ...ref, input: {} })).resolves.toMatchObject({
         completion: {

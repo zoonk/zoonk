@@ -1,7 +1,7 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
-import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { type SeedPersonaName } from "@zoonk/db/seed/learners/seed-personas";
 import { isJsonObject } from "@zoonk/utils/json";
 
 type CopyAnswer = { copy?: unknown; error?: string; id: string };

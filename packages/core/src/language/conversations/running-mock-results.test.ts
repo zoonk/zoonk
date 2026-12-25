@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   studySessionBlockFixture,
@@ -59,15 +59,15 @@ describe("a running mock's speaking task", () => {
     const { call, mock, sectionId, user } = await sittingTask();
     const { goal } = await languageGoalFixture({ userId: user.id });
 
-    await prisma.goal.update({
-      data: { details: { examName: "DELE" }, targetLanguage: "es", title: "DELE B2" },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { examName: "DELE" }, targetLanguage: "es", title: "DELE B2" })
+      .where(eq(tables.goals.id, goal.id));
 
-    await prisma.languageConversation.update({
-      data: { goalId: goal.id, startedAt: new Date() },
-      where: { id: call.id },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ goalId: goal.id, startedAt: new Date() })
+      .where(eq(tables.languageConversations.id, call.id));
 
     const readLastTry = async () => {
       const result = await getSpeakingPaper({ goalId: goal.id });
@@ -105,10 +105,10 @@ describe("a running mock's speaking task", () => {
       status: "ready",
     });
 
-    await prisma.mockExam.update({
-      data: { finishedAt: new Date(), status: "finished" },
-      where: { id: mock.id },
-    });
+    await db
+      .update(tables.mockExams)
+      .set({ finishedAt: new Date(), status: "finished" })
+      .where(eq(tables.mockExams.id, mock.id));
 
     await expect(readLastTry()).resolves.toMatchObject({ conversationId: call.id });
 
@@ -131,7 +131,10 @@ describe("a running mock's speaking task", () => {
     const session = await studySessionFixture({ userId: user.id });
     const block = await studySessionBlockFixture({ kind: "checkpoint", sessionId: session.id });
 
-    await prisma.mockExam.update({ data: { blockId: block.id }, where: { id: mock.id } });
+    await db
+      .update(tables.mockExams)
+      .set({ blockId: block.id })
+      .where(eq(tables.mockExams.id, mock.id));
 
     await expect(readCall(call.id)).resolves.toMatchObject({ runningMockId: block.id });
   });
@@ -177,10 +180,10 @@ describe("a running mock's speaking task", () => {
 
     await speakingSittingFixture({ sectionId, userId: other.id });
 
-    await prisma.mockExam.updateMany({
-      data: { finishedAt: new Date(), status: "finished" },
-      where: { userId: call.userId },
-    });
+    await db
+      .update(tables.mockExams)
+      .set({ finishedAt: new Date(), status: "finished" })
+      .where(eq(tables.mockExams.userId, call.userId));
 
     await expect(readCall(call.id)).resolves.toMatchObject({ runningMockId: null });
   });

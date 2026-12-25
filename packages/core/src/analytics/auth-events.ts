@@ -1,16 +1,16 @@
 import "server-only";
 import { type AuthEvent } from "@zoonk/auth/auth-events";
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { after } from "next/server";
 import { type AnalyticsEvent } from "./events";
 import { trackLearnerEvents } from "./track-learner-event";
 
 async function hasGuestLearning(userId: string): Promise<boolean> {
-  const where = { userId };
+  const where = { userId } satisfies Filter<"goals">;
 
   const [goal, event] = await Promise.all([
-    prisma.goal.findFirst({ select: { id: true }, where }),
-    prisma.learningEvent.findFirst({ select: { id: true }, where }),
+    db.query.goals.findFirst({ columns: { id: true }, where }),
+    db.query.learningEvents.findFirst({ columns: { id: true }, where }),
   ]);
 
   return Boolean(goal ?? event);

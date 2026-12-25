@@ -45,25 +45,30 @@ export async function checkScreenReferences(
 
   const [media, sources, items, words, sentences] = await Promise.all([
     mediaIds.length > 0
-      ? db.mediaAsset.findMany({
-          select: { checkOwedAt: true, id: true },
-          where: { id: { in: mediaIds }, kind: "image", ownerId: null, ...readable },
+      ? db.query.mediaAssets.findMany({
+          columns: { checkOwedAt: true, id: true },
+          where: {
+            id: { in: [...mediaIds] },
+            kind: "image",
+            ownerId: { isNull: true },
+            ...readable,
+          },
         })
       : [],
     sourceIds.length > 0
-      ? db.source.findMany({
-          select: { id: true },
-          where: { id: { in: sourceIds }, ownerId: null, ...readable },
+      ? db.query.sources.findMany({
+          columns: { id: true },
+          where: { id: { in: [...sourceIds] }, ownerId: { isNull: true }, ...readable },
         })
       : [],
     itemIds.length > 0
-      ? db.item.findMany({ select: { id: true }, where: { id: { in: itemIds } } })
+      ? db.query.items.findMany({ columns: { id: true }, where: { id: { in: [...itemIds] } } })
       : [],
     after.words.length > 0
-      ? db.word.findMany({ where: { id: { in: after.words.map(({ id }) => id) } } })
+      ? db.query.words.findMany({ where: { id: { in: after.words.map(({ id }) => id) } } })
       : [],
     after.sentences.length > 0
-      ? db.sentence.findMany({ where: { id: { in: after.sentences.map(({ id }) => id) } } })
+      ? db.query.sentences.findMany({ where: { id: { in: after.sentences.map(({ id }) => id) } } })
       : [],
   ]);
 

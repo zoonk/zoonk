@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -33,13 +33,13 @@ export async function createTeamCourse({
   title: string;
   userId: string;
 }): Promise<string> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
 
-    const existing = await tx.course.findFirst({
+    const existing = await tx.query.courses.findFirst({
       where: {
         ...TEAM_COURSE,
-        archivedAt: null,
+        archivedAt: { isNull: true },
         language,
         normalizedTitle: normalizeString(title),
         organizationId,
@@ -79,9 +79,9 @@ export async function oweTeamCourse({
   organizationId: string;
   userId: string;
 }): Promise<string | null> {
-  return prisma.$transaction(async (tx) => {
-    const course = await tx.course.findFirst({
-      where: { ...TEAM_COURSE, archivedAt: null, id: courseId, organizationId },
+  return db.transaction(async (tx) => {
+    const course = await tx.query.courses.findFirst({
+      where: { ...TEAM_COURSE, archivedAt: { isNull: true }, id: courseId, organizationId },
     });
 
     if (!course) {
@@ -90,7 +90,14 @@ export async function oweTeamCourse({
 
     if (course.outlineStatus === "failed") {
       await oweWriting(tx, { courseId, userId });
-      await tx.course.update({ data: { outlineStatus: "pending" }, where: { id: courseId } });
+
+      foundRow(
+        await tx
+          .update(tables.courses)
+          .set({ outlineStatus: "pending" })
+          .where(eq(tables.courses.id, courseId))
+          .returning({ id: tables.courses.id }),
+      );
     }
 
     return courseId;

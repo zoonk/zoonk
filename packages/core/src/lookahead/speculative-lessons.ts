@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import {
   type PlanGenerationManifest,
   readCurrentGenerationTargets,
@@ -10,8 +10,8 @@ export type { PlanGenerationManifest } from "./_utils/generation-manifest";
 
 /** Workflow bridge: authorize goalId first; changes with every plan or learner write that can move the opening. */
 export async function readPlanOpeningToken(goalId: string): Promise<string | null> {
-  const plan = await prisma.plan.findUnique({
-    select: { inputVersion: true, version: true },
+  const plan = await db.query.plans.findFirst({
+    columns: { inputVersion: true, version: true },
     where: { goalId },
   });
 
@@ -20,9 +20,9 @@ export async function readPlanOpeningToken(goalId: string): Promise<string | nul
 
 /** The skill of the plan's first lesson still to do, the one a new learner waits on. */
 export async function readPlanFirstLessonSkill(goalId: string): Promise<string | null> {
-  const first = await prisma.planItem.findFirst({
+  const first = await db.query.planItems.findFirst({
+    columns: { skillId: true },
     orderBy: { position: "asc" },
-    select: { skillId: true },
     where: { kind: "lesson", plan: { goalId }, status: "todo" },
   });
 

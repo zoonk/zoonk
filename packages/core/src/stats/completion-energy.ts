@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow, sql, tables } from "@zoonk/db";
 import { getActivityDay } from "../learner/_utils/activity-day";
 import { projectPersistedEnergy } from "../progress/energy";
 import { type ProgressLock } from "./credit-activity";
@@ -18,25 +18,25 @@ export async function getCompletionEnergyContext({
   transaction: TransactionClient;
   userId: string;
 }): Promise<ProgressLock> {
-  await transaction.$queryRaw`
+  await transaction.execute(sql`
     SELECT "id"
     FROM "users"
     WHERE "id" = ${userId}::uuid
     FOR KEY SHARE
-  `;
+  `);
 
-  await transaction.userProgress.createMany({ data: [{ userId }], skipDuplicates: true });
+  await transaction.insert(tables.userProgress).values([{ userId }]).onConflictDoNothing();
 
-  await transaction.$queryRaw`
+  await transaction.execute(sql`
     SELECT "id"
     FROM "user_progress"
     WHERE "user_id" = ${userId}::uuid
     FOR UPDATE
-  `;
+  `);
 
   const completedAt = finishedAt ?? new Date();
   const completionDate = getActivityDay({ finishedAt: completedAt, goal: null, timeZone });
-  const progress = await transaction.userProgress.findUniqueOrThrow({ where: { userId } });
+  const progress = foundRow(await transaction.query.userProgress.findFirst({ where: { userId } }));
 
   const projection = projectPersistedEnergy({
     persistedEnergy: progress,

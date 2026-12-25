@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { feedbackFixture } from "@zoonk/testing/fixtures/feedback";
-import { goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture, milestoneFixture } from "@zoonk/testing/fixtures/memory";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
@@ -19,12 +20,16 @@ import { mockSession } from "../_test-utils/mock-session";
 import { exportCurrentUserData } from "./export-current-user-data";
 
 async function buddyQuestionFixture({ goalId, userId }: { goalId: string; userId: string }) {
-  const thread = await prisma.lessonQuestionThread.create({
-    data: { goalId, kind: "plan", userId },
-  });
+  const thread = foundRow(
+    await db
+      .insert(tables.lessonQuestionThreads)
+      .values({ goalId, kind: "plan", userId })
+      .returning(),
+  );
 
-  return prisma.lessonQuestion.create({
-    data: {
+  return db
+    .insert(tables.lessonQuestions)
+    .values({
       answer: "Start with the subjects that weigh most.",
       contextKind: "plan",
       contextSnapshot: {},
@@ -36,16 +41,18 @@ async function buddyQuestionFixture({ goalId, userId }: { goalId: string; userId
       runId: "test-tutor-run",
       status: "completed",
       threadId: thread.id,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function exampleLineFixture(userId: string) {
   const lesson = await libraryLessonFixture({ contentStatus: "completed" });
   const step = await libraryStepFixture({ lessonId: lesson.id });
 
-  return prisma.stepExampleLine.create({
-    data: {
+  return db
+    .insert(tables.stepExampleLines)
+    .values({
       contextKey: "facts-hash",
       model: "test/example-model",
       promptVersion: "test",
@@ -53,8 +60,9 @@ async function exampleLineFixture(userId: string) {
       stepId: step.id,
       text: "At the pharmacy where you work, 25% off saves R$ 10.",
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function createLearnerWithData() {
@@ -65,16 +73,16 @@ async function createLearnerWithData() {
   await Promise.all([
     buddyQuestionFixture({ goalId: goal.id, userId: user.id }),
     exampleLineFixture(user.id),
-    prisma.learnerCallScenario.create({
-      data: {
+    db
+      .insert(tables.learnerCallScenarios)
+      .values({
         goalId: goal.id,
         level: "A2",
         runId: "test-draft",
         scenarioId: randomUUID(),
         situation: "Buy a train ticket",
         userId: user.id,
-      },
-    }),
+      }),
     studySessionFixture({ goalId: goal.id, userId: user.id }),
     usageRecordsFixture({ costMicros: 1200, count: 1, userId: user.id }),
     learningProfileFixture({ buddyKind: "otto", memoryEnabled: true, userId: user.id }),
@@ -165,9 +173,14 @@ describe(exportCurrentUserData, () => {
 
     const followedAt = new Date("2026-12-01T10:00:00.000Z");
 
-    await prisma.brandPerson.create({
-      data: { followAgreedAt: followedAt, followedAt, organizationId: company.id, userId: user.id },
-    });
+    await db
+      .insert(tables.brandPeople)
+      .values({
+        followAgreedAt: followedAt,
+        followedAt,
+        organizationId: company.id,
+        userId: user.id,
+      });
 
     mockSession(user.id);
 

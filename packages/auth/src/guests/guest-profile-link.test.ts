@@ -1,4 +1,4 @@
-import { type ProfileQuestion, prisma } from "@zoonk/db";
+import { type ProfileQuestion, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { createLearner } from "./_test-utils/learner-data";
 import { linkGuestAccount } from "./link-guest-account";
@@ -8,22 +8,26 @@ async function answer(
   question: ProfileQuestion,
   outcome: "answered" | "declined" = "answered",
 ) {
-  return prisma.profileAnswer.create({
-    data: { answeredAt: new Date(), outcome, question, userId, version: 1 },
-  });
+  return db
+    .insert(tables.profileAnswers)
+    .values({ answeredAt: new Date(), outcome, question, userId, version: 1 })
+    .returning()
+    .then(foundRow);
 }
 
 async function fact(userId: string, question: ProfileQuestion, statement: string) {
-  return prisma.memoryFact.create({
-    data: {
+  return db
+    .insert(tables.memoryFacts)
+    .values({
       category: "context",
       origin: "said",
       profileAnswer: { favorites: [], picks: ["anime"] },
       sourceRef: { id: question, kind: "profile" },
       statement,
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function learners() {
@@ -33,16 +37,16 @@ async function learners() {
   ]);
 
   await Promise.all([
-    prisma.userLearningProfile.create({
-      data: { memoryEnabled: false, soundsEnabled: true, userId },
-    }),
-    prisma.userLearningProfile.create({ data: { soundsEnabled: false, userId: guestUserId } }),
-    prisma.learnerSaying.create({
-      data: { source: "settings", text: "Explain things step by step.", userId },
-    }),
-    prisma.learnerSaying.create({
-      data: { source: "onboarding", text: "Let me try it first.", userId: guestUserId },
-    }),
+    db
+      .insert(tables.userLearningProfiles)
+      .values({ memoryEnabled: false, soundsEnabled: true, userId }),
+    db.insert(tables.userLearningProfiles).values({ soundsEnabled: false, userId: guestUserId }),
+    db
+      .insert(tables.learnerSayings)
+      .values({ source: "settings", text: "Explain things step by step.", userId }),
+    db
+      .insert(tables.learnerSayings)
+      .values({ source: "onboarding", text: "Let me try it first.", userId: guestUserId }),
     answer(guestUserId, "learningSupport"),
   ]);
 
@@ -56,13 +60,13 @@ describe("guest profile linking", () => {
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+      db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow),
     ).resolves.toMatchObject({ memoryEnabled: false, soundsEnabled: true });
 
     await expect(
-      prisma.learnerSaying.findMany({
+      db.query.learnerSayings.findMany({
+        columns: { text: true },
         orderBy: { text: "asc" },
-        select: { text: true },
         where: { userId },
       }),
     ).resolves.toStrictEqual([
@@ -82,15 +86,21 @@ describe("guest profile linking", () => {
 
       await Promise.all([
         profileRow
-          ? prisma.userLearningProfile.update({
-              data: { addressForm: account === "answered" ? "masculine" : null },
-              where: { userId },
-            })
-          : prisma.userLearningProfile.delete({ where: { userId } }),
-        prisma.userLearningProfile.update({
-          data: { addressForm: "feminine" },
-          where: { userId: guestUserId },
-        }),
+          ? db
+              .update(tables.userLearningProfiles)
+              .set({ addressForm: account === "answered" ? "masculine" : null })
+              .where(eq(tables.userLearningProfiles.userId, userId))
+              .returning()
+              .then(foundRow)
+          : db
+              .delete(tables.userLearningProfiles)
+              .where(eq(tables.userLearningProfiles.userId, userId))
+              .returning()
+              .then(foundRow),
+        db
+          .update(tables.userLearningProfiles)
+          .set({ addressForm: "feminine" })
+          .where(eq(tables.userLearningProfiles.userId, guestUserId)),
         answer(guestUserId, "addressForm"),
         ...(account ? [answer(userId, "addressForm", account)] : []),
       ]);
@@ -98,7 +108,7 @@ describe("guest profile linking", () => {
       await linkGuestAccount({ account: { id: userId }, guestUserId });
 
       await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+        db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow),
       ).resolves.toMatchObject({ addressForm: expected });
     },
   );
@@ -113,18 +123,27 @@ describe("guest profile linking", () => {
 
       await Promise.all([
         profileRow
-          ? prisma.userLearningProfile.update({ data: { homeCountry: account }, where: { userId } })
-          : prisma.userLearningProfile.delete({ where: { userId } }),
-        prisma.userLearningProfile.update({
-          data: { homeCountry: guest },
-          where: { userId: guestUserId },
-        }),
+          ? db
+              .update(tables.userLearningProfiles)
+              .set({ homeCountry: account })
+              .where(eq(tables.userLearningProfiles.userId, userId))
+              .returning()
+              .then(foundRow)
+          : db
+              .delete(tables.userLearningProfiles)
+              .where(eq(tables.userLearningProfiles.userId, userId))
+              .returning()
+              .then(foundRow),
+        db
+          .update(tables.userLearningProfiles)
+          .set({ homeCountry: guest })
+          .where(eq(tables.userLearningProfiles.userId, guestUserId)),
       ]);
 
       await linkGuestAccount({ account: { id: userId }, guestUserId });
 
       await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+        db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow),
       ).resolves.toMatchObject({ homeCountry: expected });
     },
   );
@@ -138,21 +157,27 @@ describe("guest profile linking", () => {
 
     await Promise.all([
       account
-        ? prisma.userLearningProfile.update({
-            data: { suggestedTools: account },
-            where: { userId },
-          })
-        : prisma.userLearningProfile.delete({ where: { userId } }),
-      prisma.userLearningProfile.update({
-        data: { suggestedTools: ["Tasy"] },
-        where: { userId: guestUserId },
-      }),
+        ? db
+            .update(tables.userLearningProfiles)
+            .set({ suggestedTools: account })
+            .where(eq(tables.userLearningProfiles.userId, userId))
+            .returning()
+            .then(foundRow)
+        : db
+            .delete(tables.userLearningProfiles)
+            .where(eq(tables.userLearningProfiles.userId, userId))
+            .returning()
+            .then(foundRow),
+      db
+        .update(tables.userLearningProfiles)
+        .set({ suggestedTools: ["Tasy"] })
+        .where(eq(tables.userLearningProfiles.userId, guestUserId)),
     ]);
 
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+      db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow),
     ).resolves.toMatchObject({ suggestedTools: expected });
   });
 
@@ -164,17 +189,20 @@ describe("guest profile linking", () => {
       await Promise.all([
         answer(userId, question),
         answer(guestUserId, question),
-        prisma.userLearningProfile.update({ data: { memoryEnabled: true }, where: { userId } }),
-        prisma.userLearningProfile.update({
-          data: { suggestedTools: ["Tasy"] },
-          where: { userId: guestUserId },
-        }),
+        db
+          .update(tables.userLearningProfiles)
+          .set({ memoryEnabled: true })
+          .where(eq(tables.userLearningProfiles.userId, userId)),
+        db
+          .update(tables.userLearningProfiles)
+          .set({ suggestedTools: ["Tasy"] })
+          .where(eq(tables.userLearningProfiles.userId, guestUserId)),
       ]);
 
       await linkGuestAccount({ account: { id: userId }, guestUserId });
 
       await expect(
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId } }),
+        db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow),
       ).resolves.toMatchObject({ suggestedTools: [] });
     },
   );
@@ -192,26 +220,30 @@ describe("guest profile linking", () => {
       const requestedAt = new Date("2026-01-01T00:00:00Z");
 
       const [guest] = await Promise.all([
-        prisma.followUp.create({
-          data: { input: { language: "pt" }, key, kind, requestedAt, userId: guestUserId },
-        }),
+        db
+          .insert(tables.followUps)
+          .values({ input: { language: "pt" }, key, kind, requestedAt, userId: guestUserId })
+          .returning()
+          .then(foundRow),
         accountAsk === "absent"
           ? null
-          : prisma.followUp.create({
-              data: {
+          : db
+              .insert(tables.followUps)
+              .values({
                 failedAt: accountAsk === "failed" ? new Date() : null,
                 input: { language: "en" },
                 key,
                 kind,
                 userId,
-              },
-            }),
+              })
+              .returning()
+              .then(foundRow),
       ]);
 
       await linkGuestAccount({ account: { id: userId }, guestUserId });
 
       await expect(
-        prisma.followUp.findUniqueOrThrow({ where: { userKindKey: { key, kind, userId } } }),
+        db.query.followUps.findFirst({ where: { key, kind, userId } }).then(foundRow),
       ).resolves.toMatchObject({
         failedAt: null,
         input: { language: accountAsk === "pending" ? "en" : "pt" },
@@ -219,11 +251,13 @@ describe("guest profile linking", () => {
         revision: 1,
       });
 
-      await expect(prisma.followUp.count({ where: { kind, userId } })).resolves.toBe(1);
-
-      await expect(prisma.followUp.count({ where: { id: guest.id, kind } })).resolves.toBe(
-        accountAsk === "absent" ? 1 : 0,
+      await expect(db.$count(tables.followUps, matching.followUps({ kind, userId }))).resolves.toBe(
+        1,
       );
+
+      await expect(
+        db.$count(tables.followUps, matching.followUps({ id: guest.id, kind })),
+      ).resolves.toBe(accountAsk === "absent" ? 1 : 0);
     },
   );
 
@@ -239,16 +273,16 @@ describe("guest profile linking", () => {
       fact(userId, "watch", "Account watches anime"),
       fact(guestUserId, "watch", "Guest watches anime"),
       fact(guestUserId, "play", "Guest plays chess"),
-      prisma.learnerCondition.create({ data: { condition: "adhd", userId: guestUserId } }),
+      db.insert(tables.learnerConditions).values({ condition: "adhd", userId: guestUserId }),
     ]);
 
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
-    await expect(prisma.learnerCondition.findMany({ where: { userId } })).resolves.toStrictEqual(
+    await expect(db.query.learnerConditions.findMany({ where: { userId } })).resolves.toStrictEqual(
       [],
     );
 
-    const facts = await prisma.memoryFact.findMany({
+    const facts = await db.query.memoryFacts.findMany({
       orderBy: { statement: "asc" },
       where: { userId },
     });
@@ -259,9 +293,7 @@ describe("guest profile linking", () => {
     ]);
 
     await expect(
-      prisma.profileAnswer.findUniqueOrThrow({
-        where: { userId_question: { question: "play", userId } },
-      }),
+      db.query.profileAnswers.findFirst({ where: { question: "play", userId } }).then(foundRow),
     ).resolves.toMatchObject({ outcome: "answered" });
   });
 
@@ -269,16 +301,14 @@ describe("guest profile linking", () => {
     const { userId, guestUserId } = await learners();
     await answer(guestUserId, "conditions");
 
-    await prisma.learnerCondition.createMany({
-      data: [
-        { condition: "adhd", userId: guestUserId },
-        { condition: "other", note: "Own words", userId: guestUserId },
-      ],
-    });
+    await db.insert(tables.learnerConditions).values([
+      { condition: "adhd", userId: guestUserId },
+      { condition: "other", note: "Own words", userId: guestUserId },
+    ]);
 
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
-    await expect(prisma.learnerCondition.findMany({ where: { userId } })).resolves.toStrictEqual(
+    await expect(db.query.learnerConditions.findMany({ where: { userId } })).resolves.toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({ condition: "adhd" }),
         expect.objectContaining({ condition: "other", note: "Own words" }),
@@ -286,9 +316,9 @@ describe("guest profile linking", () => {
     );
 
     await expect(
-      prisma.profileAnswer.findUniqueOrThrow({
-        where: { userId_question: { question: "conditions", userId } },
-      }),
+      db.query.profileAnswers
+        .findFirst({ where: { question: "conditions", userId } })
+        .then(foundRow),
     ).resolves.toMatchObject({ outcome: "answered" });
   });
 
@@ -302,7 +332,7 @@ describe("guest profile linking", () => {
     await linkGuestAccount({ account: { id: userId }, guestUserId });
 
     await expect(
-      prisma.memoryFact.findMany({ select: { statement: true }, where: { userId } }),
+      db.query.memoryFacts.findMany({ columns: { statement: true }, where: { userId } }),
     ).resolves.toStrictEqual([{ statement: "Watches anime" }]);
   });
 });

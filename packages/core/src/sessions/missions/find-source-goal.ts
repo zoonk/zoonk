@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type MissionCompletionSource } from "./settle-missions";
 
 /** The goal the activity was for, from what the server saved about it. */
@@ -13,17 +13,18 @@ export async function findSourceGoal({
   const { id, kind } = source;
 
   if (kind === "conversation") {
-    const call = await prisma.languageConversation.findFirst({
-      select: { goal: true },
+    const call = await db.query.languageConversations.findFirst({
+      columns: {},
       where: { id, userId },
+      with: { goal: true },
     });
 
     return call?.goal ?? null;
   }
 
   if (kind === "buddyQuestion") {
-    const question = await prisma.tutorQuestionActivity.findUnique({
-      select: { goalId: true },
+    const question = await db.query.tutorQuestionActivities.findFirst({
+      columns: { goalId: true },
       where: { questionId: id, userId },
     });
 
@@ -31,8 +32,8 @@ export async function findSourceGoal({
   }
 
   if (kind === "mistakePractice") {
-    const run = await prisma.learningEvent.findFirst({
-      select: { goalId: true },
+    const run = await db.query.learningEvents.findFirst({
+      columns: { goalId: true },
       where: { id, userId },
     });
 
@@ -40,9 +41,9 @@ export async function findSourceGoal({
   }
 
   if (kind === "pronunciationRound") {
-    const round = await prisma.learningEvent.findFirst({
+    const round = await db.query.learningEvents.findFirst({
+      columns: { goalId: true },
       orderBy: { id: "desc" },
-      select: { goalId: true },
       where: { lessonKind: "pronunciationReview", userId },
     });
 
@@ -52,6 +53,17 @@ export async function findSourceGoal({
   return null;
 }
 
-function findGoal({ goalId, userId }: { goalId: string | null | undefined; userId: string }) {
-  return goalId ? prisma.goal.findFirst({ where: { id: goalId, userId } }) : null;
+async function findGoal({
+  goalId,
+  userId,
+}: {
+  goalId: string | null | undefined;
+  userId: string;
+}): Promise<Goal | null> {
+  if (!goalId) {
+    return null;
+  }
+
+  const goal = await db.query.goals.findFirst({ where: { id: goalId, userId } });
+  return goal ?? null;
 }

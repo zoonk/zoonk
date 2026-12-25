@@ -1,5 +1,5 @@
 import "server-only";
-import { type Milestone, type TransactionClient } from "@zoonk/db";
+import { type Milestone, type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { trackAwardedMilestones } from "../../milestones/award-milestones";
@@ -158,10 +158,13 @@ async function settleLockedQuestionBlock(
   const { checkpoint, correct, own, payload, scored } = prepared;
   const lock = await getCompletionEnergyContext({ finishedAt, timeZone, transaction: tx, userId });
 
-  const { count } = await tx.studySessionBlock.updateMany({
-    data: { completedAt: lock.completedAt, status: "completed" },
-    where: { id: block.id, status: "active" },
-  });
+  const count =
+    (
+      await tx
+        .update(tables.studySessionBlocks)
+        .set({ completedAt: lock.completedAt, status: "completed" })
+        .where(matching.studySessionBlocks({ id: block.id, status: "active" }))
+    ).rowCount ?? 0;
 
   if (count === 0) {
     return { status: "blockFinished" };
@@ -210,10 +213,13 @@ async function settleLockedQuestionBlock(
   const { progress } = credit;
 
   // Saved before the finished block and stage are read, whose totals sum their stops' rewards.
-  await tx.studySessionBlock.update({
-    data: { brainPower: credit.brainPower },
-    where: { id: block.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({ brainPower: credit.brainPower })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
 
   const finish = await settleQuestionStop(tx, {
     duel,
@@ -247,10 +253,13 @@ async function settleLockedQuestionBlock(
     timing,
   };
 
-  await tx.studySessionBlock.update({
-    data: { payload: completedPayload },
-    where: { id: block.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({ payload: completedPayload })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
 
   return {
     settlement: {
@@ -280,7 +289,7 @@ export async function settleQuestionBlockIn(
 
   await lockSessionAnswerBlock({ blockId: block.id, sessionId: session.id, tx, userId });
 
-  const blocks = await tx.studySessionBlock.findMany({
+  const blocks = await tx.query.studySessionBlocks.findMany({
     orderBy: { position: "asc" },
     where: { sessionId: session.id },
   });

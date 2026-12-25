@@ -16,14 +16,14 @@ const RECENT_LESSONS = 5;
  */
 async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) {
   const [record, lessons] = await Promise.all([
-    client.studySession.findUnique({
-      select: { id: true, reviewClaimedAt: true },
-      where: { userGoalDate: { goalId: goal.id, localDate: facts.today, userId: goal.userId } },
+    client.query.studySessions.findFirst({
+      columns: { id: true, reviewClaimedAt: true },
+      where: { goalId: goal.id, localDate: { eq: facts.today }, userId: goal.userId },
     }),
-    client.studySessionBlock.findMany({
+    client.query.studySessionBlocks.findMany({
+      columns: { finishedOn: true },
+      limit: RECENT_LESSONS,
       orderBy: { completedAt: "desc" },
-      select: { finishedOn: true },
-      take: RECENT_LESSONS,
       where: { kind: "learn", session: { goalId: goal.id }, status: "completed" },
     }),
   ]);
@@ -85,8 +85,8 @@ export async function loadReviewStop({
   const { afterKey, waitsForLesson } = reviewPosition({ lessonDone, nextIndex, stops });
 
   if (record?.reviewClaimedAt) {
-    const blocks = await client.studySessionBlock.findMany({
-      select: {
+    const blocks = await client.query.studySessionBlocks.findMany({
+      columns: {
         estimatedMinutes: true,
         id: true,
         payload: true,

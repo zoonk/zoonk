@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { daysAfterLearnerToday } from "@zoonk/testing/fixtures/goals";
 import { expect, test } from "./fixtures";
 import { openAs, playStudyLesson } from "./study-flow";
@@ -18,7 +18,7 @@ test("after the exam, Keep studying opens the existing next lesson", async ({ br
   await expect(keepStudying).toBeHidden();
   await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
 
-  await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+  await expect(db.query.goals.findFirst({ where: { id: goal.id } })).resolves.toMatchObject({
     targetDate,
   });
 

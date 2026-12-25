@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -157,9 +157,9 @@ describe("a lesson replaced by its background fix while the learner plays it", (
       const other = await userFixture();
       mockSession(other.id);
 
-      const fixed = await prisma.step.findMany({
+      const fixed = await db.query.steps.findMany({
+        columns: { id: true },
         orderBy: { position: "asc" },
-        select: { id: true },
         where: { lessonId, version: 2 },
       });
 
@@ -179,10 +179,10 @@ describe("a lesson replaced by its background fix while the learner plays it", (
     const { lesson, steps } = await setupPlayableLesson({ steps: ["explanation", "check"] });
     const lessonId = lesson.id;
 
-    await prisma.lesson.update({
-      data: { summary: { ideas: [{ text: "The first map." }], shape: "hub" } },
-      where: { id: lessonId },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ summary: { ideas: [{ text: "The first map." }], shape: "hub" } })
+      .where(eq(tables.lessons.id, lessonId));
 
     const run = await startRun(lessonId);
     const place = lessonPlace(stepOfKind(steps, "explanation").id);
@@ -194,9 +194,9 @@ describe("a lesson replaced by its background fix while the learner plays it", (
       lesson: { steps: steps.map((step) => ({ id: step.id })), summary: null },
     });
 
-    const fixedCheck = await prisma.step.findFirstOrThrow({
-      where: { kind: "check", lessonId, version: 2 },
-    });
+    const fixedCheck = foundRow(
+      await db.query.steps.findFirst({ where: { kind: "check", lessonId, version: 2 } }),
+    );
 
     await expect(
       updateLessonPlace({
@@ -216,11 +216,14 @@ describe("a lesson replaced by its background fix while the learner plays it", (
 
     await updateLessonPlace({ input: { place, runId: run.runId }, lessonId });
     await republish({ language: lesson.language, lessonId, steps });
-    await prisma.step.deleteMany({ where: { lessonId, retiredAt: { not: null } } });
 
-    const fixed = await prisma.step.findMany({
+    await db
+      .delete(tables.steps)
+      .where(matching.steps({ lessonId, retiredAt: { isNotNull: true } }));
+
+    const fixed = await db.query.steps.findMany({
+      columns: { id: true },
       orderBy: { position: "asc" },
-      select: { id: true },
       where: { lessonId },
     });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, db, foundRow, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
@@ -52,8 +52,8 @@ async function readFinishedRun({
   run: LearningEvent;
   userId: string;
 }): Promise<RunCompletion> {
-  const progress = await prisma.userProgress.findUnique({
-    select: { totalBrainPower: true },
+  const progress = await db.query.userProgress.findFirst({
+    columns: { totalBrainPower: true },
     where: { userId },
   });
 
@@ -73,7 +73,7 @@ async function toSiteCompletion(
   learner: LearnerScope,
   completion: Awaited<ReturnType<typeof withStudyBlock>>,
 ): Promise<Awaited<ReturnType<typeof withStudyBlock>>> {
-  const goalIds = await findCountedGoals(prisma, learner);
+  const goalIds = await findCountedGoals(db, learner);
 
   if (!goalIds) {
     return completion;
@@ -87,12 +87,12 @@ async function toSiteCompletion(
 }
 
 async function dismissOffer({ runId, userId }: { runId: string; userId: string }): Promise<void> {
-  await prisma.$executeRaw`
+  await db.execute(sql`
       UPDATE learning_events
       SET content_ids = content_ids - 'placementOffer'
       WHERE id = ${runId}::uuid AND user_id = ${userId}::uuid
         AND content_ids ? 'placementOffer'
-    `;
+    `);
 }
 
 function readOffer(run: LearningEvent) {
@@ -117,8 +117,8 @@ async function prepareCompletion({
   userId: string;
 }) {
   if (run.endedAt) {
-    const lesson = await prisma.lesson.findFirst({
-      select: { targetLanguage: true },
+    const lesson = await db.query.lessons.findFirst({
+      columns: { targetLanguage: true },
       where: { id: lessonId, ...libraryRowsVisibleTo(userId) },
     });
 
@@ -324,7 +324,7 @@ export async function completeLibraryLesson({
 
   announceFinishedRun({ finished, lessonId, run, userId });
 
-  const closedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
+  const closedRun = foundRow(await db.query.learningEvents.findFirst({ where: { id: run.id } }));
 
   return {
     completion: await settle(

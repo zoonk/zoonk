@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { toListeningExam } from "../../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../../exams/listening/listening-skills";
 import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
@@ -214,9 +214,9 @@ export async function buildTopicTest({
 export async function loadLessonSkillIds(lessonIds: readonly string[]): Promise<string[]> {
   const rows =
     lessonIds.length > 0
-      ? await prisma.lessonSkill.findMany({
+      ? await db.query.lessonSkills.findMany({
+          columns: { skillId: true },
           orderBy: { createdAt: "asc" },
-          select: { skillId: true },
           where: { lessonId: { in: [...lessonIds] } },
         })
       : [];

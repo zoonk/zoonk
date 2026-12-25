@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -76,8 +76,9 @@ async function examSetup({
 
   const [percentages, functions, republic] = fixture.skills;
 
-  await prisma.plan.update({
-    data: {
+  await db
+    .update(tables.plans)
+    .set({
       graph: {
         skills: [
           {
@@ -106,9 +107,8 @@ async function examSetup({
           },
         ],
       },
-    },
-    where: { id: fixture.plan.id },
-  });
+    })
+    .where(eq(tables.plans.id, fixture.plan.id));
 
   await learnerSkillFixture({ skillId: percentages?.id ?? "", state: "solid", userId: user.id });
   mockSession(user.id);
@@ -173,10 +173,10 @@ describe("exam screen", () => {
       },
     });
 
-    await prisma.plan.update({
-      data: { settings: { examSubjects: ["Mathematics"] } },
-      where: { id: plan.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ settings: { examSubjects: ["Mathematics"] } })
+      .where(eq(tables.plans.id, plan.id));
 
     const result = await getExamView({ goalId: goal.id });
     const exam = result.status === "ready" ? result.exam : null;

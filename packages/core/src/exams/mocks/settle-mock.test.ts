@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listFollowUps } from "../../follow-ups/follow-up-rows";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
@@ -47,18 +47,18 @@ describe(settleMock, () => {
 
     const { blockId, user } = await scheduledMockSetup();
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
 
-    await prisma.studySession.update({
-      data: { missions: { picks: [{ anchor: {}, kind: "mock", total: 1 }], version: 1 } },
-      where: { id: block.sessionId },
-    });
+    await db
+      .update(tables.studySessions)
+      .set({ missions: { picks: [{ anchor: {}, kind: "mock", total: 1 }], version: 1 } })
+      .where(eq(tables.studySessions.id, block.sessionId));
 
     await startMock({ blockId, input: {} });
     await answerRight({ blockId, count: 3 });
     await finishMock({ blockId, input: {} });
 
-    const mock = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });
+    const mock = foundRow(await db.query.mockExams.findFirst({ where: { blockId } }));
     const settle = () => settleMock({ mockId: mock.id, timeZone: "UTC", userId: user.id });
 
     // The run stops after its answers are saved and before the mock counts as finished.

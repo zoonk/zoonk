@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
@@ -8,16 +8,16 @@ import { collectionHandler, collectionIds } from "./collection-handler";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyShelf";
-const TABLE = sql`academy_shelves`;
+const TABLE = "academy_shelves";
 
 const name = z.string().trim().min(1).max(PAGE_LIMITS.label);
 const nameFields = Object.fromEntries(SUPPORTED_LOCALES.map((language) => [language, name]));
 
 /** A group is part of the page, so its history is the page's. */
 async function toPageUnit(db: TransactionClient, organizationId: string): Promise<FixUnit> {
-  const page = await db.brandPage.findFirst({
+  const page = await db.query.brandPages.findFirst({
+    columns: { id: true },
     orderBy: { id: "asc" },
-    select: { id: true },
     where: { organizationId },
   });
 
@@ -28,7 +28,10 @@ export const academyShelfSet = sharedRowHandler({
   audience: "company",
   fields: nameFields,
   load: async (db, id) => {
-    const shelf = await db.academyShelf.findUnique({ include: { titles: true }, where: { id } });
+    const shelf = await db.query.academyShelves.findFirst({
+      where: { id },
+      with: { titles: true },
+    });
 
     return (
       shelf && {
@@ -50,21 +53,24 @@ export const academyShelfSet = sharedRowHandler({
   },
   write: async (tx, shelfId, values) => {
     for (const [language, title] of Object.entries(values)) {
-      // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
-      await tx.academyShelfTitle.update({
-        data: { title: name.parse(title) },
-        where: { shelfId_language: { language, shelfId } },
-      });
+      foundRow(
+        // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
+        await tx
+          .update(tables.academyShelfTitles)
+          .set({ title: name.parse(title) })
+          .where(matching.academyShelfTitles({ language, shelfId }))
+          .returning({ shelfId: tables.academyShelfTitles.shelfId }),
+      );
     }
   },
 });
 
 /** A shelf's courses of every kind and state, in the page's order. */
 function readPlaces(db: TransactionClient, shelfId: string) {
-  return db.academyCourse.findMany({
-    orderBy: [{ position: "asc" }, { courseId: "asc" }],
-    select: { courseId: true, kind: true, position: true },
-    where: { originalId: null, shelfId },
+  return db.query.academyCourses.findMany({
+    columns: { courseId: true, kind: true, position: true },
+    orderBy: (row) => [asc(row.position), asc(row.courseId)],
+    where: { originalId: { isNull: true }, shelfId },
   });
 }
 
@@ -78,10 +84,10 @@ function trade(all: readonly string[], named: readonly string[]): string[] {
 export const academyShelfCourses = collectionHandler({
   audience: "company",
   load: async (db, id, after) => {
-    const shelf = await db.academyShelf.findUnique({ where: { id } });
+    const shelf = await db.query.academyShelves.findFirst({ where: { id } });
 
     if (!shelf) {
-      return null;
+      return;
     }
 
     const asked = collectionIds.parse(after);
@@ -106,7 +112,7 @@ export const academyShelfCourses = collectionHandler({
   schema: collectionIds,
   table: TABLE,
   write: async (tx, id, after) => {
-    const { organizationId } = await tx.academyShelf.findUniqueOrThrow({ where: { id } });
+    const { organizationId } = foundRow(await tx.query.academyShelves.findFirst({ where: { id } }));
 
     // What adds courses to the page holds this lock too, so an order never misses one of them.
     await lockCourseHome({ homeId: organizationId, transaction: tx });
@@ -130,8 +136,14 @@ export const academyShelfCourses = collectionHandler({
       last = position;
 
       if (now.get(courseId) !== position) {
-        // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
-        await tx.academyCourse.update({ data: { position }, where: { courseId } });
+        foundRow(
+          // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
+          await tx
+            .update(tables.academyCourses)
+            .set({ position })
+            .where(eq(tables.academyCourses.courseId, courseId))
+            .returning({ courseId: tables.academyCourses.courseId }),
+        );
       }
     }
   },

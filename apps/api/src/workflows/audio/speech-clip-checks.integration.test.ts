@@ -4,7 +4,7 @@ import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { uploadAudio } from "@zoonk/core/audio/upload-audio";
 import { findOwedMediaCheck } from "@zoonk/core/library/media/media-checks";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -93,7 +93,7 @@ function owedClip() {
 }
 
 function storedClip(id: string) {
-  return prisma.mediaAsset.findUniqueOrThrow({ where: { id } });
+  return db.query.mediaAssets.findFirst({ where: { id } }).then(foundRow);
 }
 
 describe("checking a clip a learner waited on", () => {
@@ -158,7 +158,7 @@ describe("checking a clip a learner waited on", () => {
     voiceWithEachModel();
 
     vi.mocked(uploadAudio).mockImplementation(async () => {
-      await prisma.mediaAsset.delete({ where: { id: clip.id } });
+      await db.delete(tables.mediaAssets).where(eq(tables.mediaAssets.id, clip.id));
       return { data: `${STORED}${randomUUID()}-late.mp3`, error: null };
     });
 

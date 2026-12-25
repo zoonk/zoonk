@@ -1,6 +1,6 @@
 import "server-only";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
 import { oweAudienceBackgroundReview } from "../goals/_utils/owe-audience-judgments";
@@ -17,7 +17,7 @@ export async function checkFactSensitivity({
   factId: string;
   statement: string;
 }): Promise<void> {
-  const fact = await prisma.memoryFact.findFirst({ where: { id: factId, statement } });
+  const fact = await db.query.memoryFacts.findFirst({ where: { id: factId, statement } });
 
   if (!fact) {
     return;
@@ -33,7 +33,7 @@ export async function checkFactSensitivity({
   }
 
   const changed = await writeLearnerChange({ userId: fact.userId }, async (tx) => {
-    const current = await tx.memoryFact.findUnique({
+    const current = await tx.query.memoryFacts.findFirst({
       where: { id: factId, statement, userId: fact.userId },
     });
 
@@ -41,7 +41,13 @@ export async function checkFactSensitivity({
       return unchanged(false);
     }
 
-    await tx.memoryFact.update({ data: { sensitive: verdict.sensitive }, where: { id: factId } });
+    foundRow(
+      await tx
+        .update(tables.memoryFacts)
+        .set({ sensitive: verdict.sensitive })
+        .where(eq(tables.memoryFacts.id, factId))
+        .returning({ id: tables.memoryFacts.id }),
+    );
 
     if (current.status === "active" && current.category === "background") {
       await oweAudienceBackgroundReview({ tx, userId: fact.userId });

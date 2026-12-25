@@ -1,13 +1,12 @@
 import "server-only";
-import { type Goal, type StudySession, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type Goal, type StudySession, type StudySessionBlock, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerSession } from "../../users/get-session";
 
 export type StudySessionRow = StudySession & { blocks: StudySessionBlock[]; goal: Goal | null };
 
 export const STUDY_SESSION_INCLUDE = {
-  blocks: { orderBy: { position: "asc" } },
-  goal: true,
+  with: { blocks: { orderBy: { position: "asc" } }, goal: true },
 } as const;
 
 export type OwnedStudyBlock =
@@ -28,8 +27,8 @@ export async function findStudyBlockFor({
   organizationId?: string;
 }): Promise<Exclude<OwnedStudyBlock, { status: "unauthorized" }>> {
   const session = isUuid(sessionId)
-    ? await prisma.studySession.findFirst({
-        include: STUDY_SESSION_INCLUDE,
+    ? await db.query.studySessions.findFirst({
+        ...STUDY_SESSION_INCLUDE,
         where: { id: sessionId, userId, ...(organizationId && { goal: { organizationId } }) },
       })
     : null;

@@ -1,5 +1,5 @@
 import "server-only";
-import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
+import { db, foundRow, isUniqueConstraintError } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { isCallLocked } from "../../../checkpoints/_utils/call-access";
 import { readBlockPayload } from "../../../sessions/block-payload";
@@ -66,9 +66,9 @@ export async function findCheckpointBlock({
     return checkpoint;
   }
 
-  const session = await prisma.studySession.findFirst({
-    include: { blocks: true },
-    where: { blocks: { some: { id: blockId } }, userId },
+  const session = await db.query.studySessions.findFirst({
+    where: { blocks: { id: blockId }, userId },
+    with: { blocks: true },
   });
 
   const block = session?.blocks.find((candidate) => candidate.id === blockId);
@@ -79,10 +79,9 @@ export async function findCheckpointBlock({
 }
 
 export function findBlockConversation(blockId: string) {
-  return prisma.languageConversation.findUnique({
-    select: { id: true, userId: true },
-    where: { studyBlockId: blockId },
-  });
+  return db.query.languageConversations
+    .findFirst({ columns: { id: true, userId: true }, where: { studyBlockId: blockId } })
+    .then((row) => row ?? null);
 }
 
 async function createCheckpointConversation({
@@ -118,13 +117,13 @@ async function createCheckpointConversation({
 
     return conversation.id;
   } catch (error) {
-    if (!isPrismaUniqueConstraintError(error)) {
+    if (!isUniqueConstraintError(error)) {
       throw error;
     }
 
-    const winner = await prisma.languageConversation.findUniqueOrThrow({
-      where: { studyBlockId: block.id },
-    });
+    const winner = foundRow(
+      await db.query.languageConversations.findFirst({ where: { studyBlockId: block.id } }),
+    );
 
     return winner.id;
   }

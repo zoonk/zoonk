@@ -1,5 +1,15 @@
 import "server-only";
-import { type BrandClaimProof, type BrandSite, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type BrandClaimProof,
+  type BrandSite,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sameAs,
+  tables,
+} from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { companyNameTag } from "../../cache/tags";
@@ -93,15 +103,22 @@ export async function beginBrandClaim(input: Claim) {
  */
 async function isFreeToTake(tx: TransactionClient, organizationId: string) {
   const [members, ...held] = await Promise.all([
-    tx.member.count({ where: { organizationId } }),
-    tx.brandPerson.count({ where: { organizationId } }),
-    tx.subscription.count({ where: { referenceId: organizationId } }),
-    tx.brandDocument.count({
-      where: { NOT: { ...DOCUMENT_USES.product, origin: "site" }, organizationId },
-    }),
-    tx.invitation.count({ where: { organizationId } }),
-    tx.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
-    tx.brandHandover.count({ where: { organizationId } }),
+    tx.$count(tables.members, eq(tables.members.organizationId, organizationId)),
+    tx.$count(tables.brandPeople, eq(tables.brandPeople.organizationId, organizationId)),
+    tx.$count(tables.subscriptions, eq(tables.subscriptions.referenceId, organizationId)),
+    tx.$count(
+      tables.brandDocuments,
+      matching.brandDocuments({
+        NOT: { ...DOCUMENT_USES.product, origin: "site" },
+        organizationId,
+      }),
+    ),
+    tx.$count(tables.invitations, eq(tables.invitations.organizationId, organizationId)),
+    tx.$count(
+      tables.brandProblems,
+      matching.brandProblems({ organizationId, ticketCount: { gt: 0 } }),
+    ),
+    tx.$count(tables.brandHandovers, eq(tables.brandHandovers.organizationId, organizationId)),
   ]);
 
   return members <= 1 && held.every((count) => count === 0);
@@ -122,7 +139,14 @@ async function settleClaimed({
   const people = [{ role: "owner", userId }];
 
   if (row.organization.members.length > 0) {
-    await tx.brandSite.update({ data: { claimProof: method }, where: { organizationId } });
+    foundRow(
+      await tx
+        .update(tables.brandSites)
+        .set({ claimProof: method })
+        .where(eq(tables.brandSites.organizationId, organizationId))
+        .returning({ id: tables.brandSites.id }),
+    );
+
     return { former: null, job: null, status: "claimed" as const };
   }
 
@@ -160,17 +184,17 @@ async function takePage({
   const { organizationId } = row;
   const people = [{ role: "owner", userId }];
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockNames(tx);
     await lockBrandProducts(tx, organizationId);
 
-    const fresh = await tx.brandSite.findUnique({
+    const fresh = await tx.query.brandSites.findFirst({
       where: {
-        claimProof: row.claimProof,
-        claimedAt: row.claimedAt,
+        claimProof: sameAs(row.claimProof),
+        claimedAt: sameAs(row.claimedAt),
         organization: { domain },
         organizationId,
-        removedAt: null,
+        removedAt: { isNull: true },
         state: row.state,
       },
     });
@@ -179,11 +203,11 @@ async function takePage({
       return { status: "changed" as const };
     }
 
-    const used = await tx.verification.deleteMany({
-      where: { expiresAt: { gt: new Date() }, id, identifier },
-    });
+    const used = await tx
+      .delete(tables.verifications)
+      .where(matching.verifications({ expiresAt: { gt: new Date() }, id, identifier }));
 
-    if (used.count === 0) {
+    if ((used.rowCount ?? 0) === 0) {
       return { status: "expired" as const };
     }
 
@@ -196,10 +220,13 @@ async function takePage({
 
     const former = await giveBrandPage(tx, { organizationId, people, proof: method });
 
-    const { state } = await tx.brandSite.update({
-      data: { state: CLAIMED_STATE[fresh.state] },
-      where: { organizationId },
-    });
+    const { state } = foundRow(
+      await tx
+        .update(tables.brandSites)
+        .set({ state: CLAIMED_STATE[fresh.state] ?? fresh.state })
+        .where(eq(tables.brandSites.organizationId, organizationId))
+        .returning(),
+    );
 
     if (corrections && state === "found") {
       await applyCorrections(tx, { corrections, organizationId });

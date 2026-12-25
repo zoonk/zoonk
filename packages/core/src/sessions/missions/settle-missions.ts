@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -82,10 +83,12 @@ export async function settleMissions({
   source?: MissionCompletionSource;
 }) {
   const settled: MissionSettlement = await writeLearnerChange({ userId }, async (tx) => {
-    const session = await tx.studySession.findFirstOrThrow({
-      include: STUDY_SESSION_INCLUDE,
-      where: { id: sessionId, userId },
-    });
+    const session = foundRow(
+      await tx.query.studySessions.findFirst({
+        ...STUDY_SESSION_INCLUDE,
+        where: { id: sessionId, userId },
+      }),
+    );
 
     const goal = timeZone && session.goal ? { ...session.goal, timezone: timeZone } : session.goal;
 
@@ -111,8 +114,9 @@ export async function settleMissions({
       ) ?? [];
 
     if (document && (newlyDone.length > 0 || claimed.length > 0)) {
-      await tx.studySession.update({
-        data: {
+      await tx
+        .update(tables.studySessions)
+        .set({
           missions: {
             ...document,
             picks: document.picks.map((pick) => {
@@ -123,9 +127,10 @@ export async function settleMissions({
                 : { ...pick, ...done };
             }),
           },
-        },
-        where: { id: session.id },
-      });
+        })
+        .where(eq(tables.studySessions.id, session.id))
+        .returning({ id: tables.studySessions.id })
+        .then(foundRow);
     }
 
     const settlement = {

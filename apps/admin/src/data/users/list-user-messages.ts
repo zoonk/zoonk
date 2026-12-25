@@ -1,7 +1,7 @@
 import "server-only";
 import { parseFeedbackMessageContext } from "@/data/feedback/_utils/feedback-message-context";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 
 const RECENT = 5;
 
@@ -11,15 +11,15 @@ export async function listUserMessages(userId: string) {
   await requireAdminRouteAccess();
 
   const [feedback, questions] = await Promise.all([
-    prisma.feedback.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: RECENT,
+    db.query.feedback.findMany({
+      limit: RECENT,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { userId },
     }),
-    prisma.lessonQuestion.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { createdAt: true, id: true, question: true },
-      take: RECENT,
+    db.query.lessonQuestions.findMany({
+      columns: { createdAt: true, id: true, question: true },
+      limit: RECENT,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { thread: { userId } },
     }),
   ]);

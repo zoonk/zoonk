@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { describe, expect, it } from "vitest";
 import { pullLessonForFix } from "./pull-lesson-for-fix";
@@ -16,7 +16,7 @@ describe(pullLessonForFix, () => {
     await expect(pullLessonForFix(rewriting.id)).resolves.toBe(false);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: published.id } }),
+      db.query.lessons.findFirst({ where: { id: published.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "failed" });
   });
 });

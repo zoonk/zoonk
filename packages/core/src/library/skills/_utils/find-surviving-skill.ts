@@ -1,5 +1,5 @@
 import "server-only";
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, db } from "@zoonk/db";
 
 const MAX_MERGE_DEPTH = 5;
 
@@ -7,7 +7,7 @@ export async function findSurvivingSkill(
   skillId: string,
   visitedIds: readonly string[] = [],
 ): Promise<{ skill: Skill; visitedIds: string[] } | null> {
-  const skill = await prisma.skill.findUnique({ where: { id: skillId } });
+  const skill = await db.query.skills.findFirst({ where: { id: skillId } });
 
   if (!skill) {
     return null;

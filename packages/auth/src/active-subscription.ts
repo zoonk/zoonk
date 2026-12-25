@@ -1,10 +1,12 @@
+import { type Filter } from "@zoonk/db";
+
 export const ACTIVE_SUBSCRIPTION_STATUSES = ["active", "trialing"];
 
 export function getActiveSubscriptionFilter(now: Date) {
   return {
     OR: [
-      { provider: { notIn: ["apple" as const, "google" as const] } },
-      { endedAt: null, periodEnd: { gt: now }, provider: "apple" as const },
+      { provider: { notIn: ["apple", "google"] } },
+      { endedAt: { isNull: true }, periodEnd: { gt: now }, provider: "apple" },
       /**
        * Google keeps a renewing subscription through its renewal and the silent grace after a
        * failed payment, until a read of it says otherwise (`checkGooglePlayRenewal`); a canceled
@@ -12,12 +14,12 @@ export function getActiveSubscriptionFilter(now: Date) {
        */
       {
         OR: [{ cancelAtPeriodEnd: false }, { periodEnd: { gt: now } }],
-        endedAt: null,
-        provider: "google" as const,
+        endedAt: { isNull: true },
+        provider: "google",
       },
     ],
     status: { in: ACTIVE_SUBSCRIPTION_STATUSES },
-  };
+  } satisfies Filter<"subscriptions">;
 }
 
 /** Permission callers must supply a fresh clock and client. */

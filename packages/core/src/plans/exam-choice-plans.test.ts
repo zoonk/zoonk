@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -53,8 +53,9 @@ async function setup({ options = true }: { options?: boolean } = {}) {
       };
 
   if (!options) {
-    await prisma.examSkillGraph.create({
-      data: {
+    await db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: blueprint.id,
         generatedAt: NOW,
         graph: library.graph,
@@ -62,8 +63,7 @@ async function setup({ options = true }: { options?: boolean } = {}) {
         model: "test",
         promptVersion: "test",
         runId: crypto.randomUUID(),
-      },
-    });
+      });
   }
 
   await createGoalPath({ goalId: goal.id, graph });
@@ -80,8 +80,8 @@ async function loadPlannedAreas({
   areaOf: ReadonlyMap<string, string | null>;
   planId: string;
 }): Promise<string[]> {
-  const items = await prisma.planItem.findMany({
-    select: { skillId: true },
+  const items = await db.query.planItems.findMany({
+    columns: { skillId: true },
     where: { kind: "lesson", planId, status: "todo" },
   });
 
@@ -90,7 +90,7 @@ async function loadPlannedAreas({
 }
 
 async function loadGraphAreas(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
   const graph = parsePlanGraph(plan.graph);
 
   return {
@@ -238,9 +238,9 @@ describe("plans of an exam with choices of subject", () => {
           }),
         ),
       ),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
     ]);
 
     const started = await startAnytimeMock({
@@ -255,8 +255,8 @@ describe("plans of an exam with choices of subject", () => {
     const mock = await getMock(started.id);
     const asked = mock.status === "ready" ? (mock.mock.current?.questions ?? []) : [];
 
-    const items = await prisma.item.findMany({
-      select: { skillId: true },
+    const items = await db.query.items.findMany({
+      columns: { skillId: true },
       where: { id: { in: asked.map((question) => question.itemId) } },
     });
 

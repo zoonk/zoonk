@@ -1,5 +1,5 @@
 import "server-only";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, db, foundRow, sameAs } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findOwnSources } from "../../../library/sources/own-sources";
 import { CSV_CONTENT_TYPE } from "../../../library/sources/source-limits";
@@ -59,11 +59,11 @@ export async function findOwnedRequest({
     return null;
   }
 
-  const draft = await prisma.onboardingDraft.findFirst({
+  const draft = await db.query.onboardingDrafts.findFirst({
     where: {
       id: requestId,
-      organization: { brandSite: { ...NOT_PRIVATE, removedAt: null } },
-      organizationId: session.site?.organizationId ?? { not: null },
+      organization: { brandSite: { ...NOT_PRIVATE, removedAt: { isNull: true } } },
+      organizationId: session.site?.organizationId ?? { isNotNull: true },
       userId: session.user.id,
     },
   });
@@ -89,9 +89,9 @@ async function loadFiles({
 > {
   const uploads = await findOwnSources({ organizationId, origin: "upload", sourceIds, userId });
 
-  const sources = await prisma.source.findMany({
-    select: { id: true, mimeType: true },
-    where: { id: { in: uploads.resolved } },
+  const sources = await db.query.sources.findMany({
+    columns: { id: true, mimeType: true },
+    where: { id: { in: [...uploads.resolved] } },
   });
 
   const kinds = new Map(sources.map(({ id, mimeType }) => [id, toFileKind(mimeType)]));
@@ -107,21 +107,22 @@ async function loadAnswer(target: AnswerTarget | null): Promise<BrandRequestView
 
   const chapter =
     course?.status === "completed"
-      ? await prisma.chapter.findUnique({
-          select: {
-            lessons: {
-              orderBy: { position: "asc" },
-              select: { lesson: { select: { title: true } } },
-            },
-            title: true,
-          },
+      ? await db.query.chapters.findFirst({
+          columns: { title: true },
           where: { id: course.chapterId },
+          with: {
+            lessons: {
+              columns: {},
+              orderBy: { position: "asc" },
+              with: { lesson: { columns: { title: true } } },
+            },
+          },
         })
       : null;
 
-  return (
-    chapter && { lessons: chapter.lessons.map(({ lesson }) => lesson.title), title: chapter.title }
-  );
+  return chapter
+    ? { lessons: chapter.lessons.map(({ lesson }) => lesson.title), title: chapter.title }
+    : null;
 }
 
 function toStatus({
@@ -139,16 +140,13 @@ function toStatus({
 }
 
 async function loadCompany(organizationId: string | null): Promise<BrandRequestView["company"]> {
-  const { brandSite, domain, ...company } = await prisma.organization.findUniqueOrThrow({
-    select: {
-      brandSite: { select: { claimedAt: true, color: true } },
-      domain: true,
-      logo: true,
-      name: true,
-      slug: true,
-    },
-    where: { id: organizationId ?? undefined },
-  });
+  const { brandSite, domain, ...company } = foundRow(
+    await db.query.organizations.findFirst({
+      columns: { domain: true, logo: true, name: true, slug: true },
+      where: { id: sameAs(organizationId) },
+      with: { brandSite: { columns: { claimedAt: true, color: true } } },
+    }),
+  );
 
   return {
     ...company,
@@ -162,14 +160,17 @@ export async function toBrandRequestView(draft: Draft): Promise<BrandRequestView
   const helping = understanding?.status === "helps" ? understanding.products : [];
 
   const [products, goal, files, answer, company] = await Promise.all([
-    prisma.product.findMany({
-      select: { id: true, imageUrl: true, name: true },
-      where: { archivedAt: null, id: { in: helping.map((product) => product.productId) } },
+    db.query.products.findMany({
+      columns: { id: true, imageUrl: true, name: true },
+      where: {
+        archivedAt: { isNull: true },
+        id: { in: helping.map((product) => product.productId) },
+      },
     }),
-    prisma.goal.findFirst({
+    db.query.goals.findFirst({
+      columns: { id: true },
       orderBy: { createdAt: "desc" },
-      select: { id: true },
-      where: { onboardingDraftId: draft.id, status: { not: "archived" } },
+      where: { onboardingDraftId: draft.id, status: { ne: "archived" } },
     }),
     loadFiles(draft),
     loadAnswer(getAnswerTarget({ draft, understanding })),

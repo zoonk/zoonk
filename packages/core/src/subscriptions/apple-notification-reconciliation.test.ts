@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { AutoRenewStatus, NotificationTypeV2, Status, Type } from "@apple/app-store-server-library";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -251,15 +251,25 @@ async function addWebPlus(userId: string) {
     return read();
   });
 
-  await prisma.user.update({ data: { stripeCustomerId: "cus_plus" }, where: { id: userId } });
+  await db
+    .update(tables.users)
+    .set({ stripeCustomerId: "cus_plus" })
+    .where(eq(tables.users.id, userId));
 
-  return prisma.subscription.create({
-    data: { plan: "plus", referenceId: userId, status: "incomplete", stripeCustomerId: "cus_plus" },
-  });
+  return db
+    .insert(tables.subscriptions)
+    .values({
+      plan: "plus",
+      referenceId: userId,
+      status: "incomplete",
+      stripeCustomerId: "cus_plus",
+    })
+    .returning()
+    .then(foundRow);
 }
 
 function findOwedSettlements(userId: string) {
-  return prisma.followUp.findMany({
+  return db.query.followUps.findMany({
     where: { kind: { in: ["endWebPlusBesideStore", "askToCancelSecondStorePlus"] }, userId },
   });
 }
@@ -347,8 +357,9 @@ describe("an App Store purchase beside other Plus", () => {
     const originalTransactionId = randomUUID();
     const signedDate = new Date();
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: new Date(Date.now() + 30 * 86_400_000),
         plan: "plus",
         provider: "google",
@@ -356,8 +367,7 @@ describe("an App Store purchase beside other Plus", () => {
         referenceId: user.id,
         status: "active",
         userId: user.id,
-      },
-    });
+      });
 
     const subscribed = appStoreSubscribed({ originalTransactionId, signedDate, userId: user.id });
     const chain = await processAppleSubscriptionNotification({ signedPayload: subscribed });

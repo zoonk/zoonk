@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { type FoundExam, listExamLookups } from "./exam-facts";
@@ -75,19 +75,19 @@ describe(toUnderstandingView, () => {
     const word = `halden${randomUUID().slice(0, 8)}`;
     const { organization } = await brandSiteFixture({ name: word });
 
-    await prisma.organization.update({
-      data: { domain: `${word}.com` },
-      where: { id: organization.id },
-    });
+    await db
+      .update(tables.organizations)
+      .set({ domain: `${word}.com` })
+      .where(eq(tables.organizations.id, organization.id));
 
-    await prisma.brandOpening.create({
-      data: {
+    await db
+      .insert(tables.brandOpenings)
+      .values({
         applyUrl: `https://${word}.com/apply`,
         organizationId: organization.id,
         slug: "support",
         title: "Support Engineer",
-      },
-    });
+      });
 
     const learn = (goal: Partial<UnderstoodGoal>) =>
       cardOf({

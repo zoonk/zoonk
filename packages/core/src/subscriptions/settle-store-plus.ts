@@ -1,6 +1,6 @@
 import "server-only";
 import { sendPlusTwiceEmail } from "@zoonk/auth/stripe/duplicate-plus-emails";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 /**
  * Settles what a store save owed (`endWebPlusBesideStore`, `askToCancelSecondStorePlus`). Workflow
@@ -20,7 +20,7 @@ export async function askToCancelSecondStorePlus({
   store: "apple" | "google";
   userId: string;
 }): Promise<void> {
-  const user = await prisma.user.findUnique({ select: { email: true }, where: { id: userId } });
+  const user = await db.query.users.findFirst({ columns: { email: true }, where: { id: userId } });
 
   if (user) {
     await sendPlusTwiceEmail({ email: user.email, locale, store });

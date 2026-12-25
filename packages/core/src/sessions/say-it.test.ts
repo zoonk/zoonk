@@ -1,7 +1,7 @@
 import { transcribeWithAzureSpeech } from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -62,7 +62,7 @@ async function spokenScreen({ sentenceText, skillId }: { sentenceText: string; s
     throw new Error("The language lesson fixture has no speaking screen");
   }
 
-  await prisma.step.update({ data: { skillId }, where: { id: step.id } });
+  await db.update(tables.steps).set({ skillId }).where(eq(tables.steps.id, step.id));
   return { sentence, stepId: step.id };
 }
 
@@ -142,7 +142,7 @@ async function practiceWithSayIt() {
 }
 
 function countAssist(userId: string) {
-  return prisma.usageRecord.count({ where: { kind: "assist", userId } });
+  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId }));
 }
 
 describe("answering a say-it", () => {
@@ -269,13 +269,11 @@ describe("answering a say-it", () => {
 
     const [assist, attempts, credit, saved] = await Promise.all([
       countAssist(user.id),
-      prisma.attempt.findMany({
+      db.query.attempts.findMany({
         where: { stepId: screen.stepId, studySessionId: session.id, userId: user.id },
       }),
-      prisma.learnerSkill.findUnique({
-        where: { userSkill: { skillId: skill.id, userId: user.id } },
-      }),
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.learnerSkills.findFirst({ where: { skillId: skill.id, userId: user.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ]);
 
     expect(assist).toBe(1);
@@ -404,7 +402,10 @@ describe("answering a say-it", () => {
     await expect(countAssist(user.id)).resolves.toBe(1);
 
     await expect(
-      prisma.attempt.count({ where: { stepId: screen.stepId, studySessionId: session.id } }),
+      db.$count(
+        tables.attempts,
+        matching.attempts({ stepId: screen.stepId, studySessionId: session.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -450,9 +451,10 @@ describe("answering a say-it", () => {
     expect(result).toMatchObject({ grade: { isCorrect: false }, status: "graded" });
 
     const reviews = () =>
-      prisma.pronunciationReview.findMany({
-        select: { word: { select: { word: true } } },
+      db.query.pronunciationReviews.findMany({
+        columns: {},
         where: { userId: user.id },
+        with: { word: { columns: { word: true } } },
       });
 
     await expect(reviews()).resolves.toMatchObject([
@@ -489,11 +491,18 @@ describe("answering a say-it", () => {
       gradeSpokenAnswer({ ...input, stepId: crypto.randomUUID() }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await prisma.studySessionBlock.update({ data: { status: "skipped" }, where: { id: block.id } });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ status: "skipped" })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "notFound" });
 
-    await prisma.studySessionBlock.update({ data: { status: "active" }, where: { id: block.id } });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ status: "active" })
+      .where(eq(tables.studySessionBlocks.id, block.id));
+
     mockSession(foreign.id);
 
     await expect(gradeSpokenAnswer(input)).resolves.toStrictEqual({ status: "notFound" });
@@ -532,7 +541,7 @@ describe("answering a say-it", () => {
 
     const [assist, mistakes] = await Promise.all([
       countAssist(user.id),
-      prisma.mistake.count({ where: { stepId: screen.stepId, userId: user.id } }),
+      db.$count(tables.mistakes, matching.mistakes({ stepId: screen.stepId, userId: user.id })),
     ]);
 
     expect(assist).toBe(0);

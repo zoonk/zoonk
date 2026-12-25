@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -56,7 +56,7 @@ describe("checkpoint answer recording", () => {
     const { item, session, skill, user } = await setup();
 
     await expect(
-      prisma.$transaction(async (transaction) => {
+      db.transaction(async (transaction) => {
         await persistLearnerAnswer({
           input: {
             answer: { selectedIndex: 1 },
@@ -81,9 +81,9 @@ describe("checkpoint answer recording", () => {
     ).rejects.toThrow("Abort checkpoint recording");
 
     const counts = await Promise.all([
-      prisma.attempt.count({ where: { userId: user.id } }),
-      prisma.learnerSkill.count({ where: { userId: user.id } }),
-      prisma.mistake.count({ where: { userId: user.id } }),
+      db.$count(tables.attempts, eq(tables.attempts.userId, user.id)),
+      db.$count(tables.learnerSkills, eq(tables.learnerSkills.userId, user.id)),
+      db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id)),
     ]);
 
     expect(counts).toStrictEqual([0, 0, 0]);
@@ -105,7 +105,7 @@ describe("checkpoint answer recording", () => {
 
     const holder = holdLock({
       lock: (tx) =>
-        tx.$queryRaw`SELECT id FROM learner_skills WHERE id = ${memory.id}::uuid FOR UPDATE`,
+        tx.execute(sql`SELECT id FROM learner_skills WHERE id = ${memory.id}::uuid FOR UPDATE`),
     });
 
     const holderPid = await holder.pid;
@@ -118,7 +118,10 @@ describe("checkpoint answer recording", () => {
       await waitForBlockedStatement(holderPid, LEARNER_LOCK);
 
       await expect(
-        prisma.attempt.count({ where: { studySessionId: session.id, userId: user.id } }),
+        db.$count(
+          tables.attempts,
+          matching.attempts({ studySessionId: session.id, userId: user.id }),
+        ),
       ).resolves.toBe(0);
     } finally {
       holder.release();
@@ -136,11 +139,14 @@ describe("checkpoint answer recording", () => {
     });
 
     await expect(
-      prisma.attempt.count({ where: { studySessionId: session.id, userId: user.id } }),
+      db.$count(
+        tables.attempts,
+        matching.attempts({ studySessionId: session.id, userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.learnerSkill.findUniqueOrThrow({ where: { id: memory.id } }),
+      db.query.learnerSkills.findFirst({ where: { id: memory.id } }).then(foundRow),
     ).resolves.toMatchObject({ recallDays: 3, reps: 3, state: "mastered" });
 
     await expect(
@@ -173,14 +179,14 @@ describe("checkpoint answer recording", () => {
       status: "ready",
     });
 
-    const mistake = await prisma.mistake.findFirstOrThrow({
-      where: { itemId: item.id, userId: user.id },
-    });
+    const mistake = foundRow(
+      await db.query.mistakes.findFirst({ where: { itemId: item.id, userId: user.id } }),
+    );
 
     expect(mistake.cause).toBe("trap");
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: mistake.attemptId ?? "" } }),
+      db.query.attempts.findFirst({ where: { id: mistake.attemptId ?? "" } }).then(foundRow),
     ).resolves.toMatchObject({ cause: "trap", evidence: "independent" });
   });
 
@@ -190,7 +196,7 @@ describe("checkpoint answer recording", () => {
       const { item, session, skill, submit, user } = await setup(kind);
 
       const holder = holdLock({
-        lock: (tx) => tx.$queryRaw`SELECT id FROM items WHERE id = ${item.id}::uuid FOR UPDATE`,
+        lock: (tx) => tx.execute(sql`SELECT id FROM items WHERE id = ${item.id}::uuid FOR UPDATE`),
       });
 
       const holderPid = await holder.pid;
@@ -205,7 +211,7 @@ describe("checkpoint answer recording", () => {
         await submissions;
       }
 
-      const attempts = await prisma.attempt.findMany({
+      const attempts = await db.query.attempts.findMany({
         where: { itemId: item.id, studySessionId: session.id, userId: user.id },
       });
 
@@ -223,9 +229,9 @@ describe("checkpoint answer recording", () => {
         kind === "checkpoint" ? [answered, answered] : [{ status: "alreadyAnswered" }, answered],
       );
 
-      const memory = await prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: skill.id, userId: user.id } },
-      });
+      const memory = foundRow(
+        await db.query.learnerSkills.findFirst({ where: { skillId: skill.id, userId: user.id } }),
+      );
 
       expect(memory.reps).toBe(1);
     },
@@ -239,10 +245,10 @@ describe("checkpoint answer recording", () => {
       status: "ready",
     });
 
-    await prisma.studySessionBlock.update({
-      data: { completedAt: new Date(), finishedOn: session.localDate, status: "completed" },
-      where: { id: block.id },
-    });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ completedAt: new Date(), finishedOn: session.localDate, status: "completed" })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     await expect(submit(true)).resolves.toMatchObject({
       feedback: { isCorrect: false },
@@ -250,10 +256,13 @@ describe("checkpoint answer recording", () => {
     });
 
     await expect(
-      prisma.attempt.count({ where: { studySessionId: session.id, userId: user.id } }),
+      db.$count(
+        tables.attempts,
+        matching.attempts({ studySessionId: session.id, userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
-    await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id))).resolves.toBe(1);
   });
 
   it.each(["completed", "deleted", "replaced"] as const)(
@@ -264,9 +273,10 @@ describe("checkpoint answer recording", () => {
       const holder = holdLock({
         beforeCommit: (tx) =>
           change === "deleted"
-            ? tx.studySessionBlock.delete({ where: { id: block.id } })
-            : tx.studySessionBlock.update({
-                data:
+            ? tx.delete(tables.studySessionBlocks).where(eq(tables.studySessionBlocks.id, block.id))
+            : tx
+                .update(tables.studySessionBlocks)
+                .set(
                   change === "completed"
                     ? {
                         completedAt: new Date(),
@@ -274,10 +284,12 @@ describe("checkpoint answer recording", () => {
                         status: "completed",
                       }
                     : { payload: toBlockPayload({ itemIds: [] }) },
-                where: { id: block.id },
-              }),
+                )
+                .where(eq(tables.studySessionBlocks.id, block.id)),
         lock: (tx) =>
-          tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${block.id}::uuid FOR UPDATE`,
+          tx.execute(
+            sql`SELECT id FROM study_session_blocks WHERE id = ${block.id}::uuid FOR UPDATE`,
+          ),
       });
 
       const holderPid = await holder.pid;
@@ -298,10 +310,15 @@ describe("checkpoint answer recording", () => {
       await expect(answering).resolves.toMatchObject([{ status: "fulfilled", value: { status } }]);
 
       await expect(
-        prisma.attempt.count({ where: { studySessionId: session.id, userId: user.id } }),
+        db.$count(
+          tables.attempts,
+          matching.attempts({ studySessionId: session.id, userId: user.id }),
+        ),
       ).resolves.toBe(0);
 
-      await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);
+      await expect(
+        db.$count(tables.learnerSkills, eq(tables.learnerSkills.userId, user.id)),
+      ).resolves.toBe(0);
     },
   );
 
@@ -335,7 +352,7 @@ describe("checkpoint answer recording", () => {
       }),
     ).resolves.toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
 
-    const attempts = await prisma.attempt.findMany({
+    const attempts = await db.query.attempts.findMany({
       orderBy: { answeredAt: "asc" },
       where: { itemId: item.id, userId: user.id },
     });

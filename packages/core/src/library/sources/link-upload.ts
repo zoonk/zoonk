@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { releaseUploadInWrite } from "../../entitlements/upload-usage";
@@ -35,7 +36,7 @@ export async function linkUpload({
   const result = await writeLearnerChange({ userId }, async (tx) => {
     const previous =
       usage &&
-      (await tx.learnerSource.findFirst({
+      (await tx.query.learnerSources.findFirst({
         where: {
           ...givenTo(organizationId),
           origin: "upload",
@@ -44,49 +45,56 @@ export async function linkUpload({
         },
       }));
 
-    const uploads = await tx.sourceUpload.createMany({
-      data: { id: uploadId, sourceId, userId },
-      skipDuplicates: true,
-    });
+    const uploads = await tx
+      .insert(tables.sourceUploads)
+      .values({ id: uploadId, sourceId, userId })
+      .onConflictDoNothing();
 
-    const linked = await tx.learnerSource.createMany({
-      data: { origin: "upload", sourceId, userId },
-      skipDuplicates: true,
-    });
+    const linked = await tx
+      .insert(tables.learnerSources)
+      .values({ origin: "upload", sourceId, userId })
+      .onConflictDoNothing();
 
     const given = organizationId
       ? await giveSources(tx, { organizationId, sourceIds: [sourceId], userId })
       : 0;
 
-    const uploaded =
-      linked.count > 0
-        ? linked
-        : await tx.learnerSource.updateMany({
-            data: { origin: "upload" },
-            where: { origin: { not: "upload" }, sourceId, userId },
-          });
+    const { rowCount: uploaded } = linked.rowCount
+      ? linked
+      : await tx
+          .update(tables.learnerSources)
+          .set({ origin: "upload" })
+          .where(matching.learnerSources({ origin: { ne: "upload" }, sourceId, userId }));
+
+    const isFollowed = Boolean(uploaded) || given > 0;
 
     const attached = goalId
       ? await linkGoalSources(tx, { goalId, origin: "upload", sourceIds: [sourceId], userId })
       : 0;
 
     const reowed =
-      uploads.count > 0 && visualReading
-        ? await tx.source.updateMany({
-            data: { readState: "owed", ...visualReading.adopt },
-            where: {
-              id: sourceId,
-              ownerId: userId,
-              readState: visualReading.adopt ? null : "failed",
-            },
-          })
-        : { count: 0 };
+      uploads.rowCount && visualReading
+        ? await tx
+            .update(tables.sources)
+            .set({ readState: "owed", ...visualReading.adopt })
+            .where(
+              matching.sources({
+                id: sourceId,
+                ownerId: userId,
+                readState: visualReading.adopt ? { isNull: true } : { eq: "failed" },
+              }),
+            )
+        : null;
 
-    if (reowed.count > 0) {
-      await tx.goalSource.updateMany({
-        data: { answeredAt: null },
-        where: { answeredAt: { not: null }, goal: { userId }, sourceId },
-      });
+    const adopted = Boolean(reowed?.rowCount);
+
+    if (adopted) {
+      await tx
+        .update(tables.goalSources)
+        .set({ answeredAt: null })
+        .where(
+          matching.goalSources({ answeredAt: { isNotNull: true }, goal: { userId }, sourceId }),
+        );
 
       await oweFollowUps({
         db: tx,
@@ -95,24 +103,34 @@ export async function linkUpload({
       });
     }
 
-    if (!usage && uploads.count + uploaded.count + given + attached === 0) {
+    if (!usage && !uploads.rowCount && !isFollowed && attached === 0) {
       return unchanged({ adopted: false, released: false });
     }
 
-    const released = reowed.count === 0 && (Boolean(previous) || uploaded.count + given === 0);
+    const released = !adopted && (Boolean(previous) || !isFollowed);
 
     if (usage) {
       if (released) {
         await releaseUploadInWrite({ recordId: usage.recordId, transaction: tx, userId });
       } else {
-        await tx.usageRecord.update({
-          data: { countedAt: new Date() },
-          where: { id: usage.recordId, kind: "upload", releasedAt: null, userId },
-        });
+        foundRow(
+          await tx
+            .update(tables.usageRecords)
+            .set({ countedAt: new Date() })
+            .where(
+              matching.usageRecords({
+                id: usage.recordId,
+                kind: "upload",
+                releasedAt: { isNull: true },
+                userId,
+              }),
+            )
+            .returning({ id: tables.usageRecords.id }),
+        );
       }
     }
 
-    return { adopted: reowed.count > 0, released };
+    return { adopted, released };
   });
 
   if (usage && result.released) {

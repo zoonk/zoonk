@@ -1,8 +1,8 @@
 import { deleteUserDependenciesBeforeAuthDelete } from "@zoonk/auth/account-deletion";
 import { findUnheldMockItems } from "@zoonk/core/seed/unheld-mock-items";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { getDatabaseUrl, isLocalDevelopmentDatabase } from "@zoonk/db/local-database";
-import { listSeedEmails } from "@zoonk/db/prisma/seed/emails";
+import { listSeedEmails } from "@zoonk/db/seed/emails";
 import { getEnvironment } from "@zoonk/utils/environment";
 
 /** The owner's account shouldn't exist locally; if it does, it isn't a test learner. */
@@ -29,19 +29,32 @@ export function getTestLearnerRefusal(): string | null {
   return null;
 }
 
-export function findTestLearners() {
-  return prisma.user.findMany({
-    include: { _count: { select: { goals: true, ownedCourses: true, ownedLessons: true } } },
+export async function findTestLearners() {
+  const learners = await db.query.users.findMany({
     orderBy: { createdAt: "asc" },
     where: {
-      NOT: { email: { startsWith: ONBOARDED_PREFIX } },
+      NOT: { email: { like: `${ONBOARDED_PREFIX}%` } },
       email: { notIn: [...listSeedEmails(), OWNER_EMAIL] },
     },
+    with: {
+      goals: { columns: { id: true } },
+      ownedCourses: { columns: { id: true } },
+      ownedLessons: { columns: { id: true } },
+    },
   });
+
+  return learners.map(({ goals, ownedCourses, ownedLessons, ...learner }) => ({
+    ...learner,
+    _count: {
+      goals: goals.length,
+      ownedCourses: ownedCourses.length,
+      ownedLessons: ownedLessons.length,
+    },
+  }));
 }
 
 export function countOnboardedLearners() {
-  return prisma.user.count({ where: { email: { startsWith: ONBOARDED_PREFIX } } });
+  return db.$count(tables.users, matching.users({ email: { like: `${ONBOARDED_PREFIX}%` } }));
 }
 
 /** Core's `deleteCurrentUser` can't be called here: it needs the learner's own fresh session. */
@@ -52,16 +65,21 @@ export async function removeTestLearner(learner: {
   name: string;
 }) {
   await deleteUserDependenciesBeforeAuthDelete(learner);
-  await prisma.user.delete({ where: { id: learner.id } });
+
+  await db
+    .delete(tables.users)
+    .where(eq(tables.users.id, learner.id))
+    .returning({ id: tables.users.id })
+    .then(foundRow);
 }
 
 export async function countSharedLibrary() {
-  const where = { visibility: "public" } as const;
+  const where = { visibility: "public" } satisfies Filter<"courses">;
 
   const [courses, lessons, skills] = await Promise.all([
-    prisma.course.count({ where }),
-    prisma.lesson.count({ where }),
-    prisma.skill.count({ where }),
+    db.$count(tables.courses, matching.courses(where)),
+    db.$count(tables.lessons, matching.lessons(where)),
+    db.$count(tables.skills, matching.skills(where)),
   ]);
 
   return { courses, lessons, skills };
@@ -72,9 +90,9 @@ export async function countTestLeftovers() {
   const mockItems = await findUnheldMockItems();
 
   const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
-    prisma.guestSpendDay.count(),
-    prisma.accountDeletion.count(),
-    prisma.item.count({ where: mockItems }),
+    db.$count(tables.guestSpendDays),
+    db.$count(tables.accountDeletions),
+    db.$count(tables.items, matching.items(mockItems)),
   ]);
 
   return { accountDeletions, guestSpendDays, mockQuestions };
@@ -84,14 +102,14 @@ export async function clearTestLeftovers() {
   const mockItems = await findUnheldMockItems();
 
   const [guestSpendDays, accountDeletions, mockQuestions] = await Promise.all([
-    prisma.guestSpendDay.deleteMany(),
-    prisma.accountDeletion.deleteMany(),
-    prisma.item.deleteMany({ where: mockItems }),
+    db.delete(tables.guestSpendDays),
+    db.delete(tables.accountDeletions),
+    db.delete(tables.items).where(matching.items(mockItems)),
   ]);
 
   return {
-    accountDeletions: accountDeletions.count,
-    guestSpendDays: guestSpendDays.count,
-    mockQuestions: mockQuestions.count,
+    accountDeletions: accountDeletions.rowCount ?? 0,
+    guestSpendDays: guestSpendDays.rowCount ?? 0,
+    mockQuestions: mockQuestions.rowCount ?? 0,
   };
 }

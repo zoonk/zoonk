@@ -1,7 +1,7 @@
-import { type Sql, sql } from "@zoonk/db";
+import { type SQL, sql } from "@zoonk/db";
 
 /** Saved from the goal, or anywhere if its plan holds the lesson; with a company, only from a goal there. */
-export function savedLessonsForGoal({ goalId, userId }: { goalId: Sql; userId: Sql }): Sql {
+export function savedLessonsForGoal({ goalId, userId }: { goalId: SQL; userId: SQL }): SQL {
   return sql`
     SELECT saved.id, saved.lesson_id, saved.title, saved.created_at
     FROM saved_lessons saved

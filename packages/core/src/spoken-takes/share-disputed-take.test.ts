@@ -1,6 +1,7 @@
 import { del, list, put } from "@vercel/blob";
 import { deleteUserBlobs } from "@zoonk/auth/user-blobs";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { beforeNextStatement } from "@zoonk/testing/before-next-statement";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
@@ -54,21 +55,25 @@ async function keptTakes({
   daysAgo?: number;
   takeId: string;
 }) {
-  const take = await prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } });
+  const take = foundRow(await db.query.spokenTakes.findFirst({ where: { id: takeId } }));
   const at = new Date(Date.now() - daysAgo * MS_PER_DAY);
   const ids = Array.from({ length: count }, () => crypto.randomUUID());
 
-  await prisma.spokenTake.createMany({
-    data: ids.map((id) => ({
-      ...take,
-      context: {},
-      disputedAt: at,
-      id,
-      recordingUrl: `https://store.private.blob.vercel-storage.com/audio/${take.userId}/${id}.webm`,
-      sharedAt: at,
-      words: [],
-    })),
-  });
+  if (ids.length > 0) {
+    await db
+      .insert(tables.spokenTakes)
+      .values(
+        ids.map((id) => ({
+          ...take,
+          context: {},
+          disputedAt: at,
+          id,
+          recordingUrl: `https://store.private.blob.vercel-storage.com/audio/${take.userId}/${id}.webm`,
+          sharedAt: at,
+          words: [],
+        })),
+      );
+  }
 
   return ids;
 }
@@ -141,9 +146,9 @@ describe(shareDisputedTake, () => {
     // The database drops the request after the grade is saved, before the take is held.
     dropNextHeldTake();
 
-    await expect(sayInLesson({ attemptId, heard: MISSED, stepId: step.id })).rejects.toThrow(
-      "Connection lost",
-    );
+    await expect(sayInLesson({ attemptId, heard: MISSED, stepId: step.id })).rejects.toMatchObject({
+      cause: { message: "Connection lost" },
+    });
 
     const retried = await sayInLesson({
       attemptId,
@@ -173,7 +178,9 @@ describe(shareDisputedTake, () => {
     // The database drops the request after the grade is saved, before the take is held.
     dropNextHeldTake();
 
-    await expect(sayInReplay(replay)).rejects.toThrow("Connection lost");
+    await expect(sayInReplay(replay)).rejects.toMatchObject({
+      cause: { message: "Connection lost" },
+    });
 
     const retried = await sayInReplay({ ...replay, audio: OTHER_AUDIO });
     assert(retried.disputeId);
@@ -214,7 +221,7 @@ describe(shareDisputedTake, () => {
     ]);
 
     await expect(
-      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+      db.query.spokenTakes.findFirst({ where: { id: takeId } }).then(foundRow),
     ).resolves.toMatchObject({
       recordingUrl: expect.stringContaining(`audio/${learner.id}/${takeId}.webm`),
       sharedAt: expect.any(Date),
@@ -240,7 +247,10 @@ describe(shareDisputedTake, () => {
     ]);
 
     await expect(
-      prisma.spokenTake.count({ where: { sharedAt: { not: null }, userId: learner.id } }),
+      db.$count(
+        tables.spokenTakes,
+        matching.spokenTakes({ sharedAt: { isNotNull: true }, userId: learner.id }),
+      ),
     ).resolves.toBe(MAX_STORED_SPOKEN_TAKES);
   });
 
@@ -262,7 +272,7 @@ describe(shareDisputedTake, () => {
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).rejects.toThrow("Blob is down");
 
     await expect(
-      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+      db.query.spokenTakes.findFirst({ where: { id: takeId } }).then(foundRow),
     ).resolves.toMatchObject({ recordingUrl: null, sharedAt: expect.any(Date) });
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
@@ -291,17 +301,17 @@ describe(shareDisputedTake, () => {
     await expect(first).resolves.toStrictEqual({ status: "stored" });
 
     await expect(
-      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+      db.query.spokenTakes.findFirst({ where: { id: takeId } }).then(foundRow),
     ).resolves.toMatchObject({ recordingUrl: expect.any(String), sharedAt: expect.any(Date) });
   });
 
   it("takes no recording a day after the dispute, so no upload is on its way when retention ends", async () => {
     const { takeId } = await learnerTake();
 
-    await prisma.spokenTake.update({
-      data: { disputedAt: new Date(Date.now() - (RECORDING_OFFER_HOURS + 1) * MS_PER_HOUR) },
-      where: { id: takeId },
-    });
+    await db
+      .update(tables.spokenTakes)
+      .set({ disputedAt: new Date(Date.now() - (RECORDING_OFFER_HOURS + 1) * MS_PER_HOUR) })
+      .where(eq(tables.spokenTakes.id, takeId));
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
       status: "notWanted",
@@ -320,7 +330,7 @@ describe(shareDisputedTake, () => {
     const url = `${STORE}/audio/${learner.id}/${takeId}.webm`;
 
     vi.mocked(put).mockImplementationOnce(async (pathname) => {
-      await prisma.spokenTake.delete({ where: { id: takeId } });
+      await db.delete(tables.spokenTakes).where(eq(tables.spokenTakes.id, takeId));
       return storedAt({ pathname, url });
     });
 
@@ -364,10 +374,10 @@ describe(shareDisputedTake, () => {
         status: "stored",
       });
 
-      await prisma.spokenTake.update({
-        data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
-        where: { id: takeId },
-      });
+      await db
+        .update(tables.spokenTakes)
+        .set({ disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) })
+        .where(eq(tables.spokenTakes.id, takeId));
 
       return storedAt({ pathname, url });
     });
@@ -383,7 +393,11 @@ describe(shareDisputedTake, () => {
     const [{ takeId }, account] = await Promise.all([learnerTake(), userFixture()]);
 
     vi.mocked(put).mockImplementationOnce(async (pathname) => {
-      await prisma.spokenTake.update({ data: { userId: account.id }, where: { id: takeId } });
+      await db
+        .update(tables.spokenTakes)
+        .set({ userId: account.id })
+        .where(eq(tables.spokenTakes.id, takeId));
+
       return storedAt({ pathname, url: `${STORE}/${pathname}` });
     });
 
@@ -392,7 +406,7 @@ describe(shareDisputedTake, () => {
     });
 
     await expect(
-      prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } }),
+      db.query.spokenTakes.findFirst({ where: { id: takeId } }).then(foundRow),
     ).resolves.toMatchObject({ recordingUrl: expect.any(String), userId: account.id });
 
     expect(del).not.toHaveBeenCalled();
@@ -422,8 +436,8 @@ describe(shareDisputedTake, () => {
       `https://store.private.blob.vercel-storage.com/audio/${learner.id}/${expired}.webm`,
     );
 
-    const left = await prisma.spokenTake.findMany({
-      select: { id: true },
+    const left = await db.query.spokenTakes.findMany({
+      columns: { id: true },
       where: { id: { in: [expired, recent, takeId] } },
     });
 
@@ -434,18 +448,22 @@ describe(shareDisputedTake, () => {
     const [{ learner: guest, takeId }, account] = await Promise.all([learnerTake(), userFixture()]);
 
     // The file is written, then the database drops the write that saves its address.
-    vi.spyOn(prisma.spokenTake, "updateMany").mockRejectedValueOnce(new Error("Connection lost"));
+    beforeNextStatement(/^update "spoken_takes" set "recording_url"/u, () => {
+      throw new Error("Connection lost");
+    });
 
-    await expect(shareDisputedTake({ audio: AUDIO, takeId })).rejects.toThrow("Connection lost");
+    await expect(shareDisputedTake({ audio: AUDIO, takeId })).rejects.toMatchObject({
+      cause: { message: "Connection lost" },
+    });
 
     // The guest signs up, which moves the take to their account, and retention ends.
-    await prisma.spokenTake.update({
-      data: {
+    await db
+      .update(tables.spokenTakes)
+      .set({
         disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY),
         userId: account.id,
-      },
-      where: { id: takeId },
-    });
+      })
+      .where(eq(tables.spokenTakes.id, takeId));
 
     await sweepExpired();
 
@@ -453,25 +471,25 @@ describe(shareDisputedTake, () => {
       `audio/${guest.id}/${takeId}.webm`,
     );
 
-    await expect(prisma.spokenTake.count({ where: { id: takeId } })).resolves.toBe(0);
+    await expect(db.$count(tables.spokenTakes, eq(tables.spokenTakes.id, takeId))).resolves.toBe(0);
   });
 
   it("deletes what the grader heard with the take once retention ends", async () => {
     const { takeId } = await learnerTake();
 
-    await expect(prisma.modelGrade.count({ where: { id: takeId } })).resolves.toBe(1);
+    await expect(db.$count(tables.modelGrades, eq(tables.modelGrades.id, takeId))).resolves.toBe(1);
 
-    await prisma.spokenTake.update({
-      data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
-      where: { id: takeId },
-    });
+    await db
+      .update(tables.spokenTakes)
+      .set({ disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) })
+      .where(eq(tables.spokenTakes.id, takeId));
 
     await sweepExpired();
 
     await expect(
       Promise.all([
-        prisma.spokenTake.count({ where: { id: takeId } }),
-        prisma.modelGrade.count({ where: { id: takeId } }),
+        db.$count(tables.spokenTakes, eq(tables.spokenTakes.id, takeId)),
+        db.$count(tables.modelGrades, eq(tables.modelGrades.id, takeId)),
       ]),
     ).resolves.toStrictEqual([0, 0]);
   });
@@ -483,10 +501,10 @@ describe(shareDisputedTake, () => {
 
     assert(kept);
 
-    await prisma.spokenTake.update({
-      data: { disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) },
-      where: { id: takeId },
-    });
+    await db
+      .update(tables.spokenTakes)
+      .set({ disputedAt: new Date(Date.now() - (SPOKEN_TAKE_RETENTION_DAYS + 1) * MS_PER_DAY) })
+      .where(eq(tables.spokenTakes.id, takeId));
 
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "");
     await sweepExpired();
@@ -494,7 +512,10 @@ describe(shareDisputedTake, () => {
     expect(del).not.toHaveBeenCalled();
 
     await expect(
-      prisma.spokenTake.findMany({ select: { id: true }, where: { id: { in: [kept, takeId] } } }),
+      db.query.spokenTakes.findMany({
+        columns: { id: true },
+        where: { id: { in: [kept, takeId] } },
+      }),
     ).resolves.toStrictEqual([{ id: kept }]);
 
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
@@ -504,7 +525,7 @@ describe(shareDisputedTake, () => {
       `https://store.private.blob.vercel-storage.com/audio/${learner.id}/${kept}.webm`,
     );
 
-    await expect(prisma.spokenTake.count({ where: { id: kept } })).resolves.toBe(0);
+    await expect(db.$count(tables.spokenTakes, eq(tables.spokenTakes.id, kept))).resolves.toBe(0);
   });
 
   it("lists disputed takes in the learner's export, with when each is deleted", async () => {
@@ -514,7 +535,7 @@ describe(shareDisputedTake, () => {
 
     const exported = await exportCurrentUserData();
     assert(exported);
-    const take = await prisma.spokenTake.findUniqueOrThrow({ where: { id: takeId } });
+    const take = foundRow(await db.query.spokenTakes.findFirst({ where: { id: takeId } }));
     assert(take.disputedAt);
 
     expect(exported.language.disputedTakes).toStrictEqual([

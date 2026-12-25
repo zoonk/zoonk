@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { reportExamResult } from "../exams/results/report-exam-result";
@@ -34,14 +34,16 @@ async function change(goalId: string, operations: PlanOperation[]) {
 }
 
 async function findQuickLesson(skillId: string) {
-  return prisma.lesson.findFirst({
-    select: { contentStatus: true, id: true },
-    where: { identityKey: { endsWith: `quick:${skillId}` } },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { contentStatus: true, id: true },
+    where: { identityKey: { like: `%quick:${skillId}` } },
   });
+
+  return lesson ?? null;
 }
 
 async function lessonItems({ planId, skillId }: { planId: string; skillId: string }) {
-  return prisma.planItem.findMany({
+  return db.query.planItems.findMany({
     orderBy: { position: "asc" },
     where: { kind: "lesson", planId, skillId },
   });
@@ -88,10 +90,10 @@ describe("bases a learner chooses how to study", () => {
 
     const core = await lessonItems({ planId: plan.id, skillId: living.id });
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: null, status: "done" },
-      where: { id: { in: core.map((item) => item.id) } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: null, status: "done" })
+      .where(matching.planItems({ id: { in: core.map((item) => item.id) } }));
 
     await refreshGoalPath({ goalId: goal.id });
 
@@ -102,10 +104,12 @@ describe("bases a learner chooses how to study", () => {
       studied: true,
     });
 
-    const before = await prisma.plan.findUniqueOrThrow({
-      include: { items: { orderBy: { position: "asc" } } },
-      where: { id: plan.id },
-    });
+    const before = foundRow(
+      await db.query.plans.findFirst({
+        where: { id: plan.id },
+        with: { items: { orderBy: { position: "asc" } } },
+      }),
+    );
 
     const operations: PlanOperation[] = [{ choices: quickChoice, kind: "setBaseChoices" }];
 
@@ -121,10 +125,12 @@ describe("bases a learner chooses how to study", () => {
       status: "invalid",
     });
 
-    const after = await prisma.plan.findUniqueOrThrow({
-      include: { items: { orderBy: { position: "asc" } } },
-      where: { id: plan.id },
-    });
+    const after = foundRow(
+      await db.query.plans.findFirst({
+        where: { id: plan.id },
+        with: { items: { orderBy: { position: "asc" } } },
+      }),
+    );
 
     expect(core.length).toBeGreaterThan(0);
     expect(after).toStrictEqual(before);
@@ -135,7 +141,7 @@ describe("bases a learner chooses how to study", () => {
     const topicOf = new Map(library.skills.map((skill, index) => [skill.id, TOPICS[index] ?? ""]));
 
     const listTopics = async () => {
-      const items = await prisma.planItem.findMany({ where: { planId: plan.id } });
+      const items = await db.query.planItems.findMany({ where: { planId: plan.id } });
       const planned = items.filter((item) => item.status !== "skipped" && item.skillId);
       const topics = new Set(planned.map((item) => topicOf.get(item.skillId ?? "") ?? ""));
       return [...topics].toSorted((a, b) => a.localeCompare(b));
@@ -222,9 +228,9 @@ describe("after an exam", () => {
       }),
     ).resolves.toMatchObject({ status: "reported" });
 
-    const proposal = await prisma.planChange.findFirstOrThrow({
-      where: { planId: plan.id, status: "proposed" },
-    });
+    const proposal = foundRow(
+      await db.query.planChanges.findFirst({ where: { planId: plan.id, status: "proposed" } }),
+    );
 
     const operations = (proposal.payload as { operations: { kind: string; targetDate?: string }[] })
       .operations;

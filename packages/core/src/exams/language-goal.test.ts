@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -64,10 +64,10 @@ describe(moveLanguageGoalToExam, () => {
     });
 
     const [old, created] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      prisma.goal.findUniqueOrThrow({
-        where: { id: result.status === "moved" ? result.goal.id : "" },
-      }),
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+      db.query.goals
+        .findFirst({ where: { id: result.status === "moved" ? result.goal.id : "" } })
+        .then(foundRow),
     ]);
 
     expect(old.status).toBe("archived");
@@ -85,7 +85,7 @@ describe(moveLanguageGoalToExam, () => {
     });
 
     await Promise.all([
-      prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } }),
+      db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id)),
       usageRecordsFixture({ count: 1, kind: "goal", userId: guest.id }),
     ]);
 
@@ -97,7 +97,7 @@ describe(moveLanguageGoalToExam, () => {
     });
 
     await expect(
-      prisma.goal.count({ where: { status: "active", userId: guest.id } }),
+      db.$count(tables.goals, matching.goals({ status: "active", userId: guest.id })),
     ).resolves.toBe(1);
 
     await expect(moveLanguageGoalToExam(goal.id)).resolves.toMatchObject({
@@ -105,7 +105,7 @@ describe(moveLanguageGoalToExam, () => {
       status: "alreadyMoved",
     });
 
-    await expect(prisma.goal.count({ where: { userId: guest.id } })).resolves.toBe(2);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, guest.id))).resolves.toBe(2);
   });
 
   it("moves a language goal once, even after the learner archives its exam goal and resumes it", async () => {
@@ -122,15 +122,19 @@ describe(moveLanguageGoalToExam, () => {
     const first = await moveLanguageGoalToExam(goal.id);
     const examId = first.status === "moved" ? first.goal.id : "";
 
-    await prisma.goal.update({ data: { details: {}, status: "archived" }, where: { id: examId } });
-    await prisma.goal.update({ data: { status: "active" }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ details: {}, status: "archived" })
+      .where(eq(tables.goals.id, examId));
+
+    await db.update(tables.goals).set({ status: "active" }).where(eq(tables.goals.id, goal.id));
 
     await expect(moveLanguageGoalToExam(goal.id)).resolves.toMatchObject({
       goal: { id: examId },
       status: "alreadyMoved",
     });
 
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(2);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(2);
   });
 });
 
@@ -138,19 +142,19 @@ describe("onboarding's reason answer", () => {
   it("asks for the exam target when Travel is replaced by IELTS", async () => {
     const { draft, goal } = await languageGoalInOnboarding();
 
-    await prisma.goal.update({
-      data: { details: { answered: [], onboardingId: draft.id }, planRevealedAt: null },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { answered: [], onboardingId: draft.id }, planRevealedAt: null })
+      .where(eq(tables.goals.id, goal.id));
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
       input: { question: "reason", reason: "travel" },
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { targetScore: "A2" },
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ details: { targetScore: "A2" } });
 
     const result = await answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
 
@@ -158,7 +162,7 @@ describe("onboarding's reason answer", () => {
       throw new Error("Expected IELTS to move the language goal");
     }
 
-    const exam = await prisma.goal.findUniqueOrThrow({ where: { id: result.movedTo.id } });
+    const exam = foundRow(await db.query.goals.findFirst({ where: { id: result.movedTo.id } }));
 
     expect.soft(exam.details).not.toHaveProperty("targetScore");
 
@@ -180,7 +184,9 @@ describe("onboarding's reason answer", () => {
       input: { question: "reason", reason: "travel" },
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       details: { reason: "travel", targetScore: "A2" },
       status: "active",
     });
@@ -203,10 +209,9 @@ describe("onboarding's reason answer", () => {
       }),
     ).resolves.toStrictEqual({ movedTo: null, onboardingMissions: null, status: "saved" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { reason: "PLIDA", targetScore: "B1" },
-      status: "active",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ details: { reason: "PLIDA", targetScore: "B1" }, status: "active" });
   });
 
   it("keeps a language goal when only the learner's own words name a certificate", async () => {
@@ -221,7 +226,9 @@ describe("onboarding's reason answer", () => {
       }),
     ).resolves.toStrictEqual({ movedTo: null, onboardingMissions: null, status: "saved" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       details: { reason: "meu chefe falou do IELTS", targetScore: "B1" },
       status: "active",
     });
@@ -232,14 +239,14 @@ describe("onboarding's reason answer", () => {
     async (input) => {
       const { goal } = await languageGoalInOnboarding();
       const first = await answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON });
-      const archived = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const archived = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
       const again = await answerPathOnboardingQuestion({ goalId: goal.id, input });
 
       expect(first).toMatchObject({ movedTo: { kind: "exam" }, status: "saved" });
       expect(again).toStrictEqual(first);
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ).resolves.toStrictEqual(archived);
     },
   );
@@ -256,7 +263,9 @@ describe("onboarding's reason answer", () => {
 
     expect(moved[0]?.id).toBe(moved[1]?.id);
 
-    await expect(prisma.goal.count({ where: { kind: "exam", userId: user.id } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.goals, matching.goals({ kind: "exam", userId: user.id })),
+    ).resolves.toBe(1);
   });
 
   it("leaves the language goal as it was when the exam goal can't be written", async () => {
@@ -267,7 +276,7 @@ describe("onboarding's reason answer", () => {
       answerPathOnboardingQuestion({ goalId: goal.id, input: IELTS_REASON }),
     ).rejects.toThrow("Connection lost");
 
-    await expect(prisma.goal.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
+    await expect(db.query.goals.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
       { id: goal.id, status: "active" },
     ]);
 
@@ -280,10 +289,10 @@ describe("onboarding's reason answer", () => {
   it("gives the exam goal the moved goal's place among the goals typed with it", async () => {
     const { draft, goal, user } = await languageGoalInOnboarding();
 
-    await prisma.goal.update({
-      data: { createdAt: new Date(goal.createdAt.getTime() - 2000) },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ createdAt: new Date(goal.createdAt.getTime() - 2000) })
+      .where(eq(tables.goals.id, goal.id));
 
     const other = await goalFixture({
       createdAt: new Date(goal.createdAt.getTime() - 1000),

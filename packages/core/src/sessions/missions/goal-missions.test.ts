@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, matching, tables } from "@zoonk/db";
 import { playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -130,7 +130,10 @@ describe("a goal's missions", () => {
     expect(before).toStrictEqual(["somethingNew: todo", "review: todo", "askBuddy: todo"]);
 
     await expect(
-      prisma.studySession.count({ where: { goalId: goal.id, id: { not: earlier.id } } }),
+      db.$count(
+        tables.studySessions,
+        matching.studySessions({ goalId: goal.id, id: { ne: earlier.id } }),
+      ),
     ).resolves.toBe(0);
 
     await saveDay({ goal });
@@ -161,8 +164,8 @@ describe("a goal's missions", () => {
     await expect(read(goal)).resolves.toContain("review: done");
 
     await expect(
-      prisma.userProgress.findUnique({ where: { userId: user.id } }),
-    ).resolves.toBeNull();
+      db.query.userProgress.findFirst({ where: { userId: user.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it("count an activity on the day it was finished, not the day its session began", async () => {
@@ -305,7 +308,7 @@ describe("a goal's missions", () => {
     ]);
 
     await expect(
-      prisma.studySession.findMany({ where: { goalId: goal.id, id: { not: earlier.id } } }),
+      db.query.studySessions.findMany({ where: { goalId: goal.id, id: { ne: earlier.id } } }),
     ).resolves.toMatchObject([{ localDate: getActivityDay({ finishedAt: new Date(), goal }) }]);
   });
 });

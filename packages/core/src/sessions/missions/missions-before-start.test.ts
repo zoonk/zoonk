@@ -1,5 +1,5 @@
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -35,7 +35,7 @@ async function readShownMissions(goalId: string) {
 }
 
 async function readSavedMissions(goalId: string) {
-  const days = await prisma.studySession.findMany({ where: { goalId } });
+  const days = await db.query.studySessions.findMany({ where: { goalId } });
   return days.map((day) => readMissionDocument(day.missions)?.picks.map((pick) => pick.kind));
 }
 
@@ -160,14 +160,14 @@ describe("an activity done from Today before the learner starts the day", () => 
     const newer = await languageGoalFixture({ userId: user.id });
 
     await Promise.all([
-      prisma.goal.update({
-        data: { timezone: "Pacific/Kiritimati", updatedAt: new Date(SESSION_NOW.getTime() - 1000) },
-        where: { id: round.goal.id },
-      }),
-      prisma.goal.update({
-        data: { timezone: TIME_ZONE, updatedAt: SESSION_NOW },
-        where: { id: newer.goal.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ timezone: "Pacific/Kiritimati", updatedAt: new Date(SESSION_NOW.getTime() - 1000) })
+        .where(eq(tables.goals.id, round.goal.id)),
+      db
+        .update(tables.goals)
+        .set({ timezone: TIME_ZONE, updatedAt: SESSION_NOW })
+        .where(eq(tables.goals.id, newer.goal.id)),
       learningProfileFixture({ activeGoalId: round.goal.id, userId: user.id }),
       dailyProgressFixtureMany(
         Array.from({ length: 14 }, (_, index) => ({
@@ -199,7 +199,7 @@ describe("an activity done from Today before the learner starts the day", () => 
     });
 
     await expect(
-      prisma.studySession.findMany({ where: { goalId: round.goal.id } }),
+      db.query.studySessions.findMany({ where: { goalId: round.goal.id } }),
     ).resolves.toMatchObject([{ localDate: SESSION_TODAY }]);
 
     await expect(
@@ -228,7 +228,10 @@ describe("an activity done from Today before the learner starts the day", () => 
     ).resolves.toMatchObject([{ status: "graded" }, { status: "graded" }]);
 
     await expect(
-      prisma.studySession.count({ where: { userId: { in: [user.id, other.user.id] } } }),
+      db.$count(
+        tables.studySessions,
+        matching.studySessions({ userId: { in: [user.id, other.user.id] } }),
+      ),
     ).resolves.toBe(0);
   });
 });
