@@ -1,7 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
-import { findEarlierRows } from "../people/_utils/earlier-rows";
 import { readToday } from "../people/_utils/read-today";
 import { dropUnbegun } from "./_utils/drop-unbegun";
 import { lockPeople } from "./_utils/lock-people";
@@ -17,7 +16,7 @@ export async function countEarlier(
 ): Promise<void> {
   const { now, organizationId, personId, userId } = given;
   const db = systemDb(tx, organizationId);
-  const nowOf = await findEarlierRows(db, [{ id: personId, userId }]);
+  const nowOf = await db.findEarlier([{ id: personId, userId }]);
 
   if (nowOf.size === 0) {
     return;

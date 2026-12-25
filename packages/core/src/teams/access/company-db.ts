@@ -10,6 +10,7 @@ import {
   openTable,
   toDelegateName,
 } from "./door-table";
+import { type FindsEarlier, openEarlierRows } from "./earlier-rows";
 import { type ReachScope, cutFor, cutReads } from "./reach";
 import { type ScalarReads, openScalarReads } from "./scalar-reads";
 
@@ -62,6 +63,7 @@ export type CompanyDb = Tables<
 
 /** Already cut to whoever this person reaches. */
 export type PeopleDb = CompanyDb &
+  FindsEarlier &
   Tables<"TeamsImport" | "TeamsMessage" | "TeamsPerson" | "TeamsStay" | "TeamsWork"> & {
     teamsHistory: TeamsReads<"TeamsHistory">;
     teamsNote: Notes;
@@ -132,6 +134,7 @@ export function companyDb(tx: TransactionClient, scope: CompanyScope): PeopleDb 
   return {
     ...Object.fromEntries(tables),
     ...openTeamCount(tx, organizationId),
+    ...openEarlierRows(tx, organizationId),
     names: openScalarReads({
       columns: NAMES,
       filter: { organizationId },

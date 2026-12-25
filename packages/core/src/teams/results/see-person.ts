@@ -5,7 +5,6 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { notThere } from "../access/teams-answer";
 import { isInAMonth } from "../path/_utils/in-a-month";
 import { byName } from "../people/_utils/by-name";
-import { findEveryRow } from "../people/_utils/earlier-rows";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { getProofFile } from "../proof/_utils/proof-file";
@@ -77,7 +76,12 @@ export const seePerson = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }, { personId }) => {
-    const rows = await findEveryRow(db, personId);
+    const listed = await db.teamsPerson.findMany({
+      select: { id: true, userId: true },
+      where: { id: personId, leftOn: null },
+    });
+
+    const earlier = await db.findEarlier(listed);
 
     const [person, works, shown, proofs, { today }] = await Promise.all([
       db.teamsPerson.findFirst({
@@ -112,10 +116,7 @@ export const seePerson = defineTeamsRead({
           OR: [
             { personId, source: { in: ["elsewhere", "inPerson"] } },
             // What they took here in an earlier stay is no work of this one, and it still counts.
-            {
-              personId: { in: rows.filter((id) => id !== personId) },
-              source: { not: "beforeZoonk" },
-            },
+            { personId: { in: [...earlier.keys()] }, source: { not: "beforeZoonk" } },
           ],
           correctedBy: { none: {} },
         },

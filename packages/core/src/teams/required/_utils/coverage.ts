@@ -1,7 +1,6 @@
 import "server-only";
 import { addMonths } from "@zoonk/utils/calendar-day";
 import { type PeopleDb } from "../../access/company-db";
-import { findEarlierRows } from "../../people/_utils/earlier-rows";
 import { isAwayOn } from "../../people/_utils/is-away";
 
 /**
@@ -80,7 +79,7 @@ export async function readCoverage(
     }),
   ]);
 
-  const nowOf = await findEarlierRows(db, people);
+  const nowOf = await db.findEarlier(people);
 
   const isNow = <Row extends { personId: string }>(row: Row): Row => ({
     ...row,

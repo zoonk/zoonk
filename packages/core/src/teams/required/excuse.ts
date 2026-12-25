@@ -21,7 +21,9 @@ export const excusePerson = defineTeamsChange({
   output: z.object({ workId: uuidSchema() }),
   reach: "people",
   run: async ({ actor, db }, { until, why, workId }) => {
-    const work = await db.teamsWork.findFirst({ where: { doneOn: null, id: workId } });
+    const work = await db.teamsWork.findFirst({
+      where: { doneOn: null, id: workId, person: { leftOn: null } },
+    });
 
     if (!work) {
       return notThere();

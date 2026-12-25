@@ -8,7 +8,6 @@ import { pickWorkingHours } from "../messages/working-hours";
 import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
-import { findEarlierRows } from "../people/_utils/earlier-rows";
 import { isAwayOn } from "../people/_utils/is-away";
 import { lockPeople } from "./_utils/lock-people";
 import { type MovedWork, planWorks } from "./_utils/plan-works";
@@ -148,7 +147,7 @@ async function planPeople(
     people.flatMap(({ works }) => works.map(({ assignment }) => assignment)),
   );
 
-  const nowOf = await findEarlierRows(db, people);
+  const nowOf = await db.findEarlier(people);
 
   const proofs = await db.teamsProof.findMany({
     where: {

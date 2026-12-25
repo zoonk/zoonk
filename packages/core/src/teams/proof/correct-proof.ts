@@ -9,7 +9,6 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
-import { findEveryRow } from "../people/_utils/earlier-rows";
 import { getCompanyDay } from "../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
@@ -99,6 +98,14 @@ async function moveDates(db: PeopleDb, { doneOn, proof }: { doneOn: Date; proof:
   const startedOn = proof.startedOn && earliest(proof.startedOn, doneOn);
 
   return { doneOn, keepUntil, startedOn, validUntil };
+}
+
+/** One from an earlier stay counts for the row they have now. */
+async function findEveryRow(db: PeopleDb, id: string): Promise<string[]> {
+  const people = await db.teamsPerson.findMany({ select: { userId: true }, where: { id } });
+  const accounts = people.flatMap(({ userId }) => userId ?? []);
+  const rows = await db.teamsPerson.findMany({ where: { userId: { in: accounts } } });
+  return [...new Set([id, ...rows.map((row) => row.id)])];
 }
 
 /**

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listMyShown, takePracticeBack } from "../../practice/show-practice";
 import { ask, get } from "../_test-utils/ask-teams";
+import { sheetOf } from "../_test-utils/files-of";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { approvePeople, listWaitingPeople } from "../joining/answer-people";
 import { joinWithLink } from "../joining/ask-to-join";
@@ -8,7 +9,9 @@ import { makeJoinLink } from "../joining/join-links";
 import { takeOutPerson } from "../people/take-out";
 import { readCertificate } from "../proof/read-certificate";
 import { seeMyCertificates } from "../proof/sent-certificates";
+import { excusePerson } from "../required/excuse";
 import { readRequired } from "../required/read-required";
+import { addSignedSheet } from "../required/record-taught";
 import { seePerson } from "../results/see-person";
 import { closeLastDays } from "../today/company-day";
 import { seeToday } from "../today/see-today";
@@ -134,6 +137,31 @@ describe("somebody who leaves", () => {
     expect(open.map(({ title }) => title)).not.toContain("Refunds after 30 days");
     expect(missing.map(({ name }) => name)).not.toContain("Nina Park");
     expect(back.certificates).toMatchObject([{ code }]);
+  });
+
+  it("signs nothing for the row they had before, now that they lead that team", async () => {
+    const world = await makeTeamsWorld();
+    const { people, refunds } = world;
+
+    // Their work from then is still open, since they had started it.
+    await world.db.teamsPerson.updateMany({
+      data: { leftOn: new Date("2026-05-01"), userId: people.leo.userId },
+      where: { id: people.nina.id },
+    });
+
+    const sheet = sheetOf(world.organizationId);
+    const workId = refunds.workOf("nina");
+
+    const answers = await Promise.all([
+      ask(world, { as: "leo", capability: addSignedSheet, sent: { sheet, workIds: [workId] } }),
+      ask(world, {
+        as: "leo",
+        capability: excusePerson,
+        sent: { until: "2099-01-01", why: "Mine", workId },
+      }),
+    ]);
+
+    expect(answers.map(({ status }) => status)).toStrictEqual(["notFound", "notFound"]);
   });
 
   it("stays after all", async () => {

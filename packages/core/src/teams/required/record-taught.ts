@@ -204,7 +204,8 @@ export const addSignedSheet = defineTeamsChange({
 
     const works = await db.teamsWork.findMany({
       orderBy: { personId: "asc" },
-      where: { doneOn: null, id: { in: workIds }, kind: "training" },
+      // An old row of whoever joined again counts for them now, their own included.
+      where: { doneOn: null, id: { in: workIds }, kind: "training", person: { leftOn: null } },
     });
 
     const file = toProofFile(organizationId, sheet);
