@@ -21,8 +21,8 @@ export const USE_HOLDS = {
 export const PERSON_DAY = { chat: 30, help: 200 } as const;
 
 /**
- * What has a date starts past a day's most, a full limit and our own ceiling, so it needs an end too: one that's
- * started and dropped still has its date, and could be started again all day.
+ * What has a date starts past a day's most and a full limit, so it needs an end too: one that's started and dropped
+ * still has its date, and could be started again all day.
  */
 export const DATED_TIMES = 2;
 

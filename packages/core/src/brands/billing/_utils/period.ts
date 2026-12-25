@@ -206,10 +206,20 @@ export function getLimitRoom({ period, terms: { fixedMicros, limitMicros } }: Ro
         period.reservedMicros;
 }
 
-/** The same of our own ceiling, over every month until the first bill is paid; null without one. */
-export function getCeilingRoom({ period, terms: { ceiling } }: Room): bigint | null {
+/**
+ * The same of our own ceiling, over every month until the first bill is paid; null without one. `last` is of
+ * where even dated and begun work stops.
+ */
+export function getCeilingRoom(
+  { period, terms: { ceiling } }: Room,
+  { last = false }: { last?: boolean } = {},
+): bigint | null {
   return (
-    ceiling && ceiling.micros - ceiling.usedBefore - period.settledMicros - period.reservedMicros
+    ceiling &&
+    (last ? ceiling.lastMicros : ceiling.micros) -
+      ceiling.usedBefore -
+      period.settledMicros -
+      period.reservedMicros
   );
 }
 

@@ -87,6 +87,12 @@ function findStop({
   return ceiling !== null && ceiling < BigInt(micros) ? "paused" : null;
 }
 
+/** What a date asks for and what somebody began go on past both, until twice our own ceiling. */
+function findLastStop({ micros, period, terms }: Parameters<typeof findStop>[0]): "paused" | null {
+  const room = getCeilingRoom({ period, terms }, { last: true });
+  return room !== null && room < BigInt(micros) ? "paused" : null;
+}
+
 type HoldInput = {
   asks: readonly HoldAsk[];
   goalId?: string | null;
@@ -103,8 +109,8 @@ type HoldInput = {
 };
 
 /**
- * `full`: the company's limit has no room. `paused`: ours has none, until its first bill is paid. `personFull`: this person started all they can today on
- * its bill. `unpaid`: it has no open bill to put the work on.
+ * `full`: the company's limit has no room. `paused`: ours has none, until its first bill is paid. `personFull`:
+ * this person started all they can today on its bill. `unpaid`: it has no open bill to put the work on.
  */
 export type PlacedHolds =
   | { ids: string[]; status: "held" }
@@ -212,17 +218,23 @@ export async function placeHolds(
 
   const stop = findStop({ micros: needed, period, terms });
 
-  if (stop && !started && !mustStart) {
+  const goesOn = started || mustStart;
+  const refused = (goesOn ? null : stop) ?? findLastStop({ micros: needed, period, terms });
+
+  if (refused) {
     await noteBill(tx, { period, terms });
-    return { status: stop };
+    return { status: refused };
   }
+
+  // Until its first bill is paid, what goes on past a stop is set aside too, so many at once can't pass the last.
+  const setsAside = !stop || terms.ceiling !== null;
 
   const created = await tx
     .insert(tables.brandHolds)
     .values(
       fresh.map((ask) => ({
         goalId,
-        heldMicros: stop ? 0 : ask.micros,
+        heldMicros: setsAside ? ask.micros : 0,
         lessonId,
         mustStart,
         organizationId,
@@ -236,7 +248,9 @@ export async function placeHolds(
   const reserved = foundRow(
     await tx
       .update(tables.brandPeriods)
-      .set({ reservedMicros: sql`${tables.brandPeriods.reservedMicros} + ${stop ? 0 : micros}` })
+      .set({
+        reservedMicros: sql`${tables.brandPeriods.reservedMicros} + ${setsAside ? micros : 0}`,
+      })
       .where(eq(tables.brandPeriods.id, period.id))
       .returning(),
   );
