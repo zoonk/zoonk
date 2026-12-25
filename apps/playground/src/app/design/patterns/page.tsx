@@ -28,7 +28,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { DoDont, DocHeader, DocSection, Specimen } from "../_components/doc";
 import { CurrentSpecimen } from "./current-specimen";
 import { ActionsSpecimen, BottomBarSpecimen, PageTopSpecimen } from "./frame-specimens";
-import { Route, RouteMark, RouteStop, RouteTitle, RouteZone } from "./route-line";
 import { WordsSpecimen } from "./words-specimen";
 
 export const metadata: Metadata = { title: "Components and patterns" };
@@ -197,51 +196,6 @@ function BandsSpecimen() {
   );
 }
 
-function RouteSpecimenRows() {
-  return (
-    <ol className="flex flex-col text-sm">
-      {["A very small world", "Light: wave or particle?"].map((title) => (
-        <li className="relative py-2" key={title}>
-          <RouteMark className="top-4.5" station="stop" />
-          {title}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function RouteSpecimen() {
-  return (
-    <Route className="max-w-column" data-subject="science">
-      <RouteStop className="flex flex-col gap-1 pb-10">
-        <p className="text-section relative">
-          <RouteMark down />
-          Quantum physics from scratch
-        </p>
-        <p className="text-muted-foreground text-sm">The course itself, the route&apos;s start.</p>
-      </RouteStop>
-
-      <RouteStop className="flex flex-col gap-4 pb-10">
-        <RouteTitle down>Course outline</RouteTitle>
-
-        <div className="flex flex-col gap-2">
-          <RouteZone aside="2 chapters" open summary="Overview">
-            <RouteSpecimenRows />
-          </RouteZone>
-
-          <RouteZone aside="21 chapters" summary="Beginner">
-            <p className="text-muted-foreground text-sm">Folded until opened.</p>
-          </RouteZone>
-        </div>
-      </RouteStop>
-
-      <RouteStop>
-        <RouteTitle station="end">Start today, at your level</RouteTitle>
-      </RouteStop>
-    </Route>
-  );
-}
-
 function TitlesSpecimen() {
   return (
     <PageSection className="max-w-column">
@@ -263,7 +217,6 @@ const SPECIMENS: Record<string, () => React.ReactNode> = {
   kinds: KindsSpecimen,
   "page-top": PageTopSpecimen,
   readouts: ReadoutsSpecimen,
-  route: RouteSpecimen,
   status: StatusSpecimen,
   structure: StructureSpecimen,
   subjects: SubjectsSpecimen,

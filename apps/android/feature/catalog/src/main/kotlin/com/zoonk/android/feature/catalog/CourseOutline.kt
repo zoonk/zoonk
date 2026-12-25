@@ -185,7 +185,7 @@ private fun ChapterGroup(
     )
 }
 
-/** Main's `RouteZone`: a disclosure whose closed state names what's inside; it follows [openByDefault] until tapped. */
+/** A disclosure whose closed state names what's inside; it follows [openByDefault] until tapped. */
 @Composable
 internal fun OutlineZone(
     title: String,
