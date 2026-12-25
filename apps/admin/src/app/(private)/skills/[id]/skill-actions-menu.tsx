@@ -68,7 +68,7 @@ function getSearchStatus({ query, search }: { query: string; search: TargetSearc
   }
 
   return search.targets.length === 0
-    ? `No skill it can merge into matches "${query}". Both need the same language and audience.`
+    ? `No skill it can merge into matches "${query}". Both need the same language, country, audience and company.`
     : null;
 }
 

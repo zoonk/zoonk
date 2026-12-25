@@ -118,7 +118,7 @@ public enum LessonVisualValue {
   ) -> String {
     ActivityNumberFormat.format(
       value, unit: unit, digits: max(2, fractionDigitsFor(value)), minimumFractionDigits: 0,
-      grouping: grouping, rounding: .toNearestOrAwayFromZero, locale: locale)
+      grouping: grouping, locale: locale)
   }
 }
 

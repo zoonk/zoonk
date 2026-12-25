@@ -36,7 +36,7 @@ export async function listCurrentUserMilestones(): Promise<MilestoneListResult> 
     return { status: "unauthorized" };
   }
 
-  const { tier, userId } = viewer;
+  const { ownTier: tier, userId } = viewer;
 
   const [goal, profile, owned, counts, ceremony, wins] = await Promise.all([
     readAdmittedActiveGoal(userId),

@@ -34,8 +34,8 @@ export async function MasteryAnalysis({ statsPeriod }: { statsPeriod: StatsPerio
         current: solid + mastered,
         previous: sumOf(previousRows.map((row) => row.solid + row.mastered)),
       }}
-      description={`Learner skills now solid (${solid.toLocaleString()}) or mastered (${mastered.toLocaleString()}), by the date of the review that last confirmed them.`}
-      value={(solid + mastered).toLocaleString()}
+      description={`Learner skills now solid (${solid.toLocaleString("en")}) or mastered (${mastered.toLocaleString("en")}), by the date of the review that last confirmed them.`}
+      value={(solid + mastered).toLocaleString("en")}
     >
       <AdminMetricTrendChart dataPoints={dataPoints} label="Mastery growth" valueFormat="number" />
       <MasteryStateTable states={states} />
@@ -67,7 +67,7 @@ function MasteryStateTable({
               <TableCell className="font-medium">
                 <MasteryMark state={row.state} />
               </TableCell>
-              <TableCell numeric>{row.count.toLocaleString()}</TableCell>
+              <TableCell numeric>{row.count.toLocaleString("en")}</TableCell>
               <TableCell numeric>
                 {formatPercent(toPercent({ denominator: total, numerator: row.count }))}
               </TableCell>

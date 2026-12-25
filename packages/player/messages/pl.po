@@ -1646,11 +1646,6 @@ msgid "{map} with {count} places to explore: {places}."
 msgstr "{map} z miejscami do odkrycia ({count}): {places}."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "cvHifG"
-msgid "This map can’t be shown. Continue to the next screen."
-msgstr "Nie można wyświetlić tej mapy. Przejdź do następnego ekranu."
-
-#: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
 msgstr "Nie udało się wczytać tej strony"
@@ -4323,9 +4318,9 @@ msgid "Asking questions needs a subscription"
 msgstr "Zadawanie pytań wymaga subskrypcji"
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "0-TBnr"
-msgid "This lesson is no longer available."
-msgstr "Ta lekcja nie jest już dostępna."
+msgctxt "mDOQMY"
+msgid "This conversation is no longer available."
+msgstr "Ta rozmowa nie jest już dostępna."
 
 #: src/questions/lesson-question-errors.tsx
 msgctxt "nYCYdK"

@@ -15,7 +15,7 @@ public struct CombinationGridFields: Decodable, Hashable, Sendable {
       label = try container.decode(String.self, forKey: .label)
       values = try container.decode([JSONValue].self, forKey: .values).map { value in
         switch value {
-        case .number(let number): CombinationGrid.text(number)
+        case .number(let number): JavaScriptNumber.text(number)
         case .string(let text): text
         default: ""
         }
@@ -61,8 +61,8 @@ public enum CombinationGrid {
   {
     switch fields.rule {
     case .alleles: return genotype(row, column)
-    case .sum: return text((Double(row) ?? 0) + (Double(column) ?? 0))
-    case .product: return text((Double(row) ?? 0) * (Double(column) ?? 0))
+    case .sum: return JavaScriptNumber.text((Double(row) ?? 0) + (Double(column) ?? 0))
+    case .product: return JavaScriptNumber.text((Double(row) ?? 0) * (Double(column) ?? 0))
     }
   }
 
@@ -139,11 +139,5 @@ public enum CombinationGrid {
     }
 
     return Double(cells.filter { cellMatches($0, output: output) }.count) / Double(cells.count)
-  }
-
-  /// A number as JavaScript's `String(number)` writes it: "7", "2.5", "-3".
-  public static func text(_ number: Double) -> String {
-    number.rounded() == number && abs(number) < 1e15
-      ? String(Int(number)) : String(number)
   }
 }

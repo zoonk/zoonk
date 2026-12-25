@@ -60,6 +60,8 @@ export function useInstrument(name: InstrumentName) {
         return;
       }
 
+      setStatus("ready");
+
       const start = context.currentTime + SCHEDULE_AHEAD;
 
       playing.current = voice;

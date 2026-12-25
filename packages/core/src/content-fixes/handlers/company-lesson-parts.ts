@@ -17,11 +17,12 @@ import { isAskedAs } from "../_utils/origin-id";
 import { PRIVATE_CONTENT, refuse } from "../_utils/resolved-change";
 import { QUESTION_READERS, questionPartProblem } from "./bank-item";
 import { createHandler } from "./company-create";
-import { buddyAnswerRemoval, explanationRemoval, screenPartProblem } from "./company-removals";
+import { buddyAnswerRemoval, explanationRemoval } from "./company-removals";
 import { idSchema } from "./fix-handler";
 import { fillAddedContent } from "./lesson-screens/added";
 import { nameOwnIds } from "./lesson-screens/own-ids";
 import { resolveItemRetire } from "./practice";
+import { screenPartProblem } from "./screen-part";
 
 const text = z.string().trim().min(1);
 

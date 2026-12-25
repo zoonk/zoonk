@@ -1,4 +1,5 @@
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
 import {
   activityContentFixtures,
@@ -47,6 +48,22 @@ function resumePractice(
   renderLessonPlayer({ adapters, lesson, place, resume });
 }
 
+function savedSpeech(
+  stepId: string,
+  reading: Omit<Extract<ActivityReadings, { kind: "speak" }>, "kind">,
+) {
+  const { transcript } = reading;
+
+  const saved = runAnswer({
+    answer: { answer: { kind: "assignment", pairs: { transcript } }, kind: "activity" },
+    isCorrect: false,
+    stepId,
+  });
+
+  saved.result = { ...saved.result, checked: false, readings: { ...reading, kind: "speak" } };
+  return saved;
+}
+
 describe("Hands-on practice", () => {
   it("checks a private table, releases the wrong amount and keeps the other cells", async () => {
     const lesson = buildLesson([activityStep({ content: engineModeFixtures.fillTable.budget })]);
@@ -74,6 +91,10 @@ describe("Hands-on practice", () => {
 
     await expect.element(input).toHaveValue("");
     await expect.element(button(/Moradia.*1.200/u)).toBeVisible();
+
+    await input.fill("1.900,00");
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "false");
 
     await input.fill("900");
     await button(/^Check/u).click();
@@ -279,17 +300,7 @@ describe("Hands-on practice", () => {
       quote: "share a calendar",
     };
 
-    const saved = runAnswer({
-      answer: { answer: { kind: "assignment", pairs: { transcript } }, kind: "activity" },
-      isCorrect: false,
-      stepId: step.id,
-    });
-
-    saved.result = {
-      ...saved.result,
-      checked: false,
-      readings: { feedback, kind: "speak", transcript },
-    };
+    const saved = savedSpeech(step.id, { feedback, transcript });
 
     resumePractice(buildLesson([step, teachingStep("check")]), saved);
 
@@ -298,6 +309,34 @@ describe("Hands-on practice", () => {
     await expect
       .element(page.getByRole("region", { name: "Answer feedback" }))
       .not.toBeInTheDocument();
+  });
+
+  it("keeps the first recording's result and moves on when a second one can't be checked", async () => {
+    const step = activityStep({ content: activityContentFixtures.speak });
+    const lesson = buildLesson([step, teachingStep("check")]);
+    const transcript = "We could share a calendar.";
+    const place = lessonPlace({ stepId: step.id, view: "debrief" });
+
+    const saved = savedSpeech(step.id, { transcript });
+
+    const adapters = buildAdapters(lesson, {
+      checkStep: async () => ({
+        result: { ...saved.result, practiceStatus: "deferred", readings: undefined },
+        status: "checked",
+      }),
+      startLesson: async () => ({ ...startedRun({ answers: [saved] }), place }),
+      updateLessonPlace,
+    });
+
+    renderLessonPlayer({ adapters, lesson, place, resume: [saved] });
+
+    await button("Try again").click();
+
+    await expect.element(page.getByText(transcript)).toBeVisible();
+
+    await button(/^Continue/u).click();
+
+    await expect.element(page.getByText(/What does the electron/u)).toBeVisible();
   });
 
   it("leaves speaking open before asking for the microphone and continues to the next check", async () => {

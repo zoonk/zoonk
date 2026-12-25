@@ -4,9 +4,11 @@ import { answerFromMaterial } from "@zoonk/ai/tasks/material/answer-from-materia
 import { type Filter, db, eq, matching, tables } from "@zoonk/db";
 import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -17,6 +19,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { MAP_STRUCTURE } from "../../_test-utils/map-structure";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { readOwnFile } from "../../files/read-own-file";
 import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
@@ -37,6 +40,8 @@ import { getSource } from "../../library/sources/get-source";
 import { registerSourceUpload } from "../../library/sources/register-upload";
 import { PAGE_BREAK } from "../../library/sources/source-contract";
 import { getLessonWaitingState } from "../../lookahead/get-lesson-waiting-state";
+import { getChapterMindMap } from "../../mind-maps/get-chapter-mind-map";
+import { saveMindMap } from "../../mind-maps/save-mind-map";
 import { loadPlanMemory } from "../../plans/_utils/plan-memory";
 import { getLearningProfile } from "../../profile/get-learning-profile";
 import { listCurrentUserSavedLessons } from "../../saved-lessons/list-saved-lessons";
@@ -88,7 +93,7 @@ async function learnerOfBoth() {
       .values({ consentedAt: new Date(), currentGoalId: goal.id, organizationId, userId }),
   ]);
 
-  return { goal, organizationId, personal, slug: organization.slug, user: owner };
+  return { answer, goal, organizationId, personal, slug: organization.slug, user: owner };
 }
 
 /** A private file they attached on zoonk.com, waiting in its start box. */
@@ -404,6 +409,106 @@ describe("A company's site and what someone does outside it", () => {
     await saveLesson({ ...input, saved: true });
 
     await expect(saves()).resolves.toMatchObject({ lessons: [{ lessonId: lesson.id }] });
+  });
+
+  it("saves a mind map with the company apart from the save made on zoonk.com", async () => {
+    const { answer, goal, organizationId, personal, user } = await learnerOfBoth();
+    const { chapter, lessons } = answer;
+
+    const items = lessons.map(({ lesson }) => ({
+      chapterId: chapter.id,
+      kind: "lesson" as const,
+      lessonId: lesson.id,
+    }));
+
+    await Promise.all([
+      planFixture({ goalId: goal.id, items }),
+      planFixture({ goalId: personal.id, items }),
+      db
+        .insert(tables.chapterMindMaps)
+        .values({
+          chapterId: chapter.id,
+          language: "en",
+          status: "completed",
+          structure: MAP_STRUCTURE,
+        }),
+    ]);
+
+    const map = { kind: "chapter" as const, targetId: chapter.id };
+    const read = () => getChapterMindMap({ chapterId: chapter.id, goalId: goal.id });
+
+    visit(user);
+    await saveMindMap({ ...map, goalId: personal.id, saved: true });
+
+    await expect(read()).resolves.toMatchObject({ mindMap: { saved: true } });
+
+    visit(user, organizationId);
+
+    await expect(read()).resolves.toMatchObject({ mindMap: { saved: false } });
+
+    await saveMindMap({ ...map, goalId: goal.id, saved: false });
+
+    await expect(
+      db.$count(tables.savedMindMaps, eq(tables.savedMindMaps.userId, user.id)),
+    ).resolves.toBe(1);
+
+    await saveMindMap({ ...map, goalId: goal.id, saved: true });
+
+    await expect(read()).resolves.toMatchObject({ mindMap: { saved: true } });
+  });
+
+  it("opens the picture of a private chapter's mind map only when their study with the company made it", async () => {
+    const { organizationId, personal, user } = await learnerOfBoth();
+    const own = { ownerId: user.id, visibility: "private" as const };
+
+    const [here, elsewhere] = await Promise.all([
+      courseFixture({ ...own, organizationId: null }),
+      courseFixture({ ...own, organizationId: null }),
+    ]);
+
+    await Promise.all([
+      goalFixture({ organizationId, primaryCourseId: here.id, userId: user.id }),
+      db
+        .update(tables.goals)
+        .set({ primaryCourseId: elsewhere.id })
+        .where(eq(tables.goals.id, personal.id)),
+    ]);
+
+    const [drawnHere, drawnElsewhere] = await Promise.all(
+      [here, elsewhere].map(async ({ id }) => {
+        const chapter = await libraryChapterFixture({ ...own, homeCourseId: id });
+        const pathname = `images/${user.id}/mind-map-${chapter.id}.webp`;
+
+        await db
+          .insert(tables.chapterMindMaps)
+          .values({
+            chapterId: chapter.id,
+            imageUrl: `https://store.private.blob.vercel-storage.com/${pathname}`,
+            language: "en",
+            status: "completed",
+          });
+
+        return pathname;
+      }),
+    );
+
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
+
+    vi.mocked(get).mockResolvedValue({
+      blob: { etag: "map" },
+      statusCode: 304,
+      stream: null,
+    } as unknown as Awaited<ReturnType<typeof get>>);
+
+    visit(user, organizationId);
+
+    await expect(
+      readOwnFile({ ifNoneMatch: "map", pathname: drawnHere ?? "" }),
+    ).resolves.toMatchObject({ status: "notModified" });
+
+    await expect(
+      readOwnFile({ ifNoneMatch: "map", pathname: drawnElsewhere ?? "" }),
+    ).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("never reads what they told zoonk.com about themselves", async () => {

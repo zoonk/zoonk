@@ -148,6 +148,19 @@ const answerPicture: BrowserCommand<[string]> = async ({ page }, path) => {
   }
 };
 
+const servedRecordings = new Map<string, Buffer>();
+
+/** Drops every request for a recording until `serveRecording` gives its file. */
+const dropRecording: BrowserCommand<[string]> = ({ page }, path) =>
+  page.context().route(`**${path}`, (route) => {
+    const body = servedRecordings.get(path);
+    return body ? route.fulfill({ body, contentType: "audio/wav" }) : route.abort();
+  });
+
+const serveRecording: BrowserCommand<[string, string]> = (_context, path, base64) => {
+  servedRecordings.set(path, Buffer.from(base64, "base64"));
+};
+
 const tap: BrowserCommand<[{ x: number; y: number }]> = async ({ page }, { x, y }) => {
   await page.touchscreen.tap(x, y);
 };
@@ -197,7 +210,16 @@ export default defineConfig({
         extends: true,
         test: {
           browser: {
-            commands: { answerPicture, emulateMedia, holdPictures, serveLocalRuntimes, tap, touch },
+            commands: {
+              answerPicture,
+              dropRecording,
+              emulateMedia,
+              holdPictures,
+              serveLocalRuntimes,
+              serveRecording,
+              tap,
+              touch,
+            },
             connectTimeout: process.env.CI ? CI_BROWSER_CONNECT_TIMEOUT_MS : undefined,
             enabled: true,
             headless: true,

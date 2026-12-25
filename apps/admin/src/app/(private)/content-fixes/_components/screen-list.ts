@@ -101,16 +101,20 @@ function sameScreen({
 }
 
 /**
- * Which old screen each final screen keeps. A proposal names it by id; an undo has no proposal, so
- * its screens are matched to the identical screens they put back.
+ * Which old screen each final screen keeps. A proposal names it by id, and an undo by the screens
+ * it puts back; one stored before undos kept those is matched to the identical screens.
  */
 function pairScreens(change: StoredScreens): (number | null)[] {
-  const { after, before, proposal } = change;
+  const { after, before, proposal, restores } = change;
 
   if (proposal) {
     return proposal.screens.map((entry) =>
       "id" in entry && entry.id ? before.screens.findIndex(({ id }) => id === entry.id) : null,
     );
+  }
+
+  if (restores) {
+    return restores.ids.map((id) => restores.places.findIndex((place) => place.id === id));
   }
 
   const used = new Set<number>();

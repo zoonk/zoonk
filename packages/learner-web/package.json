@@ -144,6 +144,7 @@
     "./lib/menu-urls": "./src/lib/menu-urls.ts",
     "./lib/mind-maps/make-mind-map-action": "./src/lib/mind-maps/make-mind-map-action.ts",
     "./lib/mind-maps/use-mind-map-actions": "./src/lib/mind-maps/use-mind-map-actions.ts",
+    "./lib/mind-maps/with-web-files": "./src/lib/mind-maps/with-web-files.ts",
     "./lib/open-graph/text-size": "./src/lib/open-graph/text-size.ts",
     "./lib/open-graph/word-break": "./src/lib/open-graph/word-break.tsx",
     "./lib/posthog": "./src/lib/posthog.ts",

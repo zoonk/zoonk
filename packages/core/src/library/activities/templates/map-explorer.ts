@@ -1,3 +1,4 @@
+import { saysPhrase } from "@zoonk/utils/says-phrase";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import {
@@ -111,16 +112,16 @@ export const mapExplorerTemplate = defineActivityTemplate({
     }
 
     const names = new Intl.DisplayNames([locale], { type: "region" });
-    const given = ` ${words(prompt)} `;
+    const given = words(prompt);
 
     const answers = mapRegions(baseMapId)
       .flatMap((region) =>
         target.ids.includes(region.id) ? [region.name, regionName(region, names)] : [],
       )
-      .map((name) => ` ${words(name)} `)
-      .filter((name) => !given.includes(name));
+      .map((name) => words(name))
+      .filter((phrase) => !saysPhrase({ phrase, text: given }));
 
-    if (lines.some((line) => answers.some((name) => ` ${words(line)} `.includes(name)))) {
+    if (lines.some((line) => answers.some((phrase) => saysPhrase({ phrase, text: words(line) })))) {
       return "practice: Keep the correct region out of hints and bridge unless it is the stated target.";
     }
 

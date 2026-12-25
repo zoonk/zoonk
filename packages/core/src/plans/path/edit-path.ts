@@ -32,7 +32,9 @@ export type PathEditInput = {
   input: { operations: readonly PlanOperation[]; timeZone?: string | null };
 };
 
-type InvalidEdit = { error: PlanOperationError | "retiredOperation"; status: "invalid" };
+export type PathEditRefusal = PlanOperationError | "retiredOperation";
+
+type InvalidEdit = { error: PathEditRefusal; status: "invalid" };
 
 async function evaluatePathEdit({
   context,
