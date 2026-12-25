@@ -20,7 +20,7 @@ struct ExamDateSheet: View {
 
   var body: some View {
     let namedMonth = examDate.namedMonth && examDate.date != nil
-    let stored = examDate.date.flatMap(PlanDate.date)
+    let stored = examDate.date.flatMap { PlanDate.date($0) }
     let day = namedMonth ? nil : stored
     let bounds = Self.bounds(today: plan.today)
     let shown = picked ?? day

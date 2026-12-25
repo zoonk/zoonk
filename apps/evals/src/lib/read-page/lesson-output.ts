@@ -180,19 +180,9 @@ function activityFields(content: ActivityStepContent): Html {
   return genericValue(content.fields);
 }
 
-/** The check every activity can end with, as the learner answers it. */
-function activityCheck(check: unknown): Html {
-  return check
-    ? html`<div class="extra">
-        <p class="tag">Then asks</p>
-        ${genericValue(check)}
-      </div>`
-    : html``;
-}
-
 function activity(content: ActivityStepContent): Html {
   const { check, prompt } = content;
-  return html`${richText(prompt)}${activityFields(content)}${activityCheck(check)}`;
+  return html`${richText(prompt)}${activityFields(content)}${extra("Then asks", check)}`;
 }
 
 function mathSteps(item: ScreenMathItem, language: string): Html {

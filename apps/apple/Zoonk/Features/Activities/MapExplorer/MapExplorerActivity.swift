@@ -283,7 +283,6 @@ private struct ExplorerMapLayout: Layout {
   }
 }
 
-/// The map with its sea, streets, inset frames and the pins' true spots.
 private struct MapShapes: View {
   let naming: MapNaming
 
@@ -293,10 +292,6 @@ private struct MapShapes: View {
       let stray = naming.strayRegions(naming.layout(in: context, size: size).spots)
       let painter = BaseMapPainter(map: map, transform: naming.transform)
 
-      func path(_ data: String) -> Path {
-        painter.path(data)
-      }
-
       painter.paint(
         in: context, sphere: BaseMapGeometry.Tone.water, border: .vizGrid, borderWidth: 0.75
       ) { region in
@@ -305,7 +300,7 @@ private struct MapShapes: View {
 
       for street in map.streets {
         context.stroke(
-          path(street.path), with: .color(Color(.systemBackground)),
+          painter.path(street.path), with: .color(Color(.systemBackground)),
           style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
       }
 
@@ -419,9 +414,7 @@ private struct MapLabels: View {
 }
 
 extension BaseMapGeometry.Tone {
-  /// Main's `viz-accent`, the pins' color.
   static var pin: Color { .vizAccent }
-  /// Main's `viz-secondary-soft`, the sea around a map.
   static var water: Color { .vizSecondarySoft }
 
   var fill: Color {
@@ -435,7 +428,6 @@ extension BaseMapGeometry.Tone {
   }
 }
 
-/// Mirrors main's `use-base-map-words`.
 private func streetPositions(_ path: Path) -> [CGPoint] {
   var start: CGPoint?
   path.cgPath.applyWithBlock { pointer in

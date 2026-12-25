@@ -44,7 +44,7 @@ struct MockRunnerView: View {
       answerSheet(isBeside: false).presentationDetents([.medium, .fraction(0.8)])
         .zoonkSheet()
     }
-    .alert(handInTitle, isPresented: $confirmsHandIn) {
+    .alert(view.handInTitle, isPresented: $confirmsHandIn) {
       Button(role: .cancel) {
       } label: {
         Text("Keep answering", tableName: "Mock", comment: "Cancels handing in")
@@ -221,10 +221,8 @@ struct MockRunnerView: View {
         } else {
           TaskActionLabel(title: next)
         }
-      } else if view.isLastSectionCurrent {
-        Text("Hand in", tableName: "Mock", comment: "Hands in the last section")
       } else {
-        Text("Hand in section", tableName: "Mock", comment: "Hands in a section")
+        view.handInLabel
       }
     }
     .buttonStyle(.mainAction)
@@ -234,12 +232,6 @@ struct MockRunnerView: View {
       isLastQuestion || run.question?.format == .essay ? nil : .defaultAction
     )
     .practiceMainAction()
-  }
-
-  private var handInTitle: Text {
-    view.isLastSectionCurrent
-      ? Text("Hand in the mock exam?", tableName: "Mock", comment: "Confirms handing in a mock")
-      : Text("Hand in this section?", tableName: "Mock", comment: "Confirms handing in a section")
   }
 }
 

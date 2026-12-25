@@ -1,20 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { db, matching, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { cliTokenFixture } from "../../../../../../packages/auth/src/_test-utils/cli-tokens";
-import { staffRequest } from "../_test-utils/requests";
+import { signInStaff, staffRequest } from "../_test-utils/requests";
 import { sendStaffAuthorization } from "../_test-utils/staff-authorization";
 import { GET as readJob, POST as resumeJob } from "./[jobId]/route";
 import { POST as startJob } from "./route";
 
-async function signIn(scopes = [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE]) {
-  const user = await userFixture({ role: "admin" });
-  const { accessToken } = await cliTokenFixture({ scopes, user });
-  sendStaffAuthorization(`Bearer ${accessToken}`);
-}
+const PROPOSE_SCOPES = [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE];
 
 function post(body: unknown) {
   return startJob(staffRequest({ body, path: "/staff/lesson-activity-jobs" }));
@@ -43,7 +37,7 @@ describe("staff lesson activities", () => {
   });
 
   it("starts one lane per lesson up to the lane count, and a rerun joins the job", async () => {
-    await signIn();
+    await signInStaff({ scopes: PROPOSE_SCOPES });
     const lessonIds = [randomUUID(), randomUUID()];
 
     const response = await post({ lessonIds });
@@ -92,7 +86,7 @@ describe("staff lesson activities", () => {
   });
 
   it("carries the tip kind through start, admission and resume", async () => {
-    await signIn();
+    await signInStaff({ scopes: PROPOSE_SCOPES });
     const lessonIds = [randomUUID()];
     const response = await post({ kind: "tip", lessonIds });
 
@@ -122,13 +116,13 @@ describe("staff lesson activities", () => {
 
     await expect(post({ lessonIds: [randomUUID()] })).resolves.toMatchObject({ status: 401 });
 
-    await signIn([STAFF_READ_SCOPE]);
+    await signInStaff({ scopes: [STAFF_READ_SCOPE] });
     const readOnly = await post({ lessonIds: [randomUUID()] });
 
     expect(readOnly.status).toBe(403);
     await expect(readOnly.json()).resolves.toMatchObject({ error: { code: "SCOPE_REQUIRED" } });
 
-    await signIn();
+    await signInStaff({ scopes: PROPOSE_SCOPES });
 
     await expect(post({ lessonIds: ["not-an-id"] })).resolves.toMatchObject({ status: 400 });
     expect(start).not.toHaveBeenCalled();

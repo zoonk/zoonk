@@ -3,14 +3,14 @@ import OpenAPIRuntime
 import Synchronization
 
 struct GenerationEvent: Decodable, Hashable, Sendable {
-  let at: Date?
-  let entityID: String?
-  let lessonID: String?
-  let lessonTitle: String?
+  var at: Date?
+  var entityID: String?
+  var lessonID: String?
+  var lessonTitle: String?
   /// How long lesson 1 takes, on `writeFirstLesson`.
-  let lessonMinutes: Int?
-  let reason: String?
-  let skillName: String?
+  var lessonMinutes: Int?
+  var reason: String?
+  var skillName: String?
   let status: String
   let step: String
   /// This device's clock minus the server's, from the `Date` of the stream connection that brought
@@ -27,36 +27,6 @@ struct GenerationEvent: Decodable, Hashable, Sendable {
     case skillName
     case status
     case step
-  }
-
-  init(
-    at: Date? = nil, entityID: String? = nil, lessonID: String? = nil, lessonTitle: String? = nil,
-    lessonMinutes: Int? = nil, reason: String? = nil, skillName: String? = nil, status: String,
-    step: String, clockOffset: TimeInterval? = nil
-  ) {
-    self.at = at
-    self.entityID = entityID
-    self.lessonID = lessonID
-    self.lessonTitle = lessonTitle
-    self.lessonMinutes = lessonMinutes
-    self.reason = reason
-    self.skillName = skillName
-    self.status = status
-    self.step = step
-    self.clockOffset = clockOffset
-  }
-
-  init(from decoder: any Decoder) throws {
-    let container = try decoder.container(keyedBy: CodingKeys.self)
-    at = try container.decodeIfPresent(Int.self, forKey: .at).map(dateFromEpochMilliseconds)
-    entityID = try container.decodeIfPresent(String.self, forKey: .entityID)
-    lessonID = try container.decodeIfPresent(String.self, forKey: .lessonID)
-    lessonTitle = try container.decodeIfPresent(String.self, forKey: .lessonTitle)
-    lessonMinutes = try container.decodeIfPresent(Int.self, forKey: .lessonMinutes)
-    reason = try container.decodeIfPresent(String.self, forKey: .reason)
-    skillName = try container.decodeIfPresent(String.self, forKey: .skillName)
-    status = try container.decode(String.self, forKey: .status)
-    step = try container.decode(String.self, forKey: .step)
   }
 }
 
@@ -87,7 +57,7 @@ extension APIClientFactory {
   /// A run's stream ends with its last event: one of these when it's ready, an error, or a join
   /// naming the run already doing the same work.
   private static let readySteps: Set<String> = [
-    "callReady", "challengeQuestionsReady", "explanationReady", "goalReady", "lessonReady",
+    "callReady", "challengeQuestionsReady", "explanationReady", "lessonReady",
     "levelTestBankReady", "mockPaperReady", "ready", "signUpRequired",
     "testOutQuestionsReady", "understandingReady", "writeWritingPrompt",
   ]
@@ -281,9 +251,7 @@ extension APIClientFactory {
       if goal.ready && !goal.writingLesson {
         return .ready
       }
-      if Self.readySteps.contains(event.step), event.status == "completed",
-        !(event.step == "goalReady" && goal.writingLesson)
-      {
+      if Self.readySteps.contains(event.step), event.status == "completed" {
         return .ready
       }
     }
@@ -347,8 +315,10 @@ extension APIClientFactory {
 
     switch output {
     case .ok(let response):
+      let decoder = JSONDecoder()
+      decoder.dateDecodingStrategy = .millisecondsSince1970
       let events = try response.body.textEventStream
-        .asDecodedServerSentEventsWithJSONData(of: GenerationEvent.self)
+        .asDecodedServerSentEventsWithJSONData(of: GenerationEvent.self, decoder: decoder)
         .compactMap { $0.data }
       return (events, clockOffset.withLock { $0 })
     case .notFound:

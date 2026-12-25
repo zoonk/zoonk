@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,8 +82,7 @@ private fun StepSolverActivity(props: ActivityProps) {
         )
     }
     val current = currentStepIndex(solver, picks)
-    val help = LocalPracticeHelp.current
-    LaunchedEffect(current, picks) { help?.progress?.invoke(current, !picks[steps.getOrNull(current)?.id].isNullOrEmpty()) }
+    PracticeProgress(current, !picks[steps.getOrNull(current)?.id].isNullOrEmpty())
     val maxValue = steps.maxOf { abs(it.value) }
     val numeric = content.check as? NumericCheckValue
     val target = numeric?.let { it.value.output ?: steps.last().id }
@@ -239,7 +237,6 @@ private fun StepMarker(
     }
 }
 
-/** The step's value as a bar and as math. */
 @Composable
 private fun StepWork(
     step: Step,

@@ -17,7 +17,6 @@ final class RecordInBarTests: XCTestCase {
 
     step.isChecking = true
     try await waitForTestCondition("The bar did not become busy") { bar.isChecking }
-    XCTAssertTrue(bar.isChecking)
     XCTAssertEqual(bar.line, .slow)
 
     step.isChecking = false
@@ -25,10 +24,6 @@ final class RecordInBarTests: XCTestCase {
     try await waitForTestCondition("The removed step did not clear the bar") {
       bar.button == nil && !bar.isChecking && bar.note == nil
     }
-
-    XCTAssertNil(bar.button)
-    XCTAssertFalse(bar.isChecking)
-    XCTAssertNil(bar.note)
   }
 }
 

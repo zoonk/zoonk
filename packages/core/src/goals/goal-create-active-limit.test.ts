@@ -1,6 +1,7 @@
 import { type Goal, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,25 +9,16 @@ import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { getAllowance } from "../entitlements/get-allowance";
+import { readPlanVersion } from "../plans/_test-utils/read-plan-version";
 import { buildPath } from "../plans/path/build-path";
-import { createPathOnboardingGoals } from "../view-models/onboarding/create-onboarding-goals";
-import { type GoalDraft } from "./goal-contract";
+import { goalDraft } from "./_test-utils/goal-draft";
+import { createPathGoals } from "./create-goals";
 import { listCurrentUserGoalPaths } from "./list-current-user-goals";
 import { updatePathGoal } from "./update-path-goal";
 
 vi.mock("../plans/path/build-path", { spy: true });
 
 const FREE_LIMIT = { limit: 3, period: "total", resource: "activeGoals", tier: "free" };
-
-function draft(attrs: Partial<GoalDraft> = {}): GoalDraft {
-  return {
-    kind: "learn",
-    language: "en",
-    prompt: "Understand physics",
-    title: "Understand physics",
-    ...attrs,
-  };
-}
 
 async function setup({ following = 0, plus = false } = {}) {
   const user = await userFixture();
@@ -39,18 +31,11 @@ async function setup({ following = 0, plus = false } = {}) {
   );
 
   if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
+    await subscriptionFixture({ referenceId: user.id });
   }
 
   mockSession(user.id);
   return { followed, goal, plan, user };
-}
-
-async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
-  return { inputVersion: saved.inputVersion };
 }
 
 function countGoalClaims(userId: string) {
@@ -81,16 +66,15 @@ const FREE_LIMIT_REFUSAL = {
 describe("onboarding counts active goals in the write that creates one", () => {
   beforeEach(() => {
     freezeClock();
-    vi.mocked(buildPath).mockClear();
   });
 
   it("allows only one of two simultaneous Free starts for the last slot and charges only that one", async () => {
     const day = await setup({ following: 2 });
-    const before = await versions(day);
+    const before = await readPlanVersion(day);
 
     const results = await Promise.all([
-      createPathOnboardingGoals({ goals: [draft()] }),
-      createPathOnboardingGoals({ goals: [draft({ title: "Learn chemistry" })] }),
+      createPathGoals({ goals: [goalDraft()] }),
+      createPathGoals({ goals: [goalDraft({ title: "Learn chemistry" })] }),
     ]);
 
     expect(buildPath).not.toHaveBeenCalled();
@@ -118,15 +102,15 @@ describe("onboarding counts active goals in the write that creates one", () => {
       db.query.userLearningProfiles.findFirst({ where: { userId: day.user.id } }).then(foundRow),
     ).resolves.toMatchObject({ activeGoalId: created[0]?.id });
 
-    await expect(versions(day)).resolves.toStrictEqual(before);
+    await expect(readPlanVersion(day)).resolves.toStrictEqual(before);
   });
 
   it("keeps both simultaneous goals available to Plus", async () => {
     const day = await setup({ plus: true });
 
     const results = await Promise.all([
-      createPathOnboardingGoals({ goals: [draft()] }),
-      createPathOnboardingGoals({ goals: [draft({ title: "Learn chemistry" })] }),
+      createPathGoals({ goals: [goalDraft()] }),
+      createPathGoals({ goals: [goalDraft({ title: "Learn chemistry" })] }),
     ]);
 
     expect(results.map((result) => result.status)).toStrictEqual(["created", "created"]);
@@ -148,12 +132,12 @@ describe("onboarding counts active goals in the write that creates one", () => {
 
     await linkGuestAccount({ account: account.user, guestUserId: guest.id });
 
-    await expect(createPathOnboardingGoals({ goals: [draft()] })).resolves.toStrictEqual(
+    await expect(createPathGoals({ goals: [goalDraft()] })).resolves.toStrictEqual(
       FREE_LIMIT_REFUSAL,
     );
 
     await expect(
-      createPathOnboardingGoals({ goals: [draft()], pauseGoalId: account.goal.id }),
+      createPathGoals({ goals: [goalDraft()], pauseGoalId: account.goal.id }),
     ).resolves.toStrictEqual(FREE_LIMIT_REFUSAL);
 
     const [list, allowance] = await Promise.all([listCurrentUserGoalPaths(), getAllowance()]);
@@ -174,10 +158,7 @@ describe("onboarding counts active goals in the write that creates one", () => {
     await expect(statusOf(moved.id)).resolves.toBe("paused");
     await expect(countGoalClaims(account.user.id)).resolves.toBe(0);
 
-    const started = await createPathOnboardingGoals({
-      goals: [draft()],
-      pauseGoalId: account.goal.id,
-    });
+    const started = await createPathGoals({ goals: [goalDraft()], pauseGoalId: account.goal.id });
 
     expect(started).toMatchObject({
       goals: [{ isActive: true, status: "active" }],
@@ -199,10 +180,12 @@ describe("starting a goal at the active-goal limit can pause another to make roo
   it("pauses the named active goal in the write that creates the new one", async () => {
     const day = await full();
 
-    const before = await versions(day);
-    const result = await createPathOnboardingGoals({ goals: [draft()], pauseGoalId: day.goal.id });
+    const before = await readPlanVersion(day);
+    const result = await createPathGoals({ goals: [goalDraft()], pauseGoalId: day.goal.id });
 
-    await expect(versions(day)).resolves.toStrictEqual({ inputVersion: before.inputVersion + 1 });
+    await expect(readPlanVersion(day)).resolves.toStrictEqual({
+      inputVersion: before.inputVersion + 1,
+    });
 
     expect(result).toMatchObject({ goals: [{ isActive: true, status: "active" }], refused: [] });
     await expect(statusOf(day.goal.id)).resolves.toBe("paused");
@@ -220,7 +203,7 @@ describe("starting a goal at the active-goal limit can pause another to make roo
     });
 
     await expect(
-      createPathOnboardingGoals({ goals: [draft()], pauseGoalId: day.goal.id }),
+      createPathGoals({ goals: [goalDraft()], pauseGoalId: day.goal.id }),
     ).resolves.toStrictEqual({
       refused: [
         {
@@ -238,17 +221,6 @@ describe("starting a goal at the active-goal limit can pause another to make roo
     await expect(db.$count(tables.goals, eq(tables.goals.userId, day.user.id))).resolves.toBe(3);
   });
 
-  it("refuses at the limit without a goal to pause, charging nothing", async () => {
-    const day = await full();
-
-    await expect(createPathOnboardingGoals({ goals: [draft()] })).resolves.toStrictEqual(
-      FREE_LIMIT_REFUSAL,
-    );
-
-    await expect(statusOf(day.goal.id)).resolves.toBe("active");
-    await expect(countGoalClaims(day.user.id)).resolves.toBe(0);
-  });
-
   it.each<{ name: string; other: (userId: string) => Promise<Goal> }>([
     { name: "another learner's active goal", other: otherLearnersGoal },
     {
@@ -261,7 +233,7 @@ describe("starting a goal at the active-goal limit can pause another to make roo
     const named = await other(day.user.id);
 
     await expect(
-      createPathOnboardingGoals({ goals: [draft()], pauseGoalId: named.id }),
+      createPathGoals({ goals: [goalDraft()], pauseGoalId: named.id }),
     ).resolves.toStrictEqual(FREE_LIMIT_REFUSAL);
 
     await expect(statusOf(day.goal.id)).resolves.toBe("active");

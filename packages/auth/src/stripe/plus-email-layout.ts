@@ -1,7 +1,5 @@
 import { sendEmail } from "@zoonk/mailer";
-import { formatPrice } from "@zoonk/utils/currency";
 import { escapeHtml } from "@zoonk/utils/escape-html";
-import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { EMAIL_TEXT_STYLE } from "../email-style";
 import { type getTranslation } from "../translations/get-translations";
@@ -65,31 +63,6 @@ export function details(rows: [label: string, value: string][]): string {
 
 export function renderEmail(blocks: string[]): string {
   return `<div style="${EMAIL_TEXT_STYLE}">${blocks.join("")}<p style="margin:24px 0 0;font-size:12px;color:#71717a">${sellerHtml()}</p></div>`;
-}
-
-/**
- * Dates read in the learner's own zone, or UTC when it isn't known; `day` formats a calendar date
- * kept as UTC midnight.
- */
-export function formatters({ locale, timeZone }: { locale: string; timeZone: string | null }) {
-  const formattingLocale = getFormattingLocale(locale);
-  const zone = timeZone ?? "UTC";
-  const date = new Intl.DateTimeFormat(formattingLocale, { dateStyle: "long", timeZone: zone });
-  const day = new Intl.DateTimeFormat(formattingLocale, { dateStyle: "long", timeZone: "UTC" });
-
-  const dateTime = new Intl.DateTimeFormat(formattingLocale, {
-    dateStyle: "long",
-    timeStyle: "long",
-    timeZone: zone,
-  });
-
-  return {
-    date: (value: Date) => date.format(value),
-    dateTime: (value: Date) => dateTime.format(value),
-    day: (value: Date) => day.format(value),
-    money: ({ amount, currency }: Money) => formatPrice(amount, currency, locale),
-    zone,
-  };
 }
 
 export function planName(t: Translation, interval: BillingInterval): string {

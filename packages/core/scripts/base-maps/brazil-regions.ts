@@ -8,35 +8,18 @@ export const BRAZIL_REGION_STATES = {
   south: ["PR", "RS", "SC"],
   southeast: ["ES", "MG", "RJ", "SP"],
 } as const;
-export const BRAZIL_REGION_RULES: readonly RegionRule[] = [
-  {
-    id: "BR-N",
-    members: BRAZIL_REGION_STATES.north.map((id) => BRAZIL_STATES[id] ?? id),
-    name: "North",
-    tone: "focus",
-  },
-  {
-    id: "BR-NE",
-    members: BRAZIL_REGION_STATES.northeast.map((id) => BRAZIL_STATES[id] ?? id),
-    name: "Northeast",
-    tone: "focus",
-  },
-  {
-    id: "BR-CO",
-    members: BRAZIL_REGION_STATES.centralWest.map((id) => BRAZIL_STATES[id] ?? id),
-    name: "Central-West",
-    tone: "focus",
-  },
-  {
-    id: "BR-SE",
-    members: BRAZIL_REGION_STATES.southeast.map((id) => BRAZIL_STATES[id] ?? id),
-    name: "Southeast",
-    tone: "focus",
-  },
-  {
-    id: "BR-S",
-    members: BRAZIL_REGION_STATES.south.map((id) => BRAZIL_STATES[id] ?? id),
-    name: "South",
-    tone: "focus",
-  },
-];
+
+const REGIONS = [
+  ["BR-N", "North", BRAZIL_REGION_STATES.north],
+  ["BR-NE", "Northeast", BRAZIL_REGION_STATES.northeast],
+  ["BR-CO", "Central-West", BRAZIL_REGION_STATES.centralWest],
+  ["BR-SE", "Southeast", BRAZIL_REGION_STATES.southeast],
+  ["BR-S", "South", BRAZIL_REGION_STATES.south],
+] as const;
+
+export const BRAZIL_REGION_RULES: readonly RegionRule[] = REGIONS.map(([id, name, states]) => ({
+  id,
+  members: states.map((state) => BRAZIL_STATES[state] ?? state),
+  name,
+  tone: "focus",
+}));

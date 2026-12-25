@@ -1,12 +1,13 @@
-import { randomUUID } from "node:crypto";
 import { BIOGRAPHY_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
 import { db } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { expect, test } from "./fixtures";
-import { mapGoalSkills, planReveal, reachProfileQuestion } from "./onboarding-fixtures";
-
-const BEFORE_ABOUT_YOU = ["purpose", "level", "buddy"];
+import {
+  BEFORE_ABOUT_YOU,
+  createGoalAtAboutYou,
+  planReveal,
+  reachProfileQuestion,
+} from "./onboarding-fixtures";
 
 /** What Skip all left on the first goal, asked again on the next one, in order. */
 const SKIPPED_ALL = [
@@ -19,19 +20,6 @@ const SKIPPED_ALL = [
   "Do any of these apply to you?",
   "How do you learn best?",
 ];
-
-async function createGoalAtAboutYou(userId: string, answered: string[] = BEFORE_ABOUT_YOU) {
-  const goal = await goalFixture({
-    details: { answered, level: "none" },
-    planRevealedAt: null,
-    prompt: `learn algebra ${randomUUID()}`,
-    title: "Learn algebra",
-    userId,
-  });
-
-  await mapGoalSkills({ goalId: goal.id });
-  return goal;
-}
 
 test("questions about the learner lead to the plan; a skipped one isn't asked again, and Skip all's come back on the next goal", async ({
   noProgressUser,

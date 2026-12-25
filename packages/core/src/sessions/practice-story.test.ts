@@ -5,7 +5,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
@@ -24,8 +24,6 @@ describe("a mistakes practice block's story", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("reads the same opening from the finish and from the story read", async () => {
     const user = await userFixture();

@@ -95,9 +95,6 @@ const QUESTIONS = {
   town: { after: 50_000, before: 40_000 },
 };
 
-/** The questions a review lists for a mock on percents (an exam) or on linear algebra (a class). */
-type ReviewSubject = "linearAlgebra" | "percent";
-
 async function getPercentReview(): Promise<MockReviewEntry[]> {
   const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
   const percent = new Intl.NumberFormat(getFormattingLocale(locale), { style: "percent" });
@@ -148,66 +145,10 @@ async function getPercentReview(): Promise<MockReviewEntry[]> {
   ];
 }
 
-async function getLinearAlgebraReview(): Promise<MockReviewEntry[]> {
-  const t = await getExtracted("marketing");
-
-  const size = t({
-    description:
-      "The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.",
-    message: "2 × 4",
-  });
-
-  const no = t({
-    description:
-      "[pass-option] An answer in an example linear algebra practice exam on a public page.",
-    message: "No",
-  });
-
-  return [
-    entry(1, {
-      correctAnswer: "2",
-      explanation: t({
-        description:
-          "Why an answer is right, in an example linear algebra practice exam's review on a public page.",
-        message: "Multiply the main diagonal and subtract the other one: 2 × 3 − 1 × 4 = 2.",
-      }),
-      learnerAnswer: "10",
-      outcome: "wrong",
-      question: t({
-        description:
-          "An example question in a linear algebra class's practice exam, on a public page.",
-        message: "What is the determinant of the matrix with rows (2, 1) and (4, 3)?",
-      }),
-    }),
-    entry(2, {
-      correctAnswer: size,
-      explanation: null,
-      learnerAnswer: size,
-      outcome: "right",
-      question: t({
-        description:
-          "An example question in a linear algebra class's practice exam, on a public page.",
-        message: "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?",
-      }),
-    }),
-    entry(3, {
-      correctAnswer: no,
-      explanation: null,
-      learnerAnswer: no,
-      outcome: "right",
-      question: t({
-        description:
-          "An example question in a linear algebra class's practice exam, on a public page.",
-        message: "Can three vectors in a plane be linearly independent?",
-      }),
-    }),
-  ];
-}
-
 /** A mock's questions, as its review lists them: what was asked, the answer given and the right one. */
-export async function getMockReviewStory(subject: ReviewSubject): Promise<DemoReviewStory> {
+export async function getMockReviewStory(): Promise<DemoReviewStory> {
   return {
-    review: subject === "percent" ? await getPercentReview() : await getLinearAlgebraReview(),
+    review: await getPercentReview(),
     sections: [
       {
         breakAfterMinutes: null,

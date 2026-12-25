@@ -1,5 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
-import { elementName } from "../utils/jsx.js";
+import { attribute, elementName } from "../utils/jsx.js";
 
 const NAME = "Zoonk";
 
@@ -15,10 +15,7 @@ function isLogo(context, node) {
   }
 
   if (name === "img") {
-    const src = node.openingElement.attributes.find(
-      (attribute) => attribute.type === "JSXAttribute" && attribute.name.name === "src",
-    );
-
+    const src = attribute(node.openingElement, "src");
     return Boolean(src?.value) && /logo/iu.test(context.sourceCode.getText(src.value));
   }
 

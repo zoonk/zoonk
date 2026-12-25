@@ -4,8 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { getWritingGrader, gradeWritingEvidence } from "./grade-essay";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("../_utils/address-form.prompt.md", () => ({
   default: "{{#neutral}}Neutral address.{{/neutral}}",
 }));

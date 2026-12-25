@@ -44,7 +44,6 @@ export function KeysDrawing({
   position,
   positions,
 }: {
-  /** Whether help lights up this key. */
   isHinted: (midi: number) => boolean;
   nameOf: (midi: number) => string;
   position: PositionOf<"keys">;

@@ -2,12 +2,7 @@ package com.zoonk.android.feature.player
 
 import android.content.Context
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.ImageLoader
@@ -61,21 +56,4 @@ class LessonPicturesFlowTest {
 
         rule.waitUntil { drawn.url in requested }
     }
-}
-
-private fun SemanticsNode.textLinesInRoot(): List<Rect> {
-    val layouts = mutableListOf<TextLayoutResult>()
-    val _ = config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
-    val own =
-        layouts.flatMap { layout ->
-            (0 until layout.lineCount).filter { layout.getLineTop(it) < layout.size.height }.map {
-                Rect(
-                    layout.getLineLeft(it),
-                    layout.getLineTop(it),
-                    layout.getLineRight(it),
-                    layout.getLineBottom(it),
-                ).translate(positionInRoot)
-            }
-        }
-    return own + children.flatMap { it.textLinesInRoot() }
 }

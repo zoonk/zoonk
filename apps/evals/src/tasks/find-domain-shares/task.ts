@@ -17,14 +17,6 @@ const MIN_SCORE = 2;
 const SCORE_RANGE = 8;
 const SHARE_TOLERANCE = 0.005;
 
-function parseOutput(output: string): DomainSharesEvalOutput | null {
-  try {
-    return JSON.parse(output) as DomainSharesEvalOutput;
-  } catch {
-    return null;
-  }
-}
-
 function describeMiss({
   expected,
   found,
@@ -55,10 +47,10 @@ function describeMiss({
 }
 
 const scoreDomainShares: TaskScorer<DomainSharesExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const parsed = JSON.parse(output) as DomainSharesEvalOutput;
   const expected = testCase.expected;
 
-  if (!parsed?.shares || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 

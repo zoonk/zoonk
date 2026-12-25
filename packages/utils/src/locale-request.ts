@@ -72,15 +72,9 @@ function getLocaleFromHeaders(acceptLanguage: string | null): SupportedLocale {
 export function getLocaleFromRequest({
   acceptLanguage,
   cookieLocale,
-  overrideLocale,
 }: {
   acceptLanguage: string | null;
   cookieLocale?: string | null;
-  overrideLocale?: string | null;
 }): SupportedLocale {
-  return (
-    getManualLocale(overrideLocale) ??
-    getManualLocale(cookieLocale) ??
-    getLocaleFromHeaders(acceptLanguage)
-  );
+  return getManualLocale(cookieLocale) ?? getLocaleFromHeaders(acceptLanguage);
 }

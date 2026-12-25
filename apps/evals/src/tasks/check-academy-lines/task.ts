@@ -1,3 +1,4 @@
+import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type AcademyLineVerdict,
@@ -30,11 +31,7 @@ const checkVerdicts: TaskCodeChecks<CheckAcademyLinesExpected> = ({ output, test
     })),
   ];
 
-  return {
-    passed: checks.filter((check) => check.passed).length,
-    problems: checks.filter((check) => !check.passed).map((check) => check.problem),
-    total: checks.length,
-  };
+  return summarizeChecks(checks);
 };
 
 export const checkAcademyLinesTask: Task<

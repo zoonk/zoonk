@@ -1,6 +1,7 @@
 import { db, eq, tables } from "@zoonk/db";
 import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { loadListeningSkillIds, loadListeningSkills } from "./listening-skills";
 
 describe(loadListeningSkillIds, () => {
@@ -45,12 +46,8 @@ describe(loadListeningSkillIds, () => {
     await db
       .update(tables.examBlueprints)
       .set({
-        structure: {
-          formats: [],
+        structure: blueprintStructure({
           mock: {
-            adaptive: false,
-            citations: [],
-            order: null,
             scoring: { description: "Bands", method: "scaled" },
             sections: [
               {
@@ -62,12 +59,9 @@ describe(loadListeningSkillIds, () => {
                 tasks: [],
               },
             ],
-            timeLimitMinutes: null,
             totalQuestions: 40,
           },
-          rules: [],
-          subjects: [],
-        },
+        }),
       })
       .where(eq(tables.examBlueprints.id, blueprint.id));
 

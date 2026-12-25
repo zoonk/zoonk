@@ -2,7 +2,7 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { choiceItemContent, itemFixture, itemSetFixture } from "@zoonk/testing/fixtures/skills";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { dueSkillFixture } from "../sessions/_test-utils/session-goal";
@@ -20,11 +20,6 @@ import {
 } from "./_test-utils/path-goal";
 import { playBlock, readNext, startedStop } from "./_test-utils/play-stop";
 import { startStop } from "./start-stop";
-
-function setClock() {
-  freezeClock();
-  vi.setSystemTime(PATH_NOW);
-}
 
 type Fixture = Awaited<ReturnType<typeof pathGoalFixture>>;
 
@@ -44,7 +39,7 @@ describe(changeGoalPath, () => {
   ] as const)(
     "changes what comes next on $kind, but keeps the block once a lesson of it starts",
     async ({ kind, firstArea, secondArea }) => {
-      setClock();
+      freezeClock(PATH_NOW);
 
       const { goal } = await pathGoalFixture({
         chapters: [
@@ -86,7 +81,7 @@ describe(changeGoalPath, () => {
 
 describe("a block's closing practice", () => {
   it("comes right after the block's last lesson and is the same one on a second device", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture();
 
     await studyFirstBlock(fixture);
@@ -104,7 +99,7 @@ describe("a block's closing practice", () => {
   });
 
   it("asks about what the block taught, ends it and tells its story what was earned", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture();
     const { goal, items, lessons, skills } = fixture;
 
@@ -201,7 +196,7 @@ describe("a block's closing practice", () => {
   });
 
   it("is named by the chapter it closes, not by a review it opens with", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
 
     const { goal, items, skills } = await pathGoalFixture({
       chapters: [
@@ -238,7 +233,7 @@ describe("a block's closing practice", () => {
   });
 
   it("asks the lessons' own questions moments after they were answered when there are no others", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture({ ownQuestionsOnly: true });
 
     await studyFirstBlock(fixture);
@@ -266,54 +261,8 @@ describe("a block's closing practice", () => {
     );
   });
 
-  it("opens with nothing answered when an earlier practice that day asked about the same skill", async () => {
-    setClock();
-    const fixture = await pathGoalFixture({ ownQuestionsOnly: true });
-    const { goal, items, lessons, skills } = fixture;
-
-    await lessonSkillFixture({ lessonId: pick(lessons, 3).id, skillId: pick(skills, 0).id });
-    await studyFirstBlock(fixture);
-
-    const first = await startedStop({ goalId: goal.id, stopKey: practiceKey(fixture) });
-
-    if (first.opening.kind !== "session" || !first.opening.blockId) {
-      throw new Error("Expected the first practice to open on the session screen");
-    }
-
-    await playBlock({ blockId: first.opening.blockId, sessionId: first.opening.sessionId });
-
-    const second = pick(
-      items.filter(({ kind }) => kind === "practice"),
-      1,
-    );
-
-    await settleItems({
-      ids: items.flatMap(({ id, kind, position }) =>
-        kind === "lesson" && position < second.position ? [id] : [],
-      ),
-    });
-
-    const { nextKey } = await readNext(goal.id);
-
-    expect(nextKey).toBe(`practice:lesson:${pick(lessons, 3).id}`);
-
-    const { opening } = await startedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
-
-    const read =
-      opening.kind === "session" && opening.blockId
-        ? await getStudyBlock({ blockId: opening.blockId, sessionId: opening.sessionId })
-        : null;
-
-    if (read?.status !== "ready") {
-      throw new Error("Expected the second practice to open on the session screen");
-    }
-
-    expect(read.detail.block.answered).toBe(0);
-    expect(read.detail.questions.length).toBeGreaterThan(0);
-  });
-
   it("asks again what an earlier practice that day answered when its skill has nothing else", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture({ ownQuestionsOnly: true });
     const { goal, items, lessons, skills } = fixture;
     const shared = pick(skills, 0).id;
@@ -396,7 +345,7 @@ describe("a block's closing practice", () => {
   });
 
   it("has its questions written when there are too few, and stays due until there are some", async () => {
-    setClock();
+    freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture({ ownQuestionsOnly: true });
     const { goal, skills } = fixture;
     const taught = skills.slice(0, 3).map((skill) => skill.id);

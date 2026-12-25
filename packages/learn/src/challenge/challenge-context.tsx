@@ -24,17 +24,7 @@ type ChallengeScreenValue = {
   writing: ChallengeWriting | null;
 };
 
-const ChallengeContext = createContext<ChallengeScreenValue | null>(null);
-
-export function ChallengeProvider({
-  children,
-  value,
-}: {
-  children: React.ReactNode;
-  value: ChallengeScreenValue;
-}) {
-  return <ChallengeContext value={value}>{children}</ChallengeContext>;
-}
+export const ChallengeContext = createContext<ChallengeScreenValue | null>(null);
 
 export function useChallengeScreen(): ChallengeScreenValue {
   const value = use(ChallengeContext);

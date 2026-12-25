@@ -1,4 +1,5 @@
 import { capitalize, toWords } from "@/lib/format";
+import { readEnumQueryParam } from "@/lib/query-param";
 
 export const subscriptionFilters = ["all", "active", "canceled", "incomplete"] as const;
 
@@ -12,13 +13,7 @@ export const subscriptionFilterLabels: Record<SubscriptionFilter, string> = {
 };
 
 export function parseSubscriptionFilter(status: string | string[] | undefined): SubscriptionFilter {
-  const value = Array.isArray(status) ? status[0] : status;
-
-  if (isSubscriptionFilter(value)) {
-    return value;
-  }
-
-  return "all";
+  return readEnumQueryParam({ allowed: subscriptionFilters, value: status }) ?? "all";
 }
 
 export function getSubscriptionStatusLabel(status: string | null) {
@@ -55,8 +50,4 @@ export function getSubscriptionStore(provider: string) {
 
 export function getPlanLabel(plan: string | null | undefined): string {
   return capitalize(plan ?? "free");
-}
-
-function isSubscriptionFilter(value: string | undefined): value is SubscriptionFilter {
-  return subscriptionFilters.some((filter) => filter === value);
 }

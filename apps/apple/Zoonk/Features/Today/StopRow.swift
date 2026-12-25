@@ -317,7 +317,7 @@ struct StopTile: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
           if !isStacked && hasValue {
-            valuePart.report(value)
+            stop.valuePart(mission: mission).report(value)
               .capitalsLevel(.data, with: style)
               .fixedSize()
           }
@@ -346,10 +346,6 @@ struct StopTile: View {
     .accessibilityHint(Text(verbatim: showsSummary ? stop.tileLine ?? "" : ""))
     .accessibilityValue(
       Text("Next", tableName: "Today", comment: "[schedule-label] The day's next block"))
-  }
-
-  private var valuePart: RowValuePart {
-    stop.valuePart(mission: mission)
   }
 
   /// Under the line, from where the title starts: the minutes once content stacks, then the one

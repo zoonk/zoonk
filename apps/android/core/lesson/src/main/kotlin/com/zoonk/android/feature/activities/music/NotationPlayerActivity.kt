@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -53,13 +52,13 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.activities.restoredWork
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.TutorActivityNotationPlayerFields
 import kotlin.math.roundToInt
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentNotationPlayerValue as NotationPlayerContent
 
@@ -233,13 +232,9 @@ private fun TempoMenu(
                     contentDescription = label
                     role = Role.DropdownList
                 },
+            trailingIcon = { ButtonIcon(R.drawable.ic_expand_more) },
         ) {
             Text(current, style = MaterialTheme.typography.labelLarge.withTabularFigures())
-            Icon(
-                painterResource(R.drawable.ic_expand_more),
-                contentDescription = null,
-                modifier = Modifier.padding(start = ButtonDefaults.IconSpacing).size(ButtonDefaults.IconSize),
-            )
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             tempos.forEach { option ->

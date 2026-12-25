@@ -9,7 +9,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { findMemoryForTask } from "../memory/get-memory-for-task";
-import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
+import { claimAnswer } from "./_test-utils/ask-question";
+import { completeLessonQuestionAnswer } from "./answer-lifecycle";
 import { createLessonQuestion } from "./create-lesson-question";
 
 vi.mock("../memory/get-memory-for-task", () => ({ findMemoryForTask: vi.fn() }));
@@ -109,16 +110,6 @@ async function tapDeeper({
   return created.question;
 }
 
-async function claimReady(questionId: string) {
-  const claimed = await claimLessonQuestionAnswer({ questionId });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a ready claim, received ${claimed.status}`);
-  }
-
-  return claimed.claim;
-}
-
 async function answer({ questionId, revision }: { questionId: string; revision: number }) {
   return completeLessonQuestionAnswer({
     answer: "A private answer.",
@@ -136,7 +127,6 @@ async function answer({ questionId, revision }: { questionId: string; revision: 
 describe("who the tutor writes for on a screen", () => {
   beforeEach(() => {
     vi.mocked(findMemoryForTask).mockResolvedValue([]);
-    mockSession(null);
   });
 
   it("shares a practitioner course's answer among its learners, written for practitioners", async () => {
@@ -159,7 +149,7 @@ describe("who the tutor writes for on a screen", () => {
 
     expect(fresh.status).toBe("pending");
 
-    const claim = await claimReady(fresh.id);
+    const claim = await claimAnswer(fresh.id);
 
     expect(claim).toMatchObject({ practitioner: true, shareAnswer: true });
   });
@@ -192,7 +182,7 @@ describe("who the tutor writes for on a screen", () => {
 
       expect(asked).toMatchObject({ answer: null, status: "pending" });
 
-      const claim = await claimReady(asked.id);
+      const claim = await claimAnswer(asked.id);
 
       expect(claim).toMatchObject({ practitioner: true, shareAnswer: false });
 

@@ -52,12 +52,10 @@ const ROOMY_MARKS = 12;
  */
 export function AnswerMarks({
   arrives = false,
-  className,
   delayMs = 0,
   marks,
 }: {
   arrives?: boolean;
-  className?: string;
   delayMs?: number;
   marks: readonly AnswerMark[];
 }) {
@@ -68,7 +66,6 @@ export function AnswerMarks({
         "flex h-6 max-w-full items-stretch",
         marks.length > ROOMY_MARKS ? "w-28 gap-px" : "gap-1",
         arrives && "animate-fill origin-left",
-        className,
       )}
       data-slot="answer-marks"
       style={arrives ? { animationDelay: `${delayMs}ms` } : undefined}
@@ -96,13 +93,9 @@ const MOST_DISCS = 5;
  * Mistakes fixed in a practice, for a readout's figure in the score's place: one blue check each,
  * five at most; the label under it carries the count.
  */
-export function FixedMarks({ className, count }: { className?: string; count: number }) {
+export function FixedMarks({ count }: { count: number }) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn("flex items-center gap-1.5", className)}
-      data-slot="fixed-marks"
-    >
+    <span aria-hidden="true" className="flex items-center gap-1.5" data-slot="fixed-marks">
       {Array.from({ length: Math.min(count, MOST_DISCS) }, (_, index) => (
         <span
           className="bg-success text-background flex size-7 items-center justify-center rounded-full"

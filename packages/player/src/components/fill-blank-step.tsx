@@ -7,9 +7,8 @@ import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
-import { getCompletedUserAnswers } from "./_utils/fill-blank-state";
 import { getTemplateRomanization } from "./_utils/template-romanization";
 import { removeKeepingFocus } from "./_utils/word-bank-focus";
 import { QuestionText } from "./question-text";
@@ -175,17 +174,12 @@ export function FillBlankStep({
   const blankCount = content.answers.length;
   const hasResult = result !== undefined;
 
-  const templateRomanization = useMemo(() => {
-    const firstAnswer = content.answers[0] ?? "";
-    const fullSentence = content.template.replace("[BLANK]", firstAnswer);
-    const fullSentenceRomanization = content.romanizations?.[fullSentence];
-    const answerRomanization = content.romanizations?.[firstAnswer];
+  const firstAnswer = content.answers[0] ?? "";
 
-    return getTemplateRomanization({
-      answer: answerRomanization,
-      sentence: fullSentenceRomanization,
-    });
-  }, [content.romanizations, content.answers, content.template]);
+  const templateRomanization = getTemplateRomanization({
+    answer: content.romanizations?.[firstAnswer],
+    sentence: content.romanizations?.[content.template.replace("[BLANK]", firstAnswer)],
+  });
 
   const [blanks, setBlanks] = useState<(PlacedWord | null)[]>(() => {
     const filled = result?.answer ?? selectedAnswer;
@@ -197,43 +191,31 @@ export function FillBlankStep({
     return Array.from({ length: blankCount }, () => null);
   });
 
-  const handlePlaceWord = useCallback(
-    (option: PlacedWord) => {
-      const firstEmptyIndex = blanks.indexOf(null);
+  const handlePlaceWord = (option: PlacedWord) => {
+    const firstEmptyIndex = blanks.indexOf(null);
 
-      if (firstEmptyIndex === -1) {
-        return;
-      }
+    if (firstEmptyIndex === -1) {
+      return;
+    }
 
-      const next = [...blanks];
-      next[firstEmptyIndex] = option;
-      setBlanks(next);
+    const next = [...blanks];
+    next[firstEmptyIndex] = option;
+    setBlanks(next);
 
-      const userAnswers = getCompletedUserAnswers(next.map((tile) => tile?.word ?? null));
+    if (next.every((tile) => tile !== null)) {
+      onSelectAnswer({ kind: "fillBlank", userAnswers: next.map((tile) => tile.word) });
+    }
+  };
 
-      if (userAnswers) {
-        onSelectAnswer({ kind: "fillBlank", userAnswers });
-      }
-    },
-    [blanks, onSelectAnswer],
-  );
+  const handleRemoveWord = (blankIndex: number) => {
+    const next = [...blanks];
+    next[blankIndex] = null;
+    setBlanks(next);
 
-  const handleRemoveWord = useCallback(
-    (blankIndex: number) => {
-      if (!blanks[blankIndex]) {
-        return;
-      }
-
-      const next = [...blanks];
-      next[blankIndex] = null;
-      setBlanks(next);
-
-      if (selectedAnswer) {
-        onSelectAnswer(null);
-      }
-    },
-    [blanks, onSelectAnswer, selectedAnswer],
-  );
+    if (selectedAnswer) {
+      onSelectAnswer(null);
+    }
+  };
 
   return (
     <InteractiveStepLayout className={FILL_FOR_WORD_BANK_CLASS}>

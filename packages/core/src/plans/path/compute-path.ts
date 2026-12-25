@@ -1,6 +1,4 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
-import { type Wording } from "../../library/exams/words/learner-exam";
 import { type PlanContext } from "../_utils/plan-context";
 import { hashKeyed } from "../_utils/plan-inputs-key";
 import { LEARN_KINDS } from "../path/plan-item-rules";
@@ -102,31 +100,25 @@ export function pathInputsKey({
 }
 
 export async function computePath({
-  client,
   context,
   now = new Date(),
   preview,
   relearnSkillIds,
   state = context.state,
-  wording,
 }: {
-  client?: TransactionClient;
   context: PlanContext;
   now?: Date;
   /** A change's preview, which counts the quick lessons its save creates before they exist. */
   preview?: boolean;
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanState;
-  wording?: Wording;
 }) {
   const loaded = await loadPathInputs({
-    client,
     context,
     now,
     quickLessonStandIns: preview,
     relearnSkillIds,
     state,
-    wording,
   });
 
   const built = buildPath(loaded.input);

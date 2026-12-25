@@ -248,10 +248,6 @@ function findRow(pair: Pair) {
 }
 
 describe("the level test's question bank", () => {
-  beforeEach(() => {
-    vi.mocked(generateLevelTestBankPart).mockReset();
-  });
-
   it("is never written by showing the test, which says since when a run has been writing it", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
 
@@ -342,10 +338,6 @@ describe("the level test's question bank", () => {
 });
 
 describe("writing a pair's question bank ahead", () => {
-  beforeEach(() => {
-    vi.mocked(generateLevelTestBankPart).mockReset();
-  });
-
   it("upgrades a recent legacy bank once while keeping its existing questions readable", async () => {
     const { goalId, pair } = await learnerOfFreshPair();
     const legacy = uncheckedBank("Legacy");
@@ -881,10 +873,6 @@ describe("placement listening audio", () => {
 });
 
 describe("checking a bank's questions", () => {
-  beforeEach(() => {
-    vi.mocked(generateLevelTestBankPart).mockReset();
-  });
-
   it("stores only the questions that pass, each keeping an id by its skill and level", async () => {
     const pair = freshPair();
     mockWriter("Checked");

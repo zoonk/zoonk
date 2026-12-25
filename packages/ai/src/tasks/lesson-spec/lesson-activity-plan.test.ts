@@ -5,8 +5,6 @@ import { applyLessonActivityPlan, planLessonActivities } from "./lesson-activity
 import { type LessonScreen, type LessonSpec } from "./lesson-spec-rules";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof Ai>();
   return { ...actual, generateText: vi.fn() };

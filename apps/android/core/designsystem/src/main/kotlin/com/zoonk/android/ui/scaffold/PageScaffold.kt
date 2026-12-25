@@ -52,15 +52,9 @@ import com.zoonk.android.ui.theme.TextStartsOnLayoutStart
 val LocalBackTargetVisible = compositionLocalOf { false }
 
 /**
- * A page a tab or another page opened: its top bar with the way back, [title] and [actions]. A page
- * that leads its content with its title (`PageTitleRow`, as main's pages do) shows [title] in the bar
- * only once that heading scrolls under it. A page's main action goes in [bottomBar], pinned to the
- * bottom in the [BottomBar], with its buttons in `TaskActions { main -> … }` so on a wide window the main
- * action sits at its own width at the end of the page's column; [barWidth] is that column's width, so the
- * bar stays under what it acts on. A page that centers its column says its width, its margins included, with
- * [columnWidth] instead, and the whole top bar keeps to it too: the way back, the title and the actions. What the whole
- * screen shares in place of a title, such as a step counter, goes in [middle], centered on the bar as main's `PageTopRow`
- * centers it, and on the page before a book's fold. The page lays out its content in [pagePadding].
+ * [title] shows in the bar only once the page's own `PageTitleRow` heading scrolls under it. [barWidth] moves only [bottomBar]
+ * under the page's column; [columnWidth], the column's margins included, centers the whole top bar with it too. The page lays out
+ * its content in [pagePadding].
  */
 @Composable
 fun PageScaffold(
@@ -184,7 +178,6 @@ fun PageBarActions(content: @Composable RowScope.() -> Unit) {
     }
 }
 
-/** A page's column of at most [width], centered where the page is wider: the column a [PageScaffold]'s `columnWidth` names. */
 fun Modifier.centeredColumn(width: Dp): Modifier =
     fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = width).fillMaxWidth()
 

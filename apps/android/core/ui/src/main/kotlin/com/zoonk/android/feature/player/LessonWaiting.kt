@@ -12,52 +12,14 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.data.GenerationKind
-import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.GenerationWait
-import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.freeLessonReady
-import com.zoonk.android.ui.components.layoutPart
-
-/** A lesson's run while it's written, and what that takes, on the lesson page and the session's next stop; [note] sits over its bar, as main's does. */
-@Composable
-fun LessonWritingProgress(
-    run: GenerationRun,
-    onRetry: (() -> Unit)?,
-    note: String?,
-    progressShare: Float? = null,
-) {
-    val shown = note?.takeUnless { run.status == GenerationRun.Status.Failed }
-    GenerationWait(
-        GenerationKind.Lesson,
-        run,
-        onRetry,
-        share = progressShare,
-        header =
-            if (shown == null) {
-                null
-            } else {
-                {
-                    Text(
-                        shown,
-                        modifier =
-                            Modifier.layoutPart(LayoutPart.GENERATION_WAIT, LayoutPart.Part.Note).semantics {
-                                liveRegion = LiveRegionMode.Polite
-                            },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            },
-    )
-}
 
 /**
  * Main's `LessonNotWrittenNotice`: a lesson its checks set aside, the shared limit notice with a

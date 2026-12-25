@@ -160,39 +160,37 @@ export function useLessonQuestions({
     }
   }, [canAskQuestions, page, state.questions]);
 
-  const open = useCallback(
-    (context: LessonQuestionContext, { keepDraft = false }: { keepDraft?: boolean } = {}) => {
-      preloadTutorMarkdown();
-      dispatchToContext({ action: { context, keepDraft, type: "open" }, context });
+  const open = (
+    context: LessonQuestionContext,
+    { keepDraft = false }: { keepDraft?: boolean } = {},
+  ) => {
+    preloadTutorMarkdown();
+    dispatchToContext({ action: { context, keepDraft, type: "open" }, context });
 
-      const scope = getLessonQuestionScope(context);
+    const scope = getLessonQuestionScope(context);
 
-      const needsRefresh =
-        openedScopes.current.has(scope) ||
-        !preloadedScopes.current.has(scope) ||
-        getState(context).error === "load";
+    const needsRefresh =
+      openedScopes.current.has(scope) ||
+      !preloadedScopes.current.has(scope) ||
+      getState(context).error === "load";
 
-      openedScopes.current.add(scope);
+    openedScopes.current.add(scope);
 
-      if (canAskQuestions && needsRefresh) {
-        preloadedScopes.current.add(scope);
-        void loadThread(context);
-      }
-    },
-    [canAskQuestions, dispatchToContext, getState, loadThread],
-  );
+    if (canAskQuestions && needsRefresh) {
+      preloadedScopes.current.add(scope);
+      void loadThread(context);
+    }
+  };
 
-  const close = useCallback(() => dispatch({ type: "close" }), [dispatch]);
+  const close = () => dispatch({ type: "close" });
 
   const changeDraft = useCallback(
     (draft: string) => dispatch({ draft, type: "draftChanged" }),
     [dispatch],
   );
 
-  const chooseSuggestion = useCallback(
-    (suggestion: OfferedSuggestion) => dispatch({ suggestion, type: "suggestionChosen" }),
-    [dispatch],
-  );
+  const chooseSuggestion = (suggestion: OfferedSuggestion) =>
+    dispatch({ suggestion, type: "suggestionChosen" });
 
   const { checkAnswer, retryAnswer, streamAnswer } = useLessonQuestionAnswers({
     canAskQuestions,
@@ -203,10 +201,8 @@ export function useLessonQuestions({
     state,
   });
 
-  const answerPlanChange = useCallback(
-    (change: PlanChangeView) => dispatch({ change, type: "planChangeAnswered" }),
-    [dispatch],
-  );
+  const answerPlanChange = (change: PlanChangeView) =>
+    dispatch({ change, type: "planChangeAnswered" });
 
   const { ask, send, sendSuggestion, unresolvedQuestion } = useSendLessonQuestion({
     canAskQuestions,

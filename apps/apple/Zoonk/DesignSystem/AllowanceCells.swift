@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// How much of something a learner gets, and how much of it is left.
 struct Allowance: Equatable, Sendable {
   let left: Int
   let total: Int

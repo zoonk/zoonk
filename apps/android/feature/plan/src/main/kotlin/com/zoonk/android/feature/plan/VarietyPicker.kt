@@ -49,9 +49,8 @@ internal fun ReadingScriptChoice(
     onPick: (ReadingScript) -> Unit,
     pending: Boolean,
     failed: Boolean,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(stringResource(R.string.language_reading_script))
         ReadingScriptList(choices, selected, onPick, pending)
         if (failed) SaveFailedText()

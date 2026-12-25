@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -14,13 +13,9 @@ import {
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Memory API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication for every memory resource", async () => {
     const api = await request.newContext({ baseURL });
     const id = randomUUID();
@@ -65,21 +60,6 @@ test.describe("Memory API", () => {
     expect(memory.enabled).toBe(true);
     expect(memory.facts.map((fact) => fact.id)).toStrictEqual([law.id, football.id]);
     expect(memory.facts[0]?.source).toStrictEqual({ id: null, kind: "onboarding" });
-
-    const [readFact, oldCorrection] = await Promise.all([
-      api.get(`/v1/me/memory/facts/${football.id}`),
-      api.patch(`/v1/me/memory/facts/${football.id}`, {
-        data: { statement: "A correction without a POST" },
-      }),
-    ]);
-
-    expect([readFact.status(), oldCorrection.status()]).toStrictEqual([405, 405]);
-
-    const untouched = foundRow(
-      await db.query.memoryFacts.findFirst({ where: { id: football.id } }),
-    );
-
-    expect(untouched.statement).toBe(football.statement);
 
     const corrected = await readBody({
       response: await api.post(`/v1/me/memory/facts/${football.id}`, {

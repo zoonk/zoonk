@@ -8,18 +8,21 @@ import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understan
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { getString } from "@zoonk/utils/json";
 import { captureAnalytics } from "./analytics";
 import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import {
+  QUANTUM,
   addOrderQuestions,
   mapGoalSkills,
   personalizeGoal,
   planReveal,
   reachGoalOverview,
   reachProfileQuestion,
+  sendGoal,
 } from "./onboarding-fixtures";
 import { openAs } from "./study-flow";
 
@@ -38,19 +41,6 @@ async function storeUnderstanding(
   await goalUnderstandingFixture({ goal, result, userId: await ensureGuest(page) });
   return goal;
 }
-
-const QUANTUM: Understanding = {
-  goals: [
-    {
-      countryDependent: false,
-      kind: "learn",
-      subject: "quantum physics",
-      subjectIsDiscipline: true,
-      title: "Understand quantum physics",
-    },
-  ],
-  route: "goals",
-};
 
 const ARGENTINE_SPANISH: Understanding = {
   goals: [
@@ -76,9 +66,7 @@ test.describe("Onboarding from a typed goal", () => {
       words: "learn argentine spanish before i move to buenos aires",
     });
 
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await reachGoalOverview(page);
 
     await expect(page.getByRole("heading", { name: "Spanish" })).toBeVisible();
@@ -145,9 +133,7 @@ test.describe("Onboarding from a typed goal", () => {
     const goal = `learn Spanish in Argentina ${uniqueTag()}`;
 
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId: noProgressUser.id });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
@@ -204,9 +190,7 @@ test.describe("Onboarding from a typed goal", () => {
     const goal = `learn Spanish in Argentina ${uniqueTag()}`;
 
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId: noProgressUser.id });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
 
     await reachGoalOverview(page);
 
@@ -245,9 +229,7 @@ test.describe("Onboarding from a typed goal", () => {
     const goal = `learn Spanish in Argentina ${uniqueTag()}`;
     const userId = noProgressUser.id;
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
@@ -278,9 +260,7 @@ test.describe("Onboarding from a typed goal", () => {
     const userId = noProgressUser.id;
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
     await goalUnderstandingFixture({ goal: correction, result: QUANTUM, userId });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
@@ -327,9 +307,7 @@ test.describe("Onboarding from a typed goal", () => {
     const userId = noProgressUser.id;
     await goalUnderstandingFixture({ goal, result: ARGENTINE_SPANISH, userId });
     await goalUnderstandingFixture({ goal: correction, result: QUANTUM, userId });
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
     await page.getByRole("button", { name: "Back to Spanish" }).click();
 
@@ -358,9 +336,7 @@ test.describe("Onboarding from a typed goal", () => {
       words: "understand quantum physics",
     });
 
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
     await personalizeGoal(page);
 
     await expect(page).toHaveURL(GOAL_URL);
@@ -419,9 +395,7 @@ test.describe("Onboarding from a typed goal", () => {
       words: "i want to understand quantum physics",
     });
 
-    await page.goto("/start");
-    await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await sendGoal(page, goal);
 
     const noodle = page.getByRole("radio", { name: /^Noodle/u });
     const name = page.getByRole("textbox", { exact: true, name: "Name" });
@@ -568,11 +542,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
     goalFixture({ timezone: "UTC", title: `Learn chemistry ${tag}`, userId: user.id }),
     playableLessonFixture({ lesson: { title: previousLesson }, steps: ["check"] }),
     goalUnderstandingFixture({ goal: words, result: QUANTUM, userId: user.id }),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-      .returning()
-      .then(foundRow),
+    subscriptionFixture({ referenceId: user.id }),
   ]);
 
   await Promise.all([

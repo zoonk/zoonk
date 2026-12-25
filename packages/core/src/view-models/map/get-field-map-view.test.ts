@@ -2,10 +2,10 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { signedInCourseGoal } from "../_test-utils/course-goal";
 import { getFieldPathMapView } from "./get-field-map-view";
 
@@ -29,8 +29,7 @@ describe(getFieldPathMapView, () => {
 
     await expect(getFieldPathMapView()).resolves.toStrictEqual({ status: "unauthorized" });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getFieldPathMapView({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",

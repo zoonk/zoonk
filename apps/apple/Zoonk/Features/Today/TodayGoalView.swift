@@ -67,7 +67,7 @@ struct TodayGoalView: View {
         notice
         UnfinishedGoalSection()
         status(isBeside: isBeside)
-        TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
+        TodayPracticeSection(goalID: view.goal.id, mockIsNext: mockIsNext)
       }
       .bottomBar(note: isBeside ? nil : barNote) {
         if !isBeside { actions }
@@ -219,7 +219,6 @@ struct TodayGoalView: View {
     }
   }
 
-  /// How far the learner got in the lesson that comes next.
   private var lessonShare: Double {
     guard case .study(let next) = view.next, let stop = next.next, stop.kind == .lesson else {
       return 0
@@ -253,7 +252,7 @@ struct TodayGoalView: View {
 
   private var barNote: BarNote? {
     if view.examOver {
-      return examOver.request.outcome == true ? BarNote(SuggestionSaveError.message) : nil
+      return examOver.request.outcome == true ? BarNote(.didntSave) : nil
     }
 
     switch failed {
@@ -263,7 +262,7 @@ struct TodayGoalView: View {
           "We couldn’t open the next step. Try again.", table: "Today",
           comment: "Opening the day's next step failed"))
     case .keepGoing, .prepare, .skip:
-      return BarNote(SuggestionSaveError.message)
+      return BarNote(.didntSave)
     case .mission, .stop, nil:
       return SkipUndo.note(today: store, plans: plans, undo: undoSkip)
     }

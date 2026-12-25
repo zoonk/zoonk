@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent } from "./blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { toMaterialContent } from "./material-topics";
 
 const CITATION = { passage: "BIOLOGIA - 1º ANO B", sourceId: "notes" };
@@ -54,20 +56,8 @@ ${PEDRO_ANNOUNCEMENT}`;
 
 function content(topics: string[]): BlueprintContent {
   return {
-    edition: {
-      check: null,
-      citations: [],
-      dates: [],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: "hash",
-      timeZone: null,
-      year: null,
-    },
-    structure: {
-      formats: [],
-      mock: null,
-      rules: [],
+    ...EMPTY_BLUEPRINT_CONTENT,
+    structure: blueprintStructure({
       subjects: [
         {
           citation: CITATION,
@@ -79,8 +69,7 @@ function content(topics: string[]): BlueprintContent {
           weight: null,
         },
       ],
-    },
-    topicFrequency: [],
+    }),
   };
 }
 

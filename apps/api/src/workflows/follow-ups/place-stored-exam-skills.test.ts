@@ -4,7 +4,12 @@ import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam
 import { EGE_PHYSICS } from "@zoonk/core/seed/ege-physics-exam";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { db, foundRow, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
   chapterSkillFixture,
@@ -13,9 +18,10 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
-import { taskResult } from "../_test-utils/recorded-outputs";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { startOwedExamWords } from "../sweeps/exam-wording-sweep-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
@@ -178,10 +184,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
   it("sweeps a leftover on a documents-language plan once and skips the clean plan", async () => {
     const exam = await examBlueprintFixture({
       language: "en",
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           {
             citation: { passage: "", sourceId: "notice" },
@@ -192,7 +195,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
             weight: null,
           },
         ],
-      },
+      }),
     });
 
     const user = await userFixture();
@@ -212,11 +215,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
 
         return planFixture({
           goalId: goal.id,
-          graph: {
-            skills: [
-              { area: skill.name, lessons: 1, name: skill.name, round: 0, skillId: skill.id },
-            ],
-          },
+          graph: { skills: plannedSkills([{ ...skill, area: skill.name }]) },
         });
       }),
     );

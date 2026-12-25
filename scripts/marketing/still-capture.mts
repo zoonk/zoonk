@@ -1,7 +1,3 @@
-/**
- * Opening a demo screen at a piece's width and theme, and saving its capture under the content's
- * hash.
- */
 import { createHash } from "node:crypto";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
@@ -14,9 +10,6 @@ export const STILLS_ROOT =
   process.env.ZOONK_STILLS_ROOT ?? resolve(import.meta.dirname, "../../apps/main");
 const LIGHTEST_INK = 200;
 const MAX_FRAME_BYTES = 8_000_000;
-
-/** Device pixels for each CSS pixel of a capture: sharp on a laptop's and most phones' screens. */
-const SCALE = 2;
 
 export const MAX_HEIGHT = 844;
 const QUALITY = 75;
@@ -33,7 +26,6 @@ export const DARK_PIECE_SURFACE = ":root { --background: #15171f; }";
 
 const CAPTURE_IDLE_MS = 30_000;
 
-/** How much of a still's content hash its file name carries. */
 const HASH_LENGTH = 8;
 
 export async function saveFrame({
@@ -109,7 +101,7 @@ export async function save({
   return { height, src: `/marketing/stills/${file}`, width };
 }
 
-export type Size = { cut?: number; height?: number; width: number };
+export type Size = { height?: number; width: number };
 
 const HTTP_CLIENT_ERROR = 400;
 const CAPTURE_ASSETS = new Set(["stylesheet", "image", "font"]);
@@ -149,13 +141,45 @@ export async function loadCapture(page: Page, url: string) {
   };
 }
 
-/** Opens a screen at its piece's width, drawn on the piece's surface when dark. */
+export async function blurFocus(page: Page) {
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
+}
+
+export async function runJobs<Job>({
+  atOnce,
+  jobs,
+  run,
+}: {
+  atOnce: number;
+  jobs: readonly Job[];
+  run: (job: Job) => Promise<void>;
+}) {
+  const queue = jobs.values();
+
+  await Promise.all(
+    Array.from({ length: atOnce }, async () => {
+      for (const job of queue) {
+        // oxlint-disable-next-line no-await-in-loop -- A fixed number of browser pages at once.
+        await run(job);
+      }
+    }),
+  );
+}
+
+export function sorted<Value>(record: Record<string, Value>): Record<string, Value> {
+  return Object.fromEntries(Object.entries(record).toSorted(([a], [b]) => a.localeCompare(b)));
+}
+
 export async function openScreen({
   base,
   browser,
   locale,
   moving = false,
-  scale = SCALE,
+  scale,
   screen,
   size,
   theme,
@@ -164,7 +188,7 @@ export async function openScreen({
   browser: Browser;
   locale: string;
   moving?: boolean;
-  scale?: number;
+  scale: number;
   screen: string;
   size: Size;
   theme: Theme;
@@ -199,11 +223,7 @@ export async function openScreen({
   await page.waitForTimeout(DEMO_SETTLE_MS);
   await pressThrough(page);
 
-  await page.evaluate(() => {
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
-  });
+  await blurFocus(page);
 
   return { context, page, screenshot };
 }

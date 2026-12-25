@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type ExplainingStep, getStrugglePauseMs } from "../_utils/lesson-struggle";
+import { type ExplainingStep } from "../_utils/lesson-steps";
+import { getStrugglePauseMs } from "../_utils/lesson-struggle";
 
 const ACTIVITY_EVENTS = ["keydown", "pointerdown", "scroll", "touchstart", "wheel"] as const;
 
@@ -11,7 +12,7 @@ export function useStrugglePause(step: ExplainingStep): boolean {
   const delay = getStrugglePauseMs(step);
 
   useEffect(() => {
-    if (delay === null || isStuck) {
+    if (isStuck) {
       return;
     }
 

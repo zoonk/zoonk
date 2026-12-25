@@ -18,18 +18,10 @@ export async function getSpeakingMetadata(): Promise<Metadata> {
   return { title: t("Speaking") };
 }
 
-/** `listed` only where the sidebar lists the page: the placeholder, which can't know, and never without a goal. */
-async function SpeakingBar({ listed = false }: { listed?: boolean }) {
+async function SpeakingBar() {
   const t = await getExtracted();
 
-  return (
-    <LearnPageBar
-      back={{ href: "/today" }}
-      listed={listed ? "learner" : undefined}
-      root
-      title={t("Speaking")}
-    />
-  );
+  return <LearnPageBar back={{ href: "/today" }} root title={t("Speaking")} />;
 }
 
 async function Title() {
@@ -74,7 +66,7 @@ async function SpeakingContent() {
 function SpeakingSkeleton() {
   return (
     <div className="flex min-w-0 flex-col">
-      <SpeakingBar listed />
+      <SpeakingBar />
       <Page aria-busy="true">
         <Title />
         <Skeleton className="h-12 w-full" />

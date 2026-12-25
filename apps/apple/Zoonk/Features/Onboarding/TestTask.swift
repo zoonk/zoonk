@@ -143,7 +143,7 @@ private struct TestTask: ViewModifier {
 
     content
       .onPreferenceChange(TestTopKey.self) { top = $0 }
-      .taskSegmentsBar(question?.segments)
+      .taskProgressBar(question?.segments)
       .taskTitle(question.map { Text(verbatim: $0.title) }, name: name)
       // The offer, the wait and the result name themselves in their body.
       .toolbar(removing: question == nil ? .title : nil)

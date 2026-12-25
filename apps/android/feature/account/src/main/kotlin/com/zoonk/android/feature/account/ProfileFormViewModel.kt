@@ -50,10 +50,6 @@ class ProfileFormViewModel(
     var isSaving by mutableStateOf(false)
         private set
 
-    /** The last save went through and nothing changed since. */
-    var isSaved by mutableStateOf(false)
-        private set
-
     val visit = Visit()
 
     private val saveFailure = visit.outcome<AccountFailure>()
@@ -79,10 +75,7 @@ class ProfileFormViewModel(
 
     init {
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            snapshotFlow { name }.drop(1).collect {
-                saveFailure.clear()
-                isSaved = false
-            }
+            snapshotFlow { name }.drop(1).collect { saveFailure.clear() }
         }
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             snapshotFlow { username }.collect(::checkUsername)
@@ -97,7 +90,6 @@ class ProfileFormViewModel(
 
     private fun checkUsername(normalized: String) {
         saveFailure.clear()
-        isSaved = false
         check?.cancel()
         usernameStatus =
             when {
@@ -133,7 +125,6 @@ class ProfileFormViewModel(
                     savedName = trimmedName
                     savedUsername = submittedUsername
                     usernameStatus = UsernameStatus.Idle
-                    isSaved = true
                     saved.send(started, Unit)
                 }
             } finally {

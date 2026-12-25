@@ -1,22 +1,7 @@
 import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describe, expect, it } from "vitest";
+import { check, explanation } from "../_test-utils/written-lessons";
 import { findRepeatedQuestions } from "./repeated-questions";
-
-function check(question: string): WrittenScreen {
-  return {
-    basis: null,
-    context: null,
-    image: null,
-    kind: "check",
-    options: [
-      { isCorrect: true, picture: null, reason: "Right.", text: "A" },
-      { isCorrect: false, picture: null, reason: "Not quite.", text: "B" },
-    ],
-    question,
-    standsAlone: false,
-    visual: null,
-  };
-}
 
 function mathCheck(question: string): WrittenScreen {
   return {
@@ -38,18 +23,6 @@ function mathCheck(question: string): WrittenScreen {
       ],
     },
     question,
-  };
-}
-
-function explanation(text: string): WrittenScreen {
-  return {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text,
-    title: "Idea",
-    visual: null,
   };
 }
 

@@ -21,12 +21,10 @@ export type TurnState = MockTurn & {
 /** Not `mock:`, which a mock the plan brought on its own keys by the lessons studied before it. */
 const DATED_MOCK_PREFIX = "datedMock:";
 
-/** A dated mock's stop key, which names its turn. */
 export function getDatedMockKey(turnId: string): string {
   return `${DATED_MOCK_PREFIX}${turnId}`;
 }
 
-/** The turn a dated mock's stop key names; null for any other key. */
 export function readDatedMockKey(key: string): string | null {
   return key.startsWith(DATED_MOCK_PREFIX) && key.length > DATED_MOCK_PREFIX.length
     ? key.slice(DATED_MOCK_PREFIX.length)

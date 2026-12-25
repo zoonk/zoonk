@@ -1,11 +1,10 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type GeneratedItem, UNDRAWN_ITEM_SCHEMAS } from "./item-schemas";
 import systemPrompt from "./past-questions.prompt.md";
 
@@ -96,27 +95,18 @@ export async function extractPastQuestions(params: ExtractPastQuestionsParams) {
   const userPrompt = buildUserPrompt(params);
   const schema = z.object({ questions: z.array(questionSchema(format)) });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("past-questions"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("past-questions"),
     systemPrompt,
     task: "past-questions",
+    useFallback,
+    userPrompt,
   });
 
   const questions: PastQuestion[] = result.output.questions.map((question) => ({

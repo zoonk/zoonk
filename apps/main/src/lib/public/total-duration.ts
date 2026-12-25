@@ -1,9 +1,10 @@
-const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_HOUR = 60;
 
-export function getTotalDuration(totalMinutes: number): { hours: number } | { minutes: number } {
-  if (totalMinutes < MINUTES_PER_HOUR) {
-    return { minutes: totalMinutes };
-  }
+/** Whole minutes under an hour, whole hours past one. */
+export function roundTotalMinutes(minutes: number): number {
+  const rounded = Math.round(minutes);
 
-  return { hours: Math.round(totalMinutes / MINUTES_PER_HOUR) };
+  return rounded < MINUTES_PER_HOUR
+    ? rounded
+    : Math.round(rounded / MINUTES_PER_HOUR) * MINUTES_PER_HOUR;
 }

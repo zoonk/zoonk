@@ -24,15 +24,7 @@ struct MindMapScreen: View {
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
           ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-              dismiss()
-            } label: {
-              Label {
-                Text("Close", tableName: "MindMaps")
-              } icon: {
-                Image(systemName: "xmark")
-              }
-            }
+            Button(role: .close) { dismiss() }
           }
         }
         .mindMapSaveVisit()

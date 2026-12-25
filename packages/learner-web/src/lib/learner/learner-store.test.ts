@@ -12,10 +12,6 @@ import {
 
 const SEED_WAIT_MS = 10_000;
 
-function heldLearner(store: { getLearnerSummaryState: () => { status: string } }) {
-  return store.getLearnerSummaryState();
-}
-
 describe("learner store identity", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -87,7 +83,7 @@ describe("learner store identity", () => {
     reads[0]?.resolve(answerFor(summaryOf("first")));
     await settle();
 
-    expect(heldLearner(store)).toMatchObject({
+    expect(store.getLearnerSummaryState()).toMatchObject({
       status: "ready",
       summary: { identity: { userId: "second" } },
     });
@@ -103,17 +99,17 @@ describe("learner store identity", () => {
     reads[0]?.reject(new Error("offline"));
     await settle();
 
-    expect(heldLearner(store)).toStrictEqual({ status: "failed" });
+    expect(store.getLearnerSummaryState()).toStrictEqual({ status: "failed" });
 
     store.mergeLearnerSummarySeed(seedFor(summaryOf("first")));
 
-    expect(heldLearner(store)).toStrictEqual({ status: "failed" });
+    expect(store.getLearnerSummaryState()).toStrictEqual({ status: "failed" });
     expect(reads).toHaveLength(2);
 
     reads[1]?.resolve(answerFor(summaryOf("first")));
     await settle();
 
-    expect(heldLearner(store)).toMatchObject({
+    expect(store.getLearnerSummaryState()).toMatchObject({
       status: "ready",
       summary: { identity: { userId: "first" } },
     });
@@ -133,7 +129,7 @@ describe("learner store identity", () => {
 
     store.mergeLearnerSummarySeed(seedFor(summaryOf("first")));
 
-    expect(heldLearner(store)).toStrictEqual({ status: "visitor" });
+    expect(store.getLearnerSummaryState()).toStrictEqual({ status: "visitor" });
     expect(reads).toHaveLength(sent + 1);
   });
 
@@ -158,7 +154,7 @@ describe("learner store identity", () => {
     reads[2]?.resolve(answerFor(summaryOf("first", "new-goal")));
     await settle();
 
-    expect(heldLearner(store)).toMatchObject({
+    expect(store.getLearnerSummaryState()).toMatchObject({
       status: "ready",
       summary: { activeGoalId: "new-goal" },
     });

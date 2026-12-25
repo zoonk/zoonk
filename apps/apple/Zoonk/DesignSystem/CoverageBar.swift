@@ -30,29 +30,24 @@ struct CoverageBar: View {
   }
 }
 
-/// Main's `CoverageLegend`: what the coverage bar's parts are, in its order, each with its share
-/// when `shares` is given. Without them the words beside the bar say the numbers, so VoiceOver
-/// skips it.
+/// Main's `CoverageLegend`: what the coverage bar's parts are, in its order. The words beside the
+/// bar say the numbers, so VoiceOver skips it.
 struct CoverageLegend: View {
   struct Shares {
     let studied: Double
     let known: Double
-    let new: Double
   }
 
   static let knownColor = Color.mutedForeground.opacity(0.7)
 
-  var shares: Shares?
-
   var body: some View {
     // Rows that wrap like web's, so a large text size moves a part to the next line, never off the edge.
-    let legend = FlowLayout(spacing: 12, rowSpacing: 4) {
+    FlowLayout(spacing: 12, rowSpacing: 4) {
       item(
         Text(
           LocalizedStringResource(
             "coverageStudied", defaultValue: "Studied", table: "Plan",
-            comment: "[coverage-label] Legend of a progress bar's part: the lessons studied")),
-        share: shares?.studied
+            comment: "[coverage-label] Legend of a progress bar's part: the lessons studied"))
       ) {
         Circle().fill(.success)
       }
@@ -61,8 +56,7 @@ struct CoverageLegend: View {
         Text(
           LocalizedStringResource(
             "coverageKnown", defaultValue: "Already knew", table: "Plan",
-            comment: "Legend of a progress bar's part: the lessons the learner already knew")),
-        share: shares?.known
+            comment: "Legend of a progress bar's part: the lessons the learner already knew"))
       ) {
         Circle().fill(Self.knownColor)
       }
@@ -71,34 +65,22 @@ struct CoverageLegend: View {
         Text(
           LocalizedStringResource(
             "coverageNew", defaultValue: "New", table: "Plan",
-            comment: "Legend of a progress bar's part: the lessons still new to the learner")),
-        share: shares?.new
+            comment: "Legend of a progress bar's part: the lessons still new to the learner"))
       ) {
         Circle().strokeBorder(Self.knownColor, lineWidth: 1)
       }
     }
     .typeStyle(.small)
     .foregroundStyle(.mutedForeground)
-
-    if shares == nil {
-      legend.accessibilityHidden(true)
-    } else {
-      legend.accessibilityElement(children: .combine)
-    }
+    .accessibilityHidden(true)
   }
 
-  private func item(_ label: Text, share: Double?, @ViewBuilder dot: () -> some View) -> some View {
+  private func item(_ label: Text, @ViewBuilder dot: () -> some View) -> some View {
     HStack(spacing: 6) {
       dot()
         .frame(width: 6, height: 6)
 
       label
-
-      if let share {
-        Text(share, format: .percent.precision(.fractionLength(0)))
-          .typeFace(.mono)
-          .foregroundStyle(Color(.foreground))
-      }
     }
     .fixedSize()
   }

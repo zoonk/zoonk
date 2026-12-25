@@ -14,6 +14,8 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 const RECORDING = {
   buffer: Buffer.from(ONE_SECOND_RECORDING),
   mimeType: "audio/webm",
@@ -53,12 +55,6 @@ async function learnerWithReviews(userId: string) {
 }
 
 test.describe("Pronunciation reviews API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const apiContext = await request.newContext({ baseURL });
 

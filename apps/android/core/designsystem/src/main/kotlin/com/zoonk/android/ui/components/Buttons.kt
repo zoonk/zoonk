@@ -2,7 +2,6 @@ package com.zoonk.android.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -15,7 +14,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
@@ -48,12 +46,6 @@ import com.zoonk.android.ui.theme.zoonk
  * with words alone, and a destructive one in pink-red words on its tint. All take main's `rounded-lg` (`rounded-md` when small) instead of Material's pill, and no
  * shadow. Material's own buttons are reported by the `MaterialButton` lint check outside this file.
  * Every size keeps Material's 48dp touch target.
- *
- * Every one is `busy` while its own work runs, and a disabled one may stay `focusableWhenDisabled`, as main's do (Busy.kt).
- *
- * A button shows its words and at most one glyph (a [ButtonIcon]): before them (`leadingIcon`) or after them
- * (`trailingIcon`, main's `iconPosition="end"`, such as [ForwardIcon]), never both. Busy, the spinner takes the
- * glyph's place, or covers the words of a button without one, and the button keeps its size.
  */
 
 /** Main's sizes: [Large] (`lg`, 44dp) for a screen's action, [Small] (`sm`, 30dp) beside text, [Medium] elsewhere. */
@@ -62,7 +54,6 @@ enum class ButtonSize { Small, Medium, Large }
 /** The size of the buttons inside, unless they pick one: an action bar makes its buttons [ButtonSize.Large]. */
 val LocalButtonSize = staticCompositionLocalOf { ButtonSize.Medium }
 
-/** The edge a bare button's ink sits on: the start or the end of its column, row or bar. */
 enum class ButtonEdge { Start, End }
 
 /**
@@ -71,7 +62,6 @@ enum class ButtonEdge { Start, End }
  */
 internal val LocalBarEndBlank = staticCompositionLocalOf { 0.dp }
 
-/** A Material Symbol for a button's `leadingIcon` or `trailingIcon`, sized by its slot. */
 @Composable
 fun ButtonIcon(
     @DrawableRes id: Int,
@@ -80,7 +70,6 @@ fun ButtonIcon(
 /** Main's `FORWARD_ICON`: the one glyph that trails words that go forward (next, continue, see the result), in their color. */
 val ForwardIcon: @Composable () -> Unit = { ButtonIcon(R.drawable.ic_chevron_right) }
 
-/** A screen's main action: its words, with main's glyph where it has one. */
 @Composable
 fun Button(
     onClick: () -> Unit,
@@ -94,7 +83,6 @@ fun Button(
     shape: Shape = size.shape(),
     colors: ButtonColors = mainButtonColors(),
     contentPadding: PaddingValues = size.contentPadding(leadingIcon != null, trailingIcon != null),
-    interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     TakeMainKey(modifier, onClick.takeIf { enabled && !busy })
@@ -111,7 +99,6 @@ fun Button(
         shape = shape,
         colors = colors,
         contentPadding = contentPadding,
-        interactionSource = interactionSource,
         content = content,
     )
 }
@@ -130,7 +117,6 @@ private fun FilledButton(
     shape: Shape,
     colors: ButtonColors,
     contentPadding: PaddingValues,
-    interactionSource: MutableInteractionSource?,
     content: @Composable RowScope.() -> Unit,
 ) {
     val held = held(busy, enabled, focusableWhenDisabled)
@@ -148,7 +134,6 @@ private fun FilledButton(
             colors = colors.disabledWhen(held && !busy),
             elevation = null,
             contentPadding = NO_PADDING,
-            interactionSource = interactionSource,
             content = { Labeled(size) { ButtonContent(busy, leadingIcon, trailingIcon, size.iconSize(), contentPadding, content) } },
         )
     }
@@ -189,7 +174,6 @@ fun SecondaryButton(
             ),
         shape = size.shape(),
         contentPadding = contentPadding,
-        interactionSource = null,
         content = content,
     )
 }
@@ -232,7 +216,6 @@ fun DestructiveButton(
             ),
         shape = size.shape(),
         contentPadding = contentPadding,
-        interactionSource = null,
         content = content,
     )
 }
@@ -255,10 +238,8 @@ fun OutlinedButton(
     size: ButtonSize = LocalButtonSize.current,
     shape: Shape = size.shape(),
     colors: ButtonColors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-    elevation: ButtonElevation? = null,
     border: BorderStroke? = outlinedBorder(enabled || busy, ButtonDefaults.outlinedButtonBorder(enabled || busy)),
     contentPadding: PaddingValues = size.contentPadding(leadingIcon != null, trailingIcon != null),
-    interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val held = held(busy, enabled, focusableWhenDisabled)
@@ -274,10 +255,8 @@ fun OutlinedButton(
             enabled = enabled || held,
             shape = shape,
             colors = colors.dimmedWhenDisabled().disabledWhen(held && !busy),
-            elevation = elevation,
             border = border,
             contentPadding = NO_PADDING,
-            interactionSource = interactionSource,
             content = { Labeled(size) { ButtonContent(busy, leadingIcon, trailingIcon, size.iconSize(), contentPadding, content) } },
         )
     }
@@ -300,10 +279,7 @@ fun TextButton(
     size: ButtonSize = LocalButtonSize.current,
     shape: Shape = size.shape(),
     colors: ButtonColors = ButtonDefaults.textButtonColors(),
-    elevation: ButtonElevation? = null,
-    border: BorderStroke? = null,
     contentPadding: PaddingValues = size.contentPadding(leadingIcon != null, trailingIcon != null),
-    interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val held = held(busy, enabled, focusableWhenDisabled)
@@ -320,10 +296,7 @@ fun TextButton(
             enabled = enabled || held,
             shape = shape,
             colors = colors.disabledWhen(held && !busy),
-            elevation = elevation,
-            border = border,
             contentPadding = NO_PADDING,
-            interactionSource = interactionSource,
             content = { Labeled(size) { ButtonContent(busy, leadingIcon, trailingIcon, size.iconSize(), contentPadding, content) } },
         )
     }
@@ -344,7 +317,6 @@ fun OutlinedIconButton(
     shape: Shape = ICON_BUTTON_SHAPE,
     colors: IconButtonColors = IconButtonDefaults.outlinedIconButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
     border: BorderStroke? = outlinedBorder(enabled || busy, IconButtonDefaults.outlinedIconButtonBorder(enabled || busy)),
-    interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) = CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
     androidx.compose.material3.OutlinedIconButton(
@@ -364,7 +336,6 @@ fun OutlinedIconButton(
         shape = shape,
         colors = colors.dimmedWhenDisabled(),
         border = border,
-        interactionSource = interactionSource,
         content = { BusyContent(busy, content) },
     )
 }
@@ -379,19 +350,18 @@ fun FilledIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     busy: Boolean = false,
-    shape: Shape = ICON_BUTTON_SHAPE,
     colors: IconButtonColors = IconButtonDefaults.filledIconButtonColors(),
     content: @Composable () -> Unit,
 ) = androidx.compose.material3.FilledIconButton(
     onClick = { if (!busy) onClick() },
     modifier =
         modifier
-            .keyboardRing(shape)
+            .keyboardRing(ICON_BUTTON_SHAPE)
             .taskIcon()
             .action(LayoutPart.Variant.Filled)
             .busy(busy),
     enabled = enabled || busy,
-    shape = shape,
+    shape = ICON_BUTTON_SHAPE,
     colors = colors,
     content = { BusyContent(busy, content) },
 )

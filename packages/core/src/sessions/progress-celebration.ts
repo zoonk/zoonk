@@ -6,7 +6,6 @@ import { type MilestoneView, milestoneSchema } from "./completion-contract";
 import { type Reached } from "./reached";
 import { reachedSchema } from "./reached-schema";
 
-/** Off-session results share one ceremony and newly reached belt/Energy levels. */
 export type ProgressCelebration = {
   ceremony: MilestoneView | null;
   certificates: OwnedCertificateFacts[];

@@ -1,5 +1,6 @@
 import { type ExamBlueprint, type TransactionClient, db, sql } from "@zoonk/db";
 import "server-only";
+import { isSameList } from "@zoonk/utils/same-list";
 import { normalizeString } from "@zoonk/utils/string";
 import { type ExamStructure } from "../library/exams/blueprint-contract";
 import {
@@ -204,11 +205,7 @@ export async function refreshBlueprintWritingSkills({
     const saved = parsePlanSettings(settings).writtenSkillIds;
     const next = [...getWritingSkillIds({ graph: parsePlanGraph(graph), structure })];
 
-    return saved &&
-      saved.length === next.length &&
-      saved.every((skillId, index) => skillId === next[index])
-      ? []
-      : [{ id, skill_ids: next }];
+    return saved && isSameList(saved, next) ? [] : [{ id, skill_ids: next }];
   });
 
   if (changed.length > 0) {

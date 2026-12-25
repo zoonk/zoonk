@@ -3,14 +3,14 @@ import { getTestOut } from "@zoonk/core/learner/test-out/get-test-out";
 import { startTestOut } from "@zoonk/core/learner/test-out/start-test-out";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_test-utils/learner-goal";
 import { lowGuessTapItems } from "../../../../../packages/core/src/learner/_test-utils/placement-tap-items";
 import { takeTestOut } from "../../../../../packages/core/src/learner/_test-utils/test-out";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
-import { getStreamedEvents } from "../_test-utils/parse-stream-events";
-import { taskResult } from "../_test-utils/recorded-outputs";
+import { streamedSteps } from "../_test-utils/parse-stream-events";
 import { testOutQuestionsWorkflow } from "./test-out-questions-workflow";
 
 vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
@@ -39,10 +39,6 @@ const writtenItem = {
   question: "A rectangle is 3 by 4. What is its area?",
   visual: null,
 };
-
-function streamedSteps() {
-  return getStreamedEvents().map((event) => `${String(event.step)}:${String(event.status)}`);
-}
 
 /** A chapter of two skills: one with its quick question, one with none, neither with taps. */
 async function chapterNeedingQuestions() {

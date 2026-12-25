@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signInStaffWithPasskey, withApproval } from "../_test-utils/staff-approval";
@@ -139,9 +140,7 @@ describe("account writes in Admin", () => {
   it("leaves a plan a store manages as it is", async () => {
     const learner = await userFixture();
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "stripe", referenceId: learner.id, status: "active" });
+    await subscriptionFixture({ provider: "stripe", referenceId: learner.id });
 
     const { key } = await signInStaffWithPasskey();
 

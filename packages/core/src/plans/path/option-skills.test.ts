@@ -1,8 +1,10 @@
 import { db, tables } from "@zoonk/db";
+import { examSkillGraphFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { readMockStructure } from "../../exams/mocks/_utils/read-mock-structure";
 import { getSubjectShares } from "../../exams/mocks/mock-options";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { listExamWords } from "../../library/exams/words/exam-words";
 import { loadLearnerBlueprint, toExamText } from "../../library/exams/words/learner-exam";
 import { chooseExamOptionSkills } from "../_utils/exam-option-skills";
@@ -107,10 +109,8 @@ describe(chooseExamOptionSkills, () => {
     const blueprint = await examBlueprintFixture({
       language: "ru",
       name: "ЕГЭ",
-      structure: {
+      structure: blueprintStructure({
         formats: [{ citation, description: "Test", kind: "multipleChoice", options: 4 }],
-        mock: null,
-        rules: [],
         subjects: [...translations.keys()].map((name) => ({
           citation,
           name,
@@ -118,7 +118,7 @@ describe(chooseExamOptionSkills, () => {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     });
 
     const words = Object.fromEntries(
@@ -163,10 +163,7 @@ describe(chooseExamOptionSkills, () => {
     const common = { ...skill("common-writing", "Writing"), outcome: true };
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [french, spanish].map((name) => ({
           choiceGroup: group,
           citation: { passage: "Choose French or Spanish", sourceId: "notice" },
@@ -175,7 +172,7 @@ describe(chooseExamOptionSkills, () => {
           topics: name === french ? [reading] : [],
           weight: null,
         })),
-      },
+      }),
     });
 
     const full: PlanGraph = {
@@ -202,17 +199,7 @@ describe(chooseExamOptionSkills, () => {
 
     expect(ids(pickedFrench)).toStrictEqual(["french-reading", "french-writing", "common-writing"]);
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: full,
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: crypto.randomUUID(),
-      });
+    await examSkillGraphFixture({ blueprint, graph: full });
 
     const rebuilt = await pick({ ...full, skills: [common] }, french);
 

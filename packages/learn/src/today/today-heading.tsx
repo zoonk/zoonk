@@ -35,15 +35,14 @@ function ExamOverLine() {
   return <PageSubtitle>{t("Your exam is over.")}</PageSubtitle>;
 }
 
-/** `pictured` is Today drawn as a picture inside another page, whose title is that page's own. */
-export function TodayHeading({ pictured = false }: { pictured?: boolean }) {
+export function TodayHeading() {
   const t = useExtracted();
   const { today } = useTodayScreen();
 
   return (
     <PageHeader>
       <PageHeaderContent className="w-full">
-        <PageTitle as={pictured ? "p" : "h1"}>{t("Today")}</PageTitle>
+        <PageTitle>{t("Today")}</PageTitle>
         {today.examOver ? <ExamOverLine /> : <ExamLine />}
       </PageHeaderContent>
     </PageHeader>

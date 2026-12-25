@@ -113,10 +113,7 @@ export async function getMistakePractice(
 
   const place = round && roundPlace(round);
 
-  const lessons = await findTeachingLessonIds({
-    mistakes: [...selected, ...(answered ?? [])],
-    userId,
-  });
+  const lessons = await findTeachingLessonIds({ mistakes: [...selected, ...answered], userId });
 
   const drillLessons = await loadDrillLessons([...lessons.values()]);
 
@@ -153,7 +150,7 @@ export async function getMistakePractice(
   });
 
   const seen = getTaughtIds({
-    answered: (answered ?? []).filter(({ id }) => !ruleOf.has(id)),
+    answered: answered.filter(({ id }) => !ruleOf.has(id)),
     lessons,
     round,
   });
@@ -220,13 +217,9 @@ function getTaughtIds({
 }
 
 async function answeredDrills(round: MistakePracticeRound | null) {
-  if (!round) {
-    return null;
-  }
+  const ids = round ? roundSteps(round).map(({ mistakeId }) => mistakeId) : [];
 
-  const ids = roundSteps(round).map(({ mistakeId }) => mistakeId);
-
-  if (ids.length === 0) {
+  if (!round || ids.length === 0) {
     return [];
   }
 

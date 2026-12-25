@@ -24,18 +24,15 @@ const GLASSES_MIDDLE: Partial<Record<BuddyGlasses, { x?: number; y: number }>> =
 
 /**
  * A pair of glasses alone, drawn as the buddy wears it. `outline` is the same frame in the text
- * color with no lens or shine, for a pair the learner hasn't earned yet. Omit `label` only when
- * adjacent text already names the pair.
+ * color with no lens or shine, for a pair the learner hasn't earned yet.
  */
 function BuddyGlassesArt({
   className,
   glasses,
-  label,
   tone = "color",
   ...props
 }: Omit<React.ComponentProps<"svg">, "children" | "viewBox"> & {
   glasses: BuddyGlasses;
-  label?: string;
   tone?: GlassesTone;
 }) {
   const uid = useId().replaceAll(/[^\w-]/gu, "");
@@ -46,8 +43,7 @@ function BuddyGlassesArt({
 
   return (
     <svg
-      aria-hidden={label ? undefined : true}
-      aria-label={label}
+      aria-hidden
       className={cn(
         "h-auto w-16 shrink-0 overflow-visible dark:[--glasses-ink:var(--color-foreground)]",
         className,
@@ -56,7 +52,6 @@ function BuddyGlassesArt({
       data-slot="buddy-glasses"
       data-tone={tone}
       focusable="false"
-      role={label ? "img" : undefined}
       viewBox={`${x} ${y} ${width} ${height}`}
       {...props}
     >

@@ -10,6 +10,7 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { parseStepContent } from "../steps/contract/step-contract";
+import { issueCodes } from "./_test-utils/issue-codes";
 import { checkActivityAnswer } from "./activity-answers";
 import { type ActivityTemplateId, activityTemplates } from "./activity-templates";
 import { writtenExploreActivitySchema } from "./explore-activity-schema";
@@ -26,11 +27,6 @@ function asWritten<CONTENT extends object>(content: CONTENT): CONTENT {
     "source" in content.data
     ? { ...content, data: exampleData }
     : content;
-}
-
-function issueCodes(content: unknown): string[] {
-  const result = validateActivity(content);
-  return result.ok ? [] : result.issues.map((item) => item.code);
 }
 
 function processOf(count: number) {

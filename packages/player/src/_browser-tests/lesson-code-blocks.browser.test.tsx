@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { cdp, page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { codeLines } from "../_test-utils/code-lines";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { contentStep } from "../preview/preview-steps";
@@ -16,12 +17,6 @@ const PROGRAM = [
 
 const fence = (language: string, lines: readonly string[]) =>
   `\`\`\`${language}\n${lines.join("\n")}\n\`\`\``;
-
-function codeLines(block: Element): string[] {
-  return [...block.querySelectorAll("[data-slot='code-line'] > div")].map(
-    (line) => line.textContent ?? "",
-  );
-}
 
 function noSidewaysScroll() {
   return document.documentElement.scrollWidth <= window.innerWidth;

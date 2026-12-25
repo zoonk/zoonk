@@ -1,10 +1,10 @@
 import { db, eq, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { mockLearnerFixture } from "./_test-utils/mock-learner";
 import { getMock } from "./get-mock";
 import { startAnytimeMock } from "./start-anytime-mock";
 
@@ -12,12 +12,8 @@ const CITATION = { passage: "From the notice.", sourceId: "source" };
 const LANGUAGES = "Languages, Codes and their Technologies";
 const GROUP = "Foreign language";
 
-const STRUCTURE = {
-  formats: [],
+const STRUCTURE = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: [
       { day: 1, kind: "objective", minutes: 30, name: "Languages and Humanities", questions: 10 },
@@ -25,7 +21,6 @@ const STRUCTURE = {
     timeLimitMinutes: 30,
     totalQuestions: 10,
   },
-  rules: [],
   subjects: [
     {
       citation: CITATION,
@@ -46,7 +41,7 @@ const STRUCTURE = {
     })),
     { citation: CITATION, name: "Humanities", questions: 5, topics: [], weight: null },
   ],
-};
+});
 
 const AREAS = [
   { name: LANGUAGES, skills: 4 },
@@ -69,48 +64,18 @@ async function setup(examChoices: readonly { group: string; subjects: string[] }
     ),
   );
 
-  const goal = await goalFixture({
-    examBlueprintId: blueprint.id,
-    kind: "exam",
-    timezone: "UTC",
+  const { goal } = await mockLearnerFixture({
+    blueprintId: blueprint.id,
+    settings: { examChoices },
+    skills,
     userId: user.id,
   });
 
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      skills: skills.map(({ area, skill }) => ({
-        area,
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
-    settings: { examChoices },
-  });
-
-  await Promise.all([
-    ...skills.map(({ skill }, position) =>
-      planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
+  await Promise.all(
+    skills.map(({ skill }) =>
+      mockQuestionFixtures({ blueprintId: blueprint.id, count: 3, skillId: skill.id }),
     ),
-    ...skills.flatMap(({ skill }) =>
-      Array.from({ length: 3 }, () =>
-        itemFixture({
-          content: choiceItemContent(),
-          examBlueprintId: blueprint.id,
-          mockOnly: true,
-          skillId: skill.id,
-        }),
-      ),
-    ),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
-  ]);
-
-  mockSession(user.id);
+  );
 
   return { goal, skills };
 }

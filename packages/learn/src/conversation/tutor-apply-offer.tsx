@@ -1,11 +1,10 @@
 "use client";
 
 import { Flag, isFlagCode } from "@zoonk/ui/components/language-flag";
-import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { useRef, useState, useTransition } from "react";
+import { useRef } from "react";
 import { ChangeSaveError } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";
+import { useSave } from "../_components/use-save";
 import { OfferButton, OfferCard, OfferTile } from "./tutor-offer-card";
 
 export function FlagTile({ fallback, flag }: { fallback: React.ReactNode; flag: string | null }) {
@@ -39,27 +38,10 @@ export function ApplyOfferCard({
   title: string;
 }) {
   const cardRef = useRef<HTMLElement>(null);
-  const [isPending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
+  const { failed, isPending, save } = useSave();
 
-  const apply = () => {
-    setFailed(false);
-
-    startTransition(async () => {
-      const { data: applied } = await safeAsync(() => untilNavigation(onApply()));
-
-      if (applied === LEFT) {
-        return;
-      }
-
-      setFailed(!applied);
-
-      if (applied) {
-        // The button leaves with the save, so focus stays on the card that says how it went.
-        cardRef.current?.focus();
-      }
-    });
-  };
+  // The button leaves with the save, so focus stays on the card that says how it went.
+  const apply = () => save(onApply, () => cardRef.current?.focus());
 
   return (
     <OfferCard

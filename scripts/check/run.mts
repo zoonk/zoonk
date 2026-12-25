@@ -35,6 +35,7 @@ const CHECKS = [
   "//#agent-rules:check",
   "//#check:store-contract",
   "//#verify:catalog",
+  "//#check:copies",
   "//#check:lfs",
 ];
 

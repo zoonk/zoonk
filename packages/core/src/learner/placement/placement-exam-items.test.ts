@@ -5,6 +5,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { pickPlacementItemSkills } from "../../lookahead/placement-item-skills";
 import { askPlacement } from "../_test-utils/exam-test-goal";
 import { loadSkillEvidence } from "../_utils/load-skill-claims";
@@ -22,18 +23,7 @@ async function examGoalFixture() {
 
   const plan = await planFixture({
     goalId: goal.id,
-    graph: {
-      skills: [
-        {
-          area: "Reading",
-          lessons: 1,
-          name: skill.name,
-          round: 0,
-          skillId: skill.id,
-          weight: null,
-        },
-      ],
-    },
+    graph: { skills: [graphSkill("Reading", skill)] },
   });
 
   const [general] = await Promise.all([
@@ -47,10 +37,6 @@ async function examGoalFixture() {
 
 function graphSkill(area: string, skill: { id: string; name: string }) {
   return { area, lessons: 1, name: skill.name, round: 0, skillId: skill.id, weight: null };
-}
-
-function readPlacement(goalId: string) {
-  return askPlacement(goalId);
 }
 
 function examItemFixture({ blueprintId, skillId }: { blueprintId: string; skillId: string }) {
@@ -71,7 +57,7 @@ describe("placement questions for an exam goal", () => {
       db
         .update(tables.examBlueprints)
         .set({
-          structure: {
+          structure: blueprintStructure({
             formats: [
               {
                 citation: { passage: "Write an answer", sourceId: "notice" },
@@ -80,10 +66,7 @@ describe("placement questions for an exam goal", () => {
                 options: null,
               },
             ],
-            mock: null,
-            rules: [],
-            subjects: [],
-          },
+          }),
         })
         .where(eq(tables.examBlueprints.id, blueprint.id)),
       db
@@ -139,7 +122,6 @@ describe("placement questions for an exam goal", () => {
           localDate: date,
           skillId: written.id,
           userId: user.id,
-          weekday: date.getUTCDay(),
         })),
       );
 
@@ -166,18 +148,18 @@ describe("placement questions for an exam goal", () => {
   it("asks a general question while placement generation is still running", async () => {
     const { blueprint, general, goal, skill } = await examGoalFixture();
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({
       next: { itemId: general.id },
       status: "asking",
     });
 
     const exam = await examItemFixture({ blueprintId: blueprint.id, skillId: skill.id });
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: general.id } });
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: general.id } });
 
     await db.delete(tables.items).where(eq(tables.items.id, general.id));
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: exam.id } });
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: exam.id } });
   });
 
   it("asks the general question when writing ended without the exam's", async () => {
@@ -188,7 +170,7 @@ describe("placement questions for an exam goal", () => {
       .set({ placementPreparedAt: new Date() })
       .where(eq(tables.plans.goalId, goal.id));
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({
       next: { itemId: general.id },
       status: "asking",
     });
@@ -213,11 +195,10 @@ describe("placement questions for an exam goal", () => {
 
     const blueprint = await examBlueprintFixture({
       name: "OAB",
-      structure: {
+      structure: blueprintStructure({
         formats: [
           { citation, description: "Múltipla escolha", kind: "multipleChoice", options: null },
         ],
-        mock: null,
         pastQuestions: {
           checkedAt: new Date().toISOString(),
           edition: null,
@@ -227,9 +208,8 @@ describe("placement questions for an exam goal", () => {
             { name: "Ética Profissional", questions: 8 },
           ],
         },
-        rules: [],
         subjects: [subject("Direito Civil"), subject("Ética Profissional")],
-      },
+      }),
     });
 
     const goal = await goalFixture({
@@ -255,9 +235,7 @@ describe("placement questions for an exam goal", () => {
 
     mockSession(user.id);
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({
-      next: { itemId: ethicsItem.id },
-    });
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({ next: { itemId: ethicsItem.id } });
   });
 
   it("accepts a general multiple-choice question for a true-or-false exam", async () => {
@@ -266,7 +244,7 @@ describe("placement questions for an exam goal", () => {
     await db
       .update(tables.examBlueprints)
       .set({
-        structure: {
+        structure: blueprintStructure({
           formats: [
             {
               citation: { passage: "Certo ou errado", sourceId: "notice" },
@@ -275,14 +253,11 @@ describe("placement questions for an exam goal", () => {
               options: null,
             },
           ],
-          mock: null,
-          rules: [],
-          subjects: [],
-        },
+        }),
       })
       .where(eq(tables.examBlueprints.id, blueprint.id));
 
-    await expect(readPlacement(goal.id)).resolves.toMatchObject({
+    await expect(askPlacement(goal.id)).resolves.toMatchObject({
       next: { format: "multipleChoice", itemId: general.id },
     });
   });

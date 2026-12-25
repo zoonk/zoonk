@@ -62,16 +62,7 @@ fun shownMindMap(
         else -> server
     }
 
-val GoalMindMap.Status.shown: MindMapShown
-    get() =
-        when (this) {
-            GoalMindMap.Status.AVAILABLE -> MindMapShown.Available
-            GoalMindMap.Status.WRITING_LESSONS -> MindMapShown.WritingLessons
-            GoalMindMap.Status.DRAWING -> MindMapShown.Drawing
-            GoalMindMap.Status.UNKNOWN_DEFAULT_OPEN_API -> MindMapShown.Unavailable
-            GoalMindMap.Status.READY -> MindMapShown.Ready
-            GoalMindMap.Status.FAILED -> MindMapShown.Failed
-        }
+val GoalMindMap.Status.shown: MindMapShown get() = ChapterMindMap.Status.valueOf(name).shown
 
 val ChapterMindMap.Status.shown: MindMapShown
     get() =
@@ -85,17 +76,7 @@ val ChapterMindMap.Status.shown: MindMapShown
             ChapterMindMap.Status.FAILED -> MindMapShown.Failed
         }
 
-val ChapterMindMapStatus.Status.shown: MindMapShown
-    get() =
-        when (this) {
-            ChapterMindMapStatus.Status.UNAVAILABLE -> MindMapShown.Unavailable
-            ChapterMindMapStatus.Status.AVAILABLE -> MindMapShown.Available
-            ChapterMindMapStatus.Status.WRITING_LESSONS -> MindMapShown.WritingLessons
-            ChapterMindMapStatus.Status.DRAWING -> MindMapShown.Drawing
-            ChapterMindMapStatus.Status.UNKNOWN_DEFAULT_OPEN_API -> MindMapShown.Unavailable
-            ChapterMindMapStatus.Status.READY -> MindMapShown.Ready
-            ChapterMindMapStatus.Status.FAILED -> MindMapShown.Failed
-        }
+val ChapterMindMapStatus.Status.shown: MindMapShown get() = ChapterMindMap.Status.valueOf(name).shown
 
 val MindMapGeneration.Status.shown: MindMapShown
     get() =
@@ -106,7 +87,6 @@ val MindMapGeneration.Status.shown: MindMapShown
             MindMapGeneration.Status.DRAWING -> MindMapShown.Drawing
         }
 
-/** The allowance of [kind]. */
 fun AllowanceResponse.item(kind: AllowanceItem.Kind): AllowanceItem? = items.firstOrNull { it.kind == kind }
 
 /** Main's `getReachedCap`: the learner's plan has no [kind] left now, and until when. */

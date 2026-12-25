@@ -1,6 +1,5 @@
-import { createBooleanEvaluation } from "@/lib/evaluation-routes";
-import { createFixedScore } from "@/lib/score";
-import { type Task, type TaskScorer } from "@/lib/types";
+import { createBooleanEvaluation, createBooleanScorer } from "@/lib/evaluation-routes";
+import { type Task } from "@/lib/types";
 import { goalTutorNewGoalClassifier } from "@zoonk/ai/tasks/tutor/goal-tutor-search";
 import {
   type GoalTutorNewGoalExpected,
@@ -15,29 +14,15 @@ const route = createBooleanEvaluation({
   toOutput: (startsNewGoal): GoalTutorNewGoalOutput => ({ startsNewGoal }),
 });
 
-function toLabel(startsNewGoal: boolean | undefined): "newGoal" | "thisGoal" {
-  return startsNewGoal ? "newGoal" : "thisGoal";
-}
-
-/**
- * A missed request leaves the buddy's own judgment to offer the card; a wrong one shows a new-goal
- * card, or a plan change, where an answer was wanted.
- */
-const MISSED_SCORE = { newGoal: 6, thisGoal: 5 } as const;
-
-const scoreGoalTutorNewGoal: TaskScorer<GoalTutorNewGoalExpected> = ({ output, testCase }) => {
-  const { startsNewGoal } = JSON.parse(output) as GoalTutorNewGoalOutput;
-  const expected = testCase.expected?.startsNewGoal;
-  const classification = { expected: toLabel(expected), predicted: toLabel(startsNewGoal) };
-
-  return {
-    ...createFixedScore({
-      conclusion: `Expected ${classification.expected}; got ${classification.predicted}.`,
-      score: startsNewGoal === expected ? 10 : MISSED_SCORE[classification.expected],
-    }),
-    classification,
-  };
-};
+const scoreGoalTutorNewGoal = createBooleanScorer({
+  field: "startsNewGoal",
+  labels: { no: "thisGoal", yes: "newGoal" },
+  /**
+   * A missed request leaves the buddy's own judgment to offer the card; a wrong one shows a new-goal
+   * card, or a plan change, where an answer was wanted.
+   */
+  missedScore: { no: 5, yes: 6 },
+});
 
 export const goalTutorNewGoalTask: Task<
   GoalTutorNewGoalInput,

@@ -11,7 +11,7 @@ import { toChosenStructure } from "../../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
 import { findNamedChoices } from "../../../exams/choices/named-exam-choices";
 import { isWrittenSubject } from "../../../exams/mocks/written-subject";
-import { readLearnerExamBlueprint } from "../../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../../library/exams/read-exam-blueprint";
 import {
   readLearnerExamContent,
   readLearnerExamStructure,
@@ -57,10 +57,7 @@ export async function findExamNotice({
     };
   }
 
-  const [blueprint, saved] = await Promise.all([
-    readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language }),
-    loadExamPicks(goal.id),
-  ]);
+  const [blueprint, saved] = await Promise.all([readGoalBlueprint(goal), loadExamPicks(goal.id)]);
 
   const stored = readLearnerExamStructure(blueprint);
 

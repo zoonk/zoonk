@@ -40,6 +40,7 @@ import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
+import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.player.LocalLessonSpeech
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
@@ -577,7 +578,7 @@ private fun TranslationView(
                 locked = locked,
                 optionContent = { option ->
                     Column {
-                        Text(targetText(option.text, languages.target), style = MaterialTheme.typography.bodyLarge)
+                        Text(inLanguage(option.text, languages.target), style = MaterialTheme.typography.bodyLarge)
                         Romanization(options.find { it.id == option.id }?.romanization)
                     }
                 },

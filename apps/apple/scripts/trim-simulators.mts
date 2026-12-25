@@ -59,14 +59,6 @@ function readClaimsOrSkip(
   }
 }
 
-function hasAbandonedTestMark(udid: string): boolean {
-  try {
-    return isAbandonedTest(udid);
-  } catch {
-    return false;
-  }
-}
-
 /** `subject` names the device in the sweep's log, such as "simulator iPhone 17 (<udid>)". */
 function shutDownSimulator({
   device,
@@ -222,10 +214,7 @@ function inspectOwnedDevice({
     return;
   }
 
-  if (
-    !claim &&
-    (device.name === TEMPORARY_TEST_SIMULATOR_NAME || hasAbandonedTestMark(device.udid))
-  ) {
+  if (!claim && (device.name === TEMPORARY_TEST_SIMULATOR_NAME || isAbandonedTest(device.udid))) {
     const subject = `orphaned test simulator ${device.name} (${device.udid})`;
     shutDownSimulator({ device, dryRun, lock, report, subject });
     return;
@@ -260,10 +249,6 @@ export function reclaimOrphanedTestSimulators({
   dryRun?: boolean;
   report: (line: string) => void;
 }): void {
-  if (!readClaimsOrSkip(report)) {
-    return;
-  }
-
   underChoosingLock(() => {
     const claims = readClaimsOrSkip(report);
 

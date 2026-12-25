@@ -218,7 +218,8 @@ struct PlacementTestFlow: View {
       number: attempt.answered + 1, total: attempt.questions, question: asked.question,
       labels: asked.labels, isSaving: isAnswering,
       failures: questionFailures, context: context, onReport: { showsSaveReport = true },
-      onAnswer: { submit($0, to: asked) }, onStop: { stop(attempt) }
+      onAnswer: { submit($0, to: asked) }, onStop: { stop(attempt) },
+      media: { EmptyView() }
     )
     .id(asked.question.itemId)
     // A question held behind the wait is timed from when it shows.
@@ -261,25 +262,12 @@ struct PlacementTestFlow: View {
     .taskThroughPush(id: phase == .waiting ? waitRound : nil) { await waitForQuestions() }
   }
 
-  /// A button's save: it spins, the other waits, and a save that fails stays on screen to try again.
   private func save(_ button: FocusTestPress, _ action: @escaping () async throws -> Void) {
     guard pressed == nil, !isAnswering, !undoRequest.isRunning else {
       return
     }
 
-    pressed = button
-    failed = false
-
-    tasks.run {
-      defer { pressed = nil }
-
-      do {
-        try await action()
-      } catch is CancellationError {
-      } catch {
-        failed = true
-      }
-    }
+    tasks.save(button, pressed: $pressed, failed: $failed, action)
   }
 
   private func notNow() {

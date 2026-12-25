@@ -4,13 +4,9 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { createBearerLearner } from "./helpers/bearer";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Account data export API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication", async () => {
     const api = await request.newContext({ baseURL });
     const response = await api.get("/v1/me/export");

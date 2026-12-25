@@ -53,7 +53,6 @@ private val StudyBlock.alreadyFixed: Boolean
             status != StudyBlock.Status.SKIPPED &&
             questions == 0L
 
-/** A block's name, as its own screen heads it. */
 @Composable
 fun blockTitle(block: StudyBlock): String {
     val checkpoint = block.checkpointFacts
@@ -118,7 +117,6 @@ private fun practiceTitle(block: StudyBlock): String {
     }
 }
 
-/** Under the title of a row whose tap couldn't open its block. */
 @Composable
 fun StepOpenFailed() {
     Text(

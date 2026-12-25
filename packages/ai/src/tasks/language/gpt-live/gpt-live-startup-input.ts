@@ -1,4 +1,4 @@
-import { type LiveCallTurn } from "../_utils/live-call-turn";
+import { type ConversationTurn } from "../_utils/conversation-transcript";
 
 /** OpenAI takes at most 128 startup messages of 8,192 tokens in all: https://developers.openai.com/api/docs/guides/live-conversations */
 const MAX_ITEMS = 128;
@@ -13,7 +13,7 @@ function countTokens(text: string): number {
   return encoder.encode(text).length + ITEM_TOKENS;
 }
 
-function toItem(turn: LiveCallTurn) {
+function toItem(turn: ConversationTurn) {
   return turn.speaker === "learner"
     ? { content: [{ text: turn.text, type: "input_text" as const }], role: "user" as const }
     : { content: [{ text: turn.text, type: "output_text" as const }], role: "assistant" as const };
@@ -25,7 +25,7 @@ export function getGptLiveStartupInput({
   turns,
 }: {
   greeting: string;
-  turns: readonly LiveCallTurn[];
+  turns: readonly ConversationTurn[];
 }) {
   const tokens = turns.map((turn) => countTokens(turn.text));
   const budget = MAX_TOKENS - countTokens(greeting);

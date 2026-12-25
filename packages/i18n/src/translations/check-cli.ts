@@ -116,11 +116,7 @@ const [catalogs, englishProblems, polishProblems] = await Promise.all([
 const { problems, notices } = checkCatalogs(catalogs);
 
 if (polishProblems.length > 0) {
-  process.stderr.write(
-    `Use nonbreaking spaces after Polish one-letter words in:\n${polishProblems.join("\n")}\n`,
-  );
-
-  process.exitCode = 1;
+  fail(`Use nonbreaking spaces after Polish one-letter words in:\n${polishProblems.join("\n")}`);
 }
 
 if (notices.length > 0) {
@@ -128,11 +124,7 @@ if (notices.length > 0) {
 }
 
 if (englishProblems.length > 0) {
-  process.stderr.write(
-    `Use ’ in English contractions and possessives in:\n${englishProblems.join("\n")}\n`,
-  );
-
-  process.exitCode = 1;
+  fail(`Use ’ in English contractions and possessives in:\n${englishProblems.join("\n")}`);
 }
 
 if (problems.length > 0) {
@@ -144,11 +136,9 @@ if (problems.length > 0) {
     ? `\n\n${SENSE_HELP}`
     : "";
 
-  process.stderr.write(
-    `✗ ${problems.length} translation ${noun}.\n\n${problems.map((problem) => describe(problem)).join("\n\n")}${help}\n`,
+  fail(
+    `✗ ${problems.length} translation ${noun}.\n\n${problems.map((problem) => describe(problem)).join("\n\n")}${help}`,
   );
-
-  process.exitCode = 1;
 } else if (englishProblems.length === 0 && polishProblems.length === 0) {
   process.stdout.write("✓ Every string reads the same in every catalog\n");
 }

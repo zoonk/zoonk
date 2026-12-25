@@ -56,7 +56,7 @@ struct FarTopicSheet: View {
         .listRowSeparator(.hidden)
       ForEach(value.chapters) { chapter in
         Button {
-          sheetOpen?.open(chapterRoute(chapter.chapterId))
+          sheetOpen?.open(goal.chapterRoute(chapter.chapterId))
         } label: {
           ListRow(chapter.title) {
             Image(systemName: "book")
@@ -201,10 +201,6 @@ struct FarTopicSheet: View {
 
       return
     }
-  }
-
-  private func chapterRoute(_ chapterId: String) -> AppRoute {
-    goal.kind == .language ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
   }
 }
 

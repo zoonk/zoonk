@@ -1,8 +1,8 @@
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { getWorkflowMetadata } from "workflow";
 import { mergeAddedTwins, saveAddedSkills } from "../goals/goal-added-skills";
 import { findGoalCourses } from "../goals/goal-courses";
 import { reconcileNoticeGraph } from "../goals/reconcile-notice-graph";
-import { type ResearchAnalytics } from "../research/_utils/research-analytics";
 import {
   listExamGraphLanguagesStep,
   loadExamNoticeReconcileStep,

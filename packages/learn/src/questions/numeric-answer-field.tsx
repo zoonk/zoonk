@@ -85,17 +85,11 @@ function EntryNote({
   invalid,
   ruleId,
 }: {
-  entry: NumericEntry | null;
+  entry: NumericEntry;
   hintId: string;
   invalid: boolean;
   ruleId: string;
 }) {
-  const hasRule = entry !== null && entry.kind !== "number";
-
-  if (!hasRule) {
-    return invalid ? <InvalidHint entry={entry} id={hintId} /> : null;
-  }
-
   return (
     <div className="grid *:col-start-1 *:row-start-1">
       <div aria-hidden={invalid || undefined} className={cn(invalid && "invisible")}>
@@ -159,7 +153,6 @@ function UnitAddon({
 }
 
 export function NumericAnswerField({
-  defaultText = "",
   entry = null,
   grouping,
   locked,
@@ -171,7 +164,6 @@ export function NumericAnswerField({
   unit,
   value,
 }: {
-  defaultText?: string;
   entry?: NumericEntry | null;
   grouping?: boolean;
   locked: boolean;
@@ -188,7 +180,6 @@ export function NumericAnswerField({
   const [inputId, unitId, hintId, ruleId] = [useId(), useId(), useId(), useId()];
 
   const [text, setText] = useNumericText({
-    defaultText,
     entry,
     grouping,
     locale,
@@ -255,7 +246,6 @@ export function NumericAnswerField({
         {t("Your answer")}
       </label>
 
-      {/* A typing error takes the rule's line; with no rule it goes under the field, so the field stays put. */}
       {hasRule && <EntryNote entry={entry} hintId={hintId} invalid={invalid} ruleId={ruleId} />}
 
       <InputGroup
@@ -310,7 +300,7 @@ export function NumericAnswerField({
         </InputGroupAddon>
       </InputGroup>
 
-      {!hasRule && <EntryNote entry={entry} hintId={hintId} invalid={invalid} ruleId={ruleId} />}
+      {!hasRule && invalid && <InvalidHint entry={entry} id={hintId} />}
       <RevealWhenChecked result={result} />
     </form>
   );

@@ -22,7 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { robots: { follow: false, index: false }, title: t("Log in to the Zoonk CLI") };
 }
 
-/** The terminal that asked, an arrow, the account it asks for: the code in both is what to match. */
 function LoginDiagram({
   access,
   account,

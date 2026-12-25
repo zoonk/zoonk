@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { configDefaults, defineConfig } from "vitest/config";
+import { defineConfig } from "vitest/config";
 import {
   DATABASE_TEST_TIMEOUT_MS,
   DATABASE_TEST_WORKERS,
@@ -29,12 +29,8 @@ const DATABASE = {
 const OWN_MOCKS = globSync(["src/**/*.test.ts", "scripts/**/*.test.ts"], {
   cwd: import.meta.dirname,
   exclude: UNIT_TESTS,
-}).filter(
-  (file) =>
-    !file.endsWith(".integration.test.ts") &&
-    /\bvi\.(?:mock|doMock|unmock)\(/u.test(
-      readFileSync(resolve(import.meta.dirname, file), "utf8"),
-    ),
+}).filter((file) =>
+  /\bvi\.(?:mock|doMock|unmock)\(/u.test(readFileSync(resolve(import.meta.dirname, file), "utf8")),
 );
 
 export default defineConfig({
@@ -87,13 +83,7 @@ export default defineConfig({
         extends: true,
         test: {
           ...DATABASE,
-          exclude: [
-            ...configDefaults.exclude,
-            "**/e2e/**",
-            "**/*.integration.test.ts",
-            ...UNIT_TESTS,
-            ...OWN_MOCKS,
-          ],
+          exclude: [...UNIT_TESTS, ...OWN_MOCKS],
           isolate: false,
           name: "shared",
         },

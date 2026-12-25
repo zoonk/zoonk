@@ -1,12 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   buildResearchSearchTools,
   collectSearchedHosts,
   isOnSearchedHost,
   isOnSearchedSite,
 } from "./research-search-tools";
-
-vi.mock("server-only", () => ({}));
 
 describe(collectSearchedHosts, () => {
   it("collects sites from native sources and gateway tool results, without www", () => {

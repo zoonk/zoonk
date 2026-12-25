@@ -1,13 +1,12 @@
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startChallenge } from "../checkpoints/start-challenge";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
@@ -15,9 +14,9 @@ import { dailyReviewFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   SESSION_TODAY,
-  checkpointItemFixture,
   dueSkillFixture,
-  sessionGoalFixture,
+  practiceGoalFixture,
+  reachedFightFixture,
 } from "./_test-utils/session-goal";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
@@ -51,16 +50,7 @@ async function loadQuestions({ blockId, sessionId }: { blockId: string; sessionI
 }
 
 async function mathReviewDay() {
-  const user = await userFixture();
-
-  const { goal, planItems, skills } = await sessionGoalFixture({
-    fightsDone: true,
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
-  });
-
-  const skillId = skills[0]?.id ?? "";
+  const { goal, planItems, skillId, user } = await practiceGoalFixture();
 
   const [item] = await Promise.all([
     mathItemFixture(skillId),
@@ -114,10 +104,6 @@ describe("math problems in sessions", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("reviews with the numbers shown, keeps them with the answer and draws new ones next time", async () => {
@@ -191,16 +177,7 @@ describe("math problems in sessions", () => {
   });
 
   it("keeps a wrong number that matches a common mistake in the notebook with the numbers shown", async () => {
-    const user = await userFixture();
-
-    const { goal, skills } = await sessionGoalFixture({
-      fightsDone: true,
-      itemsPerSkill: 0,
-      lessons: 1,
-      userId: user.id,
-    });
-
-    const skillId = skills[0]?.id ?? "";
+    const { goal, skillId, user } = await practiceGoalFixture();
 
     const [item, session] = await Promise.all([
       mathItemFixture(skillId),
@@ -248,31 +225,12 @@ describe("math problems in sessions", () => {
   });
 
   it("asks math problems in a boss and shows their worked steps once the duel ends", async () => {
-    const user = await userFixture();
-    const fixture = await sessionGoalFixture({ itemsPerSkill: 0, lessons: 3, userId: user.id });
-    const [first, second, third] = fixture.planItems;
+    const { boss, skills } = await reachedFightFixture({ itemsPerSkill: 0 });
 
-    await Promise.all([
-      db
-        .update(tables.planItems)
-        .set({ position: 5, stage: 2 })
-        .where(eq(tables.planItems.id, foundRow(third).id)),
-      db
-        .update(tables.planItems)
-        .set({ status: "done" })
-        .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } })),
-      ...fixture.skills
-        .slice(0, 2)
-        .flatMap((skill) => [0, 1, 2].map(() => mathItemFixture(skill.id))),
-    ]);
+    await Promise.all(
+      skills.slice(0, 2).flatMap((skill) => [0, 1, 2].map(() => mathItemFixture(skill.id))),
+    );
 
-    const boss = await checkpointItemFixture({
-      kind: "boss",
-      planId: fixture.plan.id,
-      position: 2,
-    });
-
-    mockSession(user.id);
     const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 
     if (started.status !== "ready") {

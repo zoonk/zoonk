@@ -67,8 +67,6 @@ struct LevelTestFlow: View {
   var onTestOut: ((String) -> Void)?
   /// Onboarding's: the learner's own language, which the result offers to switch the app to.
   var appLanguage: String?
-  /// Onboarding's first lesson by its name, where it's known.
-  var firstLesson: String?
   /// Onboarding's "First lesson".
   var onFirstLesson: (() async throws -> Void)?
   var onOnboardingDone: ((String?) async throws -> Void)?
@@ -406,25 +404,12 @@ struct LevelTestFlow: View {
     }
   }
 
-  /// A button's save: it spins, the other waits, and a save that fails stays on screen to try again.
   private func save(_ button: FocusTestPress, _ action: @escaping () async throws -> Void) {
     guard pressed == nil, !isAnswering, !undoRequest.isRunning else {
       return
     }
 
-    pressed = button
-    failed = false
-
-    tasks.run {
-      defer { pressed = nil }
-
-      do {
-        try await action()
-      } catch is CancellationError {
-      } catch {
-        failed = true
-      }
-    }
+    tasks.save(button, pressed: $pressed, failed: $failed, action)
   }
 
   /// Leaves the test: onboarding goes on with setup, the plan goes back to itself. Onboarding's

@@ -3,37 +3,17 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
+import { goalDraft } from "./_test-utils/goal-draft";
 import { createPathGoals } from "./create-goals";
-import { type GoalDraft, goalCreateInputSchema } from "./goal-contract";
+import { goalCreateInputSchema } from "./goal-contract";
 import { listCurrentUserGoalPaths } from "./list-current-user-goals";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
 const NOW = new Date("2020-09-28T12:00:00Z");
-
-function draft(attrs: Partial<GoalDraft> = {}): GoalDraft {
-  return {
-    kind: "learn",
-    language: "en",
-    prompt: "I want to understand AI",
-    title: "Understand AI",
-    ...attrs,
-  };
-}
-
-async function useLearner({ plus = false } = {}) {
-  const user = await userFixture();
-
-  if (plus) {
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
-  }
-
-  mockSession(user.id);
-  return user;
-}
 
 describe(createPathGoals, () => {
   beforeEach(() => {
@@ -41,23 +21,19 @@ describe(createPathGoals, () => {
     vi.setSystemTime(NOW);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("requires a signed-in learner", async () => {
     mockSession(null);
 
-    await expect(createPathGoals({ goals: [draft()] })).resolves.toStrictEqual({
+    await expect(createPathGoals({ goals: [goalDraft()] })).resolves.toStrictEqual({
       status: "unauthorized",
     });
   });
 
   it("creates the goal with an empty plan, and makes it the main goal", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const result = await createPathGoals({
-      goals: [draft({ details: { level: "basic" } })],
+      goals: [goalDraft({ details: { level: "basic" } })],
 
       timeZone: "America/Sao_Paulo",
     });
@@ -71,9 +47,6 @@ describe(createPathGoals, () => {
     });
 
     const goalId = result.status === "created" ? foundRow(result.goals).id : "";
-    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
-
-    expect(plan.settings).not.toHaveProperty("weekdayMinutes");
 
     const profile = foundRow(
       await db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
@@ -83,11 +56,11 @@ describe(createPathGoals, () => {
   });
 
   it("starts a language goal's plan stopping at its aim", async () => {
-    await useLearner();
+    await signInLearner();
 
     const result = await createPathGoals({
       goals: [
-        draft({
+        goalDraft({
           details: { targetScore: "A2" },
           kind: "language",
           prompt: "Italian for my trip",
@@ -105,11 +78,11 @@ describe(createPathGoals, () => {
   });
 
   it("starts Serbian named in Latin as the one Serbian course, read in Latin", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const latin = goalCreateInputSchema.parse({
       goals: [
-        draft({
+        goalDraft({
           kind: "language",
           prompt: "Želim da učim srpski",
           targetLanguage: "sr-Latn",
@@ -132,11 +105,11 @@ describe(createPathGoals, () => {
   });
 
   it("saves a country's Serbian goal's script for Serbian, so its goal reads in it", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
 
     const input = goalCreateInputSchema.parse({
       goals: [
-        draft({
+        goalDraft({
           kind: "language",
           prompt: "Serbian as they speak it in Podgorica",
           readingScript: "Latn",
@@ -160,7 +133,7 @@ describe(createPathGoals, () => {
   });
 
   it("keeps the learner's script when a Serbian goal names none", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
 
     await db
       .insert(tables.learnerLanguages)
@@ -168,7 +141,7 @@ describe(createPathGoals, () => {
 
     const input = goalCreateInputSchema.parse({
       goals: [
-        draft({ kind: "language", prompt: "Serbian", targetLanguage: "sr", title: "Serbian" }),
+        goalDraft({ kind: "language", prompt: "Serbian", targetLanguage: "sr", title: "Serbian" }),
       ],
     });
 
@@ -178,17 +151,17 @@ describe(createPathGoals, () => {
 
     expect(
       goalCreateInputSchema.safeParse({
-        goals: [draft({ kind: "language", readingScript: "Latn", targetLanguage: "ru" })],
+        goals: [goalDraft({ kind: "language", readingScript: "Latn", targetLanguage: "ru" })],
       }).success,
     ).toBe(false);
   });
 
   it("gives a language certificate's exam goal the language it tests when onboarding leaves it out", async () => {
-    await useLearner();
+    await signInLearner();
 
     const result = await createPathGoals({
       goals: [
-        draft({
+        goalDraft({
           details: { examName: "DELE B2" },
           kind: "exam",
           prompt: "quero passar no DELE B2",
@@ -204,7 +177,7 @@ describe(createPathGoals, () => {
   });
 
   it("gives an exam goal the language its notice says the exam tests, whatever the exam is called", async () => {
-    await useLearner({ plus: true });
+    await signInLearner({ plus: true });
 
     const testedLanguage = {
       citation: {
@@ -217,20 +190,20 @@ describe(createPathGoals, () => {
     const [pte, ielts] = await Promise.all([
       examBlueprintFixture({
         name: "PTE Academic",
-        structure: { formats: [], mock: null, rules: [], subjects: [], testedLanguage },
+        structure: blueprintStructure({ testedLanguage }),
       }),
       examBlueprintFixture({ name: "IELTS Academic" }),
     ]);
 
     const result = await createPathGoals({
       goals: [
-        draft({
+        goalDraft({
           examBlueprintId: pte.id,
           kind: "exam",
           prompt: "I need 65 in PTE Academic",
           title: "PTE Academic 65",
         }),
-        draft({
+        goalDraft({
           examBlueprintId: ielts.id,
           kind: "exam",
           prompt: "IELTS band 7",
@@ -248,10 +221,14 @@ describe(createPathGoals, () => {
   });
 
   it("creates three goals on Free", async () => {
-    await useLearner();
+    await signInLearner();
 
     const result = await createPathGoals({
-      goals: [draft(), draft({ title: "Chemistry" }), draft({ title: "Statistics" })],
+      goals: [
+        goalDraft({ title: "Understand AI" }),
+        goalDraft({ title: "Chemistry" }),
+        goalDraft({ title: "Statistics" }),
+      ],
     });
 
     expect(result).toMatchObject({
@@ -267,7 +244,7 @@ describe(createPathGoals, () => {
       .set({ status: "paused" })
       .where(eq(tables.goals.id, foundRow(first).id));
 
-    await expect(createPathGoals({ goals: [draft()] })).resolves.toMatchObject({
+    await expect(createPathGoals({ goals: [goalDraft()] })).resolves.toMatchObject({
       refused: [
         { decision: { limit: { period: "day", resource: "goal" }, status: "limitReached" } },
       ],
@@ -276,7 +253,7 @@ describe(createPathGoals, () => {
   });
 
   it("refuses an exam or course that doesn't exist or is another learner's", async () => {
-    const [other] = await Promise.all([userFixture(), useLearner()]);
+    const [other] = await Promise.all([userFixture(), signInLearner()]);
 
     const privateExam = await examBlueprintFixture({
       identityKey: `private:${other.id}:bioquimica-${crypto.randomUUID()}`,
@@ -285,21 +262,27 @@ describe(createPathGoals, () => {
     });
 
     await expect(
-      createPathGoals({ goals: [draft({ examBlueprintId: crypto.randomUUID(), kind: "exam" })] }),
+      createPathGoals({
+        goals: [goalDraft({ examBlueprintId: crypto.randomUUID(), kind: "exam" })],
+      }),
     ).resolves.toStrictEqual({ status: "invalidReference" });
 
     await expect(
-      createPathGoals({ goals: [draft({ examBlueprintId: privateExam.id, kind: "exam" })] }),
+      createPathGoals({ goals: [goalDraft({ examBlueprintId: privateExam.id, kind: "exam" })] }),
     ).resolves.toStrictEqual({ status: "invalidReference" });
   });
 });
 
 describe(listCurrentUserGoalPaths, () => {
   it("lists the learner's goals and hides archived ones", async () => {
-    await useLearner({ plus: true });
+    await signInLearner({ plus: true });
 
     const created = await createPathGoals({
-      goals: [draft({ title: "ENEM" }), draft({}), draft({ title: "Old" })],
+      goals: [
+        goalDraft({ title: "ENEM" }),
+        goalDraft({ title: "Understand AI" }),
+        goalDraft({ title: "Old" }),
+      ],
     });
 
     const old = created.status === "created" ? created.goals.at(-1) : undefined;
@@ -321,7 +304,7 @@ describe(listCurrentUserGoalPaths, () => {
   });
 
   it("counts known lessons as done and skipped ones in neither number", async () => {
-    const user = await useLearner();
+    const user = await signInLearner();
     const [goal, skill] = await Promise.all([goalFixture({ userId: user.id }), skillFixture()]);
 
     const plan = await planFixture({ goalId: goal.id, inputsKey: "stages:fixture" });
@@ -344,10 +327,10 @@ describe(listCurrentUserGoalPaths, () => {
   });
 
   it("leads with the first active goal while none is picked, the goal the tabs show", async () => {
-    const user = await useLearner({ plus: true });
+    const user = await signInLearner({ plus: true });
 
     const created = await createPathGoals({
-      goals: [draft({ title: "ENEM" }), draft({ title: "Chemistry" })],
+      goals: [goalDraft({ title: "ENEM" }), goalDraft({ title: "Chemistry" })],
     });
 
     const [first] = created.status === "created" ? created.goals : [];

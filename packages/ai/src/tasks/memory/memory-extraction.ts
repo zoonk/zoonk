@@ -1,17 +1,11 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import {
-  type CallWait,
-  type Reasoning,
-  buildProviderOptions,
-  chooseServiceTier,
-} from "../../provider-options";
+import { type CallWait, type Reasoning, chooseServiceTier } from "../../provider-options";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import {
   type ConversationTurn,
   formatConversationTranscript,
@@ -131,26 +125,17 @@ export async function extractMemoryFacts({
 
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: chooseServiceTier({ wait }),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: userPrompt,
-        providerOptions,
-        reasoning,
-      }),
     systemPrompt,
     task: "memory-extraction",
+    useFallback,
+    userPrompt,
   });
 
   const facts = isCall ? keepCallFacts(result.output.facts) : result.output.facts;

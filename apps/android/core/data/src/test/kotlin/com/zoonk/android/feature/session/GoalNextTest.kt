@@ -16,8 +16,6 @@ class GoalNextTest {
 
     private fun next(name: String) = ApiJson.decodeFromJsonElement<GoalNext>(scenarios.getValue(name)).toView()
 
-    private fun studyNext(name: String) = next(name) as GoalNextView.Study
-
     @Test
     fun readsEveryStopAndWhichOneIsNext() {
         scenarios.forEach { (name, json) ->

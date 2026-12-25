@@ -7,7 +7,6 @@ struct WaitHolding {
 enum WaitStage {
   /// The wait; `holding` once what it waited for got ready while the learner was here.
   case waiting(holding: WaitHolding?)
-  /// What the wait was for.
   case ready
 }
 

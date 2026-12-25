@@ -53,7 +53,6 @@ async function AllowanceLineRow({ line }: { line: AllowanceLine }) {
   );
 }
 
-/** The Free plan a learner is on, with each allowance drawn as cells and what's left of it. */
 export async function FreeAllowance({ allowance }: { allowance: PlanAllowance }) {
   const t = await getExtracted();
 

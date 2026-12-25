@@ -266,7 +266,7 @@ export async function upsertCourses({
     conflict: ["organization_id", "slug"],
     data: {
       ...catalog.courses,
-      rows: catalog.courses.rows.map((row) => ({ ...row, listed_as_id: null, user_id: null })),
+      rows: catalog.courses.rows.map((row) => ({ ...row, listed_as_id: null })),
     },
     destination,
     keep: ["user_id"],
@@ -301,15 +301,7 @@ export async function upsertVocabulary({
 }): Promise<{ sentenceIds: IdMap; wordIds: IdMap }> {
   const wordIds = await upsertRows({
     conflict: ["organization_id", "target_language", "word", "reading_key"],
-    data: withOrganization({
-      data: catalog.words.columns.includes("reading_key")
-        ? catalog.words
-        : {
-            columns: [...catalog.words.columns, "reading_key"],
-            rows: catalog.words.rows.map((row) => ({ ...row, reading_key: "" })),
-          },
-      organizationId,
-    }),
+    data: withOrganization({ data: catalog.words, organizationId }),
     destination,
     keep: ["created_at"],
     table: "words",

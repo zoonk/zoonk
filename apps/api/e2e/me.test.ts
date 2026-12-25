@@ -1,5 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { type APIResponse, request } from "@playwright/test";
+import { request } from "@playwright/test";
 import { NAME_MAX_LENGTH } from "@zoonk/auth/name-rules";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -9,79 +8,35 @@ import { appleAccountFixture } from "@zoonk/testing/fixtures/accounts";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getString } from "@zoonk/utils/json";
 import { createAuthenticatedApiContext } from "./helpers/auth";
+import { expectApiError } from "./helpers/response";
 
-const PASSWORD = "password123";
-
-async function expectApiError({
-  code,
-  response,
-  status,
-}: {
-  code: string;
-  response: APIResponse;
-  status: number;
-}) {
-  expect(response.status()).toBe(status);
-
-  const body = await response.json();
-
-  expect(body.error.code).toBe(code);
-}
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 async function createBearerApiContext({
-  baseURL,
   uniqueId,
   withSubscription = false,
 }: {
-  baseURL: string;
   uniqueId: string;
   withSubscription?: boolean;
 }) {
-  const email = `e2e-me-${uniqueId}@zoonk.test`;
-  const name = `E2E Me User ${uniqueId}`;
+  const {
+    apiContext: cookieContext,
+    token,
+    user,
+  } = await createAuthenticatedApiContext({ baseURL, prefix: "me" });
+
   const username = `e2e_me_${uniqueId}`;
-  const signupContext = await request.newContext({ baseURL });
 
-  const signupResponse = await signupContext.post("/v1/auth/sign-up/email", {
-    data: { email, name, password: PASSWORD, username },
-  });
-
-  expect(signupResponse.ok()).toBe(true);
-
-  await signupContext.dispose();
-
-  const user = foundRow(await db.query.users.findFirst({ where: { email } }));
+  await Promise.all([
+    cookieContext.dispose(),
+    db.update(tables.users).set({ username }).where(eq(tables.users.id, user.id)),
+  ]);
 
   if (withSubscription) {
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        id: randomUUID(),
-        plan: "plus",
-        provider: "zoonk",
-        referenceId: user.id,
-        status: "active",
-      });
-  }
-
-  const signInContext = await request.newContext({ baseURL });
-
-  const signInResponse = await signInContext.post("/v1/auth/sign-in/email", {
-    data: { email, password: PASSWORD },
-  });
-
-  expect(signInResponse.ok()).toBe(true);
-
-  const signInBody = await signInResponse.json();
-  await signInContext.dispose();
-
-  const token = getString(signInBody, "token");
-
-  if (!token) {
-    throw new Error("Sign-in response did not include a session token.");
+    await subscriptionFixture({ plan: "plus", provider: "zoonk", referenceId: user.id });
   }
 
   const apiContext = await request.newContext({
@@ -89,16 +44,10 @@ async function createBearerApiContext({
     extraHTTPHeaders: { Authorization: `Bearer ${token}` },
   });
 
-  return { apiContext, email, name, token, userId: user.id, username };
+  return { apiContext, email: user.email, name: user.name, token, userId: user.id, username };
 }
 
 test.describe("Current User API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("refuses reads, updates and deletion without a session", async () => {
     const apiContext = await request.newContext({ baseURL });
 
@@ -120,7 +69,6 @@ test.describe("Current User API", () => {
     const cancelAt = new Date("2027-01-15T12:00:00.000Z");
 
     const { apiContext, email, name, userId, username } = await createBearerApiContext({
-      baseURL,
       uniqueId,
       withSubscription: true,
     });
@@ -160,7 +108,7 @@ test.describe("Current User API", () => {
     const takenUsername = `taken_me_${uniqueId}`;
 
     const [{ apiContext, email, name, userId, username }, taken] = await Promise.all([
-      createBearerApiContext({ baseURL, uniqueId }),
+      createBearerApiContext({ uniqueId }),
       userFixture(),
     ]);
 
@@ -314,10 +262,7 @@ test.describe("Current User API", () => {
   test("deletes an account with a stale session only after email OTP reauthentication", async () => {
     const uniqueId = uniqueTag();
 
-    const { apiContext, email, token, userId } = await createBearerApiContext({
-      baseURL,
-      uniqueId,
-    });
+    const { apiContext, email, token, userId } = await createBearerApiContext({ uniqueId });
 
     const personalizedCourse = await courseFixture({
       format: "personalized",
@@ -373,7 +318,6 @@ test.describe("Current User API", () => {
     const uniqueId = uniqueTag();
 
     const { apiContext, email, token, userId } = await createBearerApiContext({
-      baseURL,
       uniqueId,
       withSubscription: true,
     });

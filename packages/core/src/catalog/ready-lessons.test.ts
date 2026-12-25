@@ -2,6 +2,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { openingCourseFixture } from "../goals/_test-utils/opening-course";
 import { readyLessonsQuerySchema } from "./ready-lesson-contract";
 import { listReadyLessons } from "./ready-lessons";
@@ -97,8 +98,7 @@ describe(listReadyLessons, () => {
       openingCourseFixture({ language, title: "Physics" }),
     ]);
 
-    const learner = await userFixture();
-    mockSession(learner.id);
+    const learner = await signInLearner();
 
     const [physicsGoal, spanishGoal] = await Promise.all([
       goalFixture({

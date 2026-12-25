@@ -5,11 +5,11 @@ import { examQuestionsSourceSchema } from "../../library/exams/blueprint-past-co
 import { passMarksSchema } from "../../library/exams/pass-marks";
 import { sharedExamsSchema } from "../../plans/shared-exams-contract";
 import { writtenPracticeSchema } from "../../plans/written-practice-contract";
-import { pathSyllabusSubjectSchema, syllabusSubjectSchema } from "./syllabus-subject-contract";
+import { pathSyllabusSubjectSchema } from "./syllabus-subject-contract";
 
 const countSchema = z.int().min(0);
 
-const syllabusViewSchema = z
+export const pathSyllabusViewSchema = z
   .object({
     courseWeights: z
       .object({
@@ -76,12 +76,7 @@ const syllabusViewSchema = z
     subjectCount: countSchema
       .optional()
       .describe("The number of subjects excluding optional exam study."),
-    subjects: z
-      .array(syllabusSubjectSchema)
-      .meta({
-        description:
-          "The notice's subjects in its order (then areas the plan adds outside it), or the plan's modules in teaching order",
-      }),
+    subjects: z.array(pathSyllabusSubjectSchema),
     topicCount: countSchema,
     topicsMapped: z
       .boolean()
@@ -93,16 +88,10 @@ const syllabusViewSchema = z
           "When the exam's written tests are practiced and the details of each written section. Null for goals without written tests",
       }),
   })
-  .meta({ id: "Syllabus" });
+  .meta({ id: "PathSyllabus" });
 
-export type SyllabusView = z.infer<typeof syllabusViewSchema>;
+export type SyllabusView = z.infer<typeof pathSyllabusViewSchema>;
 export type SyllabusSubject = SyllabusView["subjects"][number];
 export type SyllabusTopic = SyllabusSubject["topics"][number];
 export type SyllabusChapter = SyllabusSubject["chapters"][number];
 export type NotPlannedReason = NonNullable<SyllabusTopic["notPlannedReason"]>;
-
-export const pathSyllabusViewSchema = syllabusViewSchema
-  .extend({ subjects: z.array(pathSyllabusSubjectSchema) })
-  .meta({ id: "PathSyllabus" });
-
-export type PathSyllabusView = z.infer<typeof pathSyllabusViewSchema>;

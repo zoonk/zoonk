@@ -10,6 +10,7 @@ import {
   defineFixHandler,
   fieldChangeSchema,
   idSchema,
+  planRootsSchema,
 } from "./fix-handler";
 
 export type CollectionState = {
@@ -108,13 +109,7 @@ export function collectionHandler<Model extends string, Operation extends string
       id: idSchema,
       model: z.literal(spec.model),
       op: z.literal(spec.op),
-      roots: z.object({
-        blueprintIds: z.array(idSchema).optional(),
-        chapterIds: z.array(idSchema).optional(),
-        courseIds: z.array(idSchema).optional(),
-        lessonIds: z.array(idSchema).optional(),
-        skillIds: z.array(idSchema).optional(),
-      }),
+      roots: planRootsSchema,
     }),
     table: spec.table,
     targets: ({ id }) => [{ id, model: spec.model, part: spec.op }],

@@ -11,26 +11,15 @@ import {
 import {
   type MindMapActions,
   type MindMapLibraryActions,
-  type MindMapLimit,
   type MindMapRequestOutcome,
-} from "@zoonk/learn/mind-maps/mind-maps-screen";
+} from "@zoonk/learn/mind-maps/mind-map-actions";
 import { type MindMapReaderActions } from "@zoonk/player/mind-maps/mind-map-reader";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
-import { getString, isJsonObject } from "@zoonk/utils/json";
+import { getString } from "@zoonk/utils/json";
 import { useMemo } from "react";
 import { getFromBrowser, postFromBrowser } from "../api/browser-api";
-import { readRefusedLimit } from "../api/refused-limit";
-
-const HTTP_UNPROCESSABLE = 422;
-
-const LIMIT_RESOURCES = [
-  "aiSpend",
-  "chapterLessons",
-  "generatedLessons",
-  "lessonStart",
-  "mindMap",
-] as const;
+import { readLimitResource, readRefusedLimit } from "../api/refused-limit";
 
 function goalPath(goalId: string) {
   return `/v1/goals/${encodeURIComponent(goalId)}` as const;
@@ -38,16 +27,6 @@ function goalPath(goalId: string) {
 
 function chapterPath({ chapterId, goalId }: { chapterId: string; goalId: string }) {
   return `${goalPath(goalId)}/chapters/${encodeURIComponent(chapterId)}/mind-map` as const;
-}
-
-function getError(body: unknown) {
-  return isJsonObject(body) && isJsonObject(body.error) ? body.error : null;
-}
-
-function readLimitResource(body: unknown): MindMapLimit["resource"] {
-  const details = getError(body)?.details;
-  const resource = getString(isJsonObject(details) ? details.limit : null, "resource");
-  return LIMIT_RESOURCES.find((candidate) => candidate === resource);
 }
 
 async function requestMindMap(target: {
@@ -68,7 +47,7 @@ async function requestMindMap(target: {
     return { limit: { ...limit, resource: readLimitResource(body) }, status: "refused" };
   }
 
-  if (response.status === HTTP_UNPROCESSABLE) {
+  if (response.status === httpStatus.unprocessableEntity) {
     return { status: "unavailable" };
   }
 

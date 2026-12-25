@@ -8,11 +8,8 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { sortIds } from "../../_test-utils/sort-ids";
 import { readItemSkillRows } from "./plan-library-rows";
-
-function sortIds(ids: readonly string[]): string[] {
-  return ids.toSorted((a, b) => a.localeCompare(b));
-}
 
 async function twoSkills(name: string) {
   const skills = await Promise.all(

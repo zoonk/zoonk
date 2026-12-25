@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -227,7 +225,6 @@ private fun LessonFirstScreen(
     }
 }
 
-/** What the lesson teaches and, unless they show apart from it, its chapter's lessons, each behind its own disclosure. */
 @Composable
 private fun LessonMore(
     navigator: AppNavigator,
@@ -294,7 +291,6 @@ private fun LessonMore(
     }
 }
 
-/** Main's `LessonChapterAside`: the chapter's facts, its title (which opens it) and its lessons. */
 @Composable
 private fun LessonChapterAside(
     navigator: AppNavigator,

@@ -49,21 +49,6 @@ export const answerTimeZoneSchema = z
   .optional()
   .meta({ description: "The device's IANA time zone, used to determine the local study day" });
 
-const skillListInputSchema = z
-  .object({
-    filter: z
-      .enum(["all", "new", "learning", "solid", "mastered", "fading"])
-      .optional()
-      .meta({ description: "Mastered is the gold card; fading means memory is dropping" }),
-    goalId: uuidSchema()
-      .optional()
-      .meta({ description: "Only this goal's skills, New ones included" }),
-  })
-  .strict()
-  .meta({ id: "SkillListQuery" });
-
-export type SkillListInput = z.infer<typeof skillListInputSchema>;
-
 const skillCountSchema = z.int().min(0);
 
 export const skillStateCountsSchema = z

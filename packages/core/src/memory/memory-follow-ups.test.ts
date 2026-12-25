@@ -3,24 +3,20 @@ import {
   extractMemoryFacts,
 } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { type LanguageConversationKind, db, foundRow, tables } from "@zoonk/db";
+import { type LanguageConversationKind, db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { RENTING_SCENARIO, languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { mockSession } from "../_test-utils/mock-session";
 import { proposeCallMemory, rememberMemoryCandidate } from "./memory-follow-ups";
 import { updateMemoryFact } from "./update-memory-fact";
 
-const PROVENANCE = {
-  generatedAt: "2026-09-26T12:00:00.000Z",
-  model: "openai/gpt-6-luna",
-  promptVersion: "memory-extraction-test",
-  runId: "run-extraction-test",
-};
+const PROVENANCE = generatedProvenance();
 
 const CALL_TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },
@@ -43,22 +39,11 @@ async function practiceCall({
         userId: user.id,
       });
 
-  const conversation = foundRow(
-    await db
-      .insert(tables.languageConversations)
-      .values({
-        goalId: goal?.id,
-        kind,
-        language: "pt",
-        level: "A2",
-        minutes: 2,
-        scenario: RENTING_SCENARIO,
-        targetLanguage: "en",
-        titleSnapshot: RENTING_SCENARIO.title,
-        userId: user.id,
-      })
-      .returning(),
-  );
+  const conversation = await languageConversationFixture({
+    goalId: goal?.id,
+    kind,
+    userId: user.id,
+  });
 
   return { conversationId: conversation.id, timeZone: "America/Sao_Paulo", userId: user.id };
 }
@@ -121,8 +106,7 @@ describe(proposeCallMemory, () => {
   });
 
   it("dates what it reads in the goal's time zone, else in the one the call ended in", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2026-11-04T01:30:00Z"));
+    freezeClock(new Date("2026-11-04T01:30:00Z"));
 
     const [goalCall, libraryCall] = await Promise.all([
       practiceCall(),

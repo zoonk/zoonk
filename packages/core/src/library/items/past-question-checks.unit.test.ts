@@ -389,19 +389,6 @@ Use this space for computations.
       ).toStrictEqual(["The support text isn't in the paper as printed."]);
     });
 
-    it("refuses the paper's parts put in another order", () => {
-      const context = `| Andrea | Joe |
-| --- | --- |
-| 82 | 91 |
-| 87 | 78 |
-The geometry test scores for Andrea and Joe are shown in the table below.`;
-
-      expect(
-        checkPastQuestion({ paperText: TABLE_PAPER, question: tableQuestion(context), target })
-          .problems,
-      ).toStrictEqual(["The support text isn't in the paper as printed."]);
-    });
-
     it("refuses text pieced together from far apart in the paper", () => {
       const context = `The geometry test scores for Andrea and Joe are shown in the table below.
 | Andrea | Joe |

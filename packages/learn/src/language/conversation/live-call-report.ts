@@ -19,8 +19,9 @@ export type ReplyGaps = {
 };
 
 export type ReplyGapEvent =
-  /** A microphone sample that heard the learner. */
-  { at: number; type: "voice" } | { at: number; type: "character" } | { type: "cue" };
+  | { at: number; type: "voice" }
+  | { at: number; type: "character" }
+  | { type: "cue" };
 
 export const NO_REPLY_GAPS: ReplyGaps = { cued: false, gaps: [], unanswered: 0, voicedAt: null };
 

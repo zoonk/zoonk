@@ -34,7 +34,6 @@ import com.zoonk.android.R
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.conversation.criterionGloss
 import com.zoonk.android.feature.conversation.inLanguage
-import com.zoonk.android.feature.conversation.spokenList
 import com.zoonk.android.feature.conversation.taskActivity
 import com.zoonk.android.feature.conversation.taskMinutes
 import com.zoonk.android.feature.conversation.taskRoleLabel
@@ -52,6 +51,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
+import com.zoonk.android.ui.format.formatList
 import com.zoonk.api.models.SpeakingPaper
 import com.zoonk.api.models.SpeakingPaperTask
 import java.util.UUID
@@ -151,7 +151,7 @@ private fun TaskRow(
                 stringResource(
                     R.string.speaking_prep_shared,
                     formatDuration((shared.minutes * 60).roundToLong(), locale),
-                    spokenList(shared.tasks.map { it.toString() }, locale),
+                    formatList(shared.tasks.map { it.toString() }, locale),
                 )
             }
 
@@ -187,7 +187,7 @@ private fun TaskRow(
             prep?.let { TaskFact(R.drawable.ic_timer, it) }
             lastTry?.let { TaskFact(R.drawable.ic_history, it) }
             Text(
-                stringResource(R.string.speaking_rated_on, spokenList(task.criteria.map { criterionGloss(it.key, it.name) }, locale)),
+                stringResource(R.string.speaking_rated_on, formatList(task.criteria.map { criterionGloss(it.key, it.name) }, locale)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )

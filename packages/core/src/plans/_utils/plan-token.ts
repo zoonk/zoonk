@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, db } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type PlanContext, loadPlanContext } from "./plan-context";
 
 /**
@@ -8,11 +8,7 @@ import { type PlanContext, loadPlanContext } from "./plan-context";
  */
 export async function loadPlanAtToken(
   goalId: string,
-  options: {
-    now?: Date;
-    timeZone?: string | null;
-    goalChanges?: Partial<Pick<Goal, "details" | "status" | "timezone" | "title">>;
-  } = {},
+  options: { now?: Date; timeZone?: string | null } = {},
 ): Promise<PlanContext | null> {
   const token = await db.query.plans.findFirst({
     columns: { inputVersion: true, version: true },
@@ -20,15 +16,7 @@ export async function loadPlanAtToken(
   });
 
   const goal = token ? await db.query.goals.findFirst({ where: { id: goalId } }) : null;
-  const { goalChanges, ...readOptions } = options;
-
-  const changes = Object.fromEntries(
-    Object.entries(goalChanges ?? {}).filter(([, value]) => value !== undefined),
-  );
-
-  const context = goal
-    ? await loadPlanContext({ goal: { ...goal, ...changes }, ...readOptions })
-    : null;
+  const context = goal ? await loadPlanContext({ goal, ...options }) : null;
 
   return context && token ? { ...context, plan: { ...context.plan, ...token } } : null;
 }

@@ -8,10 +8,9 @@ const room = 2000;
 describe(getReveal, () => {
   it("stays put when the feedback is already in sight", () => {
     const { delta } = getReveal({
-      chip: null,
       feedback: { bottom: 600, top: 500 },
+      parts: [{ bottom: 144, top: 116 }],
       room,
-      title: { bottom: 144, top: 116 },
       visible,
     });
 
@@ -20,10 +19,9 @@ describe(getReveal, () => {
 
   it("shows the whole feedback, and the title too when it has the room", () => {
     const { delta } = getReveal({
-      chip: null,
       feedback: { bottom: 760, top: 660 },
+      parts: [{ bottom: 244, top: 216 }],
       room,
-      title: { bottom: 244, top: 216 },
       visible,
     });
 
@@ -32,10 +30,9 @@ describe(getReveal, () => {
 
   it("lets the title scroll away when the whole feedback needs its room", () => {
     const { delta } = getReveal({
-      chip: null,
       feedback: { bottom: 900, top: 700 },
+      parts: [{ bottom: 184, top: 156 }],
       room,
-      title: { bottom: 184, top: 156 },
       visible,
     });
 
@@ -43,13 +40,12 @@ describe(getReveal, () => {
   });
 
   it("scrolls a chip out whole and keeps its title when showing the feedback would cut the chip", () => {
-    const chip = { bottom: 138, top: 116 };
+    const chip = { bottom: 139.5, top: 116 };
 
     const { delta } = getReveal({
-      chip,
       feedback: { bottom: 714, top: 600 },
+      parts: [chip, { bottom: 178, top: 150 }],
       room,
-      title: { bottom: 178, top: 150 },
       visible,
     });
 
@@ -60,13 +56,7 @@ describe(getReveal, () => {
   it("gives up the margin over a feedback that only fits without it, never its bottom", () => {
     const feedback = { bottom: 1390, top: 800 };
 
-    const { delta } = getReveal({
-      chip: null,
-      feedback,
-      room,
-      title: { bottom: 144, top: 116 },
-      visible,
-    });
+    const { delta } = getReveal({ feedback, parts: [{ bottom: 144, top: 116 }], room, visible });
 
     expect(feedback.bottom - delta).toBeLessThanOrEqual(visible.bottom);
     expect(feedback.top - delta).toBeGreaterThanOrEqual(visible.top);
@@ -78,13 +68,7 @@ describe(getReveal, () => {
     const feedback = { bottom: 801, top: 689 };
     const title = { bottom: 139, top: 85 };
 
-    const { delta, extraRoom } = getReveal({
-      chip: null,
-      feedback,
-      room: 58,
-      title,
-      visible: area,
-    });
+    const { delta, extraRoom } = getReveal({ feedback, parts: [title], room: 58, visible: area });
 
     expect(title.bottom - delta).toBeLessThanOrEqual(area.top);
     expect(feedback.bottom - delta).toBeLessThanOrEqual(area.bottom);
@@ -94,10 +78,9 @@ describe(getReveal, () => {
 
   it("stops at the top of a feedback taller than the screen", () => {
     const { delta } = getReveal({
-      chip: null,
       feedback: { bottom: 1600, top: 800 },
+      parts: [{ bottom: 144, top: 116 }],
       room,
-      title: { bottom: 144, top: 116 },
       visible,
     });
 
@@ -121,14 +104,7 @@ describe("whole canvas controls", () => {
           const parts = items.map(({ top, height }) => ({ bottom: top + height, top }));
           const feedback = { bottom: 1400, top: 1200 };
 
-          const { delta, extraRoom } = getReveal({
-            chip: null,
-            feedback,
-            parts,
-            room: availableRoom,
-            title: null,
-            visible,
-          });
+          const { delta, extraRoom } = getReveal({ feedback, parts, room: availableRoom, visible });
 
           const applied = Math.min(delta, availableRoom + extraRoom);
 

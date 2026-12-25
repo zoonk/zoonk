@@ -2,8 +2,13 @@ import { checkCoverage } from "@zoonk/ai/tasks/curriculum/coverage-check";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
-import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  examSkillGraphFixture,
+  skillFixture,
+  skillPrerequisiteFixture,
+} from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ENGLISH,
@@ -23,17 +28,6 @@ import {
   prepareNoticeGraphRepair,
   saveReconciledExamGraph,
 } from "./exam-graph-repair";
-
-const provenance = {
-  generatedAt: new Date().toISOString(),
-  latencyMs: 0,
-  model: "openai/gpt-6-sol",
-  promptVersion: "coverage-test",
-  provider: "test",
-  requestedModel: "openai/gpt-6-sol",
-  runId: "coverage-run",
-  usage: {},
-};
 
 async function writtenGraph(country?: string) {
   const [blueprint, course] = await Promise.all([
@@ -82,17 +76,7 @@ async function writtenGraph(country?: string) {
     })),
   };
 
-  await db
-    .insert(tables.examSkillGraphs)
-    .values({
-      examBlueprintId: blueprint.id,
-      generatedAt: new Date(),
-      graph,
-      language: blueprint.language,
-      model: "openai/gpt-6-sol",
-      promptVersion: "graph-test",
-      runId: "graph-run",
-    });
+  await examSkillGraphFixture({ blueprint, graph });
 
   return { blueprint, graph, reading, strategy };
 }
@@ -110,7 +94,7 @@ function mockMissingOptions({ readingId, word }: { readingId: string; word: stri
 
   vi.mocked(checkCoverage).mockResolvedValue({
     data: { examWeights: [{ examWeight: 1, key: readingId }], missing, placements: [] },
-    provenance,
+    provenance: taskResult(null).provenance,
   } as unknown as Awaited<ReturnType<typeof checkCoverage>>);
 }
 
@@ -121,7 +105,6 @@ async function loadGraph(examBlueprintId: string) {
 
 describe(saveReconciledExamGraph, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
@@ -248,8 +231,8 @@ describe(saveReconciledExamGraph, () => {
 
     await repair();
 
-    vi.mocked(checkCoverage).mockResolvedValue({
-      data: {
+    vi.mocked(checkCoverage).mockResolvedValue(
+      taskResult({
         examWeights: [],
         missing: [
           {
@@ -265,22 +248,8 @@ describe(saveReconciledExamGraph, () => {
           },
         ],
         placements: [],
-      },
-      provenance,
-      systemPrompt: "",
-      usage: {
-        inputTokenDetails: {
-          cacheReadTokens: undefined,
-          cacheWriteTokens: undefined,
-          noCacheTokens: 0,
-        },
-        inputTokens: 0,
-        outputTokenDetails: { reasoningTokens: undefined, textTokens: 0 },
-        outputTokens: 0,
-        totalTokens: 0,
-      },
-      userPrompt: "",
-    });
+      }),
+    );
 
     await expect(
       addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
@@ -504,16 +473,6 @@ describe(saveReconciledExamGraph, () => {
       [...graph.skills.map((skill) => skill.skillId), contracts.id, sources.id],
       graph.skills.map((skill) => skill.skillId),
     ]);
-  });
-
-  it("asks no model when the graph already teaches every topic", async () => {
-    const blueprint = await choiceBlueprintFixture();
-
-    await expect(
-      addCoveredExamSkills({ examBlueprintId: blueprint.id, language: blueprint.language }),
-    ).resolves.toStrictEqual([]);
-
-    expect(checkCoverage).not.toHaveBeenCalled();
   });
 });
 

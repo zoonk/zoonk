@@ -1,7 +1,6 @@
-import AVFoundation
 import SwiftUI
 
-// Each seam has a working default, so the player plays without the feature that owns it.
+// Each seam has a default, so the player opens without the feature that owns it.
 
 /// A lesson screen gives its sounds its own owner (`owned(by:)`), so leaving it stops only them.
 /// `play` and `speak` return once the sound has played or was stopped.
@@ -46,14 +45,8 @@ struct LessonAudio: Sendable {
   /// Slow enough to hear each sound, close enough to real speech to still sound like the word.
   static let slowRate: Float = 0.7
 
-  /// Starts a recording and returns at once.
-  static let system = LessonAudio(
-    play: { url, rate, _, _ in
-      SystemAudioPlayer.shared.play(url, rate: rate)
-      return .ended
-    },
-    speak: nil,
-    stop: { _ in SystemAudioPlayer.shared.stop() })
+  static let silent = LessonAudio(
+    play: { _, _, _, _ in .failed }, speak: nil, stop: { _ in })
 
   func speak(autoplay: Bool = false) -> (
     @MainActor @Sendable (_ text: String, _ language: String, _ recording: URL?, _ rate: Float)
@@ -91,24 +84,6 @@ struct LessonAudio: Sendable {
     var audio = self
     audio.owner = owner
     return audio
-  }
-}
-
-@MainActor
-private final class SystemAudioPlayer {
-  static let shared = SystemAudioPlayer()
-  private var player: AVPlayer?
-
-  func play(_ url: URL, rate: Float) {
-    try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-    let player = AVPlayer(url: url)
-    self.player = player
-    player.playImmediately(atRate: rate)
-  }
-
-  func stop() {
-    player?.pause()
-    player = nil
   }
 }
 
@@ -201,7 +176,7 @@ struct LessonGuestStart: Sendable {
 }
 
 extension EnvironmentValues {
-  @Entry var lessonAudio: LessonAudio = .system
+  @Entry var lessonAudio: LessonAudio = .silent
   @Entry var spokenAnswerRecording: SpokenAnswerRecording = .typed
   @Entry var lessonTutor: LessonTutor = .unavailable
   @Entry var lessonGuestStart: LessonGuestStart = .unavailable

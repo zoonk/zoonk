@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { loadPlanChangeView } from "../../plans/_utils/owned-plan";
 import { getGoalPath } from "../../plans/get-goal-plan";
@@ -123,8 +124,7 @@ describe("a chapter's test-out", () => {
     await expect(send(first)).resolves.toMatchObject({ testOut: { answered: 1 } });
     await expect(send(first)).resolves.toMatchObject({ testOut: { answered: 1 } });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(send(second)).resolves.toStrictEqual({ status: "notFound" });
   });

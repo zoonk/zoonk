@@ -1,10 +1,10 @@
 import { KIT_PIECES } from "@/design-system/kit";
 import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { GallerySkeleton } from "../_components/gallery-skeleton";
 import { PreviewDeviceNav } from "../_components/preview-device-nav";
 import { PreviewFrame } from "../_components/preview-frame";
 import { SiteNav } from "../_components/site-nav";
@@ -87,15 +87,6 @@ async function Kit({ searchParams }: Pick<PageProps<"/kit">, "searchParams">) {
   );
 }
 
-function KitSkeleton() {
-  return (
-    <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <Skeleton className="h-96 w-full rounded-xl" />
-      <Skeleton className="h-208 w-98 rounded-xl" />
-    </div>
-  );
-}
-
 export default function KitPage({ searchParams }: PageProps<"/kit">) {
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
@@ -110,7 +101,7 @@ export default function KitPage({ searchParams }: PageProps<"/kit">) {
         <SiteNav current="kit" />
       </header>
 
-      <Suspense fallback={<KitSkeleton />}>
+      <Suspense fallback={<GallerySkeleton />}>
         <Kit searchParams={searchParams} />
       </Suspense>
     </main>

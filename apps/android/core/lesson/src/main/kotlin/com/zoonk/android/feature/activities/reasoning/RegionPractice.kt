@@ -238,7 +238,6 @@ internal fun RegionPractice(
                     val label = if (count == 1) yours else "$yours $slot/${formatNumber(count.toDouble(), locale)}"
                     MenuSelect(
                         label = label,
-                        showLabel = false,
                         options = listOf("") + choices.keys.filter { it == current || it !in picked },
                         value = current.orEmpty(),
                         optionLabel = { choices[it] ?: label },

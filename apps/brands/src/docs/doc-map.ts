@@ -15,7 +15,6 @@ function isList(token: Token): token is Tokens.List {
   return token.type === "list";
 }
 
-/** Every link in a token, however deep. */
 function getLinks(token: Token): Tokens.Link[] {
   if (isLink(token)) {
     return [token];

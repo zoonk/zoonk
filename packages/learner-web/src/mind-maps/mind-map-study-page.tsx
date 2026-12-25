@@ -7,6 +7,7 @@ import {
   readMindMapTab,
 } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { buildMindMapDeck, findDeckStart } from "@zoonk/player/mind-maps/mind-map-deck";
+import { firstValue } from "@zoonk/utils/query-param";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -27,10 +28,6 @@ export async function getMindMapStudyMetadata(): Promise<Metadata> {
 
 type Props = RouteProps;
 
-function first(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
-
 async function StudyBody({ searchParams }: Pick<Props, "searchParams">) {
   const [language, session, goal, query] = await Promise.all([
     lang(),
@@ -39,7 +36,7 @@ async function StudyBody({ searchParams }: Pick<Props, "searchParams">) {
     searchParams,
   ]);
 
-  const view = readMindMapTab(first(query.view)) ?? "chapters";
+  const view = readMindMapTab(firstValue(query.view)) ?? "chapters";
   const place = readMindMapPlace(query);
 
   if (!session) {

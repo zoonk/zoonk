@@ -13,7 +13,6 @@ import {
   loadLearnerBlueprint,
   readLearnerExamContent,
 } from "../../../library/exams/words/learner-exam";
-import { listTaughtStandInSkills } from "../../../lookahead/plan-outline-needs";
 import { readPlanItemFacts } from "../../../plans/_utils/plan-item-facts";
 import { loadWrittenPracticeView } from "../../../plans/_utils/written-practice-view";
 import { getSkillArea } from "../../../plans/path/graph-areas";
@@ -21,12 +20,7 @@ import { type PathItem } from "../../../plans/path/path-item";
 import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
 import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
 import { loadAreaCourses, loadChapterTitles, withSkills } from "./syllabus-content";
-import {
-  type SyllabusInput,
-  type SyllabusItem,
-  type SyllabusSkill,
-  hasSyllabusNotice,
-} from "./syllabus-input";
+import { type SyllabusInput, type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
 import { getPastBasicsSkillIds, withTestedOutSkills } from "./syllabus-known-skills";
 import { loadNotice } from "./syllabus-notice";
 import { getSkillSubjects } from "./syllabus-subjects";
@@ -72,16 +66,11 @@ function toSkills(graph: PlanGraph): SyllabusSkill[] {
   }));
 }
 
-function fromSavedPlan(
-  goal: Partial<Pick<Goal, "primaryCourseId">>,
-  saved: SavedPlan | null,
-  path: readonly PathItem[] | undefined,
-) {
+function fromSavedPlan(saved: SavedPlan | null, path: readonly PathItem[] | undefined) {
   const facts = new Map(saved?.items.map((item) => [item.id, item.facts]));
 
   return saved
     ? {
-        goal: { primaryCourseId: goal.primaryCourseId ?? null },
         graph: saved.graph,
         items: path
           ? path
@@ -103,19 +92,18 @@ function fromSavedPlan(
 }
 
 async function readSyllabusPlan(
-  goal: Pick<Goal, "id"> & Partial<Pick<Goal, "primaryCourseId">>,
+  goal: Pick<Goal, "id">,
   savedPlan?: SavedPlan | null,
   path?: readonly PathItem[],
 ) {
   if (savedPlan !== undefined) {
-    return fromSavedPlan(goal, savedPlan, path);
+    return fromSavedPlan(savedPlan, path);
   }
 
   const plan = await db.query.plans.findFirst({
     columns: { graph: true, settings: true },
     where: { goalId: goal.id },
     with: {
-      goal: { columns: { primaryCourseId: true } },
       items: {
         ...itemSelect,
         orderBy: { position: "asc" },
@@ -145,24 +133,22 @@ export async function loadSyllabusInput(
     Goal,
     "createdAt" | "examBlueprintId" | "id" | "kind" | "language" | "targetDate" | "userId"
   > &
-    Partial<Pick<Goal, "details" | "primaryCourseId" | "timezone">>,
+    Partial<Pick<Goal, "details" | "timezone">>,
   {
     blueprint,
     path,
     readClaims,
     savedPlan,
-    taughtStandIns,
   }: {
     blueprint?: LearnerExamBlueprint | null | Promise<LearnerExamBlueprint | null>;
     path?: readonly PathItem[];
     readClaims?: (skillIds: readonly string[]) => Promise<ClaimEvent[]>;
     savedPlan?: SavedPlan | null;
-    taughtStandIns?: Promise<Set<string>>;
   } = {},
 ): Promise<SyllabusInput | null> {
   const blueprintRead =
-    blueprint === undefined && goal.kind === "exam" && goal.examBlueprintId
-      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
+    blueprint === undefined && goal.kind === "exam"
+      ? loadLearnerBlueprint(goal)
       : (blueprint ?? null);
 
   const [plan, knownBlueprint] = await Promise.all([
@@ -179,40 +165,25 @@ export async function loadSyllabusInput(
   const from: LibrarySource = savedPlan === undefined ? db : "shared";
   const picks = readExamPicks(plan.settings);
 
-  const [
-    items,
-    areaCourses,
-    chapterTitles,
-    claimEvents,
-    prerequisites,
-    taughtSkillIds,
-    notice,
-    writtenPractice,
-  ] = await Promise.all([
-    withSkills({ from, graphSkillIds, items: plan.items }).then((withOwn) =>
-      withTestedOutSkills({ graphSkillIds, items: withOwn }),
-    ),
-    loadAreaCourses(graph, from),
-    loadChapterTitles(plan.items, from),
-    readClaims
-      ? readClaims([...graphSkillIds])
-      : loadClaimEvents({ goalId: goal.id, skillIds: [...graphSkillIds], userId: goal.userId }),
-    readSkillPrerequisiteMap([...graphSkillIds], from),
-    taughtStandIns ??
-      listTaughtStandInSkills({
-        blueprint: knownBlueprint,
-        goal: { ...goal, primaryCourseId: plan.goal.primaryCourseId },
+  const [items, areaCourses, chapterTitles, claimEvents, prerequisites, notice, writtenPractice] =
+    await Promise.all([
+      withSkills({ from, graphSkillIds, items: plan.items }).then((withOwn) =>
+        withTestedOutSkills({ graphSkillIds, items: withOwn }),
+      ),
+      loadAreaCourses(graph, from),
+      loadChapterTitles(plan.items, from),
+      readClaims
+        ? readClaims([...graphSkillIds])
+        : loadClaimEvents({ goalId: goal.id, skillIds: [...graphSkillIds], userId: goal.userId }),
+      readSkillPrerequisiteMap([...graphSkillIds], from),
+      loadNotice(goal, knownBlueprint, picks),
+      loadWrittenPracticeView({
+        goal: { ...goal, timezone: goal.timezone ?? null },
         graph,
-        items: plan.items,
+        settings: parsePlanSettings(plan.settings),
+        structure: knownBlueprint ? readLearnerExamContent(knownBlueprint).structure : null,
       }),
-    loadNotice(goal, knownBlueprint, picks),
-    loadWrittenPracticeView({
-      goal: { ...goal, timezone: goal.timezone ?? null },
-      graph,
-      settings: parsePlanSettings(plan.settings),
-      structure: knownBlueprint ? readLearnerExamContent(knownBlueprint).structure : null,
-    }),
-  ]);
+    ]);
 
   const settings = parsePlanSettings(plan.settings);
   const pastBasicsSkillIds = getPastBasicsSkillIds({ graph, items, prerequisites, settings });
@@ -235,61 +206,28 @@ export async function loadSyllabusInput(
     skills: toSkills(graph),
     skippedAreas: settings.skippedAreas,
     skippedBaseIds,
-    taughtSkillIds,
     writtenPractice,
   };
 }
 
-async function loadPlanSubjects(
+/** Returns no labels with fewer than two subjects. */
+export async function loadSkillSubjects(
   goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">,
-  blueprint?: LearnerExamBlueprint | null,
-  savedPlan?: Pick<SavedPlan, "graph" | "settings"> | null,
-): Promise<{ graph: PlanGraph; hasNotice: boolean; subjects: Map<string, string> }> {
+): Promise<Map<string, string>> {
   const [plan, notice] = await Promise.all([
-    savedPlan === undefined
-      ? db.query.plans.findFirst({ columns: { graph: true }, where: { goalId: goal.id } })
-      : savedPlan,
-    loadNotice(goal, blueprint, savedPlan ? readExamPicks(savedPlan.settings) : undefined),
+    db.query.plans.findFirst({ columns: { graph: true }, where: { goalId: goal.id } }),
+    loadNotice(goal),
   ]);
 
   const graph = parsePlanGraph(plan?.graph);
 
-  const hasNotice = hasSyllabusNotice(notice);
-
   if (graph.skills.length === 0) {
-    return { graph, hasNotice, subjects: new Map() };
-  }
-
-  const areaCourses = await loadAreaCourses(graph, savedPlan === undefined ? db : "shared");
-
-  return {
-    graph,
-    hasNotice,
-    subjects: getSkillSubjects({
-      areaCourses,
-      notice,
-      skills: toSkills(graph).filter((skill) => !skill.extra),
-    }),
-  };
-}
-
-/** Returns no labels with fewer than two subjects; GET callers should share their blueprint and saved plan. */
-export async function loadSkillSubjects(
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language"> | null,
-  blueprint?: LearnerExamBlueprint | null,
-  savedPlan?: Pick<SavedPlan, "graph" | "settings"> | null,
-): Promise<Map<string, string>> {
-  if (!goal) {
     return new Map();
   }
 
-  const { subjects } = await loadPlanSubjects(goal, blueprint, savedPlan);
-  return subjects;
-}
-
-export async function loadSkillGroups(
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">,
-): Promise<Map<string, string> | null> {
-  const { subjects } = await loadPlanSubjects(goal);
-  return subjects.size > 0 ? subjects : null;
+  return getSkillSubjects({
+    areaCourses: await loadAreaCourses(graph),
+    notice,
+    skills: toSkills(graph).filter((skill) => !skill.extra),
+  });
 }

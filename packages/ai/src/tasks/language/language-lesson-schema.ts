@@ -300,13 +300,7 @@ export function toWrittenShape({
   return {
     ...lesson,
     conversation: lesson.conversation && buildConversationSchema(shape).parse(lesson.conversation),
-    patternTable: lesson.patternTable && {
-      ...lesson.patternTable,
-      ...(sameLanguage ? { modelMeaning: undefined, newMeaning: undefined } : {}),
-      rows: lesson.patternTable.rows.map((row) =>
-        sameLanguage ? { ...row, labelMeaning: undefined } : row,
-      ),
-    },
+    patternTable: lesson.patternTable && buildPatternTableSchema(shape).parse(lesson.patternTable),
     sentences: lesson.sentences.map((sentence) => ({
       ...sentence,
       ...(romanize ? {} : { romanization: undefined }),

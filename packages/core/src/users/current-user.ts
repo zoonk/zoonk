@@ -3,44 +3,33 @@ import { auth } from "@zoonk/auth";
 import { findAvailableUsername } from "@zoonk/auth/available-username";
 import { type ProfileUpdate } from "@zoonk/auth/profile-update";
 import { normalizeUsername } from "@zoonk/auth/username-rules";
-import { type User, db } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../cache/tags";
 import { getSession } from "./get-session";
 
-export type CurrentUser = Pick<
-  User,
-  | "analyticsDisabled"
-  | "createdAt"
-  | "email"
-  | "emailVerified"
-  | "id"
-  | "image"
-  | "name"
-  | "updatedAt"
-  | "username"
->;
+async function findCurrentUser(userId: string) {
+  const user = await db.query.users.findFirst({
+    columns: {
+      analyticsDisabled: true,
+      createdAt: true,
+      email: true,
+      emailVerified: true,
+      id: true,
+      image: true,
+      name: true,
+      updatedAt: true,
+      username: true,
+    },
+    where: { id: userId },
+  });
 
-function toCurrentUser(user: User): CurrentUser {
-  return {
-    analyticsDisabled: user.analyticsDisabled,
-    createdAt: user.createdAt,
-    email: user.email,
-    emailVerified: user.emailVerified,
-    id: user.id,
-    image: user.image,
-    name: user.name,
-    updatedAt: user.updatedAt,
-    username: user.username,
-  };
+  return user ?? null;
 }
 
-async function findCurrentUser(userId: string): Promise<CurrentUser | null> {
-  const user = await db.query.users.findFirst({ where: { id: userId } });
-  return user ? toCurrentUser(user) : null;
-}
+export type CurrentUser = NonNullable<Awaited<ReturnType<typeof findCurrentUser>>>;
 
 /** Returns the session's account; its private cache shares reads only within the render tree. */
 export async function getCurrentUser() {

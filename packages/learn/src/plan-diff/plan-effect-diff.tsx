@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type ChangeEffect, useTopicNames } from "./change-names";
 import { useAudienceText } from "./use-audience-text";
@@ -14,15 +13,13 @@ export function PlanEffectNote({
   action,
   busy = false,
   children,
-  className,
 }: {
   action?: React.ReactNode;
   busy?: boolean;
   children: React.ReactNode;
-  className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-1", className)} data-slot="plan-change-effect">
+    <div className="flex flex-col gap-1" data-slot="plan-change-effect">
       <p aria-busy={busy || undefined} className="text-muted-foreground text-sm" role="status">
         {children}
       </p>
@@ -78,13 +75,11 @@ function LessonCounts({ effect }: { effect: ChangeEffect }) {
  * `summary={false}` where the screen's own words already count the lessons.
  */
 export function PlanEffectDiff({
-  className,
   effect,
   repriced = false,
   summary = true,
   title,
 }: {
-  className?: string;
   effect: ChangeEffect | null;
   repriced?: boolean;
   summary?: boolean;
@@ -103,7 +98,7 @@ export function PlanEffectDiff({
   const names = topicNames(topics);
 
   return (
-    <div className={cn("flex flex-col gap-1", className)} data-slot="plan-change-effect">
+    <div className="flex flex-col gap-1" data-slot="plan-change-effect">
       {repriced && <RepricedLine changes={effect !== null} />}
       {effect?.audience && <p className="text-sm">{audienceText(effect.audience)}</p>}
       {showLessons && summary && <LessonCounts effect={effect} />}

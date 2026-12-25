@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { isJsonObject } from "@zoonk/utils/json";
+import { type findTeachingChapters } from "@zoonk/ai/tasks/curriculum/teaching-chapters";
 
 /**
  * Per skill key: the chapters that may teach it (null when a new chapter is right too) and, when
@@ -11,38 +11,10 @@ export type TeachingChaptersExpected = Record<
   { after?: number[]; chapters: (number | null)[] }
 >;
 
-type Answer = { after: number | null; chapter: number | null };
+type Answers = Awaited<ReturnType<typeof findTeachingChapters>>["data"];
 
 const MIN_SCORE = 6;
 const MAX_SCORE = 10;
-
-function parseAnswers(output: string): Map<string, Answer> {
-  try {
-    const parsed: unknown = JSON.parse(output);
-
-    if (!Array.isArray(parsed)) {
-      return new Map();
-    }
-
-    return new Map(
-      parsed.flatMap((answer) =>
-        isJsonObject(answer) && typeof answer.key === "string"
-          ? [
-              [
-                answer.key,
-                {
-                  after: typeof answer.after === "number" ? answer.after : null,
-                  chapter: typeof answer.chapter === "number" ? answer.chapter : null,
-                },
-              ] as const,
-            ]
-          : [],
-      ),
-    );
-  } catch {
-    return new Map();
-  }
-}
 
 function describeChapter(chapter: number | null | undefined): string {
   return chapter === null || chapter === undefined ? "a new chapter" : `chapter ${chapter}`;
@@ -53,7 +25,7 @@ export const scoreTeachingChapters: TaskScorer<TeachingChaptersExpected> = ({
   testCase,
 }) => {
   const expected = Object.entries(testCase.expected ?? {});
-  const answers = parseAnswers(output);
+  const answers = new Map((JSON.parse(output) as Answers).map((answer) => [answer.key, answer]));
 
   const misses = expected.flatMap(([key, { after, chapters }]) => {
     const answer = answers.get(key);

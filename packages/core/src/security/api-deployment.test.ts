@@ -1,14 +1,10 @@
 import { getVercelOidcToken } from "@vercel/oidc";
 import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("API deployment authentication", () => {
   beforeEach(() => {
     vi.mocked(getVercelOidcToken).mockResolvedValue("provider-token");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it.each(["production"])("omits platform credentials in %s", async (environment) => {

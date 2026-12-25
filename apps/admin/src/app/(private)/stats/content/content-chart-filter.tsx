@@ -2,11 +2,10 @@
 
 import { type DailyContentRow } from "@/data/stats/_utils/content-created";
 import { Button } from "@zoonk/ui/components/button";
-import { buildChartData } from "@zoonk/utils/chart";
 import { useMemo, useState } from "react";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
-import { completeMetricTrend } from "../_utils/complete-metric-trend";
+import { buildMetricTrend } from "../_utils/metric-trend";
 import { type StatsPeriod } from "../_utils/stats-period";
 
 type ContentFilterValue = "all" | "chapters" | "courses" | "lessons" | "steps";
@@ -53,26 +52,19 @@ export function ContentChart({
   statsPeriod: StatsPeriod;
 }) {
   const [filter, setFilter] = useState<ContentFilterValue>("all");
-  const { chartEnd, chartPeriod, current: currentPeriod } = statsPeriod;
 
   const analysis = useMemo(() => {
-    const filtered = currentContent.map((row) => ({
+    const points = currentContent.map((row) => ({
       count: getCountForFilter({ filter, row }),
       date: row.date,
     }));
 
     return {
       current: getFilteredTotal({ content: currentContent, filter }),
-      dataPoints: completeMetricTrend({
-        dataPoints: buildChartData(filtered, chartPeriod, "en"),
-        emptyValue: 0,
-        end: chartEnd,
-        period: chartPeriod,
-        start: currentPeriod.start,
-      }),
+      dataPoints: buildMetricTrend({ emptyValue: 0, points, statsPeriod }),
       previous: getFilteredTotal({ content: previousContent, filter }),
     };
-  }, [chartEnd, chartPeriod, currentContent, currentPeriod.start, filter, previousContent]);
+  }, [currentContent, filter, previousContent, statsPeriod]);
 
   return (
     <AdminAnalysisTrend

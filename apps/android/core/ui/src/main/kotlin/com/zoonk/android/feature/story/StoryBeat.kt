@@ -133,7 +133,6 @@ sealed interface StoryBeat {
         val reminder: StoryReminder? = null,
     ) : StoryBeat
 
-    /** A finished block of the goal's path. */
     data class Block(
         override val id: String,
         /** Null for a long task. */
@@ -165,7 +164,6 @@ sealed interface StoryBeat {
     ) : StoryBeat
 }
 
-/** A stage of the plan completed: what its lessons earned, and the stage that follows it. */
 @Immutable
 data class WonPathStage(
     val number: Long,
@@ -320,7 +318,6 @@ private fun StudyStoryBeatBlock.toBeat(): StoryBeat.Block =
 
 private fun StudyStoryBeatStageWon.toBeat() = StoryBeat.StageWon(id, WonPathStage(number, lessonsDone.toInt(), brainPower, next?.toNext()))
 
-/** The block or the stage a call completed, the last screen of what it earned. */
 fun CompletedLanguageConversation.ending(): StoryBeat? {
     stageWon?.let { return StoryBeat.StageWon(it.id, WonPathStage(it.number, it.lessonsDone.toInt(), it.brainPower, it.next?.toNext())) }
     return finishedBlock?.let { block ->
@@ -441,7 +438,16 @@ private fun Earned.awardBeats(): List<StoryBeat> =
         missions?.let(::add)
         ceremony?.let { milestone ->
             milestoneKind(milestone.kind.value)?.let {
-                add(StoryBeat.Milestone("milestone:${milestone.id}", milestone.id, it, milestone.key, milestone.shownAt))
+                add(
+                    StoryBeat.Milestone(
+                        "milestone:${milestone.id}",
+                        milestone.id,
+                        it,
+                        milestone.key,
+                        milestone.shownAt,
+                        milestone.beltStartBrainPower,
+                    ),
+                )
             }
         }
         certificates.forEach { add(StoryBeat.Certificate("certificate:${it.code}", it, it.shownAt)) }

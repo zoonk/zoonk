@@ -15,7 +15,6 @@ import { useExtracted, useFormatter } from "next-intl";
 /** Where a week nobody finished anything still shows its place. */
 const EMPTY_PERCENT = 2;
 
-/** How many people finish a lesson, week by week, the last seven days filled. */
 export function WeeklyFinishers({ weeks }: { weeks: LearningWeek[] }) {
   const t = useExtracted();
   const format = useFormatter();

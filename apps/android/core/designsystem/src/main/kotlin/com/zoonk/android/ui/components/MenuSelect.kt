@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.zoonk.android.app.HoldsWork
 
-/** Main's `NativeSelect`: one of [options], the picked one showing in a field named [label], or [placeholder] while none is. */
+/** Main's `NativeSelect`: one of [options], the picked one showing in a field named [label]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> MenuSelect(
@@ -32,8 +32,6 @@ fun <T> MenuSelect(
     onPick: (T) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    placeholder: String? = null,
-    showLabel: Boolean = true,
     valueLabel: String? = null,
     optionDescription: ((T) -> String)? = null,
 ) {
@@ -50,11 +48,9 @@ fun <T> MenuSelect(
                     .fillMaxWidth()
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
                     .then(if ((valueLabel ?: option) != spoken) Modifier.semantics { stateDescription = spoken } else Modifier)
-                    .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = label }),
+                    .semantics { contentDescription = label },
             enabled = enabled,
             readOnly = true,
-            label = label.takeIf { showLabel },
-            placeholder = placeholder?.let { { Text(it) } },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             lineLimits = TextFieldLineLimits.SingleLine,
         )

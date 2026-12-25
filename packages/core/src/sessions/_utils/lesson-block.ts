@@ -8,11 +8,10 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { z } from "zod";
-import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_A_CAPSULE } from "../../lesson-player/_utils/lesson-runs";
 import { readGoalOrganizationId } from "../../lesson-player/_utils/resumable-run";
 import {
@@ -28,11 +27,6 @@ import { trackBlockCompleted } from "./session-events";
 import { type StudySessionRow } from "./study-session-access";
 
 const lessonIdsSchema = z.object({ lessonId: z.string() });
-
-/** Replaying a completed block must roll back its early learner mark. */
-class LessonBlockUnchangedError extends Error {
-  override name = "LessonBlockUnchangedError";
-}
 
 function readFinishedLessonId(contentIds: unknown): string | null {
   return lessonIdsSchema.safeParse(contentIds).data?.lessonId ?? null;
@@ -135,58 +129,47 @@ async function markLessonBlockDone({
   timeZone: string;
   userId: string;
 }): Promise<boolean> {
-  const { data: result, error } = await safeAsync(() =>
-    db.transaction(async (tx) => {
-      await markLearnerChanged(tx, { planInputs: true, userId });
+  const result = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
+    const now = new Date();
 
-      const now = new Date();
+    const { rowCount } = await tx
+      .update(tables.studySessionBlocks)
+      .set({
+        brainPower,
+        completedAt: now,
+        lessonId: block.lessonId ?? lessonId,
+        status: "completed",
+      })
+      .where(matching.studySessionBlocks({ id: block.id, status: "active" }));
 
-      const count =
-        (
-          await tx
-            .update(tables.studySessionBlocks)
-            .set({
-              brainPower,
-              completedAt: now,
-              lessonId: block.lessonId ?? lessonId,
-              status: "completed",
-            })
-            .where(matching.studySessionBlocks({ id: block.id, status: "active" }))
-        ).rowCount ?? 0;
+    if (!rowCount) {
+      return unchanged(null);
+    }
 
-      if (count === 0) {
-        throw new LessonBlockUnchangedError("The lesson block was already settled");
-      }
+    await oweBlockCompletion(tx, { block, timeZone, userId });
 
-      await oweBlockCompletion(tx, { block, timeZone, userId });
+    if (!lessonId || !firstCompletion) {
+      return { languageGoals: [] };
+    }
 
-      if (!lessonId || !firstCompletion) {
-        return { languageGoals: [] };
-      }
+    const { languageGoals, planItemIds } = await completeLessonPlanItems(tx, {
+      lessonId,
+      now,
+      runOrganizationId: await readGoalOrganizationId(tx, goalId),
+      userId,
+    });
 
-      const { languageGoals, planItemIds } = await completeLessonPlanItems(tx, {
-        lessonId,
-        now,
-        runOrganizationId: await readGoalOrganizationId(tx, goalId),
-        userId,
-      });
+    const chapter = await finishLessonChapters(tx, { goalId, planItemIds, userId });
 
-      const chapter = await finishLessonChapters(tx, { goalId, planItemIds, userId });
+    if (chapter) {
+      await mergeLearningEventContentIds(tx, eventId, toFinishedChapterIds(chapter));
+    }
 
-      if (chapter) {
-        await mergeLearningEventContentIds(tx, eventId, toFinishedChapterIds(chapter));
-      }
+    return { languageGoals };
+  });
 
-      return { languageGoals };
-    }),
-  );
-
-  if (error instanceof LessonBlockUnchangedError) {
+  if (!result) {
     return false;
-  }
-
-  if (error) {
-    throw error;
   }
 
   if (lessonId) {

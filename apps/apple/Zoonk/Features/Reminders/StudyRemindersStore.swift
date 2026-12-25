@@ -66,7 +66,6 @@ final class StudyRemindersStore {
     set { defaults.set(newValue, forKey: Self.tokenKey) }
   }
 
-  /// The system blocks Zoonk's notifications.
   func notificationsDenied() async -> Bool {
     await push.isDenied()
   }
@@ -75,17 +74,10 @@ final class StudyRemindersStore {
     reminder.phone != nil && reminder.phone?.token == savedToken
   }
 
-  /// True only for the claim that marked the offer shown, here or on another device.
-  func claimOffer() async -> Bool {
-    let result = await cache.mutate(invalidating: [.studyReminder]) { [api] identity in
+  func claimOffer() async {
+    _ = await cache.mutate(invalidating: [.studyReminder]) { [api] identity in
       try await api.claimOffer(token: identity.bearerToken)
     }
-
-    if case .done(true) = result {
-      return true
-    }
-
-    return false
   }
 
   /// Permission, then this phone, then push on (at `time` when given). Done only once both saved.

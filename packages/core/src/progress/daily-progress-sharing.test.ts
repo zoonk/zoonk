@@ -4,13 +4,12 @@ import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fi
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { readLifetimeDailyProgress } from "./_utils/daily-progress-rows";
 import { getCurrentUserProgress } from "./get-current-user-progress";
 import { getEnergyData } from "./get-energy-data";
-import { getLearningActivity } from "./get-learning-activity";
-import { getRequestProgressDateContext } from "./get-request-date-context";
 import { getScoreHistory } from "./get-score-history";
 import { getCurrentUserScorePatterns } from "./get-score-patterns";
 
@@ -21,7 +20,6 @@ function readOverview(shared: boolean) {
   return Promise.all([
     shared ? getCurrentUserProgress(LIFETIME) : getCurrentUserProgress(),
     getEnergyData(),
-    shared ? getLearningActivity(LIFETIME) : getLearningActivity(),
     shared ? getCurrentUserScorePatterns(LIFETIME) : getCurrentUserScorePatterns(),
     getScoreHistory({ ...(shared ? LIFETIME : {}), locale: "en" }),
   ]);
@@ -29,13 +27,7 @@ function readOverview(shared: boolean) {
 
 describe("shared daily progress on the statistics overview", () => {
   beforeEach(() => {
-    mockSession(null);
-
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: TODAY,
-      currentInstant: TODAY,
-      timeZone: "UTC",
-    });
+    mockProgressDay(TODAY);
   });
 
   it("matches the existing readers across lifetime, calendar and 90-day boundaries", async () => {

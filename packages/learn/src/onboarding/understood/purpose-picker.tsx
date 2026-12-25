@@ -1,7 +1,5 @@
 "use client";
-import { Button } from "@zoonk/ui/components/button";
 import { type GoalPurpose, readGoalPurpose } from "@zoonk/utils/goal-purpose";
-import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChoicePicker } from "../../_components/choice-picker";
 import { type Choice, SettingChoiceList } from "../choice-list";
@@ -87,17 +85,9 @@ export function PurposePicker({
   return (
     <ChoicePicker<GoalPurpose>
       current={value}
+      label={label}
       title={title}
       onPick={onSave}
-      trigger={
-        <Button
-          aria-label={t("Edit {field}", { field: label })}
-          className="text-muted-foreground -my-2 shrink-0"
-          edge="end"
-          size="icon"
-          variant="ghost"
-        />
-      }
       renderChoices={({ pending, pick }) => (
         <SettingChoiceList
           choices={choices}
@@ -107,8 +97,6 @@ export function PurposePicker({
           value={value}
         />
       )}
-    >
-      <ChevronDownIcon aria-hidden="true" />
-    </ChoicePicker>
+    />
   );
 }
