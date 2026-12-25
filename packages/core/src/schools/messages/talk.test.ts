@@ -24,6 +24,8 @@ const EVE = ["Eve", "Holt"] as const;
 const ROSA = ["Rosa", "Reis"] as const;
 const OLAF = ["Olaf", "Holt"] as const;
 
+const toDay = (days: number) => new Date(Date.now() + days * 86_400_000);
+
 describe("a talk that a message to a whole class opened", { timeout: 60_000 }, () => {
   let school: Awaited<ReturnType<typeof makeOneSchool>>;
   let people: { ida: Account; olaf: Account; rosa: Account };
@@ -314,6 +316,32 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     );
 
     await expect(see("olaf", copy?.id ?? "")).resolves.toMatchObject({ canWrite: true });
+  });
+
+  it("takes no more words from a family that left in the holidays, whatever was planned for next year", async () => {
+    await ask();
+    const [copy] = await listCopies(OLAF);
+    const personId = school.personId(EVE);
+
+    await school.within(async (db) => {
+      await db
+        .update(tables.enrollments)
+        .set({ endsOn: toDay(-10), startsOn: toDay(-300), whyEnded: "yearEnded" })
+        .where(eq(tables.enrollments.personId, personId));
+
+      await db
+        .insert(tables.enrollments)
+        .values({
+          classId: school.classId("6A"),
+          endsOn: toDay(-12),
+          gradeKey: "6",
+          personId,
+          startsOn: toDay(30),
+          whyEnded: "left",
+        });
+    });
+
+    await expect(see("olaf", copy?.id ?? "")).resolves.toMatchObject({ canWrite: false });
   });
 
   it("takes no more words from a family whose child left", async () => {
