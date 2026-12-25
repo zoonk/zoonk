@@ -113,8 +113,6 @@ final class UnknownValueTests: XCTestCase {
       try JSONSerialization.jsonObject(with: Data(sent.utf8)) as? NSDictionary)
   }
 
-  // MARK: The sweep
-
   /// What the app got from the JSON it was sent, only ever read.
   struct Answer: @unchecked Sendable {
     let got: Any
@@ -277,8 +275,6 @@ final class UnknownValueTests: XCTestCase {
         .joined(separator: "\t").replacingOccurrences(of: "\n", with: " ")
     }.joined(separator: "\n")
   }
-
-  // MARK: What the app got
 
   /// Everything in a value, in one order, without the ids a model makes for itself.
   private static func described(_ value: Any) -> String {

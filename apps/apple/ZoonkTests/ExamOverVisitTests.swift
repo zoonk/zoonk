@@ -20,8 +20,6 @@ final class ExamOverVisitTests: XCTestCase {
     try await waitForTestCondition("The change was not recorded") {
       await api.calls.changes.count == 1
     }
-    let calls = await api.calls
-    XCTAssertEqual(calls.changes.count, 1)
   }
 
   func testKeepStudyingCompletesAfterLeaving() async throws {
@@ -39,14 +37,9 @@ final class ExamOverVisitTests: XCTestCase {
     try await waitForTestCondition("The change was not recorded") {
       await api.calls.changes.count == 1
     }
-    let calls = await api.calls
-    XCTAssertEqual(calls.changes.count, 1)
     tabs.selected = 0
     try await waitForTestCondition("The page did not return: \(seen(tabs, in: window))") {
       tabs.pageVisible && spoken(in: window).contains("Your plan")
-    }
-    try await waitForTestCondition("Expected state did not arrive") {
-      !(spoken(in: window).contains(Self.failure))
     }
     XCTAssertFalse(spoken(in: window).contains(Self.failure))
   }
@@ -66,14 +59,9 @@ final class ExamOverVisitTests: XCTestCase {
     try await waitForTestCondition("Archive was not recorded") {
       await api.calls.statuses == [.archived]
     }
-    let calls = await api.calls
-    XCTAssertEqual(calls.statuses, [.archived])
     tabs.selected = 0
     try await waitForTestCondition("The page did not return: \(seen(tabs, in: window))") {
       tabs.pageVisible && spoken(in: window).contains("Your plan")
-    }
-    try await waitForTestCondition("Expected state did not arrive") {
-      !(spoken(in: window).contains(Self.failure))
     }
     XCTAssertFalse(spoken(in: window).contains(Self.failure))
   }

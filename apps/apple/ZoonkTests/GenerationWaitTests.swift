@@ -30,7 +30,6 @@ final class GenerationWaitTests: XCTestCase {
     XCTAssertFalse(GenerationStopped.endsRun(APIError.network))
   }
 
-  /// Main's finding: a reconnect's own `Date` moved when the run began, and the time shown with it.
   func testAReconnectsClockNeverMovesWhenTheRunBegan() {
     let began = Date(timeIntervalSince1970: 1_760_000_000)
     var wait = GenerationWait(kind: .curriculum)

@@ -1,5 +1,4 @@
-/// Finished calls as the API sends them: a practice call, a checkpoint, a speaking mock and an
-/// exam task.
+/// Finished calls as the API sends them: a practice call and an exam task.
 enum CallFixtures {
   static let goalID = "44444444-4444-4444-8444-444444444444"
 
@@ -36,88 +35,6 @@ enum CallFixtures {
       },
       "runningMockId": null, "situation": "Ordering at a café", "status": "completed", "targetLanguage": "es",
       "title": "Coffee in Madrid", "unit": {"chapterId": "66666666-6666-4666-8666-666666666666", "title": "At the café"}
-    }
-    """
-
-  static let bossCall = """
-    {
-      "challenge": "boss",
-      "character": {"name": "Marta", "place": "Sevilla", "role": "Receptionist"},
-      "exam": null, "examTask": null, "goalId": "\(goalID)",
-      "hints": [], "id": "22222222-2222-4222-8222-222222222222",
-      "kind": "checkpoint", "level": "A2", "locked": false, "minutes": 5,
-      "openingLine": "Buenas tardes.",
-      "result": {
-        "brainPower": 20, "spokenSeconds": 120,
-        "feedback": {
-          "kind": "call", "communication": "You checked in and asked for a quiet room.",
-          "strength": "¿Tiene una habitación tranquila?", "corrections": [], "pronunciation": []
-        }
-      },
-      "runningMockId": null, "situation": "Checking in at a hotel", "status": "completed", "targetLanguage": "es",
-      "title": "Checking in", "unit": null
-    }
-    """
-
-  static let speakingMock = """
-    {
-      "challenge": null,
-      "character": {"name": "Examiner", "place": "London", "role": "Examiner"},
-      "exam": "ielts", "examTask": null, "goalId": "\(goalID)",
-      "hints": [], "id": "33333333-3333-4333-8333-333333333333",
-      "kind": "speakingMock", "level": "B2", "locked": false, "minutes": 12,
-      "objectives": [], "openingLine": "Good morning.",
-      "result": {
-        "brainPower": 40, "spokenSeconds": 600,
-        "feedback": {
-          "kind": "speakingMock", "exam": "ielts", "focus": "lexicalResource",
-          "overall": {"bandLow": 6.0, "bandHigh": 6.5},
-          "criteria": [
-            {"criterion": "fluencyCoherence", "bandLow": 6.5, "bandHigh": 6.5,
-             "evidence": "You kept going with few pauses.", "tip": "Link ideas with “so” and “because”."},
-            {"criterion": "lexicalResource", "bandLow": 5.5, "bandHigh": 6.0,
-             "evidence": "You repeated “good” and “nice” often.", "tip": "Swap one plain word per answer."},
-            {"criterion": "grammar", "bandLow": 6.0, "bandHigh": 6.0,
-             "evidence": "Mostly simple sentences.", "tip": "Try one “if” sentence per answer."},
-            {"criterion": "pronunciation", "bandLow": 6.5, "bandHigh": 7.0,
-             "evidence": "Clear and easy to follow.", "tip": "Stress the key word in each sentence."}
-          ]
-        }
-      },
-      "runningMockId": null, "situation": "IELTS speaking", "status": "completed", "targetLanguage": "en",
-      "title": "IELTS speaking mock", "unit": null
-    }
-    """
-
-  static let toefl = """
-    {
-      "challenge": null,
-      "character": {"name": "Examiner", "place": "London", "role": "Examiner"},
-      "exam": "toefl", "examTask": null, "goalId": "\(goalID)",
-      "hints": [], "id": "33333333-3333-4333-8333-333333333333",
-      "kind": "speakingMock", "level": "B2", "locked": false, "minutes": 12,
-      "objectives": [], "openingLine": "Good morning.",
-      "result": {
-        "brainPower": 40, "spokenSeconds": 600,
-        "feedback": {
-          "kind": "speakingMock", "exam": "toefl", "focus": "vocabulary",
-          "overall": {"bandLow": 5.0, "bandHigh": 5.5},
-          "criteria": [
-            {"criterion": "repetition", "bandLow": 5.0, "bandHigh": 5.5,
-             "evidence": "You repeated every word.", "tip": "Keep the same rhythm."},
-            {"criterion": "elaboration", "bandLow": 5.5, "bandHigh": 5.5,
-             "evidence": "You gave a reason.", "tip": "Link ideas with “so” and “because”."},
-            {"criterion": "vocabulary", "bandLow": 4.5, "bandHigh": 5.0,
-             "evidence": "You repeated “good” and “nice” often.", "tip": "Swap one plain word per answer."},
-            {"criterion": "grammar", "bandLow": 5.0, "bandHigh": 5.0,
-             "evidence": "Mostly simple sentences.", "tip": "Try one “if” sentence per answer."},
-            {"criterion": "delivery", "bandLow": 5.5, "bandHigh": 6.0,
-             "evidence": "Clear and easy to follow.", "tip": "Stress the key word in each sentence."}
-          ]
-        }
-      },
-      "runningMockId": null, "situation": "TOEFL speaking", "status": "completed", "targetLanguage": "en",
-      "title": "TOEFL speaking mock", "unit": null
     }
     """
 

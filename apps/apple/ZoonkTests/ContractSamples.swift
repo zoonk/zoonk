@@ -88,8 +88,6 @@ struct Contract: @unchecked Sendable {
     return []
   }
 
-  // MARK: Places
-
   /// Each named schema is walked once for each field that holds it, since a field decides whether
   /// what's in it can be left out.
   func sites(in schema: Schema, named operation: String) -> [Site] {
@@ -180,8 +178,6 @@ struct Contract: @unchecked Sendable {
   private func isFallback(_ branch: Schema) -> Bool {
     tag(of: [branch]) != nil && Self.branches(resolved(branch)).isEmpty
   }
-
-  // MARK: Answers
 
   /// An answer with every field set, `site`'s row after one more in each list on the way to it, and
   /// `change` made there.

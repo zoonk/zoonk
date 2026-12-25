@@ -36,8 +36,6 @@ final class ImageLoaderTests: XCTestCase {
     XCTAssertNotNil(image)
     let authorizations = await fetcher.authorizations
     XCTAssertEqual(authorizations, ["Bearer session-a"])
-    XCTAssertEqual(
-      loader.key(privateURL, token: "session-a"), loader.key(privateURL, token: "session-a"))
     XCTAssertNotEqual(
       loader.key(privateURL, token: "session-a"), loader.key(privateURL, token: "session-b"))
     XCTAssertNil(loader.key(privateURL, token: nil), "Expected no key without the session")
