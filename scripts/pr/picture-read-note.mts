@@ -86,6 +86,7 @@ export function pictureReadNote(pictures: PictureRead | null): string | null {
   }
 
   const { changedSince } = pictures;
+
   const shown = changedSince
     .slice(0, SHOWN_FILES)
     .map((file) => basename(file))
