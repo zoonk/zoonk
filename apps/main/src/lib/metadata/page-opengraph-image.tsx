@@ -6,12 +6,7 @@ import { getPricingHeadline } from "@/components/pricing/pricing-headline";
 import { getPlanSummaries } from "@/components/pricing/pricing-words";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
 import { getCategoryTitles } from "@/lib/categories/category";
-import {
-  MARKETING_PATHS,
-  type MarketingSlug,
-  isFeatureSlug,
-  isSolutionSlug,
-} from "@/lib/public/marketing-pages";
+import { type MarketingSlug, isFeatureSlug, isSolutionSlug } from "@/lib/public/marketing-pages";
 import { FEATURE_LOOKS, SOLUTION_LOOKS } from "@/lib/public/tones";
 import { COURSE_CATEGORIES, type CourseCategory, isValidCategory } from "@zoonk/utils/categories";
 import { getExtracted } from "next-intl/server";
@@ -22,16 +17,6 @@ import { ShareCardFigure, ShareCardGroup } from "./share-card-art";
 import { OWN_PICTURES_RENDERER } from "./share-card-image";
 import { getRenderableImageSrc } from "./share-card-image-src";
 import { keepEm, splitMarkedTitle, splitPromise } from "./share-card-title";
-
-/** Every public page with a card of its own, by its path: the card is served at `/share-card` + it. */
-export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
-  ...MARKETING_PATHS,
-  "/pricing",
-  "/download",
-  "/brands",
-  "/courses",
-  ...COURSE_CATEGORIES.map((category) => `/courses/${category}`),
-];
 
 const PLAN_INSET = 44;
 const SUMMARY_SIZE = 24;
