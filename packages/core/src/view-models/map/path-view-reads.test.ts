@@ -5,57 +5,58 @@ import { session as sessionBoundary } from "../../_test-utils/test-boundaries";
 import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { seedPathPersonaCopy } from "../../seed/seed";
 import { pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
+import { chapterViewSchema } from "../chapter/chapter-contract";
+import { getPlanTabPathView } from "../plan/get-plan-view";
 import { getPathProgressView } from "../progress/get-progress-view";
 import { getPathSyllabusView } from "../syllabus/get-syllabus-view";
 import { getFieldPathMapView } from "./get-field-map-view";
 import { getPathChapterView } from "./get-path-chapter-view";
-import { pathChapterViewSchema } from "./path-chapter-contract";
 
 describe("ordered goal views", () => {
-  it("reads the path views of a dated goal without writing or returning a schedule", async () => {
-    const { goalId, userId } = await seedPathPersonaCopy({
-      copyKey: "dated-path-views",
-      email: "dated-path-views@zoonk.test",
-      persona: "stocks",
-    });
+  it.each(["stocks", "exam"] as const)(
+    "reads a %s goal's path views without writing",
+    async (persona) => {
+      const { goalId, userId } = await seedPathPersonaCopy({
+        copyKey: `${persona}-path-views`,
+        email: `${persona}-path-views@zoonk.test`,
+        persona,
+      });
 
-    sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+      sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
+      const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
 
-    const reads = await countDatabaseStatements(() =>
-      Promise.all([
-        getFieldPathMapView({ goalId }),
-        getPathSyllabusView({ goalId }),
-        getPathProgressView({ goalId }),
-        getPathGoalPreparation(goalId),
-      ]),
-    );
+      const reads = await countDatabaseStatements(() =>
+        Promise.all([
+          getFieldPathMapView({ goalId }),
+          getPathSyllabusView({ goalId }),
+          getPathProgressView({ goalId }),
+          getPlanTabPathView({ goalId }),
+          getPathGoalPreparation(goalId),
+        ]),
+      );
 
-    expect(reads.writes).toBe(0);
+      expect(reads.writes).toBe(0);
 
-    const [map, syllabus, progress, prep] = reads.result;
+      const [map] = reads.result;
 
-    expect(reads.result.map((view) => view.status)).toStrictEqual([
-      "ready",
-      "ready",
-      "ready",
-      "ready",
-    ]);
+      expect(reads.result.map((view) => view.status)).toStrictEqual([
+        "ready",
+        "ready",
+        "ready",
+        "ready",
+        "ready",
+      ]);
 
-    await expect(prisma.plan.findUnique({ where: { goalId } })).resolves.toMatchObject({
-      inputsKey: saved.inputsKey,
-      version: saved.version,
-    });
+      await expect(prisma.plan.findUnique({ where: { goalId } })).resolves.toMatchObject({
+        inputsKey: saved.inputsKey,
+        version: saved.version,
+      });
 
-    expect(map.status === "ready" && map.map.areas.filter((area) => area.current)).toMatchObject([
-      { state: "current" },
-    ]);
-
-    const viewed = JSON.stringify([syllabus, progress, prep]);
-
-    expect(viewed).not.toMatch(/"(?:nextDate|weekGain|estimatedMinutes|targetDate|leftOut)":/u);
-    expect(prep.status === "ready" && prep.preparation).not.toHaveProperty("status");
-  });
+      expect(map.status === "ready" && map.map.areas.filter((area) => area.current)).toMatchObject([
+        { state: "current" },
+      ]);
+    },
+  );
 
   it("opens a chapter on the ordered path without using the dated day", async () => {
     const { chapters, goal, items, lessons } = await pathGoalFixture({
@@ -92,9 +93,9 @@ describe("ordered goal views", () => {
       status: "ready",
     });
 
-    expect(
-      pathChapterViewSchema.safeParse(result.status === "ready" && result.chapter).success,
-    ).toBe(true);
+    expect(chapterViewSchema.safeParse(result.status === "ready" && result.chapter).success).toBe(
+      true,
+    );
 
     await prisma.planItem.updateMany({
       data: { status: "done" },

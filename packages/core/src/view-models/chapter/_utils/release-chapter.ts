@@ -3,7 +3,6 @@ import { type Goal } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../../../cache/tags";
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
-import { countSkillStates } from "../../../learner/mastery-state";
 import { findReleaseChapter } from "../../../library/products/learner-releases";
 import { canChooseChapterLessons } from "../../../plans/_utils/chapter-selection";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
@@ -39,7 +38,6 @@ export async function releaseChapterLocation({
       : await loadCourseNumbers({ courseId: chapter.courseId, userId: goal.userId });
 
   return {
-    counts: countSkillStates([]),
     nextChapterId: null,
     nodes: [],
     position: numbers?.get(chapterId) ?? chapter.position,

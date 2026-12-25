@@ -1,38 +1,18 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { cacheTag } from "next/cache";
-import { getUserProgressCacheTag, getUserSubscriptionCacheTag } from "../../cache/tags";
-import {
-  getGoalContentLanguage,
-  inLearnerScript,
-} from "../../language/reading-script/_utils/learner-script";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
-import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
-import { countSkillStates } from "../../learner/mastery-state";
-import { loadBlockedTestOutChapters } from "../../learner/test-out/_utils/offer-eligibility";
-import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
-import { countChapterMistakes } from "../../mistakes/mistake-availability";
-import { chapterSelection } from "../../plans/_utils/chapter-selection";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
-import { NO_CONNECTIONS, readGoalConnections } from "../../plans/goal-connections";
 import { type PathItem, readPathItems } from "../../plans/path/path-items";
 import { isPathLesson } from "../../plans/path/path-stages";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
-import { buildChapterLessons, buildChapterSummaries } from "../chapter/_utils/chapter-lessons";
-import { listChapterClosers, orderByPlan } from "../chapter/_utils/chapter-path";
-import { loadChapterContent } from "../chapter/_utils/load-chapter-content";
+import { type ChapterViewResult, buildChapterView } from "../chapter/_utils/build-chapter-view";
 import { releaseChapterLocation } from "../chapter/_utils/release-chapter";
 import { type MapSkill } from "./map-contract";
-import { type PathChapterView } from "./path-chapter-contract";
-
-export type PathChapterViewResult =
-  | { chapter: PathChapterView; status: "ready" }
-  | { status: "noGoal" | "notFound" | "unauthorized" };
 
 async function loadChapterProgress({
   goal,
@@ -45,7 +25,7 @@ async function loadChapterProgress({
   now: Date;
   skillIds: string[];
 }) {
-  const [skills, progress] =
+  const [texts, progress] =
     skillIds.length > 0
       ? await Promise.all([
           prisma.skill.findMany({
@@ -58,10 +38,10 @@ async function loadChapterProgress({
         ])
       : [[], []];
 
-  const byId = new Map(skills.map((skill) => [skill.id, skill]));
+  const byId = new Map(texts.map((skill) => [skill.id, skill]));
   const learnerById = new Map(progress.map((row) => [row.skillId, row]));
 
-  const mapSkills = nodes.flatMap((node): MapSkill[] => {
+  const skills = nodes.flatMap((node): MapSkill[] => {
     const text = byId.get(node.id);
 
     if (!text) {
@@ -87,7 +67,7 @@ async function loadChapterProgress({
   });
 
   return {
-    mapSkills,
+    skills,
     studied: new Set(progress.filter((row) => row.reps > 0).map((row) => row.skillId)),
   };
 }
@@ -133,7 +113,7 @@ export async function getPathChapterView({
 }: {
   chapterId: string;
   goalId?: string;
-}): Promise<PathChapterViewResult> {
+}): Promise<ChapterViewResult> {
   "use cache: private";
 
   const resolved = await resolveViewGoal(goalId);
@@ -164,88 +144,16 @@ export async function getPathChapterView({
     return { status: "notFound" };
   }
 
-  const content = await loadChapterContent({ chapterId, goal });
-  const { chapter, numbering } = content;
-  const lessons = orderByPlan({ chapterId, items, lessons: content.lessons });
-
-  if (!chapter) {
-    return { status: "notFound" };
-  }
-
-  const skillIds = [
-    ...new Set([
-      ...location.nodes.map((skill) => skill.id),
-      ...lessons.flatMap((lesson) => lesson.skillIds),
-    ]),
-  ];
-
-  cacheTag(getUserSubscriptionCacheTag(goal.userId), getUserProgressCacheTag(goal.userId));
-
-  const [{ mapSkills, studied }, finishedLessonIds, open, blocked] = await Promise.all([
-    loadChapterProgress({ goal, nodes: location.nodes, now, skillIds }),
-    listFinishedLessonIds({
-      lessonIds: lessons.map((lesson) => lesson.id),
-      organizationId: goal.organizationId,
-      userId: goal.userId,
-    }),
-    countChapterMistakes({ goalId: goal.id, skillIds, userId: goal.userId }),
-    loadBlockedTestOutChapters({
-      chapterIds: [chapterId],
-      goalId: goal.id,
-      known: { goal, plan },
-      now,
-      timeZone: getAnswerTimeZone({ goal }),
-      userId: goal.userId,
-    }),
-  ]);
-
-  const lessonStates = buildChapterLessons({
+  return buildChapterView({
     activeLessonIds: [],
     chapterId,
-    connections: goal.kind === "learn" ? readGoalConnections(saved?.graph) : NO_CONNECTIONS,
-    finishedLessonIds,
+    goal,
     items,
-    lessons,
-    studied,
-  }).map((lesson) => ({
-    ...lesson,
-    plan: lesson.plan === "planned" ? ("planned" as const) : ("notPlanned" as const),
-  }));
-
-  const number = numbering({ chapterId, planPosition: location.position });
-
-  return inLearnerScript(
-    {
-      chapter: {
-        chapter: {
-          chapterId: chapter.id,
-          level: chapter.level,
-          position: number.position,
-          state: location.state,
-          subject: number.subject && { key: number.subject.key, name: number.subject.shortName },
-          title: chapter.title,
-        },
-        closers: listChapterClosers({ chapterId, items: path ?? [] }),
-        counts: countSkillStates(mapSkills),
-        goal: { displayName: goal.displayName, id: goal.id, kind: goal.kind, title: goal.title },
-        lessonChange: chapterSelection({
-          chapterId,
-          goal,
-          includeNewChapter: !planned,
-          lessons,
-          plan: saved,
-        })?.change,
-        lessons: lessonStates,
-        mistakes: { open },
-        nextChapterId: location.nextChapterId,
-        skills: mapSkills,
-        summaries: buildChapterSummaries({ lessons, states: lessonStates }),
-        testOut: {
-          available: Boolean(planned) && location.state !== "done" && !blocked.has(chapterId),
-        },
-      },
-      status: "ready" as const,
-    },
-    { language: getGoalContentLanguage(goal), userId: goal.userId },
-  );
+    loadSkills: (skillIds) => loadChapterProgress({ goal, nodes: location.nodes, now, skillIds }),
+    location: { ...location, skillIds: location.nodes.map((skill) => skill.id) },
+    path: path ?? [],
+    plan,
+    planned: Boolean(planned),
+    saved,
+  });
 }

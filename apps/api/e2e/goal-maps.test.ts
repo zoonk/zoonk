@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { replacementGoalResponseSchema } from "@/lib/openapi/schemas/goals";
 import { request } from "@playwright/test";
+import { chapterViewSchema } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
-import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-contract";
 import { type PlanItemStatus, prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -138,7 +138,7 @@ test.describe("Goal maps API", () => {
 
     const detail = await readBody({
       response: await apiContext.get(`/v1/goals/${goal.id}/chapters/${chapter.id}`),
-      schema: pathChapterViewSchema,
+      schema: chapterViewSchema,
     });
 
     expect(detail.chapter).toMatchObject({ chapterId: chapter.id, state: "current" });

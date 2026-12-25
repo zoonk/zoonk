@@ -1,10 +1,9 @@
-import { countSkillStates } from "../../../learner/mastery-state";
 import { isWorkFinished } from "../../../plans/_utils/work-progress";
 import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
 import { type GoalMap } from "../../_utils/goal-map";
 import { type MapArea, type MapSkill } from "../../map/map-contract";
 
-export type ChapterArea = Pick<MapArea, "counts" | "skills" | "state"> & {
+export type ChapterArea = Pick<MapArea, "skills" | "state"> & {
   nextChapterId: string | null;
   position: number;
 };
@@ -60,7 +59,7 @@ function buildItemArea({ chapterId, map }: { chapterId: string; map: GoalMap }) 
     map.areas.flatMap((area) => area.skills).filter((skill) => skillIds.has(skill.skillId)),
   );
 
-  return { counts: countSkillStates(skills), skills, state: getItemAreaState({ chapterId, map }) };
+  return { skills, state: getItemAreaState({ chapterId, map }) };
 }
 
 /** Returns null outside the plan; every chapter referenced by a plan item must still have a page. */
@@ -92,7 +91,6 @@ export function findChapterArea({
 
   if (area) {
     return {
-      counts: area.counts,
       nextChapterId,
       position,
       skills: area.skills,

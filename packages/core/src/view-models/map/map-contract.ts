@@ -146,7 +146,3 @@ export type MapSkill = z.infer<typeof mapSkillSchema>;
 export type FieldMapView = z.infer<typeof fieldMapViewSchema>;
 export type MapArea = FieldMapView["areas"][number];
 export type StudyNextView = z.infer<typeof studyNextSchema>;
-
-export const fieldPathMapViewSchema = fieldMapViewSchema.meta({ id: "FieldPathMap" });
-
-export type FieldPathMapView = z.infer<typeof fieldPathMapViewSchema>;

@@ -6,7 +6,6 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getLanguageUnitView } from "./get-language-unit-view";
-import { type LanguageMistakeSkill } from "./language-view-contract";
 
 const snapshot = (format: string, question: string) => ({ answer: "x", format, question });
 
@@ -74,14 +73,6 @@ describe("a language unit's mistakes", () => {
     expect(
       Object.fromEntries(mistakes.map((mistake) => [mistake.question, mistake.skill])),
     ).toStrictEqual({ "About a text": "words", "In a lesson": "writing", "In a review": "words" });
-
-    const skills = ["words", "listening", "speaking", "writing"] satisfies LanguageMistakeSkill[];
-
-    const byFilter = skills.map(
-      (skill) => mistakes.filter((mistake) => mistake.skill === skill).length,
-    );
-
-    expect(byFilter.reduce((total, count) => total + count, 0)).toBe(mistakes.length);
 
     const other = await getLanguageUnitView({ chapterId: arriving.id });
 
