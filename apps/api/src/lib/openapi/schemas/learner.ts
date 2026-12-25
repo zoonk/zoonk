@@ -22,26 +22,6 @@ const questionBaseShape = {
   visual: questionVisualSchema,
 };
 
-const bankQuestionSchema = z
-  .discriminatedUnion("format", [
-    z.object({
-      ...questionBaseShape,
-      format: z.literal("multipleChoice"),
-      options: z
-        .array(z.string())
-        .meta({ description: "Answer with the chosen option's index, or indexes" }),
-      question: z.string(),
-      select: questionSelectSchema,
-    }),
-    z.object({
-      ...questionBaseShape,
-      format: z.literal("trueFalse"),
-      options: z.null(),
-      question: z.string().meta({ description: "The statement to judge true or false" }),
-    }),
-  ])
-  .meta({ description: "A bank question without its answers", id: "BankQuestion" });
-
 const areaStartSchema = z
   .object({
     area: z
@@ -63,7 +43,21 @@ const areaStartSchema = z
 
 export const placementQuestionSchema = z
   .discriminatedUnion("format", [
-    ...bankQuestionSchema.options,
+    z.object({
+      ...questionBaseShape,
+      format: z.literal("multipleChoice"),
+      options: z
+        .array(z.string())
+        .meta({ description: "Answer with the chosen option's index, or indexes" }),
+      question: z.string(),
+      select: questionSelectSchema,
+    }),
+    z.object({
+      ...questionBaseShape,
+      format: z.literal("trueFalse"),
+      options: z.null(),
+      question: z.string().meta({ description: "The statement to judge true or false" }),
+    }),
     z.object({
       ...questionBaseShape,
       format: z.literal("matchPairs"),

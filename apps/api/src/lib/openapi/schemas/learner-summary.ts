@@ -5,13 +5,13 @@ import {
   goalRebuildSchema,
 } from "@zoonk/core/goals/country-contract";
 import { regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
+import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { stopSchema } from "@zoonk/core/stops/goal-next-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { goalCreateRequestSchema } from "./goals";
 
 const beltColorSchema = z.enum(BELT_COLORS_ORDER);
 const millisecondsSchema = z.int().meta({ description: "Milliseconds since the epoch" });
@@ -235,7 +235,7 @@ const learnerSummarySchema = z
           .object({
             displayName: z.string(),
             id: z.string(),
-            input: goalCreateRequestSchema.meta({
+            input: pathGoalCreateInputSchema.meta({
               description: "POST /goals as it is to start it",
             }),
             languageFlag: z

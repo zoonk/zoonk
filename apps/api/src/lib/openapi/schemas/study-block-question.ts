@@ -1,3 +1,4 @@
+import { itemSetViewSchema } from "@zoonk/core/library/items/item-set-view";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -8,7 +9,6 @@ import {
   questionUnitSchema,
   questionVisualSchema,
 } from "./common";
-import { itemSetSchema } from "./item-set";
 import { mistakeDrillSchema } from "./mistake-drill";
 
 const idSchema = uuidSchema();
@@ -76,7 +76,7 @@ export const studyBlockQuestionSchema = z.object({
   select: questionSelectSchema
     .nullable()
     .meta({ description: "Multiple choice: how many options to pick; null otherwise" }),
-  set: itemSetSchema
+  set: itemSetViewSchema
     .nullable()
     .meta({
       description:
