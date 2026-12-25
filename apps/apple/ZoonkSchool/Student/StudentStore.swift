@@ -76,6 +76,8 @@ final class StudentStore {
 
   /// What the school's side said beside each lesson.
   private(set) var lessonFacts: [GivenLesson: LessonFacts] = [:]
+  /// What they answered in a lesson and the school doesn't have yet.
+  @ObservationIgnored let lessons: KeptLessons
 
   let client: SchoolsClient
   let cache: SchoolCache
@@ -85,6 +87,7 @@ final class StudentStore {
     self.client = client
     self.cache = cache
     self.kept = kept
+    lessons = KeptLessons(kept: kept)
     let sessions = cache.session
 
     subjects = cache.resource(audience: .signedIn, domains: [.ownWork]) { session in

@@ -43,7 +43,6 @@ public final class SchoolSessions: CacheSession {
   private let api: any SchoolSessionAPI
   private let store: any PeopleHereStoring
   @ObservationIgnored private var left: [(PersonHere) -> Void] = []
-  @ObservationIgnored private var signedOut: [(PersonHere) -> Void] = []
   @ObservationIgnored private let now: () -> Date
   /// What the device keeps is older than `here`.
   @ObservationIgnored private var isBehind = false
@@ -71,11 +70,6 @@ public final class SchoolSessions: CacheSession {
   /// `forget` hears each person whose session ends here, however it ends.
   public func whenLeft(_ forget: @escaping (PersonHere) -> Void) {
     left.append(forget)
-  }
-
-  /// `forget` hears each person who signs out here themselves, and no other way a session ends.
-  public func whenSignedOut(_ forget: @escaping (PersonHere) -> Void) {
-    signedOut.append(forget)
   }
 
   /// On each return to the app, the first one too: a session's last minute may have passed, or the
@@ -173,8 +167,8 @@ public final class SchoolSessions: CacheSession {
   /// Leaves at once, with no signal too. The server hears when it can, and a child's or a family's
   /// session ends by itself.
   public func signOut(_ person: PersonHere) {
-    for forget in signedOut { forget(person) }
-    leave(person)
+    tellLeft(person.session)
+    keep(here.removing(person))
   }
 
   /// Every device of an account, one that was lost too. On a throw nobody left: what the school didn't
@@ -192,12 +186,7 @@ public final class SchoolSessions: CacheSession {
   /// Before a student comes in, whose session is alone on a device. A teacher whose tablet it is comes
   /// back later for what the school doesn't have yet.
   public func signOutEveryone() {
-    here.people.forEach(leave)
-  }
-
-  private func leave(_ person: PersonHere) {
-    tellLeft(person.session)
-    keep(here.removing(person))
+    here.people.forEach(signOut)
   }
 
   private func tellLeft(_ session: AuthenticatedSession) {

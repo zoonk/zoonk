@@ -81,7 +81,6 @@ final class SchoolDependencies {
     }
     sessions.whenLeft { _ in forgetCopies() }
     forgetCopies()
-    sessions.whenSignedOut(LessonDefaults.forget)
   }
 
   static func live() -> SchoolDependencies {
