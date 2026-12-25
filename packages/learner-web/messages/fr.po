@@ -98,7 +98,6 @@ msgid "Brands to follow"
 msgstr "Marques à suivre"
 
 #: src/brands/following-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
 msgstr "Marques"
