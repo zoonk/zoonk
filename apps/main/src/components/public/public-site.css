@@ -639,8 +639,7 @@
   letter-spacing: -0.01em;
   outline: none;
 
-  &:hover,
-  &[data-on] {
+  &:hover {
     background: color-mix(in oklch, var(--st-ink) 18%, transparent);
   }
 

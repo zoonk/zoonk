@@ -4,20 +4,16 @@ import { LogInIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { CurrentPageLoginLink } from "./current-page-login-link";
 
-export async function LoginBarLink({
-  className,
-  edge,
-  variant = "ghost",
-}: {
-  className?: string;
-  edge?: "end";
-  variant?: "ghost" | "outline";
-}) {
+export async function LoginBarLink({ className, edge }: { className?: string; edge?: "end" }) {
   const t = await getExtracted();
 
   return (
     <CurrentPageLoginLink
-      className={cn(buttonVariants({ edge, size: "bar", variant }), "max-w-none", className)}
+      className={cn(
+        buttonVariants({ edge, size: "bar", variant: "ghost" }),
+        "max-w-none",
+        className,
+      )}
       icon={<LogInIcon aria-hidden="true" />}
     >
       {t("Log in")}

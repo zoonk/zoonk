@@ -76,19 +76,13 @@ function keepWhole(chunks: React.ReactNode) {
   return <span className="whitespace-nowrap">{chunks}</span>;
 }
 
-export function CertificateIntro({
-  backHref,
-  facts,
-}: {
-  backHref?: string;
-  facts: CertificateFacts;
-}) {
+export function CertificateIntro({ facts }: { facts: CertificateFacts }) {
   const t = useExtracted();
   const sentence = useCertificateSentence();
   const date = useCertificateDate();
 
   return (
-    <CertificateTop backHref={backHref}>
+    <CertificateTop>
       <CertificateVerified className="mb-2" />
       <PageTitle className="max-w-4xl" variant="headline">
         {sentence(facts)}

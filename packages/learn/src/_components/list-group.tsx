@@ -114,14 +114,12 @@ export function ListRowLinkWithAction({
   className,
   href,
   lessonWritten,
-  prefetch,
 }: {
   action: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   href: string;
   lessonWritten?: boolean;
-  prefetch?: LearnLinkComponentProps["prefetch"];
 }) {
   return (
     <div className="flex items-center gap-1" data-slot="list-row-with-action">
@@ -129,7 +127,6 @@ export function ListRowLinkWithAction({
         className={cn(LIST_ROW_INTERACTIVE_CLASS, "min-w-0 flex-1", className)}
         href={href}
         lessonWritten={lessonWritten}
-        prefetch={prefetch}
       >
         {children}
       </LearnLink>

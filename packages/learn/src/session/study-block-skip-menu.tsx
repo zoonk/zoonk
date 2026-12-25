@@ -154,12 +154,10 @@ export function TaskStudyBlockSkipMenu({
 /** A stop's own menu, which holds its skip; nothing for a stop that can't be skipped. */
 export function StopSkipMenu({
   onSkip,
-  row = false,
   stop,
   title,
 }: {
   onSkip: (() => Promise<void>) | undefined;
-  row?: boolean;
   stop: GoalStop;
   title: string;
 }) {
@@ -168,7 +166,7 @@ export function StopSkipMenu({
   return (
     stop.canSkip &&
     onSkip && (
-      <TaskHeaderMenu label={t("More options for {title}", { title })} row={row}>
+      <TaskHeaderMenu label={t("More options for {title}", { title })}>
         <StudyBlockSkipItem noun={getSkipNoun(stop)} onSelect={onSkip} />
       </TaskHeaderMenu>
     )
