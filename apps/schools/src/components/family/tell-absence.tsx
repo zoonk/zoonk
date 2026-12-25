@@ -3,51 +3,21 @@
 import { Choices } from "@/components/app/choices";
 import { FormSheet } from "@/components/app/form-sheet";
 import { announceAbsenceAction } from "@/lib/family-actions";
-import { getRollPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { CalendarOffIcon, TriangleAlertIcon } from "lucide-react";
+import { CalendarOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { type HereToday, MarkedHere } from "../absences/marked-here";
 
 const MOST_DAYS = 13;
 const MAX_WORDS = 1000;
-
-/** The attendance that has the child here today. */
-type HereToday = { classId: string; className: string; slot: number };
-
-/** The class says one thing and the phone another, so whoever writes it down sees to the attendance first. */
-function MarkedHere({ here, name, today }: { here: HereToday; name: string; today: string }) {
-  const t = useExtracted();
-  const { classId, className, slot } = here;
-
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <p className="flex gap-2.5">
-        <TriangleAlertIcon aria-hidden="true" className="text-warning-text size-5 shrink-0" />
-        {t({
-          description:
-            "A family phoned to say their child won't be at school, and a class has the child in the room.",
-          message: "{class} marked {name} here today.",
-          values: { class: className, name },
-        })}
-      </p>
-      <LearnLink
-        className={buttonVariants({ variant: "outline" })}
-        href={getRollPath({ classId, day: today, slot })}
-      >
-        {t("Attendance")}
-      </LearnLink>
-    </div>
-  );
-}
 
 /** From when until when, or the one day a child comes later. */
 function Days({

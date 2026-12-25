@@ -26,6 +26,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Phones, WhoAnswered } from "./family-calls";
 import { FamilySaid } from "./family-said";
+import { MarkedHere } from "./marked-here";
 
 type State = WaitingAbsence["state"];
 
@@ -99,7 +100,10 @@ function WaitingChild({
   const names = useStateNames();
   const { change, pending } = useChange({ notFound: t("Somebody already closed this one") });
   const [where, setWhere] = useState("");
-  const { absenceId, calling, className, day, heard, initials, name, personId, state } = absence;
+
+  const { absenceId, calling, className, day, heard, here, initials, name, personId, state } =
+    absence;
+
   const isPast = day < today;
 
   const lastSeen =
@@ -150,6 +154,7 @@ function WaitingChild({
       {heard.length > 0 && (
         <FamilySaid heard={heard} mayOpenFiles={mayOpenFiles} timeZone={timeZone} today={today} />
       )}
+      {here && <MarkedHere here={here} name={name} today={today} />}
       {calling && <WhoAnswered absence={absence} />}
       <Phones absence={absence} isUrgent={isUrgent} />
       {isAlarm && help.length > 0 && (

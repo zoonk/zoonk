@@ -1630,7 +1630,11 @@ describe("an absence nobody explained", () => {
     await expect(work()).resolves.toMatchObject({ toRead: [world.staffId("office")] });
 
     await expect(desk()).resolves.toMatchObject([
-      { heard: [{ choice: "sick", until: "2026-09-10" }], state: "toRead" },
+      {
+        heard: [{ choice: "sick", until: "2026-09-10" }],
+        here: { className: "6A", slot: 1 },
+        state: "toRead",
+      },
     ]);
 
     await expect(readAva()).resolves.toMatchObject({ code: null });

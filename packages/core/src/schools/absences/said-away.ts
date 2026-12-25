@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
+import { hereTodaySchema, readHereToday } from "../attendance/here-today";
 import { readSeenDays } from "../attendance/read-seen";
 import { listWholePerson } from "../people/person-ids";
 import { readStory } from "./absence-story";
@@ -64,7 +65,7 @@ export const seeSaidAway = defineSchoolRead({
   output: z.object({
     days: saidAwaySchema,
     /** The attendance that has them here today, which has to be put right before anybody says they aren't. */
-    here: z.object({ classId: z.string(), className: z.string(), slot: z.int() }).nullable(),
+    here: hereTodaySchema.nullable(),
     today: z.iso.date(),
   }),
   run: async ({ db, now, school: { timeZone } }, { personId: askedId }) => {
@@ -79,19 +80,11 @@ export const seeSaidAway = defineSchoolRead({
 
     const seenDays = await readSeenDays({ day: today, db, personIds: [personId], timeZone });
     const seen = seenDays.get(personId);
-    const roll = seen?.isHere ? seen.roll : null;
-
-    const inClass =
-      roll &&
-      (await db.query.schoolClasses.findFirst({
-        columns: { id: true, name: true },
-        where: { id: roll.classId },
-      }));
+    const here = await readHereToday({ db, personIds: [personId], timeZone, today });
 
     return {
       days: readSaidAway({ days, isCounted: Boolean(seen?.isAway), today: toIsoDay(today) }),
-      here:
-        roll && inClass ? { classId: inClass.id, className: inClass.name, slot: roll.slot } : null,
+      here: here.get(personId) ?? null,
       today: toIsoDay(today),
     };
   },

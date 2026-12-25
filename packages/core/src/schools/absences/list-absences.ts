@@ -6,6 +6,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { unseal } from "../access/seal";
+import { hereTodaySchema, readHereToday } from "../attendance/here-today";
 import { getFullName, getInitials } from "../day/shown-name";
 import { showAddress } from "../imports/read-contacts";
 import { mayOpenSickNotes } from "../messages/may-answer";
@@ -51,6 +52,8 @@ const waitingSchema = z.object({
       words: z.string().nullable(),
     }),
   ),
+  /** A class has them today all the same, so somebody finds out who is right. */
+  here: hereTodaySchema.nullable(),
   initials: z.string(),
   /** When a class last had them, for someone who was at school that day and then wasn't. */
   lastSeenAt: z.iso.datetime().nullable(),
@@ -244,12 +247,16 @@ export const seeAbsences = defineSchoolRead({
 
     const nameOf = new Map(people.map((person) => [person.id, getFullName(person)]));
 
+    const { timeZone } = school;
+    const hereToday = await readHereToday({ db, personIds, timeZone, today });
+
     const waiting = absences.map(({ messages, person, ...absence }): WaitingAbsence => {
       const story = stories.get(absence.id) ?? [];
       const calling = story.findLast(({ step }) => step === "calling")?.personId;
       const away = story.findLast(({ step }) => step === "away");
       const reached = new Set(story.map(({ adultId }) => adultId));
       const place = findPlaceOn(person, absence.day);
+      const isToday = absence.day.getTime() === today.getTime();
 
       return {
         absenceId: absence.id,
@@ -259,6 +266,7 @@ export const seeAbsences = defineSchoolRead({
         day: toIsoDay(absence.day),
         gradeKey: place?.gradeKey ?? null,
         heard: listHeard({ day: toIsoDay(absence.day), nameOf, story }),
+        here: (isToday && hereToday.get(person.id)) || null,
         initials: getInitials(person),
         lastSeenAt: away?.lastSeenAt?.toISOString() ?? null,
         name: getFullName(person),
@@ -277,11 +285,7 @@ export const seeAbsences = defineSchoolRead({
               shown: showAddress({ address: number, place: school.place }),
             }));
           }),
-        state: readState({
-          absence,
-          copies: listCopies(messages),
-          isToday: absence.day.getTime() === today.getTime(),
-        }),
+        state: readState({ absence, copies: listCopies(messages), isToday }),
       };
     });
 
@@ -289,7 +293,7 @@ export const seeAbsences = defineSchoolRead({
       absences: waiting.toSorted((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state)),
       help: findPlace({ code: school.place }).childMissing ?? [],
       mayOpenFiles: mayOpenSickNotes(may),
-      timeZone: school.timeZone,
+      timeZone,
       today: toIsoDay(today),
     };
   },
