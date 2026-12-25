@@ -480,7 +480,8 @@ struct LanguageUnitContent: View {
 
   /// A unit outside the learner's plan has no number.
   private var place: String? {
-    let range = unit.unit.levelRange.flatMap { $0.isEmpty ? nil : $0 }
+    let levels = (unit.unit.levelRange ?? "").split(separator: "–").map(String.init)
+    let range = levels.first.map { rangeText($0, levels.last ?? $0) }
 
     guard let position = unit.unit.position else {
       return range

@@ -88,6 +88,7 @@ import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
@@ -334,7 +335,7 @@ private fun UnitHero(
             lessons,
             place = info.position?.let { stringResource(R.string.language_unit_number, formatNumber(it.toDouble(), currentLocale())) },
             modifier = Modifier.padding(top = 12.dp),
-            chip = { LevelChip(info.levelRange) },
+            chip = { LevelChip(rangeText(info.levelRange.substringBefore("–"), info.levelRange.substringAfter("–"))) },
         )
     }
 }
