@@ -295,7 +295,7 @@ describe("a long task between two blocks", () => {
       where: { kind: "catchUpMockReplan", userId: goal.userId },
     });
 
-    await catchUpMockReplan({ goalId: goal.id, timeZone: PATH_ZONE, userId: owed.userId });
+    await catchUpMockReplan({ goalId: goal.id, userId: owed.userId });
 
     const [mock, plan] = await Promise.all([
       prisma.mockExam.findFirstOrThrow({ where: { goalId: goal.id } }),

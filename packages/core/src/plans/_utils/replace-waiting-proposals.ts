@@ -2,7 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type PlanOperation } from "../plan-contract";
 import { getChangeLevers, replacesProposal } from "./change-levers";
-import { type PlanChangeSource, parsePlanChangePayload } from "./plan-change-payload";
+import { parsePlanChangePayload } from "./plan-change-payload";
 
 const APPLIED_LEVERS = ["phaseDates"];
 
@@ -10,7 +10,7 @@ type ProposalReplacement = {
   applied: boolean;
   except?: string | null;
   operations: readonly PlanOperation[];
-  source: PlanChangeSource;
+  source: string;
 };
 
 function getReplacedProposalIds({
@@ -49,7 +49,7 @@ export async function replaceWaitingProposals({
   except?: string | null;
   operations: readonly PlanOperation[];
   planId: string;
-  source: PlanChangeSource;
+  source: string;
   tx: TransactionClient;
 }): Promise<string[]> {
   const waiting = await tx.planChange.findMany({

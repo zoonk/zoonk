@@ -5,7 +5,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { readGoalLanguageFocus } from "../../language/aims/language-focus";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
-import { type SavedPlan } from "../../learner/facts/saved-plan";
+import { type SavedPlan, loadSavedPlan } from "../../learner/facts/saved-plan";
 import { fromIsoDate, toIsoDate } from "../path/plan-date";
 import { type ExistingPlanItem } from "../path/plan-items";
 import { type PlanState, parsePlanGraph, parsePlanSettings } from "../path/plan-state";
@@ -33,23 +33,7 @@ export type PlanContext = {
   today: Date;
 };
 
-const itemSelect = {
-  chapterId: true,
-  completedAt: true,
-  facts: true,
-  id: true,
-  kind: true,
-  lessonId: true,
-  lessons: true,
-  position: true,
-  skillId: true,
-  stage: true,
-  status: true,
-  titleSnapshot: true,
-} as const;
-
-/** The same item fields whether the plan was read here or by `readSavedPlan`. */
-function toContextItem(item: Pick<PlanItem, keyof typeof itemSelect>): ContextPlanItem {
+function toContextItem(item: SavedPlan["items"][number]): ContextPlanItem {
   return {
     chapterId: item.chapterId,
     completedAt: item.completedAt,
@@ -91,13 +75,6 @@ export function getStateTargetDate(state: PlanState): Date | null {
   return state.goal.targetDate ? fromIsoDate(state.goal.targetDate) : null;
 }
 
-function loadPlan(goalId: string, db: TransactionClient) {
-  return db.plan.findUnique({
-    include: { items: { orderBy: { position: "asc" }, select: itemSelect } },
-    where: { goalId },
-  });
-}
-
 export async function loadPlanContext({
   db = prisma,
   goal,
@@ -112,7 +89,7 @@ export async function loadPlanContext({
   saved?: SavedPlan | null;
   timeZone?: string | null;
 }): Promise<PlanContext | null> {
-  const plan = saved === undefined ? await loadPlan(goal.id, db) : saved;
+  const plan = saved === undefined ? await loadSavedPlan(goal.id, db) : saved;
 
   if (!plan) {
     return null;

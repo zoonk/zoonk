@@ -17,31 +17,21 @@ function isBelow({ band, floor }: { band: CourseLevel | null | undefined; floor:
   return band !== null && band !== undefined && getBandRank(band) < getBandRank(floor);
 }
 
-function keepLevelBands<TLesson extends Pick<PlannerLesson, "band" | "skillIds">>({
-  floor,
-  lessons,
-}: {
-  floor: CourseLevel | null;
-  lessons: readonly TLesson[];
-}): TLesson[] {
-  if (!floor) {
-    return [...lessons];
-  }
+const PAST_BASICS_FLOOR: CourseLevel = "intermediate";
 
+function keepLevelBands(lessons: readonly PlannerLesson[]): PlannerLesson[] {
   const atLevel = new Set(
     lessons
-      .filter((lesson) => !isBelow({ band: lesson.band, floor }))
+      .filter((lesson) => !isBelow({ band: lesson.band, floor: PAST_BASICS_FLOOR }))
       .flatMap((lesson) => lesson.skillIds),
   );
 
   return lessons.filter(
     (lesson) =>
-      !isBelow({ band: lesson.band, floor }) ||
+      !isBelow({ band: lesson.band, floor: PAST_BASICS_FLOOR }) ||
       !lesson.skillIds.every((skillId) => atLevel.has(skillId)),
   );
 }
-
-const PAST_BASICS_FLOOR: CourseLevel = "intermediate";
 
 export function keepPastBasicsBands({
   graph,
@@ -68,12 +58,7 @@ export function keepPastBasicsBands({
 
   const isPastBasics = (lesson: PlannerLesson) => lesson.skillIds.some((id) => skillIds.has(id));
 
-  const kept = new Set(
-    keepLevelBands({
-      floor: PAST_BASICS_FLOOR,
-      lessons: lessons.filter((lesson) => isPastBasics(lesson)),
-    }),
-  );
+  const kept = new Set(keepLevelBands(lessons.filter((lesson) => isPastBasics(lesson))));
 
   return lessons.filter((lesson) => !isPastBasics(lesson) || kept.has(lesson));
 }

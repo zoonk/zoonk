@@ -21,15 +21,13 @@ function toRelearnChange({
   relearnSkillIds: ReadonlySet<string>;
   state: PlanState;
 }): PlanChangeRecord {
-  const topics = listChangeTopics({ graph: state.graph, skillIds: relearnSkillIds });
-
   return {
     kind: "relearn",
     payload: toPlanChangePayload({
       pathEffect: {
         lessonsAdded,
         lessonsRemoved: 0,
-        topics: [...new Set(topics.flatMap((entry) => entry.topics))],
+        topics: listChangeTopics({ graph: state.graph, skillIds: relearnSkillIds }),
       },
       recheckedSkillIds: [...relearnSkillIds],
       source: "system",

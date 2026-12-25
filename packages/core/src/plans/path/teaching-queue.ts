@@ -21,7 +21,6 @@ import { putStartLessonFirst } from "../path/start-lesson";
 export type TeachingInput = {
   announcements?: readonly string[];
   bands?: ReadonlyMap<string, CourseLevel>;
-  deepeningKeep?: ReadonlySet<string>;
   goal: { kind: GoalKind };
   graph: PlanGraph;
   items: readonly Pick<

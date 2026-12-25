@@ -80,11 +80,7 @@ export async function recordTestOutChange(input: Input): Promise<void> {
           kind: "testedOut",
           payload: toPlanChangePayload({
             lessonsSkipped,
-            pathEffect: {
-              lessonsAdded: 0,
-              lessonsRemoved: 0,
-              topics: [...new Set(topicsLeftOut.flatMap(({ topics }) => topics))],
-            },
+            pathEffect: { lessonsAdded: 0, lessonsRemoved: 0, topics: topicsLeftOut },
             planItemIds: items.map(({ id }) => id),
             testReceipt: receipt,
             ...(input.lineSkillIds && { lineSkillIds: [...input.lineSkillIds] }),
