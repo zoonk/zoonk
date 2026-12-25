@@ -70,7 +70,7 @@ export async function readSkillMistakeSignals({
       LEFT JOIN history USING (skill_id)
       LEFT JOIN learner_skills memory ON memory.user_id = ${userId}::uuid AND memory.skill_id = candidate.skill_id
     ), recent_attempts AS MATERIALIZED (
-      SELECT id, skill_id, answered_at, cause, evidence, is_correct, item_id, local_date, mock_exam_id, step_id
+      SELECT id, skill_id, answered_at, is_correct, item_id, local_date, mock_exam_id, step_id
       FROM attempts
       WHERE user_id = ${userId}::uuid
         AND answered_at >= ${getSkillSignalWindowStart(now)}
@@ -81,7 +81,7 @@ export async function readSkillMistakeSignals({
     )
     SELECT boundary.skill_id AS "skillId", boundary.helped_at AS "helpedAt",
       boundary.replayed_at AS "replayedAt", boundary.second_take_at AS "secondTakeAt",
-      attempt.id, attempt.answered_at AS "answeredAt", attempt.cause, attempt.evidence,
+      attempt.id, attempt.answered_at AS "answeredAt",
       attempt.is_correct AS "isCorrect", attempt.item_id AS "itemId", attempt.local_date AS "localDate",
       attempt.mock_exam_id AS "mockExamId", attempt.step_id AS "stepId"
     FROM boundaries boundary
@@ -107,7 +107,5 @@ export async function readSkillMistakeSignals({
     grouped.set(skillId, group);
   }
 
-  return new Map(
-    [...grouped].map(([skillId, group]) => [skillId, getSkillMistakeSignal({ ...group, now })]),
-  );
+  return new Map([...grouped].map(([skillId, group]) => [skillId, getSkillMistakeSignal(group)]));
 }

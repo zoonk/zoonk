@@ -13,15 +13,7 @@ export const TEACHING_MISS_CAUSES: readonly MistakeCause[] = ["gap", "trap"];
 
 export type SkillSignalAttempt = Pick<
   Attempt,
-  | "answeredAt"
-  | "cause"
-  | "evidence"
-  | "id"
-  | "isCorrect"
-  | "itemId"
-  | "localDate"
-  | "mockExamId"
-  | "stepId"
+  "answeredAt" | "id" | "isCorrect" | "itemId" | "localDate" | "mockExamId" | "stepId"
 >;
 
 export type SkillTeachingHistory = {
@@ -32,11 +24,7 @@ export type SkillTeachingHistory = {
 
 export type SkillMistakeSignal = SkillTeachingHistory & {
   dueSecondTake: boolean;
-  latestMiss: Pick<
-    SkillSignalAttempt,
-    "answeredAt" | "id" | "itemId" | "mockExamId" | "stepId"
-  > | null;
-  stage: "none" | "replay" | "secondTake";
+  latestMiss: SkillSignalAttempt | null;
   stuck: boolean;
 };
 
@@ -44,41 +32,13 @@ export function getSkillSignalWindowStart(now: Date): Date {
   return new Date(now.getTime() - ATTEMPT_WINDOW_DAYS * MS_PER_DAY);
 }
 
-function counts(attempt: SkillSignalAttempt): boolean {
-  if (!attempt.evidence) {
-    return false;
-  }
-
-  return attempt.isCorrect
-    ? attempt.evidence === "independent"
-    : attempt.cause !== null && TEACHING_MISS_CAUSES.includes(attempt.cause);
-}
-
-function recentCounts({
-  attempts,
-  helpedAt,
-  now,
-}: {
-  attempts: readonly SkillSignalAttempt[];
-  helpedAt: Date | null;
-  now: Date;
-}) {
-  const start = getSkillSignalWindowStart(now);
+function recentCounts(attempts: readonly SkillSignalAttempt[]) {
   const questionsByDay = new Set<string>();
 
-  const recent = attempts
-    .filter(
-      (attempt) =>
-        attempt.answeredAt >= start &&
-        (!helpedAt || attempt.answeredAt > helpedAt) &&
-        attempt.answeredAt <= now &&
-        counts(attempt),
-    )
-    .toSorted(
-      (first, second) =>
-        second.answeredAt.getTime() - first.answeredAt.getTime() ||
-        second.id.localeCompare(first.id),
-    );
+  const recent = attempts.toSorted(
+    (first, second) =>
+      second.answeredAt.getTime() - first.answeredAt.getTime() || second.id.localeCompare(first.id),
+  );
 
   return recent
     .filter((attempt) => {
@@ -137,45 +97,19 @@ function hasRepeatedMisses(misses: readonly SkillSignalAttempt[]): boolean {
   return [...mockQuestions.values()].some((questions) => questions.size >= REQUIRED_MISSES);
 }
 
-function getStage({
-  recentReplay,
-  secondTakeAt,
-}: {
-  recentReplay: boolean;
-  secondTakeAt: Date | null;
-}): SkillMistakeSignal["stage"] {
-  if (secondTakeAt) {
-    return "secondTake";
-  }
-
-  return recentReplay ? "replay" : "none";
-}
-
 export function getSkillMistakeSignal({
   attempts,
   history,
-  now,
 }: {
   attempts: readonly SkillSignalAttempt[];
   history: SkillTeachingHistory;
-  now: Date;
 }): SkillMistakeSignal {
-  const { helpedAt, replayedAt, secondTakeAt } = history;
-  const recent = recentCounts({ attempts, helpedAt, now });
+  const { replayedAt, secondTakeAt } = history;
+  const recent = recentCounts(attempts);
   const episode = activeEpisode(recent);
   const misses = episode.filter((attempt) => !attempt.isCorrect);
   const recentMisses = recent.filter((attempt) => !attempt.isCorrect);
-  const [latest] = recentMisses;
-
-  const latestMiss = latest
-    ? {
-        answeredAt: latest.answeredAt,
-        id: latest.id,
-        itemId: latest.itemId,
-        mockExamId: latest.mockExamId,
-        stepId: latest.stepId,
-      }
-    : null;
+  const latestMiss = recentMisses[0] ?? null;
 
   const stuck =
     hasRepeatedMisses(misses) && recentMisses.length >= recent.length * REQUIRED_MISS_SHARE;
@@ -191,7 +125,6 @@ export function getSkillMistakeSignal({
     dueSecondTake:
       stuck && !secondTakeAt && recentReplay && replayAge >= SECOND_TAKE_DELAY_DAYS * MS_PER_DAY,
     latestMiss,
-    stage: getStage({ recentReplay, secondTakeAt }),
     stuck,
   };
 }
