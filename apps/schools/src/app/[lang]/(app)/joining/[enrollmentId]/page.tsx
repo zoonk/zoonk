@@ -79,7 +79,12 @@ async function Newcomer({ params }: Props) {
             <ListRowTitle>{name.full}</ListRowTitle>
           </ListRowContent>
         </ListRowLink>
-        <FirstTestRows enrollmentId={enrollmentId} firstTests={firstTests} languages={languages} />
+        <FirstTestRows
+          enrollmentId={enrollmentId}
+          firstTests={firstTests}
+          languages={languages}
+          name={name.short}
+        />
         {mayWriteFamily && (
           <ListRowLink href={`${getNewMessagePath({ classId, personId })}&welcome=1`}>
             <ListRowIcon>

@@ -48,7 +48,7 @@ export const TEST_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   draftFirstTest: {
     ...MAKES,
-    input: ({ classSubjectId, enrollmentId }) => ({ classSubjectId, enrollmentId }),
+    input: ({ classSubjectId, enrollmentId }) => ({ classSubjectId, enrollmentId, title: "Ana" }),
   },
   draftTest: {
     ...MAKES,

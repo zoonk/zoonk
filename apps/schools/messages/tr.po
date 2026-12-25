@@ -380,6 +380,7 @@ msgstr "Öğrenci girişi"
 #: src/app/[lang]/(app)/library/courses/page.tsx
 #: src/app/[lang]/(app)/library/from-file/page.tsx
 #: src/app/[lang]/(app)/library/page.tsx
+#: src/app/[lang]/(app)/library/tests/page.tsx
 #: src/app/[lang]/(app)/library/training/page.tsx
 #: src/app/[lang]/(app)/plans/page.tsx
 #: src/components/app/school-navigation.tsx
@@ -438,6 +439,23 @@ msgstr "Kendi dosyanızdan bir ders"
 msgctxt "7O4sLm"
 msgid "Add a course"
 msgstr "Kurs ekle"
+
+#: src/app/[lang]/(app)/library/tests/page.tsx
+#: src/components/family/child-report.tsx
+#: src/components/library/library-home.tsx
+#: src/components/marks/my-marks.tsx
+#: src/components/search/use-page-tasks.ts
+#: src/components/student-app/student-day.tsx
+#: src/components/tests/give-test.tsx
+msgctxt "kw2Kuy"
+msgid "Tests"
+msgstr "Sınavlar"
+
+#: src/app/[lang]/(app)/library/tests/page.tsx
+#: src/components/work/class-work-list.tsx
+msgctxt "WyFVT8"
+msgid "Nothing given yet"
+msgstr "Henüz verilen bir şey yok"
 
 #. Courses teachers take for themselves.
 #: src/app/[lang]/(app)/library/training/page.tsx
@@ -2778,6 +2796,8 @@ msgid "See who’s missing"
 msgstr "Kim yok, gör"
 
 #: src/components/attendance/attendance-day.tsx
+#: src/components/tests/test-day.tsx
+#: src/components/tests/test-results.tsx
 #: src/components/work/give-choices.tsx
 msgctxt "FjXjZg"
 msgid "Another day"
@@ -4116,14 +4136,6 @@ msgid "At home"
 msgstr "Evde"
 
 #: src/components/family/child-report.tsx
-#: src/components/marks/my-marks.tsx
-#: src/components/student-app/student-day.tsx
-#: src/components/tests/give-test.tsx
-msgctxt "kw2Kuy"
-msgid "Tests"
-msgstr "Sınavlar"
-
-#: src/components/family/child-report.tsx
 #: src/components/marks/how-made.tsx
 #: src/components/marks/my-marks.tsx
 #: src/components/marks/own-test-review.tsx
@@ -5350,6 +5362,11 @@ msgid "Grade level changed"
 msgstr "Sınıf düzeyi değişti"
 
 #: src/components/history/use-history-words.ts
+msgctxt "m6nldx"
+msgid "Day of a test changed"
+msgstr "Bir sınavın günü değişti"
+
+#: src/components/history/use-history-words.ts
 msgctxt "ZwSEAt"
 msgid "Student’s answer checked"
 msgstr "Öğrencinin cevabı değerlendirildi"
@@ -6208,6 +6225,7 @@ msgstr "{name} sınıfının planını aç"
 
 #. [button] Plans a topic for a class. {name} is the class.
 #: src/components/library/item-view.tsx
+#: src/components/plan/plan-bar.tsx
 msgctxt "mjePDA"
 msgid "Plan it for {name}"
 msgstr "{name} sınıfı için planla"
@@ -8018,6 +8036,7 @@ msgid "Use the fixed one"
 msgstr "Düzeltilmişini kullan"
 
 #: src/components/plan/newer-notice.tsx
+#: src/components/plan/own-version.tsx
 msgctxt "VfVs32"
 msgid "Use it"
 msgstr "Kullan"
@@ -8105,6 +8124,17 @@ msgstr "Adres"
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "Başlık"
+
+#. A teacher changed this class plan before, for another class. {name} is that class, such as 6A.
+#: src/components/plan/own-version.tsx
+msgctxt "TCFtAH"
+msgid "Your version, from {name}"
+msgstr "Sizin sürümünüz, {name} sınıfından"
+
+#: src/components/plan/own-version.tsx
+msgctxt "OCiMuU"
+msgid "Use the original"
+msgstr "Orijinali kullan"
 
 #. [date-and-time] A day and the time a class starts, such as Thursday at 9:00.
 #: src/components/plan/pick-time.tsx
@@ -9348,6 +9378,12 @@ msgstr "hafta, haftam, ders programı, program, programım, haftalık program, y
 msgctxt "XGKgf-"
 msgid "lesson plans, class plans, my plans, approve plans, read plans, taught"
 msgstr "ders planları, ders planlari, planlarım, günlük planlar, plan onayla, planları oku, işlenen dersler, yıllık plan"
+
+#. [search-words] What teachers type to find the tests they gave before, to give one again. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-page-tasks.ts
+msgctxt "7tBFdn"
+msgid "tests, my tests, exams, quizzes, old tests, test bank"
+msgstr "sınavlar, sinavlar, sınavlarım, eski sınavlar, geçmiş sınavlar, yazılı, yazılılar, testler, quiz, deneme, soru bankası"
 
 #. [search-words] What teachers type to give a class a whole course. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-page-tasks.ts
@@ -11354,6 +11390,18 @@ msgctxt "i2VJvX"
 msgid "From your teacher"
 msgstr "Öğretmeninden"
 
+#. [one student] The title of a new student's first test, which they read too. {name} is that student.
+#: src/components/student/first-test-rows.tsx
+msgctxt "studentFirstTest"
+msgid "What {name} already knows"
+msgstr "{name} neler biliyor?"
+
+#. The short test that shows what a new student already knows.
+#: src/components/student/first-test-rows.tsx
+msgctxt "RAq-h0"
+msgid "First test"
+msgstr "İlk sınav"
+
 #: src/components/student/seat-beside.tsx
 msgctxt "a_Xhs5"
 msgid "Who sits beside them?"
@@ -11432,6 +11480,7 @@ msgid "Write one for me"
 msgstr "Benim için bir tane yaz"
 
 #: src/components/tests/by-skill.tsx
+#: src/components/tests/own-test-rows.tsx
 msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "Tümünü göster ({count, number})"
@@ -11512,6 +11561,12 @@ msgstr "Hiçbiri"
 msgctxt "YSIEN5"
 msgid "{count, plural, one {# test goes up} other {# tests go up}}: {names}"
 msgstr "{count, plural, one {# sınavın puanı artıyor} other {# sınavın puanı artıyor}}: {names}"
+
+#: src/components/tests/give-again.tsx
+#: src/components/tests/test-results.tsx
+msgctxt "OJdR-L"
+msgid "Give to another class"
+msgstr "Başka bir sınıfa ver"
 
 #. The year's first test, which shows what a class remembers from earlier years. {name} is the class, such as 6A.
 #: src/components/tests/give-test.tsx
@@ -11806,6 +11861,12 @@ msgstr "Açılış"
 msgctxt "MITUe6"
 msgid "Closes"
 msgstr "Kapanış"
+
+#: src/components/tests/test-when.tsx
+#: src/components/work/give-choices.tsx
+msgctxt "cwmQSC"
+msgid "Any day"
+msgstr "Herhangi bir gün"
 
 #. A test shorter than the official exam it copies, such as 30 of 45 questions. {count} is how many it has, {of} how many the real one has.
 #: src/components/tests/use-test-length.ts
@@ -12361,11 +12422,6 @@ msgctxt "-HTKTB"
 msgid "{current, number} of {total, number}"
 msgstr "{current, number} / {total, number}"
 
-#: src/components/work/class-work-list.tsx
-msgctxt "WyFVT8"
-msgid "Nothing given yet"
-msgstr "Henüz verilen bir şey yok"
-
 #. When work is due. {day} is a weekday or a date.
 #: src/components/work/class-work-list.tsx
 #: src/components/work/given-work.tsx
@@ -12388,11 +12444,6 @@ msgstr "{all, number} kişiden {done, number} kişi yaptı"
 msgctxt "SgToND"
 msgid "By"
 msgstr "Son gün"
-
-#: src/components/work/give-choices.tsx
-msgctxt "cwmQSC"
-msgid "Any day"
-msgstr "Herhangi bir gün"
 
 #: src/components/work/give-choices.tsx
 msgctxt "Q0XHAs"

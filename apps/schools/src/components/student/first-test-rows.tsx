@@ -26,11 +26,20 @@ export function FirstTestRows({
   enrollmentId,
   firstTests,
   languages,
-}: Pick<Newcomer, "firstTests" | "languages"> & { enrollmentId: string }) {
+  name,
+}: Pick<Newcomer, "firstTests" | "languages"> & { enrollmentId: string; name: string }) {
   const t = useExtracted();
   const language = useAppLocale();
   const router = useRouter();
   const { change, pending } = useChange(useTestReasons());
+
+  const title = t({
+    description:
+      "[one student] The title of a new student's first test, which they read too. {name} is that student.",
+    id: "studentFirstTest",
+    message: "What {name} already knows",
+    values: { name },
+  });
 
   return firstTests.map(({ classSubjectId, own, subjectName }) => {
     const inside = (
@@ -65,7 +74,7 @@ export function FirstTestRows({
         disabled={pending}
         key={classSubjectId}
         onClick={() =>
-          change(() => draftFirstTestAction({ classSubjectId, enrollmentId }), {
+          change(() => draftFirstTestAction({ classSubjectId, enrollmentId, title }), {
             onDone: ({ assignmentId }) => router.push(getTestPath(assignmentId)),
           })
         }

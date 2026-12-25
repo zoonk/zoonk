@@ -26,7 +26,7 @@ import { MOST_QUESTIONS, TEST_WAYS, type TestRules, madeFromExamSchema } from ".
 
 const MAX_TITLE = 120;
 
-const titleSchema = z.string().trim().min(1).max(MAX_TITLE);
+export const testTitleSchema = z.string().trim().min(1).max(MAX_TITLE);
 
 type Copied = Awaited<ReturnType<typeof copyBankQuestions>>;
 
@@ -61,7 +61,7 @@ export const draftTest = defineSchoolChange({
     isFirst: z.boolean(),
     /** What it starts with. What's left out is as any new test's. */
     setup: testSetupSchema.partial().optional(),
-    title: titleSchema,
+    title: testTitleSchema,
   }),
   load: loadAsks,
   name: "draftTest",
@@ -128,7 +128,7 @@ const changeSchema = z.discriminatedUnion("kind", [
     skillId: uuidSchema().nullable(),
   }),
   z.strictObject({ kind: z.literal("drop"), questionId: uuidSchema() }),
-  z.strictObject({ kind: z.literal("title"), title: titleSchema }),
+  z.strictObject({ kind: z.literal("title"), title: testTitleSchema }),
   z.strictObject({ kind: z.literal("way"), way: z.enum(TEST_WAYS) }),
   z.strictObject({ kind: z.literal("versions"), versions: versionsSchema }),
   z.strictObject({ kind: z.literal("tries"), tries: triesSchema }),

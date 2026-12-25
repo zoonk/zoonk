@@ -59,7 +59,7 @@ describe("a new student's first test", () => {
 
     await expect(readOwn()).resolves.toStrictEqual([null]);
 
-    const asked = { classSubjectId, enrollmentId };
+    const asked = { classSubjectId, enrollmentId, title: "What Ana already knows" };
     const { assignmentId } = await ready(changeSchool(draftFirstTest, asked));
 
     await expect(ready(changeSchool(draftFirstTest, asked))).resolves.toStrictEqual({
@@ -76,6 +76,7 @@ describe("a new student's first test", () => {
       isFirst: true,
       nextDay: "2026-09-17",
       offersCards: false,
+      title: "What Ana already knows",
     });
 
     expect(draft.questions).toHaveLength(3);

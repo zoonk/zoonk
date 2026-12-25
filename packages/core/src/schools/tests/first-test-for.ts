@@ -7,6 +7,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { WORK_STATE_FIELDS, findWorkState } from "../work/given-rows";
 import { toJson } from "../work/to-json";
+import { testTitleSchema } from "./draft-test";
 import { holdTest, toDraftContent } from "./hold-test";
 import { type TestRules, readTestRules } from "./test-rules";
 
@@ -68,10 +69,14 @@ export async function listFirstTests({
  */
 export const draftFirstTest = defineSchoolChange({
   area: "work",
-  input: z.strictObject({ classSubjectId: uuidSchema(), enrollmentId: uuidSchema() }),
+  input: z.strictObject({
+    classSubjectId: uuidSchema(),
+    enrollmentId: uuidSchema(),
+    title: testTitleSchema,
+  }),
   name: "draftFirstTest",
   output: z.object({ assignmentId: uuidSchema() }),
-  run: async ({ db, now, target }, { classSubjectId, enrollmentId }) => {
+  run: async ({ db, now, target }, { classSubjectId, enrollmentId, title }) => {
     const classId = target.classId ?? "";
 
     const student = await db.query.enrollments.findFirst({
@@ -124,10 +129,10 @@ export const draftFirstTest = defineSchoolChange({
           versions: 1,
           way: way === "cards" ? "paper" : way,
         } satisfies Partial<TestRules>),
-        title: row.title,
+        title,
       });
 
-    return { after: { title: row.title }, before: null, output: { assignmentId: id } };
+    return { after: { title }, before: null, output: { assignmentId: id } };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
