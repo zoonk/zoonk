@@ -27,6 +27,7 @@ describe(generateCourseDetails, () => {
         audience: [" Parents deciding on vaccines. ", "parents deciding on vaccines", ""],
         categories: ["health", "science", "health", "society"],
         description: " Immunology is how the body tells friend from foe. ",
+        foreignLanguage: null,
         outcomes: [
           "Read a vaccine leaflet.",
           "",
@@ -51,6 +52,7 @@ describe(generateCourseDetails, () => {
     expect(data).toStrictEqual({
       categories: ["health", "science"],
       description: "Immunology is how the body tells friend from foe.",
+      foreignLanguage: null,
       landingPage: {
         audience: ["Parents deciding on vaccines"],
         outcomes: [
@@ -62,5 +64,31 @@ describe(generateCourseDetails, () => {
         valueProposition: "Make sense of vaccine news.",
       },
     });
+  });
+
+  it.each([
+    { code: "en-US", expected: "en", language: "pt" },
+    { code: "pt-BR", expected: null, language: "pt" },
+    { code: "ase", expected: null, language: "en" },
+  ])("reads $code as $expected in a course written in $language", async ({ code, ...rest }) => {
+    vi.mocked(generateText).mockResolvedValue(
+      createGenerateTextResult({
+        audience: [],
+        categories: ["languages", "communication"],
+        description: "",
+        foreignLanguage: code,
+        outcomes: [],
+        valueProposition: "",
+      }),
+    );
+
+    const { data } = await generateCourseDetails({
+      chapters,
+      country: null,
+      courseTitle: "Language",
+      language: rest.language,
+    });
+
+    expect(data).toMatchObject({ categories: ["languages"], foreignLanguage: rest.expected });
   });
 });

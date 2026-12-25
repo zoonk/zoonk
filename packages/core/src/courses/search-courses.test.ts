@@ -252,4 +252,41 @@ describe(searchCourses, () => {
     expect(pageAt100.map((course) => course.id)).not.toContain(pageAt120[0]?.id);
     expect(new Set([...pageAt100, ...pageAt120].map((course) => course.id)).size).toBe(40);
   });
+
+  it("finds a course by the title of one the catalog lists as it, and never lists that one", async () => {
+    const word = `alias${randomUUID().slice(0, 8)}`;
+
+    const course = await courseFixture({
+      isPublished: true,
+      normalizedTitle: `${word} accounting`,
+      organizationId: brandOrg.id,
+      title: `${word} accounting`,
+    });
+
+    await courseFixture({
+      isPublished: true,
+      listedAsId: course.id,
+      normalizedTitle: `general bookkeeping ${word}`,
+      organizationId: brandOrg.id,
+      title: `General bookkeeping ${word}`,
+    });
+
+    const found = await Promise.all([
+      searchCourses({ language: "en", query: `General bookkeeping ${word}` }),
+      searchCourses({ language: "en", query: `bookkeeping ${word}` }),
+      searchCourses({ language: "en", query: word }),
+      searchCourses({ language: "en", query: `eeping ${word}` }),
+    ]);
+
+    expect(found.map((courses) => courses.map(({ id }) => id))).toStrictEqual([
+      [course.id],
+      [course.id],
+      [course.id],
+      [],
+    ]);
+
+    await expect(searchCourses({ language: "en", offset: 1, query: word })).resolves.toStrictEqual(
+      [],
+    );
+  });
 });

@@ -6,6 +6,7 @@ import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { loadLastAnswers, loadRightAnswers } from "../../learner/_utils/answer-per-item";
 import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { selectDueReviews } from "../../learner/review-load";
+import { EXAM_LANGUAGE_LESSON_WHERE } from "../../library/_utils/exam-language-lesson";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { type ItemSetPick, listItemSetsForSkills } from "../../library/items/item-sets";
 import { type QuestionBank, getBankLessonFilter } from "../../library/items/question-bank";
@@ -130,7 +131,7 @@ export async function loadCapsuleSources({
       orderBy: { createdAt: "asc" },
       where: {
         AND: getBankLessonFilter(bank),
-        lesson: { NOT: SECOND_TAKE_KEY_WHERE },
+        lesson: { NOT: [SECOND_TAKE_KEY_WHERE, EXAM_LANGUAGE_LESSON_WHERE] },
         skillId: { in: [...skillIds] },
       },
     }),
