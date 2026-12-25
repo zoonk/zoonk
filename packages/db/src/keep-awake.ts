@@ -5,7 +5,10 @@ type WaitUntil = (held: Promise<unknown>) => void;
 /** What pg needs to close a connection once its idle time is over. */
 const CLOSING_MS = 100;
 
-/** Where Vercel's runtime keeps the request that's running. `@vercel/functions` and Next read it here too. */
+/**
+ * Where Vercel's runtime keeps the request that's running, and `@vercel/functions` finds it. That package's own
+ * `waitUntil` does nothing outside a request and doesn't say so, and here the two mustn't be taken for each other.
+ */
 const REQUEST_CONTEXT = Symbol.for("@vercel/request-context");
 
 type Runtime = { [REQUEST_CONTEXT]?: { get?: () => { waitUntil?: WaitUntil } | undefined } };

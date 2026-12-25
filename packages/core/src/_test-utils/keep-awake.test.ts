@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { waitUntil } from "@vercel/functions";
 import { db, sql } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { keepAwakeUntilIdle } from "../../../db/src/keep-awake";
@@ -14,13 +15,13 @@ const requests = new AsyncLocalStorage<{ waitUntil: (held: Promise<unknown>) => 
 function openRequest() {
   let held = 0;
 
-  const waitUntil = async (work: Promise<unknown>) => {
+  const hold = async (work: Promise<unknown>) => {
     held += 1;
     await work;
     held -= 1;
   };
 
-  const context = { waitUntil: (work: Promise<unknown>) => void waitUntil(work) };
+  const context = { waitUntil: (work: Promise<unknown>) => void hold(work) };
 
   return {
     isHeld: () => held > 0,
@@ -160,6 +161,13 @@ describe(keepAwakeUntilIdle, () => {
     await vi.advanceTimersByTimeAsync(CLOSING_MS);
 
     expect(request.isHeld()).toBe(false);
+  });
+
+  it("finds the request where Vercel's own package does", async () => {
+    const request = openRequest();
+    await request.run(async () => waitUntil(Promise.withResolvers().promise));
+
+    expect(request.isHeld()).toBe(true);
   });
 
   it("leaves a request held through a query from outside any", async () => {
