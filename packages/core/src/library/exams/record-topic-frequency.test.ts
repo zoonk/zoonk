@@ -2,7 +2,7 @@ import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { blueprintStructure } from "./_test-utils/exam-structure";
+import { blueprintStructure, subject } from "./_test-utils/exam-structure";
 import { examStructureSchema } from "./blueprint-contract";
 import { findTopicFrequencyLookup, recordTopicFrequency } from "./record-topic-frequency";
 import { listTopicLevels } from "./topic-frequency";
@@ -16,15 +16,11 @@ const NATUREZA = [
   "A Mecânica e o funcionamento do Universo",
 ];
 
-function subject(name: string, topics: string[]) {
-  return { citation, group: null, name, questions: 45, shortName: null, topics, weight: null };
-}
-
 const structure = blueprintStructure({
   formats: [{ citation, description: "Cinco opções", kind: "multipleChoice", options: 5 }],
   subjects: [
-    subject("Ciências da Natureza e suas Tecnologias", NATUREZA),
-    subject("Redação", ["Texto dissertativo-argumentativo"]),
+    subject("Ciências da Natureza e suas Tecnologias", { questions: 45, topics: NATUREZA }),
+    subject("Redação", { questions: 45, topics: ["Texto dissertativo-argumentativo"] }),
   ],
 });
 
@@ -106,8 +102,8 @@ describe(recordTopicFrequency, () => {
       structure: {
         ...structure,
         subjects: [
-          subject("Ciências da Natureza e suas Tecnologias", NATUREZA),
-          subject("Ciências Humanas e suas Tecnologias", humanas),
+          subject("Ciências da Natureza e suas Tecnologias", { questions: 45, topics: NATUREZA }),
+          subject("Ciências Humanas e suas Tecnologias", { questions: 45, topics: humanas }),
         ],
       },
     });

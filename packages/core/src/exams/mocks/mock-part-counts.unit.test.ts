@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { blueprintStructure, part } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { mockCandidate } from "./_test-utils/mock-candidate";
 import { getMockFormatMix } from "./mock-format-mix";
@@ -17,10 +17,6 @@ const TESTS = {
 } as const;
 
 type Scoring = NonNullable<ExamStructure["mock"]>["scoring"];
-
-function part(name: string, questions: number) {
-  return { citation, maxPoints: null, minimum: null, name, qualifying: false, questions };
-}
 
 function structureWith({
   questions = () => null,

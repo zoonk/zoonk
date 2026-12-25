@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
-import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { blueprintStructure, part, subject } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listPlanShares, listSubjectShares } from "../../library/exams/subject-shares";
 import { buildExamMap } from "./exam-map";
@@ -8,18 +8,14 @@ import { buildExamMap } from "./exam-map";
 const citation = { passage: "…", sourceId: "notice" };
 const LANGUAGES = "Linguagens, Códigos e suas Tecnologias";
 
-function subject(name: string, questions: number, extra: object = {}) {
-  return { citation, name, questions, topics: [], weight: null, ...extra };
-}
-
 const option = { choiceGroup: "Língua Estrangeira", partOf: LANGUAGES };
 
 const enem: ExamStructure = blueprintStructure({
   subjects: [
-    subject(LANGUAGES, 45),
-    subject("Língua Inglesa", 5, option),
-    subject("Língua Espanhola", 5, option),
-    subject("Matemática e suas Tecnologias", 45),
+    subject(LANGUAGES, { questions: 45 }),
+    subject("Língua Inglesa", { questions: 5, ...option }),
+    subject("Língua Espanhola", { questions: 5, ...option }),
+    subject("Matemática e suas Tecnologias", { questions: 45 }),
   ],
 });
 
@@ -57,10 +53,6 @@ function grouped(group: string, names: string[]) {
   }));
 }
 
-function part(name: string, questions: number) {
-  return { citation, maxPoints: null, minimum: null, name, qualifying: false, questions };
-}
-
 describe("a subject's share of the exam's points", () => {
   it("weighs a test whose questions count double double, splitting each test's points among its subjects", () => {
     const structure = scored({
@@ -85,12 +77,12 @@ describe("a subject's share of the exam's points", () => {
         marking: [row("Português", 4), row("Conhecimentos Específicos", 4), row(null, 2)],
       },
       subjects: [
-        subject("Português", 10),
-        subject("Conhecimentos Específicos", 5),
-        subject("Matemática", 5),
-        subject("Informática", 5),
-        subject("Atualidades", 5),
-        subject("Legislação", 5),
+        subject("Português", { questions: 10 }),
+        subject("Conhecimentos Específicos", { questions: 5 }),
+        subject("Matemática", { questions: 5 }),
+        subject("Informática", { questions: 5 }),
+        subject("Atualidades", { questions: 5 }),
+        subject("Legislação", { questions: 5 }),
       ],
     });
 
@@ -101,9 +93,9 @@ describe("a subject's share of the exam's points", () => {
     const structure = scored({
       scoring: { marking: [row("Português", 4), row(null, 2)] },
       subjects: [
-        subject("Português", 10, { weight: 0.25 }),
-        subject("Matemática", 10),
-        subject("Física", 5),
+        subject("Português", { questions: 10, weight: 0.25 }),
+        subject("Matemática", { questions: 10 }),
+        subject("Física", { questions: 5 }),
       ],
     });
 
@@ -322,7 +314,7 @@ describe("written test weights", () => {
   it("weighs a whole written test by its stated maximum without a question count", () => {
     const structure = scored({
       scoring: { parts: [{ ...part("P4", 1), maxPoints: 100, questions: null }] },
-      subjects: [subject("Objective", 100), ...grouped("P4", ["Prova discursiva"])],
+      subjects: [subject("Objective", { questions: 100 }), ...grouped("P4", ["Prova discursiva"])],
     });
 
     expect(listSubjectShares(structure)).toStrictEqual([0.5, 0.5]);
@@ -331,7 +323,7 @@ describe("written test weights", () => {
   it("shares a written paper's maximum among its written subjects", () => {
     const structure = scored({
       scoring: { parts: [{ ...part("P4", 1), maxPoints: 100, questions: null }] },
-      subjects: [subject("Objective", 100), ...grouped("P4", ["Essay", "Redação"])],
+      subjects: [subject("Objective", { questions: 100 }), ...grouped("P4", ["Essay", "Redação"])],
     });
 
     expect(listSubjectShares(structure)).toStrictEqual([0.5, 0.25, 0.25]);
@@ -348,9 +340,9 @@ describe("mixed paper map shares", () => {
       const structure = scored({
         scoring: { parts: [{ ...part("Paper", 80), maxPoints: 100 }] },
         subjects: [
-          { ...subject("Objective", 80), group: "Paper" },
+          { ...subject("Objective", { questions: 80 }), group: "Paper" },
           ...grouped("Paper", ["Essay"]),
-          ...(extraPoints ? [subject("Other", extraPoints)] : []),
+          ...(extraPoints ? [subject("Other", { questions: extraPoints })] : []),
         ],
       });
 
@@ -367,7 +359,7 @@ describe("mixed paper map shares", () => {
         parts: [{ ...part("Paper", 40), maxPoints: 100 }],
       },
       subjects: [
-        { ...subject("Objective", 40), group: "Paper" },
+        { ...subject("Objective", { questions: 40 }), group: "Paper" },
         ...grouped("Paper", ["Essay", "Redação"]),
       ],
     });
@@ -380,7 +372,11 @@ describe("mixed paper map shares", () => {
   it("never presents an assumed essay weight as a share of the score", () => {
     const structure = scored({
       scoring: {},
-      subjects: [subject("A", 80), subject("B", 20), ...grouped("Paper", ["Essay"])],
+      subjects: [
+        subject("A", { questions: 80 }),
+        subject("B", { questions: 20 }),
+        ...grouped("Paper", ["Essay"]),
+      ],
     });
 
     const map = buildExamMap({ examName: "ENEM", frequency: [], skills: [], structure });

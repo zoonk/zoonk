@@ -1,6 +1,6 @@
 import { DISCIPLINE, FE_STRUCTURE, MECHANICAL } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
-import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import reading from "./_test-utils/cgu-2026-structure.json";
 import { BIOLOGY, CHEMISTRY, EXANI_STRUCTURE, MODULES } from "./_test-utils/choice-blueprint";
@@ -11,18 +11,13 @@ const SPECIALTY = "Especialidade";
 const AUDIT = "Auditoria";
 const SOFTWARE = "Tecnologia da Informação – Desenvolvimento de Sistemas";
 
-const citation = { passage: "…", sourceId: "notice" };
 const FOREIGN = "Língua Estrangeira";
-
-function subject(name: string, extra: object = {}) {
-  return { citation, name, questions: 5, topics: [], weight: null, ...extra };
-}
 
 const ENEM: ExamStructure = blueprintStructure({
   subjects: [
-    subject("Linguagens, Códigos e suas Tecnologias"),
-    subject("Língua Inglesa", { choiceGroup: FOREIGN, shortName: "Inglês" }),
-    subject("Língua Espanhola", { choiceGroup: FOREIGN, shortName: "Espanhol" }),
+    subject("Linguagens, Códigos e suas Tecnologias", { questions: 5 }),
+    subject("Língua Inglesa", { choiceGroup: FOREIGN, questions: 5, shortName: "Inglês" }),
+    subject("Língua Espanhola", { choiceGroup: FOREIGN, questions: 5, shortName: "Espanhol" }),
   ],
 });
 
@@ -95,8 +90,8 @@ describe(findNamedChoices, () => {
       ...ENEM,
       choiceGroups: [{ fewest: 1, name: electives, take: 3 }],
       subjects: [
-        subject("Matematyka"),
-        ...options.map((name) => subject(name, { choiceGroup: electives })),
+        subject("Matematyka", { questions: 5 }),
+        ...options.map((name) => subject(name, { choiceGroup: electives, questions: 5 })),
       ],
     };
 
@@ -132,14 +127,15 @@ describe(findNamedChoices, () => {
       ...ENEM,
       choiceGroups: [{ fewest: 1, name: electives, take: 2 }],
       subjects: [
-        subject("Język angielski", { choiceGroup: foreign }),
-        subject("Język łaciński", { choiceGroup: foreign }),
+        subject("Język angielski", { choiceGroup: foreign, questions: 5 }),
+        subject("Język łaciński", { choiceGroup: foreign, questions: 5 }),
         subject("Język łaciński i kultura antyczna", {
           choiceGroup: electives,
+          questions: 5,
           shortName: "Język łaciński",
         }),
-        subject("Biologia", { choiceGroup: electives }),
-        subject("Chemia", { choiceGroup: electives }),
+        subject("Biologia", { choiceGroup: electives, questions: 5 }),
+        subject("Chemia", { choiceGroup: electives, questions: 5 }),
       ],
     };
 
@@ -155,9 +151,9 @@ describe(findNamedChoices, () => {
       ...ENEM,
       choiceGroups: [{ fewest: 0, name: electives, take: 2 }],
       subjects: [
-        subject("Russian"),
-        subject("Biology", { choiceGroup: electives }),
-        subject("Physics", { choiceGroup: electives }),
+        subject("Russian", { questions: 5 }),
+        subject("Biology", { choiceGroup: electives, questions: 5 }),
+        subject("Physics", { choiceGroup: electives, questions: 5 }),
       ],
     };
 

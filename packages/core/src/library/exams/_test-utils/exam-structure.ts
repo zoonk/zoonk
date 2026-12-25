@@ -5,11 +5,15 @@ type Mock = NonNullable<ExamStructure["mock"]>;
 
 const citation = { passage: "…", sourceId: "notice" };
 
-export function subject(name: string, extra: Partial<Subject>): Subject {
+export function subject(name: string, extra: Partial<Subject> = {}): Subject {
   return { citation, name, questions: null, topics: [], weight: null, ...extra };
 }
 
-export function part(name: string, questions: number | null, maxPoints: number | null): ScoredPart {
+export function part(
+  name: string,
+  questions: number | null,
+  maxPoints: number | null = null,
+): ScoredPart {
   return { citation, maxPoints, minimum: null, name, qualifying: false, questions };
 }
 

@@ -2,23 +2,11 @@ import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { blueprintStructure } from "./_test-utils/exam-structure";
+import { blueprintStructure, subject } from "./_test-utils/exam-structure";
 import { examStructureSchema } from "./blueprint-contract";
 import { findSubjectQuestionsLookup, recordSubjectQuestions } from "./record-subject-questions";
 
 const citation = { passage: "…", sourceId: "notice" };
-
-function subject(name: string) {
-  return {
-    citation,
-    group: null,
-    name,
-    questions: null,
-    shortName: null,
-    topics: [],
-    weight: null,
-  };
-}
 
 const structure = blueprintStructure({
   formats: [{ citation, description: "Quatro opções", kind: "multipleChoice", options: 4 }],

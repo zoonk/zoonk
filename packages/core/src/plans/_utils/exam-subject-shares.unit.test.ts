@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type PlanGraph } from "../path/plan-state";
 import { getAreaShares, getExamSubjectShares, getSkillAreaShares } from "./exam-subject-shares";
 
 const citation = { passage: "passage", sourceId: "source" };
-
-function subject(name: string, questions: number | null): ExamStructure["subjects"][number] {
-  return { citation, name, questions, topics: [], weight: null };
-}
 
 function graphOf(areas: string[]): PlanGraph {
   return {
@@ -25,11 +21,11 @@ function graphOf(areas: string[]): PlanGraph {
 
 const enem: ExamStructure = blueprintStructure({
   subjects: [
-    subject("Linguagens", 45),
-    subject("Ciências Humanas", 45),
-    subject("Ciências da Natureza", 45),
-    subject("Matemática", 45),
-    subject("Redação", null),
+    subject("Linguagens", { questions: 45 }),
+    subject("Ciências Humanas", { questions: 45 }),
+    subject("Ciências da Natureza", { questions: 45 }),
+    subject("Matemática", { questions: 45 }),
+    subject("Redação"),
   ],
 });
 
@@ -93,10 +89,12 @@ describe(getAreaShares, () => {
     const oab: ExamStructure = blueprintStructure({
       subjects: [
         {
-          ...subject("Estatuto da Advocacia e da OAB e Código de Ética e Disciplina da OAB", 8),
+          ...subject("Estatuto da Advocacia e da OAB e Código de Ética e Disciplina da OAB", {
+            questions: 8,
+          }),
           shortName: "Ética Profissional",
         },
-        subject("Filosofia do Direito", 2),
+        subject("Filosofia do Direito", { questions: 2 }),
       ],
     });
 
@@ -195,7 +193,7 @@ describe("a qualifying test in the plan", () => {
       },
       sections: [],
     },
-    subjects: [subject("General Studies", 100), subject("CSAT", 80)],
+    subjects: [subject("General Studies", { questions: 100 }), subject("CSAT", { questions: 80 })],
   });
 
   const graph = graphOf(["General Studies", "CSAT"]);

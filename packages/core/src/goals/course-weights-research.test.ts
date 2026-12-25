@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { holdLearnerLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
-import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
+import { blueprintStructure, subject } from "../library/exams/_test-utils/exam-structure";
 import { recordGoalNoticeFormats } from "../library/exams/notice-formats";
 import { planLibraryFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
@@ -21,13 +21,13 @@ import {
 
 const citation = { passage: "…", sourceId: "notice" };
 
-function subject(name: string) {
-  return { citation, group: null, name, questions: 45, shortName: null, topics: [], weight: null };
-}
-
 const structure = blueprintStructure({
   formats: [{ citation, description: "Cinco opções", kind: "multipleChoice", options: 5 }],
-  subjects: [subject("Ciências da Natureza"), subject("Matemática"), subject("Redação")],
+  subjects: [
+    subject("Ciências da Natureza", { questions: 45 }),
+    subject("Matemática", { questions: 45 }),
+    subject("Redação", { questions: 45 }),
+  ],
 });
 
 const SUBJECTS = ["Ciências da Natureza", "Matemática", "Redação"];
