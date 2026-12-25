@@ -9,7 +9,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 import { usePlayerInteractionState } from "../player-context";
@@ -37,8 +37,18 @@ const CHOICE_CLASS = {
     "border-destructive/60 text-destructive-text bg-transparent line-through decoration-2 disabled:opacity-100",
 } as const;
 
+const CHOICE_MARK = {
+  idle: null,
+  open: null,
+  right: <CheckIcon aria-hidden="true" className="text-success" />,
+  struck: null,
+};
+
 /** Past these, answers side by side break into columns of single words. */
 const SHORT_ANSWER = { few: 6, pair: 16 };
+
+/** A line through a sign or a letter makes it another one, so up to this long it gets a cross. */
+const CROSSED_LENGTH = 3;
 
 type Choice = { id: string; text: string };
 
@@ -100,12 +110,14 @@ function Choices({
     >
       {choices.map((choice) => {
         const state = look(choice);
+        const isCrossed = state === "struck" && choice.text.length <= CROSSED_LENGTH;
 
         return (
           <Button
             className={cn(
               OPTION_CLASS,
               CHOICE_CLASS[state],
+              isCrossed && "no-underline",
               inRow,
               isNudged && open.has(choice) && NUDGE_CLASS,
               usesUp && placed.includes(choice.id) && "invisible",
@@ -120,7 +132,7 @@ function Choices({
             translate={isCode ? "no" : undefined}
             variant={state === "open" ? "default" : "outline"}
           >
-            {state === "right" && <CheckIcon aria-hidden="true" className="text-success" />}
+            {isCrossed ? <XIcon aria-hidden="true" /> : CHOICE_MARK[state]}
             {isCode ? choice.text : <LessonRichText text={choice.text} />}
           </Button>
         );

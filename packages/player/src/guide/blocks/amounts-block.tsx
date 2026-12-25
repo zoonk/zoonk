@@ -30,7 +30,7 @@ export function AmountsBlock({ block }: { block: BlockOf<"amounts"> }) {
   return (
     <figure className="w-full select-none" data-slot="guide-amounts">
       <div className="border-foreground/30 relative h-[clamp(8.5rem,30dvh,15rem)] border-b">
-        <div className="absolute inset-0 grid gap-4" style={columns}>
+        <div className="absolute inset-0 grid gap-2 sm:gap-4" style={columns}>
           {bars.map((bar) => (
             <div className="relative" data-state={bar.state} key={bar.label}>
               <div
@@ -72,7 +72,7 @@ export function AmountsBlock({ block }: { block: BlockOf<"amounts"> }) {
         )}
       </div>
 
-      <figcaption className="mt-2.5 grid gap-4" style={columns}>
+      <figcaption className="mt-2.5 grid gap-2 sm:gap-4" style={columns}>
         {bars.map((bar) => (
           <span className="text-center" key={bar.label}>
             <span className="block text-base leading-tight font-semibold tabular-nums">
