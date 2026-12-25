@@ -1,12 +1,6 @@
 package com.zoonk.android.feature.plan
 
 import android.content.res.Resources
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,14 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
-import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.varietyNameInSentence
 import com.zoonk.api.models.ReadingScript
@@ -61,7 +53,6 @@ fun varietyNote(
 }
 
 /** The countries to choose from, "No preference" first; choosing one saves it. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VarietySheet(
     variety: Variety,
@@ -78,45 +69,39 @@ fun VarietySheet(
         listOf(Choice(NO_REGION, stringResource(R.string.onboarding_variety_none))) +
             variety.choices.map { Choice(it.code, it.name) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            // A language's countries run past the screen, so the error shows up here, where the learner is reading.
+    TitledSheet(
+        title,
+        onDismiss,
+        line =
+            note ?: stringResource(
+                R.string.onboarding_variety_description,
+                varietyNameInSentence(variety.language, variety.taughtRegion, locale),
+            ),
+    ) {
+        // A language's countries run past the screen, so the error shows up here, where the learner is reading.
+        if (failed) {
             Text(
-                note ?: stringResource(
-                    R.string.onboarding_variety_description,
-                    varietyNameInSentence(variety.language, variety.taughtRegion, locale),
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                stringResource(R.string.onboarding_save_failed),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            if (failed) {
-                Text(
-                    stringResource(R.string.onboarding_save_failed),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            ChoiceList(
-                choices = choices,
-                value = variety.region ?: NO_REGION,
-                label = title,
-                readOnly = pending,
-                busyValue = picked.takeIf { pending },
-                onChange = {
-                    if (it == (variety.region ?: NO_REGION)) {
-                        onDismiss()
-                    } else {
-                        picked = it
-                        onPick(it.ifEmpty { null })
-                    }
-                },
-            )
         }
+        ChoiceList(
+            choices = choices,
+            value = variety.region ?: NO_REGION,
+            label = title,
+            readOnly = pending,
+            busyValue = picked.takeIf { pending },
+            onChange = {
+                if (it == (variety.region ?: NO_REGION)) {
+                    onDismiss()
+                } else {
+                    picked = it
+                    onPick(it.ifEmpty { null })
+                }
+            },
+        )
     }
 }
 

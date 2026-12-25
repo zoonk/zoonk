@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -104,7 +103,6 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -114,6 +112,7 @@ import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.limitWords
@@ -530,7 +529,6 @@ internal fun WritingQuestionScreen(
 }
 
 /** The field fills the screen; the question is one tap away on a phone and beside it where there's room. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WriteScreen(
     essay: Essay,
@@ -639,14 +637,9 @@ internal fun WriteScreen(
     }
 
     if (questionOpen) {
-        ModalBottomSheet(
-            onDismissRequest = { questionOpen = false },
-        ) {
-            SheetColumn {
-                Text(essay.writing.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-                WritingQuestionBody(essay.context, essay.question)
-                WritingCriteriaSection(essay.writing)
-            }
+        TitledSheet(essay.writing.title, onDismiss = { questionOpen = false }) {
+            WritingQuestionBody(essay.context, essay.question)
+            WritingCriteriaSection(essay.writing)
         }
     }
 }
