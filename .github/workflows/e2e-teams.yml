@@ -1,5 +1,7 @@
 name: E2E Tests (Teams)
 
+# The Teams app's Playwright suite: on every pull request, and again on each push to `main`, where
+# `ci.yml` calls this workflow.
 on:
   workflow_dispatch:
   workflow_call:
@@ -14,7 +16,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: e2e-teams-${{ github.event.pull_request.number || github.run_id }}
@@ -32,14 +33,9 @@ env:
   TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
-  changes:
-    uses: ./.github/workflows/code-changes.yml
-
   teams:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
     name: e2e (teams)
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     steps:
       - name: Check out code
@@ -52,32 +48,19 @@ jobs:
         with:
           database: zoonk_e2e
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-
-      - name: Setup pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: false
-          cache: true
-          save-cache: ${{ github.ref == 'refs/heads/main' }}
+      - parallel:
+          - name: Set up the workspace
+            uses: ./.github/actions/setup-workspace
+          - name: Setup Playwright headless shell
+            uses: ./.github/actions/setup-playwright-browser
 
       - name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
 
-      - name: Setup Playwright headless shell
-        uses: ./.github/actions/setup-playwright-browser
-
-      - name: Build the teams app
+      - name: Run E2E tests
         run: |
           pnpm --filter @zoonk/db db:setup:e2e
-          pnpm turbo run build:e2e --filter teams --env-mode=loose \
-            --log-order=stream --log-prefix=none
-
-      - name: Check its pages
-        run: pnpm --filter teams e2e
+          pnpm turbo run e2e --filter teams --env-mode=loose --log-order=stream --log-prefix=none
 
       - name: Check its built stylesheets
         run: pnpm perf:styles --built teams --dist apps/teams/.next-e2e
