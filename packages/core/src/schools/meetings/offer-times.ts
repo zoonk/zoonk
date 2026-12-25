@@ -45,7 +45,7 @@ export const offerMeetings = defineSchoolChange({
   name: "offerMeetings",
   output: z.object({ asked: z.int(), times: z.int() }),
   run: async (
-    { actor, db, now, school },
+    { actor, db, mayUntil, now, school },
     { classId, evenings, minutes, note, personIds, ...how },
   ) => {
     if (how.how === "video" && !(how.place && URL.canParse(how.place))) {
@@ -56,7 +56,8 @@ export const offerMeetings = defineSchoolChange({
 
     const times = evenings
       .flatMap((evening) => cutIntoTimes({ ...evening, minutes, timeZone: school.timeZone }))
-      .filter(({ startsAt }) => startsAt > now);
+      // Nobody meets a family once they no longer have the class.
+      .filter(({ endsAt, startsAt }) => startsAt > now && mayUntil(endsAt)("change", "messages"));
 
     if (times.length === 0) {
       return refuse("noTimes");
