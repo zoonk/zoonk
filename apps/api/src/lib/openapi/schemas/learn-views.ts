@@ -27,7 +27,7 @@ const stillNeededSchema = z
   })
   .meta({
     description:
-      "\"Still needed to reach your goal\": the goal's skills below their bar by area (chapter, or topic before chapters exist), with the plan's time for them. Areas already at the bar have nothing left",
+      '"Still needed to reach your goal": the goal\'s skills below their bar by area (chapter, or topic before chapters exist). Areas already at the bar have nothing left',
   });
 
 export const goalProgressResponseSchema = z

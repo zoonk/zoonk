@@ -93,9 +93,7 @@ const levelTestPaths = {
       description:
         "Records the assessed skill ranges and applies any confirmed lesson skips. Without an attempt id, finishes the onboarding test.",
       operationId: "finishLanguageLevelTest",
-      requestBody: {
-        content: { "application/json": { schema: finishLanguageLevelTestInputSchema } },
-      },
+      requestBody: jsonBody(finishLanguageLevelTestInputSchema, false),
       requestParams: { path: goalPathParamsSchema },
       responses: {
         "200": jsonResponse(languageLevelTestResultSchema, "The levels by skill"),
