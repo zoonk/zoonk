@@ -147,7 +147,7 @@ export function useSendFiles() {
 
   const send = (files: readonly File[]) => {
     const materials = readFiles(files);
-    const names = files.map((file) => file.name);
+    const names = materials.map(({ file }) => file.name);
     setSending((current) => [...current, ...names]);
 
     startTransition(async () => {

@@ -10,12 +10,13 @@ export async function sendPicture({
   file: File;
   lessonId: string;
 }): Promise<Awaited<ReturnType<LessonEditorActions["addPicture"]>> | null> {
-  const upload = await createUpload(file.name);
+  const answer = await createUpload(file.name);
 
-  if (!upload) {
+  if (answer.status !== "ready") {
     return null;
   }
 
+  const { upload } = answer;
   const stored = await fetch(upload.url, { body: file, headers: upload.headers, method: "PUT" });
   return stored.ok ? addPicture({ lessonId, pathname: upload.pathname }) : null;
 }
