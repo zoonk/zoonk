@@ -881,6 +881,56 @@
   break-inside: avoid;
 }
 
+[data-kind="week-plan"] {
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 8.5pt;
+    line-height: 1.3;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  :is(th, td) {
+    border: 0.15mm solid black;
+    padding: 1.6mm;
+    vertical-align: top;
+  }
+
+  thead th {
+    border-bottom-width: 0.4mm;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  :is(th, td):first-child {
+    width: 15mm;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  td {
+    height: 16mm;
+  }
+
+  td p + p {
+    margin-top: 2.5mm;
+  }
+
+  small {
+    display: block;
+    font-size: 7.5pt;
+    font-weight: 400;
+  }
+}
+
 /* Cards to cut out, ten to a page of either size: five rows of 52 mm leave Letter its two unprinted edges. */
 [data-kind="cut-cards"] {
   section {
