@@ -8,9 +8,9 @@ import {
   unnoticedSourceChangeFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it } from "vitest";
 import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { daysAgo } from "../../_test-utils/days-ago";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { withApproval } from "../../_test-utils/staff-approval";
@@ -35,10 +35,6 @@ const PROVENANCE = generatedProvenance({
   promptVersion: "v1",
   runId: "r1",
 });
-
-function daysAgo(days: number) {
-  return new Date(Date.now() - days * MS_PER_DAY);
-}
 
 async function noticeFor(sourceId: string) {
   const owed = await unnoticedSourceChangeFixture({ previousHash: "old", sourceId });

@@ -7,22 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
+import { goalDraft } from "./_test-utils/goal-draft";
 import { createPathGoals } from "./create-goals";
-import { type GoalDraft, goalCreateInputSchema } from "./goal-contract";
+import { goalCreateInputSchema } from "./goal-contract";
 import { listCurrentUserGoalPaths } from "./list-current-user-goals";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
 const NOW = new Date("2020-09-28T12:00:00Z");
-
-function draft(attrs: Partial<GoalDraft> = {}): GoalDraft {
-  return {
-    kind: "learn",
-    language: "en",
-    prompt: "I want to understand AI",
-    title: "Understand AI",
-    ...attrs,
-  };
-}
 
 describe(createPathGoals, () => {
   beforeEach(() => {
@@ -37,7 +28,7 @@ describe(createPathGoals, () => {
   it("requires a signed-in learner", async () => {
     mockSession(null);
 
-    await expect(createPathGoals({ goals: [draft()] })).resolves.toStrictEqual({
+    await expect(createPathGoals({ goals: [goalDraft()] })).resolves.toStrictEqual({
       status: "unauthorized",
     });
   });
@@ -46,7 +37,7 @@ describe(createPathGoals, () => {
     const user = await signInLearner();
 
     const result = await createPathGoals({
-      goals: [draft({ details: { level: "basic" } })],
+      goals: [goalDraft({ details: { level: "basic" } })],
 
       timeZone: "America/Sao_Paulo",
     });
@@ -73,7 +64,7 @@ describe(createPathGoals, () => {
 
     const result = await createPathGoals({
       goals: [
-        draft({
+        goalDraft({
           details: { targetScore: "A2" },
           kind: "language",
           prompt: "Italian for my trip",
@@ -95,7 +86,7 @@ describe(createPathGoals, () => {
 
     const latin = goalCreateInputSchema.parse({
       goals: [
-        draft({
+        goalDraft({
           kind: "language",
           prompt: "Želim da učim srpski",
           targetLanguage: "sr-Latn",
@@ -122,7 +113,7 @@ describe(createPathGoals, () => {
 
     const input = goalCreateInputSchema.parse({
       goals: [
-        draft({
+        goalDraft({
           kind: "language",
           prompt: "Serbian as they speak it in Podgorica",
           readingScript: "Latn",
@@ -154,7 +145,7 @@ describe(createPathGoals, () => {
 
     const input = goalCreateInputSchema.parse({
       goals: [
-        draft({ kind: "language", prompt: "Serbian", targetLanguage: "sr", title: "Serbian" }),
+        goalDraft({ kind: "language", prompt: "Serbian", targetLanguage: "sr", title: "Serbian" }),
       ],
     });
 
@@ -164,7 +155,7 @@ describe(createPathGoals, () => {
 
     expect(
       goalCreateInputSchema.safeParse({
-        goals: [draft({ kind: "language", readingScript: "Latn", targetLanguage: "ru" })],
+        goals: [goalDraft({ kind: "language", readingScript: "Latn", targetLanguage: "ru" })],
       }).success,
     ).toBe(false);
   });
@@ -174,7 +165,7 @@ describe(createPathGoals, () => {
 
     const result = await createPathGoals({
       goals: [
-        draft({
+        goalDraft({
           details: { examName: "DELE B2" },
           kind: "exam",
           prompt: "quero passar no DELE B2",
@@ -210,13 +201,13 @@ describe(createPathGoals, () => {
 
     const result = await createPathGoals({
       goals: [
-        draft({
+        goalDraft({
           examBlueprintId: pte.id,
           kind: "exam",
           prompt: "I need 65 in PTE Academic",
           title: "PTE Academic 65",
         }),
-        draft({
+        goalDraft({
           examBlueprintId: ielts.id,
           kind: "exam",
           prompt: "IELTS band 7",
@@ -237,7 +228,11 @@ describe(createPathGoals, () => {
     await signInLearner();
 
     const result = await createPathGoals({
-      goals: [draft(), draft({ title: "Chemistry" }), draft({ title: "Statistics" })],
+      goals: [
+        goalDraft({ title: "Understand AI" }),
+        goalDraft({ title: "Chemistry" }),
+        goalDraft({ title: "Statistics" }),
+      ],
     });
 
     expect(result).toMatchObject({
@@ -253,7 +248,7 @@ describe(createPathGoals, () => {
       .set({ status: "paused" })
       .where(eq(tables.goals.id, foundRow(first).id));
 
-    await expect(createPathGoals({ goals: [draft()] })).resolves.toMatchObject({
+    await expect(createPathGoals({ goals: [goalDraft()] })).resolves.toMatchObject({
       refused: [
         { decision: { limit: { period: "day", resource: "goal" }, status: "limitReached" } },
       ],
@@ -271,11 +266,13 @@ describe(createPathGoals, () => {
     });
 
     await expect(
-      createPathGoals({ goals: [draft({ examBlueprintId: crypto.randomUUID(), kind: "exam" })] }),
+      createPathGoals({
+        goals: [goalDraft({ examBlueprintId: crypto.randomUUID(), kind: "exam" })],
+      }),
     ).resolves.toStrictEqual({ status: "invalidReference" });
 
     await expect(
-      createPathGoals({ goals: [draft({ examBlueprintId: privateExam.id, kind: "exam" })] }),
+      createPathGoals({ goals: [goalDraft({ examBlueprintId: privateExam.id, kind: "exam" })] }),
     ).resolves.toStrictEqual({ status: "invalidReference" });
   });
 });
@@ -285,7 +282,11 @@ describe(listCurrentUserGoalPaths, () => {
     await signInLearner({ plus: true });
 
     const created = await createPathGoals({
-      goals: [draft({ title: "ENEM" }), draft({}), draft({ title: "Old" })],
+      goals: [
+        goalDraft({ title: "ENEM" }),
+        goalDraft({ title: "Understand AI" }),
+        goalDraft({ title: "Old" }),
+      ],
     });
 
     const old = created.status === "created" ? created.goals.at(-1) : undefined;
@@ -333,7 +334,7 @@ describe(listCurrentUserGoalPaths, () => {
     const user = await signInLearner({ plus: true });
 
     const created = await createPathGoals({
-      goals: [draft({ title: "ENEM" }), draft({ title: "Chemistry" })],
+      goals: [goalDraft({ title: "ENEM" }), goalDraft({ title: "Chemistry" })],
     });
 
     const [first] = created.status === "created" ? created.goals : [];

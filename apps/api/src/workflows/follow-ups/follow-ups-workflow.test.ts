@@ -16,6 +16,7 @@ import {
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HookConflictError } from "workflow/errors";
@@ -150,16 +151,7 @@ describe(followUpsWorkflow, () => {
     await Promise.all([
       lessonSkillFixture({ lessonId: original.id, skillId: skill.id }),
       libraryStepFixture({ lessonId: original.id, skillId: skill.id }),
-      db
-        .insert(tables.usageRecords)
-        .values(
-          Array.from({ length: FREE_LESSON_LIMIT }, () => ({
-            countedAt: new Date(),
-            kind: "lessonStart" as const,
-            targetId: randomUUID(),
-            userId: user.id,
-          })),
-        ),
+      usageRecordsFixture({ count: FREE_LESSON_LIMIT, userId: user.id }),
       db
         .insert(tables.followUps)
         .values({
@@ -381,16 +373,7 @@ describe(followUpsWorkflow, () => {
   it("ends an owed map the learner's limits refuse, without starting it", async () => {
     const { chapter, user } = await owedMindMap();
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: 3 }, () => ({
-          generated: true,
-          kind: "mindMap" as const,
-          targetId: randomUUID(),
-          userId: user.id,
-        })),
-      );
+    await usageRecordsFixture({ count: 3, generated: true, kind: "mindMap", userId: user.id });
 
     await followUpsWorkflow({ userId: user.id });
 

@@ -11,6 +11,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { assert, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -413,15 +414,7 @@ describe("Original notebook questions", () => {
 
     const count = getUsageRule({ kind: "assist", tier: "free" }).day ?? 0;
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: count }, () => ({
-          kind: "assist" as const,
-          targetId: crypto.randomUUID(),
-          userId,
-        })),
-      );
+    await usageRecordsFixture({ count, kind: "assist", userId });
 
     await expect(
       gradeSpokenAnswer(spokenInput({ blockId: block.id, mistake, step })),

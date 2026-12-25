@@ -10,6 +10,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -460,18 +461,14 @@ describe("language conversations", () => {
 
       mockSession(user.id);
 
-      await db
-        .insert(tables.usageRecords)
-        .values(
-          Array.from({ length: cap - 1 }, () => ({
-            costMicros: getEstimatedCostMicros({ generated: true, kind: "conversation" }),
-            createdAt: new Date(),
-            generated: true,
-            kind: "conversation" as const,
-            targetId: randomUUID(),
-            userId: user.id,
-          })),
-        );
+      await usageRecordsFixture({
+        costMicros: getEstimatedCostMicros({ generated: true, kind: "conversation" }),
+        count: cap - 1,
+        createdAt: new Date(),
+        generated: true,
+        kind: "conversation",
+        userId: user.id,
+      });
 
       const requests = ["Order breakfast", "Rent a bicycle"].map((situation) => ({
         goalId: goal.id,

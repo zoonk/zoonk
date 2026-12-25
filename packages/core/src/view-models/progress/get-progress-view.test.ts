@@ -8,14 +8,12 @@ import {
 } from "@zoonk/testing/fixtures/learner";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
+import { daysAgo } from "../../_test-utils/days-ago";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { getPathProgressView } from "./get-progress-view";
-
-const daysAgo = (days: number) => new Date(Date.now() - days * MS_PER_DAY);
 
 async function setup() {
   const user = await userFixture();

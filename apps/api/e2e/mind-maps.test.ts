@@ -19,6 +19,7 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillsFixture } from "@zoonk/testing/fixtures/skills";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mindMapGenerationSchema } from "../src/lib/openapi/schemas/mind-maps";
 import { createAuthenticatedApiContext } from "./helpers/auth";
@@ -323,16 +324,7 @@ test.describe("Mind maps API", () => {
 
     const { finished, goal } = await createGoal(user.id);
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        [1, 2, 3].map(() => ({
-          generated: true,
-          kind: "mindMap" as const,
-          targetId: randomUUID(),
-          userId: user.id,
-        })),
-      );
+    await usageRecordsFixture({ count: 3, generated: true, kind: "mindMap", userId: user.id });
 
     const refused = await apiContext.post(
       `/v1/goals/${goal.id}/chapters/${finished.id}/mind-map/generations`,

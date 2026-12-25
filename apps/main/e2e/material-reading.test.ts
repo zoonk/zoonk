@@ -5,6 +5,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type SourceReadState } from "@zoonk/db/enums";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
 import { asPersona } from "./learn-personas";
@@ -14,10 +15,6 @@ const PHOTO = "Cell cycle notes.jpg";
 const NOTES = "Interphase: G1, S and G2.\n\nMitosis: prophase, metaphase, anaphase, telophase.";
 const UNREADABLE_LINE = `We couldn’t read “${PHOTO}”. Try a sharper photo or paste the text.`;
 const DRAFT_URL = /\/start\?draft=[0-9a-f-]{36}$/u;
-
-function uploadUse(userId: string) {
-  return { countedAt: new Date(), kind: "upload" as const, targetId: randomUUID(), userId };
-}
 
 async function addUpload({
   extractedText = null,
@@ -478,7 +475,12 @@ test.describe("Material that's read after it's added", () => {
 
         if (route === upload) {
           // A second device spent another upload between reads.
-          await db.insert(tables.usageRecords).values([uploadUse(user.id), uploadUse(user.id)]);
+          await usageRecordsFixture({
+            count: 2,
+            countedAt: new Date(),
+            kind: "upload",
+            userId: user.id,
+          });
         }
 
         await route.fulfill({
@@ -519,15 +521,24 @@ test.describe("Material that's read after it's added", () => {
   }) => {
     const limit = getFreePlanLimits().uploadsPerDay ?? 0;
 
-    await db
-      .insert(tables.usageRecords)
-      .values(Array.from({ length: limit - 2 }, () => uploadUse(user.id)));
+    await usageRecordsFixture({
+      count: limit - 2,
+      countedAt: new Date(),
+      kind: "upload",
+      userId: user.id,
+    });
 
     await page.goto("/start");
 
     await page.route("**/v1/uploads", async (route) => {
       // Another device took one slot and this request took the last before its response failed.
-      await db.insert(tables.usageRecords).values([uploadUse(user.id), uploadUse(user.id)]);
+      await usageRecordsFixture({
+        count: 2,
+        countedAt: new Date(),
+        kind: "upload",
+        userId: user.id,
+      });
+
       await route.fulfill({ json: {}, status: 503 });
     });
 
@@ -545,9 +556,12 @@ test.describe("Material that's read after it's added", () => {
     const limit = getFreePlanLimits().uploadsPerDay ?? 0;
     const previous = await addUpload({ extractedText: NOTES, title: "Syllabus", userId: user.id });
 
-    await db
-      .insert(tables.usageRecords)
-      .values(Array.from({ length: limit - 1 }, () => uploadUse(user.id)));
+    await usageRecordsFixture({
+      count: limit - 1,
+      countedAt: new Date(),
+      kind: "upload",
+      userId: user.id,
+    });
 
     await page.goto("/start");
 
@@ -559,7 +573,12 @@ test.describe("Material that's read after it's added", () => {
         : await addUpload({ extractedText: LONG_NOTES, title: "Notes", userId: user.id });
 
       if (!repeated) {
-        await db.insert(tables.usageRecords).values(uploadUse(user.id));
+        await usageRecordsFixture({
+          count: 1,
+          countedAt: new Date(),
+          kind: "upload",
+          userId: user.id,
+        });
       }
 
       await route.fulfill({
@@ -602,7 +621,12 @@ test.describe("Material that's read after it's added", () => {
     const source = await addUpload({ extractedText: NOTES, title: "Syllabus", userId: user.id });
 
     await page.route("**/v1/uploads", async (route) => {
-      await db.insert(tables.usageRecords).values(uploadUse(user.id));
+      await usageRecordsFixture({
+        count: 1,
+        countedAt: new Date(),
+        kind: "upload",
+        userId: user.id,
+      });
 
       await route.fulfill({
         json: { source: { id: source.id, readStatus: "readable", title: source.title } },

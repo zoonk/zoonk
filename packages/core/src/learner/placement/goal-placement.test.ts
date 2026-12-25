@@ -20,6 +20,7 @@ import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
+import { sortIds } from "../../_test-utils/sort-ids";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { askPlacement } from "../_test-utils/exam-test-goal";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
@@ -107,10 +108,6 @@ async function graphGoalFixture({
 
   mockSession(user.id);
   return { goal, items, skills, user };
-}
-
-function sortIds(ids: readonly (string | undefined)[]) {
-  return ids.toSorted((a, b) => String(a).localeCompare(String(b)));
 }
 
 type Placement = Awaited<ReturnType<typeof askPlacement>>;

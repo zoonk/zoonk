@@ -14,8 +14,8 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { daysAgo } from "../../_test-utils/days-ago";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { whatsNewKey } from "../../library/products/whats-new-key";
 import { getLearnerSession } from "../../users/get-session";
@@ -23,10 +23,6 @@ import { followBrand, getBrandFollow, markBrandNewsSeen, unfollowBrand } from ".
 import { getTodayBrandNews, listFollowedBrands } from "./list-followed-brands";
 
 const language = "en";
-
-function daysAgo(days: number) {
-  return new Date(Date.now() - days * MS_PER_DAY);
-}
 
 async function signIn({ isGuest = false } = {}) {
   const user = await userFixture();

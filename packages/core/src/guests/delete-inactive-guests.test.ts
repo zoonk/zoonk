@@ -13,11 +13,8 @@ import { spokenTakeFixture } from "@zoonk/testing/fixtures/spoken-takes";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { daysAgo } from "../_test-utils/days-ago";
 import { deleteInactiveGuests } from "./delete-inactive-guests";
-
-function daysAgo(days: number) {
-  return new Date(Date.now() - days * MS_PER_DAY);
-}
 
 async function createUser({
   createdDaysAgo,

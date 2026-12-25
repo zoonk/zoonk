@@ -1,5 +1,6 @@
 import { db, eq, foundRow, jsonAt, matching, sql, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -508,17 +509,12 @@ async function finishFirstLesson({ capped }: { capped: boolean }) {
   await startedStop({ goalId: goal.id, stopKey: `lesson:${first.id}` });
 
   if (capped) {
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: FREE_LESSON_LIMIT }, () => ({
-          countedAt: PATH_NOW,
-          createdAt: PATH_NOW,
-          kind: "lessonStart" as const,
-          targetId: crypto.randomUUID(),
-          userId: user.id,
-        })),
-      );
+    await usageRecordsFixture({
+      count: FREE_LESSON_LIMIT,
+      createdAt: PATH_NOW,
+
+      userId: user.id,
+    });
   }
 
   const finished = await playLesson({

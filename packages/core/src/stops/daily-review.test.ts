@@ -4,6 +4,7 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -244,17 +245,12 @@ describe("the day's Review", () => {
     await finishFirstLesson(fixture);
     vi.setSystemTime(new Date(PATH_NOW.getTime() + MS_PER_DAY));
 
-    await db
-      .insert(tables.usageRecords)
-      .values(
-        Array.from({ length: FREE_LESSON_LIMIT }, () => ({
-          countedAt: PATH_NOW,
-          createdAt: PATH_NOW,
-          kind: "lessonStart" as const,
-          targetId: crypto.randomUUID(),
-          userId: user.id,
-        })),
-      );
+    await usageRecordsFixture({
+      count: FREE_LESSON_LIMIT,
+      createdAt: PATH_NOW,
+
+      userId: user.id,
+    });
 
     const next = await readNext(goal.id);
 
