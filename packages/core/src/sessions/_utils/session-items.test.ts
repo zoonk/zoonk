@@ -285,6 +285,16 @@ function readNumbers(question: string) {
 }
 
 describe(readRecordedAnswer, () => {
+  it("reads an answer given in the day's mistakes practice", () => {
+    const saved = {
+      practiceBlockId: "block",
+      practiceMistakeId: "mistake",
+      practiceRuleId: "rule",
+    };
+
+    expect(readRecordedAnswer({ isTrue: true, ...saved })).toStrictEqual({ isTrue: true });
+  });
+
   it("keeps a blank or incorrect answer when a miss reopens passed-over lessons", () => {
     expect(readRecordedAnswer({ dontKnow: true, passedOverMiss: true })).toStrictEqual({
       dontKnow: true,

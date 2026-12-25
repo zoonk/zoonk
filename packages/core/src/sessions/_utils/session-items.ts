@@ -30,6 +30,7 @@ import { choiceAnswerSchema } from "../../learner/contract";
 import { type ItemSetView } from "../../library/items/item-set-view";
 import { toItemSetView } from "../../library/items/item-sets";
 import { type RecordedMistakeSnapshot as MistakeSnapshot } from "../../mistakes/mistake-snapshot";
+import { PRACTICE_ANSWER_KEYS } from "../../mistakes/practice-answer-keys";
 import { type QuestionAnswer, studyAnswerInputSchema } from "../contract";
 import { type MatchItem, gradeMatch, parseMatchItem, toMatchQuestion } from "./match-items";
 import { type OrderItem, gradeOrder, parseOrderItem, toOrderQuestion } from "./order-items";
@@ -279,24 +280,21 @@ export function gradeSessionAnswer({
   }
 }
 
+/** Correction evidence belongs to persistence, while the public answer remains strict. */
+const SAVED_BESIDE_ANSWER = new Set<string>([
+  ...PRACTICE_ANSWER_KEYS,
+  "earnedGlasses",
+  "fixedMistakeIds",
+  "mockMistakeId",
+  "mockReplay",
+  "passedOverMiss",
+  "placementRecheck",
+]);
+
 /** Includes the numbers a math answer was asked with, which QuestionAnswer alone does not carry. */
 export function readRecordedAnswer(answer: unknown): QuestionAnswer | null {
-  /** Correction evidence belongs to persistence, while the public answer remains strict. */
   const input = isJsonObject(answer)
-    ? Object.fromEntries(
-        Object.entries(answer).filter(
-          ([key]) =>
-            key !== "earnedGlasses" &&
-            key !== "fixedMistakeIds" &&
-            key !== "practiceMistakeId" &&
-            key !== "mockMistakeId" &&
-            key !== "mockReplay" &&
-            key !== "practiceFeedback" &&
-            key !== "practiceShowing" &&
-            key !== "placementRecheck" &&
-            key !== "passedOverMiss",
-        ),
-      )
+    ? Object.fromEntries(Object.entries(answer).filter(([key]) => !SAVED_BESIDE_ANSWER.has(key)))
     : answer;
 
   const parsed = studyAnswerInputSchema.shape.answer.safeParse(input);

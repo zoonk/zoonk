@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getDailySpendBudgetMicros } from "../entitlements/limits";
+import { undoMemoryChanges } from "../memory/undo-memory-changes";
 import { updateMemoryFact } from "../memory/update-memory-fact";
 import { updateMemorySettings } from "../memory/update-memory-settings";
 import { changeOwnLevel } from "../plans/change-own-level";
@@ -145,6 +146,20 @@ describe("answers the build didn't wait for", () => {
     await finishJudging(goal.id);
 
     expect(judgePractitionerAudience).not.toHaveBeenCalled();
+  });
+});
+
+describe("a fact about work the learner takes back", () => {
+  it("is judged again once undone", async () => {
+    const { user } = await setupDoctorGoal();
+    const fact = await memoryFactFixture({ category: "background", userId: user.id });
+    await db.delete(tables.followUps).where(eq(tables.followUps.userId, user.id));
+
+    await undoMemoryChanges({ changes: [{ factId: fact.id, previousFactId: null }] });
+
+    await expect(listOwed(user.id)).resolves.toContainEqual(
+      expect.objectContaining({ kind: "judgeGoalAudience" }),
+    );
   });
 });
 
