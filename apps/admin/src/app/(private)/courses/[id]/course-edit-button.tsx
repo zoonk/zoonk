@@ -121,10 +121,6 @@ function CourseEditForm({ course, onSaved }: { course: EditedCourse; onSaved: ()
   );
 }
 
-/**
- * A course's name and address, edited in the shared sheet: a bottom sheet on a phone, a centered
- * dialog on a computer. Why it couldn't save shows in the sheet, in a line that is always there.
- */
 export function CourseEditButton({ course }: { course: EditedCourse }) {
   const [open, setOpen] = useState(false);
 

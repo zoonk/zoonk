@@ -90,7 +90,6 @@ function ScreenBody({
   className?: string;
   context: ScreenContext;
   proposed?: boolean;
-  /** Show the example box and underline the screen shows. */
   quotes?: boolean;
   screen: SnapshotScreen;
   snapshot: ScreenSnapshot;

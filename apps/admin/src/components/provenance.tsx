@@ -1,6 +1,7 @@
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { AdminSection } from "./admin-section";
 import { DetailField, DetailFields } from "./detail-field";
 
 const RUN_ID_PREFIX_LENGTH = 8;
@@ -49,5 +50,19 @@ export async function ProvenanceFields({ provenance }: { provenance: ProvenanceV
         {formatDateTime(provenance.generatedAt, { timeZone })}
       </DetailField>
     </DetailFields>
+  );
+}
+
+export function WrittenBySection({
+  provenance,
+  title,
+}: {
+  provenance: ProvenanceValue;
+  title: string;
+}) {
+  return (
+    <AdminSection title={title}>
+      <ProvenanceFields provenance={provenance} />
+    </AdminSection>
   );
 }

@@ -7,17 +7,17 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { WrittenBySection } from "@/components/provenance";
 import { ReviewFlagNotice } from "@/components/review-flag-notice";
 import { getItem } from "@/data/items/get-item";
 import { ITEM_FORMAT_LABELS, getItemLabel } from "@/lib/item-label";
 import { languageName } from "@/lib/language-filter";
-import { isUuid } from "@zoonk/utils/uuid";
+import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ItemAnswers } from "./item-answers";
 import { ItemExplanations } from "./item-explanations";
-import { ItemAbout, ItemDetails, ItemQuestion, ItemWrittenBy } from "./item-overview";
+import { ItemAbout, ItemDetails, ItemQuestion } from "./item-overview";
 
 export const metadata: Metadata = { title: "Practice question" };
 
@@ -31,10 +31,8 @@ const ITEM_TABS = [
 
 export default function ItemDetailPage({ params, searchParams }: PageProps<"/items/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<ItemDetailSkeleton />}>
-        <ItemDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<ItemDetailSkeleton />}>
+      <ItemDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }
@@ -42,15 +40,7 @@ export default function ItemDetailPage({ params, searchParams }: PageProps<"/ite
 async function ItemDetailContent({ params, searchParams }: PageProps<"/items/[id]">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const item = await getItem(id);
-
-  if (!item) {
-    notFound();
-  }
+  const item = await readRecord({ id, load: getItem });
 
   const tab = readAdminTab({ tabs: ITEM_TABS, value: query.tab });
 
@@ -96,7 +86,7 @@ async function ItemDetailContent({ params, searchParams }: PageProps<"/items/[id
           </>
         ) : null}
 
-        {tab === "written" ? <ItemWrittenBy item={item} /> : null}
+        {tab === "written" ? <WrittenBySection provenance={item} title="Written by" /> : null}
       </AdminDetailBody>
     </>
   );

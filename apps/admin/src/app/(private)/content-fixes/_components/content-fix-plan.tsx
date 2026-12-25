@@ -71,7 +71,6 @@ function changedFields({
     }));
 }
 
-/** Each part of the plan that changes, named the way the plan reads: "Lesson plan · Screen 7 · Explanation". */
 function planPassages(before: Fields, after: Fields): Passage[] {
   const lesson: Passage = {
     fields: changedFields({
@@ -122,7 +121,6 @@ function normalizedPlan(plan: Fields) {
   return parseStoredLessonSpec(plan) ?? plan;
 }
 
-/** The plan's passages that change, each in context, and the whole plan behind a toggle. */
 export function PlanChange({ change }: { change: StoredPlan }) {
   const [spec] = change.fields;
   const passages = planPassages(normalizedPlan(spec.before), normalizedPlan(spec.after));

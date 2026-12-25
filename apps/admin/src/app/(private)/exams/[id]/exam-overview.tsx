@@ -2,7 +2,6 @@ import { AdminCheckDate } from "@/components/admin-check-date";
 import { AdminSection } from "@/components/admin-section";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { Link } from "@/components/link";
-import { ProvenanceFields } from "@/components/provenance";
 import { STAT_TILES_CLASS, StatTile } from "@/components/stat-tile";
 import { StateMark } from "@/components/state-mark";
 import { type AdminExam } from "@/data/exams/get-exam";
@@ -39,7 +38,6 @@ function daysAway({
   return days > 0 ? `In ${formatCount(days, "day")}` : `${formatCount(-days, "day")} ago`;
 }
 
-/** Who depends on the exam and when it is: the four numbers staff open it for. */
 export async function ExamTotals({ exam }: { exam: AdminExam }) {
   const [now, timeZone] = await Promise.all([getRequestInstant(), getAdminTimeZone()]);
   const skills = exam.skillGraph ? parsePlanGraph(exam.skillGraph.graph).skills.length : 0;
@@ -161,21 +159,5 @@ export async function ExamDetails({ exam }: { exam: AdminExam }) {
         </DetailField>
       </DetailFields>
     </AdminSection>
-  );
-}
-
-export function ExamWrittenBy({ exam }: { exam: AdminExam }) {
-  return (
-    <>
-      <AdminSection title="Blueprint written by">
-        <ProvenanceFields provenance={exam} />
-      </AdminSection>
-
-      {exam.skillGraph ? (
-        <AdminSection title="Skill graph written by">
-          <ProvenanceFields provenance={exam.skillGraph} />
-        </AdminSection>
-      ) : null}
-    </>
   );
 }

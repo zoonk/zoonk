@@ -222,7 +222,6 @@ function VocabularyList({
   );
 }
 
-/** The lesson's words and sentences, when the fix adds, changes or drops one. */
 export function VocabularyChanges({
   change,
   lang,

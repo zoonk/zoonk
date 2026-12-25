@@ -18,7 +18,6 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { formatDaysLeft } from "../_utils/recording-labels";
 import {
   RecordingLabelBar,
@@ -36,10 +35,8 @@ export default function DisputedRecordingPage({
   searchParams,
 }: PageProps<"/feedback/recordings/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<RecordingSkeleton />}>
-        <RecordingContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<RecordingSkeleton />}>
+      <RecordingContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }

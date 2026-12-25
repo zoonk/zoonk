@@ -14,31 +14,29 @@ export async function getSource(sourceId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const [source, publicText, changeNotices, examBlueprints, items, learnerSources] =
-    await Promise.all([
-      db.query.sources.findFirst({
-        columns: { blobUrl: false, extractedText: false },
-        where: { id: sourceId },
-        with: { owner: { columns: { email: true, id: true, name: true } } },
-      }),
-      db.query.sources.findFirst({
-        columns: { extractedText: true },
-        where: { id: sourceId, visibility: "public" },
-      }),
-      db.$count(tables.sourceChangeNotices, eq(tables.sourceChangeNotices.sourceId, sourceId)),
-      db.$count(tables.examBlueprints, eq(tables.examBlueprints.sourceId, sourceId)),
-      db.$count(tables.items, eq(tables.items.sourceId, sourceId)),
-      db.$count(
-        tables.learnerSources,
-        matching.learnerSources({ sourceId, ...trackedAnalyticsUserRelationWhere }),
-      ),
-    ]);
+  const [source, publicText, examBlueprints, items, learnerSources] = await Promise.all([
+    db.query.sources.findFirst({
+      columns: { blobUrl: false, extractedText: false },
+      where: { id: sourceId },
+      with: { owner: { columns: { email: true, id: true, name: true } } },
+    }),
+    db.query.sources.findFirst({
+      columns: { extractedText: true },
+      where: { id: sourceId, visibility: "public" },
+    }),
+    db.$count(tables.examBlueprints, eq(tables.examBlueprints.sourceId, sourceId)),
+    db.$count(tables.items, eq(tables.items.sourceId, sourceId)),
+    db.$count(
+      tables.learnerSources,
+      matching.learnerSources({ sourceId, ...trackedAnalyticsUserRelationWhere }),
+    ),
+  ]);
 
   if (!source) {
     return null;
   }
 
-  const counts = { changeNotices, examBlueprints, items, learnerSources };
+  const counts = { examBlueprints, items, learnerSources };
 
   if (source.visibility === "private") {
     return {

@@ -25,7 +25,6 @@ export type AttentionItem = {
   title: string;
 };
 
-/** Only what has something waiting: an empty queue isn't shown. */
 export async function loadAttention() {
   const [inbox, failures, missingAudio] = await Promise.all([
     getInbox(),

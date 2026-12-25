@@ -7,17 +7,17 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { WrittenBySection } from "@/components/provenance";
 import { getSkill } from "@/data/skills/get-skill";
 import { toWords } from "@/lib/format";
 import { languagePairName } from "@/lib/language-filter";
-import { isUuid } from "@zoonk/utils/uuid";
+import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SkillActionsMenu } from "./skill-actions-menu";
 import { SkillGraph } from "./skill-graph";
 import { SkillLearners } from "./skill-learners";
-import { SkillCard, SkillDetails, SkillUsedIn, SkillWrittenBy } from "./skill-overview";
+import { SkillCard, SkillDetails, SkillUsedIn } from "./skill-overview";
 import { SkillUsage } from "./skill-usage";
 
 export const metadata: Metadata = { title: "Skill" };
@@ -32,10 +32,8 @@ const SKILL_TABS = [
 
 export default function SkillDetailPage({ params, searchParams }: PageProps<"/skills/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<SkillDetailSkeleton />}>
-        <SkillDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<SkillDetailSkeleton />}>
+      <SkillDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }
@@ -43,15 +41,7 @@ export default function SkillDetailPage({ params, searchParams }: PageProps<"/sk
 async function SkillDetailContent({ params, searchParams }: PageProps<"/skills/[id]">) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const skill = await getSkill(id);
-
-  if (!skill) {
-    notFound();
-  }
+  const skill = await readRecord({ id, load: getSkill });
 
   const tab = readAdminTab({ tabs: SKILL_TABS, value: query.tab });
 
@@ -101,7 +91,7 @@ async function SkillDetailContent({ params, searchParams }: PageProps<"/skills/[
         ) : null}
 
         {tab === "details" ? (
-          <AdminDetailColumns aside={<SkillWrittenBy skill={skill} />}>
+          <AdminDetailColumns aside={<WrittenBySection provenance={skill} title="Written by" />}>
             <SkillDetails skill={skill} />
           </AdminDetailColumns>
         ) : null}

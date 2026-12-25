@@ -104,7 +104,6 @@ async function ExamDaysLookupSection({ examBlueprintId }: { examBlueprintId: str
   );
 }
 
-/** Whether Zoonk looked up the organizer's days, what it found, and whether Check now looks again. */
 export function ExamDaysLookup({ examBlueprintId }: { examBlueprintId: string }) {
   return (
     <Suspense fallback={<AdminSectionSkeleton />}>

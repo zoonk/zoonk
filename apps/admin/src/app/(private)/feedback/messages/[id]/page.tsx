@@ -8,11 +8,9 @@ import { AdminSectionSkeleton } from "@/components/admin-section";
 import { getFeedbackMessage } from "@/data/feedback/get-feedback-message";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
+import { readRecord } from "@/lib/read-record";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import {
   feedbackStatusLabels,
   getFeedbackLearnerLabel,
@@ -27,10 +25,8 @@ const MESSAGE_PARENTS = [{ href: "/feedback/messages", label: "Feedback" }];
 
 export default function FeedbackMessagePage({ params }: PageProps<"/feedback/messages/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<MessageDetailSkeleton />}>
-        <MessageDetailContent params={params} />
-      </Suspense>
+    <AdminDetailPage fallback={<MessageDetailSkeleton />}>
+      <MessageDetailContent params={params} />
     </AdminDetailPage>
   );
 }
@@ -50,15 +46,7 @@ async function MessageDetailContent({
   const timeZone = await getAdminTimeZone();
   const { id } = await params;
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const message = await getFeedbackMessage(id);
-
-  if (!message) {
-    notFound();
-  }
+  const message = await readRecord({ id, load: getFeedbackMessage });
 
   return (
     <>

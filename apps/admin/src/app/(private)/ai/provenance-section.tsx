@@ -15,7 +15,6 @@ const columns: AdminTableColumn[] = [
   { align: "right", label: "How many" },
 ];
 
-/** Which model and prompt version wrote what is in the Library and in learners' plans. */
 export async function ProvenanceSection({ days }: { days: number }) {
   const [rows, demand] = await Promise.all([listProvenanceCounts(days), listCodeLanguageDemand()]);
 

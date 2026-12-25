@@ -274,7 +274,6 @@ function effectLines(fix: EffectsFix): Line[] {
   return [...lines.filter((line) => line.warning), ...lines.filter((line) => !line.warning)];
 }
 
-/** One effect is a sentence; several are a list. */
 export function ContentFixEffects({ fix }: { fix: EffectsFix }) {
   const lines = effectLines(fix);
   const [only] = lines;

@@ -20,7 +20,6 @@ const NO_AREA = "No area";
 
 type GraphSkill = ReturnType<typeof parsePlanGraph>["skills"][number];
 
-/** Each area's skills and lessons, the area with the most lessons first. */
 function rankAreas(skills: GraphSkill[]) {
   const areas = Map.groupBy(skills, (skill) => skill.area ?? NO_AREA);
 
@@ -33,7 +32,6 @@ function rankAreas(skills: GraphSkill[]) {
     .toSorted((first, second) => second.lessons - first.lessons);
 }
 
-/** What every new learner of the exam plans from: where its lessons go, then each skill. */
 export function ExamSkillGraph({ exam, showAll }: { exam: AdminExam; showAll: boolean }) {
   if (!exam.skillGraph) {
     return (

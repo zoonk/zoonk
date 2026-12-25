@@ -9,7 +9,7 @@ export async function getExam(examBlueprintId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const [exam, changeNotices, goals, items] = await Promise.all([
+  const [exam, goals, items] = await Promise.all([
     db.query.examBlueprints.findFirst({
       where: { id: examBlueprintId },
       with: {
@@ -25,10 +25,6 @@ export async function getExam(examBlueprintId: string) {
         source: { columns: { id: true, title: true, visibility: true } },
       },
     }),
-    db.$count(
-      tables.sourceChangeNotices,
-      eq(tables.sourceChangeNotices.examBlueprintId, examBlueprintId),
-    ),
     db.$count(
       tables.goals,
       matching.goals({ examBlueprintId, ...trackedAnalyticsUserRelationWhere }),
@@ -52,7 +48,7 @@ export async function getExam(examBlueprintId: string) {
     ...row,
     skillGraph,
     source: exam.source ? redactSourceTitle(exam.source) : null,
-    totals: { changeNotices, goals, items },
+    totals: { goals, items },
   };
 }
 

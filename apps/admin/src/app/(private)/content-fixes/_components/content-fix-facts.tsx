@@ -28,7 +28,6 @@ export function proposalFacts({
   ];
 }
 
-/** The ids a developer needs, closed, under the environment they belong to. */
 export function ContentFixTechnicalDetails({ children }: { children: React.ReactNode }) {
   return (
     <AdminTechnicalDetails>

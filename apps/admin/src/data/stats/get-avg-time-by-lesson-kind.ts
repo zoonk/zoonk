@@ -39,6 +39,5 @@ export async function getAvgTimeByLessonKind(start: Date, end: Date, timeZone: s
     completionCount: Number(row.completed),
     completionRate: (Number(row.completed) / Number(row.started)) * 100,
     kind: row.kind,
-    startedCount: Number(row.started),
   }));
 }

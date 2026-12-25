@@ -14,7 +14,6 @@ import {
   getFeedbackSubject,
 } from "../_utils/feedback-labels";
 
-/** Who wrote: their name and the address a reply goes to. */
 function sender({ email, user }: ListedFeedbackMessage): string {
   return (
     [user ? getFeedbackLearnerLabel(user) : null, email].filter(Boolean).join(FACT_SEPARATOR) ||

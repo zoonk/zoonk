@@ -13,7 +13,6 @@ export function LessonScreens({
   json: boolean;
   lessonId: string;
   steps: LibraryLessonStep[];
-  /** Each word's translation in this lesson, by word. */
   translations: Map<string, string>;
 }) {
   if (steps.length === 0) {

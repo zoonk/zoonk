@@ -7,9 +7,8 @@ import {
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { getCourse } from "@/data/courses/get-course";
 import { languagePairName } from "@/lib/language-filter";
-import { isUuid } from "@zoonk/utils/uuid";
+import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CourseCurriculum } from "./course-curriculum";
 import { CourseEditButton } from "./course-edit-button";
@@ -20,10 +19,8 @@ const COURSE_PARENTS = [{ href: "/courses", label: "Courses" }];
 
 export default function CoursePage({ params }: PageProps<"/courses/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<CourseSkeleton />}>
-        <CourseContent params={params} />
-      </Suspense>
+    <AdminDetailPage fallback={<CourseSkeleton />}>
+      <CourseContent params={params} />
     </AdminDetailPage>
   );
 }
@@ -31,15 +28,7 @@ export default function CoursePage({ params }: PageProps<"/courses/[id]">) {
 async function CourseContent({ params }: Pick<PageProps<"/courses/[id]">, "params">) {
   const { id } = await params;
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const course = await getCourse(id);
-
-  if (!course) {
-    notFound();
-  }
+  const course = await readRecord({ id, load: getCourse });
 
   return (
     <>

@@ -269,7 +269,6 @@ async function WhereItWent({ by, days, showAll }: View) {
   );
 }
 
-/** What AI cost in a period: the total and its shape, a bar a day, then what it was spent on. */
 export function AiSpendSection({ by, days, showAll }: View) {
   return (
     <>
