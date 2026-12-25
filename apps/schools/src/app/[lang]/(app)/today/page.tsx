@@ -86,12 +86,24 @@ async function Today() {
   );
 }
 
+/** A teacher's day, and what their classes could do next. */
+async function readTeacher() {
+  const answer = await getToday();
+  const teaches = answer.status === "ready" && answer.data.hasClasses;
+
+  const [nextPlans, news] = teaches
+    ? await Promise.all([listNextPlans(), getPlanNews()])
+    : [[], []];
+
+  return { answer, news, nextPlans };
+}
+
 async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchools>> }) {
   // Which school it is takes no trip of its own, so all that's read here leaves at once.
   const current = await getCurrentSchool();
 
-  const [answer, facts, waiting] = await Promise.all([
-    getToday(),
+  const [{ answer, news, nextPlans }, facts, waiting] = await Promise.all([
+    readTeacher(),
     readFirstDay(current),
     mine && readWaiting(mine),
   ]);
@@ -117,11 +129,6 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
     schoolId: current.school.id,
     schools: waiting.schools,
   });
-
-  const [nextPlans, news] = await Promise.all([
-    answer.data.hasClasses ? listNextPlans() : [],
-    answer.data.hasClasses ? getPlanNews() : [],
-  ]);
 
   const own = { news, nextPlans, schools, today: answer.data };
 

@@ -34,6 +34,15 @@ export type Place = ParsedPlaceFile &
 const DEFAULT_CODE = "default";
 const ISO_CODE = /^[A-Z]{2}(?:-[A-Z0-9]{1,3})?$/u;
 
+/** Every page asks for its place several times, and a file never changes while the server runs. */
+const parsedFiles = new WeakMap<PlaceFile, ParsedPlaceFile>();
+
+function parseFile(file: PlaceFile): ParsedPlaceFile {
+  const parsed = parsedFiles.get(file) ?? placeFileSchema.parse(file);
+  parsedFiles.set(file, parsed);
+  return parsed;
+}
+
 function mergeWords(parent: PlaceWords = {}, child: PlaceWords = {}): PlaceWords {
   const languages = new Set([...Object.keys(parent), ...Object.keys(child)]);
 
@@ -110,17 +119,20 @@ export function findPlace({
     throw new Error(`${code} isn't an ISO 3166 code`);
   }
 
-  const chain = findChain(code, files).map((file) => placeFileSchema.parse(file));
-  const [first, ...rest] = [...chain, schoolChangesSchema.parse(changes)];
+  const [first, ...rest] = findChain(code, files).map((file) => parseFile(file));
 
-  const merged = rest.reduce<ParsedPlaceFile>(
+  if (!first) {
+    throw new Error(`The place ${code} has no default to complete it`);
+  }
+
+  const merged = [...rest, schoolChangesSchema.parse(changes)].reduce<ParsedPlaceFile>(
     (parent, child) => inherit({ child, parent }),
-    placeFileSchema.parse(first),
+    first,
   );
 
   if (!isComplete(merged)) {
     throw new Error(`The place ${code} has no default to complete it`);
   }
 
-  return { ...merged, code, prepared: chain.length > 1 };
+  return { ...merged, code, prepared: rest.length > 0 };
 }

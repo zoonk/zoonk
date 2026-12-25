@@ -1,9 +1,8 @@
 import "server-only";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { askSchool } from "../access/run-school-capability";
 import { listItemNames, listItemPlans, pickPlan } from "../library/shared-items";
-import { listTeaching } from "./list-teaching";
 import { findNewer } from "./newer-plan";
+import { getTeachingAhead } from "./teaching-ahead";
 import { getTeachingLanguage } from "./teaching-days";
 
 export type PlanNews = {
@@ -21,7 +20,7 @@ const MOST_NEWS = 6;
 export async function getPlanNews(): Promise<PlanNews[]> {
   "use cache: private";
 
-  const answer = await askSchool(listTeaching, { range: { days: 0, kind: "ahead" } });
+  const answer = await getTeachingAhead();
 
   if (answer.status !== "ready") {
     return [];

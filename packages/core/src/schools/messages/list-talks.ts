@@ -163,9 +163,13 @@ async function listConversations({ personIds, reach }: Mine): Promise<Conversati
       .orderBy(desc(max(saidAt)))
       .limit(MOST_TALKS);
 
-  const unread = await listNewest({ ...got, openedAt: { isNull: true } });
-  const gotLast = await listNewest(got);
-  const wroteLast = await listNewest(wrote);
+  // None needs another, so they share a trip.
+  const [unread, gotLast, wroteLast] = await Promise.all([
+    listNewest({ ...got, openedAt: { isNull: true } }),
+    listNewest(got),
+    listNewest(wrote),
+  ]);
+
   const newest = [...unread, ...gotLast, ...wroteLast];
 
   const lastAt = newest.flatMap(({ createdAt, talkId }) =>
@@ -176,16 +180,17 @@ async function listConversations({ personIds, reach }: Mine): Promise<Conversati
     return [];
   }
 
-  const last = await readSaid(reach, { AND: [{ OR: lastAt }, { OR: [got, wrote] }] });
-
-  // The copy that began it, so the address stays the same as the talk grows.
-  const firsts = await reach.messageDeliveries.findMany({
-    columns: { id: true, talkId: true },
-    where: {
-      message: { threadId: { isNull: true } },
-      talkId: { in: newest.map(({ talkId }) => talkId) },
-    },
-  });
+  const [last, firsts] = await Promise.all([
+    readSaid(reach, { AND: [{ OR: lastAt }, { OR: [got, wrote] }] }),
+    // The copy that began it, so the address stays the same as the talk grows.
+    reach.messageDeliveries.findMany({
+      columns: { id: true, talkId: true },
+      where: {
+        message: { threadId: { isNull: true } },
+        talkId: { in: newest.map(({ talkId }) => talkId) },
+      },
+    }),
+  ]);
 
   const lastOf = new Map(last.map((row) => [row.talkId, row]));
   const firstOf = new Map(firsts.map(({ id, talkId }) => [talkId, id]));
@@ -211,7 +216,10 @@ export const listTalks = defineSchoolList({
   name: "listTalks",
   output: z.array(talkSchema),
   run: async ({ now, personIds, reach, schools }) => {
-    const talks = await listConversations({ personIds, reach });
+    const [talks, letters] = await Promise.all([
+      listConversations({ personIds, reach }),
+      listLetters({ personIds, reach }),
+    ]);
 
     const children = await reach.schoolPeople.findMany({
       where: { id: { in: [...new Set(talks.flatMap(({ row }) => row.childIds))] } },
@@ -228,8 +236,6 @@ export const listTalks = defineSchoolList({
       return school ? [toListed({ names, now, own, school, talk })] : [];
     });
 
-    return [...(await listLetters({ personIds, reach })), ...listed].toSorted((a, b) =>
-      b.at.localeCompare(a.at),
-    );
+    return [...letters, ...listed].toSorted((a, b) => b.at.localeCompare(a.at));
   },
 });

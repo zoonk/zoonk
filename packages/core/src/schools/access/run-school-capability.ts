@@ -77,6 +77,24 @@ export async function askSchoolNow<
 }
 
 /**
+ * A number a page shows as it is this second and never keeps, for one that names nobody. Who is asking is what
+ * this same request already read, and what they may do is read again beside the number.
+ */
+export async function countSchoolNow<Input extends z.ZodObject, Output extends z.ZodType>(
+  capability: SeeCapability<SchoolArea, Input, Output>,
+  sent: z.input<Input>,
+): Promise<SchoolAnswer<z.output<Output>>> {
+  const reader = await getSchoolReader();
+
+  if (!reader) {
+    return { status: "signedOut" };
+  }
+
+  const { caller, schools } = reader;
+  return typed(capability, await runRead({ capability, reader: { caller, schools }, sent }));
+}
+
+/**
  * Opens what few may read: health, custody, who asked for someone. Every opening is in the
  * history, so it's called from an action the person took, never from a page that may be fetched ahead.
  */

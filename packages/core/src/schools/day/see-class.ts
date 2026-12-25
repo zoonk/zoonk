@@ -97,17 +97,20 @@ export const seeClass = defineSchoolRead({
     const { languages, subjects } = rules;
     const names = new Map(subjects.map(({ key, name }) => [key, name]));
     const asked = { classId, db, now, personId: actor.personId, school };
-    const isTheirs = await readTheirSubjects({ ...asked, area: "classes" });
-    const marksAre = await readTheirSubjects({ ...asked, area: "marks" });
     const isClosed = row.year.state === "closed";
 
     const seeMarks = may("see", "marks") && isToolOn({ settings: school.settings, tool: "marks" });
 
-    const students = await listClassmates({
-      db,
-      school,
-      where: inClassNow({ classId, now, timeZone: school.timeZone, year: row.year }),
-    });
+    // None needs another, so they share a trip.
+    const [isTheirs, marksAre, students] = await Promise.all([
+      readTheirSubjects({ ...asked, area: "classes" }),
+      readTheirSubjects({ ...asked, area: "marks" }),
+      listClassmates({
+        db,
+        school,
+        where: inClassNow({ classId, now, timeZone: school.timeZone, year: row.year }),
+      }),
+    ]);
 
     const alerts = await readAlerts({ db, personIds: students.map(({ personId }) => personId) });
 
