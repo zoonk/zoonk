@@ -1,5 +1,5 @@
 import { type TestOutScope } from "@zoonk/core/learner/test-out/test-out-contract";
-import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { type HelpLimit, timedSlowDown } from "@zoonk/learn/_components/help-limit-notice";
 import { getString } from "@zoonk/utils/json";
 import { postFromBrowser } from "../api/browser-api";
 import { readRefusedLimit } from "../api/refused-limit";
@@ -32,7 +32,7 @@ export async function openTestOutFromBrowser({
   const limit = readRefusedLimit({ body: answer, status: response.status });
 
   if (limit) {
-    return { limit, status: "refused" };
+    return { limit: timedSlowDown(limit), status: "refused" };
   }
 
   if (getString(answer, "status") === "nothingToSkip") {
