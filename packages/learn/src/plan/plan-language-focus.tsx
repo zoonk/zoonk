@@ -29,7 +29,7 @@ export function PlanLanguageFocus() {
         numberKeys={false}
         onPick={(next) => {
           if (next !== focus) {
-            void change([{ focus: next, kind: "setLanguageFocus" }], choice.pick(next));
+            change([{ focus: next, kind: "setLanguageFocus" }], choice.pick(next));
           }
         }}
         pending={isPending}

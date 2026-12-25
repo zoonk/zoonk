@@ -168,7 +168,7 @@ enum PlanChangeWords {
       comment: "One day's plan change: how many lessons the learner's answers took out of the plan")
   }
 
-  /// Main's `useRelearnSentence`: the topics a missed question brought back.
+  /// Main's `useSystemChangeSentence`: the topics a missed question brought back.
   private static func relearnSentence(_ topics: [String]) -> String {
     let names = planTopicList(topics)
 

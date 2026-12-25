@@ -30,16 +30,14 @@ export function usePlanChange() {
     operations: PathLearnerOperation[],
     answer?: PlanChangeAnswer,
     { onRefused }: { onRefused?: () => void } = {},
-  ): Promise<PlanChangeOutcome | null> => {
+  ): void => {
     keepFocus();
-    const done = Promise.withResolvers<PlanChangeOutcome | null>();
 
     startTransition(async () => {
       request.start();
       const { data: reply } = await safeAsync(() => untilNavigation(actions.change(operations)));
 
       if (reply === LEFT) {
-        done.resolve(null);
         return;
       }
 
@@ -67,11 +65,7 @@ export function usePlanChange() {
           editor.report(outcome.change);
         }
       });
-
-      done.resolve(outcome);
     });
-
-    return done.promise;
   };
 
   return { change, isPending: request.busy };

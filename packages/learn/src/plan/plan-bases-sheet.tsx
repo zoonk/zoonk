@@ -122,7 +122,7 @@ function BasesChoices({ bases, onDone }: { bases: PlanBases; onDone: () => void 
       return;
     }
 
-    void change([{ choices: changed, kind: "setBaseChoices" }], (saved) => {
+    change([{ choices: changed, kind: "setBaseChoices" }], (saved) => {
       if (saved?.status === "applied" && saved.change) {
         setOutcome(saved);
       } else if (saved) {
