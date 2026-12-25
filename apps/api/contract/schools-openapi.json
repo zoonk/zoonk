@@ -10818,7 +10818,18 @@
       },
       "AnnounceAbsenceOutput": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "next": {
+            "type": "string",
+            "enum": [
+              "known",
+              "sent"
+            ]
+          }
+        },
+        "required": [
+          "next"
+        ],
         "additionalProperties": false
       },
       "AnswerChoice": {

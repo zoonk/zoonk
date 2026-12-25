@@ -18,11 +18,18 @@ export async function StudentAway({
     return null;
   }
 
-  const { days, today } = answer.data;
+  const { days, here, today } = answer.data;
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <TellAbsence isStaff name={name} personId={personId} startsOpen={startsOpen} today={today} />
+      <TellAbsence
+        here={here}
+        isStaff
+        name={name}
+        personId={personId}
+        startsOpen={startsOpen}
+        today={today}
+      />
       {days.length > 0 && <SaidAway days={days} isStaff personId={personId} today={today} />}
     </div>
   );

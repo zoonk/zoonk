@@ -3,28 +3,62 @@
 import { Choices } from "@/components/app/choices";
 import { FormSheet } from "@/components/app/form-sheet";
 import { announceAbsenceAction } from "@/lib/family-actions";
+import { getRollPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
-import { Button } from "@zoonk/ui/components/button";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { CalendarOffIcon } from "lucide-react";
+import { CalendarOffIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 
 const MOST_DAYS = 13;
 const MAX_WORDS = 1000;
 
+/** The attendance that has the child here today. */
+type HereToday = { classId: string; className: string; slot: number };
+
+/** The class says one thing and the phone another, so whoever writes it down sees to the attendance first. */
+function MarkedHere({ here, name, today }: { here: HereToday; name: string; today: string }) {
+  const t = useExtracted();
+  const { classId, className, slot } = here;
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <p className="flex gap-2.5">
+        <TriangleAlertIcon aria-hidden="true" className="text-warning-text size-5 shrink-0" />
+        {t({
+          description:
+            "A family phoned to say their child won't be at school, and a class has the child in the room.",
+          message: "{class} marked {name} here today.",
+          values: { class: className, name },
+        })}
+      </p>
+      <LearnLink
+        className={buttonVariants({ variant: "outline" })}
+        href={getRollPath({ classId, day: today, slot })}
+      >
+        {t("Attendance")}
+      </LearnLink>
+    </div>
+  );
+}
+
 /** "She won't come tomorrow", said before anybody has to ask: by a family, or by whoever answered its call. */
 export function TellAbsence({
+  here = null,
   isStaff = false,
   name,
   personId,
   startsOpen = false,
   today,
 }: {
+  here?: HereToday | null;
   isStaff?: boolean;
   name: string;
   personId: string;
@@ -40,15 +74,23 @@ export function TellAbsence({
   const [endsOn, setEndsOn] = useState(today);
   const [said, setSaid] = useState("");
 
-  const { change, pending } = useChange({
-    alreadyAsked: isStaff
-      ? t("This day is still open under Not here. Settle it there.")
-      : t("The school asked you about this day. Answer their message."),
-    alreadyKnown: t("The school already knows about that day."),
-    noClasses: t("There’s no school on those days."),
-  });
+  const router = useRouter();
+
+  const { change, pending } = useChange(
+    {
+      alreadyAsked: isStaff
+        ? t("This day is still open under Not here. Settle it there.")
+        : t("The school asked you about this day. Answer their message."),
+      alreadyKnown: t("The school already knows about that day."),
+      isHere: t("A class marked them here today."),
+      noClasses: t("There’s no school on those days."),
+    },
+    // Attendance was taken since this page was read, which then names the class.
+    { onRefused: { isHere: () => router.refresh() } },
+  );
 
   const isLater = reason === "later";
+  const hereToday = startsOn === today ? here : null;
   const last = addIsoDays({ day: startsOn, days: MOST_DAYS });
 
   return (
@@ -68,6 +110,7 @@ export function TellAbsence({
         <FormSheet
           action={isStaff ? undefined : t("Tell the school")}
           busy={pending}
+          canSave={!hereToday}
           onClose={() => setIsOpen(false)}
           onSubmit={() =>
             change(
@@ -80,12 +123,12 @@ export function TellAbsence({
                   words: said,
                 }),
               {
-                onDone: () => {
+                onDone: ({ next }) => {
                   setIsOpen(false);
                   setSaid("");
 
                   if (!isStaff) {
-                    showSuccessToast(t("The school knows"));
+                    showSuccessToast(next === "sent" ? t("Sent") : t("The school knows"));
                   }
                 },
               },
@@ -159,6 +202,7 @@ export function TellAbsence({
               </Field>
             )}
           </div>
+          {hereToday && <MarkedHere here={hereToday} name={name} today={today} />}
           <Field>
             <FieldLabel htmlFor={words}>{t("Say more")}</FieldLabel>
             <Input

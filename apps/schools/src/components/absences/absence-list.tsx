@@ -148,7 +148,7 @@ function WaitingChild({
         </span>
       </div>
       {heard.length > 0 && (
-        <FamilySaid heard={heard} mayOpenFiles={mayOpenFiles} timeZone={timeZone} />
+        <FamilySaid heard={heard} mayOpenFiles={mayOpenFiles} timeZone={timeZone} today={today} />
       )}
       {calling && <WhoAnswered absence={absence} />}
       <Phones absence={absence} isUrgent={isUrgent} />

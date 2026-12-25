@@ -7,6 +7,7 @@ import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.schools.api.models.AnnounceAbsenceInput
+import com.zoonk.schools.api.models.AnnounceAbsenceOutput
 import com.zoonk.schools.api.models.AskForAdultInput
 import com.zoonk.schools.api.models.AskForAdultInputAsk
 import com.zoonk.schools.api.models.AskForNewContactInput
@@ -64,11 +65,12 @@ interface FamilyApi {
         childId: UUID,
     ): FamilyDetails
 
+    /** Whether the school knows, or a person there reads it first since a class has the child today. */
     suspend fun sayAway(
         session: AuthenticatedSession,
         absence: AnnounceAbsenceInput,
         key: UUID,
-    )
+    ): AnnounceAbsenceOutput.Next
 
     /** The child comes after all, on the days said once. */
     suspend fun takeBackAbsence(
@@ -162,9 +164,7 @@ class LiveFamilyApi(
         session: AuthenticatedSession,
         absence: AnnounceAbsenceInput,
         key: UUID,
-    ) {
-        api.ask(session) { attendance.announceAbsence(absence, key) }
-    }
+    ): AnnounceAbsenceOutput.Next = api.ask(session) { attendance.announceAbsence(absence, key) }.data.next
 
     override suspend fun takeBackAbsence(
         session: AuthenticatedSession,

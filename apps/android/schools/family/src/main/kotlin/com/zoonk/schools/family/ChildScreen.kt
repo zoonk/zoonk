@@ -56,6 +56,7 @@ import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.AnnounceAbsenceOutput
 import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.SeeTeachersOutputInner
 import com.zoonk.schools.data.ChildDetails
@@ -85,7 +86,7 @@ fun ChildScreen(
     onOpenReport: () -> Unit,
     onOpenFamily: () -> Unit,
     onOpenTalk: (UUID) -> Unit,
-    onSaidAway: () -> Unit,
+    onSaidAway: (AnnounceAbsenceOutput.Next) -> Unit,
 ) {
     val resource = store.child(UUID.fromString(child.id))
     val state by resource.collectShown()
@@ -96,7 +97,7 @@ fun ChildScreen(
     VisitOf(model.visit)
     ActOn(model.saidAway) {
         isSayingAway = false
-        onSaidAway()
+        onSaidAway(it)
     }
     ActOn(model.written) {
         writingTo = null

@@ -4,6 +4,7 @@ import { getAnswerFilePath } from "@/lib/family-paths";
 import { showTimeOfDay } from "@/lib/school-clock";
 import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { TheirFile } from "../messages/their-file";
 
@@ -28,10 +29,12 @@ export function FamilySaid({
   heard,
   mayOpenFiles,
   timeZone,
+  today,
 }: {
   heard: readonly Heard[];
   mayOpenFiles: boolean;
   timeZone: string;
+  today: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -40,9 +43,23 @@ export function FamilySaid({
   return (
     <ul className="flex flex-col gap-3">
       {heard.map(
-        ({ at, choice, deliveryId, file, hasVoice, isUnsure, name, step, words }, index) => (
+        ({ at, choice, deliveryId, file, hasVoice, isUnsure, name, step, until, words }, index) => (
           <li className="bg-muted/60 flex flex-col gap-1.5 rounded-xl p-4" key={step}>
-            {choice && <span className="text-base font-medium">{choices[choice]}</span>}
+            {choice && (
+              <span className="text-base font-medium">
+                {until
+                  ? t({
+                      description:
+                        'Why a child won\'t be at school, and the last day of it, such as "Sick until Friday".',
+                      message: "{why} until {day}",
+                      values: {
+                        day: formatIsoDate({ isoDate: until, locale, today, weekday: true }),
+                        why: choices[choice],
+                      },
+                    })
+                  : choices[choice]}
+              </span>
+            )}
             {words && <blockquote className="text-base wrap-anywhere">{words}</blockquote>}
             {hasVoice && deliveryId && (
               // oxlint-disable-next-line jsx-a11y/media-has-caption -- Somebody hears it because nobody could write it down.

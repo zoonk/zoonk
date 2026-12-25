@@ -11,6 +11,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.AnnounceAbsenceOutput
 import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.SchoolNavigator
@@ -62,7 +63,10 @@ fun EntryProviderScope<NavKey>.familyEntries(
                 onOpenReport = { navigator.open(ReportPage(child.id)) },
                 onOpenFamily = { navigator.open(DetailsPage(child.id)) },
                 onOpenTalk = { onOpenTalk(it.toString()) },
-                onSaidAway = { app.snackbars.show(R.string.school_family_away_known) },
+                onSaidAway = {
+                    val isKnown = it == AnnounceAbsenceOutput.Next.KNOWN
+                    app.snackbars.show(if (isKnown) R.string.school_family_away_known else R.string.school_messages_sent)
+                },
             )
         }
     }
