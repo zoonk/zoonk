@@ -136,6 +136,9 @@ test("an essay goes on from one device to another, and neither loses a word", as
   };
 
   const write = async (device: Device, words: string) => {
+    // A caret placed while the page still arrives is lost when the box shows, so it's pressed first.
+    await device.box.click();
+
     await device.box.evaluate((field: HTMLTextAreaElement) =>
       field.setSelectionRange(field.value.length, field.value.length),
     );
