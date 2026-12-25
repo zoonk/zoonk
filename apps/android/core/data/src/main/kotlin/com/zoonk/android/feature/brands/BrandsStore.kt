@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.brands
 
 import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
@@ -10,6 +9,7 @@ import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
+import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.value
 import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandFollowState
@@ -20,7 +20,6 @@ import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.FollowableBrand
 import com.zoonk.api.models.FollowedBrand
 import com.zoonk.api.models.SharedCompany
-import kotlinx.coroutines.flow.first
 import java.util.UUID
 import kotlin.time.Duration.Companion.hours
 
@@ -177,10 +176,7 @@ data class BrandToFollow(
     val followed: Boolean = false,
 )
 
-/**
- * Brands anyone can open, and the ones the learner follows or shares with. An API without brands yet answers as if there
- * were none, so nothing here fails on it.
- */
+/** Brands anyone can open, and the ones the learner follows or shares with. */
 class BrandsStore(
     private val api: BrandsApi,
     private val cache: AppCache,
@@ -235,27 +231,13 @@ class BrandsStore(
             brands.following.any { it.id == id } || brands.more.any { it.brand.id == id && it.followed }
         } == true
 
-    /** Adds the brands after those read of [list]; false when they couldn't be read. A list read again meanwhile starts over from its new end. */
-    suspend fun more(list: BrandList): Boolean {
-        val read = this.list[list]
-        while (true) {
-            val cursor =
-                read.state.value.value
-                    ?.nextCursor ?: return true
-            val revision = read.revision
-            val next =
-                try {
-                    api.brands(list, cursor)
-                } catch (_: ApiException) {
-                    return false
-                }
-            read.isRefreshing.first { !it }
-            if (read.revision == revision) {
-                read.update { shown -> BrandPage((shown.brands + next.brands).distinctBy { it.id }, next.nextCursor) }
-                return true
-            }
-        }
-    }
+    /** Adds the brands after those read of [list], as [appendNext] does. */
+    suspend fun more(list: BrandList): Boolean =
+        this.list[list].appendNext(
+            cursor = { it.nextCursor },
+            read = { api.brands(list, it) },
+            append = { shown, next -> BrandPage((shown.brands + next.brands).distinctBy { it.id }, next.nextCursor) },
+        )
 
     /** The companies that see the learner, or will again once they pay; empty without one. */
     val sharing: Resource<List<SharedCompany>> =

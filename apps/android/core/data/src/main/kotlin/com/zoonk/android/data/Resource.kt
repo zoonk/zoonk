@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -78,13 +79,6 @@ class Resource<T : Any> internal constructor(
     suspend fun refresh() {
         followSession()
         if (!canRequest) return
-        run()
-    }
-
-    /** Loads only when nothing is cached, ignoring staleness: for a screen a task opens over. */
-    suspend fun prepare() {
-        followSession()
-        if (!canRequest || stored.value.hasContent) return
         run()
     }
 
@@ -249,6 +243,34 @@ class Resource<T : Any> internal constructor(
 fun <T : Any> Resource<T>.collectShown(): State<LoadState<T>> {
     LocalPageReads.current?.Follow(freshState.collectAsStateWithLifecycle())
     return shown.collectAsStateWithLifecycle(state.value)
+}
+
+/**
+ * Appends the page [read] answers for the list's [cursor]. A list read again or changed meanwhile is asked for its next
+ * page again, from where it ends now. False when it didn't load, so the list offers to try again; a null page has nothing
+ * to append.
+ */
+internal suspend fun <T : Any> Resource<T>.appendNext(
+    cursor: (T) -> String?,
+    read: suspend (cursor: String) -> T?,
+    append: (shown: T, next: T) -> T,
+): Boolean {
+    while (true) {
+        val from = state.value.value?.let(cursor) ?: return true
+        val asked = revision
+        val next =
+            try {
+                read(from) ?: return true
+            } catch (_: ApiException) {
+                return false
+            }
+        // A read of the list on its way would land without this page, so the page waits for it.
+        isRefreshing.first { !it }
+        if (revision == asked) {
+            update { append(it, next) }
+            return true
+        }
+    }
 }
 
 class Replacement internal constructor(
