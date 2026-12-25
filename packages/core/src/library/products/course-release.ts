@@ -64,7 +64,6 @@ function loadMainCourses(where: { id?: string | { in: string[] }; productId?: st
   return prisma.course.findMany({
     select: {
       id: true,
-      isPinned: true,
       organizationId: true,
       product: {
         select: {

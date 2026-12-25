@@ -74,7 +74,7 @@ export async function findGoalCourses({
 
       const searchTerms = await writeGoalCourseSearchTermsStep({ ...input, serviceTier });
 
-      const id = await findGoalCourseStep({ ...input, product, provenance, searchTerms });
+      const id = await findGoalCourseStep({ ...input, provenance, searchTerms });
 
       return [key, id] as const;
     }),
