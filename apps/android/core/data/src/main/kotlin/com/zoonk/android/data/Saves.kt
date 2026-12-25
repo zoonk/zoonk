@@ -134,7 +134,6 @@ class SaveVisit<K : Any> internal constructor(
     }
 }
 
-/** Whether [key] shows as saved: as a visit's [SaveVisit.states] say, or as the screen was [served]. */
 fun <K : Any> Map<K, Boolean>.isSaved(
     key: K,
     served: Boolean,
@@ -169,7 +168,6 @@ class KeptRows<R, K>(
     }
 }
 
-/** A list of saves in its two sections: the rows that open, then the ones that can't anymore. */
 data class SaveSections<R>(
     val opens: List<R>,
     val gone: List<R>,

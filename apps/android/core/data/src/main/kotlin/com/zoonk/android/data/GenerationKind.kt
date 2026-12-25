@@ -501,7 +501,6 @@ private fun status(
         else -> PhaseStatus.Active
     }
 
-/** The furthest stage the run reported a step of, or the next one once all of its steps completed. */
 private fun GenerationKind.activeIndex(
     stages: List<List<GenerationPhase>>,
     run: GenerationRun,
@@ -543,14 +542,12 @@ private data class StageTimes(
     val allFinished: Long?,
 )
 
-/** A stage starts with the first of its phases and is finished once all of them are. */
 private fun stageTimes(phases: List<ReportedTimes>) =
     StageTimes(
         started = phases.mapNotNull { it.started }.minOrNull(),
         allFinished = if (phases.all { it.allFinished != null }) phases.mapNotNull { it.allFinished }.maxOrNull() else null,
     )
 
-/** When the run reported what [GenerationKind.isDone] ends it on. */
 private fun GenerationKind.doneAt(stepTimes: Map<String, StepTimes>): Long? {
     val done = steps.filterValues { it == StepPlace.Done }.keys.mapNotNull { step -> stepTimes[step]?.let { it.started ?: it.completed } }
     return (done + listOfNotNull(doneOnCompleted?.let { stepTimes[it]?.completed })).minOrNull()

@@ -71,9 +71,6 @@ data class ProgramRun(
 ) {
     companion object {
         val Unavailable = ProgramRun(error = null, errorOutput = "", output = "", stop = ProgramStop.Unavailable)
-
-        /** A run known only by what it printed, like one restored from the learner's answer. */
-        fun printed(output: String) = ProgramRun(error = null, errorOutput = "", output = output, stop = ProgramStop.Done)
     }
 }
 

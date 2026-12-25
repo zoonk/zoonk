@@ -467,8 +467,7 @@ private fun EssayLoaded(
                 app.goalStops::after,
                 app.scope,
                 app.networkAvailable,
-                app.timeSource,
-                rewriteAdmissionId,
+                rewriteAdmissionId = rewriteAdmissionId,
             )
         }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
