@@ -56,28 +56,26 @@ final class VoiceServices {
   }
 
   func unitCalls(goalId: String) -> Resource<UnitCalls> {
-    if let value = calls[goalId] { return value }
-    let resource: Resource<UnitCalls> = cache.resource(
-      audience: .signedIn,
-      domains: [.goals, .userProgress, .allowance, .userSubscription, .learningProfile]
-    ) { [liveCalls] session in
-      guard let session else { return nil }
-      return try await liveCalls.unitCalls(goalId: goalId, token: session.bearerToken)
+    calls.kept(goalId) {
+      cache.resource(
+        audience: .signedIn,
+        domains: [.goals, .userProgress, .allowance, .userSubscription, .learningProfile]
+      ) { [liveCalls] session in
+        guard let session else { return nil }
+        return try await liveCalls.unitCalls(goalId: goalId, token: session.bearerToken)
+      }
     }
-    calls[goalId] = resource
-    return resource
   }
 
   func callHistory(goalId: String) -> Resource<CallHistory> {
-    if let value = histories[goalId] { return value }
-    let resource: Resource<CallHistory> = cache.resource(
-      audience: .signedIn, domains: [.userProgress, .userSubscription]
-    ) { [liveCalls] session in
-      guard let session else { return nil }
-      return try await liveCalls.history(goalId: goalId, token: session.bearerToken)
+    histories.kept(goalId) {
+      cache.resource(
+        audience: .signedIn, domains: [.userProgress, .userSubscription]
+      ) { [liveCalls] session in
+        guard let session else { return nil }
+        return try await liveCalls.history(goalId: goalId, token: session.bearerToken)
+      }
     }
-    histories[goalId] = resource
-    return resource
   }
 
   func moreCalls(goalId: String) async -> Bool {
@@ -107,40 +105,30 @@ final class VoiceServices {
   }
 
   func speakingPaper(goalId: String) -> Resource<Components.Schemas.SpeakingPaper> {
-    if let paper = speakingPapers[goalId] {
-      return paper
-    }
+    speakingPapers.kept(goalId) {
+      cache.resource(audience: .signedIn, domains: [.userProgress, .userSubscription]) {
+        [api] session -> Components.Schemas.SpeakingPaper? in
+        guard let session else {
+          return nil
+        }
 
-    let paper = cache.resource(audience: .signedIn, domains: [.userProgress, .userSubscription]) {
-      [api] session -> Components.Schemas.SpeakingPaper? in
-      guard let session else {
-        return nil
+        return try await api.speakingPaper(goalId: goalId, token: session.bearerToken)
       }
-
-      return try await api.speakingPaper(goalId: goalId, token: session.bearerToken)
     }
-
-    speakingPapers[goalId] = paper
-    return paper
   }
 
   func conversation(id: String) -> Resource<LanguageConversation> {
-    if let conversation = conversations[id] {
-      return conversation
-    }
+    conversations.kept(id) {
+      cache.resource(
+        audience: .signedIn, domains: [.learnerModel, .userProgress, .userSubscription]
+      ) { [liveCalls] session -> LanguageConversation? in
+        guard let session else {
+          return nil
+        }
 
-    let conversation = cache.resource(
-      audience: .signedIn, domains: [.learnerModel, .userProgress, .userSubscription]
-    ) { [liveCalls] session -> LanguageConversation? in
-      guard let session else {
-        return nil
+        return try await liveCalls.conversation(id: id, token: session.bearerToken)
       }
-
-      return try await liveCalls.conversation(id: id, token: session.bearerToken)
     }
-
-    conversations[id] = conversation
-    return conversation
   }
 
   /// A new read each time, which the call's screen keeps while it's open: as main reads the call on

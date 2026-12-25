@@ -67,23 +67,17 @@ final class BuddyStore {
 
   /// The goal's conversations, the latest asked in first, with the one a visit opens.
   func conversations(goalId: String) -> Resource<BuddyConversations> {
-    if let list = conversationLists[goalId] {
-      return list
-    }
+    conversationLists.kept(goalId) {
+      cache.resource(
+        audience: .signedIn, domains: [.buddyConversations], isEmpty: \.conversations.isEmpty
+      ) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let list: Resource<BuddyConversations> = cache.resource(
-      audience: .signedIn, domains: [.buddyConversations], isEmpty: \.conversations.isEmpty
-    ) { session in
-      guard let session else {
-        return nil
+        return try await api.conversations(goalId: goalId, cursor: nil, token: session.bearerToken)
       }
-
-      return try await api.conversations(goalId: goalId, cursor: nil, token: session.bearerToken)
     }
-
-    conversationLists[goalId] = list
-    return list
   }
 
   /// A conversation asked in since the first page moved to its top, so one already shown isn't

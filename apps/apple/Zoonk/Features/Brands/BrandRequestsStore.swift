@@ -15,16 +15,12 @@ final class BrandRequestsStore {
   }
 
   func request(id: String) -> Resource<BrandRequest> {
-    if let resource = requests[id] {
-      return resource
+    requests.kept(id) {
+      cache.resource(audience: .signedIn) { [api] session in
+        guard let session else { return nil }
+        return try await api.read(id: id, token: session.bearerToken)
+      }
     }
-
-    let resource: Resource<BrandRequest> = cache.resource(audience: .signedIn) { [api] session in
-      guard let session else { return nil }
-      return try await api.read(id: id, token: session.bearerToken)
-    }
-    requests[id] = resource
-    return resource
   }
 
   /// A visitor becomes a guest first, so what they ask is theirs and moves to their account.

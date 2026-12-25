@@ -76,39 +76,33 @@ final class CompletedLessonsStore {
   }
 
   func lessons(_ query: CompletedLessonsQuery) -> Resource<CompletedLessonsPage> {
-    if let list = lists[query] {
-      return list
-    }
-
-    let api = api
     // Main's tags for the list: a save reads it again too, since a read out as it lands predates it.
-    let list: Resource<CompletedLessonsPage> = cache.resource(
-      audience: .signedIn, domains: [.goals, .savedLessons, .userProgress],
-      isEmpty: \.lessons.isEmpty
-    ) { [weak self] session in
-      guard let session else {
-        return nil
+    return lists.kept(query) {
+      cache.resource(
+        audience: .signedIn, domains: [.goals, .savedLessons, .userProgress],
+        isEmpty: \.lessons.isEmpty
+      ) { [api, weak self] session in
+        guard let session else {
+          return nil
+        }
+
+        // Read again, it keeps every page shown, so no row leaves from under the learner's thumb.
+        let shown = self?.lists[query]?.value?.lessons.count ?? 0
+        var page = try await api.list(
+          token: session.bearerToken, query: query, cursor: nil,
+          limit: min(max(shown, Self.pageSize), Self.maxPageSize))
+
+        while page.lessons.count < shown, let cursor = page.nextCursor {
+          try Task.checkCancellation()
+          let next = try await api.list(
+            token: session.bearerToken, query: query, cursor: cursor,
+            limit: min(shown - page.lessons.count, Self.maxPageSize))
+          page.append(next)
+        }
+
+        return page
       }
-
-      // Read again, it keeps every page shown, so no row leaves from under the learner's thumb.
-      let shown = self?.lists[query]?.value?.lessons.count ?? 0
-      var page = try await api.list(
-        token: session.bearerToken, query: query, cursor: nil,
-        limit: min(max(shown, Self.pageSize), Self.maxPageSize))
-
-      while page.lessons.count < shown, let cursor = page.nextCursor {
-        try Task.checkCancellation()
-        let next = try await api.list(
-          token: session.bearerToken, query: query, cursor: cursor,
-          limit: min(shown - page.lessons.count, Self.maxPageSize))
-        page.append(next)
-      }
-
-      return page
     }
-
-    lists[query] = list
-    return list
   }
 
   /// A save the server took, in every page read so far.

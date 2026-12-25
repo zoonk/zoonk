@@ -19,37 +19,25 @@ final class ExamStore {
   }
 
   func exam(goalId: String) -> Resource<ExamView> {
-    if let exam = exams[goalId] {
-      return exam
+    exams.kept(goalId) {
+      cache.resource(
+        audience: .signedIn, domains: [.goals, .learnerModel, .learningProfile, .userSubscription]
+      ) { [api] session in
+        guard let session else { return nil }
+        return try await api.exam(token: session.bearerToken, goalId: goalId)
+      }
     }
-
-    let api = api
-    let exam: Resource<ExamView> = cache.resource(
-      audience: .signedIn, domains: [.goals, .learnerModel, .learningProfile, .userSubscription]
-    ) { session in
-      guard let session else { return nil }
-      return try await api.exam(token: session.bearerToken, goalId: goalId)
-    }
-
-    exams[goalId] = exam
-    return exam
   }
 
   func mockOptions(goalId: String) -> Resource<MockOptions> {
-    if let list = options[goalId] {
-      return list
+    options.kept(goalId) {
+      cache.resource(
+        audience: .signedIn, domains: [.goals, .learnerModel, .learningProfile, .userSubscription]
+      ) { [api] session in
+        guard let session else { return nil }
+        return try await api.mockOptions(token: session.bearerToken, goalId: goalId)
+      }
     }
-
-    let api = api
-    let list: Resource<MockOptions> = cache.resource(
-      audience: .signedIn, domains: [.goals, .learnerModel, .learningProfile, .userSubscription]
-    ) { session in
-      guard let session else { return nil }
-      return try await api.mockOptions(token: session.bearerToken, goalId: goalId)
-    }
-
-    options[goalId] = list
-    return list
   }
 
   /// Each opening reads the mock again, as main's page does, so a runner never starts from a read
@@ -63,37 +51,23 @@ final class ExamStore {
   }
 
   func essay(blockId: String) -> Resource<EssayView> {
-    if let essay = essays[blockId] {
-      return essay
+    essays.kept(blockId) {
+      cache.resource(audience: .signedIn) { [api] session in
+        guard let session else { return nil }
+        return try await api.essay(token: session.bearerToken, blockId: blockId)
+      }
     }
-
-    let api = api
-    let essay: Resource<EssayView> = cache.resource(audience: .signedIn) { session in
-      guard let session else { return nil }
-      return try await api.essay(token: session.bearerToken, blockId: blockId)
-    }
-
-    essays[blockId] = essay
-    return essay
   }
 
   /// A past answer from the written part's page, read as its result was.
   func writingAttempt(id: String) -> Resource<WritingAttempt> {
-    if let attempt = attempts[id] {
-      return attempt
-    }
-
-    let api = api
     // A rewrite graded since is the answer to rewrite next.
-    let attempt: Resource<WritingAttempt> = cache.resource(
-      audience: .signedIn, domains: [.learnerModel]
-    ) { session in
-      guard let session else { return nil }
-      return try await api.writingAttempt(token: session.bearerToken, attemptId: id)
+    return attempts.kept(id) {
+      cache.resource(audience: .signedIn, domains: [.learnerModel]) { [api] session in
+        guard let session else { return nil }
+        return try await api.writingAttempt(token: session.bearerToken, attemptId: id)
+      }
     }
-
-    attempts[id] = attempt
-    return attempt
   }
 
   /// Only from a learner's tap: it admits the grading, or starts writing the question.

@@ -105,17 +105,11 @@ public final class BrandsStore {
   }
 
   public func profile(slug: String) -> Resource<BrandProfile> {
-    if let resource = profiles[slug] {
-      return resource
+    profiles.kept(slug) {
+      cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
+        try await api.profile(slug: slug, language: language)
+      }
     }
-
-    let resource: Resource<BrandProfile> = cache.resource(
-      audience: .everyone, maxAge: Self.publicMaxAge
-    ) { [api, language] _ in
-      try await api.profile(slug: slug, language: language)
-    }
-    profiles[slug] = resource
-    return resource
   }
 
   /// What a course's address opens. A course the profile holds opens at once; an address in another
@@ -146,45 +140,29 @@ public final class BrandsStore {
   private func course(slug: String, brandSlug: String) -> Resource<BrandCourse> {
     let key = CourseKey(brandSlug: brandSlug, slug: slug)
 
-    if let resource = courses[key] {
-      return resource
+    return courses.kept(key) {
+      cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
+        try await api.course(slug: slug, brandSlug: brandSlug, language: language)
+      }
     }
-
-    let resource: Resource<BrandCourse> = cache.resource(
-      audience: .everyone, maxAge: Self.publicMaxAge
-    ) { [api, language] _ in
-      try await api.course(slug: slug, brandSlug: brandSlug, language: language)
-    }
-    courses[key] = resource
-    return resource
   }
 
   public func jobs(brandSlug: String) -> Resource<[BrandJobSummary]> {
-    if let resource = jobLists[brandSlug] {
-      return resource
+    jobLists.kept(brandSlug) {
+      cache.resource(audience: .everyone, isEmpty: \.isEmpty) { [api] _ in
+        try await api.jobs(slug: brandSlug)
+      }
     }
-
-    let resource: Resource<[BrandJobSummary]> = cache.resource(
-      audience: .everyone, isEmpty: \.isEmpty
-    ) { [api] _ in
-      try await api.jobs(slug: brandSlug)
-    }
-    jobLists[brandSlug] = resource
-    return resource
   }
 
   public func job(slug: String, brandSlug: String) -> Resource<BrandJob> {
     let key = JobKey(brandSlug: brandSlug, slug: slug)
 
-    if let resource = jobs[key] {
-      return resource
+    return jobs.kept(key) {
+      cache.resource(audience: .everyone) { [api, language] _ in
+        try await api.job(slug: slug, brandSlug: brandSlug, language: language)
+      }
     }
-
-    let resource: Resource<BrandJob> = cache.resource(audience: .everyone) { [api, language] _ in
-      try await api.job(slug: slug, brandSlug: brandSlug, language: language)
-    }
-    jobs[key] = resource
-    return resource
   }
 
   /// The brand as a list already showed it, so its page opens on its name and mark.
@@ -197,33 +175,21 @@ public final class BrandsStore {
   /// The brands `words` finds for someone without a session: `list` carries no product names, and
   /// may not have loaded them all.
   public func search(_ words: String) -> Resource<[Brand]> {
-    if let resource = searches[words] {
-      return resource
+    searches.kept(words) {
+      cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
+        try await api.list(language: language, query: words, cursor: nil).brands
+      }
     }
-
-    let resource: Resource<[Brand]> = cache.resource(
-      audience: .everyone, maxAge: Self.publicMaxAge
-    ) { [api, language] _ in
-      try await api.list(language: language, query: words, cursor: nil).brands
-    }
-    searches[words] = resource
-    return resource
   }
 
   /// Read on a brand's own page.
   public func followState(id: Brand.ID) -> Resource<BrandFollow> {
-    if let resource = follows[id] {
-      return resource
+    follows.kept(id) {
+      cache.resource(audience: .signedIn, domains: [.followedBrands]) { [api] session in
+        guard let session else { return nil }
+        return try await api.follow(token: session.bearerToken, brandID: id)
+      }
     }
-
-    let resource: Resource<BrandFollow> = cache.resource(
-      audience: .signedIn, domains: [.followedBrands]
-    ) { [api] session in
-      guard let session else { return nil }
-      return try await api.follow(token: session.bearerToken, brandID: id)
-    }
-    follows[id] = resource
-    return resource
   }
 
   /// Nil until something read it: a press finds out by itself.

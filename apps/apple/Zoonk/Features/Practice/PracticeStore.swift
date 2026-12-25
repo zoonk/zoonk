@@ -6,7 +6,9 @@ import Observation
 final class PracticeStore {
   let api: PracticeAPI
   private let cache: AppCache
-  private var mistakeLists: [String: Resource<Components.Schemas.MistakeList>] = [:]
+  @ObservationIgnored private var mistakeLists:
+    [String: Resource<Components.Schemas.MistakeList>] =
+      [:]
   @ObservationIgnored private let saves: LearnerSaves
 
   init(api: PracticeAPI, cache: AppCache) {
@@ -20,21 +22,15 @@ final class PracticeStore {
   > {
     let key = "\(goalId ?? "-"):\(status.rawValue)"
 
-    if let list = mistakeLists[key] {
-      return list
+    return mistakeLists.kept(key) {
+      cache.resource(
+        audience: .signedIn, domains: [.learnerModel, .learningProfile]
+      ) { [api] session in
+        guard let session else { return nil }
+        return try await api.mistakes(
+          token: session.bearerToken, goalId: goalId, status: status, cursor: nil)
+      }
     }
-
-    let api = api
-    let list: Resource<Components.Schemas.MistakeList> = cache.resource(
-      audience: .signedIn, domains: [.learnerModel, .learningProfile]
-    ) { session in
-      guard let session else { return nil }
-      return try await api.mistakes(
-        token: session.bearerToken, goalId: goalId, status: status, cursor: nil)
-    }
-
-    mistakeLists[key] = list
-    return list
   }
 
   func openLesson(mistakeId: String) async -> MutationResult<String> {

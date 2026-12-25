@@ -60,55 +60,36 @@ final class OwnMindMapsStore {
   }
 
   func map(id: String) -> Resource<OwnMindMap> {
-    if let map = maps[id] {
-      return map
-    }
+    maps.kept(id) {
+      cache.resource(audience: .signedIn, domains: [.ownMindMaps]) { [api, weak self] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let map: Resource<OwnMindMap> = cache.resource(audience: .signedIn, domains: [.ownMindMaps]) {
-      [weak self] session in
-      guard let session else {
-        return nil
+        if let answer = self?.answered.removeValue(forKey: id) {
+          return answer
+        }
+
+        return try await api.map(token: session.bearerToken, id: id)
       }
-
-      if let answer = self?.answered.removeValue(forKey: id) {
-        return answer
-      }
-
-      return try await api.map(token: session.bearerToken, id: id)
     }
-
-    maps[id] = map
-    return map
   }
 
   func publicMap(slug: String) -> Resource<PublicMindMap> {
-    if let map = publicMaps[slug] {
-      return map
+    publicMaps.kept(slug) {
+      cache.resource(audience: .everyone) { [api] session in
+        try await api.publicMap(token: session?.bearerToken, slug: slug)
+      }
     }
-
-    let api = api
-    let map: Resource<PublicMindMap> = cache.resource(audience: .everyone) { session in
-      try await api.publicMap(token: session?.bearerToken, slug: slug)
-    }
-
-    publicMaps[slug] = map
-    return map
   }
 
   func sharedMap(code: String) -> Resource<SharedMindMap> {
-    if let map = sharedMaps[code] {
-      return map
-    }
-
-    let api = api
     // Read again on each visit: sharing can stop at any time.
-    let map: Resource<SharedMindMap> = cache.resource(audience: .everyone, maxAge: .zero) { _ in
-      try await api.sharedMap(code: code)
+    return sharedMaps.kept(code) {
+      cache.resource(audience: .everyone, maxAge: .zero) { [api] _ in
+        try await api.sharedMap(code: code)
+      }
     }
-
-    sharedMaps[code] = map
-    return map
   }
 
   func sharedPicture(code: String) -> URL {
@@ -117,23 +98,15 @@ final class OwnMindMapsStore {
 
   /// Whether the learner keeps this public map, asked for that map alone once its page shows.
   func librarySave(slug: String) -> Resource<LibraryMindMapSave> {
-    if let save = librarySaves[slug] {
-      return save
-    }
+    librarySaves.kept(slug) {
+      cache.resource(audience: .signedIn, domains: [.ownMindMaps]) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let save: Resource<LibraryMindMapSave> = cache.resource(
-      audience: .signedIn, domains: [.ownMindMaps]
-    ) { session in
-      guard let session else {
-        return nil
+        return try await api.librarySave(token: session.bearerToken, slug: slug)
       }
-
-      return try await api.librarySave(token: session.bearerToken, slug: slug)
     }
-
-    librarySaves[slug] = save
-    return save
   }
 
   /// One tap's ask. The answer shows at the map's address at once, so a map already made opens
