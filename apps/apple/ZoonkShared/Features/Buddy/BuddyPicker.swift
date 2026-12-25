@@ -64,6 +64,7 @@ private struct BuddyCard: View {
   @Binding var name: String
   let action: () -> Void
 
+  @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .body) private var nameRow = 44.0
 
   private var look: BuddyLook {
@@ -100,7 +101,8 @@ private struct BuddyCard: View {
             .foregroundStyle(Color(.foreground))
         }
       }
-      .frame(maxWidth: .infinity, minHeight: nameRow)
+      // Side by side, the picked one's field and the others' names take the same room.
+      .frame(maxWidth: .infinity, minHeight: isStacked ? 44 : nameRow)
     }
     .multilineTextAlignment(.center)
     .frame(maxWidth: .infinity)
