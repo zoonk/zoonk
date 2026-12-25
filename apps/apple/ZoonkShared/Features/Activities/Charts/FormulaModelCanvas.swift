@@ -107,15 +107,17 @@ struct FormulaModelCanvas: View {
       if let modelEvents = fields.events, !modelEvents.isEmpty {
         FlowLayout(spacing: 24, rowSpacing: 8) {
           ForEach(modelEvents, id: \.name) { event in
-            Toggle(
-              isOn: Binding(
-                get: { events[event.name] == 1 },
-                set: { update(sliders, events.merging([event.name: $0 ? 1 : 0]) { $1 }) })
-            ) {
+            let isOn = Binding(
+              get: { events[event.name] == 1 },
+              set: { update(sliders, events.merging([event.name: $0 ? 1 : 0]) { $1 }) })
+
+            HStack(spacing: 8) {
               Text(verbatim: event.label).typeStyle(.body.weight(.medium))
+              InkSwitch(isOn: isOn)
             }
-            .toggleStyle(.switch)
-            .tint(Color(.primary))
+            .accessibilityRepresentation {
+              Toggle(isOn: isOn) { Text(verbatim: event.label) }
+            }
             .frame(minHeight: 44)
             .disabled(isChecked || context.preview)
           }
