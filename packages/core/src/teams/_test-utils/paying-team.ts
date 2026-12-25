@@ -16,7 +16,10 @@ export async function setMoney(): Promise<void> {
   setAiPrice();
 
   await prisma.exchangeRate.createMany({
-    data: [{ currency: "brl", day: new Date("2999-01-01"), rate: REAIS_PER_DOLLAR }],
+    data: [
+      { currency: "brl", day: new Date("2999-01-01"), rate: REAIS_PER_DOLLAR },
+      { currency: "eur", day: new Date("2999-01-01"), rate: 1 },
+    ],
     skipDuplicates: true,
   });
 }

@@ -4,6 +4,8 @@ import { chunk } from "@zoonk/utils/chunk";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getCompanyCaller } from "../../companies/company-caller";
+import { findRunAhead } from "../../companies/money/contract-runs";
+import { readContractRuns } from "../../companies/money/find-live-plan";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { findCompanyId } from "../access/find-company";
 import { getTeamsTag } from "../access/run-teams-capability";
@@ -12,6 +14,7 @@ import { findTeamsActor, holdsNeed } from "../access/teams-actor";
 import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
 import { changeLogo, getPublicFolder } from "../company/change-logo";
 import { findOpeners, toOpenedMark } from "../money/_utils/opened-by";
+import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import { lockCompany } from "../people/_utils/lock-company";
 import { listCompanyFolders } from "../proof/proof-files";
 
@@ -21,12 +24,10 @@ const TIMEOUT_MS = 120_000;
 async function owesBill(tx: TransactionClient, organizationId: string): Promise<boolean> {
   const [months, contracts] = await Promise.all([
     tx.brandPeriod.count({ where: { closedAt: null, organizationId } }),
-    tx.subscription.count({
-      where: { canceledAt: null, endedAt: null, provider: "zoonk", referenceId: organizationId },
-    }),
+    readContractRuns(tx, { organizationId, planName: TEAMS_PLAN.name }),
   ]);
 
-  return months + contracts > 0;
+  return months > 0 || findRunAhead(contracts, new Date()) !== null;
 }
 
 /**

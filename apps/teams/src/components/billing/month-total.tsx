@@ -1,7 +1,8 @@
 "use client";
 
-import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { useMoney } from "./use-money";
 
@@ -9,22 +10,22 @@ import { useMoney } from "./use-money";
 export function MonthTotal({
   cents,
   currency,
-  startsAt,
+  startsOn,
 }: {
   cents: number;
   currency: string;
-  startsAt: Date | null;
+  startsOn: Date | null;
 }) {
   const t = useExtracted();
   const money = useMoney(currency);
-  const day = useFormatMomentDate();
+  const day = useFormatIsoDate();
 
   return (
     <div className="flex flex-col gap-1">
       <BigQuantity>{money(cents)}</BigQuantity>
-      {startsAt && (
+      {startsOn && (
         <span className="text-muted-foreground text-sm">
-          {t("since {date}", { date: day(startsAt) })}
+          {t("since {date}", { date: day(toIsoDay(startsOn)) })}
         </span>
       )}
     </div>

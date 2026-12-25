@@ -9,12 +9,15 @@ import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
 import { readBillTerms } from "./_utils/bill-terms";
 import { COMPANY_PLAN } from "./_utils/company-plan";
+import { lockBill } from "./_utils/lock-bill";
+import { openContractMonths } from "./_utils/period";
 import { listPeriodsToBill } from "./_utils/periods-to-bill";
 import { refundMonth } from "./_utils/refund-month";
 import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
 import { billContractPeriods } from "./bill-contract-period";
 import { billPeriod } from "./bill-period";
+import { followContract } from "./follow-contract";
 import { readCompanyId, saveCompanySubscription } from "./save-company-subscription";
 import { tidyBill } from "./tidy-bill";
 import type Stripe from "stripe";
@@ -67,10 +70,9 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
 
   const lostAt = await findLostAt(found.organizationId);
 
-  const saved =
-    lostAt && (await endPlan(found.subscription))
-      ? await saveCompanySubscription(subscriptionId)
-      : found;
+  const changed = lostAt ? await endPlan(found.subscription) : await followContract(found);
+
+  const saved = changed ? await saveCompanySubscription(subscriptionId) : found;
 
   if (!saved) {
     return;
@@ -254,9 +256,17 @@ async function syncWithStripe(organizationId: string): Promise<void> {
   }
 }
 
+async function openMissedMonths(organizationId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    await lockBill(tx, organizationId);
+    await openContractMonths(tx, { now: new Date(), organizationId });
+  });
+}
+
 /** Repairs what a missed event or a run that died left behind for one company, however it pays. */
 export async function reconcileCompanyBill(organizationId: string): Promise<void> {
   await syncWithStripe(organizationId);
+  await openMissedMonths(organizationId);
   await billContractPeriods(organizationId);
   await letWaitingIn(organizationId);
   await tidyBill(organizationId);

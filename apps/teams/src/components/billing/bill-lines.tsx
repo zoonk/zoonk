@@ -13,9 +13,9 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DownloadIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useMoney } from "./use-money";
@@ -64,31 +64,46 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
 function PastBill({ month, page }: { month: BillMonth; page?: string }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
-  const day = useFormatMomentDate();
+  const day = useFormatIsoDate();
+  const { ai, firstDay, fixedCents, lastDay, people, totalCents } = month;
+  const hasParts = fixedCents > 0 && totalCents > fixedCents;
 
   const name = t({
     description: "The first and last day of a company's month, on a list of its bills.",
     message: "{from} – {to}",
-    values: { from: day(month.startsAt), to: day(new Date(month.endsAt.getTime() - MS_PER_DAY)) },
+    values: { from: day(toIsoDay(firstDay)), to: day(toIsoDay(lastDay)) },
   });
 
   return (
     <ListRow className="items-center">
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
+        {hasParts && (
+          <ListRowDescription>
+            {t({
+              description:
+                "On a list of past bills. {fixed} is the price that was agreed, and {price} is what AI added to it.",
+              message: "{fixed} agreed, {price} of AI",
+              values: { fixed: money(fixedCents), price: money(ai.owedCents) },
+            })}
+          </ListRowDescription>
+        )}
       </ListRowContent>
       <ListRowTrailing>
-        {t("{count, plural, one {# person} other {# people}}", { count: month.people.count })}
+        {t("{count, plural, one {# person} other {# people}}", { count: people.count })}
       </ListRowTrailing>
-      <ListRowTrailing className="hidden min-w-28 justify-end sm:flex">
-        {t({
-          description: "On a list of past bills. {price} is the part of the bill that was for AI.",
-          message: "{price} of AI",
-          values: { price: money(month.ai.cents) },
-        })}
-      </ListRowTrailing>
+      {fixedCents === 0 && (
+        <ListRowTrailing className="hidden min-w-28 justify-end sm:flex">
+          {t({
+            description:
+              "On a list of past bills. {price} is the part of the bill that was for AI.",
+            message: "{price} of AI",
+            values: { price: money(ai.owedCents) },
+          })}
+        </ListRowTrailing>
+      )}
       <ListRowTrailing className="text-foreground min-w-16 justify-end">
-        {money(month.totalCents)}
+        {money(totalCents)}
       </ListRowTrailing>
       {page ? (
         <a

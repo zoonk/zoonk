@@ -8,7 +8,7 @@ export type RunningPlan = {
   endsOn: string | null;
   id: string;
   isCard: boolean;
-  /** Its page has a way to stop the card, so staff don't need Stripe. */
+  /** The contract stops the card by itself, so staff don't need Stripe. */
   isCardStoppedHere?: boolean;
   /** By whoever they belong to, who signed for others too. */
   isLent: boolean;
@@ -34,10 +34,14 @@ function isOnSameDays(plan: RunningPlan, { coveredIds, endsOn, startsOn }: Asked
 
 export type PlanClash = { blocks: boolean; ids: string[]; words: string | null };
 
+function dayBefore(day: string): string {
+  return formatDay(new Date(addIsoDays({ day, days: -1 })));
+}
+
 function toWords(plan: RunningPlan, startsOn: string): string {
   if (plan.isCard) {
     return plan.isCardStoppedHere
-      ? `${plan.signer} pays by card. Stop the card first, in this page’s ••• menu.`
+      ? `Its card pays until ${dayBefore(startsOn)}, then this plan starts.`
       : `${plan.signer} pays by card until you cancel it in Stripe.`;
   }
 
@@ -51,8 +55,7 @@ function toWords(plan: RunningPlan, startsOn: string): string {
     return `${whose}, from ${formatDay(new Date(plan.startsOn))}, won’t start.`;
   }
 
-  const lastDay = formatDay(new Date(addIsoDays({ day: startsOn, days: -1 })));
-  return `${whose} stops on ${lastDay}.`;
+  return `${whose} stops on ${dayBefore(startsOn)}.`;
 }
 
 export function findClash(plans: readonly RunningPlan[], asked: Asked): PlanClash {
@@ -60,7 +63,9 @@ export function findClash(plans: readonly RunningPlan[], asked: Asked): PlanClas
     asked.startsOn && asked.endsOn ? plans.filter((plan) => isOnSameDays(plan, asked)) : [];
 
   return {
-    blocks: met.some(({ isCard, isLent }) => isCard || isLent),
+    blocks: met.some(({ isCard, isCardStoppedHere, isLent }) =>
+      isCard ? !isCardStoppedHere : isLent,
+    ),
     ids: met.map(({ id }) => id),
     words: met.map((plan) => toWords(plan, asked.startsOn)).join(" ") || null,
   };

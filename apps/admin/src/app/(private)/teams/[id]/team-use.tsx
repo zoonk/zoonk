@@ -6,11 +6,12 @@ import { DetailField, DetailFields } from "@/components/detail-field";
 import { formatDay } from "@/lib/format";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { TableCell } from "@zoonk/ui/components/table";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 
 type Month = TeamsCustomerDetail["months"][number];
 
 const CENTS = 100;
+
+const FIXED_COLUMN = { align: "right" as const, label: "Agreed" };
 
 const COLUMNS = [
   { label: "Month" },
@@ -32,7 +33,7 @@ export function MonthMoney({
   ceiling: TeamsCustomerDetail["ceiling"];
   month: Month;
 }) {
-  const { aiCostUsd, currency, people, perDollar, totalCents } = month;
+  const { aiCostUsd, currency, fixedCents, people, perDollar, totalCents } = month;
   const left = totalCents - Math.round(aiCostUsd * CENTS * perDollar);
 
   return (
@@ -41,6 +42,11 @@ export function MonthMoney({
         <DetailField label="They pay" mono>
           {formatMoney(totalCents, currency)}
         </DetailField>
+        {fixedCents > 0 && (
+          <DetailField label="Agreed for everybody" mono>
+            {formatMoney(fixedCents, currency)}
+          </DetailField>
+        )}
         <DetailField label={`${people.count.toLocaleString("en")} people`} mono>
           {formatMoney(people.cents, currency)}
         </DetailField>
@@ -64,11 +70,18 @@ export function MonthMoney({
 }
 
 export function TeamUse({ months }: Pick<TeamsCustomerDetail, "months">) {
+  const hasFixed = months.some(({ fixedCents }) => fixedCents > 0);
+  const [first, ...others] = COLUMNS;
+  const columns = hasFixed && first ? [first, FIXED_COLUMN, ...others] : COLUMNS;
+
   return (
-    <AdminTableColumns columns={COLUMNS} emptyLabel="Nothing yet." isEmpty={months.length === 0}>
+    <AdminTableColumns columns={columns} emptyLabel="Nothing yet." isEmpty={months.length === 0}>
       {months.map((month) => (
         <AdminTableRow key={month.id}>
-          <TableCell>{`${formatDay(month.startsAt)} to ${formatDay(new Date(month.endsAt.getTime() - MS_PER_DAY))}`}</TableCell>
+          <TableCell>{`${formatDay(month.firstDay)} to ${formatDay(month.lastDay)}`}</TableCell>
+          {hasFixed && (
+            <TableCell numeric>{formatMoney(month.fixedCents, month.currency)}</TableCell>
+          )}
           <TableCell numeric>{month.people.count.toLocaleString("en")}</TableCell>
           <TableCell numeric>{formatMoney(month.people.cents, month.currency)}</TableCell>
           <TableCell numeric>{formatMoney(month.ai.cents, month.currency)}</TableCell>

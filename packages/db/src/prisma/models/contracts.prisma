@@ -82,6 +82,9 @@ model ContractPayment {
   dueOn      DateTime             @map("due_on") @db.Date
   /// In the contract's currency, in its smallest unit. Null until what was used is counted.
   amount     BigInt?
+  /// How much of `amount` the months that ended added to what was agreed: their people, and the AI that isn't
+  /// inside the price. Written with `amount`, and asked for even when the rest of the payment no longer is.
+  extra      BigInt               @default(0)
   paidOn     DateTime?            @map("paid_on") @db.Date
   /// The invoice our team attached.
   fileUrl    String?              @map("file_url")

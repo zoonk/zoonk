@@ -43,6 +43,12 @@ export function monthsBetween(from: Date, to: Date): number {
   );
 }
 
+/** How many whole months after `from` this day is. Both are UTC midnights. */
+export function countWholeMonths(from: Date, day: Date): number {
+  const months = monthsBetween(from, day);
+  return addMonths(from, months) > day ? months - 1 : months;
+}
+
 export function getIsoDay({ now, timeZone }: { now: Date; timeZone: string }): string {
   return toIsoDay(getDateInTimeZone({ date: now, timeZone }));
 }
