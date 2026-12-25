@@ -17,7 +17,7 @@ final class VisitOutcomeTests: XCTestCase {
     let picker = try XCTUnwrap(views(UIDatePicker.self, in: window).first, "The time's picker")
     picker.date = picker.date.addingTimeInterval(3_600)
     picker.sendActions(for: .valueChanged)
-    await api.waitForHeldUpdate()
+    try await api.held.waitUntilHeld()
     window.rootViewController?.dismiss(animated: false)
     try await activate(where: { $0.hasPrefix(Self.email) }, in: window)
     await api.releaseUpdate()
@@ -71,9 +71,8 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
 
   private let fails: @Sendable (StudyReminderChange) -> Bool
   private var holds = false
-  private var held: TestContinuation<Void>?
+  let held = HeldReply()
   private var completed = 0
-  private var heldWaiter: TestContinuation<Void>?
   private(set) var saved = 0
 
   init(fails: @escaping @Sendable (StudyReminderChange) -> Bool = { _ in true }) {
@@ -82,18 +81,9 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
 
   func holdUpdates() { holds = true }
 
-  func waitForHeldUpdate(file: StaticString = #filePath, line: UInt = #line) async {
-    guard held == nil else {
-      return
-    }
-
-    await withTestVoidContinuation(file: file, line: line) { heldWaiter = $0 }
-  }
-
   func releaseUpdate(file: StaticString = #filePath, line: UInt = #line) async {
     let before = completed
-    held?.resume()
-    held = nil
+    held.release()
     _ = try? await waitForTestCondition(
       "The released response did not finish", file: file, line: line
     ) { await self.completed > before }
@@ -107,11 +97,7 @@ private actor VisitRemindersAPI: StudyRemindersAPIClient {
     defer { completed += 1 }
     if holds {
       holds = false
-      await withTestVoidContinuation { continuation in
-        held = continuation
-        heldWaiter?.resume()
-        heldWaiter = nil
-      }
+      try await held.wait()
     }
 
     guard !fails(change) else {

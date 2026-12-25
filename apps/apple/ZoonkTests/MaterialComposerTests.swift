@@ -611,7 +611,7 @@ final class MaterialComposerTests: XCTestCase {
     field.insertText("Statistics")
     let dismiss = String(localized: "Not now", table: "Today")
     try await visit.activate(dismiss)
-    try await visit.server.waitForHeldRequest()
+    try await visit.server.held.waitUntilHeld()
     visit.window.frame.size.width = 1200
     try await waitForLayout(in: visit.window)
     try await visit.server.release()

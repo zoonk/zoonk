@@ -166,7 +166,7 @@ final class PlanStoreTests: XCTestCase {
     let editor = PlanEditor(goalId: "goal", store: store)
 
     editor.run { await editor.change([.fullCourse(true)], sentence: "") }
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     editor.cancel()
     await api.releaseHeldCall()
     // The next change waits for it to save.
@@ -186,7 +186,7 @@ final class PlanStoreTests: XCTestCase {
     let store = makeStore(api: api)
 
     let first = Task { await store.change(goalId: "goal", edits: [.fullCourse(true)]) }
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     // Released once the second change is made and waiting.
     Task { await api.releaseHeldCall() }
     let second = await store.change(goalId: "goal", edits: [.fullCourse(false)])
@@ -259,7 +259,7 @@ final class PlanStoreTests: XCTestCase {
     var left = false
 
     let archive = Task { await store.archive(goalId: "goal") { left = true } }
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     archive.cancel()
     await api.releaseHeldCall()
     _ = await archive.value
@@ -404,7 +404,7 @@ actor PlanAPIStub: PlanAPIClient {
   private var holds: HeldCall?
   private var shownPlan: GoalPlan?
   private var end = PlanEnd(certificates: nil)
-  private var heldCall: TestContinuation<Void>?
+  let heldCall = HeldReply()
 
   private var heldKind: HeldCall?
   private var completed: [HeldCall: Int] = [:]
@@ -430,20 +430,10 @@ actor PlanAPIStub: PlanAPIClient {
   /// The next `call` waits for `releaseHeldCall()`.
   func hold(_ call: HeldCall) { holds = call }
 
-  func waitForHeldCall(file: StaticString = #filePath, line: UInt = #line) async throws {
-    try await waitForTestCondition("Plan API never received the held call", file: file, line: line)
-    {
-      await self.hasHeldCall
-    }
-  }
-
-  private var hasHeldCall: Bool { heldCall != nil }
-
   func releaseHeldCall(file: StaticString = #filePath, line: UInt = #line) async {
     guard let kind = heldKind else { return }
     let before = completed[kind, default: 0]
-    heldCall?.resume()
-    heldCall = nil
+    heldCall.release()
     heldKind = nil
     _ = try? await waitForTestCondition(
       "The released plan operation did not finish", file: file, line: line
@@ -454,16 +444,14 @@ actor PlanAPIStub: PlanAPIClient {
 
   private func completionCount(_ kind: HeldCall) -> Int { completed[kind, default: 0] }
 
-  private func holdIfAsked(_ call: HeldCall) async {
+  private func holdIfAsked(_ call: HeldCall) async throws {
     guard holds == call else {
       return
     }
 
     holds = nil
     heldKind = call
-    await withTestVoidContinuation { continuation in
-      heldCall = continuation
-    }
+    try await heldCall.wait()
   }
 
   func plan(token: String, goalId: String) async throws -> GoalPlan {
@@ -479,7 +467,7 @@ actor PlanAPIStub: PlanAPIClient {
 
   func change(token: String, goalId: String, edits: [PlanEdit]) async throws -> PlanChangeOutcome {
     defer { completed[.change, default: 0] += 1 }
-    await holdIfAsked(.change)
+    try await holdIfAsked(.change)
     // As URLSession does, a request whose task was canceled meanwhile doesn't arrive.
     try Task.checkCancellation()
 
@@ -540,7 +528,7 @@ actor PlanAPIStub: PlanAPIClient {
     -> GoalStatusOutcome
   {
     defer { completed[.setStatus, default: 0] += 1 }
-    await holdIfAsked(.setStatus)
+    try await holdIfAsked(.setStatus)
     try Task.checkCancellation()
     calls.statuses.append(status)
 

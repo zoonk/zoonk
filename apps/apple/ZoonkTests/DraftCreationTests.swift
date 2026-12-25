@@ -23,10 +23,10 @@ final class DraftCreationTests: XCTestCase {
     await server.holdNextCreate()
 
     let creating = Task { try await store.createExplanation(draft: shown, question: "Why?") }
-    await server.waitForHeldCreate()
+    try await server.heldCreate.waitUntilHeld()
     XCTAssertEqual(card.freshState, .loaded(shown), "Sending marks nothing")
 
-    await server.releaseHeldCreate()
+    server.heldCreate.release()
     _ = try? await creating.value
     let reads = await server.reads
 
@@ -63,7 +63,7 @@ final class DraftCreationTests: XCTestCase {
     let page = Page(shown: Self.draftID)
 
     let window = try host(page, cards: [Self.draftID: card], store: store, router: router)
-    await server.waitForHeldCreate()
+    try await server.heldCreate.waitUntilHeld()
 
     // Closed, then another draft's start flow opened.
     page.shown = nil
@@ -74,7 +74,7 @@ final class DraftCreationTests: XCTestCase {
     }
 
     await server.serve(try Self.explainDraft(goalID: Self.goalID))
-    await server.releaseHeldCreate()
+    server.heldCreate.release()
     try await waitForTestCondition("Creating the goal did not invalidate its draft") {
       card.isInvalidated || card.value?.goalId == Self.goalID
     }

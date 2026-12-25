@@ -124,7 +124,7 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertEqual(updates, [])
   }
 
-  func testPreferencesChosenWhileTheyLoadSaveInTheOrderChosen() async {
+  func testPreferencesChosenWhileTheyLoadSaveInTheOrderChosen() async throws {
     let api = SettingsAPIStub()
     let store = makeStore(api: api)
     await api.holdPreferences(for: "preview-session")
@@ -133,12 +133,12 @@ final class SettingsStoreTests: XCTestCase {
     let brazil = PreferencesUpdate.homeCountry(CountryChoice(code: "BR", name: "Brazil"))
 
     let first = Task { await store.updatePreferences(portugal) }
-    await api.waitForHeldPreferences()
+    try await api.heldPreferences.waitUntilHeld()
     let second = Task { await store.updatePreferences(brazil) }
     for _ in 0..<10 {
       await Task.yield()
     }
-    await api.releasePreferences()
+    api.heldPreferences.release()
     _ = await first.value
     _ = await second.value
 
@@ -147,7 +147,7 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertEqual(store.preferences.value?.homeCountry?.code, "BR")
   }
 
-  func testAPreferenceChosenBeforeTheNextLearnerSignedInIsNotSavedAsTheirs() async {
+  func testAPreferenceChosenBeforeTheNextLearnerSignedInIsNotSavedAsTheirs() async throws {
     let accounts = SwitchingAccountAPI()
     let session = await accounts.signedIn(as: "learner-a")
     let cache = AppCache(session: session)
@@ -158,11 +158,11 @@ final class SettingsStoreTests: XCTestCase {
     let save = Task {
       await store.updatePreferences(.homeCountry(CountryChoice(code: "PT", name: "Portugal")))
     }
-    await api.waitForHeldPreferences()
+    try await api.heldPreferences.waitUntilHeld()
     await accounts.signIn(session, as: "learner-b")
     cache.followSession()
     await store.preferences.load()
-    await api.releasePreferences()
+    api.heldPreferences.release()
     _ = await save.value
 
     let tokens = await api.updateTokens
@@ -170,17 +170,17 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertNil(store.preferences.value?.homeCountry)
   }
 
-  func testAFailedSaveLeavesALaterChangeOfTheSameSetting() async {
+  func testAFailedSaveLeavesALaterChangeOfTheSameSetting() async throws {
     let api = SettingsAPIStub()
     let store = makeStore(api: api)
     await store.preferences.load()
     await api.hold(.soundsEnabled(false))
 
     let first = Task { await store.updatePreferences(.soundsEnabled(false)) }
-    await api.waitForHeldUpdate()
+    try await api.heldUpdateResponse.waitUntilHeld()
     let second = Task { await store.updatePreferences(.soundsEnabled(true)) }
     await waitUntil { store.preferences.value?.soundsEnabled == true }
-    await api.releaseHeldUpdate(throwing: APIError.unavailable)
+    api.heldUpdateResponse.release(throwing: APIError.unavailable)
     _ = await first.value
     _ = await second.value
 
@@ -189,34 +189,34 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertEqual(updates, [.soundsEnabled(false), .soundsEnabled(true)], "sent in order")
   }
 
-  func testTwoFailedSavesShowWhatTheServerHas() async {
+  func testTwoFailedSavesShowWhatTheServerHas() async throws {
     let api = SettingsAPIStub(updateError: APIError.unavailable)
     let store = makeStore(api: api)
     await store.preferences.load()
     await api.hold(.soundsEnabled(false))
 
     let first = Task { await store.updatePreferences(.soundsEnabled(false)) }
-    await api.waitForHeldUpdate()
+    try await api.heldUpdateResponse.waitUntilHeld()
     let second = Task { await store.updatePreferences(.soundsEnabled(true)) }
     await waitUntil { store.preferences.value?.soundsEnabled == true }
-    await api.releaseHeldUpdate(throwing: APIError.unavailable)
+    api.heldUpdateResponse.release(throwing: APIError.unavailable)
     _ = await first.value
     _ = await second.value
 
     XCTAssertEqual(store.preferences.value?.soundsEnabled, true, "neither limit saved")
   }
 
-  func testAFailedEditLeavesAFactDeletedAfterIt() async {
+  func testAFailedEditLeavesAFactDeletedAfterIt() async throws {
     let api = SettingsAPIStub()
     let store = makeStore(api: api)
     await store.memory.load()
     await api.holdEdits()
 
     let edit = Task { await store.updateMemoryFact(id: MemoryFact.sciFi.id, statement: "Reads") }
-    await api.waitForHeldEdit()
+    try await api.heldEdit.waitUntilHeld()
     let deletion = Task { await store.deleteMemoryFact(id: MemoryFact.evenings.id) }
     await waitUntil { store.memory.value?.facts.count == 1 }
-    await api.releaseEdits(throwing: APIError.network)
+    api.heldEdit.release(throwing: APIError.network)
     _ = await edit.value
     _ = await deletion.value
 
@@ -233,9 +233,9 @@ final class SettingsStoreTests: XCTestCase {
     await api.holdDeletes()
 
     changes.delete(id: MemoryFact.sciFi.id, settings: store)
-    await api.waitForHeldDelete()
+    try await api.heldDelete.waitUntilHeld()
     changes.undo(try XCTUnwrap(changes.removal), settings: store)
-    await api.releaseDeletes(throwing: nil)
+    api.heldDelete.release()
     await waitUntil { store.memory.value?.facts == [.evenings] }
     await waitUntil { changes.removal?.fact == .sciFi }
 
@@ -364,13 +364,13 @@ final class SettingsStoreTests: XCTestCase {
     await api.holdDeletes()
 
     changes.delete(id: MemoryFact.evenings.id, settings: store)
-    await api.waitForHeldDelete()
+    try await api.heldDelete.waitUntilHeld()
     changes.save(.memorySwitch) { await store.setMemoryEnabled(false) }
-    await api.releaseDeletes(throwing: APIError.network)
+    api.heldDelete.release(throwing: APIError.network)
     try await waitForTestCondition("The save failure did not arrive") { changes.saveFailed }
   }
 
-  func testLeavingMemoryEndsItsNoticeAndWhatsStillOut() async {
+  func testLeavingMemoryEndsItsNoticeAndWhatsStillOut() async throws {
     let api = SettingsAPIStub()
     let store = makeStore(api: api)
     let changes = MemoryChanges()
@@ -380,9 +380,9 @@ final class SettingsStoreTests: XCTestCase {
     await api.holdDeletes()
 
     changes.delete(id: MemoryFact.sciFi.id, settings: store)
-    await api.waitForHeldDelete()
+    try await api.heldDelete.waitUntilHeld()
     changes.leave()
-    await api.releaseDeletes(throwing: APIError.network)
+    api.heldDelete.release(throwing: APIError.network)
     await waitUntil { store.memory.value?.facts == [.sciFi] }
 
     XCTAssertNil(changes.removal)
@@ -401,7 +401,7 @@ final class SettingsStoreTests: XCTestCase {
     XCTAssertTrue(saved, "a signed-out learner is told nothing")
   }
 
-  func testAWriteThatReturnsAfterTheNextLearnerLoadedChangesNothingOfTheirs() async {
+  func testAWriteThatReturnsAfterTheNextLearnerLoadedChangesNothingOfTheirs() async throws {
     let accounts = SwitchingAccountAPI()
     let session = await accounts.signedIn(as: "learner-a")
     let cache = AppCache(session: session)
@@ -411,12 +411,12 @@ final class SettingsStoreTests: XCTestCase {
     await api.holdDeletes()
 
     let deletion = Task { await store.deleteMemoryFact(id: MemoryFact.evenings.id) }
-    await api.waitForHeldDelete()
+    try await api.heldDelete.waitUntilHeld()
     await accounts.signIn(session, as: "learner-b")
     cache.followSession()
     await store.memory.load()
     let learnerBFacts = store.memory.value?.facts
-    await api.releaseDeletes(throwing: APIError.network)
+    api.heldDelete.release(throwing: APIError.network)
     let result = await deletion.value
 
     XCTAssertEqual(learnerBFacts, [.learnerB])
@@ -474,13 +474,13 @@ private actor SettingsAPIStub: SettingsAPIClient {
   private(set) var restoredFactIds: [String] = []
   private(set) var restoreCount = 0
   private var holdsDeletes = false
-  private var heldDelete: TestContinuation<Void>?
+  let heldDelete = HeldReply()
   private var heldUpdate: PreferencesUpdate?
-  private var heldUpdateResponse: TestContinuation<Void>?
+  let heldUpdateResponse = HeldReply()
   private var holdsEdits = false
-  private var heldEdit: TestContinuation<Void>?
+  let heldEdit = HeldReply()
   private var heldPreferencesToken: String?
-  private var heldPreferences: TestContinuation<Void>?
+  let heldPreferences = HeldReply()
 
   private let preferencesError: Error?
   private let updateError: Error?
@@ -508,7 +508,7 @@ private actor SettingsAPIStub: SettingsAPIClient {
   func getPreferences(token: String) async throws -> LearningPreferences {
     if token == heldPreferencesToken {
       heldPreferencesToken = nil
-      await withTestVoidContinuation { heldPreferences = $0 }
+      try await heldPreferences.wait()
     }
 
     if let preferencesError {
@@ -526,7 +526,7 @@ private actor SettingsAPIStub: SettingsAPIClient {
 
     if update == heldUpdate {
       heldUpdate = nil
-      try await withTestContinuation { heldUpdateResponse = $0 }
+      try await heldUpdateResponse.wait()
     }
 
     if let updateError {
@@ -540,29 +540,8 @@ private actor SettingsAPIStub: SettingsAPIClient {
     heldPreferencesToken = token
   }
 
-  func waitForHeldPreferences(file: StaticString = #filePath, line: UInt = #line) async {
-    _ = try? await waitForTestCondition(
-      "waitForHeldPreferences did not arrive", file: file, line: line
-    ) { await self.heldPreferences != nil }
-  }
-
-  func releasePreferences() {
-    heldPreferences?.resume()
-    heldPreferences = nil
-  }
-
   func hold(_ update: PreferencesUpdate) {
     heldUpdate = update
-  }
-
-  func waitForHeldUpdate(file: StaticString = #filePath, line: UInt = #line) async {
-    _ = try? await waitForTestCondition("waitForHeldUpdate did not arrive", file: file, line: line)
-    { await self.heldUpdateResponse != nil }
-  }
-
-  func releaseHeldUpdate(throwing error: Error) {
-    heldUpdateResponse?.resume(throwing: error)
-    heldUpdateResponse = nil
   }
 
   private var deletedIDs: Set<String> = []
@@ -580,7 +559,7 @@ private actor SettingsAPIStub: SettingsAPIClient {
     -> MemoryFact
   {
     if holdsEdits {
-      try await withTestContinuation { heldEdit = $0 }
+      try await heldEdit.wait()
     }
 
     return .evenings
@@ -590,20 +569,9 @@ private actor SettingsAPIStub: SettingsAPIClient {
     holdsEdits = true
   }
 
-  func waitForHeldEdit(file: StaticString = #filePath, line: UInt = #line) async {
-    _ = try? await waitForTestCondition("waitForHeldEdit did not arrive", file: file, line: line) {
-      await self.heldEdit != nil
-    }
-  }
-
-  func releaseEdits(throwing error: Error) {
-    heldEdit?.resume(throwing: error)
-    heldEdit = nil
-  }
-
   func deleteMemoryFact(token: String, factId: String) async throws -> MemoryFact {
     if holdsDeletes {
-      try await withTestContinuation { heldDelete = $0 }
+      try await heldDelete.wait()
     }
 
     if let deleteError {
@@ -616,21 +584,6 @@ private actor SettingsAPIStub: SettingsAPIClient {
 
   func holdDeletes() {
     holdsDeletes = true
-  }
-
-  func waitForHeldDelete(file: StaticString = #filePath, line: UInt = #line) async {
-    _ = try? await waitForTestCondition("waitForHeldDelete did not arrive", file: file, line: line)
-    { await self.heldDelete != nil }
-  }
-
-  func releaseDeletes(throwing error: Error?) {
-    if let error {
-      heldDelete?.resume(throwing: error)
-    } else {
-      heldDelete?.resume()
-    }
-
-    heldDelete = nil
   }
 
   func restoreMemoryFact(token: String, factId: String) async throws -> [MemoryFact]? {

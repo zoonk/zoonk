@@ -15,7 +15,7 @@ final class TodayVisitTests: XCTestCase {
     let visit = try await todayVisit(day, goal: .exam, holding: "createPlanExamChoice")
     try await visit.activate(String(localized: "Choose", table: "Plan"))
     try await visit.activate("Spanish")
-    try await visit.server.waitForHeldRequest()
+    try await visit.server.held.waitUntilHeld()
     let sheet = try XCTUnwrap(visit.window.rootViewController?.presentedViewController)
 
     visit.window.frame.size.width = 1200
@@ -71,7 +71,7 @@ final class TodayVisitTests: XCTestCase {
     let visit = try await todayVisit(day, goal: .learn, holding: operation)
     let label = String(localized: "Try again", table: "Plan")
     try await visit.activate(label)
-    try await visit.server.waitForHeldRequest()
+    try await visit.server.held.waitUntilHeld()
     try await visit.leaveAndComeBack()
     try await visit.activate(label)
     try await visit.server.release()
@@ -99,7 +99,7 @@ final class TodayVisitTests: XCTestCase {
     }
     let retry = String(localized: "Try again", table: "Plan")
     try await visit.activate(retry)
-    try await visit.server.waitForHeldRequest()
+    try await visit.server.held.waitUntilHeld()
     try await visit.server.release()
     await store.today.refresh()
     let busy = String(localized: "In progress", table: "DesignSystem")
@@ -124,7 +124,7 @@ final class TodayVisitTests: XCTestCase {
     let paused = try await PausedToday(in: self, plans: plans)
 
     try await activate(Self.resume, in: paused.window)
-    try await plans.waitForHeldCall()
+    try await plans.heldCall.waitUntilHeld()
     try await paused.leave()
     await plans.releaseHeldCall()
     try await paused.comeBack()

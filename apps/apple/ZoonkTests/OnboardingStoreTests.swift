@@ -181,7 +181,7 @@ final class OnboardingStoreTests: XCTestCase {
     let saving = Task {
       try await store.revise(draftID: Self.draftID, field: .displayName, goal: 0, value: "Fixed")
     }
-    await server.waitForHeldEdit()
+    try await server.heldEdit.waitUntilHeld()
     // Meanwhile another goal took a free slot, and a read without the fix landed.
     await server.serve(Self.draft(prompt: "Spanish", goalsLeft: 1))
     await card.refresh()
@@ -226,16 +226,16 @@ final class OnboardingStoreTests: XCTestCase {
     let saving = Task {
       try await store.revise(draftID: Self.draftID, field: .displayName, goal: 0, value: "Fixed")
     }
-    await server.waitForHeldEdit()
+    try await server.heldEdit.waitUntilHeld()
     // Meanwhile another goal took a free slot, and the shown card started reading its draft again.
     await server.serve(Self.draft(prompt: "Spanish, fixed", goalsLeft: 1))
     await server.holdNextRead()
     card.invalidate()
-    await server.waitForHeldRead()
+    try await server.heldRead.waitUntilHeld()
     await server.releaseHeldEdit()
     try await saving.value
     let readAgain = await server.waitForReadAfterEdit()
-    await server.releaseHeldRead()
+    server.heldRead.release()
     await card.load()
 
     XCTAssertTrue(readAgain, "The edit doesn't drop the read it replaced")
@@ -285,7 +285,7 @@ final class OnboardingStoreTests: XCTestCase {
       try await store.createExplanation(draft: shown, question: "Why?")
     } then: { _ in
     }
-    await server.waitForHeldCreate()
+    try await server.heldCreate.waitUntilHeld()
     first.leave(card)
 
     let second = DraftCreation().create(from: card) {
@@ -297,7 +297,7 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertNil(second, "the new card offers no create")
     XCTAssertEqual(creates, 1)
 
-    await server.releaseHeldCreate()
+    server.heldCreate.release()
     await leadsOn?.value
   }
 
@@ -445,9 +445,9 @@ final class OnboardingStoreTests: XCTestCase {
 
     let window = try show(
       GoalStartScreen().appDependencies(dependencies).environment(AppRouter()).zoonkStyles())
-    await server.waitForHeldRead()
+    try await server.heldRead.waitUntilHeld()
     XCTAssertTrue(requestViews(PastingTextView.self, in: window).isEmpty)
-    await server.releaseHeldRead()
+    server.heldRead.release()
     try await waitForTestCondition { !self.requestViews(PastingTextView.self, in: window).isEmpty }
     let starts = await server.starts
     XCTAssertTrue(starts.isEmpty, "Restoring material never submits it")
@@ -629,10 +629,10 @@ actor DraftServer: ClientTransport {
   private var served: OnboardingDraft
   private var material = StartMaterial(revision: nil, sources: [])
   private var editAnswer: OnboardingDraft?
-  private var heldEdit: TestContinuation<Void>?
+  let heldEdit = HeldReply()
   private var editsFail = false
   private var holdsRead = false
-  private var heldRead: TestContinuation<Void>?
+  let heldRead = HeldReply()
   private var editAnswered = false
   private var readsAfterEdit = 0
   private(set) var creates = 0
@@ -640,7 +640,7 @@ actor DraftServer: ClientTransport {
   private(set) var starts: [Components.Schemas.GoalUnderstandingInput] = []
   private var createAnswer = CreateAnswer.created
   private var holdsCreate = false
-  private var heldCreate: TestContinuation<Void>?
+  let heldCreate = HeldReply()
   private var unavailableSources: [String]?
 
   init(_ draft: OnboardingDraft) {
@@ -679,7 +679,7 @@ actor DraftServer: ClientTransport {
 
     if holdsRead, operationID == "getStartMaterial" || operationID == "getGoalUnderstanding" {
       holdsRead = false
-      await withTestVoidContinuation { heldRead = $0 }
+      try await heldRead.wait()
     }
 
     if operationID == "getStartMaterial" || operationID == "saveStartMaterial" {
@@ -694,7 +694,7 @@ actor DraftServer: ClientTransport {
 
       if holdsCreate {
         holdsCreate = false
-        await withTestVoidContinuation { heldCreate = $0 }
+        try await heldCreate.wait()
       }
 
       switch createAnswer {
@@ -757,7 +757,7 @@ actor DraftServer: ClientTransport {
       }
 
       if let editAnswer {
-        await withTestVoidContinuation { heldEdit = $0 }
+        try await heldEdit.wait()
         answer = editAnswer
       }
     }
@@ -776,16 +776,9 @@ actor DraftServer: ClientTransport {
     editAnswer = draft
   }
 
-  func waitForHeldEdit(file: StaticString = #filePath, line: UInt = #line) async {
-    _ = try? await waitForTestCondition("waitForHeldEdit did not arrive", file: file, line: line) {
-      await self.heldEdit != nil
-    }
-  }
-
   func releaseHeldEdit() {
     editAnswered = true
-    heldEdit?.resume()
-    heldEdit = nil
+    heldEdit.release()
   }
 
   func refuseStarts(unavailable sourceIDs: [String]) {
@@ -800,29 +793,8 @@ actor DraftServer: ClientTransport {
     holdsCreate = true
   }
 
-  func waitForHeldCreate(file: StaticString = #filePath, line: UInt = #line) async {
-    _ = try? await waitForTestCondition("waitForHeldCreate did not arrive", file: file, line: line)
-    { await self.heldCreate != nil }
-  }
-
-  func releaseHeldCreate() {
-    heldCreate?.resume()
-    heldCreate = nil
-  }
-
   func holdNextRead() {
     holdsRead = true
-  }
-
-  func waitForHeldRead(file: StaticString = #filePath, line: UInt = #line) async {
-    _ = try? await waitForTestCondition("waitForHeldRead did not arrive", file: file, line: line) {
-      await self.heldRead != nil
-    }
-  }
-
-  func releaseHeldRead() {
-    heldRead?.resume()
-    heldRead = nil
   }
 
   func waitForReadAfterEdit() async -> Bool {

@@ -14,9 +14,9 @@ final class GoalContentStoreTests: XCTestCase {
       cache: cache)
 
     let practicing = Task { await store.practice(goalId: "g1", areaId: "c1") }
-    await transport.waitForHeldRequest()
+    try await transport.held.waitUntilHeld()
     await cache.session.expire(try XCTUnwrap(cache.session.authenticatedSession))
-    await transport.release()
+    transport.held.release()
     let result = await practicing.value
 
     guard case .obsolete = result else {
@@ -24,16 +24,16 @@ final class GoalContentStoreTests: XCTestCase {
     }
   }
 
-  func testACancelledPracticeChangesNothing() async {
+  func testACancelledPracticeChangesNothing() async throws {
     let transport = HeldPracticeTransport()
     let store = GoalContentStore(
       api: GoalContentAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport)),
       cache: AppCache(session: .preview(account: .planTestAccount)))
 
     let practicing = Task { await store.practice(goalId: "g1", areaId: "c1") }
-    await transport.waitForHeldRequest()
+    try await transport.held.waitUntilHeld()
     practicing.cancel()
-    await transport.release()
+    transport.held.release()
     let result = await practicing.value
 
     guard case .obsolete = result else {
@@ -45,7 +45,7 @@ final class GoalContentStoreTests: XCTestCase {
 }
 
 private actor HeldPracticeTransport: ClientTransport {
-  private var held: TestContinuation<Void>?
+  let held = HeldReply()
 
   func send(
     _ request: HTTPRequest,
@@ -53,21 +53,11 @@ private actor HeldPracticeTransport: ClientTransport {
     baseURL: URL,
     operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
-    await withTestVoidContinuation { held = $0 }
+    try await held.wait()
 
     return (
       HTTPResponse(status: .conflict, headerFields: [.contentType: "application/json"]),
       HTTPBody(#"{"error":{"code":"EXTRA_TIME_UNAVAILABLE","message":"No more time today"}}"#)
     )
-  }
-
-  func waitForHeldRequest(file: StaticString = #filePath, line: UInt = #line) async {
-    _ = try? await waitForTestCondition("waitForHeldRequest did not arrive", file: file, line: line)
-    { await self.held != nil }
-  }
-
-  func release() {
-    held?.resume()
-    held = nil
   }
 }

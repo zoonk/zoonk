@@ -18,13 +18,13 @@ final class CallStartTests: XCTestCase {
       onReady: { id, _ in
         if let id { opened.append(id) }
       })
-    await transport.waitForHeldRequest()
+    try await transport.held.waitUntilHeld()
     start.call(
       Self.practice, intent: try intent, voice: voice, microphone: { true },
       onReady: { id, _ in
         if let id { opened.append(id) }
       })
-    await transport.release()
+    transport.held.release()
     await waitUntilStarted(start)
 
     let requests = await transport.requests
@@ -42,9 +42,9 @@ final class CallStartTests: XCTestCase {
       onReady: {
         id, _ in if let id { opened.append(id) }
       })
-    await transport.waitForHeldRequest()
+    try await transport.held.waitUntilHeld()
     start.leave()
-    await transport.release()
+    transport.held.release()
     await waitUntilStarted(start)
 
     XCTAssertEqual(opened, [])
@@ -60,10 +60,10 @@ final class CallStartTests: XCTestCase {
         _, _ in
         XCTFail("An abandoned call opened")
       })
-    await transport.waitForHeldRequest()
+    try await transport.held.waitUntilHeld()
     visit.scene(.background)
     visit.scene(.active)
-    await transport.release()
+    transport.held.release()
     XCTAssertFalse(visit.request.isRunning)
   }
 
@@ -108,10 +108,10 @@ final class CallStartTests: XCTestCase {
       conversationId: HeldCallTransport.conversationID,
       voice: voice, api: voice.liveCalls)
     let task = Task { await client.connect() }
-    await transport.waitForHeldRequest()
+    try await transport.held.waitUntilHeld()
     let session = voice.cache.session
     await session.expire(try XCTUnwrap(session.authenticatedSession))
-    await transport.release()
+    transport.held.release()
     let result = await task.value
     let ended = await transport.ended
     XCTAssertEqual(result, .failed)
@@ -171,7 +171,7 @@ private actor HeldCallTransport: ClientTransport {
   private(set) var requests = 0
   private(set) var ended = false
   private(set) var preparations: [CallPreparation] = []
-  private var held: TestContinuation<Void>?
+  let held = HeldReply()
 
   func send(
     _ request: HTTPRequest,
@@ -189,7 +189,7 @@ private actor HeldCallTransport: ClientTransport {
       ended = true
       return (HTTPResponse(status: .noContent), nil)
     }
-    await withTestVoidContinuation { held = $0 }
+    try await held.wait()
     if operationID == "connectConversationCall" {
       let encoder = JSONEncoder()
       encoder.dateEncodingStrategy = .custom { value, coder in
@@ -208,15 +208,5 @@ private actor HeldCallTransport: ClientTransport {
       HTTPResponse(status: .created, headerFields: [.contentType: "application/json"]),
       HTTPBody(#"{"conversationId":"\#(Self.conversationID)"}"#)
     )
-  }
-
-  func waitForHeldRequest(file: StaticString = #filePath, line: UInt = #line) async {
-    _ = try? await waitForTestCondition("waitForHeldRequest did not arrive", file: file, line: line)
-    { await self.held != nil }
-  }
-
-  func release() {
-    held?.resume()
-    held = nil
   }
 }

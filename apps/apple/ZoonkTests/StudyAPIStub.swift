@@ -56,8 +56,7 @@ actor StudyAPIStub: StudyAPIClient {
   private var holdsNextTodayRead = false
   private(set) var todayChecks = 0
   private var failsTodayReads = false
-  private var heldTodayRead: TestContinuation<Void>?
-  private var todayReadWaiter: TestContinuation<Void>?
+  let heldTodayRead = HeldReply()
 
   init(
     today: TodayContent = .goalNotActive, starts: [Result<StopStart, APIError>] = [],
@@ -136,19 +135,6 @@ actor StudyAPIStub: StudyAPIClient {
     holdsNextTodayRead = true
   }
 
-  func waitForHeldTodayRead(file: StaticString = #filePath, line: UInt = #line) async {
-    guard heldTodayRead == nil else {
-      return
-    }
-
-    await withTestVoidContinuation(file: file, line: line) { todayReadWaiter = $0 }
-  }
-
-  func releaseTodayRead() {
-    heldTodayRead?.resume()
-    heldTodayRead = nil
-  }
-
   func todayChanged(token: String, goalID: String, since: Date) async throws -> Bool {
     todayChecks += 1
     if failsTodayReads { throw APIError.network }
@@ -166,12 +152,7 @@ actor StudyAPIStub: StudyAPIClient {
 
     if holdsNextTodayRead {
       holdsNextTodayRead = false
-
-      await withTestVoidContinuation { continuation in
-        heldTodayRead = continuation
-        todayReadWaiter?.resume()
-        todayReadWaiter = nil
-      }
+      try await heldTodayRead.wait()
     }
 
     return served

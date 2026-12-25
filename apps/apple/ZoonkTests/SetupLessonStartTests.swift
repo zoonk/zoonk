@@ -24,11 +24,11 @@ final class SetupLessonStartTests: XCTestCase {
         .zoonkStyles())
 
     try await activate(String(localized: "Continue", table: "Onboarding"), in: window)
-    try await waitForTestCondition("The answer never went out") { await server.isAnswering }
+    try await server.held.waitUntilHeld()
     XCTAssertTrue(router.tasks.isEmpty, "A ready lesson waits for the plan")
     setup.isShown = false
     try await waitForTestCondition("Setup did not close") { spoken(in: window).isEmpty }
-    await server.release()
+    server.held.release()
     try await waitForTestCondition("The answer did not complete") {
       await server.finished && consumed.isInvalidated
     }
@@ -78,10 +78,8 @@ private actor HeldAnswer: ClientTransport {
   static let goalID = "00000000-0000-4000-8000-000000000001"
   static let lessonID = "00000000-0000-4000-8000-0000000000f1"
 
-  private var held: TestContinuation<Void>?
+  let held = HeldReply()
   private(set) var finished = false
-
-  var isAnswering: Bool { held != nil }
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
@@ -90,17 +88,12 @@ private actor HeldAnswer: ClientTransport {
     case "getOnboarding":
       return Self.json(onboarding)
     case "answerOnboardingQuestion":
-      await withTestVoidContinuation { held = $0 }
+      try await held.wait()
       finished = true
       return Self.json(onboarding)
     default:
       throw APIError.network
     }
-  }
-
-  func release() {
-    held?.resume()
-    held = nil
   }
 
   private static func json(_ text: String) -> (HTTPResponse, HTTPBody?) {

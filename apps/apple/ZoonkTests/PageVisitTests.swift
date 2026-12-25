@@ -104,7 +104,7 @@ actor PageServer: ClientTransport {
   private var completedWrites = 0
   private var holding: String?
   private let accepting: String?
-  private var held: TestContinuation<Void>?
+  let held = HeldReply()
 
   init(holding: String?, accepting: String? = nil) {
     self.holding = holding
@@ -125,9 +125,7 @@ actor PageServer: ClientTransport {
     writes.append(operationID)
     if operationID == holding {
       holding = nil
-      await withTestVoidContinuation { continuation in
-        held = continuation
-      }
+      try await held.wait()
     }
     if operationID == accepting {
       return (
@@ -140,17 +138,9 @@ actor PageServer: ClientTransport {
     throw APIError.network
   }
 
-  func waitForHeldRequest(file: StaticString = #filePath, line: UInt = #line) async throws {
-    try await waitForTestCondition("The fixture never received its request", file: file, line: line)
-    { await self.isHeld }
-  }
-
-  private var isHeld: Bool { held != nil }
-
   func release() async throws {
     let before = completedWrites
-    held?.resume()
-    held = nil
+    held.release()
     try await waitForTestCondition("The released response never completed") {
       await self.completedWrites > before
     }

@@ -315,6 +315,37 @@ func withTestVoidContinuation(
   _ = try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
 }
 
+/// An answer a fake holds back until the test releases it.
+final class HeldReply: Sendable {
+  private let reply = Mutex<TestContinuation<Void>?>(nil)
+
+  var isHeld: Bool { reply.withLock { $0 != nil } }
+
+  func wait(file: StaticString = #filePath, line: UInt = #line) async throws {
+    try await withTestContinuation(file: file, line: line) {
+      (held: TestContinuation<Void>) in
+      reply.withLock { $0 = held }
+    }
+  }
+
+  @MainActor
+  func waitUntilHeld(file: StaticString = #filePath, line: UInt = #line) async throws {
+    try await waitForTestCondition("The fake never held its answer", file: file, line: line) {
+      self.isHeld
+    }
+  }
+
+  /// Does nothing when no answer is held.
+  func release(throwing error: (any Error)? = nil) {
+    let held = reply.withLock { $0.take() }
+    if let error {
+      held?.resume(throwing: error)
+    } else {
+      held?.resume()
+    }
+  }
+}
+
 @MainActor
 final class HostedViewSupportTests: XCTestCase {
   func testCancellationStillWaitsForTheHeldResponse() async throws {

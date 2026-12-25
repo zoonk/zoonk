@@ -18,7 +18,7 @@ final class CompletedLessonsTests: XCTestCase {
     XCTAssertEqual(cursors, [nil, "two"])
   }
 
-  func testNextPageOfAListReadAgainIsDropped() async {
+  func testNextPageOfAListReadAgainIsDropped() async throws {
     let api = CompletedLessonsAPIStub(
       firstPages: [page(["a"], next: "two"), page(["b", "a"], next: "two")],
       nextPage: page(["c"], next: nil), holdsNextPage: true)
@@ -27,9 +27,9 @@ final class CompletedLessonsTests: XCTestCase {
     await lessons.load()
 
     let more = Task { await store.loadMore(goal) }
-    await api.untilNextPageIsAsked()
+    try await api.heldPage.waitUntilHeld()
     await lessons.refresh()
-    await api.releaseNextPage()
+    api.heldPage.release()
     await more.value
 
     XCTAssertEqual(lessons.value, page(["b", "a"], next: "two"))
@@ -48,10 +48,10 @@ final class CompletedLessonsTests: XCTestCase {
     let lessons = store.lessons(goal)
 
     let load = Task { await lessons.load() }
-    await api.untilFirstReadIsAsked()
+    try await api.heldRead.waitUntilHeld()
     _ = await saves.set(
       true, LessonSaveTarget(lessonId: "a", title: "a", chapterTitle: nil), goalId: "goal")?.value
-    await api.releaseFirstRead()
+    api.heldRead.release()
     await load.value
 
     XCTAssertEqual(lessons.value?.lessons.map(\.saved), [true])
@@ -74,7 +74,7 @@ final class CompletedLessonsTests: XCTestCase {
     XCTAssertEqual(limits, [50, 50, 51])
   }
 
-  func testAGroupRefreshKeepsTheWholeListUntilItsLastPageLands() async {
+  func testAGroupRefreshKeepsTheWholeListUntilItsLastPageLands() async throws {
     let ids = (0...100).map(String.init)
     let old = page(ids, next: "older")
     let first = page(Array(ids.prefix(100)), next: "last", saved: ["0"])
@@ -95,9 +95,9 @@ final class CompletedLessonsTests: XCTestCase {
     }
 
     let refresh = Task { await lessons.refresh() }
-    await api.untilNextPageIsAsked()
+    try await api.heldPage.waitUntilHeld()
     await store.lessons(other).load()
-    await api.releaseNextPage()
+    api.heldPage.release()
     await refresh.value
 
     XCTAssertEqual(lessons.value, page(ids, next: "older", saved: ["0"]))
@@ -137,10 +137,8 @@ private actor CompletedLessonsAPIStub: CompletedLessonsAPIClient {
   private let holdsNextPage: Bool
   private var failsNextPage: Bool
   private var holdsFirstRead: Bool
-  private var heldPage: TestContinuation<Void>?
-  private var askedForNextPage: TestContinuation<Void>?
-  private var heldRead: TestContinuation<Void>?
-  private var askedForFirstRead: TestContinuation<Void>?
+  let heldPage = HeldReply()
+  let heldRead = HeldReply()
 
   init(
     firstPages: [CompletedLessonsPage], nextPage: CompletedLessonsPage, holdsNextPage: Bool = false,
@@ -165,11 +163,7 @@ private actor CompletedLessonsAPIStub: CompletedLessonsAPIClient {
 
       if holdsFirstRead {
         holdsFirstRead = false
-        await withTestVoidContinuation { continuation in
-          heldRead = continuation
-          askedForFirstRead?.resume()
-          askedForFirstRead = nil
-        }
+        try await heldRead.wait()
       }
 
       return page
@@ -181,39 +175,9 @@ private actor CompletedLessonsAPIStub: CompletedLessonsAPIClient {
     }
 
     if holdsNextPage {
-      await withTestVoidContinuation { continuation in
-        heldPage = continuation
-        askedForNextPage?.resume()
-        askedForNextPage = nil
-      }
+      try await heldPage.wait()
     }
 
     return nextPage
-  }
-
-  func untilNextPageIsAsked() async {
-    guard heldPage == nil else {
-      return
-    }
-
-    await withTestVoidContinuation { askedForNextPage = $0 }
-  }
-
-  func untilFirstReadIsAsked() async {
-    guard heldRead == nil else {
-      return
-    }
-
-    await withTestVoidContinuation { askedForFirstRead = $0 }
-  }
-
-  func releaseFirstRead() {
-    heldRead?.resume()
-    heldRead = nil
-  }
-
-  func releaseNextPage() {
-    heldPage?.resume()
-    heldPage = nil
   }
 }
