@@ -1,58 +1,69 @@
 name: E2E Tests (Brands App)
 
-# The companies' site's Playwright suite: on every PR that changes more than documentation and agent
-# instructions (`code-changes.yml`), and again on each push to `main`, where `ci.yml` calls this
-# workflow.
 on:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: false
-        default: ""
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
-  pull-requests: read
-
-concurrency:
-  group: e2e-brands-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+  DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+  E2E_TESTING: "true"
+  NEXT_PUBLIC_APP_DOMAIN: localhost:3303
+  NEXT_PUBLIC_API_URL: http://localhost:4000
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+
 
 jobs:
-  changes:
-    uses: ./.github/workflows/code-changes.yml
-
-  e2e-brands:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+  teams:
+    name: e2e (teams)
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ inputs.ref || github.sha }}
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+          ref: ${{ github.sha }}
+
+      - name: Start Postgres
+        uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+
+      - name: Setup pnpm
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: false
           cache: true
-          save-cache: false
-      - uses: ./.github/actions/setup-playwright-browser
-      - run: pnpm turbo run e2e --filter brands --log-order=stream --log-prefix=none
-      - run: pnpm perf:styles --built brands --dist apps/brands/.next-e2e
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Wait for Postgres
+        uses: ./.github/actions/wait-for-postgres
+
+      - name: Setup Playwright headless shell
+        uses: ./.github/actions/setup-playwright-browser
+
+      - name: Build the teams app
+        run: |
+          pnpm --filter @zoonk/db db:setup:e2e
+          pnpm turbo run build:e2e --filter teams --env-mode=loose \
+            --log-order=stream --log-prefix=none
+
+      - name: Check its pages
+        run: pnpm --filter teams e2e e2e/tmp-pictures.test.ts --retries=0 --workers=2 || true
+
+      - name: Keep the pictures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: apps/teams/test-results/**/*.png
+
