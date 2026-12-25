@@ -79,7 +79,6 @@ export function YearTable({
         cell={cell}
         isFailed={mine.get(toMarkKey(place))?.isFailed ?? false}
         label={`${student.name.full}, ${words.recovery}`}
-        name={toMarkKey(place)}
         onType={(typed) => save([{ ...place, typed, was: toSaved(saved?.cells[recovery.id]) }])}
         scale={scale}
       />
@@ -116,7 +115,7 @@ export function YearTable({
                   />
                 </td>
               ))}
-              {recovery && <td className="min-w-20 px-1 text-end">{drawRecovery(student)}</td>}
+              {recovery && <td className="mark-cell min-w-20">{drawRecovery(student)}</td>}
               <td className="px-2 text-end whitespace-nowrap">
                 {outcome && <span className="text-muted-foreground me-3 text-xs">{outcome}</span>}
                 <ResultText scale={scale} value={student.year?.value ?? null} />

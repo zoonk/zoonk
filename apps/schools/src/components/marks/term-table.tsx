@@ -35,9 +35,14 @@ type Term = SeenGrades["terms"][number];
 
 const STEPS = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] } as const;
 
-/** Puts the keyboard on one mark, wherever it is in the table. False when it has no box to type in. */
-export function focusMark(table: HTMLElement | null, place: MarkPlace): boolean {
-  const field = table?.querySelector<HTMLElement>(`[data-cell="${CSS.escape(toMarkKey(place))}"]`);
+/** Puts the keyboard on one mark, by its column and its row. False when it has no box to type in. */
+export function focusMark(
+  table: HTMLElement | null,
+  { column, student }: { column: number; student: number },
+): boolean {
+  // A row starts with the student's name.
+  const cell = table?.querySelector("tbody")?.rows[student]?.cells[column + 1];
+  const field = cell?.querySelector<HTMLElement>("input, select");
   field?.focus();
   field?.scrollIntoView({ block: "nearest", inline: "nearest" });
   return Boolean(field);
@@ -124,7 +129,7 @@ function ResultCell({
   return (
     <button
       aria-haspopup="dialog"
-      className="hover:bg-muted focus-visible:ring-ring/50 relative h-11 min-w-16 rounded-md px-2 text-end outline-none focus-visible:ring-[3px]"
+      className="mark-box relative min-w-16 text-end"
       onClick={onOpen}
       type="button"
     >
@@ -183,16 +188,11 @@ export function TermTable({
     const y = students.findIndex(({ enrollmentId }) => enrollmentId === from.enrollmentId);
 
     const onTheWay = Array.from({ length: columns.length + students.length }, (_, index) => ({
-      column: columns[x + dx * (index + 1)],
-      student: students[y + dy * (index + 1)],
+      column: x + dx * (index + 1),
+      student: y + dy * (index + 1),
     }));
 
-    onTheWay.some(
-      ({ column, student }) =>
-        column &&
-        student &&
-        focusMark(table.current, { columnId: column.id, enrollmentId: student.enrollmentId }),
-    );
+    onTheWay.some((place) => focusMark(table.current, place));
   };
 
   const drawResult = (student: GradeStudent) => {
@@ -234,7 +234,6 @@ export function TermTable({
           hasLetters={column.kind === "habit"}
           isFailed={mine.get(toMarkKey(place))?.isFailed ?? false}
           label={label}
-          name={toMarkKey(place)}
           onMove={(to) => move(place, to)}
           onPaste={(text) => paste(place, text)}
           onType={(typed) => save([toTyped(student, column.id, typed)])}
@@ -284,7 +283,7 @@ export function TermTable({
       {(student) => (
         <>
           {columns.map((column) => (
-            <td className="px-1 text-end" key={column.id}>
+            <td className="mark-cell" key={column.id}>
               {drawCell(student, column)}
             </td>
           ))}

@@ -3,7 +3,7 @@ import { pickScale } from "@zoonk/core/schools/marks/kind-scale";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { type TypedMark } from "@zoonk/core/schools/marks/typed-mark";
 import { type TermResult } from "@zoonk/core/schools/places/term-result";
-import { type MarkPlace, toMarkKey } from "./use-mark-saver";
+import { toMarkKey } from "./use-mark-saver";
 
 export type GradeColumn = SeenGrades["columns"][number];
 export type GradeStudent = SeenGrades["students"][number];
@@ -178,22 +178,22 @@ export function findToAsk({
   );
 }
 
-/** The first mark somebody still owes, reading down each column. */
+/** Where the first mark somebody still owes is, reading down each column. */
 export function findFirstMissing({
   columns,
   students,
 }: {
   columns: readonly GradeColumn[];
   students: readonly GradeStudent[];
-}): MarkPlace | null {
-  for (const { id: columnId } of columns) {
-    const owing = students.find(({ cells, hasLeft }) => {
-      const state = cells[columnId]?.state;
+}): { column: number; student: number } | null {
+  for (const [column, { id }] of columns.entries()) {
+    const student = students.findIndex(({ cells, hasLeft }) => {
+      const state = cells[id]?.state;
       return !hasLeft && (state === "missing" || state === "toCheck");
     });
 
-    if (owing) {
-      return { columnId, enrollmentId: owing.enrollmentId };
+    if (student !== -1) {
+      return { column, student };
     }
   }
 

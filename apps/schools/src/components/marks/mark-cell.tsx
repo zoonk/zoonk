@@ -13,14 +13,12 @@ import { useMarkText } from "./mark-text";
 
 const EXCUSED = "–";
 
-/** Inside the cell and out of the keyboard's way: what an empty mark is waiting for. */
+const isWaiting = ({ state }: Cell) => state === "missing" || state === "toCheck";
+
+/** What an empty mark is waiting for. */
 function EmptyMark({ cell: { isAsked, state } }: { cell: Cell }) {
   if (state === "toCheck") {
     return <InboxIcon aria-hidden="true" className="size-4" />;
-  }
-
-  if (state !== "missing") {
-    return null;
   }
 
   return isAsked ? (
@@ -33,23 +31,25 @@ function EmptyMark({ cell: { isAsked, state } }: { cell: Cell }) {
 function useStateWords(): (cell: Cell) => string | null {
   const t = useExtracted();
 
-  return ({ isAsked, state }) =>
-    ({
-      excused: t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" }),
-      given: null,
-      missing: isAsked
-        ? t({ description: "The student was asked to hand it in.", message: "Asked for" })
-        : t({ description: "A mark a student still owes.", message: "Still missing" }),
-      notOwed: null,
-      notYet: null,
-      toCheck: t({
-        description: "A student handed in work that waits for its mark.",
-        message: "Handed in, not graded yet",
-      }),
-    })[state];
-}
+  return function sayState({ isAsked, state }) {
+    if (state === "excused") {
+      return t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" });
+    }
 
-const FRAME = "relative flex h-11 items-center justify-end";
+    if (state === "missing") {
+      return isAsked
+        ? t({ description: "The student was asked to hand it in.", message: "Asked for" })
+        : t({ description: "A mark a student still owes.", message: "Still missing" });
+    }
+
+    return state === "toCheck"
+      ? t({
+          description: "A student handed in work that waits for its mark.",
+          message: "Handed in, not graded yet",
+        })
+      : null;
+  };
+}
 
 /** One mark nobody can change here, or the button that opens why somebody above may. */
 export function ShownMark({
@@ -83,7 +83,7 @@ export function ShownMark({
       ) : (
         <span className="font-mono tabular-nums">{text}</span>
       )}
-      <EmptyMark cell={cell} />
+      {isWaiting(cell) && <EmptyMark cell={cell} />}
       {said && <span className="sr-only">{said}</span>}
     </>
   );
@@ -92,26 +92,23 @@ export function ShownMark({
     <button
       aria-haspopup="dialog"
       aria-label={[label, text, said].filter(Boolean).join(", ")}
-      className={cn(
-        FRAME,
-        "hover:bg-muted focus-visible:ring-ring/50 w-full rounded-md px-2 outline-none focus-visible:ring-[3px]",
-      )}
+      className="mark-shown mark-box w-full"
       onClick={onOpen}
       type="button"
     >
       {inside}
     </button>
   ) : (
-    <span className={cn(FRAME, "px-2")}>{inside}</span>
+    <span className="mark-shown">{inside}</span>
   );
 }
 
-const FIELD =
-  "text-field md:text-compact hover:bg-muted focus:bg-background focus-visible:ring-ring/50 aria-invalid:ring-destructive/40 h-11 w-full rounded-md px-2 text-right outline-none focus-visible:ring-[3px] aria-invalid:ring-2";
+/** Over the box, as far in as its number, and out of the keyboard's way. */
+const OVER_BOX = "pointer-events-none absolute inset-y-0 inset-e-3 flex items-center";
 
 /** A mark nobody typed yet shows where to. One that's typed, or that somebody owes, already says enough. */
-function getGround({ state }: Cell): string {
-  return state === "notYet" ? "bg-muted/60" : "bg-transparent";
+function getGround({ state }: Cell): string | false {
+  return state === "notYet" && "bg-muted/60";
 }
 
 export type CellMove = "down" | "left" | "right" | "up";
@@ -139,8 +136,6 @@ type CellProps = {
   hasLetters?: boolean;
   isFailed: boolean;
   label: string;
-  /** Its place in the table, for the keys that move between marks. */
-  name: string;
   /** Left out where there is one column alone. */
   onMove?: (move: CellMove) => void;
   onPaste?: (text: string) => void;
@@ -148,7 +143,7 @@ type CellProps = {
   scale: Scale;
 };
 
-function NumberCell({ cell, isFailed, label, name, onMove, onPaste, onType, scale }: CellProps) {
+function NumberCell({ cell, isFailed, label, onMove, onPaste, onType, scale }: CellProps) {
   const words = useStateWords();
   const toText = useMarkText();
   const shown = cell.state === "excused" ? EXCUSED : toText(scale, cell.value);
@@ -174,8 +169,7 @@ function NumberCell({ cell, isFailed, label, name, onMove, onPaste, onType, scal
         aria-invalid={isWrong || isFailed || undefined}
         aria-label={[label, words(cell)].filter(Boolean).join(", ")}
         autoComplete="off"
-        className={cn(FIELD, getGround(cell), "font-mono tabular-nums")}
-        data-cell={name}
+        className={cn("mark-field", getGround(cell))}
         enterKeyHint="next"
         inputMode="decimal"
         onBlur={commit}
@@ -212,8 +206,8 @@ function NumberCell({ cell, isFailed, label, name, onMove, onPaste, onType, scal
         }}
         value={text ?? shown}
       />
-      {text === null && (
-        <span className="pointer-events-none absolute inset-e-2">
+      {text === null && isWaiting(cell) && (
+        <span className={OVER_BOX}>
           <EmptyMark cell={cell} />
         </span>
       )}
@@ -226,7 +220,6 @@ function LevelCell({
   hasLetters,
   isFailed,
   label,
-  name,
   onType,
   scale,
 }: CellProps & { scale: Extract<Scale, { kind: "levels" }> }) {
@@ -241,13 +234,11 @@ function LevelCell({
         aria-invalid={isFailed || undefined}
         aria-label={[label, words(cell)].filter(Boolean).join(", ")}
         className={cn(
-          FIELD,
+          "mark-field",
           getGround(cell),
-          "appearance-none text-ellipsis",
           // The letter is drawn over it. Its options still say the words, and so does a screen reader.
           letter && "[&>option]:text-foreground text-transparent",
         )}
-        data-cell={name}
         onChange={({ target: { value } }) => {
           if (value === "" || value === EXCUSED) {
             onType({ is: value === "" ? "blank" : "excused" });
@@ -267,20 +258,22 @@ function LevelCell({
           {t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" })}
         </option>
       </select>
-      <span className="pointer-events-none absolute inset-e-2">
-        {letter ? <span aria-hidden="true">{letter}</span> : <EmptyMark cell={cell} />}
-      </span>
+      {(letter || isWaiting(cell)) && (
+        <span className={OVER_BOX}>
+          {letter ? <span aria-hidden="true">{letter}</span> : <EmptyMark cell={cell} />}
+        </span>
+      )}
     </>
   );
 }
 
-/** One mark to type. Enter goes down the class, the arrows go anywhere, and a pasted column fills from here. */
+/** One mark to type, in a `mark-cell`. Enter goes down the class, the arrows go anywhere, and a pasted column fills from here. */
 export function MarkCell(props: Omit<CellProps, "scale"> & { scale: Scale }) {
   const { scale } = props;
 
-  return (
-    <span className={FRAME}>
-      {scale.kind === "levels" ? <LevelCell {...props} scale={scale} /> : <NumberCell {...props} />}
-    </span>
+  return scale.kind === "levels" ? (
+    <LevelCell {...props} scale={scale} />
+  ) : (
+    <NumberCell {...props} />
   );
 }

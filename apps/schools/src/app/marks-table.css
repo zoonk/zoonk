@@ -1,0 +1,29 @@
+/*
+ * What each mark in a class's table looks like. A term is hundreds of cells, so each names its look once,
+ * and the page doesn't carry the same long list of classes on every one.
+ */
+
+@utility mark-cell {
+  @apply relative px-1 text-end;
+}
+
+/* Anything in a cell that's pressed: the box of a mark, a closed one, a term's result. */
+@utility mark-box {
+  @apply hover:bg-muted focus-visible:ring-ring/50 h-11 rounded-md px-2 outline-none focus-visible:ring-[3px];
+}
+
+@utility mark-shown {
+  @apply relative flex h-11 items-center justify-end px-2;
+}
+
+@utility mark-field {
+  @apply mark-box text-field md:text-compact focus:bg-background aria-invalid:ring-destructive/40 block w-full text-right aria-invalid:ring-2;
+
+  &:is(input) {
+    @apply font-mono tabular-nums;
+  }
+
+  &:is(select) {
+    @apply appearance-none text-ellipsis;
+  }
+}

@@ -1,5 +1,6 @@
 @import "@zoonk/learner-web/styles/theme.css";
 @import "./sources.css";
+@import "./marks-table.css";
 @import "@zoonk/print/print.css" layer(components);
 
 @layer utilities {
