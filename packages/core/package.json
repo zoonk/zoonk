@@ -888,6 +888,7 @@
     "./library/sources/stored-research-sources": "./src/library/sources/stored-research-sources.ts",
     "./library/sources/web-sources": "./src/library/sources/web-sources.ts",
     "./library/sources/write-source-notice": "./src/library/sources/write-source-notice.ts",
+    "./library/sources/written-numbers": "./src/library/sources/written-numbers.ts",
     "./library/steps/contract/chart-unit": "./src/library/steps/contract/chart-unit.ts",
     "./library/steps/contract/choice-limits": "./src/library/steps/contract/choice-limits.ts",
     "./library/steps/contract/language-exercises": "./src/library/steps/contract/language-exercises.ts",

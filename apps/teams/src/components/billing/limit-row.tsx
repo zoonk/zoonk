@@ -1,6 +1,7 @@
 "use client";
 
 import { setLimitAction } from "@/lib/billing-actions";
+import { parseWrittenNumber } from "@zoonk/core/library/sources/written-numbers";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListRowButton,
@@ -51,7 +52,7 @@ function LimitForm({
   const [amount, setAmount] = useState(limitCents === null ? "" : String(limitCents / CENTS));
   const { pending, save } = useSave();
 
-  const cents = Math.round(Number(amount.replace(",", ".")) * CENTS);
+  const cents = Math.round((parseWrittenNumber(amount.replaceAll(/\s/gu, "")) ?? 0) * CENTS);
   const isAmount = Number.isSafeInteger(cents) && cents > 0;
   const isTooHigh = !canRaise && limitCents !== null && cents > limitCents;
   const symbol = money(0).replaceAll(/[\d.,\s]/gu, "");
