@@ -1,3 +1,4 @@
+import { SafariBannerTag } from "@/components/marketing/app-download/app-banner";
 import { PageStartMark } from "@/components/public/page-start";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page";
@@ -234,8 +235,11 @@ async function PlanLinkBody({ params }: Props) {
 
 export default function PlanLinkPage(props: Props) {
   return (
-    <Suspense fallback={<PublicPageSkeleton />}>
-      <PlanLinkBody {...props} />
-    </Suspense>
+    <>
+      <SafariBannerTag />
+      <Suspense fallback={<PublicPageSkeleton />}>
+        <PlanLinkBody {...props} />
+      </Suspense>
+    </>
   );
 }

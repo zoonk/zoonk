@@ -332,6 +332,13 @@ msgctxt "y1Z3or"
 msgid "Language"
 msgstr "Langue"
 
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(app)/(settings)/_components/get-the-app.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "Télécharger l’application"
+
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "aSyGDk"
 msgid "Couldn’t open your next step. Try again."
@@ -3331,6 +3338,119 @@ msgctxt "marketing.X5XXVF"
 msgid "Linear algebra"
 msgstr "Algèbre linéaire"
 
+#. The button of a phone's banner that opens Zoonk's page in the phone's store.
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.ubmFc8"
+msgid "Install"
+msgstr "Installer"
+
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.YdeDw6"
+msgid "Get the app"
+msgstr "Télécharger l’application"
+
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.rbrahO"
+msgid "Close"
+msgstr "Fermer"
+
+#: src/components/marketing/app-download/app-qr-code.tsx
+msgctxt "KS-1wF"
+msgid "Scan with your phone to get the app"
+msgstr "Scanne le QR code avec ton téléphone pour obtenir l’appli"
+
+#. The download page's description for search results.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.vRic3E"
+msgid "Get the Zoonk app on the App Store or Google Play. Your study plan, short lessons and personal tutor, on your phone or tablet."
+msgstr "Télécharge l’appli Zoonk sur l’App Store ou Google Play. Ton plan d’étude, des leçons courtes et ton tuteur personnel sur ton téléphone ou ta tablette."
+
+#: src/components/marketing/app-download/download-page.tsx
+#: src/components/marketing/marketing-questions.tsx
+msgctxt "marketing.YdeDw6"
+msgid "Get the app"
+msgstr "Télécharger l’application"
+
+#. The download page's title in search results and the browser tab.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.MEg_aM"
+msgid "Download the Zoonk app for iPhone, iPad and Android"
+msgstr "Télécharge l’appli Zoonk sur iPhone, iPad et Android"
+
+#. Under the download page's headline: what the Zoonk app does, for someone who has never heard of it.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.1hUbn_"
+msgid "Type a goal, get a study plan and learn with short lessons."
+msgstr "Saisis un objectif, obtiens un plan d’étude et apprends avec de courtes leçons."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.AlFQiL"
+msgid "A lesson about the layers of Earth in the iPhone app."
+msgstr "Une leçon sur les couches de la Terre dans l’appli iPhone."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.RRgO4I"
+msgid "A piano lesson in the Android app, just answered right."
+msgstr "Une leçon de piano dans l’appli Android, avec la bonne réponse qui vient d’être donnée."
+
+#. The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.
+#: src/components/marketing/app-download/download-page.tsx
+#: src/lib/metadata/page-opengraph-image.tsx
+msgctxt "marketing.Cq9ijb"
+msgid "Zoonk on <em>your phone.</em>"
+msgstr "Zoonk sur <em>ton téléphone.</em>"
+
+#. On the download page: the same study plan is on the phone, the tablet and the computer. <em> marks the part on its own line.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.gmSRF5"
+msgid "One plan, <em>every screen.</em>"
+msgstr "Un plan, <em>sur tous tes écrans.</em>"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.SUe8Yw"
+msgid "Log in and your plan is there, on your phone, your tablet and your computer."
+msgstr "Connecte-toi pour retrouver ton plan sur ton téléphone, ta tablette et ton ordinateur."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.mxze1S"
+msgid "Today’s Spanish lessons in a study plan, the next one ready to open."
+msgstr "Les leçons d’espagnol du jour dans un plan d’étude, la suivante prête à s’ouvrir."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.PNfTCk"
+msgid "A practice call in Spanish on a phone."
+msgstr "Un appel d’entraînement en espagnol sur un téléphone."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.AgVBGg"
+msgid "No. Zoonk works in your browser too, on a phone or a computer. The app can also send your study reminders as notifications."
+msgstr "Non. Zoonk fonctionne aussi dans ton navigateur, sur un téléphone ou un ordinateur. L’appli peut aussi t’envoyer des rappels d’étude sous forme de notifications."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.oTm7AS"
+msgid "Do I need the app?"
+msgstr "Ai-je besoin de l’appli ?"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.f1LOIh"
+msgid "iPhones and iPads with iOS 26 or iPadOS 26 or newer, and phones and tablets with Android 8 or newer."
+msgstr "iPhone et iPad avec iOS 26 ou iPadOS 26 ou une version ultérieure, et téléphones et tablettes avec Android 8 ou une version ultérieure."
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.s0ETNU"
+msgid "Which phones and tablets does it work on?"
+msgstr "Sur quels téléphones et tablettes puis-je l’utiliser ?"
+
+#: src/components/marketing/app-download/store-badges.tsx
+msgctxt "marketing.1wokJ7"
+msgid "Download on the App Store"
+msgstr "Télécharger dans l’App Store"
+
+#: src/components/marketing/app-download/store-badges.tsx
+msgctxt "marketing.08jKoU"
+msgid "Get it on Google Play"
+msgstr "Disponible sur Google Play"
+
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/marketing-menus.tsx
@@ -5437,9 +5557,9 @@ msgid "When do reminders come?"
 msgstr "Quand est-ce que je reçois les rappels ?"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.3q1sQA"
-msgid "Yes, with the Zoonk app for iPhone. The Android app is coming soon. Without an app, reminders come by email."
-msgstr "Oui, avec l’application Zoonk pour iPhone. L’application Android arrive bientôt. Sans application, les rappels arrivent par e-mail."
+msgctxt "marketing.R5047U"
+msgid "Yes, with the Zoonk app for iPhone or Android. Without the app, reminders come by email."
+msgstr "Oui, avec l’appli Zoonk pour iPhone ou Android. Sans l’appli, les rappels arrivent par e-mail."
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.D1zdso"

@@ -98,7 +98,6 @@ msgid "Brands to follow"
 msgstr "팔로우할 브랜드"
 
 #: src/brands/following-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
 msgstr "브랜드"
@@ -988,6 +987,12 @@ msgstr "인증서"
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr "설정"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "앱 다운로드"
 
 #. [support] The help area for contacting Zoonk.
 #: src/components/account/user-dropdown-menu.tsx

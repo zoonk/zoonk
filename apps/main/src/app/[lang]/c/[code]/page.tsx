@@ -1,4 +1,5 @@
 import { CourseClosing } from "@/components/catalog-site/course-bar";
+import { SafariBannerTag } from "@/components/marketing/app-download/app-banner";
 import { Cast } from "@/components/marketing/poster-art";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PageStartPassed } from "@/components/public/page-start";
@@ -229,6 +230,7 @@ async function CertificateDocument({ params }: Props) {
 export default function CertificatePage(props: Props) {
   return (
     <ClientMessagesProvider scope="learn">
+      <SafariBannerTag />
       <Suspense
         fallback={
           <PublicPage className="flex flex-col" ownStart tone="sky">

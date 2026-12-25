@@ -332,6 +332,13 @@ msgctxt "y1Z3or"
 msgid "Language"
 msgstr "言語"
 
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-settings.ts
+#: src/app/[lang]/(app)/(settings)/_components/get-the-app.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "アプリをダウンロード"
+
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "aSyGDk"
 msgid "Couldn’t open your next step. Try again."
@@ -3331,6 +3338,119 @@ msgctxt "marketing.X5XXVF"
 msgid "Linear algebra"
 msgstr "線形代数"
 
+#. The button of a phone's banner that opens Zoonk's page in the phone's store.
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.ubmFc8"
+msgid "Install"
+msgstr "インストール"
+
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.YdeDw6"
+msgid "Get the app"
+msgstr "アプリをダウンロード"
+
+#: src/components/marketing/app-download/app-banner-bar.tsx
+msgctxt "publicFrame.rbrahO"
+msgid "Close"
+msgstr "閉じる"
+
+#: src/components/marketing/app-download/app-qr-code.tsx
+msgctxt "KS-1wF"
+msgid "Scan with your phone to get the app"
+msgstr "スマホでスキャンしてアプリを入手"
+
+#. The download page's description for search results.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.vRic3E"
+msgid "Get the Zoonk app on the App Store or Google Play. Your study plan, short lessons and personal tutor, on your phone or tablet."
+msgstr "App StoreまたはGoogle PlayからZoonkアプリを入手できます。学習計画や短いレッスン、専属チューターをスマホやタブレットで利用できます。"
+
+#: src/components/marketing/app-download/download-page.tsx
+#: src/components/marketing/marketing-questions.tsx
+msgctxt "marketing.YdeDw6"
+msgid "Get the app"
+msgstr "アプリをダウンロード"
+
+#. The download page's title in search results and the browser tab.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.MEg_aM"
+msgid "Download the Zoonk app for iPhone, iPad and Android"
+msgstr "iPhone、iPad、Android向けZoonkアプリをダウンロード"
+
+#. Under the download page's headline: what the Zoonk app does, for someone who has never heard of it.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.1hUbn_"
+msgid "Type a goal, get a study plan and learn with short lessons."
+msgstr "目標を入力すれば、学習計画が作られ、短いレッスンで学べます。"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.AlFQiL"
+msgid "A lesson about the layers of Earth in the iPhone app."
+msgstr "iPhoneアプリで地球の層について学ぶレッスン。"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.RRgO4I"
+msgid "A piano lesson in the Android app, just answered right."
+msgstr "Androidアプリのピアノレッスンで、答えが正解したところ。"
+
+#. The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.
+#: src/components/marketing/app-download/download-page.tsx
+#: src/lib/metadata/page-opengraph-image.tsx
+msgctxt "marketing.Cq9ijb"
+msgid "Zoonk on <em>your phone.</em>"
+msgstr "<em>スマホでも</em>Zoonkを。"
+
+#. On the download page: the same study plan is on the phone, the tablet and the computer. <em> marks the part on its own line.
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.gmSRF5"
+msgid "One plan, <em>every screen.</em>"
+msgstr "どの画面でも<em>同じ学習計画。</em>"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.SUe8Yw"
+msgid "Log in and your plan is there, on your phone, your tablet and your computer."
+msgstr "ログインすれば、スマホでもタブレットでもパソコンでも学習計画を利用できます。"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.mxze1S"
+msgid "Today’s Spanish lessons in a study plan, the next one ready to open."
+msgstr "学習計画にある今日のスペイン語レッスン。次のレッスンもすぐに始められます。"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.PNfTCk"
+msgid "A practice call in Spanish on a phone."
+msgstr "スマホでスペイン語の会話練習。"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.AgVBGg"
+msgid "No. Zoonk works in your browser too, on a phone or a computer. The app can also send your study reminders as notifications."
+msgstr "いいえ。スマホやパソコンのブラウザでもZoonkを使えます。アプリでは学習リマインダーを通知で受け取ることもできます。"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.oTm7AS"
+msgid "Do I need the app?"
+msgstr "アプリは必要ですか？"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.f1LOIh"
+msgid "iPhones and iPads with iOS 26 or iPadOS 26 or newer, and phones and tablets with Android 8 or newer."
+msgstr "iOS 26またはiPadOS 26以降を搭載したiPhoneとiPad、Android 8以降を搭載したスマホとタブレット"
+
+#: src/components/marketing/app-download/download-page.tsx
+msgctxt "marketing.s0ETNU"
+msgid "Which phones and tablets does it work on?"
+msgstr "どのスマホやタブレットで使えますか？"
+
+#: src/components/marketing/app-download/store-badges.tsx
+msgctxt "marketing.1wokJ7"
+msgid "Download on the App Store"
+msgstr "App Storeからダウンロード"
+
+#: src/components/marketing/app-download/store-badges.tsx
+msgctxt "marketing.08jKoU"
+msgid "Get it on Google Play"
+msgstr "Google Playで入手"
+
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
 #: src/components/marketing/marketing-menus.tsx
@@ -5437,9 +5557,9 @@ msgid "When do reminders come?"
 msgstr "リマインダーはいつ届きますか？"
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.3q1sQA"
-msgid "Yes, with the Zoonk app for iPhone. The Android app is coming soon. Without an app, reminders come by email."
-msgstr "はい。iPhone用のZoonkアプリで受け取れます。Androidアプリも近日公開予定です。アプリがなくても、リマインダーはメールで届きます。"
+msgctxt "marketing.R5047U"
+msgid "Yes, with the Zoonk app for iPhone or Android. Without the app, reminders come by email."
+msgstr "はい。iPhoneまたはAndroid向けのZoonkアプリで受け取れます。アプリがない場合はメールで届きます。"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.D1zdso"

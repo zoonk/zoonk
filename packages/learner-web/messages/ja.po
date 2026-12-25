@@ -98,7 +98,6 @@ msgid "Brands to follow"
 msgstr "フォローするブランド"
 
 #: src/brands/following-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "jWfWEA"
 msgid "Brands"
 msgstr "ブランド"
@@ -988,6 +987,12 @@ msgstr "証明書"
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr "設定"
+
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "アプリをダウンロード"
 
 #. [support] The help area for contacting Zoonk.
 #: src/components/account/user-dropdown-menu.tsx

@@ -19,6 +19,7 @@ import {
   LogOutIcon,
   ShieldIcon,
   SlidersHorizontalIcon,
+  SmartphoneIcon,
   SparklesIcon,
   UserRoundIcon,
 } from "lucide-react";
@@ -80,20 +81,22 @@ function useSettingsPages({ withProfile }: { withProfile: boolean }) {
     ),
   ].filter((item) => item !== false);
 
-  return { label: t("Settings"), plan, yours };
+  const app = toPlace("download", t("Get the app"));
+
+  return { app, label: t("Settings"), plan, yours };
 }
 
 /** Someone without an account who opens Profile from a link still sees its tab, marked as the page they're on. */
 export function SettingsNavLinks({ hasAccount }: Pick<SettingsPagesShown, "hasAccount">) {
   const onProfile = usePathname() === getMenu("profile").url;
-  const { label, plan, yours } = useSettingsPages({ withProfile: hasAccount || onProfile });
+  const { app, label, plan, yours } = useSettingsPages({ withProfile: hasAccount || onProfile });
   const ownProfile = yours.some((item) => item.url === getMenu("profile").url);
   const first = getMenu(ownProfile ? "profile" : "appearance").url;
 
   return (
     <SectionNav
       hubCurrent={{ hub: getMenu("settings").url, url: first }}
-      items={[...yours, ...plan]}
+      items={[...yours, ...plan, ...(app ? [app] : [])]}
       label={label}
     />
   );
@@ -102,6 +105,7 @@ export function SettingsNavLinks({ hasAccount }: Pick<SettingsPagesShown, "hasAc
 const ICONS: Partial<Record<MenuKey, React.ReactNode>> = {
   aboutYou: <UserRoundIcon />,
   appearance: <SlidersHorizontalIcon />,
+  download: <SmartphoneIcon />,
   privacy: <ShieldIcon />,
   reminders: <BellIcon />,
   subscription: <SparklesIcon />,
@@ -200,12 +204,12 @@ export function SettingsHubLists({
   values,
 }: SettingsPagesShown & { values: SettingsHubValues }) {
   const t = useExtracted();
-  const { label, plan, yours } = useSettingsPages({ withProfile: false });
+  const { app, label, plan, yours } = useSettingsPages({ withProfile: false });
   const trails = useHubTrails(values);
 
   const valued = yours.map((item) => ({ ...item, trail: trails[item.menu] || undefined }));
 
-  const plans = plan.map((item) =>
+  const plans = [...plan, ...(app ? [app] : [])].map((item) =>
     item.menu === "subscription" && plus
       ? {
           ...item,

@@ -417,7 +417,6 @@ internal fun PlanContent(
                 lessons = lessonsRow,
                 mindMaps = mindMapsRow,
                 exam = withoutDrawer && links.hasExam,
-                brands = withoutDrawer,
                 tests = focusTest,
             )
         }

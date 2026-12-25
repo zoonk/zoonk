@@ -610,7 +610,6 @@ private fun PlanNoGoal(
                     lessons = false,
                     mindMaps = true,
                     exam = false,
-                    brands = true,
                     modifier = Modifier.padding(top = 24.dp),
                 )
             }

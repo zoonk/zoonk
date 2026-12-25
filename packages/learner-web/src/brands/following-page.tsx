@@ -25,7 +25,7 @@ async function FollowingBody() {
   if (followed.status !== "ready") {
     return (
       <LearnNoGoal
-        bar={<JourneyPageBar root title={t("Brands")} />}
+        bar={<JourneyPageBar title={t("Brands")} />}
         description={t("Follow the brands you use, and see what’s new to learn from them.")}
         next="/following"
         title={t("Brands")}
@@ -35,7 +35,7 @@ async function FollowingBody() {
 
   return (
     <>
-      <JourneyPageBar root title={t("Brands")} />
+      <JourneyPageBar title={t("Brands")} />
       <Page measure="column">
         <PageTitle>{t("Brands")}</PageTitle>
         <FollowingClient following={followed.following} more={followed.more} />
@@ -49,7 +49,7 @@ async function FollowingSkeleton() {
 
   return (
     <div aria-busy="true" className="contents">
-      <JourneyPageBar root title={t("Brands")} />
+      <JourneyPageBar title={t("Brands")} />
       <Page measure="column">
         <PageTitle>{t("Brands")}</PageTitle>
         <Skeleton className="h-control w-full rounded-lg" />

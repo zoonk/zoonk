@@ -1,7 +1,7 @@
 import { type MarkdownPage, type MarkdownSite } from "@zoonk/page-markdown/site";
 import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
-import { BLOG_URL, BRANDS_URL, SITE_URL } from "@zoonk/utils/url";
+import { APP_STORE_URL, BLOG_URL, BRANDS_URL, GOOGLE_PLAY_URL, SITE_URL } from "@zoonk/utils/url";
 import { FEATURE_SLUGS, SOLUTION_SLUGS, getFeatureHref, getSolutionHref } from "./marketing-pages";
 
 const OTHER_CURRENCIES = BILLING_CURRENCIES.filter((currency) => currency !== DEFAULT_CURRENCY);
@@ -67,10 +67,11 @@ export const MARKDOWN_SITE: MarkdownSite = {
     },
     {
       links: [
-        { title: "Zoonk for iPhone", url: "https://apps.apple.com/app/id6765759939" },
+        { title: "Zoonk for iPhone and iPad", url: APP_STORE_URL },
+        { title: "Zoonk for Android", url: GOOGLE_PLAY_URL },
         { note: "news and release notes", title: "Zoonk Blog", url: `${BLOG_URL}/llms.txt` },
       ],
-      pages: [],
+      pages: [{ path: "/download" }],
       title: "Apps and news",
     },
     {

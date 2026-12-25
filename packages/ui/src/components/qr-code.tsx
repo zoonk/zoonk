@@ -3,7 +3,7 @@ import encodeQR from "qr";
 /** The smallest quiet zone a phone's camera needs around the code. */
 const BORDER = 2;
 
-/** An address to scan off paper, in ink on white whatever the screen's colors. */
+/** An address to scan off paper or another screen, in ink on white whatever the screen's colors. */
 export function QrCode({
   className,
   label,

@@ -35,10 +35,6 @@ struct PlanMoreSection: View {
             }
           }
         }
-
-        if listsPlaces {
-          PlanBrandsRow()
-        }
       } header: {
         if listsPlaces {
           SectionTitle(
@@ -46,17 +42,6 @@ struct PlanMoreSection: View {
               "More", tableName: "Plan",
               comment: "[other-options] Section of other places the Plan leads to"))
         }
-      }
-    }
-  }
-}
-
-/// The way to Brands, last in "More" as on main.
-private struct PlanBrandsRow: View {
-  var body: some View {
-    PageLink(route: .brands) {
-      ListRow(Text(AppTab.brands.title)) {
-        RowSymbol(AppTab.brands.systemImage)
       }
     }
   }
@@ -71,7 +56,6 @@ struct PlanNoGoalMoreSection: View {
     if tabBarPlacement?.listsStudyPlaces != true {
       PageSection {
         PlanStudyPlaceRows()
-        PlanBrandsRow()
       } header: {
         SectionTitle(
           Text(
