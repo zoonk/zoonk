@@ -13,6 +13,9 @@ export type SchoolReader = {
   schools: SchoolFacts[];
 };
 
+/** What somebody sent, and what it's for. */
+export type Asking<Capability> = { capability: Capability; reader: SchoolReader; sent: unknown };
+
 async function readCaller(): Promise<SchoolReader | null> {
   const caller = await getSchoolCaller();
 

@@ -14,21 +14,33 @@ import {
   toGiven,
 } from "./find-allowed";
 import { type Grant, listGrants } from "./grants";
-import { openSchools } from "./in-schools";
+import { type OpenedSchools, openSchools } from "./in-schools";
 import { getReach } from "./reach";
-import { type SchoolReader } from "./reader";
+import { type Asking, type SchoolReader } from "./reader";
 import { NOT_FOUND, type Outcome } from "./school-answer";
 import { toSchoolTarget } from "./targets";
 
-async function runSee({
-  capability,
-  reader,
-  sent,
-}: {
-  capability: SeeCapability;
+type OpenRead = {
+  isPrivate: boolean;
+  prepared: { complete: (answer: unknown) => Promise<unknown> };
   reader: SchoolReader;
-  sent: unknown;
-}): Promise<Outcome> {
+};
+
+/** Reads with this caller's schools open, and adds what's everyone's once they're closed. */
+async function readInSchools(
+  { isPrivate, prepared, reader }: OpenRead,
+  read: (opened: OpenedSchools) => Promise<Outcome>,
+): Promise<Outcome> {
+  // A town's own row says what its people may do, so it stays named until the grants are read.
+  const ids = reader.schools.map(({ id }) => id);
+  const outcome = await openSchools({ read: ids, writes: isPrivate }, read);
+
+  return outcome.status === "ready"
+    ? { data: await prepared.complete(outcome.data), status: "ready" }
+    : outcome;
+}
+
+async function runSee({ capability, reader, sent }: Asking<SeeCapability>): Promise<Outcome> {
   const prepared = capability.prepare(sent);
 
   if (prepared.status === "invalid") {
@@ -40,54 +52,46 @@ async function runSee({
   const isPrivate = isPrivateArea(capability.area) && !capability.namesNobody;
   const run = await prepared.load();
   const now = new Date();
-  const read = reader.schools.map(({ id }) => id);
 
-  const outcome = await openSchools<Outcome>(
-    { read, writes: isPrivate },
-    async ({ db, narrow }) => {
-      const asked = toAsked(capability);
-      const found = await findAllowed({ asked, db, now, reader, target: prepared.target });
-      const [grant] = found?.grants ?? [];
+  return readInSchools({ isPrivate, prepared, reader }, async ({ db, narrow }) => {
+    const asked = toAsked(capability);
+    const found = await findAllowed({ asked, db, now, reader, target: prepared.target });
+    const [grant] = found?.grants ?? [];
 
-      if (!found || !grant) {
-        return NOT_FOUND;
-      }
+    if (!found || !grant) {
+      return NOT_FOUND;
+    }
 
-      if (!isPast) {
-        return { status: "secondStepNeeded" };
-      }
+    if (!isPast) {
+      return { status: "secondStepNeeded" };
+    }
 
-      const name = isPrivate ? await readActorName({ db, personId: grant.personId }) : "";
+    const name = isPrivate ? await readActorName({ db, personId: grant.personId }) : "";
 
-      if (isPrivate || read.length > 1) {
-        await narrow(found.school);
-      }
+    if (isPrivate || reader.schools.length > 1) {
+      await narrow(found.school);
+    }
 
-      const given = toGiven({ area: capability.area, db, found, grant, now });
-      const data = capability.output.parse(await run(given));
+    const given = toGiven({ area: capability.area, db, found, grant, now });
+    const data = capability.output.parse(await run(given));
 
-      if (isPrivate) {
-        await writeSchoolHistory({
-          db,
-          entry: {
-            ...asked,
-            action: "see",
-            actor: { ...given.actor, name },
-            after: null,
-            before: null,
-            capability: capability.name,
-            target: found.target,
-          },
-        });
-      }
+    if (isPrivate) {
+      await writeSchoolHistory({
+        db,
+        entry: {
+          ...asked,
+          action: "see",
+          actor: { ...given.actor, name },
+          after: null,
+          before: null,
+          capability: capability.name,
+          target: found.target,
+        },
+      });
+    }
 
-      return { data, status: "ready" };
-    },
-  );
-
-  return outcome.status === "ready"
-    ? { data: await prepared.complete(outcome.data), status: "ready" }
-    : outcome;
+    return { data, status: "ready" };
+  });
 }
 
 function isOfSchool(grant: Grant, schoolId: string): boolean {
@@ -109,15 +113,7 @@ function cutToSchools(grant: Grant, schoolIds: readonly string[]): Grant {
     : grant;
 }
 
-async function runList({
-  capability,
-  reader,
-  sent,
-}: {
-  capability: ListCapability;
-  reader: SchoolReader;
-  sent: unknown;
-}): Promise<Outcome> {
+async function runList({ capability, reader, sent }: Asking<ListCapability>): Promise<Outcome> {
   const prepared = capability.prepare(sent);
 
   if (prepared.status === "invalid") {
@@ -145,69 +141,59 @@ async function runList({
   }
 
   const isPast = await isPastSecondStep({ capability, needed: false, reader });
-
   const now = new Date();
-  // A town's own row says what its people may do, so it stays named until the grants are read.
-  const read = reader.schools.map(({ id }) => id);
 
-  const outcome = await openSchools<Outcome>(
-    { read, writes: isPrivate },
-    async ({ db, narrow }) => {
-      const every =
-        reader.pageGrants ??
-        (await listGrants({ caller: reader.caller, db, now, schools: reader.schools }));
+  return readInSchools({ isPrivate, prepared, reader }, async ({ db, narrow }) => {
+    const every =
+      reader.pageGrants ??
+      (await listGrants({ caller: reader.caller, db, now, schools: reader.schools }));
 
-      const listed = schools.map(({ id }) => id);
+    const listed = schools.map(({ id }) => id);
 
-      const grants = every
-        .filter(
-          (grant) =>
-            givesArea({ asked, grant, schools: reader.schools }) &&
-            listed.some((id) => isOfSchool(grant, id)),
-        )
-        .map((grant) => cutToSchools(grant, listed));
+    const grants = every
+      .filter(
+        (grant) =>
+          givesArea({ asked, grant, schools: reader.schools }) &&
+          listed.some((id) => isOfSchool(grant, id)),
+      )
+      .map((grant) => cutToSchools(grant, listed));
 
-      const [grant] = grants;
+    const [grant] = grants;
 
-      if (from !== "everySchool" && !grant) {
-        return NOT_FOUND;
-      }
+    if (from !== "everySchool" && !grant) {
+      return NOT_FOUND;
+    }
 
-      if (!isPast) {
-        return { status: "secondStepNeeded" };
-      }
+    if (!isPast) {
+      return { status: "secondStepNeeded" };
+    }
 
-      const name = isPrivate && grant ? await readActorName({ db, personId: grant.personId }) : "";
+    const name = isPrivate && grant ? await readActorName({ db, personId: grant.personId }) : "";
 
-      if (from !== "everySchool" && only) {
-        await narrow(only);
-      }
+    if (from !== "everySchool" && only) {
+      await narrow(only);
+    }
 
-      const personIds = [...new Set(grants.map(({ personId }) => personId))];
-      const reach = getReach({ area: capability.area, db, grants, now, schools });
-      const data = capability.output.parse(await prepared.run({ now, personIds, reach, schools }));
+    const personIds = [...new Set(grants.map(({ personId }) => personId))];
+    const reach = getReach({ area: capability.area, db, grants, now, schools });
+    const data = capability.output.parse(await prepared.run({ now, personIds, reach, schools }));
 
-      if (isPrivate && grant && only) {
-        await writeSchoolHistory({
-          db,
-          entry: {
-            ...asked,
-            actor: { ...toActor(grant), name },
-            after: null,
-            before: null,
-            capability: capability.name,
-            target: toSchoolTarget(only.id),
-          },
-        });
-      }
+    if (isPrivate && grant && only) {
+      await writeSchoolHistory({
+        db,
+        entry: {
+          ...asked,
+          actor: { ...toActor(grant), name },
+          after: null,
+          before: null,
+          capability: capability.name,
+          target: toSchoolTarget(only.id),
+        },
+      });
+    }
 
-      return { data, status: "ready" };
-    },
-  );
-
-  return outcome.status === "ready"
-    ? { data: await prepared.complete(outcome.data), status: "ready" }
-    : outcome;
+    return { data, status: "ready" };
+  });
 }
 
 /** Nothing a school's code runs reaches a model, unless the school's own gate opens it inside. */
@@ -215,11 +201,7 @@ export function runRead({
   capability,
   reader,
   sent,
-}: {
-  capability: ListCapability | SeeCapability;
-  reader: SchoolReader;
-  sent: unknown;
-}): Promise<Outcome> {
+}: Asking<ListCapability | SeeCapability>): Promise<Outcome> {
   return runWithAiClosed(() =>
     capability.kind === "list"
       ? runList({ capability, reader, sent })

@@ -27,18 +27,18 @@ type Readable<Area extends SchoolArea, Input extends z.ZodObject, Output extends
   | ListCapability<Area, Input, Output>
   | SeeCapability<Area, Input, Output>;
 
+type Ask<Area extends SchoolArea> = <Input extends z.ZodObject, Output extends z.ZodType>(
+  capability: Readable<Area, Input, Output>,
+  sent: z.input<Input>,
+) => Promise<SchoolAnswer<z.output<Output>>>;
+
+type OpenArea = Exclude<SchoolArea, PrivateArea>;
+
 /**
  * Reads for a page. Export a function of your own with `"use cache: private"` that takes plain values and
  * calls this, so the page can be ready before the tap. It tags itself.
  */
-export async function askSchool<
-  Area extends Exclude<SchoolArea, PrivateArea>,
-  Input extends z.ZodObject,
-  Output extends z.ZodType,
->(
-  capability: Readable<Area, Input, Output>,
-  sent: z.input<Input>,
-): Promise<SchoolAnswer<z.output<Output>>> {
+export const askSchool: Ask<OpenArea> = async (capability, sent) => {
   const reader = await getSchoolReader();
 
   if (!reader) {
@@ -58,23 +58,18 @@ export async function askSchool<
   }
 
   return typed(capability, await runRead({ capability, reader, sent }));
-}
+};
 
-/** The same read for an action, which asks once and keeps nothing: what a change would do, before it's made. */
-export async function askSchoolNow<
-  Area extends Exclude<SchoolArea, PrivateArea>,
-  Input extends z.ZodObject,
-  Output extends z.ZodType,
->(
-  capability: Readable<Area, Input, Output>,
-  sent: z.input<Input>,
-): Promise<SchoolAnswer<z.output<Output>>> {
+const readOnce: Ask<SchoolArea> = async (capability, sent) => {
   const reader = await readSchoolReader();
 
   return reader
     ? typed(capability, await runRead({ capability, reader, sent }))
     : { status: "signedOut" };
-}
+};
+
+/** The same read for an action, which asks once and keeps nothing: what a change would do, before it's made. */
+export const askSchoolNow: Ask<OpenArea> = readOnce;
 
 /**
  * A number a page shows as it is this second and never keeps, for one that names nobody. Who is asking is what
@@ -98,20 +93,7 @@ export async function countSchoolNow<Input extends z.ZodObject, Output extends z
  * Opens what few may read: health, custody, who asked for someone. Every opening is in the
  * history, so it's called from an action the person took, never from a page that may be fetched ahead.
  */
-export async function openSchoolRecord<
-  Area extends PrivateArea,
-  Input extends z.ZodObject,
-  Output extends z.ZodType,
->(
-  capability: Readable<Area, Input, Output>,
-  sent: z.input<Input>,
-): Promise<SchoolAnswer<z.output<Output>>> {
-  const reader = await readSchoolReader();
-
-  return reader
-    ? typed(capability, await runRead({ capability, reader, sent }))
-    : { status: "signedOut" };
-}
+export const openSchoolRecord: Ask<PrivateArea> = readOnce;
 
 /** Makes a change. `key` is the device's own, so sending it twice saves it once. */
 export async function changeSchool<

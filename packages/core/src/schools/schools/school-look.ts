@@ -2,6 +2,8 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { digestSecret } from "../access/seal";
 
 const MAX_NAME = 120;
@@ -23,13 +25,37 @@ const LOOK_COLUMNS = {
   name: tables.schools.name,
 };
 
+async function readLook(db: SchoolsDb, { id }: Pick<SchoolFacts, "id">) {
+  return foundRow(await db.query.schools.findFirst({ ...LOOK, where: { id } }));
+}
+
+async function saveLook({
+  db,
+  look,
+  school,
+}: {
+  db: SchoolsDb;
+  look: Partial<z.output<typeof lookSchema>>;
+  school: Pick<SchoolFacts, "id">;
+}) {
+  const before = await readLook(db, school);
+
+  const after = await db
+    .update(tables.schools)
+    .set(look)
+    .where(eq(tables.schools.id, school.id))
+    .returning(LOOK_COLUMNS)
+    .then(foundRow);
+
+  return { after, before, output: after };
+}
+
 export const seeSchoolLook = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolLook",
   output: lookSchema,
-  run: ({ db, school }) =>
-    db.query.schools.findFirst({ ...LOOK, where: { id: school.id } }).then(foundRow),
+  run: ({ db, school }) => readLook(db, school),
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
@@ -42,20 +68,7 @@ export const changeSchoolLook = defineSchoolChange({
   }),
   name: "changeSchoolLook",
   output: lookSchema,
-  run: async ({ db, school }, { color, name }) => {
-    const before = foundRow(
-      await db.query.schools.findFirst({ ...LOOK, where: { id: school.id } }),
-    );
-
-    const after = await db
-      .update(tables.schools)
-      .set({ color, name })
-      .where(eq(tables.schools.id, school.id))
-      .returning(LOOK_COLUMNS)
-      .then(foundRow);
-
-    return { after, before, output: after };
-  },
+  run: ({ db, school }, { color, name }) => saveLook({ db, look: { color, name }, school }),
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
@@ -73,25 +86,14 @@ export const changeSchoolCrest = defineSchoolChange({
   }),
   name: "changeSchoolCrest",
   output: lookSchema,
-  run: async ({ db, school }, { crest }) => {
+  run: ({ db, school }, { crest }) => {
     const crestUrl = crest?.url ?? null;
 
     if (crest && crest.proof !== signCrest({ crestUrl: crest.url, schoolId: school.id })) {
       return refuse("notOurs");
     }
 
-    const before = foundRow(
-      await db.query.schools.findFirst({ ...LOOK, where: { id: school.id } }),
-    );
-
-    const after = await db
-      .update(tables.schools)
-      .set({ crestUrl })
-      .where(eq(tables.schools.id, school.id))
-      .returning(LOOK_COLUMNS)
-      .then(foundRow);
-
-    return { after, before, output: after };
+    return saveLook({ db, look: { crestUrl }, school });
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
