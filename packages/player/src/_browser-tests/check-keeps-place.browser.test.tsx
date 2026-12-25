@@ -2,7 +2,6 @@ import { act } from "@testing-library/react";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { commands, page } from "vitest/browser";
-import { HARNESS_VIEWPORT } from "../_test-utils/browser-viewport";
 import { DEVICE_DEFAULTS } from "../_test-utils/device-media";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { LESSON_CONTENT_ID } from "../lesson/_utils/lesson-focus";
@@ -532,12 +531,11 @@ describe("what's on a question's screen when its answer is checked", () => {
 
   afterAll(async () => {
     document.documentElement.style.removeProperty("font-size");
-    await page.viewport(HARNESS_VIEWPORT.width, HARNESS_VIEWPORT.height);
     await commands.emulateMedia(DEVICE_DEFAULTS);
   });
 
   describe.each(SIZES)("$name", (size) => {
-    beforeAll(async () => {
+    beforeEach(async () => {
       document.documentElement.style.fontSize = size.fontSize;
       await page.viewport(size.width, size.height);
     });
