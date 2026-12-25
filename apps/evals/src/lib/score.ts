@@ -7,3 +7,8 @@ export function createFixedScore({ conclusion, score }: { conclusion: string; sc
 
   return { score, steps };
 }
+
+export function summarizeChecks(checks: readonly { passed: boolean; problem: string }[]) {
+  const problems = checks.filter((check) => !check.passed).map((check) => check.problem);
+  return { passed: checks.length - problems.length, problems, total: checks.length };
+}

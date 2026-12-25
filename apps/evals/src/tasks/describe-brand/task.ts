@@ -1,3 +1,4 @@
+import { summarizeChecks } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type BrandDescription,
@@ -31,11 +32,7 @@ const checkDescription: TaskCodeChecks<DescribeBrandExpected> = ({ output, testC
     { passed: !line.startsWith(name), problem: "The line repeats the name over it" },
   ];
 
-  return {
-    passed: checks.filter((check) => check.passed).length,
-    problems: checks.filter((check) => !check.passed).map((check) => check.problem),
-    total: checks.length,
-  };
+  return summarizeChecks(checks);
 };
 
 export const describeBrandTask: Task<DescribeBrandParams, BrandDescription, DescribeBrandExpected> =

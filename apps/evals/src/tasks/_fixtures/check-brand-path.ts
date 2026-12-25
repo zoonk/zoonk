@@ -1,3 +1,4 @@
+import { summarizeChecks } from "@/lib/score";
 import { type TaskCodeChecks } from "@/lib/types";
 import { type BrandAnswer } from "@zoonk/ai/tasks/brands/brand-answer-rules";
 
@@ -28,9 +29,5 @@ export function checkBrandPath<Expected extends BrandPathExpected>({
     })),
   ];
 
-  return {
-    passed: checks.filter((check) => check.passed).length,
-    problems: checks.filter((check) => !check.passed).map((check) => check.problem),
-    total: checks.length,
-  };
+  return summarizeChecks(checks);
 }
