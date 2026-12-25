@@ -192,6 +192,7 @@ export const listSentCertificates = defineTeamsRead({
   output: z.array(
     saidSchema.extend({
       id: uuidSchema(),
+      isPicture: z.boolean(),
       person: z.object({ id: uuidSchema(), name: z.string() }),
     }),
   ),
@@ -212,9 +213,9 @@ export const listSentCertificates = defineTeamsRead({
       where: { id: { in: sent.map(({ personId }) => personId) }, leftOn: null },
     });
 
-    return sent.flatMap(({ id, personId, said }) => {
+    return sent.flatMap(({ file, id, personId, said }) => {
       const person = people.find((known) => known.id === personId);
-      return person ? [{ ...said, id, person }] : [];
+      return person ? [{ ...said, id, isPicture: !file.endsWith(".pdf"), person }] : [];
     });
   },
   tool: false,

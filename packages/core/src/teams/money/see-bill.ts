@@ -25,7 +25,7 @@ const kindsSchema = z
   .partialRecord(z.enum(["call", "chat", "help", "newLesson"]), cents)
   .nullable();
 
-const monthSchema = z.object({
+export const monthSchema = z.object({
   ai: z.object({
     cents,
     kinds: kindsSchema,
@@ -41,25 +41,29 @@ const monthSchema = z.object({
   totalCents: cents,
 });
 
-const planSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("none") }),
-  z.object({
-    contractOn: z.date().nullable().describe("The first day of the contract that comes after it"),
-    endsAt: z.date().nullable(),
-    /** False when a contract ends it. */
-    isTheirsToKeep: z.boolean(),
-    kind: z.literal("card"),
-    monthEndsAt: z.date().nullable(),
-    paidBy: z.date().nullable(),
-  }),
-  z.object({
-    aiInsideCents: cents.nullable(),
-    endsOn: z.date().nullable().describe("Null once it passed: it goes on until our team ends it"),
-    kind: z.literal("contract"),
-    priceCents: cents.nullable(),
-    unit: z.enum(["everyone", "personMonth"]),
-  }),
-]);
+export const noPlanSchema = z.object({ kind: z.literal("none") });
+
+export const cardPlanSchema = z.object({
+  /** The first day of the contract that comes after it. */
+  contractOn: z.date().nullable(),
+  endsAt: z.date().nullable(),
+  /** False when a contract ends it. */
+  isTheirsToKeep: z.boolean(),
+  kind: z.literal("card"),
+  monthEndsAt: z.date().nullable(),
+  paidBy: z.date().nullable(),
+});
+
+export const contractPlanSchema = z.object({
+  aiInsideCents: cents.nullable(),
+  /** Null once it passed: it goes on until our team ends it. */
+  endsOn: z.date().nullable(),
+  kind: z.literal("contract"),
+  priceCents: cents.nullable(),
+  unit: z.enum(["everyone", "personMonth"]),
+});
+
+const planSchema = z.discriminatedUnion("kind", [noPlanSchema, cardPlanSchema, contractPlanSchema]);
 
 type Plan = z.infer<typeof planSchema>;
 

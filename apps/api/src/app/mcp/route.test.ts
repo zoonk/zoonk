@@ -5,14 +5,19 @@ import {
 } from "@modelcontextprotocol/client";
 import { Client as EarlierClient } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport as EarlierTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
-import { BRAND_CAPABILITIES } from "@zoonk/core/brands/capabilities/registry";
+import { BRAND_CAPABILITIES, listCapabilities } from "@zoonk/core/brands/capabilities/registry";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { connectedToolFixture } from "../../../../../packages/auth/src/_test-utils/brand-tools";
+import { companyWorld } from "../../../../../packages/core/src/_test-utils/company-world";
+import { startPaying } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
+import { makeTeamsWorld } from "../../../../../packages/core/src/teams/_test-utils/teams-world";
 import { GET as getServerMetadata } from "../.well-known/oauth-authorization-server/[...issuer]/route";
 import { GET as getResourceMetadata } from "../.well-known/oauth-protected-resource/[[...resource]]/route";
 import { DELETE, GET, POST } from "./route";
@@ -24,6 +29,10 @@ vi.mock("@better-auth/cimd/node", async () => {
   return { fetchClientMetadataResource: fetchToolMetadata };
 });
 
+vi.mock("@zoonk/ai/tasks/brands/check-brand-address", () => ({
+  checkBrandAddress: () => Promise.resolve({ data: { verdict: "fits" } }),
+}));
+
 const HANDLERS = { DELETE, GET, POST };
 
 /** The client's own requests, answered by the route as Next would run it. */
@@ -31,6 +40,12 @@ async function toRoute(input: string | URL | Request, init?: RequestInit): Promi
   const request = new Request(input, init);
   vi.mocked(headers).mockResolvedValue(request.headers);
   return HANDLERS[request.method as keyof typeof HANDLERS](request);
+}
+
+async function connectAs(input: Parameters<typeof connectedToolFixture>[0]) {
+  const { accessToken } = await connectedToolFixture(input);
+  const requestInit = { headers: { authorization: `Bearer ${accessToken}` } };
+  return { fetch: toRoute, requestInit };
 }
 
 async function connected() {
@@ -41,17 +56,14 @@ async function connected() {
     data: { plan: "company", referenceId: organizationId, status: "active" },
   });
 
-  const { accessToken } = await connectedToolFixture({ organizationId, user: site.owner });
-  const requestInit = { headers: { authorization: `Bearer ${accessToken}` } };
-  return { options: { fetch: toRoute, requestInit }, site };
+  return { options: await connectAs({ organizationId, user: site.owner }), site };
 }
 
 const CLIENT = { name: "a-tool", version: "1" };
 
-async function currentClient(
-  options: Awaited<ReturnType<typeof connected>>["options"],
-  opensLinks: boolean,
-) {
+type Options = Awaited<ReturnType<typeof connectAs>>;
+
+async function currentClient(options: Options, opensLinks: boolean) {
   const client = new CurrentClient(CLIENT, {
     capabilities: opensLinks ? { elicitation: { url: {} } } : {},
     versionNegotiation: { mode: "auto" },
@@ -61,7 +73,7 @@ async function currentClient(
   return client;
 }
 
-async function earlierClient(options: Awaited<ReturnType<typeof connected>>["options"]) {
+async function earlierClient(options: Options) {
   const client = new EarlierClient(CLIENT);
   await client.connect(new EarlierTransport(new URL(MCP_URL), options));
   return client;
@@ -79,12 +91,130 @@ function textOf(result: unknown): string {
   return content.map((part) => String(isJsonObject(part) && getString(part, "text"))).join("\n");
 }
 
+/** What the tools that need something are asked with. A new one without its line is refused, and fails the test. */
+type Asked = Record<string, Record<string, unknown>>;
+
+async function askBrand() {
+  const { courseId, lessonId, organizationId, otherChapterId, owner, problem } =
+    await companyWorld();
+
+  const follower = await userFixture();
+
+  await prisma.brandPerson.create({
+    data: { consentedAt: new Date(), followedAt: new Date(), organizationId, userId: follower.id },
+  });
+
+  return {
+    asked: {
+      check_changes: { fixes: rename(courseId).fixes },
+      get_chapter_map: { chapterId: otherChapterId },
+      get_course: { courseId },
+      get_lesson: { lessonId },
+      get_person: { personId: follower.id },
+      get_problem: { problemId: problem.id },
+      list_lesson_questions: { lessonId },
+      prepare_monthly_limit: { limitCents: 7500 },
+      prepare_page_address: { name: "learn-with-us" },
+      prepare_page_language: { language: "es" },
+      propose_changes: rename(courseId),
+    } satisfies Asked,
+    options: await connectAs({ organizationId, user: owner }),
+  };
+}
+
+async function askTeam() {
+  const world = await makeTeamsWorld({ hasOwnThings: true, isPaid: false });
+  await startPaying(world);
+  const { groupId, organizationId, people, refunds } = world;
+  const { courseId, lessons, trainingId } = refunds;
+
+  await prisma.teamsCompany.update({ data: { aiProposes: true }, where: { organizationId } });
+  const owner = await prisma.user.findUniqueOrThrow({ where: { id: people.victor.userId } });
+  const lesson = { lessonId: lessons[0]?.id };
+
+  return {
+    asked: {
+      ask_for_team: {
+        give: {
+          to: { groupIds: [groupId("Support")], kind: "teams" },
+          what: { kind: "training", trainingId },
+        },
+        reason: "Two refunds went wrong this month.",
+        requestKey: randomUUID(),
+      },
+      check_changes: { fixes: rename(courseId).fixes },
+      get_course: { courseId },
+      get_lesson: lesson,
+      get_training: { trainingId },
+      list_lesson_questions: lesson,
+      list_points: { trainingId },
+      propose_changes: rename(courseId),
+    } satisfies Asked,
+    options: await connectAs({ organizationId, user: { ...owner, password: "Testuser123!" } }),
+  };
+}
+
 describe("the MCP server", () => {
   it.each([
-    [
-      "2026-07-28",
-      (options: Awaited<ReturnType<typeof connected>>["options"]) => currentClient(options, false),
-    ],
+    ["brands", askBrand],
+    ["teams", askTeam],
+  ] as const)(
+    "lists every tool of %s, and each answers what it announced",
+    async (product, ask) => {
+      const { asked, options }: { asked: Asked; options: Options } = await ask();
+      // It checks each answer against what the list said of it, and throws at one that isn't.
+      const client = await earlierClient(options);
+      const { tools } = await client.listTools();
+      const names = tools.map(({ name }) => name);
+
+      expect(names).toStrictEqual(listCapabilities(product).map(({ name }) => name));
+
+      const callAll = (tried: readonly string[], input?: Record<string, unknown>) =>
+        Promise.all(
+          tried
+            .filter((name) => names.includes(name))
+            .map(async (name) => {
+              const called = await client.callTool({ arguments: input ?? asked[name] ?? {}, name });
+              const { isError, structuredContent } = CallToolResultSchema.parse(called);
+              return { answer: structuredContent, isRefused: isError === true, name };
+            }),
+        );
+
+      const suggested = await callAll(["ask_for_team", "propose_changes"]);
+      const ids = Object.assign({}, ...suggested.map(({ answer }) => answer));
+      const batch = { batchId: ids.batchId };
+      const request = { requestId: ids.requestId };
+
+      const later = [
+        "get_changes",
+        "undo_changes",
+        "withdraw_changes",
+        "get_request",
+        "withdraw_request",
+      ];
+
+      const first = new Set([...suggested.map(({ name }) => name), ...later]);
+
+      const answers = [
+        ...suggested,
+        ...(await callAll(names.filter((name) => !first.has(name)))),
+        ...(await callAll(["get_changes", "undo_changes"], batch)),
+        ...(await callAll(["get_request"], request)),
+        ...(await callAll(["withdraw_request"], request)),
+        ...(await callAll(["withdraw_changes"], batch)),
+      ];
+
+      expect(answers.map(({ name }) => name).toSorted()).toStrictEqual(names.toSorted());
+
+      // Nothing was published, so nothing is there to undo.
+      expect(answers.filter(({ isRefused }) => isRefused).map(({ name }) => name)).toStrictEqual([
+        "undo_changes",
+      ]);
+    },
+  );
+
+  it.each([
+    ["2026-07-28", (options: Options) => currentClient(options, false)],
     ["the version before it", earlierClient],
   ])("serves every tool in %s, honest about what each does", async (_version, connect) => {
     const { options, site } = await connected();
