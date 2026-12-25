@@ -62,7 +62,7 @@ function gradeTypedByCode({
   const match = matchTypedAnswer({
     acceptedAnswers: content.acceptedAnswers ?? [],
     answer,
-    language: lesson.targetLanguage ?? undefined,
+    language: lesson.targetLanguage ?? lesson.language,
   });
 
   const isTypo = match.kind === "typo";

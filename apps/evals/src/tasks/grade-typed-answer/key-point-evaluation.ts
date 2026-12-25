@@ -90,11 +90,14 @@ export async function evaluateTypedAnswerKeyPoints(
   const match = matchTypedAnswer({
     acceptedAnswers: input.acceptedAnswers ?? [],
     answer: input.answer,
+    language: input.practicedLanguage ?? input.language,
   });
 
-  const spelling = match.kind === "typo" ? match.acceptedAnswer : null;
+  const isSlip = match.kind === "typo" || match.kind === "close";
+  const spelling = isSlip ? match.acceptedAnswer : null;
+  const isSettled = match.kind === "typo" || match.kind === "rounded";
 
-  if (match.kind === "exact" || (match.kind !== "none" && !input.practicedLanguage)) {
+  if (match.kind === "exact" || (isSettled && !input.practicedLanguage)) {
     const { data } = await gradeTypedAnswer(input);
     return { data, systemPrompt: INSTRUCTIONS, usage: NO_USAGE, userPrompt: input.answer };
   }

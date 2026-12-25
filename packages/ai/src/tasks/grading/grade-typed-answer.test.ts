@@ -80,6 +80,32 @@ describe(gradeTypedAnswer, () => {
     expect(result.data.score).toBe(1);
   });
 
+  it.each([
+    { accepted: "Hypertension", answer: "hypotension", isCorrect: false, spelling: null },
+    { accepted: "Receive", answer: "recieve", isCorrect: true, spelling: "Receive" },
+  ])(
+    "lets the model judge $answer for $accepted and names the right spelling of a slip",
+    async ({ accepted, answer, isCorrect, spelling }) => {
+      vi.mocked(generateText).mockResolvedValueOnce(
+        createGenerateTextResult({
+          feedback: "Feedback.",
+          isCorrect,
+          keyPoints: [{ met: isCorrect, number: 1 }],
+        }),
+      );
+
+      const result = await gradeTypedAnswer({
+        acceptedAnswers: [accepted],
+        answer,
+        keyPoints: ["Names the term"],
+        language: "en",
+        question: "Which word is it?",
+      });
+
+      expect(result.data).toMatchObject({ isCorrect, method: "model", spelling });
+    },
+  );
+
   it("settles a fairly rounded number in code, but not in language practice", async () => {
     const params = {
       acceptedAnswers: ["11,88%"],

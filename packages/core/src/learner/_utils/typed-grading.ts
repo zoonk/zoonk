@@ -34,7 +34,7 @@ export async function gradeTypedItemAnswer({
   });
 
   if (!claim) {
-    return { feedback: null, isCorrect: matchesAcceptedAnswer({ item, text }) };
+    return { feedback: null, isCorrect: matchesAcceptedAnswer({ item, practicedLanguage, text }) };
   }
 
   const { content } = item;

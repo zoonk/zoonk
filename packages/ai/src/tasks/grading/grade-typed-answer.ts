@@ -142,6 +142,11 @@ function getSlipFix({ answer, spelling }: { answer: string; spelling?: string | 
   return spelling && changesTheAnswer({ right: spelling, wrong: answer }) ? spelling : null;
 }
 
+/** The model called an answer right that is spelled almost like the accepted one, so it was a slip. */
+function getCloseSpelling({ isCorrect, match }: { isCorrect: boolean; match: TypedAnswerMatch }) {
+  return isCorrect && match.kind === "close" ? match.acceptedAnswer : null;
+}
+
 function getFormCorrections({
   corrections,
   practicedLanguage,
@@ -223,7 +228,7 @@ function getCodeMethod({
     return "exact";
   }
 
-  return match.kind === "none" || practicedLanguage ? null : match.kind;
+  return match.kind === "none" || match.kind === "close" || practicedLanguage ? null : match.kind;
 }
 
 /**
@@ -238,7 +243,7 @@ export async function gradeTypedAnswer(params: GradeTypedAnswerParams) {
   const match = matchTypedAnswer({
     acceptedAnswers: params.acceptedAnswers ?? [],
     answer: params.answer,
-    language: params.practicedLanguage ?? undefined,
+    language: params.practicedLanguage ?? params.language,
   });
 
   const codeMethod = getCodeMethod({ match, practicedLanguage: params.practicedLanguage });
@@ -289,7 +294,9 @@ export async function gradeTypedAnswer(params: GradeTypedAnswerParams) {
       keyPoints,
       metNumbers,
       method: "model",
-      spelling: getSlipFix({ answer: params.answer, spelling: result.output.spelling }),
+      spelling: params.practicedLanguage
+        ? getSlipFix({ answer: params.answer, spelling: result.output.spelling })
+        : getCloseSpelling({ isCorrect: result.output.isCorrect, match }),
     }),
     provenance,
     systemPrompt,

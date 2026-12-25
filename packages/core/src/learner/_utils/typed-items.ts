@@ -67,10 +67,19 @@ export function getTypedCorrectAnswer(item: TypedItem): string {
 }
 
 /** Rounded-number matches are excluded: a shared item may test the exact number heard in listening. */
-export function matchesAcceptedAnswer({ item, text }: { item: TypedItem; text: string }): boolean {
+export function matchesAcceptedAnswer({
+  item,
+  practicedLanguage,
+  text,
+}: {
+  item: TypedItem;
+  practicedLanguage?: string | null;
+  text: string;
+}): boolean {
   const { kind } = matchTypedAnswer({
     acceptedAnswers: item.content.acceptedAnswers,
     answer: text,
+    language: practicedLanguage ?? item.language,
   });
 
   return kind === "exact" || kind === "typo";

@@ -21,28 +21,46 @@ describe(normalizeTypedAnswer, () => {
   });
 });
 
-function match(answer: string, accepted = "11,88%") {
-  return matchTypedAnswer({ acceptedAnswers: [accepted], answer });
+function match(answer: string, accepted = "11,88%", language = "en") {
+  return matchTypedAnswer({ acceptedAnswers: [accepted], answer, language });
 }
 
 describe(matchTypedAnswer, () => {
   it("matches the same answer written differently without a model", () => {
     expect(
-      matchTypedAnswer({ acceptedAnswers: ["Photosynthesis"], answer: "photosynthesis." }),
+      matchTypedAnswer({
+        acceptedAnswers: ["Photosynthesis"],
+        answer: "photosynthesis.",
+        language: "en",
+      }),
     ).toStrictEqual({ acceptedAnswer: "Photosynthesis", kind: "exact" });
   });
 
   it("compares numbers by value", () => {
-    expect(matchTypedAnswer({ acceptedAnswers: ["0.5"], answer: "0,50" }).kind).toBe("exact");
-    expect(matchTypedAnswer({ acceptedAnswers: ["0.5"], answer: ".5" }).kind).toBe("exact");
-    expect(matchTypedAnswer({ acceptedAnswers: ["12"], answer: "13" }).kind).toBe("none");
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["0.5"], answer: "0,50", language: "en" }).kind,
+    ).toBe("exact");
+    expect(matchTypedAnswer({ acceptedAnswers: ["0.5"], answer: ".5", language: "en" }).kind).toBe(
+      "exact",
+    );
+    expect(matchTypedAnswer({ acceptedAnswers: ["12"], answer: "13", language: "en" }).kind).toBe(
+      "none",
+    );
   });
 
   it("keeps a number's sign, written with a minus sign or a hyphen", () => {
-    expect(matchTypedAnswer({ acceptedAnswers: ["−3"], answer: "-3" }).kind).toBe("exact");
-    expect(matchTypedAnswer({ acceptedAnswers: ["-3"], answer: "−3" }).kind).toBe("exact");
-    expect(matchTypedAnswer({ acceptedAnswers: ["−3"], answer: "3" }).kind).toBe("none");
-    expect(matchTypedAnswer({ acceptedAnswers: ["3"], answer: "−3" }).kind).toBe("none");
+    expect(matchTypedAnswer({ acceptedAnswers: ["−3"], answer: "-3", language: "en" }).kind).toBe(
+      "exact",
+    );
+    expect(matchTypedAnswer({ acceptedAnswers: ["-3"], answer: "−3", language: "en" }).kind).toBe(
+      "exact",
+    );
+    expect(matchTypedAnswer({ acceptedAnswers: ["−3"], answer: "3", language: "en" }).kind).toBe(
+      "none",
+    );
+    expect(matchTypedAnswer({ acceptedAnswers: ["3"], answer: "−3", language: "en" }).kind).toBe(
+      "none",
+    );
   });
 
   it("takes a number rounded to the places the learner typed, when it keeps two significant digits", () => {
@@ -73,60 +91,154 @@ describe(matchTypedAnswer, () => {
   });
 
   it("never treats a different number as a typo", () => {
-    expect(matchTypedAnswer({ acceptedAnswers: ["1985"], answer: "1986" }).kind).toBe("none");
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["1985"], answer: "1986", language: "en" }).kind,
+    ).toBe("none");
 
-    expect(matchTypedAnswer({ acceptedAnswers: ["year 1985"], answer: "year 1986" }).kind).toBe(
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["year 1985"], answer: "year 1986", language: "en" })
+        .kind,
+    ).toBe("none");
+  });
+
+  it("reads a thousands separator the way the answer's language writes it", () => {
+    expect(
+      [
+        match("1000", "1,000"),
+        match("1.000", "1,000"),
+        match("12500", "12,500"),
+        match("12500 km", "12,500 km"),
+        match("1000", "1.000", "pt"),
+        match("1000", "1,000", "es"),
+        match("12 500", "12500", "fr"),
+        match("1.234,5", "1,234.5"),
+        match("3,142", "3.142"),
+      ].map(({ kind }) => kind),
+    ).toStrictEqual(Array.from({ length: 9 }, () => "exact"));
+
+    expect(
+      [
+        match("1", "1,000"),
+        match("12.5", "12,500"),
+        match("13", "12,500"),
+        match("1", "1.000", "pt"),
+        match("1", "1,000", "pt"),
+        match("125", "0.125"),
+      ].map(({ kind }) => kind),
+    ).toStrictEqual(Array.from({ length: 6 }, () => "none"));
+  });
+
+  it.each([
+    ["x < 3", "x > 3"],
+    ["≤ 5", "≥ 5"],
+    ["2*3", "2+3"],
+    ["C", "C++"],
+    ["C", "C#"],
+    ["n", "n!"],
+    ["done", "!done"],
+    ["[2, 5]", "(2, 5]"],
+    ["2 + 3 * 4", "(2 + 3) * 4"],
+    ["a < b", "a > b"],
+  ])("never matches %j to %j, which says something else", (answer, accepted) => {
+    expect(match(answer, accepted).kind).toBe("none");
+  });
+
+  it.each([
+    ["x>3", "x > 3"],
+    ["x >= 3", "x ≥ 3"],
+    ["2 × 3", "2*3"],
+    ["50", "50%"],
+    ["$20", "20"],
+    ["+5", "5"],
+    ["2, 3", "(2, 3)"],
+    ["3.14", "≈ 3.14"],
+    ["Paris!", "Paris"],
+  ])("matches %j to %j, which only look different", (answer, accepted) => {
+    expect(match(answer, accepted).kind).toBe("exact");
+  });
+
+  it("matches an answer that is only a symbol", () => {
+    expect(match(">", ">").kind).toBe("exact");
+    expect(match("<", ">").kind).toBe("none");
+  });
+
+  it.each([
+    ["hypotension", "hypertension"],
+    ["decrease", "increase"],
+    ["endothermic", "exothermic"],
+    ["deductive", "inductive"],
+    ["exportação", "importação"],
+    ["morality", "mortality"],
+    ["alkane", "alkene"],
+    ["asymmetrical", "symmetrical"],
+    ["avô", "avó"],
+    ["recieve", "receive"],
+  ])("leaves %j for %j to a model, since it can be another word", (answer, accepted) => {
+    expect(match(answer, accepted)).toStrictEqual({ acceptedAnswer: accepted, kind: "close" });
+  });
+
+  it("flags missing accents and plain slips in long words as typos", () => {
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["São Paulo"], answer: "Sao Paulo", language: "en" })
+        .kind,
+    ).toBe("typo");
+
+    expect(
+      matchTypedAnswer({
+        acceptedAnswers: ["photosynthesis"],
+        answer: "photosyntesis",
+        language: "en",
+      }),
+    ).toStrictEqual({ acceptedAnswer: "photosynthesis", kind: "typo" });
+
+    expect(match("the mitochondira", "The mitochondria").kind).toBe("typo");
+  });
+
+  it("allows no slip in short words, where one letter makes another word", () => {
+    expect(matchTypedAnswer({ acceptedAnswers: ["cat"], answer: "car", language: "en" }).kind).toBe(
       "none",
     );
   });
 
-  it("flags missing accents and small slips as typos", () => {
-    expect(matchTypedAnswer({ acceptedAnswers: ["São Paulo"], answer: "Sao Paulo" }).kind).toBe(
-      "typo",
-    );
-
-    expect(
-      matchTypedAnswer({ acceptedAnswers: ["photosynthesis"], answer: "photosyntesis" }),
-    ).toStrictEqual({ acceptedAnswer: "photosynthesis", kind: "typo" });
-
-    expect(matchTypedAnswer({ acceptedAnswers: ["receive"], answer: "recieve" }).kind).toBe("typo");
-  });
-
-  it("allows no slip in short words, where one letter makes another word", () => {
-    expect(matchTypedAnswer({ acceptedAnswers: ["cat"], answer: "car" }).kind).toBe("none");
-  });
-
   it("does not stretch the typo allowance to different words", () => {
     expect(
-      matchTypedAnswer({ acceptedAnswers: ["mitochondria"], answer: "chloroplast" }).kind,
+      matchTypedAnswer({ acceptedAnswers: ["mitochondria"], answer: "chloroplast", language: "en" })
+        .kind,
     ).toBe("none");
 
-    expect(matchTypedAnswer({ acceptedAnswers: ["automobile"], answer: "car" }).kind).toBe("none");
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["automobile"], answer: "car", language: "en" }).kind,
+    ).toBe("none");
   });
 
   it.each([
     ["ışık", "Işık"],
     ["izmir", "İzmir"],
   ])("matches Turkish %j to %j in Turkish casing", (answer, accepted) => {
-    expect(matchTypedAnswer({ acceptedAnswers: [accepted], answer })).toStrictEqual({
-      acceptedAnswer: accepted,
-      kind: "exact",
-    });
+    expect(matchTypedAnswer({ acceptedAnswers: [accepted], answer, language: "tr" })).toStrictEqual(
+      { acceptedAnswer: accepted, kind: "exact" },
+    );
   });
 
   it("keeps the Turkish dotless and dotted i apart", () => {
-    expect(matchTypedAnswer({ acceptedAnswers: ["kır"], answer: "kir" }).kind).toBe("none");
+    expect(matchTypedAnswer({ acceptedAnswers: ["kır"], answer: "kir", language: "en" }).kind).toBe(
+      "none",
+    );
   });
 
   it("prefers an exact match over a typo match", () => {
     expect(
-      matchTypedAnswer({ acceptedAnswers: ["colour", "color"], answer: "color" }),
+      matchTypedAnswer({ acceptedAnswers: ["colour", "color"], answer: "color", language: "en" }),
     ).toStrictEqual({ acceptedAnswer: "color", kind: "exact" });
   });
 
   it("returns no match for blank answers or when nothing is accepted", () => {
-    expect(matchTypedAnswer({ acceptedAnswers: ["yes"], answer: " ?! " }).kind).toBe("none");
-    expect(matchTypedAnswer({ acceptedAnswers: [], answer: "anything" }).kind).toBe("none");
+    expect(
+      matchTypedAnswer({ acceptedAnswers: ["yes"], answer: " ?! ", language: "en" }).kind,
+    ).toBe("none");
+    expect(matchTypedAnswer({ acceptedAnswers: [], answer: "anything", language: "en" }).kind).toBe(
+      "none",
+    );
   });
 });
 
@@ -152,11 +264,11 @@ describe("matching Serbian typed in either script", () => {
     ).toBe("exact");
   });
 
-  it("keeps a slip across scripts a typo", () => {
+  it("keeps a slip across scripts close", () => {
     expect(
       matchTypedAnswer({ acceptedAnswers: ["Хвала лепо"], answer: "hvala lepa", language: "sr" })
         .kind,
-    ).toBe("typo");
+    ).toBe("close");
   });
 
   it("keeps different Cyrillic spellings apart even when they read the same in Latin", () => {
