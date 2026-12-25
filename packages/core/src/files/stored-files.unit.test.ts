@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const SOURCE_ROOT = fileURLToPath(new URL("..", import.meta.url));
 
-/** The Blob SDK's own write, and the two helpers around it. */
-const STORES_A_FILE = /(?<![.\w])(?:put|uploadAudio|uploadImage)\(/u;
+/** The Blob SDK's own write, and the helpers around it. */
+const STORES_A_FILE = /(?<![.\w])(?:put|uploadAudio|uploadImage|uploadOptimizedImage)\(/u;
 
 /**
  * Every file of ours that stores one, with what keeps a company team's words from a public address.
@@ -22,6 +22,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "brands/logo/save-brand-logo.ts": "the public logo of a company's own website",
   "brands/pages/change-brand-logo.ts": "the company's public logo",
   "images/upload-image.ts": "a helper: its caller picks the access",
+  "images/upload-optimized-image.ts": "a helper for pictures anyone may see",
   "language/exam-speaking/_utils/speaking-photos.ts": "a public exam's own photos",
   "library/courses/course-icon.ts": "drawn for public courses only",
   "library/icons/lesson-icon-library.ts": "a private lesson never adds an icon",

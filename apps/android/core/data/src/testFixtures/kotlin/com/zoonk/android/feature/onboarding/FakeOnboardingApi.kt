@@ -71,12 +71,18 @@ fun clarifyingUnderstanding(
 ): String = """{"status":"unclear","question":"$question","choices":[${choices.joinToString { "\"$it\"" }}]}"""
 
 /** A goal's guide: lesson 1 written when [preparationMinutes] is null. */
-fun draftGuide(preparationMinutes: Int? = 2): String {
+fun draftGuide(
+    preparationMinutes: Int? = 2,
+    steps: List<String> = listOf("done", "current", "todo", "todo"),
+): String {
+    val shown =
+        listOf("goal", "personalize", "lesson", "plan")
+            .zip(steps)
+            .joinToString(",") { (key, state) -> """{"key":"$key","state":"$state"}""" }
     val lessonState = if (preparationMinutes == null) "ready" else "writing"
     return """{"aboutYouQuestions":0,"firstGoal":true,"goalAnswers":[],""" +
         """"lesson":{"preparationMinutes":$preparationMinutes,"state":"$lessonState","title":null},""" +
-        """"planQuestions":2,"questionsLater":false,"steps":[{"key":"goal","state":"done"},{"key":"personalize","state":"current"},""" +
-        """{"key":"lesson","state":"todo"},{"key":"plan","state":"todo"}],"testMinutes":null}"""
+        """"planQuestions":2,"questionsLater":false,"steps":[$shown],"testMinutes":null}"""
 }
 
 fun failedDraft(): PathOnboardingDraft =

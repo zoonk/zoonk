@@ -26,7 +26,7 @@ function readLinkScope({ contextSnapshot }: AskedQuestion): LinkScope {
   const snapshot = parseLessonQuestionContextSnapshot(contextSnapshot);
 
   return {
-    activeGoal: snapshot !== null && "selectedGoal" in snapshot && snapshot.selectedGoal === true,
+    activeGoal: "selectedGoal" in snapshot && snapshot.selectedGoal === true,
   };
 }
 

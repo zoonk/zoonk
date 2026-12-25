@@ -7,8 +7,7 @@ final class PracticeStore {
   let api: PracticeAPI
   private let cache: AppCache
   @ObservationIgnored private var mistakeLists:
-    [String: Resource<Components.Schemas.MistakeList>] =
-      [:]
+    [String: Resource<Components.Schemas.MistakeList>] = [:]
   @ObservationIgnored private let saves: LearnerSaves
 
   init(api: PracticeAPI, cache: AppCache) {

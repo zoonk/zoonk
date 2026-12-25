@@ -7,7 +7,7 @@ struct UnsupportedStepMessage: View {
   var line: Text?
 
   var body: some View {
-    StopMessage(title: .cantShowYet, symbol: "arrow.down.app") {
+    StopMessage(title: Text(.cantShowYet), symbol: "arrow.down.app") {
       line
     }
   }

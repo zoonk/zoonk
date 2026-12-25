@@ -4,6 +4,7 @@
   "ignoreIssues": {
     "**/.next/**/types/routes.d.ts": ["types"],
     "packages/ai/src/**/_test-utils/**": ["exports"],
+    "packages/core/src/exams/mocks/_test-utils/cgu-written.ts": ["exports"],
     "packages/db/src/test-{database,environment}.ts": ["exports"]
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
