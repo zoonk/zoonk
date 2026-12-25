@@ -86,13 +86,17 @@ function rows({ a, b, notes }: { a: Section[]; b: Section[]; notes: (Html | null
   });
 }
 
-function card({ row, side }: { row: Row; side: Side }): Html {
+function card({ audit, row, side }: { audit: boolean; row: Row; side: Side }): Html {
   const section = side === "A" ? row.a : row.b;
 
   return html`<article class="side" data-side="${side}">
     <div class="card-top">
-      <span class="badge">${side}</span
-      ><button type="button" class="flag" data-side="${side}" data-place="${row.label}">
+      ${!audit && html`<span class="badge">${side}</span>`}<button
+        type="button"
+        class="flag"
+        data-side="${side}"
+        data-place="${row.label}"
+      >
         Flag
       </button>
     </div>
@@ -104,7 +108,9 @@ function rowView({ audit, row }: { audit: boolean; row: Row }): Html {
   return html`<div class="row">
     <p class="rowlabel">${row.label}</p>
     ${row.note}
-    <div class="pair">${card({ row, side: "A" })}${!audit && card({ row, side: "B" })}</div>
+    <div class="pair">
+      ${card({ audit, row, side: "A" })}${!audit && card({ audit, row, side: "B" })}
+    </div>
   </div>`;
 }
 
