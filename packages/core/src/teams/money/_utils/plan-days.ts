@@ -8,7 +8,7 @@ import { type Days } from "./people-days";
 import { TEAMS_PLAN } from "./teams-plan";
 
 const PLAN_FIELDS = {
-  columns: { ...CONTRACT_RUN_FIELDS.columns, endedAt: true, provider: true, referenceId: true },
+  columns: { ...CONTRACT_RUN_FIELDS.columns, provider: true, referenceId: true },
 } as const;
 
 export type CompanyPlan = Pick<Subscription, keyof (typeof PLAN_FIELDS)["columns"]> & {

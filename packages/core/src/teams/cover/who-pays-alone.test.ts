@@ -228,6 +228,25 @@ describe("who pays for what somebody learns alone", () => {
     ).resolves.toStrictEqual({ status: "allowed" });
   });
 
+  it("their free plan and its limits, for a lesson they began, past where our ceiling lets anything go", async () => {
+    const { organizationId, user } = await coveredLearner();
+    const lesson = await companyLesson({ organizationId: null, written: false });
+    await askForLesson({ lessonId: lesson.id, userId: user.id });
+    const held = await findOwnHolds(user.id);
+
+    await db
+      .update(tables.brandPeriods)
+      .set({ settledMicros: 1_000_000_000n })
+      .where(eq(tables.brandPeriods.organizationId, organizationId));
+
+    await expect(helpIn({ lessonId: lesson.id, userId: user.id })).resolves.toBeNull();
+    await expect(findOwnHolds(user.id)).resolves.toHaveLength(held.length);
+
+    await usageRecordsFixture({ count: FREE_MESSAGES, kind: "tutorMessage", userId: user.id });
+
+    await expect(ask({ userId: user.id })).resolves.toMatchObject({ status: "limitReached" });
+  });
+
   it("their free plan, for the help and the calls their company turned off", async () => {
     const { db: client, user } = await coveredLearner();
     await client.update(tables.teamsCompanies).set({ callsOn: false, helpOn: false });

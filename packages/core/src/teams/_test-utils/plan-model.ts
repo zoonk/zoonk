@@ -3,7 +3,7 @@ import { listDays } from "./walk-plan";
 
 export const CARD_MONTH = 30;
 const CARD_WEEK = 7;
-export const FIRST_DAY = "2027-01-01";
+const FIRST_DAY = "2027-01-01";
 
 export const after = (day: string, days: number) => addIsoDays({ day, days });
 const before = (day: string) => after(day, -1);
