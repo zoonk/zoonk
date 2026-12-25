@@ -221,7 +221,6 @@ export const en: LanguageWords = {
             title: "One, two, three, four",
           },
           skill: "Chords on the beat",
-          title: "Keep the beat",
         },
         "strum-twice": {
           bridge: { text: "Stay close to the keys and bounce a little.", title: "Loose wrist" },

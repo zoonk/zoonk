@@ -192,7 +192,6 @@ export const ja: LanguageWords = {
             title: "いち、に、さん、し",
           },
           skill: "拍に合わせたコード",
-          title: "拍を保つ",
         },
         "strum-twice": {
           bridge: { text: "鍵盤の近くで、軽くはずませましょう。", title: "手首は柔らかく" },

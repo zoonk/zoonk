@@ -227,7 +227,6 @@ export const de: LanguageWords = {
             title: "Eins, zwei, drei, vier",
           },
           skill: "Akkorde im Takt",
-          title: "Halte den Takt",
         },
         "strum-twice": {
           bridge: {

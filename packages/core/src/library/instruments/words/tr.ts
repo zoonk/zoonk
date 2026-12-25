@@ -200,7 +200,6 @@ export const tr: LanguageWords = {
             title: "Bir, iki, üç, dört",
           },
           skill: "Vuruşta akorlar",
-          title: "Ritmi koru",
         },
         "strum-twice": {
           bridge: { text: "Tuşlara yakın kal ve hafifçe yaylan.", title: "Gevşek bilek" },

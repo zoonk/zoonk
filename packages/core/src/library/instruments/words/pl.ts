@@ -221,7 +221,6 @@ export const pl: LanguageWords = {
             title: "Raz, dwa, trzy, cztery",
           },
           skill: "Akordy w rytmie",
-          title: "Trzymaj rytm",
         },
         "strum-twice": {
           bridge: { text: "Zostań blisko klawiszy i lekko sprężynuj.", title: "Luźny nadgarstek" },
