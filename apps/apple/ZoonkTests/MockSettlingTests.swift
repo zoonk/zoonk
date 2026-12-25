@@ -243,20 +243,13 @@ private actor SettlingTransport: ClientTransport {
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
-    let json: HTTPFields = [.contentType: "application/json"]
-
     switch operationID {
     case "getMock":
       gets += 1
-      return (
-        HTTPResponse(status: .ok, headerFields: json), HTTPBody(reads[min(gets, reads.count) - 1])
-      )
+      return jsonResponse(reads[min(gets, reads.count) - 1])
     case "finishMock":
       finishes += 1
-      return (
-        HTTPResponse(status: .ok, headerFields: json),
-        HTTPBody(#"{"status":"finished","mock":\#(handIn)}"#)
-      )
+      return jsonResponse(#"{"status":"finished","mock":\#(handIn)}"#)
     case "adaptPlanFromMock":
       planChanges += 1
       throw URLError(.notConnectedToInternet)

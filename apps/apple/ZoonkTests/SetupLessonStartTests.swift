@@ -86,21 +86,14 @@ private actor HeldAnswer: ClientTransport {
   ) async throws -> (HTTPResponse, HTTPBody?) {
     switch operationID {
     case "getOnboarding":
-      return Self.json(onboarding)
+      return jsonResponse(onboarding)
     case "answerOnboardingQuestion":
       try await held.wait()
       finished = true
-      return Self.json(onboarding)
+      return jsonResponse(onboarding)
     default:
       throw APIError.network
     }
-  }
-
-  private static func json(_ text: String) -> (HTTPResponse, HTTPBody?) {
-    (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(text)
-    )
   }
 
   private let onboarding: String

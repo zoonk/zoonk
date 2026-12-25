@@ -42,8 +42,6 @@ private struct RefusingTransport: ClientTransport {
     baseURL: URL,
     operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
-    var response = HTTPResponse(status: .unprocessableContent)
-    response.headerFields[.contentType] = "application/json"
-    return (response, HTTPBody(self.body))
+    return jsonResponse(self.body, status: .unprocessableContent)
   }
 }

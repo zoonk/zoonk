@@ -980,11 +980,9 @@ private actor WritingServer: ClientTransport {
       if holdsSaves { await hold() }
 
       if graded != nil, save.admissionId == "00000000-0000-4000-8000-0000000000a1" {
-        return (
-          HTTPResponse(status: .conflict, headerFields: [.contentType: "application/json"]),
-          HTTPBody(
-            #"{"error":{"code":"CONFLICT","message":"This answer has already been submitted"}}"#)
-        )
+        return jsonResponse(
+          #"{"error":{"code":"CONFLICT","message":"This answer has already been submitted"}}"#,
+          status: .conflict)
       }
 
       if failsSaves > 0 {
@@ -1022,10 +1020,7 @@ private actor WritingServer: ClientTransport {
       afterGrade = nil
 
       // The answer this admission saved: the text sent first, whatever a retry carried.
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(Self.answer(id: Self.firstAttempt, text: graded ?? submit.text))
-      )
+      return jsonResponse(Self.answer(id: Self.firstAttempt, text: graded ?? submit.text))
     case "getEssay":
       let read = nextRead
       nextRead = nil
@@ -1050,15 +1045,12 @@ private actor WritingServer: ClientTransport {
         writing && hasDraft
         ? #"{"admissionId":"\#(admission)","revision":\#(draft.revision),"text":\#(String(data: try JSONEncoder().encode(draft.text), encoding: .utf8)!)}"#
         : "null"
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(
-          WritingDraftTests.essay(
-            blockId: "01a1fac7-1f8c-7827-b3b7-6f5f50afc190", draft: current, drafts: drafts
-          )
-          .replacingOccurrences(
-            of: #"{"blockId""#, with: #"{"admissionId":"\#(admission)","blockId""#))
-      )
+      return jsonResponse(
+        WritingDraftTests.essay(
+          blockId: "01a1fac7-1f8c-7827-b3b7-6f5f50afc190", draft: current, drafts: drafts
+        )
+        .replacingOccurrences(
+          of: #"{"blockId""#, with: #"{"admissionId":"\#(admission)","blockId""#))
     case "startWriting":
       let previous = try JSONDecoder().decode(Start.self, from: data).previousAttemptId
       starts.append(previous)
@@ -1066,11 +1058,9 @@ private actor WritingServer: ClientTransport {
       switch (elsewhere, previous) {
       // Its rewrite was graded elsewhere: only that newer answer can be rewritten.
       case (.graded, Self.firstAttempt):
-        return (
-          HTTPResponse(status: .conflict, headerFields: [.contentType: "application/json"]),
-          HTTPBody(
-            #"{"error":{"code":"CONFLICT","message":"Choose the latest answer to rewrite"}}"#)
-        )
+        return jsonResponse(
+          #"{"error":{"code":"CONFLICT","message":"Choose the latest answer to rewrite"}}"#,
+          status: .conflict)
       // Its rewrite is being written elsewhere: this one joins it, draft and all.
       case (.writing, Self.firstAttempt):
         break
@@ -1082,10 +1072,7 @@ private actor WritingServer: ClientTransport {
         draft = Draft(revision: 0, text: "")
       }
 
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(#"{"status":"ready","admissionId":"\#(admission)"}"#)
-      )
+      return jsonResponse(#"{"status":"ready","admissionId":"\#(admission)"}"#)
     default:
       return (HTTPResponse(status: .notFound), nil)
     }
@@ -1100,12 +1087,10 @@ private actor WritingServer: ClientTransport {
       let text: String
     }
 
-    return (
-      HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-      HTTPBody(
-        try JSONEncoder().encode(
-          Wire(admissionId: admission, revision: draft.revision, text: draft.text)))
-    )
+    return jsonResponse(
+      try JSONEncoder().encode(
+        Wire(admissionId: admission, revision: draft.revision, text: draft.text)),
+      status: status)
   }
 
   /// A saved answer as the API returns it. Every answer here has the same grade, so only its

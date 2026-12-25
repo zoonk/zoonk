@@ -86,11 +86,7 @@ private actor ContentWritingTransport: ClientTransport {
       )
     default:
       XCTAssertEqual(operationID, "getGeneration")
-      headerFields[.contentType] = "application/json"
-      return (
-        HTTPResponse(status: .ok, headerFields: headerFields),
-        HTTPBody(#"{"id":"run","status":"completed"}"#)
-      )
+      return jsonResponse(#"{"id":"run","status":"completed"}"#)
     }
   }
 }

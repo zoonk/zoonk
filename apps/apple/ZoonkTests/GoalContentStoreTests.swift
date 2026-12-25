@@ -55,9 +55,8 @@ private actor HeldPracticeTransport: ClientTransport {
   ) async throws -> (HTTPResponse, HTTPBody?) {
     try await held.wait()
 
-    return (
-      HTTPResponse(status: .conflict, headerFields: [.contentType: "application/json"]),
-      HTTPBody(#"{"error":{"code":"EXTRA_TIME_UNAVAILABLE","message":"No more time today"}}"#)
-    )
+    return jsonResponse(
+      #"{"error":{"code":"EXTRA_TIME_UNAVAILABLE","message":"No more time today"}}"#,
+      status: .conflict)
   }
 }

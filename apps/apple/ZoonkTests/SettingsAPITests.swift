@@ -72,10 +72,7 @@ private struct MemoryReversalTransport: ClientTransport {
   ) async throws -> (HTTPResponse, HTTPBody?) {
     XCTAssertEqual(operationID, "createMemoryChangeReversal")
 
-    return (
-      HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-      HTTPBody(json)
-    )
+    return jsonResponse(json, status: status)
   }
 }
 
@@ -99,24 +96,21 @@ struct ProfileUpdateTransport: ClientTransport {
 
     if failsFirstWrite, sentBodies.value.count == 1 { throw APIError.network }
 
-    return (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(
-        """
-        {
-          "profile": {
-            "activeGoalId": null,
-            "availableGlasses": ["round"],
-            "buddy": { "glasses": "round", "kind": "zu", "name": null, "picked": false },
-            "homeCountry": null,
-            "homeCountryName": null, "leftHanded": false,
-            "shareUsageData": null,
-            "soundsEnabled": true,
-            "suggested": []
-          }
+    return jsonResponse(
+      """
+      {
+        "profile": {
+          "activeGoalId": null,
+          "availableGlasses": ["round"],
+          "buddy": { "glasses": "round", "kind": "zu", "name": null, "picked": false },
+          "homeCountry": null,
+          "homeCountryName": null, "leftHanded": false,
+          "shareUsageData": null,
+          "soundsEnabled": true,
+          "suggested": []
         }
-        """)
-    )
+      }
+      """)
   }
 }
 

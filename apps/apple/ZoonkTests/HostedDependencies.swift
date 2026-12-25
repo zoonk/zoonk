@@ -25,3 +25,15 @@ struct OfflineTransport: ClientTransport {
     throw APIError.network
   }
 }
+
+func jsonResponse(
+  _ body: String, status: HTTPResponse.Status = .ok
+) -> (HTTPResponse, HTTPBody?) {
+  jsonResponse(Data(body.utf8), status: status)
+}
+
+func jsonResponse(
+  _ body: Data, status: HTTPResponse.Status = .ok
+) -> (HTTPResponse, HTTPBody?) {
+  (HTTPResponse(status: status, headerFields: [.contentType: "application/json"]), HTTPBody(body))
+}

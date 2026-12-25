@@ -831,10 +831,7 @@ private actor UploadServer: ClientTransport {
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     if operationID == "createUploadToken", let refusal {
-      return (
-        HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-        HTTPBody(refusal)
-      )
+      return jsonResponse(refusal, status: status)
     }
 
     guard operationID == "createUpload", let body else {
@@ -849,30 +846,22 @@ private actor UploadServer: ClientTransport {
     }
 
     if status == .forbidden {
-      return (
-        HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-        HTTPBody(
-          #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Too much text","details":{"bound":"characters"}}}"#
-        )
-      )
+      return jsonResponse(
+        #"{"error":{"code":"SIGN_UP_REQUIRED","message":"Too much text","details":{"bound":"characters"}}}"#,
+        status: status)
     }
 
     if status == .unprocessableContent {
-      return (
-        HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-        HTTPBody(#"{"error":{"code":"UNSUPPORTED","message":"Nothing to read"}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"UNSUPPORTED","message":"Nothing to read"}}"#, status: status)
     }
 
     if status != .created {
       return (HTTPResponse(status: status), nil)
     }
 
-    return (
-      HTTPResponse(status: .created, headerFields: [.contentType: "application/json"]),
-      HTTPBody(
-        #"{"checkingVisibility":false,"source":{"fetchedAt":"2026-12-09T12:00:00.000Z","id":"\#(Self.sourceID)","kind":"upload","language":"en","mimeType":"text/plain","publisher":null,"readStatus":"readable","reusePolicy":null,"title":"BIO 110 syllabus","url":null,"validUntil":null,"visibility":"private"}}"#
-      )
-    )
+    return jsonResponse(
+      #"{"checkingVisibility":false,"source":{"fetchedAt":"2026-12-09T12:00:00.000Z","id":"\#(Self.sourceID)","kind":"upload","language":"en","mimeType":"text/plain","publisher":null,"readStatus":"readable","reusePolicy":null,"title":"BIO 110 syllabus","url":null,"validUntil":null,"visibility":"private"}}"#,
+      status: .created)
   }
 }

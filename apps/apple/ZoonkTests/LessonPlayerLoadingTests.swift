@@ -2144,12 +2144,6 @@ extension CurrentAccount {
       username: "learner"))
 }
 
-private func jsonResponse(
-  _ body: String, status: HTTPResponse.Status = .ok
-) -> (HTTPResponse, HTTPBody?) {
-  (HTTPResponse(status: status, headerFields: [.contentType: "application/json"]), HTTPBody(body))
-}
-
 /// The goal's first lesson is being written, then is written; any other request, such as starting
 /// the lesson, fails the test.
 private actor FirstLessonWritingTransport: ClientTransport {

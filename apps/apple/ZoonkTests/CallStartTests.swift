@@ -198,15 +198,9 @@ private actor HeldCallTransport: ClientTransport {
       }
       let setup = Components.Schemas.LanguageConversationSetup.fixture(
         connectionId: "11111111-1111-4111-8111-111111111111")
-      return (
-        HTTPResponse(status: .created, headerFields: [.contentType: "application/json"]),
-        HTTPBody(try encoder.encode(setup))
-      )
+      return jsonResponse(try encoder.encode(setup), status: .created)
     }
 
-    return (
-      HTTPResponse(status: .created, headerFields: [.contentType: "application/json"]),
-      HTTPBody(#"{"conversationId":"\#(Self.conversationID)"}"#)
-    )
+    return jsonResponse(#"{"conversationId":"\#(Self.conversationID)"}"#, status: .created)
   }
 }

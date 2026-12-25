@@ -87,24 +87,15 @@ private actor SlowAnswerServer: ClientTransport {
     }
     try await Task.sleep(for: .milliseconds(400))
 
-    var response = HTTPResponse(status: .ok)
-    response.headerFields[.contentType] = "application/json"
-
     if operationID == "answerLanguageLevelTest" {
-      return (
-        response,
-        HTTPBody(
-          #"{"status":"ready","answered":6,"canStop":false,"lastCorrect":null,"levels":[],"next":{"kind":"done"},"showAlphabetNote":false,"targetLanguage":"es","total":12,"estimatedMinutes":6,"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba"}"#
-        )
+      return jsonResponse(
+        #"{"status":"ready","answered":6,"canStop":false,"lastCorrect":null,"levels":[],"next":{"kind":"done"},"showAlphabetNote":false,"targetLanguage":"es","total":12,"estimatedMinutes":6,"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba"}"#
       )
     }
 
-    return (
-      response,
-      HTTPBody(
-        #"""
-        {"isCorrect":false,"placement":{"answered":1,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"asking","next":null,"attempt":null}}
-        """#)
-    )
+    return jsonResponse(
+      #"""
+      {"isCorrect":false,"placement":{"answered":1,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"asking","next":null,"attempt":null}}
+      """#)
   }
 }

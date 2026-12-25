@@ -47,9 +47,6 @@ private actor CheckpointCallTransport: ClientTransport {
     baseURL: URL,
     operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
-    (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(bodies.removeFirst())
-    )
+    jsonResponse(bodies.removeFirst())
   }
 }

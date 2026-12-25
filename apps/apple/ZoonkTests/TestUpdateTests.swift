@@ -79,10 +79,7 @@ private actor NewQuestionServer: ClientTransport {
     default: return (HTTPResponse(status: .notFound), nil)
     }
 
-    return (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(payload)
-    )
+    return jsonResponse(payload)
   }
 
   private func placement(answered: Int, format: String) -> String {

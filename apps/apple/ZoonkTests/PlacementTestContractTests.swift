@@ -231,13 +231,8 @@ private actor LevelTestAnswerServer: ClientTransport {
       self.body = try await Data(collecting: body, upTo: 1 << 20)
     }
 
-    var response = HTTPResponse(status: .ok)
-    response.headerFields[.contentType] = "application/json"
-    return (
-      response,
-      HTTPBody(
-        #"{"status":"ready","answered":6,"canStop":false,"lastCorrect":null,"levels":[],"next":{"kind":"done"},"showAlphabetNote":false,"targetLanguage":"es","total":12,"estimatedMinutes":6,"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba"}"#
-      )
+    return jsonResponse(
+      #"{"status":"ready","answered":6,"canStop":false,"lastCorrect":null,"levels":[],"next":{"kind":"done"},"showAlphabetNote":false,"targetLanguage":"es","total":12,"estimatedMinutes":6,"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba"}"#
     )
   }
 }
@@ -257,9 +252,7 @@ private actor FinishRefusingServer: ClientTransport {
       self.body = try await Data(collecting: body, upTo: 1 << 20)
     }
 
-    var response = HTTPResponse(status: .conflict)
-    response.headerFields[.contentType] = "application/json"
-    return (response, HTTPBody(#"{"error":{"code":"CONFLICT","message":"Conflict"}}"#))
+    return jsonResponse(#"{"error":{"code":"CONFLICT","message":"Conflict"}}"#, status: .conflict)
   }
 }
 

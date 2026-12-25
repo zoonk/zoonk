@@ -697,18 +697,15 @@ private actor MockTransport: ClientTransport {
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
-    let json: HTTPFields = [.contentType: "application/json"]
-
     if sessionEnded {
-      return (
-        HTTPResponse(status: .unauthorized, headerFields: json),
-        HTTPBody(#"{"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"UNAUTHORIZED","message":"Authentication required"}}"#,
+        status: .unauthorized)
     }
 
     if operationID == "getMock" {
       fetches += 1
-      return (HTTPResponse(status: .ok, headerFields: json), HTTPBody(mockJSON()))
+      return jsonResponse(mockJSON())
     }
 
     if offline {

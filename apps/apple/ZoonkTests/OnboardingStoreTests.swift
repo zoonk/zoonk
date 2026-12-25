@@ -601,18 +601,15 @@ private actor ReleaseTransport: ClientTransport {
 
     if status == .noContent { return (HTTPResponse(status: status), nil) }
 
-    let response = HTTPResponse(status: status, headerFields: [.contentType: "application/json"])
     if status == .conflict {
-      return (response, HTTPBody(#"{"error":{"code":"CONFLICT","message":"Setup changed"}}"#))
+      return jsonResponse(
+        #"{"error":{"code":"CONFLICT","message":"Setup changed"}}"#, status: status)
     }
     let tier = status == .forbidden ? "guest" : status.code == 402 ? "free" : "plus"
     let period = status == .forbidden ? "total" : "day"
-    return (
-      response,
-      HTTPBody(
-        #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"Limit","details":{"limit":{"period":"\#(period)","resource":"goal","tier":"\#(tier)"}}}}"#
-      )
-    )
+    return jsonResponse(
+      #"{"error":{"code":"USAGE_LIMIT_REACHED","message":"Limit","details":{"limit":{"period":"\#(period)","resource":"goal","tier":"\#(tier)"}}}}"#,
+      status: status)
   }
 }
 
@@ -683,10 +680,7 @@ actor DraftServer: ClientTransport {
     }
 
     if operationID == "getStartMaterial" || operationID == "saveStartMaterial" {
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(try JSONEncoder().encode(material))
-      )
+      return jsonResponse(try JSONEncoder().encode(material))
     }
 
     if operationID == "createGoals" {
@@ -700,26 +694,20 @@ actor DraftServer: ClientTransport {
       switch createAnswer {
       case .created: break
       case .refused:
-        return (
-          HTTPResponse(status: .tooManyRequests, headerFields: [.contentType: "application/json"]),
-          HTTPBody(#"{"error":{"code":"SLOW_DOWN","message":"Slow down"}}"#)
-        )
+        return jsonResponse(
+          #"{"error":{"code":"SLOW_DOWN","message":"Slow down"}}"#, status: .tooManyRequests)
       case .unavailable:
         return (HTTPResponse(status: .internalServerError), nil)
       }
 
-      return (
-        HTTPResponse(status: .created, headerFields: [.contentType: "application/json"]),
-        HTTPBody(
-          #"{"firstLesson":null,"generations":[],"goals":[\#(createdGoal)],"refused":[]}"#)
-      )
+      return jsonResponse(
+        #"{"firstLesson":null,"generations":[],"goals":[\#(createdGoal)],"refused":[]}"#,
+        status: .created)
     }
 
     if operationID == "askMaterialQuestion" {
-      return (
-        HTTPResponse(status: .conflict, headerFields: [.contentType: "application/json"]),
-        HTTPBody(#"{"error":{"code":"materialReading","message":"Still reading"}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"materialReading","message":"Still reading"}}"#, status: .conflict)
     }
 
     if operationID == "createGoalUnderstanding", let body {
@@ -731,13 +719,9 @@ actor DraftServer: ClientTransport {
       if let unavailableSources {
         let details = try String(decoding: JSONEncoder().encode(unavailableSources), as: UTF8.self)
 
-        return (
-          HTTPResponse(
-            status: .unprocessableContent, headerFields: [.contentType: "application/json"]),
-          HTTPBody(
-            #"{"error":{"code":"MATERIAL_UNAVAILABLE","details":{"sourceIds":\#(details)},"message":"Gone"}}"#
-          )
-        )
+        return jsonResponse(
+          #"{"error":{"code":"MATERIAL_UNAVAILABLE","details":{"sourceIds":\#(details)},"message":"Gone"}}"#,
+          status: .unprocessableContent)
       }
 
       return (
@@ -762,10 +746,7 @@ actor DraftServer: ClientTransport {
       }
     }
 
-    return (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(try JSONEncoder().encode(answer))
-    )
+    return jsonResponse(try JSONEncoder().encode(answer))
   }
 
   func serve(_ draft: OnboardingDraft) {

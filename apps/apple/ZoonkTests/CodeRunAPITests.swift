@@ -337,12 +337,10 @@ private actor CodeRunTransport: ClientTransport {
         HTTPBody(stream, length: .unknown, iterationBehavior: .single)
       )
     case .status(let status, let code, let details):
-      headerFields[.contentType] = "application/json"
       let detailsField = details.map { #","details":\#($0)"# } ?? ""
-      return (
-        HTTPResponse(status: .init(code: status), headerFields: headerFields),
-        HTTPBody(#"{"error":{"code":"\#(code)","message":"Refused"\#(detailsField)}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"\#(code)","message":"Refused"\#(detailsField)}}"#,
+        status: .init(code: status))
     case .offline:
       throw URLError(.notConnectedToInternet)
     }

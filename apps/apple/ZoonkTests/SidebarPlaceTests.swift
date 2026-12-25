@@ -171,10 +171,7 @@ private struct DeleExamTransport: ClientTransport {
   ) async throws -> (HTTPResponse, HTTPBody?) {
     guard operationID == "getExam" else { return (HTTPResponse(status: .noContent), nil) }
 
-    return (
-      HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(json)
-    )
+    return jsonResponse(json)
   }
 
   static let json = #"""

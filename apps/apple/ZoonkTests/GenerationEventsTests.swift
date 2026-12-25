@@ -504,11 +504,7 @@ private actor OpenStreamTransport: ClientTransport {
     XCTAssertEqual(operationID, "getGeneration")
     statusChecks += 1
     statusChecked(statusChecks)
-    headerFields[.contentType] = "application/json"
-    return (
-      HTTPResponse(status: .ok, headerFields: headerFields),
-      HTTPBody(#"{"id":"run-1","status":"\#(status)"}"#)
-    )
+    return jsonResponse(#"{"id":"run-1","status":"\#(status)"}"#)
   }
 }
 
@@ -529,11 +525,7 @@ private actor EndedRunTransport: ClientTransport {
     var headerFields = HTTPFields()
 
     if operationID == "getGeneration" {
-      headerFields[.contentType] = "application/json"
-      return (
-        HTTPResponse(status: .ok, headerFields: headerFields),
-        HTTPBody(#"{"id":"run-1","status":"cancelled"}"#)
-      )
+      return jsonResponse(#"{"id":"run-1","status":"cancelled"}"#)
     }
 
     XCTAssertEqual(operationID, "streamGenerationEvents")
@@ -594,11 +586,7 @@ private actor RunsTransport: ClientTransport {
 
     XCTAssertEqual(operationID, "getGeneration")
     let status = Self.next(&statuses[path]) ?? "completed"
-    headerFields[.contentType] = "application/json"
-    return (
-      HTTPResponse(status: .ok, headerFields: headerFields),
-      HTTPBody(#"{"id":"run","status":"\#(status)"}"#)
-    )
+    return jsonResponse(#"{"id":"run","status":"\#(status)"}"#)
   }
 }
 
@@ -626,11 +614,8 @@ private actor LessonWritingTransport: ClientTransport {
       let stream = events.count > 1 ? events.removeFirst() : events.first ?? nil
 
       guard let stream else {
-        headerFields[.contentType] = "application/json"
-        return (
-          HTTPResponse(status: .notFound, headerFields: headerFields),
-          HTTPBody(#"{"error":{"code":"NOT_FOUND","message":"Not found"}}"#)
-        )
+        return jsonResponse(
+          #"{"error":{"code":"NOT_FOUND","message":"Not found"}}"#, status: .notFound)
       }
 
       headerFields[.contentType] = "text/event-stream"
@@ -638,16 +623,14 @@ private actor LessonWritingTransport: ClientTransport {
     }
 
     XCTAssertEqual(operationID, "getLibraryLessonReadiness")
-    headerFields[.contentType] = "application/json"
 
     guard let readiness = readiness.removeFirst() else {
-      return (
-        HTTPResponse(status: .serviceUnavailable, headerFields: headerFields),
-        HTTPBody(#"{"error":{"code":"SERVICE_UNAVAILABLE","message":"Try again"}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"SERVICE_UNAVAILABLE","message":"Try again"}}"#,
+        status: .serviceUnavailable)
     }
 
-    return (HTTPResponse(status: .ok, headerFields: headerFields), HTTPBody(readiness))
+    return jsonResponse(readiness)
   }
 }
 
@@ -689,11 +672,8 @@ private actor GenerationEventsTransport: ClientTransport {
         HTTPBody(stream, length: .unknown, iterationBehavior: .single)
       )
     case .notFound:
-      headerFields[.contentType] = "application/json"
-      return (
-        HTTPResponse(status: .notFound, headerFields: headerFields),
-        HTTPBody(#"{"error":{"code":"notFound","message":"Generation not found"}}"#)
-      )
+      return jsonResponse(
+        #"{"error":{"code":"notFound","message":"Generation not found"}}"#, status: .notFound)
     }
   }
 }

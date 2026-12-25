@@ -127,10 +127,7 @@ private struct RefusingTransport: ClientTransport {
     baseURL: URL,
     operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
-    (
-      HTTPResponse(status: status, headerFields: [.contentType: "application/json"]),
-      HTTPBody(json)
-    )
+    jsonResponse(json, status: status)
   }
 }
 
@@ -169,11 +166,9 @@ private final class CallThreadTransport: ClientTransport, @unchecked Sendable {
     }
 
     let isAsk = request.method == .post
-    return (
-      HTTPResponse(
-        status: isAsk ? .created : .ok, headerFields: [.contentType: "application/json"]),
-      HTTPBody(isAsk ? "{\(Self.question),\"missionMoment\":null}" : Self.thread)
-    )
+    return jsonResponse(
+      isAsk ? "{\(Self.question),\"missionMoment\":null}" : Self.thread,
+      status: isAsk ? .created : .ok)
   }
 
   private static let question = """

@@ -141,9 +141,7 @@
       default: throw APIError.network
       }
 
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]), HTTPBody(json)
-      )
+      return jsonResponse(json)
     }
   }
 #endif

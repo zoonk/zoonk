@@ -402,9 +402,7 @@ struct StudyRecordingTransport: ClientTransport {
     }
 
     let (status, json) = responses[index]
-    return (
-      HTTPResponse(status: status, headerFields: [.contentType: "application/json"]), HTTPBody(json)
-    )
+    return jsonResponse(json, status: status)
   }
 }
 

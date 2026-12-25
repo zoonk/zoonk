@@ -115,10 +115,7 @@ actor PageServer: ClientTransport {
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     if let json = Self.reads[operationID] {
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-        HTTPBody(json)
-      )
+      return jsonResponse(json)
     }
 
     defer { completedWrites += 1 }
