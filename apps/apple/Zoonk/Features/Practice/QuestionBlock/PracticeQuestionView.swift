@@ -33,7 +33,8 @@ struct PracticeQuestionView: View {
   /// The question before it shared its text, so a long one folds.
   let continuesSet: Bool
   let askedIn: String?
-  let recordingQuestions: (prompts: [String], current: Int)?
+  let restartsOnce: Bool
+  let nextOnRecording: [PracticeQuestion]
   let transcript: [PracticeTranscriptLine]?
   let served: ServedPlays?
   @Binding var draft: PracticeAnswer?
@@ -47,7 +48,7 @@ struct PracticeQuestionView: View {
     allowsBlank: Bool = false, result: PracticeItemResult? = nil,
     isLocked: Bool = false,
     continuesSet: Bool = false, askedIn: String? = nil,
-    recordingQuestions: (prompts: [String], current: Int)? = nil,
+    restartsOnce: Bool = false, nextOnRecording: [PracticeQuestion] = [],
     transcript: [PracticeTranscriptLine]? = nil, served: ServedPlays? = nil,
     draft: Binding<PracticeAnswer?>, onSubmit: @escaping (PracticeAnswer) -> Void = { _ in }
   ) {
@@ -59,7 +60,8 @@ struct PracticeQuestionView: View {
     self.isLocked = isLocked
     self.continuesSet = continuesSet
     self.askedIn = askedIn
-    self.recordingQuestions = recordingQuestions
+    self.restartsOnce = restartsOnce
+    self.nextOnRecording = nextOnRecording
     self.transcript = transcript
     self.served = served
     _draft = draft
@@ -129,7 +131,7 @@ struct PracticeQuestionView: View {
     if let set = question.set {
       ItemSetStimulusView(
         set: set, continued: continuesSet, askedIn: askedIn,
-        recordingQuestions: recordingQuestions, transcript: transcript, served: served)
+        restartsOnce: restartsOnce, transcript: transcript, served: served)
     }
 
     ItemSupportView(context: question.context, image: question.image, visual: question.visual)
@@ -156,13 +158,15 @@ struct PracticeQuestionView: View {
     }
   }
 
-  private var responseContent: some View {
+  @ViewBuilder private var responseContent: some View {
     PracticeItemView(
       question: question, labels: labels, allowsBlank: allowsBlank,
       result: result,
       isLocked: isLocked, showsStatement: !statementLeads, draft: $draft, onSubmit: onSubmit
     )
     .id(question.id)
+
+    RecordingQuestionsView(questions: nextOnRecording)
   }
 
   private func drawing(_ part: Part) -> Self {

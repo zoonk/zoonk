@@ -8,11 +8,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { Eyebrow } from "../_components/eyebrow";
-import {
-  type ListeningQuestions,
-  ListeningStimulus,
-  type ServedPlays,
-} from "../listening/listening-stimulus";
+import { ListeningStimulus, type ServedPlays } from "../listening/listening-stimulus";
 import { LessonVisual } from "../visuals/lesson-visual";
 import { ItemText } from "./item-text";
 import { isLongText } from "./long-text";
@@ -45,7 +41,6 @@ type RecordingProps = {
   askedIn?: string | null;
   place?: boolean;
   practice?: boolean;
-  questions?: ListeningQuestions | null;
   served?: ServedPlays | null;
   transcript?: ListeningSetView["transcript"];
 };
@@ -55,7 +50,6 @@ function SetRecording({
   listening,
   place = true,
   practice = false,
-  questions = null,
   served = null,
   set,
   transcript = null,
@@ -68,7 +62,6 @@ function SetRecording({
       <ListeningStimulus
         playsKey={askedIn ? `${askedIn}:${set.id}` : set.id}
         practice={practice}
-        questions={questions}
         served={served}
         set={transcript ? { ...listening, transcript } : listening}
       />

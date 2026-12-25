@@ -107,6 +107,5 @@ export function useListeningPlays({
       update(playsKey, (current) => interruptPlay({ restartOnce, state: current })),
     onPlayed: () => update(playsKey, startPlay),
     played: state.played,
-    restarted: state.restart === "given",
   };
 }

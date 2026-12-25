@@ -2,6 +2,7 @@ package com.zoonk.android.feature.questions
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -48,16 +50,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.TimeSource
 
-/** The questions a recording's set asks, so the learner reads them before it plays; [current] is the one on screen. */
-data class ListeningQuestions(
-    val current: Int,
-    val prompts: List<String>,
-)
-
 /**
  * Main's `ListeningStimulus`: a recording heard as in the exam, a set number of times from its
- * start, never paused, a play counted once its sound starts. The questions to read first fold away
- * after the first play, and the transcript shows once the set is answered (then plays are free).
+ * start, never paused, a play counted once its sound starts. The transcript shows once the set is
+ * answered (then plays are free).
  * [count] counts a play elsewhere too (a mock's server) and is false when none were left there,
  * which stops the sound; [plays] are this device's.
  */
@@ -72,13 +68,11 @@ fun ListeningStimulus(
     countedElsewhere: Int = 0,
     count: (suspend () -> Boolean)? = null,
     practice: Boolean = false,
-    questions: ListeningQuestions? = null,
 ) {
     val audio = listening.audio ?: return
     val local by remember(playsKey, session) { plays.state(session, playsKey) }.collectAsStateWithLifecycle(PlaysState())
     val played = maxOf(local.played, countedElsewhere)
     val answered = listening.transcript != null
-    var toggled by rememberSaveable(playsKey) { mutableStateOf<Boolean?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(playsKey, session) { plays.interrupted(session, playsKey, restartOnce = practice) }
@@ -92,42 +86,14 @@ fun ListeningStimulus(
             title = listening.title,
             played = played,
             plays = if (answered) null else listening.plays,
-            restarted = local.restart == PlaysState.Restart.Given,
             speech = speech,
             onPlayed = { stop ->
-                toggled = null
                 plays.started(session, playsKey)
                 count?.let { scope.launch { if (!it()) stop() } }
             },
             onEnded = { plays.ended(session, playsKey) },
             onInterrupted = { plays.interrupted(session, playsKey, restartOnce = practice) },
         )
-
-        if (questions != null && questions.prompts.size > 1 && !answered) {
-            val open = toggled ?: (played == 0)
-            Fold(pluralStringResource(R.plurals.listening_questions, questions.prompts.size, questions.prompts.size), open, onToggle = {
-                toggled =
-                    !open
-            }) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    questions.prompts.forEachIndexed { index, prompt ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val current = index == questions.current
-                            val color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-                            Text("${index + 1}.", color = color, style = MaterialTheme.typography.bodyMedium.withTabularFigures())
-                            ItemLine(
-                                prompt,
-                                style =
-                                    MaterialTheme.typography.bodyMedium.copy(
-                                        color = color,
-                                        fontWeight = if (current) FontWeight.Medium else FontWeight.Normal,
-                                    ),
-                            )
-                        }
-                    }
-                }
-            }
-        }
 
         listening.transcript?.let { transcript ->
             var open by rememberSaveable(playsKey) { mutableStateOf(false) }
@@ -149,6 +115,36 @@ fun ListeningStimulus(
     }
 }
 
+/** Main's `RecordingQuestions`: what else to listen for, since the recording plays only once or twice for all its [questions]. */
+@Composable
+fun RecordingQuestions(
+    question: Question,
+    questions: List<Question>,
+) {
+    val set = question.set?.takeIf { it.listening != null } ?: return
+    val ahead = questions.dropWhile { it.itemId != question.itemId }.drop(1).filter { it.set?.id == set.id }
+    if (ahead.isEmpty()) return
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.listening_next_questions),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ahead.forEach { next ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val number = (next.set?.position ?: 0) + 1
+                    Text("$number.", color = color, style = MaterialTheme.typography.bodyMedium.withTabularFigures())
+                    ItemLine(next.question, style = MaterialTheme.typography.bodyMedium.copy(color = color))
+                }
+            }
+        }
+    }
+}
+
 /**
  * Main's `ListeningPlayer`. [plays] null is review: play and stop freely. [onPlayed] gets a way to
  * stop the sound, for a play counted nowhere else.
@@ -160,7 +156,6 @@ private fun ListeningPlayer(
     title: String?,
     played: Int,
     plays: Int?,
-    restarted: Boolean,
     speech: SpeechPlayer,
     onPlayed: (stop: () -> Unit) -> Unit,
     onEnded: () -> Unit,
@@ -223,10 +218,18 @@ private fun ListeningPlayer(
                         played > 0 -> stringResource(R.string.listening_play_again)
                         else -> stringResource(R.string.listening_play)
                     }
+                val playsLeft = plays?.let { playsLeft(it - played) }
                 FilledIconButton(
                     onClick = { if (playing && review) speech.stop(owner) else play() },
                     enabled = (playing && review) || !(usedUp || playing || loading),
-                    modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+                    modifier =
+                        Modifier
+                            .size(48.dp)
+                            .semantics {
+                                contentDescription = label
+                                // Never while it plays: TalkBack would read it over the recording.
+                                if (playsLeft != null && !playing) stateDescription = playsLeft
+                            },
                 ) {
                     Icon(
                         painterResource(
@@ -252,43 +255,30 @@ private fun ListeningPlayer(
                     }
                     val total = durationMs ?: 0
                     Meter(if (total > 0) elapsedMs / total.toFloat() else 0f)
-                    Text(
-                        stringResource(R.string.listening_elapsed, formatClock(elapsedMs), formatClock(total)),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelSmall.withTabularFigures(),
-                    )
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        val style = MaterialTheme.typography.labelSmall.withTabularFigures()
+                        val color = MaterialTheme.colorScheme.onSurfaceVariant
+                        Text(stringResource(R.string.listening_elapsed, formatClock(elapsedMs), formatClock(total)), color = color, style = style)
+                        playsLeft?.let { Text(it, color = color, style = style) }
+                    }
                 }
             }
 
-            Text(
-                text =
-                    when {
-                        state is SpeechState.Failed -> stringResource(R.string.listening_failed)
-                        playing && !review -> stringResource(R.string.listening_playing_note)
-                        else -> playsNote(played, plays, restarted)
-                    },
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (state is SpeechState.Failed) {
+                Text(
+                    stringResource(R.string.listening_failed),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun playsNote(
-    played: Int,
-    plays: Int?,
-    restarted: Boolean,
-): String =
-    when {
-        plays == null -> stringResource(R.string.listening_note_free)
-        restarted && played < plays -> stringResource(R.string.listening_note_restarted)
-        played >= plays -> stringResource(R.string.listening_note_used)
-        played > 0 -> stringResource(R.string.listening_note_one_more)
-        plays == 1 -> stringResource(R.string.listening_note_once)
-        else -> stringResource(R.string.listening_note_twice)
-    }
+private fun playsLeft(count: Int): String =
+    if (count <= 0) stringResource(R.string.listening_no_plays_left) else pluralStringResource(R.plurals.listening_plays_left, count, count)
 
 @Composable
 private fun Fold(

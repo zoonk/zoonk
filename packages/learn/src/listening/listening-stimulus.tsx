@@ -5,47 +5,11 @@ import { Button } from "@zoonk/ui/components/button";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { ItemLine } from "../questions/item-text";
 import { ListeningPlayer } from "./listening-player";
 import { useListeningPlays } from "./use-listening-plays";
 
-export type ListeningQuestions = { current: number; prompts: string[] };
-
 /** `record` resolves false when the mock had no play left (another page used the last one). */
 export type ServedPlays = { played: number; record: () => Promise<boolean> };
-
-function Fold({
-  children,
-  label,
-  onToggle,
-  open,
-}: {
-  children: React.ReactNode;
-  label: string;
-  onToggle: () => void;
-  open: boolean;
-}) {
-  const contentId = useId();
-
-  return (
-    <div className="flex flex-col gap-3">
-      <Button
-        aria-controls={contentId}
-        aria-expanded={open}
-        className="self-start"
-        onClick={onToggle}
-        size="sm"
-        type="button"
-        variant="outline"
-      >
-        {label}
-        <FoldChevron inline />
-      </Button>
-
-      {open && <div id={contentId}>{children}</div>}
-    </div>
-  );
-}
 
 function ListeningTranscript({
   transcript,
@@ -54,11 +18,25 @@ function ListeningTranscript({
 }) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
+  const contentId = useId();
 
   return (
-    <section aria-label={t("Transcript")}>
-      <Fold label={t("Transcript")} onToggle={() => setOpen(!open)} open={open}>
-        <ol className="flex flex-col gap-3 text-sm">
+    <section aria-label={t("Transcript")} className="flex flex-col gap-3">
+      <Button
+        aria-controls={contentId}
+        aria-expanded={open}
+        className="self-start"
+        onClick={() => setOpen(!open)}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
+        {t("Transcript")}
+        <FoldChevron inline />
+      </Button>
+
+      {open && (
+        <ol className="flex flex-col gap-3 text-sm" id={contentId}>
           {transcript.map((turn, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- Turns never move, and one speaker may say the same words twice.
             <li className="flex flex-col gap-0.5" key={index}>
@@ -69,77 +47,36 @@ function ListeningTranscript({
             </li>
           ))}
         </ol>
-      </Fold>
-    </section>
-  );
-}
-
-function ListeningQuestionList({
-  onToggle,
-  open,
-  questions,
-}: {
-  onToggle: () => void;
-  open: boolean;
-  questions: ListeningQuestions;
-}) {
-  const t = useExtracted();
-
-  return (
-    <Fold
-      label={t(
-        "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}",
-        { count: questions.prompts.length },
       )}
-      onToggle={onToggle}
-      open={open}
-    >
-      <ol className="flex list-decimal flex-col gap-1.5 ps-5 text-sm">
-        {questions.prompts.map((prompt, index) => (
-          <li
-            aria-current={index === questions.current ? "step" : undefined}
-            className={index === questions.current ? "font-medium" : "text-muted-foreground"}
-            // oxlint-disable-next-line react/no-array-index-key -- Questions keep their order, and two may ask the same words.
-            key={index}
-          >
-            <ItemLine text={prompt} />
-          </li>
-        ))}
-      </ol>
-    </Fold>
+    </section>
   );
 }
 
 export function ListeningStimulus({
   playsKey,
   practice = false,
-  questions = null,
   served = null,
   set,
 }: {
   playsKey: string;
   practice?: boolean;
-  questions?: ListeningQuestions | null;
   served?: ServedPlays | null;
   set: ListeningSetView;
 }) {
   const local = useListeningPlays({ playsKey, restartOnce: practice });
-  const { onEnded, onInterrupted, onPlayed, restarted } = local;
+  const { onEnded, onInterrupted, onPlayed } = local;
   const played = Math.max(local.played, served?.played ?? 0);
 
   const answered = set.transcript !== null;
 
-  const [toggled, setToggled] = useState<boolean | null>(null);
   // A play the mock refused remounts the player, which stops its sound.
   const [refused, setRefused] = useState(0);
-  const listOpen = toggled ?? played === 0;
 
   if (!set.audio) {
     return null;
   }
 
   const handlePlayed = () => {
-    setToggled(null);
     onPlayed();
 
     void served?.record().then((allowed) => {
@@ -161,18 +98,9 @@ export function ListeningStimulus({
         onPlayed={handlePlayed}
         played={played}
         plays={answered ? null : set.plays}
-        restarted={restarted}
         title={set.title}
         url={set.audio.url}
       />
-
-      {questions && questions.prompts.length > 1 && !answered && (
-        <ListeningQuestionList
-          onToggle={() => setToggled(!listOpen)}
-          open={listOpen}
-          questions={questions}
-        />
-      )}
 
       {set.transcript && <ListeningTranscript transcript={set.transcript} />}
     </div>

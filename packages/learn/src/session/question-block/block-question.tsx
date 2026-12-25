@@ -9,7 +9,7 @@ import {
 } from "../../_components/question-actions";
 import { QuestionLead } from "../../_components/question-title";
 import { TaskAsideContent } from "../../_components/task-layout";
-import { type ListeningQuestions } from "../../listening/listening-stimulus";
+import { RecordingQuestions } from "../../listening/recording-questions";
 import { DrillAnswerNotes } from "../../mistakes/drill/drill-answer-notes";
 import {
   DrillIdeas,
@@ -96,21 +96,6 @@ function isSetContinued({ detail, index }: { detail: StudyBlockDetail; index: nu
   return Boolean(set) && detail.questions[index - 1]?.set?.id === set?.id;
 }
 
-function getRecordingQuestions({
-  detail,
-  question,
-}: {
-  detail: StudyBlockDetail;
-  question: StudyQuestion;
-}): ListeningQuestions {
-  const onRecording = detail.questions.filter((other) => other.set?.id === question.set?.id);
-
-  return {
-    current: onRecording.findIndex((other) => other.itemId === question.itemId),
-    prompts: onRecording.map((other) => other.question),
-  };
-}
-
 /** Keyed by its set, so it keeps playing while the learner answers along, as in the exam. */
 function BlockRecording({
   detail,
@@ -130,7 +115,6 @@ function BlockRecording({
       <ItemSetStimulus
         askedIn={detail.block.id}
         practice
-        questions={getRecordingQuestions({ detail, question })}
         set={question.set}
         transcript={phase.kind === "feedback" ? phase.feedback.transcript : null}
       />
@@ -227,6 +211,9 @@ export function BlockQuestion({
             phase={phase}
             question={question}
           />
+          {phase.kind !== "feedback" && (
+            <RecordingQuestions question={question} questions={detail.questions} />
+          )}
         </QuestionLead>
       </section>
     </>

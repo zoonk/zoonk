@@ -61,12 +61,12 @@ import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ListeningPlays
-import com.zoonk.android.feature.questions.ListeningQuestions
 import com.zoonk.android.feature.questions.ListeningStimulus
 import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.PickRule
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
+import com.zoonk.android.feature.questions.RecordingQuestions
 import com.zoonk.android.feature.questions.TrueFalseQuestion
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.TypedAnswerField
@@ -134,6 +134,7 @@ internal fun MockQuestionCard(
             }
         }
         AnswerInput(viewModel, run, question, part)
+        if (part.showsTurn) RecordingQuestions(question.question, run.questions.map { it.question })
     }
 }
 
@@ -280,7 +281,6 @@ internal fun MockRecording(
     val set = question.question.set ?: return
     val listening = set.listening ?: return
     val session = audio.session ?: return
-    val onRecording = run.questions.filter { it.question.set?.id == set.id }
 
     ListeningStimulus(
         listening = listening,
@@ -290,7 +290,6 @@ internal fun MockRecording(
         plays = audio.plays,
         countedElsewhere = run.played(set.id),
         count = { viewModel.play(set.id) },
-        questions = ListeningQuestions(onRecording.indexOfFirst { it.itemId == question.itemId }, onRecording.map { it.question.question }),
     )
 }
 

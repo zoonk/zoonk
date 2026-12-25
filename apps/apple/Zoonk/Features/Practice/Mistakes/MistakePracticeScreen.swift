@@ -289,6 +289,7 @@ struct MistakePracticeScreen: View {
       },
       isLocked: !state.acceptsAnswer,
       askedIn: "mistake:\(step.entry.mistakeId)",
+      restartsOnce: true,
       draft: $draft,
       onSubmit: { answer in
         Task { await check(answer, by: .check) }

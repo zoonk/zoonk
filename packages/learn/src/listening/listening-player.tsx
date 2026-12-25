@@ -7,7 +7,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { HeadphonesIcon, PauseIcon, PlayIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SURFACE_CLASS } from "../_components/surface";
 
 const SECONDS_PER_MINUTE = 60;
@@ -18,38 +18,6 @@ function formatClock(ms: number): string {
   const seconds = Math.max(0, Math.round(ms / MS_PER_SECOND));
   const rest = seconds % SECONDS_PER_MINUTE;
   return `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${String(rest).padStart(2, "0")}`;
-}
-
-function usePlaysNote({
-  played,
-  plays,
-  restarted,
-}: {
-  played: number;
-  plays: number | null;
-  restarted: boolean;
-}): string {
-  const t = useExtracted();
-
-  if (plays === null) {
-    return t("Listen again as often as you like.");
-  }
-
-  if (restarted && played < plays) {
-    return t("The recording stopped before the end, so you can play it once more from the start.");
-  }
-
-  if (played >= plays) {
-    return t("You’ve used every play. Answer from what you heard.");
-  }
-
-  if (played > 0) {
-    return t("You can listen one more time.");
-  }
-
-  return plays === 1
-    ? t("You hear it once, like in the exam. Read the questions first.")
-    : t("You hear it twice, like in the exam. Read the questions first.");
 }
 
 /**
@@ -63,7 +31,6 @@ export function ListeningPlayer({
   onPlayed,
   played,
   plays,
-  restarted = false,
   title,
   url,
 }: {
@@ -73,17 +40,16 @@ export function ListeningPlayer({
   onPlayed: () => void;
   played: number;
   plays: number | null;
-  restarted?: boolean;
   title: string | null;
   url: string;
 }) {
   const t = useExtracted();
+  const playsId = useId();
   const audioRef = useRef<HTMLAudioElement>(null);
   const countedRef = useRef(false);
   const [status, setStatus] = useState<Status>("idle");
   const [elapsedMs, setElapsedMs] = useState(0);
   const [totalMs, setTotalMs] = useState(durationMs ?? 0);
-  const note = usePlaysNote({ played, plays, restarted });
   const isReview = plays === null;
   const isUsedUp = !isReview && played >= plays;
 
@@ -175,6 +141,7 @@ export function ListeningPlayer({
           </Button>
         ) : (
           <Button
+            aria-describedby={isReview ? undefined : playsId}
             busy={status === "loading"}
             disabled={isUsedUp || status === "playing"}
             focusableWhenDisabled
@@ -205,21 +172,31 @@ export function ListeningPlayer({
             <MeterFill share={totalMs > 0 ? elapsedMs / totalMs : 0} />
           </Meter>
 
-          <p className="text-muted-foreground text-2xs font-mono tabular-nums">
-            {t("{elapsed} of {total}", {
-              elapsed: formatClock(elapsedMs),
-              total: formatClock(totalMs),
-            })}
+          <p className="text-muted-foreground text-2xs flex flex-wrap justify-between gap-x-3 font-mono tabular-nums">
+            <span>
+              {t("{elapsed} of {total}", {
+                elapsed: formatClock(elapsedMs),
+                total: formatClock(totalMs),
+              })}
+            </span>
+            {!isReview && (
+              <span id={playsId}>
+                {isUsedUp
+                  ? t("No plays left")
+                  : t("{count, plural, one {# play left} other {# plays left}}", {
+                      count: plays - played,
+                    })}
+              </span>
+            )}
           </p>
         </div>
       </div>
 
-      <p aria-live="polite" className="text-muted-foreground text-sm">
-        {status === "failed" &&
-          t("The recording didn’t load. Check your connection and try again.")}
-        {status === "playing" && !isReview && t("Playing. It doesn’t pause, like in the exam.")}
-        {status !== "failed" && (status !== "playing" || isReview) && note}
-      </p>
+      {status === "failed" && (
+        <p className="text-muted-foreground text-sm" role="alert">
+          {t("The recording didn’t load. Check your connection and try again.")}
+        </p>
+      )}
     </section>
   );
 }

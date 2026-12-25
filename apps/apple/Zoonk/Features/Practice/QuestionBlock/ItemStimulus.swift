@@ -10,7 +10,8 @@ struct ItemSetStimulusView: View {
   /// Where a recording's plays count (the block or mock it's asked in), so asking it again
   /// elsewhere starts with every play.
   var askedIn: String?
-  var recordingQuestions: (prompts: [String], current: Int)?
+  /// Practice gives back one play cut off before its end, as main's `restartOnce` does.
+  var restartsOnce = false
   var transcript: [PracticeTranscriptLine]?
   /// A mock counts a recording's plays on the server, the same on any device (`ServedPlays`).
   var served: ServedPlays?
@@ -22,7 +23,7 @@ struct ItemSetStimulusView: View {
         ListeningPlayerView(
           listening: listening,
           playsKey: [askedIn, set.id].compactMap(\.self).joined(separator: ":"),
-          questions: recordingQuestions,
+          restartsOnce: restartsOnce,
           transcript: transcript ?? listening.transcript,
           served: served)
       }
@@ -175,26 +176,25 @@ struct ItemSupportView: View {
 @MainActor
 @Observable
 private final class SetRecordings {
-  struct Panels {
-    /// Open before the first play until the learner folds it, folded after it.
-    var questions: Bool?
-    var transcript = false
-  }
-
   static let shared = SetRecordings()
 
   /// Plays already used, kept while the app runs, so moving between a set's questions keeps the
   /// exam's play limit.
   var used: [String: Int] = [:]
-  var panels: [String: Panels] = [:]
+  var openTranscripts: Set<String> = []
   var failed: Set<String> = []
   private(set) var playing: String?
   private var reached: [String: TimeInterval] = [:]
   @ObservationIgnored private var player: AVPlayer?
   @ObservationIgnored private var observers: Set<AnyCancellable> = []
   @ObservationIgnored private var shown: [String: Int] = [:]
+  @ObservationIgnored private var restarted: Set<String> = []
+  /// The play under way can be given back if it's cut off.
+  @ObservationIgnored private var isReturnable = false
 
-  func play(_ url: URL, key: String, onStarted: @escaping @MainActor () -> Void) {
+  func play(
+    _ url: URL, key: String, restartsOnce: Bool, onStarted: @escaping @MainActor () -> Void
+  ) {
     try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
     let item = AVPlayerItem(url: url)
     let next = AVPlayer(playerItem: item)
@@ -206,8 +206,19 @@ private final class SetRecordings {
       .first(where: { $0 == .playing })
       .receive(on: DispatchQueue.main)
       .sink { [weak self] _ in
-        guard self?.player == next else { return }
+        guard let self, player == next else { return }
+        isReturnable = restartsOnce && !restarted.contains(key)
         onStarted()
+      }
+      .store(in: &observers)
+    // A phone call pauses the sound for good: nothing here resumes it.
+    next.publisher(for: \.timeControlStatus)
+      .drop(while: { $0 != .playing })
+      .filter { $0 == .paused }
+      .receive(on: DispatchQueue.main)
+      .sink { [weak self] _ in
+        guard let self, player == next, !hasEnded(item) else { return }
+        stop()
       }
       .store(in: &observers)
     item.publisher(for: \.status)
@@ -235,11 +246,22 @@ private final class SetRecordings {
   }
 
   func ended(_ item: AVPlayerItem?) {
-    if let item, item == player?.currentItem { stop() }
+    guard let item, item == player?.currentItem else { return }
+    isReturnable = false
+    stop()
+  }
+
+  private func hasEnded(_ item: AVPlayerItem) -> Bool {
+    item.duration.isNumeric && item.currentTime() >= item.duration
   }
 
   func stop() {
     observers.removeAll()
+    if isReturnable, let playing {
+      restarted.insert(playing)
+      used[playing, default: 1] -= 1
+    }
+    isReturnable = false
     if let playing { reached[playing] = elapsed(playing) }
     player?.pause()
     player = nil
@@ -260,24 +282,28 @@ private final class SetRecordings {
   }
 }
 
-private struct RecordingProgress: View {
+private struct RecordingProgress<PlaysLeft: View>: View {
   let key: String
   let isPlaying: Bool
   let length: TimeInterval
+  @ViewBuilder let playsLeft: PlaysLeft
 
   var body: some View {
     TimelineView(.animation(minimumInterval: 0.5, paused: !isPlaying)) { _ in
       let elapsed = min(SetRecordings.shared.elapsed(key), length)
 
-      VStack(alignment: .leading, spacing: 4) {
-        Meter(value: elapsed, total: length)
-        Text(
-          "\(clock(elapsed)) of \(clock(length))", tableName: "Practice"
-        )
+      VStack(alignment: .leading, spacing: 6) {
+        Meter(value: elapsed, total: max(length, 1), fill: Color(.foreground))
+          .accessibilityHidden(true)
+
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+          Text("\(clock(elapsed)) of \(clock(length))", tableName: "Practice")
+          Spacer(minLength: 0)
+          playsLeft
+        }
         .typeStyle(.data)
         .foregroundStyle(.mutedForeground)
       }
-      .accessibilityElement(children: .combine)
     }
   }
 
@@ -292,80 +318,58 @@ struct ServedPlays {
   let record: @MainActor () async -> Bool
 }
 
-/// A play doesn't pause, as in the exam.
+/// Main's `ListeningPlayer`: a play doesn't pause, as in the exam, until the answers are in.
 private struct ListeningPlayerView: View {
   let listening: PracticeItemSet.Listening
   let playsKey: String
-  let questions: (prompts: [String], current: Int)?
+  let restartsOnce: Bool
   let transcript: [PracticeTranscriptLine]?
   let served: ServedPlays?
 
   var body: some View {
     let answered = transcript != nil
-    let playsLeft = max(listening.plays - played, 0)
     let isPlaying = recordings.playing == playsKey
 
     VStack(alignment: .leading, spacing: 12) {
-      if let title = listening.title {
-        Text(title).typeStyle(.body.weight(.semibold))
-      }
-
       if let task = listening.task {
-        LessonTextBlocks(task).typeStyle(.body).foregroundStyle(.mutedForeground)
+        LessonTextBlocks(task).typeStyle(.note).foregroundStyle(.mutedForeground)
       }
 
-      Text(rule(answered: answered, playsLeft: playsLeft, isPlaying: isPlaying))
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
+      VStack(alignment: .leading, spacing: 12) {
+        HStack(spacing: 12) {
+          playButton(answered: answered, isPlaying: isPlaying)
 
-      Button(action: play) {
-        Label {
-          if isPlaying {
-            Text("Playing", tableName: "Practice")
-          } else if played > 0 {
-            Text("Play it again", tableName: "Practice")
-          } else {
-            Text("Play the recording", tableName: "Practice")
-          }
-        } icon: {
-          Image(systemName: isPlaying ? "waveform" : "play.fill")
-        }
-      }
-      .buttonStyle(.outline)
-      .disabled(isPlaying || (!answered && playsLeft == 0) || listening.audio == nil)
-
-      if let durationMs = listening.audio?.durationMs, durationMs > 0 {
-        RecordingProgress(key: playsKey, isPlaying: isPlaying, length: Double(durationMs) / 1000)
-      }
-
-      if recordings.failed.contains(playsKey) {
-        FailureLine(
-          message: LocalizedStringResource(
-            "The recording didn’t load. Check your connection and try again.",
-            table: "Practice")
-        )
-        .typeStyle(.note)
-      }
-
-      if let questions, !questions.prompts.isEmpty {
-        DisclosureGroup(isExpanded: questionsExpanded) {
           VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(questions.prompts.enumerated()), id: \.offset) { index, prompt in
-              LessonRichText("\(index + 1). \(prompt)")
-                .typeStyle(.note.weight(index == questions.current ? .medium : .regular))
-                .foregroundStyle(index == questions.current ? Color(.foreground) : .mutedForeground)
+            Label {
+              if let title = listening.title {
+                Text(title).lineLimit(1)
+              } else {
+                Text("Recording", tableName: "Practice")
+              }
+            } icon: {
+              Image(systemName: "headphones")
+            }
+            .typeStyle(.note.weight(.medium))
+
+            RecordingProgress(
+              key: playsKey, isPlaying: isPlaying,
+              length: Double(listening.audio?.durationMs ?? 0) / 1000
+            ) {
+              if !answered { Text(playsLeftLine) }
             }
           }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.top, 6)
-        } label: {
-          Text(
-            "Questions on this recording (\(questions.prompts.count))", tableName: "Practice",
-            comment: "Folds the list of every question about a recording, to read before it plays."
+        }
+
+        if recordings.failed.contains(playsKey) {
+          FailureLine(
+            message: LocalizedStringResource(
+              "The recording didn’t load. Check your connection and try again.",
+              table: "Practice")
           )
-          .typeStyle(.body.weight(.medium))
+          .typeStyle(.note)
         }
       }
+      .noticeCard()
 
       if let transcript, !transcript.isEmpty {
         DisclosureGroup(isExpanded: transcriptExpanded) {
@@ -387,9 +391,7 @@ private struct ListeningPlayerView: View {
         }
       }
     }
-    .announcesStatus(
-      announcement(answered: answered, playsLeft: playsLeft, isPlaying: isPlaying)
-    )
+    .announcesStatus(announcement(answered: answered, isPlaying: isPlaying))
     .onAppear { recordings.show(playsKey) }
     // The next question on another recording: this one's play ends with its questions.
     .onChange(of: playsKey) { previous, key in
@@ -403,65 +405,66 @@ private struct ListeningPlayerView: View {
     }
   }
 
+  private func playButton(answered: Bool, isPlaying: Bool) -> some View {
+    RecordingButton(
+      loading: false, playing: isPlaying && answered, retries: played > 0 && !answered
+    ) {
+      if isPlaying { recordings.stop() } else { play(answered: answered) }
+    } label: {
+      if isPlaying && answered {
+        Text("Stop", tableName: "Practice")
+      } else if isPlaying {
+        Text("Playing", tableName: "Practice")
+      } else if played > 0 {
+        Text("Play it again", tableName: "Practice")
+      } else {
+        Text("Play the recording", tableName: "Practice")
+      }
+    }
+    .disabled(listening.audio == nil || (!answered && (isPlaying || playsLeft == 0)))
+  }
+
   private var recordings: SetRecordings { .shared }
 
   private var played: Int {
     max(served?.played ?? 0, recordings.used[playsKey] ?? 0)
   }
 
-  private var questionsExpanded: Binding<Bool> {
-    Binding(
-      get: { recordings.panels[playsKey]?.questions ?? (played == 0) },
-      set: { recordings.panels[playsKey, default: .init()].questions = $0 })
+  private var playsLeft: Int { max(listening.plays - played, 0) }
+
+  private var playsLeftLine: LocalizedStringResource {
+    playsLeft == 0
+      ? LocalizedStringResource("No plays left", table: "Practice")
+      : LocalizedStringResource(
+        "\(playsLeft) plays left", table: "Practice",
+        comment: "How many more times the learner can play an exam recording.")
   }
 
   private var transcriptExpanded: Binding<Bool> {
     Binding(
-      get: { recordings.panels[playsKey]?.transcript ?? false },
-      set: { recordings.panels[playsKey, default: .init()].transcript = $0 })
+      get: { recordings.openTranscripts.contains(playsKey) },
+      set: { isOpen in
+        if isOpen {
+          recordings.openTranscripts.insert(playsKey)
+        } else {
+          recordings.openTranscripts.remove(playsKey)
+        }
+      })
   }
 
   /// Silent while an exam recording plays, since speech over it would cover what the learner must
   /// hear, and while its failure line says the recording didn't load.
-  private func announcement(answered: Bool, playsLeft: Int, isPlaying: Bool) -> String? {
-    if recordings.failed.contains(playsKey) || (isPlaying && !answered) {
-      return nil
-    }
-
-    return String(localized: rule(answered: answered, playsLeft: playsLeft, isPlaying: isPlaying))
+  private func announcement(answered: Bool, isPlaying: Bool) -> String? {
+    answered || isPlaying || recordings.failed.contains(playsKey)
+      ? nil : String(localized: playsLeftLine)
   }
 
-  private func rule(answered: Bool, playsLeft: Int, isPlaying: Bool) -> LocalizedStringResource {
-    if answered {
-      return LocalizedStringResource(
-        "Listen again as often as you like.", table: "Practice")
-    }
-
-    if isPlaying {
-      return LocalizedStringResource(
-        "Playing. It doesn’t pause, like in the exam.", table: "Practice")
-    }
-
-    if played == 0 {
-      return listening.plays == 1
-        ? LocalizedStringResource(
-          "You hear it once, like in the exam. Read the questions first.", table: "Practice")
-        : LocalizedStringResource(
-          "You hear it twice, like in the exam. Read the questions first.", table: "Practice")
-    }
-
-    return playsLeft > 0
-      ? LocalizedStringResource(
-        "You can listen one more time.", table: "Practice")
-      : LocalizedStringResource(
-        "You’ve used every play. Answer from what you heard.", table: "Practice")
-  }
-
-  private func play() {
+  private func play(answered: Bool) {
     guard let audio = listening.audio, let url = URL(string: audio.url) else { return }
 
     let key = playsKey
-    recordings.play(url, key: key) {
+    recordings.play(url, key: key, restartsOnce: restartsOnce && !answered) {
+      guard !answered else { return }
       recordings.used[key] = played + 1
       if let served {
         Task { @MainActor in
@@ -471,5 +474,42 @@ private struct ListeningPlayerView: View {
         }
       }
     }
+  }
+}
+
+/// Main's `RecordingQuestions`: what else to listen for, since the recording plays only once or
+/// twice for all its questions.
+struct RecordingQuestionsView: View {
+  let questions: [PracticeQuestion]
+
+  var body: some View {
+    if !questions.isEmpty {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Next questions", tableName: "Practice")
+          .typeStyle(.note.weight(.medium))
+          .accessibilityAddTraits(.isHeader)
+
+        VStack(alignment: .leading, spacing: 6) {
+          ForEach(questions, id: \.itemId) { question in
+            LessonRichText("\((question.set?.position ?? 0) + 1). \(question.question)")
+              .typeStyle(.note)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+      }
+      .padding(.top, 8)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}
+
+extension [PracticeQuestion] {
+  /// The questions still to come about the recording `question` asks about.
+  func nextOnRecording(after question: PracticeQuestion) -> [PracticeQuestion] {
+    guard let set = question.set, set.listening != nil,
+      let index = firstIndex(where: { $0.itemId == question.itemId })
+    else { return [] }
+
+    return self[(index + 1)...].filter { $0.set?.id == set.id }
   }
 }
