@@ -331,5 +331,5 @@ public final class WaitingChanges {
 
 extension SchoolRefusal {
   /// Nothing is wrong with what was sent: it goes again.
-  var isForLater: Bool { reason == "otherPerson" || needsSecondStep || isTooManyTries }
+  var isForLater: Bool { reason == "otherPerson" || isTooManyTries }
 }

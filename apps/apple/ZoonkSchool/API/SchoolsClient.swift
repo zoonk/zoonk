@@ -13,14 +13,12 @@ import ZoonkSchoolsAPI
 struct SchoolsClient: Sendable {
   let baseURL: URL
   let transport: any ClientTransport
-  let secondStep: SecondStep
   var baseMaps = BaseMapRequests()
 
-  static func live(baseURL: URL, secondStep: SecondStep) -> SchoolsClient {
+  static func live(baseURL: URL) -> SchoolsClient {
     SchoolsClient(
       baseURL: baseURL,
-      transport: PatientTransport(quick: transport(seconds: 30), patient: transport(seconds: 120)),
-      secondStep: secondStep)
+      transport: PatientTransport(quick: transport(seconds: 30), patient: transport(seconds: 120)))
   }
 
   private static func transport(seconds: TimeInterval) -> any ClientTransport {
@@ -33,14 +31,13 @@ struct SchoolsClient: Sendable {
       configuration: .init(session: URLSession(configuration: configuration)))
   }
 
-  /// One that needs its person to prove it's them asks for that by itself, then goes again.
   @MainActor
   func ask<Value: Sendable>(
     _ session: AuthenticatedSession?,
     _ operation: (ZoonkSchoolsAPI.Client) async throws -> Value
   ) async throws -> Value {
     do {
-      return try await secondStep.around { try await send(as: session, operation) }
+      return try await send(as: session, operation)
     } catch let refusal as SchoolRefusal where refusal.isUnfit {
       throw APIError.unavailable
     }
@@ -79,8 +76,8 @@ struct SchoolsClient: Sendable {
     }
   }
 
-  /// One that waited on the device, sent with nobody asked to prove it's them. Here one that doesn't fit
-  /// what the operation takes is a refusal too, since sending it again can't help.
+  /// One that waited on the device. Here one that doesn't fit what the operation takes is a refusal
+  /// too, since sending it again can't help.
   @MainActor
   func sendLate<Value: Sendable>(
     _ session: AuthenticatedSession, key: UUID,

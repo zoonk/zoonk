@@ -101,6 +101,9 @@ private struct WidthCap: Layout {
 }
 
 private struct AccountMenu: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+
   let person: PersonHere
 
   @State private var asksToLeave = false
@@ -109,8 +112,20 @@ private struct AccountMenu: View {
     let name = person.who.name ?? ""
 
     Menu {
-      Section(name) {
+      Section(who) {
         if person.who.kind == .student { StudentMenuItems() }
+        if let email = person.who.email {
+          Button {
+            router.show(
+              sheet: HelpPage(person: person, email: email, dependencies: dependencies))
+          } label: {
+            Label {
+              Text("Help", tableName: "Places", comment: "[support] Writes to Zoonk's team.")
+            } icon: {
+              Image(systemName: "lifepreserver")
+            }
+          }
+        }
         Button {
           asksToLeave = true
         } label: {
@@ -128,6 +143,12 @@ private struct AccountMenu: View {
       Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in")
     )
     .signsOut(person, isAsked: $asksToLeave)
+  }
+
+  /// Which account this is, when the name alone doesn't say.
+  private var who: String {
+    let email = person.who.email == person.who.name ? nil : person.who.email
+    return [person.who.name, email].compactMap(\.self).joined(separator: "\n")
   }
 }
 

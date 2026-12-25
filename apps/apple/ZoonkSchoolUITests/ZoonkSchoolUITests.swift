@@ -97,33 +97,6 @@ struct ZoonkSchoolUITests {
     #expect(!app.tabBars.firstMatch.exists)
   }
 
-  @Test func theSecondStepAsksOverWhateverIsOpen() throws {
-    try start(
-      as: "teacher",
-      with: [
-        ["operation": "whoAmI", "status": 428, "body": refusal("SECOND_STEP_NEEDED")],
-        [
-          "operation": "sendSecondStepCode",
-          "body": ["data": ["email": "g…@riverbend.example"]],
-        ],
-        [
-          "operation": "proveSecondStep", "sent": ["code": "111111"], "status": 409,
-          "body": refusal("REFUSED", reason: "wrong"),
-        ],
-        ["operation": "proveSecondStep", "body": ["data": [String: Any]()]],
-      ])
-    defer { app.terminate() }
-
-    let field = app.textFields["Code from the email"]
-    try #require(field.waitForExistence(timeout: 30))
-    field.typeText("111111")
-    try verdict("That code isn’t right. Try again.")
-    look("second-step")
-    field.typeText("123456")
-    #expect(field.waitForNonExistence(timeout: 10))
-    #expect(app.staticTexts["Today"].isHittable)
-  }
-
   @Test func theAppOpensAgainAsWhoeverWasHereUntilTheSchoolEndsIt() throws {
     app.launchEnvironment["ZOONK_KEEPS_PEOPLE"] = "1"
     try start(as: "family")
@@ -295,6 +268,73 @@ struct ZoonkSchoolUITests {
     #expect(app.tabBars.buttons["Classes"].waitForNonExistence(timeout: 10))
     #expect(app.tabBars.buttons["Messages"].waitForExistence(timeout: 10))
     look("other-school")
+  }
+
+  @Test func anAdultWritesToZoonk() throws {
+    let school = try #require(try answers(of: "teacher").first?["body"] as? [String: Any])
+    let person = try #require(school["data"] as? [String: Any])
+    let schoolID = try #require((person["schools"] as? [[String: Any]])?.first?["id"] as? String)
+    // Any other message, topic or school gets no answer.
+    try start(
+      as: "teacher",
+      with: [
+        [
+          "operation": "writeToZoonk",
+          "sent": [
+            "message": "The timetable is empty.", "platform": "ios", "schoolId": schoolID,
+            "topic": "problem",
+          ], "body": ["data": [String: Any]()],
+        ]
+      ])
+    defer { app.terminate() }
+
+    try openHelp()
+    #expect(!app.textFields["Email address"].exists)
+    try press("Problem")
+    let message = app.textViews["Message"].firstMatch
+    try #require(message.waitForExistence(timeout: 10))
+    message.tap()
+    message.typeText("The timetable is empty.")
+    look("help")
+    try press("Send message")
+    #expect(app.staticTexts["Thanks! We got your message."].waitForExistence(timeout: 10))
+    try press("Done")
+    #expect(app.tabBars.buttons["Classes"].waitForExistence(timeout: 10))
+  }
+
+  @Test func loggingOutEverywhereWaitsUntilTheSchoolHeardIt() throws {
+    try start(as: "teacher", with: [["operation": "signOutEverywhere", "status": 0]])
+    try openHelp()
+    try logOutEverywhere()
+    try verdict("We couldn’t log you out. Check your connection and try again.")
+    look("help-no-signal")
+    try press("Cancel")
+    #expect(app.tabBars.buttons["Classes"].waitForExistence(timeout: 10))
+    app.terminate()
+
+    try start(
+      as: "teacher", with: [["operation": "signOutEverywhere", "body": ["data": [String: Any]()]]])
+    defer { app.terminate() }
+    try openHelp()
+    try logOutEverywhere()
+    #expect(app.textFields["Email"].waitForExistence(timeout: 10))
+    #expect(!app.tabBars.firstMatch.exists)
+  }
+
+  private func openHelp() throws {
+    try #require(app.buttons["Your account, Grace Lin"].waitForExistence(timeout: 30))
+    try press("Your account, Grace Lin")
+    look("account-menu")
+    try press("Help")
+    try #require(app.navigationBars["Help"].waitForExistence(timeout: 10))
+  }
+
+  private func logOutEverywhere() throws {
+    try press("Log out everywhere")
+    let asks = app.alerts["Log out everywhere?"]
+    try #require(asks.waitForExistence(timeout: 10))
+    look("help-asks")
+    asks.buttons["Log out"].tap()
   }
 
   /// Closes the app first, or XCTest waits for the copy that was open and loses the next test's app.

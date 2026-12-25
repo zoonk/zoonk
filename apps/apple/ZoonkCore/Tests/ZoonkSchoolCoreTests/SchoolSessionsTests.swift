@@ -109,6 +109,22 @@ struct SchoolSessionsTests {
     #expect(sessions.current == nil)
   }
 
+  @Test func nobodyLeavesEveryDeviceBeforeTheSchoolHeardIt() async throws {
+    let sessions = SchoolSessions(api: api, store: store)
+    api.people = ["teacher": .teacher]
+    try await sessions.open(NewSchoolSession(token: "teacher", door: .account))
+    let teacher = try #require(sessions.current)
+
+    api.failure = .network
+    await #expect(throws: APIError.network) { try await sessions.signOutEverywhere(teacher) }
+    #expect(sessions.current == teacher)
+
+    // Another device ended this session first.
+    api.failure = .unauthorized
+    try await sessions.signOutEverywhere(teacher)
+    #expect(sessions.current == nil)
+  }
+
   @Test func whatTheSchoolChangedShowsOnReturn() async throws {
     let sessions = SchoolSessions(api: api, store: store)
     api.people = ["teacher": .teacher]
@@ -125,36 +141,6 @@ struct SchoolSessionsTests {
 
 @MainActor
 struct SchoolAnswerTests {
-  @Test func aSecondStepRunsWhatWaitedOnceTheyPassed() async throws {
-    let step = SecondStep()
-    var tries = 0
-
-    async let value = step.around {
-      tries += 1
-      if tries == 1 { throw SchoolRefusal(code: "SECOND_STEP_NEEDED") }
-      return "health note"
-    }
-
-    while !step.isAsked { await Task.yield() }
-    step.settle(passed: true)
-    #expect(try await value == "health note")
-    #expect(!step.isAsked)
-  }
-
-  @Test func twoReadsAskOnceAndClosingTheSheetRefusesBoth() async {
-    let step = SecondStep()
-    let refusal = SchoolRefusal(code: "SECOND_STEP_NEEDED")
-    let first = Task { try await step.around { () -> Int in throw refusal } }
-    let second = Task { try await step.around { () -> Int in throw refusal } }
-
-    for _ in 0..<100 { await Task.yield() }
-    #expect(step.isAsked)
-    step.settle(passed: false)
-    await #expect(throws: refusal) { try await first.value }
-    await #expect(throws: refusal) { try await second.value }
-    #expect(!step.isAsked)
-  }
-
   @Test func aRefusalAndAChangeHeldForTheOfficeAreAnswers() async throws {
     let api = SessionAPI()
     api.people = ["teacher": .teacher]
@@ -220,6 +206,11 @@ final class SessionAPI: SchoolSessionAPI {
   }
 
   func leave(_ session: AuthenticatedSession) async throws {
+    left.insert(session.bearerToken)
+  }
+
+  func leaveEverywhere(_ session: AuthenticatedSession) async throws {
+    if let failure { throw failure }
     left.insert(session.bearerToken)
   }
 

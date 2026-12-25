@@ -486,6 +486,7 @@
       "body": {
         "data": {
           "accountId": null,
+          "email": null,
           "buddy": null,
           "email": null,
           "kind": "family",
@@ -515,6 +516,7 @@
         "data": [
           {
             "className": "6A",
+            "saidAway": [],
             "coming": [
               {
                 "day": "2026-12-25",
