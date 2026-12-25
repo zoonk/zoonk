@@ -5,7 +5,6 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.CountingApi
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
@@ -31,7 +30,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -119,17 +117,6 @@ class BrandsStoreTest {
                     .state.value.value
                     ?.nextCursor,
             )
-        }
-
-    @Test
-    fun anApiWithoutBrandsShowsNobodyInsteadOfAFailure() =
-        CountingApi(emptyMap()).use { api ->
-            val store = BrandsStore(LiveBrandsApi(api.clients), AppCache(session, CoroutineScope(SupervisorJob())))
-            runBlocking {
-                val reads = listOf(store.list[BrandList("en")], store.followed["en"], store.news["en"], store.jobs["halden"], store.sharing)
-                reads.forEach { it.load() }
-                assertEquals(reads.map { LoadState.Empty }, reads.map { it.state.value })
-            }
         }
 
     @Test

@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.catalog
 
 import com.zoonk.android.data.ApiClients
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
@@ -9,11 +8,10 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.perform
-import com.zoonk.android.data.value
 import com.zoonk.android.feature.catalog.CatalogStore.Companion.CATALOG_MAX_AGE
 import com.zoonk.api.models.ReadyLessons
-import kotlinx.coroutines.flow.first
 import java.util.UUID
 
 /** One list of ready lessons: the app's [language], the words searched ([query], blank for none) and the goal whose wait it serves. */
@@ -68,33 +66,15 @@ class ReadyLessonStore(
 
     operator fun get(key: ReadyLessonsKey): Resource<ReadyLessons> = if (key.goalId == null) everyone[key] else forGoal[key]
 
-    /**
-     * Appends the next page; a list read again meanwhile is asked for its next page from where it ends now. False when it
-     * didn't load, so the list offers to try again.
-     */
-    suspend fun more(key: ReadyLessonsKey): Boolean {
-        val list = get(key)
-        while (true) {
-            val cursor =
-                list.state.value.value
-                    ?.nextCursor ?: return true
-            val session = sessions.current
-            if (key.goalId != null && session == null) return true
-            val revision = list.revision
-            val next =
-                try {
-                    api.page(session.takeIf { key.goalId != null }, key, cursor)
-                } catch (_: ApiException) {
-                    return false
-                }
-            list.isRefreshing.first { !it }
-            if (list.revision == revision) {
-                list.update { shown ->
-                    val seen = shown.lessons.mapTo(HashSet()) { it.lesson.id }
-                    ReadyLessons(lessons = shown.lessons + next.lessons.filter { seen.add(it.lesson.id) }, nextCursor = next.nextCursor)
-                }
-                return true
-            }
-        }
-    }
+    /** Appends the next page, as [appendNext] does. */
+    suspend fun more(key: ReadyLessonsKey): Boolean =
+        get(key).appendNext(
+            cursor = { it.nextCursor },
+            read = { cursor ->
+                if (key.goalId == null) api.page(null, key, cursor) else sessions.current?.let { api.page(it, key, cursor) }
+            },
+            append = { shown, next ->
+                ReadyLessons(lessons = (shown.lessons + next.lessons).distinctBy { it.lesson.id }, nextCursor = next.nextCursor)
+            },
+        )
 }

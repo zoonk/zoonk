@@ -10,6 +10,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.plan.PlanOp
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.api.models.ExamResult
+import com.zoonk.api.models.ExamResultInput
 import com.zoonk.api.models.PathChangeResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,7 +44,7 @@ class ExamViewModel(
     /** The exam's date from the notice or the closest sitting, which the learner's tap sets as the plan's; failed only on the visit that asked. */
     val date: SaveStatus get() = if (dateFailure.value != null) SaveStatus.Failed else dateStatus
 
-    fun report(report: ExamResultReport) {
+    fun report(report: ExamResultInput) {
         if (reportStatus == SaveStatus.Pending) return
         reportStatus = SaveStatus.Pending
         reportFailure.clear()

@@ -5,18 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -34,13 +29,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
@@ -73,36 +65,27 @@ import com.zoonk.android.ui.components.LessonsMeter
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListedLesson
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.TestOutRow
 import com.zoonk.android.ui.components.everyLessonDone
 import com.zoonk.android.ui.components.markSize
-import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ChapterLessonChange
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MapSkill
 import com.zoonk.api.models.PathChapterLesson
 import com.zoonk.api.models.PathGoalChapter
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -145,18 +128,15 @@ fun ChapterScreen(
                     navigator = navigator,
                     menu = { ReportProblemMenu(report) },
                     ask = { TutorAskButton(TutorScope.Chapter(route.chapterId), app, navigator) },
-                    mindMap = { ChapterMapSlot(chapterMindMapShown(key, app)) { ChapterMindMapRow(key, app, navigator::open, it) } },
+                    mindMap = {
+                        val row: @Composable () -> Unit = { ChapterMindMapRow(key, app, navigator::open) }
+                        row.takeIf { chapterMindMapShown(key, app) }
+                    },
                 )
             }
         }
     }
 }
-
-/** The chapter's map row, and whether it shows one: it sits in "For reference", wherever that section is. */
-internal class ChapterMapSlot(
-    val shown: Boolean,
-    val row: @Composable (Modifier) -> Unit,
-)
 
 @Composable
 internal fun ChapterContent(
@@ -165,7 +145,7 @@ internal fun ChapterContent(
     navigator: AppNavigator,
     menu: (@Composable () -> Unit)? = null,
     ask: (@Composable () -> Unit)? = null,
-    mindMap: @Composable () -> ChapterMapSlot? = { null },
+    mindMap: @Composable () -> (@Composable () -> Unit)? = { null },
 ) {
     val resource = store.chapter[key]
     val state by resource.collectShown()
@@ -277,9 +257,8 @@ internal fun ChapterPage(
     actions: ChapterActions,
     menu: (@Composable () -> Unit)? = null,
     ask: (@Composable () -> Unit)? = null,
-    mindMap: ChapterMapSlot? = null,
+    mindMap: (@Composable () -> Unit)? = null,
 ) {
-    val shownMap = mindMap?.takeIf { it.shown }
     val lessons = remember(chapter.lessons) { chapter.lessons.map { it.listed() } }
     val next = chapter.lessons.firstOrNull { it.state == PathChapterLesson.State.NEXT }
     val finished = lessons.everyLessonDone()
@@ -311,7 +290,7 @@ internal fun ChapterPage(
             },
         aside = {
             ChapterPractice(chapter, practice, actions, finished)
-            ChapterReference(chapter, shownMap, mapFirst = true)
+            ChapterReference(chapter, mindMap, mapFirst = true)
         },
     ) { asideBeside ->
         if (lessons.isNotEmpty()) {
@@ -337,7 +316,7 @@ internal fun ChapterPage(
                 key = "practice",
                 contentType = "practice",
             ) { ChapterPractice(chapter, practice, actions, finished, Modifier.padding(top = DETAIL_GAP)) }
-            item(key = "reference", contentType = "reference") { ChapterReference(chapter, shownMap, Modifier.padding(top = DETAIL_GAP)) }
+            item(key = "reference", contentType = "reference") { ChapterReference(chapter, mindMap, Modifier.padding(top = DETAIL_GAP)) }
         }
     }
 }
@@ -447,7 +426,7 @@ private fun practiceMessage(outcome: PracticeOutcome?): String? =
 @Composable
 private fun ChapterReference(
     chapter: PathGoalChapter,
-    mindMap: ChapterMapSlot?,
+    mindMap: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     mapFirst: Boolean = false,
 ) {
@@ -461,15 +440,14 @@ private fun ChapterReference(
             stringResource(R.string.goalcontent_for_reference),
             Modifier.padding(horizontal = PAGE_PADDING).padding(bottom = 12.dp),
         )
-        val map = mindMap?.row
-        if (mapFirst && map != null) map(Modifier)
+        if (mapFirst && mindMap != null) mindMap()
         if (hasSummary) {
-            if (mapFirst && map != null) ListDivider()
+            if (mapFirst && mindMap != null) ListDivider()
             ChapterSummary(chapter, expanded) { expanded = it }
         }
-        if (!mapFirst && map != null) {
+        if (!mapFirst && mindMap != null) {
             if (hasSummary) ListDivider()
-            map(Modifier)
+            mindMap()
         }
     }
 }

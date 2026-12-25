@@ -233,8 +233,6 @@
     <string name="onboarding_reveal_building_title">Building your plan</string>
     <string name="onboarding_reveal_reading_title">Reading the exam’s official documents</string>
     <string name="onboarding_reveal_reading_last_title">Reading the last edition’s official documents</string>
-    <string name="onboarding_reveal_reading_done_step">Your plan, from what you told us</string>
-    <string name="onboarding_reveal_reading_step">Reading the official documents</string>
     <!-- [start-button] Starts the new plan from its reveal screen. -->
     <string name="onboarding_reveal_start">Start</string>
     <!-- The plan reveal's and the plan wait's main button when the day's first step is the plan's first lesson; it opens that lesson. -->

@@ -10,15 +10,12 @@ import com.zoonk.android.R
 import com.zoonk.android.data.GenerationFirstLesson
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
-import com.zoonk.android.data.READING_RUN
 import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.feature.guide.GuideSteps
 import com.zoonk.android.feature.onboarding.guide.LessonWriting
 import com.zoonk.android.feature.onboarding.guide.guideSteps
-import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.wait.Announced
 import com.zoonk.android.feature.wait.PlayLessonNow
-import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.StoppedStrip
 import com.zoonk.android.feature.wait.TryLessons
@@ -33,11 +30,8 @@ import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.feature.wait.seconds
 import com.zoonk.android.feature.wait.startedAt
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.rememberGenerationProgress
-import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.OnboardingGuide
 import com.zoonk.api.models.OnboardingGuideLesson
 import com.zoonk.api.models.OnboardingGuideStepsInner
@@ -71,7 +65,6 @@ internal fun ColumnScope.PlanWait(
     notice: WaitNotice?,
     subject: String,
     onSeePlan: () -> Unit,
-    onRetry: (() -> Unit)?,
 ) {
     val context = LocalSetupWait.current
     val opened = rememberSaveable { wait.key }
@@ -86,37 +79,23 @@ internal fun ColumnScope.PlanWait(
             wait == SetupWait.PlanReady -> stringResource(R.string.wait_plan_ready)
             else -> null
         }
-    val guide = context.guide
+    val guide = requireNotNull(context.guide)
     SetupContent {
-        if (guide == null) {
-            val strip = @Composable {
-                SetupStrip(
-                    wait,
-                    context.goalKind,
-                    run,
-                    arrives = wait.key != opened,
-                    notice = notice,
-                    onStartLesson = context.onStartLesson,
-                )
-            }
-            OwnProgress(wait, run, reading, subject, arrived, strip, onRetry)
-        } else {
-            Announced(arrived) {
-                StepHeading(
-                    subject,
-                    why =
-                        when (wait) {
-                            is SetupWait.LessonReady -> stringResource(R.string.onboarding_guide_why_ready)
-                            is SetupWait.Plan -> stringResource(R.string.onboarding_guide_why_plan)
-                            SetupWait.PlanReady -> stringResource(R.string.onboarding_lesson_one_why_plan)
-                            is SetupWait.Lesson -> stringResource(R.string.onboarding_guide_why_wait)
-                            is SetupWait.Stopped -> null
-                        },
-                )
-            }
-            GuideSteps(guideSteps(guide.shownFor(wait), waitWriting(wait, context.goalKind, run, reading)))
-            (wait as? SetupWait.Stopped)?.let { StoppedStrip(it.failure, it.retry) }
+        Announced(arrived) {
+            StepHeading(
+                subject,
+                why =
+                    when (wait) {
+                        is SetupWait.LessonReady -> stringResource(R.string.onboarding_guide_why_ready)
+                        is SetupWait.Plan -> stringResource(R.string.onboarding_guide_why_plan)
+                        SetupWait.PlanReady -> stringResource(R.string.onboarding_lesson_one_why_plan)
+                        is SetupWait.Lesson -> stringResource(R.string.onboarding_guide_why_wait)
+                        is SetupWait.Stopped -> null
+                    },
+            )
         }
+        GuideSteps(guideSteps(guide.shownFor(wait), waitWriting(wait, context.goalKind, run, reading)))
+        (wait as? SetupWait.Stopped)?.let { StoppedStrip(it.failure, it.retry) }
         PageActions {
             TaskActions { main ->
                 when {
@@ -216,51 +195,6 @@ private fun waitWriting(
 
         else -> {
             null
-        }
-    }
-}
-
-/** The wait's own progress where no lesson can be played meanwhile: its title and every step of the build. */
-@Composable
-private fun ColumnScope.OwnProgress(
-    wait: SetupWait,
-    run: GenerationRun,
-    notice: WaitNotice?,
-    subject: String,
-    arrived: String?,
-    strip: @Composable () -> Unit,
-    onRetry: (() -> Unit)?,
-) {
-    val readingTitle =
-        stringResource(
-            if (notice?.lastEdition == true) R.string.onboarding_reveal_reading_last_title else R.string.onboarding_reveal_reading_title,
-        )
-    val title =
-        when (wait) {
-            is SetupWait.Lesson -> if (notice != null) readingTitle else stringResource(R.string.wait_getting_lesson_one_ready)
-            is SetupWait.LessonReady -> stringResource(R.string.wait_lesson_one_ready)
-            is SetupWait.Plan -> if (notice != null) readingTitle else stringResource(R.string.onboarding_reveal_building_title)
-            SetupWait.PlanReady -> stringResource(R.string.wait_plan_ready)
-            is SetupWait.Stopped -> stringResource(R.string.onboarding_plan_stopped)
-        }
-    Announced(arrived) {
-        androidx.compose.foundation.layout.Column {
-            Eyebrow(subject)
-            OnboardingHeading(title)
-        }
-    }
-    when {
-        wait !is SetupWait.Lesson && wait !is SetupWait.Plan -> {
-            if (wait != SetupWait.PlanReady) strip()
-        }
-
-        notice != null -> {
-            val kind = if (notice.document == ExamDocument.GUIDE) GenerationKind.GuideReading else GenerationKind.NoticeReading
-            GenerationWait(kind, READING_RUN, onRetry = null)
-        }
-
-        else -> {
-            GenerationWait(GenerationKind.Curriculum, run, onRetry)
         }
     }
 }

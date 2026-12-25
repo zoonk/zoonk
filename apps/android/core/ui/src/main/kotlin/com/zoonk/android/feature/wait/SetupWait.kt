@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.wait
 
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,11 +14,9 @@ import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationFirstLesson
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
-import com.zoonk.android.data.READING_RUN
 import com.zoonk.android.data.progress
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.rememberGenerationProgress
-import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.delay
 
@@ -121,23 +118,14 @@ fun rememberEstimateShare(
 }
 
 data class WaitNotice(
-    val document: ExamDocument,
     val lastEdition: Boolean,
 )
 
 @Composable
-fun noticeTitle(notice: WaitNotice?): String =
-    stringResource(
-        if (notice?.lastEdition == true) R.string.onboarding_reveal_reading_last_title else R.string.onboarding_reveal_reading_title,
-    )
-
-private val WaitNotice?.kind: GenerationKind
-    get() = if (this?.document == ExamDocument.GUIDE) GenerationKind.GuideReading else GenerationKind.NoticeReading
+fun noticeTitle(notice: WaitNotice): String =
+    stringResource(if (notice.lastEdition) R.string.onboarding_reveal_reading_last_title else R.string.onboarding_reveal_reading_title)
 
 fun GenerationKind.seconds(run: GenerationRun): Int = progress(run).phases.sumOf { it.phase.seconds }
-
-/** The documents' own reading, after the plan they're fitted into: what the notice's wait times itself by. */
-private val GenerationKind.readingSeconds: Int get() = phases.last().seconds
 
 /**
  * Main's `SetupStrip`: one line for what the setup waits on. Lesson 1 ready is a way in ([onStartLesson]), guarded as
@@ -150,32 +138,17 @@ fun SetupStrip(
     run: GenerationRun,
     modifier: Modifier = Modifier,
     arrives: Boolean = false,
-    notice: WaitNotice? = null,
     onStartLesson: ((String) -> Unit)? = null,
-    children: @Composable ColumnScope.() -> Unit = {},
 ) {
     val guard = rememberPressGuard(wait.key, arrives = true)
     when {
-        notice != null && wait.readingNotice -> {
-            val kind = notice.kind
-            val share = rememberGenerationProgress(kind, READING_RUN)
-            WaitStrip(
-                noticeTitle(notice),
-                rememberMinutesLeft(kind.seconds(READING_RUN), share, since = null, runsFor = kind.readingSeconds),
-                share,
-                steps = { GenerationWait(kind, READING_RUN, onRetry = null, share = share) },
-                modifier = modifier,
-                children = children,
-            )
-        }
-
         wait is SetupWait.Lesson -> {
             val seconds = lessonOneSeconds(goalKind)
             val since = run.startedAt()
             val share = rememberEstimateShare(seconds, since)
             val label =
                 when (wait.phase) {
-                    SetupWait.LessonPhase.Notice -> noticeTitle(notice)
+                    SetupWait.LessonPhase.Notice -> stringResource(R.string.onboarding_reveal_reading_title)
                     SetupWait.LessonPhase.Preparing -> stringResource(R.string.wait_getting_lesson_one_ready)
                     SetupWait.LessonPhase.Writing -> stringResource(R.string.wait_writing_lesson_one)
                 }
@@ -185,7 +158,6 @@ fun SetupStrip(
                 share,
                 steps = { GenerationWait(GenerationKind.Curriculum, run, onRetry = null) },
                 modifier = modifier,
-                children = children,
             )
         }
 
@@ -196,7 +168,6 @@ fun SetupStrip(
                 facts = lessonOneFacts(wait.lesson.minutes),
                 arrives = arrives,
                 onClick = onStartLesson?.let { start -> guard.guarded { start(wait.lesson.id) } },
-                children = children,
             )
         }
 
@@ -208,16 +179,15 @@ fun SetupStrip(
                 share,
                 steps = { GenerationWait(GenerationKind.Curriculum, run, onRetry = null, share = share) },
                 modifier = modifier,
-                children = children,
             )
         }
 
         wait == SetupWait.PlanReady -> {
-            ReadyStrip(stringResource(R.string.wait_plan_ready), modifier, arrives = arrives, children = children)
+            ReadyStrip(stringResource(R.string.wait_plan_ready), modifier, arrives = arrives)
         }
 
         wait is SetupWait.Stopped -> {
-            StoppedStrip(wait.failure, wait.retry, modifier, children)
+            StoppedStrip(wait.failure, wait.retry, modifier)
         }
     }
 }

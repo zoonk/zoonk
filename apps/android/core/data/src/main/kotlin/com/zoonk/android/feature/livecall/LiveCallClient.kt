@@ -24,7 +24,6 @@ import java.time.Instant
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
-/** What a call asks the server. */
 interface LiveCallClient {
     /** Reserves the call, refused while the learner is in another one. */
     suspend fun connect(): CallReservation

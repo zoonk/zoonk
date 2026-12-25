@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 /**
@@ -71,8 +70,6 @@ class DraftHandle<T> internal constructor(
     private fun decode(entry: kotlinx.serialization.json.JsonElement): T? =
         try {
             json.decodeFromJsonElement(serializer, entry)
-        } catch (e: SerializationException) {
-            null
         } catch (e: IllegalArgumentException) {
             null
         }

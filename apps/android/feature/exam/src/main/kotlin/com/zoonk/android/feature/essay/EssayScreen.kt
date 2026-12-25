@@ -312,6 +312,30 @@ private fun WritingStart(
     }
 }
 
+/** One decision on a written answer's page: what's going on, and the bar's [action]. */
+@Composable
+private fun WritingNotice(
+    title: String,
+    detail: String?,
+    onClose: () -> Unit,
+    blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
+    action: @Composable (width: Modifier) -> Unit,
+) {
+    RunPage(
+        onClose = onClose,
+        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
+        headerActions = { TaskBlockMenu(blockSkip) },
+        bottomBar = { TaskActionBar { TaskActions(content = action) } },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            StepTitle(title, Modifier.pageTitle())
+            detail?.let {
+                Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
 @Composable
 internal fun WritingAvailable(
     task: RefusedTask?,
@@ -320,35 +344,17 @@ internal fun WritingAvailable(
     onClose: () -> Unit,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
-    RunPage(
-        onClose = onClose,
-        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
-        headerActions = { TaskBlockMenu(blockSkip) },
-        bottomBar = {
-            TaskActionBar {
-                TaskActions { width ->
-                    Button(
-                        onClick = onWrite,
-                        modifier = width,
-                        busy = busy,
-                        enabled = !blockSkip.busy,
-                    ) { Text(stringResource(R.string.essay_write)) }
-                }
-            }
-        },
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            StepTitle(
-                writingTaskTitle(task?.name, task?.description?.ifBlank { null }),
-                Modifier.pageTitle(),
-            )
+    WritingNotice(
+        title = writingTaskTitle(task?.name, task?.description?.ifBlank { null }),
+        detail =
             task?.minutes?.takeIf { it > 0 }?.let {
-                Text(
-                    stringResource(R.string.essay_start_about_time, formatMinutes(it, currentLocale())),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+                stringResource(R.string.essay_start_about_time, formatMinutes(it, currentLocale()))
+            },
+        onClose = onClose,
+        blockSkip = blockSkip,
+    ) { width ->
+        Button(onClick = onWrite, modifier = width, busy = busy, enabled = !blockSkip.busy) {
+            Text(stringResource(R.string.essay_write))
         }
     }
 }
@@ -360,28 +366,14 @@ internal fun WritingSignUp(
     onClose: () -> Unit,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
-    // The same page a failed question gets, as the web's: the title says what's needed, the bar gives it.
-    RunPage(
+    WritingNotice(
+        title = stringResource(R.string.limit_sign_up_required),
+        detail = stringResource(R.string.essay_sign_up_detail),
         onClose = onClose,
-        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
-        headerActions = { TaskBlockMenu(blockSkip) },
-        bottomBar = {
-            TaskActionBar {
-                TaskActions { width ->
-                    LogInAction(onCreateAccount)
-                    Button(onClick = onCreateAccount, modifier = width) { Text(stringResource(R.string.limit_create_account)) }
-                }
-            }
-        },
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            StepTitle(stringResource(R.string.limit_sign_up_required), Modifier.pageTitle())
-            Text(
-                stringResource(R.string.essay_sign_up_detail),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
+        blockSkip = blockSkip,
+    ) { width ->
+        LogInAction(onCreateAccount)
+        Button(onClick = onCreateAccount, modifier = width) { Text(stringResource(R.string.limit_create_account)) }
     }
 }
 
@@ -393,33 +385,14 @@ internal fun WritingFailed(
     onClose: () -> Unit,
     blockSkip: StudyBlockSkipAction = StudyBlockSkipAction(),
 ) {
-    RunPage(
+    WritingNotice(
+        title = stringResource(R.string.essay_question_failed),
+        detail = stringResource(R.string.essay_nothing_lost),
         onClose = onClose,
-        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
-        headerActions = { TaskBlockMenu(blockSkip) },
-        bottomBar = {
-            TaskActionBar {
-                TaskActions { width ->
-                    Button(
-                        onClick = onRetry,
-                        modifier = width,
-                        busy = busy,
-                        enabled = !blockSkip.busy,
-                    ) { Text(stringResource(R.string.essay_try_again)) }
-                }
-            }
-        },
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            StepTitle(
-                stringResource(R.string.essay_question_failed),
-                Modifier.pageTitle(),
-            )
-            Text(
-                stringResource(R.string.essay_nothing_lost),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+        blockSkip = blockSkip,
+    ) { width ->
+        Button(onClick = onRetry, modifier = width, busy = busy, enabled = !blockSkip.busy) {
+            Text(stringResource(R.string.essay_try_again))
         }
     }
 }
@@ -427,25 +400,12 @@ internal fun WritingFailed(
 /** A notice read again dropped this task: nothing was admitted or graded, and Today goes on without it. */
 @Composable
 internal fun WritingRemoved(onClose: () -> Unit) {
-    RunPage(
+    WritingNotice(
+        title = stringResource(R.string.essay_removed),
+        detail = stringResource(R.string.essay_removed_detail),
         onClose = onClose,
-        title = { LessonTitle(stringResource(R.string.essay_written_answer)) },
-        bottomBar = {
-            TaskActionBar {
-                TaskActions { width ->
-                    Button(onClick = onClose, modifier = width) { Text(stringResource(R.string.essay_continue)) }
-                }
-            }
-        },
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            StepTitle(stringResource(R.string.essay_removed), Modifier.pageTitle())
-            Text(
-                stringResource(R.string.essay_removed_detail),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
+    ) { width ->
+        Button(onClick = onClose, modifier = width) { Text(stringResource(R.string.essay_continue)) }
     }
 }
 
@@ -467,8 +427,7 @@ private fun EssayLoaded(
                 app.goalStops::after,
                 app.scope,
                 app.networkAvailable,
-                app.timeSource,
-                rewriteAdmissionId,
+                rewriteAdmissionId = rewriteAdmissionId,
             )
         }
     val ui by viewModel.ui.collectAsStateWithLifecycle()
@@ -521,7 +480,6 @@ private fun EssayLoaded(
                 ui,
                 latest,
                 finishing,
-                ui.finishFailures,
                 viewModel,
                 navigator,
                 writingReport(app, "writing-result", essay.itemId),
@@ -851,7 +809,6 @@ internal fun WritingResultScreen(
     ui: EssayUi,
     latest: EssayDraft,
     finishing: Boolean,
-    finishFailures: Int,
     viewModel: EssayViewModel,
     navigator: AppNavigator,
     report: FeedbackSheet? = null,
@@ -888,9 +845,9 @@ internal fun WritingResultScreen(
             navigator::closeTask,
             startAtEnd = ui.startAtEnd,
             note = {
-                if (finishFailures > 0 && !finishing && !ui.rewriting) {
+                if (ui.finishFailures > 0 && !finishing && !ui.rewriting) {
                     SaveErrorText(
-                        failures = finishFailures,
+                        failures = ui.finishFailures,
                         onRetry = viewModel::finish,
                         firstFailureMessage = stringResource(R.string.essay_finish_failed),
                         liveRegion = LiveRegionMode.Assertive,

@@ -73,12 +73,10 @@ import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.wait.LessonOne
-import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.feature.wait.rememberGoalTries
 import com.zoonk.android.feature.wait.rememberLessonOne
 import com.zoonk.android.feature.wait.rememberPressGuard
-import com.zoonk.android.feature.wait.setupWait
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -360,7 +358,7 @@ fun GoalSetupScreen(
             ActivityAnnouncement(announced)
         }
     }
-    TestWaysOut(testing, waysOut, busy = vm.leaving == SetupExit.CloseTest, leave = leaveTest)
+    TestWaysOut(testing?.asking?.stop, waysOut, busy = vm.leaving == SetupExit.CloseTest, leave = leaveTest)
 }
 
 @Composable

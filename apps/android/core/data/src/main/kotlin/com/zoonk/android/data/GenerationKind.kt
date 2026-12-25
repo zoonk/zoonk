@@ -126,17 +126,6 @@ enum class GenerationKind(
         doneOnCompleted = "createPlan",
     ),
 
-    /** An exam's official documents read after its plan was built; no run reports it, so it's drawn by time. */
-    NoticeReading(
-        label = R.string.onboarding_reveal_reading_title,
-        phases = readingPhases(),
-        steps = READING_STEPS,
-    ),
-    GuideReading(
-        label = R.string.onboarding_reveal_reading_title,
-        phases = readingPhases(),
-        steps = READING_STEPS,
-    ),
     LevelTestBank(
         label = R.string.generation_level_test,
         phases =
@@ -501,7 +490,6 @@ private fun status(
         else -> PhaseStatus.Active
     }
 
-/** The furthest stage the run reported a step of, or the next one once all of its steps completed. */
 private fun GenerationKind.activeIndex(
     stages: List<List<GenerationPhase>>,
     run: GenerationRun,
@@ -543,14 +531,12 @@ private data class StageTimes(
     val allFinished: Long?,
 )
 
-/** A stage starts with the first of its phases and is finished once all of them are. */
 private fun stageTimes(phases: List<ReportedTimes>) =
     StageTimes(
         started = phases.mapNotNull { it.started }.minOrNull(),
         allFinished = if (phases.all { it.allFinished != null }) phases.mapNotNull { it.allFinished }.maxOrNull() else null,
     )
 
-/** When the run reported what [GenerationKind.isDone] ends it on. */
 private fun GenerationKind.doneAt(stepTimes: Map<String, StepTimes>): Long? {
     val done = steps.filterValues { it == StepPlace.Done }.keys.mapNotNull { step -> stepTimes[step]?.let { it.started ?: it.completed } }
     return (done + listOfNotNull(doneOnCompleted?.let { stepTimes[it]?.completed })).minOrNull()
@@ -572,23 +558,3 @@ private fun share(
 ) = if (total == 0f) 0f else value / total
 
 private val CALL_STEPS = mapOf("callReady" to StepPlace.Done, "joinRunningCall" to StepPlace.Join, "writeCall" to StepPlace.Phase("write"))
-
-/** Main weighs the built plan as 40% of the wait and the reading, about four minutes, as the rest. */
-private fun readingPhases() =
-    listOf(
-        GenerationPhase("plan", 160, R.string.onboarding_reveal_reading_done_step),
-        GenerationPhase(
-            "read",
-            240,
-            R.string.onboarding_reveal_reading_step,
-        ),
-    )
-
-private val READING_STEPS = mapOf("planBuilt" to StepPlace.Phase("plan"), "readNotice" to StepPlace.Phase("read"))
-
-/** The run a notice reading shows: its plan built, its documents being read. */
-val READING_RUN =
-    GenerationRun(
-        status = GenerationRun.Status.Following,
-        steps = mapOf("planBuilt" to StepState.Completed, "readNotice" to StepState.Started),
-    )

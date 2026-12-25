@@ -3208,10 +3208,6 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "Du: {arg1}"
 
-msgctxt "t5T2Hv"
-msgid "Your plan, from what you told us"
-msgstr "Dein Plan auf Grundlage deiner Angaben"
-
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
 msgid "Update Zoonk, <em>keep learning.</em>"
@@ -3608,10 +3604,6 @@ msgstr "Wöchentlicher Score-Verlauf: {arg1}. {arg2}"
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"
 msgstr "Zeile {arg1}. Prüf die Satzzeichen und ob die Anführungszeichen in dieser Zeile zusammenpassen. {arg2}"
-
-msgctxt "yEE1eI"
-msgid "Reading the official documents"
-msgstr "Wir lesen die offiziellen Unterlagen"
 
 #. [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done.
 msgctxt "yHbGwD"

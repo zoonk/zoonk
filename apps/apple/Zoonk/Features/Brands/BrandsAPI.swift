@@ -1,6 +1,5 @@
 import Foundation
 
-/// An API that has no brands yet answers 404 to all of these, which reads as nobody to follow.
 struct BrandsAPI: BrandsAPIClient {
   let clients: APIClientFactory
 
@@ -14,7 +13,6 @@ struct BrandsAPI: BrandsAPIClient {
         return BrandListPage(
           brands: page.data.map(Brand.init),
           nextCursor: page.pagination.hasMore ? page.pagination.nextCursor : nil)
-      case .undocumented(statusCode: 404, _): return BrandListPage(brands: [])
       default: throw APIError.unavailable
       }
     }
@@ -80,7 +78,6 @@ struct BrandsAPI: BrandsAPIClient {
             FollowableBrand(
               brand: Brand($0), productNames: $0.productNames, needsAgreement: $0.needsAgreement)
           })
-      case .undocumented(statusCode: 404, _): return FollowedBrands(following: [], more: [])
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }
@@ -91,7 +88,6 @@ struct BrandsAPI: BrandsAPIClient {
     try await clients.perform(token: token) { client in
       switch try await client.getFollowedBrandNews(query: .init(language: language)) {
       case .ok(let response): return try response.body.json.brand.map { FollowedBrand($0.value1) }
-      case .undocumented(statusCode: 404, _): return nil
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }
@@ -148,7 +144,6 @@ struct BrandsAPI: BrandsAPIClient {
             logoURL: company.logo.flatMap(URL.init(string:)),
             color: company.color.flatMap(BrandColor.init(hex:)))
         }
-      case .undocumented(statusCode: 404, _): return []
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }

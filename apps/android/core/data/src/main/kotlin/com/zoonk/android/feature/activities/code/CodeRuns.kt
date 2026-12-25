@@ -9,6 +9,7 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.streamFailure
 import com.zoonk.android.data.withBearer
+import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.api.ApiJson
 import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.RunCodeRequest
@@ -178,7 +179,7 @@ internal fun ApiClients.codeRunEvents(
                         "result" -> {
                             val run =
                                 try {
-                                    ApiJson.decodeFromString<ProgramRun>(data).takeIf { it.runId?.let(::isUuid) == true }
+                                    ApiJson.decodeFromString<ProgramRun>(data).takeIf { it.runId?.toUuidOrNull() != null }
                                 } catch (e: SerializationException) {
                                     null
                                 }
@@ -207,8 +208,6 @@ internal fun ApiClients.codeRunEvents(
                 .newEventSource(request, listener)
         awaitClose { source.cancel() }
     }
-
-private fun isUuid(text: String) = runCatching { UUID.fromString(text) }.isSuccess
 
 /** A program longer than the largest one that runs, with `details.maxBytes`: the runner says so. */
 const val CODE_TOO_LONG = "CODE_TOO_LONG"

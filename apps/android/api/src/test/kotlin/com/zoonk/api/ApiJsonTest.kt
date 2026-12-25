@@ -13,11 +13,8 @@ import com.zoonk.api.models.PronunciationAnswerGrade
 import com.zoonk.api.models.PronunciationGradedPiece
 import com.zoonk.api.models.StudyBlock
 import com.zoonk.api.models.StudyMissionOpens
-import com.zoonk.api.models.WrittenTestShape
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -124,18 +121,6 @@ class ApiJsonTest {
         assertEquals(
             """{"shape":{"area":null,"day":null,"kind":"half"}}""",
             ApiRequestJson.encodeToString(AnytimeMockInput.serializer(), AnytimeMockInput(shape = half)),
-        )
-    }
-
-    @Test
-    fun theWrittenTestIsSentAsItsOwnShape() {
-        val written =
-            AnytimeMockInputShape.WrittenTestShapeValue(
-                WrittenTestShape(area = null, day = null, kind = WrittenTestShape.Kind.WRITTEN),
-            )
-        assertEquals(
-            """{"shape":{"area":null,"day":null,"kind":"written"}}""",
-            ApiRequestJson.encodeToString(AnytimeMockInput.serializer(), AnytimeMockInput(shape = written)),
         )
     }
 }

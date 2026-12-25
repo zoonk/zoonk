@@ -3,48 +3,30 @@ package com.zoonk.android.feature.onboarding.setup
 import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.lifecycle.createSavedStateHandle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
-import com.zoonk.android.data.TrackOnboardingQuestion
 import com.zoonk.android.data.TrackVisibleWait
-import com.zoonk.android.data.collectShown
-import com.zoonk.android.data.progress
 import com.zoonk.android.data.recode
-import com.zoonk.android.feature.focustest.Pressed
-import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
 import com.zoonk.android.feature.player.steps.StepPart
@@ -62,27 +44,17 @@ import com.zoonk.android.feature.wait.Announced
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.ReadyStrip
 import com.zoonk.android.feature.wait.StoppedStrip
-import com.zoonk.android.feature.wait.WaitStrip
 import com.zoonk.android.feature.wait.pressGuard
-import com.zoonk.android.feature.wait.rememberMinutesLeft
 import com.zoonk.android.feature.wait.rememberPressGuard
-import com.zoonk.android.feature.wait.startedAt
-import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.GenerationWait
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusOnShow
-import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.readingBeside
 import com.zoonk.api.models.TrueFalseLabels
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import kotlin.time.Duration.Companion.seconds
 
 /** [onRetry] is the way on when the wait can't go on by itself: answers before it that didn't go through. */
 @Composable
@@ -121,42 +93,19 @@ internal fun ColumnScope.PlacementWaiting(
     failed: Boolean,
     onSkip: () -> Unit,
     onboarding: Boolean,
-    existingPlan: Boolean = !onboarding,
     skipLabel: String? = null,
     startFailed: Boolean = false,
 ) {
-    val kind = if (existingPlan) GenerationKind.PlacementQuestions else GenerationKind.Placement
+    val kind = if (onboarding) GenerationKind.Placement else GenerationKind.PlacementQuestions
     val readyOnOpen = rememberSaveable { ready }
     val guard = rememberPressGuard(ready, arrives = true)
     val title = stringResource(if (ready) R.string.onboarding_placement_ready else R.string.generation_placement)
     if (!ready) TrackVisibleWait("placementWait", "curriculum", LocalSetupWait.current.goalId)
-    val strip =
-        @Composable {
-            val share = rememberGenerationProgress(kind, run)
-            when {
-                ready -> {
-                    ReadyStrip(title, arrives = !readyOnOpen)
-                }
-
-                run.status == GenerationRun.Status.Failed -> {
-                    StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
-                }
-
-                else -> {
-                    WaitStrip(
-                        title,
-                        rememberMinutesLeft(kind.estimateSeconds(run), share, run.startedAt()),
-                        share,
-                        { GenerationWait(kind, run, null, share = share) },
-                    )
-                }
-            }
-        }
     SetupContent {
         OnboardingHeading(title)
         when {
-            ready -> strip()
-            run.status == GenerationRun.Status.Failed -> strip()
+            ready -> ReadyStrip(title, arrives = !readyOnOpen)
+            run.status == GenerationRun.Status.Failed -> StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
             else -> GenerationWait(kind, run, onRetry, focusRetry = startFailed)
         }
         val note: (@Composable () -> Unit)? =
@@ -179,8 +128,6 @@ internal fun ColumnScope.PlacementWaiting(
         }
     }
 }
-
-private fun GenerationKind.estimateSeconds(run: GenerationRun): Int = progress(run).phases.sumOf { it.phase.seconds }
 
 private enum class PlacementSender { Confirm, DontKnow }
 

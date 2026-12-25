@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,7 +21,7 @@ import com.zoonk.android.data.TestContext
 import com.zoonk.android.data.TestRow
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.focustest.Pressed
+import com.zoonk.android.feature.onboarding.attemptId
 import com.zoonk.android.feature.onboarding.setup.InterfaceOffer
 import com.zoonk.android.feature.onboarding.setup.LevelTestSteps
 import com.zoonk.android.feature.onboarding.setup.LocalSetupSpeech
@@ -94,9 +93,9 @@ private fun ColumnScope.LevelTestPlanFlow(
     var retaking by rememberSaveable(goalId) { mutableStateOf(false) }
     val saved =
         opened.value?.takeUnless { retaking || (testOutFirst && testOutLevel != null) }?.let { latest ->
-            latest.openAttemptId?.let { latest.savedResult(it) }
+            latest.attemptId?.let { latest.savedResult(it) }
         }
-    val open = opened.value?.takeIf { !it.isFinished }?.openAttemptId
+    val open = opened.value?.takeIf { !it.isFinished }?.attemptId
     LaunchedEffect(open) { open?.let(vm::resume) }
     val attempt = vm.attemptId
     val test = languageTest(goalId, onboarding = false, opened.value)
@@ -122,8 +121,6 @@ private fun ColumnScope.LevelTestPlanFlow(
                             result = result,
                             targetLanguage = targetLanguage,
                             testOutLevel = testOutLevel,
-                            pressed = vm.pressed,
-                            failed = vm.failed,
                             action =
                                 stringResource(
                                     if (lesson !=
@@ -154,8 +151,6 @@ private fun ColumnScope.LevelTestPlanFlow(
                 result = saved,
                 targetLanguage = targetLanguage,
                 testOutLevel = testOutLevel,
-                pressed = vm.pressed,
-                failed = vm.failed,
                 action = stringResource(R.string.placementtest_done),
                 onAction = navigator::closeTask,
                 onTestOut = testOut,
@@ -219,7 +214,7 @@ internal fun languageTest(
     goalId: String,
     onboarding: Boolean,
     read: LanguageLevelTest?,
-    attemptId: UUID? = read?.openAttemptId,
+    attemptId: UUID? = read?.attemptId,
 ) = TestContext(
     goalId = goalId,
     test = TestContext.Kind.Language,
@@ -227,15 +222,6 @@ internal fun languageTest(
     questions = read?.total,
     attemptId = attemptId?.toString(),
 )
-
-/** The test read without an attempt: the latest sitting, which a new visit goes on with until it has a result. */
-internal val LanguageLevelTest.openAttemptId: UUID?
-    get() =
-        when (this) {
-            is LanguageLevelTest.LanguageLevelTestUnknownValue -> null
-            is LanguageLevelTest.LanguageLevelTestPreparingValue -> value.attemptId
-            is LanguageLevelTest.LanguageLevelTestReadyValue -> value.attemptId
-        }
 
 /** The read's latest sitting has its own result; a retake's read still carries the earlier test's until it ends. */
 internal val LanguageLevelTest.isFinished: Boolean
@@ -246,7 +232,7 @@ internal val LanguageLevelTest.isFinished: Boolean
                 is LanguageLevelTest.LanguageLevelTestPreparingValue -> value.result
                 is LanguageLevelTest.LanguageLevelTestReadyValue -> value.result
             }
-        return result != null && result.attemptId == openAttemptId
+        return result != null && result.attemptId == attemptId
     }
 
 internal val LanguageLevelTest.total: Long
@@ -274,8 +260,6 @@ internal fun ColumnScope.LevelResult(
     result: LanguageLevelTestResult,
     targetLanguage: String,
     testOutLevel: String?,
-    pressed: Pressed?,
-    failed: Boolean,
     action: String,
     onAction: () -> Unit,
     onTestOut: (String) -> Unit,
@@ -296,12 +280,9 @@ internal fun ColumnScope.LevelResult(
                 stringResource(R.string.placementtest_your_level, languageName(targetLanguage, currentLocale()))
             },
         spokenTitle = start?.let { stringResource(R.string.placementtest_start_level, levelLabel(it)) },
-        lead = null,
         action = action,
         onAction = onAction,
-        busy = busy || pressed == Pressed.Main,
-        enabled = !busy && pressed != Pressed.Other,
-        failed = failed,
+        busy = busy,
         undo = undo,
     ) {
         val skipped = if (undo?.restoredLessons == null) lessons else 0
@@ -326,15 +307,14 @@ internal fun ColumnScope.LevelResult(
             LinkButton(
                 stringResource(R.string.placementtest_take_test_again),
                 onClick = it,
-                enabled = !busy && pressed == null && undo?.saving != true,
+                enabled = !busy && undo?.saving != true,
             )
         }
         if (testOutLevel != null && onRetake == null && undo?.restoredLessons == null) {
             LinkButton(
                 text = stringResource(R.string.placementtest_skip_level, testOutLevel),
                 onClick = { onTestOut(testOutLevel) },
-                enabled = pressed != Pressed.Main && undo?.saving != true,
-                busy = pressed == Pressed.Other,
+                enabled = undo?.saving != true,
             )
         }
         appLanguage?.let { InterfaceOffer(it) }

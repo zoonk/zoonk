@@ -317,7 +317,6 @@ private fun Note(
     )
 }
 
-/** Main's "What's in it": the plan's phases on the rail. */
 @Composable
 private fun Phases(
     outline: PlanLinkOutline,

@@ -44,7 +44,6 @@ class Visit(
         onEnd()
     }
 
-    /** A place for this visit was composed (`VisitOf`). */
     fun hold() {
         holders++
         held = true

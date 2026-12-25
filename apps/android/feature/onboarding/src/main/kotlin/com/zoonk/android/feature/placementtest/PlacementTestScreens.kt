@@ -87,7 +87,6 @@ internal data class OfferCard(
     val minutes: Int? = null,
 )
 
-/** "First lesson": the other way to start, by the lesson's name where onboarding knows it. */
 @Composable
 internal fun firstLessonCard(title: String?) =
     OfferCard(TestRow.FirstLesson, stringResource(R.string.placementtest_first_lesson), LearnKind.Lesson, line = title)
@@ -264,8 +263,6 @@ internal fun ColumnScope.PlacementResult(
     onAction: () -> Unit,
     undo: PlacementUndoViewModel? = null,
     busy: Boolean = false,
-    pressed: Pressed? = null,
-    failed: Boolean = false,
     onRetake: (() -> Unit)? = null,
 ) {
     val restored = undo?.restoredLessons
@@ -296,10 +293,10 @@ internal fun ColumnScope.PlacementResult(
             LinkButton(
                 stringResource(R.string.placementtest_take_test_again),
                 onClick = it,
-                enabled = !busy && pressed == null && undo?.saving != true,
+                enabled = !busy && undo?.saving != true,
             )
         }
-        TestActions(action, onAction, busy = busy || pressed == Pressed.Main, enabled = !busy && pressed == null, failed, undo)
+        TestActions(action, onAction, busy, undo)
     }
 }
 
@@ -325,12 +322,9 @@ private val PLACE_GAP = 16.dp
 @Composable
 internal fun ColumnScope.TestOutcome(
     title: String,
-    lead: String?,
     action: String,
     onAction: () -> Unit,
     busy: Boolean = false,
-    enabled: Boolean = true,
-    failed: Boolean = false,
     undo: PlacementUndoViewModel? = null,
     spokenTitle: String? = null,
     content: @Composable ColumnScope.() -> Unit = {},
@@ -339,12 +333,12 @@ internal fun ColumnScope.TestOutcome(
         val restored = undo?.restoredLessons
         OnboardingHeading(
             if (restored != null) lessonsSkippedLine(0) else title,
-            if (restored != null) restoredLessonsLine(restored) else lead,
+            restored?.let { restoredLessonsLine(it) },
             announceDescription = restored != null,
             spokenTitle = spokenTitle.takeIf { restored == null },
         )
         content()
-        TestActions(action, onAction, busy, enabled, failed, undo)
+        TestActions(action, onAction, busy, undo)
     }
 }
 
@@ -353,16 +347,13 @@ private fun TestActions(
     action: String,
     onAction: () -> Unit,
     busy: Boolean,
-    enabled: Boolean,
-    failed: Boolean,
-    undo: PlacementUndoViewModel? = null,
+    undo: PlacementUndoViewModel?,
 ) {
     val undoFailure = if (undo?.failed == true) stringResource(R.string.plan_undo_failed) else null
     OnboardingActions(note = undoFailure?.let { { BarError(it) } }) {
-        FinishFailed(failed)
         TaskActions { main ->
-            PlacementUndoButton(undo, enabled = enabled && !busy)
-            Button(busy = busy, onClick = onAction, modifier = main, enabled = enabled && undo?.saving != true) { Text(action) }
+            PlacementUndoButton(undo, enabled = !busy)
+            Button(busy = busy, onClick = onAction, modifier = main, enabled = !busy && undo?.saving != true) { Text(action) }
         }
     }
 }
