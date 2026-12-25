@@ -91,53 +91,6 @@ function localize({
   return localized;
 }
 
-/**
- * Rewrites the text columns a row carries, and only those. `words` is null for an exam whose
- * documents are in the learner's language, which is read as it is.
- */
-function localizeBlueprint<Row extends Partial<TextColumns> & { id?: string }>({
-  blueprint,
-  language,
-  wording = "read",
-  words,
-}: {
-  blueprint: Row;
-  language: string;
-  /** `store` throws on a text with no wording, for a path that saves what it reads. */
-  wording?: Wording;
-  words: ExamWords | null;
-}): LearnerBlueprint<Row> {
-  const officialName = blueprint.name ?? null;
-  const officialRole = blueprint.role ?? null;
-
-  if (!words) {
-    return { ...blueprint, officialName, officialRole };
-  }
-
-  const parsed = parseColumns(blueprint);
-
-  const text = toExamText(blueprint);
-
-  const exam = localize({
-    exam: { ...text, structure: preserveWrittenTaskKeys(text.structure) },
-    examBlueprintId: blueprint.id ?? null,
-    language,
-    wording,
-    words,
-  });
-
-  return {
-    ...blueprint,
-    ...(parsed.edition.success && { edition: exam.edition }),
-    ...(typeof blueprint.name === "string" && { name: exam.name }),
-    ...(typeof blueprint.role === "string" && { role: exam.role }),
-    ...(parsed.structure.success && { structure: exam.structure }),
-    ...(parsed.topicFrequency.success && { topicFrequency: exam.topicFrequency }),
-    officialName,
-    officialRole,
-  };
-}
-
 const sectionNamesSchema = z.object({
   mock: z.object({
     sections: z.array(
@@ -191,11 +144,48 @@ async function loadLearnerWords(
 export async function toLearnerBlueprint<
   Row extends Partial<TextColumns> & Pick<ExamBlueprint, "id" | "language">,
 >(
-  { blueprint, language, wording }: { blueprint: Row; language: string; wording?: Wording },
+  {
+    blueprint,
+    language,
+    wording = "read",
+  }: {
+    blueprint: Row;
+    language: string;
+    /** `store` throws on a text with no wording, for a path that saves what it reads. */
+    wording?: Wording;
+  },
   db: TransactionClient = prisma,
 ): Promise<LearnerBlueprint<Row>> {
   const words = await loadLearnerWords({ blueprint, language }, db);
-  return localizeBlueprint({ blueprint, language, wording, words });
+  const officialName = blueprint.name ?? null;
+  const officialRole = blueprint.role ?? null;
+
+  if (!words) {
+    return { ...blueprint, officialName, officialRole };
+  }
+
+  const parsed = parseColumns(blueprint);
+
+  const text = toExamText(blueprint);
+
+  const exam = localize({
+    exam: { ...text, structure: preserveWrittenTaskKeys(text.structure) },
+    examBlueprintId: blueprint.id,
+    language,
+    wording,
+    words,
+  });
+
+  return {
+    ...blueprint,
+    ...(parsed.edition.success && { edition: exam.edition }),
+    ...(typeof blueprint.name === "string" && { name: exam.name }),
+    ...(typeof blueprint.role === "string" && { role: exam.role }),
+    ...(parsed.structure.success && { structure: exam.structure }),
+    ...(parsed.topicFrequency.success && { topicFrequency: exam.topicFrequency }),
+    officialName,
+    officialRole,
+  };
 }
 
 /** The exam's row with its text in `language`; null when there is no such exam. */
