@@ -7,9 +7,9 @@ import {
   type LiveCallScript,
   type LiveCallUsage,
   NodeWebSocket,
-  REPLY_TIMEOUT_MS,
-  START_TIMEOUT_MS,
+  createExchange,
   waitFor,
+  waitForStart,
 } from "./live-call";
 
 /** The unconstrained server endpoint: our server holds the key and sends the setup itself. */
@@ -256,21 +256,6 @@ export async function openGeminiLiveCall({
 
   const microphone: { timer?: ReturnType<typeof setInterval> } = {};
 
-  const check = () => {
-    if (state.failure) {
-      throw state.failure;
-    }
-  };
-
-  const isQuiet = () =>
-    !state.responding && Date.now() - state.lastCharacterAt >= script.timing.characterQuietMs;
-
-  const takeHeard = () => {
-    const heard = state.character.slice(state.heardUpTo).trim();
-    state.heardUpTo = state.character.length;
-    return heard;
-  };
-
   const close = async (): Promise<LiveCallUsage> => {
     clearInterval(microphone.timer);
     socket.close();
@@ -282,15 +267,7 @@ export async function openGeminiLiveCall({
     };
   };
 
-  const started = await waitFor(
-    () => state.started || state.failure !== null,
-    Date.now() + START_TIMEOUT_MS,
-  );
-
-  if (!started || state.failure) {
-    await close();
-    throw state.failure ?? new Error("Gemini Live didn't start the session.");
-  }
+  await waitForStart({ close, didNotStart: "Gemini Live didn't start the session.", state });
 
   // Input sent before `setupComplete` isn't part of the session yet.
   microphone.timer = setInterval(
@@ -303,33 +280,5 @@ export async function openGeminiLiveCall({
     CHUNK_MS,
   );
 
-  return {
-    close,
-    exchange: async (cue) => {
-      await waitFor(() => {
-        check();
-        return isQuiet();
-      }, Date.now() + REPLY_TIMEOUT_MS);
-
-      const before = takeHeard();
-      state.firstTextAt = 0;
-      const sentAt = Date.now();
-
-      sendCue(cue);
-
-      await waitFor(() => {
-        check();
-        return state.lastCharacterAt > sentAt && isQuiet();
-      }, sentAt + REPLY_TIMEOUT_MS);
-
-      check();
-
-      return {
-        before,
-        firstTextMs: state.firstTextAt ? state.firstTextAt - sentAt : null,
-        reply: takeHeard(),
-        sentAt,
-      };
-    },
-  };
+  return { close, exchange: createExchange({ script, sendCue, state }) };
 }
