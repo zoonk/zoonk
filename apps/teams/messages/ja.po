@@ -1886,7 +1886,7 @@ msgstr "何人が働いていますか？"
 #: src/components/required/law-fact-chips.tsx
 msgctxt "XZXQqJ"
 msgid "Do you have shops, an office, forklifts…?"
-msgstr ""
+msgstr "店舗、オフィス、フォークリフトなどはありますか？"
 
 #: src/components/company/fact-rows.tsx
 #: src/components/company/fact-sheets.tsx
@@ -1982,7 +1982,7 @@ msgstr "キャンセル"
 #: src/components/company/work-email.tsx
 msgctxt "TO_upI"
 msgid "We get your company’s name, logo and color from it."
-msgstr ""
+msgstr "メールアドレスから、会社名、ロゴ、カラーを取得します。"
 
 #: src/components/company/work-words.ts
 msgctxt "N1DIcS"
@@ -6254,7 +6254,7 @@ msgstr "{team}のメンバー"
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
 msgid "Whoever opens your link shows up here"
-msgstr ""
+msgstr "リンクを開いた人がここに表示されます"
 
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
@@ -8861,7 +8861,7 @@ msgstr "受講中の人がいる間、この項目はコースに必要です。
 #: src/components/required/part-sheet.tsx
 msgctxt "Jj2THT"
 msgid "People read it in the course."
-msgstr ""
+msgstr "コースの中でメンバーに表示されます。"
 
 #. Label over the person of a company who answers questions about a course.
 #: src/components/required/part-words.ts
@@ -9786,7 +9786,7 @@ msgstr "過去30日間の有給研修"
 #: src/components/results/results.tsx
 msgctxt "ZdN1RU"
 msgid "Practice you gave"
-msgstr ""
+msgstr "割り当てた会話練習"
 
 #. Under a person's name: the day they signed a company's document, and the day of the version they signed.
 #: src/components/results/signed.tsx
@@ -9942,7 +9942,7 @@ msgstr "レッスン"
 #: src/components/send/send-to-chat.tsx
 msgctxt "XMarxk"
 msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
-msgstr ""
+msgstr "{count, plural, other {自分を含めて#人}}で月額{price}です。新しいレッスンと練習も付いています。"
 
 #. The name a small company's one team gets when its owner sends the first link to a group chat.
 #: src/components/send/send-to-chat.tsx
@@ -9954,7 +9954,7 @@ msgstr "チーム"
 #: src/components/send/send-to-chat.tsx
 msgctxt "yFM7TE"
 msgid "How many people, counting you?"
-msgstr ""
+msgstr "自分を含めて何人ですか？"
 
 #. Setting: words a company's courses avoid.
 #: src/components/settings/company-settings.tsx

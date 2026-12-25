@@ -1886,7 +1886,7 @@ msgstr "Combien de personnes y travaillent ?"
 #: src/components/required/law-fact-chips.tsx
 msgctxt "XZXQqJ"
 msgid "Do you have shops, an office, forklifts…?"
-msgstr ""
+msgstr "Tu as des magasins, un bureau, des chariots élévateurs… ?"
 
 #: src/components/company/fact-rows.tsx
 #: src/components/company/fact-sheets.tsx
@@ -1982,7 +1982,7 @@ msgstr "Annuler"
 #: src/components/company/work-email.tsx
 msgctxt "TO_upI"
 msgid "We get your company’s name, logo and color from it."
-msgstr ""
+msgstr "On y récupère le nom, le logo et la couleur de ton entreprise."
 
 #: src/components/company/work-words.ts
 msgctxt "N1DIcS"
@@ -6254,7 +6254,7 @@ msgstr "Personnes dans {team}"
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
 msgid "Whoever opens your link shows up here"
-msgstr ""
+msgstr "Les personnes qui ouvrent ton lien s’affichent ici"
 
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
@@ -8861,7 +8861,7 @@ msgstr "Le cours en a besoin tant que des personnes le suivent. Modifie plutôt 
 #: src/components/required/part-sheet.tsx
 msgctxt "Jj2THT"
 msgid "People read it in the course."
-msgstr ""
+msgstr "Cette information apparaît dans le cours."
 
 #. Label over the person of a company who answers questions about a course.
 #: src/components/required/part-words.ts
@@ -9786,7 +9786,7 @@ msgstr "Formation rémunérée ces 30 derniers jours"
 #: src/components/results/results.tsx
 msgctxt "ZdN1RU"
 msgid "Practice you gave"
-msgstr ""
+msgstr "Entraînements attribués"
 
 #. Under a person's name: the day they signed a company's document, and the day of the version they signed.
 #: src/components/results/signed.tsx
@@ -9942,7 +9942,7 @@ msgstr "Les leçons"
 #: src/components/send/send-to-chat.tsx
 msgctxt "XMarxk"
 msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
-msgstr ""
+msgstr "{count, plural, one {# personne} many {# de personnes} other {# personnes}}, toi compris : {price} par mois, plus les nouvelles leçons et les entraînements."
 
 #. The name a small company's one team gets when its owner sends the first link to a group chat.
 #: src/components/send/send-to-chat.tsx
@@ -9954,7 +9954,7 @@ msgstr "Équipe"
 #: src/components/send/send-to-chat.tsx
 msgctxt "yFM7TE"
 msgid "How many people, counting you?"
-msgstr ""
+msgstr "Combien de personnes, en te comptant ?"
 
 #. Setting: words a company's courses avoid.
 #: src/components/settings/company-settings.tsx

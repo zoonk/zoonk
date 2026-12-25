@@ -1886,7 +1886,7 @@ msgstr "몇 명이 일하고 있나요?"
 #: src/components/required/law-fact-chips.tsx
 msgctxt "XZXQqJ"
 msgid "Do you have shops, an office, forklifts…?"
-msgstr ""
+msgstr "매장, 사무실, 지게차 등이 있나요…?"
 
 #: src/components/company/fact-rows.tsx
 #: src/components/company/fact-sheets.tsx
@@ -1982,7 +1982,7 @@ msgstr "취소"
 #: src/components/company/work-email.tsx
 msgctxt "TO_upI"
 msgid "We get your company’s name, logo and color from it."
-msgstr ""
+msgstr "이메일 주소로 기업 이름, 로고, 색상을 가져와요."
 
 #: src/components/company/work-words.ts
 msgctxt "N1DIcS"
@@ -6254,7 +6254,7 @@ msgstr "{team} 팀 구성원"
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
 msgid "Whoever opens your link shows up here"
-msgstr ""
+msgstr "링크를 연 사람이 여기에 표시돼요"
 
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
@@ -8861,7 +8861,7 @@ msgstr "수강 중인 사람이 있는 동안에는 코스에 이 내용이 필�
 #: src/components/required/part-sheet.tsx
 msgctxt "Jj2THT"
 msgid "People read it in the course."
-msgstr ""
+msgstr "구성원이 코스에서 읽게 될 내용이에요."
 
 #. Label over the person of a company who answers questions about a course.
 #: src/components/required/part-words.ts
@@ -9786,7 +9786,7 @@ msgstr "최근 30일간 유급 교육"
 #: src/components/results/results.tsx
 msgctxt "ZdN1RU"
 msgid "Practice you gave"
-msgstr ""
+msgstr "배정한 연습"
 
 #. Under a person's name: the day they signed a company's document, and the day of the version they signed.
 #: src/components/results/signed.tsx
@@ -9942,7 +9942,7 @@ msgstr "레슨"
 #: src/components/send/send-to-chat.tsx
 msgctxt "XMarxk"
 msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
-msgstr ""
+msgstr "{count, plural, other {본인 포함 #명}}: 월 {price}, 새 레슨과 연습은 별도예요."
 
 #. The name a small company's one team gets when its owner sends the first link to a group chat.
 #: src/components/send/send-to-chat.tsx
@@ -9954,7 +9954,7 @@ msgstr "팀"
 #: src/components/send/send-to-chat.tsx
 msgctxt "yFM7TE"
 msgid "How many people, counting you?"
-msgstr ""
+msgstr "본인을 포함해 몇 명인가요?"
 
 #. Setting: words a company's courses avoid.
 #: src/components/settings/company-settings.tsx
