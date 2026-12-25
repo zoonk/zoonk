@@ -200,6 +200,7 @@ function Editor({
             lesson={lesson}
             missing={missing}
             names={names}
+            refusals={refusals}
             views={views}
             written={written}
           />
@@ -213,6 +214,7 @@ function Editor({
               onAdd={questions.add}
               onDelete={questions.remove}
               onEdit={questions.edit}
+              refusals={refusals}
               room={
                 MAX_CHANGED_QUESTIONS -
                 countChangedQuestions({ draft, questions: lesson.questions })

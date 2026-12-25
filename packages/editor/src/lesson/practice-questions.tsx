@@ -118,14 +118,29 @@ function OpenQuestion({
 }
 
 /**
- * One question open at a time, besides those that ask for something: what kept the lesson from being
- * published, or what someone else changed. They stay open once that's settled.
+ * One question open at a time, besides what a refused Publish asks for, until it's closed, and what
+ * someone else changed, until that's settled. Filling either in closes nothing.
  */
-function useOpenQuestions(asking: readonly string[]) {
+function useOpenQuestions({
+  missingKey,
+  refusals,
+  theirs,
+}: {
+  missingKey: string | null;
+  refusals: number;
+  theirs: readonly string[];
+}) {
   const [open, setOpen] = useState<readonly string[]>([]);
+  const [seen, setSeen] = useState(0);
+  const isRefused = refusals !== seen;
+  const asked = isRefused && missingKey !== null ? [...theirs, missingKey] : theirs;
 
-  if (asking.some((key) => !open.includes(key))) {
-    setOpen([...new Set([...open, ...asking])]);
+  if (isRefused) {
+    setSeen(refusals);
+  }
+
+  if (asked.some((key) => !open.includes(key))) {
+    setOpen([...new Set([...open, ...asked])]);
   }
 
   return {
@@ -146,6 +161,7 @@ export function PracticeQuestions({
   onAdd,
   onDelete,
   onEdit,
+  refusals,
   room,
   views,
 }: Pick<BlocksProps, "canEdit" | "language"> & {
@@ -157,18 +173,21 @@ export function PracticeQuestions({
   onAdd: () => string;
   onDelete: (view: QuestionView) => void;
   onEdit: (view: QuestionView, edit: Edit) => void;
+  /** How many times Publish was refused, so each one shows what's missing. */
+  refusals: number;
   /** How many more questions one press takes. */
   room: number;
   views: readonly QuestionView[];
 }) {
   const t = useExtracted();
-  const missingKey = missing && "key" in missing ? missing.key : null;
 
-  const { close, open, openOne } = useOpenQuestions(
-    views
-      .filter((view) => view.isBack || view.conflicts.length > 0 || view.key === missingKey)
+  const { close, open, openOne } = useOpenQuestions({
+    missingKey: missing && "key" in missing ? missing.key : null,
+    refusals,
+    theirs: views
+      .filter((view) => view.isBack || view.conflicts.length > 0)
       .map((view) => view.key),
-  );
+  });
 
   if (views.length === 0 && !canEdit) {
     return null;

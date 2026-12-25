@@ -1,7 +1,13 @@
 import { type LessonScreen } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { toAnswerKey } from "@zoonk/core/brands/courses/saved-answer";
 import { describe, expect, it } from "vitest";
-import { toScreenPlace, toSentAnswers, viewAnswers, writeAnswer } from "./draft-answers";
+import {
+  addExplanation,
+  toScreenPlace,
+  toSentAnswers,
+  viewAnswers,
+  writeAnswer,
+} from "./draft-answers";
 import { findLessonMissing, isChanged } from "./draft-checks";
 import { NO_DRAFT } from "./draft-schema";
 import { isOrderTheirs, viewScreens } from "./draft-views";
@@ -258,9 +264,9 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
       screens: LESSON,
     });
 
-    const pressed = startPress(draft);
+    const pressed = startPress(draft, lessonOf(LESSON));
 
-    expect(startPress(pressed).requestKey).toBe(pressed.requestKey);
+    expect(startPress(pressed, lessonOf(LESSON)).requestKey).toBe(pressed.requestKey);
 
     // It's there now, with an id of each option and all else our side fills in.
     const live = [...LESSON, { ...screen(key, "New"), content: { basis: null, text: "New" } }];
@@ -274,7 +280,7 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
       screens: live,
     });
 
-    expect(send(edited, live).screens.list.at(-1)).toMatchObject({
+    expect(send(startPress(edited, lessonOf(live)), live).screens.list.at(-1)).toMatchObject({
       edit: { content: { basis: null, text: "Newer" }, was: { content: { text: "New" } } },
       id: key,
     });
@@ -298,7 +304,7 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
       picture,
     });
 
-    const pressed = startPress(typed);
+    const pressed = startPress(typed, lessonOf(LESSON));
     const settled = settleDraft({ draft: land(pressed), kept: [], pressed });
     const live = [screen("a"), screen("b", "Typed meanwhile"), screen("c")];
 
@@ -311,6 +317,30 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
       isTheirs: false,
       picture,
     });
+  });
+
+  it("keeps a new explanation apart from the saved one its answer starts like", () => {
+    const asked = { kind: "answer" as const, words: "5" };
+
+    const place = {
+      id: "b",
+      live: [{ asked, isOwn: true, text: "Count again." }],
+      willChange: false,
+    };
+
+    const draft = addExplanation(NO_DRAFT, "b");
+    const added = viewAnswers({ draft, place, withBlanks: false }).find(({ isNew }) => isNew);
+
+    if (!added) {
+      throw new Error("Expected the new explanation");
+    }
+
+    const typed = writeAnswer(draft, { place, view: added }, { words: "5" });
+
+    expect(viewAnswers({ draft: typed, place, withBlanks: false })).toMatchObject([
+      { isNew: false, text: "Count again." },
+      { isNew: true, key: added.key, text: "" },
+    ]);
   });
 
   it("sends no empty reason for the step that opens a process", () => {

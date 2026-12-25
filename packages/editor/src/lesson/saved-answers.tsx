@@ -218,7 +218,7 @@ export function SavedAnswers({
   const isMissing = views.some(({ key }) => key === missing);
 
   const isShown = count > 0 || isOpened || (canEdit && isTyped);
-  const [isInSight] = useStaysOpen(isShown && (isOpened || isMissing || count === 0));
+  const [isInSight] = useStaysOpen(isShown && (isOpened || isMissing || count === 0) && 1);
 
   if (!isShown) {
     return null;

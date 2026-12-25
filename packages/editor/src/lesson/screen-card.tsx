@@ -167,6 +167,7 @@ export function ScreenCard({
   onDown,
   onTakeTheirs,
   onUp,
+  refusals,
   view,
 }: Pick<BlocksProps, "askFor" | "canEdit" | "language" | "missing"> & {
   answers: AnswersEdit;
@@ -180,6 +181,8 @@ export function ScreenCard({
   onDelete: () => void;
   onDown?: () => void;
   onUp?: () => void;
+  /** How many times Publish was refused, so each one shows what's missing. */
+  refusals: number;
   view: ScreenView;
 }) {
   const id = useId();
@@ -189,7 +192,7 @@ export function ScreenCard({
   const { content, conflicts, live } = view;
   const { absent, blocks } = readShownBlocks(view, isOpened);
   const isAltMissing = missing !== null && missing.kind !== "mark" && missing.path[0] === "image";
-  const [picturing, setPicturing] = useStaysOpen(isAltMissing);
+  const [picturing, setPicturing] = useStaysOpen(isAltMissing && refusals);
 
   return (
     <article

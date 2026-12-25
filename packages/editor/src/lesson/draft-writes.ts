@@ -1,4 +1,8 @@
-import { type LessonIdea, type LessonScreen } from "@zoonk/core/brands/courses/get-brand-lesson";
+import {
+  type BrandLessonDetail,
+  type LessonIdea,
+  type LessonScreen,
+} from "@zoonk/core/brands/courses/get-brand-lesson";
 import { toAnswerKey } from "@zoonk/core/brands/courses/saved-answer";
 import { type StepKind } from "@zoonk/db/enums";
 import { type JsonObject } from "@zoonk/utils/json";
@@ -7,6 +11,7 @@ import { type LessonDraft, NO_DRAFT, type ScreenDraft } from "./draft-schema";
 import {
   type QuestionView,
   type ScreenView,
+  findLive,
   listInTheirOrder,
   showsIdeas,
   toOwnAnswers,
@@ -276,17 +281,27 @@ export function writeQuestion(
   return { ...draft, questions: { ...draft.questions, [key]: written } };
 }
 
+/** Not once it's live: it keeps what it said as it went live, so what changed since is told apart. */
+function isAdded(rows: readonly { key: string }[], key: string, was: unknown): boolean {
+  return !was && !findLive(rows, key);
+}
+
 /**
  * A draft as its person presses Publish. The press keeps its name until they hear what came of it,
  * and what they add remembers what it said, so neither goes live twice.
  */
-export function startPress(draft: LessonDraft): LessonDraft & { requestKey: string } {
+export function startPress(
+  draft: LessonDraft,
+  lesson: Pick<BrandLessonDetail, "questions" | "screens">,
+): LessonDraft & { requestKey: string } {
   return {
     ...draft,
     questions: Object.fromEntries(
       Object.entries(draft.questions).map(([key, question]) => [
         key,
-        question.was ? question : { ...question, sent: question.content },
+        isAdded(lesson.questions, key, question.was)
+          ? { ...question, sent: question.content }
+          : question,
       ]),
     ),
     requestKey: draft.requestKey ?? crypto.randomUUID(),
@@ -294,7 +309,7 @@ export function startPress(draft: LessonDraft): LessonDraft & { requestKey: stri
       Object.entries(draft.screens).map(([key, screen]) => {
         const { beside, content, picture, was } = screen;
         const sent = { beside, content, pictureId: picture?.id ?? null };
-        return [key, was ? screen : { ...screen, sent }];
+        return [key, isAdded(lesson.screens, key, was) ? { ...screen, sent } : screen];
       }),
     ),
   };

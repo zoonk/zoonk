@@ -18,6 +18,7 @@ type ListProps = {
   lesson: BrandLessonDetail;
   missing: LessonMissing | null;
   names: readonly string[];
+  refusals: number;
   views: readonly ScreenView[];
   written: ReturnType<typeof useLessonDraft>;
 };
@@ -30,6 +31,7 @@ function ListedScreen({
   missing,
   names,
   parts,
+  refusals,
   view,
   views,
   written,
@@ -63,6 +65,7 @@ function ListedScreen({
       onDown={index < views.length - 1 ? () => parts.move(view, 1) : undefined}
       onTakeTheirs={(paths) => parts.takeTheirs(view, paths)}
       onUp={index > 0 ? () => parts.move(view, -1) : undefined}
+      refusals={refusals}
       view={view}
     >
       {showsIdeas(view, ideas.list.length) && (

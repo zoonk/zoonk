@@ -27,7 +27,8 @@ export function useLessonDraft({
   started: LessonDraft;
 }) {
   const [draft, setDraft] = useState(started);
-  const latest = useRef({ draft: started, lesson });
+  const [discards, setDiscards] = useState(0);
+  const latest = useRef({ discards, draft: started, lesson });
   const publishes = useRef(0);
   const offered = useRef<string[]>([]);
 
@@ -47,8 +48,15 @@ export function useLessonDraft({
     }
   }
 
-  /** What they write from now on is another press than the one they may still wait for. */
+  /**
+   * What they write from now on is another press than the one they may still wait for. A change asked
+   * for before a discard, such as a picture still uploading, went with the rest.
+   */
   function update(write: (draft: LessonDraft, lesson: BrandLessonDetail) => LessonDraft) {
+    if (latest.current.discards !== discards) {
+      return;
+    }
+
     const { draft: before, lesson: now } = latest.current;
     save({ ...write(before, now), requestKey: null });
   }
@@ -90,6 +98,8 @@ export function useLessonDraft({
     discard: () => {
       leaveDraft();
       update(() => NO_DRAFT);
+      latest.current.discards += 1;
+      setDiscards(latest.current.discards);
     },
     draft,
     isChanged: isChanged(draft, lesson),
@@ -102,7 +112,7 @@ export function useLessonDraft({
     /** The draft as it's sent, kept on this device first, since the answer can get lost. */
     startPress: () => {
       leaveDraft();
-      const pressed = startPress(latest.current.draft);
+      const pressed = startPress(latest.current.draft, latest.current.lesson);
       save(pressed);
       return pressed;
     },
