@@ -1,9 +1,9 @@
 import "server-only";
 import { type BrandBillNoticeKind, type TransactionClient } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { toCents, toMonthCents } from "../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
+import { isPausedAt } from "../../companies/money/card-pause";
 import { type ShownCeiling, readShownCeiling } from "./_utils/read-ceiling";
 
 const NOTICES = [
@@ -17,8 +17,9 @@ export type TeamsBillFacts = {
   aiCents: number;
   currency: string;
   limitCents: number | null;
-  /** The last day a card that failed still counts. */
-  until: Date;
+  isPaused: boolean;
+  /** When a card that failed closes the plan, or closed it. Null when none did. */
+  until: Date | null;
   what: (typeof NOTICES)[number];
 };
 
@@ -34,7 +35,6 @@ export async function readTeamsBillFacts(
   const [terms, period] = await Promise.all([
     readBillTerms(db, organizationId),
     db.brandPeriod.findFirst({
-      include: { subscription: { select: { status: true } } },
       orderBy: { startsAt: "desc" },
       where: { closedAt: null, organizationId, startsAt: { lte: now } },
     }),
@@ -47,7 +47,7 @@ export async function readTeamsBillFacts(
   const isAboutLimit = what === "limitNear" || what === "limitReached";
 
   if (
-    (what === "paymentFailed" && period.subscription.status !== "past_due") ||
+    (what === "paymentFailed" && (!period.pausedAt || period.resumedAt)) ||
     (isAboutLimit && terms.limitMicros === null)
   ) {
     return null;
@@ -56,8 +56,9 @@ export async function readTeamsBillFacts(
   return {
     aiCents: toMonthCents(period.settledMicros, period),
     currency: period.currency ?? DEFAULT_CURRENCY,
+    isPaused: isPausedAt(period, now),
     limitCents: terms.limitMicros === null ? null : toCents(terms.limitMicros),
-    until: new Date(period.startsAt.getTime() + MS_PER_WEEK),
+    until: period.pausedAt,
     what,
   };
 }

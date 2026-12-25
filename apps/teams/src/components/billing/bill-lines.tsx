@@ -23,7 +23,8 @@ import { useMoney } from "./use-money";
 export function MonthLines({ company, month }: { company: string; month: BillMonth }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
-  const { ai, people, personCents } = month;
+  const { ai, closedDays, people, personCents } = month;
+  const without = useDays(closedDays);
 
   return (
     <ListGroup>
@@ -37,12 +38,19 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
           </ListRowTitle>
           {personCents !== null && (
             <ListRowDescription>
-              {t({
-                description:
-                  "Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.",
-                message: "{price} each, by the day",
-                values: { price: money(personCents) },
-              })}
+              {without
+                ? t({
+                    description:
+                      "Under “148 people” on a company's bill. {price} is for one person for a month, and {days} are days its card had failed, which nobody pays for, such as Feb 7 – Feb 9.",
+                    message: "{price} each, by the day, except {days}",
+                    values: { days: without, price: money(personCents) },
+                  })
+                : t({
+                    description:
+                      "Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.",
+                    message: "{price} each, by the day",
+                    values: { price: money(personCents) },
+                  })}
             </ListRowDescription>
           )}
         </ListRowContent>
@@ -61,23 +69,43 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
   );
 }
 
+function useDays(days: { firstDay: Date; lastDay: Date } | null): string | null {
+  const t = useExtracted();
+  const day = useFormatIsoDate();
+
+  return (
+    days &&
+    t({
+      description: "The first and last day of a company's month, on a list of its bills.",
+      message: "{from} – {to}",
+      values: { from: day(toIsoDay(days.firstDay)), to: day(toIsoDay(days.lastDay)) },
+    })
+  );
+}
+
 function PastBill({ month, page }: { month: BillMonth; page?: string }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
-  const day = useFormatIsoDate();
-  const { ai, firstDay, fixedCents, lastDay, people, totalCents } = month;
+  const { ai, closedDays, fixedCents, people, totalCents } = month;
   const hasParts = fixedCents > 0 && totalCents > fixedCents;
 
-  const name = t({
-    description: "The first and last day of a company's month, on a list of its bills.",
-    message: "{from} – {to}",
-    values: { from: day(toIsoDay(firstDay)), to: day(toIsoDay(lastDay)) },
-  });
+  const name = useDays(month) ?? "";
+  const without = useDays(closedDays);
 
   return (
     <ListRow className="items-center">
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
+        {without && (
+          <ListRowDescription>
+            {t({
+              description:
+                "On a list of past bills. {days} are days a company's card had failed, which nobody pays for, such as Feb 7 – Feb 9.",
+              message: "Except {days}",
+              values: { days: without },
+            })}
+          </ListRowDescription>
+        )}
         {hasParts && (
           <ListRowDescription>
             {t({

@@ -20,8 +20,18 @@ function countOn(day: Date, stays: readonly Stay[]): number {
 }
 
 /** One person alone is free, so that day adds nothing. */
-export function countPersonDays({ days, stays }: { days: Days; stays: readonly Stay[] }): number {
+export function countPersonDays({
+  closed = null,
+  days,
+  stays,
+}: {
+  /** Days among them that nobody could get in. */
+  closed?: Days | null;
+  days: Days;
+  stays: readonly Stay[];
+}): number {
   return listDays(days)
+    .filter((day) => !closed || day < closed.from || day > closed.to)
     .map((day) => countOn(day, stays))
     .filter((people) => people > 1)
     .reduce((sum, people) => sum + people, 0);

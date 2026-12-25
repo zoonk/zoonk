@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
+import { PAUSES, isPausedAt } from "./card-pause";
 import { getContractMonth } from "./contract-month";
 import {
   CONTRACT_RUN_FIELDS,
@@ -18,29 +18,26 @@ type Plans = Pick<TransactionClient, "subscription">;
 type Company = { organizationId: string; planName: string };
 type Asked = Company & { now: Date };
 
-/** Of two paid by card at once, the first is the one that stays. */
+/** One that failed goes on until `pauseCard` closes it. Of two at once, the first is the one that stays. */
 async function findCardPlan(
   db: Plans,
   { now, organizationId, planName }: Asked,
 ): Promise<LivePlan | null> {
-  const plan = await db.subscription.findFirst({
+  const plans = await db.subscription.findMany({
     orderBy: { id: "asc" },
-    select: { id: true, periodEnd: true, periodStart: true },
+    select: { brandPeriods: PAUSES, id: true, periodEnd: true, periodStart: true },
     where: {
-      OR: [
-        { status: { in: ["active", "trialing"] } },
-        // A failed renewal keeps its plan for a week from the start of the unpaid month.
-        {
-          periodStart: { gt: new Date(now.getTime() - MS_PER_WEEK), lte: now },
-          status: "past_due",
-        },
-      ],
       endedAt: null,
       plan: planName,
       provider: "stripe",
       referenceId: organizationId,
+      status: { in: ["active", "past_due", "trialing", "unpaid"] },
     },
   });
+
+  const plan = plans.find(
+    ({ brandPeriods }) => !brandPeriods.some((month) => isPausedAt(month, now)),
+  );
 
   return plan?.periodStart && plan.periodEnd
     ? {

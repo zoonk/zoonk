@@ -2,12 +2,12 @@ import "server-only";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { type BrandPeriod, prisma } from "@zoonk/db";
-import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { getLimitRoom } from "../../brands/billing/_utils/period";
+import { PAUSES, isPausedAt } from "../../companies/money/card-pause";
 import { findRunAhead } from "../../companies/money/contract-runs";
 import { findLivePlan, readContractRuns } from "../../companies/money/find-live-plan";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -31,6 +31,10 @@ const monthSchema = z.object({
     kinds: kindsSchema,
     owedCents: cents.describe("The part that isn't inside a contract's price"),
   }),
+  closedDays: z
+    .object({ firstDay: z.date(), lastDay: z.date() })
+    .nullable()
+    .describe("Days a card that failed closed the plan, which nobody pays for"),
   currency: z.string(),
   firstDay: z.date(),
   fixedCents: cents.describe("What a contract has for everybody, due in these days"),
@@ -46,11 +50,14 @@ const planSchema = z.discriminatedUnion("kind", [
   z.object({
     contractOn: z.date().nullable().describe("The first day of the contract that comes after it"),
     endsAt: z.date().nullable(),
+    isPaused: z
+      .boolean()
+      .describe("The card failed for a week, so nothing new starts until it's paid"),
     /** False when a contract ends it. */
     isTheirsToKeep: z.boolean(),
     kind: z.literal("card"),
     monthEndsAt: z.date().nullable(),
-    paidBy: z.date().nullable(),
+    paidBy: z.date().nullable().describe("When it closes, or closed, unless the card is paid"),
   }),
   z.object({
     aiInsideCents: cents.nullable(),
@@ -79,10 +86,14 @@ async function readContract(subscriptionId: string, today: Date): Promise<Plan> 
 
 type Asked = { now: Date; organizationId: string; timeZone: string };
 
+/** `subscriptionId` says which months are its own, so the one going on isn't among the bills. */
+type Shown = { plan: Plan; subscriptionId: string | null };
+
 /** One that failed stays here after it stopped counting, so its owner still finds where to change it. */
-async function readCard({ now, organizationId, timeZone }: Asked): Promise<Plan> {
+async function readCard({ now, organizationId, timeZone }: Asked): Promise<Shown> {
   const [plan, runs] = await Promise.all([
     prisma.subscription.findFirst({
+      include: { brandPeriods: PAUSES },
       orderBy: [{ periodStart: "desc" }, { id: "desc" }],
       where: {
         endedAt: null,
@@ -97,34 +108,37 @@ async function readCard({ now, organizationId, timeZone }: Asked): Promise<Plan>
   ]);
 
   if (!plan) {
-    return { kind: "none" };
+    return { plan: { kind: "none" }, subscriptionId: null };
   }
 
-  const isUnpaid = plan.status === "past_due" || plan.status === "unpaid";
   const contract = findRunAhead(runs, now);
+  const failed = plan.brandPeriods.find(({ resumedAt }) => resumedAt === null);
 
   return {
-    contractOn: contract && getDateInTimeZone({ date: contract.startsAt, timeZone }),
-    endsAt: plan.cancelAt ?? (plan.cancelAtPeriodEnd ? plan.periodEnd : null),
-    isTheirsToKeep: plan.cancelAtPeriodEnd === true,
-    kind: "card",
-    monthEndsAt: plan.periodEnd,
-    paidBy:
-      isUnpaid && plan.periodStart ? new Date(plan.periodStart.getTime() + MS_PER_WEEK) : null,
+    plan: {
+      contractOn: contract && getDateInTimeZone({ date: contract.startsAt, timeZone }),
+      endsAt: plan.cancelAt ?? (plan.cancelAtPeriodEnd ? plan.periodEnd : null),
+      isPaused: plan.brandPeriods.some((month) => isPausedAt(month, now)),
+      isTheirsToKeep: plan.cancelAtPeriodEnd === true,
+      kind: "card",
+      monthEndsAt: plan.periodEnd,
+      paidBy: failed?.pausedAt ?? null,
+    },
+    subscriptionId: plan.id,
   };
 }
 
-/** The plan that's on, as access has it, and which of its months is going on. */
-async function readPlan(asked: Asked): Promise<{ plan: Plan; subscriptionId: string | null }> {
+/** The plan that's on, as access has it. */
+async function readPlan(asked: Asked): Promise<Shown> {
   const { now, organizationId, timeZone } = asked;
   const live = await findLivePlan(prisma, { now, organizationId, planName: TEAMS_PLAN.name });
 
-  const plan =
-    live?.provider === "zoonk"
-      ? await readContract(live.id, getDateInTimeZone({ date: now, timeZone }))
-      : await readCard(asked);
-
-  return { plan, subscriptionId: live?.id ?? null };
+  return live?.provider === "zoonk"
+    ? {
+        plan: await readContract(live.id, getDateInTimeZone({ date: now, timeZone })),
+        subscriptionId: live.id,
+      }
+    : readCard(asked);
 }
 
 /** What's over is a bill, even before our hourly job closes it. */

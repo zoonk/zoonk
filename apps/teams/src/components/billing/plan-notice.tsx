@@ -10,7 +10,7 @@ import { useExtracted } from "next-intl";
 import { useOpenPage } from "./use-action-press";
 import { useMoney } from "./use-money";
 
-function CardFailed({ company, paidBy }: { company: string; paidBy: Date }) {
+function CardFailed({ company, paidBy }: { company: string; paidBy: Date | null }) {
   const t = useExtracted();
   const day = useFormatMomentDate();
   const card = useOpenPage(() => openCardPageAction(company));
@@ -19,11 +19,17 @@ function CardFailed({ company, paidBy }: { company: string; paidBy: Date }) {
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="flex items-center gap-2 text-sm">
         <TriangleAlertIcon aria-hidden="true" className="text-warning size-4 shrink-0" />
-        {t({
-          description: "On a company's bill. {day} is a day, such as January 8, 2027.",
-          message: "The last payment didn’t go through. Update your card by {day}.",
-          values: { day: day(paidBy) },
-        })}
+        {paidBy
+          ? t({
+              description: "On a company's bill. {day} is a day, such as January 8, 2027.",
+              message: "The last payment didn’t go through. Update your card by {day}.",
+              values: { day: day(paidBy) },
+            })
+          : t({
+              description: "On a company's bill, once its card failed for a week.",
+              message:
+                "The last payment didn’t go through. Update your card to start again. Nobody is charged until then.",
+            })}
       </p>
       <Button busy={card.pending} onClick={card.press}>
         {t("Update card")}
@@ -76,8 +82,8 @@ export function PlanNotice({ company, plan }: { company: string; plan: Bill["pla
     return null;
   }
 
-  if (plan.paidBy) {
-    return <CardFailed company={company} paidBy={plan.paidBy} />;
+  if (plan.isPaused || plan.paidBy) {
+    return <CardFailed company={company} paidBy={plan.isPaused ? null : plan.paidBy} />;
   }
 
   if (plan.contractOn) {

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { type PlanWorld } from "../_test-utils/plan-world";
 import { type Way, card, checkWay, end, give } from "../_test-utils/walk-plan";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
@@ -15,6 +16,9 @@ vi.mock("../../staff/staff-write-approval", () => ({
 }));
 
 const STAFF = "01a2a55d-0000-7000-8000-000000000001";
+
+const decline = ({ declineCard }: PlanWorld) => declineCard();
+const pay = ({ payFailedCard }: PlanWorld) => payFailedCard();
 
 const YEAR = { from: "2027-01-01", to: "2027-12-31" };
 
@@ -149,6 +153,84 @@ const WAYS: Way[] = [
       ["2027-02-20", ({ cancelCard }) => cancelCard()],
     ],
     until: "2027-04-15",
+  },
+  {
+    card: [1000, 233],
+    name: "has a card that fails and is never paid: Stripe ends it two weeks later",
+    open: [["2027-01-01", "2027-02-06"]],
+    paused: [["2027-02-07", "2027-02-13"]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-15", decline],
+      ["2027-02-14", ({ stopTrying }) => stopTrying()],
+    ],
+    until: "2027-04-05",
+  },
+  {
+    card: [1000, 900],
+    name: "pays ten days after its card failed, and hears that it failed after that",
+    open: [
+      ["2027-01-01", "2027-02-06"],
+      ["2027-02-10", "2027-03-01"],
+    ],
+    paused: [["2027-02-07", "2027-02-09"]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-15", decline],
+      ["2027-02-10", pay],
+      ["2027-02-15", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-04-05",
+  },
+  {
+    card: [1000, 1000],
+    name: "pays on the last day before it closes, as if it never failed",
+    open: [["2027-01-01", "2027-03-01"]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-15", decline],
+      ["2027-02-06", pay],
+      ["2027-02-15", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-04-05",
+  },
+  {
+    card: [1000, 900, 900],
+    name: "has a card that fails two months in a row, and pays ten days later each time",
+    open: [
+      ["2027-01-01", "2027-02-06"],
+      ["2027-02-10", "2027-03-08"],
+      ["2027-03-12", "2027-03-31"],
+    ],
+    paused: [
+      ["2027-02-07", "2027-02-09"],
+      ["2027-03-09", "2027-03-11"],
+    ],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-15", decline],
+      ["2027-02-10", pay],
+      ["2027-02-15", decline],
+      ["2027-03-12", pay],
+      ["2027-03-15", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-05-05",
+  },
+  {
+    card: [1000, 233, 900],
+    name: "pays a month later: the new month gives it no other week",
+    open: [
+      ["2027-01-01", "2027-02-06"],
+      ["2027-03-05", "2027-03-31"],
+    ],
+    paused: [["2027-02-07", "2027-03-04"]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-15", decline],
+      ["2027-03-05", pay],
+      ["2027-03-15", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-05-05",
   },
 ];
 

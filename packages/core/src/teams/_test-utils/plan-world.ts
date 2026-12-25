@@ -5,10 +5,11 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
-import { createFakeStripe } from "../../_test-utils/fake-stripe";
+import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { readBillLines } from "../../brands/billing/_utils/bill-lines";
 import { chargeHold } from "../../brands/billing/charges";
 import {
+  handleCompanyEvent,
   reconcileCompanyBill,
   syncCompanySubscription,
 } from "../../brands/billing/handle-company-event";
@@ -211,15 +212,35 @@ export async function makePlanWorld({
 
   const listCards = () => fake.rows.subscriptions.map(({ id }) => id);
 
-  /** Stripe's clock, then what our hourly job does, twice at once as a repeated event would. */
-  async function passHour() {
+  const card = { isDeclined: false };
+  const getCardId = () => listCards().at(-1) ?? "";
+
+  /** The news of the payment that failed comes after it was paid, and twice: what counts is how it is now. */
+  async function payFailedCard() {
+    const id = getCardId();
+    card.isDeclined = false;
+    fake.set("subscriptions", id, { status: "active" });
+    await handleCompanyEvent(companyEvent("invoice", id));
+    await Promise.all([1, 2].map(() => handleCompanyEvent(companyEvent("invoice", id))));
+  }
+
+  /** What Stripe does by itself, and its news of it. */
+  async function turnClock() {
     for (const id of listCards()) {
       while (fake.turnClock(id)) {
+        if (card.isDeclined && !fake.rows.subscriptions.find((one) => one.id === id)?.ended_at) {
+          fake.set("subscriptions", id, { status: "past_due" });
+        }
+
         // oxlint-disable-next-line no-await-in-loop -- Each month closes the one before.
         await syncCompanySubscription(id);
       }
     }
+  }
 
+  /** Stripe's clock, then what our hourly job does, twice at once as a repeated event would. */
+  async function passHour() {
+    await turnClock();
     await Promise.all([reconcileCompanyBill(organizationId), reconcileCompanyBill(organizationId)]);
   }
 
@@ -270,12 +291,17 @@ export async function makePlanWorld({
     at,
     cancelCard: () => cancelTeamsPlan(organizationId),
     db,
+    declineCard: () => {
+      card.isDeclined = true;
+      return Promise.resolve();
+    },
     endCard: () => endTeamsCard(organizationId),
     endContract: (name: string, lastDay: string) =>
       endTeamsPlan({ contractId: given.get(name) ?? "", lastDay, organizationId, why: "Agreed" }),
     fake,
-    isOpenOn: (day: string) => {
+    isOpenOn: async (day: string) => {
       at(day, NIGHT);
+      await turnClock();
       return hasLivePlan(organizationId);
     },
     join,
@@ -290,6 +316,7 @@ export async function makePlanWorld({
     organizationId,
     passHour,
     payByCard,
+    payFailedCard,
     readAsked: () => readAsked({ fake, given, organizationId }),
     readBill,
     readLedger: () => readLedger(organizationId),
@@ -298,6 +325,11 @@ export async function makePlanWorld({
       return recordContractPayment({ paidOn, paymentId: id });
     },
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
+    /** It stops trying the card, and ends the plan. */
+    stopTrying: async () => {
+      await fake.client.subscriptions.cancel(getCardId());
+      await syncCompanySubscription(getCardId());
+    },
   };
 }
 
