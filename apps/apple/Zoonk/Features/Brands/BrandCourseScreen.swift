@@ -22,17 +22,17 @@ struct BrandCourseScreen: View {
             if stop == .gone { Task { await refresh(reads) } }
           }
           .barTitleAfterHero(course.title)
-          .visitorLogIn()
+          .offersLogIn()
       case .company:
         BrandScreen(slug: brandSlug)
       case .failed:
         BrandPageFailure { await refresh(reads) }
           .barTitleAfterHero("")
-          .visitorLogIn()
+          .offersLogIn()
       case .loading:
         PageLoading()
           .barTitleAfterHero("")
-          .visitorLogIn()
+          .offersLogIn()
       }
     }
     .loads(reads)
@@ -82,6 +82,11 @@ private struct BrandCoursePage: View {
     }
     .lonePage()
     .bottomBar(note: start.courseNote) {
+      if start.error?.needsAccount == true {
+        LogInButton()
+          .quietAction()
+      }
+
       CompanyPlanButton(
         start: start, plan: .course(course.id), company: company,
         title: Text(

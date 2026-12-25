@@ -4216,6 +4216,16 @@ msgid "Can I type instead of speaking?"
 msgstr "Konuşmak yerine yazabilir miyim?"
 
 #: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.YSpnGs"
+msgid "They’re saved, and each one comes back on another day until you get it right."
+msgstr "Kaydediliyorlar ve her biri doğru cevaplayana kadar başka bir gün yeniden karşına çıkıyor."
+
+#: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.kpGN1z"
+msgid "What happens to my mistakes after a call?"
+msgstr "Bir sohbetten sonra yaptığım hatalara ne oluyor?"
+
+#: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7MuNVg"
 msgid "English, Spanish, French, Japanese and more. Tell us where you’ll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
 msgstr "İngilizce, İspanyolca, Fransızca, Japonca ve daha fazlası. Dili nerede kullanacağını bize anlat. Londra’da kira hakkında soru sorabilir ya da Mexico City’de bir taksi şoförüne yol tarifi verebilirsin."
@@ -4701,9 +4711,9 @@ msgid "When does a mistake count as fixed?"
 msgstr "Bir yanlış ne zaman düzelmiş sayılır?"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.AVvwSv"
-msgid "No. It’s saved when you check your answer, and it comes back on its own."
-msgstr "Hayır. Cevabını kontrol ettiğinde kaydedilir ve kendiliğinden yeniden karşına çıkar."
+msgctxt "marketing.vddbnd"
+msgid "No. It’s saved when you check your answer or finish a practice call, and it comes back on its own."
+msgstr "Hayır. Cevabını kontrol ettiğinde ya da bir pratik sohbeti tamamladığında kaydedilir ve kendiliğinden yeniden karşına çıkar."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.v4X0MD"

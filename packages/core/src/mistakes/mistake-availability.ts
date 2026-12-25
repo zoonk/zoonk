@@ -5,6 +5,7 @@ import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { getLearnerTimeZone, getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
+import { getTopicId, scopedMistakes } from "./_utils/mistake-scope";
 import { openVisibleMistakeWhere } from "./_utils/visible-mistake";
 import {
   type PracticeMistake,
@@ -47,12 +48,13 @@ async function loadPracticeEligibleMistakes({
 }): Promise<PracticeMistake[]> {
   if (goalId) {
     const mistakes = await readPracticeMistakes(userId, goalId);
-    return skillId ? mistakes.filter((mistake) => mistake.skillId === skillId) : mistakes;
+    return skillId ? mistakes.filter((mistake) => getTopicId(mistake) === skillId) : mistakes;
   }
 
   const mistakes = await prisma.mistake.findMany({
     select: {
       attemptId: true,
+      conversationId: true,
       createdAt: true,
       id: true,
       itemId: true,
@@ -62,7 +64,10 @@ async function loadPracticeEligibleMistakes({
       stepId: true,
       userId: true,
     },
-    where: { ...openVisibleMistakeWhere, skillId, userId },
+    where: {
+      ...openVisibleMistakeWhere,
+      ...scopedMistakes({ goal: null, learner: { userId }, skillIds: null, topicId: skillId }),
+    },
   });
 
   return filterMistakesWithPracticeMaterial({ mistakes });

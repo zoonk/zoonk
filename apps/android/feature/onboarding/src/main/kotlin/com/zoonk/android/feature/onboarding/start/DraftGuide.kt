@@ -97,7 +97,7 @@ internal fun ColumnScope.DraftGuide(
         return
     }
     if (error?.needsAccount == true) {
-        OnboardingActions { GoalErrorAlert(error, actions.createAccount, actions.openPlan, actions.subscribe) }
+        AccountErrorActions(error, actions.createAccount)
         return
     }
     val busy =

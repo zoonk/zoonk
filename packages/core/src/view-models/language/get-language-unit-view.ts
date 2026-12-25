@@ -215,7 +215,7 @@ export async function getLanguageUnitView({
     getSpeakingLevel({ goal, targetLanguage, userId }),
     loadGrammarTips(lessonIds),
     loadUnitWords(lessonIds),
-    loadUnitMistakes({ goal: owner, lessonIds }),
+    loadUnitMistakes({ chapterId, goal: owner, lessonIds }),
     readDuePronunciation(userId, targetLanguage),
     goal
       ? loadBlockedTestOutChapters({

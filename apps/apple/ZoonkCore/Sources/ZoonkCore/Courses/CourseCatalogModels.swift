@@ -134,6 +134,8 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
   /// Every level the course covers, in order, including those with no chapter written yet; empty
   /// until any chapter is written.
   public let levels: [CourseLevel]
+  /// The course the catalog lists in this one's place: starting this one starts that one.
+  public var listedAsID: String? = nil
   public let organization: CourseOrganization?
   /// How long starting the course's "Not sure" quick test takes.
   public let quickTestMinutes: Int
@@ -162,6 +164,7 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     language: String,
     languageFlag: String?,
     levels: [CourseLevel],
+    listedAsID: String? = nil,
     organization: CourseOrganization?,
     quickTestMinutes: Int,
     release: CourseRelease? = nil,
@@ -186,6 +189,7 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     self.language = language
     self.languageFlag = languageFlag
     self.levels = levels
+    self.listedAsID = listedAsID
     self.organization = organization
     self.quickTestMinutes = quickTestMinutes
     self.release = release

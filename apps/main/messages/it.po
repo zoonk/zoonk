@@ -4216,6 +4216,16 @@ msgid "Can I type instead of speaking?"
 msgstr "Posso scrivere invece di parlare?"
 
 #: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.YSpnGs"
+msgid "They’re saved, and each one comes back on another day until you get it right."
+msgstr "Vengono salvati e tornano fuori un altro giorno finché non li correggi."
+
+#: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.kpGN1z"
+msgid "What happens to my mistakes after a call?"
+msgstr "Che fine fanno i miei errori dopo una conversazione di allenamento?"
+
+#: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7MuNVg"
 msgid "English, Spanish, French, Japanese and more. Tell us where you’ll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
 msgstr "Inglese, spagnolo, francese, giapponese e altre lingue. Dicci dove userai la lingua. Potresti chiedere quanto costa l’affitto a Londra o dare indicazioni a un tassista a Città del Messico."
@@ -4701,9 +4711,9 @@ msgid "When does a mistake count as fixed?"
 msgstr "Quando un errore si considera corretto?"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.AVvwSv"
-msgid "No. It’s saved when you check your answer, and it comes back on its own."
-msgstr "No. Si salva quando controlli la risposta e ricompare da sola."
+msgctxt "marketing.vddbnd"
+msgid "No. It’s saved when you check your answer or finish a practice call, and it comes back on its own."
+msgstr "No. L’errore viene salvato quando controlli la risposta o termini una conversazione di allenamento, e poi ricompare da solo."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.v4X0MD"

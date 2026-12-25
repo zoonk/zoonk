@@ -161,13 +161,14 @@ async function passOverLockedSet(
 
   const completionId = block.id;
   const story = buildSkipStory({ completionId, facts });
-  const localDate = getActivityDay({ finishedAt: now, goal: session.goal, timeZone });
+  const { goal, goalId } = session;
+  const localDate = getActivityDay({ finishedAt: now, goal, timeZone });
 
   // The iPhone's v2.13.0 draws a story with no screen as a blank one nothing closes.
   const beats =
     story.beats.length > 0
       ? story.beats
-      : [await loadWeekBeat({ client: tx, completionId, localDate, userId })];
+      : [await loadWeekBeat({ client: tx, completionId, goalId, localDate, userId })];
 
   await tx.studySessionBlock.update({
     data: {

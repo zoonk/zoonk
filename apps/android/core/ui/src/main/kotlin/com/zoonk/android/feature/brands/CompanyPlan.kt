@@ -151,6 +151,8 @@ fun CompanyPlanVisit(
     if (plan.asksConsent) ContinueToBrandSheet(plan, company, app)
 }
 
+val CompanyPlanStop?.needsAccount: Boolean get() = this is CompanyPlanStop.Refused && error.needsAccount
+
 /** The bar's main action: [label] starts the plan, unless one thing has to come first. */
 @Composable
 fun CompanyPlanAction(
@@ -167,7 +169,7 @@ fun CompanyPlanAction(
             }
         }
 
-        stop is CompanyPlanStop.Refused && stop.error.needsAccount -> {
+        stop.needsAccount -> {
             Button(onClick = { navigate(AppRoute.Login) }, modifier = modifier) {
                 Text(stringResource(R.string.onboarding_create_account))
             }

@@ -19225,7 +19225,7 @@
     },
     "/me/weekly-recap": {
       "get": {
-        "description": "The week's logbook: days studied, minutes and questions against the learner's own previous week, the biggest turnaround and why, badges, what the buddy ate, stages completed and the next focus. By default it's the last finished week, until the current one is ready on Sunday.",
+        "description": "The week's logbook, for one goal or for everything the learner studied: days studied, minutes and questions against the learner's own previous week, the biggest turnaround and why, badges, what the buddy ate, stages completed and the next focus. By default it's the last finished week, until the current one is ready on Sunday.",
         "operationId": "getCurrentUserWeeklyRecap",
         "security": [
           {
@@ -19244,12 +19244,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Adds the goal's stages completed that week and next week's focus",
+              "description": "Counts only what was studied in this goal, and adds its stages completed that week and what comes next. Without it, everything the learner studied",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Adds the goal's stages completed that week and next week's focus"
+            "description": "Counts only what was studied in this goal, and adds its stages completed that week and what comes next. Without it, everything the learner studied"
           },
           {
             "in": "query",
@@ -21554,12 +21554,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
+              "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this."
+            "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's. A block's or a mock's run follows its own goal and ignores this."
           },
           {
             "in": "query",
@@ -21600,12 +21600,12 @@
             "in": "query",
             "name": "skillId",
             "schema": {
-              "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+              "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's"
+            "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's"
           },
           {
             "in": "query",
@@ -21940,12 +21940,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Only this goal's mistakes: on its skills, or on no goal's",
+              "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only this goal's mistakes: on its skills, or on no goal's"
+            "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's"
           },
           {
             "in": "query",
@@ -35043,7 +35043,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "skillId": {
-            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+            "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35078,7 +35078,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "goalId": {
-            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
+            "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35090,7 +35090,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "skillId": {
-            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+            "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35126,7 +35126,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "goalId": {
-            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
+            "description": "Only this goal's mistakes: on its skills, in its calls, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35138,7 +35138,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "skillId": {
-            "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+            "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35241,7 +35241,7 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "skillId": {
-                    "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+                    "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -35319,7 +35319,7 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "skillId": {
-                    "description": "Only this skill's mistakes (\"Practice this skill\"), within the goal's",
+                    "description": "Only this topic's mistakes (a mistake's `skill`), within the goal's",
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -41594,6 +41594,13 @@
             },
             "description": "Every level the course covers, in order: a course on the path to mastery covers Beginner to Advanced, and `written` is false for a level with no chapter yet, written as learners reach it; empty until any chapter is written"
           },
+          "listedAsId": {
+            "nullable": true,
+            "description": "The course the catalog lists in this one's place, such as a language's own course for an exam's course on it: starting this one starts that one. Null when it's listed as itself",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "organization": {
             "nullable": true,
             "description": "Null for a learner's private course, which has no organization or public page",
@@ -41659,6 +41666,7 @@
           "language",
           "languageFlag",
           "levels",
+          "listedAsId",
           "organization",
           "quickTestMinutes",
           "slug",
@@ -54885,7 +54893,7 @@
           },
           "studied": {
             "type": "boolean",
-            "description": "Whether the learner finished an activity that day, in any goal"
+            "description": "Whether the learner finished an activity that day in the goal this one was studied in, or in any goal when it belongs to none"
           }
         },
         "required": [
@@ -68852,8 +68860,7 @@
                         },
                         "reason": {
                           "type": "string",
-                          "minLength": 1,
-                          "description": "Aim for 400 characters or fewer."
+                          "description": "Why it's right or wrong. Empty on the right option when only the picked option's reason explains the miss"
                         },
                         "text": {
                           "type": "string",
@@ -96472,7 +96479,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Every challenge won by the week's end, so the week shows the Challenge wins trophy's tier it had then"
+            "description": "Every challenge won by the week's end, in any goal, so the week shows the Challenge wins trophy's tier it had then"
           },
           "comparison": {
             "type": "object",
@@ -99107,7 +99114,7 @@
           },
           "skill": {
             "nullable": true,
-            "description": "Its skill; \"Practice this skill\" is `GET /me/mistake-practice` with its `skillId`",
+            "description": "Its topic: the skill missed, or the practice call it was said in. \"Practice this topic\" is `GET /me/mistake-practice` with its id as `skillId`",
             "type": "object",
             "properties": {
               "id": {
@@ -105923,7 +105930,7 @@
           },
           "studied": {
             "type": "boolean",
-            "description": "Whether the learner finished an activity that day, in any goal"
+            "description": "Whether the learner finished an activity that day in this goal"
           }
         },
         "required": [
