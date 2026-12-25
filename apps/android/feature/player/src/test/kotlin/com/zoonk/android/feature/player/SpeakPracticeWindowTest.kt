@@ -37,6 +37,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowMediaRecorder
 import java.io.File
 
@@ -70,10 +71,10 @@ class SpeakPracticeWindowTest {
         // Robolectric's recorder writes no audio, so the take's file is written here.
         File(requireNotNull(ShadowMediaRecorderWithAudio.path)).writeBytes(ByteArray(8))
         rule.onNodeWithText(appString(R.string.audio_record_stop)).performClick()
-        rule.waitUntil(WAIT_MILLIS) { PracticeAction.RECORD in SpeakPracticeWindow.sent }
+        waitUntil { PracticeAction.RECORD in SpeakPracticeWindow.sent }
         assertEquals(listOf(PracticeAction.PREPARE, PracticeAction.RECORD), SpeakPracticeWindow.sent)
 
-        rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithText(appString(R.string.audio_record)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil { rule.onAllNodesWithText(appString(R.string.audio_record)).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText(appString(R.string.audio_record)).performClick()
         waitForStop()
         scenario.moveToState(Lifecycle.State.CREATED)
@@ -81,8 +82,13 @@ class SpeakPracticeWindowTest {
     }
 
     private fun waitForStop() =
+        waitUntil { rule.onAllNodesWithText(appString(R.string.audio_record_stop)).fetchSemanticsNodes().isNotEmpty() }
+
+    /** The microphone opens and closes on its own thread, and what it answers waits for the main looper. */
+    private fun waitUntil(condition: () -> Boolean) =
         rule.waitUntil(WAIT_MILLIS) {
-            rule.onAllNodesWithText(appString(R.string.audio_record_stop)).fetchSemanticsNodes().isNotEmpty()
+            ShadowLooper.idleMainLooper()
+            condition()
         }
 
     private companion object {
