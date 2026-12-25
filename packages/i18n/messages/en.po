@@ -2859,6 +2859,10 @@ msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "That username is already taken."
 
+msgctxt "lhVyqD"
+msgid "This map can’t be shown. Continue to the next screen."
+msgstr "This map can’t be shown. Continue to the next screen."
+
 #. Title when a lesson cannot be loaded.
 msgctxt "li5mHH"
 msgid "Lesson unavailable"
@@ -2935,6 +2939,10 @@ msgstr "Based on your last mock exam"
 msgctxt "ngz1pL"
 msgid "{arg1} and {arg2}: single bond."
 msgstr "{arg1} and {arg2}: single bond."
+
+msgctxt "nkxo2M"
+msgid "This lesson is no longer available."
+msgstr "This lesson is no longer available."
 
 #. A course outline before its chapters are written
 msgctxt "nmoygU"

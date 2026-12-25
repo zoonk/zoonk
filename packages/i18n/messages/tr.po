@@ -2859,6 +2859,10 @@ msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "Bu kullanıcı adı zaten kullanılıyor."
 
+msgctxt "lhVyqD"
+msgid "This map can’t be shown. Continue to the next screen."
+msgstr "Bu harita gösterilemiyor. Sonraki ekrana geç."
+
 #. Title when a lesson cannot be loaded.
 msgctxt "li5mHH"
 msgid "Lesson unavailable"
@@ -2935,6 +2939,10 @@ msgstr "Son deneme sınavına göre"
 msgctxt "ngz1pL"
 msgid "{arg1} and {arg2}: single bond."
 msgstr "{arg1} ve {arg2}: tekli bağ."
+
+msgctxt "nkxo2M"
+msgid "This lesson is no longer available."
+msgstr "Bu ders artık mevcut değil."
 
 #. A course outline before its chapters are written
 msgctxt "nmoygU"

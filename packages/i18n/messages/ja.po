@@ -2859,6 +2859,10 @@ msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "そのユーザー名はすでに使われています。"
 
+msgctxt "lhVyqD"
+msgid "This map can’t be shown. Continue to the next screen."
+msgstr "この地図は表示できません。次の画面に進んでください。"
+
 #. Title when a lesson cannot be loaded.
 msgctxt "li5mHH"
 msgid "Lesson unavailable"
@@ -2935,6 +2939,10 @@ msgstr "前回の模試をもとに算出"
 msgctxt "ngz1pL"
 msgid "{arg1} and {arg2}: single bond."
 msgstr "{arg1}と{arg2}は単結合でつながっています。"
+
+msgctxt "nkxo2M"
+msgid "This lesson is no longer available."
+msgstr "このレッスンは利用できなくなりました。"
 
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
