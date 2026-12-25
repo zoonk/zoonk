@@ -7,7 +7,7 @@ const UNSPACED = String.raw`${HAN}${KATAKANA}${HANGUL}\p{Script=Hiragana}\p{Scri
 
 /** What Korean attaches to a word: "눈은" and "눈입니다" say 눈 (eye), and "눈물" (tear) doesn't. */
 const KOREAN_ENDING =
-  "은|는|이|가|을|를|에|의|도|로|와|과|만|라|예요|입니|으로|부터|까지|처럼|보다";
+  "은|는|이|가|을|를|에|의|도|로|와|과|만|라|랑|나|들|인|입|예|였|다|요|야|죠|께|한테|하고|으로|부터|까지|처럼|보다|마다|조차|밖에";
 
 function has(text: string, script: string): boolean {
   return new RegExp(`[${script}]`, "u").test(text);
@@ -27,8 +27,7 @@ function toForbiddenNeighbor(phrase: string, edge: string): string | null {
 }
 
 function toKoreanPattern(phrase: string): string {
-  const ending = phrase.length === 1 ? `(?=[^${HANGUL}]|$|${KOREAN_ENDING})` : "";
-  return `(?<![${HANGUL}])${RegExp.escape(phrase)}${ending}`;
+  return `(?<![${HANGUL}])${RegExp.escape(phrase)}(?=[^${HANGUL}]|$|${KOREAN_ENDING})`;
 }
 
 function toPattern(phrase: string): string {

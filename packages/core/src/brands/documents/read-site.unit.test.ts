@@ -62,9 +62,9 @@ describe(readSite, () => {
     });
   });
 
-  it("keeps every copy while the site sends all its pages to one", async () => {
+  it("keeps every copy while the site sends several pages to one it doesn't list", async () => {
     const pages = ["a", "b", "c", "d"].map((name) => at(name));
-    const redirects = Object.fromEntries(pages.map((url) => [url, at("maintenance")]));
+    const redirects = Object.fromEntries(pages.slice(0, 2).map((url) => [url, at("maintenance")]));
 
     await expect(read({ known: pages, pages, redirects })).resolves.toMatchObject({ gone: [] });
   });

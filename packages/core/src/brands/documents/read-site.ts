@@ -34,30 +34,28 @@ type Reading = {
 };
 
 /**
- * The redirects that replaced a page. A site can send many pages to one for a day, such as while
- * it's repaired, so those count only when that one is a page the site lists.
+ * The redirects that replaced a page. A site can send several pages to one for a day, such as while
+ * it's repaired, so those count only when that one is a page the site lists or had before.
  */
 function findMovedKeys(
-  { readKeys, redirected }: Results,
-  { base, listed }: Pick<Reading, "base" | "listed">,
+  redirected: Results["redirected"],
+  { base, known, listed }: Pick<Reading, "base" | "known" | "listed">,
 ): string[] {
-  const pages = new Set(listed.map((url) => toAddressKey(url)));
+  const pages = new Set([...known, ...listed].map((url) => toAddressKey(url)));
   pages.delete(toAddressKey(base));
-  const unlisted = redirected.filter(({ to }) => !pages.has(to));
 
-  const counted =
-    unlisted.length <= readKeys.size ? redirected : redirected.filter(({ to }) => pages.has(to));
-
-  return counted.map(({ from }) => from);
+  return [...Map.groupBy(redirected, ({ to }) => to)].flatMap(([to, moves]) =>
+    pages.has(to) || moves.length === 1 ? moves.map(({ from }) => from) : [],
+  );
 }
 
 function toOutcome(results: Results, { addresses, base, known, listed }: Reading): ReadingOutcome {
-  const { gone, problems, read, readKeys } = results;
+  const { gone, problems, read, readKeys, redirected } = results;
 
   if (read > 0) {
     const missing = problems.filter((problem) => problem === "empty" || problem === "notFound");
     const repeated = read - readKeys.size;
-    const goneKeys = new Set([...gone, ...findMovedKeys(results, { base, listed })]);
+    const goneKeys = new Set([...gone, ...findMovedKeys(redirected, { base, known, listed })]);
 
     return {
       found: addresses - missing.length - repeated,
