@@ -1,12 +1,12 @@
 "use client";
 
+import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type NoteTimingEvent, type TimingCallbacks, type TuneObject } from "abcjs";
 import { useEffect, useRef, useState } from "react";
 import { useInstrument } from "../_utils/use-instrument";
 import { type Abcjs, tuneSound } from "./use-abc-notation";
 
 const PLAYING_CLASS = "notation-playing";
-const MS_PER_SECOND = 1000;
 
 function eventElements(event: NoteTimingEvent): Element[] {
   return (event.elements ?? []).flat();

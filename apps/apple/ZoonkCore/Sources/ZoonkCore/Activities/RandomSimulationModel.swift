@@ -133,8 +133,6 @@ public enum ChanceModel {
     }
   }
 
-  /// Whether a run is one try, which either gives the event or doesn't, so its result reads as yes
-  /// or no.
   public static func isSingleTry(_ model: RandomSimulationFields.Model) -> Bool {
     switch model {
     case .binomial(let trials, _, _): trials == 1
