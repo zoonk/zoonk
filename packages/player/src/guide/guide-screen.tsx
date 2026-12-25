@@ -11,7 +11,6 @@ import {
   VerdictBarReason,
   VerdictBarVerdict,
 } from "@zoonk/learn/_components/verdict-bar";
-import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -25,6 +24,7 @@ import { LESSON_PRIMARY_ID, focusLessonAfterTurn } from "../lesson/_utils/lesson
 import { LessonStepActions } from "../lesson/lesson-step-actions";
 import { NO_TAPS, type Tappable, laterScenes } from "./blocks/guide-block";
 import { type FreeWork, type ToolControl } from "./blocks/tool-block";
+import { GivenAnswer } from "./given-answer";
 import { GuideAnswer } from "./guide-answer";
 import { GuideScene } from "./guide-scene";
 import { type GuidedStep } from "./guide-work";
@@ -82,23 +82,6 @@ function useControl(play: GuidePlay): ToolControl | null {
     },
     value: value === "" ? null : Number(value),
   };
-}
-
-/** On a phone the answers leave with the question, so one the app gave is named. */
-function GivenAnswer({ move }: { move: GuideTurn["move"] }) {
-  const format = useFormatNumber();
-  const right = move.kind === "pick" && move.options.find(({ isCorrect }) => isCorrect);
-
-  if (!right && move.kind !== "type") {
-    return null;
-  }
-
-  return (
-    <VerdictBarReason className="font-semibold lg:hidden">
-      {move.kind === "type" && format(move.accepts.value, { unit: move.unit ?? undefined })}
-      {right && (move.isCode ? <code>{right.text}</code> : <LessonRichText text={right.text} />)}
-    </VerdictBarReason>
-  );
 }
 
 function Verdict({ play }: { play: GuidePlay }) {
