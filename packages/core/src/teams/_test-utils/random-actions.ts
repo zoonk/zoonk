@@ -93,34 +93,30 @@ const endContract: Action = async ({ model, random, world }) => {
   return `${words}: ${status}`;
 };
 
-/** Also while a contract runs, on a page that was open since before it. */
+/** Also while a contract or another card runs, on a page that was open since before it. */
 const payByCard: Action = async ({ model, world }) => {
-  if (model.card) {
-    return null;
-  }
-
   await world.payByCard();
   model.payByCard();
   return "pay by card";
 };
 
 export const cancelCard: Action = async ({ model, world }) => {
-  if (!model.card || model.card.isCanceled) {
+  if (!model.card || model.card.isCanceled || model.card.isEnded) {
     return null;
   }
 
   await world.cancelCard();
-  model.card.isCanceled = true;
+  model.cancelCard();
   return "cancel the card";
 };
 
 const keepCard: Action = async ({ model, world }) => {
-  if (!model.card?.isCanceled) {
+  if (!model.card?.isCanceled || model.card.isEnded) {
     return null;
   }
 
   await world.keepCard();
-  model.card.isCanceled = false;
+  model.keepCard();
   return "keep the card";
 };
 
@@ -145,18 +141,13 @@ const payFailedCard: Action = async ({ model, world }) => {
   return "pay the month that failed";
 };
 
-/** It still has the day it ended on, unless it was closed already. */
-function endToday(model: PlanModel): void {
-  model.endCard(model.isPaused() ? model.today : after(model.today, 1));
-}
-
 const endCard: Action = async ({ model, world }) => {
-  if (!model.card) {
+  if (!model.card || model.card.isEnded) {
     return null;
   }
 
   await world.endCard();
-  endToday(model);
+  model.endToday();
   return "end the card";
 };
 
@@ -166,7 +157,7 @@ const stopTrying: Action = async ({ model, world }) => {
   }
 
   await world.stopTrying();
-  endToday(model);
+  model.endToday();
   return "Stripe stops trying the card";
 };
 

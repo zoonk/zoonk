@@ -6,12 +6,12 @@ import { type PlanWorld, makePlanWorld } from "./plan-world";
 type Step = [day: string, change: (world: PlanWorld) => Promise<unknown>];
 
 export type Way = {
-  /** The day it closed its account, which it pays for and can start nothing on that night. */
-  closed?: string;
   /** Each line on an invoice of the card, in cents. */
   card?: number[];
+  /** Days it had that are on no bill: the one a card's plan ends on, past its last month. */
+  free?: string[];
   name: string;
-  /** The days it has a plan. Each is on one bill, and no other day is on any. */
+  /** The days it has a plan. Each is on one bill but the free ones, and no other day is on any. */
   open: [from: string, to: string][];
   /** Days a card that failed closed it, when its page still says what to do. */
   paused?: [from: string, to: string][];
@@ -84,7 +84,7 @@ function isWithin(ranges: Way["open"], day: string): boolean {
 }
 
 async function walk(
-  { closed, open, paused = [], payments = [], steps, until, world: setting }: Way,
+  { open, paused = [], payments = [], steps, until, world: setting }: Way,
   stripe: { client: Record<string, unknown> },
 ) {
   const world = await makePlanWorld(setting);
@@ -117,7 +117,7 @@ async function walk(
 
     const known = steps.some(([on], index) => index === 0 && on <= day);
     const isPaused = isWithin(paused, day);
-    const expected = known && day !== closed && isWithin(open, day);
+    const expected = known && isWithin(open, day);
 
     expect({
       day,
@@ -146,10 +146,15 @@ export async function checkWay(
   stripe: { client: Record<string, unknown> },
 ): Promise<void> {
   const world = await walk(way, stripe);
-  const asked = await checkBills(world, listDays(way.open));
+  const { free = [] } = way;
+
+  const asked = await checkBills(
+    world,
+    listDays(way.open).filter((day) => !free.includes(day)),
+  );
 
   expect({
-    card: asked.card,
+    card: asked.card.map(({ cents }) => cents),
     payments: asked.payments.map(({ cents, contract, dueOn }) => [contract, dueOn, cents]),
   }).toStrictEqual({ card: way.card ?? [], payments: way.payments ?? [] });
 }
@@ -164,14 +169,14 @@ async function checkBills(world: PlanWorld, days: readonly string[]) {
 
   // The ledger owes what months added to payments and what the card's invoices say, and nothing else.
   expect(ledger).toStrictEqual({
-    card: sum(asked.card),
+    card: sum(asked.card.map(({ cents }) => cents)),
     contracts: sum(asked.payments.filter(({ kind }) => kind === "used").map(({ cents }) => cents)),
   });
 
   // What came for a contract that was taken back is on no bill, and still shown.
   expect(
     sum([...bills.map(({ totalCents }) => totalCents), ...received.map(({ cents }) => cents)]),
-  ).toBe(sum([...asked.card, ...asked.payments.map(({ cents }) => cents)]));
+  ).toBe(sum([...asked.card, ...asked.payments].map(({ cents }) => cents)));
 
   const billed = bills.flatMap(({ closedDays, firstDay, lastDay }) => {
     const own = listDays([[toIsoDay(firstDay), toIsoDay(lastDay)]]);
@@ -191,6 +196,9 @@ async function checkBills(world: PlanWorld, days: readonly string[]) {
       matching.brandPeriods({ billedAt: { isNull: true }, organizationId: world.organizationId }),
     ),
   ).resolves.toBe(0);
+
+  // One of two paid at once, and one a contract ended, is canceled in Stripe too.
+  expect(world.fake.rows.subscriptions.filter((one) => one.ended_at === null)).toStrictEqual([]);
 
   return asked;
 }

@@ -1,10 +1,15 @@
 import { randomUUID } from "node:crypto";
+import { addMonths, monthsBetween } from "@zoonk/utils/calendar-day";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { makeFailures } from "./fake-stripe-failures";
 import type Stripe from "stripe";
 
 type Row = Record<string, unknown> & { id: string; metadata: Record<string, string> };
 type Options = { idempotencyKey?: string };
 
-const MONTH = 2_592_000;
+/** Stripe counts each month from the first one, on its own clock: January 31, February 28, March 31. */
+const monthAfter = (start: number, months: number) =>
+  addMonths(new Date(start * MS_PER_SECOND), months).getTime() / MS_PER_SECOND;
 
 const COMPANY_PRICE = {
   currency: "usd",
@@ -69,6 +74,24 @@ const ofCustomer = (list: Row[], customer?: string) =>
 
 const prices = { list: async () => ({ data: [COMPANY_PRICE] }) };
 
+/** What Stripe does by itself when a month ends or the day somebody chose comes. */
+function findTurn(
+  { cancel_at: cancelAt, ended_at: endedAt }: Row,
+  monthEnd: number,
+): "cancel" | "renew" | null {
+  const now = Date.now() / MS_PER_SECOND;
+
+  if (typeof endedAt === "number") {
+    return null;
+  }
+
+  if (typeof cancelAt === "number" && cancelAt <= now) {
+    return "cancel";
+  }
+
+  return monthEnd <= now ? "renew" : null;
+}
+
 const billingPortal = {
   configurations: {
     list: async () => ({ data: [{ id: "portal", metadata: { kind: "company" } }] }),
@@ -89,48 +112,6 @@ function makeRows() {
     refunds: [] as Row[],
     subscriptions: [] as Row[],
   };
-}
-
-type Call = (first: never, ...others: never[]) => unknown;
-
-/** Which customer a call is about: it says so, or names something of theirs. */
-function findCustomer(rows: ReturnType<typeof makeRows>, asked: unknown): string | null {
-  const customer = toRecord(asked);
-
-  if ("customer" in customer && typeof customer.customer === "string") {
-    return customer.customer;
-  }
-
-  const own = [...rows.subscriptions, ...rows.invoices].find(({ id }) => id === asked);
-  return typeof own?.customer === "string" ? own.customer : null;
-}
-
-function makeFailures(rows: ReturnType<typeof makeRows>) {
-  /** How many more calls about a customer nobody answers. */
-  const failures = new Map<string, number>();
-
-  function failing<Calls extends Record<string, Call>>(calls: Calls): Calls {
-    return new Proxy(calls, {
-      get: (target, name: string) => {
-        const call = target[name];
-
-        return (first: never, ...others: never[]) => {
-          const customer = findCustomer(rows, first) ?? "";
-          const left = failures.get(customer) ?? 0;
-
-          if (left > 0) {
-            failures.set(customer, left - 1);
-            return Promise.reject(new Error("Stripe is down"));
-          }
-
-          return call?.(first, ...others);
-        };
-      },
-    });
-  }
-
-  const fail = (customer: string, times: number) => failures.set(customer, times);
-  return { fail, failing };
 }
 
 function makeInsert() {
@@ -156,28 +137,31 @@ function makeInsert() {
   return { forgetKeys: () => answers.clear(), insert };
 }
 
+function makeCheckouts(checkouts: Row[], insert: ReturnType<typeof makeInsert>["insert"]) {
+  return {
+    sessions: {
+      create: async (input: Record<string, unknown>, options?: Options) =>
+        insert(
+          checkouts,
+          { ...input, status: "open", url: `https://checkout.stripe.test/${randomUUID()}` },
+          options,
+        ),
+      list: async ({ customer }: { customer: string }) => ({
+        data: ofCustomer(checkouts, customer).toReversed().slice(0, 1),
+      }),
+    },
+  };
+}
+
 /** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
 export function createFakeStripe() {
   const rows = makeRows();
-
   const periodEnds = new Map<string, number>();
   const { forgetKeys, insert } = makeInsert();
 
   const client = {
     billingPortal,
-    checkout: {
-      sessions: {
-        create: async (input: Record<string, unknown>, options?: Options) =>
-          insert(
-            rows.checkouts,
-            { ...input, status: "open", url: `https://checkout.stripe.test/${randomUUID()}` },
-            options,
-          ),
-        list: async ({ customer }: { customer: string }) => ({
-          data: ofCustomer(rows.checkouts, customer).toReversed().slice(0, 1),
-        }),
-      },
-    },
+    checkout: makeCheckouts(rows.checkouts, insert),
     customers: {
       create: async (input: Record<string, unknown>, options?: Options) =>
         insert(rows.customers, input, options),
@@ -215,19 +199,29 @@ export function createFakeStripe() {
     },
     subscriptions: {
       cancel: async (id: string) =>
-        change(rows.subscriptions, id, { ended_at: Date.now() / 1000, status: "canceled" }),
+        change(rows.subscriptions, id, {
+          ended_at: Math.floor(Date.now() / 1000),
+          status: "canceled",
+        }),
       list: async ({ customer, status }: { customer: string; status: string }) => ({
         data: ofCustomer(rows.subscriptions, customer).filter(
           (row) => status === "all" || row.status === status,
         ),
       }),
       retrieve: async (id: string) => get(rows.subscriptions, id),
-      update: async (id: string, data: Record<string, unknown>) =>
-        change(rows.subscriptions, id, {
+      update: async (id: string, data: Record<string, unknown>) => {
+        const { ended_at: endedAt, metadata } = get(rows.subscriptions, id);
+
+        if (endedAt) {
+          throw new Error("A canceled subscription can only update its metadata");
+        }
+
+        return change(rows.subscriptions, id, {
           ...data,
           ...toCancelAt(data, periodEnds.get(id)),
-          metadata: { ...get(rows.subscriptions, id).metadata, ...toRecord(data.metadata) },
-        }),
+          metadata: { ...metadata, ...toRecord(data.metadata) },
+        });
+      },
     },
   };
 
@@ -245,17 +239,36 @@ export function createFakeStripe() {
   /** The month turns: a new period and the renewal's draft, as Stripe leaves them for an hour. */
   function renew(id: string) {
     const start = periodEnds.get(id) ?? 0;
-    const { customer } = get(rows.subscriptions, id);
+    const { customer, start_date: first } = get(rows.subscriptions, id);
+
+    const months =
+      monthsBetween(new Date(Number(first) * MS_PER_SECOND), new Date(start * MS_PER_SECOND)) + 1;
+
+    const end = monthAfter(Number(first), months);
     const owner = typeof customer === "string" ? customer : "";
     const invoice = addInvoice(owner, "subscription_cycle");
-    periodEnds.set(id, start + MONTH);
+    periodEnds.set(id, end);
 
     change(rows.subscriptions, id, {
-      items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
+      items: { data: [{ current_period_end: end, current_period_start: start }] },
       latest_invoice: invoice.id,
     });
 
     return invoice;
+  }
+
+  /** True when it did something. */
+  function turnClock(id: string): boolean {
+    const subscription = get(rows.subscriptions, id);
+    const turn = findTurn(subscription, periodEnds.get(id) ?? 0);
+
+    if (turn === "cancel") {
+      change(rows.subscriptions, id, { ended_at: subscription.cancel_at, status: "canceled" });
+    } else if (turn === "renew") {
+      renew(id);
+    }
+
+    return turn !== null;
   }
 
   return {
@@ -271,19 +284,22 @@ export function createFakeStripe() {
       const start = Math.floor(startsAt.getTime() / 1000);
 
       const subscription = insert(rows.subscriptions, {
+        billing_cycle_anchor: start,
         cancel_at: null,
         cancel_at_period_end: false,
         canceled_at: null,
         customer,
         ended_at: null,
-        items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
+        items: {
+          data: [{ current_period_end: monthAfter(start, 1), current_period_start: start }],
+        },
         latest_invoice: addInvoice(customer, "subscription_create").id,
         metadata: { kind: "company", organizationId },
         start_date: start,
         status: "active",
       });
 
-      periodEnds.set(subscription.id, start + MONTH);
+      periodEnds.set(subscription.id, monthAfter(start, 1));
       return subscription;
     },
     client: {
@@ -298,25 +314,7 @@ export function createFakeStripe() {
     rows,
     set: (list: keyof typeof rows, id: string, data: Record<string, unknown>) =>
       change(rows[list], id, data),
-    /** What Stripe does by itself when a month ends or the day somebody chose comes. True when it did. */
-    turnClock(id: string): boolean {
-      const now = Date.now() / 1000;
-      const { cancel_at: cancelAt, ended_at: endedAt } = get(rows.subscriptions, id);
-
-      const isCanceled = typeof cancelAt === "number" && cancelAt <= now;
-
-      if (typeof endedAt === "number" || (!isCanceled && (periodEnds.get(id) ?? 0) > now)) {
-        return false;
-      }
-
-      if (isCanceled) {
-        change(rows.subscriptions, id, { ended_at: cancelAt, status: "canceled" });
-      } else {
-        renew(id);
-      }
-
-      return true;
-    },
+    turnClock,
   };
 }
 

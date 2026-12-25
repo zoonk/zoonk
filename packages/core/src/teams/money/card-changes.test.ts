@@ -26,14 +26,16 @@ const pay = ({ payFailedCard }: PlanWorld) => payFailedCard();
 const YEAR = { from: "2027-01-01", to: "2027-12-31" };
 
 /**
- * Two people from January 1, at $5 a month each by card and $4 by contract. Stripe's months here have 30 days,
- * and every amount is worked out by hand: 2 × price × days ÷ the month's days.
+ * Two people from January 1, at $5 a month each by card and $4 by contract. Every amount is worked out by hand:
+ * 2 × price × days ÷ the month's days. A card has the day it ends on until midnight, which is on no bill when it's
+ * past its month.
  */
 const WAYS: Way[] = [
   {
     card: [1000],
+    free: ["2027-02-01"],
     name: "pays by card and cancels: it ends with the month it paid",
-    open: [["2027-01-01", "2027-01-30"]],
+    open: [["2027-01-01", "2027-02-01"]],
     steps: [
       ["2027-01-01", card],
       ["2027-01-15", ({ cancelCard }) => cancelCard()],
@@ -41,9 +43,8 @@ const WAYS: Way[] = [
     until: "2027-03-05",
   },
   {
-    card: [1000, 333],
-    closed: "2027-02-09",
-    name: "pays by card and closes in its second month",
+    card: [1000, 321],
+    name: "pays by card and ends it in its second month",
     open: [["2027-01-01", "2027-02-09"]],
     steps: [
       ["2027-01-01", card],
@@ -52,9 +53,10 @@ const WAYS: Way[] = [
     until: "2027-04-05",
   },
   {
-    card: [333, 967],
-    name: "ends its card and pays by card again the same day",
-    open: [["2027-01-01", "2027-02-08"]],
+    card: [323, 968],
+    free: ["2027-02-10"],
+    name: "ends its card and pays by card again the same day, which the first one has",
+    open: [["2027-01-01", "2027-02-10"]],
     steps: [
       ["2027-01-01", card],
       ["2027-01-10", ({ endCard }) => endCard()],
@@ -64,7 +66,7 @@ const WAYS: Way[] = [
     until: "2027-03-15",
   },
   {
-    card: [333],
+    card: [323],
     name: "moves from a card to a contract the next day",
     open: [["2027-01-01", "2027-02-10"]],
     payments: [["a", "2027-02-10", 800]],
@@ -77,7 +79,7 @@ const WAYS: Way[] = [
     until: "2027-04-01",
   },
   {
-    card: [667],
+    card: [645],
     name: "moves from a card to a contract that starts later, whatever it canceled before",
     open: [["2027-01-01", "2027-02-20"]],
     payments: [["a", "2027-02-20", 800]],
@@ -90,8 +92,8 @@ const WAYS: Way[] = [
     until: "2027-04-01",
   },
   {
-    // $3 for nine days, and AI used on each side of the change is on the bill of its own day.
-    card: [300, 20],
+    // AI used on each side of the change is on the bill of its own day.
+    card: [290, 20],
     name: "has the AI of each day on the bill of the plan it had that day",
     open: [["2027-01-01", "2027-02-09"]],
     payments: [["a", "2027-02-09", 800]],
@@ -106,7 +108,63 @@ const WAYS: Way[] = [
     until: "2027-04-01",
   },
   {
-    card: [333],
+    card: [1000, 100],
+    free: ["2027-02-01"],
+    name: "uses AI on the day its canceled card ends, which no contract can have too",
+    open: [["2027-01-01", "2027-02-10"]],
+    payments: [["a", "2027-02-10", 257]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-10", ({ cancelCard }) => cancelCard()],
+      ["2027-02-01", spend(1_000_000)],
+      ["2027-02-01", refuseToGive({ from: "2027-02-01", to: "2027-12-31" })],
+      ["2027-02-01", give("a", { aiInside: 100, from: "2027-02-02", to: "2027-12-31" })],
+      ["2027-02-10", end("a", "2027-02-10")],
+    ],
+    until: "2027-04-01",
+  },
+  {
+    card: [1000, 36],
+    name: "is asked for the first day of a new month that Stripe told us of once a contract began",
+    open: [["2027-01-01", "2027-02-10"]],
+    payments: [["a", "2027-02-10", 257]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-16", give("a", { from: "2027-02-02", to: "2027-12-31" })],
+      ["2027-01-31", ({ failStripe }) => failStripe(Number.POSITIVE_INFINITY)],
+      ["2027-02-02", ({ failStripe }) => failStripe(0)],
+      ["2027-02-10", end("a", "2027-02-10")],
+    ],
+    until: "2027-04-01",
+  },
+  {
+    card: [1000, 20],
+    free: ["2027-02-01"],
+    name: "pays in two tabs, and we hear of the second one first: the first one stays",
+    open: [["2027-01-01", "2027-02-01"]],
+    steps: [
+      ["2027-01-01", ({ payTwice }) => payTwice()],
+      ["2027-01-02", spend(200_000)],
+      ["2027-01-15", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-03-05",
+  },
+  {
+    card: [161],
+    name: "had a card from before we kept its first day, then a contract",
+    open: [["2027-01-01", "2027-02-05"]],
+    payments: [["a", "2027-02-05", 800]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-05", ({ forgetFirstDay }) => forgetFirstDay()],
+      ["2027-01-05", refuseToGive({ from: "2027-01-05", to: "2027-12-31" })],
+      ["2027-01-05", give("a", { from: "2027-01-06", to: "2027-12-31" })],
+      ["2027-02-05", end("a", "2027-02-05")],
+    ],
+    until: "2027-04-01",
+  },
+  {
+    card: [323],
     name: "never comes back when Stripe didn't hear that a contract ended it, and that contract ended too",
     open: [["2027-01-01", "2027-01-11"]],
     payments: [["a", "2027-01-11", 26]],
@@ -120,8 +178,9 @@ const WAYS: Way[] = [
   },
   {
     card: [1000],
+    free: ["2027-02-01"],
     name: "keeps its card when the contract is taken back before it began",
-    open: [["2027-01-01", "2027-01-30"]],
+    open: [["2027-01-01", "2027-02-01"]],
     steps: [
       ["2027-01-01", card],
       ["2027-01-05", give("a", { from: "2027-01-21", to: "2027-12-31" })],
@@ -132,8 +191,9 @@ const WAYS: Way[] = [
   },
   {
     card: [1000],
+    free: ["2027-02-01"],
     name: "had canceled its card before a contract that's taken back: it's still canceled",
-    open: [["2027-01-01", "2027-01-30"]],
+    open: [["2027-01-01", "2027-02-01"]],
     steps: [
       ["2027-01-01", card],
       ["2027-01-03", ({ cancelCard }) => cancelCard()],
@@ -144,10 +204,11 @@ const WAYS: Way[] = [
   },
   {
     card: [1000],
+    free: ["2027-02-15"],
     name: "ends its contract and pays by card days later",
     open: [
       ["2027-01-01", "2027-01-10"],
-      ["2027-01-15", "2027-02-13"],
+      ["2027-01-15", "2027-02-15"],
     ],
     payments: [["a", "2027-01-10", 258]],
     steps: [
@@ -159,7 +220,7 @@ const WAYS: Way[] = [
     until: "2027-03-20",
   },
   {
-    card: [733],
+    card: [710],
     name: "pays by card until a contract that was agreed before",
     open: [["2027-01-10", "2027-02-28"]],
     payments: [["a", "2027-02-28", 800]],
@@ -171,11 +232,12 @@ const WAYS: Way[] = [
     until: "2027-04-01",
   },
   {
-    card: [333, 1000],
+    card: [323, 1000],
+    free: ["2027-03-11"],
     name: "goes from a card to a contract and back to a card",
     open: [
       ["2027-01-01", "2027-02-10"],
-      ["2027-02-11", "2027-03-12"],
+      ["2027-02-11", "2027-03-11"],
     ],
     payments: [["a", "2027-02-10", 800]],
     steps: [
@@ -188,10 +250,10 @@ const WAYS: Way[] = [
     until: "2027-04-15",
   },
   {
-    card: [1000, 233],
+    card: [1000, 250],
     name: "has a card that fails and is never paid: Stripe ends it two weeks later",
-    open: [["2027-01-01", "2027-02-06"]],
-    paused: [["2027-02-07", "2027-02-13"]],
+    open: [["2027-01-01", "2027-02-07"]],
+    paused: [["2027-02-08", "2027-02-13"]],
     steps: [
       ["2027-01-01", card],
       ["2027-01-15", decline],
@@ -200,63 +262,67 @@ const WAYS: Way[] = [
     until: "2027-04-05",
   },
   {
-    card: [1000, 900],
+    card: [1000, 893],
+    free: ["2027-03-01"],
     name: "pays ten days after its card failed, and hears that it failed after that",
     open: [
-      ["2027-01-01", "2027-02-06"],
-      ["2027-02-10", "2027-03-01"],
+      ["2027-01-01", "2027-02-07"],
+      ["2027-02-11", "2027-03-01"],
     ],
-    paused: [["2027-02-07", "2027-02-09"]],
+    paused: [["2027-02-08", "2027-02-10"]],
     steps: [
       ["2027-01-01", card],
       ["2027-01-15", decline],
-      ["2027-02-10", pay],
+      ["2027-02-11", pay],
       ["2027-02-15", ({ cancelCard }) => cancelCard()],
     ],
     until: "2027-04-05",
   },
   {
     card: [1000, 1000],
+    free: ["2027-03-01"],
     name: "pays on the last day before it closes, as if it never failed",
     open: [["2027-01-01", "2027-03-01"]],
     steps: [
       ["2027-01-01", card],
       ["2027-01-15", decline],
-      ["2027-02-06", pay],
+      ["2027-02-07", pay],
       ["2027-02-15", ({ cancelCard }) => cancelCard()],
     ],
     until: "2027-04-05",
   },
   {
-    card: [1000, 900, 900],
+    card: [1000, 893, 903],
+    free: ["2027-04-01"],
     name: "has a card that fails two months in a row, and pays ten days later each time",
     open: [
-      ["2027-01-01", "2027-02-06"],
-      ["2027-02-10", "2027-03-08"],
-      ["2027-03-12", "2027-03-31"],
+      ["2027-01-01", "2027-02-07"],
+      ["2027-02-11", "2027-03-07"],
+      ["2027-03-11", "2027-04-01"],
     ],
     paused: [
-      ["2027-02-07", "2027-02-09"],
-      ["2027-03-09", "2027-03-11"],
+      ["2027-02-08", "2027-02-10"],
+      ["2027-03-08", "2027-03-10"],
     ],
     steps: [
       ["2027-01-01", card],
       ["2027-01-15", decline],
-      ["2027-02-10", pay],
+      ["2027-02-11", pay],
       ["2027-02-15", decline],
-      ["2027-03-12", pay],
+      ["2027-03-11", pay],
       ["2027-03-15", ({ cancelCard }) => cancelCard()],
     ],
     until: "2027-05-05",
   },
   {
-    card: [1000, 233, 900],
+    card: [1000, 250, 871],
+    free: ["2027-04-01"],
     name: "pays a month later: the new month gives it no other week",
     open: [
-      ["2027-01-01", "2027-02-06"],
-      ["2027-03-05", "2027-03-31"],
+      ["2027-01-01", "2027-02-07"],
+      ["2027-03-05", "2027-04-01"],
     ],
-    paused: [["2027-02-07", "2027-03-04"]],
+    paused: [["2027-02-08", "2027-03-04"]],
     steps: [
       ["2027-01-01", card],
       ["2027-01-15", decline],
