@@ -13,6 +13,10 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
 }));
 
+const BANK_RATES = `<Cube time='2026-12-23'>
+  <Cube currency='USD' rate='1.10'/><Cube currency='BRL' rate='6.05'/>
+  <Cube currency='GBP' rate='0.85'/><Cube currency='MXN' rate='22.0'/></Cube>`;
+
 let fake: ReturnType<typeof createFakeStripe>;
 
 function ask(organizationId: string, page?: string) {
@@ -71,6 +75,26 @@ describe(openTeamsCheckout, () => {
       `/c/${myAddress}/send?training=1&paid=1`,
       `/c/${forgedAddress}?paid=1`,
     ]);
+  });
+
+  it("reads the first exchange rate itself, in the hour before our job stored one", async () => {
+    // No other test bills in pounds, so there's no rate for them yet.
+    const { organizationId } = await makeCompany({ country: "GB", timeZone: "Europe/London" });
+    const bank = vi.spyOn(globalThis, "fetch");
+
+    bank.mockRejectedValueOnce(new Error("The bank didn't answer"));
+
+    await expect(ask(organizationId)).resolves.toStrictEqual({
+      problem: "unavailable",
+      status: "refused",
+    });
+
+    bank.mockResolvedValueOnce(new Response(BANK_RATES));
+
+    await expect(ask(organizationId)).resolves.toMatchObject({ status: "done" });
+    expect(fake.rows.checkouts).toMatchObject([{ currency: "gbp" }]);
+
+    bank.mockRestore();
   });
 
   it("opens none beside a plan, or once the company closed", async () => {
