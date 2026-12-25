@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { toWords } from "@/lib/words";
 import { type NumericEntry, type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type DomainShareSubject } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit";
@@ -428,12 +429,6 @@ const PENALTY_TOLERANCE = 0.01;
 
 type Scoring = NonNullable<Reading["mock"]>["scoring"];
 
-function toWords(name: string): string[] {
-  return normalizeString(name)
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-}
-
 /** Whole words, so "Paper I" never matches "Paper II". */
 function namesPart({ name, names }: { name: string | null; names: readonly string[] }): boolean {
   const words = toWords(name ?? "");
@@ -762,14 +757,6 @@ function fromKept({ kept }: ExtractionEvalOutput): Reading {
   };
 }
 
-function parseOutput(output: string): ExtractionEvalOutput | null {
-  try {
-    return JSON.parse(output) as ExtractionEvalOutput;
-  } catch {
-    return null;
-  }
-}
-
 function checkReading({
   expected,
   parsed,
@@ -829,9 +816,9 @@ function checkReading({
 }
 
 const scoreExtraction: TaskScorer<ExtractionExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const parsed = JSON.parse(output) as ExtractionEvalOutput;
 
-  if (!parsed?.kept) {
+  if (!parsed.kept) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 

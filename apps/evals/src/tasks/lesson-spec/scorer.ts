@@ -9,30 +9,7 @@ import {
   isPlannedActivity,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { getSecondTakeIssues } from "@zoonk/ai/tasks/lesson-spec/second-take-rules";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type LessonSpecExpected } from "./visual-test-cases";
-
-function isLessonSpec(value: unknown): value is LessonSpec {
-  return (
-    isJsonObject(value) &&
-    typeof value.title === "string" &&
-    typeof value.estimatedMinutes === "number" &&
-    Array.isArray(value.skills) &&
-    Array.isArray(value.screens) &&
-    value.screens.every((screen) => isJsonObject(screen) && Array.isArray(screen.skills))
-  );
-}
-
-function parseLessons(output: string): LessonSpec[] {
-  try {
-    const parsed: unknown = JSON.parse(output);
-    const lessons = isJsonObject(parsed) ? parsed.lessons : null;
-
-    return Array.isArray(lessons) ? lessons.filter((lesson) => isLessonSpec(lesson)) : [];
-  } catch {
-    return [];
-  }
-}
 
 function showsPicture(screen: LessonScreen) {
   return Boolean(screen.visual?.trim()) || screen.activityTemplate === "labeledDiagram";
@@ -278,7 +255,7 @@ function checkExpected({
 
 export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ output, testCase }) => {
   const { expected } = testCase;
-  const lessons = parseLessons(output);
+  const { lessons } = JSON.parse(output) as { lessons: LessonSpec[] };
 
   const { anchorTitle, secondTake } = expected ?? {};
   const blockingProblems = lessons.length === 0 ? ["The output has no valid lesson specs."] : [];

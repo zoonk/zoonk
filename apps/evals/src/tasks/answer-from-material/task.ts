@@ -1,5 +1,6 @@
-import { createFixedScore } from "@/lib/score";
+import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { includesAny } from "@/lib/words";
 import {
   type AnswerFromMaterialInput,
   type MaterialAnswer,
@@ -7,11 +8,9 @@ import {
 } from "@zoonk/ai/tasks/material/answer-from-material";
 import { findBareLatexText } from "@zoonk/utils/bare-latex";
 import { findMathSpans } from "@zoonk/utils/math-spans";
-import { normalizeString } from "@zoonk/utils/string";
 import { type AnswerFromMaterialExpected, TEST_CASES } from "./test-cases";
 
 const MIN_SCORE = 6;
-const SCORE_RANGE = 4;
 
 const LATEX_COMMAND = /\\[A-Za-z]+/u;
 
@@ -27,14 +26,6 @@ function hasMathMarkup(text: string): boolean {
   );
 }
 
-function parseOutput(output: string): MaterialAnswer | null {
-  try {
-    return JSON.parse(output) as MaterialAnswer;
-  } catch {
-    return null;
-  }
-}
-
 function listChecks({
   answer,
   expected,
@@ -42,8 +33,6 @@ function listChecks({
   answer: MaterialAnswer;
   expected: AnswerFromMaterialExpected;
 }) {
-  const text = normalizeString(answer.answer);
-
   return [
     { label: "found", passed: answer.found === expected.found },
     {
@@ -55,25 +44,21 @@ function listChecks({
     { label: "plain math", passed: !hasMathMarkup(answer.answer) },
     ...expected.mentions.map((options) => ({
       label: `mentions ${options[0]}`,
-      passed: options.some((option) => text.includes(normalizeString(option))),
+      passed: includesAny(answer.answer, options),
     })),
   ];
 }
 
 const scoreAnswer: TaskScorer<AnswerFromMaterialExpected> = ({ output, testCase }) => {
-  const answer = parseOutput(output);
+  const answer = JSON.parse(output) as MaterialAnswer;
 
-  if (!answer || !testCase.expected) {
+  if (!testCase.expected) {
     return createFixedScore({ conclusion: "No answer", score: MIN_SCORE });
   }
 
   const checks = listChecks({ answer, expected: testCase.expected });
-  const failed = checks.filter((check) => !check.passed).map((check) => check.label);
 
-  return createFixedScore({
-    conclusion: failed.length === 0 ? "None" : `Wrong: ${failed.join(", ")}`,
-    score: MIN_SCORE + (SCORE_RANGE * (checks.length - failed.length)) / checks.length,
-  });
+  return scoreCheckShare(checks);
 };
 
 export const answerFromMaterialTask: Task<

@@ -1,10 +1,9 @@
 import { scoreImageEdges } from "@/lib/image-edges";
-import { readEvalImage, saveEvalImage } from "@/lib/image-files";
-import { judgeImage } from "@/lib/image-judge";
+import { saveEvalImage } from "@/lib/image-files";
+import { scoreEvalImage } from "@/lib/image-judge";
 import { assertPaidScoring } from "@/lib/paid-scoring";
-import { calculateScore } from "@/lib/score-calculation";
 import { defineScoreCategories } from "@/lib/score-categories";
-import { type Criterion, type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
+import { type Criterion, type Task, type TaskScorer } from "@/lib/types";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
@@ -83,26 +82,14 @@ const scoreMindMapImage: TaskScorer = async ({ output, testCase }) => {
   assertPaidScoring();
 
   const parsed = JSON.parse(output) as MindMapImageOutput;
-  const image = await readEvalImage(parsed.imagePath);
 
-  const [judged, text, edges] = await Promise.all([
-    judgeImage({
-      expectations: getJudgeExpectations(testCase),
-      image,
-      scene: JSON.stringify(parsed.structure, null, 2),
-      scoreCategories,
-    }),
-    scoreText({ ...parsed, image }),
-    scoreImageEdges(image),
-  ]);
-
-  const categoryScores = [...(judged.categoryScores ?? []), text, edges];
-
-  return {
-    ...judged,
-    categoryScores,
-    score: calculateScore({ categoryScores, steps: judged.steps }),
-  };
+  return scoreEvalImage({
+    checks: [(image) => scoreText({ ...parsed, image }), scoreImageEdges],
+    imagePath: parsed.imagePath,
+    scene: JSON.stringify(parsed.structure, null, 2),
+    scoreCategories,
+    testCase,
+  });
 };
 
 async function generate({

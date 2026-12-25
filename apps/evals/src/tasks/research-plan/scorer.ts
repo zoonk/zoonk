@@ -1,8 +1,8 @@
-import { createFixedScore } from "@/lib/score";
+import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
+import { includesAny, toWords } from "@/lib/words";
 import { type ResearchSearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { type ProductHints } from "@zoonk/ai/tasks/research/source-research-plan";
-import { normalizeString } from "@zoonk/utils/string";
 
 export type ResearchPlanExpected = {
   nameIncludes: string[];
@@ -24,19 +24,6 @@ type ScoredPlan = ResearchSearchPlan & {
 };
 
 const MIN_SCORE = 6;
-const SCORE_RANGE = 4;
-
-function parsePlan(output: string): ScoredPlan | null {
-  try {
-    return JSON.parse(output) as ScoredPlan;
-  } catch {
-    return null;
-  }
-}
-
-function includesAny({ value, words }: { value: string | null; words: string[] }): boolean {
-  return words.some((word) => normalizeString(value ?? "").includes(normalizeString(word)));
-}
 
 function listProductChecks({
   expected,
@@ -54,12 +41,12 @@ function listProductChecks({
   }
 
   return [
-    { label: "brand", passed: includesAny({ value: product.brand, words: expected.brand }) },
-    { label: "product name", passed: includesAny({ value: product.name, words: expected.name }) },
+    { label: "brand", passed: includesAny(product.brand, expected.brand) },
+    { label: "product name", passed: includesAny(product.name, expected.name) },
     {
       label: "release",
       passed: expected.release
-        ? includesAny({ value: product.release, words: expected.release })
+        ? includesAny(product.release, expected.release)
         : product.release === null,
     },
   ];
@@ -72,13 +59,11 @@ function matchesRole({
   role: string;
   wanted: NonNullable<ResearchPlanExpected["roleIncludes"]>;
 }) {
-  const name = normalizeString(role);
-
   if (typeof wanted === "string") {
-    return name.includes(normalizeString(wanted));
+    return includesAny(role, [wanted]);
   }
 
-  const words = name.split(/[^\p{L}\p{N}]+/u);
+  const words = toWords(role);
   return wanted.every((alternatives) => alternatives.some((term) => words.includes(term)));
 }
 
@@ -87,12 +72,7 @@ function listChecks({ expected, plan }: { expected: ResearchPlanExpected; plan: 
   const countries = [expected.country, ...(expected.otherCountries ?? [])];
 
   return [
-    {
-      label: "name",
-      passed: expected.nameIncludes.some((word) =>
-        normalizeString(plan.name).includes(normalizeString(word)),
-      ),
-    },
+    { label: "name", passed: includesAny(plan.name, expected.nameIncludes) },
     ...(plan.classTest === undefined
       ? []
       : [{ label: "class test", passed: plan.classTest === (expected.classTest ?? false) }]),
@@ -129,18 +109,13 @@ function listChecks({ expected, plan }: { expected: ResearchPlanExpected; plan: 
 }
 
 export const scoreResearchPlan: TaskScorer<ResearchPlanExpected> = ({ output, testCase }) => {
-  const plan = parsePlan(output);
+  const plan = JSON.parse(output) as ScoredPlan;
 
-  if (!plan || !testCase.expected) {
+  if (!testCase.expected) {
     return createFixedScore({ conclusion: "No plan", score: MIN_SCORE });
   }
 
   const checks = listChecks({ expected: testCase.expected, plan });
-  const passed = checks.filter((check) => check.passed).length;
-  const failed = checks.filter((check) => !check.passed).map((check) => check.label);
 
-  return createFixedScore({
-    conclusion: failed.length === 0 ? "None" : `Wrong: ${failed.join(", ")}`,
-    score: MIN_SCORE + (SCORE_RANGE * passed) / checks.length,
-  });
+  return scoreCheckShare(checks);
 };

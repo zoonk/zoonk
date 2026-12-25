@@ -26,23 +26,15 @@ const SCORE_RANGE = 8;
 const FACT_WEIGHT = 0.8;
 const STATED_WEIGHT = 0.2;
 
-function parseOutput(output: string): SubjectTopicsEvalOutput | null {
-  try {
-    return JSON.parse(output) as SubjectTopicsEvalOutput;
-  } catch {
-    return null;
-  }
-}
-
 function anyMatches({ items, pattern }: { items: readonly string[]; pattern: string }) {
   return items.some((item) => normalizeString(item).includes(pattern));
 }
 
 const scoreTopics: TaskScorer<SubjectTopicsExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const parsed = JSON.parse(output) as SubjectTopicsEvalOutput;
   const expected = testCase.expected;
 
-  if (!parsed?.topics || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 

@@ -1,5 +1,6 @@
-import { createFixedScore } from "@/lib/score";
+import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
+import { includesAny } from "@/lib/words";
 import {
   type LessonGuideline,
   type LessonLaw,
@@ -37,34 +38,19 @@ export type LessonLawsExpected = {
   forbidden?: string[];
 };
 
-type LessonSourcesOutput = { guidelines: LessonGuideline[]; laws: LessonLaw[] };
+/** Outputs saved before guidelines existed have none. */
+type LessonSourcesOutput = { guidelines?: LessonGuideline[]; laws: LessonLaw[] };
 
 type Check = { label: string; passed: boolean };
 
 const MIN_SCORE = 6;
-const SCORE_RANGE = 4;
-
-function parseOutput(output: string): LessonSourcesOutput | null {
-  try {
-    const parsed = JSON.parse(output) as Partial<LessonSourcesOutput>;
-    return parsed.laws ? { guidelines: parsed.guidelines ?? [], laws: parsed.laws } : null;
-  } catch {
-    return null;
-  }
-}
-
-function includesAny({ value, words }: { value: string; words: string[] }): boolean {
-  return words.some((word) => normalizeString(value).includes(normalizeString(word)));
-}
 
 function normalizeArticle(article: string): string {
   return normalizeString(toArticleNumber(article));
 }
 
 function checkLaw({ expected, laws }: { expected: ExpectedLaw; laws: LessonLaw[] }): Check[] {
-  const law = laws.find((candidate) =>
-    includesAny({ value: candidate.name, words: expected.nameIncludes }),
-  );
+  const law = laws.find((candidate) => includesAny(candidate.name, expected.nameIncludes));
 
   const label = expected.nameIncludes[0] ?? "law";
 
@@ -75,7 +61,7 @@ function checkLaw({ expected, laws }: { expected: ExpectedLaw; laws: LessonLaw[]
   const articles = new Set(law.articles.map((article) => normalizeArticle(article)));
 
   const officialDomains = law.officialDomains.filter((domain) =>
-    includesAny({ value: domain, words: expected.domains }),
+    includesAny(domain, expected.domains),
   );
 
   return [
@@ -107,8 +93,8 @@ function checkGuideline({
 }): Check[] {
   const guideline = guidelines.find(
     (candidate) =>
-      includesAny({ value: candidate.publisher, words: expected.publisherIncludes }) &&
-      includesAny({ value: candidate.name, words: expected.nameIncludes }),
+      includesAny(candidate.publisher, expected.publisherIncludes) &&
+      includesAny(candidate.name, expected.nameIncludes),
   );
 
   const label = `${expected.publisherIncludes[0] ?? "guideline"} guideline`;
@@ -122,9 +108,7 @@ function checkGuideline({
     { label: `${label} language`, passed: guideline.language === expected.language },
     {
       label: `${label} official domain`,
-      passed: guideline.officialDomains.some((domain) =>
-        includesAny({ value: domain, words: expected.domains }),
-      ),
+      passed: guideline.officialDomains.some((domain) => includesAny(domain, expected.domains)),
     },
     { label: `${label} passage terms`, passed: guideline.passageTerms.length > 0 },
   ];
@@ -161,7 +145,7 @@ function listChecks({
   expected: LessonLawsExpected;
   output: LessonSourcesOutput;
 }) {
-  const { guidelines, laws } = output;
+  const { guidelines = [], laws } = output;
   const text = JSON.stringify(output);
   const forbidden = expected.forbidden ?? [];
 
@@ -169,26 +153,19 @@ function listChecks({
     ...(expected.laws.length === 0 ? [{ label: "no laws", passed: laws.length === 0 }] : []),
     ...expected.laws.flatMap((law) => checkLaw({ expected: law, laws })),
     ...checkGuidelines({ expected: expected.guidelines, guidelines }),
-    ...forbidden.map((word) => ({
-      label: `no "${word}"`,
-      passed: !includesAny({ value: text, words: [word] }),
-    })),
+    ...forbidden.map((word) => ({ label: `no "${word}"`, passed: !includesAny(text, [word]) })),
   ];
 }
 
 export const scoreLessonLaws: TaskScorer<LessonLawsExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
-
-  if (!parsed || !testCase.expected) {
+  if (!testCase.expected) {
     return createFixedScore({ conclusion: "No laws", score: MIN_SCORE });
   }
 
-  const checks = listChecks({ expected: testCase.expected, output: parsed });
-  const failed = checks.filter((check) => !check.passed).map((check) => check.label);
-  const passed = checks.length - failed.length;
-
-  return createFixedScore({
-    conclusion: failed.length === 0 ? "None" : `Wrong: ${failed.join(", ")}`,
-    score: MIN_SCORE + (SCORE_RANGE * passed) / checks.length,
+  const checks = listChecks({
+    expected: testCase.expected,
+    output: JSON.parse(output) as LessonSourcesOutput,
   });
+
+  return scoreCheckShare(checks);
 };

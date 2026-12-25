@@ -1,4 +1,4 @@
-import { createFixedScore } from "@/lib/score";
+import { scoreDrops } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import {
   type LevelTestQuestionCheck,
@@ -13,18 +13,6 @@ import {
 
 type CheckLevelTestQuestionsOutput = { checks: (LevelTestQuestionCheck | null)[] };
 
-const MISSED_FLAW_SCORE = 6;
-const PASSING_FLOOR = 8;
-const KEPT_RIGHT_POINTS = 2;
-
-/**
- * A missed flaw reaches every learner of the pair, so a checker that misses one fails; past that
- * bar, the score rises with the share of good questions kept.
- */
-function toScore({ keptRate, missed }: { keptRate: number; missed: number }): number {
-  return missed > 0 ? MISSED_FLAW_SCORE : PASSING_FLOOR + KEPT_RIGHT_POINTS * keptRate;
-}
-
 const scoreCheckLevelTestQuestions: TaskScorer<CheckLevelTestQuestionsExpected> = ({
   output,
   testCase,
@@ -38,27 +26,25 @@ const scoreCheckLevelTestQuestions: TaskScorer<CheckLevelTestQuestionsExpected> 
 
   const { checks } = JSON.parse(output) as CheckLevelTestQuestionsOutput;
 
-  const verdicts = questions.map((question, index) => ({
-    number: index + 1,
-    reason: findLevelTestQuestionProblem({ check: checks[index] ?? null, question }),
-  }));
+  return scoreDrops({
+    flawed: "flawed questions",
+    good: "good ones",
+    verdicts: questions.flatMap((question, index) => {
+      const number = index + 1;
 
-  const missed = verdicts.filter(({ number, reason }) => expected.drop.includes(number) && !reason);
+      if (expected.either.includes(number)) {
+        return [];
+      }
 
-  const good = verdicts.filter(
-    ({ number }) => !expected.drop.includes(number) && !expected.either.includes(number),
-  );
+      const shouldDrop = expected.drop.includes(number);
 
-  const falseDrops = good.filter(({ reason }) => reason);
-  const keptRate = good.length === 0 ? 1 : (good.length - falseDrops.length) / good.length;
-
-  const conclusion = [
-    `Caught ${expected.drop.length - missed.length} of ${expected.drop.length} flawed questions; kept ${good.length - falseDrops.length} of ${good.length} good ones.`,
-    ...missed.map(({ number }) => `Missed the flaw in question ${number}.`),
-    ...falseDrops.map(({ number, reason }) => `Dropped good question ${number}: ${reason}`),
-  ].join(" ");
-
-  return createFixedScore({ conclusion, score: toScore({ keptRate, missed: missed.length }) });
+      return {
+        name: shouldDrop ? `the flaw in question ${number}` : `good question ${number}`,
+        reason: findLevelTestQuestionProblem({ check: checks[index] ?? null, question }),
+        shouldDrop,
+      };
+    }),
+  });
 };
 
 export const checkLevelTestQuestionsTask: Task<

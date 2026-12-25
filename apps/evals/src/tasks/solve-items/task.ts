@@ -1,22 +1,10 @@
-import { createFixedScore } from "@/lib/score";
+import { scoreDrops } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import { type ItemSolution, solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { findKeyMismatch } from "@zoonk/core/library/items/key-mismatch";
 import { type SolveItemsExpected, type SolveItemsInput, TEST_CASES } from "./test-cases";
 
 type SolveItemsOutput = { solutions: (ItemSolution | null)[] };
-
-const MISSED_WRONG_KEY_SCORE = 6;
-const PASSING_FLOOR = 8;
-const KEPT_RIGHT_POINTS = 2;
-
-/**
- * A missed wrong key reaches every learner who gets the shared item, so a checker that misses one
- * fails; past that bar, the score rises with the share of right items kept.
- */
-function toScore({ keptRate, missed }: { keptRate: number; missed: number }): number {
-  return missed > 0 ? MISSED_WRONG_KEY_SCORE : PASSING_FLOOR + KEPT_RIGHT_POINTS * keptRate;
-}
 
 const scoreSolveItems: TaskScorer<SolveItemsExpected> = ({ output, testCase }) => {
   const { expected } = testCase;
@@ -28,23 +16,20 @@ const scoreSolveItems: TaskScorer<SolveItemsExpected> = ({ output, testCase }) =
 
   const { solutions } = JSON.parse(output) as SolveItemsOutput;
 
-  const verdicts = items.map((item, index) => ({
-    number: index + 1,
-    reason: findKeyMismatch({ item, solution: solutions[index] ?? null }),
-  }));
+  return scoreDrops({
+    flawed: "wrong keys",
+    good: "right items",
+    verdicts: items.map((item, index) => {
+      const number = index + 1;
+      const shouldDrop = expected.drop.includes(number);
 
-  const missed = verdicts.filter(({ number, reason }) => expected.drop.includes(number) && !reason);
-  const right = verdicts.filter(({ number }) => !expected.drop.includes(number));
-  const falseDrops = right.filter(({ reason }) => reason);
-  const keptRate = right.length === 0 ? 1 : (right.length - falseDrops.length) / right.length;
-
-  const conclusion = [
-    `Caught ${expected.drop.length - missed.length} of ${expected.drop.length} wrong keys; kept ${right.length - falseDrops.length} of ${right.length} right items.`,
-    ...missed.map(({ number }) => `Missed the wrong key of item ${number}.`),
-    ...falseDrops.map(({ number, reason }) => `Dropped right item ${number}: ${reason}`),
-  ].join(" ");
-
-  return createFixedScore({ conclusion, score: toScore({ keptRate, missed: missed.length }) });
+      return {
+        name: shouldDrop ? `the wrong key of item ${number}` : `right item ${number}`,
+        reason: findKeyMismatch({ item, solution: solutions[index] ?? null }),
+        shouldDrop,
+      };
+    }),
+  });
 };
 
 export const solveItemsTask: Task<SolveItemsInput, SolveItemsOutput, SolveItemsExpected> = {

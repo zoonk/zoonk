@@ -16,14 +16,6 @@ const SCORE_RANGE = 8;
 const FACT_WEIGHT = 0.8;
 const PASSAGE_WEIGHT = 0.2;
 
-function parseOutput(output: string): TaskSubjectsEvalOutput | null {
-  try {
-    return JSON.parse(output) as TaskSubjectsEvalOutput;
-  } catch {
-    return null;
-  }
-}
-
 function resolve({
   input,
   output,
@@ -41,10 +33,10 @@ function resolve({
 }
 
 const scoreTaskSubjects: TaskScorer<TaskSubjectsExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const parsed = JSON.parse(output) as TaskSubjectsEvalOutput;
   const expected = testCase.expected;
 
-  if (!parsed?.links || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 

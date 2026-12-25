@@ -1,9 +1,8 @@
 import { scoreImageEdges } from "@/lib/image-edges";
-import { SHARED_LIBRARY_IMAGE, readEvalImage, saveEvalImage } from "@/lib/image-files";
-import { judgeImage } from "@/lib/image-judge";
-import { calculateScore } from "@/lib/score-calculation";
+import { SHARED_LIBRARY_IMAGE, saveEvalImage } from "@/lib/image-files";
+import { scoreEvalImage } from "@/lib/image-judge";
 import { defineScoreCategories } from "@/lib/score-categories";
-import { type Criterion, type Task, type TaskScorer, getJudgeExpectations } from "@/lib/types";
+import { type Criterion, type Task, type TaskScorer } from "@/lib/types";
 import { generateCourseIcon } from "@zoonk/ai/tasks/courses/course-icon";
 import { type CourseIconInput, TEST_CASES } from "./test-cases";
 
@@ -53,25 +52,13 @@ const scoreCategories = defineScoreCategories([
 const scoreCourseIcon: TaskScorer = async ({ output, testCase }) => {
   const { imagePath, subject } = JSON.parse(output) as CourseIconOutput;
 
-  const image = await readEvalImage(imagePath);
-
-  const [judged, edges] = await Promise.all([
-    judgeImage({
-      expectations: getJudgeExpectations(testCase),
-      image,
-      scene: subject,
-      scoreCategories,
-    }),
-    scoreImageEdges(image),
-  ]);
-
-  const categoryScores = [...(judged.categoryScores ?? []), edges];
-
-  return {
-    ...judged,
-    categoryScores,
-    score: calculateScore({ categoryScores, steps: judged.steps }),
-  };
+  return scoreEvalImage({
+    checks: [scoreImageEdges],
+    imagePath,
+    scene: subject,
+    scoreCategories,
+    testCase,
+  });
 };
 
 async function generate({

@@ -1,6 +1,6 @@
 import { isAboveBand } from "@/lib/course-levels";
 import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
-import { findLateOutcome } from "@zoonk/ai/tasks/curriculum/_utils/bounded-graph-checks";
+import { includesAny } from "@/lib/words";
 import {
   buildsBoundedPath,
   getGraphCourseLevel,
@@ -79,7 +79,7 @@ function checkWrittenOptions({
   );
 
   const byNamedOption = Map.groupBy(written, (skill) =>
-    options.find((option) => normalizeString(skill.name).includes(normalizeString(option))),
+    options.find((option) => includesAny(skill.name, [option])),
   );
 
   const placement = [...options, undefined].map((option) => {
@@ -271,8 +271,7 @@ function isAskSkill({
 }
 
 function hasTerms({ terms, text }: { terms: readonly string[][]; text: string }): boolean {
-  const normalized = normalizeString(text);
-  return terms.every((group) => group.some((term) => normalized.includes(normalizeString(term))));
+  return terms.every((group) => includesAny(text, group));
 }
 
 function checkAsk({
@@ -610,6 +609,18 @@ function checkExpected({
   ];
 
   return { failures: checks.filter(({ problem }) => problem !== null), total: checks.length };
+}
+
+/**
+ * A bounded goal's first round answers what it asks in a simple case, never only its prerequisites.
+ * A plan short on time keeps that skill whole, so the problem names its absence.
+ */
+function findLateOutcome(skills: readonly { outcome?: boolean; phase: number }[]): string | null {
+  const first = Math.min(...skills.map((skill) => skill.phase));
+
+  return skills.length === 0 || skills.some((skill) => skill.outcome && skill.phase === first)
+    ? null
+    : "No skill in the first round puts the parts together to answer the goal.";
 }
 
 function checkGraph({
