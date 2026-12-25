@@ -4,7 +4,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describe, expect, it } from "vitest";
-import { temperatureSpec } from "../_test-utils/written-lessons";
+import { check, explanation, temperatureSpec } from "../_test-utils/written-lessons";
 import { findRepeatedExamples } from "./repeated-examples";
 
 function specOf(kinds: LessonScreenKind[]): LessonSpec {
@@ -20,34 +20,6 @@ function specOf(kinds: LessonScreenKind[]): LessonSpec {
       visual: null,
       visualKind: "none",
     })),
-  };
-}
-
-function explanation(text: string): WrittenScreen {
-  return {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text,
-    title: "Idea",
-    visual: null,
-  };
-}
-
-function check(question: string, options: [string, string] = ["Yes", "No"]): WrittenScreen {
-  return {
-    basis: null,
-    context: null,
-    image: null,
-    kind: "check",
-    options: [
-      { isCorrect: true, picture: null, reason: "Right.", text: options[0] },
-      { isCorrect: false, picture: null, reason: "Not quite.", text: options[1] },
-    ],
-    question,
-    standsAlone: false,
-    visual: null,
   };
 }
 

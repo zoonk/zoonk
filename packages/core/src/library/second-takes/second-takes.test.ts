@@ -12,16 +12,13 @@ import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
-import { mockAdminSession } from "../../_test-utils/mock-session";
-import { withApproval } from "../../_test-utils/staff-approval";
+import { mergeSkills } from "../../_test-utils/merge-skills";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { loadLessonSpecInputs } from "../curriculum/lesson-spec-inputs";
 import { completeLessonContent } from "../generation/lesson-generation-state";
 import { saveLessonContent } from "../lessons/_utils/save-lesson-content";
 import { loadLessonReuse } from "../lessons/lesson-reuse";
-import { mergeSkillForAdmin } from "../skills/merge-skill";
 import { ensureSecondTake } from "./ensure-second-take";
 import { getSecondTakeIdentityKey } from "./second-take-identity";
 import * as sources from "./second-take-source";
@@ -78,21 +75,16 @@ describe("second takes across skill merges", () => {
   it.each([false, true])(
     "loads the unwritten lesson's inputs (merge during the read: %s)",
     async (duringRead) => {
-      const [admin, duplicate, survivor] = await Promise.all([
-        userFixture({ role: "admin" }),
+      const [user, duplicate, survivor] = await Promise.all([
+        userFixture(),
         skillFixture({ name: "Unit fractions" }),
         skillFixture({ name: "Comparing unit fractions" }),
       ]);
 
       const source = await firstLesson({ skillId: duplicate.id });
-      const lessonId = (await ensureSecondTake({ skillId: duplicate.id, userId: admin.id }))!;
-      mockAdminSession(admin.id);
-      const key = await passkeyFixture(admin.id);
+      const lessonId = (await ensureSecondTake({ skillId: duplicate.id, userId: user.id }))!;
 
-      const merge = () =>
-        withApproval(key, (approval) =>
-          mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
-        );
+      const merge = () => mergeSkills({ duplicateId: duplicate.id, survivorId: survivor.id });
 
       if (duringRead) {
         const readSource = sources.findSecondTakeSource;
@@ -120,30 +112,26 @@ describe("second takes across skill merges", () => {
       });
 
       await expect(
-        ensureSecondTake({ skillId: duplicate.id, userId: admin.id }),
+        ensureSecondTake({ skillId: duplicate.id, userId: user.id }),
       ).resolves.toBeNull();
 
-      await expect(ensureSecondTake({ skillId: survivor.id, userId: admin.id })).resolves.toBe(
+      await expect(ensureSecondTake({ skillId: survivor.id, userId: user.id })).resolves.toBe(
         lessonId,
       );
     },
   );
 
   it("serves the same written lesson for the survivor without owing a new one", async () => {
-    const [admin, duplicate, survivor] = await Promise.all([
-      userFixture({ role: "admin" }),
+    const [user, duplicate, survivor] = await Promise.all([
+      userFixture(),
       skillFixture(),
       skillFixture(),
     ]);
 
     await firstLesson({ skillId: duplicate.id });
     const lesson = await writtenTake(duplicate.id);
-    mockAdminSession(admin.id);
-    const key = await passkeyFixture(admin.id);
 
-    await withApproval(key, (approval) =>
-      mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
-    );
+    await mergeSkills({ duplicateId: duplicate.id, survivorId: survivor.id });
 
     await expect(
       db.query.lessonSkills.findMany({
@@ -152,28 +140,18 @@ describe("second takes across skill merges", () => {
       }),
     ).resolves.toStrictEqual([{ skillId: survivor.id }]);
 
-    await expect(ensureSecondTake({ skillId: survivor.id, userId: admin.id })).resolves.toBeNull();
+    await expect(ensureSecondTake({ skillId: survivor.id, userId: user.id })).resolves.toBeNull();
   });
 
   it("sets aside the duplicate when both skills have a written take", async () => {
-    const [admin, duplicate, survivor] = await Promise.all([
-      userFixture({ role: "admin" }),
-      skillFixture(),
-      skillFixture(),
-    ]);
+    const [duplicate, survivor] = await Promise.all([skillFixture(), skillFixture()]);
 
     const [discarded, kept] = await Promise.all([
       writtenTake(duplicate.id),
       writtenTake(survivor.id),
     ]);
 
-    mockAdminSession(admin.id);
-
-    const key = await passkeyFixture(admin.id);
-
-    await withApproval(key, (approval) =>
-      mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
-    );
+    await mergeSkills({ duplicateId: duplicate.id, survivorId: survivor.id });
 
     await expect(
       db.query.lessons.findFirst({ where: { id: discarded.id } }).then(foundRow),
@@ -190,11 +168,7 @@ describe("second takes across skill merges", () => {
   ])(
     "keeps the duplicate's written take when the survivor's is unusable (%o)",
     async (unusable) => {
-      const [admin, duplicate, survivor] = await Promise.all([
-        userFixture({ role: "admin" }),
-        skillFixture(),
-        skillFixture(),
-      ]);
+      const [duplicate, survivor] = await Promise.all([skillFixture(), skillFixture()]);
 
       const [written, dropped] = await Promise.all([
         writtenTake(duplicate.id),
@@ -204,13 +178,7 @@ describe("second takes across skill merges", () => {
         }),
       ]);
 
-      mockAdminSession(admin.id);
-
-      const key = await passkeyFixture(admin.id);
-
-      await withApproval(key, (approval) =>
-        mergeSkillForAdmin({ approval, duplicateId: duplicate.id, survivorId: survivor.id }),
-      );
+      await mergeSkills({ duplicateId: duplicate.id, survivorId: survivor.id });
 
       await expect(
         db.query.lessonSkills.findMany({

@@ -35,14 +35,14 @@ async function findExactSkill({
 
   if (
     !survivor ||
-    getPrivateReaderId(toPrivateTo(survivor.skill)) !== getSkillReaderId(request) ||
-    survivor.skill.audience !== (request.audience ?? null) ||
-    survivor.skill.country !== getContentCountryScope(request)
+    getPrivateReaderId(toPrivateTo(survivor)) !== getSkillReaderId(request) ||
+    survivor.audience !== (request.audience ?? null) ||
+    survivor.country !== getContentCountryScope(request)
   ) {
     return null;
   }
 
-  return survivor.skill.id;
+  return survivor.id;
 }
 
 async function findSkillCandidateIds({

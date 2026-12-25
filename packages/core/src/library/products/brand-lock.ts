@@ -34,5 +34,5 @@ export async function currentProduct(tx: TransactionClient, productId: string) {
     where: { productId },
   });
 
-  return { newReleaseIds: [], product, releases };
+  return { product, releases };
 }

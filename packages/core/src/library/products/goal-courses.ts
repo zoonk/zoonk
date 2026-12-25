@@ -1,13 +1,10 @@
 import "server-only";
-import { type Course, db } from "@zoonk/db";
-import { findOrCreateGoalCourse } from "../curriculum/find-or-create-goal-course";
+import { db } from "@zoonk/db";
+import { type LibraryProvenance } from "../_utils/library-rows";
+import { type CurriculumScope } from "../curriculum/curriculum-scope";
 import { type GoalProduct } from "./goal-product";
 import { findOrCreateProductCourse } from "./product-course";
 import { toNameKey, whereProductNamed } from "./product-keys";
-
-type GoalCourseRequest = Parameters<typeof findOrCreateGoalCourse>[0] & {
-  product: GoalProduct | null;
-};
 
 /** Only when exactly one product has that name or alias, so a namesake never decides. */
 async function findKnownProductId(nameKey: string): Promise<string | null> {
@@ -48,7 +45,12 @@ export async function findGoalProductCourse({
   provenance,
   scope,
   title,
-}: Pick<GoalCourseRequest, "product" | "provenance" | "scope" | "title">) {
+}: {
+  product: GoalProduct | null;
+  provenance: LibraryProvenance;
+  scope: Pick<CurriculumScope, "audience" | "language" | "ownerId">;
+  title: string;
+}) {
   if (!product || scope.ownerId !== null) {
     return null;
   }
@@ -65,17 +67,4 @@ export async function findGoalProductCourse({
     language: scope.language,
     provenance,
   });
-}
-
-export async function findGoalCourse({
-  product,
-  ...request
-}: GoalCourseRequest): Promise<{ course: Course; created: boolean }> {
-  const productCourse = await findGoalProductCourse({ product, ...request });
-
-  if (productCourse) {
-    return productCourse;
-  }
-
-  return findOrCreateGoalCourse(request);
 }

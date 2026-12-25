@@ -44,6 +44,17 @@ function amend(bytes: Buffer) {
   return next;
 }
 
+async function allScanPdf() {
+  const mixed = await pdf();
+
+  return Buffer.from(
+    mixed
+      .toString("latin1")
+      .replaceAll(/BT .*? ET/gu, (match) => "q 32 0 0 32 15 15 cm /Im1 Do Q".padEnd(match.length)),
+    "latin1",
+  );
+}
+
 describe("public PDF readings", () => {
   it("keeps the scanned annex in the file a text-preferring research step gets", async () => {
     keepPrivateBlobsInMemory();
@@ -63,17 +74,7 @@ describe("public PDF readings", () => {
 
   it("notices changed pixels in an equally long scan once, including when all the pages are scans", async () => {
     keepPrivateBlobsInMemory();
-    const mixed = await pdf();
-
-    const bytes = Buffer.from(
-      mixed
-        .toString("latin1")
-        .replaceAll(/BT .*? ET/gu, (match) =>
-          "q 32 0 0 32 15 15 cm /Im1 Do Q".padEnd(match.length),
-        ),
-      "latin1",
-    );
-
+    const bytes = await allScanPdf();
     serve(bytes);
     const original = await storeWebSource(notice());
     serve(amend(bytes));
@@ -233,17 +234,7 @@ describe("public PDF readings", () => {
   });
 
   it("keeps an older all-scan file's text when only its page breaks match a download", async () => {
-    const mixed = await pdf();
-
-    const scan = Buffer.from(
-      mixed
-        .toString("latin1")
-        .replaceAll(/BT .*? ET/gu, (match) =>
-          "q 32 0 0 32 15 15 cm /Im1 Do Q".padEnd(match.length),
-        ),
-      "latin1",
-    );
-
+    const scan = await allScanPdf();
     const extractedText = "Biology notes";
 
     const source = await sourceFixture({
@@ -269,16 +260,7 @@ describe("public PDF readings", () => {
   });
 
   it("reads an older all-scan file that was never read, since it has no text to keep", async () => {
-    const mixed = await pdf();
-
-    const scan = Buffer.from(
-      mixed
-        .toString("latin1")
-        .replaceAll(/BT .*? ET/gu, (match) =>
-          "q 32 0 0 32 15 15 cm /Im1 Do Q".padEnd(match.length),
-        ),
-      "latin1",
-    );
+    const scan = await allScanPdf();
 
     const source = await sourceFixture({
       contentHash: createHash("sha256").update("\f\f").digest("hex"),

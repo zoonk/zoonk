@@ -6,6 +6,7 @@ import { type CourseLevel } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { censoLiteracyTable, regionLiteracyChart } from "./_test-utils/data-tables";
 import {
+  explanation,
   hubMap,
   temperatureGuess,
   temperatureSpec,
@@ -68,18 +69,6 @@ function withScreen(index: number, screen: WrittenScreen): WrittenLesson {
   return {
     ...lesson,
     screens: lesson.screens.map((current, at) => (at === index ? screen : current)),
-  };
-}
-
-function explanation(text: string): Extract<WrittenScreen, { kind: "explanation" }> {
-  return {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text,
-    title: "An idea",
-    visual: null,
   };
 }
 

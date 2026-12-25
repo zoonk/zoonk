@@ -62,44 +62,69 @@ async function jeeGoal() {
   return { blueprint, goal, skills };
 }
 
+async function splitIntoSubjects({
+  blueprint,
+  formats,
+  goal,
+  skills,
+  subjects,
+}: Pick<Awaited<ReturnType<typeof jeeGoal>>, "blueprint" | "goal"> & {
+  formats: object[];
+  skills: { area: string; round: number; skill: { id: string; name: string }; weight: number }[];
+  subjects: string[];
+}) {
+  await Promise.all([
+    db
+      .update(tables.examBlueprints)
+      .set({
+        structure: {
+          formats,
+          mock: null,
+          rules: [],
+          subjects: subjects.map((name) => ({
+            citation,
+            name,
+            questions: 6,
+            topics: [],
+            weight: null,
+          })),
+        },
+      })
+      .where(eq(tables.examBlueprints.id, blueprint.id)),
+    db
+      .update(tables.plans)
+      .set({
+        graph: {
+          skills: skills.map(({ area, round, skill, weight }) => ({
+            area,
+            lessons: 1,
+            name: skill.name,
+            round,
+            skillId: skill.id,
+            weight,
+          })),
+        },
+      })
+      .where(eq(tables.plans.goalId, goal.id)),
+  ]);
+}
+
 describe(pickExamFormatSkills, () => {
   it("does not write a later-phase subject's format using first-phase skills", async () => {
     const { blueprint, goal, skills } = await jeeGoal();
 
-    await Promise.all([
-      db
-        .update(tables.examBlueprints)
-        .set({
-          structure: {
-            formats: [{ ...JEE_FORMATS[2], sections: ["Physics"] }],
-            mock: null,
-            rules: [],
-            subjects: ["Chemistry", "Physics"].map((name) => ({
-              citation,
-              name,
-              questions: 6,
-              topics: [],
-              weight: null,
-            })),
-          },
-        })
-        .where(eq(tables.examBlueprints.id, blueprint.id)),
-      db
-        .update(tables.plans)
-        .set({
-          graph: {
-            skills: skills.map((skill, index) => ({
-              area: index < 4 ? "Chemistry" : "Physics",
-              lessons: 1,
-              name: skill.name,
-              round: index < 4 ? 0 : 1,
-              skillId: skill.id,
-              weight: 1,
-            })),
-          },
-        })
-        .where(eq(tables.plans.goalId, goal.id)),
-    ]);
+    await splitIntoSubjects({
+      blueprint,
+      formats: [{ ...JEE_FORMATS[2], sections: ["Physics"] }],
+      goal,
+      skills: skills.map((skill, index) => ({
+        area: index < 4 ? "Chemistry" : "Physics",
+        round: index < 4 ? 0 : 1,
+        skill,
+        weight: 1,
+      })),
+      subjects: ["Chemistry", "Physics"],
+    });
 
     await expect(pickExamFormatSkills({ goalId: goal.id })).resolves.toStrictEqual([]);
   });
@@ -107,45 +132,23 @@ describe(pickExamFormatSkills, () => {
   it("filters formats before taking the highest-weight skills", async () => {
     const { blueprint, goal, skills } = await jeeGoal();
 
-    await Promise.all([
-      db
-        .update(tables.examBlueprints)
-        .set({
-          structure: {
-            formats: [
-              { ...JEE_FORMATS[1], sections: ["Verbal"] },
-              { ...JEE_FORMATS[2], sections: ["Quantitative"] },
-            ],
-            mock: null,
-            rules: [],
-            subjects: ["Verbal", "Quantitative"].map((name) => ({
-              citation,
-              name,
-              questions: 6,
-              topics: [],
-              weight: null,
-            })),
-          },
-        })
-        .where(eq(tables.examBlueprints.id, blueprint.id)),
-      db
-        .update(tables.plans)
-        .set({
-          graph: {
-            skills: skills
-              .slice(0, 4)
-              .map((skill, index) => ({
-                area: index < 3 ? "Quantitative" : "Verbal",
-                lessons: 1,
-                name: skill.name,
-                round: 0,
-                skillId: skill.id,
-                weight: 10 - index,
-              })),
-          },
-        })
-        .where(eq(tables.plans.goalId, goal.id)),
-    ]);
+    await splitIntoSubjects({
+      blueprint,
+      formats: [
+        { ...JEE_FORMATS[1], sections: ["Verbal"] },
+        { ...JEE_FORMATS[2], sections: ["Quantitative"] },
+      ],
+      goal,
+      skills: skills
+        .slice(0, 4)
+        .map((skill, index) => ({
+          area: index < 3 ? "Quantitative" : "Verbal",
+          round: 0,
+          skill,
+          weight: 10 - index,
+        })),
+      subjects: ["Verbal", "Quantitative"],
+    });
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
 
@@ -160,45 +163,23 @@ describe(pickExamFormatSkills, () => {
     const { blueprint, goal, skills } = await jeeGoal();
     const twoOf = { ...JEE_FORMATS[1], select: 2 };
 
-    await Promise.all([
-      db
-        .update(tables.examBlueprints)
-        .set({
-          structure: {
-            formats: [
-              { ...twoOf, options: 6, sections: ["Verbal"] },
-              { ...twoOf, options: 4, sections: ["Quantitative"] },
-            ],
-            mock: null,
-            rules: [],
-            subjects: ["Verbal", "Quantitative"].map((name) => ({
-              citation,
-              name,
-              questions: 6,
-              topics: [],
-              weight: null,
-            })),
-          },
-        })
-        .where(eq(tables.examBlueprints.id, blueprint.id)),
-      db
-        .update(tables.plans)
-        .set({
-          graph: {
-            skills: skills
-              .slice(0, 2)
-              .map((skill, index) => ({
-                area: index === 0 ? "Verbal" : "Quantitative",
-                lessons: 1,
-                name: skill.name,
-                round: 0,
-                skillId: skill.id,
-                weight: 1,
-              })),
-          },
-        })
-        .where(eq(tables.plans.goalId, goal.id)),
-    ]);
+    await splitIntoSubjects({
+      blueprint,
+      formats: [
+        { ...twoOf, options: 6, sections: ["Verbal"] },
+        { ...twoOf, options: 4, sections: ["Quantitative"] },
+      ],
+      goal,
+      skills: skills
+        .slice(0, 2)
+        .map((skill, index) => ({
+          area: index === 0 ? "Verbal" : "Quantitative",
+          round: 0,
+          skill,
+          weight: 1,
+        })),
+      subjects: ["Verbal", "Quantitative"],
+    });
 
     const picks = await pickExamFormatSkills({ goalId: goal.id });
 
@@ -238,6 +219,26 @@ describe(pickExamFormatSkills, () => {
       [third?.id, blueprint.id],
       [fourth?.id, blueprint.id],
     ]);
+  });
+
+  it("still picks a skill whose only select-all question is kept for a mock", async () => {
+    const { blueprint, goal, skills } = await jeeGoal();
+    const [, second, third, fourth] = skills;
+
+    await itemFixture({
+      content: { ...choiceItemContent(), select: "all" },
+      examBlueprintId: blueprint.id,
+      mockOnly: true,
+      skillId: second?.id ?? "",
+    });
+
+    const picks = await pickExamFormatSkills({ goalId: goal.id });
+
+    expect(
+      picks
+        .filter((pick) => pick.answerFormat.format === "multipleChoice")
+        .map((pick) => pick.skill.id),
+    ).toStrictEqual([second?.id, third?.id, fourth?.id]);
   });
 
   it("asks for numbers on skills known to take them first, then untried ones, never ones found to take none", async () => {

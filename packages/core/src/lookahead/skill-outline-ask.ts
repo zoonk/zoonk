@@ -7,16 +7,18 @@ export type SkillOutlineAskRef = { askedAt: number; goalId: string; skillId: str
 
 export async function hasFreshSkillOutlineAsk({
   goalId,
-  now = new Date(),
   skillId,
 }: {
   goalId: string;
-  now?: Date;
   skillId: string;
 }): Promise<boolean> {
   const asks = await db.$count(
     tables.skillOutlineAsks,
-    matching.skillOutlineAsks({ askedAt: { gt: getOutlineStaleBefore(now) }, goalId, skillId }),
+    matching.skillOutlineAsks({
+      askedAt: { gt: getOutlineStaleBefore(new Date()) },
+      goalId,
+      skillId,
+    }),
   );
 
   return asks > 0;

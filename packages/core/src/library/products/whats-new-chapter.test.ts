@@ -59,73 +59,66 @@ describe(findWhatsNewChapter, () => {
 });
 
 describe(saveWhatsNewChapter, () => {
-  it.each([{ label: "one skill", skills: ["Run a program", "Run a program"] }])(
-    "keeps apart lessons whose titles differ only in symbols, teaching $label",
-    async ({ skills: names }) => {
-      const { course, product } = await setup();
-      const { id: releaseId } = await productReleaseFixture({ productId: product.id });
+  it("keeps apart lessons whose titles differ only in symbols", async () => {
+    const skill = "Run a program";
+    const { course, product } = await setup();
+    const { id: releaseId } = await productReleaseFixture({ productId: product.id });
 
-      const lessons = ["Use C++", "Use C#"].map((title, index) => ({
-        skill: names[index] ?? "",
-        title,
-      }));
+    const whatsNew = {
+      level: "beginner" as const,
+      offer: "Learn the new languages.",
+      skills: [{ description: skill, name: skill }],
+      title: "What's new",
+    };
 
-      const whatsNew = {
-        level: "beginner" as const,
-        offer: "Learn the new languages.",
-        skills: [...new Set(names)].map((name) => ({ description: name, name })),
-        title: "What's new",
-      };
+    const skills = await saveWhatsNewSkills({
+      courseId: course.id,
+      provenance: PROVENANCE,
+      releaseId,
+      whatsNew,
+    });
 
-      const skills = await saveWhatsNewSkills({
-        courseId: course.id,
-        provenance: PROVENANCE,
-        releaseId,
-        whatsNew,
-      });
+    const saved = await saveWhatsNewChapter({
+      chapter: {
+        description: "New languages.",
+        lessons: ["Use C++", "Use C#"].map((title) => ({
+          canDo: skill,
+          description: skill,
+          estimatedMinutes: 3,
+          skills: [skill],
+          title,
+        })),
+        objectives: [skill],
+        skillKeys: skills.map(({ key }) => key),
+        title: whatsNew.title,
+        tools: [],
+      },
+      courseId: course.id,
+      level: "beginner",
+      provenance: PROVENANCE,
+      releaseId,
+      skills,
+      workflowRunId: crypto.randomUUID(),
+    });
 
-      const saved = await saveWhatsNewChapter({
-        chapter: {
-          description: "New languages.",
-          lessons: lessons.map(({ skill, title }) => ({
-            canDo: skill,
-            description: skill,
-            estimatedMinutes: 3,
-            skills: [skill],
-            title,
-          })),
-          objectives: [...new Set(names)],
-          skillKeys: skills.map((skill) => skill.key),
-          title: whatsNew.title,
-          tools: [],
-        },
-        courseId: course.id,
-        level: "beginner",
-        provenance: PROVENANCE,
-        releaseId,
-        skills,
-        workflowRunId: crypto.randomUUID(),
-      });
+    await db
+      .update(tables.courses)
+      .set({ productReleaseId: releaseId })
+      .where(eq(tables.courses.id, course.id));
 
-      await db
-        .update(tables.courses)
-        .set({ productReleaseId: releaseId })
-        .where(eq(tables.courses.id, course.id));
+    await expect(
+      loadLearnerReleases({ goal: { primaryCourseId: course.id }, graph: { skills: [] } }),
+    ).resolves.toMatchObject([
+      { chapters: [{ chapterId: saved.chapterId, title: whatsNew.title }] },
+    ]);
 
-      await expect(
-        loadLearnerReleases({ goal: { primaryCourseId: course.id }, graph: { skills: [] } }),
-      ).resolves.toMatchObject([
-        { chapters: [{ chapterId: saved.chapterId, title: whatsNew.title }] },
-      ]);
+    const titles = await db.query.lessons.findMany({
+      columns: { title: true },
+      where: { id: { in: [...saved.lessonIds] } },
+    });
 
-      const titles = await db.query.lessons.findMany({
-        columns: { title: true },
-        where: { id: { in: [...saved.lessonIds] } },
-      });
-
-      expect(titles.map(({ title }) => title)).toStrictEqual(
-        expect.arrayContaining(["Use C++", "Use C#"]),
-      );
-    },
-  );
+    expect(titles.map(({ title }) => title)).toStrictEqual(
+      expect.arrayContaining(["Use C++", "Use C#"]),
+    );
+  });
 });

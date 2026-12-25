@@ -4,7 +4,6 @@ import {
   type Product,
   type ProductRelease,
   type TransactionClient,
-  asc,
   db,
   eq,
   foundRow,
@@ -51,12 +50,7 @@ export type ProductResearch = ReleasesReading & {
   product: ResearchedProduct;
 };
 
-type SavedReleases = {
-  /** Releases this save stored for the first time. */
-  newReleaseIds: string[];
-  product: Product;
-  releases: ProductRelease[];
-};
+type SavedReleases = { product: Product; releases: ProductRelease[] };
 
 function toAliasKeys({ aliases, nameKey }: { aliases: readonly string[]; nameKey: string }) {
   return [...new Set(aliases.map((alias) => toNameKey(alias)))].filter(
@@ -184,7 +178,7 @@ async function saveReleases({
   productId: string;
   reading: ReleasesReading;
   tx: TransactionClient;
-}): Promise<string[]> {
+}): Promise<void> {
   const releases = toReleaseRows(reading.releases);
 
   const existing = await tx.query.productReleases.findMany({
@@ -202,10 +196,10 @@ async function saveReleases({
   await updateStatedReleases({ known, productId, releases, tx });
 
   if (fresh.length === 0) {
-    return [];
+    return;
   }
 
-  const created = await tx
+  await tx
     .insert(tables.productReleases)
     .values(
       fresh.map((release) => ({
@@ -220,10 +214,7 @@ async function saveReleases({
         supportEndsAt: release.supportEndsAt,
         version: release.version,
       })),
-    )
-    .returning({ id: tables.productReleases.id });
-
-  return created.map((release) => release.id);
+    );
 }
 
 /** A product keeps the first releases page it was given; the hash moves only with that page. */
@@ -266,17 +257,9 @@ async function finishReleases({
   tx: TransactionClient;
 }): Promise<SavedReleases> {
   await tx.execute(sql`SELECT id FROM products WHERE id = ${productId}::uuid FOR NO KEY UPDATE`);
-  const newReleaseIds = await saveReleases({ productId, reading, tx });
+  await saveReleases({ productId, reading, tx });
   await saveReleasesPage({ productId, reading, tx });
-
-  const product = foundRow(await tx.query.products.findFirst({ where: { id: productId } }));
-
-  const releases = await tx.query.productReleases.findMany({
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: { productId },
-  });
-
-  return { newReleaseIds, product, releases };
+  return currentProduct(tx, productId);
 }
 
 /**

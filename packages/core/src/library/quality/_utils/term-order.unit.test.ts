@@ -1,34 +1,7 @@
 import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describe, expect, it } from "vitest";
+import { check, explanation } from "../_test-utils/written-lessons";
 import { findTermsUsedBeforeExplained } from "./term-order";
-
-function explanation(text: string): WrittenScreen {
-  return {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text,
-    title: "Idea",
-    visual: null,
-  };
-}
-
-function check(question: string, option = "Two"): WrittenScreen {
-  return {
-    basis: null,
-    context: null,
-    image: null,
-    kind: "check",
-    options: [
-      { isCorrect: true, picture: null, reason: "Right.", text: option },
-      { isCorrect: false, picture: null, reason: "Not quite.", text: "Four" },
-    ],
-    question,
-    standsAlone: false,
-    visual: null,
-  };
-}
 
 function hook(question: string): WrittenScreen {
   return {
@@ -58,7 +31,7 @@ describe(findTermsUsedBeforeExplained, () => {
   it("finds a bold term an option uses before it's taught, plurals included", () => {
     expect(
       findTermsUsedBeforeExplained([
-        check("Where does the electron sit?", "In orbitals around the nucleus"),
+        check("Where does the electron sit?", ["In orbitals around the nucleus", "In the nucleus"]),
         explanation("An **orbital** is the region where an electron is likely to be."),
       ]),
     ).toStrictEqual([{ introducedAt: 1, term: "orbital", usedAt: 0 }]);

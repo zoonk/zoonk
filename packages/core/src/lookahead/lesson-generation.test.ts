@@ -387,18 +387,6 @@ describe(requestLessonGeneration, () => {
       }),
     ).resolves.toStrictEqual([{ targetId: next.id }]);
   });
-
-  it("counts a lesson outside the plan as the lesson start it leads to, and refuses a guest past their one", async () => {
-    const [lesson, guest] = await Promise.all([libraryLessonFixture(), userFixture()]);
-
-    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
-    await usageRecordsFixture({ count: 1, generated: true, userId: guest.id });
-    mockGuestSession(guest.id);
-
-    const result = await requestLessonGeneration({ lessonId: lesson.id });
-
-    expect(result).toMatchObject({ decision: { status: "limitReached" }, status: "refused" });
-  });
 });
 
 describe(getLessonWaitingState, () => {

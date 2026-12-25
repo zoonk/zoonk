@@ -470,14 +470,6 @@ describe(saveLessonContent, () => {
   it("stores screens on the skill a merge moved the lesson to while the write waited", async () => {
     const { lesson, skill: duplicate, workflowRunId } = await claimedLesson();
     const survivor = await skillFixture();
-    const written = writtenTemperatureLesson().screens[3];
-
-    const converted =
-      written && toStepContent(drawnScreen(written), { allowImage: false, language: "en" });
-
-    if (!converted?.ok) {
-      throw new Error("Expected a valid numeric screen");
-    }
 
     const held = Promise.withResolvers<number>();
     const released = Promise.withResolvers<null>();
@@ -510,7 +502,7 @@ describe(saveLessonContent, () => {
     const writing = saveLessonContent({
       language: "en",
       lessonId: lesson.id,
-      screens: [{ ...screen(), ...converted, skillId: duplicate.id }],
+      screens: [numericScreen(duplicate.id)],
       summary: { ideas: [], shape: "hub" },
       workflowRunId,
     });

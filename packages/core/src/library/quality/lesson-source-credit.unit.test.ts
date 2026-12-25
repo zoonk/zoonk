@@ -1,6 +1,10 @@
 import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describe, expect, it } from "vitest";
-import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
+import {
+  explanation,
+  temperatureSpec,
+  writtenTemperatureLesson,
+} from "./_test-utils/written-lessons";
 import { checkWrittenLesson } from "./lesson-code-checks";
 
 type Explanation = Extract<WrittenScreen, { kind: "explanation" }>;
@@ -22,13 +26,7 @@ function checkCredit(attrs: Partial<Explanation>) {
   const lesson = writtenTemperatureLesson();
 
   const screen: Explanation = {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text: "Some regions have higher rates than others.",
-    title: "Literacy",
-    visual: null,
+    ...explanation("Some regions have higher rates than others."),
     ...attrs,
   };
 

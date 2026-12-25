@@ -23,7 +23,6 @@ import {
   type PublishedFix,
   loadCheck,
   loadVersionSteps,
-  readVersionWriterRunId,
   toHeldBackDraft,
   toProvenance,
 } from "./_utils/published-versions";
@@ -63,7 +62,7 @@ export async function checkPublishedLesson({
 
   const loaded = await loadCheck({ context, version: plan.version, writerModel: plan.writerModel });
 
-  if (!loaded || (typeof plan.repairBase === "string" && loaded.repairBase !== plan.repairBase)) {
+  if (!loaded || loaded.repairBase !== plan.repairBase) {
     return { status: "replaced" };
   }
 
@@ -85,18 +84,17 @@ export async function checkPublishedLesson({
     blocking: checked.blocking.filter((problem) => problem.source === "review"),
   };
 
-  const versionKey = { lessonId: context.lessonId, version: plan.version };
-  const previous = first.blocking.length > 0 ? await loadVersionSteps(versionKey) : [];
-
-  const writerRunId =
-    plan.writerRunId ?? previous[0]?.runId ?? (await readVersionWriterRunId(versionKey));
+  const previous =
+    first.blocking.length > 0
+      ? await loadVersionSteps({ lessonId: context.lessonId, version: plan.version })
+      : [];
 
   await recordLessonQualityDecision({
     blocking: first.blocking,
     lessonId: context.lessonId,
     phase: "firstReview",
     reviewerRunId: checked.reviewerRunId,
-    writerRunId,
+    writerRunId: plan.writerRunId,
   });
 
   if (first.blocking.length === 0) {

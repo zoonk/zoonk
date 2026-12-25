@@ -17,11 +17,7 @@ import {
 import { safeAsync, toError, withoutPayload } from "@zoonk/utils/error";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
-import {
-  type SpokenAnswerMatch,
-  type SpokenWordResult,
-  matchSpokenAnswer,
-} from "../spoken-answer-match";
+import { type SpokenAnswerMatch, matchSpokenAnswer, withWords } from "../spoken-answer-match";
 import { type SpokenAudio } from "./spoken-audio";
 import { type TakeClips } from "./take-clips";
 import { needsSurnameCheck, transcriptReading } from "./transcript-reading";
@@ -98,17 +94,6 @@ async function recognize({
     match: matchSpokenAnswer({ expected, heard: transcript, language }),
     timings: recognized.data.words,
     transcript,
-  };
-}
-
-function withWords(words: SpokenWordResult[], normalizedHeard: string): SpokenAnswerMatch {
-  const correct = words.filter((word) => word.status === "correct").length;
-
-  return {
-    isCorrect: words.length > 0 && correct === words.length,
-    normalizedHeard,
-    score: words.length === 0 ? 0 : correct / words.length,
-    words,
   };
 }
 

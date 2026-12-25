@@ -104,22 +104,6 @@ export async function loadCheck({
   };
 }
 
-export async function readVersionWriterRunId({
-  lessonId,
-  version,
-}: {
-  lessonId: string;
-  version: number;
-}): Promise<string | undefined> {
-  const step = await db.query.steps.findFirst({
-    columns: { runId: true },
-    orderBy: { position: "asc" },
-    where: { lessonId, version },
-  });
-
-  return step?.runId;
-}
-
 export async function loadVersionSteps({
   lessonId,
   version,

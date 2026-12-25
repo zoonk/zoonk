@@ -28,12 +28,15 @@ const savedStepMarksSchema = z.object({
 
 export type SavedStepMarks = z.infer<typeof savedStepMarksSchema>;
 
-export type MarkedScreen =
+type TaggableScreen =
   | { content: StepContentByKind["check"]; kind: "check" }
   | { content: StepContentByKind["explanation"]; kind: "explanation" }
   | { content: StepContentByKind["hook"]; kind: "hook" }
   | { content: StepContentByKind["typedAnswer"]; kind: "typedAnswer" }
-  | { content: StepContentByKind["workedExample"]; kind: "workedExample" }
+  | { content: StepContentByKind["workedExample"]; kind: "workedExample" };
+
+export type MarkedScreen =
+  | TaggableScreen
   | { content: unknown; kind: "activity" | "spokenAnswer" | "summary" };
 
 export function readSavedStepMarks(marks: unknown): SavedStepMarks | null {
@@ -42,22 +45,8 @@ export function readSavedStepMarks(marks: unknown): SavedStepMarks | null {
 }
 
 /** Screens tagging reads: the ones that teach, and the ones that ask about an idea. */
-export function isTaggedScreen(screen: MarkedScreen): boolean {
-  switch (screen.kind) {
-    case "check":
-    case "explanation":
-    case "typedAnswer":
-    case "workedExample":
-      return true;
-    case "hook":
-      return screen.content.variant === "guess";
-    case "activity":
-    case "spokenAnswer":
-    case "summary":
-      return false;
-    default:
-      return false;
-  }
+export function isTaggedScreen(screen: TaggableScreen): boolean {
+  return screen.kind !== "hook" || screen.content.variant === "guess";
 }
 
 function getMarkedText(screen: MarkedScreen): string | null {
@@ -141,7 +130,7 @@ export function parseMarkedScreen({
 }: {
   content: unknown;
   kind: StepKind;
-}): MarkedScreen | null {
+}): TaggableScreen | null {
   if (kind === "explanation") {
     const parsed = safeParseStepContent(kind, content);
     return parsed.success ? { content: parsed.data, kind } : null;

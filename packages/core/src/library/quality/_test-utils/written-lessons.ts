@@ -134,16 +134,15 @@ export function writtenTemperatureLesson(): WrittenLesson {
         visual: null,
       },
       {
+        ...explanation(
+          "A rise always moves **up** the thermometer. From −3 °C, going up 3 degrees takes you to zero.",
+        ),
         everydayExample: "When you owe a friend 3 and earn 8, you pay them back and still keep 5.",
-        explore: null,
         image: {
           alt: "A thermometer with an arrow going up past zero.",
           prompt: "A thermometer from −5 °C to 5 °C.",
         },
-        kind: "explanation",
-        text: "A rise always moves **up** the thermometer. From −3 °C, going up 3 degrees takes you to zero.",
         title: "Up is up, even below zero",
-        visual: null,
       },
       {
         image: null,
@@ -195,13 +194,10 @@ export function writtenTemperatureLesson(): WrittenLesson {
           "At 6 am it was {start} °C. By noon it warmed up {rise} degrees. What's the temperature now?",
       },
       {
-        everydayExample: null,
-        explore: null,
-        image: null,
-        kind: "explanation",
-        text: "Zero is just a mark on the way up. Count the degrees to zero, then the degrees after it.",
+        ...explanation(
+          "Zero is just a mark on the way up. Count the degrees to zero, then the degrees after it.",
+        ),
         title: "Zero is a stop, not a wall",
-        visual: null,
       },
       { content: JSON.stringify(numberLineActivity), kind: "activity", template: "numberLine" },
       {
@@ -268,6 +264,34 @@ export function writtenTemperatureLesson(): WrittenLesson {
       "A rise moves up the thermometer, even below zero.",
       "Count up to zero first, then the degrees above it.",
     ]),
+  };
+}
+
+export function explanation(text: string): Extract<WrittenScreen, { kind: "explanation" }> {
+  return {
+    everydayExample: null,
+    explore: null,
+    image: null,
+    kind: "explanation",
+    text,
+    title: "Idea",
+    visual: null,
+  };
+}
+
+export function check(question: string, [right, wrong] = ["Yes", "No"]): WrittenScreen {
+  return {
+    basis: null,
+    context: null,
+    image: null,
+    kind: "check",
+    options: [
+      { isCorrect: true, picture: null, reason: "Right.", text: right },
+      { isCorrect: false, picture: null, reason: "Not quite.", text: wrong },
+    ],
+    question,
+    standsAlone: false,
+    visual: null,
   };
 }
 

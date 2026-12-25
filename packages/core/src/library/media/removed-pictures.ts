@@ -73,10 +73,8 @@ export async function listRemovedPictures(now = new Date()): Promise<RemovedPict
  * the lesson's picture steps draw it, and counts the try. Two runs never both claim a screen.
  */
 export async function reopenRemovedPictures({
-  now = new Date(),
   stepIds,
 }: {
-  now?: Date;
   stepIds: readonly string[];
 }): Promise<string[]> {
   const claimed = await Promise.all(
@@ -84,7 +82,7 @@ export async function reopenRemovedPictures({
       const { rowCount } = await db
         .update(tables.steps)
         .set({ pictureRedraws: sql`${tables.steps.pictureRedraws} + ${1}`, pictureRemovedAt: null })
-        .where(matching.steps({ ...owesRedraw(now), id }));
+        .where(matching.steps({ ...owesRedraw(new Date()), id }));
 
       return rowCount ? id : null;
     }),

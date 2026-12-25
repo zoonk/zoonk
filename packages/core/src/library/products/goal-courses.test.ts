@@ -6,8 +6,7 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { mockDecision, mockSearchTerms } from "../identity/_test-utils/identity-mocks";
-import { findGoalCourse } from "./goal-courses";
+import { findGoalProductCourse } from "./goal-courses";
 import { toNameKey } from "./product-keys";
 
 const provenance = {
@@ -62,42 +61,37 @@ function goalProduct({
   };
 }
 
-describe(findGoalCourse, () => {
-  it("designates the course titled as the product's as its main course, without an identity call", async () => {
+describe(findGoalProductCourse, () => {
+  it("designates the course titled as the product's as its main course", async () => {
     const { brand, current, product } = await storedProduct();
-    const search = mockSearchTerms([]);
 
-    const { course } = await findGoalCourse({
-      format: "core",
+    const found = await findGoalProductCourse({
       product: goalProduct({ product }),
       provenance,
       scope: SHARED,
       title: product.name.toUpperCase(),
     });
 
-    expect(course).toMatchObject({
+    expect(found?.course).toMatchObject({
       isPinned: false,
       organizationId: brand.id,
       productId: product.id,
       productReleaseId: current.id,
       title: product.name,
     });
-
-    expect(search).not.toHaveBeenCalled();
   });
 
   it("designates the pinned course when the learner named an older release", async () => {
     const { older, product } = await storedProduct();
 
-    const { course } = await findGoalCourse({
-      format: "core",
+    const found = await findGoalProductCourse({
       product: goalProduct({ courseTitle: older.name, pinnedReleaseId: older.id, product }),
       provenance,
       scope: SHARED,
       title: older.name,
     });
 
-    expect(course).toMatchObject({
+    expect(found?.course).toMatchObject({
       isPinned: true,
       productId: product.id,
       productReleaseId: older.id,
@@ -108,30 +102,26 @@ describe(findGoalCourse, () => {
   it("gives a course titled as another stored product that product's main course", async () => {
     const [{ product }, other] = await Promise.all([storedProduct(), storedProduct()]);
 
-    const { course } = await findGoalCourse({
-      format: "core",
+    const found = await findGoalProductCourse({
       product: goalProduct({ product }),
       provenance,
       scope: SHARED,
       title: other.product.name,
     });
 
-    expect(course).toMatchObject({ isPinned: false, productId: other.product.id });
+    expect(found?.course).toMatchObject({ isPinned: false, productId: other.product.id });
   });
 
-  it("keeps a private graph's course private, even when titled as the product's", async () => {
+  it("leaves a private graph's course out, even when titled as the product's", async () => {
     const [{ product }, owner] = await Promise.all([storedProduct(), userFixture()]);
-    mockSearchTerms([]);
-    mockDecision(null);
 
-    const { course } = await findGoalCourse({
-      format: "personalized",
-      product: goalProduct({ product }),
-      provenance,
-      scope: { ...SHARED, ownerId: owner.id },
-      title: product.name,
-    });
-
-    expect(course).toMatchObject({ productId: null, userId: owner.id, visibility: "private" });
+    await expect(
+      findGoalProductCourse({
+        product: goalProduct({ product }),
+        provenance,
+        scope: { ...SHARED, ownerId: owner.id },
+        title: product.name,
+      }),
+    ).resolves.toBeNull();
   });
 });

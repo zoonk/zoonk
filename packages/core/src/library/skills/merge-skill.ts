@@ -320,18 +320,18 @@ export async function mergeSkillForAdmin({
     return { status: "notFound" };
   }
 
-  const [duplicate, found] = await Promise.all([
+  const [duplicate, survivor] = await Promise.all([
     db.query.skills.findFirst({ where: { id: duplicateId } }),
     findSurvivingSkill(survivorId),
   ]);
 
-  if (!duplicate || !found) {
+  if (!duplicate || !survivor) {
     return { status: "notFound" };
   }
 
-  const pair = { duplicate, survivor: found.skill };
+  const pair = { duplicate, survivor };
 
-  if (found.visitedIds.includes(duplicate.id) || !canMerge(pair)) {
+  if (!canMerge(pair)) {
     return { status: "invalid" };
   }
 

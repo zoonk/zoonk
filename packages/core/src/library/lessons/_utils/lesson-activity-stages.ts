@@ -34,15 +34,7 @@ export async function findLesson(lessonId: string) {
     where: { id: lessonId },
     with: {
       steps: {
-        columns: {
-          content: true,
-          id: true,
-          kind: true,
-          marks: true,
-          model: true,
-          skillId: true,
-          version: true,
-        },
+        columns: { content: true, id: true, kind: true, marks: true, skillId: true, version: true },
         orderBy: { position: "asc" },
         where: CURRENT_STEPS,
       },
@@ -116,28 +108,6 @@ function toScreens(steps: readonly StoredStep[]) {
 
 function addCost(costUsd: number, cost: number | undefined) {
   return costUsd + (cost ?? 0);
-}
-
-export async function reviewPublishedStage(
-  state: Extract<LessonActivitiesDraftState, { stage: "reviewPublished" }>,
-  analytics?: Analytics,
-): Promise<FinishedLessonActivitiesDraft> {
-  const { inputs, lesson } = await readLessonInputs(state.lessonId);
-
-  const { costUsd, findings } = await reviewActivities({
-    analytics,
-    context: toWritingContext(inputs),
-    steps: lesson.steps,
-    summary: lesson.summary,
-    valid: new Map(),
-    writerModel: lesson.steps[0]?.model ?? "",
-  });
-
-  return done({
-    ...state,
-    costUsd: addCost(state.costUsd, costUsd),
-    outcome: { ...skipped(state.lessonId, state.skipReason), findings },
-  });
 }
 
 /**

@@ -33,28 +33,43 @@ function toGetResult({
   bytes,
   contentType,
   pathname,
+  size = bytes.byteLength,
+  url = pathname,
 }: {
   bytes: Uint8Array;
   contentType: string;
   pathname: string;
+  size?: number;
+  url?: string;
 }): GetBlobResult {
   return {
     blob: {
       cacheControl: "",
       contentDisposition: "inline",
       contentType,
-      downloadUrl: pathname,
+      downloadUrl: url,
       etag: "",
       pathname,
-      size: bytes.byteLength,
+      size,
       uploadedAt: new Date(),
-      url: pathname,
+      url,
     },
     // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment -- @vercel/blob types it with undici 6's Headers, which the workspace doesn't install; nothing reads it.
     headers: new Headers(),
     statusCode: 200,
     stream: new Blob([new Uint8Array(bytes)]).stream(),
   };
+}
+
+export function mockUploadedFile(file: {
+  bytes: Uint8Array;
+  contentType: string;
+  pathname: string;
+  size?: number;
+}): string {
+  const url = `https://store.private.blob.vercel-storage.com/${file.pathname}`;
+  vi.mocked(get).mockImplementation(async () => toGetResult({ ...file, url }));
+  return url;
 }
 
 export function keepPrivateBlobsInMemory(

@@ -4,7 +4,7 @@ import * as logger from "@zoonk/utils/logger";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
-import { askForLessons } from "../../lookahead/lessons-ask";
+import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
 import * as planToken from "../../plans/_utils/plan-token";
 import { mockDecision, mockSearchTerms, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import {
@@ -101,8 +101,8 @@ describe(replanGoalsWaitingOnSkills, () => {
     ]);
 
     const [askedAt] = await Promise.all([
-      askForLessons({ goalId: asked.goal.id }),
-      askForLessons({
+      markLessonsAsked(db, { goalId: asked.goal.id, now: new Date() }),
+      markLessonsAsked(db, {
         goalId: stale.goal.id,
         now: new Date(WAITING_START.getTime() - 15 * 60_000 - 1),
       }),

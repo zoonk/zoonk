@@ -8,6 +8,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mockUploadedFile } from "../../_test-utils/blob-uploads";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { getAllowance } from "../../entitlements/get-allowance";
@@ -27,37 +28,6 @@ const NOTICE_TEXT = "ENEM 2026: 180 questoes objetivas e uma redacao.";
 async function uploadAllowance() {
   const allowance = await getAllowance();
   return allowance?.items.find((item) => item.kind === "upload");
-}
-
-function mockUploadedFile({
-  bytes,
-  contentType,
-  pathname,
-}: {
-  bytes: Uint8Array;
-  contentType: string;
-  pathname: string;
-}) {
-  const url = `https://store.private.blob.vercel-storage.com/${pathname}`;
-
-  vi.mocked(get).mockImplementation(async () => ({
-    blob: {
-      cacheControl: "",
-      contentDisposition: "",
-      contentType,
-      downloadUrl: url,
-      etag: "etag",
-      pathname,
-      size: bytes.byteLength,
-      uploadedAt: new Date(),
-      url,
-    },
-    headers: new Headers(),
-    statusCode: 200,
-    stream: new Response(new Uint8Array(bytes)).body!,
-  }));
-
-  return url;
 }
 
 function serveLinkedPage() {

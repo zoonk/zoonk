@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { oweLessonFigures } from "../lesson-questions/figures/claim-figures";
-import { askForLessons } from "../lookahead/lessons-ask";
+import { markLessonsAsked } from "../lookahead/_utils/lessons-asked";
 import { type FollowUp } from "./follow-up-contract";
 import { getFirstLessonWrite } from "./owe-asked-lessons";
 import { oweFollowUps, recordFollowUps } from "./owe-follow-ups";
@@ -23,7 +23,7 @@ export async function oweGoalLessons({
   goalId: string;
   userId: string;
 }): Promise<void> {
-  const lessonsAskedAt = await askForLessons({ db: client, goalId });
+  const lessonsAskedAt = await markLessonsAsked(client, { goalId, now: new Date() });
 
   await oweLessonFigures({ goalId, tx: client, userId });
 
@@ -104,7 +104,7 @@ export async function recordPlannedGoalLessons(
 
   for (const goal of goals) {
     // oxlint-disable-next-line no-await-in-loop -- Each goal's ask is written in turn on the transaction's one connection.
-    const lessonsAskedAt = await askForLessons({ db: client, goalId: goal.id });
+    const lessonsAskedAt = await markLessonsAsked(client, { goalId: goal.id, now: new Date() });
 
     if (lessonsAskedAt !== null) {
       followUps.push({ input: { goalId: goal.id, lessonsAskedAt }, kind: "prepareGoalLessons" });

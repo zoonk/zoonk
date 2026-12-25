@@ -13,23 +13,17 @@ describe(purgeMemoryFacts, () => {
   it("purges facts deleted or expired more than 30 days ago with the facts they replaced", async () => {
     const user = await userFixture();
 
-    const [
-      oldDeleted,
-      oldExpired,
-      recentDeleted,
-      recentExpired,
-      active,
-      oldProfile,
-      recentProfile,
-    ] = await Promise.all([
-      memoryFactFixture({ deletedAt: daysAgo(31), status: "deleted", userId: user.id }),
-      memoryFactFixture({ expiresAt: daysAgo(31), statement: "Has an exam", userId: user.id }),
-      memoryFactFixture({ deletedAt: daysAgo(29), status: "deleted", userId: user.id }),
-      memoryFactFixture({ expiresAt: daysAgo(2), userId: user.id }),
-      memoryFactFixture({ userId: user.id }),
-      memoryFactFixture({ deletedAt: daysAgo(31), status: "superseded", userId: user.id }),
-      memoryFactFixture({ deletedAt: daysAgo(29), status: "superseded", userId: user.id }),
-    ]);
+    const [, oldExpired, recentDeleted, recentExpired, active, , recentProfile] = await Promise.all(
+      [
+        memoryFactFixture({ deletedAt: daysAgo(31), status: "deleted", userId: user.id }),
+        memoryFactFixture({ expiresAt: daysAgo(31), statement: "Has an exam", userId: user.id }),
+        memoryFactFixture({ deletedAt: daysAgo(29), status: "deleted", userId: user.id }),
+        memoryFactFixture({ expiresAt: daysAgo(2), userId: user.id }),
+        memoryFactFixture({ userId: user.id }),
+        memoryFactFixture({ deletedAt: daysAgo(31), status: "superseded", userId: user.id }),
+        memoryFactFixture({ deletedAt: daysAgo(29), status: "superseded", userId: user.id }),
+      ],
+    );
 
     const replacedByExpired = await memoryFactFixture({
       status: "superseded",
@@ -37,7 +31,7 @@ describe(purgeMemoryFacts, () => {
       userId: user.id,
     });
 
-    const replacedEarlier = await memoryFactFixture({
+    await memoryFactFixture({
       status: "superseded",
       supersededById: replacedByExpired.id,
       userId: user.id,
@@ -67,10 +61,5 @@ describe(purgeMemoryFacts, () => {
         recentProfile.id,
       ].toSorted(),
     );
-
-    expect(remaining.map((fact) => fact.id)).not.toContain(oldDeleted.id);
-    expect(remaining.map((fact) => fact.id)).not.toContain(oldProfile.id);
-    expect(remaining.map((fact) => fact.id)).not.toContain(replacedByExpired.id);
-    expect(remaining.map((fact) => fact.id)).not.toContain(replacedEarlier.id);
   });
 });
