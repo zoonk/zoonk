@@ -45,7 +45,7 @@ class ApiRuntimeTest {
                     client = com.zoonk.api.models.AppleSessionRequest.Client.WEB,
                 )
             for (guest in listOf(ana, null)) {
-                server.enqueue(json("""{"token":"new-token"}"""))
+                server.enqueue(jsonResponse("""{"token":"new-token"}"""))
                 assertEquals("new-token", LiveSessionApi(api, integrity = null).apple(request, guest))
                 val sent = server.takeRequest()
                 assertEquals("POST", sent.method)
@@ -165,7 +165,7 @@ class ApiRuntimeTest {
                     .body("""{"error":{"code":"SLOW_DOWN","message":"Slow down","details":{"retryAfterSeconds":30}}}""")
                     .build(),
             )
-            server.enqueue(json("""{"profile":"not an object"}"""))
+            server.enqueue(jsonResponse("""{"profile":"not an object"}"""))
             val update = buildJsonObject { put("soundsEnabled", true) }
 
             suspend fun fail() =
@@ -198,11 +198,4 @@ class ApiRuntimeTest {
             kotlinx.coroutines.runBlocking { perform<Unit> { throw CancellationException("left the screen") } }
         }
     }
-
-    private fun json(body: String) =
-        MockResponse
-            .Builder()
-            .addHeader("Content-Type", "application/json")
-            .body(body)
-            .build()
 }

@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.onboarding.setup
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -28,6 +27,7 @@ import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.PathOnboardingStep
@@ -45,8 +45,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -92,13 +90,7 @@ class SetupLayoutChangeTest {
 
     /** The setup's profile step, its form answered and Continue tapped, the save held until completed, then failing. */
     private fun startSaving(): CompletableDeferred<Unit> {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = SetupTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<SetupTestActivity>()
         val form =
             ProfileQuestionView(
                 ProfileQuestion.ADDRESS_FORM,

@@ -3,6 +3,7 @@ package com.zoonk.android.feature.search
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.StopRef
@@ -12,19 +13,15 @@ import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.feature.today.FakeTodayApi
 import com.zoonk.android.feature.today.TodayStore
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -32,11 +29,8 @@ class SearchViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private val study = FakeGoalStopApi()
 

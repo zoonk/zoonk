@@ -16,6 +16,7 @@ import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -37,7 +38,7 @@ class ShellNavigationTest {
     @Before
     fun launch() {
         ShellTest.reset()
-        ShellTest.registerActivity()
+        registerTestActivity<ShellTestActivity>()
         scenario = ActivityScenario.launch(ShellTestActivity::class.java)
     }
 

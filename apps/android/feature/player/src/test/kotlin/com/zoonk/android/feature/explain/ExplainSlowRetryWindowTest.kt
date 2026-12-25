@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.explain
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,6 +25,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -42,8 +42,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -122,13 +120,7 @@ class ExplainSlowRetryWindowTest {
 
     /** A slow explanation's wait, its Try again shown, the write it asks for held until completed, then failing when it [fails]. */
     private fun launchASlowExplanation(fails: Boolean = false): Pair<CompletableDeferred<Unit>, List<String>> {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = ExplainSlowTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<ExplainSlowTestActivity>()
         val held = CompletableDeferred<Unit>()
         val followed = mutableListOf<String>()
         val session = FakeSession(AuthenticatedSession(ANA, "token", "local"))

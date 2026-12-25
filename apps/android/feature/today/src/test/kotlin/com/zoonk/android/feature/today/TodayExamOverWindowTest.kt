@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.today
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -36,6 +35,7 @@ import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Today
 import kotlinx.coroutines.CompletableDeferred
@@ -47,7 +47,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Today's answer after the exam's date saves in the view model, so a failure it reports reaches the window the learner has then. */
@@ -64,13 +63,8 @@ class TodayExamOverWindowTest {
 
     @Test
     fun aFailedAnswerShowsInTheWindowRecreatedWhileItSaved() {
+        registerTestActivity<ExamOverTestActivity>()
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = ExamOverTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
         val held = CompletableDeferred<Unit>()
         val plans = FakePlanApi().apply { gates[PlanOp.FullCourse(true)] = held }
         val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

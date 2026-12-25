@@ -11,29 +11,25 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.HeldRuns
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.data.writingWaits
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.MockExam
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -52,11 +48,8 @@ class MockRunnerViewModelTest {
     private var rereads = 0
     private val runs = WritingRuns()
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private suspend fun store(): MockRunStore {
         val scope = CoroutineScope(SupervisorJob() + dispatcher)

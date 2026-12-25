@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.onboarding.start
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,6 +24,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.AllowanceResponse
@@ -40,8 +40,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -115,13 +113,7 @@ class IntentPickVisitTest {
 
     /** A syllabus pasted with no words, sent, and [choice] tapped while its registration is held until completed. */
     private fun pickWhileRegistering(choice: Int): CompletableDeferred<Unit> {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = IntentTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<IntentTestActivity>()
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         IntentTest.store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }

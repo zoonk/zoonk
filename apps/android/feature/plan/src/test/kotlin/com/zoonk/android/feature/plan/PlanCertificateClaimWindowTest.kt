@@ -31,6 +31,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -47,7 +48,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.IOException
 import java.util.UUID
@@ -152,15 +152,11 @@ class PlanCertificateClaimWindowTest {
 
     /** The Plan with a certificate to claim, its claim held until the returned call completes. */
     private fun launchWithAHeldClaim(shownAt: Instant? = Instant.parse("2026-11-03T12:00:00Z")): CompletableDeferred<Unit> {
+        registerTestActivity<PlanClaimTestActivity> {
+            flags = ActivityInfo.FLAG_HARDWARE_ACCELERATED
+            theme = R.style.Theme_Zoonk
+        }
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = PlanClaimTestActivity::class.java.name
-                packageName = application.packageName
-                flags = ActivityInfo.FLAG_HARDWARE_ACCELERATED
-                theme = R.style.Theme_Zoonk
-            },
-        )
         val held = CompletableDeferred<Unit>()
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))

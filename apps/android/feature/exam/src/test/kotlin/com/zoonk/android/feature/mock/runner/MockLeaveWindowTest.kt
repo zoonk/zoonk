@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.mock.runner
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,6 +20,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -35,7 +35,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -92,13 +91,8 @@ class MockLeaveWindowTest {
 
     /** A running mock on its first question, its answers held until the returned call completes. */
     private fun launchAMock(): CompletableDeferred<Unit> {
+        registerTestActivity<MockLeaveTestActivity>()
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = MockLeaveTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
         val held = CompletableDeferred<Unit>()
         val api = FakeMockRunApi().apply { saveGate = held }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

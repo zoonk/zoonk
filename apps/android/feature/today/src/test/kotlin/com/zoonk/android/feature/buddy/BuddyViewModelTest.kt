@@ -8,6 +8,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LearningProfileApi
 import com.zoonk.android.data.LearningProfileStore
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.tutor.BuddyConversation
 import com.zoonk.android.feature.tutor.BuddyConversationList
@@ -26,24 +27,20 @@ import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.JsonObject
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Instant
 
@@ -52,11 +49,8 @@ class BuddyViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test
     fun aColdVisitOpensTodaysConversationOrANewOneThatAsksNothing() =

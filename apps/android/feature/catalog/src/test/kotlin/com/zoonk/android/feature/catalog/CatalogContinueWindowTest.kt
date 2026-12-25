@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.catalog
 
-import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
@@ -25,6 +24,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
@@ -40,7 +40,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
@@ -60,13 +59,8 @@ class CatalogContinueWindowTest {
         resize: Boolean = false,
         saved: Boolean,
     ) {
+        registerTestActivity<CatalogContinueActivity>()
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = CatalogContinueActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val gate = CompletableDeferred<Boolean>()
         var requests = 0

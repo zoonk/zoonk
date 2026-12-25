@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -77,13 +76,7 @@ class ShownFailuresTest {
         runTest {
             MockWebServer().use { server ->
                 server.startOnLoopback()
-                server.enqueue(
-                    MockResponse
-                        .Builder()
-                        .addHeader("Content-Type", "application/json")
-                        .body("""{"summary":{"name":"Ana's private note"}}""")
-                        .build(),
-                )
+                server.enqueue(jsonResponse("""{"summary":{"name":"Ana's private note"}}"""))
                 val api = ApiClients(server.url("/v1/"), apiHttpClient())
 
                 cache().mutate { perform { api.clients(it).account.getCurrentUserSummary(timeZone = "UTC") } }

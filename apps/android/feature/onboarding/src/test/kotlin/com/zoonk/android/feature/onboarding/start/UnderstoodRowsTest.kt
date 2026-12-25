@@ -27,12 +27,10 @@ class UnderstoodRowsTest {
 
     private fun day(
         date: String,
-        source: Boolean = true,
-        estimated: Boolean = false,
         closed: Boolean = false,
         sitting: Int = 0,
     ) =
-        """{"date":"$date","estimated":$estimated,"label":"Exam","registrationClosed":$closed,"sitting":$sitting,"source":${if (source) """{"title":"Edital 2026","url":"https://exam.gov/edital.pdf"}""" else "null"}}"""
+        """{"date":"$date","estimated":false,"label":"Exam","registrationClosed":$closed,"sitting":$sitting,"source":{"title":"Edital 2026","url":"https://exam.gov/edital.pdf"}}"""
 
     private fun dateRow(understanding: PathGoalUnderstandingGoals) =
         rows.rows(understanding.goals.single()).single {

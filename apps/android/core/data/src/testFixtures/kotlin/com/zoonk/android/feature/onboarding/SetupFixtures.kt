@@ -50,9 +50,9 @@ fun placementOf(
         """.trimIndent(),
     )
 
-fun completionOf(focusTest: String? = null): PlacementCompletion =
+fun completionOf(): PlacementCompletion =
     ApiJson.decodeFromString(
-        """{"areas":[],"complete":true,"knownSkillIds":[],"lessonsSkipped":0,"testedOutPlanItemIds":[],"focusTest":${focusTest ?: "null"}}""",
+        """{"areas":[],"complete":true,"knownSkillIds":[],"lessonsSkipped":0,"testedOutPlanItemIds":[],"focusTest":null}""",
     )
 
 /** The subjects of a fictional public-service exam, in its notice's order, before its written Essay. */

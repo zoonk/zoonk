@@ -173,7 +173,6 @@ internal fun practiceViewModel(
     choices: TodayChoices = noChoices(),
     sessions: SessionSource = FakeSession(null),
     key: PracticeKey = PracticeKey(goalId = null),
-    leadsOn: Boolean = false,
     takes: com.zoonk.android.feature.audio.SpokenTakeApi? = null,
 ): MistakePracticeViewModel {
     val store = MistakesStore(api, cache) { "UTC" }
@@ -182,7 +181,7 @@ internal fun practiceViewModel(
             com.zoonk.android.feature.audio
                 .SpokenTakes(it, cache)
         }
-    return MistakePracticeViewModel(key, store, choices, sessions, saved, clock, leadsOn, spokenTakes)
+    return MistakePracticeViewModel(key, store, choices, sessions, saved, clock, takes = spokenTakes)
 }
 
 /** A mistake made on a spoken screen, replayed as the learner said it. */

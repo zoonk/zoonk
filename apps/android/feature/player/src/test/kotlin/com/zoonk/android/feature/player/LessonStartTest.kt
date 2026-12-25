@@ -9,6 +9,7 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.play.PlaySets
@@ -24,7 +25,6 @@ import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -34,16 +34,12 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -58,9 +54,7 @@ class LessonStartTest {
     private var lesson = playable(listOf(explanationStep("first")))
     private val api = FakeLessonPlayerApi(LessonLoad.Ready(lesson))
 
-    @Before fun main() = Dispatchers.setMain(dispatcher)
-
-    @After fun reset() = Dispatchers.resetMain()
+    @get:Rule val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private suspend fun TestScope.player(
         tapped: Boolean,

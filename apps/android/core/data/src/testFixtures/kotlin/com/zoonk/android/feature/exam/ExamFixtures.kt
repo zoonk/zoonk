@@ -19,7 +19,6 @@ import java.util.UUID
 import kotlin.time.Clock
 
 val GOAL: UUID = UUID.fromString("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a01")
-const val BLOCK = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a03"
 
 /** An exam a few weeks away with nothing taken yet; [extra]'s top-level fields replace or add to it. */
 fun exam(extra: String): ExamView {

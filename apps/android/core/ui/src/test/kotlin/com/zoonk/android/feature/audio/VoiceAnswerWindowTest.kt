@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.audio
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -21,8 +21,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** A take graded while the window widens and narrows is graded once, and the recorder shown then says how it went. */
@@ -39,13 +37,7 @@ class VoiceAnswerWindowTest {
 
     @Test
     fun aTakeThatFailsWhileTheWindowWidensAndNarrowsIsGradedOnceAndSaysSo() {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = VoiceAnswerTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<VoiceAnswerTestActivity>()
         val graded = CompletableDeferred<GradeOutcome<Unit>>()
         VoiceAnswerWindow.gradings = 0
         VoiceAnswerWindow.graded = graded

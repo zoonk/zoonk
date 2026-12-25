@@ -8,6 +8,7 @@ import com.zoonk.android.data.FUTURE_VALUE
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.value
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AcademyCoursePlanInput
@@ -16,18 +17,14 @@ import com.zoonk.api.models.BrandRequestInput
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.OpeningPlanInput
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
 
@@ -37,11 +34,8 @@ private const val REQUEST = "00000000-0000-4000-8000-0000000000d1"
 class AskViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
-    @Before
-    fun useTestMain() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun resetMain() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test
     fun aReadingThatStoppedCanBeReadAgainAndShowsItsAnswer() =

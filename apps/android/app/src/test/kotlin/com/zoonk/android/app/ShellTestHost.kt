@@ -1,6 +1,5 @@
 package com.zoonk.android.app
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,8 +28,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.RouteFrame
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.api.models.LearnerSummary
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 
 object ShellTest {
     lateinit var navigator: AppNavigator
@@ -42,17 +39,6 @@ object ShellTest {
         summary = noGoal
         viewModelsCreated.clear()
         viewModelsCleared.clear()
-    }
-
-    /** Lets Robolectric start [ShellTestActivity], which only the tests declare. */
-    fun registerActivity() {
-        val application = RuntimeEnvironment.getApplication()
-        val info =
-            ActivityInfo().apply {
-                name = ShellTestActivity::class.java.name
-                packageName = application.packageName
-            }
-        shadowOf(application.packageManager).addOrUpdateActivity(info)
     }
 }
 

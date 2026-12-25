@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.activities.code
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,6 +21,7 @@ import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
@@ -35,8 +35,6 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
@@ -112,13 +110,7 @@ class CodeRunnerWindowTest {
     }
 
     private fun startARun(): CompletableDeferred<Unit> {
-        val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = CodeRunnerWindowActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<CodeRunnerWindowActivity>()
         val held = CompletableDeferred<Unit>()
         CodeRunnerWindow.visible = true
         CodeRunnerWindow.answer = null
