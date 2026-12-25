@@ -27,12 +27,7 @@ import { type CardPlace } from "./_utils/card-goal";
 import { type CourseGoalOrigin, createGoal } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { type GoalReading } from "./goal-breadth";
-import {
-  type GoalCreateInput,
-  type GoalDraft,
-  type GoalPathView,
-  type GoalView,
-} from "./goal-contract";
+import { type GoalCreateInput, type GoalDraft, type GoalView } from "./goal-contract";
 import { type PathGoalCreateInput, pathGoalCreateInputSchema } from "./goal-path-contract";
 import { readDraftInstrument, startOnInstrumentCourse } from "./instrument-goal";
 import { readGoalOpening } from "./read-goal-opening";
@@ -43,14 +38,12 @@ type CreateOrigin = {
   sourcePlanId?: string;
 };
 
-type SharedCreateInput = GoalCreateInput;
-
 export type GoalRefusal = { decision: RefusedUsage; index: number };
 
-type GoalCreateResult<View = GoalView> =
+type GoalCreateResult =
   | {
       firstLesson: OnboardingFirstLesson | null;
-      goals: View[];
+      goals: GoalView[];
       onboardingMissions: OnboardingMissionsView | null;
       refused: GoalRefusal[];
       status: "created";
@@ -107,7 +100,7 @@ function isCardGoal(goal: GoalDraft): boolean {
  * another zone than the draft's), so a goal from a card (`details.onboardingId`) takes its date as
  * the card reads it; a date no card gave is refused as sent.
  */
-function readNewGoalDates(input: SharedCreateInput): SharedCreateInput {
+function readNewGoalDates(input: GoalCreateInput): GoalCreateInput {
   const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
   const today = toIsoDate(getDateInTimeZone({ date: new Date(), timeZone }));
 
@@ -166,13 +159,11 @@ type CreatedGoals = {
   refused: GoalRefusal[];
 };
 
-export type PathGoalCreateResult = GoalCreateResult<GoalPathView>;
-
-export function createPathGoals(requested: PathGoalCreateInput): Promise<PathGoalCreateResult>;
+export function createPathGoals(requested: PathGoalCreateInput): Promise<GoalCreateResult>;
 export function createPathGoals(
   requested: PathGoalCreateInput,
   origin: { courseStart: CourseGoalOrigin } | { keptReading: GoalReading; sourcePlanId: string },
-): Promise<PathGoalCreateResult | { goalId: string; status: "existing" }>;
+): Promise<CourseGoalCreateResult>;
 export async function createPathGoals(requested: PathGoalCreateInput, origin: CreateOrigin = {}) {
   const viewer = await getEntitlementViewer();
 
@@ -186,9 +177,7 @@ export async function createPathGoals(requested: PathGoalCreateInput, origin: Cr
     return { status: "invalidReference" as const };
   }
 
-  const saved = await saveGoals({ input: readNewGoalDates(parsed.data), origin, viewer });
-
-  return saved;
+  return saveGoals({ input: readNewGoalDates(parsed.data), origin, viewer });
 }
 
 type StartedDraft = { courseStart?: CourseGoalOrigin; draft: GoalDraft };
@@ -210,7 +199,7 @@ async function saveGoals({
   origin: { courseStart, keptReading, sourcePlanId },
   viewer,
 }: {
-  input: SharedCreateInput;
+  input: GoalCreateInput;
   origin: CreateOrigin;
   viewer: NonNullable<Awaited<ReturnType<typeof getEntitlementViewer>>>;
 }): Promise<CourseGoalCreateResult> {

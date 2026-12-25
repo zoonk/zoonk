@@ -9,35 +9,21 @@ import { oweFollowUps, recordFollowUps } from "./owe-follow-ups";
 /**
  * A plan write can bring in topics whose lessons nobody started writing: the day reads as getting
  * them from now on, and the preparation that ends the ask runs after the response. `also` is other
- * work the same write owes. Pass the write's transaction when it has one, so a request that fails
- * after the write still owes the work.
+ * work the same write owes. `db` is the write's transaction, so a request that fails after the write
+ * still owes the work.
  */
 export async function oweGoalLessons({
   also = [],
   db,
   goalId,
-  requirePlan = false,
   userId,
 }: {
   also?: readonly FollowUp[];
-  db?: TransactionClient;
+  db: TransactionClient;
   goalId: string;
-  requirePlan?: boolean;
   userId: string;
 }): Promise<void> {
-  if (!db) {
-    await prisma.$transaction((tx) =>
-      oweGoalLessons({ also, db: tx, goalId, requirePlan, userId }),
-    );
-
-    return;
-  }
-
   const lessonsAskedAt = await askForLessons({ db, goalId });
-
-  if (requirePlan && lessonsAskedAt === null) {
-    return;
-  }
 
   await oweLessonFigures({ goalId, tx: db, userId });
 

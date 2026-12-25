@@ -106,17 +106,14 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
         if (
           !goal.audienceChoice &&
           goal.audienceEvidenceHash &&
-          goal.audienceJudgedPractitioner !== null &&
-          goal.plan
+          goal.audienceJudgedPractitioner !== null
         ) {
           const owed = await readGoalRebuildRequest({ db: tx, goal });
-          const audience = owed?.audience;
-
           const judged = goal.audienceJudgedPractitioner ? "practitioner" : "general";
 
           // The learner now sees the plan, so its lessons stay: a rebuild for the judged reader
           // that hasn't landed yet is dropped.
-          if (owed && audience && audience === judged) {
+          if (owed?.audience === judged) {
             await setGoalRebuildAudience({ db: tx, goal });
           }
         }

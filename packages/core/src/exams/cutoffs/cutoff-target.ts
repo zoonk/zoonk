@@ -8,7 +8,7 @@ export type CutoffTarget = {
   position: string | null;
 };
 
-function readText(value: unknown): string | null {
+export function readText(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
