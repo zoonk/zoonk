@@ -415,7 +415,7 @@ private struct SubjectContent: View {
 
     if cadenceChange.outcome == false {
       FailureLine(message: .didntSave)
-      .listRowSeparator(.hidden)
+        .listRowSeparator(.hidden)
     }
   }
 

@@ -64,7 +64,7 @@ private struct OwnMindMapPage: View {
         )
         .taskClose {
           Button(role: .close) { dismiss() }
-          .keyboardShortcut(.cancelAction)
+            .keyboardShortcut(.cancelAction)
         }
         .taskOptions(
           isShown: value.map { $0.status != .refused && $0.status != .notDrawn } ?? false,
@@ -672,7 +672,7 @@ struct MindMapPictureZoom: View {
         .taskTitle(Text(title))
         .taskClose {
           Button(role: .close) { dismiss() }
-          .keyboardShortcut(.cancelAction)
+            .keyboardShortcut(.cancelAction)
         }
     }
   }

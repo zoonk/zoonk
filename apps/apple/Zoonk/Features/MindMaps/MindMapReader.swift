@@ -44,7 +44,7 @@ struct MindMapReader: View {
       .toolbarTitleDisplayMode(.inline)
       .taskClose {
         Button(role: .close) { dismiss() }
-        .keyboardShortcut(.cancelAction)
+          .keyboardShortcut(.cancelAction)
       }
     }
     .fullScreenCover(item: $zoomed) { map in
@@ -487,7 +487,7 @@ private struct MindMapZoom: View {
         .taskTitle(Text(map.target.title))
         .taskClose {
           Button(role: .close) { dismiss() }
-          .keyboardShortcut(.cancelAction)
+            .keyboardShortcut(.cancelAction)
         }
         .savesMindMapOnKey(map.target, goalId: goalId, server: saved)
         .taskAction {

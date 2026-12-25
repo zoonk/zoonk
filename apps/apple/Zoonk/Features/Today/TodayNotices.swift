@@ -76,7 +76,7 @@ struct TodayExamChoiceSection: View {
   private var failure: some View {
     if editor?.failed == true {
       FailureLine(message: .didntSave)
-      .typeStyle(.note)
+        .typeStyle(.note)
     } else if editor?.undoRefused == true {
       UndoRefusedLine()
     }

@@ -555,7 +555,7 @@ private struct TutorApplyCard: View {
 
       if request?.outcome == .failed {
         FailureLine(message: .didntSave)
-        .typeStyle(.body)
+          .typeStyle(.body)
       }
     }
     .onChange(of: request?.outcome) { _, outcome in

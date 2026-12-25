@@ -153,7 +153,7 @@ struct TutorPlanChangeCard: View {
 
         if outcome == .failed {
           FailureLine(message: .didntSave)
-          .typeStyle(.note)
+            .typeStyle(.note)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)

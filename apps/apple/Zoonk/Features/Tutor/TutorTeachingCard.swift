@@ -62,7 +62,7 @@ struct TutorTeachingCard: View {
 
       if request?.outcome == .failed {
         FailureLine(message: .didntSave)
-        .typeStyle(.note)
+          .typeStyle(.note)
       }
 
       if change.status == .undone {

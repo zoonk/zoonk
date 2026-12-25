@@ -543,7 +543,7 @@ struct LessonMapEnlarged: View {
       .taskTitle(Text(model.map.title))
       .taskClose {
         Button(role: .close) { dismiss() }
-        .keyboardShortcut(.cancelAction)
+          .keyboardShortcut(.cancelAction)
       }
     }
   }

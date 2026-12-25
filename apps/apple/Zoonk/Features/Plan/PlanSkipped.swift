@@ -182,7 +182,7 @@ private struct SkippedLine<Title: View>: View {
 
         if adding.failed(key) {
           FailureLine(message: .didntSave)
-          .typeStyle(.note)
+            .typeStyle(.note)
         }
       }
       // What closes the row, after any chevron its title has.
