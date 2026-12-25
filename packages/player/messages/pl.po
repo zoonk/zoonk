@@ -283,7 +283,6 @@ msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "Nie udało się uzyskać wskazówki. Spróbuj ponownie za chwilę."
 
 #: src/activities/_sandbox/hint-surface.tsx
-#: src/activities/sketch/reopen-sketch.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "Wskazówka"
@@ -616,7 +615,7 @@ msgstr "Podziel obie strony na równe grupy, po {count} na stronę"
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
 #: src/activities/sketch/sketch-activity.tsx
-#: src/questions/tutor-teaching-card.tsx
+#: src/questions/teaching-decision.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Cofnij"
@@ -3464,12 +3463,6 @@ msgctxt "lYWSeP"
 msgid "Play pronunciation"
 msgstr "Odtwórz wymowę"
 
-#. [play-audio] Button that plays a recording.
-#: src/components/prompt-audio-button.tsx
-msgctxt "J3ca41"
-msgid "Play"
-msgstr "Odtwórz"
-
 #: src/components/prompt-audio-button.tsx
 msgctxt "RvCWZf"
 msgid "Play slowly"
@@ -3481,13 +3474,6 @@ msgstr "Odtwórz wolniej"
 msgctxt "9-BMAt"
 msgid "They say:"
 msgstr "Druga osoba mówi:"
-
-#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
-#: src/components/reply-step.tsx
-#: src/lesson/feedback/reply-conversation.tsx
-msgctxt "-hANpG"
-msgid "You say:"
-msgstr "Mówisz:"
 
 #: src/components/reply-step.tsx
 #: src/lesson/feedback/reply-conversation.tsx
@@ -3554,11 +3540,6 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "Czego nauczysz się na tej lekcji"
 
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "q5JxBr"
-msgid "You can still review and practice your mistakes."
-msgstr "Nadal możesz robić powtórki i pracować nad błędami."
-
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
 msgctxt "practiceMistakesAction"
@@ -3576,6 +3557,11 @@ msgstr "Subskrybuj"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Wróć"
+
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "q5JxBr"
+msgid "You can still review and practice your mistakes."
+msgstr "Nadal możesz robić powtórki i pracować nad błędami."
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/lesson-question-panel.tsx
@@ -3839,6 +3825,12 @@ msgstr "Rysunek jest słabo widoczny. Spróbuj zrobić wyraźniejsze zdjęcie."
 msgctxt "-5xi3m"
 msgid "This doesn’t look like the drawing in the task."
 msgstr "To nie wygląda na rysunek z zadania."
+
+#. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
+#: src/lesson/feedback/reply-conversation.tsx
+msgctxt "-hANpG"
+msgid "You say:"
+msgstr "Mówisz:"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"
@@ -4311,14 +4303,14 @@ msgid "This one wasn’t answered."
 msgstr "To pytanie pozostało bez odpowiedzi."
 
 #: src/questions/lesson-question-answer.tsx
-msgctxt "1A8Z_l"
-msgid "Check again"
-msgstr "Sprawdź ponownie"
-
-#: src/questions/lesson-question-answer.tsx
 msgctxt "C1eFF3"
 msgid "No answer available."
 msgstr "Brak odpowiedzi."
+
+#: src/questions/lesson-question-answer.tsx
+msgctxt "1A8Z_l"
+msgid "Check again"
+msgstr "Sprawdź ponownie"
 
 #: src/questions/lesson-question-composer.tsx
 msgctxt "Gq2TIL"
@@ -4521,6 +4513,11 @@ msgctxt "LIVM_k"
 msgid "Your question"
 msgstr "Twoje pytanie"
 
+#: src/questions/teaching-decision.tsx
+msgctxt "8HOISU"
+msgid "Use in my lessons"
+msgstr "Użyj na moich lekcjach"
+
 #: src/questions/teaching-drawing.tsx
 msgctxt "BMtZzB"
 msgid "Drawing it…"
@@ -4675,11 +4672,6 @@ msgstr "Osie czasu"
 msgctxt "wb21Cr"
 msgid "Worked steps"
 msgstr "Kroki rozwiązania"
-
-#: src/questions/tutor-teaching-card.tsx
-msgctxt "8HOISU"
-msgid "Use in my lessons"
-msgstr "Użyj na moich lekcjach"
 
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "8um09o"
