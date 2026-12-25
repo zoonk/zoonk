@@ -1,18 +1,13 @@
 import { isAboveBand } from "@/lib/course-levels";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
+import { includesAny } from "@/lib/words";
 import {
   type GoalOpeningParams,
   generateGoalOpening,
 } from "@zoonk/ai/tasks/curriculum/goal-opening";
-import { normalizeString } from "@zoonk/utils/string";
 import { type GoalOpeningExpected, TEST_CASES } from "./test-cases";
 
 type GoalOpeningOutput = Awaited<ReturnType<typeof generateGoalOpening>>["data"];
-
-function includesAny(text: string, terms: readonly string[]): boolean {
-  const normalized = normalizeString(text);
-  return terms.some((term) => normalized.includes(normalizeString(term)));
-}
 
 /** The first skill is what the goal asks, and neither it nor its first three lessons teach generic basics. */
 function findOffGoalLessons({

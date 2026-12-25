@@ -1,5 +1,6 @@
 import { isAboveBand } from "@/lib/course-levels";
 import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
+import { includesAny } from "@/lib/words";
 import {
   buildsBoundedPath,
   getGraphCourseLevel,
@@ -78,7 +79,7 @@ function checkWrittenOptions({
   );
 
   const byNamedOption = Map.groupBy(written, (skill) =>
-    options.find((option) => normalizeString(skill.name).includes(normalizeString(option))),
+    options.find((option) => includesAny(skill.name, [option])),
   );
 
   const placement = [...options, undefined].map((option) => {
@@ -270,8 +271,7 @@ function isAskSkill({
 }
 
 function hasTerms({ terms, text }: { terms: readonly string[][]; text: string }): boolean {
-  const normalized = normalizeString(text);
-  return terms.every((group) => group.some((term) => normalized.includes(normalizeString(term))));
+  return terms.every((group) => includesAny(text, group));
 }
 
 function checkAsk({

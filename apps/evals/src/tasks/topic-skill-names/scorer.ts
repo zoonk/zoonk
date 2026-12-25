@@ -2,17 +2,13 @@ import { getTestCaseLanguage } from "@/lib/case-languages";
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { findVerbFormProblems } from "@/lib/verb-form";
+import { includesAny } from "@/lib/words";
 import {
   type TopicSkillName,
   type TopicSkillNamesInput,
 } from "@zoonk/ai/tasks/plans/topic-skill-names";
-import { normalizeString } from "@zoonk/utils/string";
 
 export type TopicSkillNamesExpected = { topics: { general: string[]; personal: string[] }[] };
-
-function includesText(haystack: string, needle: string): boolean {
-  return normalizeString(haystack).includes(normalizeString(needle));
-}
 
 /** A syllabus line longer than this reads as a line copied, never as a skill's name. */
 const MAX_COPIED_LINE = 60;
@@ -24,7 +20,7 @@ function copiesLine({ skill, topic }: { skill: TopicSkillName; topic: string | u
   return (
     topic !== undefined &&
     topic.length > MAX_COPIED_LINE &&
-    includesText(skill.name, topic.slice(0, 40))
+    includesAny(skill.name, [topic.slice(0, 40)])
   );
 }
 
@@ -49,13 +45,12 @@ function listProblems({
 
   return {
     leaks: expected.personal
-      .filter((detail) => includesText(text, detail))
+      .filter((detail) => includesAny(text, [detail]))
       .map((detail) => `"${detail}" leaked into "${skill.name}"`),
     misses: [
       ...copied,
       ...long,
-      ...(expected.general.length > 0 &&
-      !expected.general.some((keyword) => includesText(skill.name, keyword))
+      ...(expected.general.length > 0 && !includesAny(skill.name, expected.general)
         ? [`"${skill.name}" doesn't name ${expected.general.join(" or ")}`]
         : []),
     ],

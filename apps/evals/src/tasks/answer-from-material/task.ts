@@ -1,5 +1,6 @@
 import { createFixedScore, scoreCheckShare } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { includesAny } from "@/lib/words";
 import {
   type AnswerFromMaterialInput,
   type MaterialAnswer,
@@ -7,7 +8,6 @@ import {
 } from "@zoonk/ai/tasks/material/answer-from-material";
 import { findBareLatexText } from "@zoonk/utils/bare-latex";
 import { findMathSpans } from "@zoonk/utils/math-spans";
-import { normalizeString } from "@zoonk/utils/string";
 import { type AnswerFromMaterialExpected, TEST_CASES } from "./test-cases";
 
 const MIN_SCORE = 6;
@@ -33,8 +33,6 @@ function listChecks({
   answer: MaterialAnswer;
   expected: AnswerFromMaterialExpected;
 }) {
-  const text = normalizeString(answer.answer);
-
   return [
     { label: "found", passed: answer.found === expected.found },
     {
@@ -46,7 +44,7 @@ function listChecks({
     { label: "plain math", passed: !hasMathMarkup(answer.answer) },
     ...expected.mentions.map((options) => ({
       label: `mentions ${options[0]}`,
-      passed: options.some((option) => text.includes(normalizeString(option))),
+      passed: includesAny(answer.answer, options),
     })),
   ];
 }

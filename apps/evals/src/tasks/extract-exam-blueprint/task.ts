@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { toWords } from "@/lib/words";
 import { type NumericEntry, type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type DomainShareSubject } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { type PartialCreditRule } from "@zoonk/ai/tasks/research/partial-credit";
@@ -427,12 +428,6 @@ function hasFormat({
 const PENALTY_TOLERANCE = 0.01;
 
 type Scoring = NonNullable<Reading["mock"]>["scoring"];
-
-function toWords(name: string): string[] {
-  return normalizeString(name)
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-}
 
 /** Whole words, so "Paper I" never matches "Paper II". */
 function namesPart({ name, names }: { name: string | null; names: readonly string[] }): boolean {

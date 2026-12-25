@@ -1,7 +1,7 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
+import { includesAny } from "@/lib/words";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
-import { normalizeString } from "@zoonk/utils/string";
 
 export type MindMapRequestExpected = {
   /** Either is right: a general topic asked about in personal words may stay private. */
@@ -13,10 +13,6 @@ export type MindMapRequestExpected = {
   /** Personal details that must never reach a shared map's title or scope line. */
   forbidden?: string[];
 };
-
-function includesText(haystack: string, needle: string): boolean {
-  return normalizeString(haystack).includes(normalizeString(needle));
-}
 
 function findTopicProblems({
   expected,
@@ -30,14 +26,14 @@ function findTopicProblems({
 
   return [
     keywords.length > 0 &&
-      !keywords.some((keyword) => includesText(reading.title, keyword)) &&
+      !includesAny(reading.title, keywords) &&
       `Title "${reading.title}" doesn't name the topic.`,
     ...(expected.requiredKeywords ?? []).map(
-      (keyword) => !includesText(reading.title, keyword) && `Title dropped "${keyword}".`,
+      (keyword) => !includesAny(reading.title, [keyword]) && `Title dropped "${keyword}".`,
     ),
     ...(expected.forbidden ?? []).map(
       (detail) =>
-        includesText(shared, detail) &&
+        includesAny(shared, [detail]) &&
         `PRIVACY: "${detail}" reached a shared map's title or scope.`,
     ),
   ].filter((problem): problem is string => typeof problem === "string");
