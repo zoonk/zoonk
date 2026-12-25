@@ -31,7 +31,7 @@ function CardFailed({ company, paidBy }: { company: string; paidBy: Date | null 
                 "The last payment didn’t go through. Update your card to start again. Nobody is charged until then.",
             })}
       </p>
-      <Button busy={card.pending} onClick={card.press}>
+      <Button busy={card.pending} className="shrink-0" onClick={card.press}>
         {t("Update card")}
       </Button>
     </div>
