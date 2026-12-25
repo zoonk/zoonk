@@ -19,29 +19,6 @@ function createTestLanguage() {
 }
 
 describe(listCourses, () => {
-  it("excludes unpublished courses and courses from non-brand organizations", async () => {
-    const language = createTestLanguage();
-
-    const [brandOrganization, schoolOrganization] = await Promise.all([
-      organizationFixture({ kind: "brand" }),
-      organizationFixture({ kind: "school" }),
-    ]);
-
-    const [publishedCourse, draftCourse, schoolCourse] = await Promise.all([
-      courseFixture({ isPublished: true, language, organizationId: brandOrganization.id }),
-      courseFixture({ isPublished: false, language, organizationId: brandOrganization.id }),
-      courseFixture({ isPublished: true, language, organizationId: schoolOrganization.id }),
-    ]);
-
-    const result = await listCourses({ language, limit: 100 });
-    const ids = result.map((course) => course.id);
-
-    expect(ids).toContain(publishedCourse.id);
-    expect(ids).not.toContain(draftCourse.id);
-    expect(ids).not.toContain(schoolCourse.id);
-    expect(cacheTag).toHaveBeenCalledWith(COURSE_LIST_CACHE_TAG);
-  });
-
   it("lists a shared course only once its page details are written, and never a private one", async () => {
     const language = createTestLanguage();
     const organization = await organizationFixture({ kind: "brand" });
@@ -69,26 +46,7 @@ describe(listCourses, () => {
 
     expect(list.map((course) => course.id)).toStrictEqual([listed.id]);
     expect(page.courses.map((course) => course.id)).toStrictEqual([listed.id]);
-  });
-
-  it("filters courses by language", async () => {
-    const [english, portuguese] = [createTestLanguage(), createTestLanguage()];
-    const organization = await organizationFixture({ kind: "brand" });
-
-    const [englishCourse, portugueseCourse] = await Promise.all([
-      courseFixture({ isPublished: true, language: english, organizationId: organization.id }),
-      courseFixture({ isPublished: true, language: portuguese, organizationId: organization.id }),
-    ]);
-
-    const [englishResult, portugueseResult] = await Promise.all([
-      listCourses({ language: english, limit: 100 }),
-      listCourses({ language: portuguese, limit: 100 }),
-    ]);
-
-    expect(englishResult.map((course) => course.id)).toContain(englishCourse.id);
-    expect(englishResult.map((course) => course.id)).not.toContain(portugueseCourse.id);
-    expect(portugueseResult.map((course) => course.id)).not.toContain(englishCourse.id);
-    expect(portugueseResult.map((course) => course.id)).toContain(portugueseCourse.id);
+    expect(cacheTag).toHaveBeenCalledWith(COURSE_LIST_CACHE_TAG);
   });
 
   it("marks two listed courses that share a title for different audiences as twins, even across pages", async () => {

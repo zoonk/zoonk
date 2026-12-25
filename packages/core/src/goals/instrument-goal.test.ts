@@ -192,9 +192,9 @@ describe("a goal to play an instrument", () => {
   it("lists a course it publishes where people look for one", async () => {
     await publishInstrumentCourse({ instrument: "oboe", language: "fr" });
 
-    await expect(
-      searchCourses({ filterByLanguage: true, language: "fr", query: "hautbois" }),
-    ).resolves.toMatchObject([{ instrument: "oboe" }]);
+    await expect(searchCourses({ language: "fr", query: "hautbois" })).resolves.toMatchObject([
+      { instrument: "oboe" },
+    ]);
   });
 
   it("brings a corrected lesson to a course as a new version, and leaves the rest alone", async () => {
