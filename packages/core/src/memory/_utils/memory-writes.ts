@@ -126,12 +126,6 @@ export async function replaceMemoryFact({
       userId,
     };
 
-    const existing = await transaction.memoryFact.findFirst({ where });
-
-    if (!existing) {
-      return unchanged(null);
-    }
-
     const created = await transaction.memoryFact.create({ data: toFactData({ fact, userId }) });
 
     const [previous] = await transaction.memoryFact.updateManyAndReturn({

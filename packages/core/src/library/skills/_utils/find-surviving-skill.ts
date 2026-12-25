@@ -1,23 +1,12 @@
 import "server-only";
 import { type Skill, prisma } from "@zoonk/db";
 
-const MAX_MERGE_DEPTH = 5;
+/** A merge repoints every skill merged into its duplicate, so a survivor is never merged itself. */
+export async function findSurvivingSkill(skillId: string): Promise<Skill | null> {
+  const skill = await prisma.skill.findUnique({
+    include: { mergedInto: true },
+    where: { id: skillId },
+  });
 
-export async function findSurvivingSkill(
-  skillId: string,
-  visitedIds: readonly string[] = [],
-): Promise<{ skill: Skill; visitedIds: string[] } | null> {
-  const skill = await prisma.skill.findUnique({ where: { id: skillId } });
-
-  if (!skill) {
-    return null;
-  }
-
-  const path = [...visitedIds, skill.id];
-
-  if (!skill.mergedIntoId || path.length > MAX_MERGE_DEPTH) {
-    return { skill, visitedIds: path };
-  }
-
-  return findSurvivingSkill(skill.mergedIntoId, path);
+  return skill && (skill.mergedInto ?? skill);
 }
