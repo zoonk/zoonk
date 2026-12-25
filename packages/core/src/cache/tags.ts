@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 
 export const COURSE_LIST_CACHE_TAG = "catalog-courses";
 export const BRAND_LIST_CACHE_TAG = "brands";
@@ -9,9 +9,7 @@ export function getCourseCacheTag(courseId: string): string {
 
 /** Hash route values to stay within Next.js's 256-character cache-tag limit. */
 export function getCourseRouteCacheTag(input: { brandSlug: string; courseSlug: string }): string {
-  const hash = createHash("sha256")
-    .update(JSON.stringify([input.brandSlug, input.courseSlug]))
-    .digest("hex");
+  const hash = sha256(JSON.stringify([input.brandSlug, input.courseSlug]));
 
   return `course-route:${hash}`;
 }
@@ -127,7 +125,7 @@ export function brandTeamTag(organizationId: string): string {
 
 /** What's read by a company's address, so a name nobody had yet is found once a page moves there. */
 export function siteHostTag(hostname: string): string {
-  return `site-host:${createHash("sha256").update(hostname).digest("hex")}`;
+  return `site-host:${sha256(hostname)}`;
 }
 
 export function companyNameTag(slug: string): string {

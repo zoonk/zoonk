@@ -1,4 +1,4 @@
-import { latest } from "../../work/_utils/days";
+import { latest } from "@zoonk/utils/calendar-day";
 import { type PathThing } from "../path-contract";
 import { type WorkingDays, addWorkingDays, countWorkingDays, toDate } from "./month-days";
 

@@ -1,5 +1,6 @@
 import "server-only";
 import { DbNull, prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -11,7 +12,7 @@ import {
 import { type OwnDb } from "../access/own-db";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
-import { getLastDayReached, toIsoDay } from "../required/_utils/today";
+import { getLastDayReached } from "../required/_utils/today";
 import { getEditionTitles } from "../trainings/get-edition";
 import { lockPeople } from "../work/_utils/lock-people";
 import { addOutsideProofs } from "./_utils/outside-proof";

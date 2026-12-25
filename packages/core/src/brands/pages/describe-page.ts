@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { getBrandActor } from "../_utils/brand-actor";
@@ -106,7 +106,7 @@ export async function describeBrandPage(description: Description): Promise<Descr
     }
 
     const written = {
-      contentHash: createHash("sha256").update(text).digest("hex"),
+      contentHash: sha256(text),
       extractedText: text,
       fetchedAt: now,
       readState: "read",

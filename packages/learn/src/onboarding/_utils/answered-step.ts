@@ -1,6 +1,7 @@
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import { getCountryName } from "@zoonk/utils/countries";
 import { type OnboardingAnswer } from "../onboarding-actions";
 
 /** An answer on its way to the server, in the order the learner gave it. */
@@ -98,8 +99,12 @@ export function getShownCountry({ queue, view }: Pick<FlowState, "queue" | "view
   }
 
   const code = given.country;
-  const name = code && new Intl.DisplayNames([view.goal.language], { type: "region" }).of(code);
-  return { ...view.contentCountry, picked: code && name ? { code, name } : null };
+  const { language: userLanguage } = view.goal;
+
+  return {
+    ...view.contentCountry,
+    picked: code ? { code, name: getCountryName({ country: code, userLanguage }) } : null,
+  };
 }
 
 /** Reaching a screen already in the history returns to it as it was, so Back skips the questions opened from it. */

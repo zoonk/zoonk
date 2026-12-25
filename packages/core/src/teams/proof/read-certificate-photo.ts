@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { readCertificatePhoto } from "@zoonk/ai/tasks/teams/read-certificate-photo";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -11,7 +12,7 @@ import { defineOwnChange } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
 import { holdForCompany } from "../money/hold-for-company";
-import { getLastDayReached, toIsoDay } from "../required/_utils/today";
+import { getLastDayReached } from "../required/_utils/today";
 import { type CertificateReading, toCertificateReading } from "./certificate-reading";
 import { openProofFile, toOwnProofFile } from "./proof-files";
 

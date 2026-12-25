@@ -1,4 +1,5 @@
 import { type TeamsAssignment, type TeamsWork } from "@zoonk/db";
+import { addDays, daysBetween, earliest, latest } from "@zoonk/utils/calendar-day";
 import {
   type HeldRow,
   type MonthRow,
@@ -6,7 +7,6 @@ import {
   findMonthStart,
   findRowDay,
 } from "../../path/_utils/month-start";
-import { addDays, daysBetween, earliest, latest } from "./days";
 import { type CertifiedFinish, findNextDay } from "./find-next-day";
 
 export const ROUND_AHEAD_DAYS = 30;

@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { readHtmlText } from "../../library/products/page-tags";
@@ -16,10 +16,6 @@ import {
   writeUneditedOpening,
 } from "./_utils/posting-rows";
 
-function hash(value: string): string {
-  return createHash("sha256").update(value).digest("hex");
-}
-
 type Posting = { language: string; organizationId: string; posting: JobPosting; url: string };
 
 type Page = Omit<Posting, "posting"> & { readState: "owed" | "read"; text: string; title: string };
@@ -29,7 +25,7 @@ function saveSource(
   { language, organizationId, readState, text, title, url }: Page,
 ) {
   const identityKey = getPostingKey({ organizationId, url });
-  const contentHash = hash(text);
+  const contentHash = sha256(text);
   const read = { contentHash, extractedText: text, fetchedAt: new Date(), readState, title };
 
   return tx.source.upsert({
@@ -49,7 +45,7 @@ async function savePage(page: Omit<Page, "readState">): Promise<"unchanged" | "u
 
   const { count } = await prisma.source.updateMany({
     data: { fetchedAt: new Date() },
-    where: { contentHash: hash(text), identityKey, language, readState: { not: null } },
+    where: { contentHash: sha256(text), identityKey, language, readState: { not: null } },
   });
 
   if (count > 0) {
@@ -90,7 +86,7 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
       return "saved";
     }
 
-    const sourceHash = hash(posting.text);
+    const sourceHash = sha256(posting.text);
     const isSame = opening.sourceHash === sourceHash;
 
     await tx.brandOpening.update({

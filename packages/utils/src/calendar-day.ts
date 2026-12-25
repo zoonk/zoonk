@@ -1,16 +1,62 @@
 import { DAYS_PER_WEEK, MS_PER_DAY } from "./date";
 import { getDateInTimeZone } from "./time-zone";
 
+export const MONTHS_PER_YEAR = 12;
+
+/** Days are UTC midnights, as `@db.Date` columns store them. */
+export function toIsoDay(day: Date): string {
+  return day.toISOString().slice(0, "YYYY-MM-DD".length);
+}
+
+export function addDays(day: Date, days: number): Date {
+  return new Date(day.getTime() + days * MS_PER_DAY);
+}
+
+export function daysBetween(from: Date, to: Date): number {
+  return Math.round((to.getTime() - from.getTime()) / MS_PER_DAY);
+}
+
+export function earliest(...days: readonly Date[]): Date {
+  return new Date(Math.min(...days.map(Number)));
+}
+
+export function latest(...days: readonly Date[]): Date {
+  return new Date(Math.max(...days.map(Number)));
+}
+
+/** Jan 31 and one month is the last day of February. A moment keeps its time of day. */
+export function addMonths(from: Date, months: number): Date {
+  const lastOfMonth = Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + months + 1, 0);
+  const day = Math.min(from.getUTCDate(), new Date(lastOfMonth).getUTCDate());
+
+  const moved = new Date(from);
+  moved.setUTCMonth(from.getUTCMonth() + months, day);
+  return moved;
+}
+
+/** The number that `addMonths` takes from one to the other. */
+export function monthsBetween(from: Date, to: Date): number {
+  return (
+    (to.getUTCFullYear() - from.getUTCFullYear()) * MONTHS_PER_YEAR +
+    to.getUTCMonth() -
+    from.getUTCMonth()
+  );
+}
+
 export function getIsoDay({ now, timeZone }: { now: Date; timeZone: string }): string {
-  return getDateInTimeZone({ date: now, timeZone }).toISOString().slice(0, 10);
+  return toIsoDay(getDateInTimeZone({ date: now, timeZone }));
+}
+
+function toDate(day: string): Date {
+  return new Date(`${day}T00:00:00Z`);
 }
 
 export function daysBetweenIsoDays({ from, to }: { from: string; to: string }): number {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / MS_PER_DAY);
+  return daysBetween(toDate(from), toDate(to));
 }
 
 export function addIsoDays({ day, days }: { day: string; days: number }): string {
-  return new Date(Date.parse(`${day}T00:00:00Z`) + days * MS_PER_DAY).toISOString().slice(0, 10);
+  return toIsoDay(addDays(toDate(day), days));
 }
 
 /** A date in another year carries its year: "Nov 14" a year ahead reads as today. */

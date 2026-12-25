@@ -1,11 +1,11 @@
 import "server-only";
 import { type TeamsAssignment, type TransactionClient } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
+import { latest } from "@zoonk/utils/calendar-day";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { readOften } from "../../giving/_utils/law-giving";
 import { CLOCK, readClock } from "../../messages/owe-message";
-import { latest } from "../../work/_utils/days";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { GIVE_LOT } from "../../work/give-lot";
 import { giveMissing } from "../../work/give-missing";

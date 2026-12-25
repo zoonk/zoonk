@@ -1,9 +1,9 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { earliest } from "@zoonk/utils/calendar-day";
 import { systemDb } from "../access/system-db";
 import { getCompanyDay } from "../required/_utils/today";
 import { findOurTrainings } from "../required/our-trainings";
-import { earliest } from "./_utils/days";
 import { lockPeople, lockWork } from "./_utils/lock-people";
 import { type OpenWork, findLastDay, listWorkNeeds, readOpenWorks } from "./_utils/open-works";
 import { readFinished, writeProof } from "./_utils/write-proof";

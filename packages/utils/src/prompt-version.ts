@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "./sha256";
 
 const PROMPT_HASH_LENGTH = 12;
 
@@ -10,7 +10,7 @@ export function getPromptVersion({
   systemPrompt: string;
   version?: string;
 }): string {
-  const hash = createHash("sha256").update(systemPrompt).digest("hex").slice(0, PROMPT_HASH_LENGTH);
+  const hash = sha256(systemPrompt).slice(0, PROMPT_HASH_LENGTH);
 
   return version ? `${version}-${hash}` : hash;
 }

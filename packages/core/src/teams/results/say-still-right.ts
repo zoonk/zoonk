@@ -2,15 +2,15 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { type TeamsActor } from "../access/teams-actor";
+import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { getKeeperDay } from "../trainings/change-training";
 
 export function maySayStillRight(
-  { personId, role }: Pick<TeamsActor, "personId" | "role">,
+  actor: Pick<TeamsActor, "leads" | "personId" | "role">,
   { keeperId }: { keeperId: string | null },
 ): boolean {
-  return personId === keeperId || role === "runs" || role === "owns";
+  return actor.personId === keeperId || holdsNeed(actor, "runs");
 }
 
 export const sayStillRight = defineTeamsChange({

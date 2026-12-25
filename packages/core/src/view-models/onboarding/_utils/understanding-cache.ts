@@ -1,10 +1,10 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type GoalUnderstanding, type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { GOAL_PURPOSES } from "@zoonk/utils/goal-purpose";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
+import { sha256 } from "@zoonk/utils/sha256";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { composeGoalWords, readClarifications } from "../../../goals/goal-clarifications";
@@ -77,7 +77,7 @@ export function readingKey({
   }
 
   const conversation = composeGoalWords({ clarifications, prompt: words });
-  return `answers:${createHash("sha256").update(conversation).digest("hex")}`;
+  return `answers:${sha256(conversation)}`;
 }
 type CacheKey = { language: string; normalizedPrompt: string; userId: string };
 

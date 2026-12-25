@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 
 const GATEWAY_MODELS_URL = "https://ai-gateway.vercel.sh/v1/models";
@@ -218,9 +219,7 @@ export async function fetchGatewayPrices(): Promise<GatewayPrices> {
 
   const released = Object.fromEntries(
     data.flatMap((model) =>
-      model.released
-        ? [[model.id, new Date(model.released * 1000).toISOString().slice(0, 10)]]
-        : [],
+      model.released ? [[model.id, toIsoDay(new Date(model.released * 1000))]] : [],
     ),
   );
 

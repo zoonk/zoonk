@@ -1,9 +1,10 @@
 import "server-only";
 import { type ExamBlueprint, type Goal, prisma } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { examEditionSchema } from "../../library/exams/blueprint-contract";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
-import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
+import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { NOTICE_SOURCE } from "../../plans/plan-change-contract";
 import { type NoSitting, type NoticeDay } from "../../plans/plan-view-contract";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";

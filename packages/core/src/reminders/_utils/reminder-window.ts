@@ -1,14 +1,9 @@
+import { toMinuteOfDay } from "@zoonk/utils/clock";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 
-const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 1440;
 const SEND_WINDOW_MINUTES = 60;
-
-function toMinuteOfDay(time: string): number {
-  const [hours = 0, minutes = 0] = time.split(":").map(Number);
-  return hours * MINUTES_PER_HOUR + minutes;
-}
 
 /**
  * A reminder may go out from its time until an hour later, never past local midnight, so a late

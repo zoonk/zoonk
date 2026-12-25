@@ -1,13 +1,11 @@
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
-const ISO_DATE_LENGTH = 10;
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 export type DateOperation = { kind: "setTargetDate"; targetDate: string };
 
 function isValidDate(value: string | null): value is string {
   return (
-    value !== null &&
-    ISO_DATE.test(value) &&
-    new Date(`${value}T00:00:00Z`).toISOString().slice(0, ISO_DATE_LENGTH) === value
+    value !== null && ISO_DATE.test(value) && toIsoDay(new Date(`${value}T00:00:00Z`)) === value
   );
 }
 

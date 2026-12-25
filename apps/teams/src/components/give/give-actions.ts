@@ -1,5 +1,6 @@
 "use server";
 
+import { INVALID, type Sent, changeSent, sentTo } from "@/lib/actions/change-for";
 import { changeTeams, readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { give } from "@zoonk/core/teams/giving/give";
@@ -11,16 +12,13 @@ import { seeWritingCost } from "@zoonk/core/teams/trainings/see-writing-cost";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
 
-const INVALID = { message: "Not what this takes", status: "invalid" } as const;
-
 /** How many people one link for a group chat lets in. Whoever runs the company still says yes to each. */
 const LINK_PEOPLE = 200;
 
 const companySchema = z.object({ company: z.string() });
-const givingSchema = companySchema.extend({ input: give.input });
+const givingSchema = sentTo(give);
 
-const sendingSchema = companySchema.extend({ input: sendToChat.input });
-const previewSchema = companySchema.extend({ input: previewGiving.input });
+const previewSchema = sentTo(previewGiving);
 
 export type GiveChoices = {
   /** What writing costs, for whoever may have it done. */
@@ -69,11 +67,8 @@ export async function previewGivingAction(
   return data ? readTeams(previewGiving, data) : INVALID;
 }
 
-export async function giveAction(
-  sent: Unchecked<z.input<typeof givingSchema>>,
-): Promise<TeamsAnswer<z.output<typeof give.output>>> {
-  const { data } = givingSchema.safeParse(sent);
-  return data ? changeTeams(give, data) : INVALID;
+export async function giveAction(sent: Unchecked<Sent<typeof give>>) {
+  return changeSent(give, sent);
 }
 
 export async function giveByLinkAction(
@@ -96,9 +91,6 @@ export async function giveByLinkAction(
   return changeTeams(makeJoinLink, { company, input: { groupId, maxPeople: LINK_PEOPLE } });
 }
 
-export async function sendToChatAction(
-  sent: Unchecked<z.input<typeof sendingSchema>>,
-): Promise<TeamsAnswer<z.output<typeof sendToChat.output>>> {
-  const { data } = sendingSchema.safeParse(sent);
-  return data ? changeTeams(sendToChat, data) : INVALID;
+export async function sendToChatAction(sent: Unchecked<Sent<typeof sendToChat>>) {
+  return changeSent(sendToChat, sent);
 }

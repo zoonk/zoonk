@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 
 function compareText(a: unknown, b: unknown): number {
   const [left, right] = [String(a), String(b)];
@@ -50,7 +50,5 @@ function toStable(value: unknown): unknown {
 }
 
 export function hashKeyed(value: unknown): string {
-  return createHash("sha256")
-    .update(JSON.stringify(toStable(value)))
-    .digest("hex");
+  return sha256(JSON.stringify(toStable(value)));
 }

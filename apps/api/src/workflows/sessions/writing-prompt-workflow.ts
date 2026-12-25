@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { trackSystemEvent } from "@zoonk/core/analytics/server";
 import { type WritingPromptStepName } from "@zoonk/core/library/generation/generation-steps";
 import { admitWritingPromptWork } from "@zoonk/core/library/items/_utils/writing-prompt-spend";
@@ -7,6 +6,7 @@ import {
   type WritingSupplyInput,
   loadWritingSupply,
 } from "@zoonk/core/library/items/writing-prompt-pool";
+import { sha256 } from "@zoonk/utils/sha256";
 import { getWorkflowMetadata } from "workflow";
 import { getRun } from "workflow/api";
 import { claimRunToken, startOnce, waitForRun, waitForRunToken } from "../_shared/run-token";
@@ -115,7 +115,7 @@ export async function ensureWritingPrompts(
 }
 
 function writingToken(prefix: string, parts: string[]): string {
-  return `${prefix}:${createHash("sha256").update(JSON.stringify(parts)).digest("hex")}`;
+  return `${prefix}:${sha256(JSON.stringify(parts))}`;
 }
 
 async function readWritingResultStep(runId: string) {

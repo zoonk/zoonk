@@ -1,4 +1,4 @@
-import { addMonths, earliest } from "./days";
+import { addMonths, earliest } from "@zoonk/utils/calendar-day";
 
 /** `isOurs`: done here. */
 export type CertifiedFinish = { doneOn: Date; isOurs: boolean; validUntil: Date | null };

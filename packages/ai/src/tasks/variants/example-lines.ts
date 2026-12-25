@@ -10,7 +10,7 @@ import {
   buildProviderOptions,
   chooseServiceTier,
 } from "../../provider-options";
-import { formatLocalContext, formatMoneyForms, getCountryName } from "../_utils/language-context";
+import { formatLocalContext, formatMoneyForms, toPromptCountry } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import promptTemplate from "./example-lines.prompt.md";
 
@@ -72,7 +72,7 @@ function formatHomeCountry({ language, learnerHomeCountry }: GenerateExampleLine
   }
 
   const money = formatMoneyForms({ country: learnerHomeCountry, language });
-  const name = getCountryName(learnerHomeCountry);
+  const name = toPromptCountry(learnerHomeCountry);
   return money ? `${name}, money written ${money}` : name;
 }
 

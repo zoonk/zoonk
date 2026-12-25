@@ -11,16 +11,14 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { FileButton } from "@zoonk/ui/components/file-button";
+import { FileDropArea } from "@zoonk/ui/components/file-drop-area";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { Spinner } from "@zoonk/ui/components/spinner";
-import { cn } from "@zoonk/ui/lib/utils";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
+import { MAX_REQUEST_FILE_BYTES } from "@zoonk/utils/upload";
 import { UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-
-/** What one request to our servers can carry. */
-export const MAX_TICKET_BYTES = 4_000_000;
 
 type Answer = Awaited<ReturnType<typeof importTicketsAction>>;
 type Imported = Extract<Answer, { status: "imported" }>;
@@ -44,60 +42,31 @@ export function useTicketFailureWords() {
 
 function TicketDrop({ onFile, reading }: { onFile: (file: File) => void; reading: boolean }) {
   const t = useExtracted();
-  const [over, setOver] = useState(false);
 
   return (
-    <div
-      aria-busy={reading}
-      className={cn(
-        "border-input flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed px-5 py-14 text-center",
-        over && "bg-muted",
-      )}
-      onDragLeave={() => setOver(false)}
-      onDragOver={(event) => {
-        event.preventDefault();
-        setOver(true);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        setOver(false);
-        const [file] = event.dataTransfer.files;
-
-        if (file && !reading) {
-          onFile(file);
-        }
-      }}
+    <FileDropArea
+      busyLabel={reading && t("Reading your tickets…")}
+      className="py-14"
+      onFile={onFile}
     >
-      {reading ? (
-        <>
-          <Spinner aria-hidden="true" className="size-6" />
-          <span className="font-medium" role="status">
-            {t("Reading your tickets…")}
-          </span>
-        </>
-      ) : (
-        <>
-          <UploadIcon aria-hidden="true" className="text-muted-foreground size-6" />
-          <span className="font-medium">{t("Drop last month’s support tickets")}</span>
-          <FileButton
-            accept=".csv,text/csv"
-            onChange={(event) => {
-              const [file] = event.target.files ?? [];
-              event.target.value = "";
+      <UploadIcon aria-hidden="true" className="text-muted-foreground size-6" />
+      <span className="font-medium">{t("Drop last month’s support tickets")}</span>
+      <FileButton
+        accept=".csv,text/csv"
+        onChange={(event) => {
+          const [file] = takeFiles(event.target);
 
-              if (file) {
-                onFile(file);
-              }
-            }}
-          >
-            {t("Choose a CSV file")}
-          </FileButton>
-          <span className="text-muted-foreground text-sm">
-            {t("We read only the subjects, and take out names.")}
-          </span>
-        </>
-      )}
-    </div>
+          if (file) {
+            onFile(file);
+          }
+        }}
+      >
+        {t("Choose a CSV file")}
+      </FileButton>
+      <span className="text-muted-foreground text-sm">
+        {t("We read only the subjects, and take out names.")}
+      </span>
+    </FileDropArea>
   );
 }
 
@@ -142,7 +111,7 @@ export function TicketImport() {
   const [reading, startTransition] = useTransition();
 
   function read(file: File) {
-    if (file.size > MAX_TICKET_BYTES) {
+    if (file.size > MAX_REQUEST_FILE_BYTES) {
       setFailure(t("That file is over 4 MB. Export one month at a time."));
       return;
     }

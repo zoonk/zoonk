@@ -12,13 +12,8 @@ import { answerCertificate, sendCertificate } from "@zoonk/core/teams/proof/sent
 import { addSignedSheet, recordTaught } from "@zoonk/core/teams/required/record-taught";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
-
-const INVALID = { message: "Not what this takes", status: "invalid" } as const;
-const NOT_FOUND = { status: "notFound" } as const;
-
-function sentTo<Input extends z.ZodObject>(capability: { input: Input }) {
-  return z.object({ company: z.string(), input: capability.input });
-}
+import { INVALID, NOT_FOUND, type Sent, changeSent, sentTo } from "./change-for";
+import { readSentList } from "./sent-list";
 
 const taughtSchema = sentTo(recordTaught);
 const sheetSchema = sentTo(addSignedSheet);
@@ -135,25 +130,9 @@ export async function readPastListAction(company: Unchecked<string>, form: Unche
     return NOT_FOUND;
   }
 
-  const file = form.get("file");
-  const text = form.get("text");
-
-  return readPastFrom({
-    company,
-    list:
-      file instanceof File
-        ? {
-            bytes: new Uint8Array(await file.arrayBuffer()),
-            contentType: file.type,
-            fileName: file.name,
-          }
-        : { fileName: null, text: typeof text === "string" ? text : "" },
-  });
+  return readPastFrom({ company, list: await readSentList(form) });
 }
 
-const correctSchema = sentTo(correctProof);
-
-export async function correctProofAction(sent: Unchecked<z.input<typeof correctSchema>>) {
-  const { data } = correctSchema.safeParse(sent);
-  return data ? changeTeams(correctProof, data) : INVALID;
+export async function correctProofAction(sent: Unchecked<Sent<typeof correctProof>>) {
+  return changeSent(correctProof, sent);
 }

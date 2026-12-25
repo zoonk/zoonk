@@ -1,6 +1,5 @@
 import { Give } from "@/components/give/give";
 import { type GiveFrom } from "@/components/give/giving";
-import { toIsoDay } from "@/lib/days";
 import { readWords } from "@/lib/laws";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -18,6 +17,7 @@ import {
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ChangeCourse } from "./change-course";

@@ -1,15 +1,15 @@
 import { type PeopleDb } from "../../access/company-db";
-import { type TeamsActor } from "../../access/teams-actor";
+import { type TeamsActor, holdsNeed } from "../../access/teams-actor";
 import { notThere, refuse } from "../../access/teams-answer";
 import { type GivenTo } from "./give-contract";
 
 /** Whoever leads a team gives to that team and to its people. Everybody's only whoever runs the company's. */
 export async function checkTargets(
-  { actor, db }: { actor: Pick<TeamsActor, "role">; db: PeopleDb },
+  { actor, db }: { actor: Pick<TeamsActor, "leads" | "role">; db: PeopleDb },
   to: GivenTo,
 ): Promise<void> {
   if (to.kind === "everyone") {
-    if (actor.role !== "runs" && actor.role !== "owns") {
+    if (!holdsNeed(actor, "runs")) {
       refuse("everyoneIsTheirs");
     }
 

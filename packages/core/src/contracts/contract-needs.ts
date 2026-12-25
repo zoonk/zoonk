@@ -1,5 +1,5 @@
 import { type ContractPayment, type OrganizationContract } from "@zoonk/db";
-import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 
 const SOON_DAYS = 60;
 const TRIAL_SOON_DAYS = 14;
@@ -23,10 +23,6 @@ export type ContractNeed =
   | { days: number; kind: "ended" | "endsSoon" | "late" | "trialEndsSoon" }
   | { kind: "asked"; since: Date }
   | { kind: "over"; people: number };
-
-function toIsoDay(date: Date): string {
-  return date.toISOString().slice(0, "YYYY-MM-DD".length);
-}
 
 export function getContractStage(contract: StoredContract, today: string): ContractStage {
   const { endsOn, price, startsOn, state } = contract;

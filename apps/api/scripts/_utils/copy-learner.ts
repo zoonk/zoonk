@@ -1,5 +1,6 @@
 import { prisma, sql } from "@zoonk/db";
-import { DAYS_PER_WEEK, MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { isJsonObject, mapJsonStrings } from "@zoonk/utils/json";
 import {
   type LearnerColumn,
@@ -13,7 +14,6 @@ import {
 const UUID = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/giu;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/u;
-const ISO_DATE_LENGTH = 10;
 const ROWS_PER_INSERT = 500;
 const COPY_TIMEOUT_MS = 120_000;
 
@@ -59,12 +59,6 @@ function remapIds(text: string, ids: ReadonlyMap<string, string>): string {
   return text.replaceAll(UUID, (id) => ids.get(id.toLowerCase()) ?? id);
 }
 
-function shiftDate(date: string, days: number): string {
-  return new Date(parseLocalDate(date).getTime() + days * MS_PER_DAY)
-    .toISOString()
-    .slice(0, ISO_DATE_LENGTH);
-}
-
 function shiftInstant(instant: string, ms: number): string {
   return new Date(new Date(instant).getTime() + ms).toISOString();
 }
@@ -74,7 +68,7 @@ function shiftNaiveInstant(instant: string, ms: number): string {
 }
 
 const SHIFTS: Partial<Record<string, (value: string, shift: TimeShift) => string>> = {
-  date: (value, shift) => shiftDate(value, shift.days),
+  date: (value, shift) => addIsoDays({ day: value, days: shift.days }),
   "timestamp with time zone": (value, shift) => shiftInstant(value, shift.ms),
   "timestamp without time zone": (value, shift) => shiftNaiveInstant(value, shift.ms),
 };
@@ -97,7 +91,7 @@ function copyJsonText(text: string, copy: CopyContext): string {
   const remapped = remapIds(text, copy.ids);
 
   if (ISO_DATE.test(remapped)) {
-    return shiftDate(remapped, copy.shift.days);
+    return addIsoDays({ day: remapped, days: copy.shift.days });
   }
 
   return ISO_INSTANT.test(remapped) ? shiftInstant(remapped, copy.shift.ms) : remapped;

@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type MasteryState, type Milestone, prisma } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getStudyTimeZone } from "../learner/_utils/goal-time-zone";
@@ -8,7 +9,7 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readSavedPlan } from "../learner/facts/saved-plan";
 import { readPathItems } from "../plans/path/path-items";
-import { addDays, getStartOfWeek } from "../plans/path/plan-date";
+import { getStartOfWeek } from "../plans/path/plan-date";
 import { LEARN_KINDS } from "../plans/path/plan-item-rules";
 import {
   type StudiedDay,

@@ -76,21 +76,6 @@ async function ensureCustomer({ email, organizationId }: Checkout): Promise<stri
   );
 }
 
-async function getPlanPriceId(): Promise<string> {
-  const { data } = await stripeClient.prices.list({
-    active: true,
-    lookup_keys: [TEAMS_PLAN.lookupKey],
-  });
-
-  const [price] = data;
-
-  if (price?.unit_amount !== 0 || price.recurring?.interval !== "month") {
-    throw new Error(`Stripe has no free monthly price under ${TEAMS_PLAN.lookupKey}`);
-  }
-
-  return price.id;
-}
-
 /** Null for a company that can't start paying now: it closed, or we have no price or no rate for its currency. */
 async function findPayingTerms(organizationId: string) {
   const [company] = await listTeamsBillSettings(prisma, [organizationId]);
@@ -140,7 +125,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
     return SUBSCRIBED;
   }
 
-  const [customer, price] = await Promise.all([ensureCustomer(asked), getPlanPriceId()]);
+  const customer = await ensureCustomer(asked);
 
   if (latest?.status === "open" && latest.url) {
     return { returnTo: latest.url, status: "done" };
@@ -169,7 +154,17 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
       custom_text: { submit: { message: words } },
       customer,
       customer_update: { address: "auto", name: "auto" },
-      line_items: [{ price, quantity: 1 }],
+      line_items: [
+        {
+          price_data: {
+            currency: terms.currency,
+            product_data: { name: "Zoonk for Teams" },
+            recurring: { interval: "month" },
+            unit_amount: 0,
+          },
+          quantity: 1,
+        },
+      ],
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Stripe names the locales it has, and falls back to the browser's for another.
       locale: locale as "auto",
       metadata,

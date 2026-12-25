@@ -1,3 +1,4 @@
+import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts, holdsFor, pickClause } from "../../requirements/applies-to";
@@ -6,10 +7,9 @@ import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { giveOut } from "../giving/give-out";
-import { addDays, addMonths } from "../work/_utils/days";
 import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
-import { getCompanyDay, toIsoDay } from "./_utils/today";
+import { getCompanyDay } from "./_utils/today";
 import { readCompanyPart } from "./company-part";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { findOurTrainings } from "./our-trainings";

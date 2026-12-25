@@ -1,3 +1,4 @@
+import { daysBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
 export const EXAM_STAGES = [
@@ -35,7 +36,7 @@ export function getDaysToExam({
   targetDate: Date | null;
   today: Date;
 }): number | null {
-  return targetDate ? Math.round((targetDate.getTime() - today.getTime()) / MS_PER_DAY) : null;
+  return targetDate && daysBetween(today, targetDate);
 }
 
 /** An exam's last days, when what comes next gives way to practice in its real conditions. */

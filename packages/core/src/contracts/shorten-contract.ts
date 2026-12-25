@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 
 export function toDay(day: string): Date {
@@ -48,7 +48,7 @@ export async function shortenContract({
     where: { startsOn: { not: null }, subscriptionId },
   });
 
-  const startsOn = contract.startsOn?.toISOString().slice(0, "YYYY-MM-DD".length) ?? lastDay;
+  const startsOn = contract.startsOn ? toIsoDay(contract.startsOn) : lastDay;
   const neverStarts = addIsoDays({ day: startsOn, days: -1 });
   const endsOn = lastDay < neverStarts ? neverStarts : lastDay;
 

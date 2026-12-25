@@ -1,6 +1,7 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
+import { sha256 } from "@zoonk/utils/sha256";
 import z from "zod";
 import { getTestCaseLanguage } from "../case-languages";
 import { settleWithConcurrency } from "../concurrency";
@@ -16,7 +17,7 @@ import { type RegisteredTask } from "../types";
 import { assertControlLanguages } from "./controls";
 import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
 import { generationSourceHash } from "./generation-source";
-import { hash, hashJson } from "./identity";
+import { hashJson } from "./identity";
 import { buildPackets } from "./packets";
 import readerProtocol from "./protocols/reader.md";
 import verifierProtocol from "./protocols/verifier.md";
@@ -463,7 +464,7 @@ type Frozen = z.infer<typeof frozenSchema>;
 type Run = z.infer<typeof runSchema>;
 
 const runFile = (dir: string, { caseId, run }: Pick<Run, "caseId" | "run">) =>
-  path.join(dir, "runs", `${hash(JSON.stringify([caseId, run]))}.json`);
+  path.join(dir, "runs", `${sha256(JSON.stringify([caseId, run]))}.json`);
 
 const runIdOf = ({ caseId, run }: Pick<Run, "caseId" | "run">) =>
   getTestCaseRunId({ runNumber: run, testCaseId: caseId });
@@ -690,7 +691,7 @@ async function generateSlot({
       run.challenger = {
         costUsd,
         durationMs: entry.duration,
-        hash: hash(output),
+        hash: sha256(output),
         ...(task.output === "image" ? { mediaType: "image/webp" as const } : {}),
         reasoning: entry.generation.reasoning,
         spentUsd,

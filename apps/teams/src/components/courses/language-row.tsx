@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguageName } from "@/components/given/given-title";
 import { useChange } from "@/components/use-change";
 import { approveEditionAction, updateLanguageAction } from "@/lib/actions/training-actions";
 import {
@@ -10,7 +11,6 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { LanguageFlag } from "@zoonk/ui/components/language-flag";
@@ -157,12 +157,12 @@ function useStandingWords(): (edition: SeenEdition) => string | null {
 
 export function LanguageRow(shown: OfLanguage) {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const nameOf = useLanguageName();
   const toWords = useStandingWords();
   const [isOpen, setIsOpen] = useState(false);
   const { company, edition, trainingId } = shown;
   const { language, lessons, untold } = edition;
-  const name = new Intl.DisplayNames(locale, { type: "language" }).of(language) ?? language;
+  const name = nameOf(language);
   const standing = findStanding(edition);
   const words = toWords(edition);
 

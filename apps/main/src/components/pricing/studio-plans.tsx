@@ -7,6 +7,7 @@ import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 /* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
 import { Scene } from "@zoonk/ui/components/poster";
+import { SitePrice } from "@zoonk/ui/components/site-prices";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type PriceInfo, formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
@@ -41,15 +42,12 @@ function Price({ amount, per }: { amount: string; per?: ReactNode }) {
   const { after, before, number } = splitPrice(amount);
 
   return (
-    <p className="st-price" data-long={number.length >= LONG_PRICE || undefined}>
+    <SitePrice isLong={number.length >= LONG_PRICE} per={per}>
       <span className="sr-only">{amount}</span>
-      <span aria-hidden="true" className="st-price-amount">
-        {before && <i>{before}</i>}
-        <b>{number}</b>
-        {after && <i>{after}</i>}
-      </span>
-      {per && <span className="st-price-per">{per}</span>}
-    </p>
+      {before && <i aria-hidden="true">{before}</i>}
+      <b aria-hidden="true">{number}</b>
+      {after && <i aria-hidden="true">{after}</i>}
+    </SitePrice>
   );
 }
 

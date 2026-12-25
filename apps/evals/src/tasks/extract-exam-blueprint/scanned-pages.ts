@@ -1,9 +1,9 @@
 import { mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { hash } from "@/lib/comparisons/identity";
 import { readOptionalText, writeBytes } from "@/lib/comparisons/storage";
 import { readPublicPdfPage, withPageReadings } from "@zoonk/core/library/sources/read-upload-pages";
+import { sha256 } from "@zoonk/utils/sha256";
 
 const DIRECTORY = path.join(homedir(), ".local", "share", "zoonk", "exam-documents", "pages");
 const PAGES_AT_ONCE = 8;
@@ -57,7 +57,7 @@ export async function withScannedPages({
   indices: readonly number[];
   text: string | null;
 }): Promise<string> {
-  const key = hash(bytes);
+  const key = sha256(bytes);
   const pages: { index: number; text: string }[] = [];
 
   for (let start = 0; start < indices.length; start += PAGES_AT_ONCE) {

@@ -2334,12 +2334,6 @@ msgctxt "JSphk4"
 msgid "It’s for applicants or our team"
 msgstr "It’s for applicants or our team"
 
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/sources/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-
 #. Puts a newer file in the place of this one.
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "Hvp-_6"
@@ -2966,6 +2960,12 @@ msgctxt "frGhOh"
 msgid "We didn’t find a question we could answer. Try a few more."
 msgstr "We didn’t find a question we could answer. Try a few more."
 
+#. Opens a file: the support questions a company's help desk exports as a CSV.
+#: src/components/setup/add-questions.tsx
+msgctxt "Bn47AA"
+msgid "Support tickets (CSV)"
+msgstr "Support tickets (CSV)"
+
 #: src/components/setup/add-questions.tsx
 msgctxt "0Gpxvn"
 msgid "One question on each line"
@@ -2976,12 +2976,6 @@ msgstr "One question on each line"
 msgctxt "-edlKX"
 msgid "Can I freeze it?\nHow long does it keep?"
 msgstr "Can I freeze it?\nHow long does it keep?"
-
-#. Opens a file: the support questions a company's help desk exports as a CSV.
-#: src/components/setup/add-questions.tsx
-msgctxt "Bn47AA"
-msgid "Support tickets (CSV)"
-msgstr "Support tickets (CSV)"
 
 #: src/components/setup/edit-company.tsx
 msgctxt "lvutaP"

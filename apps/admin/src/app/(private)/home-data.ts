@@ -9,6 +9,7 @@ import { getLearningTimeTrend } from "@/data/stats/get-learning-time-trend";
 import { getPeriodActiveLearners } from "@/data/stats/get-period-active-learners";
 import { type SignupRetentionRow, getSignupRetention } from "@/data/stats/get-signup-retention";
 import { getRollingDateWindowStarts } from "@/lib/rolling-date-windows";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, toUTCMidnight } from "@zoonk/utils/date";
 import { sumOf } from "@zoonk/utils/number";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -116,11 +117,11 @@ function toDaily({
   rows: { count: number; date: Date }[];
   start: Date;
 }): number[] {
-  const byDay = new Map(rows.map((row) => [row.date.toISOString().slice(0, 10), row.count]));
+  const byDay = new Map(rows.map((row) => [toIsoDay(row.date), row.count]));
 
   return Array.from({ length: DAYS_PER_WEEK * 2 }, (_, index) => {
     const day = new Date(start.getTime() + index * MS_PER_DAY);
-    return byDay.get(day.toISOString().slice(0, 10)) ?? 0;
+    return byDay.get(toIsoDay(day)) ?? 0;
   });
 }
 

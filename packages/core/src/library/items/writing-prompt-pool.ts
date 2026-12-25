@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import {
@@ -133,7 +133,7 @@ export async function loadWritingSupply(input: WritingSupplyInput, expectedPoolT
     toChosenSubjects(scope.choices),
   ]);
 
-  const poolToken = `writing-pool:${createHash("sha256").update(key).digest("hex")}`;
+  const poolToken = `writing-pool:${sha256(key)}`;
 
   if (expectedPoolToken && poolToken !== expectedPoolToken) {
     return null;

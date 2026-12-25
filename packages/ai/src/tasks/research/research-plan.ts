@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -83,7 +84,7 @@ export function formatResearchGoal({
   details?: string | null;
   goal: string;
 }): string {
-  return `TODAY: ${new Date().toISOString().slice(0, 10)}
+  return `TODAY: ${toIsoDay(new Date())}
 
 ${formatUntrustedInput({ DETAILS: details ?? "none", GOAL: goal })}`;
 }

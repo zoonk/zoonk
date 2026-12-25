@@ -12,6 +12,7 @@ import { getFirstName } from "@/lib/first-name";
 import { getShownPath } from "@/lib/lead-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyPractices, getMyShown, getShownToMe } from "@/lib/my-practice";
+import { runsCompany } from "@/lib/places";
 import {
   ListGroup,
   ListRowContent,
@@ -211,7 +212,7 @@ async function Practices({ params }: Pick<Props, "params">) {
   ]);
 
   // Whoever writes them finds the same ones in the company's own list.
-  const runsCompany = company.role === "runs" || company.role === "owns";
+  const runs = runsCompany(company);
   const writes = company.role !== "learns";
   const found = await getMyPractices(company.address);
 
@@ -268,14 +269,12 @@ async function Practices({ params }: Pick<Props, "params">) {
         </PageSection>
       )}
       <WaysToPractice company={company.address} hasOwn={canChat && writes} />
-      {company.leads && !runsCompany && <TeamPractice company={company.address} />}
-      {company.leads && !runsCompany && (
-        <HardForTeams company={company.address} mayWrite={writes} />
-      )}
+      {company.leads && !runs && <TeamPractice company={company.address} />}
+      {company.leads && !runs && <HardForTeams company={company.address} mayWrite={writes} />}
       <OwnRuns company={company.address} mine={mine} />
       <Shown company={company.address} />
       {writes && <CompanySituations company={company.address} />}
-      {runsCompany && <HardForTeams company={company.address} mayWrite />}
+      {runs && <HardForTeams company={company.address} mayWrite />}
     </>
   );
 }

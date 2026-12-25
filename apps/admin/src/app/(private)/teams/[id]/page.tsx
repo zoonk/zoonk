@@ -16,6 +16,7 @@ import { readQueryParam } from "@/lib/query-param";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -41,7 +42,7 @@ function findRunning({ contracts, currentId }: TeamsCustomerDetail) {
   const current = contracts.find(({ id }) => id === currentId);
 
   return current?.endsOn && ["active", "trial", "upcoming"].includes(current.stage)
-    ? { endsOn: current.endsOn.toISOString().slice(0, "YYYY-MM-DD".length), id: current.id }
+    ? { endsOn: toIsoDay(current.endsOn), id: current.id }
     : null;
 }
 
@@ -111,7 +112,7 @@ function RequestPage({ request }: { request: ShownContract }) {
             name={name}
             requestId={request.id}
             running={null}
-            today={request.createdAt.toISOString().slice(0, "YYYY-MM-DD".length)}
+            today={toIsoDay(request.createdAt)}
           />
         }
         parents={PARENTS}

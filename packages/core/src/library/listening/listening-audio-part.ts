@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { BlobNotFoundError, get, head, put } from "@vercel/blob";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
@@ -7,6 +6,7 @@ import {
   type ListeningPart,
   voiceListeningPart,
 } from "@zoonk/ai/tasks/audio/voice-listening-script";
+import { sha256 } from "@zoonk/utils/sha256";
 import { z } from "zod";
 
 const PART_LIFETIME_DAYS = 7;
@@ -24,7 +24,7 @@ const storedPart = z.object({
 function getPartPath({ index, part, reuseKey }: PartAddress) {
   const key = [reuseKey, index, part.turn, part.voice, part.accent, part.text];
 
-  const hash = createHash("sha256").update(JSON.stringify(key)).digest("hex");
+  const hash = sha256(JSON.stringify(key));
   return `library/listening/parts/${hash}.json`;
 }
 

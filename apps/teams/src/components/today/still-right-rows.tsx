@@ -1,6 +1,6 @@
 import { getToKeepRight } from "@/lib/keep-right";
 import { getMyCompany } from "@/lib/my-company";
-import { hasSettings } from "@/lib/places";
+import { runsCompany } from "@/lib/places";
 import { getStillRightPath } from "@/lib/training-paths";
 import {
   ListGroup,
@@ -17,7 +17,7 @@ import { getExtracted } from "next-intl/server";
 export async function StillRightRows({ params }: { params: Promise<{ company: string }> }) {
   const [t, mine] = await Promise.all([getExtracted(), getMyCompany(params)]);
 
-  if (!mine || hasSettings(mine)) {
+  if (!mine || runsCompany(mine)) {
     return null;
   }
 

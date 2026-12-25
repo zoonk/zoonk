@@ -6,6 +6,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { countMissing } from "../required/company-part";
 import { isGoing, isUnchecked, readBrief } from "./brief";
+import { EDITIONS_IN_ORDER } from "./in-order";
 
 const MAX_TRAININGS = 500;
 
@@ -62,7 +63,7 @@ export const listTrainings = defineTeamsRead({
     const trainings = await db.teamsTraining.findMany({
       include: {
         _count: { select: { points: { where: { state: "open" } } } },
-        editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+        editions: EDITIONS_IN_ORDER,
         keeper: { select: { id: true, name: true } },
       },
       orderBy: [{ title: "asc" }, { id: "asc" }],

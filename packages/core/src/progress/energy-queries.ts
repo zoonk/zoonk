@@ -1,7 +1,5 @@
-import {
-  getContributionCalendarDateKey,
-  getContributionCalendarDates,
-} from "@zoonk/utils/contribution-calendar";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { getContributionCalendarDates } from "@zoonk/utils/contribution-calendar";
 import { readLifetimeDailyProgress } from "./_utils/daily-progress-rows";
 import { projectEnergyTimeline } from "./_utils/energy-timeline";
 import { type EnergyCursor, type EnergyData, type EnergyDay, MAX_ENERGY } from "./energy";
@@ -22,14 +20,12 @@ function buildEnergyDays({
   startDate: Date;
 }): EnergyDay[] {
   const energyByDate = new Map(
-    projectedDays.map(
-      (day) => [getContributionCalendarDateKey(day.date), day.energyAtEnd] as const,
-    ),
+    projectedDays.map((day) => [toIsoDay(day.date), day.energyAtEnd] as const),
   );
 
   return getContributionCalendarDates({ endDate, startDate }).map((date) => ({
     date,
-    energy: energyByDate.get(getContributionCalendarDateKey(date)) ?? null,
+    energy: energyByDate.get(toIsoDay(date)) ?? null,
   }));
 }
 

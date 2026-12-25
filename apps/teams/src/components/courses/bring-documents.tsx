@@ -1,5 +1,6 @@
 "use client";
 
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
 import {
   ListGroup,
   ListRowButton,
@@ -9,10 +10,10 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { FileTextIcon, LinkIcon, type LucideIcon, UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
-import { ACCEPTED_FILES } from "./send-files";
 import { type CourseMaterial, type Picked } from "./use-course-material";
 
 function Way({
@@ -58,12 +59,12 @@ export function BringDocuments({
         </SheetHeader>
         <DrawerContent className="pt-2 pb-6">
           <input
-            accept={ACCEPTED_FILES}
+            accept={SOURCE_UPLOAD_ACCEPT}
             aria-label={t("Choose a file")}
             className="sr-only"
             multiple
             onChange={(event) => {
-              material.addFiles([...(event.target.files ?? [])]);
+              material.addFiles(takeFiles(event.target));
               onClose();
             }}
             ref={input}
