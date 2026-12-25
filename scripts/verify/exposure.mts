@@ -1,6 +1,6 @@
 import { type APIRequestContext, request } from "@playwright/test";
 import { type Finding } from "./checks.mts";
-import { redactQuery } from "./requests.mts";
+import { inlineRscPayload, redactQuery } from "./requests.mts";
 
 type StorageState = Awaited<ReturnType<APIRequestContext["storageState"]>>;
 
@@ -56,7 +56,7 @@ export function exposureFindings({
   learner: Learner;
   viewer: string;
 }): Finding[] {
-  const text = unescaped(body);
+  const text = unescaped(`${body}\n${inlineRscPayload(body)}`);
   const shown = identities(learner).filter((identity) => text.includes(unescaped(identity)));
 
   return shown.length > 0
