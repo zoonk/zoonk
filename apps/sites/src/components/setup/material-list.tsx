@@ -142,24 +142,31 @@ export function useSendFiles() {
   const router = useRouter();
   const addDocument = useAddDocument();
   const readFiles = useReadableFiles();
-  const [sending, setSending] = useState<string[]>([]);
+  const [sending, setSending] = useState<{ id: string; name: string }[]>([]);
   const [, startTransition] = useTransition();
 
   const send = (files: readonly File[]) => {
-    const materials = readFiles(files);
-    const names = materials.map(({ file }) => file.name);
-    setSending((current) => [...current, ...names]);
+    const picked = readFiles(files).map((material) => ({ id: crypto.randomUUID(), material }));
+    const ids = new Set(picked.map(({ id }) => id));
+
+    setSending((current) => [
+      ...current,
+      ...picked.map(({ id, material }) => ({ id, name: material.file.name })),
+    ]);
 
     startTransition(async () => {
       await safeAsync(() =>
-        Promise.all(materials.map((material) => addDocument(material, "product"))),
+        Promise.all(
+          picked.map(async ({ id, material }) => {
+            if (!(await addDocument(material, "product"))) {
+              setSending((current) => current.filter((file) => file.id !== id));
+            }
+          }),
+        ),
       );
 
       router.refresh();
-
-      startTransition(() =>
-        setSending((current) => current.filter((name) => !names.includes(name))),
-      );
+      startTransition(() => setSending((current) => current.filter(({ id }) => !ids.has(id))));
     });
   };
 
@@ -290,8 +297,8 @@ export function MaterialList({
           {sources.map((read) => (
             <Source key={read.id} onOpen={setOpened} source={read} />
           ))}
-          {sending.map((name) => (
-            <SourceRow icon={FileTextIcon} key={name} title={name}>
+          {sending.map(({ id, name }) => (
+            <SourceRow icon={FileTextIcon} key={id} title={name}>
               <Spinner aria-label={t("Sending")} />
             </SourceRow>
           ))}
