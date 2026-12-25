@@ -167,3 +167,59 @@ test("Enter goes past a student who left to the next one with a box", async ({
 
   await expect(page.getByRole("textbox", { name: "Student 3, Quiz" })).toHaveValue("90");
 });
+
+test("a grade typed while an earlier one is read back stays on screen", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, schoolId } = await signInTeacher({ baseURL, context, students: 2 });
+  await page.goto(`/classes/${classId}/grades`);
+  await page.getByRole("button", { name: "Add a column" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Quiz");
+  await page.getByRole("button", { exact: true, name: "Add" }).click();
+
+  await expect(page.getByRole("textbox", { name: "Student 1, Quiz" })).toBeVisible();
+
+  const [reading, saving] = [Promise.withResolvers<null>(), Promise.withResolvers<null>()];
+  let saves = 0;
+
+  await page.route("**", async (route) => {
+    const request = route.request();
+
+    if (request.method() === "POST") {
+      saves += 1;
+      await (saves > 1 && saving.promise);
+    } else if (request.headers().rsc && !request.headers()["next-router-prefetch"]) {
+      await reading.promise;
+    }
+
+    await route.fallback();
+  });
+
+  const isReading = page.waitForRequest(
+    (request) =>
+      request.method() === "GET" &&
+      Boolean(request.headers().rsc) &&
+      !request.headers()["next-router-prefetch"],
+  );
+
+  await page.getByRole("textbox", { name: "Student 1, Quiz" }).fill("70");
+  await page.keyboard.press("Enter");
+  await isReading;
+  await page.getByRole("textbox", { name: "Student 2, Quiz" }).fill("90");
+  await page.keyboard.press("Enter");
+
+  // The column's new name says that the page read after the first grade is the one on screen.
+  await asSchool(schoolId, (db) => db.update(tables.markColumns).set({ title: "Oral" }));
+  reading.resolve(null);
+
+  const second = page.getByRole("textbox", { name: "Student 2, Oral" });
+
+  await expect(second).toHaveValue("90");
+
+  saving.resolve(null);
+
+  await expect.poll(() => countMarks(schoolId)).toBe(2);
+  await expect(second).toHaveValue("90");
+});

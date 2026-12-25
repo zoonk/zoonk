@@ -15,7 +15,13 @@ export type TypedPlace = MarkPlace & {
 };
 
 type Waiting = TypedPlace & { page: object };
-type Typed = { isFailed: boolean; typed: TypedMark };
+
+type Typed = {
+  isFailed: boolean;
+  /** Saved before the page was last asked for again, so the next reading holds it. */
+  isOnPage: boolean;
+  typed: TypedMark;
+};
 
 export function toMarkKey({ columnId, enrollmentId }: MarkPlace): string {
   return `${columnId}:${enrollmentId}`;
@@ -38,10 +44,10 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
   const known = useRef(new Map<string, { page: object; typed: TypedMark }>());
   const isSending = useRef(false);
 
-  // The page was read again after everything was saved, so it holds what was typed.
+  // Read again, the page holds what was saved before it was asked for. What was typed since stays.
   if (readPage !== page) {
     setReadPage(page);
-    setMine(new Map([...mine].filter(([, { isFailed }]) => isFailed)));
+    setMine(new Map([...mine].filter(([, { isOnPage }]) => !isOnPage)));
   }
 
   /** Shows what the page has again, but for what was typed since these were sent. */
@@ -134,6 +140,13 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
     if (waiting.current.size > 0) {
       await send();
     } else {
+      setMine(
+        (now) =>
+          new Map(
+            [...now].map(([key, own]) => [key, { ...own, isOnPage: !own.isFailed }] as const),
+          ),
+      );
+
       router.refresh();
     }
   };
@@ -146,7 +159,8 @@ export function useMarkSaver({ classSubjectId, page }: { classSubjectId: string;
         new Map([
           ...now,
           ...marks.map(
-            (mark) => [toMarkKey(mark), { isFailed: false, typed: mark.typed }] as const,
+            (mark) =>
+              [toMarkKey(mark), { isFailed: false, isOnPage: false, typed: mark.typed }] as const,
           ),
         ]),
     );
