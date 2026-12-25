@@ -735,7 +735,6 @@ class MindMapViewModelTest {
             shown.cancel()
         }
 
-    /** What the frame acts on, then acknowledges, as `ActOn` does. */
     private fun <T : Any> actOn(outcome: VisitOutcome<T>) = outcome.value?.also(outcome::acted)
 
     private fun TestScope.setUp(files: (Uri) -> OutputStream? = { null }): Triple<MindMapViewModel, MindMapStore, AppCache> {
@@ -764,7 +763,6 @@ class MindMapViewModelTest {
     private companion object {
         const val PICTURE = "https://api.zoonk.test/v1/files/images/a/b.webp"
 
-        /** The file the learner picked in the system's Save dialog. */
         val PICKED: Uri = Uri.parse("content://com.android.providers.downloads.documents/document/1")
     }
 }

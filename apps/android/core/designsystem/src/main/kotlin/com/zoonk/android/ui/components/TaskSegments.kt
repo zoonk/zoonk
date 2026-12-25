@@ -107,9 +107,7 @@ private val SEGMENT_HEIGHT = 4.dp
 private val GROUP_GAP = 8.dp
 private const val DENSE_SEGMENTS = 40
 
-/** Main's `ring-destructive/60 ring-1 ring-inset`. */
 private const val RETURNS_ALPHA = 0.6f
 private val RETURNS_LINE = 1.dp
 
-/** Main's `bg-success/40`: the segment under way, tinted. */
 private const val CURRENT_ALPHA = 0.4f

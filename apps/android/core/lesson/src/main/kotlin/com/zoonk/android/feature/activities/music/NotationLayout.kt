@@ -710,7 +710,6 @@ private class NotationLayout(
         }
     }
 
-    /** Notes of an eighth or shorter, written together without a space, share beams. */
     private fun beamGroups(placed: List<Placed>): List<List<Int>> {
         val groups = mutableListOf<List<Int>>()
         var current = mutableListOf<Int>()

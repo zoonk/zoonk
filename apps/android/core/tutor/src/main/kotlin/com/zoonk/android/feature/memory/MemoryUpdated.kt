@@ -61,7 +61,6 @@ enum class MemoryUndo {
     Failed,
     ;
 
-    /** Whether a tap on Undo starts one. */
     val canUndo: Boolean get() = this == Offered || this == Failed
 }
 
@@ -73,7 +72,6 @@ fun MutationResult<Unit>.memoryUndo(): MemoryUndo =
         MutationResult.Obsolete -> MemoryUndo.Offered
     }
 
-/** The changes under the Buddy answer that made them. */
 @Composable
 fun MemoryUpdated(
     changes: List<MemoryChangeShown>,

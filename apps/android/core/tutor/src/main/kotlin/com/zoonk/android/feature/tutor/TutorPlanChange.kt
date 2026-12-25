@@ -43,7 +43,6 @@ import com.zoonk.api.models.PlanChange
 import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.api.models.PathPlanChangeDecisionInput.Status as Decision
 
-/** A change to the plan the buddy offers: the learner applies or declines it here, and may undo it once applied. */
 @Composable
 fun TutorPlanChange(
     change: PlanChange,

@@ -69,7 +69,6 @@ enum class MindMapPlace {
     Library,
 }
 
-/** What a map's row reads, from the goal's list or the chapter's own read. */
 internal data class MapFacts(
     val chapterId: UUID,
     val title: String,
@@ -379,7 +378,6 @@ private fun RowButton(
     ) { Text(stringResource(label)) }
 }
 
-/** The map's thumbnail, or a dashed slot holding its mark, or a spinner while it's on its way. */
 @Composable
 internal fun MapMark(
     thumbnail: String?,
@@ -408,7 +406,6 @@ internal fun MapMark(
     }
 }
 
-/** A map's square while it has no picture, filled and quiet. */
 @Composable
 internal fun FilledMapMark() {
     Box(
@@ -419,7 +416,6 @@ internal fun FilledMapMark() {
     )
 }
 
-/** The list's small mark: the map's glyph, or a spinner while the map is on its way. */
 @Composable
 private fun SmallMapMark(shown: MindMapShown) {
     if (shown.onItsWay) {
@@ -440,7 +436,6 @@ private val MARK_CORNER = ZoonkRadius.md
 /** A list row's gap between its mark and its words, for the words under it to line up with. */
 private val MARK_GAP = 12.dp
 
-/** A saved map's bookmark at its row's end, in the words' color. */
 @Composable
 internal fun SavedMark() {
     Icon(

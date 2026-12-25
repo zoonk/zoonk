@@ -312,7 +312,6 @@ private fun DayLabel(
     )
 }
 
-/** The buddy's hello, which opens its page: its words across the page, as its answers there. */
 @Composable
 fun TutorGreeting(
     text: String,
@@ -413,7 +412,6 @@ private fun TurnView(
     }
 }
 
-/** The learner's question, then the buddy's [answer]: beside its face in a panel, across the page on the buddy's page. */
 @Composable
 private fun TurnLayout(
     question: String,
@@ -629,7 +627,6 @@ private fun CheckAgain(
     }
 }
 
-/** Main's error action: log in again, subscribe, or try again; a limit or a gone lesson has none. */
 @Composable
 internal fun FailureAction(
     failure: TutorFailure?,
@@ -671,7 +668,6 @@ internal fun EmptyThread(identity: TutorIdentity) {
     )
 }
 
-/** Who can't ask yet: a guest creates an account, a learner whose session ended signs in again. */
 @Composable
 internal fun AccountPrompt(
     access: TutorAccess,
@@ -710,7 +706,6 @@ private val AVATAR_SIZE = 32.dp
 
 private val LOADING_HEIGHT = 96.dp
 
-/** A card's one-tap write (a setting it saves, or the new goal it starts reading): what its write shows, and its tap; other cards write nothing. */
 private fun offerWrite(
     vm: TutorViewModel,
     turnId: String,

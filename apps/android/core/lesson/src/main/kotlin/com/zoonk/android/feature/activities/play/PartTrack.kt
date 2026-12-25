@@ -40,7 +40,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** The part as blocks, tab or a staff: what core says suits what the learner is learning to read. */
 @Composable
 internal fun PartTrack(
     part: PlayPart,
@@ -99,7 +98,6 @@ private fun BlockTrack(
     }
 }
 
-/** The strip's chips in sight, each over the time it lasts. */
 @Composable
 internal fun TrackScope.Chips(
     part: PlayPart,

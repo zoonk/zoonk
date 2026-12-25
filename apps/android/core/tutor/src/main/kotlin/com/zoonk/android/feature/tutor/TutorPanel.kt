@@ -299,7 +299,6 @@ internal class TurnsSeen {
     }
 }
 
-/** The sheet's header: the buddy's face and name, what it's asked about, and the close button, over a divider. */
 @Composable
 internal fun TutorSheetHeader(
     scope: TutorScope,
@@ -450,7 +449,6 @@ private fun tutorSuggestions(
         }
     }
 
-/** Main's call suggestions: at most two, the first that apply to what the result shows. */
 @Composable
 private fun callSuggestions(kind: TutorScope.Call.Kind): List<TutorSuggestion> =
     when (kind) {

@@ -543,7 +543,6 @@ private fun ChapterSlide(
     }
 }
 
-/** Main's "Map / Text" switch: which of the two the map shows. */
 @Composable
 private fun ShownAsSwitch(
     asText: Boolean,

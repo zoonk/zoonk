@@ -549,7 +549,6 @@ private fun descriptionStyle(): TextStyle =
 
 private enum class Presentation { Line, Panel, Card, Sheet }
 
-/** Whether a suggestion's sheet is open, closed once it's [answered], when focus moves to [Frame.focus] as the control used is gone. */
 @Stable
 private class Held(
     val frame: Frame,
@@ -584,10 +583,8 @@ private fun rememberHeld(
     return remember(frame, moveFocus) { Held(frame, opened, moveFocus) }
 }
 
-/** Who draws a panel's frame: the suggestion, or a [SuggestionFrame] around it, with or without a head. */
 private enum class Framing { Own, Shared, Headed }
 
-/** [focus] is the line's summary or the panel's header; [sheetFocus] the sheet's header. */
 private class Frame(
     val mark: SuggestionMark,
     val focus: FocusRequester,

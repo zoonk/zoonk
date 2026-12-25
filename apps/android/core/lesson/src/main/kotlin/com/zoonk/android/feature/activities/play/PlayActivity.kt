@@ -47,7 +47,6 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 val LessonStep.playSet: PlaySet?
     get() = (content as? StepContent.Activity)?.takeIf { it.frame.template == PLAY && it.frame.practice != null }?.score?.toPlaySet()
 
-/** One segment per part, as the header counts them. */
 fun partSegments(
     parts: Int,
     current: Int,

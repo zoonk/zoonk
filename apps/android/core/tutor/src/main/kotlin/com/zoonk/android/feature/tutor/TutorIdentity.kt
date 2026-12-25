@@ -35,7 +35,6 @@ fun TutorIdentity.askText(
     @StringRes named: Int = R.string.tutor_ask,
 ): String = if (look == null) stringResource(R.string.tutor_ask_for_help) else stringResource(named, name)
 
-/** Its face, still: the conversation only illustrates it here. */
 @Composable
 fun TutorAvatar(
     identity: TutorIdentity,

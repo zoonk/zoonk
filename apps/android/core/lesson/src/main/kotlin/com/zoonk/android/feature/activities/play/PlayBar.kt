@@ -152,7 +152,6 @@ private fun RowScope.SoundState(
     }
 }
 
-/** What a set adds to its screen's "⋯". */
 @Composable
 fun PlayMenuItems(
     model: PlaySetModel,
