@@ -64,7 +64,6 @@ struct PlanBasesView: View {
             "All prerequisites", tableName: "Plan",
             comment: "Picks one choice for every prerequisite")
         }
-        .pickerStyle(.inline)
         .disabled(editor.isSaving)
       } header: {
         Text("What your topics build on. Choose how much to study.", tableName: "Plan")
