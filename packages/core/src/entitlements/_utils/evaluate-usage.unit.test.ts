@@ -152,7 +152,7 @@ describe(evaluateUsage, () => {
 });
 
 function plusLeft(usedLast30Days: number) {
-  return getCallTimeLeft({ kind: "conversation", tier: "plus", usedLast30Days, usedToday: 0 });
+  return getCallTimeLeft({ tier: "plus", usedLast30Days, usedToday: 0 });
 }
 
 describe(getCallTimeLeft, () => {

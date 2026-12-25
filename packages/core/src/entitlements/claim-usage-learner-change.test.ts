@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
-import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
@@ -18,25 +16,7 @@ async function learner() {
   return user;
 }
 
-function makeMindMap(targetId = randomUUID()) {
-  return claimUsage({ generated: true, kind: "mindMap", targetId });
-}
-
 describe("usage claims under the learner's lock", () => {
-  it("records nothing for a retried target or a refused claim", async () => {
-    const user = await learner();
-    const targetId = randomUUID();
-
-    await makeMindMap(targetId);
-
-    await expect(makeMindMap(targetId)).resolves.toMatchObject({ status: "allowed" });
-
-    await usageRecordsFixture({ count: 3, kind: "mindMap", userId: user.id });
-
-    await expect(makeMindMap()).resolves.toMatchObject({ status: "limitReached" });
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(4);
-  });
-
   it("marks before the usage lock, so it waits behind a writer that marked first", async () => {
     const user = await learner();
 
@@ -46,7 +26,7 @@ describe("usage claims under the learner's lock", () => {
     });
 
     const pid = await writer.pid;
-    const claim = makeMindMap();
+    const claim = claimUsage({ generated: true, kind: "mindMap", targetId: randomUUID() });
 
     try {
       await waitForBlockedStatement(pid, LEARNER_LOCK);

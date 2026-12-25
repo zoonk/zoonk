@@ -41,7 +41,6 @@ export async function readCallAvailability() {
     limit && limit.period !== "total"
       ? { period: limit.period, seconds: 0 }
       : getCallTimeLeft({
-          kind,
           tier,
           usedLast30Days: counts.secondsLast30Days,
           usedToday: counts.secondsToday,

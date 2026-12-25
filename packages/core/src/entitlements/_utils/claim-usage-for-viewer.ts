@@ -16,7 +16,6 @@ type ClaimInput = {
   preparing?: boolean;
   kind: UsageKind;
   now: Date;
-  seconds?: number;
   subject?: ClaimSubject;
   targetId: string;
   viewer: EntitlementViewer;
@@ -35,7 +34,6 @@ export function claimUsageRecordForViewer({
   preparing = false,
   kind,
   now,
-  seconds,
   subject,
   targetId,
   viewer,
@@ -48,7 +46,6 @@ export function claimUsageRecordForViewer({
       kind,
       now,
       preparing,
-      seconds,
       subject,
       targetId,
       transaction,

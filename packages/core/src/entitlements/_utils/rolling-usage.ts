@@ -225,7 +225,7 @@ export function getUsageAvailableAt(input: UsageOpeningInput): Date | null {
   return rollingFull || moneyFull ? getUsageOpening(input) : null;
 }
 
-function getRollingUsed({
+export function getRollingUsed({
   counts,
   kind,
   preparing = false,

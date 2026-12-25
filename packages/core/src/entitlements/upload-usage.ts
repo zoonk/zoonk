@@ -80,11 +80,8 @@ async function admitUpload({
       where: { userUsageTarget: { kind: "upload", targetId, userId } },
     });
 
-    // A token signed by the preceding release already counted under the file's path.
-    const legacy = held && !held.expiresAt && !expiresAt && !held.countedAt && !held.releasedAt;
-
-    if (legacy || (held?.expiresAt && held.expiresAt > now && !held.releasedAt)) {
-      if (expiresAt && held.expiresAt) {
+    if (held?.expiresAt && held.expiresAt > now && !held.releasedAt) {
+      if (expiresAt) {
         await transaction.usageRecord.update({
           data: { signings: (held.signings ?? 1) + 1 },
           where: { id: held.id },

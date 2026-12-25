@@ -8,7 +8,7 @@ import {
   getDailySpendBudgetMicros,
   getUsageRule,
 } from "../limits";
-import { getRollingLimitOpening, getUsageAvailableAt } from "./rolling-usage";
+import { getRollingLimitOpening, getRollingUsed, getUsageAvailableAt } from "./rolling-usage";
 import { type UsageCounts } from "./usage-counts";
 import { getUsageResets } from "./usage-periods";
 
@@ -66,21 +66,15 @@ export type CallTimeLeft = { limit: number; period: "day" | "rolling30Days"; sec
 
 /** Null means uncapped. */
 export function getCallTimeLeft({
-  kind,
   tier,
   usedLast30Days,
   usedToday,
 }: {
-  kind: UsageKind;
   tier: EntitlementTier;
   usedLast30Days: number;
   usedToday: number;
 }): CallTimeLeft | null {
-  if (kind !== "conversation") {
-    return null;
-  }
-
-  const { daySeconds, rolling30Days } = getUsageRule({ kind, tier });
+  const { daySeconds, rolling30Days } = getUsageRule({ kind: "conversation", tier });
 
   const day: CallTimeLeft | null =
     daySeconds === undefined
@@ -159,13 +153,7 @@ function getReachedLimits(claim: UsageClaim): AllowanceLimit[] {
             limit: rule.rolling30Days,
             period: "rolling30Days",
             resource: claim.preparing ? "lessonPreparation" : claim.kind,
-            used:
-              (claim.required ?? 1) -
-              1 +
-              (claim.kind === "lessonStart"
-                ? claim.counts.lessonStarts.count +
-                  (claim.preparing ? claim.counts.lessonStarts.prepared : 0)
-                : claim.counts.usedLast30Days),
+            used: (claim.required ?? 1) - 1 + getRollingUsed(claim),
           },
         ]
       : [];

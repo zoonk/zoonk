@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import * as fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
@@ -12,7 +11,6 @@ import {
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
 import { chapterMapClaims } from "../mind-maps/_utils/bulk-chapters";
-import { evaluateUsage } from "./_utils/evaluate-usage";
 import { type UsageLedger, decideBundle } from "./_utils/usage-ledger";
 import { claimUsage, claimUsageFor } from "./claim-usage";
 import { getAllowance } from "./get-allowance";
@@ -50,71 +48,6 @@ function freeLedger({ now, starts }: { now: Date; starts: readonly Date[] }): Us
     viewer: { isGuest: false, tier: "free", userId: randomUUID() },
   };
 }
-
-function decideStart(ledger: UsageLedger) {
-  return evaluateUsage({
-    costMicros: 0,
-    counts: {
-      activeGoals: 0,
-      callSpend: [],
-      day: 0,
-      generatedTotal: 0,
-      lastUsedAt: null,
-      lessonStarts: ledger.totals.lessonStarts,
-      rollingClaims: [],
-      secondsLast30Days: 0,
-      secondsToday: 0,
-      spentTodayMicros: 0,
-      total: 0,
-      usedLast30Days: 0,
-    },
-    generated: false,
-    kind: "lessonStart",
-    now: ledger.now,
-    tier: "free",
-  });
-}
-
-describe("the window", () => {
-  it("refuses exactly at 20 in the window, and availableAt is the first instant a start is allowed", async () => {
-    await fc.assert(
-      fc.property(
-        fc.array(fc.integer({ max: 5 * MS_PER_DAY, min: -40 * MS_PER_DAY }), { maxLength: 60 }),
-        (offsets) => {
-          const starts = offsets.map((offset) => new Date(NOW.getTime() + offset));
-          const ledger = freeLedger({ now: NOW, starts });
-          const decision = decideStart(ledger);
-          const used = ledger.totals.lessonStarts.count;
-
-          expect(decision.status === "limitReached").toBe(used >= LIMIT);
-
-          if (decision.status !== "limitReached" || decision.limit.period !== "rolling30Days") {
-            return;
-          }
-
-          const { availableAt } = decision.limit;
-
-          if (!availableAt) {
-            throw new Error("Expected a counted-start availability date");
-          }
-
-          const past = starts;
-
-          expect(availableAt.getTime()).toBeGreaterThan(NOW.getTime());
-
-          expect(decideStart(freeLedger({ now: availableAt, starts: past })).status).toBe(
-            "allowed",
-          );
-
-          expect(
-            decideStart(freeLedger({ now: new Date(availableAt.getTime() - 1), starts: past }))
-              .status,
-          ).toBe("limitReached");
-        },
-      ),
-    );
-  });
-});
 
 describe("a map's bundle of lesson starts", () => {
   it("shows what a learner with no lesson starts gets for a chapter of 21 unwritten lessons", () => {

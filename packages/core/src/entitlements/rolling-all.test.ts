@@ -13,6 +13,7 @@ import {
   liveCallHistoryFixture,
 } from "../language/conversations/_test-utils/live-call-fixture";
 import { geminiLive } from "../language/conversations/_utils/gemini-live-provider";
+import { claimCall } from "./_test-utils/claim-call";
 import { claimLiveCallUsageForViewer } from "./_utils/claim-usage-for-viewer";
 import { getEntitlementViewerFor } from "./_utils/entitlement-viewer";
 import { claimUsage } from "./claim-usage";
@@ -24,6 +25,20 @@ const NOW = new Date("2026-12-01T12:00:00Z");
 async function allowanceForTest(kind: "conversation" | "mindMap") {
   const allowance = await getAllowance();
   return allowance?.items.find((item) => item.kind === kind);
+}
+
+function startUse({
+  kind,
+  seconds,
+  targetId = randomUUID(),
+}: {
+  kind: "conversation" | "mindMap";
+  seconds: number;
+  targetId?: string;
+}) {
+  return kind === "conversation"
+    ? claimCall({ seconds, targetId })
+    : claimUsage({ kind, targetId });
 }
 
 describe("rolling allowances", () => {
@@ -160,18 +175,14 @@ describe("rolling allowances", () => {
       usedLast30Days: 400,
     });
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 60, targetId: randomUUID() }),
-    ).resolves.toMatchObject({
+    await expect(claimCall({ seconds: 60 })).resolves.toMatchObject({
       limit: { availableAt, period: "rolling30Days", resource: "callSeconds" },
       status: "limitReached",
     });
 
     vi.setSystemTime(availableAt);
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 60, targetId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "allowed" });
+    await expect(claimCall({ seconds: 60 })).resolves.toMatchObject({ status: "allowed" });
   });
 
   it.each(["mindMap", "conversation"] as const)(
@@ -193,7 +204,7 @@ describe("rolling allowances", () => {
       const held = holdLearnerLock({ userId: user.id });
       const pid = await held.pid;
       const ids = Array.from({ length: 3 }, () => randomUUID());
-      const pending = ids.map((targetId) => claimUsage({ kind, seconds: 1, targetId }));
+      const pending = ids.map((targetId) => startUse({ kind, seconds: 1, targetId }));
 
       try {
         await waitForBlockedStatement(pid, LEARNER_LOCK, 3);
@@ -209,7 +220,7 @@ describe("rolling allowances", () => {
 
       const targetId = ids[results.findIndex((result) => result.status === "allowed")]!;
 
-      await expect(claimUsage({ kind, seconds: 1, targetId })).resolves.toMatchObject({
+      await expect(startUse({ kind, seconds: 1, targetId })).resolves.toMatchObject({
         status: "allowed",
       });
     },
@@ -239,9 +250,7 @@ describe("rolling allowances", () => {
 
     const availableAt = new Date(NOW.getTime() + 1000);
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 60, targetId: randomUUID() }),
-    ).resolves.toMatchObject({
+    await expect(claimCall({ seconds: 60 })).resolves.toMatchObject({
       limit: { availableAt, period: "rolling30Days", resource: "aiSpend" },
       status: "limitReached",
     });
@@ -253,9 +262,7 @@ describe("rolling allowances", () => {
 
     vi.setSystemTime(availableAt);
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 60, targetId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "allowed" });
+    await expect(claimCall({ seconds: 60 })).resolves.toMatchObject({ status: "allowed" });
   });
 
   it.each(["mindMap", "conversation"] as const)(
@@ -286,15 +293,14 @@ describe("rolling allowances", () => {
 
       await expect(allowanceForTest(kind)).resolves.toMatchObject({ availableAt });
 
-      await expect(
-        claimUsage({ kind, seconds: 60, targetId: randomUUID() }),
-      ).resolves.toMatchObject({ limit: { availableAt, period: "day" }, status: "limitReached" });
+      await expect(startUse({ kind, seconds: 60 })).resolves.toMatchObject({
+        limit: { availableAt, period: "day" },
+        status: "limitReached",
+      });
 
       vi.setSystemTime(availableAt);
 
-      await expect(
-        claimUsage({ kind, seconds: 60, targetId: randomUUID() }),
-      ).resolves.toMatchObject({ status: "allowed" });
+      await expect(startUse({ kind, seconds: 60 })).resolves.toMatchObject({ status: "allowed" });
     },
   );
 });
