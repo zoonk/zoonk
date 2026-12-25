@@ -13,6 +13,7 @@ import { markLiveCallActive } from "../live-calls/mark-live-call-active";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { closeRun } from "./_utils/close-run";
+import { keepSignIn } from "./_utils/keep-sign-in";
 import { COMING, LOST_MS } from "./_utils/when-free";
 import { saveSaid } from "./call/save-said";
 import { findSaidDanger } from "./danger/said-danger";
@@ -138,6 +139,10 @@ export const claimPracticeLine = defineOwnChange({
     await db
       .delete(tables.practiceLines)
       .where(matching.practiceLines({ id: { in: gone.map(({ id }) => id) } }));
+
+    if (run.signedInWith !== actor.signedInWith) {
+      await keepSignIn({ actor, db }, runId);
+    }
 
     const danger = findSaidDanger(words);
 

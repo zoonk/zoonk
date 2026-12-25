@@ -9,6 +9,7 @@ import { type TeamsActor } from "../teams/access/teams-actor";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { type InPractice, closeRun } from "./_utils/close-run";
 import { findUnspoken } from "./_utils/find-unspoken";
+import { keepSignIn } from "./_utils/keep-sign-in";
 import { payForRun } from "./may-practice";
 import { startMood } from "./mood";
 import { countTimes, pickNextScene } from "./next-scene";
@@ -64,6 +65,7 @@ export async function openRun({
   const [kept, asked] = [unspoken?.page, page].map((one) => runPageSchema.safeParse(one).data);
 
   if (unspoken && isDeepStrictEqual(kept, asked)) {
+    await keepSignIn({ actor, db }, unspoken.id);
     return { runId: unspoken.id };
   }
 
@@ -79,6 +81,7 @@ export async function openRun({
         copiedFromId: copied?.fromId ?? null,
         mood,
         page,
+        signedInWith: actor.signedInWith,
         ...(copied?.since && { createdAt: copied.since }),
       })
       .returning(),

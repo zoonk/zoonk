@@ -103,8 +103,26 @@ export async function readFileRows(file: {
     .slice(0, MAX_ROWS);
 }
 
+const UTF16 = ["utf-16le", "utf-16be"] as const;
+const BYTE_ORDER_MARK = "\uFEFF";
+
+/** What Excel calls "Unicode Text" is UTF-16, and its first two bytes say which way round. */
+function findUtf16(bytes: Uint8Array) {
+  const start = bytes.subarray(0, 2);
+
+  return UTF16.find(
+    (encoding) => new TextDecoder(encoding, { ignoreBOM: true }).decode(start) === BYTE_ORDER_MARK,
+  );
+}
+
 /** Spreadsheets still save CSV in the encoding of the computer they run on. */
 function decodeText(bytes: Uint8Array): string {
+  const utf16 = findUtf16(bytes);
+
+  if (utf16) {
+    return new TextDecoder(utf16).decode(bytes);
+  }
+
   const utf8 = new TextDecoder("utf-8").decode(bytes);
   return utf8.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(bytes) : utf8;
 }

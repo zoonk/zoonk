@@ -129,7 +129,7 @@ function useColumns(numberOf: TextNumbers): Column[] {
         description: "Over how people signed in to take a training, such as Google.",
         message: "Logged in with",
       }),
-      read: ({ signedInWith, source }) => (source === "here" ? signIn(signedInWith) : ""),
+      read: ({ signedInWith }) => signIn(signedInWith),
     },
   ];
 }

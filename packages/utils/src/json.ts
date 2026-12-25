@@ -82,6 +82,16 @@ export function collectJsonStrings(value: unknown): string[] {
     : [];
 }
 
+/** A date or a file is an object too, and holds nothing to rewrite. */
+function isPlainObject(value: unknown): value is JsonObject {
+  if (!isJsonObject(value)) {
+    return false;
+  }
+
+  const prototype: unknown = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
 export function mapJsonStrings(value: unknown, rewrite: (text: string) => string): unknown {
   if (typeof value === "string") {
     return rewrite(value);
@@ -91,7 +101,7 @@ export function mapJsonStrings(value: unknown, rewrite: (text: string) => string
     return value.map((entry) => mapJsonStrings(entry, rewrite));
   }
 
-  if (isJsonObject(value)) {
+  if (isPlainObject(value)) {
     return Object.fromEntries(
       Object.entries(value).map(([key, entry]) => [key, mapJsonStrings(entry, rewrite)]),
     );

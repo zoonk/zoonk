@@ -48,6 +48,8 @@ export const teamsOwnParts = pgTable(
     position: smallint().notNull(),
     /** Counted by our server between two signs of life, for a law that fixes the time. */
     seconds: integer().default(0).notNull(),
+    /** How they had logged in on the device that finished it. Null: not known. */
+    signedInWith: text("signed_in_with"),
     /** The exact words they were shown, for the proof. */
     textHash: text("text_hash"),
     trainingId: uuid("training_id").notNull(),
@@ -151,6 +153,8 @@ export const practiceRuns = pgTable(
     page: jsonb().notNull(),
     /** The marks with their own words, the moment it turned and the one thing to try. */
     result: jsonb(),
+    /** How they had logged in on the device they said their last line on. Null: not known. */
+    signedInWith: text("signed_in_with"),
     /** A plain id. Null for one of their own, which nobody at the company can tell exists. */
     situationId: uuid("situation_id"),
     updatedAt: timestamp("updated_at", { precision: 3 })

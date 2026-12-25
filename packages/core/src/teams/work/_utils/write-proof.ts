@@ -13,6 +13,7 @@ import { type LawCard } from "../../../requirements/requirement-contract";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { keepText } from "../texts";
 import { signatureSchema } from "../work-facts";
+import { findSignIn } from "./find-sign-in";
 import { countSeconds, leastSeconds } from "./list-needs";
 
 type Finished = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
@@ -67,19 +68,6 @@ export function getKeepUntil({
   return days.length > 0 ? new Date(Math.max(...days.map(Number))) : null;
 }
 
-/** The latest way they signed in, which is all a session keeps. */
-async function readSignedInWith(tx: TransactionClient, userId: string | null) {
-  const session =
-    userId &&
-    (await tx.query.sessions.findFirst({
-      columns: { signedInWith: true },
-      orderBy: { updatedAt: "desc" },
-      where: { signedInWith: { isNotNull: true }, userId },
-    }));
-
-  return session ? session.signedInWith : null;
-}
-
 /** What a law's card said that day, since a card has no version. Returns its hash. */
 export function keepCard(db: SystemDb, card: LawCard): Promise<string> {
   return keepText(db, {
@@ -104,7 +92,7 @@ export async function writeProof(
   }: Law & {
     isFirstTime: boolean;
     organizationId: string;
-    parts: readonly Pick<TeamsOwnPart, "seconds" | "textHash">[];
+    parts: readonly Pick<TeamsOwnPart, "doneAt" | "seconds" | "signedInWith" | "textHash">[];
     withoutPractice: boolean;
     work: Finished;
   },
@@ -120,6 +108,7 @@ export async function writeProof(
   const least = leastSeconds({ card, facts, isFirstTime });
   const signature = signatureSchema.safeParse(work.signature).data;
   const cardHash = card && (await keepCard(db, card));
+  const isInPerson = parts.length === 0 && work.taughtOn !== null;
 
   return db
     .insert(tables.teamsProofs)
@@ -139,8 +128,8 @@ export async function writeProof(
       plannedMinutes: work.plannedMinutes,
       result: work.result,
       signature: signature ?? undefined,
-      signedInWith: await readSignedInWith(tx, person.userId),
-      source: parts.length === 0 && work.taughtOn ? "inPerson" : "here",
+      signedInWith: isInPerson ? null : await findSignIn(db, { parts, work }),
+      source: isInPerson ? "inPerson" : "here",
       startedOn: work.startedOn,
       taughtAt: work.taughtAt,
       taughtBy: work.taughtBy,

@@ -161,7 +161,7 @@ export const finishLesson = defineOwnChange({
           textHash,
           ...(passed === false
             ? { place: null, tries: held.part.tries + 1 }
-            : { doneAt: now, place: held.part.place ?? null }),
+            : { doneAt: now, place: held.part.place ?? null, signedInWith: actor.signedInWith }),
         })
         .where(eq(tables.teamsOwnParts.id, held.part.id));
     }

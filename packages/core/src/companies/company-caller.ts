@@ -18,7 +18,13 @@ export type CompanyRefusal = {
 };
 
 /** Nothing here says they belong to the company they ask for. */
-export type CompanyCaller = { clientId: string; organizationId: string; userId: string };
+export type CompanyCaller = {
+  clientId: string;
+  organizationId: string;
+  /** How the very session that asks was logged in. Left out where none does, such as for a tool. */
+  signedInWith?: string | null;
+  userId: string;
+};
 
 /** On a company's site the address names the company, so another one asked for there isn't found. */
 async function getRequestMember(organizationId?: string) {
@@ -90,7 +96,7 @@ async function getPersonCaller(organizationId?: string): Promise<CompanyRefusal 
   const session =
     request &&
     (await db.query.sessions.findFirst({
-      columns: { expiresAt: true, impersonatedBy: true, userId: true },
+      columns: { expiresAt: true, impersonatedBy: true, signedInWith: true, userId: true },
       where: { id: request.sessionId },
       with: { user: true },
     }));
@@ -100,7 +106,12 @@ async function getPersonCaller(organizationId?: string): Promise<CompanyRefusal 
     session.expiresAt > new Date() &&
     !session.impersonatedBy &&
     isActive(session.user)
-    ? { clientId: DASHBOARD_CLIENT, organizationId: request.organizationId, userId: request.userId }
+    ? {
+        clientId: DASHBOARD_CLIENT,
+        organizationId: request.organizationId,
+        signedInWith: session.signedInWith,
+        userId: request.userId,
+      }
     : { status: "unauthorized" };
 }
 
