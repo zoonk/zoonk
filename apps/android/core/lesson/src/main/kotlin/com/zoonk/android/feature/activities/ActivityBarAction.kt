@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.activities
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -45,7 +44,7 @@ internal fun ActivityBarAction(
 ) {
     val slot = LocalBarActionSlot.current
     if (slot == null) {
-        OutlinedButton(onClick = onPress, modifier = Modifier.fillMaxWidth(), enabled = enabled) { Text(label) }
+        OutlinedButton(onClick = onPress, enabled = enabled) { Text(label) }
         return
     }
     val press by rememberUpdatedState(onPress)
