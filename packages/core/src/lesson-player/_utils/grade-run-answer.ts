@@ -2,7 +2,7 @@ import "server-only";
 import { type LessonStepAnswer } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { type OnceGrade, gradeAnswerOnce } from "./grade-answer-once";
-import { asksModel, gradeLessonAnswer, isUnlistedReply } from "./grade-lesson-answer";
+import { asksModel, gradeLessonAnswer } from "./grade-lesson-answer";
 import { type findPlayableStepRow } from "./lesson-rows";
 import { type PracticeAnswer } from "./practice-answers";
 import { loadSentReplies } from "./sent-replies";
@@ -103,8 +103,6 @@ export async function gradeRunAnswer({
       : { status: "invalid" };
   }
 
-  const unlistedReply = isUnlistedReply({ answer, lesson: row.lesson, step });
-
   const graded = await gradeAnswerOnce({
     answer,
     attemptId,
@@ -114,7 +112,7 @@ export async function gradeRunAnswer({
         answer,
         lesson: row.lesson,
         sentReplies:
-          useModel && unlistedReply
+          useModel && answer.kind === "reply"
             ? await loadSentReplies({ organizationId, row, until: run.startedAt, userId })
             : undefined,
         step,

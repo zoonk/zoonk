@@ -123,22 +123,8 @@ export async function hasAnswerSince(
 }
 
 /** Internal: `userId` comes from the session. */
-export async function hasFinishedLesson({
-  lessonId,
-  ...learner
-}: RunsOf & { lessonId: string }): Promise<boolean> {
-  const goalIds = await findCountedGoals(prisma, learner);
-
-  const run = await prisma.learningEvent.findFirst({
-    select: { id: true },
-    where: {
-      ...lessonRunsWhere({ goalIds, lessonId, userId: learner.userId }),
-      ...NOT_A_CAPSULE,
-      endedAt: { not: null },
-    },
-  });
-
-  return run !== null;
+export async function hasFinishedLesson(input: RunsOf & { lessonId: string }): Promise<boolean> {
+  return (await findLastLessonFinish(input)) !== null;
 }
 
 /** Internal: `userId` comes from the session. Which of the lessons the learner ever finished, by any route; one indexed lookup per lesson, however often it was replayed. */

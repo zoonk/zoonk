@@ -171,23 +171,20 @@ async function findStartGoal({
   organizationId: string;
   userId: string;
 }) {
-  const siteGoalId = organizationId
-    ? await findActiveGoalId(userId, undefined, prisma, organizationId)
-    : null;
+  const siteGoalId = await findActiveGoalId(userId, undefined, prisma, organizationId);
 
   if (
-    organizationId &&
-    (!siteGoalId ||
-      (input.goalId &&
-        !(await prisma.goal.findFirst({
-          select: { id: true },
-          where: { id: input.goalId, organizationId, userId },
-        }))) ||
-      (input.studySessionId &&
-        !(await prisma.studySession.findFirst({
-          select: { id: true },
-          where: { goal: { organizationId }, id: input.studySessionId, userId },
-        }))))
+    !siteGoalId ||
+    (input.goalId &&
+      !(await prisma.goal.findFirst({
+        select: { id: true },
+        where: { id: input.goalId, organizationId, userId },
+      }))) ||
+    (input.studySessionId &&
+      !(await prisma.studySession.findFirst({
+        select: { id: true },
+        where: { goal: { organizationId }, id: input.studySessionId, userId },
+      })))
   ) {
     return null;
   }

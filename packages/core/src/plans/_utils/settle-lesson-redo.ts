@@ -12,14 +12,7 @@ export async function settleLessonRedo(
     lessonId,
     redoId,
     userId,
-  }: {
-    blockId: string;
-    goalId: string;
-    lessonId: string;
-    localDate: Date;
-    redoId: string;
-    userId: string;
-  },
+  }: { blockId: string; goalId: string; lessonId: string; redoId: string; userId: string },
 ): Promise<void> {
   const plan = await tx.plan.findUnique({
     select: { id: true, settings: true },

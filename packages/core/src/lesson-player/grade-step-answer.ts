@@ -41,12 +41,15 @@ type Grade<TAnswer extends LessonStepAnswer["kind"]> = {
   answer: Extract<LessonStepAnswer, { kind: TAnswer }>;
 };
 
-function gradeCheck({
-  answer,
-  step,
-}: Grade<"check"> & { step: PlayableTeachingStepOf<"check"> }): GradedStepAnswer | null {
-  const option = step.content.options.find((item) => item.id === answer.optionId);
-  const correct = step.content.options.find((item) => item.isCorrect);
+function gradeOption({
+  optionId,
+  options,
+}: {
+  optionId: string;
+  options: PlayableTeachingStepOf<"check">["content"]["options"];
+}): GradedStepAnswer | null {
+  const option = options.find((item) => item.id === optionId);
+  const correct = options.find((item) => item.isCorrect);
 
   if (!option) {
     return null;
@@ -71,21 +74,8 @@ function gradeActivityChoice({
     return null;
   }
 
-  const { optionId } = answer.answer;
-  const option = check.options.find((item) => item.id === optionId);
-  const correct = check.options.find((item) => item.isCorrect);
-
-  if (!option) {
-    return null;
-  }
-
-  return {
-    answerText: option.text,
-    correctAnswer: option.isCorrect ? null : (correct?.text ?? null),
-    expected: getActivityExpected(step.content),
-    feedback: option.reason,
-    isCorrect: option.isCorrect,
-  };
+  const graded = gradeOption({ optionId: answer.answer.optionId, options: check.options });
+  return graded && { ...graded, expected: getActivityExpected(step.content) };
 }
 
 function gradeInteraction({
@@ -273,7 +263,9 @@ export function gradeStepAnswer({
   step: PlayableLibraryStep;
 }): GradedStepAnswer | null {
   if (step.kind === "check") {
-    return answer.kind === "check" ? gradeCheck({ answer, step }) : null;
+    return answer.kind === "check"
+      ? gradeOption({ optionId: answer.optionId, options: step.content.options })
+      : null;
   }
 
   if (step.kind === "activity") {
