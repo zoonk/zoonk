@@ -147,7 +147,7 @@ export const setClassTeacher = defineSchoolChange({
       place: { classId, reach: "schoolClass" },
       school,
     }),
-  target: ({ classId }) => ({ class: classId }),
+  target: ({ classId }) => ({ wholeClass: classId }),
 });
 
 export const setSubjectTeacher = defineSchoolChange({
