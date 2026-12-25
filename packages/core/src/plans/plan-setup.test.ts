@@ -5,11 +5,12 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { loadNoticeDay } from "../exams/_utils/notice-day";
 import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { announceTestedOutItems } from "./announce-tested-out-items";
 import { createGoalPath } from "./create-goal-plan";
@@ -106,26 +107,7 @@ async function placedGoal() {
 async function examInAnotherMonth() {
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
-    examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [
-          {
-            citation: { passage: "", sourceId: "notice" },
-            date: "2020-11-08",
-            kind: "exam",
-            label: "Exam",
-            startTime: null,
-          },
-        ],
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: 2020,
-      },
-    }),
+    examBlueprintFixture({ edition: examEdition({ days: ["2020-11-08"] }) }),
     planLibraryFixture({ skills: [{ lessons: 1 }, { lessons: 1 }] }),
   ]);
 
@@ -151,15 +133,7 @@ describe(runPlanSetupTask, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date(`${TODAY}T00:00:00Z`),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    mockProgressDay(NOW);
   });
 
   it("leaves a new plan's whole setup owed for the goal's run, with no model call", async () => {

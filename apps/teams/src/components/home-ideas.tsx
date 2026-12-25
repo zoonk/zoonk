@@ -5,6 +5,7 @@ import { em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Piece } from "./pieces";
+import { SalesCallPiece } from "./sales-call-piece";
 
 export function SubjectIdea() {
   const t = useExtracted();
@@ -124,15 +125,7 @@ export function CallIdea() {
       })}
       scene={
         <Scene height={880} phone={640}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A practice call with a hotel that wants a discount.",
-            })}
-            at={[0, 70, 330, -5]}
-            name="salesCall"
-            phone={[14, 20, 220, -5]}
-          />
+          <SalesCallPiece />
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",

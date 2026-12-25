@@ -70,7 +70,6 @@ struct QuestionStep: View {
     case .addressForm, .work, .tools, .studies, .watch, .listen, .play, .read, .activities,
       .conditions, .learningSupport:
       EmptyView()
-    // The path has no time question; the spec lists it until the old flow is gone.
     case .placement, .plan:
       EmptyView()
     }
@@ -190,11 +189,6 @@ struct QuestionForm<Content: View, Buttons: View>: View {
 
   @Environment(\.answerNote) private var note
 
-  init(@ViewBuilder content: () -> Content, @ViewBuilder buttons: () -> Buttons) {
-    self.content = content()
-    self.buttons = buttons()
-  }
-
   var body: some View {
     ZoonkList {
       content
@@ -203,12 +197,6 @@ struct QuestionForm<Content: View, Buttons: View>: View {
     .bottomBar(note: note) {
       buttons
     }
-  }
-}
-
-extension QuestionForm where Buttons == EmptyView {
-  init(@ViewBuilder content: () -> Content) {
-    self.init(content: content) {}
   }
 }
 
@@ -283,7 +271,6 @@ struct StepSender {
 
 struct StepHeader: View {
   var subject: String?
-  var position: Text?
   let title: Text
   var description: Text?
   /// What belongs to the title, drawn under it in the heading, such as a result's course line.
@@ -304,8 +291,7 @@ struct StepHeader: View {
   /// Setup's steps put their titles at one height, chip or not; the same screens elsewhere, such
   /// as About you in Settings, are pages, with nothing over their titles.
   private var keepsChipRoom: Bool {
-    guard linesUpWithSteps, showsSubject else { return false }
-    if case .planSoFar = aside { return true } else { return false }
+    linesUpWithSteps && showsSubject && aside != nil
   }
 
   var body: some View {
@@ -323,7 +309,6 @@ struct StepHeader: View {
         PageHeader(
           title,
           chip: showsSubject ? subject.map { Chip(Text(verbatim: $0)) } : nil,
-          position: position,
           keepsChipRoom: keepsChipRoom,
           supporting: description
         )
@@ -572,9 +557,8 @@ func certificateExample(language: String?, region: String?) -> String? {
   }
 }
 
-/// Main's `ReasonStep`: each reason with the level it aims for. One with a level moves on when it's
-/// picked; a certificate and Something else ask for words first, in a box under the list, so no row
-/// moves.
+/// Main's `ReasonStep`: each reason with the level it aims for. A certificate and Something else
+/// ask for words in a box under the list, so no row moves.
 private struct ReasonQuestion: View {
   let subject: String
   let reasons: [LanguageAimView.Reason]
@@ -598,7 +582,7 @@ private struct ReasonQuestion: View {
       Section {
         ForEach(reasons, id: \.reason) { reason in
           ChoiceRow(isPicked: picked == reason.reason) {
-            pick(reason.reason)
+            picked = reason.reason
           } words: {
             row(reason)
           }
@@ -628,10 +612,6 @@ private struct ReasonQuestion: View {
     reason == "certificate" || reason == "other"
   }
 
-  private func pick(_ reason: String) {
-    picked = reason
-  }
-
   private func answer(_ reason: String) {
     var input: [String: Any] = ["question": "reason", "reason": reason]
 
@@ -656,23 +636,19 @@ private struct ReasonQuestion: View {
         : copy.description.map { Text(verbatim: $0) })
   }
 
-  @ViewBuilder
   private func wordsField(_ reason: String) -> some View {
-    if reason == "certificate" {
-      LabeledField(
-        label: Text(
+    LabeledField(
+      label: reason == "certificate"
+        ? Text(
           "Which exam?", tableName: "Onboarding",
-          comment: "Box for the exam a language learner wants to pass"),
-        prompt: nil, text: $words, limit: onboardingAnswerLimit, focusesOnAppear: true
-      ) { submitWords(reason) }
-    } else {
-      LabeledField(
-        label: Text(
+          comment: "Box for the exam a language learner wants to pass")
+        : Text(
           "In your own words", tableName: "Onboarding",
           comment: "Box for a language learner's own reason"),
-        prompt: nil, text: $words, limit: onboardingAnswerLimit, focusesOnAppear: true
-      ) { submitWords(reason) }
-    }
+      prompt: nil, text: $words, limit: onboardingAnswerLimit, focusesOnAppear: true
+    ) { submitWords(reason) }
+    // Each reason's box is its own, so it takes the focus as it appears.
+    .id(reason)
   }
 
   /// Return answers with the box's words once a certificate names one, as Continue does.
@@ -1131,10 +1107,7 @@ enum GoalDate {
 
   /// Core counts a goal's or draft's days in its zone, UTC without one, so date pickers do too.
   static func today(now: Date, timeZone: String?) -> String {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = timeZone.flatMap(TimeZone.init(identifier:)) ?? .gmt
-    let parts = calendar.dateComponents([.year, .month, .day], from: now)
-    return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    PlanDate.today(now, in: timeZone.flatMap(TimeZone.init(identifier:)) ?? .gmt)
   }
 
   /// The deadlines core accepts: after `today`, and no later than a plan reaches (3,650 days).
@@ -1156,8 +1129,7 @@ extension Calendar {
 }
 
 func isoDay(_ date: Date) -> String {
-  let parts = Calendar.isoLocal.dateComponents([.year, .month, .day], from: date)
-  return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+  PlanDate.today(date)
 }
 
 private struct ExamChoiceQuestion: View {

@@ -6,7 +6,6 @@ import {
   type PlayableTeachingStepOf,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
-import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
@@ -15,7 +14,7 @@ import {
   type LessonTutorConfig,
 } from "@zoonk/player/lesson/lesson-player-types";
 import { PreviewAction } from "@zoonk/player/preview/preview-action";
-import { rightAnswer } from "@zoonk/player/preview/preview-answers";
+import { previewAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { PreviewLink as Link } from "@zoonk/player/preview/preview-link";
 import { replyTurn } from "@zoonk/player/preview/preview-replies";
@@ -147,8 +146,6 @@ function savedPractice(step: DemoStep | undefined): LessonRunAnswers | undefined
 
 type DemoLessonProps = {
   answered: boolean | "selected";
-  /** Opens on the lesson's end with this story: its one screen is read, so the lesson finishes. */
-  finished: CompletionStory | null;
   back: string;
   isHelp?: boolean;
   language: string;
@@ -178,7 +175,6 @@ function useDemoTutor(
 function DemoLessonPlayer({
   answered,
   back,
-  finished,
   isHelp = false,
   language,
   lesson,
@@ -205,27 +201,10 @@ function DemoLessonPlayer({
 
   const resume = useMemo(() => savedPractice(lesson.steps[0]), [lesson.steps]);
 
-  const adapters = useMemo(() => {
-    const local = localAdapters(playable, resume);
-
-    if (!finished) {
-      return local;
-    }
-
-    return {
-      ...local,
-      completeLesson: async (input: Parameters<typeof local.completeLesson>[0]) => {
-        const outcome = await local.completeLesson(input);
-
-        return outcome.status === "completed"
-          ? { ...outcome, completion: { ...outcome.completion, story: finished } }
-          : outcome;
-      },
-    };
-  }, [finished, playable, resume]);
+  const adapters = useMemo(() => localAdapters(playable, resume), [playable, resume]);
 
   const [first] = playable.steps;
-  const firstAnswer = answered && first ? rightAnswer(first) : null;
+  const firstAnswer = answered && first ? previewAnswer({ missed: false, step: first }) : null;
 
   return (
     <SpeechPlayerProvider voice={null}>
@@ -247,8 +226,7 @@ function DemoLessonPlayer({
         tutor={lessonTutor}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
-        <PreviewAction action="check" enabled={answered === true && firstAnswer !== null} />
-        <PreviewAction action="continue" enabled={finished !== null} />
+        <PreviewAction enabled={answered === true && firstAnswer !== null} />
         <LessonPlayerShell />
       </LessonPlayerProvider>
     </SpeechPlayerProvider>

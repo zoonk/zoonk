@@ -1,7 +1,8 @@
 import { type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { holdLock } from "../../_test-utils/learner-lock";
-import { createCertificateCode } from "../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
 import { actWhileDeciding, actWhileHeld } from "../_test-utils/act-while";
 import { get } from "../_test-utils/ask-teams";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -293,7 +294,7 @@ describe("what somebody has, while more is given to them", () => {
       await client
         .insert(tables.teamsProofs)
         .values({
-          code: createCertificateCode(),
+          code: createRandomCode(CERTIFICATE_CODE_LENGTH),
           doneOn: wrong,
           personId: people.priya.id,
           personName: "Priya Raman",

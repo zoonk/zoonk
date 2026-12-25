@@ -3,17 +3,14 @@ package com.zoonk.android.feature.certificates
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.api.models.CertificateImageUrls
 import com.zoonk.api.models.OwnedCertificate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.net.URI
 import java.util.UUID
 
 class CertificateStoreTest {
@@ -23,7 +20,7 @@ class CertificateStoreTest {
     fun aFailedAcknowledgementCanBeSentOnTheNextVisit() =
         runTest {
             val code = "K7QF2M9XHD4P"
-            val api = FakeCertificatesApi(listOf(owned(code)))
+            val api = FakeCertificatesApi(listOf(ownedCertificate(code)))
             val store = store(api)
 
             api.offline = true
@@ -37,7 +34,7 @@ class CertificateStoreTest {
     @Test
     fun aCompletionReadsTheListAgainOnlyWhenItLacksWhatWasEarned() =
         runTest {
-            val api = FakeCertificatesApi(listOf(owned("K7QF2M9XHD4P")))
+            val api = FakeCertificatesApi(listOf(ownedCertificate("K7QF2M9XHD4P")))
             val store = store(api)
 
             store.certificates.load()
@@ -45,7 +42,7 @@ class CertificateStoreTest {
             store.certificates.load()
             assertEquals(1, api.reads)
 
-            api.held = listOf(owned("A1B2C3D4E5F6"), owned("K7QF2M9XHD4P"))
+            api.held = listOf(ownedCertificate("A1B2C3D4E5F6"), ownedCertificate("K7QF2M9XHD4P"))
             store.awarded(listOf("A1B2C3D4E5F6"))
             store.certificates.load()
             assertEquals(2, api.reads)
@@ -54,7 +51,7 @@ class CertificateStoreTest {
     @Test
     fun closingAMomentLeavesTheListAsItIs() =
         runTest {
-            val api = FakeCertificatesApi(listOf(owned("K7QF2M9XHD4P")))
+            val api = FakeCertificatesApi(listOf(ownedCertificate("K7QF2M9XHD4P")))
             val store = store(api)
 
             store.certificates.load()
@@ -92,38 +89,4 @@ private class FakeCertificatesApi(
         session: AuthenticatedSession,
         goalId: UUID,
     ) = held
-}
-
-private fun owned(code: String): OwnedCertificate {
-    val page = "https://www.zoonk.com/c/$code"
-    val picture = "https://www.zoonk.com/en/c/$code/image"
-    return OwnedCertificate(
-        canDo = emptyList(),
-        category = null,
-        code = code,
-        completedOn = LocalDate(2026, 11, 3),
-        courseId = null,
-        courseLevel = null,
-        kind = OwnedCertificate.Kind.COURSE,
-        language = "en",
-        lessonsStudied = 12,
-        lessonsTestedOut = 0,
-        level = null,
-        minutes = 240,
-        recipientName = "Ana Souza",
-        targetLanguage = null,
-        title = "Python",
-        topics = emptyList(),
-        locked = false,
-        shownAt = null,
-        imageUrls =
-            CertificateImageUrls(
-                link = URI("$picture/link.png"),
-                post = URI("$picture/post.png"),
-                print = URI("$picture/print.png"),
-                screen = URI("$picture/screen.png"),
-            ),
-        linkedInUrl = URI("https://www.linkedin.com/profile/add"),
-        url = URI(page),
-    )
 }

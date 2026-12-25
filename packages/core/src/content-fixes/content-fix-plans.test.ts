@@ -5,10 +5,11 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import {
+  applyFix,
   approve,
   proposeFix,
+  proposedFix,
   revertInAdmin,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -97,11 +98,7 @@ describe("Lesson setPlan", () => {
     expect(fix.effects).toStrictEqual([{ kind: "planChanged", lessonId: lesson.id }]);
     await expect(readLesson(lesson.id)).resolves.toMatchObject({ spec: lesson.spec });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    const { key } = await applyFix(fix.id);
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({
       estimatedMinutes: 2,
@@ -109,15 +106,11 @@ describe("Lesson setPlan", () => {
       updatedAt: lesson.updatedAt,
     });
 
-    const inverse = await revertInAdmin({ fixId: fix.id, reason: "Restore the original plan." });
+    const inverse = proposedFix(
+      await revertInAdmin({ fixId: fix.id, reason: "Restore the original plan." }),
+    );
 
-    expect(inverse).toMatchObject({ status: "proposed" });
-
-    if (inverse.status !== "proposed") {
-      throw new Error("Expected a revert proposal");
-    }
-
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
@@ -134,11 +127,7 @@ describe("Lesson setPlan", () => {
 
     await signInProposer();
     const fix = await proposeFix(fixPlan(lesson.id, { ...legacy, description: "Ética pública." }));
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({
       spec: { ...legacy, description: "Ética pública." },
@@ -174,11 +163,7 @@ describe("Lesson setPlan", () => {
     });
 
     const fix = await proposeFix(fixPlan(setAside.id, corrected));
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(readLesson(setAside.id)).resolves.toMatchObject({
       contentStatus: "failed",
@@ -241,27 +226,18 @@ describe("Lesson setPlan", () => {
 
     expect(fix.effects).toContainEqual({ kind: "lessonVersion", lessonId: lesson.id });
 
-    const { key } = await signInApprover();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    const { key } = await applyFix(fix.id);
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({
       estimatedMinutes: 3,
       spec: { ...corrected, estimatedMinutes: 3 },
     });
 
-    const inverse = await revertInAdmin({
-      fixId: fix.id,
-      reason: "Restore the original estimate.",
-    });
+    const inverse = proposedFix(
+      await revertInAdmin({ fixId: fix.id, reason: "Restore the original estimate." }),
+    );
 
-    if (inverse.status !== "proposed") {
-      throw new Error(JSON.stringify(inverse));
-    }
-
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 

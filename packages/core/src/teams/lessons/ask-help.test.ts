@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { db, eq, tables } from "@zoonk/db";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { setAiPrice } from "../../_test-utils/company-learner";
 import { answerScreen } from "../_test-utils/answer-screen";
 import { innerOwn } from "../_test-utils/capabilities";
 import { playAs } from "../_test-utils/given-course";
@@ -98,6 +99,8 @@ describe("help in a lesson", () => {
       { ...point("other"), trainingId: lifting.trainingId, words: OTHER_RULE },
     ]);
   });
+
+  beforeEach(() => setAiPrice());
 
   it("reads the rules somebody said yes to for this course, and no other", async () => {
     const context = await readContext(world);

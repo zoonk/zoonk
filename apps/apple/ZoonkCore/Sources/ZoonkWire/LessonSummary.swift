@@ -27,9 +27,4 @@ public struct LessonIcon: Codable, Hashable, Sendable {
   public let url: String
   /// 96 px.
   public let smallUrl: String
-
-  public init(url: String, smallUrl: String) {
-    self.url = url
-    self.smallUrl = smallUrl
-  }
 }

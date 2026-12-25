@@ -104,7 +104,7 @@ async function ReadyLaw({ params }: Pick<Props, "params">) {
         <NoCourseNote card={card} taught={taught} />
         {isCityMissing && <AddCity company={address} />}
       </LawColumns>
-      {!isSoon && <SetUp cardIds={[card.id]} company={address} />}
+      {!isSoon && <SetUp cardIds={[card.id]} company={address} isGiving={taught === "here"} />}
     </>
   );
 }

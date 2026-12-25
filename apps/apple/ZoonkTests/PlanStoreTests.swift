@@ -67,14 +67,14 @@ final class PlanStoreTests: XCTestCase {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
 
-    let applied = await editor.change([.difficultyBias("easier")], sentence: "Lessons made easier.")
+    let applied = await editor.change([.fullCourse(true)], sentence: "Goes past the exam.")
     XCTAssertTrue(applied)
-    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Lessons made easier."))
+    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Goes past the exam."))
 
     await editor.undo()
     XCTAssertEqual(editor.latest, .undone)
     let calls = await api.calls
-    XCTAssertEqual(calls.changes, [[.difficultyBias("easier")]])
+    XCTAssertEqual(calls.changes, [[.fullCourse(true)]])
     XCTAssertEqual(calls.undone, ["change-1"])
   }
 
@@ -98,13 +98,13 @@ final class PlanStoreTests: XCTestCase {
   func testFailedChangeKeepsTheLatestAndFlagsIt() async {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-    await editor.change([.difficultyBias("easier")], sentence: "Lessons made easier.")
+    await editor.change([.fullCourse(true)], sentence: "Goes past the exam.")
 
     await api.setChangeError(APIError.network)
-    await editor.change([.difficultyBias("harder")], sentence: "Other")
+    await editor.change([.fullCourse(false)], sentence: "Other")
 
     XCTAssertTrue(editor.failed)
-    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Lessons made easier."))
+    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Goes past the exam."))
   }
 
   func testFailedChangeAsksWhetherThePlanChangedAnyway() async {
@@ -114,7 +114,7 @@ final class PlanStoreTests: XCTestCase {
     await plan.load()
 
     await api.setChangeError(APIError.network)
-    await PlanEditor(goalId: "goal", store: store).change([.difficultyBias("easier")], sentence: "")
+    await PlanEditor(goalId: "goal", store: store).change([.fullCourse(true)], sentence: "")
     await plan.load()
 
     let calls = await api.calls
@@ -132,7 +132,7 @@ final class PlanStoreTests: XCTestCase {
   func testUndoThePlanMovedPastSaysSoInsteadOfAFailedSave() async {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-    await editor.change([.difficultyBias("easier")], sentence: "Lessons made easier.")
+    await editor.change([.fullCourse(true)], sentence: "Goes past the exam.")
 
     await api.setUndoes(false)
     await editor.undo()
@@ -140,7 +140,7 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertFalse(editor.failed)
     XCTAssertTrue(editor.undoRefused)
     XCTAssertEqual(
-      editor.latest, .applied(AppliedPlanChange.stub.withoutUndo, sentence: "Lessons made easier."))
+      editor.latest, .applied(AppliedPlanChange.stub.withoutUndo, sentence: "Goes past the exam."))
   }
 
   func testExpiredSessionSignsOutInsteadOfSaving() async {
@@ -150,7 +150,7 @@ final class PlanStoreTests: XCTestCase {
     let editor = PlanEditor(goalId: "goal", store: store)
 
     await api.setChangeError(APIError.unauthorized)
-    await editor.change([.difficultyBias("easier")], sentence: "")
+    await editor.change([.fullCourse(true)], sentence: "")
 
     XCTAssertFalse(editor.failed)
     XCTAssertNil(editor.latest)
@@ -165,17 +165,17 @@ final class PlanStoreTests: XCTestCase {
     await plan.load()
     let editor = PlanEditor(goalId: "goal", store: store)
 
-    editor.run { await editor.change([.difficultyBias("easier")], sentence: "") }
-    try await api.waitForHeldCall()
+    editor.run { await editor.change([.fullCourse(true)], sentence: "") }
+    try await api.heldCall.waitUntilHeld()
     editor.cancel()
     await api.releaseHeldCall()
     // The next change waits for it to save.
-    _ = await store.change(goalId: "goal", edits: [.difficultyBias("harder")])
+    _ = await store.change(goalId: "goal", edits: [.fullCourse(false)])
     await api.setChanged(true)
     await plan.load()
 
     let calls = await api.calls
-    XCTAssertEqual(calls.changes, [[.difficultyBias("easier")], [.difficultyBias("harder")]])
+    XCTAssertEqual(calls.changes, [[.fullCourse(true)], [.fullCourse(false)]])
     XCTAssertEqual(plan.value?.plan.planId, "plan-2", "the plan reads what the change made")
     XCTAssertNil(editor.latest, "a closed sheet shows nothing of it")
   }
@@ -185,15 +185,15 @@ final class PlanStoreTests: XCTestCase {
     await api.hold(.change)
     let store = makeStore(api: api)
 
-    let first = Task { await store.change(goalId: "goal", edits: [.difficultyBias("easier")]) }
-    try await api.waitForHeldCall()
+    let first = Task { await store.change(goalId: "goal", edits: [.fullCourse(true)]) }
+    try await api.heldCall.waitUntilHeld()
     // Released once the second change is made and waiting.
     Task { await api.releaseHeldCall() }
-    let second = await store.change(goalId: "goal", edits: [.difficultyBias("harder")])
+    let second = await store.change(goalId: "goal", edits: [.fullCourse(false)])
     let firstSaved = await first.value
 
     let calls = await api.calls
-    XCTAssertEqual(calls.changes, [[.difficultyBias("easier")], [.difficultyBias("harder")]])
+    XCTAssertEqual(calls.changes, [[.fullCourse(true)], [.fullCourse(false)]])
     guard case .done = firstSaved, case .done = second else {
       return XCTFail("both changes save")
     }
@@ -206,7 +206,7 @@ final class PlanStoreTests: XCTestCase {
     await plan.load()
     await api.setChangeOutcome(.invalid)
 
-    await PlanEditor(goalId: "goal", store: store).change([.difficultyBias("easier")], sentence: "")
+    await PlanEditor(goalId: "goal", store: store).change([.fullCourse(true)], sentence: "")
     await api.setChanged(true)
     await plan.load()
 
@@ -259,7 +259,7 @@ final class PlanStoreTests: XCTestCase {
     var left = false
 
     let archive = Task { await store.archive(goalId: "goal") { left = true } }
-    try await api.waitForHeldCall()
+    try await api.heldCall.waitUntilHeld()
     archive.cancel()
     await api.releaseHeldCall()
     _ = await archive.value
@@ -303,7 +303,6 @@ final class PlanStoreTests: XCTestCase {
     }
 
     var calls = await api.calls
-    XCTAssertNil(PlanBasesView.recommended(advice), "it was worked out for the plan before")
     XCTAssertEqual(calls.advice, 1, "only an opening asks for it")
 
     await advice.load()
@@ -350,12 +349,12 @@ final class PlanStoreTests: XCTestCase {
     let earlier = PlanStore.SuggestionKey(
       owner: AuthenticatedSession(bearerToken: "earlier-session"), goalId: "goal")
 
-    store.setSuggestionState(earlier) { $0.dismissed.insert(.finished) }
+    store.setSuggestionState(earlier) { $0.position = 1 }
 
-    XCTAssertEqual(store.suggestionState(goalId: "goal").dismissed, [])
+    XCTAssertEqual(store.suggestionState(goalId: "goal").position, 0)
 
-    store.setSuggestionState(store.suggestionKey(goalId: "goal")) { $0.dismissed.insert(.finished) }
-    XCTAssertEqual(store.suggestionState(goalId: "goal").dismissed, [.finished])
+    store.setSuggestionState(store.suggestionKey(goalId: "goal")) { $0.position = 1 }
+    XCTAssertEqual(store.suggestionState(goalId: "goal").position, 1)
   }
 
   private func makeStore(
@@ -381,7 +380,6 @@ private final class TestClock {
   }
 }
 
-/// Also Today's tests', for plan changes saved from the Plan's screens.
 actor PlanAPIStub: PlanAPIClient {
   struct Calls {
     var advice = 0
@@ -395,7 +393,6 @@ actor PlanAPIStub: PlanAPIClient {
   private(set) var calls = Calls()
   private(set) var lastSince: Date?
   private var planId: String?
-  private var advised = BaseChoice.essential
   private var answersReady = true
   private var statusFails = false
   private var changed = false
@@ -403,30 +400,23 @@ actor PlanAPIStub: PlanAPIClient {
   private var changeOutcome = PlanChangeOutcome.applied(.stub)
   private var undoes = true
   private var savedFocusTest: FocusTestSummary?
-  private var previewed: PlanChangePreview?
   private var holds: HeldCall?
   private var shownPlan: GoalPlan?
   private var end = PlanEnd(certificates: nil)
-  private var heldCall: TestContinuation<Void>?
+  let heldCall = HeldReply()
 
   private var heldKind: HeldCall?
   private var completed: [HeldCall: Int] = [:]
 
   enum HeldCall: Hashable {
-    case advice
     case change
-    case preview
     case setStatus
-    case continueAtNextLevel
-    case skipAlphabet
   }
 
-  /// Every read answers this plan instead of the stub's.
   func setPlan(_ plan: GoalPlan) { shownPlan = plan }
   func setPlanEnd(_ end: PlanEnd) { self.end = end }
   /// Every read answers the same plan, as a read after progress that changed nothing it plans does.
   func setPlanId(_ id: String) { planId = id }
-  func setAdvised(_ choice: BaseChoice) { advised = choice }
   func setAnswersReady(_ ready: Bool) { answersReady = ready }
   func setStatusFails(_ fails: Bool) { statusFails = fails }
   func setChanged(_ changed: Bool) { self.changed = changed }
@@ -435,25 +425,13 @@ actor PlanAPIStub: PlanAPIClient {
   func setUndoes(_ undoes: Bool) { self.undoes = undoes }
   func setSavedFocusTest(_ summary: FocusTestSummary) { savedFocusTest = summary }
 
-  func setPreview(_ preview: PlanChangePreview) { previewed = preview }
-
   /// The next `call` waits for `releaseHeldCall()`.
   func hold(_ call: HeldCall) { holds = call }
-
-  func waitForHeldCall(file: StaticString = #filePath, line: UInt = #line) async throws {
-    try await waitForTestCondition("Plan API never received the held call", file: file, line: line)
-    {
-      await self.hasHeldCall
-    }
-  }
-
-  private var hasHeldCall: Bool { heldCall != nil }
 
   func releaseHeldCall(file: StaticString = #filePath, line: UInt = #line) async {
     guard let kind = heldKind else { return }
     let before = completed[kind, default: 0]
-    heldCall?.resume()
-    heldCall = nil
+    heldCall.release()
     heldKind = nil
     _ = try? await waitForTestCondition(
       "The released plan operation did not finish", file: file, line: line
@@ -464,16 +442,14 @@ actor PlanAPIStub: PlanAPIClient {
 
   private func completionCount(_ kind: HeldCall) -> Int { completed[kind, default: 0] }
 
-  private func holdIfAsked(_ call: HeldCall) async {
+  private func holdIfAsked(_ call: HeldCall) async throws {
     guard holds == call else {
       return
     }
 
     holds = nil
     heldKind = call
-    await withTestVoidContinuation { continuation in
-      heldCall = continuation
-    }
+    try await heldCall.wait()
   }
 
   func plan(token: String, goalId: String) async throws -> GoalPlan {
@@ -489,7 +465,7 @@ actor PlanAPIStub: PlanAPIClient {
 
   func change(token: String, goalId: String, edits: [PlanEdit]) async throws -> PlanChangeOutcome {
     defer { completed[.change, default: 0] += 1 }
-    await holdIfAsked(.change)
+    try await holdIfAsked(.change)
     // As URLSession does, a request whose task was canceled meanwhile doesn't arrive.
     try Task.checkCancellation()
 
@@ -550,7 +526,7 @@ actor PlanAPIStub: PlanAPIClient {
     -> GoalStatusOutcome
   {
     defer { completed[.setStatus, default: 0] += 1 }
-    await holdIfAsked(.setStatus)
+    try await holdIfAsked(.setStatus)
     try Task.checkCancellation()
     calls.statuses.append(status)
 
@@ -562,32 +538,16 @@ actor PlanAPIStub: PlanAPIClient {
   }
   func rename(token: String, goalId: String, displayName: String) async throws -> Bool { true }
   func preview(token: String, goalId: String, edits: [PlanEdit]) async throws -> PlanChangePreview?
-  {
-    defer { completed[.preview, default: 0] += 1 }
-    await holdIfAsked(.preview)
-    return previewed
-  }
+  { nil }
   func chooseExamOption(token: String, goalId: String, group: String, subjects: [String])
     async throws -> PlanChangeOutcome
   { .unchanged(nil) }
   func basesAdvice(token: String, goalId: String) async throws -> PlanBasesAdvice {
     calls.advice += 1
-    // Worked out when asked, for the plan of that moment.
-    let answer = PlanBasesAdvice(ready: answersReady, recommended: advised)
-    defer { completed[.advice, default: 0] += 1 }
-    await holdIfAsked(.advice)
-    return answer
+    return PlanBasesAdvice(ready: answersReady, recommended: .essential)
   }
-  func continueAtNextLevel(token: String, goalId: String) async throws -> Bool {
-    defer { completed[.continueAtNextLevel, default: 0] += 1 }
-    await holdIfAsked(.continueAtNextLevel)
-    return false
-  }
-  func skipAlphabet(token: String, goalId: String) async throws -> Bool {
-    defer { completed[.skipAlphabet, default: 0] += 1 }
-    await holdIfAsked(.skipAlphabet)
-    return false
-  }
+  func continueAtNextLevel(token: String, goalId: String) async throws -> Bool { false }
+  func skipAlphabet(token: String, goalId: String) async throws -> Bool { false }
   func addBack(token: String, goalId: String, key: String) async throws -> Bool { true }
   func goalGenerationId(token: String, goalId: String) async throws -> String? { nil }
   func restartGeneration(token: String, goalId: String) async throws -> String? { nil }

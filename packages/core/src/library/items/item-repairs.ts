@@ -4,6 +4,7 @@ import { type GeneratedItem, MAX_OPTIONS } from "@zoonk/ai/tasks/items/item-sche
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
 import { normalizeString } from "@zoonk/utils/string";
 import { repairMarkdown } from "@zoonk/utils/text-repairs";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { stripOptionLabels } from "../_utils/answer-options";
 import { dropEquivalentOptions } from "../_utils/option-checks";
 import { evaluateFormula } from "../activities/expression/evaluate-expression";
@@ -17,11 +18,6 @@ type ItemOf<FORMAT extends GeneratedItem["format"]> = Extract<GeneratedItem, { f
 const MIN_CHOICES = 2;
 
 const BRACED_NAME = /\{(?<name>[A-Z_a-z]\w*)\}/gu;
-
-function uniqueBy<T>(values: readonly T[], key: (value: T) => string): T[] {
-  const keys = values.map((value) => key(value));
-  return values.filter((_, index) => keys.indexOf(keys[index] ?? "") === index);
-}
 
 function repairOptions({
   item,

@@ -10,10 +10,9 @@ import { innerTeams } from "../capabilities";
 import { certificateOf } from "../files-of";
 import { placeAt, playAs } from "../given-course";
 import { startPaying } from "../paying-team";
+import { takeAlone } from "../take-alone";
 import { type TeamsWorld } from "../teams-world";
 import { type Try } from "./try";
-
-const LAST = 2;
 
 /** One the first months ask as a question today, whose answer can be "not yet". */
 async function askAsQuestion({ db, pathId }: TeamsWorld): Promise<void> {
@@ -91,23 +90,9 @@ export const PRACTICE_TRIES: Partial<Record<string, Try>> = {
   },
   countAlone: {
     as: "nina",
-    input: async ({ db, people, refunds }) => {
-      await db
-        .insert(tables.teamsOwnParts)
-        .values(
-          refunds.lessons.map(({ id }, position) => ({
-            doneAt: new Date(),
-            isCheck: position === LAST,
-            language: "en",
-            lessonId: id,
-            lessonVersion: 1,
-            position,
-            trainingId: refunds.trainingId,
-            userId: people.nina.userId,
-          })),
-        );
-
-      return { givenId: refunds.workOf("nina") };
+    input: async (world) => {
+      await takeAlone(world);
+      return { givenId: world.refunds.workOf("nina") };
     },
   },
   dropPracticeLine: {

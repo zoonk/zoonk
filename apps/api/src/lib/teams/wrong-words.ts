@@ -1,5 +1,5 @@
 import { getExtracted } from "next-intl/server";
-import { type MessageWords, type Written, writeOpen } from "./message-parts";
+import { type MessageWords, type Written, openAt } from "./message-parts";
 
 export async function writeWrong({
   company,
@@ -40,7 +40,7 @@ export async function writeAnswered({
   const t = await getExtracted({ locale });
 
   return {
-    action: { label: await writeOpen(locale), path: `/c/${company.address}${path}` },
+    action: await openAt({ company, locale, path }),
     lines: [words],
     subject: from
       ? t({

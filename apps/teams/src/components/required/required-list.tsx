@@ -13,12 +13,8 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import {
-  PageSection,
-  PageSectionDetail,
-  PageSectionHeader,
-  PageSectionTitle,
-} from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSectionLink } from "@zoonk/learn/_components/page-section-link";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -190,9 +186,11 @@ function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
             message: "Ready to give",
           })}
         </PageSectionTitle>
-        <PageSectionDetail>
-          {t("{count, plural, one {# course} other {# courses}}", { count: ready.length })}
-        </PageSectionDetail>
+        {ready.length > READY_SHOWN && (
+          <PageSectionLink href={getRequiredPath(company, "/library")}>
+            {t("{count, plural, one {# course} other {# courses}}", { count: ready.length })}
+          </PageSectionLink>
+        )}
       </PageSectionHeader>
       <ListGroup>
         {ready.slice(0, READY_SHOWN).map(({ cardId }) => {

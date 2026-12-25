@@ -13,6 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getInspectorTitle() };
 }
 
+// copied-on-purpose: Next reads a page's title and first look from its own file.
 async function Inspector({ params, searchParams }: Props) {
   const [{ address }, query] = await Promise.all([
     getMyPlace({ params, place: "required" }),

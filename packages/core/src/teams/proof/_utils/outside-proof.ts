@@ -3,7 +3,8 @@ import { type TeamsProof, type TransactionClient, tables } from "@zoonk/db";
 import { addDays, addMonths } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { ROWS_A_WRITE, inTurn } from "../../../_utils/in-turn";
-import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { pickClause } from "../../../requirements/applies-to";
 import { findLawCard } from "../../../requirements/requirements";
 import { systemDb } from "../../access/system-db";
@@ -93,7 +94,7 @@ export async function addOutsideProofs(
             ...proof,
             cardHash: law?.hash ?? null,
             cardId: card?.id ?? null,
-            code: createCertificateCode(),
+            code: createRandomCode(CERTIFICATE_CODE_LENGTH),
             confirmedBy,
             importId,
             isEndGiven: proof.validUntil !== null,

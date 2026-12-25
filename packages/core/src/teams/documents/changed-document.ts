@@ -1,6 +1,7 @@
 import "server-only";
-import { db, foundRow, matching, sql, tables } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { findProduct } from "../../companies/get-company-editor";
+import { SETTLED_NOTICE } from "../../library/sources/settled-notice";
 import { systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { changeBrief, readBrief } from "../trainings/brief";
@@ -53,13 +54,7 @@ export async function openChangedCourses({
 
     await tx
       .update(tables.sources)
-      .set({
-        noticeFailures: 0,
-        unnoticedChangedAt: null,
-        unnoticedChanges: null,
-        unnoticedFromHash: null,
-        unnoticedRevision: sql`${tables.sources.unnoticedRevision} + ${1}`,
-      })
+      .set(SETTLED_NOTICE)
       .where(matching.sources({ id: { in: [...sourceIds] }, organizationId }));
   });
 

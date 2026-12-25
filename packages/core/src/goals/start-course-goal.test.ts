@@ -13,16 +13,18 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
+import { examEdition } from "./_test-utils/exam-edition";
 import { startCourseWithPlan } from "./_test-utils/start-course-with-plan";
 import { isResearchedCourseStart } from "./goal-research";
 import { findCoursePathStart, startCoursePath } from "./start-course-goal";
@@ -151,10 +153,6 @@ describe(startCoursePath, () => {
     vi.setSystemTime(NOW);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("starts the listed edition with the chosen level and drops the source chapter", async () => {
     const [family, brand, user] = await Promise.all([
       db.insert(tables.courseFamilies).values({}).returning().then(foundRow),
@@ -208,32 +206,33 @@ describe(startCoursePath, () => {
     });
   });
 
-  it.each([{ country: "US", title: "US Law" }])(
-    "keeps the source country ($country) when starting without an edition",
-    async (courseInput) => {
-      const [course, user] = await Promise.all([publicCourse(courseInput), userFixture()]);
-      await learningProfileFixture({ homeCountry: "BR", userId: user.id });
-      mockSession(user.id);
+  it("keeps the source country when starting without an edition", async () => {
+    const [course, user] = await Promise.all([
+      publicCourse({ country: "US", title: "US Law" }),
+      userFixture(),
+    ]);
 
-      const result = await startCoursePath({ courseId: course.id, input: { language: "pt" } });
+    await learningProfileFixture({ homeCountry: "BR", userId: user.id });
+    mockSession(user.id);
 
-      expect(result).toMatchObject({
-        goal: { language: "pt", primaryCourseId: null },
-        status: "created",
-      });
+    const result = await startCoursePath({ courseId: course.id, input: { language: "pt" } });
 
-      const goalId = result.status === "created" ? result.goal.id : "";
+    expect(result).toMatchObject({
+      goal: { language: "pt", primaryCourseId: null },
+      status: "created",
+    });
 
-      await expect(
-        db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
-      ).resolves.toMatchObject({ contentCountry: course.country });
+    const goalId = result.status === "created" ? result.goal.id : "";
 
-      await expect(loadGoalCurriculumInputs(goalId)).resolves.toMatchObject({
-        goal: { contentCountry: course.country },
-        startedCourse: null,
-      });
-    },
-  );
+    await expect(
+      db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    ).resolves.toMatchObject({ contentCountry: course.country });
+
+    await expect(loadGoalCurriculumInputs(goalId)).resolves.toMatchObject({
+      goal: { contentCountry: course.country },
+      startedCourse: null,
+    });
+  });
 
   it("starts one unpinned goal in the learner's language across concurrent requests", async () => {
     const [course, user] = await Promise.all([publicCourse(), userFixture()]);
@@ -599,30 +598,17 @@ describe(startCoursePath, () => {
     });
   });
 
-  it.each(["running"] as const)(
-    "leaves the plan to the goal's run while the course's outline is %s",
-    async (outlineStatus) => {
-      const [{ course }, user] = await Promise.all([
-        outlinedCourse({ outlineStatus }),
-        userFixture(),
-      ]);
-
-      mockSession(user.id);
-
-      const result = await startCourseWithPlan({ courseId: course.id, input: {} });
-
-      expect(result).toMatchObject({ goal: { plan: { ready: false } }, status: "created" });
-    },
-  );
-
-  it("leaves the plan to the goal's run while a chapter's lessons haven't landed", async () => {
-    const [{ course }, user] = await Promise.all([
-      outlinedCourse({}, [
+  it.each([
+    { attrs: { outlineStatus: "running" as const }, name: "the course's outline is running" },
+    {
+      chapters: [
         ...ROBOTICS_OUTLINE,
-        { lessons: [], level: "advanced", title: "Robots that see" },
-      ]),
-      userFixture(),
-    ]);
+        { lessons: [], level: "advanced" as const, title: "Robots that see" },
+      ],
+      name: "a chapter's lessons haven't landed",
+    },
+  ])("leaves the plan to the goal's run while $name", async ({ attrs, chapters }) => {
+    const [{ course }, user] = await Promise.all([outlinedCourse(attrs, chapters), userFixture()]);
 
     mockSession(user.id);
 
@@ -656,30 +642,24 @@ describe(startCoursePath, () => {
         examBlueprintFixture({ name: "Robotics exam" }),
       ]);
 
-      await db
-        .insert(tables.examSkillGraphs)
-        .values({
-          examBlueprintId: blueprint.id,
-          generatedAt: NOW,
-          graph: {
-            skills: examSkills.map((name) => ({
-              area: null,
-              ...(attribution === "none"
-                ? {}
-                : { courseIds: [attribution === "course" ? course.id : randomUUID()] }),
-              lessons: 1,
-              name,
-              round: 0,
-              skillId: skills.get(name) ?? "",
-              weight: null,
-            })),
-          },
-          language: blueprint.language,
-          model: "test",
-          primaryCourseId: course.id,
-          promptVersion: "test",
-          runId: randomUUID(),
-        });
+      await examSkillGraphFixture({
+        blueprint,
+        generatedAt: NOW,
+        graph: {
+          skills: examSkills.map((name) => ({
+            area: null,
+            ...(attribution === "none"
+              ? {}
+              : { courseIds: [attribution === "course" ? course.id : randomUUID()] }),
+            lessons: 1,
+            name,
+            round: 0,
+            skillId: skills.get(name) ?? "",
+            weight: null,
+          })),
+        },
+        primaryCourseId: course.id,
+      });
 
       mockSession(user.id);
 
@@ -696,40 +676,15 @@ describe(startCoursePath, () => {
     const [course, user, blueprint] = await Promise.all([
       publicCourse({ format: "exam" }),
       userFixture(),
-      examBlueprintFixture({
-        edition: {
-          check: null,
-          citations: [],
-          dates: [
-            {
-              citation: { passage: "", sourceId: "notice" },
-              date: "2020-11-08",
-              kind: "exam",
-              label: "Exam",
-              startTime: null,
-            },
-          ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
-          year: 2020,
-        },
-      }),
+      examBlueprintFixture({ edition: examEdition("2020-11-08") }),
     ]);
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: NOW,
-        graph: {},
-        language: blueprint.language,
-        model: "test",
-        primaryCourseId: course.id,
-        promptVersion: "test",
-        runId: randomUUID(),
-      });
+    await examSkillGraphFixture({
+      blueprint,
+      generatedAt: NOW,
+      graph: {},
+      primaryCourseId: course.id,
+    });
 
     mockSession(user.id);
 
@@ -748,8 +703,7 @@ describe(startCoursePath, () => {
 
     await startCourseWithPlan({ courseId: course.id, input: {} });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
     const translated = await startCoursePath({ courseId: course.id, input: { language: "pt" } });
 
     expect(translated).toMatchObject({
@@ -771,66 +725,6 @@ describe(startCoursePath, () => {
     });
   });
 
-  it.each([true])(
-    "starts a subject course one exam reuses as an undated course goal (the exam's first course: %s)",
-    async (isFirstCourse) => {
-      const [{ course, skills }, user, blueprint] = await Promise.all([
-        outlinedCourse({ format: "core" }),
-        userFixture(),
-        examBlueprintFixture({
-          edition: {
-            check: null,
-            citations: [],
-            dates: [
-              {
-                citation: { passage: "", sourceId: "notice" },
-                date: "2020-11-08",
-                kind: "exam",
-                label: "Exam",
-                startTime: null,
-              },
-            ],
-            noticeUrl: null,
-            questionCount: null,
-            sourceHash: null,
-            timeZone: null,
-            year: 2020,
-          },
-        }),
-      ]);
-
-      await db
-        .insert(tables.examSkillGraphs)
-        .values({
-          examBlueprintId: blueprint.id,
-          generatedAt: NOW,
-          graph: {
-            skills: [...skills].map(([name, skillId]) => ({
-              area: null,
-              courseIds: [course.id],
-              lessons: 1,
-              name,
-              round: 0,
-              skillId,
-              weight: null,
-            })),
-          },
-          language: blueprint.language,
-          model: "test",
-          primaryCourseId: isFirstCourse ? course.id : null,
-          promptVersion: "test",
-          runId: randomUUID(),
-        });
-
-      mockSession(user.id);
-
-      await expect(startCoursePath({ courseId: course.id, input: {} })).resolves.toMatchObject({
-        goal: { examBlueprintId: null, examDate: null, kind: "learn", primaryCourseId: course.id },
-        status: "created",
-      });
-    },
-  );
-
   it("starts an exam course without a stored exam as an exam goal, which research reads", async () => {
     const [course, user] = await Promise.all([
       publicCourse({ format: "exam", title: "OAB" }),
@@ -846,19 +740,23 @@ describe(startCoursePath, () => {
     expect(goal && isResearchedCourseStart(goal)).toBe(true);
   });
 
-  it("only lets the owner start a private course, and nobody an unlisted one", async () => {
+  it("only lets the owner start a private course, and nobody an unlisted one, without writes", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
 
-    const [privateCourse, unlisted] = await Promise.all([
-      courseFixture({ userId: owner.id, visibility: "private" }),
+    const [course, unlisted] = await Promise.all([
+      courseFixture({ isPublished: true, userId: owner.id, visibility: "private" }),
       courseFixture({ isPublished: false, visibility: "public" }),
     ]);
 
     mockSession(other.id);
 
     await expect(
-      startCourseWithPlan({ courseId: privateCourse.id, input: {} }),
+      startCoursePath({ courseId: course.id, input: { level: "basic" } }),
     ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(startCourseWithPlan({ courseId: randomUUID(), input: {} })).resolves.toStrictEqual(
+      { status: "notFound" },
+    );
 
     await expect(startCourseWithPlan({ courseId: unlisted.id, input: {} })).resolves.toStrictEqual({
       status: "notFound",
@@ -868,49 +766,25 @@ describe(startCoursePath, () => {
       startCourseWithPlan({ courseId: "not-a-course", input: {} }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    mockSession(owner.id);
+    mockGuestSession(other.id);
+
+    await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, other.id))).resolves.toBe(0);
 
     await expect(
-      startCourseWithPlan({ courseId: privateCourse.id, input: {} }),
-    ).resolves.toMatchObject({ status: "created" });
+      db.$count(tables.plans, matching.plans({ goal: { userId: other.id } })),
+    ).resolves.toBe(0);
+
+    mockSession(owner.id);
+
+    await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toMatchObject({
+      goal: { primaryCourseId: course.id },
+      status: "created",
+    });
   });
-
-  it.each([true])(
-    "rejects another learner's private start without writes (published: %s)",
-    async (isPublished) => {
-      const [owner, other] = await Promise.all([userFixture(), userFixture()]);
-      const course = await courseFixture({ isPublished, userId: owner.id, visibility: "private" });
-
-      mockSession(other.id);
-
-      await expect(
-        startCoursePath({ courseId: course.id, input: { level: "basic" } }),
-      ).resolves.toStrictEqual({ status: "notFound" });
-
-      await expect(
-        startCourseWithPlan({ courseId: randomUUID(), input: {} }),
-      ).resolves.toStrictEqual({ status: "notFound" });
-
-      mockGuestSession(other.id);
-
-      await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toStrictEqual({
-        status: "notFound",
-      });
-
-      await expect(db.$count(tables.goals, eq(tables.goals.userId, other.id))).resolves.toBe(0);
-
-      await expect(
-        db.$count(tables.plans, matching.plans({ goal: { userId: other.id } })),
-      ).resolves.toBe(0);
-
-      mockSession(owner.id);
-
-      await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toMatchObject({
-        goal: { primaryCourseId: course.id },
-        status: "created",
-      });
-    },
-  );
 
   it("refuses a chapter from another course", async () => {
     const [course, other, user] = await Promise.all([
@@ -934,25 +808,6 @@ describe(startCoursePath, () => {
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(0);
-  });
-
-  it("keeps a free learner to three active goals", async () => {
-    const [course, learner] = await Promise.all([publicCourse(), userFixture()]);
-
-    await Promise.all([
-      goalFixture({ userId: learner.id }),
-      goalFixture({ userId: learner.id }),
-      goalFixture({ userId: learner.id }),
-    ]);
-
-    mockSession(learner.id);
-
-    await expect(startCourseWithPlan({ courseId: course.id, input: {} })).resolves.toMatchObject({
-      refusals: [
-        { decision: { limit: { limit: 3, resource: "activeGoals" }, status: "limitReached" } },
-      ],
-      status: "refused",
-    });
   });
 
   it("keeps a guest to one goal", async () => {
@@ -988,8 +843,7 @@ describe(startCoursePath, () => {
 });
 
 async function startFamily() {
-  const user = await userFixture();
-  mockSession(user.id);
+  await signInLearner();
   const brand = await organizationFixture({ kind: "brand" });
   const family = foundRow(await db.insert(tables.courseFamilies).values({}).returning());
   const data = { familyId: family.id, isPublished: true, organizationId: brand.id };

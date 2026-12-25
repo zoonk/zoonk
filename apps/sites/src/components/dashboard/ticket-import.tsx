@@ -23,7 +23,6 @@ import { useState, useTransition } from "react";
 type Answer = Awaited<ReturnType<typeof importTicketsAction>>;
 type Imported = Extract<Answer, { status: "imported" }>;
 
-/** Why nothing came of a file, in words that say what to do about it. */
 export function useTicketFailureWords() {
   const t = useExtracted();
 

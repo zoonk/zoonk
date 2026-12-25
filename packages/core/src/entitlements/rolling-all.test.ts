@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import {
   liveCallFixture,
   liveCallHistoryFixture,
@@ -15,6 +15,7 @@ import {
 import { getLanguageCallOwner } from "../language/conversations/_utils/language-call-owner";
 import { claimLiveCall } from "../live-calls/_utils/claim-live-call";
 import { geminiLive } from "../live-calls/_utils/gemini-live-provider";
+import { claimCall } from "./_test-utils/claim-call";
 import { getEntitlementViewerFor } from "./_utils/entitlement-viewer";
 import { claimUsage } from "./claim-usage";
 import { getAllowance } from "./get-allowance";
@@ -27,9 +28,21 @@ async function allowanceForTest(kind: "conversation" | "mindMap") {
   return allowance?.items.find((item) => item.kind === kind);
 }
 
-describe("rolling allowances", () => {
-  afterEach(() => vi.useRealTimers());
+function startUse({
+  kind,
+  seconds,
+  targetId = randomUUID(),
+}: {
+  kind: "conversation" | "mindMap";
+  seconds: number;
+  targetId?: string;
+}) {
+  return kind === "conversation"
+    ? claimCall({ seconds, targetId })
+    : claimUsage({ kind, targetId });
+}
 
+describe("rolling allowances", () => {
   it("reports a later rolling money cap when today's call time is also full", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
@@ -110,8 +123,7 @@ describe("rolling allowances", () => {
   it.each(["mindMap", "conversation"] as const)("uses strict 30-day edges for %s", async (kind) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
     const edge = new Date(NOW.getTime() - 30 * 24 * 60 * 60 * 1000);
     await usageRecordsFixture({ count: 1, createdAt: edge, kind, seconds: 100, userId: user.id });
 
@@ -134,8 +146,7 @@ describe("rolling allowances", () => {
   it("waits for the right weighted seconds claim, and permits a start at its exact aging instant", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     await usageRecordsFixture({
       count: 1,
@@ -161,18 +172,14 @@ describe("rolling allowances", () => {
       usedLast30Days: 400,
     });
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 60, targetId: randomUUID() }),
-    ).resolves.toMatchObject({
+    await expect(claimCall({ seconds: 60 })).resolves.toMatchObject({
       limit: { availableAt, period: "rolling30Days", resource: "callSeconds" },
       status: "limitReached",
     });
 
     vi.setSystemTime(availableAt);
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 60, targetId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "allowed" });
+    await expect(claimCall({ seconds: 60 })).resolves.toMatchObject({ status: "allowed" });
   });
 
   it.each(["mindMap", "conversation"] as const)(
@@ -180,8 +187,7 @@ describe("rolling allowances", () => {
     async (kind) => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(NOW);
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       await usageRecordsFixture({
         count: kind === "conversation" ? 1 : 9,
@@ -194,7 +200,7 @@ describe("rolling allowances", () => {
       const held = holdLearnerLock({ userId: user.id });
       const pid = await held.pid;
       const ids = Array.from({ length: 3 }, () => randomUUID());
-      const pending = ids.map((targetId) => claimUsage({ kind, seconds: 1, targetId }));
+      const pending = ids.map((targetId) => startUse({ kind, seconds: 1, targetId }));
 
       try {
         await waitForBlockedStatement(pid, LEARNER_LOCK, 3);
@@ -210,7 +216,7 @@ describe("rolling allowances", () => {
 
       const targetId = ids[results.findIndex((result) => result.status === "allowed")]!;
 
-      await expect(claimUsage({ kind, seconds: 1, targetId })).resolves.toMatchObject({
+      await expect(startUse({ kind, seconds: 1, targetId })).resolves.toMatchObject({
         status: "allowed",
       });
     },
@@ -240,9 +246,7 @@ describe("rolling allowances", () => {
 
     const availableAt = new Date(NOW.getTime() + 1000);
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 60, targetId: randomUUID() }),
-    ).resolves.toMatchObject({
+    await expect(claimCall({ seconds: 60 })).resolves.toMatchObject({
       limit: { availableAt, period: "rolling30Days", resource: "aiSpend" },
       status: "limitReached",
     });
@@ -254,9 +258,7 @@ describe("rolling allowances", () => {
 
     vi.setSystemTime(availableAt);
 
-    await expect(
-      claimUsage({ kind: "conversation", seconds: 60, targetId: randomUUID() }),
-    ).resolves.toMatchObject({ status: "allowed" });
+    await expect(claimCall({ seconds: 60 })).resolves.toMatchObject({ status: "allowed" });
   });
 
   it.each(["mindMap", "conversation"] as const)(
@@ -264,8 +266,7 @@ describe("rolling allowances", () => {
     async (kind) => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(NOW);
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       await usageRecordsFixture({
         count: kind === "conversation" ? 1 : 7,
@@ -287,15 +288,14 @@ describe("rolling allowances", () => {
 
       await expect(allowanceForTest(kind)).resolves.toMatchObject({ availableAt });
 
-      await expect(
-        claimUsage({ kind, seconds: 60, targetId: randomUUID() }),
-      ).resolves.toMatchObject({ limit: { availableAt, period: "day" }, status: "limitReached" });
+      await expect(startUse({ kind, seconds: 60 })).resolves.toMatchObject({
+        limit: { availableAt, period: "day" },
+        status: "limitReached",
+      });
 
       vi.setSystemTime(availableAt);
 
-      await expect(
-        claimUsage({ kind, seconds: 60, targetId: randomUUID() }),
-      ).resolves.toMatchObject({ status: "allowed" });
+      await expect(startUse({ kind, seconds: 60 })).resolves.toMatchObject({ status: "allowed" });
     },
   );
 });

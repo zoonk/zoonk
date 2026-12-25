@@ -23,7 +23,7 @@ function useRefusal({
   const gateTitle = useCallGateTitle(kind);
 
   if (reason === "limit") {
-    return { body: <CallLimitReason limit={limit} untitled />, title: limitTitle };
+    return { body: <CallLimitReason limit={limit} />, title: limitTitle };
   }
 
   return reason === "plusRequired"

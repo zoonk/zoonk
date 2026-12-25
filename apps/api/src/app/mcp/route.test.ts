@@ -10,6 +10,7 @@ import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { BRAND_CAPABILITIES, listCapabilities } from "@zoonk/core/brands/capabilities/registry";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { headers } from "next/headers";
@@ -52,9 +53,7 @@ async function connected() {
   const site = await brandSiteFixture();
   const organizationId = site.organization.id;
 
-  await db
-    .insert(tables.subscriptions)
-    .values({ plan: "company", referenceId: organizationId, status: "active" });
+  await subscriptionFixture({ plan: "company", referenceId: organizationId });
 
   return { options: await connectAs({ organizationId, user: site.owner }), site };
 }

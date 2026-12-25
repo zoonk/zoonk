@@ -1,11 +1,12 @@
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { answerBilling } from "../../brands/billing/answer-billing";
 import { billingAskSchema } from "../../brands/billing/billing-ask";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
-import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { asStaff } from "../_test-utils/as-staff";
 import { type PlanWorld, makePlanWorld } from "../_test-utils/plan-world";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -16,6 +17,7 @@ vi.mock("../../follow-ups/ask-api", () => ({
   askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
 }));
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));
 
 vi.mock("../../staff/staff-write-approval", () => ({
@@ -236,13 +238,7 @@ async function walk({ steps, until }: Way, heard: readonly boolean[]) {
 }
 
 describe("a card whose months moved in Stripe", () => {
-  beforeEach(() => {
-    vi.mocked(getStaffSessionUser).mockResolvedValue({ status: "ready", userId: STAFF } as Awaited<
-      ReturnType<typeof getStaffSessionUser>
-    >);
-  });
-
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => asStaff(STAFF));
 
   it.each(WAYS)("$name: it costs the same whatever we heard in time", async (way) => {
     const found: { asked: number[]; heard: boolean[] }[] = [];

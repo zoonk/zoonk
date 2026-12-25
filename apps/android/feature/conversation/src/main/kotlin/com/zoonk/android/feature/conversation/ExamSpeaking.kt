@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.speaking.RoleMark
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
@@ -190,7 +191,7 @@ internal fun ExamTaskIntro(
     val card: @Composable () -> Unit = { SpeakingCardView(task.card, conversation.targetLanguage) }
 
     CallFrame(
-        title = { CallTitle(examTaskTitle(task)) },
+        title = { LessonTitle(examTaskTitle(task)) },
         onClose = onClose,
         bottomBar = actions,
         aside = { card() },

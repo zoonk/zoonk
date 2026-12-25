@@ -1,22 +1,17 @@
 package com.zoonk.android.feature.mindmaps
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -33,15 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.ApiError
@@ -49,6 +39,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -89,7 +80,6 @@ import com.zoonk.api.models.GoalMindMap
 import com.zoonk.api.models.GoalMindMaps
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MindMapAllowanceStop
-import com.zoonk.api.models.OwnMindMaps
 import com.zoonk.api.models.SavedMindMap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -129,13 +119,18 @@ fun MindMapsScreen(
                 newMap = { newMap = true },
             )
         }
-    FollowOwnWhileOnItsWay(
-        app.ownMindMaps.list,
+    WhileShown(
         own.value
             ?.mindMaps
             .orEmpty()
             .any { it.onItsWay },
-    )
+        app.ownMindMaps.list,
+    ) {
+        while (true) {
+            delay(5.seconds)
+            app.ownMindMaps.list.refresh()
+        }
+    }
     // A learn or exam goal also has its chapters' maps here; any other learner has their own.
     val goal = summary.value?.planGoal?.takeIf { it.kind == LearnerSummaryGoal.Kind.LEARN || it.kind == LearnerSummaryGoal.Kind.EXAM }
     val back: () -> Unit = { navigator.back() }
@@ -162,24 +157,6 @@ fun MindMapsScreen(
     }
 
     if (newMap) NewMapSheet(onDismiss = { newMap = false }, maker = makerBox)
-}
-
-/** The learner's list again every 5 seconds while one of their maps is read or drawn, only while the screen is started. */
-@Composable
-private fun FollowOwnWhileOnItsWay(
-    resource: Resource<OwnMindMaps>,
-    onItsWay: Boolean,
-) {
-    if (!onItsWay) return
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(resource, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                delay(5.seconds)
-                resource.refresh()
-            }
-        }
-    }
 }
 
 /** The Mind maps place of a learner whose goal has no chapter maps: their own maps, or the box that makes the first. */
@@ -264,7 +241,14 @@ internal fun MindMapsContent(
             val saves by maps.saves.collectAsStateWithLifecycle()
             val createAll by maps.createAll.collectAsStateWithLifecycle()
 
-            FollowListWhileOnItsWay(resource, shown.value.chapters, requests)
+            listCadence(shown.value.chapters, requests.values.any { it.pending })?.let { every ->
+                WhileShown(active = true, key = resource to every) {
+                    while (true) {
+                        delay(every)
+                        resource.refresh()
+                    }
+                }
+            }
             RereadWhenOfferOpens(resource, shown.value.createOffer.stop)
 
             CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
@@ -316,28 +300,6 @@ internal fun MindMapsContent(
 }
 
 /**
- * One follower for the whole page while maps are on their way: the list again every 5 seconds while
- * one is drawn, every 15 while only lessons are written, only while the screen is started.
- */
-@Composable
-private fun FollowListWhileOnItsWay(
-    resource: Resource<GoalMindMaps>,
-    chapters: List<GoalMindMap>,
-    requests: Map<UUID, MindMapLocal>,
-) {
-    val every = listCadence(chapters, requests.values.any { it.pending }) ?: return
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(resource, lifecycle, every) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                delay(every)
-                resource.refresh()
-            }
-        }
-    }
-}
-
-/**
  * The day the offer's stop gave comes while the page shows: the page reads its offer once, so its counts and Create
  * all are today's. Only a day still to come when the page saw it arms that read; one already past asks for nothing.
  */
@@ -364,7 +326,6 @@ internal fun listCadence(
         else -> null
     }
 
-/** What the page shows besides the list: taps on their way and the learner's plan. */
 internal data class MindMapsState(
     val requests: Map<UUID, MindMapLocal> = emptyMap(),
     val saves: Map<MindMapTarget, Boolean> = emptyMap(),
@@ -397,19 +358,16 @@ internal fun MindMapsPage(
     state: MindMapsState,
     actions: MindMapsActions,
     subject: String? = null,
-    initialTab: StudyTab? = null,
-    notMadeShown: Boolean = false,
     yours: YoursTab? = null,
 ) {
     // A learner who made maps of their own finds them first; a link to a subject's maps opens at its chapters.
-    val opensOnYours = yours != null && yours.maps.isNotEmpty() && subject == null && initialTab == null
-    var picked by rememberSaveable { mutableStateOf(if (opensOnYours) YOURS_KEY else initialTab?.key) }
+    val opensOnYours = yours != null && yours.maps.isNotEmpty() && subject == null
+    var picked by rememberSaveable { mutableStateOf(if (opensOnYours) YOURS_KEY else null) }
     val showsYours = yours != null && picked == YOURS_KEY
     val tab = StudyTab.of(picked) ?: mindMaps.firstTab.tab
     var opened by rememberSaveable { mutableStateOf(listOfNotNull(subject)) }
     var showAll by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    // Only on arrival: a learner who closes it keeps it closed.
-    var notMadeOpen by rememberSaveable { mutableStateOf(notMadeShown) }
+    var notMadeOpen by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = mindMaps.subjectItem(tab, subject) ?: 0)
     val title = stringResource(R.string.navigation_mind_maps)
 
@@ -558,7 +516,6 @@ private val StudyTab.label: Int
             StudyTab.Saved -> R.string.mindmaps_tab_saved
         }
 
-/** A tab's index: subjects' titles (folding once it's long), its rows, and Show all. */
 internal fun <T> LazyListScope.index(
     tab: StudyTab,
     entries: List<IndexEntry<T>>,
@@ -618,7 +575,6 @@ private fun ShowAll(
     )
 }
 
-/** A row's hairline above it, under the row before it. */
 @Composable
 internal fun Divided(
     divided: Boolean,
@@ -630,7 +586,6 @@ internal fun Divided(
     }
 }
 
-/** Main's `EmptyTab`: one muted line where a tab has nothing to show. */
 @Composable
 internal fun TabEmpty(text: Int) {
     Text(

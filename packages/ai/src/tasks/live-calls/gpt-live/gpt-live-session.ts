@@ -2,7 +2,7 @@ import "server-only";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { assertLiveCallBudget } from "../../../local-spend/live-call-budget";
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
-import { type LiveCallTurn } from "../_utils/live-call-turn";
+import { type ConversationTurn } from "../../language/_utils/conversation-transcript";
 import { type GptLiveAnswer, callGptLive } from "./gpt-live-api";
 import { GPT_LIVE_MODEL } from "./gpt-live-model";
 import { getGptLiveStartupInput } from "./gpt-live-startup-input";
@@ -60,7 +60,7 @@ export async function createGptLiveSession({
   instructions: string;
   sdp: string;
   signal: AbortSignal;
-  turns: readonly LiveCallTurn[];
+  turns: readonly ConversationTurn[];
   voice: string;
 }): Promise<{ sdp: string; sessionId: string }> {
   await assertLiveCallBudget();

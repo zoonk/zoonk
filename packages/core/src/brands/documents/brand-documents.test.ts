@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import { del, setTtl } from "@vercel/blob";
 import { type BrandSite, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
-import { subscribe } from "../../_test-utils/company-world";
 import { SETUP_LIMITS } from "../_utils/setup";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { claimWebsiteSearch } from "../websites/website-searches";
@@ -23,7 +23,7 @@ async function company({
   const organizationId = world.organization.id;
 
   if (isSubscribed) {
-    await subscribe(organizationId);
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
   }
 
   const { user } = await brandMemberFixture({ organizationId, role: "member" });

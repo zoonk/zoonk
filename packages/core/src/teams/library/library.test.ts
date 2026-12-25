@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, matching, tables } from "@zoonk/db";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { startPaying } from "../_test-utils/paying-team";
 import { makeCourse, readHolds } from "../_test-utils/teams-courses";
@@ -35,10 +35,6 @@ function take(world: TeamsWorld, course: Awaited<ReturnType<typeof makeCourse>>)
 }
 
 describe("zoonk's courses, for a company", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("are found by what's typed, public ones alone, and open whole", async () => {
     const [world, other] = await Promise.all([payingWorld(), payingWorld()]);
     const subject = `Zymurgy${randomUUID().slice(0, 8)}`;

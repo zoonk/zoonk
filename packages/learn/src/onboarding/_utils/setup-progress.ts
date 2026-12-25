@@ -1,11 +1,11 @@
 import { guideQuestionGroup } from "@zoonk/core/view-models/onboarding/guide-questions";
-import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import { type OnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 
 type ProgressInput = {
-  current: PathOnboardingStep;
-  history: readonly PathOnboardingStep[];
+  current: OnboardingStep;
+  history: readonly OnboardingStep[];
   queue: { given: readonly { question: string }[] };
-  view: { goal?: { kind: string }; steps: readonly PathOnboardingStep[] };
+  view: { goal?: { kind: string }; steps: readonly OnboardingStep[] };
 };
 
 /**
@@ -20,7 +20,7 @@ export function getSetupProgress({
   queue: { given },
   view,
 }: ProgressInput): { current: number; total: number } | null {
-  const groupOf = (step: PathOnboardingStep) =>
+  const groupOf = (step: OnboardingStep) =>
     step === "placement" && view.goal?.kind === "language" ? "goal" : guideQuestionGroup(step);
 
   const group = groupOf(current);

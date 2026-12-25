@@ -1,18 +1,18 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addDays } from "@zoonk/utils/calendar-day";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { EXAM_FIXTURE_DATE } from "./_test-utils/read-plan-screen";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { changeGoalPath } from "./change-goal-plan";
+import { decidePathChange } from "./path/decide-path-change";
+import { parsePlanSettings } from "./path/plan-state";
 
 describe("exam strategy", () => {
-  afterEach(() => vi.useRealTimers());
-
-  it("keeps the learner's chosen strategy when the exam date changes", async () => {
+  it("forgets the learner's chosen strategy on undo and keeps it when the exam date changes", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(EXAM_FIXTURE_DATE);
 
@@ -75,6 +75,25 @@ describe("exam strategy", () => {
       error: "extraUnavailable",
       status: "invalid",
     });
+
+    const added = await edit(operations);
+    const change = added.status === "applied" ? added.change : null;
+
+    await expect(countExtraItems()).resolves.toBe(5);
+
+    await expect(
+      decidePathChange({
+        changeId: change?.id ?? "",
+        decision: { status: "undone" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    await expect(countExtraItems()).resolves.toBe(0);
+
+    const undone = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
+
+    expect(parsePlanSettings(undone.settings).extras ?? []).toStrictEqual([]);
 
     await expect(edit(operations)).resolves.toMatchObject({ status: "applied" });
     await expect(countExtraItems()).resolves.toBe(5);

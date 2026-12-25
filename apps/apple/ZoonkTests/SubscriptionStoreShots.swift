@@ -42,11 +42,10 @@
 
     private func write(
       scheme: ColorScheme, size: DynamicTypeSize, to file: URL,
-      account: CurrentAccount? = .freeLearner
+      account: CurrentAccount? = .planTestAccount
     ) async throws {
       let dependencies = AppDependencies(
-        clients: APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!, transport: FreeLearnerServer()),
+        clients: .test(FreeLearnerServer()),
         session: .preview(account: account), imageLoader: .live(), subscriptionStore: .live())
       let window = try show(
         Color(.background)
@@ -93,15 +92,6 @@
     }
   }
 
-  extension CurrentAccount {
-    fileprivate static let freeLearner = CurrentAccount(
-      account: AccountAccess(
-        deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-      user: AccountUser(
-        email: "learner@zoonk.test", id: "7846d3f5-b9c4-4ded-b283-35f70a48af86", image: nil,
-        name: "Learner", username: "learner"))
-  }
-
   /// A free learner partway through the month, with no Plus from the website.
   private struct FreeLearnerServer: ClientTransport {
     private static func item(_ kind: String, remaining: Int, daily: Int?, rolling: Int?) -> String {
@@ -141,9 +131,7 @@
       default: throw APIError.network
       }
 
-      return (
-        HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]), HTTPBody(json)
-      )
+      return jsonResponse(json)
     }
   }
 #endif

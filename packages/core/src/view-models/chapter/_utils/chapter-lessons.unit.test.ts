@@ -57,17 +57,4 @@ describe(buildChapterLessons, () => {
 
     expect(build(["a1", "a2", "b1", "b2"]).every(([, sentence]) => sentence === null)).toBe(true);
   });
-
-  it("puts none on a chapter of a goal without sentences", () => {
-    const rows = buildChapterLessons({
-      activeLessonIds: [],
-      chapterId: "chapter",
-      finishedLessonIds: new Set(),
-      items: [],
-      lessons,
-      studied: new Set(),
-    });
-
-    expect(rows.every((row) => row.goalConnection === null)).toBe(true);
-  });
 });

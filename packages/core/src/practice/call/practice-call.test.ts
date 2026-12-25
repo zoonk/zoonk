@@ -14,6 +14,7 @@ import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line"
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { setAiPrice } from "../../_test-utils/company-learner";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { askApi } from "../../follow-ups/ask-api";
 import { endLiveCall } from "../../live-calls/end-live-call";
@@ -21,6 +22,7 @@ import { getGptLiveCostMicros } from "../../live-calls/live-call-limits";
 import { watchLiveCall } from "../../live-calls/watch-live-call";
 import { startPaying } from "../../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../../teams/_test-utils/teams-world";
+import { markLines } from "../_test-utils/mark-lines";
 import { runOwn } from "../_utils/run-own";
 import { runPageSchema } from "../practice-run";
 import { seePractice } from "../see-practice";
@@ -56,6 +58,7 @@ describe("a practice call", () => {
   });
 
   beforeEach(async () => {
+    setAiPrice();
     vi.clearAllMocks();
 
     await db
@@ -65,13 +68,7 @@ describe("a practice call", () => {
     vi.mocked(hangUpGptLiveSession).mockResolvedValue("hungUp");
     vi.mocked(isGptLiveSessionOn).mockResolvedValue(false);
 
-    vi.mocked(markPracticeLine).mockImplementation(async ({ line }) => {
-      const { danger = null, ...marks } = MARKS.get(line) ?? {};
-
-      return { data: { danger, marks: { ...NO_MARKS, ...marks } } } as Awaited<
-        ReturnType<typeof markPracticeLine>
-      >;
-    });
+    markLines(MARKS);
 
     vi.mocked(writePracticeLine).mockImplementation(
       async ({ turn }) =>
@@ -167,6 +164,16 @@ describe("a practice call", () => {
       own(() => runOwn({ capability: seePractice, company, sent: { runId } }));
 
     return { connect, goLive, hear, isOn, leave, open, redeem, see, start };
+  }
+
+  /** Far from midnight, so minutes that pass stay in one day. */
+  async function callAtNoon() {
+    freezeClock();
+    vi.setSystemTime(new Date().setUTCHours(12));
+    const nina = as("nina");
+    const runId = await nina.open();
+    const { connectionId } = await nina.goLive(runId);
+    return { connectionId, nina, runId };
   }
 
   it("answers at once and lets out what she hides, or a yes, only when our rules open the door", async () => {
@@ -316,11 +323,7 @@ describe("a practice call", () => {
   });
 
   it("charges a call whose browser vanished up to when it was last heard", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date().setUTCHours(12));
-    const nina = as("nina");
-    const runId = await nina.open();
-    const { connectionId } = await nina.goLive(runId);
+    const { connectionId, nina, runId } = await callAtNoon();
 
     vi.setSystemTime(Date.now() + MS_PER_MINUTE);
     await nina.hear({ connectionId, runId }, ASK);
@@ -344,11 +347,7 @@ describe("a practice call", () => {
   });
 
   it("ends a call whose phone lost its signal, and charges the company to when somebody was last on it", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date().setUTCHours(12));
-    const nina = as("nina");
-    const runId = await nina.open();
-    const { connectionId } = await nina.goLive(runId);
+    const { connectionId, nina, runId } = await callAtNoon();
     await nina.hear({ connectionId, runId }, ASK);
 
     vi.setSystemTime(Date.now() + 45_000);
@@ -561,11 +560,7 @@ describe("a practice call", () => {
   });
 
   it("starts no new call after twenty minutes in a day, and leaves the one that's on alone", async () => {
-    freezeClock();
-    vi.setSystemTime(new Date().setUTCHours(12));
-    const nina = as("nina");
-    const runId = await nina.open();
-    const { connectionId } = await nina.goLive(runId);
+    const { connectionId, nina, runId } = await callAtNoon();
 
     await db
       .update(tables.liveCallConnections)

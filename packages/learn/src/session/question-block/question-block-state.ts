@@ -22,7 +22,6 @@ export type QuestionBlockPhase =
 export type QuestionBlockState = {
   answers: Record<string, { answer: StudyQuestionAnswer; blank: boolean; isCorrect: boolean }>;
   failures: number;
-  hyperdrive: number;
   index: number;
   phase: QuestionBlockPhase;
   saidIt: { isCorrect: boolean } | null;
@@ -41,22 +40,6 @@ type QuestionBlockAction =
   | { moment: StudyMomentView; type: "finished" }
   | { isCorrect: boolean; type: "saidIt" };
 
-export function getQuestionAt<TQuestion>({
-  index,
-  questions,
-  sayIt,
-}: {
-  index: number;
-  questions: readonly TQuestion[];
-  sayIt: SayItSlot | null;
-}): TQuestion | null {
-  if (sayIt && index === sayIt.index) {
-    return null;
-  }
-
-  return questions[sayIt && index > sayIt.index ? index - 1 : index] ?? null;
-}
-
 export function countSlots(detail: StudyBlockDetail, sayIt: SayItSlot | null): number {
   return detail.questions.length + (sayIt ? 1 : 0);
 }
@@ -65,9 +48,7 @@ function firstUnanswered(detail: StudyBlockDetail, sayIt: SayItSlot | null): num
   const total = countSlots(detail, sayIt);
 
   const index = Array.from({ length: total }, (_, slot) => slot).find((slot) =>
-    sayIt?.index === slot
-      ? !sayIt.answered
-      : getQuestionAt({ index: slot, questions: detail.questions, sayIt })?.answered === null,
+    sayIt?.index === slot ? !sayIt.answered : detail.questions[slot]?.answered === null,
   );
 
   return index ?? total;
@@ -83,7 +64,6 @@ export function createQuestionBlockState(
   return {
     answers: {},
     failures: 0,
-    hyperdrive: 1,
     index,
     phase: index >= countSlots(detail, sayIt) ? { kind: "finishReady" } : { kind: "answering" },
     saidIt: null,
@@ -127,7 +107,6 @@ export function questionBlockReducer(
             },
           },
           failures: 0,
-          hyperdrive: action.feedback.hyperdrive.level,
           phase: { answer: action.answer, feedback: action.feedback, kind: "feedback" },
         };
       case "next":

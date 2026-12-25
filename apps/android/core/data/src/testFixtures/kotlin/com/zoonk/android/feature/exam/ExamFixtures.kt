@@ -8,10 +8,10 @@ import com.zoonk.android.data.WritingRuns
 import com.zoonk.android.feature.mock.MockApi
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ExamResult
+import com.zoonk.api.models.ExamResultInput
 import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.MockOptions
 import com.zoonk.api.models.MockWriting
-import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -19,7 +19,6 @@ import java.util.UUID
 import kotlin.time.Clock
 
 val GOAL: UUID = UUID.fromString("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a01")
-const val BLOCK = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a03"
 
 /** An exam a few weeks away with nothing taken yet; [extra]'s top-level fields replace or add to it. */
 fun exam(extra: String): ExamView {
@@ -68,9 +67,16 @@ class FakeExamApi(
     override suspend fun report(
         session: AuthenticatedSession,
         goalId: UUID,
-        report: ExamResultReport,
+        report: ExamResultInput,
         timeZone: String,
-    ): ExamResult = ExamResult(report.maxScore, report.passed, Clock.System.now(), report.scale, report.score)
+    ): ExamResult =
+        ExamResult(
+            report.maxScore,
+            report.passed,
+            Clock.System.now(),
+            report.scale?.let { ExamResult.Scale.valueOf(it.name) },
+            report.score,
+        )
 }
 
 /** [writing] is what the wait on a preparing mock finds, nothing by default; [runs] the runs it follows. */

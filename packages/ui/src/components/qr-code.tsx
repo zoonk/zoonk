@@ -1,10 +1,9 @@
-import { getQrCode } from "@zoonk/ui/lib/qr-runs";
-import { cn } from "@zoonk/ui/lib/utils";
+import encodeQR from "qr";
 
-/**
- * An address another phone's camera opens. Dark on white in every theme, since a camera reads nothing else, with its
- * quiet zone around it. Draw it on the server: the encoder has nothing to do in a browser.
- */
+/** The smallest quiet zone a phone's camera needs around the code. */
+const BORDER = 2;
+
+/** An address to scan off paper or another screen, in ink on white whatever the screen's colors. */
 export function QrCode({
   className,
   label,
@@ -14,31 +13,21 @@ export function QrCode({
   label: string;
   url: string;
 }) {
-  const { modules, runs } = getQrCode(url);
+  const rows = encodeQR(url, "raw", { border: BORDER, ecc: "medium" });
+
+  const path = rows
+    .flatMap((row, y) => row.flatMap((isInk, x) => (isInk ? `M${x} ${y}h1v1h-1z` : [])))
+    .join("");
 
   return (
-    <span
-      className={cn("inline-block rounded-2xl bg-white p-4 forced-color-adjust-none", className)}
-      data-slot="qr-code"
+    <svg
+      aria-label={label}
+      className={className}
+      role="img"
+      shapeRendering="crispEdges"
+      viewBox={`0 0 ${rows.length} ${rows.length}`}
     >
-      <svg
-        aria-label={label}
-        className="block size-full"
-        role="img"
-        shapeRendering="crispEdges"
-        viewBox={`0 0 ${modules} ${modules}`}
-      >
-        {runs.map(({ length, start, y }) => (
-          <rect
-            className="fill-black"
-            height={1}
-            key={`${y}-${start}`}
-            width={length}
-            x={start}
-            y={y}
-          />
-        ))}
-      </svg>
-    </span>
+      <path d={path} />
+    </svg>
   );
 }

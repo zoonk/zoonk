@@ -100,7 +100,10 @@ const startPastTraining = defineTeamsChange({
   tool: false,
 });
 
-/** The file itself isn't kept. */
+/**
+ * The file itself isn't kept.
+ * copied-on-purpose: each kind of list starts with a change of its own, whose answer has its own type.
+ */
 export async function readPastFrom({
   company,
   list,
@@ -282,6 +285,7 @@ export const addPastTraining = defineTeamsChange({
 /** Only in its first 30 days. After that what it proved is kept like any other. */
 export const undoPastTraining = defineTeamsChange({
   input: z.strictObject({ listId: uuidSchema() }),
+  // copied-on-purpose: each says for itself who may ask, what it takes and what it answers.
   name: "undoPastTraining",
   needs: "runs",
   output: z.object({ removed: z.int().nonnegative() }),

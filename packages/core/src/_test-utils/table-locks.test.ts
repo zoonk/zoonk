@@ -34,6 +34,16 @@ async function makeTables() {
     }
   }
 
+  async function migrate() {
+    const client = await connectToMigrate(process.env.DATABASE_URL ?? "");
+
+    try {
+      await retryWhileBusy((first) => attempt(client, first));
+    } finally {
+      await client.end();
+    }
+  }
+
   return {
     charges,
     countMore: async () => {
@@ -45,37 +55,30 @@ async function makeTables() {
       return rows.length;
     },
     holds,
-    migrate: async () => {
-      const client = await connectToMigrate(process.env.DATABASE_URL ?? "");
-
-      try {
-        await retryWhileBusy((first) => attempt(client, first));
-      } finally {
-        await client.end();
-      }
-    },
-    pool,
-    said,
-    /** Half way through a write of the old release, and over whatever the test finds. */
-    startOldWrite: async () => {
+    /** The migration has let go once, with the old release half way through a write that ends with the test. */
+    meetOldWrite: async () => {
       const old = await pool.connect();
       onTestFinished(() => old.release(true));
       await old.query("BEGIN");
       await old.query(`INSERT INTO ${holds} VALUES (1)`);
-      return old;
+      const migrating = migrate();
+
+      await vi.waitFor(() => expect(said).toHaveBeenCalledWith(expect.stringContaining(holds)), {
+        timeout: 5000,
+      });
+
+      return { migrating, old };
     },
+    migrate,
+    pool,
+    said,
   };
 }
 
 describe("a migration while the release before it still writes", () => {
   it("lets go of what somebody half way through a write needs, and then goes in whole", async () => {
-    const { charges, countMore, holds, migrate, pool, said, startOldWrite } = await makeTables();
-    const old = await startOldWrite();
-    const migrating = migrate();
-
-    await vi.waitFor(() => expect(said).toHaveBeenCalledWith(expect.stringContaining(holds)), {
-      timeout: 5000,
-    });
+    const { charges, countMore, meetOldWrite, pool } = await makeTables();
+    const { migrating, old } = await meetOldWrite();
 
     // It holds nothing between two attempts, so nobody else waits for the one who's slow.
     await pool.query(`INSERT INTO ${charges} VALUES (1)`);
@@ -91,13 +94,8 @@ describe("a migration while the release before it still writes", () => {
   });
 
   it("starts the next attempt with the table it couldn't have", async () => {
-    const { holds, migrate, pool, said, startOldWrite } = await makeTables();
-    const old = await startOldWrite();
-    const migrating = migrate();
-
-    await vi.waitFor(() => expect(said).toHaveBeenCalledWith(expect.stringContaining(holds)), {
-      timeout: 5000,
-    });
+    const { holds, meetOldWrite, pool } = await makeTables();
+    const { migrating, old } = await meetOldWrite();
 
     // The second one waits for `holds` with nothing in its hands, so it can't stop who has it.
     const readHeld = async () => {
@@ -118,6 +116,30 @@ describe("a migration while the release before it still writes", () => {
 
     await old.query("COMMIT");
     await migrating;
+  });
+
+  it("never costs somebody their write, even one PostgreSQL would cancel at the first sign of a deadlock", async () => {
+    const { charges, countMore, holds, migrate, pool } = await makeTables();
+    const migrated = new AbortController();
+
+    async function keepWriting() {
+      const old = await pool.connect();
+      onTestFinished(() => old.release(true));
+      await old.query("SET deadlock_timeout = '1ms'");
+
+      while (!migrated.signal.aborted) {
+        // oxlint-disable-next-line no-await-in-loop -- One write after another, as a learner makes them.
+        await old.query(`BEGIN; INSERT INTO ${holds} VALUES (1)`);
+        // oxlint-disable-next-line no-await-in-loop -- The second half of the same write.
+        await old.query(`INSERT INTO ${charges} VALUES (1); COMMIT`);
+      }
+    }
+
+    const migrating = migrate().finally(() => migrated.abort());
+
+    await Promise.all([migrating, keepWriting(), keepWriting(), keepWriting()]);
+
+    await expect(countMore()).resolves.toBe(2);
   });
 
   it("fails at once for what waiting doesn't mend", async () => {

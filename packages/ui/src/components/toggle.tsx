@@ -16,7 +16,6 @@ const toggleVariants = cva(
           "text-control min-h-control min-w-(--control-height) gap-2 px-3.5 py-1.5 text-start whitespace-normal",
         default: "h-9 min-w-9 rounded-lg px-2.5",
         lg: "h-10 min-w-10 px-2.5",
-        sm: "h-8 min-w-8 px-3",
       },
       variant: {
         default: "bg-transparent",

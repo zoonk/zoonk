@@ -1,3 +1,4 @@
+import { BeingReadSpinner } from "@/components/being-read-spinner";
 import { ListPages } from "@/components/dashboard/list-pages";
 import { DocumentActions } from "@/components/dashboard/sources/document-actions";
 import { DocumentFacts } from "@/components/dashboard/sources/document-facts";
@@ -18,28 +19,20 @@ import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[host]/[lang]/dashboard/sources/[sourceId]">;
 type Read = Extract<Awaited<ReturnType<typeof getBrandDocument>>, { status: "ready" }>;
 
-async function BackToSources({
-  children,
-  title,
-  ...page
-}: Omit<React.ComponentProps<typeof PlaceChildPage>, "back">) {
+async function BackToSources(page: Omit<React.ComponentProps<typeof PlaceChildPage>, "back">) {
   const t = await getExtracted();
 
   return (
     <PlaceChildPage
       back={{ href: "/dashboard/sources", label: t({ id: "companySources", message: "Sources" }) }}
-      title={title}
       {...page}
-    >
-      {children}
-    </PlaceChildPage>
+    />
   );
 }
 
@@ -57,18 +50,7 @@ async function FirstReading({ document }: { document: DocumentSummary }) {
 
   return (
     <BackToSources title={<SourceName document={document} />}>
-      <WebsitePanel
-        mark={
-          <Spinner
-            aria-label={t({
-              description: "[being-read] Our AI is reading the document or jobs page.",
-              id: "beingRead",
-              message: "Reading",
-            })}
-            className="size-8"
-          />
-        }
-      />
+      <WebsitePanel mark={<BeingReadSpinner className="size-8" />} />
       <RefreshUntilReady again={t("Check again")} />
     </BackToSources>
   );

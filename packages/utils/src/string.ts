@@ -33,6 +33,16 @@ export function normalizeString(str: string): string {
   return removeAccents(str).toLowerCase().replaceAll(/\s+/gu, " ").trim();
 }
 
+/**
+ * Words with only single spaces between them, to compare two spellings of one name. Source lookup
+ * keys store this, so a change here loses the sources already looked up.
+ */
+export function toLettersAndDigits(str: string): string {
+  return normalizeString(str)
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
 /** "C", "C++" and "C#" name different languages, and "C" and "C#" different notes. */
 export function spellOutSymbols(str: string): string {
   return str.replaceAll("+", " plus ").replaceAll(/(?<=[\p{L}\p{N}])#/gu, " sharp ");
@@ -40,9 +50,7 @@ export function spellOutSymbols(str: string): string {
 
 export function toSlug(str: string): string {
   return spellOutSymbols(
-    removeAccents(str.trim())
-      .normalize("NFC")
-      .replaceAll(/(?<prefix>^|\s)\.(?=\p{L})/gu, "$<prefix>dot "),
+    removeAccents(str.trim()).replaceAll(/(?<prefix>^|\s)\.(?=\p{L})/gu, "$<prefix>dot "),
   )
     .toLowerCase()
     .replaceAll(/[^\p{L}\p{N}\p{M}\s-]/gu, "")

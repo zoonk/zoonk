@@ -2,7 +2,7 @@ import "server-only";
 import { type Source, asc, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type PrivateFile, readPrivateFile } from "../../files/private-file";
+import { type PrivateFile, readPrivateFile } from "../../files/read-private-file";
 import { getMaterialUnit, toSourcePages } from "../../library/sources/material-pages";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readTeams } from "../access/run-teams-capability";
@@ -139,7 +139,7 @@ export async function readDocumentFile({
 
   return answer.status === "ready"
     ? {
-        file: await readPrivateFile({ ifNoneMatch, pathname: answer.data.pathname }),
+        file: await readPrivateFile({ file: answer.data.pathname, ifNoneMatch }),
         title: answer.data.title,
       }
     : { file: { status: "notFound" }, title: "" };

@@ -11,13 +11,9 @@ import { completedLessonListResponseSchema } from "../src/lib/openapi/schemas/co
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
 
+const baseURL = process.env.E2E_BASE_URL ?? "";
+
 test.describe("Saved lessons API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("sets and reads a save across the goal list, completed lessons and player", async () => {
     const [{ api, userId }, { lesson }] = await Promise.all([
       createBearerLearner({ baseURL, prefix: "saved-lessons" }),

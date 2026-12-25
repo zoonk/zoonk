@@ -24,12 +24,6 @@ export const de: LanguageWords = {
   families: {
     bowed: {
       lessons: {
-        concert: {
-          body: {
-            text: "Wenn etwas schiefgeht, mach weiter. Die meisten merken es gar nicht.",
-            title: "Atme einmal durch",
-          },
-        },
         "first-sound": {
           body: {
             picture: "Eine Hand liegt rund über dem Ende eines Bogens",
@@ -86,12 +80,6 @@ export const de: LanguageWords = {
     },
     brass: {
       lessons: {
-        concert: {
-          body: {
-            text: "Wenn etwas schiefgeht, mach weiter. Die meisten merken es gar nicht.",
-            title: "Atme einmal durch",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Müde Lippen sind am Anfang normal. Mach eine kurze Pause, wenn du sie brauchst.",
@@ -140,12 +128,6 @@ export const de: LanguageWords = {
     },
     frets: {
       lessons: {
-        concert: {
-          body: {
-            text: "Wenn etwas schiefgeht, mach weiter. Die meisten merken es gar nicht.",
-            title: "Atme einmal durch",
-          },
-        },
         "first-chord": {
           body: {
             text: "Stell sie auf die Spitzen. Empfindliche Kuppen sind am Anfang normal, Schmerzen nicht.",
@@ -197,12 +179,6 @@ export const de: LanguageWords = {
     },
     keys: {
       lessons: {
-        concert: {
-          body: {
-            text: "Wenn etwas schiefgeht, mach weiter. Die meisten merken es gar nicht.",
-            title: "Atme einmal durch",
-          },
-        },
         "first-chord": {
           body: {
             text: "Drück die Tasten im selben Moment, als wären sie eine.",
@@ -251,7 +227,6 @@ export const de: LanguageWords = {
             title: "Eins, zwei, drei, vier",
           },
           skill: "Akkorde im Takt",
-          title: "Halte den Takt",
         },
         "strum-twice": {
           bridge: {
@@ -273,13 +248,7 @@ export const de: LanguageWords = {
     voice: {
       lessons: {
         "amazing-grace": { canDo: "Amazing Grace singen" },
-        concert: {
-          body: {
-            text: "Wenn etwas schiefgeht, mach weiter. Die meisten merken es gar nicht.",
-            title: "Atme einmal durch",
-          },
-          canDo: "Mehrere Melodien hintereinander singen",
-        },
+        concert: { canDo: "Mehrere Melodien hintereinander singen" },
         "fifth-note": {
           body: {
             text: "Lass den Kiefer locker. Wird es eng, sing leiser.",
@@ -337,12 +306,6 @@ export const de: LanguageWords = {
     },
     woodwind: {
       lessons: {
-        concert: {
-          body: {
-            text: "Wenn etwas schiefgeht, mach weiter. Die meisten merken es gar nicht.",
-            title: "Atme einmal durch",
-          },
-        },
         "fifth-note": {
           body: {
             text: "Müde Lippen sind am Anfang normal. Mach eine kurze Pause, wenn du sie brauchst.",
@@ -473,6 +436,10 @@ export const de: LanguageWords = {
       title: "Akkorde zu einer Melodie",
     },
     concert: {
+      body: {
+        text: "Wenn etwas schiefgeht, mach weiter. Die meisten merken es gar nicht.",
+        title: "Atme einmal durch",
+      },
       bridge: {
         text: "Lad jemanden zum Zuhören ein, wenn du magst.",
         title: "Vier Melodien hintereinander",
@@ -513,10 +480,6 @@ export const de: LanguageWords = {
         title: "Stell den Bildschirm so hin, dass du ihn siehst",
       },
       canDo: "Drei Töne und den Anfang einer Melodie spielen",
-      newThing: {
-        text: "Jeder hat seinen Platz. Hör erst zu und finde ihn dann.",
-        title: "Drei Töne",
-      },
       result: "Diese drei Töne sind der Anfang einer echten Melodie.",
       skill: "Erste Töne",
       title: "Deine ersten Töne",

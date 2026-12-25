@@ -141,18 +141,25 @@ async function dieMakingTeam(
   await expect(making.done).rejects.toThrow("Never made");
 }
 
+/** Somebody there has a name close to one on the list. */
+async function makeWithDan() {
+  const world = await makeTeamsWorld();
+  await givePlan(world);
+
+  await world.db
+    .update(tables.teamsPeople)
+    .set({ name: "Dan Cho" })
+    .where(eq(tables.teamsPeople.id, world.people.carla.id));
+
+  const before = await snapshot(world);
+
+  return { before, world };
+}
+
 describe("bringing people from a list", () => {
   it("adds 148 from a messy file, asks only the doubts, and undoing leaves nothing behind", async () => {
-    const world = await makeTeamsWorld();
-    await givePlan(world);
+    const { before, world } = await makeWithDan();
     const company = world.address;
-
-    await world.db
-      .update(tables.teamsPeople)
-      .set({ name: "Dan Cho" })
-      .where(eq(tables.teamsPeople.id, world.people.carla.id));
-
-    const before = await snapshot(world);
 
     await world.as("maya", async () => {
       const { listId, plan } = await readAs(world, payroll());
@@ -508,17 +515,9 @@ describe("bringing people from a list", () => {
   });
 
   it("adds a messy 1,200 a lot at a time, once each when a lot dies halfway, and undoes them from the middle", async () => {
-    const world = await makeTeamsWorld();
-    await givePlan(world);
+    const { before, world } = await makeWithDan();
     const company = world.address;
     const { organizationId } = world;
-
-    await world.db
-      .update(tables.teamsPeople)
-      .set({ name: "Dan Cho" })
-      .where(eq(tables.teamsPeople.id, world.people.carla.id));
-
-    const before = await snapshot(world);
 
     await world.as("maya", async () => {
       const { listId, plan } = await readAs(world, payroll({ count: 1200, withoutEmail: 400 }));

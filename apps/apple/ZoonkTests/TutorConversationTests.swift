@@ -13,7 +13,7 @@ final class TutorConversationTests: XCTestCase {
       return try JSONDecoder().decode(Components.Schemas.TutorToolOffer.self, from: Data(json.utf8))
     }
 
-    let cache = AppCache(session: .preview(account: .tutorTestAccount))
+    let cache = AppCache(session: .preview(account: .planTestAccount))
     let api = TutorAPIStub()
     var turn = TutorTurn.fixture(id: "mock")
     turn.toolOffer = try offer("plusRequired")
@@ -54,9 +54,7 @@ final class TutorConversationTests: XCTestCase {
     let api = TutorAPIStub(answers: [[.text("Sure."), .finish], [.text("Sure."), .finish]])
     let conversation = makeConversation(api: api)
     await conversation.thread.load()
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
-    let offer = TutorDraft(suggestion: simpler, offer: UUID())
+    let offer = TutorDraft(suggestion: .simpler, offer: UUID())
 
     conversation.prepare(offer)
 
@@ -64,7 +62,7 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertTrue(api.suggestions.isEmpty, "a prepared suggestion is never asked on its own")
 
     await conversation.send()
-    conversation.prepare(TutorDraft(suggestion: simpler, offer: UUID()))
+    conversation.prepare(TutorDraft(suggestion: .simpler, offer: UUID()))
     conversation.draft = "Explain it with an example"
     conversation.prepare(offer)
 
@@ -194,6 +192,8 @@ final class TutorConversationTests: XCTestCase {
 
     await conversation.retryAnswer(first)
     XCTAssertEqual(conversation.turns.map(\.answer), ["Hello!", "Yes."])
+    XCTAssertEqual(conversation.turns.map(\.status), [.completed, .completed])
+    XCTAssertTrue(conversation.answerFailures.isEmpty)
     XCTAssertEqual(api.requestIDs.count, 2)
   }
 
@@ -229,7 +229,7 @@ final class TutorConversationTests: XCTestCase {
   }
 
   func testCheckingAgainWithAnExpiredSessionSignsOut() async {
-    let session = SessionStore.preview(account: .tutorTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let api = TutorAPIStub(answers: [[.text("See [Plan](https://evil.example)")]])
     api.questionStatus = .running
     let conversation = TutorStore(api: api, cache: AppCache(session: session))
@@ -275,20 +275,6 @@ final class TutorConversationTests: XCTestCase {
     XCTAssertEqual(conversation.turns.first?.linksVerified, false)
   }
 
-  func testRetryingAFailedAnswerStreamsItAgain() async {
-    let api = TutorAPIStub(answers: [[], [.text("Here it is."), .finish]])
-    let conversation = makeConversation(api: api)
-    await conversation.thread.load()
-
-    conversation.draft = "Hello?"
-    await conversation.send()
-    await conversation.retryAnswer(conversation.turns[0].id)
-
-    XCTAssertEqual(conversation.turns.first?.answer, "Here it is.")
-    XCTAssertEqual(conversation.turns.first?.status, .completed)
-    XCTAssertTrue(conversation.answerFailures.isEmpty)
-  }
-
   func testQuestionWhoseReplyNeverCameIsSentAgainWithItsRequestID() async {
     let api = TutorAPIStub(askFailures: [APIError.network], answers: [[.text("Yes."), .finish]])
     let conversation = makeConversation(api: api)
@@ -310,7 +296,7 @@ final class TutorConversationTests: XCTestCase {
   func testANewBuddyConversationReadsNothingAndKeepsItsIDsThroughARetry() async {
     let api = TutorAPIStub(askFailures: [APIError.network], answers: [[.text("Yes."), .finish]])
     let store = TutorStore(
-      api: api, cache: AppCache(session: .preview(account: .tutorTestAccount)))
+      api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
     let scope = TutorScope.plan(goalId: "goal", conversationId: "new")
     let conversation = store.conversation(scope, isNew: true)
     await conversation.thread.load()
@@ -330,7 +316,7 @@ final class TutorConversationTests: XCTestCase {
   }
 
   func testABuddySendRefreshesTheGoalsConversations() async {
-    let cache = AppCache(session: .preview(account: .tutorTestAccount))
+    let cache = AppCache(session: .preview(account: .planTestAccount))
     let list: Resource<Int> = cache.resource(
       audience: .signedIn, domains: [.buddyConversations]
     ) { _ in 1 }
@@ -351,10 +337,8 @@ final class TutorConversationTests: XCTestCase {
         turns: [.fixture(id: "unanswered", status: .failed)], hasMore: false, nextCursor: nil))
     let conversation = makeConversation(api: api)
     api.beforeThread = { conversation.draft = "Why is it bigger?" }
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
 
-    await conversation.ask(TutorDraft(suggestion: simpler, offer: UUID()))
+    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID()))
 
     XCTAssertEqual(conversation.draft, "Why is it bigger?")
     XCTAssertTrue(api.suggestions.isEmpty)
@@ -366,10 +350,8 @@ final class TutorConversationTests: XCTestCase {
     await conversation.thread.load()
     conversation.draft = "Is it saved?"
     await conversation.send()
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
 
-    await conversation.ask(TutorDraft(suggestion: simpler, offer: UUID()))
+    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID()))
 
     XCTAssertEqual(api.requestIDs.count, 1, "the unsent question isn't sent again on its own")
     XCTAssertTrue(conversation.hasUnsentQuestion)
@@ -381,10 +363,8 @@ final class TutorConversationTests: XCTestCase {
     await conversation.thread.load()
     api.thread = TutorThreadPage(
       turns: [.fixture(id: "elsewhere", status: .running)], hasMore: false, nextCursor: nil)
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
 
-    await conversation.ask(TutorDraft(suggestion: simpler, offer: UUID(), sendsAtOnce: true))
+    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true))
 
     XCTAssertEqual(conversation.turns.map(\.id), ["elsewhere"])
     XCTAssertEqual(conversation.draft, "Explain it more simply")
@@ -402,10 +382,8 @@ final class TutorConversationTests: XCTestCase {
     let conversation = makeConversation(api: api)
     await conversation.thread.load()
     api.beforeAsk = { conversation.draft = "What's a cell wall?" }
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
 
-    await conversation.ask(TutorDraft(suggestion: simpler, offer: UUID(), sendsAtOnce: true))
+    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true))
 
     XCTAssertEqual(conversation.draft, "What's a cell wall?")
   }
@@ -431,10 +409,8 @@ final class TutorConversationTests: XCTestCase {
 
       _ = try? await waitForTestCondition("Fixture state did not arrive") { !(typed.held == nil) }
     }
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
 
-    await conversation.ask(TutorDraft(suggestion: simpler, offer: UUID(), sendsAtOnce: true))
+    await conversation.ask(TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true))
     typed.held?.resume()
     await typed.send?.value
 
@@ -448,9 +424,7 @@ final class TutorConversationTests: XCTestCase {
   func testAnOfferAPanelDrawnAgainTakesOverIsAskedOnce() async {
     let api = TutorAPIStub()
     let conversation = makeConversation(api: api)
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
-    let draft = TutorDraft(suggestion: simpler, offer: UUID(), sendsAtOnce: true)
+    let draft = TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true)
     var left: Task<Void, Never>?
     var drawnAgain: Task<Void, Never>?
     api.beforeThread = {
@@ -470,9 +444,7 @@ final class TutorConversationTests: XCTestCase {
   func testAnOfferWhosePanelLeftIsAskedWhenItsPanelComesBack() async {
     let api = TutorAPIStub()
     let conversation = makeConversation(api: api)
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
-    let draft = TutorDraft(suggestion: simpler, offer: UUID(), sendsAtOnce: true)
+    let draft = TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true)
     var left: Task<Void, Never>?
     api.beforeThread = {
       api.beforeThread = nil
@@ -514,10 +486,8 @@ final class TutorConversationTests: XCTestCase {
     let api = TutorAPIStub(askFailures: [APIError.network])
     let conversation = makeConversation(api: api)
     await conversation.thread.load()
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
 
-    await conversation.send(simpler)
+    await conversation.send(.simpler)
 
     XCTAssertTrue(conversation.hasUnsentQuestion, "no other suggestion is offered meanwhile")
     XCTAssertEqual(conversation.draft, "Explain it more simply")
@@ -532,7 +502,7 @@ final class TutorConversationTests: XCTestCase {
   }
 
   func testAnswerForASessionThatEndedIsDropped() async {
-    let session = SessionStore.preview(account: .tutorTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let api = TutorAPIStub(answers: [[.text("Secret."), .finish]])
     api.beforeAnswer = {
       if let current = session.authenticatedSession {
@@ -552,7 +522,7 @@ final class TutorConversationTests: XCTestCase {
 
   func testProposalFailureFollowsTheCardAcrossLayoutsOnlyForThisVisit() async throws {
     let decisions = TutorPlanDecisions()
-    let held = Held()
+    let held = TestGate()
     decisions.decide(.applied, id: "change") { _ in
       await held.wait()
       return .failed(.network)
@@ -565,7 +535,7 @@ final class TutorConversationTests: XCTestCase {
     }
     decisions.decide(.declined, id: "other") { _ in .done(()) }
     decisions.apply(turnID: "turn") { false }
-    held.release()
+    held.open()
     try await waitForTestCondition {
       decisions["change"]?.outcome == .failed && decisions["other"]?.outcome == .saved(.declined)
         && decisions["turn"]?.outcome == .failed
@@ -577,10 +547,10 @@ final class TutorConversationTests: XCTestCase {
   }
 
   func testLeavingPlanKeepsTheDecisionButDropsItsResult() async throws {
-    let held = Held()
+    let held = TestGate()
     let api = TutorAPIStub()
     api.beforeDecision = { await held.wait() }
-    let session = SessionStore.preview(account: .tutorTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let store = TutorStore(api: api, cache: AppCache(session: session))
     let decisions = TutorPlanDecisions()
     var finished = false
@@ -595,7 +565,7 @@ final class TutorConversationTests: XCTestCase {
     }
     try await held.waitUntilHeld()
     decisions.leave()
-    held.release()
+    held.open()
     try await waitForTestCondition { finished }
     XCTAssertEqual(api.decidedGoalIds, ["goal"])
     XCTAssertNil(decisions["change"])
@@ -616,7 +586,7 @@ final class TutorConversationTests: XCTestCase {
   }
 
   func testExpiredSessionOnAPlanChangeSignsOutInsteadOfFailing() async {
-    let session = SessionStore.preview(account: .tutorTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let turn = TutorTurn.fixture(id: "turn", planChange: .fixture(id: "change"))
     let api = TutorAPIStub(thread: TutorThreadPage(turns: [turn], hasMore: false, nextCursor: nil))
     api.decideFailure = APIError.unauthorized
@@ -702,7 +672,7 @@ final class TutorConversationTests: XCTestCase {
 
   func testStoreKeepsOneConversationPerScope() {
     let store = TutorStore(
-      api: TutorAPIStub(), cache: AppCache(session: .preview(account: .tutorTestAccount)))
+      api: TutorAPIStub(), cache: AppCache(session: .preview(account: .planTestAccount)))
 
     let unchecked = store.conversation(
       .item(itemId: "q", blockId: nil, answered: false))
@@ -735,7 +705,7 @@ final class TutorConversationTests: XCTestCase {
     let turn = TutorTurn.fixture(id: "turn", planChange: .fixture(id: "change"))
     let api = TutorAPIStub(thread: TutorThreadPage(turns: [turn], hasMore: false, nextCursor: nil))
     let conversation = TutorStore(
-      api: api, cache: AppCache(session: .preview(account: .tutorTestAccount))
+      api: api, cache: AppCache(session: .preview(account: .planTestAccount))
     ).conversation(.call(callId: "call", topic: .task, goalId: "call-goal", suggestions: []))
     await conversation.thread.load()
 
@@ -771,7 +741,7 @@ final class TutorConversationTests: XCTestCase {
       hasMore: false, nextCursor: nil)
     let store = TutorStore(
       api: TutorAPIStub(thread: thread),
-      cache: AppCache(session: .preview(account: .tutorTestAccount)))
+      cache: AppCache(session: .preview(account: .planTestAccount)))
     let screen = TutorScope.step(
       lessonId: "l", stepId: "s", stepNumber: 1, answer: nil, suggestions: [])
     let conversation = store.conversation(screen)
@@ -802,7 +772,7 @@ final class TutorConversationTests: XCTestCase {
   }
 
   func testDrawingIsOnlyKeptAfterApplyAndUndoRevealsThePreviousDrawing() async throws {
-    let cache = AppCache(session: .preview(account: .tutorTestAccount))
+    let cache = AppCache(session: .preview(account: .planTestAccount))
     let api = TutorAPIStub()
     var turn = TutorTurn.fixture(id: "question", about: .step)
     turn.step = .id("s")
@@ -917,7 +887,7 @@ final class TutorConversationTests: XCTestCase {
     await conversation.undoMemory(of: turnID)
 
     XCTAssertEqual(conversation.memoryUndos[turnID], .undone)
-    XCTAssertEqual(api.undoCount, 2)
+    XCTAssertEqual(api.undoneChanges.count, 2)
   }
 
   func testAMemoryUndoThatChangedSinceIsNotSentAgain() async {
@@ -933,11 +903,11 @@ final class TutorConversationTests: XCTestCase {
     await conversation.undoMemory(of: turnID)
 
     XCTAssertEqual(conversation.memoryUndos[turnID], .changedSince)
-    XCTAssertEqual(api.undoCount, 1)
+    XCTAssertEqual(api.undoneChanges.count, 1)
   }
 
   private func makeConversation(api: TutorAPIStub) -> TutorConversation {
-    TutorStore(api: api, cache: AppCache(session: .preview(account: .tutorTestAccount)))
+    TutorStore(api: api, cache: AppCache(session: .preview(account: .planTestAccount)))
       .conversation(.plan(goalId: "goal", conversationId: "conversation"))
   }
 }
@@ -948,15 +918,13 @@ final class TutorConversationTests: XCTestCase {
 final class TutorOfferStepTests: XCTestCase {
   func testAnOfferWaitingWhenTheLearnerMovesOnIsNeverSent() async throws {
     let api = TutorAPIStub()
-    let held = Held()
+    let held = TestGate()
     api.beforeThread = { await held.wait() }
-    let session = SessionStore.preview(account: .tutorTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let tutor = TutorStore(api: api, cache: AppCache(session: session))
-    let simpler = TutorSuggestion(
-      id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
     let step = Step(
       scope: .plan(goalId: "step-a", conversationId: "conversation"),
-      draft: TutorDraft(suggestion: simpler, offer: UUID(), sendsAtOnce: true))
+      draft: TutorDraft(suggestion: .simpler, offer: UUID(), sendsAtOnce: true))
     let clients = APIClientFactory.live(baseURL: AppConfiguration.current.apiBaseURL)
 
     let oldThread = tutor.conversation(step.scope).thread
@@ -976,7 +944,7 @@ final class TutorOfferStepTests: XCTestCase {
     try await waitForTestCondition("The next step did not render") {
       step.renderedScope == step.scope
     }
-    held.release()
+    held.open()
     try await waitForTestCondition("The old thread result was not consumed") {
       oldThread.freshValue != nil && !oldThread.isRefreshing
     }
@@ -1007,37 +975,6 @@ private struct StepThread: View {
   }
 }
 
-/// A read the test lets through when it says, every read after it at once.
-@MainActor
-private final class Held {
-  private var holding: TestContinuation<Void>?
-  private var released = false
-
-  func wait(file: StaticString = #filePath, line: UInt = #line) async {
-    guard !released, holding == nil else {
-      return
-    }
-
-    await withTestVoidContinuation(file: file, line: line) { continuation in
-      holding = continuation
-    }
-  }
-
-  func waitUntilHeld(file: StaticString = #filePath, line: UInt = #line) async throws {
-    try await waitForTestCondition("The fixture request never arrived", file: file, line: line) {
-      self.isHeld
-    }
-  }
-
-  private var isHeld: Bool { holding != nil }
-
-  func release() {
-    released = true
-    holding?.resume()
-    holding = nil
-  }
-}
-
 @MainActor
 private final class TypedDuringReread {
   var send: Task<Void, Never>?
@@ -1059,7 +996,6 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
   var beforeQuestion: (@MainActor () async -> Void)?
   var beforeAnswer: (@MainActor () async -> Void)?
   var undoResults: [Result<Bool, Error>] = []
-  private(set) var undoCount = 0
   private(set) var requestIDs: [String] = []
   private(set) var askedScopes: [TutorScope] = []
   private(set) var decidedGoalIds: [String] = []
@@ -1163,10 +1099,14 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
   }
 
   func undoMemoryChanges(_ changes: [TutorMemoryChange], token: String) async throws -> Bool {
-    undoCount += 1
     undoneChanges.append(changes)
     return try undoResults.isEmpty ? true : undoResults.removeFirst().get()
   }
+}
+
+extension TutorSuggestion {
+  fileprivate static let simpler = TutorSuggestion(
+    id: "simpler", label: "Explain it more simply", lessonSuggestionID: "simpler")
 }
 
 extension TutorMemoryChange {
@@ -1192,17 +1132,4 @@ extension Components.Schemas.PlanChange {
       lessonsKnown: 0, officialDate: nil, operations: [], quote: .init(value1: "quote"),
       reason: "Easier lessons", source: "tutor", status: .proposed, examDocument: .notice)
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let tutorTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "tutor-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
 }

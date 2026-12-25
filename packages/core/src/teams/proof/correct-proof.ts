@@ -2,7 +2,8 @@ import { type TeamsProof, type TransactionClient, foundRow, matching, tables } f
 import { addMonths, earliest, latest, monthsBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { createCertificateCode } from "../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -153,7 +154,7 @@ export const correctProof = defineTeamsChange({
           ...kept,
           ...said,
           ...dates,
-          code: createCertificateCode(),
+          code: createRandomCode(CERTIFICATE_CODE_LENGTH),
           correctsId,
           lawFields: kept.lawFields ?? null,
           signature: kept.signature ?? null,

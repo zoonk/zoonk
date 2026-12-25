@@ -23,7 +23,7 @@ async function liveConnection({ leftMs = MS_PER_HOUR } = {}) {
   const startedAt = new Date(Date.now() - 2 * MS_PER_MINUTE);
   const providerSessionId = `live_${crypto.randomUUID()}`;
 
-  const connection = foundRow(
+  return foundRow(
     await db
       .insert(tables.liveCallConnections)
       .values({
@@ -40,18 +40,10 @@ async function liveConnection({ leftMs = MS_PER_HOUR } = {}) {
       })
       .returning(),
   );
+}
 
-  await db
-    .insert(tables.usageRecords)
-    .values({
-      costMicros: connection.costMicros,
-      kind: "conversation",
-      seconds: HELD_SECONDS,
-      targetId: connection.id,
-      userId: user.id,
-    });
-
-  return connection;
+function readConnection(id: string) {
+  return db.query.liveCallConnections.findFirst({ where: { id } }).then(foundRow);
 }
 
 describe(liveCallDeadlineWorkflow, () => {
@@ -69,22 +61,17 @@ describe(liveCallDeadlineWorkflow, () => {
 
     const nextCheck = await waitForSleep(run);
 
-    await expect(
-      db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
-    ).resolves.toMatchObject({ state: "live" });
+    await expect(readConnection(connection.id)).resolves.toMatchObject({ state: "live" });
 
     await getRun(run.runId).wakeUp({ correlationIds: [nextCheck] });
     await run.returnValue;
 
     expect(closeGeminiLiveSession).toHaveBeenCalledTimes(2);
 
-    await expect(
-      db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
-    ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
-
-    await expect(
-      db.query.usageRecords.findFirst({ where: { targetId: connection.id } }).then(foundRow),
-    ).resolves.toMatchObject({ seconds: expect.any(Number) });
+    await expect(readConnection(connection.id)).resolves.toMatchObject({
+      endReason: "deadline",
+      state: "ended",
+    });
   });
 
   it("[1] asks again past the deadline about a call an app still holds, and settles it once that app is gone", async () => {
@@ -97,15 +84,14 @@ describe(liveCallDeadlineWorkflow, () => {
 
     await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledTimes(2), 5000);
 
-    await expect(
-      db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
-    ).resolves.toMatchObject({ state: "live" });
+    await expect(readConnection(connection.id)).resolves.toMatchObject({ state: "live" });
 
     await getRun(run.runId).wakeUp({ correlationIds: [await waitForSleep(run)] });
     await run.returnValue;
 
-    await expect(
-      db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
-    ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
+    await expect(readConnection(connection.id)).resolves.toMatchObject({
+      endReason: "deadline",
+      state: "ended",
+    });
   });
 });

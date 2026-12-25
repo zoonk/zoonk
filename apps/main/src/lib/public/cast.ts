@@ -4,7 +4,6 @@
  * The capture script reads this list too, so it imports nothing.
  */
 export const CAST = [
-  { beltColor: "blue", expression: "cheer", kind: "beep" },
   { beltColor: "blue", expression: "happy", kind: "beep" },
   { beltColor: "blue", expression: "wow", kind: "beep" },
   { beltColor: "blue", expression: "cheer", kind: "noodle" },

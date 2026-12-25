@@ -8,6 +8,7 @@ import { lockKeptCourse } from "./lock-training";
 /** For a course nobody could look at since its rules or its lessons changed. */
 export const checkCourse = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
+  // copied-on-purpose: each says for itself who may ask, what it takes and what it answers.
   name: "checkCourse",
   needs: "writes",
   output: z.object({}),

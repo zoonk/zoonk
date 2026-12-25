@@ -5,6 +5,7 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import { findOrCreateGoalCourse } from "../curriculum/find-or-create-goal-course";
 import { uniqueWord } from "./_test-utils/identity-mocks";
@@ -114,12 +115,7 @@ describe("a language's own course", () => {
 
     const { course } = await findOrCreateGoalCourse({
       format: "core",
-      provenance: {
-        generatedAt: new Date("2026-09-01T00:00:00Z"),
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
+      provenance: generatedProvenance({ generatedAt: new Date("2026-09-01T00:00:00Z") }),
       scope: { ...pair, ownerId: null },
       searchTerms: [],
       title: `Idazmena ${uniqueWord()}`,

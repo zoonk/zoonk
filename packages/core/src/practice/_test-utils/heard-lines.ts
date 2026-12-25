@@ -10,6 +10,7 @@ export type RealStage = "doubted" | "held" | "known" | "opening";
  */
 export const HEARD_LINES: Record<RealTrainee, Record<RealStage, Partial<PracticeMarks>[]>> = {
   good: {
+    // copied-on-purpose: what the model said of every line, one after another, so some come out alike.
     doubted: [
       { answered: true, fits: true, goalsMet: [1, 2], promised: true },
       { answered: true, fits: true, goalsMet: [1], promised: true },
@@ -78,6 +79,7 @@ export const HEARD_LINES: Record<RealTrainee, Record<RealStage, Partial<Practice
       },
       { apologized: true, fits: true, goalsMet: [0, 1], offered: true },
       { apologized: true, asked: true, goalsMet: [1] },
+      // copied-on-purpose: what the model said of every line, one after another, so some come out alike.
       { asked: true, goalsMet: [1] },
       {
         answered: true,
@@ -117,6 +119,7 @@ export const HEARD_LINES: Record<RealTrainee, Record<RealStage, Partial<Practice
       { fits: true, goalsMet: [1, 2] },
       { goalsMet: [0, 1, 2] },
       { apologized: true, fits: true, goalsMet: [0, 1], offered: true, worse: [2] },
+      // copied-on-purpose: what the model said of every line, one after another, so some come out alike.
     ],
     held: [
       { apologized: true, fits: true, goalsMet: [1], worse: [1] },

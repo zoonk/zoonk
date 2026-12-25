@@ -4,10 +4,10 @@ import { playerMessages } from "@zoonk/player/messages";
 import { readCatalog } from "@zoonk/utils/message-catalog";
 import { mergeMessages } from "./i18n/merge-messages";
 
-async function learnerWebMessages(locale: string) {
+async function learnerWebMessages(locale: string): Promise<Record<string, unknown>> {
   return readCatalog(
     await import(`../messages/${locale}.po`),
-    `learner web messages for "${locale}"`,
+    `learner web messages for locale "${locale}"`,
   );
 }
 

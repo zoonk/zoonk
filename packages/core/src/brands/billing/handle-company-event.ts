@@ -90,12 +90,8 @@ async function billEndedPeriods(organizationId: string): Promise<void> {
     return;
   }
 
+  await endLastDays({ now: new Date(), organizationId });
   const { product } = await readBillTerms(db, organizationId);
-
-  if (product === "teams") {
-    await endLastDays({ now: new Date(), organizationId });
-  }
-
   const plans = Map.groupBy(periods, ({ subscriptionId }) => subscriptionId);
 
   const rows = await db.query.subscriptions.findMany({

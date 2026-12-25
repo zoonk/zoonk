@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { actWhileDeciding } from "../_test-utils/act-while";
 import { get } from "../_test-utils/ask-teams";
+import { failCard } from "../_test-utils/fail-card";
 import { startPaying } from "../_test-utils/paying-team";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { digestToken } from "../joining/tokens";
@@ -268,15 +269,13 @@ describe("messages of a company", () => {
       if (isPaid) {
         const { id } = await startPaying(world);
 
-        await db
-          .update(tables.subscriptions)
-          .set({ status: "past_due" })
-          .where(eq(tables.subscriptions.id, id));
+        const { organizationId } = world;
+        await failCard({ id, organizationId, pausedAt: new Date("2999-01-01") });
 
         await db
           .update(tables.brandPeriods)
-          .set({ pauses: [new Date("2999-01-01")], settledMicros: 500_000_000n })
-          .where(eq(tables.brandPeriods.organizationId, world.organizationId));
+          .set({ settledMicros: 500_000_000n })
+          .where(eq(tables.brandPeriods.organizationId, organizationId));
       }
 
       await db.transaction((tx) =>

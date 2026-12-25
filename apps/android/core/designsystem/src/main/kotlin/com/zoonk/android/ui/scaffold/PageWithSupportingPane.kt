@@ -30,17 +30,9 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.layoutPageMargin
 
 /**
- * A page with what helps with it beside it where there's room (main's page aside and task aside):
- * Material's supporting-pane scaffold, by the panes [pageDirective] decides. Where only one pane
- * fits, [mainPane] is told so (`supportingPaneBeside` false) and shows the supporting content its
- * own way, below its content or in a sheet, as main does under `lg`. With [panesTouch], the panes
- * meet without Material's room between them: for an aside that starts with its own hairline, so the
- * page's lists reach that hairline as they reach the window's edge, or for two pages that keep their
- * own margins on each side of a book's fold. With [halfWidth], the supporting
- * pane takes half the room, for a long passage. With [atFoldOnly], the panes split only at an
- * unfolded book foldable's fold, for a spread that wider windows show as one column. Without a
- * [supportingPane] the page is one pane, in the same place as with one, so what [mainPane] holds
- * keeps its state as a supporting pane comes or goes.
+ * Where [mainPane] is told `supportingPaneBeside` is false, it shows the supporting content its own way. A null [supportingPane]
+ * keeps the page in the same place, so [mainPane] keeps its state as a supporting pane comes or goes. [panesTouch] is for an
+ * aside that starts with its own hairline, or pages that keep their own margins on each side of a fold.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -83,17 +75,9 @@ fun supportingPaneBeside(
 ): Boolean = pageDirective(width, panesTouch = panesTouch).maxHorizontalPartitions > 1
 
 /**
- * How a page [width] wide splits into panes, for every pane scaffold of a page (the supporting pane
- * here, the shell's list and detail): two where each keeps a phone's column, [MINIMUM_PANE] growing
- * with the text. That's where Material splits the window (expanded and wider), and on a page an
- * unfolded book foldable's fold crosses ([pageFold]), where the panes meet at the fold, flat or
- * folded, so each is a page of the book and folding moves nothing. There the fold sets each page's
- * width, so large text keeps a page and its aside a page each: one column could be no wider than
- * the page before the fold. [atFoldOnly] keeps one column where there's no fold, and [alone]
- * everywhere. Where a fold crosses a page too narrow for two panes, its one pane keeps to the page
- * before the fold if that page holds a phone's column. A lone pane is measured with its text, as a
- * spread is, or inside a [SpreadScreen] or [ResultScreen] where that screen's pages show, so a
- * result's frame keeps both pages at any text size.
+ * At a fold the fold sets each page's width, so large text doesn't merge a page and its aside: one column could be no wider than
+ * the page before the fold. An [alone] pane is measured with its text, except inside a [SpreadScreen] or [ResultScreen] whose
+ * pages show, so a result's frame keeps both pages at any text size.
  */
 @Composable
 fun pageDirective(

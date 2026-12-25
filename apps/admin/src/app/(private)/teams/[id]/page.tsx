@@ -19,7 +19,6 @@ import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { Suspense } from "react";
 import { AddTeamButton } from "../add-team";
 import { PEOPLE } from "../team-words";
 import { toDraft, toFacts } from "./plan-draft";
@@ -187,20 +186,18 @@ async function TeamDetail({ params, searchParams }: PageProps<"/teams/[id]">) {
 
 export default function TeamPage(props: PageProps<"/teams/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense
-        fallback={
-          <>
-            <AdminDetailHeaderSkeleton actions="buttons" parents={PARENTS} />
-            <AdminDetailBody>
-              <AdminSectionSkeleton rows={6} />
-              <AdminSectionSkeleton />
-            </AdminDetailBody>
-          </>
-        }
-      >
-        <TeamDetail {...props} />
-      </Suspense>
+    <AdminDetailPage
+      fallback={
+        <>
+          <AdminDetailHeaderSkeleton actions="buttons" parents={PARENTS} />
+          <AdminDetailBody>
+            <AdminSectionSkeleton rows={6} />
+            <AdminSectionSkeleton />
+          </AdminDetailBody>
+        </>
+      }
+    >
+      <TeamDetail {...props} />
     </AdminDetailPage>
   );
 }

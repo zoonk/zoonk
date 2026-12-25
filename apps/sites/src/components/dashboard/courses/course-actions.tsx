@@ -28,7 +28,6 @@ function ShownAction({ onPage: { isHidden, placeId } }: { onPage: OnPage }) {
   );
 }
 
-/** What can be done with the whole course, at the end of its page's bar. */
 export function CourseActions({
   canEdit,
   course: { chapters, id, onPage, title },

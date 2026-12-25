@@ -35,7 +35,6 @@ import com.zoonk.android.feature.subscription.saidAs
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitActions
 import com.zoonk.android.ui.components.LimitSubject
@@ -152,13 +151,6 @@ fun speechActionLabel(
         SpeechState.Idle -> idle
     }
 
-/** A play that failed can be tried again unless a limit refuses it for longer than a moment. */
-@Composable
-fun canRetrySpeech(limit: Limit?): Boolean {
-    val refusal = limit?.takeUnless { limitLifted(it) }
-    return refusal == null || refusal is Limit.SlowDown
-}
-
 /**
  * [text] is what the audio says, shown when it couldn't play; a limit that only waits can't be
  * retried. Without [navigator] (a recording, which no limit refuses) there are no limit actions.
@@ -198,7 +190,7 @@ fun SpeechFailedNote(
             )
         }
         // Beside the note's words, small, as the limit's Subscribe it takes the place of.
-        if (onRetry != null && canRetrySpeech(limit)) {
+        if (onRetry != null && (refusal == null || refusal is Limit.SlowDown)) {
             OutlinedButton(onClick = onRetry, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }) {
                 Text(retryLabel)
             }

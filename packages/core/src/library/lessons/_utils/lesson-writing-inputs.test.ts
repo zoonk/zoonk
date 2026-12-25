@@ -4,6 +4,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import {
   drawnScreen,
   temperatureSpec,
@@ -81,10 +82,7 @@ describe(loadLessonWritingInputs, () => {
       version: {
         lesson: written,
         provenanceByScreen: written.screens.map(() => ({
-          generatedAt: new Date(),
-          model: "test/fixture",
-          promptVersion: "test-v1",
-          runId: workflowRunId,
+          ...generatedProvenance({ generatedAt: new Date(), runId: workflowRunId }),
           sources: [],
         })),
       },

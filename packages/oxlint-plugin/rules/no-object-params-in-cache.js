@@ -11,7 +11,6 @@ const OBJECT_TYPE_REFERENCES = new Set([
   "WeakSet",
 ]);
 
-const ARRAY_TYPE_REFERENCES = new Set(["Array", "ReadonlyArray"]);
 const COMPOSITE_TYPE_NODES = new Set(["TSIntersectionType", "TSUnionType"]);
 
 const OBJECT_TYPE_NODES = new Set([
@@ -32,12 +31,6 @@ function getTypeReferenceName(typeNode) {
   return typeNode.typeName.type === "Identifier" ? typeNode.typeName.name : null;
 }
 
-function isAllowedTypeReference({ exceptions, typeNode }) {
-  const name = getTypeReferenceName(typeNode);
-
-  return name ? exceptions.includes(name.toLowerCase()) : false;
-}
-
 function isNextRouteParams(typeNode) {
   if (typeNode.type !== "TSIndexedAccessType") {
     return false;
@@ -52,22 +45,6 @@ function isNextRouteParams(typeNode) {
   );
 }
 
-function getTupleCacheArgument(element) {
-  if (element.type === "TSNamedTupleMember") {
-    return getTupleCacheArgument(element.elementType);
-  }
-
-  if (element.type === "TSOptionalType") {
-    return { spreadsArguments: false, typeNode: element.typeAnnotation };
-  }
-
-  if (element.type === "TSRestType") {
-    return { spreadsArguments: true, typeNode: element.typeAnnotation };
-  }
-
-  return { spreadsArguments: false, typeNode: element };
-}
-
 function getTransparentType(typeNode) {
   if (typeNode.type === "TSParenthesizedType") {
     return typeNode.typeAnnotation;
@@ -80,54 +57,9 @@ function getTransparentType(typeNode) {
   return null;
 }
 
-function getSpreadObjectResult({
-  exceptions,
-  spreadsArguments,
-  typeAliases,
-  typeNode,
-  visitedAliases,
-}) {
-  if (!spreadsArguments) {
-    return null;
-  }
-
-  if (typeNode.type === "TSArrayType") {
-    return isObjectType({
-      exceptions,
-      typeAliases,
-      typeNode: typeNode.elementType,
-      visitedAliases,
-    });
-  }
-
-  if (typeNode.type === "TSTupleType") {
-    return typeNode.elementTypes.some((element) =>
-      isTupleCacheArgumentObject({ element, exceptions, typeAliases, visitedAliases }),
-    );
-  }
-
-  const name = getTypeReferenceName(typeNode);
-
-  if (!name || !ARRAY_TYPE_REFERENCES.has(name)) {
-    return null;
-  }
-
-  const elementType = typeNode.typeArguments?.params[0];
-
-  return elementType
-    ? isObjectType({ exceptions, typeAliases, typeNode: elementType, visitedAliases })
-    : false;
-}
-
 /** Imported types stay unreported: a syntax-only rule can't tell them from primitive unions. */
-function isTypeReferenceObject({
-  exceptions,
-  spreadsArguments,
-  typeAliases,
-  typeNode,
-  visitedAliases,
-}) {
-  if (typeNode.type !== "TSTypeReference" || isAllowedTypeReference({ exceptions, typeNode })) {
+function isTypeReferenceObject({ typeAliases, typeNode, visitedAliases }) {
+  if (typeNode.type !== "TSTypeReference") {
     return false;
   }
 
@@ -148,74 +80,30 @@ function isTypeReferenceObject({
   }
 
   return isObjectType({
-    exceptions,
-    spreadsArguments,
     typeAliases,
     typeNode: aliasedType,
     visitedAliases: new Set([...visitedAliases, name]),
   });
 }
 
-function isObjectType({
-  exceptions,
-  spreadsArguments = false,
-  typeAliases,
-  typeNode,
-  visitedAliases = new Set(),
-}) {
+function isObjectType({ typeAliases, typeNode, visitedAliases = new Set() }) {
   const transparentType = getTransparentType(typeNode);
 
   if (transparentType) {
-    return isObjectType({
-      exceptions,
-      spreadsArguments,
-      typeAliases,
-      typeNode: transparentType,
-      visitedAliases,
-    });
+    return isObjectType({ typeAliases, typeNode: transparentType, visitedAliases });
   }
 
   if (COMPOSITE_TYPE_NODES.has(typeNode.type)) {
     return typeNode.types.some((member) =>
-      isObjectType({ exceptions, spreadsArguments, typeAliases, typeNode: member, visitedAliases }),
+      isObjectType({ typeAliases, typeNode: member, visitedAliases }),
     );
-  }
-
-  const spreadObjectResult = getSpreadObjectResult({
-    exceptions,
-    spreadsArguments,
-    typeAliases,
-    typeNode,
-    visitedAliases,
-  });
-
-  if (spreadObjectResult !== null) {
-    return spreadObjectResult;
   }
 
   if (OBJECT_TYPE_NODES.has(typeNode.type) || isNextRouteParams(typeNode)) {
     return true;
   }
 
-  return isTypeReferenceObject({
-    exceptions,
-    spreadsArguments,
-    typeAliases,
-    typeNode,
-    visitedAliases,
-  });
-}
-
-function isTupleCacheArgumentObject({ element, exceptions, typeAliases, visitedAliases }) {
-  const cacheArgument = getTupleCacheArgument(element);
-
-  return isObjectType({
-    exceptions,
-    spreadsArguments: cacheArgument.spreadsArguments,
-    typeAliases,
-    typeNode: cacheArgument.typeNode,
-    visitedAliases,
-  });
+  return isTypeReferenceObject({ typeAliases, typeNode, visitedAliases });
 }
 
 function getParamName(param) {
@@ -231,35 +119,23 @@ function getParamName(param) {
     return getParamName(param.left);
   }
 
-  if (param.type === "RestElement") {
-    return getParamName(param.argument);
-  }
-
   return "(unknown)";
 }
 
-function isParamViolation({ exceptions, param, typeAliases }) {
+function isParamViolation({ param, typeAliases }) {
   if (param.type === "ObjectPattern") {
     return true;
   }
 
-  const typeAnnotation = param.typeAnnotation;
-
-  if (!typeAnnotation) {
+  if (param.type === "RestElement" || !param.typeAnnotation) {
     return false;
   }
 
-  return isObjectType({
-    exceptions,
-    spreadsArguments: param.type === "RestElement",
-    typeAliases,
-    typeNode: typeAnnotation.typeAnnotation,
-  });
+  return isObjectType({ typeAliases, typeNode: param.typeAnnotation.typeAnnotation });
 }
 
 export default defineRule({
   createOnce(context) {
-    let exceptions;
     let cacheImported;
     let cacheLocalName;
     let paramsToCheck;
@@ -267,12 +143,6 @@ export default defineRule({
 
     return {
       before() {
-        const options = context.options[0] || {};
-
-        exceptions = (options.exceptions || ["headers"]).map((exception) =>
-          exception.toLowerCase(),
-        );
-
         cacheImported = false;
         cacheLocalName = "cache";
         paramsToCheck = [];
@@ -281,7 +151,7 @@ export default defineRule({
 
       after() {
         for (const param of paramsToCheck) {
-          if (isParamViolation({ exceptions, param, typeAliases })) {
+          if (isParamViolation({ param, typeAliases })) {
             context.report({
               data: { name: getParamName(param) },
               loc: param.loc,
@@ -347,19 +217,7 @@ export default defineRule({
       noObjectParams:
         "Parameter '{{name}}' is an object type. React's cache() uses reference equality, so object parameters cause cache misses. Use primitive parameters instead.",
     },
-    schema: [
-      {
-        additionalProperties: false,
-        properties: {
-          exceptions: {
-            description: "Type names that are allowed as object parameters (case-insensitive)",
-            items: { type: "string" },
-            type: "array",
-          },
-        },
-        type: "object",
-      },
-    ],
+    schema: [],
     type: "problem",
   },
 });

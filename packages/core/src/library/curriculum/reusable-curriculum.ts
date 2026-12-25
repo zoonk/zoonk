@@ -17,7 +17,6 @@ import { loadMissingGraphBands } from "../../language/aims/stored-graph-bands";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
-import { toStoredGraph } from "../../plans/path/stored-graph";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
 import { isPrivateScope } from "../private-to";
 import { pinPlanGraphToCourse } from "./course-start-graph";
@@ -139,16 +138,14 @@ export async function saveExamSkillGraph({
     const pruned = await prunePlanNoticeGraph({ db: tx, graph, subjects: outline.subjects });
 
     if (!latest) {
-      await tx
-        .insert(tables.examSkillGraphs)
-        .values({ ...kept, ...key, graph: toStoredGraph(pruned.graph) });
+      await tx.insert(tables.examSkillGraphs).values({ ...kept, ...key, graph: pruned.graph });
 
       return;
     }
 
     await tx
       .update(tables.examSkillGraphs)
-      .set({ ...kept, graph: toStoredGraph(pruned.graph) })
+      .set({ ...kept, graph: pruned.graph })
       .where(matching.examSkillGraphs({ id: latest.id, runId: provenance.runId }));
   });
 }
@@ -332,11 +329,7 @@ export async function claimLanguageSkillGraph({
     where: { id: inputs.goal.id },
   });
 
-  const kept = {
-    ...provenance,
-    graph: toStoredGraph(graph),
-    primaryCourseId: goal?.primaryCourseId ?? null,
-  };
+  const kept = { ...provenance, graph, primaryCourseId: goal?.primaryCourseId ?? null };
 
   await db
     .insert(tables.languageSkillGraphs)

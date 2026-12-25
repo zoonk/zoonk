@@ -40,22 +40,7 @@ function findVisualReferences({
 const NUMBERED_PANELS =
   /(?<!\p{L})(?<panel>\p{L}+) 1(?!\d)(?:.*(?<!\p{L})\k<panel> 2(?!\d)| \p{L}{1,3} 2(?!\d))/isu;
 
-export function pointsAtFigure({
-  kind,
-  language,
-  text,
-}: {
-  kind?: "data";
-  language: string;
-  text: string;
-}): boolean {
-  if (kind === "data") {
-    const normalized = normalizeForPhrases(text);
-    const patterns = getVisualPatterns(language);
-
-    return [...patterns.chart, ...patterns.map].some((pattern) => pattern.test(normalized));
-  }
-
+export function pointsAtFigure({ language, text }: { language: string; text: string }): boolean {
   const kinds = findVisualReferences({ language, text });
 
   return (

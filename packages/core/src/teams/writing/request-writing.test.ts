@@ -1,6 +1,6 @@
 import { db, eq, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { settleHold } from "../../brands/billing/holds";
 import { endWork } from "../_test-utils/end-work";
@@ -48,13 +48,23 @@ async function askCourse({ organizationId }: { organizationId: string }, userId:
   return write({ organizationId, training: await makeTraining(organizationId), userId });
 }
 
+function askFor({
+  lessonIds,
+  organizationId,
+  userId,
+}: {
+  lessonIds: string[];
+  organizationId: string;
+  userId: string;
+}) {
+  return db.transaction((tx) =>
+    requestWriting(tx, { lessons: lessonIds, payer: { kind: "company", organizationId }, userId }),
+  );
+}
+
 describe(requestWriting, () => {
   beforeEach(() => {
     setAiPrice();
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("puts a company's lessons on its bill, each with a hold its run carries", async () => {
@@ -140,15 +150,9 @@ describe(requestWriting, () => {
     const user = await userFixture();
     const { lessonIds } = await makeCourse({ contentStatus: "pending", organizationId });
 
-    await expect(
-      db.transaction((tx) =>
-        requestWriting(tx, {
-          lessons: lessonIds,
-          payer: { kind: "company", organizationId },
-          userId: user.id,
-        }),
-      ),
-    ).resolves.toStrictEqual({ status: "noPlan" });
+    await expect(askFor({ lessonIds, organizationId, userId: user.id })).resolves.toStrictEqual({
+      status: "noPlan",
+    });
 
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
   });
@@ -162,15 +166,9 @@ describe(requestWriting, () => {
 
     const { lessonIds } = await makeTraining(other.organizationId);
 
-    await expect(
-      db.transaction((tx) =>
-        requestWriting(tx, {
-          lessons: lessonIds,
-          payer: { kind: "company", organizationId },
-          userId: user.id,
-        }),
-      ),
-    ).resolves.toStrictEqual({ status: "notFound" });
+    await expect(askFor({ lessonIds, organizationId, userId: user.id })).resolves.toStrictEqual({
+      status: "notFound",
+    });
   });
 
   it("sets nothing aside when the limit has room for one of two", async () => {
@@ -181,15 +179,9 @@ describe(requestWriting, () => {
 
     const { lessonIds } = await makeTraining(organizationId);
 
-    await expect(
-      db.transaction((tx) =>
-        requestWriting(tx, {
-          lessons: lessonIds,
-          payer: { kind: "company", organizationId },
-          userId: user.id,
-        }),
-      ),
-    ).resolves.toStrictEqual({ status: "limitFull" });
+    await expect(askFor({ lessonIds, organizationId, userId: user.id })).resolves.toStrictEqual({
+      status: "limitFull",
+    });
 
     await expect(readMonth(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
@@ -199,15 +191,10 @@ describe(requestWriting, () => {
     const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
     const { lessonIds } = await makeCourse({ organizationId });
 
-    await expect(
-      db.transaction((tx) =>
-        requestWriting(tx, {
-          lessons: lessonIds,
-          payer: { kind: "company", organizationId },
-          userId: user.id,
-        }),
-      ),
-    ).resolves.toStrictEqual({ lessonIds: [], status: "owed" });
+    await expect(askFor({ lessonIds, organizationId, userId: user.id })).resolves.toStrictEqual({
+      lessonIds: [],
+      status: "owed",
+    });
 
     await expect(readHolds(organizationId)).resolves.toStrictEqual([]);
   });
@@ -216,10 +203,6 @@ describe(requestWriting, () => {
 describe(requestCourseWriting, () => {
   beforeEach(() => {
     setAiPrice();
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("writes one free course for somebody alone: once for the company, once for the account", async () => {

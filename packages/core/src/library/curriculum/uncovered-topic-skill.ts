@@ -46,14 +46,3 @@ export function estimateTopicLessons(skills: readonly SizedSkill[]) {
     return median === null ? null : Math.max(1, Math.round(median));
   };
 }
-
-const TOPIC_ENUMERATOR = /^\s*(?:\d+(?:\.\d+)*[.)]?|[a-z][.)]|[ivxlc]+\s*[.)–-])\s+/iu;
-
-const TOPIC_EXAMPLES =
-  /\s*\((?:e\.\s?g\.|i\.\s?e\.|ex\.|p\.\s?ex\.|p\.\s?ej\.|z\.\s?b\.|por exemplo|por ejemplo|par exemple|for example|such as|como)[^)]*\)/giu;
-
-/** "A. Thermodynamic laws (e.g., entropy)" names its skill "Thermodynamic laws". */
-export function toTopicSkillName(topic: string): string {
-  const name = topic.replace(TOPIC_ENUMERATOR, "").replaceAll(TOPIC_EXAMPLES, "").trim();
-  return name || topic.trim();
-}

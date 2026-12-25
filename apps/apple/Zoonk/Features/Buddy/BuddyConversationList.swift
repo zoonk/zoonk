@@ -107,7 +107,7 @@ struct BuddyConversationList: View {
     let date = Text(
       Calendar.current.isDateInToday(conversation.lastAskedAt)
         ? PlanDate.timeOfDay(conversation.lastAskedAt)
-        : PlanDate.momentDay(conversation.lastAskedAt)
+        : PlanDate.moment(conversation.lastAskedAt)
     )
 
     return Button {

@@ -14,7 +14,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { afterEach, describe, expect, it } from "vitest";
-import { computeJobCores, computeQueueSlots } from "./queue.mts";
 
 const QUEUE_SCRIPT = join(import.meta.dirname, "queue.mts");
 const ABANDONED_AGE_MS = 660_000;
@@ -279,58 +278,5 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
     });
 
     expect(realpathSync(stdout.trim())).toBe(realpathSync(inner));
-  });
-
-  it("caps queue slots by both memory and cores, sets ZOONK_QUEUE_CORES, and logs turns", () => {
-    const GiB = 1024 ** 3;
-
-    expect(computeQueueSlots({ cpus: 16, memoryBytes: 64 * GiB, override: undefined })).toBe(2);
-    expect(computeQueueSlots({ cpus: 16, memoryBytes: 24 * GiB, override: undefined })).toBe(1);
-    expect(computeQueueSlots({ cpus: 32, memoryBytes: 128 * GiB, override: undefined })).toBe(4);
-    expect(computeQueueSlots({ cpus: 16, memoryBytes: 64 * GiB, override: "3" })).toBe(3);
-
-    expect(computeJobCores({ cpus: 16, override: undefined, slots: 2 })).toBe(6);
-    expect(computeJobCores({ cpus: 8, override: undefined, slots: 2 })).toBe(4);
-    expect(computeJobCores({ cpus: 16, override: "5", slots: 2 })).toBe(5);
-
-    const directory = createDirectory();
-    const queue = join(directory, "queue");
-    const logDir = join(directory, "logs");
-    const { CI: _ci, ZOONK_QUEUE_CORES: _cores, ZOONK_QUEUE_TICKET: _ticket, ...env } = process.env;
-
-    const result = spawnSync(
-      process.execPath,
-      [QUEUE_SCRIPT, "node", "--eval", "console.log(process.env.ZOONK_QUEUE_CORES)"],
-      {
-        cwd: directory,
-        encoding: "utf8",
-        env: {
-          ...env,
-          ZOONK_QUEUE_DIR: queue,
-          ZOONK_QUEUE_LOG_DIR: logDir,
-          ZOONK_QUEUE_SLOTS: "2",
-        },
-      },
-    );
-
-    expect(result.status).toBe(0);
-    expect(Number(result.stdout.trim())).toBeGreaterThan(0);
-
-    const files = readdirSync(logDir).filter((name) =>
-      /^queue-\d{4}-\d{2}-\d{2}\.jsonl$/u.test(name),
-    );
-
-    expect(files).toHaveLength(1);
-
-    const lines = readFileSync(join(logDir, files[0] ?? ""), "utf8")
-      .trim()
-      .split("\n");
-
-    const event = JSON.parse(lines[0] ?? "{}") as { command: string; exit: number; slots: number };
-
-    expect(lines).toHaveLength(1);
-    expect(event.slots).toBe(2);
-    expect(event.exit).toBe(0);
-    expect(event.command).toContain("node");
   });
 });

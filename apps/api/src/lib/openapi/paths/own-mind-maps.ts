@@ -9,6 +9,7 @@ import { onboardingMissionsSchema } from "@zoonk/core/onboarding-missions/onboar
 import { z } from "zod";
 import { mindMapPathParamsSchema } from "../schemas/own-mind-maps";
 import {
+  acceptedBeforeRunResponse,
   authenticatedErrors,
   authenticatedResourceErrors,
   errorResponse,
@@ -36,18 +37,10 @@ const mindMapRequestAnswerSchema = ownMindMapEnvelopeSchema
 
 const mindMapRequestResponses = {
   "200": jsonResponse(mindMapRequestAnswerSchema, "The map is ready, or the request already ended"),
-  "202": {
-    content: { "application/json": { schema: mindMapRequestAnswerSchema } },
-    description: "The request is being read or its map drawn",
-    headers: z.object({
-      Location: z
-        .string()
-        .optional()
-        .meta({
-          description: "The run's status URL, once it has one: GET /generations/{generationId}",
-        }),
-    }),
-  },
+  "202": acceptedBeforeRunResponse(
+    mindMapRequestAnswerSchema,
+    "The request is being read or its map drawn",
+  ),
 } as const;
 
 export const ownMindMapPaths = {

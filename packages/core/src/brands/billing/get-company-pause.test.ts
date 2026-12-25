@@ -1,6 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   companyLearner,
   companyLesson,
@@ -27,8 +27,6 @@ async function visit({ consented, limit }: { consented?: boolean; limit?: number
 
 describe(getCompanyPause, () => {
   beforeEach(() => setAiPrice());
-
-  afterEach(() => vi.unstubAllEnvs());
 
   it("says when the company pays again, and what the person's own plan has once little is left", async () => {
     const { subscription, userId } = await visit({ limit: 49.35 });

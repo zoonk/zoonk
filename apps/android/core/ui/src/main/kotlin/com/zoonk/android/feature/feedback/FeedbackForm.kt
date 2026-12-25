@@ -48,6 +48,7 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.FilterChips
 import com.zoonk.android.ui.components.FilterTab
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LocalButtonSize
 import com.zoonk.android.ui.components.MoreButton
@@ -114,12 +115,7 @@ fun FeedbackForm(
         )
 
         if (form.status == FeedbackStatus.Failed) {
-            Text(
-                stringResource(R.string.feedback_failed),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            InlineFailure(stringResource(R.string.feedback_failed))
         } else if (topic != null) {
             SentConfirmation(visible = form.status == FeedbackStatus.Sent)
         }

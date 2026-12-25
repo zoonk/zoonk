@@ -1,4 +1,5 @@
 import { db, foundRow, tables } from "@zoonk/db";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mockSession } from "../../../_test-utils/mock-session";
@@ -26,18 +27,8 @@ export async function sittingFixture(
   const userId = owner.userId ?? signedUp?.id ?? "";
 
   const conditions = mockConditionsSchema.parse({
-    day: null,
-    examQuestions: null,
-    fullLength: true,
-    partialCredit: "allOrNothing",
-    purpose: "practice",
-    reused: 0,
-    scoring: "raw",
+    ...MOCK_CONDITIONS,
     sections: sections.map((section) => ({ ...EMPTY_SECTION, ...section })),
-    shape: null,
-    startTime: null,
-    timeZone: null,
-    timedOutSections: [],
     wrongPenalty: 1,
   });
 

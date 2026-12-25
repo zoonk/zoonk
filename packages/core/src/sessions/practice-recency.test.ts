@@ -3,27 +3,22 @@ import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { LIBRARY_BANK } from "../library/items/question-bank";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
+import { loadLibraryPractice } from "./_test-utils/library-practice";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
-import { loadPracticeItems } from "./_utils/load-practice";
 import { readBlockPayload } from "./block-payload";
 
 describe("today's practice", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("never asks again what was answered in the last day, unless it closes a set whose other questions leave room", async () => {
@@ -77,17 +72,10 @@ describe("today's practice", () => {
 
     mockSession(user.id);
 
-    const practice = await loadPracticeItems({
-      bank: LIBRARY_BANK,
-      difficultyBias: "standard",
-      examBlueprintId: null,
-      excludeItemIds: new Set(),
-      field: null,
+    const practice = await loadLibraryPractice({
       maxMinutes: 45,
       now: SESSION_NOW,
-      picks: [1],
       skillIds: [skillId],
-      typed: false,
       userId: user.id,
     });
 

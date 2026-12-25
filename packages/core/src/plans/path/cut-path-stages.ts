@@ -202,11 +202,7 @@ function buildStages<Item extends ChapterLesson>({
   studiedSkillIds,
 }: StageInput<Item>) {
   const fixed = new Set(
-    saved.flatMap((stop) =>
-      stop.stage !== null && (stop.started || stop.status === "done" || stop.status === "skipped")
-        ? [stop.stage]
-        : [],
-    ),
+    saved.flatMap((stop) => (stop.stage !== null && isReached(stop) ? [stop.stage] : [])),
   );
 
   const first = items.find((item) => item.key === openingKey);

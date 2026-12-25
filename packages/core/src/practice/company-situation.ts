@@ -4,7 +4,6 @@ import {
   type PracticeStop,
   writePracticeSituation,
 } from "@zoonk/ai/tasks/practice/write-practice-situation";
-import { foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toWorkKey } from "../brands/billing/_utils/bill-amounts";
@@ -14,6 +13,7 @@ import { defineTeamsChange } from "../teams/access/define-teams-capability";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
+import { addSituation } from "../teams/proposals/add-situation";
 import { HOLD_REASONS } from "./_utils/hold-reasons";
 
 const MAX_WORDS = 1000;
@@ -97,19 +97,7 @@ const keepSituation = defineTeamsChange({
       return { after: null, before: null, output: { situationId: null } };
     }
 
-    const made = foundRow(
-      await db
-        .insert(tables.teamsSituations)
-        .values({ channels: ["phone", "chat"], isOpen: false, language, page, title: page.title })
-        .returning(),
-    );
-
-    return {
-      aboutId: made.id,
-      after: { title: page.title },
-      before: null,
-      output: { situationId: made.id },
-    };
+    return addSituation(db, { channels: ["phone", "chat"], language, page });
   },
   tool: false,
 });

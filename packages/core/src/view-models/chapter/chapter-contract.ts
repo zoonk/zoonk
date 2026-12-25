@@ -40,7 +40,7 @@ const chapterLessonSchema = z
           "Its screens are written, so opening it starts no writing and apps may load it ahead",
       }),
   })
-  .meta({ id: "ChapterLesson" });
+  .meta({ id: "PathChapterLesson" });
 
 const chapterCloserSchema = z
   .object({
@@ -124,7 +124,7 @@ export const chapterViewSchema = z
         }),
     }),
   })
-  .meta({ id: "GoalChapter" });
+  .meta({ id: "PathGoalChapter" });
 
 export type ChapterView = z.infer<typeof chapterViewSchema>;
 export type ChapterLessonView = ChapterView["lessons"][number];

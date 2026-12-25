@@ -8,19 +8,11 @@ import {
 import { TEST_CASES } from "./test-cases";
 
 export type FindSubjectQuestionsExpected = {
-  /** Uses 1-based subject numbers; empty accepts unknown or a self-consistent answer. */
+  /** Uses 1-based subject numbers; empty accepts any self-consistent answer. */
   counts: Record<number, number>;
   /** `unknown` when no edition the current board ran had these subjects. */
-  status: "any" | "found" | "unknown";
+  status: "found" | "unknown";
 };
-
-function parseOutput(output: string): SubjectQuestionsFinding | null {
-  try {
-    return JSON.parse(output) as SubjectQuestionsFinding;
-  } catch {
-    return null;
-  }
-}
 
 function findWrongCounts({
   expected,
@@ -36,10 +28,10 @@ function findWrongCounts({
 }
 
 const scoreSubjectQuestions: TaskScorer<FindSubjectQuestionsExpected> = ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as SubjectQuestionsFinding;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

@@ -166,12 +166,10 @@ struct GoalError: Equatable {
 
 struct GoalErrorSection: View {
   let error: GoalError
-  /// The gate stands in for the screen's start, so it goes once that start is back.
-  var replacesStart = false
 
   var body: some View {
     if let limit = error.limit, limit.isPlusLimit {
-      GoalLimitNoticeSection(reason: limit, replacesStart: replacesStart)
+      GoalLimitNoticeSection(reason: limit)
     } else if error.needsAccount {
       Section {
         Text(error.message)
@@ -217,24 +215,13 @@ struct CreateAccountButton: View {
 /// room for.
 struct GoalLimitNoticeSection: View {
   let reason: GoalLimitReason
-  /// The gate stands in for the screen's start, so it goes once that start is back.
-  var replacesStart = false
 
   @Environment(AppRouter.self) private var router
 
   var body: some View {
-    if reason == .activeGoals {
+    if reason == .activeGoals, let gate = GoalLimitGate(reason, at: .now) {
       Section {
-        SubscribeGate(
-          title: Text(
-            "That’s all the goals you can study at once", tableName: "Onboarding",
-            comment:
-              "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
-          ),
-          line: Text(
-            "Pause one in your Plan, or subscribe to study more at once.", tableName: "Onboarding",
-            comment: "Pausing a goal keeps its progress")
-        ) {
+        SubscribeGate(title: gate.title, line: gate.line) {
           Button {
             router.showRoot(of: .plan)
           } label: {
@@ -246,13 +233,9 @@ struct GoalLimitNoticeSection: View {
         .announcesAlert(String(localized: reason.message))
       }
     } else if case .monthlyGoals(let limit) = reason {
-      OpeningClock(availableAt: limit.availableAt) { now in
-        if !replacesStart || reason.holdsStart(at: now) {
-          Section {
-            LimitNotice(limit: limit, kind: .goals)
-              .announcesAlert(String(localized: reason.message))
-          }
-        }
+      Section {
+        LimitNotice(limit: limit, kind: .goals)
+          .announcesAlert(String(localized: reason.message))
       }
     }
   }

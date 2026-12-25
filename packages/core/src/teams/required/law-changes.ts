@@ -42,6 +42,7 @@ const changeSchema = z.object({
 
 export const seeLawChange = defineTeamsRead({
   input: z.strictObject({ trainingId: uuidSchema() }),
+  // copied-on-purpose: each reads only what its own page shows of a course.
   name: "seeLawChange",
   needs: "runs",
   output: z.object({

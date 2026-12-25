@@ -9,7 +9,7 @@ import { getPublicLibraryLesson } from "../library/lessons/get-public-library-le
 import { getChapterHomeRoute, getLessonHomeRoute } from "../library/routes/get-home-route";
 import { countCatalogCourses } from "./count-catalog-courses";
 import { getCourse } from "./get-course-by-slug";
-import { listCourses } from "./list-courses";
+import { listCoursesPage } from "./list-courses";
 import { listPublishedCourseEditions } from "./list-published-course-editions";
 
 describe("public catalog render reads", () => {
@@ -41,7 +41,7 @@ describe("public catalog render reads", () => {
       editions: () => listPublishedCourseEditions({ courseId: course.id }),
       lesson: () => getPublicLibraryLesson({ lessonId: lessons[0]![0]!.id }),
       "lesson home": () => getLessonHomeRoute({ lessonId: lessons[0]![0]!.id }),
-      list: () => listCourses({ language }),
+      list: () => listCoursesPage({ language }),
       outline: () => getLibraryCourse({ courseId: course.id }),
     };
 
@@ -56,7 +56,7 @@ describe("public catalog render reads", () => {
       editions: [{ id: course.id }],
       lesson: { id: lessons[0]![0]!.id },
       "lesson home": { courseSlug: course.slug, lessonSlug: lessons[0]![0]!.slug },
-      list: [{ id: course.id }],
+      list: { courses: [{ id: course.id }] },
       outline: { id: course.id },
     };
 

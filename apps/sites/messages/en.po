@@ -458,16 +458,6 @@ msgctxt "companySources"
 msgid "Sources"
 msgstr "Sources"
 
-#. [being-read] Our AI is reading the document or jobs page.
-#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-#: src/components/dashboard/sources/document-facts.tsx
-#: src/components/dashboard/sources/document-rows.tsx
-#: src/components/setup/material-list.tsx
-msgctxt "beingRead"
-msgid "Reading"
-msgstr "Reading"
-
 #. Title over the products we found on a company's other website, which its page doesn't have yet. {website} is an address such as shop.acme.com.
 #: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
 msgctxt "8SoxaB"
@@ -565,6 +555,13 @@ msgstr "Your page’s address"
 msgctxt "g8lxJo"
 msgid "You can use this address"
 msgstr "You can use this address"
+
+#. [being-read] Our AI is reading the document or jobs page.
+#: src/components/being-read-spinner.tsx
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "beingRead"
+msgid "Reading"
+msgstr "Reading"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
@@ -682,19 +679,6 @@ msgstr "The page’s owner"
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Use another account"
-
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Copied"
-
-#: src/components/claim-proof.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Copy"
 
 #. Where a DNS TXT record goes: its name.
 #: src/components/claim-proof.tsx
@@ -1055,6 +1039,16 @@ msgstr "Cancel"
 msgctxt "Hkv-rQ"
 msgid "Copy {what}"
 msgstr "Copy {what}"
+
+#: src/components/dashboard/copy-button.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Copy"
+
+#: src/components/dashboard/copy-button.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copied"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"

@@ -84,12 +84,7 @@ internal fun DuelHeader(
     answered: Int,
     total: Int,
 ) {
-    val ending =
-        when (count.decision) {
-            DuelDecision.Won -> stringResource(R.string.checkpoint_you_won)
-            DuelDecision.Lost -> stringResource(R.string.checkpoint_he_won)
-            null -> null
-        }
+    val ending = count.decision?.let { duelDecisionLine(it) }
     Row(
         Modifier.semantics {
             contentDescription = listOfNotNull(progress, ending).joinToString(". ")

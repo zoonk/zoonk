@@ -3,7 +3,6 @@ package com.zoonk.android.data
 import com.zoonk.api.models.Generation
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,7 +28,7 @@ class LiveGenerationSourceTest {
     @Test
     fun aRunsStatusIsReadWithTheSessionsToken() =
         runTest {
-            server.enqueue(json("""{"id":"run-1","status":"running"}"""))
+            server.enqueue(jsonResponse("""{"id":"run-1","status":"running"}"""))
 
             assertEquals(Generation.Status.RUNNING, source.status("run-1"))
             val request = server.takeRequest()
@@ -41,12 +40,10 @@ class LiveGenerationSourceTest {
     fun aRunsEventsStreamWithTheSessionsToken() =
         runTest {
             server.enqueue(
-                MockResponse
-                    .Builder()
-                    .addHeader("Content-Type", "text/event-stream")
-                    .body(
-                        "data: {\"status\":\"started\",\"step\":\"createPlan\"}\n\ndata: {\"status\":\"completed\",\"step\":\"createPlan\"}\n\n",
-                    ).build(),
+                eventStream(
+                    "data: {\"status\":\"started\",\"step\":\"createPlan\"}\n\n",
+                    "data: {\"status\":\"completed\",\"step\":\"createPlan\"}\n\n",
+                ),
             )
 
             val events = source.events("run-1").toList()
@@ -56,11 +53,4 @@ class LiveGenerationSourceTest {
             assertEquals("/v1/generations/run-1/events", request.url.encodedPath)
             assertEquals("Bearer token-a", request.headers["Authorization"])
         }
-
-    private fun json(body: String) =
-        MockResponse
-            .Builder()
-            .addHeader("Content-Type", "application/json")
-            .body(body)
-            .build()
 }

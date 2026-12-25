@@ -72,12 +72,14 @@ msgstr "코스"
 
 #. A button. Looks for a certificate again, by its corrected code.
 #: src/app/[lang]/(app)/c/[company]/(places)/approve/[proposal]/page.tsx
+#: src/app/[lang]/(app)/waiting/page.tsx
 #: src/components/courses/course-changes.tsx
 #: src/components/courses/course-draft.tsx
 #: src/components/courses/course-languages.tsx
 #: src/components/courses/course-test.tsx
 #: src/components/courses/documents.tsx
 #: src/components/lesson/lesson-to-come.tsx
+#: src/components/people/link-open.tsx
 #: src/components/required/find-certificate.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
@@ -942,19 +944,9 @@ msgid "Waiting for a yes from {company}"
 msgstr "{company}의 수락을 기다리고 있어요"
 
 #: src/app/[lang]/(app)/waiting/page.tsx
-msgctxt "oztBF9"
-msgid "You’re in"
-msgstr "합류했어요"
-
-#: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "duknHV"
 msgid "You’re not in a company yet"
 msgstr "아직 소속된 기업이 없어요"
-
-#: src/app/[lang]/(app)/waiting/page.tsx
-msgctxt "6zfkGJ"
-msgid "Open it"
-msgstr "열기"
 
 #: src/app/[lang]/(app)/waiting/page.tsx
 #: src/components/app/company-identity.tsx
@@ -977,7 +969,6 @@ msgstr "팀용 Zoonk"
 #: src/components/give/give-what.tsx
 #: src/components/given/given-course.tsx
 #: src/components/path/month-today.tsx
-#: src/components/required/fill-next.tsx
 #: src/components/steps/drop-list.tsx
 #: src/components/today/today-list.tsx
 msgctxt "acrOoz"
@@ -1892,11 +1883,10 @@ msgid "How many people work there?"
 msgstr "몇 명이 일하고 있나요?"
 
 #: src/components/company/fact-rows.tsx
-#: src/components/company/fact-sheets.tsx
 #: src/components/required/law-fact-chips.tsx
-msgctxt "1R9IRq"
-msgid "What does your company have?"
-msgstr "기업에 어떤 것이 있나요?"
+msgctxt "XZXQqJ"
+msgid "Do you have shops, an office, forklifts…?"
+msgstr "매장, 사무실, 지게차 등이 있나요…?"
 
 #: src/components/company/fact-rows.tsx
 #: src/components/company/fact-sheets.tsx
@@ -1979,6 +1969,21 @@ msgctxt "2uRyH_"
 msgid "We don’t have one"
 msgstr "둘 다 없어요"
 
+#. A button. Ends picking people from a list.
+#: src/components/company/work-email.tsx
+#: src/components/confirm-dialog.tsx
+#: src/components/people/bring-people.tsx
+#: src/components/people/picking.tsx
+#: src/components/people/send-link.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "취소"
+
+#: src/components/company/work-email.tsx
+msgctxt "TO_upI"
+msgid "We get your company’s name, logo and color from it."
+msgstr "이메일 주소로 기업 이름, 로고, 색상을 가져와요."
+
 #: src/components/company/work-words.ts
 msgctxt "N1DIcS"
 msgid "{place, select, inside {a call center} other {A call center}}"
@@ -2044,14 +2049,11 @@ msgctxt "8XhbeJ"
 msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
 msgstr "{place, select, inside {계산대가 있는 셀프서비스 매장} other {계산대가 있는 셀프서비스 매장}}"
 
-#. A button. Ends picking people from a list.
-#: src/components/confirm-dialog.tsx
-#: src/components/people/bring-people.tsx
-#: src/components/people/picking.tsx
-#: src/components/people/send-link.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "취소"
+#. A question to a company, over a list such as shops, machines and forklifts.
+#: src/components/company/work-words.ts
+msgctxt "8o783j"
+msgid "Which of these do you have?"
+msgstr "다음 중 어떤 것이 있나요?"
 
 #: src/components/courses/add-document.tsx
 #: src/components/courses/bring-documents.tsx
@@ -2867,7 +2869,6 @@ msgstr "공식 문서가 없어요. 모든 레슨의 내용이 맞는지 확인�
 
 #. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #. [start-button] A button. On an invitation: opens the company's page and signs them in.
-#. [start-button] A button. Opens the first of the things a company fills in before it can give a course.
 #: src/components/courses/start-from.tsx
 #: src/components/given/given-course.tsx
 #: src/components/join/invitation-screen.tsx
@@ -2875,7 +2876,6 @@ msgstr "공식 문서가 없어요. 모든 레슨의 내용이 맞는지 확인�
 #: src/components/practice/join-screens.tsx
 #: src/components/practice/other-phone.tsx
 #: src/components/practice/own-screen.tsx
-#: src/components/required/fill-next.tsx
 #: src/components/today/today-list.tsx
 #: src/components/today/work-button.tsx
 msgctxt "mOFG3K"
@@ -3263,7 +3263,9 @@ msgstr "새로 합류하는 사람에게 배정하기"
 #: src/components/give/give-footer.tsx
 #: src/components/give/give.tsx
 #: src/components/path/open-give-month.tsx
+#: src/components/required/give-law.tsx
 #: src/components/required/requirement-menu.tsx
+#: src/components/required/set-up.tsx
 msgctxt "rgMm5s"
 msgid "Give it to…"
 msgstr "배정 대상 선택…"
@@ -3335,7 +3337,6 @@ msgstr "7일 동안 쓸 수 있어요. 들어오기 전에 이름을 하나씩 �
 
 #: src/components/give/give-link.tsx
 #: src/components/own-ai/connect-own-ai.tsx
-#: src/components/own-ai/paste-this.tsx
 #: src/components/people/use-share.ts
 #: src/components/required/inspector-links.tsx
 #: src/components/settings/join-links.tsx
@@ -3931,13 +3932,6 @@ msgstr "어려운 대화, <em>실전보다 먼저.</em>"
 msgctxt "A1gNBc"
 msgid "Support, sales, or a hard talk with someone on the team. The other person is an AI that wants something, hides something and can hang up. Then they go back to the moment it went wrong."
 msgstr "고객 지원, 영업, 팀원과의 어려운 면담까지. 상대는 원하는 것도 있고, 숨기는 것도 있고, 먼저 끊어 버릴 수도 있는 AI예요. 대화가 끝나면 어긋난 순간으로 돌아가 다시 해 볼 수 있어요."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-#: src/components/practice-ideas.tsx
-msgctxt "73Ddz4"
-msgid "A practice call with a hotel that wants a discount."
-msgstr "할인을 원하는 호텔과의 연습 대화."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -4945,7 +4939,6 @@ msgid "Copy the address"
 msgstr "주소 복사"
 
 #: src/components/own-ai/connect-own-ai.tsx
-#: src/components/own-ai/paste-this.tsx
 #: src/components/people/message-ready.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
@@ -6248,6 +6241,11 @@ msgstr "팀에 들어오면 {team}에 제공되는 혜택을 똑같이 받아요
 msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "{team} 팀 구성원"
+
+#: src/components/people/link-open.tsx
+msgctxt "gWk_Tz"
+msgid "Whoever opens your link shows up here"
+msgstr "링크를 연 사람이 여기에 표시돼요"
 
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
@@ -8243,6 +8241,13 @@ msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "{count, number}개 모두 보기"
 
+#. Over what a company has to say before it can give a law's course, such as its policy and who to tell.
+#: src/components/required/fill-next.tsx
+#: src/components/required/part-rows.tsx
+msgctxt "KiWIcg"
+msgid "Fill these in"
+msgstr "입력할 내용"
+
 #. Somebody typed the code of a certificate that doesn't exist.
 #: src/components/required/find-certificate.tsx
 msgctxt "kS9axU"
@@ -8661,12 +8666,6 @@ msgctxt "UQlCmi"
 msgid "Record a class"
 msgstr "대면 교육 기록하기"
 
-#. A question to a company, over a list such as shops, machines and forklifts.
-#: src/components/required/law-question.tsx
-msgctxt "8o783j"
-msgid "Which of these do you have?"
-msgstr "다음 중 어떤 것이 있나요?"
-
 #. Under a question to a company in Brazil about its grade of risk under the rule NR-4. The CNAE is the code of what a company does, on its CNPJ card.
 #: src/components/required/law-question.tsx
 msgctxt "gqbf2D"
@@ -8808,12 +8807,6 @@ msgctxt "xhWEIe"
 msgid "We read them {day}"
 msgstr "{day}에 확인했어요"
 
-#. Over what a company has to say before it can give a law's course, such as its policy and who to tell.
-#: src/components/required/part-rows.tsx
-msgctxt "KiWIcg"
-msgid "Fill these in"
-msgstr "입력할 내용"
-
 #. Over what a company said about a law's course, such as its policy and who to tell.
 #: src/components/required/part-rows.tsx
 msgctxt "GC0sk_"
@@ -8855,6 +8848,11 @@ msgstr "서로 다른 두 사람을 선택하세요. 그래야 문제의 당사�
 msgctxt "2s-ubU"
 msgid "The course needs this while people take it. Change the words instead."
 msgstr "수강 중인 사람이 있는 동안에는 코스에 이 내용이 필요해요. 지우지 말고 문구를 바꿔 주세요."
+
+#: src/components/required/part-sheet.tsx
+msgctxt "Jj2THT"
+msgid "People read it in the course."
+msgstr "구성원이 코스에서 읽게 될 내용이에요."
 
 #. Label over the person of a company who answers questions about a course.
 #: src/components/required/part-words.ts
@@ -9665,6 +9663,7 @@ msgstr "배정 중"
 
 #. A course nobody was given.
 #: src/components/results/progress.tsx
+#: src/components/results/results.tsx
 msgctxt "-vc-FE"
 msgid "Nobody has it yet"
 msgstr "아직 배정받은 사람이 없어요"
@@ -9773,6 +9772,12 @@ msgstr "최근 30일간 학습한 구성원"
 msgctxt "Viw5Em"
 msgid "Paid training in the last 30 days"
 msgstr "최근 30일간 유급 교육"
+
+#. Over conversations a company gave its people to practice.
+#: src/components/results/results.tsx
+msgctxt "ZdN1RU"
+msgid "Practice you gave"
+msgstr "배정한 연습"
 
 #. Under a person's name: the day they signed a company's document, and the day of the version they signed.
 #: src/components/results/signed.tsx
@@ -9888,6 +9893,12 @@ msgctxt "MQnVdr"
 msgid "Change the message"
 msgstr "메시지 바꾸기"
 
+#. Describes a picture for people who can't see it.
+#: src/components/sales-call-piece.tsx
+msgctxt "73Ddz4"
+msgid "A practice call with a hotel that wants a discount."
+msgstr "할인을 원하는 호텔과의 연습 대화."
+
 #. A message from whoever runs a small company to their team's group chat, already written. {title} is a course and {url} a link.
 #: src/components/send/link-sent.tsx
 msgctxt "ApIpcD"
@@ -9926,9 +9937,9 @@ msgstr "레슨"
 
 #. Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.
 #: src/components/send/send-to-chat.tsx
-msgctxt "0Atyki"
-msgid "{count, plural, one {# person} other {# people}}, with you: {price} a month, plus new lessons and practice."
-msgstr "본인 포함 {count, plural, other {#명}}: 한 달 요금은 {price}, 새 레슨과 연습 비용은 별도예요."
+msgctxt "XMarxk"
+msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
+msgstr "{count, plural, other {본인 포함 #명}}: 월 {price}, 새 레슨과 연습은 별도예요."
 
 #. The name a small company's one team gets when its owner sends the first link to a group chat.
 #: src/components/send/send-to-chat.tsx
@@ -9938,9 +9949,9 @@ msgstr "팀"
 
 #. Label of a number: how many people a small company's group chat has, whoever types it included.
 #: src/components/send/send-to-chat.tsx
-msgctxt "CqEZiS"
-msgid "How many are you, with you?"
-msgstr "본인을 포함해 모두 몇 명인가요?"
+msgctxt "yFM7TE"
+msgid "How many people, counting you?"
+msgstr "본인을 포함해 몇 명인가요?"
 
 #. Setting: words a company's courses avoid.
 #: src/components/settings/company-settings.tsx
@@ -10221,6 +10232,7 @@ msgctxt "KYtLt-"
 msgid "Drop any list"
 msgstr "어떤 명단이든 끌어다 놓으세요"
 
+#: src/components/steps/known-name.tsx
 #: src/components/steps/name-field.tsx
 msgctxt "vlKhIl"
 msgid "Your name"

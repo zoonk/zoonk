@@ -66,7 +66,7 @@ function counted(keys: string[]): string[] {
 }
 
 /** The text of the braces that open at `start`, without them. */
-function bracesAt(source: string, start: number): string {
+export function bracesAt(source: string, start: number): string {
   let depth = 0;
 
   for (let index = start; index < source.length; index += 1) {
@@ -110,7 +110,7 @@ export function looseRoutesIn(source: string, relative: string): string[] {
   );
 }
 
-function codeOnly(source: string): string {
+export function codeOnly(source: string): string {
   return source.replaceAll(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"/gu, (text) =>
     text.replaceAll(/[^\n]/gu, " "),
   );

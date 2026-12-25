@@ -223,7 +223,8 @@ const getResults = defineCapability({
   input: seeResults.input,
   name: "get_results",
   open: true,
-  output: seeResults.output.omit({ openedOn: true }).extend({ today: daySchema }),
+  // A practice counts two people as it counts twenty, and this says nothing of so few.
+  output: seeResults.output.omit({ openedOn: true, practices: true }).extend({ today: daySchema }),
   path: "/results",
   products,
   role: "admin",

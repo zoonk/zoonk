@@ -1,9 +1,9 @@
-import { type getStudiedWeeklyRecap } from "@zoonk/core/milestones/get-weekly-recap";
+import { type getWeeklyRecap } from "@zoonk/core/milestones/get-weekly-recap";
 import { serializeMilestone } from "@zoonk/core/sessions/completion-contract";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 
 type WeeklyRecap = Extract<
-  Awaited<ReturnType<typeof getStudiedWeeklyRecap>>,
+  Awaited<ReturnType<typeof getWeeklyRecap>>,
   { status: "ready" }
 >["recap"];
 

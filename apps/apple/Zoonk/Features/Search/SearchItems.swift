@@ -82,7 +82,7 @@ func searchFallback(question: String, summary: LearnerSummary?) -> SearchGroup {
   let ask = SearchItem(
     id: "ask",
     title: String(
-      localized: "Ask \(buddyName(summary)): “\(question)”", table: "Search",
+      localized: "Ask \(summary.buddyDisplayName): “\(question)”", table: "Search",
       comment: "Asks the study buddy what the learner typed in search; the first value is its name"),
     systemImage: "bubble.left.and.text.bubble.right",
     action: .ask(question))
@@ -132,7 +132,7 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
       SearchItem(
         id: "ask-buddy",
         title: String(
-          localized: "Ask \(buddyName(summary))…", table: "Search",
+          localized: "Ask \(summary.buddyDisplayName)…", table: "Search",
           comment: "Search action that opens the buddy's chat; the value is its name"),
         systemImage: "bubble.left.and.text.bubble.right",
         action: .select(.buddy)))
@@ -150,7 +150,7 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
     tab(.today),
     tab(.plan),
     SearchItem(
-      id: "buddy", title: buddyName(summary), systemImage: AppTab.buddy.systemImage,
+      id: "buddy", title: summary.buddyDisplayName, systemImage: AppTab.buddy.systemImage,
       keywords: String(
         localized: "Buddy", table: "Search", comment: "Search word that finds the buddy by role"),
       action: .select(.buddy)),
@@ -166,9 +166,7 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
         ),
       ].joined(separator: " "),
       action: .open(.collection)),
-    SearchItem(
-      id: "mistakes", title: String(localized: AppTab.mistakes.title),
-      systemImage: AppTab.mistakes.systemImage, action: .open(.mistakes)),
+    place(.mistakes, route: .mistakes),
   ]
 
   if places.lessons {
@@ -491,8 +489,4 @@ private func place(_ tab: AppTab, route: AppRoute) -> SearchItem {
 
 private func canAskBuddy(_ summary: LearnerSummary) -> Bool {
   !summary.identity.isAnonymous && !summary.followedGoals.isEmpty
-}
-
-private func buddyName(_ summary: LearnerSummary) -> String {
-  summary.buddyDisplayName
 }

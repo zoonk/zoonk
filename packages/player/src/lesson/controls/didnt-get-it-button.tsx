@@ -3,7 +3,7 @@
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useTutorBuddy } from "../../questions/tutor-buddy";
-import { isExplaining } from "../_utils/lesson-struggle";
+import { isExplaining } from "../_utils/lesson-steps";
 import { type PlayableLibraryStep } from "../lesson-player-types";
 
 /** Knowledge lessons offer "I didn't get this" on every explaining screen; language lessons offer help after a long pause. */

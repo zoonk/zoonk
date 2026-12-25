@@ -7,7 +7,7 @@ import { findTeachableCourse } from "../../trainings/find-teachable-course";
 import { addPoints } from "../../trainings/write-points";
 import { listWaitingLessons } from "../../writing/waiting-lessons";
 import { get } from "../ask-teams";
-import { endWork } from "../end-work";
+import { finishWriting } from "../finish-writing";
 import { startPaying } from "../paying-team";
 import { type TeamsWorld } from "../teams-world";
 import { type Try } from "./try";
@@ -71,12 +71,7 @@ async function writeNewVersion(world: TeamsWorld): Promise<{ trainingId: string 
 
   await say(id, "Above $500, a lead agrees.");
 
-  await db
-    .update(tables.lessons)
-    .set({ contentStatus: "completed" })
-    .where(eq(tables.lessons.id, id));
-
-  await endWork(world.db, { courseId, organizationId, trainingId });
+  await finishWriting(world.db, { courseId, lessonId: id, organizationId, trainingId });
   await get(world, { capability: markLessonRead, sent: { lessonId: id, trainingId } });
 
   await world.db

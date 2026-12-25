@@ -95,7 +95,6 @@ async function ChangeDate({ at }: Pick<BrandChangeRow, "at">) {
   return day(at, { day: "numeric", month: "short" });
 }
 
-/** What waits for someone, each opening its review. */
 export async function WaitingChanges({ changes }: { changes: BrandChangeRow[] }) {
   const t = await getExtracted();
 

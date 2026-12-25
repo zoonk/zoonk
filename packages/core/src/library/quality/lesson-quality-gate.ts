@@ -120,7 +120,6 @@ export async function runLessonQualityGate({
     fallbackScreens,
     language: context.language,
     lesson,
-    level: context.level,
     material: context.material,
     shortAnswers: context.shortAnswers,
     sources: context.sources,

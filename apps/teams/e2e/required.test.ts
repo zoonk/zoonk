@@ -2,6 +2,7 @@ import { type BrowserContext } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, foundRow, tables } from "../../../packages/db/src/index";
+import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
 
@@ -165,4 +166,60 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await inspector.reload();
 
   await expect(inspector.getByText("Carla M. Mendes")).toHaveCount(0);
+});
+
+/** Zoonk's own course on it, with every lesson written. */
+async function writeOurCourse(cardId: string): Promise<void> {
+  const { id: organizationId } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: "teams-zoonk" } }),
+  );
+
+  const [training] = await db
+    .insert(tables.teamsTrainings)
+    .values({ cardId, organizationId, state: "ready", title: cardId })
+    .onConflictDoNothing()
+    .returning();
+
+  if (training) {
+    const { id: courseId } = await courseFixture({ organizationId, visibility: "private" });
+
+    await db
+      .insert(tables.teamsEditions)
+      .values({
+        courseId,
+        language: "en",
+        organizationId,
+        readyAt: new Date(),
+        trainingId: training.id,
+      });
+  }
+}
+
+test("one press gives a law's course, and asks what it needs from the company on the way", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await writeOurCourse("us-ai-at-work");
+  const address = await openShop({ baseURL, context });
+
+  await page.goto(`/c/${address}/required/law/us-ai-at-work`);
+  await page.getByRole("button", { name: "Give it to…" }).click();
+
+  const sheet = page.getByRole("dialog");
+
+  await expect(sheet.getByRole("heading", { name: "Who answers questions" })).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Carla Mendes" }).click();
+
+  await expect(sheet.getByRole("heading", { name: "Somebody else to ask" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Maya Torres" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Carla Mendes" })).toBeHidden();
+
+  await sheet.getByRole("button", { name: "Maya Torres" }).click();
+  await sheet.getByRole("textbox", { name: "The AI tools" }).fill("Claude, for drafts");
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await sheet.getByRole("button", { name: "Give it to 2 people" }).click();
+
+  await expect(page.getByText("0 of 2 people")).toBeVisible();
 });

@@ -2,7 +2,6 @@ import "server-only";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
 import { getLearnerSession } from "../../users/get-session";
 import { findOwnedDraft, loadDraftView } from "./_utils/onboarding-draft";
-import { toPathDraftView } from "./_utils/path-draft-view";
 import { type OnboardingDraftView } from "./onboarding-contract";
 
 export type OnboardingDraftResult =
@@ -32,9 +31,4 @@ export async function getOnboardingDraft({
   }
 
   return { draft: await loadDraftView(draft, readRecentCountries), status: "ready" };
-}
-
-export async function getPathOnboardingDraft(input: Parameters<typeof getOnboardingDraft>[0]) {
-  const result = await getOnboardingDraft(input);
-  return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;
 }

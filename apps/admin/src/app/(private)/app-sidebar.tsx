@@ -48,7 +48,6 @@ function keepInView(item: HTMLElement | null) {
   }
 }
 
-/** How many wait in each Inbox queue, drawn after its label. */
 export type AdminNavCounts = Record<InboxQueueName, React.ReactNode>;
 
 type AdminNavProps = { counts: AdminNavCounts; onNavigate?: () => void };

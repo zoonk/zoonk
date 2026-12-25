@@ -1,18 +1,18 @@
-import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
-import { chargeHold } from "../../brands/billing/charges";
 import {
   handleCompanyEvent,
   reconcileCompanyBill,
 } from "../../brands/billing/handle-company-event";
+import { chargeAi } from "../_test-utils/charge-ai";
+import { payByCard } from "../_test-utils/pay-by-card";
 import { readMonth, setMoney } from "../_test-utils/paying-team";
 import { makeCompany } from "../_test-utils/teams-world";
-import { holdForCompany } from "./hold-for-company";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -50,42 +50,18 @@ async function addPerson(
   return person;
 }
 
-async function useAi(organizationId: string, micros: number) {
-  await db.transaction(async (tx) => {
-    const held = await holdForCompany(tx, { id: randomUUID(), organizationId, what: "chat" });
-
-    if (held.status !== "held") {
-      throw new Error(`Refused: ${held.status}`);
-    }
-
-    await chargeHold(tx, {
-      holdId: held.holdId,
-      kind: "ai",
-      micros,
-      occurredAt: new Date(),
-      sourceKey: randomUUID(),
-    });
-  });
-}
-
 async function companyByCard() {
   const company = await makeCompany({ country: "BR", timeZone: "UTC" });
   const { organizationId } = company;
-  const customer = `cus_${organizationId}`;
 
-  await db
-    .update(tables.organizations)
-    .set({ stripeCustomerId: customer })
-    .where(eq(tables.organizations.id, organizationId));
-
-  const { id } = fake.addSubscription({ customer, organizationId, startsAt: daysAgo(29) });
-
-  fake.set("subscriptions", id, {
+  const subscriptionId = await payByCard(fake, {
     currency: "brl",
-    metadata: { kind: "company", organizationId, personCents: String(PRICE) },
+    organizationId,
+    personCents: String(PRICE),
+    startsAt: daysAgo(29),
   });
 
-  return { company, organizationId, subscriptionId: id };
+  return { company, organizationId, subscriptionId };
 }
 
 const sync = (id: string) => handleCompanyEvent(companyEvent("subscription", id));
@@ -118,7 +94,7 @@ describe("closing a company's month", () => {
 
     await expect(readMonth(organizationId)).resolves.toMatchObject({ currency: "brl" });
 
-    await useAi(organizationId, 1_234_567);
+    await chargeAi(organizationId, 1_234_567);
 
     const draft = fake.renew(subscriptionId);
     await sync(subscriptionId);
@@ -170,7 +146,7 @@ describe("closing a company's month", () => {
     const { company, organizationId, subscriptionId } = await companyByCard();
     await addPerson(company, { from: 60 });
     await sync(subscriptionId);
-    await useAi(organizationId, 1_000_000);
+    await chargeAi(organizationId, 1_000_000);
     fake.renew(subscriptionId);
     await sync(subscriptionId);
 

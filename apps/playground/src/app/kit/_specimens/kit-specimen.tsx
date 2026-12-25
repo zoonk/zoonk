@@ -12,7 +12,6 @@ import { GainMeterSpecimen } from "./gain-meter-specimen";
 import { LimitRowSpecimen } from "./limit-row-specimen";
 import { SecondChoiceSpecimen } from "./second-choice-specimen";
 import { SetSpecimen } from "./set-specimen";
-import { StageSpecimen } from "./stage-specimen";
 import { StopsSpecimen } from "./stops-specimen";
 import { StorySpecimen } from "./story-specimen";
 import { ExplainSpecimen, VerdictBarSpecimen } from "./verdict-bar-specimen";
@@ -33,7 +32,6 @@ const SPECIMENS = {
   "limit-row": LimitRowSpecimen,
   "second-choice": SecondChoiceSpecimen,
   set: SetSpecimen,
-  stage: StageSpecimen,
   stops: StopsSpecimen,
   story: StorySpecimen,
   "verdict-bar": VerdictBarSpecimen,

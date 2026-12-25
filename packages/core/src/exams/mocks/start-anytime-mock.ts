@@ -11,10 +11,10 @@ import {
   type AnytimeMockSetup,
   findRunningAnytimeMock,
   loadAnytimeMockSetup,
-  resolveAnytimeOption,
 } from "./_utils/anytime-mock-setup";
 import { type CreateAnytimeMockResult, createAnytimeMock } from "./_utils/create-anytime-mock";
 import { type AnytimeMockInput } from "./mock-contract";
+import { findMockOption } from "./mock-options";
 
 export type StartAnytimeMockResult =
   | WritingNeedsChoice
@@ -39,7 +39,7 @@ async function resolveChosenOption({
   input: AnytimeMockInput;
   setup: AnytimeMockSetup;
 }) {
-  const option = resolveAnytimeOption({ choice: input, setup });
+  const option = findMockOption({ options: setup.options, shape: input.shape });
   const { area } = input.shape;
 
   if (option || !area || !goal.examBlueprintId) {
@@ -51,7 +51,7 @@ async function resolveChosenOption({
     language: goal.language,
   });
 
-  return resolveAnytimeOption({ choice: { shape: { ...input.shape, area: word(area) } }, setup });
+  return findMockOption({ options: setup.options, shape: { ...input.shape, area: word(area) } });
 }
 
 export async function startAnytimeMock({

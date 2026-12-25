@@ -16,12 +16,7 @@ import { getLearnerSession } from "../users/get-session";
 import { loadCompletionSteps, tallyCompletion } from "./_utils/completion-steps";
 import { announceFinishedRun, finishLessonRun } from "./_utils/finish-lesson-run";
 import { isOwnExplanation } from "./_utils/lesson-rows";
-import {
-  findCountedGoals,
-  findLessonRun,
-  getRunStudySessionId,
-  toSittings,
-} from "./_utils/lesson-runs";
+import { findCountedGoals, findLessonRun, toSittings } from "./_utils/lesson-runs";
 import {
   type LessonProgress,
   type RunCompletion,
@@ -39,7 +34,7 @@ import { lessonPlacementOfferSchema } from "./placement-offer-contract";
 
 export type LibraryLessonCompletionOutcome =
   | { completion: LibraryLessonCompletion; status: "completed" }
-  | { missingTimeline?: { sessionId: string | null }; status: "invalid" }
+  | { status: "invalid" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
@@ -252,16 +247,10 @@ export async function completeLibraryLesson({
     practiceAnswers(sittings).flatMap((item) => (item.retryOf ? [] : [item.stepId])),
   );
 
-  const { missingTimeline, tally } = tallyCompletion({
-    attempts,
-    completedStepIds,
-    completionSteps,
-  });
+  const tally = tallyCompletion({ attempts, completedStepIds, completionSteps });
 
   if (!tally.isComplete) {
-    return missingTimeline
-      ? { missingTimeline: { sessionId: getRunStudySessionId(run) }, status: "invalid" }
-      : { status: "invalid" };
+    return { status: "invalid" };
   }
 
   const [{ brainPower: answerPoints }, heldSkillIds] = await Promise.all([

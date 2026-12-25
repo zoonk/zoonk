@@ -34,6 +34,7 @@ export const listPoints = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ actor: { organizationId, seesNames }, db: client }, { trainingId }) => {
+    // copied-on-purpose: each page reads only the points it shows.
     const [training, points] = await Promise.all([
       client.query.teamsTrainings.findFirst({
         where: { id: trainingId },

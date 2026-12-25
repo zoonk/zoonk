@@ -38,6 +38,7 @@ export function ZoonkCourses() {
         <SearchIcon aria-hidden="true" className="size-5 shrink-0" />
         {t("Any subject…")}
       </span>
+      {/* copied-on-purpose: these courses aren’t written yet, so none of them is a link. */}
       {useShelves().map(({ courses, name }) => (
         <PageSection key={name}>
           <PageSectionTitle>{name}</PageSectionTitle>

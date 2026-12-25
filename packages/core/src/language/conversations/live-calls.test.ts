@@ -14,6 +14,7 @@ import {
 import { db, eq, foundRow, matching, sum, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
@@ -133,22 +134,7 @@ function usage({ connectionId, userId }: { connectionId: string; userId: string 
 }
 
 function noGoodbye() {
-  vi.mocked(checkCallGoodbye).mockResolvedValueOnce({
-    data: { goodbye: false },
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "openai/gpt-6-luna",
-      promptVersion: "v-test",
-      provider: "openai",
-      requestedModel: "openai/gpt-6-luna",
-      runId: "run-test",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  });
+  vi.mocked(checkCallGoodbye).mockResolvedValueOnce(taskResult({ goodbye: false }));
 }
 
 function hangUp({ connectionId }: LanguageConversationSetup, conversationId: string) {
@@ -188,18 +174,10 @@ function pendingCreation() {
 }
 
 describe("live calls", () => {
-  beforeEach(async () => {
-    freezeClock();
-    vi.setSystemTime(new Date("2031-01-02T12:00:00Z"));
-    vi.mocked(isGeminiLiveAvailable).mockReturnValue(true);
+  beforeEach(() => {
+    freezeClock(new Date("2031-01-02T12:00:00Z"));
     // One provider here; `live-call-fallback.test.ts` has both.
     vi.mocked(isGptLiveAvailable).mockReturnValue(false);
-    vi.mocked(closeGeminiLiveSession).mockReset().mockResolvedValue("ended");
-    vi.mocked(connectGeminiLiveSession).mockReset().mockResolvedValue("test-answer");
-
-    vi.mocked(createGeminiLiveSession)
-      .mockReset()
-      .mockImplementation(async () => `session-${crypto.randomUUID()}`);
   });
 
   it.each([

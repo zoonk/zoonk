@@ -1,5 +1,10 @@
 import { db, eq, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import {
   choiceItemContent,
@@ -14,6 +19,8 @@ import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
+import { sortIds } from "../../_test-utils/sort-ids";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { askPlacement } from "../_test-utils/exam-test-goal";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
@@ -27,9 +34,9 @@ const DONT_KNOW = { dontKnow: true } as const;
 /** The right option, wherever placement shows it. */
 const RIGHT = "right" as const;
 
-async function setup(rounds = [3, 2]) {
+async function setup() {
   const user = await userFixture();
-  const fixture = await learnerGoalFixture({ rounds, userId: user.id });
+  const fixture = await learnerGoalFixture({ rounds: [3, 2], userId: user.id });
   mockSession(user.id);
 
   return { ...fixture, user };
@@ -41,17 +48,14 @@ type PlanSkill = {
   area: string | null;
   band?: "beginner" | "intermediate" | "overview";
   builds: number | null;
-  round?: number;
 };
 
 async function graphGoalFixture({
   details = {},
-  inPlan,
   planSkills,
   withItems = planSkills.map((_, index) => index),
 }: {
   details?: Record<string, string | string[]>;
-  inPlan?: number[];
   planSkills: PlanSkill[];
   withItems?: number[];
 }) {
@@ -67,14 +71,9 @@ async function graphGoalFixture({
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
-      skills: skills.map((skill, index) => ({
-        area: planSkills[index]?.area ?? null,
-        lessons: 1,
-        name: skill.name,
-        round: planSkills[index]?.round ?? 0,
-        skillId: skill.id,
-        weight: null,
-      })),
+      skills: plannedSkills(
+        skills.map((skill, index) => ({ ...skill, area: planSkills[index]?.area ?? null })),
+      ),
     },
   });
 
@@ -101,8 +100,8 @@ async function graphGoalFixture({
       ),
     ),
     Promise.all(
-      (inPlan ?? planSkills.map((_, index) => index)).map((index, position) =>
-        planItemFixture({ planId: plan.id, position, skillId: skillAt(index), stage: 1 }),
+      planSkills.map((_, index) =>
+        planItemFixture({ planId: plan.id, position: index, skillId: skillAt(index), stage: 1 }),
       ),
     ),
   ]);
@@ -111,16 +110,7 @@ async function graphGoalFixture({
   return { goal, items, skills, user };
 }
 
-function sortIds(ids: readonly (string | undefined)[]) {
-  return ids.toSorted((a, b) => String(a).localeCompare(String(b)));
-}
-
-async function readNext(goalId: string) {
-  const result = await getGoalPlacement({ goalId });
-  return result.status === "ready" ? result.placement : null;
-}
-
-type Placement = Awaited<ReturnType<typeof readNext>>;
+type Placement = Awaited<ReturnType<typeof askPlacement>>;
 
 async function answerNext({
   answer,
@@ -169,8 +159,7 @@ describe(getGoalPlacement, () => {
 
   it("hides another learner's goal", async () => {
     const { goal } = await setup();
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getGoalPlacement({ goalId: goal.id })).resolves.toStrictEqual({
       status: "notFound",

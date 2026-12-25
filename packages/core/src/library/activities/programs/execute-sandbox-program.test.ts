@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { scriptedSandbox } from "./_test-utils/scripted-sandbox";
-import { executeSandboxProgram, sandboxRunError } from "./execute-sandbox-program";
+import { executeSandboxProgram } from "./execute-sandbox-program";
 import { MAX_PROGRAM_OUTPUT_LENGTH } from "./program-limits";
 
 describe("sandbox program commands", () => {
@@ -104,15 +104,5 @@ describe("sandbox program commands", () => {
     await expect(
       executeSandboxProgram({ code: "unicode", language: "ruby", runId: randomUUID(), sandbox }),
     ).resolves.toMatchObject({ output: `${prefix}�`, stop: "tooMuchOutput" });
-  });
-
-  it.each([
-    [
-      "java",
-      'Exception in thread "main" java.lang.ArithmeticException: / by zero\n\tat Main.main(Main.java:8)',
-      'Exception in thread "main" java.lang.ArithmeticException: / by zero',
-    ],
-  ] as const)("names only the error in %s diagnostics", (language, diagnostics, message) => {
-    expect(sandboxRunError(language, diagnostics).message).toBe(message);
   });
 });

@@ -67,6 +67,16 @@ async function join(name: string, token: string): Promise<string> {
   return id;
 }
 
+async function joinTogether(names: readonly string[], token: string) {
+  const users = await Promise.all(names.map((name) => userFixture({ name })));
+
+  const joined = await Promise.all(
+    users.map(({ id, name }) => signedInAs(id, () => joinWithLink({ locale: "en", name, token }))),
+  );
+
+  return { joined, users };
+}
+
 describe("a link in a group chat", () => {
   it("says how many came by it, to whoever runs the company, and never who", async () => {
     const [world, other] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
@@ -94,13 +104,7 @@ describe("a link in a group chat", () => {
     const world = await makeTeamsWorld();
     await givePlan(world);
     const token = await makeLink(world);
-    const users = await Promise.all(NAMES.map((name) => userFixture({ name })));
-
-    const joined = await Promise.all(
-      users.map(({ id, name }) =>
-        signedInAs(id, () => joinWithLink({ locale: "en", name, token })),
-      ),
-    );
+    const { joined, users } = await joinTogether(NAMES, token);
 
     expect(new Set(joined.map(({ status }) => status))).toStrictEqual(new Set(["waits"]));
 
@@ -218,13 +222,7 @@ describe("a link in a group chat", () => {
   it("stops at as many people as whoever made it said, at its day and when it's stopped", async () => {
     const world = await makeTeamsWorld();
     const token = await makeLink(world, 2);
-    const users = await Promise.all(["Ana", "Bea", "Caio"].map((name) => userFixture({ name })));
-
-    const joined = await Promise.all(
-      users.map(({ id, name }) =>
-        signedInAs(id, () => joinWithLink({ locale: "en", name, token })),
-      ),
-    );
+    const { joined } = await joinTogether(["Ana", "Bea", "Caio"], token);
 
     expect(joined.filter(({ status }) => status === "ended")).toHaveLength(1);
 

@@ -5,6 +5,7 @@ import { changeTeams } from "../access/run-teams-capability";
 import { changeLogo, sendLogo } from "./change-logo";
 import { getMyCompanies } from "./my-companies";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 vi.mock(import("../../images/upload-image"), () => ({
   uploadImage: ({ fileName }: { fileName: string }) =>
     Promise.resolve({ data: `https://pictures.example/${fileName}`, error: null }),

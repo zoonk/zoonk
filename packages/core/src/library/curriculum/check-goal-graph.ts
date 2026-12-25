@@ -11,7 +11,7 @@ import { getStartedCourseScope } from "./course-start-graph";
 import { type CurriculumScope, toPrivateScope } from "./curriculum-scope";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
 import { type GoalSkillGraph } from "./save-goal-skills";
-import { toLanguageGoal, toScopedGraphPrompt } from "./shared-graph-prompt";
+import { type ScopedInputs, toLanguageGoal, toScopedGraphPrompt } from "./shared-graph-prompt";
 
 export type RunScope = { analytics?: ContentAnalytics; workflowRunId: string };
 
@@ -69,13 +69,7 @@ export async function classifyGoalScope({
   return { ...shared, exams: inputs.exams, generalGoal };
 }
 
-type MemberCheckInputs = RunScope & {
-  inputs: Pick<
-    GoalCurriculumInputs,
-    "examIdentity" | "goal" | "graphPrompt" | "hasMaterial" | "sharedContext" | "startedCourse"
-  >;
-  scope: CurriculumScope;
-};
+type MemberCheckInputs = RunScope & { inputs: ScopedInputs; scope: CurriculumScope };
 
 /**
  * Adds a skill for each member of the complete list the goal names that the graph leaves out. It
@@ -110,10 +104,7 @@ export async function checkGraphCoverage({
   workflowRunId,
 }: RunScope & {
   graph: GoalSkillGraph;
-  inputs: Pick<
-    GoalCurriculumInputs,
-    "examIdentity" | "goal" | "graphPrompt" | "hasMaterial" | "sharedContext" | "startedCourse"
-  >;
+  inputs: ScopedInputs;
   references: GoalCurriculumInputs["references"];
   scope: CurriculumScope;
 }): Promise<{ changed: boolean; graph: GoalSkillGraph }> {

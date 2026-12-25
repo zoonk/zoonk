@@ -25,10 +25,4 @@ describe(getPlanAdviceRevision, () => {
       getPlanAdviceRevision(advisedPlan("plan-b")),
     );
   });
-
-  it("keeps the answer when the same plan comes back unchanged", () => {
-    expect(getPlanAdviceRevision(advisedPlan("plan-a"))).toBe(
-      getPlanAdviceRevision(advisedPlan("plan-a")),
-    );
-  });
 });

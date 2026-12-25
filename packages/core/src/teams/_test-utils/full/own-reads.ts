@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { toSavedAnswer } from "../../lessons/_utils/own-answers";
 import { excusePerson } from "../../required/excuse";
 import { get } from "../ask-teams";
@@ -148,7 +149,7 @@ export const OWN_READS: Partial<Record<string, readonly FullRead[]>> = {
         await client
           .insert(tables.teamsProofs)
           .values({
-            code: createCertificateCode(),
+            code: createRandomCode(CERTIFICATE_CODE_LENGTH),
             doneOn,
             personId: people.marcus.id,
             personName: "Marcus Lee",

@@ -98,7 +98,6 @@ enum WritingLabels {
       table: "Essay", comment: "A range of points of a question's total, like '16–19 of 30'")
   }
 
-  /// A grader's example after its label, without the label it may start with itself.
   /// "For example", over a rewrite the grader suggests.
   static var exampleLabel: String {
     String(

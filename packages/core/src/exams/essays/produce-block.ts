@@ -5,7 +5,6 @@ import { type WritingPacing } from "./writing-contract";
 export type PlannedProduce = {
   minutes: number;
   pacing?: WritingPacing["source"];
-  placement?: boolean;
   taskKey: string;
   title: string;
 };
@@ -26,7 +25,6 @@ export function toProduceBlock(produce: PlannedProduce): ProduceBlock {
       title: produce.title,
       writing: { admissionId: null, draft: null, taskKey: produce.taskKey },
       writingPacing: produce.pacing ?? "practice",
-      writingPlacement: produce.placement,
     }),
   };
 }

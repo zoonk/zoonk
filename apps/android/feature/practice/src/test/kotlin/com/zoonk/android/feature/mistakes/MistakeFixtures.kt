@@ -90,27 +90,16 @@ internal fun practice(vararg entries: JsonObject): MistakePractice =
 
 internal fun practiceFeedback(
     isCorrect: Boolean = true,
-    fixed: Boolean = false,
-    fixedMistakeIds: List<String> = emptyList(),
     answerId: String = UUID.randomUUID().toString(),
-    requiresLaterDay: Boolean = false,
 ): MistakePracticeFeedback =
     decodeFixture(
         "mistake-practice-feedback",
         "answerId" to answerId,
         "isCorrect" to isCorrect,
-        "fixed" to fixed,
-        "fixedMistakeIds" to JsonArray(fixedMistakeIds.map(::JsonPrimitive)),
-        "mistakeStatus" to if (fixed) "fixed" else "open",
-        "requiresLaterDay" to requiresLaterDay,
     )
 
-internal fun completion(
-    correct: Int = 1,
-    total: Int = 2,
-    hasMorePractice: Boolean = false,
-): MistakePracticeCompletion =
-    decodeFixture("mistake-practice-completion", "correct" to correct, "total" to total, "hasMorePractice" to hasMorePractice)
+internal fun completion(hasMorePractice: Boolean = false): MistakePracticeCompletion =
+    decodeFixture("mistake-practice-completion", "hasMorePractice" to hasMorePractice)
 
 internal class FakeMistakesApi(
     var read: MistakePractice,
@@ -184,7 +173,6 @@ internal fun practiceViewModel(
     choices: TodayChoices = noChoices(),
     sessions: SessionSource = FakeSession(null),
     key: PracticeKey = PracticeKey(goalId = null),
-    leadsOn: Boolean = false,
     takes: com.zoonk.android.feature.audio.SpokenTakeApi? = null,
 ): MistakePracticeViewModel {
     val store = MistakesStore(api, cache) { "UTC" }
@@ -193,7 +181,7 @@ internal fun practiceViewModel(
             com.zoonk.android.feature.audio
                 .SpokenTakes(it, cache)
         }
-    return MistakePracticeViewModel(key, store, choices, sessions, saved, clock, leadsOn, spokenTakes)
+    return MistakePracticeViewModel(key, store, choices, sessions, saved, clock, takes = spokenTakes)
 }
 
 /** A mistake made on a spoken screen, replayed as the learner said it. */

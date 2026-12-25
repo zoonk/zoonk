@@ -10,26 +10,22 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -46,9 +42,7 @@ class LessonClockTest {
     private val lesson = playable(listOf(explanationStep("first"), explanationStep("last")))
     private val api = FakeLessonPlayerApi(LessonLoad.Ready(lesson)).apply { clockId = CLOCK }
 
-    @Before fun main() = Dispatchers.setMain(dispatcher)
-
-    @After fun reset() = Dispatchers.resetMain()
+    @get:Rule val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private suspend fun TestScope.player(): LessonPlayerViewModel {
         val cache = AppCache(sessions, this)

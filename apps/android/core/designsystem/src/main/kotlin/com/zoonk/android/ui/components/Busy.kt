@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.R
 
 /*
  * Main's busy state, for every button in Buttons.kt and for rows. From the press until its work ends

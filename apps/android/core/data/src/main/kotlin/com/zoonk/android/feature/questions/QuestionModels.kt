@@ -390,14 +390,7 @@ internal object SelectSerializer : KSerializer<Select> {
     override fun serialize(
         encoder: Encoder,
         value: Select,
-    ) {
-        val element =
-            when (value) {
-                Select.All -> JsonPrimitive("all")
-                is Select.Count -> JsonPrimitive(value.count)
-            }
-        (encoder as JsonEncoder).encodeJsonElement(element)
-    }
+    ): Unit = throw UnsupportedOperationException("A question is only read")
 }
 
 internal object AnswerSerializer : KSerializer<Answer> {

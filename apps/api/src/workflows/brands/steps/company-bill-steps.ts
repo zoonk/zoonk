@@ -24,7 +24,7 @@ export async function reconcileCompanyBillStep(organizationId: string) {
   return collectCourseContentTags(() => reconcileCompanyBill(organizationId));
 }
 
-export async function sendBillNoticesStep(organizationId: string): Promise<number> {
+export async function sendBillNoticesStep(organizationId: string): Promise<void> {
   "use step";
 
   await oweTeamsBillNotices(organizationId);
@@ -37,6 +37,4 @@ export async function sendBillNoticesStep(organizationId: string): Promise<numbe
       }
     }),
   );
-
-  return notices.length;
 }

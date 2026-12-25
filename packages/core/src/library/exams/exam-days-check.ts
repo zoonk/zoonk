@@ -1,5 +1,5 @@
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { type ExamDate, type ExamEdition, examDateSchema } from "./blueprint-contract";
 import { findStoredRows, isProvisional, isProvisionalTitle, isQuoted } from "./exam-day-certainty";
 
@@ -9,7 +9,7 @@ const YEAR_LENGTH = 4;
 
 /** The notice has no exam day ahead for learners to pace their study for. */
 export function hasNoExamDayAhead({ edition, now }: { edition: ExamEdition; now: Date }): boolean {
-  const today = toIsoDay(now);
+  const today = toIsoDate(now);
   return !edition.dates.some((date) => date.kind === "exam" && date.date >= today);
 }
 
@@ -208,7 +208,7 @@ export function toStatedExamDays({
   sourceId: string;
   text: string | null;
 }): StatedExamDays | null {
-  const today = toIsoDay(now);
+  const today = toIsoDate(now);
   const { status } = finding;
   const dates = finding.dates.filter((day) => isInItsTime({ date: day.date, status, today }));
 

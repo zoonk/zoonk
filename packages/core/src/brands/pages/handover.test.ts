@@ -16,11 +16,11 @@ import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixture
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateTag } from "next/cache";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { customerFixture } from "../../_test-utils/brand-tool";
 import { companyAcademy } from "../../_test-utils/company-academy";
-import { setAiPrice } from "../../_test-utils/company-learner";
+import { actorOf, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
@@ -64,16 +64,6 @@ vi.mock("../../staff/staff-write-approval", () => ({
 }));
 
 let fake: ReturnType<typeof createFakeStripe>;
-
-const actorOf = (organization: Organization, user: User) =>
-  ({
-    clientId: "dashboard",
-    organizationId: organization.id,
-    role: "owner",
-    seesTeam: true,
-    slug: organization.slug,
-    userId: user.id,
-  }) as const;
 
 /** `owner` opens a checkout, as from the dashboard, and gives the customer it's for. */
 async function openCheckout(organization: Organization, owner: User): Promise<string> {
@@ -193,8 +183,6 @@ describe("a page given to someone else", () => {
     stripe.client = fake.client;
     vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
   });
-
-  afterEach(() => vi.unstubAllEnvs());
 
   it("ends the old plan with its last bill, and tells only the person who had it", async () => {
     const company = await paidCompany();

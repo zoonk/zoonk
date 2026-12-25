@@ -98,12 +98,6 @@ const text = (size: number, weight: number, body: string) =>
 function close(now: Moment, beat: number): Layer[] {
   const { lang, pick } = now;
   const words = WORDS[lang];
-  const shown = ease((beat - TITLE) / 1.6);
-
-  if (shown <= 0) {
-    return [];
-  }
-
   const x = pick(650, 120);
   const fit = pick(1200, 840);
   const lay = (line: string) => pick(line.replace("\n", " "), line);

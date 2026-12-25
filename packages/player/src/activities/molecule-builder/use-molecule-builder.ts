@@ -3,13 +3,7 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { z } from "zod";
 import { usePracticeState } from "../_utils/use-practice-state";
-import {
-  LAYOUT_SIZE,
-  type Layout,
-  layoutBuild,
-  placeNewAtom,
-  settleLayout,
-} from "./molecule-layout";
+import { type Layout, layoutBuild, placeNewAtom, settleLayout } from "./molecule-layout";
 import {
   type Build,
   EMPTY_BUILD,
@@ -70,11 +64,7 @@ export function useMoleculeBuilder({
   function add(element: string) {
     const { build, id } = addAtom({ bondTo: state.selectedId, build: state.build, element });
 
-    const position = placeNewAtom({
-      anchor: state.selectedId,
-      layout: state.layout,
-      size: LAYOUT_SIZE,
-    });
+    const position = placeNewAtom({ anchor: state.selectedId, layout: state.layout });
 
     commit(
       {

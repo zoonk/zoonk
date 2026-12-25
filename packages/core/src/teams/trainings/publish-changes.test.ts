@@ -4,15 +4,16 @@ import { placeDocumentPoints } from "@zoonk/ai/tasks/teams/place-document-points
 import { translateCourseOutline } from "@zoonk/ai/tasks/teams/translate-course-outline";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
-import { toRun } from "../../brands/problems/_test-utils/company-requests";
-import { endWork } from "../_test-utils/end-work";
+import { inTurn } from "../../_utils/in-turn";
+import { askLoosely } from "../_test-utils/ask-loosely";
+import { finishWriting } from "../_test-utils/finish-writing";
 import { startPaying } from "../_test-utils/paying-team";
 import { makeCourse } from "../_test-utils/teams-courses";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
-import { runTeamsCapability } from "../access/run-teams-capability";
 import { give } from "../giving/give";
 import { previewGiving } from "../giving/preview-giving";
 import { addLanguage, updateLanguage } from "../languages/add-language";
@@ -43,17 +44,8 @@ const run = { workflowRunId: "test" };
 /** What happens in one millisecond has no order. */
 const CLOCK_TICK = 2;
 
-async function ask(
-  world: TeamsWorld,
-  capability: TeamsCapability,
-  sent: object,
-  persona: Persona = "victor",
-) {
-  const answer = await world.as(persona, () =>
-    runTeamsCapability({ capability, company: world.address, sent }),
-  );
-
-  return answer as { data?: Record<string, unknown>; reason?: string; status: string };
+function ask(world: TeamsWorld, capability: TeamsCapability, sent: object, as: Persona = "victor") {
+  return askLoosely(world, { as, capability, sent });
 }
 
 function say(lessonId: string, text: string) {
@@ -125,17 +117,26 @@ async function takenCourse() {
     const id = lesson?.id ?? "";
     await say(id, text);
 
-    await db
-      .update(tables.lessons)
-      .set({ contentStatus: "completed" })
-      .where(eq(tables.lessons.id, id));
-
-    await endWork(world.db, { courseId, organizationId, trainingId });
+    await finishWriting(world.db, { courseId, lessonId: id, organizationId, trainingId });
     return id;
   };
 
   await ask(world, addPoints, { pointIds: [pointId], trainingId });
   return { ...draft, organizationId, waiting, world, writeWaiting };
+}
+
+/** Nobody can say yes to a language before they opened what people will get. */
+async function approveOnceRead(
+  world: TeamsWorld,
+  { lessonIds, ...sent }: { editionId: unknown; lessonIds: readonly string[]; trainingId: string },
+) {
+  await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ reason: "unread" });
+
+  await inTurn(lessonIds, (lessonId) =>
+    ask(world, markLessonRead, { lessonId, trainingId: sent.trainingId }),
+  );
+
+  await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ status: "ready" });
 }
 
 describe("a new version of a course people take", () => {
@@ -297,7 +298,7 @@ describe("a new version of a course people take", () => {
 function mockTold(state: "missing" | "taught") {
   vi.mocked(placeDocumentPoints).mockImplementation(
     async ({ rules }) =>
-      toRun({
+      taskResult({
         points: rules.map((words) =>
           state === "taught" ? { lesson: 0, state, words } : { lesson: null, state, why: null },
         ),
@@ -384,7 +385,7 @@ describe("a course in one more language", () => {
 
     vi.mocked(translateCourseOutline).mockImplementation(
       async ({ lessons, title }) =>
-        toRun({
+        taskResult({
           description: `pt ${title}`,
           lessons: lessons.map((lesson) => ({
             canDo: `pt ${lesson.canDo}`,
@@ -527,13 +528,8 @@ describe("a course in one more language", () => {
     await expect(readEdition()).resolves.toMatchObject({ readyAt: null });
 
     const sent = { editionId: added.data?.editionId, trainingId };
+    await approveOnceRead(world, { ...sent, lessonIds: [first, second] });
 
-    await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ reason: "unread" });
-
-    await ask(world, markLessonRead, { lessonId: first, trainingId });
-    await ask(world, markLessonRead, { lessonId: second, trainingId });
-
-    await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ status: "ready" });
     await expect(readEdition()).resolves.toMatchObject({ readyAt: expect.any(Date) });
 
     // Once the first one says something else, they said yes to what it said before.
@@ -675,13 +671,12 @@ describe("a course in one more language", () => {
 
     await expect(readGap()).resolves.toMatchObject({ isBehind: true, toWrite: 0 });
 
-    const sent = { editionId: added.data?.editionId, trainingId };
+    await approveOnceRead(world, {
+      editionId: added.data?.editionId,
+      lessonIds: [versionId],
+      trainingId,
+    });
 
-    await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ reason: "unread" });
-
-    await ask(world, markLessonRead, { lessonId: versionId, trainingId });
-
-    await expect(ask(world, approveEdition, sent)).resolves.toMatchObject({ status: "ready" });
     await expect(readGap()).resolves.toMatchObject({ isBehind: false, toWrite: 0 });
 
     // Another lesson changes later. The one they said yes to isn't looked at again.

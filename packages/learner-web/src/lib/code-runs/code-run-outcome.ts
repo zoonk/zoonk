@@ -9,6 +9,7 @@ import {
 import { type CodeRunOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
+import { parseJsonOrNull } from "@zoonk/utils/json";
 import { createParser } from "eventsource-parser";
 import { z } from "zod";
 import { readRefusedLimit } from "../api/refused-limit";
@@ -22,14 +23,6 @@ const codeTooLongSchema = z.object({ error: z.object({ code: z.literal("CODE_TOO
 const runCeilingSchema = z.object({
   error: z.object({ details: z.object({ limit: z.object({ resource: z.literal("codeRun") }) }) }),
 });
-
-function readJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-}
 
 function toFinished(result: CodeRunResult): CodeRunOutcome {
   return result.stop === "unavailable" ? UNAVAILABLE : { result, status: "finished" };
@@ -52,7 +45,7 @@ async function readRunStream({
 
   const parser = createParser({
     onEvent: (event) => {
-      const data = readJson(event.data);
+      const data = parseJsonOrNull(event.data);
 
       if (event.event === "phase") {
         const phase = codeRunPhaseSchema.safeParse(data);

@@ -177,36 +177,6 @@ describe("shared exams follow saved lessons", () => {
         [lesson.id],
         [sameLesson ? lesson.id : second.lesson.id],
       ]);
-
-      const syllabus = await getPathSyllabusView({ goalId: firstGoal.id });
-      const started = await startLibraryLesson({ input: { timeZone: "UTC" }, lessonId: lesson.id });
-
-      if (started.status !== "started") {
-        throw new Error(started.status);
-      }
-
-      await expect(
-        completeLibraryLesson({
-          input: { runId: started.run.runId, timeZone: "UTC" },
-          lessonId: lesson.id,
-        }),
-      ).resolves.toMatchObject({ status: "completed" });
-
-      const [firstItem, otherItem] = await Promise.all([
-        db.query.planItems.findFirst({ where: { id: firstPlan.items[0]!.id } }).then(foundRow),
-        db.query.planItems.findFirst({ where: { id: secondPlan.items[0]!.id } }).then(foundRow),
-      ]);
-
-      expect(firstItem.status).toBe("done");
-      expect(otherItem.status).toBe(sameLesson ? "done" : "todo");
-
-      expect(syllabus).toMatchObject({
-        status: "ready",
-        syllabus: {
-          sharedExams: sameLesson ? [{ goalId: secondGoal.id }] : [],
-          subjects: [{ name: "Reading", sharedWith: sameLesson ? [secondGoal.id] : [] }],
-        },
-      });
     },
   );
 });

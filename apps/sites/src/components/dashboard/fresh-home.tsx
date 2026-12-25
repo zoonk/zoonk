@@ -21,7 +21,6 @@ export function FreshHome({
   color: string | null;
   /** The first one on the academy; the title stands for it while there's none. */
   course?: HomePictureCourse;
-  /** What the academy is called. */
   title: string;
 }) {
   const t = useExtracted();

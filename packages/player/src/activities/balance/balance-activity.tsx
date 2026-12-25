@@ -30,7 +30,6 @@ import { useBalanceSteps, useEquationText } from "./use-balance-steps";
 
 const panSchema = z.object({ units: z.number(), x: z.number() });
 const balanceSchema = z.object({ left: panSchema, right: panSchema });
-const currentSchema = balanceSchema;
 const historySchema = z.array(balanceSchema);
 const wrongMovesSchema = z.int().nonnegative();
 
@@ -70,7 +69,7 @@ function BlockBalance({
   const toText = useEquationText(objects.unknown.symbol);
   const space = useSentenceSpace();
   const [history, setHistory] = usePracticeState<BalanceState[]>("history", historySchema, []);
-  const [current, setCurrent] = usePracticeState("current", currentSchema, start);
+  const [current, setCurrent] = usePracticeState("current", balanceSchema, start);
   const [wrongMoves, setWrongMoves] = usePracticeState("wrongMoves", wrongMovesSchema, 0);
   const tilt = tiltDegrees(current, solution);
   const sides = toText(current);

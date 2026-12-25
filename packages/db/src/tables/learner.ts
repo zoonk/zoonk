@@ -17,7 +17,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { users } from "./accounts";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { attemptEvidence, cefrLevel, masteryState, mistakeCause, mistakeStatus } from "./enums";
 import { mockExams } from "./exams";
 import { goals } from "./goals";
@@ -112,7 +112,7 @@ export const attempts = pgTable(
     studySessionId: uuid("study_session_id"),
     targetLanguage: varchar("target_language", { length: 10 }),
     userId: uuid("user_id").notNull(),
-    weekday: smallint().notNull(),
+    ...unused({ weekday: smallint() }),
   },
   (t) => [
     foreignKey({ columns: [t.itemId], foreignColumns: [items.id], name: "attempts_item_id_fkey" })

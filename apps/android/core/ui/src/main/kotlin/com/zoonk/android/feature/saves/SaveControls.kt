@@ -75,7 +75,6 @@ fun Modifier.rowBookmarkEdge(): Modifier =
 /** `ic_bookmark` leaves 5dp blank after its ink. */
 private val BOOKMARK_INK = 5.dp
 
-/** A row's long-press menu: Save, or Remove from saved. */
 @Composable
 fun SaveMenu(
     expanded: Boolean,

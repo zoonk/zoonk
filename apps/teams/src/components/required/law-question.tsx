@@ -1,6 +1,6 @@
 "use client";
 
-import { useWorkWords } from "@/components/company/work-words";
+import { useWorkQuestion, useWorkWords } from "@/components/company/work-words";
 import { useChange } from "@/components/use-change";
 import { answerLawQuestionAction } from "@/lib/actions/required-actions";
 import { getLawQuestionKey } from "@zoonk/core/requirements/law-question-key";
@@ -26,18 +26,14 @@ const MAX_DIGITS = 7;
 function useQuestionWords(question: Question): { detail?: string; question: string } {
   const t = useExtracted();
   const facts = useFactQuestions();
+  const work = useWorkQuestion();
 
   if (question.kind === "company") {
     return facts[question.fact];
   }
 
   if (question.kind === "work") {
-    return {
-      question: t({
-        description: "A question to a company, over a list such as shops, machines and forklifts.",
-        message: "Which of these do you have?",
-      }),
-    };
+    return { question: work };
   }
 
   if (question.kind === "riskGrade") {

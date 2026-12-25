@@ -9,7 +9,6 @@ type Words = {
   fast: readonly string[];
   flip: { from: string; to: string };
   goal: string;
-  hole: string;
   invest: string;
   music: string;
   nudge: string;
@@ -48,7 +47,6 @@ export const WORDS: Record<Lang, Words> = {
     ],
     flip: { from: "speak\nSpanish", to: "hablar\nespañol" },
     goal: "understand black holes",
-    hole: "understand black holes",
     invest: "invest",
     music: "read\nmusic",
     nudge: "Finish the sentence.",
@@ -80,7 +78,6 @@ export const WORDS: Record<Lang, Words> = {
     ],
     flip: { from: "falar\ninglês", to: "speak\nEnglish" },
     goal: "entender buracos negros",
-    hole: "entender buracos negros",
     invest: "investir",
     music: "ler\npartitura",
     nudge: "Complete a frase.",

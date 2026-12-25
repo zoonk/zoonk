@@ -10,7 +10,6 @@ import { usePublish } from "../use-publish";
 import { EditPart } from "./edit-part";
 import { PartMenu } from "./part-menu";
 
-/** What can be done with a lesson as a whole: take it as a learner, name it, or delete it. */
 export function LessonActions({
   canEdit,
   courseHref,

@@ -73,7 +73,7 @@ export async function resolveScreenList(
 
   const vocabulary = await resolveVocabulary(db, { allocated, lesson, list, problems });
 
-  const { effects, newItems, screens, summary } = buildScreens({
+  const { newItems, screens, summary } = buildScreens({
     allocated,
     byCompany,
     lesson,
@@ -93,7 +93,7 @@ export async function resolveScreenList(
 
   const written: Written = {
     after: { screens, sentences: vocabulary.sentences, summary, version, words: vocabulary.words },
-    effects: [...distractorEffects({ list, ...vocabulary }), ...effects],
+    effects: distractorEffects({ list, ...vocabulary }),
     id,
     media: [...vocabulary.media, ...pending.media],
     mediaLinks: [...vocabulary.mediaLinks, ...pending.links],

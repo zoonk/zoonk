@@ -39,3 +39,13 @@ export function useWorkWords(place: "alone" | "inside" = "alone"): Record<KindOf
     ),
   };
 }
+
+/** Over the list of those words. */
+export function useWorkQuestion(): string {
+  const t = useExtracted();
+
+  return t({
+    description: "A question to a company, over a list such as shops, machines and forklifts.",
+    message: "Which of these do you have?",
+  });
+}

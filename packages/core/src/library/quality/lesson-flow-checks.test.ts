@@ -6,7 +6,11 @@ import {
 import { brazilRegionsMapFixture } from "@zoonk/testing/fixtures/map-visuals";
 import { pressurePlotFixture } from "@zoonk/testing/fixtures/plot-visuals";
 import { describe, expect, it } from "vitest";
-import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
+import {
+  explanation,
+  temperatureSpec,
+  writtenTemperatureLesson,
+} from "./_test-utils/written-lessons";
 import { checkWrittenLesson } from "./lesson-code-checks";
 
 const TABLE = "| Time | Temperature |\n| --- | ---: |\n| 7 am | −3 °C |\n| Noon | 2 °C |";
@@ -40,21 +44,9 @@ function flowCodes(
     "repeatedVisual",
   ]);
 
-  return checkWrittenLesson({ language: "en", lesson, level: "beginner", spec, ...options })
+  return checkWrittenLesson({ language: "en", lesson, spec, ...options })
     .problems.filter((problem) => flow.has(problem.code))
     .map((problem) => [problem.screen, problem.code]);
-}
-
-function explanation(text: string): Extract<WrittenScreen, { kind: "explanation" }> {
-  return {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text,
-    title: "An idea",
-    visual: null,
-  };
 }
 
 function guess(question: string, options: [string, ...string[]]): WrittenScreen {
@@ -204,7 +196,6 @@ describe("checkWrittenLesson's flow checks", () => {
     const missing = checkWrittenLesson({
       language: "en",
       lesson: withScreens({ 4: brokenExplore }),
-      level: "beginner",
       spec: templateSpec,
     }).problems.find((problem) => problem.code === "plannedVisual");
 

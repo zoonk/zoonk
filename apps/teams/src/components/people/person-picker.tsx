@@ -64,6 +64,7 @@ export function PersonPicker({
   onClose,
   onPick,
   title,
+  withoutId,
 }: {
   busy: boolean;
   children?: React.ReactNode;
@@ -73,6 +74,8 @@ export function PersonPicker({
   onClose: () => void;
   onPick: (person: Person) => void;
   title: string;
+  /** Somebody already picked for something only another person can do. */
+  withoutId?: string;
 }) {
   const [search, setSearch] = useState("");
 
@@ -104,7 +107,11 @@ export function PersonPicker({
             {failures > 0 ? (
               <SearchFailed failures={failures} onRetry={retry} />
             ) : (
-              <FoundPeople busy={busy} onPick={onPick} people={people} />
+              <FoundPeople
+                busy={busy}
+                onPick={onPick}
+                people={people && people.filter(({ id }) => id !== withoutId)}
+              />
             )}
           </div>
         </DrawerContent>

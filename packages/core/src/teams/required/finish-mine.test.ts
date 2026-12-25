@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
@@ -274,8 +274,6 @@ describe("a certificate from another school", () => {
     title: "Forklift operator",
     validUntil: null,
   };
-
-  afterEach(() => vi.useRealTimers());
 
   it("may be from this morning where somebody works, though it’s still yesterday elsewhere", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-24T15:30:00Z"), toFake: ["Date"] });

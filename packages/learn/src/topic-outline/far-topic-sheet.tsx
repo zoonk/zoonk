@@ -14,14 +14,7 @@ import { useExtracted } from "next-intl";
 import { type ReactElement, type ReactNode, useRef, useState } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { OutlineLimitNotice, useLiveLimit } from "../_components/help-limit-notice";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-} from "../_components/list-group";
+import { ListGroup, ListRowIconLink } from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
 import { StatusRegion } from "../_components/status-region";
 import { useHeldSlot } from "../_utils/use-held-slot";
@@ -67,16 +60,12 @@ function OutlineChapters({
   return (
     <ListGroup>
       {chapters.map((chapter) => (
-        <ListRowLink href={chapterHref(chapter.chapterId)} key={chapter.chapterId}>
-          <ListRowLeading>
-            <ListRowIcon>
-              <BookOpenIcon />
-            </ListRowIcon>
-          </ListRowLeading>
-          <ListRowContent>
-            <ListRowTitle>{chapter.title}</ListRowTitle>
-          </ListRowContent>
-        </ListRowLink>
+        <ListRowIconLink
+          href={chapterHref(chapter.chapterId)}
+          key={chapter.chapterId}
+          icon={<BookOpenIcon />}
+          title={chapter.title}
+        />
       ))}
     </ListGroup>
   );

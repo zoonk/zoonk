@@ -1,4 +1,4 @@
-import { type BrowserContext, type Page } from "@playwright/test";
+import { type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { sofaArrivedTorn } from "../../../packages/core/src/practice/ready/sofa-arrived-torn";
 import { db, foundRow, tables } from "../../../packages/db/src/index";
@@ -68,12 +68,17 @@ async function startCall(page: Page, address: string): Promise<void> {
   await page.getByRole("button", { name: "Start call" }).click();
 }
 
-test("she answers at once, says the rest once our rules let her, and hangs up when it's settled", async ({
+async function callAndAsk({
   baseURL,
   browser,
   context,
   page,
-}) => {
+}: {
+  baseURL: string | undefined;
+  browser: Browser;
+  context: BrowserContext;
+  page: Page;
+}) {
   const address = await openCall({
     baseURL,
     browserContext: context,
@@ -86,6 +91,16 @@ test("she answers at once, says the rest once our rules let her, and hangs up wh
   await expect(page.getByText("Your driver just left me a sofa")).toBeVisible();
 
   await voice.say(ASK);
+  return voice;
+}
+
+test("she answers at once, says the rest once our rules let her, and hangs up when it's settled", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const voice = await callAndAsk({ baseURL, browser, context, page });
 
   await expect(
     page.getByText("Well, it’s... By Saturday. My mother’s turning eighty."),
@@ -109,18 +124,7 @@ test("a call that drops, or a phone that locks, loses nothing: they call again a
   context,
   page,
 }) => {
-  const address = await openCall({
-    baseURL,
-    browserContext: context,
-    worker: await browser.newContext(),
-  });
-
-  const voice = await fakeVoice(page, { ...PLAN, opening: sofaArrivedTorn.page.opening });
-  await startCall(page, address);
-
-  await expect(page.getByText("Your driver just left me a sofa")).toBeVisible();
-
-  await voice.say(ASK);
+  const voice = await callAndAsk({ baseURL, browser, context, page });
 
   await expect(page.getByText("My mother’s turning eighty.")).toBeVisible();
 

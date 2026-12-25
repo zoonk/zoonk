@@ -8,6 +8,7 @@ import {
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
+import { watchLayout } from "@zoonk/ui/lib/watch-layout";
 import { useLayoutEffect, useRef, useState } from "react";
 import { widestWord } from "../../_utils/widest-word";
 import {
@@ -42,7 +43,6 @@ const OPTION_DESCRIPTION_STYLE = {
 
 const PENDING_PICTURE_STYLE = pictureBoxStyle(DRAWN_PICTURE_SIZE.option);
 
-/** Where a picture's name lands at the check: on the picture's foot. */
 const NAME_BOX_CLASS =
   "absolute inset-x-1 bottom-1 rounded-sm px-1.5 py-1 text-center text-sm leading-snug font-medium";
 
@@ -95,17 +95,8 @@ function usePictureColumns(names: readonly string[]) {
     }
 
     const measure = () => setColumns(fitsTwoColumns(group, key.split("\n")) ? 2 : 1);
-    measure();
-    void document.fonts.ready.then(measure);
 
-    const observer = new ResizeObserver(measure);
-    observer.observe(group);
-
-    for (const nameBox of group.querySelectorAll("[data-picture-name-room]")) {
-      observer.observe(nameBox);
-    }
-
-    return () => observer.disconnect();
+    return watchLayout(measure, [group, ...group.querySelectorAll("[data-picture-name-room]")]);
   }, [key]);
 
   return { columns, ref };

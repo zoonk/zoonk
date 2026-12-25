@@ -31,7 +31,6 @@ export type DeviceCode = {
   verificationUriComplete?: string;
 };
 
-/** `error` is the OAuth error code, or the HTTP status when the answer names none. */
 type Revocation = "alreadyRevoked" | "revoked" | "unconfirmed";
 
 export type TokenResult = { login: StoredLogin; ok: true } | { error: string; ok: false };

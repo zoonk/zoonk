@@ -2,7 +2,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
 import {
@@ -50,10 +50,6 @@ describe("challenge recovery after question removal", () => {
     vi.setSystemTime(SESSION_NOW);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("ends an empty duel without a verdict or reward and can start again the next day", async () => {
     const { boss, itemIds, ref, skills, user } = await startedBoss();
     await db.delete(tables.items).where(matching.items({ id: { in: [...itemIds] } }));
@@ -63,8 +59,8 @@ describe("challenge recovery after question removal", () => {
       .set({
         missions: {
           picks: [
-            { anchor: { blockKind: "practice" }, done: 1, kind: "practice", total: 1 },
-            { anchor: { planItemId: boss.id }, kind: "challenge", total: 1 },
+            { anchor: {}, done: 1, kind: "practice", total: 1 },
+            { anchor: {}, kind: "challenge", total: 1 },
           ],
           version: 1,
         },

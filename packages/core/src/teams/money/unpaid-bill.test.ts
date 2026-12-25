@@ -1,5 +1,5 @@
 import { db, foundRow, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ownInvoiceEvent } from "../../_test-utils/fake-stripe";
 import { STRIPE_DOWN } from "../../_test-utils/fake-stripe-failures";
 import { answerBilling } from "../../brands/billing/answer-billing";
@@ -8,10 +8,11 @@ import {
   handleCompanyEvent,
   reconcileCompanyBill,
 } from "../../brands/billing/handle-company-event";
-import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { asStaff } from "../_test-utils/as-staff";
 import { makePlanWorld } from "../_test-utils/plan-world";
 import { listTeamsCustomers } from "../staff/list-teams-customers";
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
@@ -115,8 +116,6 @@ async function splitCompany() {
 }
 
 describe("a month that's on two invoices", () => {
-  afterEach(() => vi.useRealTimers());
-
   it.each([
     { due: 1000, late: "people", paid: "ai", settled: 100 },
     { due: 100, late: "ai", paid: "people", settled: 1000 },
@@ -172,13 +171,7 @@ describe("a month that's on two invoices", () => {
 });
 
 describe("the last bill of a card's plan, when the card is refused", () => {
-  beforeEach(() => {
-    vi.mocked(getStaffSessionUser).mockResolvedValue({ status: "ready", userId: STAFF } as Awaited<
-      ReturnType<typeof getStaffSessionUser>
-    >);
-  });
-
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => asStaff(STAFF));
 
   it("says so to its owner and to our team from the first time, until it's paid", async () => {
     const { hear, read, world } = await refusedCompany();

@@ -8,7 +8,7 @@ import {
 import { type ExamText } from "@zoonk/core/library/exams/words/exam-text";
 import { finishFailedExamWording } from "@zoonk/core/library/exams/words/exam-wording-claim";
 import { oweStoredExamPlacements } from "@zoonk/core/library/exams/words/owe-stored-exam-placements";
-import { type ResearchAnalytics } from "../_utils/research-analytics";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 
 type ForExam = {
   analytics: ResearchAnalytics;
@@ -58,10 +58,6 @@ export async function listExamWordLanguagesStep(examBlueprintId: string): Promis
   "use step";
 
   return listExamWordLanguages(examBlueprintId);
-}
-
-export async function ensureGoalExamWordsStep(goalId: string, userId?: string) {
-  return ensureExamWords({ goalId, userId });
 }
 
 export async function listOwedExamWordsStep(after: string | null) {

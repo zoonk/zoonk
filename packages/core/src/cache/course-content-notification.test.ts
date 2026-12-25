@@ -5,7 +5,7 @@ import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters"
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockAdminSession } from "../_test-utils/mock-session";
@@ -32,13 +32,6 @@ function sentTags(fetch: ReturnType<typeof vi.fn>): unknown[] {
 }
 
 describe("course cache notifications", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
-
   it("reaches both protected caches in a preview, each its own way", async () => {
     vi.mocked(getVercelOidcToken).mockResolvedValue("provider-token");
     vi.stubEnv("VERCEL_ENV", "preview");

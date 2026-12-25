@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { type PastQuestion } from "@zoonk/ai/tasks/items/past-questions";
 import { db } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { blueprintStructure } from "../exams/_test-utils/exam-structure";
 import { parseItemContent } from "./item-content";
 import { type PastPaperTarget, listPastQuestionPapers, savePastQuestions } from "./past-questions";
 
@@ -18,7 +20,7 @@ C R$ 1.100,00
 D R$ 1.020,00
 E R$ 1.201,00`;
 
-const ENEM_STRUCTURE = {
+const ENEM_STRUCTURE = blueprintStructure({
   formats: [
     {
       citation: { passage: "Cada questão tem cinco alternativas.", sourceId: "notice" },
@@ -27,10 +29,7 @@ const ENEM_STRUCTURE = {
       options: 5,
     },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
 function topicFrequency(paperIds: string[]) {
   return paperIds.map((sourceId) => ({
@@ -73,10 +72,7 @@ async function examGoal({
     userId: user.id,
   });
 
-  await planFixture({
-    goalId: goal.id,
-    graph: { skills: [{ lessons: 1, name: skill.name, round: 0, skillId: skill.id }] },
-  });
+  await planFixture({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
 
   return { blueprint, goal, skill };
 }
@@ -118,12 +114,7 @@ function copiedQuestion(overrides: Partial<PastQuestion> = {}): PastQuestion {
   };
 }
 
-const PROVENANCE = {
-  generatedAt: new Date().toISOString(),
-  model: "google/gemini-3.8-flash",
-  promptVersion: "test",
-  runId: "past-questions-test",
-};
+const PROVENANCE = generatedProvenance();
 
 describe(listPastQuestionPapers, () => {
   it("lists an exam's allowed past papers in the learner's language, with its skills", async () => {

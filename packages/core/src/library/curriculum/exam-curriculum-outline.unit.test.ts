@@ -1,6 +1,7 @@
 import { formatExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { describe, expect, it } from "vitest";
 import { getWrittenTasks } from "../../exams/_utils/written-tasks";
+import { blueprintStructure } from "../exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../exams/blueprint-contract";
 import { toExamOutline } from "./exam-curriculum-outline";
 
@@ -23,12 +24,8 @@ describe(toExamOutline, () => {
     const french = option("French");
     const spanish = option("Spanish");
 
-    const structure: ExamStructure = {
-      formats: [],
+    const structure: ExamStructure = blueprintStructure({
       mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
         scoring: { description: "", method: "raw" },
         sections: [
           {
@@ -43,12 +40,9 @@ describe(toExamOutline, () => {
             ],
           },
         ],
-        timeLimitMinutes: null,
-        totalQuestions: null,
       },
-      rules: [],
       subjects: [french, spanish],
-    };
+    });
 
     expect(getWrittenTasks({ structure, subject: french })).toStrictEqual([
       "Write a letter",

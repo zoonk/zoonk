@@ -1,4 +1,4 @@
-import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
+import { NO_MARKS, type PracticeMarks } from "@zoonk/ai/tasks/practice/practice-marks";
 import { describe, expect, it } from "vitest";
 import { HEARD_LINES, type RealTrainee } from "./_test-utils/heard-lines";
 import { MARKED_LINES, type Stage, type Trainee } from "./_test-utils/marked-lines";
@@ -37,6 +37,25 @@ function findStage({ reveal, tally }: PracticeState): Stage {
   return reveal === "all" ? "known" : "opening";
 }
 
+/** Line after line until they leave. Whoever isn't good and says the same thing again only repeats it. */
+function play(
+  start: PracticeState,
+  sayNext: (state: PracticeState) => { kind: string; marks: Partial<PracticeMarks> },
+): PracticeState {
+  const said = new Set<unknown>();
+  let state = start;
+
+  while (!state.leaves) {
+    const { kind, marks } = sayNext(state);
+    const again = kind !== "good" && said.has(marks) && { answered: false, repeated: true };
+
+    said.add(marks);
+    state = moveMood({ line: { ...NO_MARKS, ...marks, ...again }, state });
+  }
+
+  return state;
+}
+
 function playOne({
   habits,
   isHard,
@@ -52,40 +71,22 @@ function playOne({
     Array.from({ length: habits[kind] ?? 0 }, () => kind),
   );
 
-  const said = new Set<unknown>();
-  let state = startMood({ isHard, needsAsking: true, starts: "annoyed" });
-
-  while (!state.leaves) {
+  return play(startMood({ isHard, needsAsking: true, starts: "annoyed" }), (state) => {
     const kind = pick(mouth, roll);
-    const marks = pick(conversation[kind][findStage(state)], roll);
-    const again = kind !== "good" && said.has(marks) && { answered: false, repeated: true };
-
-    said.add(marks);
-    state = moveMood({ line: { ...NO_MARKS, ...marks, ...again }, state });
-  }
-
-  return state;
+    return { kind, marks: pick(conversation[kind][findStage(state)], roll) };
+  });
 }
 
 function playReal({ kind, roll }: { kind: RealTrainee; roll: () => number }) {
-  const said = new Set<unknown>();
-  let state = startMood({ isHard: false, needsAsking: true, starts: "listening" });
-
-  while (!state.leaves) {
+  return play(startMood({ isHard: false, needsAsking: true, starts: "listening" }), (state) => {
     const lines = HEARD_LINES[kind][state.tally.isHolding ? "held" : findStage(state)];
-    const marks = pick(lines.length > 0 ? lines : HEARD_LINES[kind].opening, roll);
-    const again = kind !== "good" && said.has(marks) && { answered: false, repeated: true };
-
-    said.add(marks);
-    state = moveMood({ line: { ...NO_MARKS, ...marks, ...again }, state });
-  }
-
-  return state;
+    return { kind, marks: pick(lines.length > 0 ? lines : HEARD_LINES[kind].opening, roll) };
+  });
 }
 
-function count(play: (roll: () => number) => PracticeState) {
+function count(playWith: (roll: () => number) => PracticeState) {
   const roll = makeDice();
-  const played = Array.from({ length: PLAYED }, () => play(roll));
+  const played = Array.from({ length: PLAYED }, () => playWith(roll));
   const lines = played.map((state) => state.lines).toSorted((first, second) => first - second);
 
   return {

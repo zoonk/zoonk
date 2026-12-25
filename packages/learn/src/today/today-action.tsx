@@ -14,7 +14,7 @@ import { PracticeInstead } from "../session/practice-instead";
 import { getUpNext } from "../session/set-stops";
 import { type NextLevel } from "../session/story/story-next-level";
 import { useSessionAction } from "../session/use-session-action";
-import { useGoalSwitchPending } from "../shell/goal-switcher";
+import { useGoalSwitchPending } from "../shell/use-goal-switch";
 import { TodayBar } from "./today-bar";
 import { useTodayScreen } from "./today-context";
 import { TodayExamOver } from "./today-exam-over";

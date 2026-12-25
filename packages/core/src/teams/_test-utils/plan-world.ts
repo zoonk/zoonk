@@ -5,7 +5,6 @@ import { MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
-import { chargeHold } from "../../brands/billing/charges";
 import {
   handleCompanyEvent,
   reconcileCompanyBill,
@@ -13,10 +12,10 @@ import {
 } from "../../brands/billing/handle-company-event";
 import { recordContractPayment } from "../../contracts/change-contract";
 import { hasLivePlan } from "../has-live-plan";
-import { holdForCompany } from "../money/hold-for-company";
 import { cancelTeamsPlan, resumeTeamsPlan } from "../money/teams-checkout";
 import { endTeamsPlan, giveTeamsPlan } from "../staff/give-teams-plan";
 import { makeOwner } from "./act-as-owner";
+import { chargeAi } from "./charge-ai";
 import { forgetFirstDay } from "./forget-first-day";
 import { setMoney } from "./paying-team";
 import { readAsked, readLedger } from "./read-money";
@@ -31,24 +30,6 @@ export const CARD_CENTS = 500;
 const CURRENCIES: Partial<Record<string, string>> = { BR: "brl", DE: "eur" };
 
 const toDay = (day: string) => new Date(`${day}T00:00:00Z`);
-
-async function chargeAi(organizationId: string, micros: number) {
-  await db.transaction(async (tx) => {
-    const held = await holdForCompany(tx, { id: randomUUID(), organizationId, what: "chat" });
-
-    if (held.status !== "held") {
-      throw new Error(`Refused: ${held.status}`);
-    }
-
-    await chargeHold(tx, {
-      holdId: held.holdId,
-      kind: "ai",
-      micros,
-      occurredAt: new Date(),
-      sourceKey: randomUUID(),
-    });
-  });
-}
 
 async function leave(
   database: Awaited<ReturnType<typeof makeCompany>>["db"],

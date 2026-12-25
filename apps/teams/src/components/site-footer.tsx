@@ -9,6 +9,7 @@ import { useExtracted } from "next-intl";
 import { SiteLanguages } from "./site-languages";
 import { TalkToUs } from "./talk-to-us";
 
+// copied-on-purpose: each site's footer has its own links, and words are read from the app that shows them.
 export function SiteFooter({
   locales,
   path,
@@ -30,6 +31,7 @@ export function SiteFooter({
         })}
       </Link>
       <TalkToUs />
+      {/* copied-on-purpose: words are read from the app that shows them. */}
       <a href={`${zoonk}/privacy`}>
         {t({
           description: "[policy-link] A public footer link to Zoonk’s privacy policy.",

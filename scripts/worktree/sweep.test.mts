@@ -17,7 +17,7 @@ import {
   findBuildOutputs,
   moveBuildOutput,
   shouldSkipAutomaticSweep,
-} from "./sweep.mts";
+} from "./sweep-outputs.mts";
 
 function makeTree(paths: string[]): string {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "zoonk-sweep-")));

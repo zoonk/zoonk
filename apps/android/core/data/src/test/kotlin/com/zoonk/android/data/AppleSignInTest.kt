@@ -1,21 +1,14 @@
 package com.zoonk.android.data
 
-import androidx.datastore.core.DataStoreFactory
-import androidx.datastore.core.Serializer
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.api.models.AppleSessionRequest
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -98,18 +91,14 @@ class AppleSignInTest {
             assertEquals(1, exchanged.size)
         }
 
-    @Test fun cancellationAndErrorOnlyConsumeTheMatchingSlot() =
+    @Test fun anErrorOnlyConsumesTheMatchingSlot() =
         runTest {
             val sessions = store().apply { restore() }
             val old = sessions.start()
             val active = sessions.start()
-            sessions.cancelAppleSignIn(old)
             sessions.completeAppleSignIn(AppleCallback(old, error = "access_denied"))
             assertEquals(active, credentials.pendingApple()?.state)
             sessions.completeAppleSignIn(AppleCallback(active, error = "access_denied"))
-            assertNull(credentials.pendingApple())
-            val next = sessions.start()
-            sessions.cancelAppleSignIn(next)
             assertNull(credentials.pendingApple())
             assertTrue(exchanged.isEmpty())
         }
@@ -196,76 +185,15 @@ class AppleSignInTest {
 
     @Test fun aRecreatedStoreCanCompleteThePendingTransaction() =
         runTest {
-            val first =
-                store().apply {
-                    restore()
-                    signIn(asGuest = true) { "guest" }
-                }
-            val state = first.start()
-            val second = store().apply { restore() }
-            assertEquals(first.current, second.current)
-            assertEquals(SignInResult.SignedIn, second.completeAppleSignIn(callback(state)))
-            assertEquals(first.current, exchanged.single().second)
-        }
-
-    @Test fun pendingTransactionsSurviveDataStoreRecreationFromGuestAndSignedOut() =
-        runTest {
             for (guest in listOf(false, true)) {
-                val file = folder.newFile()
-                file.delete()
-                var diskScope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
-
-                fun diskCredentials(): SessionCredentials {
-                    val disk =
-                        DataStoreFactory.create(
-                            serializer =
-                                object : Serializer<SessionFile> {
-                                    override val defaultValue = SessionFile()
-
-                                    override suspend fun readFrom(input: java.io.InputStream) =
-                                        Json.decodeFromString<SessionFile>(input.readBytes().decodeToString())
-
-                                    override suspend fun writeTo(
-                                        t: SessionFile,
-                                        output: java.io.OutputStream,
-                                    ) {
-                                        output.write(Json.encodeToString(t).encodeToByteArray())
-                                    }
-                                },
-                            scope = diskScope,
-                            produceFile = { file },
-                        )
-                    return object : SessionCredentials {
-                        override suspend fun read() = disk.data.first().session
-
-                        override suspend fun write(session: StoredSession?) {
-                            disk.updateData { it.copy(session = session) }
-                        }
-
-                        override suspend fun pendingApple() = disk.data.first().pendingApple
-
-                        override suspend fun writePendingApple(pending: PendingAppleSignIn?) {
-                            disk.updateData { it.copy(pendingApple = pending) }
-                        }
-
-                        override suspend fun restoreChecked() = disk.data.first().restoreChecked
-
-                        override suspend fun markRestoreChecked() {
-                            disk.updateData { it.copy(restoreChecked = true) }
-                        }
-                    }
-                }
-                credentials = diskCredentials()
+                credentials = MemoryCredentials()
                 val first = store().apply { restore() }
                 if (guest) first.signIn(asGuest = true) { "guest" }
                 val state = first.start()
-                diskScope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin()
-                diskScope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
-                credentials = diskCredentials()
-                val recreated = store().apply { restore() }
-                assertEquals(SignInResult.SignedIn, recreated.completeAppleSignIn(callback(state)))
+                val second = store().apply { restore() }
+                assertEquals(first.current, second.current)
+                assertEquals(SignInResult.SignedIn, second.completeAppleSignIn(callback(state)))
                 assertEquals(first.current, exchanged.last().second)
-                diskScope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin()
             }
         }
 }

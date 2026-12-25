@@ -5,11 +5,13 @@ import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
+import { getNextIntlOptions } from "@zoonk/i18n/next-intl-options";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { PHASE_PRODUCTION_SERVER } from "next/constants";
 
 const CACHE_IMAGE_DAYS = 30;
 
@@ -141,26 +143,24 @@ export function createLearnerNextConfig({
     typescript: { ignoreBuildErrors: true },
   } satisfies NextConfig;
 
-  /**
-   * `extract` compiles `useExtracted` calls, which a production build can't run without.
-   * `eloqnt extract` (`pnpm i18n:extract`) writes the catalogs, so with no `locales` the app only
-   * reads them. Development skips precompiling, so a string the catalogs don't have yet still fills
-   * in its placeholders.
-   */
-  const withNextIntl = createNextIntlPlugin({
-    experimental: {
-      extract: { path: "./messages" },
-      messages: {
-        format: "po",
-        locales: [],
-        path: catalogs.paths,
-        precompile: process.env.NODE_ENV !== "development",
-        sourceLocale: "en",
-      },
-      srcPath: "./src",
-    },
-    requestConfig: "./src/i18n/request.ts",
-  });
+  const withNextIntl = createNextIntlPlugin(getNextIntlOptions(catalogs.paths));
 
   return { nextConfig, withNextIntl };
+}
+
+/**
+ * Once built, the sheet is compiled, and reading the app's code again held up the first request.
+ * @lintignore Each app's `next.config.ts` reads it.
+ */
+export function withSiteSheet(
+  config: NextConfig,
+  writeSiteSheetSources: (options: { everything: boolean }) => unknown,
+) {
+  return (phase: string): NextConfig => {
+    if (phase !== PHASE_PRODUCTION_SERVER) {
+      writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
+    }
+
+    return config;
+  };
 }

@@ -27,6 +27,7 @@ import { keepEm, splitMarkedTitle, splitPromise } from "./share-card-title";
 export const PAGE_SHARE_CARD_PATHS: readonly string[] = [
   ...MARKETING_PATHS,
   "/pricing",
+  "/download",
   "/brands",
   "/courses",
   ...COURSE_CATEGORIES.map((category) => `/courses/${category}`),
@@ -46,9 +47,7 @@ const SUBJECT_IMAGES = new Map(
       async (category) =>
         [
           category,
-          await getRenderableImageSrc({
-            fallbackImagePath: getDefaultChapterImage({ categories: [{ category }] }),
-          }),
+          await getRenderableImageSrc({ fallbackImagePath: getDefaultChapterImage(category) }),
         ] as const,
     ),
   ),
@@ -75,7 +74,7 @@ async function createMarketingCard({ locale, slug }: { locale: string; slug: Mar
   return createPageCard({
     art: <ShareCardFigure art={art} tilt={"prop" in art ? PROP_TILT : 0} {...FIGURE} />,
     language: locale,
-    title: splitPromise({ language: locale, name, promise: heroes[slug].promise }),
+    title: splitPromise({ language: locale, name, promise: heroes[slug] }),
     tone,
   });
 }
@@ -219,6 +218,24 @@ async function createBrandsCard(locale: string) {
   });
 }
 
+async function createDownloadCard(locale: string) {
+  const t = await getExtracted({ locale, namespace: "marketing" });
+
+  return createPageCard({
+    art: <ShareCardFigure art={{ cast: "zu-cheer" }} tilt={0} {...FIGURE} />,
+    language: locale,
+    title: splitMarkedTitle(
+      t.markup({
+        description:
+          "The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.",
+        message: "Zoonk on <em>your phone.</em>",
+        values: { em: keepEm },
+      }),
+    ),
+    tone: "sky",
+  });
+}
+
 async function createCategoryCard({
   category,
   locale,
@@ -268,6 +285,10 @@ export async function createPageOpenGraphImage({
 
   if (section === "pricing" && !slug) {
     return createPricingCard(locale);
+  }
+
+  if (section === "download" && !slug) {
+    return createDownloadCard(locale);
   }
 
   if (section === "brands" && !slug) {

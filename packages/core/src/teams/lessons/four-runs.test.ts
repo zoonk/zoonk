@@ -3,7 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
@@ -67,8 +67,6 @@ async function giveNextRound({ db: client, people, refunds }: TeamsWorld) {
 }
 
 describe("one lesson open four times at once", () => {
-  afterEach(() => vi.useRealTimers());
-
   it("shows each only its own answer, place and version on day eight", async () => {
     vi.useFakeTimers({ now: DAY_ONE, toFake: ["Date"] });
 
@@ -162,8 +160,6 @@ describe("one lesson open four times at once", () => {
 });
 
 describe("a lesson they left for over a year", () => {
-  afterEach(() => vi.useRealTimers());
-
   it("goes on as it is now once its old screens are gone, and one they finished still opens", async () => {
     vi.useFakeTimers({ now: DAY_ONE, toFake: ["Date"] });
     const world = await makeTeamsWorld();

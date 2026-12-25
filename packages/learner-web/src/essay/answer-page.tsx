@@ -1,19 +1,17 @@
-import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getWritingAttempt } from "@zoonk/core/exams/essays/get-writing-attempt";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
-import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { type RouteProps } from "../i18n/route-props";
 import { getAnswersHref } from "../lib/essays/answers-href";
+import { tagStudyRead } from "../lib/session/tag-study-read";
 import { AnswerClient } from "./answer-client";
 
 type Props = RouteProps<"attemptId">;
@@ -27,11 +25,7 @@ export async function getAnswerMetadata(): Promise<Metadata> {
 async function loadAnswer(attemptId: string) {
   "use cache: private";
 
-  const session = await getLearnerSession();
-
-  if (session) {
-    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
-  }
+  await tagStudyRead();
 
   return getWritingAttempt(attemptId);
 }

@@ -18,7 +18,7 @@ import { getContentCountryScope } from "../../content-country";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { QUICK_LESSON_KEY_SQL_PATTERN } from "../../quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_IDENTITY_PATTERN } from "../../second-takes/second-take-identity";
-import { listChaptersCourses } from "../_utils/candidate-courses";
+import { CHAPTER_COURSES_QUERY, listChaptersCourses } from "../_utils/candidate-courses";
 import {
   isInRequestScope,
   toSameLanguageUseSql,
@@ -246,23 +246,7 @@ export async function loadLessonCandidates(
     columns: { spec: false, summary: false },
     where: { id: { in: [...ids] } },
     with: {
-      chapters: {
-        columns: {},
-        orderBy: { createdAt: "asc" },
-        with: {
-          chapter: {
-            columns: {},
-            with: {
-              courses: {
-                columns: {},
-                orderBy: { createdAt: "asc" },
-                with: { course: { columns: { title: true } } },
-              },
-              homeCourse: { columns: { title: true } },
-            },
-          },
-        },
-      },
+      chapters: CHAPTER_COURSES_QUERY,
       skills: { with: { skill: { columns: { name: true } } } },
     },
   });

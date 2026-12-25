@@ -20,7 +20,8 @@ import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
-import { publishLessonVersion } from "../_test-utils/publish-lesson-version";
+import { republishLesson } from "../_test-utils/publish-lesson-version";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { trackServerEvent } from "../analytics/server";
 import { markPlanRevealed } from "../goals/mark-plan-revealed";
 import { readSkillMistakeSignals } from "../learner/read-skill-mistake-signals";
@@ -28,12 +29,13 @@ import { ensureSecondTake } from "../library/second-takes/ensure-second-take";
 import { getSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { getLearningActivityTotals } from "../progress/get-learning-activity-totals";
 import { startStudyBlock } from "../sessions/start-study-block";
+import { answerStep } from "./_test-utils/answer-step";
 import { lessonPlace } from "./_test-utils/lesson-place";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
+import { startRun } from "./_test-utils/start-run";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
-import { type LessonStepAnswer } from "./contract";
 import { getLessonVisit } from "./get-lesson-progress";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 import { startLibraryLesson } from "./start-library-lesson";
@@ -49,61 +51,33 @@ const BOTH_RIGHT_IN_SESSION = 2 * 3 + 2 * 4 + 10;
 const LESSON = ["hook", "explanation", "check", "typedAnswer", "summary"] as const;
 const RIGHT_TYPED = "It shows where the electron is likely to be";
 
-async function startRun(lessonId: string, studySessionId?: string): Promise<string> {
-  const outcome = await startLibraryLesson({
-    input: { studySessionId, timeZone: TIME_ZONE },
-    lessonId,
-  });
-
-  if (outcome.status !== "started") {
-    throw new Error(`Expected a started run, got ${outcome.status}`);
-  }
-
-  return outcome.run.runId;
-}
-
 const assignment = (i1: string) =>
   ({
     answer: { kind: "assignment", pairs: { i1, i2: "physical", i3: "chemical" } },
     kind: "activity",
   }) as const;
 
-function answer({
-  runId,
-  stepId,
-  value,
-}: {
-  runId: string;
-  stepId: string;
-  value: LessonStepAnswer;
-}) {
-  return checkLessonStep({
-    input: { answer: value, durationMs: 5000, runId, timeZone: TIME_ZONE },
-    stepId,
-  });
-}
-
 function complete({ lessonId, runId }: { lessonId: string; runId: string }) {
   return completeLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId });
 }
 
 async function finishStaticLesson(lessonId: string) {
-  const runId = await startRun(lessonId);
+  const { runId } = await startRun(lessonId);
 
   await expect(complete({ lessonId, runId })).resolves.toMatchObject({ status: "completed" });
 }
 
 async function playLesson({ checkOption = "likely" }: { checkOption?: string } = {}) {
   const setup = await setupPlayableLesson({ steps: [...LESSON] });
-  const runId = await startRun(setup.lesson.id);
+  const { runId } = await startRun(setup.lesson.id);
 
-  await answer({
+  await answerStep({
     runId,
     stepId: stepOfKind(setup.steps, "check").id,
     value: { kind: "check", optionId: checkOption },
   });
 
-  await answer({
+  await answerStep({
     runId,
     stepId: stepOfKind(setup.steps, "typedAnswer").id,
     value: { kind: "typedAnswer", text: RIGHT_TYPED },
@@ -116,8 +90,7 @@ describe(completeLibraryLesson, () => {
   it.each(["standalone", "session"])(
     "excludes an unattended %s opening from Statistics on finish and retry",
     async (origin) => {
-      freezeClock();
-      vi.setSystemTime(new Date("2026-11-08T12:00:00Z"));
+      freezeClock(new Date("2026-11-08T12:00:00Z"));
       const { lesson, steps, user } = await setupPlayableLesson({ steps: [...LESSON] });
       const session = origin === "session" ? await studySessionFixture({ userId: user.id }) : null;
 
@@ -135,16 +108,16 @@ describe(completeLibraryLesson, () => {
         });
       }
 
-      const runId = await startRun(lesson.id, session?.id);
+      const { runId } = await startRun(lesson.id, session?.id);
       vi.setSystemTime(new Date("2026-11-08T12:25:00Z"));
 
-      await answer({
+      await answerStep({
         runId,
         stepId: stepOfKind(steps, "check").id,
         value: { kind: "check", optionId: "likely" },
       });
 
-      await answer({
+      await answerStep({
         runId,
         stepId: stepOfKind(steps, "typedAnswer").id,
         value: { kind: "typedAnswer", text: RIGHT_TYPED },
@@ -218,7 +191,7 @@ describe(completeLibraryLesson, () => {
     await expect(signal()).resolves.toMatchObject({
       helpedAt: first,
       latestMiss: null,
-      stage: "none",
+      replayedAt: null,
       stuck: false,
     });
 
@@ -228,7 +201,7 @@ describe(completeLibraryLesson, () => {
     await finishStaticLesson(another.lesson.id);
 
     await expect(memory()).resolves.toMatchObject({ helpedAt: first });
-    await expect(signal()).resolves.toMatchObject({ helpedAt: first, stage: "none" });
+    await expect(signal()).resolves.toMatchObject({ helpedAt: first, replayedAt: null });
 
     const replayedAt = new Date(first.getTime() + 2 * MS_PER_DAY);
     vi.setSystemTime(replayedAt);
@@ -240,7 +213,6 @@ describe(completeLibraryLesson, () => {
       helpedAt: replayedAt,
       latestMiss: null,
       replayedAt,
-      stage: "none",
     });
 
     vi.setSystemTime(new Date(replayedAt.getTime() + MS_PER_DAY));
@@ -254,7 +226,7 @@ describe(completeLibraryLesson, () => {
       userId: user.id,
     });
 
-    await expect(signal()).resolves.toMatchObject({ dueSecondTake: false, stage: "replay" });
+    await expect(signal()).resolves.toMatchObject({ dueSecondTake: false, replayedAt });
 
     await db
       .update(tables.lessons)
@@ -281,8 +253,8 @@ describe(completeLibraryLesson, () => {
 
     const secondTakeAt = new Date(first.getTime() + 10 * MS_PER_DAY);
     vi.setSystemTime(new Date(secondTakeAt.getTime() - 60_000));
-    const runId = await startRun(lessonId);
-    await answer({ runId, stepId: check.id, value: { kind: "check", optionId: "likely" } });
+    const { runId } = await startRun(lessonId);
+    await answerStep({ runId, stepId: check.id, value: { kind: "check", optionId: "likely" } });
     vi.setSystemTime(secondTakeAt);
 
     await expect(complete({ lessonId, runId })).resolves.toMatchObject({
@@ -312,7 +284,6 @@ describe(completeLibraryLesson, () => {
       helpedAt: secondTakeAt,
       replayedAt,
       secondTakeAt,
-      stage: "secondTake",
     });
   });
 
@@ -344,16 +315,12 @@ describe(completeLibraryLesson, () => {
       return signals.get(skill.id);
     };
 
-    await expect(signal()).resolves.toMatchObject({
-      replayedAt: null,
-      secondTakeAt: null,
-      stage: "none",
-    });
+    await expect(signal()).resolves.toMatchObject({ replayedAt: null, secondTakeAt: null });
 
     const secondTakeAt = new Date(first.getTime() + MS_PER_DAY);
     vi.setSystemTime(secondTakeAt);
 
-    const runId = await startRun(secondTake.lesson.id);
+    const { runId } = await startRun(secondTake.lesson.id);
 
     await expect(complete({ lessonId: secondTake.lesson.id, runId })).resolves.toMatchObject({
       status: "completed",
@@ -367,7 +334,6 @@ describe(completeLibraryLesson, () => {
       helpedAt: secondTakeAt,
       replayedAt: null,
       secondTakeAt,
-      stage: "secondTake",
     });
   });
 
@@ -388,24 +354,24 @@ describe(completeLibraryLesson, () => {
         userId: setup.user.id,
       });
 
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
     await expect(
-      answer({ runId, stepId: check.id, value: { kind: "check", optionId: "path" } }),
+      answerStep({ runId, stepId: check.id, value: { kind: "check", optionId: "path" } }),
     ).resolves.toMatchObject({ result: { isCorrect: false }, status: "checked" });
 
     await expect(
-      answer({ runId, stepId: check.id, value: { kind: "check", optionId: "likely" } }),
+      answerStep({ runId, stepId: check.id, value: { kind: "check", optionId: "likely" } }),
     ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
 
     await expect(complete({ lessonId: setup.lesson.id, runId })).resolves.toMatchObject({
       status: "completed",
     });
 
-    const replay = await startRun(setup.lesson.id);
+    const { runId: replay } = await startRun(setup.lesson.id);
 
     await expect(
-      answer({ runId: replay, stepId: check.id, value: { kind: "check", optionId: "likely" } }),
+      answerStep({ runId: replay, stepId: check.id, value: { kind: "check", optionId: "likely" } }),
     ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
 
     const attempts = await db.query.attempts.findMany({
@@ -435,9 +401,9 @@ describe(completeLibraryLesson, () => {
     });
 
     await planFixture({ goalId: goal.id, items: [{ kind: "lesson", lessonId: lesson.id }] });
-    const runId = await startRun(lesson.id);
+    const { runId } = await startRun(lesson.id);
 
-    await answer({
+    await answerStep({
       runId,
       stepId: stepOfKind(steps, "check").id,
       value: { kind: "check", optionId: "likely" },
@@ -483,7 +449,7 @@ describe(completeLibraryLesson, () => {
       .set({ targetLanguage: "en" })
       .where(eq(tables.lessons.id, setup.lesson.id));
 
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
     const skippedWritingStepIds = setup.steps
       .filter((step) => step.kind === "typedAnswer")
@@ -506,7 +472,7 @@ describe(completeLibraryLesson, () => {
       db.$count(tables.mistakes, eq(tables.mistakes.userId, setup.user.id)),
     ).resolves.toBe(0);
 
-    const nextRunId = await startRun(setup.lesson.id);
+    const { runId: nextRunId } = await startRun(setup.lesson.id);
 
     await expect(complete({ lessonId: setup.lesson.id, runId: nextRunId })).resolves.toStrictEqual({
       status: "invalid",
@@ -523,26 +489,12 @@ describe(completeLibraryLesson, () => {
         .set({ targetLanguage })
         .where(eq(tables.lessons.id, setup.lesson.id));
 
-      const runId = await startRun(setup.lesson.id);
+      const { runId } = await startRun(setup.lesson.id);
 
-      await publishLessonVersion({
+      await republishLesson({
         language: setup.lesson.language,
         lessonId: setup.lesson.id,
-        replaces: 1,
-        screens: setup.steps.map((step) => ({
-          content: step.content as object,
-          kind: step.kind,
-          mathItem: null,
-          provenance: {
-            generatedAt: new Date(),
-            model: "fix",
-            promptVersion: "fix",
-            runId: "fix",
-            sources: [],
-          },
-          skillId: step.skillId,
-        })),
-        summary: { ideas: [{ text: "A fixed idea." }], shape: "hub" },
+        steps: setup.steps,
       });
 
       await expect(
@@ -622,7 +574,7 @@ describe(completeLibraryLesson, () => {
     });
 
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });
-    const runId = await startRun(lesson.id);
+    const { runId } = await startRun(lesson.id);
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
       completion: { planReveal: { planQuestions: 1, questionsLater: true, testMinutes: null } },
@@ -639,12 +591,12 @@ describe(completeLibraryLesson, () => {
     const first = await goalFixture({ ...opens, displayName: "First" });
 
     await learningProfileFixture({ activeGoalId: first.id, userId: user.id });
-    const begun = await startRun(lesson.id);
+    const { runId: begun } = await startRun(lesson.id);
 
     const second = await goalFixture({ ...opens, displayName: "Second" });
     await learningProfileFixture({ activeGoalId: second.id, userId: user.id });
 
-    await expect(startRun(lesson.id)).resolves.toBe(begun);
+    await expect(startRun(lesson.id)).resolves.toMatchObject({ runId: begun });
 
     await expect(complete({ lessonId: lesson.id, runId: begun })).resolves.toMatchObject({
       completion: { planReveal: { goalId: second.id, goalTitle: "Second" } },
@@ -656,7 +608,7 @@ describe(completeLibraryLesson, () => {
     const { lesson, runId, steps } = await playLesson({ checkOption: "path" });
     const stepId = stepOfKind(steps, "check").id;
 
-    await answer({ runId, stepId, value: { kind: "check", optionId: "likely" } });
+    await answerStep({ runId, stepId, value: { kind: "check", optionId: "likely" } });
 
     const finish = () => complete({ lessonId: lesson.id, runId });
     const expected = { completion: { correctCount: 1, incorrectCount: 1 }, status: "completed" };
@@ -735,15 +687,15 @@ describe(completeLibraryLesson, () => {
       ),
     );
 
-    const runId = await startRun(setup.lesson.id, session.id);
+    const { runId } = await startRun(setup.lesson.id, session.id);
 
-    await answer({
+    await answerStep({
       runId,
       stepId: stepOfKind(setup.steps, "check").id,
       value: { kind: "check", optionId: "likely" },
     });
 
-    await answer({
+    await answerStep({
       runId,
       stepId: stepOfKind(setup.steps, "typedAnswer").id,
       value: { kind: "typedAnswer", text: RIGHT_TYPED },
@@ -769,9 +721,9 @@ describe(completeLibraryLesson, () => {
       userId: setup.user.id,
     });
 
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
-    await answer({
+    await answerStep({
       runId,
       stepId: stepOfKind(setup.steps, "typedAnswer").id,
       value: { kind: "typedAnswer", text: RIGHT_TYPED },
@@ -788,12 +740,12 @@ describe(completeLibraryLesson, () => {
     const stepId = stepOfKind(setup.steps, "check").id;
     const first = await lessonRunFixture({ lessonId: setup.lesson.id, userId: setup.user.id });
 
-    await answer({ runId: first.id, stepId, value: { kind: "check", optionId: "size" } });
-    await answer({ runId: first.id, stepId, value: { kind: "check", optionId: "path" } });
-    await answer({ runId: first.id, stepId, value: { kind: "check", optionId: "size" } });
+    await answerStep({ runId: first.id, stepId, value: { kind: "check", optionId: "size" } });
+    await answerStep({ runId: first.id, stepId, value: { kind: "check", optionId: "path" } });
+    await answerStep({ runId: first.id, stepId, value: { kind: "check", optionId: "size" } });
 
     const second = await lessonRunFixture({ lessonId: setup.lesson.id, userId: setup.user.id });
-    await answer({ runId: second.id, stepId, value: { kind: "check", optionId: "likely" } });
+    await answerStep({ runId: second.id, stepId, value: { kind: "check", optionId: "likely" } });
 
     await expect(complete({ lessonId: setup.lesson.id, runId: second.id })).resolves.toMatchObject({
       status: "completed",
@@ -826,14 +778,18 @@ describe(completeLibraryLesson, () => {
     const { lesson, runId, steps, user } = await playLesson();
     await complete({ lessonId: lesson.id, runId });
 
-    const replayRunId = await startRun(lesson.id);
+    const { runId: replayRunId } = await startRun(lesson.id);
 
     await Promise.all(
       [
         { answer: { kind: "check", optionId: "likely" } as const, kind: "check" },
         { answer: { kind: "typedAnswer", text: RIGHT_TYPED } as const, kind: "typedAnswer" },
       ].map((item) =>
-        answer({ runId: replayRunId, stepId: stepOfKind(steps, item.kind).id, value: item.answer }),
+        answerStep({
+          runId: replayRunId,
+          stepId: stepOfKind(steps, item.kind).id,
+          value: item.answer,
+        }),
       ),
     );
 
@@ -861,15 +817,15 @@ describe(completeLibraryLesson, () => {
       complete({ lessonId: lesson.id, runId }),
     ]);
 
-    const replayRunId = await startRun(lesson.id);
+    const { runId: replayRunId } = await startRun(lesson.id);
 
-    await answer({
+    await answerStep({
       runId: replayRunId,
       stepId: stepOfKind(steps, "check").id,
       value: { kind: "check", optionId: "likely" },
     });
 
-    await answer({
+    await answerStep({
       runId: replayRunId,
       stepId: stepOfKind(steps, "typedAnswer").id,
       value: { kind: "typedAnswer", text: RIGHT_TYPED },
@@ -908,10 +864,10 @@ describe(completeLibraryLesson, () => {
       steps: [{ content: activityContentFixtures.sheet, kind: "activity" }],
     });
 
-    const runId = await startRun(lesson.id);
+    const { runId } = await startRun(lesson.id);
     const stepId = stepOfKind(steps, "activity").id;
 
-    await answer({
+    await answerStep({
       runId,
       stepId,
       value: {
@@ -943,7 +899,7 @@ describe(completeLibraryLesson, () => {
     });
 
     const lessonId = lesson.id;
-    const runId = await startRun(lessonId);
+    const { runId } = await startRun(lessonId);
     const stepId = stepOfKind(steps, "activity").id;
     const where = { userId: user.id } satisfies Filter<"attempts">;
 
@@ -968,7 +924,7 @@ describe(completeLibraryLesson, () => {
 
     await expect(checkLessonStep(retry)).resolves.toStrictEqual({ status: "invalid" });
 
-    await answer({ runId, stepId, value: assignment("physical") });
+    await answerStep({ runId, stepId, value: assignment("physical") });
 
     await expect(
       checkLessonStep({ ...retry, input: { ...retry.input, retryRound: 1 } }),
@@ -1013,7 +969,7 @@ describe(completeLibraryLesson, () => {
 
     const goal = await goalFixture({ timezone: TIME_ZONE, userId: user.id });
     await planFixture({ goalId: goal.id, items: [{ lessonId: lesson.id, skillId: skill.id }] });
-    const runId = await startRun(lesson.id);
+    const { runId } = await startRun(lesson.id);
     const stepId = stepOfKind(steps, "activity").id;
 
     const submit = (leisure: number, savings: number, retryRound?: number) =>
@@ -1078,7 +1034,7 @@ describe(completeLibraryLesson, () => {
       db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
     ).resolves.toBe(0);
 
-    await answer({
+    await answerStep({
       runId,
       stepId: stepOfKind(steps, "check").id,
       value: { kind: "check", optionId: "likely" },
@@ -1106,11 +1062,11 @@ describe(completeLibraryLesson, () => {
         steps: [{ content, kind: "activity" }],
       });
 
-      const runId = await startRun(lesson.id);
+      const { runId } = await startRun(lesson.id);
       const stepId = stepOfKind(steps, "activity").id;
       const value = { answer: { kind: "revealed" }, kind: "activity" } as const;
 
-      await expect(answer({ runId, stepId, value })).resolves.toMatchObject({
+      await expect(answerStep({ runId, stepId, value })).resolves.toMatchObject({
         result: {
           checked: false,
           ...("solution" in content.fields
@@ -1128,7 +1084,7 @@ describe(completeLibraryLesson, () => {
       };
 
       if (template === "formulaModel") {
-        await answer({ runId, stepId, value: solution });
+        await answerStep({ runId, stepId, value: solution });
 
         await checkLessonStep({
           input: { answer: solution, durationMs: 1000, retryRound: 0, runId, timeZone: TIME_ZONE },
@@ -1169,9 +1125,9 @@ describe(completeLibraryLesson, () => {
       items: [{ lessonId: setup.lesson.id, skillId: planSkill.id }],
     });
 
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
-    await answer({
+    await answerStep({
       runId,
       stepId: stepOfKind(setup.steps, "check").id,
       value: { kind: "check", optionId: "likely" },
@@ -1203,11 +1159,11 @@ describe(completeLibraryLesson, () => {
       items: [{ lessonId: setup.lesson.id, skillId: planSkill.id }],
     });
 
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
     for (const step of setup.steps) {
       // oxlint-disable-next-line no-await-in-loop -- the learner answers one screen after another
-      await answer({ runId, stepId: step.id, value: { kind: "check", optionId: "likely" } });
+      await answerStep({ runId, stepId: step.id, value: { kind: "check", optionId: "likely" } });
     }
 
     await expect(complete({ lessonId: setup.lesson.id, runId })).resolves.toMatchObject({
@@ -1240,11 +1196,11 @@ describe(completeLibraryLesson, () => {
       skillId: setup.skill.id,
     });
 
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
     for (const step of setup.steps) {
       // oxlint-disable-next-line no-await-in-loop -- the learner answers one screen after another
-      await answer({ runId, stepId: step.id, value: { kind: "check", optionId: "likely" } });
+      await answerStep({ runId, stepId: step.id, value: { kind: "check", optionId: "likely" } });
     }
 
     await complete({ lessonId: setup.lesson.id, runId });
@@ -1338,9 +1294,9 @@ describe(completeLibraryLesson, () => {
         learningProfileFixture({ activeGoalId: explanation.id, userId: setup.user.id }),
       ]);
 
-      const runId = await startRun(setup.lesson.id);
+      const { runId } = await startRun(setup.lesson.id);
 
-      await answer({
+      await answerStep({
         runId,
         stepId: stepOfKind(setup.steps, "check").id,
         value: { kind: "check", optionId: "likely" },
@@ -1374,9 +1330,9 @@ describe(completeLibraryLesson, () => {
 
   it("finishes the version the learner opened when a check publishes a fix mid-lesson, and the next open gets the fix", async () => {
     const setup = await setupPlayableLesson({ steps: [...LESSON] });
-    const runId = await startRun(setup.lesson.id);
+    const { runId } = await startRun(setup.lesson.id);
 
-    await answer({
+    await answerStep({
       runId,
       stepId: stepOfKind(setup.steps, "check").id,
       value: { kind: "check", optionId: "likely" },
@@ -1387,30 +1343,16 @@ describe(completeLibraryLesson, () => {
       where: { lessonId: setup.lesson.id },
     });
 
-    const fixed = await publishLessonVersion({
+    const fixed = await republishLesson({
       language: setup.lesson.language,
       lessonId: setup.lesson.id,
-      replaces: 1,
-      screens: opened.map((step) => ({
-        content: step.content as object,
-        kind: step.kind,
-        mathItem: null,
-        provenance: {
-          generatedAt: new Date(),
-          model: "fix",
-          promptVersion: "fix",
-          runId: "fix",
-          sources: [],
-        },
-        skillId: step.skillId,
-      })),
-      summary: { ideas: [{ text: "A fixed idea." }], shape: "hub" },
+      steps: opened,
     });
 
     expect(fixed).toBe(2);
 
     await expect(
-      answer({
+      answerStep({
         runId,
         stepId: stepOfKind(setup.steps, "typedAnswer").id,
         value: { kind: "typedAnswer", text: RIGHT_TYPED },
@@ -1465,8 +1407,7 @@ describe(completeLibraryLesson, () => {
       status: "notFound",
     });
 
-    const stranger = await userFixture();
-    mockSession(stranger.id);
+    await signInLearner();
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toStrictEqual({
       status: "notFound",

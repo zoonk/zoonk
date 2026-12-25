@@ -3,12 +3,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
-import {
-  buildAdapters,
-  renderLessonPlayer,
-  runAnswer,
-  startedRun,
-} from "../_test-utils/render-lesson-player";
+import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { reopenAnswered } from "../_test-utils/reopen-answered";
 import {
   chooseScreenOption,
   closeScreenOptions,
@@ -222,26 +218,14 @@ describe("spoken answers", () => {
   });
 
   it("shows a typed answer to a spoken screen again on a device set to speak", async () => {
-    const step = spokenAnswerStep();
-    const lesson = buildLesson([step, teachingStep("explanation"), teachingStep("check")]);
     const typed = "The electron is a cloud";
 
-    const resume = [
-      runAnswer({
-        answer: { kind: "spokenAnswer", text: typed },
-        answerText: typed,
-        stepId: step.id,
-      }),
-    ];
-
-    const adapters = buildAdapters(lesson, {
-      gradeSpokenAnswer: vi.fn<GradeSpokenAnswer>(),
-      startLesson: () => Promise.resolve(startedRun({ answers: resume })),
+    await reopenAnswered({
+      adapters: { gradeSpokenAnswer: vi.fn<GradeSpokenAnswer>() },
+      answer: { kind: "spokenAnswer", text: typed },
+      answerText: typed,
+      step: spokenAnswerStep(),
     });
-
-    renderLessonPlayer({ adapters, lesson, resume });
-
-    await page.getByRole("button", { name: "Previous screen" }).click();
 
     await expect.element(page.getByRole("textbox")).toHaveValue(typed);
     await expect.element(page.getByRole("button", { name: "Record" })).not.toBeInTheDocument();

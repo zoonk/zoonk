@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Page, type Route } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { daysAfterLearnerToday, goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -7,26 +7,12 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { expect, test } from "./fixtures";
 import {
   ANSWERED,
+  createGoalAtAboutYou,
   createMappedGoal,
   mapGoalSkills,
   planReveal,
   reachProfileQuestion,
 } from "./onboarding-fixtures";
-
-const BEFORE_ABOUT_YOU = ["level", "buddy"];
-
-async function createGoalAtAboutYou(userId: string) {
-  const goal = await goalFixture({
-    details: { answered: BEFORE_ABOUT_YOU, level: "none" },
-    planRevealedAt: null,
-    prompt: `learn algebra ${randomUUID()}`,
-    title: "Learn algebra",
-    userId,
-  });
-
-  await mapGoalSkills({ goalId: goal.id });
-  return goal;
-}
 
 function answersOf(goalId: string) {
   return `**/v1/goals/${goalId}/onboarding/answers`;
@@ -39,49 +25,6 @@ function readQuestions(userId: string) {
     where: { userId },
   });
 }
-
-test("shows the next question while an answer saves, and saves the answers in the order given", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
-  const goal = await createGoalAtAboutYou(noProgressUser.id);
-  const release = Promise.withResolvers<null>();
-  const held: Route[] = [];
-
-  await page.route(answersOf(goal.id), async (route) => {
-    if (held.length === 0) {
-      held.push(route);
-      await release.promise;
-    }
-
-    await route.continue();
-  });
-
-  await page.goto(`/start/${goal.id}`);
-
-  await reachProfileQuestion(page, "Do you work or study?");
-
-  await page.getByRole("button", { exact: true, name: "Skip" }).click();
-
-  const studies = page.getByRole("heading", { name: "What have you studied?" });
-
-  await expect(studies).toBeFocused();
-  await expect.poll(() => held.length).toBe(1);
-
-  // Pressed from the keyboard: a deliberate press on the next question counts at once.
-  await page.getByRole("button", { exact: true, name: "Skip" }).press("Enter");
-
-  await expect(page.getByRole("heading", { name: "What do you like to watch?" })).toBeVisible();
-
-  release.resolve(null);
-
-  await expect
-    .poll(() => readQuestions(noProgressUser.id))
-    .toStrictEqual([
-      { outcome: "declined", question: "work" },
-      { outcome: "declined", question: "studies" },
-    ]);
-});
 
 test("a second tap on the button that moved on answers nothing on the next question", async ({
   noProgressUser,

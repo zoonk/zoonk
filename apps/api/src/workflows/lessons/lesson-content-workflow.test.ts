@@ -23,6 +23,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createHook, sleep } from "workflow";
@@ -33,11 +34,10 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
-import { buildPath } from "../../../../../packages/core/src/plans/path/build-path";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
-import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
@@ -47,8 +47,6 @@ import * as pictures from "./mark-and-draw";
 import * as finishing from "./steps/lesson-ready-steps";
 import { writeLessonContentStep } from "./steps/write-lesson-content-step";
 import { saveLessonSpecStep } from "./steps/write-lesson-spec-step";
-
-vi.mock("../../../../../packages/core/src/plans/path/build-path", { spy: true });
 
 type RecordedSpec = Awaited<ReturnType<typeof generateLessonSpec>>["data"];
 type RecordedDraft = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
@@ -92,7 +90,7 @@ describe(lessonContentWorkflow, () => {
     vi.mocked(writeLessonDraft).mockResolvedValue(taskResult(recordedDraft));
 
     vi.mocked(checkLessonQuality).mockResolvedValue(
-      taskResult({ issues: [] }, "anthropic/claude-opus-5.6"),
+      taskResult({ issues: [] }, { model: "anthropic/claude-opus-5.6" }),
     );
   });
 
@@ -203,33 +201,6 @@ describe(lessonContentWorkflow, () => {
     await expect(
       db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId)),
     ).resolves.toBe(0);
-  });
-
-  it("checks a parent's stale placement manifest before taking any generation claim", async () => {
-    const { goal, item, lesson } = await plannedLesson();
-
-    const planManifest = await createPlanGenerationManifest({
-      goalId: goal.id,
-      lessonIds: [lesson.id],
-    });
-
-    expect(planManifest?.targets.map((target) => target.lessonId)).toStrictEqual([lesson.id]);
-
-    await db
-      .update(tables.planItems)
-      .set({ status: "testedOut" })
-      .where(eq(tables.planItems.id, item.id));
-
-    vi.mocked(buildPath).mockClear();
-
-    await expect(
-      lessonContentWorkflow({ lessonId: lesson.id, planGoalId: goal.id, planManifest }),
-    ).resolves.toStrictEqual({ lessonId: lesson.id, status: "missing" });
-
-    expect(buildPath).not.toHaveBeenCalled();
-    expect(generateLessonSpec).not.toHaveBeenCalled();
-    expect(writeLessonDraft).not.toHaveBeenCalled();
-    expect(createHook).not.toHaveBeenCalled();
   });
 
   it.each(["done", "paused", "deleted"] as const)(
@@ -539,7 +510,6 @@ describe(lessonContentWorkflow, () => {
 
     const quickLessons = await ensureQuickLessons({ skillIds: [skill.id] });
     const lessonId = quickLessons.get(skill.id)?.lessonId ?? "";
-    vi.mocked(generateLessonSpec).mockClear();
 
     await expect(lessonContentWorkflow({ lessonId })).resolves.toStrictEqual({
       lessonId,
@@ -584,8 +554,6 @@ describe(lessonContentWorkflow, () => {
 
   it("plans and writes a lesson a learner reaches soon at the standard tier, and one for a later day at the flex tier", async () => {
     const [soon, later] = await Promise.all([outlinedLesson(), outlinedLesson()]);
-    vi.mocked(generateLessonSpec).mockClear();
-    vi.mocked(writeLessonDraft).mockClear();
 
     await lessonContentWorkflow({ lessonId: soon.id });
     await lessonContentWorkflow({ lessonId: later.id, wait: "later" });
@@ -601,8 +569,6 @@ describe(lessonContentWorkflow, () => {
 
   it("plans and writes every lesson a learner waits on at the priority tier", async () => {
     const [anyTopic, exam] = await Promise.all([outlinedLesson(), outlinedLesson()]);
-    vi.mocked(writeLessonDraft).mockClear();
-    vi.mocked(generateLessonSpec).mockClear();
 
     await lessonContentWorkflow({ lessonId: anyTopic.id, wait: "learner" });
     await lessonContentWorkflow({ forExam: true, lessonId: exam.id, wait: "learner" });

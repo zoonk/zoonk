@@ -16,15 +16,12 @@ import com.zoonk.api.models.LanguageProgressCanDoInner
 
 /** Main's `CanDoList`: what the finished units taught the learner to do, then the next one ahead; nothing until a unit is done. */
 @Composable
-fun CanDoList(
-    canDo: List<LanguageProgressCanDoInner>,
-    modifier: Modifier = Modifier,
-) {
+fun CanDoList(canDo: List<LanguageProgressCanDoInner>) {
     val done = canDo.filter { it.done }
     val next = canDo.firstOrNull { !it.done }
     if (done.isEmpty()) return
 
-    QuietDisclosure(stringResource(R.string.goalcontent_skills), modifier) {
+    QuietDisclosure(stringResource(R.string.goalcontent_skills)) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             done.forEach { CanDoRow(it.text, done = true) }
             next?.let { CanDoRow(it.text, done = false, notYet = true) }

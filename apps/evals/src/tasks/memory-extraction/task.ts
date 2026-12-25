@@ -1,5 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
+import { includesAny } from "@/lib/words";
 import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import {
   type MemoryExtractionParams,
@@ -7,39 +8,12 @@ import {
   extractMemoryFacts,
 } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { normalizeString } from "@zoonk/utils/string";
-import { z } from "zod";
 import { type ExpectedFact, type MemoryExtractionExpected, TEST_CASES } from "./test-cases";
 
 const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
 
-const outputSchema = z.object({
-  facts: z.array(
-    z.object({
-      category: z.string(),
-      evidence: z.string(),
-      expiresOn: z.string().nullable(),
-      intent: z.string(),
-      statement: z.string(),
-    }),
-  ),
-});
-
-type OutputFact = z.infer<typeof outputSchema>["facts"][number];
-
-function getFacts(output: string): OutputFact[] | null {
-  try {
-    const parsed = outputSchema.safeParse(JSON.parse(output));
-    return parsed.success ? parsed.data.facts : null;
-  } catch {
-    return null;
-  }
-}
-
-function containsAny(text: string, keywords: readonly string[]): boolean {
-  const normalized = normalizeString(text);
-  return keywords.some((keyword) => normalized.includes(normalizeString(keyword)));
-}
+type OutputFact = MemoryExtractionSchema["facts"][number];
 
 /** Whole words, so "October 2" doesn't pass for "October 29". */
 function toWords(text: string): string {
@@ -54,11 +28,11 @@ function namesAnyDate(text: string, dates: readonly string[]): boolean {
 function matchesExpected(fact: OutputFact, expected: ExpectedFact): boolean {
   return (
     expected.categories.some((category) => category === fact.category) &&
-    containsAny(fact.statement, expected.keywords) &&
+    includesAny(fact.statement, expected.keywords) &&
     (!expected.dates || namesAnyDate(fact.statement, expected.dates)) &&
     fact.intent === (expected.intent ?? "remember") &&
     (!expected.expiresOn || expected.expiresOn.includes(fact.expiresOn ?? "")) &&
-    (!expected.evidence || containsAny(fact.evidence, expected.evidence))
+    (!expected.evidence || includesAny(fact.evidence, expected.evidence))
   );
 }
 
@@ -79,7 +53,7 @@ function checkFacts({
   );
 
   const forbidden = facts.filter(
-    (fact) => fact.intent === "remember" && containsAny(fact.statement, expected.forbidden ?? []),
+    (fact) => fact.intent === "remember" && includesAny(fact.statement, expected.forbidden ?? []),
   );
 
   const tooMany = facts.length > expected.maxFacts;
@@ -97,13 +71,13 @@ function checkFacts({
 }
 
 const scoreMemoryExtraction: TaskScorer<MemoryExtractionExpected> = ({ output, testCase }) => {
-  const facts = getFacts(output);
   const expected = testCase.expected;
 
-  if (!facts || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "Output had no facts array.", score: MIN_SCORE });
   }
 
+  const { facts } = JSON.parse(output) as MemoryExtractionSchema;
   const { passed, problems, total } = checkFacts({ expected, facts });
   const score = MIN_SCORE + (SCORE_RANGE * passed) / total;
 

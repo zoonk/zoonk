@@ -18,6 +18,7 @@ import {
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { LIBRARY_OWNER } from "../library/_utils/content-organization";
 import { toTextSearch } from "../library/identity/_utils/text-search-sql";
 import { getChapterIdentitySearch } from "../library/identity/kinds/chapter-identity";
@@ -136,17 +137,8 @@ describe("country onboarding lifecycle", () => {
     await saveAnswerInputs({ goal: current, input: { country: null, question: "contentCountry" } });
 
     await expect(
-      db.$count(
-        tables.followUps,
-        matching.followUps({ key: current.id, kind: "rebuildGoalCurriculum" }),
-      ),
-    ).resolves.toBe(1);
-
-    await expect(
-      db.query.followUps
-        .findFirst({ where: { key: current.id, kind: "rebuildGoalCurriculum" } })
-        .then(foundRow),
-    ).resolves.toMatchObject({ revision: 0 });
+      db.query.followUps.findMany({ where: { key: current.id, kind: "rebuildGoalCurriculum" } }),
+    ).resolves.toMatchObject([{ revision: 0 }]);
   });
 
   it("a general goal refuses a forged country answer after reveal without writing", async () => {
@@ -182,8 +174,7 @@ describe("country onboarding lifecycle", () => {
   it.each([true, undefined])(
     "routes parallel revealed country answers through metadata with reading %s",
     async (countryDependent) => {
-      const user = await userFixture();
-      mockSession(user.id);
+      const user = await signInLearner();
 
       const goal = await goalFixture({
         details: countryDependent === undefined ? {} : { countryDependent },
@@ -363,8 +354,7 @@ describe("country rebuild continuity", () => {
   });
 
   it("a failed rebuild after reveal leaves the old plan ready", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
+    const user = await signInLearner();
 
     const goal = await goalFixture({
       details: { countryDependent: true },

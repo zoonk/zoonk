@@ -41,33 +41,30 @@ export async function listDueFreshnessTargetsStep(): Promise<FreshnessTarget[]> 
   return listDueFreshnessTargets();
 }
 
+export type SweptBatch = { count: number; remaining: boolean };
+
 /** One batch of inactive guests per step, so each step stays within a function's time. */
-export async function deleteInactiveGuestsStep(): Promise<number> {
+export async function deleteInactiveGuestsStep(): Promise<SweptBatch> {
   "use step";
 
   const { deleted } = await deleteInactiveGuests();
-  return deleted;
+  return { count: deleted, remaining: deleted > 0 };
 }
 
 /** One batch of learners whose held spoken takes nobody moved past in an hour. */
-export async function countAbandonedSpokenTakesStep(): Promise<{
-  counted: number;
-  remaining: boolean;
-}> {
+export async function countAbandonedSpokenTakesStep(): Promise<SweptBatch> {
   "use step";
 
   const { counted, remaining } = await countAbandonedSpokenTakes();
-  return { counted, remaining };
+  return { count: counted, remaining };
 }
 
 /** One batch of disputed takes and recordings past retention. */
-export async function deleteExpiredSpokenTakesStep(): Promise<{
-  deleted: number;
-  remaining: boolean;
-}> {
+export async function deleteExpiredSpokenTakesStep(): Promise<SweptBatch> {
   "use step";
 
-  return deleteExpiredSpokenTakes();
+  const { deleted, remaining } = await deleteExpiredSpokenTakes();
+  return { count: deleted, remaining };
 }
 
 /** What's hard for each team at work, on Mondays. */

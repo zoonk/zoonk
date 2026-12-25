@@ -1,4 +1,5 @@
 import { type ExamStructure } from "../blueprint-contract";
+import { blueprintStructure } from "./exam-structure";
 
 type ExamFormat = ExamStructure["formats"][number];
 
@@ -12,5 +13,5 @@ export function examFormat(kind: ExamFormat["kind"]): ExamFormat {
 }
 
 export function examStructure(kinds: readonly ExamFormat["kind"][]) {
-  return { formats: kinds.map((kind) => examFormat(kind)), mock: null, rules: [], subjects: [] };
+  return blueprintStructure({ formats: kinds.map((kind) => examFormat(kind)) });
 }

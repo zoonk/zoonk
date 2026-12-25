@@ -7,7 +7,8 @@ import {
   tables,
 } from "@zoonk/db";
 import { MONTHS_PER_YEAR, addMonths } from "@zoonk/utils/calendar-day";
-import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
+import { createRandomCode } from "../../../_utils/random-code";
+import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { type RequirementFacts, mayHoldFor, pickClause } from "../../../requirements/applies-to";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type SystemDb, systemDb } from "../../access/system-db";
@@ -15,19 +16,13 @@ import { keepText } from "../texts";
 import { signatureSchema } from "../work-facts";
 import { findSignIn } from "./find-sign-in";
 import { countSeconds, leastSeconds } from "./list-needs";
+import { WITH_ITS_RULES } from "./open-works";
 
 type Finished = NonNullable<Awaited<ReturnType<typeof readFinished>>>;
 
 export function readFinished(db: SystemDb, workId: string) {
   return db.query.teamsWorks
-    .findFirst({
-      where: { id: workId },
-      with: {
-        assignment: true,
-        person: { with: { groups: { columns: { leads: true } } } },
-        training: { with: { editions: true, policy: true, situation: true } },
-      },
-    })
+    .findFirst({ ...WITH_ITS_RULES, where: { id: workId } })
     .then((row) => row ?? null);
 }
 
@@ -115,7 +110,7 @@ export async function writeProof(
     .values({
       cardHash,
       cardId: card?.id,
-      code: createCertificateCode(),
+      code: createRandomCode(CERTIFICATE_CODE_LENGTH),
       doneOn,
       fileUrl: signature?.sheet?.fileUrl,
       keepUntil: getKeepUntil({ card, doneOn, facts, until }),

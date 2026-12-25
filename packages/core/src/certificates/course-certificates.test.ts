@@ -311,7 +311,6 @@ describe("course certificates", () => {
             items: todo.map((item) => ({ ...item, skillIds: [item.skillId ?? ""] })),
             knownSkillIds: new Set(todo.map((item) => item.skillId ?? "")),
             testedOutAt: new Date(),
-            timeZone: TIME_ZONE,
           }),
         );
       }),
@@ -338,7 +337,6 @@ describe("course certificates", () => {
         knownSkillIds: new Set([todo.skillId ?? "", placed.id]),
         placedSkills: [{ id: placed.id, round: 0 }],
         testedOutAt: new Date(),
-        timeZone: TIME_ZONE,
       }),
     );
 
@@ -365,7 +363,6 @@ describe("course certificates", () => {
         knownSkillIds: new Set([todo.skillId ?? "", placed.id]),
         placedSkills: [{ id: placed.id, round: 0 }],
         testedOutAt: new Date(),
-        timeZone: TIME_ZONE,
       }),
     );
 
@@ -484,18 +481,15 @@ describe("level and plan certificates", () => {
     ]);
   });
 
-  it.each([["a private course", { visibility: "private" }]] as const)(
-    "certifies %s's plan whole",
-    async (_label, course) => {
-      const fixture = await courseGoal({ chapters: TWO_LEVELS, course });
+  it("certifies a private course's plan whole", async () => {
+    const fixture = await courseGoal({ chapters: TWO_LEVELS, course: { visibility: "private" } });
 
-      await finishLesson(fixture);
+    await finishLesson(fixture);
 
-      await expect(listCertificates(fixture.user.id)).resolves.toMatchObject([
-        { courseLevel: null, key: fixture.goal.id, title: "Quantum physics" },
-      ]);
-    },
-  );
+    await expect(listCertificates(fixture.user.id)).resolves.toMatchObject([
+      { courseLevel: null, key: fixture.goal.id, title: "Quantum physics" },
+    ]);
+  });
 });
 
 const APPLE_PLUS = { billingInterval: "month", plan: "plus" } as const;
@@ -898,17 +892,14 @@ async function sharedLevelsPlan({ shared = true }: { shared?: boolean } = {}) {
 }
 
 describe("a course level, its skills where its course teaches them", () => {
-  it.each(["overview"] as const)(
-    "certifies the whole beginner level of a course whose skill another course made at %s",
-    async (level) => {
-      const started = await startBeginnerCourse([level], [0]);
-      await finishPlan(started);
+  it("certifies the whole beginner level of a course whose skill another course made at the overview level", async () => {
+    const started = await startBeginnerCourse(["overview"], [0]);
+    await finishPlan(started);
 
-      await expect(listCourseKeys(started.user.id)).resolves.toContain(
-        `${started.course.id}:beginner`,
-      );
-    },
-  );
+    await expect(listCourseKeys(started.user.id)).resolves.toContain(
+      `${started.course.id}:beginner`,
+    );
+  });
 
   it("awards a finished level when a later level's shared lesson takes it to half", async () => {
     const { course, lessons, user } = await sharedLevelsPlan();
@@ -973,7 +964,6 @@ describe("a course level, its skills where its course teaches them", () => {
         knownSkillIds: new Set([basics.id]),
         placedSkills: [{ id: basics.id, round: 0 }],
         testedOutAt: new Date(),
-        timeZone: TIME_ZONE,
       }),
     );
 

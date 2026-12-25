@@ -1,15 +1,13 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { type HouseWords, hasHouseWords, toHouseWordsInput } from "../_utils/house-words";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type PracticePage, writtenPracticePageSchema } from "./practice-page";
 import promptTemplate from "./write-practice-situation.prompt.md";
 
@@ -110,31 +108,19 @@ export async function writePracticeSituation({
     ...toHouseWordsInput(houseWords),
   });
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: taskServiceTier("write-practice-situation"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
-      ),
-    systemPrompt: promptTemplate,
+    systemPrompt,
     task: "write-practice-situation",
+    useFallback,
+    userPrompt,
+    versionedPrompt: promptTemplate,
   });
-
-  failFilteredAnswer(result);
 
   return {
     data: readSituation(result.output),

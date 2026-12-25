@@ -3,10 +3,11 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { actorOf, getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-stripe";
+import { nameCustomer } from "../../_test-utils/name-customer";
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
@@ -58,14 +59,7 @@ async function subscribedCompany(days = LIVE_DAYS) {
 
   await handleCompanyEvent(companyEvent("checkout.session", subscription.id));
 
-  const actor = {
-    clientId: "dashboard",
-    organizationId,
-    role: "owner",
-    seesTeam: true,
-    slug: organization.slug,
-    userId: owner.id,
-  } as const;
+  const actor = actorOf(organization, owner);
 
   return { actor, customer, organizationId, subscriptionId: subscription.id };
 }
@@ -154,16 +148,14 @@ function findPlan(stripeSubscriptionId: string) {
   return db.query.subscriptions.findFirst({ where: { stripeSubscriptionId } }).then(foundRow);
 }
 
+/** What Stripe has once a plan nobody should have paid for is taken back. */
+const GIVEN_BACK = { refunds: [{ amount: 4900 }], subscriptions: [{ status: "canceled" }] };
+
 /** One with a plan our team agreed on, which ended this many days from now when it says so. */
 async function contractedBrand(endsIn?: number) {
   const { organization, owner } = await brandSiteFixture();
   const organizationId = organization.id;
-  const customer = `cus_${organizationId}`;
-
-  await db
-    .update(tables.organizations)
-    .set({ stripeCustomerId: customer })
-    .where(eq(tables.organizations.id, organizationId));
+  const customer = await nameCustomer(organizationId);
 
   await contractFixture({
     endedOn: endsIn === undefined ? null : new Date(Date.now() + endsIn * MS_PER_DAY),
@@ -179,11 +171,6 @@ describe("a company's invoices", () => {
     setAiPrice();
     fake = createFakeStripe();
     stripe.client = fake.client;
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllEnvs();
   });
 
   it("adds a month's usage to the renewal once, however often and in whatever order we hear", async () => {
@@ -478,8 +465,7 @@ describe("a company's invoices", () => {
     await handleCompanyEvent(event);
     await handleCompanyEvent(event);
 
-    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
-    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+    expect(fake.rows).toMatchObject(GIVEN_BACK);
 
     const actor = {
       clientId: "dashboard",
@@ -534,8 +520,7 @@ describe("a company's invoices", () => {
     await handleCompanyEvent(companyEvent("checkout.session", id));
     await handleCompanyEvent(companyEvent("checkout.session", id));
 
-    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
-    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+    expect(fake.rows).toMatchObject(GIVEN_BACK);
   });
 
   it("starts a plan once the bank confirms its first payment, and asks nothing before", async () => {
@@ -591,8 +576,7 @@ describe("a company's invoices", () => {
     fake.forgetKeys();
     await handleCompanyEvent(companyEvent("invoice", id));
 
-    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
-    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+    expect(fake.rows).toMatchObject(GIVEN_BACK);
   });
 
   it("keeps a cancellation when an older look at Stripe is saved after it", async () => {
@@ -658,13 +642,7 @@ describe("a company's invoices", () => {
   it("finds a subscription whose events never came", async () => {
     const { organization } = await brandSiteFixture();
     const organizationId = organization.id;
-    const customer = `cus_${organizationId}`;
-
-    await db
-      .update(tables.organizations)
-      .set({ stripeCustomerId: customer })
-      .where(eq(tables.organizations.id, organizationId));
-
+    const customer = await nameCustomer(organizationId);
     fake.addSubscription({ customer, organizationId, startsAt: new Date() });
 
     await expect(listBilledCompanies()).resolves.toContain(organizationId);
@@ -711,14 +689,7 @@ describe("a company's invoices", () => {
 
     await signInOnSite({ organizationId, role: "owner", user: owner });
 
-    const actor = {
-      clientId: "dashboard",
-      organizationId,
-      role: "owner",
-      seesTeam: true,
-      slug: organization.slug,
-      userId: owner.id,
-    } as const;
+    const actor = actorOf(organization, owner);
 
     const subscribe = subscribeCompany.bind({});
 
@@ -821,14 +792,7 @@ describe("a company's invoices", () => {
     const { organization, owner } = await brandSiteFixture();
     const organizationId = organization.id;
 
-    const actor = {
-      clientId: "dashboard",
-      organizationId,
-      role: "owner",
-      seesTeam: true,
-      slug: organization.slug,
-      userId: owner.id,
-    } as const;
+    const actor = actorOf(organization, owner);
 
     const subscribe = subscribeCompany.bind({});
     const [first, second] = await Promise.all([subscribe?.run(actor), subscribe?.run(actor)]);

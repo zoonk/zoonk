@@ -1,5 +1,5 @@
 import { type Filter, type TeamsProof, eq, foundRow, matching, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listMyShown, takePracticeBack } from "../../practice/show-practice";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
@@ -53,8 +53,6 @@ function giveCertificate(
 
 describe("somebody who leaves", () => {
   beforeEach(() => vi.useFakeTimers({ now: NOW, toFake: ["Date"] }));
-
-  afterEach(() => vi.useRealTimers());
 
   it("sees what goes with them until their last day, and is out once it passes", async () => {
     const world = await makeTeamsWorld();

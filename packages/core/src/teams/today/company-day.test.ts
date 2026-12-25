@@ -1,5 +1,5 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { takeMessage } from "../messages/send-messages";
 import { finishWork } from "../work/finish-work";
@@ -58,8 +58,6 @@ const worksOfNina = (world: TeamsWorld, trainingId: string) =>
 
 describe("a company's morning", () => {
   beforeEach(() => vi.useFakeTimers({ now: WEDNESDAY, toFake: ["Date"] }));
-
-  afterEach(() => vi.useRealTimers());
 
   it("writes a week and two days before a day, once each, and never to somebody away", async () => {
     const world = await makeTeamsWorld();

@@ -1,6 +1,7 @@
 import { goalContentWorkflow } from "@/workflows/goals/goal-content-workflow";
 import { rebuildGoalCurriculumWorkflow } from "@/workflows/goals/rebuild-goal-curriculum-workflow";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { owedRebuildFixture } from "@zoonk/testing/fixtures/follow-ups";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -58,15 +59,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     await planFixture({ buildFailedAt: new Date(), goalId: goal.id });
     mockSession(user.id);
 
-    await db
-      .insert(tables.followUps)
-      .values({
-        failedAt: new Date(),
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        userId: user.id,
-      });
+    await owedRebuildFixture(goal, { failedAt: new Date() });
 
     const response = await startRequest(goal.id);
 
@@ -103,17 +96,7 @@ describe("POST /v1/goals/{goalId}/generations", () => {
     await planFixture({ goalId: goal.id });
     mockSession(user.id);
 
-    const owed = foundRow(
-      await db
-        .insert(tables.followUps)
-        .values({
-          input: { goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          userId: user.id,
-        })
-        .returning(),
-    );
+    const owed = await owedRebuildFixture(goal);
 
     vi.mocked(start).mockImplementationOnce(async () => {
       await db.delete(tables.followUps).where(eq(tables.followUps.id, owed.id));

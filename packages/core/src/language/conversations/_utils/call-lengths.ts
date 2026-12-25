@@ -33,14 +33,6 @@ function getPlusMinutes(): number[] {
   return getTierMinutes("plus").filter((minutes) => !free.includes(minutes));
 }
 
-function getDefaultMinutes(minutes: readonly number[]): number {
-  return (
-    minutes.findLast((length) => length <= DEFAULT_PRACTICE_MINUTES) ??
-    minutes[0] ??
-    DEFAULT_PRACTICE_MINUTES
-  );
-}
-
 export function toPracticeCallLengths({
   availableAt,
   left,
@@ -76,7 +68,7 @@ export function toPracticeCallLengths({
   const minutes = getTierMinutes(tier);
 
   return {
-    defaultMinutes: getDefaultMinutes(minutes),
+    defaultMinutes: DEFAULT_PRACTICE_MINUTES,
     limit: null,
     minutes,
     plusMinutes: tier === "free" ? getPlusMinutes() : [],

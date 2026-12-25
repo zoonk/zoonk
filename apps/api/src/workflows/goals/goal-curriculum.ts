@@ -58,13 +58,14 @@ async function createPlanAndOutlines({
   primaryCourseId?: string;
   replacementOpening?: Promise<AudienceOpening>;
   reused: boolean;
-  saved: Promise<SavedCurriculum>;
+  saved: SavedCurriculum;
   scope: CurriculumScope;
   waitsForNotice: boolean;
 }): Promise<SavedCurriculum> {
   const { graph, provenance } = built;
   const goalId = inputs.goal.id;
-  const [{ courseIdsByKey, idsByKey }, opening] = await Promise.all([saved, replacementOpening]);
+  const { courseIdsByKey, idsByKey } = saved;
+  const opening = await replacementOpening;
   const initialCourseStart = Boolean(inputs.sourceCourse && !inputs.hasPlanGraph && !followUp);
 
   const setupTasks = await retryPlanConflicts(createGoalPlanStep, {
@@ -123,10 +124,6 @@ async function createPlanAndOutlines({
   return { courseIdsByKey, idsByKey };
 }
 
-/**
- * After the plan commits, so the goal already follows its courses when the update checks for a
- * learner. The goal doesn't wait for it.
- */
 export async function buildCurriculum({
   context,
   followUp,
@@ -165,13 +162,11 @@ export async function buildCurriculum({
 
   // A language graph's new skills get their levels; a failed start leaves them to the daily sweep.
   if (!reused && inputs.goal.kind === "language") {
-    const { idsByKey } = await saved;
-
     // oxlint-disable-next-line zoonk/no-silent-catch -- The daily sweep tags the levels of skills a failed start left.
     await Promise.allSettled([
       startOnce(
         skillLevelsWorkflow,
-        [{ analytics: context.analytics, skillIds: Object.values(idsByKey), wait: "soon" }],
+        [{ analytics: context.analytics, skillIds: Object.values(saved.idsByKey), wait: "soon" }],
         getSkillLevelsToken(context.workflowRunId),
       ),
     ]);
@@ -192,6 +187,7 @@ export async function buildCurriculum({
     waitsForNotice,
   });
 
+  // After the plan commits: the update skips a course no goal follows yet.
   await updateCoursesBehind([...new Set(Object.values(written.courseIdsByKey))]);
 
   // A narrow goal's sentences on why it needs each skill; a failed start leaves them to the sweep.
@@ -209,12 +205,7 @@ export async function buildCurriculum({
   }
 
   // Placement invalidates plan inputs, so it starts only after the plan commits.
-  await preparePlanPlacement({
-    context,
-    goalId,
-    rebuild,
-    waitsForNotice: waitsForNotice && inputs.goal.kind === "exam",
-  });
+  await preparePlanPlacement({ context, goalId, rebuild, waitsForNotice });
 
   return { ...built, ...written };
 }

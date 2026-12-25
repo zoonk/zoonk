@@ -5,7 +5,7 @@ import { type z } from "zod";
 import { testEventContext, trackTestEvents } from "../../../analytics/test-events";
 import { owePlanStartLessons } from "../../../follow-ups/owe-goal-lessons";
 import { unlessPlanConflict } from "../../../plans/plan-conflict";
-import { replanAfterPlacement } from "../../../plans/replan-after-placement";
+import { refreshGoalPath } from "../../../plans/refresh-goal-path";
 import { type GoalPlan } from "../../_utils/goal-skill-graph";
 import { type FocusTestView } from "../focus-test-contract";
 import { type SittingOffer } from "../focus-test-sitting";
@@ -26,7 +26,6 @@ export type PlacementCompletion = {
   /** An exam goal's test after this finish, with its result; null for other goals. */
   finish?: z.infer<typeof placementFinishSchema>;
   focusTest: FocusTestView | null;
-  heldUntilTomorrow?: true;
   knownSkillIds: string[];
   lessonsSkipped: number;
   result?: PlacementResult | null;
@@ -78,7 +77,9 @@ export async function completePlacement({
   const applied = await applyPlacement({ goalId, now, plan, timeZone, userId });
 
   if (!applied.changeId && (!goal.planRevealedAt || tested)) {
-    await unlessPlanConflict(() => replanAfterPlacement({ goalId, now, timeZone }));
+    await unlessPlanConflict(() =>
+      refreshGoalPath({ goalId, keepsOpenUndo: true, now, onConflict: "throw" }),
+    );
   }
 
   await owePlanStartLessons({ goalId, userId });

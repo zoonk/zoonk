@@ -67,7 +67,7 @@ export function Progress({
 
   if (people === 0) {
     return (
-      <p className="text-title text-balance">
+      <p className="text-muted-foreground">
         {isGoing
           ? t({
               description: "A course was just given to a very large group. It takes a few minutes.",

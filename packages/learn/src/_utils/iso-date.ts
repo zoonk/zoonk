@@ -13,15 +13,10 @@ import { useFormatter } from "next-intl";
 import { useLearnerClock } from "./learner-clock";
 import { getMomentDateOptions, getMomentDays } from "./moment-date";
 
-function getTodayInZone({ now, timeZone }: { now: Date; timeZone: string | null }): string {
-  const zone = timeZone && isValidTimeZone(timeZone) ? timeZone : "UTC";
-
-  return getIsoDay({ now, timeZone: zone });
-}
-
 /** Core counts a goal's or draft's days in its zone, UTC without one, so date pickers do too. */
 export function useTodayInZone(timeZone: string | null): string {
-  return getTodayInZone({ now: useLearnerClock().now, timeZone });
+  const { now } = useLearnerClock();
+  return getIsoDay({ now, timeZone: timeZone && isValidTimeZone(timeZone) ? timeZone : "UTC" });
 }
 
 type DateOptions = Omit<DateFormat, "role">;

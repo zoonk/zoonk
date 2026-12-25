@@ -2,7 +2,7 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { db, eq, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockDecision, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { SOURCE_READ_VERSION } from "./source-contract";
 import { canLookUpSource, isOfficialSite } from "./source-lookup-identity";
@@ -101,10 +101,6 @@ describe(readSourceLookup, () => {
 });
 
 describe(findStoredSource, () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
   it("reuses a stored official copy, judged from its opening text", async () => {
     const word = uniqueWord();
     const law = await storedLaw({ word });

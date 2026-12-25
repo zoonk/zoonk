@@ -1,15 +1,7 @@
 "use client";
 
 import { SLOW_RATE, useSpeechPlayer } from "@zoonk/learn/speech/speech-player-provider";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useAudioPreload } from "./use-audio-preload";
 
 /** `playing` says which of the two speeds is heard, so each button shows its own pause. */
@@ -79,17 +71,14 @@ export function PlayerAudioProvider({
     [audioUrl, player, sourceFor],
   );
 
-  const press = useCallback(
-    (speed: PromptSpeed) => {
-      if (playing === speed) {
-        player?.stop(ownerRef.current);
-        return;
-      }
+  const press = (speed: PromptSpeed) => {
+    if (playing === speed) {
+      player?.stop(ownerRef.current);
+      return;
+    }
 
-      start({ retry: failed, speed });
-    },
-    [playing, player, start, failed],
-  );
+    start({ retry: failed, speed });
+  };
 
   useEffect(() => {
     const owner = ownerRef.current;
@@ -97,13 +86,10 @@ export function PlayerAudioProvider({
     return () => player?.stop(owner);
   }, [player, start]);
 
-  const value = useMemo(
-    () =>
-      audioUrl && player
-        ? { failed, playing, toggle: () => press("normal"), toggleSlow: () => press("slow") }
-        : null,
-    [audioUrl, failed, player, playing, press],
-  );
+  const value =
+    audioUrl && player
+      ? { failed, playing, toggle: () => press("normal"), toggleSlow: () => press("slow") }
+      : null;
 
   return <PlayerAudioContext value={value}>{children}</PlayerAudioContext>;
 }

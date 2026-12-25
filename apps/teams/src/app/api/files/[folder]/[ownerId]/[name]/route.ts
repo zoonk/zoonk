@@ -1,4 +1,4 @@
-import { toPrivateFileResponse } from "@zoonk/core/files/private-file";
+import { toPrivateFileResponse } from "@zoonk/core/files/private-file-response";
 import { readLessonFile } from "@zoonk/core/teams/lessons/see-lesson-file";
 import { httpStatus } from "@zoonk/utils/http-status";
 

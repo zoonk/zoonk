@@ -1,7 +1,7 @@
 "use client";
 
 import { CompanyName } from "@/components/steps/company-name";
-import { NameField } from "@/components/steps/name-field";
+import { KnownName } from "@/components/steps/known-name";
 import { StepPage } from "@/components/steps/step-page";
 import { joinWithLinkAction } from "@/lib/actions/start-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -28,27 +28,24 @@ export function JoinForm({
   const { join, pending } = useJoin();
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        join(() => joinWithLinkAction(token, { locale, name }));
-      }}
+    <StepPage
+      bar={
+        <BottomBar>
+          <BottomBarActions>
+            <EnterButton
+              busy={pending}
+              disabled={name.trim() === ""}
+              onClick={() => join(() => joinWithLinkAction(token, { locale, name }))}
+            >
+              {t("Ask to join")}
+            </EnterButton>
+          </BottomBarActions>
+        </BottomBar>
+      }
+      mark={<CompanyName {...company} />}
+      title={title}
     >
-      <StepPage
-        bar={
-          <BottomBar>
-            <BottomBarActions>
-              <EnterButton busy={pending} disabled={name.trim() === ""} type="submit">
-                {t("Ask to join")}
-              </EnterButton>
-            </BottomBarActions>
-          </BottomBar>
-        }
-        mark={<CompanyName {...company} />}
-        title={title}
-      >
-        <NameField onChange={setName} value={name} />
-      </StepPage>
-    </form>
+      <KnownName accountName={personName} onChange={setName} value={name} />
+    </StepPage>
   );
 }

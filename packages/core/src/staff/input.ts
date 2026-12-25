@@ -84,3 +84,20 @@ export async function parseStaffInput<T>(schema: z.ZodType<T>, input: unknown): 
 
   return parsed.data;
 }
+
+export async function readStaffInput<T extends object>(
+  schema: z.ZodType<T>,
+  input: unknown,
+): Promise<T | { message: string }> {
+  const { data, error } = await safeAsync(() => parseStaffInput(schema, input));
+
+  if (error instanceof StaffInputError) {
+    return { message: error.message };
+  }
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}

@@ -1,15 +1,13 @@
 import "server-only";
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { runObjectTask } from "../_utils/run-object-task";
 import { type PracticeScene } from "./practice-page";
 import { hasUnsaidQuote } from "./practice-quotes";
 import {
@@ -137,31 +135,19 @@ export async function reviewPractice(params: ReviewPracticeParams) {
 
   const userPrompt = buildUserPrompt(params);
 
-  const providerOptions = buildProviderOptions({
+  const { provenance, result } = await runObjectTask({
+    analytics,
     fallbackModels,
     model,
+    reasoning,
+    schema,
     serviceTier: taskServiceTier("review-practice"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
-    analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
-      ),
-    systemPrompt: promptTemplate,
+    systemPrompt,
     task: "review-practice",
+    useFallback,
+    userPrompt,
+    versionedPrompt: promptTemplate,
   });
-
-  failFilteredAnswer(result);
 
   return {
     data: repair({ params, review: result.output }),

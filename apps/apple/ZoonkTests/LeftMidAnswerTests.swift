@@ -13,10 +13,7 @@ final class LeftMidAnswerTests: XCTestCase {
 
   func testAnAnswerLeftOnItsWayStillSavesAndTheRowReadsItAfter() async throws {
     let server = SlowAnswerServer(goalID: goalID)
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live())
+    let dependencies = AppDependencies.hosted(transport: server)
     let row: Resource<Int> = dependencies.cache.resource(
       audience: .signedIn, domains: [.learnerModel]
     ) { _ in await server.saved }
@@ -45,10 +42,7 @@ extension LeftMidAnswerTests {
   /// a Focus test's answer and for a level test's, with no restart.
   func testTheRowReadsAnAnswerThatSavedBeforeLeaving() async throws {
     let server = SlowAnswerServer(goalID: goalID)
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live())
+    let dependencies = AppDependencies.hosted(transport: server)
     // The plan's own domains (`PlanStore.plan(goalId:)`).
     let row: Resource<Int> = dependencies.cache.resource(
       audience: .signedIn, domains: [.goals, .learnerModel, .userProgress, .userSubscription]
@@ -93,24 +87,15 @@ private actor SlowAnswerServer: ClientTransport {
     }
     try await Task.sleep(for: .milliseconds(400))
 
-    var response = HTTPResponse(status: .ok)
-    response.headerFields[.contentType] = "application/json"
-
     if operationID == "answerLanguageLevelTest" {
-      return (
-        response,
-        HTTPBody(
-          #"{"status":"ready","answered":6,"canStop":false,"lastCorrect":null,"levels":[],"next":{"kind":"done"},"showAlphabetNote":false,"targetLanguage":"es","total":12,"estimatedMinutes":6,"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba"}"#
-        )
+      return jsonResponse(
+        #"{"status":"ready","answered":6,"canStop":false,"lastCorrect":null,"levels":[],"next":{"kind":"done"},"showAlphabetNote":false,"targetLanguage":"es","total":12,"estimatedMinutes":6,"attemptId":"c367d72f-4d87-408a-ba10-6bbcddca31ba"}"#
       )
     }
 
-    return (
-      response,
-      HTTPBody(
-        #"""
-        {"isCorrect":false,"placement":{"answered":1,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"asking","next":null,"attempt":null}}
-        """#)
-    )
+    return jsonResponse(
+      #"""
+      {"isCorrect":false,"placement":{"answered":1,"areas":[],"complete":false,"knownSkillIds":[],"needsItems":[],"started":true,"trueFalseLabels":"trueFalse","focusTest":null,"result":null,"status":"asking","next":null,"attempt":null}}
+      """#)
   }
 }

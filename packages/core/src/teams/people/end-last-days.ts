@@ -23,7 +23,7 @@ export async function endLastDays({
     where: { leavesOn: { isNotNull: true }, leftOn: { isNull: true } },
   });
 
-  // Nobody is left in a company that was deleted, which has no calendar either.
+  // Nobody is in a company that was deleted, or in one of Brands, and neither has a calendar.
   if (ahead.length === 0) {
     return;
   }

@@ -179,21 +179,10 @@ export function tallyCompletion({
 }) {
   const optionalStepIds = findOptionalStepIds({ answers: attempts, completionSteps });
 
-  const tally = tallyLessonRun({
+  return tallyLessonRun({
     attempts,
     completedStepIds,
     optionalStepIds,
     steps: completionSteps.steps,
   });
-
-  const missingTimeline =
-    !tally.isComplete &&
-    completionSteps.steps.some(
-      (step) =>
-        step.isInteractiveTimeline &&
-        !optionalStepIds.has(step.id) &&
-        !attempts.some((attempt) => attempt.stepId === step.id),
-    );
-
-  return { missingTimeline, tally };
 }

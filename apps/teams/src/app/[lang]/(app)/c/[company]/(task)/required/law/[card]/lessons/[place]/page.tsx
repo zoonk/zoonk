@@ -12,6 +12,7 @@ import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required/law/[card]/lessons/[place]">;
 
+// copied-on-purpose: Next reads a page's title and first look from its own file.
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t("Try it") };

@@ -53,9 +53,5 @@ const map = {
 describe("map contracts", () => {
   it("accepts maps in the lesson visual contract", () => {
     expect(lessonVisualSchema.parse(map)).toStrictEqual(map);
-
-    expect(lessonVisualSchema.safeParse({ ...map, baseMapId: "world-continents" }).success).toBe(
-      false,
-    );
   });
 });

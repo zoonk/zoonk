@@ -1,9 +1,5 @@
 import { createHmac } from "node:crypto";
-import {
-  type CourseCacheAccess,
-  cacheEnvironment,
-  getPreviewCacheAccess,
-} from "./cache-environment.mts";
+import { type CourseCacheAccess, cacheEnvironment, previewBypass } from "./cache-environment.mts";
 import { PROJECTS, requiredEnv } from "./config.mts";
 
 export type Target = "preview" | "staging" | "production";
@@ -38,7 +34,7 @@ export async function getPreviewAccess(): Promise<PreviewAccess> {
   return {
     authSecret: previewSecret("auth-secret"),
     brandPagesSecret: previewSecret("brand-pages-secret"),
-    cache: await getPreviewCacheAccess(),
+    cache: { bypass: await previewBypass(), secret: previewSecret("app-cache-secret") },
     followUpSecret: previewSecret("app-follow-up-secret"),
   };
 }

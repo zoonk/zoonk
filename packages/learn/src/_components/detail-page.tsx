@@ -132,13 +132,11 @@ export function DetailContinueLink({
 export function DetailAsideSection({
   children,
   className,
-  detail,
   title,
   titleId,
 }: {
   children: React.ReactNode;
   className?: string;
-  detail?: React.ReactNode;
   title: string;
   titleId: string;
 }) {
@@ -146,9 +144,6 @@ export function DetailAsideSection({
     <PageSection aria-labelledby={titleId} className={cn("gap-2.5", className)}>
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>{title}</PageSectionTitle>
-        {detail && (
-          <span className="text-muted-foreground font-mono text-xs tabular-nums">{detail}</span>
-        )}
       </PageSectionHeader>
       {children}
     </PageSection>

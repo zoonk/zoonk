@@ -201,7 +201,6 @@ describe(writeAiCalls, () => {
 
 describe(logAiCall, () => {
   afterEach(() => {
-    vi.unstubAllGlobals();
     globalThis.zoonkAiGenerationSinks = undefined;
   });
 
