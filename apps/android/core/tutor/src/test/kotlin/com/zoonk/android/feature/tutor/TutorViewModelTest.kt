@@ -55,7 +55,6 @@ import org.junit.runner.RunWith
 import java.util.UUID
 import kotlin.time.Instant
 
-@OptIn(ExperimentalCoroutinesApi::class)
 internal abstract class TutorFixture {
     protected val dispatcher = StandardTestDispatcher()
     protected val ana = AuthenticatedSession("ana", "token-a", "local-a")
