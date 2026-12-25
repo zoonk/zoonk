@@ -20,6 +20,7 @@
     "./hooks/use-keyboard": "./src/hooks/use-keyboard.ts",
     "./hooks/use-leave-page": "./src/hooks/use-leave-page.ts",
     "./hooks/use-measured-width": "./src/hooks/use-measured-width.ts",
+    "./hooks/use-media-query": "./src/hooks/use-media-query.ts",
     "./hooks/use-mobile": "./src/hooks/use-mobile.ts",
     "./hooks/use-mount-time": "./src/hooks/use-mount-time.ts",
     "./hooks/use-page-cover": "./src/hooks/use-page-cover.ts",
