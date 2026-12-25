@@ -1,7 +1,7 @@
 "use client";
 
 import { type SkillOutline } from "@zoonk/core/lookahead/skill-outline-contract";
-import { timedSlowDown } from "@zoonk/learn/_components/help-limit-notice";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
 import {
   type TopicOutlineActions,
   type TopicOutlineRequestOutcome,

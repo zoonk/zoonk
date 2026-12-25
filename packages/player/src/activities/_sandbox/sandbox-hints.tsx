@@ -1,6 +1,6 @@
 "use client";
 import { type ActivityHintWorkInput } from "@zoonk/core/library/activities/hints/activity-hint-contract";
-import { timedSlowDown } from "@zoonk/learn/_components/help-limit-notice";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
 import { use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";

@@ -8,7 +8,7 @@ import {
   type MindMapStatus,
   type SaveMindMapInput,
 } from "@zoonk/core/mind-maps/mind-map-contract";
-import { timedSlowDown } from "@zoonk/learn/_components/help-limit-notice";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
 import {
   type MindMapActions,
   type MindMapLibraryActions,

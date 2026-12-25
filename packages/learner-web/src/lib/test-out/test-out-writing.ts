@@ -1,5 +1,6 @@
 import { type TestOutScope } from "@zoonk/core/learner/test-out/test-out-contract";
-import { type HelpLimit, timedSlowDown } from "@zoonk/learn/_components/help-limit-notice";
+import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
 import { getString } from "@zoonk/utils/json";
 import { postFromBrowser } from "../api/browser-api";
 import { readRefusedLimit } from "../api/refused-limit";
