@@ -1463,6 +1463,18 @@ msgctxt "04JGdW"
 msgid "Open the bill of {dates}"
 msgstr "Rechnung öffnen: {dates}"
 
+#. On a list of a company's bills: money we received. {day} is a day, such as Jan 5.
+#: src/components/billing/bill-lines.tsx
+msgctxt "MDgaGB"
+msgid "Paid {day}"
+msgstr "Bezahlt am {day}"
+
+#. Under “Paid Jan 5” on a list of a company's bills: the plan it paid for hasn't started. {day} is its first day, such as Feb 1.
+#: src/components/billing/bill-lines.tsx
+msgctxt "bm8RfN"
+msgid "For the plan from {day}"
+msgstr "Für den Tarif ab dem {day}"
+
 #: src/components/billing/confirming-payment.tsx
 msgctxt "eDAmJR"
 msgid "Confirming your payment. You can leave this page."
