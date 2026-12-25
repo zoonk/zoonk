@@ -18,6 +18,7 @@ import {
 import { readNeeds } from "../lessons/read-needs";
 import { readReturns, readTimeZone } from "../lessons/returns";
 import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
+import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 
 const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
@@ -27,6 +28,8 @@ const itemSchema = z.object({
   dueOn: z.date().nullable(),
   givenBy: z.string().nullable(),
   id: uuidSchema(),
+  /** Then it has no day: nobody waits for it. */
+  isExcused: z.boolean(),
   isRequired: z.boolean(),
   isStarted: z.boolean(),
   kind: z.enum(GIVEN_KINDS),
@@ -100,7 +103,7 @@ export function byDayThenLength(a: Placed, b: Placed): number {
 
 async function readOpenWork(
   db: OwnDb,
-  { now, organizationId }: { now: Date; organizationId: string },
+  { now, organizationId, today }: { now: Date; organizationId: string; today: Date },
 ): Promise<TodayItem[]> {
   const works = await db.teamsWork.findMany({ where: { doneOn: null } });
 
@@ -140,13 +143,15 @@ async function readOpenWork(
     const assignment = assignments.find((item) => item.id === assignmentId);
     const training = trainings.find((item) => item.id === trainingId);
     const situation = situations.find((item) => item.id === situationId);
+    const isExcused = isExcusedOn(today, work);
 
     return {
       ...toLength(kind, { course: courses.get(id), needs: needs.get(id) ?? [] }),
       atTime: assignment?.atTime ?? null,
-      dueOn,
+      dueOn: isExcused ? null : dueOn,
       givenBy: nameOf(assignment?.givenById),
       id,
+      isExcused,
       isStarted: startedOn !== null,
       kind,
       language: assignment?.language ?? null,
@@ -261,7 +266,7 @@ export const seeToday = defineOwnRead({
     const [answers, asked, everything, returns, person, { month, notListed }] = await Promise.all([
       readAnswersWaiting(db),
       readAsked(db, now),
-      readOpenWork(db, { ...actor, now }),
+      readOpenWork(db, { ...actor, now, today }),
       readReturns(db, { now, timeZone }),
       db.teamsPerson.findFirst(),
       readMyMonthToday(prisma, { ...actor, today }),

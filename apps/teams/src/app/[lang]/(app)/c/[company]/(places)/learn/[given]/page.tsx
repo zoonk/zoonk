@@ -1,4 +1,5 @@
-import { CourseBar, CourseFacts, GivenCourse } from "@/components/given/given-course";
+import { CourseFacts } from "@/components/given/course-facts";
+import { CourseBar, GivenCourse } from "@/components/given/given-course";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGivenCourse } from "@/lib/my-learning";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";

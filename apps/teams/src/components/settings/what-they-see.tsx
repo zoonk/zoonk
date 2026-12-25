@@ -19,6 +19,7 @@ import {
   AwardIcon,
   BookOpenIcon,
   CalendarCheckIcon,
+  CalendarOffIcon,
   CircleCheckBigIcon,
   ClockIcon,
   MessageCircleQuestionIcon,
@@ -32,6 +33,7 @@ const ICONS: Record<
   React.ComponentType<React.ComponentProps<"svg">>
 > = {
   answers: BookOpenIcon,
+  excused: CalendarOffIcon,
   given: CalendarCheckIcon,
   minutes: ClockIcon,
   ownLearning: TargetIcon,

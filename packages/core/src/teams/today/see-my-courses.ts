@@ -7,12 +7,14 @@ import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { type Given, countMinutes, getGivenId, listLeft, outlineCourses } from "../lessons/given";
 import { readTimeZone } from "../lessons/returns";
+import { isExcusedOn } from "../required/read-excuse";
 import { byDayThenLength } from "./see-today";
 
 const courseSchema = z.object({
   dueOn: z.date().nullable(),
   givenId: uuidSchema(),
   isDone: z.boolean(),
+  isExcused: z.boolean(),
   isRequired: z.boolean(),
   lessons: z.int(),
   minutes: z.int(),
@@ -78,6 +80,7 @@ export const seeMyCourses = defineOwnRead({
       readTimeZone(db),
     ]);
 
+    const today = getDateInTimeZone({ date: now, timeZone });
     const given = courses.flatMap((course) => course?.work?.assignmentId ?? []);
     const assignments = await db.teamsAssignment.findMany({ where: { id: { in: given } } });
     const timeOf = new Map(assignments.map(({ atTime, id }) => [id, atTime]));
@@ -90,14 +93,16 @@ export const seeMyCourses = defineOwnRead({
         const { lessons, title, training, work } = course;
         const left = work ? listLeft(course) : lessons;
 
+        const isExcused = work !== null && isExcusedOn(today, work);
         const isAllDone = lessons.length > 0 && lessons.every(({ part }) => part?.doneAt);
 
         return {
           atTime: timeOf.get(work?.assignmentId ?? "") ?? null,
-          dueOn: work?.dueOn ?? null,
+          dueOn: isExcused ? null : (work?.dueOn ?? null),
           givenId: getGivenId(course),
           id: getGivenId(course),
           isDone: !work && (doneTrainings.has(training.id) || isAllDone),
+          isExcused,
           isGiven: work !== null,
           isRequired: training.cardId !== null,
           lessons: left.length,
@@ -109,7 +114,7 @@ export const seeMyCourses = defineOwnRead({
     return {
       given: rows.filter(({ isGiven }) => isGiven).toSorted(byDayThenLength),
       open: rows.filter(({ isGiven }) => !isGiven),
-      today: getDateInTimeZone({ date: now, timeZone }),
+      today,
     };
   },
 });

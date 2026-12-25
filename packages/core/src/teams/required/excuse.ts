@@ -37,7 +37,7 @@ export const excusePerson = defineTeamsChange({
 
     return {
       aboutId: work.personId,
-      after: { until, why: excusedWhy },
+      after: { trainingId: work.trainingId, until, why: excusedWhy },
       before: { until: work.excusedUntil?.toISOString() ?? null, why: work.excusedWhy },
       output: { workId },
     };

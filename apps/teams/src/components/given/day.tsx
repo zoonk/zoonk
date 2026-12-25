@@ -74,3 +74,13 @@ export function ByDay({ day, today }: { day: Date | null; today: Date }) {
         values: { day: words(day, "sentence") },
       });
 }
+
+/** In a row, where a day would be: nobody waits for it for now. */
+export function ExcusedMark() {
+  const t = useExtracted();
+
+  return t({
+    description: "At the end of a course's row: the person doesn't need to take it for now.",
+    message: "Excused",
+  });
+}

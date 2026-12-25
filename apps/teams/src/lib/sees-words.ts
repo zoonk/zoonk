@@ -13,6 +13,7 @@ export async function getSeesWords({
   const t = await getExtracted({ locale });
 
   const they: Record<CompanySees, string> = {
+    excused: t("Why you were excused from a course. An inspector can read it too"),
     given: t("What you were given, and the days you start and finish"),
     minutes: t("Your paid time, the same as everyone’s"),
     proof: t("Signatures and certificates you were asked for, and how you logged in"),

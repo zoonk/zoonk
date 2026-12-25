@@ -1,4 +1,4 @@
-import { ByDay, Day } from "@/components/given/day";
+import { ByDay, Day, ExcusedMark } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
 import { NowCard, NowTitle } from "@/components/given/now-card";
@@ -92,6 +92,11 @@ export function TodayNow({ company, item, today }: OnToday) {
           <ByDay day={item.dueOn} today={today} />
         </Eyebrow>
       )}
+      {item.isExcused && (
+        <Eyebrow>
+          <ExcusedMark />
+        </Eyebrow>
+      )}
       <NowTitle>{titleOf(item)}</NowTitle>
       {item.kind === "news" && item.words && <p>{item.words}</p>}
       <span className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -128,6 +133,11 @@ function TodayRow({ company, item, today }: OnToday) {
       {item.dueOn && item.dueOn >= today && (
         <ListRowTrailing>
           <Day day={item.dueOn} today={today} />
+        </ListRowTrailing>
+      )}
+      {item.isExcused && (
+        <ListRowTrailing>
+          <ExcusedMark />
         </ListRowTrailing>
       )}
     </>
