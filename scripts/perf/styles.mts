@@ -3,23 +3,13 @@ import { AtRule, type ChildNode, type Declaration, type Node, Rule, parse } from
 
 // Staff and development apps, which scan whole packages.
 const LARGE_APP_CSS_BYTES = 75_000;
-// Main's app pages block on the base and the app's utilities as two files, which costs about
-// 2,300 bytes over one sheet: 73,435 on the heaviest (Subscription) when this was set, with the
-// room the single sheet had. The base keeps its address across releases, so a learner coming back
-// after one downloads only the utilities, about 7,000 bytes fewer than the whole sheet was.
+// Main's app pages, which block on two sheets: the base, kept across releases, and the app's utilities.
 const MAIN_APP_CSS_BYTES = 77_500;
-// A public page blocks on Main's base and on `public-site.css`, whose utilities come only from
-// what public pages can draw: 55,249 bytes on the heaviest (Explore courses) when this was set,
-// against 83,763 with the app's whole sheet. It grows with the code public pages import and no
-// longer with every screen of the app, so 8% of room is for the site's own growth.
+// Main's public pages, which block on the base and `public-site.css`, only what public pages can draw.
 const PUBLIC_PAGE_CSS_BYTES = 60_000;
-// A company's page, its jobs and its requests block on the sites' base and on `site.css`, whose
-// utilities come only from what those pages can draw: 36,611 bytes when this was set. A page's
-// interactive piece is always a formula model; importing the whole activity registry for it costs
-// about 9,000 bytes more than this.
+// A company's pages, whose interactive piece is always a formula model, never the whole activity registry.
 const COMPANY_PAGE_CSS_BYTES = 40_000;
-// The blog and the sign-in pages scan only the kit files they import (20,804 and 16,926 bytes when
-// this was set). Scanning the whole kit again costs either one more than this.
+// The blog and the sign-in pages, which scan only the kit files they import.
 const DEFAULT_CSS_BYTES = 30_000;
 const FONT_BYTES = 32_000;
 const RULE_PREVIEW = 60;
