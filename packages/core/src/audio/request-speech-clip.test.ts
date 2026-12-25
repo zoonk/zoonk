@@ -5,10 +5,11 @@ import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-a
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
+import { companyLearner, payingCompany, setAiPrice } from "../_test-utils/company-learner";
 import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../_test-utils/guest-out-of-help";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { mockGuestSession, mockSession, mockSiteSession } from "../_test-utils/mock-session";
 import { requestSpeechClip } from "./request-speech-clip";
 import { getSpeechClipKey } from "./speech-clip-key";
 
@@ -199,6 +200,23 @@ describe(requestSpeechClip, () => {
     await expect(
       db.$count(tables.followUps, eq(tables.followUps.userId, learner.id)),
     ).resolves.toBe(1);
+  });
+
+  it("owes the check on the money of the company that paid for the clip", async () => {
+    setAiPrice();
+    onTestFinished(() => void vi.unstubAllEnvs());
+    const { organizationId } = await payingCompany();
+    const { user } = await companyLearner({ lessonIds: [], organizationId });
+    mockSiteSession({ organizationId, userId: user.id });
+    voiceSucceeds();
+
+    await requestSpeechClip({ language: "it", text: `Vivo in ${randomUUID()}` });
+
+    const hold = foundRow(await db.query.brandHolds.findFirst({ where: { organizationId } }));
+
+    await expect(
+      db.query.followUps.findFirst({ where: { kind: "checkSpeechClip", userId: user.id } }),
+    ).resolves.toMatchObject({ input: { holdId: hold.id } });
   });
 
   it("owes no check for a sentence, which ends where its text does", async () => {
