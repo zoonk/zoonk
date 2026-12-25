@@ -16,7 +16,6 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.today.FoldChevron
@@ -83,7 +82,6 @@ internal fun PendingRedoSection(page: PlanPageState) {
 internal fun MoreChaptersRow(
     text: String,
     open: Boolean = false,
-    indent: Dp = 0.dp,
     onClick: () -> Unit,
 ) {
     val openWords = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
@@ -96,7 +94,6 @@ internal fun MoreChaptersRow(
             },
         headline = { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         onClick = onClick,
-        indent = indent,
         chevron = false,
         leading = { FoldChevron(open) },
     )

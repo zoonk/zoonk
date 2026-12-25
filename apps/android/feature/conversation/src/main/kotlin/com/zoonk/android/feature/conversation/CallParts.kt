@@ -80,7 +80,6 @@ internal fun CallFrame(
     floating: (@Composable BoxScope.() -> Unit)? = null,
     listModifier: Modifier = Modifier,
     bottomBar: (@Composable () -> Unit)? = null,
-    note: (@Composable () -> Unit)? = null,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     barUnderAside: Boolean = false,
     lonePage: Boolean = false,
@@ -116,7 +115,6 @@ internal fun CallFrame(
             actions = { TaskBlockMenu(blockSkip) },
             exitConfirmation = exitConfirmation,
             bottomBar = bar.takeUnless { barAfterFold },
-            note = note,
             aside =
                 aside?.let { panel ->
                     TaskAside(footer = bar.takeIf { barAfterFold }) {

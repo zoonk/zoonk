@@ -42,7 +42,6 @@ import com.zoonk.android.feature.onboarding.setup.LocalSetupLayout
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
-import com.zoonk.android.feature.onboarding.start.OnboardingSubject
 import com.zoonk.android.feature.plan.PathStageRowContent
 import com.zoonk.android.feature.plan.lessonsSkippedLine
 import com.zoonk.android.feature.plan.nestedRowsIndent
@@ -51,6 +50,7 @@ import com.zoonk.android.feature.plan.stageName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -273,7 +273,7 @@ internal fun ColumnScope.PlacementResult(
         // Where the learner starts, with its line and what was skipped, reads as one group; the next lesson is a step apart.
         Column(verticalArrangement = Arrangement.spacedBy(PLACE_GAP)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                place?.let { OnboardingSubject(stringResource(R.string.placementtest_you_start_here)) }
+                place?.let { Eyebrow(stringResource(R.string.placementtest_you_start_here)) }
                 OnboardingHeading(
                     title = place ?: lessonsSkippedLine(if (undone) 0 else result.lessonsSkipped),
                     description =

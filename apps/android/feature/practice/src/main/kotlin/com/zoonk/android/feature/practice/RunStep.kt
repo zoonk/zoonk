@@ -107,7 +107,6 @@ import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
 import com.zoonk.android.ui.components.PickKeys
 import com.zoonk.android.ui.components.RevealPage
-import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskBarKey
@@ -179,8 +178,6 @@ internal fun RunFrame(
     actions: (@Composable () -> Unit)?,
     closeHint: String? = null,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
-    asideTitle: String? = null,
-    asideMenuItem: (@Composable (close: () -> Unit) -> Unit)? = null,
     note: (@Composable () -> Unit)? = null,
     onNumberKey: ((Int) -> Boolean)? = null,
     verdict: RunVerdict? = null,
@@ -237,7 +234,7 @@ internal fun RunFrame(
                     },
                 title = { LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier) },
                 actions = {
-                    val item = stepMenuItem.value ?: if (asideShown(hasAside, fold)) null else asideMenuItem
+                    val item = stepMenuItem.value
                     TaskBlockMenu(
                         skip,
                         other =
@@ -272,7 +269,7 @@ internal fun RunFrame(
                     when {
                         fold != null -> null
                         set != null -> TaskAside(half = isLongText(set.text)) { ItemSetText(set, inAside = true) }
-                        else -> aside?.let { TaskAside(title = asideTitle, content = it) }
+                        else -> aside?.let { TaskAside(content = it) }
                     },
             ) { padding ->
                 val inlineSet = set == null || fold != null || !taskAsideBeside()
@@ -312,7 +309,6 @@ internal fun RunFrame(
                                     content(StepPart.Screen, inlineSet, shown)
                                     if (shown) {
                                         HorizontalDivider()
-                                        asideTitle?.let { SectionLabel(it) }
                                         aside?.invoke(this)
                                     }
                                 }
