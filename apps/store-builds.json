@@ -120,6 +120,22 @@
         ]
       },
       "why": "Only a tune has this answer. iOS keeps an activity's answer as JSON it reads only for templates it knows, and Android has an unknown answer. A lesson half played elsewhere opens in both and keeps its notes."
+    },
+    {
+      "builds": ["ios-v2.14.0", "ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "LanguageLevelTestPreparing.testOutLevel removed": [
+          "GET /goals/{goalId}/language-level-test",
+          "POST /goals/{goalId}/language-level-test/answers",
+          "POST /goals/{goalId}/language-level-test/attempts"
+        ],
+        "LanguageLevelTestReady.testOutLevel removed": [
+          "GET /goals/{goalId}/language-level-test",
+          "POST /goals/{goalId}/language-level-test/answers",
+          "POST /goals/{goalId}/language-level-test/attempts"
+        ]
+      },
+      "why": "Optional, never sent, and neither app reads it: both take the level to skip from the plan's nextTestOutLevel."
     }
   ]
 }

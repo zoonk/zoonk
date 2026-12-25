@@ -51366,14 +51366,6 @@
                 ],
                 "additionalProperties": false
               },
-              "testOutLevel": {
-                "type": "string",
-                "enum": [
-                  "B2",
-                  "C1",
-                  "C2"
-                ]
-              },
               "total": {
                 "type": "integer",
                 "minimum": 0,
@@ -51560,14 +51552,6 @@
                   "ranges"
                 ],
                 "additionalProperties": false
-              },
-              "testOutLevel": {
-                "type": "string",
-                "enum": [
-                  "B2",
-                  "C1",
-                  "C2"
-                ]
               },
               "total": {
                 "type": "integer",

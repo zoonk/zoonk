@@ -170,7 +170,6 @@ export const levelTestProgressSchema = z.object({
   start: z.number().min(0).max(MAX_CEFR_SCORE).optional(),
   /** When the first answer arrived; a fix to the bank after it never costs this test. */
   startedAt: z.iso.datetime().optional(),
-  testOutLevel: levelTestOutLevelSchema.optional(),
 });
 
 export type LevelTestProgress = z.infer<typeof levelTestProgressSchema> & { start: number };
@@ -229,13 +228,10 @@ const questionViewSchema = z.object({
   skill: questionSkillSchema,
 });
 
-const confirmationViewSchema = questionViewSchema;
-
 const attemptViewFields = {
   attemptId: uuidSchema().optional(),
   estimatedMinutes: z.int().positive(),
   result: levelTestResultSchema.nullable().optional(),
-  testOutLevel: levelTestOutLevelSchema.optional(),
   total: z.int().positive(),
 };
 
@@ -295,7 +291,7 @@ export const languageLevelTestViewSchema = z
         }),
       next: z.discriminatedUnion("kind", [
         z.object({ kind: z.literal("question"), question: questionViewSchema }),
-        z.object({ kind: z.literal("confirmation"), question: confirmationViewSchema }),
+        z.object({ kind: z.literal("confirmation"), question: questionViewSchema }),
         z.object({ kind: z.literal("done") }),
       ]),
       showAlphabetNote: z.boolean(),

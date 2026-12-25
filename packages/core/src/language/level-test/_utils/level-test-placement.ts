@@ -9,25 +9,21 @@ export async function skipConfirmedLanguageLessons({
   through,
   goalId,
   now,
-  topicIds,
   tx,
 }: {
   through: CefrLevel | null;
-  topicIds?: ReadonlySet<string>;
   goalId: string;
   now: Date;
   tx: TransactionClient;
 }): Promise<string[]> {
-  if (!through || topicIds?.size === 0) {
+  if (!through) {
     return [];
   }
 
   const items = await tx.planItem.findMany({
     select: {
       id: true,
-      lesson: {
-        select: { skills: { select: { skill: { select: { cefrLevel: true, id: true } } } } },
-      },
+      lesson: { select: { skills: { select: { skill: { select: { cefrLevel: true } } } } } },
     },
     where: { kind: "lesson", plan: { goalId }, status: "todo" },
   });
@@ -37,10 +33,7 @@ export async function skipConfirmedLanguageLessons({
 
     return topics.length > 0 &&
       topics.every(
-        ({ skill }) =>
-          skill.cefrLevel !== null &&
-          getBand(skill.cefrLevel) <= getBand(through) &&
-          (topicIds === undefined || topicIds.has(skill.id)),
+        ({ skill }) => skill.cefrLevel !== null && getBand(skill.cefrLevel) <= getBand(through),
       )
       ? [id]
       : [];
