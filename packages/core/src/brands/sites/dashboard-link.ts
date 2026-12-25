@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getLearnerSession } from "../../users/get-session";
 import { DASHBOARD_PATHS } from "./dashboard-paths";
 import { siteUrl } from "./site-url";
@@ -15,8 +15,8 @@ export async function getDashboardHref(slug: string): Promise<string | null> {
     return null;
   }
 
-  const member = await prisma.member.findFirst({
-    select: { id: true },
+  const member = await db.query.members.findFirst({
+    columns: { id: true },
     where: { organizationId: learner.site.organizationId, userId: learner.user.id },
   });
 

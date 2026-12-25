@@ -1,12 +1,12 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 /**
  * What the company already sells, by the names a product is matched on. One that left with its website
  * can come back, from this one or another.
  */
 export async function listTakenNames(organizationId: string): Promise<Set<string>> {
-  const products = await prisma.product.findMany({
-    select: { aliases: true, archivedAt: true, normalizedName: true, websiteDocumentId: true },
+  const products = await db.query.products.findMany({
+    columns: { aliases: true, archivedAt: true, normalizedName: true, websiteDocumentId: true },
     where: { organizationId },
   });
 

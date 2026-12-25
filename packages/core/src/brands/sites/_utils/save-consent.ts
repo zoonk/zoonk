@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getFollowedBrandsCacheTag } from "../../../cache/tags";
 import { sponsorHeldGoals } from "../../../entitlements/sponsor-held-goals";
@@ -15,12 +15,14 @@ export async function saveConsent(organizationUser: {
   const consentedAt = new Date();
   const { userId } = organizationUser;
 
-  await prisma.$transaction(async (tx) => {
-    await tx.brandPerson.upsert({
-      create: { ...organizationUser, consentedAt },
-      update: { consentedAt },
-      where: { organizationUser },
-    });
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(tables.brandPeople)
+      .values({ ...organizationUser, consentedAt })
+      .onConflictDoUpdate({
+        set: { consentedAt },
+        target: [tables.brandPeople.organizationId, tables.brandPeople.userId],
+      });
 
     await sponsorHeldGoals(tx, userId);
   });

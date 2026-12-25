@@ -1,6 +1,6 @@
 import "server-only";
 import { QUICK_LESSON_KEY_WHERE } from "@zoonk/core/library/quick-lessons/quick-lesson-identity";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheLife } from "next/cache";
 import { getSitemapCourseWhere } from "./course-where";
 import { isSitemapPage } from "./sitemap-page-ids";
@@ -36,21 +36,21 @@ async function listSitemapLibraryLessonPage(page: number): Promise<SitemapLesson
     getSitemapPageRowIds({ page, resource: "library-lessons" }),
   ]);
 
-  const lessons = await prisma.lesson.findMany({
+  const lessons = await db.query.lessons.findMany({
+    columns: { slug: true, updatedAt: true },
     orderBy: { id: "asc" },
-    select: {
+    where: { ...where, id: { in: [...ids] } },
+    with: {
       homeChapter: {
-        select: {
+        columns: { slug: true },
+        with: {
           homeCourse: {
-            select: { language: true, organization: { select: { slug: true } }, slug: true },
+            columns: { language: true, slug: true },
+            with: { organization: { columns: { slug: true } } },
           },
-          slug: true,
         },
       },
-      slug: true,
-      updatedAt: true,
     },
-    where: { ...where, id: { in: ids } },
   });
 
   warnIfSitemapPageIsFull({ page, resource: "library-lessons", rows: lessons.length });

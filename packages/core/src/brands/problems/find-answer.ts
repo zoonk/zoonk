@@ -1,17 +1,22 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { ANSWERED_PROBLEM } from "./_utils/answered-problem";
 import { type AnswerCourse, readAnswerCourse } from "./answer-course";
 import { type AnswerTarget } from "./brand-request-contract";
 
 /** Internal workflow bridge: what a course its company asked for answers. */
 export async function findCourseTarget(courseId: string): Promise<AnswerTarget | null> {
-  const course = await prisma.course.findUnique({
-    include: {
-      academyCourse: { select: { courseId: true } },
-      brandProblems: { select: { id: true }, take: 1, where: ANSWERED_PROBLEM },
-    },
+  const course = await db.query.courses.findFirst({
     where: { id: courseId },
+    with: {
+      academyCourse: { columns: { courseId: true } },
+      brandProblems: {
+        columns: { id: true },
+        limit: 1,
+        orderBy: { id: "asc" },
+        where: ANSWERED_PROBLEM,
+      },
+    },
   });
 
   if (course?.academyCourse) {
@@ -33,23 +38,21 @@ export async function findCourseTarget(courseId: string): Promise<AnswerTarget |
 export async function findGoalAnswer(
   goalId: string,
 ): Promise<{ course: AnswerCourse; target: AnswerTarget } | null> {
-  const goal = await prisma.goal.findUnique({
-    select: {
+  const goal = await db.query.goals.findFirst({
+    columns: {
       brandOpeningId: true,
       brandProblemId: true,
       language: true,
       onboardingDraftId: true,
       organizationId: true,
-      primaryCourse: {
-        select: {
-          academyCourse: { select: { courseId: true } },
-          id: true,
-          userId: true,
-          visibility: true,
-        },
-      },
     },
     where: { id: goalId },
+    with: {
+      primaryCourse: {
+        columns: { id: true, userId: true, visibility: true },
+        with: { academyCourse: { columns: { courseId: true } } },
+      },
+    },
   });
 
   const course = goal?.primaryCourse;

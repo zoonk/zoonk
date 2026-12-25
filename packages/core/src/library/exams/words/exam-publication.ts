@@ -1,12 +1,15 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type ExamText, type ExamWord } from "./exam-text";
 import { fillOfficialWords, listExamWords, missingExamWords, toExamWords } from "./exam-words";
 import { toExamText } from "./learner-exam";
 
 export async function readPublishedExamText(db: TransactionClient, examBlueprintId: string) {
-  const blueprint = await db.examBlueprint.findUniqueOrThrow({ where: { id: examBlueprintId } });
+  const blueprint = foundRow(
+    await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+  );
+
   return toExamText(blueprint);
 }
 
@@ -17,9 +20,9 @@ export async function dateSourceWords(db: TransactionClient, exam: ExamText): Pr
 
   const sources =
     ids.length > 0
-      ? await db.source.findMany({
-          select: { title: true },
-          where: { id: { in: ids }, visibility: "public" },
+      ? await db.query.sources.findMany({
+          columns: { title: true },
+          where: { id: { in: [...ids] }, visibility: "public" },
         })
       : [];
 
@@ -43,9 +46,10 @@ export async function requireExamWording(
   examBlueprintId: string,
   update: { deferred?: readonly string[]; published?: boolean; captions?: readonly ExamWord[] },
 ) {
-  const registered = await tx.examBlueprintWords.findMany({
-    select: { examBlueprint: { select: { language: true } }, language: true, words: true },
+  const registered = await tx.query.examBlueprintWords.findMany({
+    columns: { language: true, words: true },
     where: { examBlueprintId, registered: true },
+    with: { examBlueprint: { columns: { language: true } } },
   });
 
   if (registered.length === 0) {
@@ -88,23 +92,25 @@ export async function requireExamWording(
   }
 
   if (update.published) {
-    await tx.examBlueprintWords.updateMany({
-      data: { wordingDue: false },
-      where: {
-        examBlueprintId,
-        language: { notIn: languages },
-        registered: true,
-        wordedAt: { not: null },
-        wordingDue: true,
-      },
-    });
+    await tx
+      .update(tables.examBlueprintWords)
+      .set({ wordingDue: false })
+      .where(
+        matching.examBlueprintWords({
+          examBlueprintId,
+          language: { notIn: [...languages] },
+          registered: true,
+          wordedAt: { isNotNull: true },
+          wordingDue: true,
+        }),
+      );
   }
 
   if (languages.length > 0) {
-    await tx.examBlueprintWords.updateMany({
-      data: { wordingDue: true },
-      where: { examBlueprintId, language: { in: languages } },
-    });
+    await tx
+      .update(tables.examBlueprintWords)
+      .set({ wordingDue: true })
+      .where(matching.examBlueprintWords({ examBlueprintId, language: { in: [...languages] } }));
   }
 }
 

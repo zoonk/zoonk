@@ -1,7 +1,7 @@
 import "server-only";
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
-import { MemoryCategory, type StepExampleLine, prisma } from "@zoonk/db";
+import { MemoryCategory, type StepExampleLine, db, desc, matching, tables } from "@zoonk/db";
 import { toUsageClaimTarget } from "../../../entitlements/_utils/usage-claim-target";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
@@ -66,17 +66,17 @@ function getSlot(content: unknown) {
 }
 
 export async function loadLessonOfStep({ stepId, userId }: { stepId: string; userId: string }) {
-  const step = await prisma.step.findFirst({
-    include: {
+  const step = await db.query.steps.findFirst({
+    where: { id: stepId, ...stepsPlayableBy(userId) },
+    with: {
       lesson: {
-        select: {
-          homeChapter: { select: { homeCourse: { select: { country: true } } } },
-          language: true,
+        columns: { language: true },
+        with: {
+          homeChapter: { columns: {}, with: { homeCourse: { columns: { country: true } } } },
         },
       },
-      skill: { select: { country: true } },
+      skill: { columns: { country: true } },
     },
-    where: { id: stepId, ...stepsPlayableBy(userId) },
   });
 
   if (!step) {
@@ -100,9 +100,9 @@ export async function loadSlotScreens({
   lessonId: string;
   version: number;
 }) {
-  const steps = await prisma.step.findMany({
+  const steps = await db.query.steps.findMany({
+    columns: { content: true, id: true },
     orderBy: { position: "asc" },
-    select: { content: true, id: true },
     where: { kind: "explanation", lessonId, version },
   });
 
@@ -121,8 +121,8 @@ export async function findMissingScreens({
   const screens = await loadSlotScreens({ lessonId, version });
   const stepIds = screens.map((screen) => screen.id);
 
-  const current = await prisma.stepExampleLine.findMany({
-    where: { contextKey: context.key, stepId: { in: stepIds }, userId },
+  const current = await db.query.stepExampleLines.findMany({
+    where: { contextKey: context.key, stepId: { in: [...stepIds] }, userId },
   });
 
   const missing = screens.filter((screen) => !current.some((row) => row.stepId === screen.id));
@@ -137,11 +137,11 @@ async function loadEarlierLines({
   lessonId: string;
   userId: string;
 }): Promise<string[]> {
-  const rows = await prisma.stepExampleLine.findMany({
-    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-    select: { text: true },
-    take: EARLIER_LINE_LIMIT,
-    where: { step: { lessonId: { not: lessonId } }, text: { not: null }, userId },
+  const rows = await db.query.stepExampleLines.findMany({
+    columns: { text: true },
+    limit: EARLIER_LINE_LIMIT,
+    orderBy: (row) => [desc(row.updatedAt), desc(row.id)],
+    where: { step: { lessonId: { ne: lessonId } }, text: { isNotNull: true }, userId },
   });
 
   return rows.flatMap((row) => row.text ?? []);
@@ -251,28 +251,36 @@ export async function writeLessonLines({
       userId,
     });
 
-    const removed = await tx.stepExampleLine.deleteMany({
-      where: { contextKey: { not: context.key }, stepId: { in: missingIds }, userId },
-    });
+    const removed = await tx
+      .delete(tables.stepExampleLines)
+      .where(
+        matching.stepExampleLines({
+          contextKey: { ne: context.key },
+          stepId: { in: [...missingIds] },
+          userId,
+        }),
+      );
 
-    const created = await tx.stepExampleLine.createMany({
-      data: missing.map((screen, index) => ({
-        ...toProvenanceData(provenance),
-        contextKey: context.key,
-        stepId: screen.id,
-        text: data.lines[index] ?? null,
-        userId,
-      })),
-      skipDuplicates: true,
-    });
+    const created = await tx
+      .insert(tables.stepExampleLines)
+      .values(
+        missing.map((screen, index) => ({
+          ...toProvenanceData(provenance),
+          contextKey: context.key,
+          stepId: screen.id,
+          text: data.lines[index] ?? null,
+          userId,
+        })),
+      )
+      .onConflictDoNothing();
 
-    const lines = await tx.stepExampleLine.findMany({
-      where: { contextKey: context.key, stepId: { in: stepIds }, userId },
+    const lines = await tx.query.stepExampleLines.findMany({
+      where: { contextKey: context.key, stepId: { in: [...stepIds] }, userId },
     });
 
     const result = { canRequest: false, lines, status: "ready" as const };
 
-    if (removed.count === 0 && created.count === 0) {
+    if (!removed.rowCount && !created.rowCount) {
       return unchanged(result);
     }
 

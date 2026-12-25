@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { countPages } from "../../_utils/list-page";
@@ -122,9 +122,9 @@ export const getPerson = defineCapability({
   path: "/people/{personId}",
   role: "member",
   run: async ({ organizationId, seesTeam }, { personId }) => {
-    const person = await prisma.brandPerson.findFirst({
-      include: { user: { select: { email: true, name: true, username: true } } },
+    const person = await db.query.brandPeople.findFirst({
       where: { ...namedPeople({ organizationId, view: "everyone" }), userId: personId },
+      with: { user: { columns: { email: true, name: true, username: true } } },
     });
 
     if (!person) {
@@ -134,10 +134,10 @@ export const getPerson = defineCapability({
     const [lessons, learning, drafts] = await Promise.all([
       countFinishedLessons({ organizationId, seesTeam, userIds: [personId] }),
       listLearning({ organizationId, seesTeam, userId: personId }),
-      prisma.onboardingDraft.findMany({
+      db.query.onboardingDrafts.findMany({
+        limit: MAX_WROTE,
         orderBy: { id: "desc" },
-        take: MAX_WROTE,
-        where: { ...sharedRequests(organizationId), prompt: { not: "" }, userId: personId },
+        where: { ...sharedRequests(organizationId), prompt: { ne: "" }, userId: personId },
       }),
     ]);
 

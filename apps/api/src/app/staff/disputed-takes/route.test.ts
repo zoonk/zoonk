@@ -1,5 +1,5 @@
 import { get } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -25,8 +25,9 @@ async function labeledTake({
   const id = crypto.randomUUID();
   const at = new Date(Date.now() - daysAgo * MS_PER_DAY);
 
-  return prisma.spokenTake.create({
-    data: {
+  return db
+    .insert(tables.spokenTakes)
+    .values({
       audioSha256: "0".repeat(64),
       context: {},
       disputedAt: at,
@@ -45,8 +46,9 @@ async function labeledTake({
       userId: learner.id,
       userLanguage: "pt",
       words: [],
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function listAll(): Promise<{ id: string }[]> {

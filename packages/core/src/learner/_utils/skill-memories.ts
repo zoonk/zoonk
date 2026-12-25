@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { type LearnerSkill, type TransactionClient } from "@zoonk/db";
+import { type LearnerSkill, type TransactionClient, sql, tables } from "@zoonk/db";
 import { type SkillReview } from "../answer-events";
 import { type GradedAnswer } from "../answer-rating";
 import { NEW_SKILL_MEMORY, reviewSkillMemory } from "../fsrs-scheduler";
@@ -28,7 +28,7 @@ export async function loadSkillMemories({
 }): Promise<SkillMemories> {
   const rows =
     skillIds.length > 0
-      ? await transaction.learnerSkill.findMany({
+      ? await transaction.query.learnerSkills.findMany({
           where: { skillId: { in: [...new Set(skillIds)] }, userId },
         })
       : [];
@@ -86,7 +86,7 @@ async function updateSkills(rows: LearnerSkill[], memories: SkillMemories, tx: T
     return;
   }
 
-  const updated = await tx.$executeRaw`
+  const { rowCount } = await tx.execute<never>(sql`
     UPDATE learner_skills AS skill
     SET difficulty = memory.difficulty,
       due = memory.due,
@@ -98,20 +98,22 @@ async function updateSkills(rows: LearnerSkill[], memories: SkillMemories, tx: T
       state = memory.state::"MasteryState",
       updated_at = now()
     FROM unnest(
-      ${rows.map((row) => row.id)}::uuid[],
-      ${rows.map((row) => memories.readReps.get(row.skillId) ?? 0)}::int[],
-      ${rows.map((row) => row.difficulty)}::float8[],
-      ${rows.map((row) => row.due?.toISOString() ?? null)}::timestamp[],
-      ${rows.map((row) => row.lapses)}::int[],
-      ${rows.map((row) => row.lastReviewedAt?.toISOString() ?? null)}::timestamp[],
-      ${rows.map((row) => row.recallDays)}::int[],
-      ${rows.map((row) => row.reps)}::int[],
-      ${rows.map((row) => row.stability)}::float8[],
-      ${rows.map((row) => row.state)}::text[]
+      ${sql.param(rows.map((row) => row.id))}::uuid[],
+      ${sql.param(rows.map((row) => memories.readReps.get(row.skillId) ?? 0))}::int[],
+      ${sql.param(rows.map((row) => row.difficulty))}::float8[],
+      ${sql.param(rows.map((row) => row.due?.toISOString() ?? null))}::timestamp[],
+      ${sql.param(rows.map((row) => row.lapses))}::int[],
+      ${sql.param(rows.map((row) => row.lastReviewedAt?.toISOString() ?? null))}::timestamp[],
+      ${sql.param(rows.map((row) => row.recallDays))}::int[],
+      ${sql.param(rows.map((row) => row.reps))}::int[],
+      ${sql.param(rows.map((row) => row.stability))}::float8[],
+      ${sql.param(rows.map((row) => row.state))}::text[]
     ) AS memory(id, read_reps, difficulty, due, lapses, last_reviewed_at, recall_days, reps,
       stability, state)
     WHERE skill.id = memory.id AND skill.reps = memory.read_reps
-  `;
+  `);
+
+  const updated = rowCount ?? 0;
 
   // Answers lock the learner first, so another write can't have moved these rows since they were read.
   if (updated !== rows.length) {
@@ -128,7 +130,7 @@ export async function writeSkillMemories(
   const created = rows.filter((row) => !memories.readReps.has(row.skillId));
 
   if (created.length > 0) {
-    await transaction.learnerSkill.createMany({ data: created });
+    await transaction.insert(tables.learnerSkills).values(created);
   }
 
   await updateSkills(

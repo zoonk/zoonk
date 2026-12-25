@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -51,13 +51,13 @@ function markWhileReadingPlan(planId: string) {
   const load = goalSkillGraph.loadGoalPlan;
 
   return vi.spyOn(goalSkillGraph, "loadGoalPlan").mockImplementationOnce(async (...input) => {
-    await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
+    await db.transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
     return load(...input);
   });
 }
 
 async function graphSkillIds(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
   return parsePlanGraph(plan.graph).skills.map((skill) => skill.skillId);
 }
 
@@ -79,14 +79,14 @@ describe(changeOwnLevel, () => {
 
     await skillPrerequisiteFixture({ prerequisiteId: foundation.id, skillId: first?.id ?? "" });
 
-    const testedOut = await prisma.planItem.findFirstOrThrow({
-      where: { kind: "lesson", planId: plan.id },
-    });
+    const testedOut = foundRow(
+      await db.query.planItems.findFirst({ where: { kind: "lesson", planId: plan.id } }),
+    );
 
-    await prisma.planItem.update({
-      data: { completedAt: NOW, status: "testedOut" },
-      where: { id: testedOut.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: NOW, status: "testedOut" })
+      .where(eq(tables.planItems.id, testedOut.id));
 
     const result = await change(goal.id, "basic");
 
@@ -120,8 +120,8 @@ describe(changeOwnLevel, () => {
     ]);
 
     const [storedGoal, keptItem] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
-      prisma.planItem.findUniqueOrThrow({ where: { id: testedOut.id } }),
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+      db.query.planItems.findFirst({ where: { id: testedOut.id } }).then(foundRow),
     ]);
 
     expect(storedGoal.details).toMatchObject({ level: "basic" });
@@ -174,27 +174,27 @@ describe(changeOwnLevel, () => {
       skillId: library.skills[0]?.id ?? "",
     });
 
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     const owedBefore = await listOwed(user.id);
 
     // A request failure after the level write cannot safely be caused with the real database.
     vi.spyOn(planSnapshot, "savePlanSnapshot").mockImplementationOnce(async ({ tx }) => {
-      await expect(tx.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-        details: { level: "basic" },
-      });
+      await expect(
+        tx.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+      ).resolves.toMatchObject({ details: { level: "basic" } });
 
       throw new Error("request died after saving the level");
     });
 
     await expect(change(goal.id, "basic")).rejects.toThrow("request died after saving the level");
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: { level: "intermediate" },
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ details: { level: "intermediate" } });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      before,
-    );
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toStrictEqual(before);
 
     await expect(listOwed(user.id)).resolves.toStrictEqual(owedBefore);
 
@@ -214,13 +214,17 @@ describe(changeOwnLevel, () => {
     ]);
 
     await expect(
-      prisma.planChange.count({
-        where: { payload: { equals: "ownLevel", path: ["source"] }, planId: plan.id },
-      }),
+      db.$count(
+        tables.planChanges,
+        matching.planChanges({
+          RAW: (row) => jsonAt(row.payload, ["source"]).eq("ownLevel"),
+          planId: plan.id,
+        }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.planItem.count({ where: { planId: plan.id, skillId: foundation.id } }),
+      db.$count(tables.planItems, matching.planItems({ planId: plan.id, skillId: foundation.id })),
     ).resolves.toBe(1);
   });
 
@@ -245,13 +249,17 @@ describe(changeOwnLevel, () => {
     ]);
 
     await expect(
-      prisma.planChange.count({
-        where: { payload: { equals: "ownLevel", path: ["source"] }, planId: plan.id },
-      }),
+      db.$count(
+        tables.planChanges,
+        matching.planChanges({
+          RAW: (row) => jsonAt(row.payload, ["source"]).eq("ownLevel"),
+          planId: plan.id,
+        }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.planItem.count({ where: { planId: plan.id, skillId: foundation.id } }),
+      db.$count(tables.planItems, matching.planItems({ planId: plan.id, skillId: foundation.id })),
     ).resolves.toBe(1);
   });
 
@@ -276,7 +284,7 @@ describe(changeOwnLevel, () => {
 
   it("raising offers test-outs for the chapters the new level covers and skips nothing", async () => {
     const { goal, library, plan } = await setup();
-    const before = await prisma.planItem.findMany({ where: { planId: plan.id } });
+    const before = await db.query.planItems.findMany({ where: { planId: plan.id } });
 
     const result = await change(goal.id, "advanced");
 
@@ -290,7 +298,7 @@ describe(changeOwnLevel, () => {
       { chapterId: library.chapters[1]?.id, title: library.chapters[1]?.title },
     ]);
 
-    const after = await prisma.planItem.findMany({ where: { planId: plan.id } });
+    const after = await db.query.planItems.findMany({ where: { planId: plan.id } });
 
     expect(after.map((item) => item.status)).toStrictEqual(before.map((item) => item.status));
   });
@@ -310,36 +318,39 @@ describe(changeOwnLevel, () => {
 
   it("saves a changed level once and leaves its plan unchanged on replay", async () => {
     const { goal, plan } = await setup();
-    const planBefore = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const planBefore = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     await Promise.all([change(goal.id, "advanced"), change(goal.id, "advanced")]);
 
-    const saved = await prisma.plan.findUniqueOrThrow({
-      select: { inputVersion: true, inputsKey: true, version: true },
-      where: { id: plan.id },
-    });
+    const saved = foundRow(
+      await db.query.plans.findFirst({
+        columns: { inputVersion: true, inputsKey: true, version: true },
+        where: { id: plan.id },
+      }),
+    );
 
     expect(saved.inputVersion).toBe(planBefore.inputVersion + 1);
 
     await change(goal.id, "advanced");
 
     await expect(
-      prisma.plan.findUniqueOrThrow({
-        select: { inputVersion: true, inputsKey: true, version: true },
-        where: { id: plan.id },
-      }),
+      db.query.plans
+        .findFirst({
+          columns: { inputVersion: true, inputsKey: true, version: true },
+          where: { id: plan.id },
+        })
+        .then(foundRow),
     ).resolves.toStrictEqual(saved);
   });
 
   it("owes the lessons a new level prepares even when the plan's layout stays the same", async () => {
     const { goal, plan, user } = await setup();
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     await change(goal.id, "advanced");
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      lessonsAskedAt: NOW,
-      version: before.version,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ lessonsAskedAt: NOW, version: before.version });
 
     await expect(listOwed(user.id)).resolves.toStrictEqual([
       {

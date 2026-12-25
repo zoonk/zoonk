@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
@@ -35,7 +35,7 @@ export async function findChoiceOptionsLookup({
   examBlueprintId: string;
   now?: Date;
 }): Promise<ChoiceOptionsLookup | null> {
-  const blueprint = await prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } });
+  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
 
   if (!blueprint || blueprint.ownerId || !structure || !needsPastOptions({ now, structure })) {
@@ -66,15 +66,15 @@ export async function recordChoiceOptions({
     source: options === null ? null : source,
   };
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
 
-    await tx.$executeRaw`
+    await tx.execute(sql`
     UPDATE exam_blueprints
     SET structure = jsonb_set(structure, '{pastOptions}', ${JSON.stringify(pastOptions)}::jsonb),
       updated_at = ${now}
     WHERE id = ${examBlueprintId}::uuid
-  `;
+  `);
   });
 
   revalidateCourseContent([getExamBlueprintCacheTag(examBlueprintId)]);

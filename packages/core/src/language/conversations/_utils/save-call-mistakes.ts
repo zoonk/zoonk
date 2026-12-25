@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
 import { toSnapshotInput } from "../../../mistakes/_utils/answer-notebook";
 import { toChoiceStep } from "../../../mistakes/_utils/choice-step";
@@ -52,13 +52,15 @@ export async function saveCallMistakes(
   const mistakes = feedback?.mistakes ?? [];
 
   if (mistakes.length > 0) {
-    await tx.mistake.createMany({
-      data: mistakes.map((mistake) => ({
-        conversationId: row.id,
-        missedAt: saidAt,
-        snapshot: toSnapshotInput(toSnapshot(mistake, row)),
-        userId: row.userId,
-      })),
-    });
+    await tx
+      .insert(tables.mistakes)
+      .values(
+        mistakes.map((mistake) => ({
+          conversationId: row.id,
+          missedAt: saidAt,
+          snapshot: toSnapshotInput(toSnapshot(mistake, row)),
+          userId: row.userId,
+        })),
+      );
   }
 }

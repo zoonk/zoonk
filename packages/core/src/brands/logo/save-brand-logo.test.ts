@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import sharp from "sharp";
 import { Response as PageResponse, fetch } from "undici";
@@ -14,27 +14,31 @@ vi.mock(import("../../images/upload-image"), () => ({
 async function company(data: { logo?: string; logoOwedAt?: Date | null } = {}) {
   const id = randomUUID();
 
-  await prisma.organization.create({
-    data: {
-      ...data,
-      brandSite: {
-        create: { claimedAt: new Date(), languages: ["en"], previewKey: id, state: "ready" },
-      },
-      domain: `fern${id}.com`,
-      id,
-      name: "Fern",
-      slug: `fern-${id}`,
-    },
-  });
+  await db
+    .insert(tables.organizations)
+    .values({ ...data, domain: `fern${id}.com`, id, name: "Fern", slug: `fern-${id}` });
+
+  await db
+    .insert(tables.brandSites)
+    .values({
+      claimedAt: new Date(),
+      languages: ["en"],
+      organizationId: id,
+      previewKey: id,
+      state: "ready",
+    });
 
   return id;
 }
 
 function readCompany(id: string) {
-  return prisma.organization.findUniqueOrThrow({
-    select: { brandSite: { select: { color: true } }, logo: true, logoOwedAt: true },
-    where: { id },
-  });
+  return db.query.organizations
+    .findFirst({
+      columns: { logo: true, logoOwedAt: true },
+      where: { id },
+      with: { brandSite: { columns: { color: true } } },
+    })
+    .then(foundRow);
 }
 
 async function siteShows(path: string) {

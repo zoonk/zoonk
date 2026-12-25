@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { INSTRUMENT_IDENTITY_PREFIX } from "./contract";
 import { type InstrumentPicture } from "./instrument-pictures";
@@ -19,19 +19,21 @@ export async function savePictures(
     return new Map();
   }
 
-  await tx.mediaAsset.createMany({
-    data: pictures.map((picture) => ({
-      ...picture,
-      ...toProvenanceData(provenance),
-      kind: "image" as const,
-      mimeType: "image/webp",
-      reuseKey: reuseKeyOf(picture),
-    })),
-    skipDuplicates: true,
-  });
+  await tx
+    .insert(tables.mediaAssets)
+    .values(
+      pictures.map((picture) => ({
+        ...picture,
+        ...toProvenanceData(provenance),
+        kind: "image" as const,
+        mimeType: "image/webp",
+        reuseKey: reuseKeyOf(picture),
+      })),
+    )
+    .onConflictDoNothing();
 
-  const rows = await tx.mediaAsset.findMany({
-    select: { id: true, url: true },
+  const rows = await tx.query.mediaAssets.findMany({
+    columns: { id: true, url: true },
     where: { reuseKey: { in: pictures.map((picture) => reuseKeyOf(picture)) } },
   });
 

@@ -1,4 +1,4 @@
-import { type Goal, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type Goal, type StudySessionBlock, type TransactionClient, foundRow } from "@zoonk/db";
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
@@ -32,7 +32,10 @@ import { findTargetLesson } from "./target-lesson";
 
 async function loadPracticePlan(goalId: string | null, tx: TransactionClient) {
   const plan = goalId
-    ? await tx.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId } })
+    ? await tx.query.plans.findFirst({
+        columns: { graph: true, settings: true },
+        where: { goalId },
+      })
     : null;
 
   return {
@@ -252,7 +255,10 @@ async function startInDay({
     throw new StudyBlockStartUnchangedError({ status: "notFound" });
   }
 
-  const current = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+  const current = foundRow(
+    await tx.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
+  );
+
   return { block: current, record };
 }
 

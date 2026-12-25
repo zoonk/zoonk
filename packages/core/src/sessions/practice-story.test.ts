@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
@@ -40,7 +40,10 @@ describe("a mistakes practice block's story", () => {
     });
 
     await Promise.all([
-      prisma.planItem.update({ data: { status: "done" }, where: { id: fixture.planItems[0]?.id } }),
+      db
+        .update(tables.planItems)
+        .set({ status: "done" })
+        .where(eq(tables.planItems.id, foundRow(fixture.planItems[0]).id)),
       dueSkillFixture({ skillId: firstSkill?.id ?? "", userId: user.id }),
     ]);
 

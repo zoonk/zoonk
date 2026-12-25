@@ -1,12 +1,12 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { type PlanGraph } from "../../plans/path/plan-state";
 import { loadSkillPrerequisites } from "../skills/skill-prerequisites";
 import { findOutsideNoticeSkills } from "./prune-notice-skills";
 
 export async function prunePlanNoticeGraph({
-  db = prisma,
+  db: client = db,
   graph,
   loadProtectedIds,
   subjects,
@@ -31,12 +31,12 @@ export async function prunePlanNoticeGraph({
   const ids = skills.map((skill) => skill.skillId);
 
   const [survivorOf, protectedIds] = await Promise.all([
-    loadSkillSurvivors(ids, db),
+    loadSkillSurvivors(ids, client),
     loadProtectedIds?.(),
   ]);
 
   const copies = Map.groupBy(ids, (id) => survivorOf(id));
-  const prerequisites = await loadSkillPrerequisites([...copies.keys()], db);
+  const prerequisites = await loadSkillPrerequisites([...copies.keys()], client);
 
   const dropped = findOutsideNoticeSkills({
     protectedIds: new Set(

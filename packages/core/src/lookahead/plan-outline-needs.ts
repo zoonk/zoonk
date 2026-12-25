@@ -1,4 +1,4 @@
-import { type Course, type Goal, type Skill, prisma } from "@zoonk/db";
+import { type Course, type Goal, type Skill, db } from "@zoonk/db";
 import "server-only";
 import { findTaughtSkills } from "../library/curriculum/course-outline-state";
 import {
@@ -25,39 +25,39 @@ async function loadStandIns({
   goalId: string;
   skillIds?: readonly string[];
 }) {
-  const plan = await prisma.plan.findUnique({
-    select: {
+  const plan = await db.query.plans.findFirst({
+    columns: { graph: true },
+    where: { goalId },
+    with: {
       goal: {
-        select: {
+        columns: {
           details: true,
-          examBlueprint: true,
           examBlueprintId: true,
           kind: true,
           language: true,
           primaryCourseId: true,
           targetLanguage: true,
         },
+        with: { examBlueprint: true },
       },
-      graph: true,
       items: {
+        columns: { skillId: true },
         orderBy: { position: "asc" },
-        select: { skillId: true },
         where: {
           kind: "lesson",
-          lessonId: null,
-          skillId: skillIds ? { in: [...skillIds] } : { not: null },
+          lessonId: { isNull: true },
+          skillId: skillIds ? { in: [...skillIds] } : { isNotNull: true },
           status: "todo",
         },
       },
     },
-    where: { goalId },
   });
 
   const needed = (plan?.items ?? []).flatMap((item) => (item.skillId ? [item.skillId] : []));
 
   return plan
     ? {
-        goal: await toLearnerExamGoal(plan.goal, prisma, "store"),
+        goal: await toLearnerExamGoal(plan.goal, db, "store"),
         graph: plan.graph,
         skillIds: [...new Set(needed)],
       }
@@ -154,11 +154,14 @@ async function toOutlineNeeds(standIns: StandIns): Promise<CourseOutlineNeed[]> 
   const areas = new Map(graphSkills.map((skill) => [skill.skillId, skill.area] as const));
 
   const [skills, courses, withToolChapters] = await Promise.all([
-    prisma.skill.findMany({
-      select: { description: true, id: true, level: true, name: true },
-      where: { id: { in: standIns.skillIds } },
+    db.query.skills.findMany({
+      columns: { description: true, id: true, level: true, name: true },
+      where: { id: { in: [...standIns.skillIds] } },
     }),
-    prisma.course.findMany({ select: PLAN_COURSE_SCOPE_SELECT, where: { id: { in: courseIds } } }),
+    db.query.courses.findMany({
+      ...PLAN_COURSE_SCOPE_SELECT,
+      where: { id: { in: [...courseIds] } },
+    }),
     goalUsesTools(standIns.goal),
   ]);
 
@@ -227,9 +230,9 @@ export async function listTaughtStandInSkills({
   const courseIds = [...new Set(skillIds.flatMap((id) => courseOf.get(id) ?? []))];
 
   const [courses, withToolChapters] = await Promise.all([
-    prisma.course.findMany({
-      select: { id: true, userId: true, visibility: true },
-      where: { id: { in: courseIds } },
+    db.query.courses.findMany({
+      columns: { id: true, userId: true, visibility: true },
+      where: { id: { in: [...courseIds] } },
     }),
     goalUsesTools(goal, blueprint),
   ]);

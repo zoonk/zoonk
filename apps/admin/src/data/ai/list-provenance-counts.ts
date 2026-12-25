@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 
 const provenanceTables = [
   "lessons",
@@ -29,7 +29,7 @@ export async function listProvenanceCounts(periodDays: number) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const rows = await prisma.$queryRaw<ProvenanceCountRow[]>`
+  const { rows } = await db.execute<ProvenanceCountRow>(sql`
     WITH period AS (
       SELECT (NOW() AT TIME ZONE 'UTC') - make_interval(days => ${periodDays}::int) AS since
     ),
@@ -49,7 +49,7 @@ export async function listProvenanceCounts(periodDays: number) {
     FROM provenance, period
     WHERE model IS NOT NULL AND generated_at >= period.since
     GROUP BY provenance."table", model, prompt_version
-  `;
+  `);
 
   return rows
     .map((row) => ({ ...row, rows: Number(row.rows) }))

@@ -1,7 +1,7 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { CLI_CLIENT_ID } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { asc, db, desc } from "@zoonk/db";
 
 const MAX_LOGINS = 200;
 
@@ -14,11 +14,12 @@ export async function listCliLoginsByPerson() {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const logins = await prisma.oauthRefreshToken.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-    select: { createdAt: true, user: { select: { email: true, id: true, name: true } } },
-    take: MAX_LOGINS,
-    where: { clientId: CLI_CLIENT_ID, revoked: null },
+  const logins = await db.query.oauthRefreshTokens.findMany({
+    columns: { createdAt: true },
+    limit: MAX_LOGINS,
+    orderBy: (row) => [desc(row.createdAt), asc(row.id)],
+    where: { clientId: CLI_CLIENT_ID, revoked: { isNull: true } },
+    with: { user: { columns: { email: true, id: true, name: true } } },
   });
 
   return [...Map.groupBy(logins, (login) => login.user.id).values()].flatMap(([latest, ...older]) =>

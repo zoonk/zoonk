@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContentFixUnit, prisma } from "@zoonk/db";
+import { type ContentFixUnit, type Filter, db } from "@zoonk/db";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
@@ -50,9 +50,12 @@ export async function loadReviewNames({
     ]),
   ];
 
-  const where = { id: { in: ids } };
-  const own = { ...where, organizationId };
-  const ownLesson = { lesson: { organizationId, ownerId: null, ...contentSeenBy(viewer) } };
+  const where = { id: { in: [...ids] } } satisfies Filter<"answerExplanations">;
+  const own = { ...where, organizationId } satisfies Filter<"courses">;
+
+  const ownLesson = {
+    lesson: { organizationId, ownerId: { isNull: true }, ...contentSeenBy(viewer) },
+  } satisfies Filter<"lessonSkills">;
 
   const [
     courses,
@@ -68,68 +71,63 @@ export async function loadReviewNames({
     sources,
     skills,
   ] = await Promise.all([
-    prisma.course.findMany({
-      select: {
-        academyCourse: { select: { line: true } },
-        description: true,
-        id: true,
-        title: true,
-      },
+    db.query.courses.findMany({
+      columns: { description: true, id: true, title: true },
       where: own,
+      with: { academyCourse: { columns: { line: true } } },
     }),
-    prisma.chapter.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.lesson.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.product.findMany({ select: { id: true, name: true }, where: own }),
-    prisma.brandDocument.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.brandOpening.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.brandProblem.findMany({ select: { id: true, title: true }, where: own }),
-    prisma.step.findMany({
-      select: {
-        answerExplanations: { select: { id: true }, where },
-        content: true,
-        id: true,
-        mediaAssetId: true,
-        position: true,
-        sharedTutorAnswers: { select: { id: true }, where },
-        tutorFigures: { select: { id: true }, where },
-      },
+    db.query.chapters.findMany({ columns: { id: true, title: true }, where: own }),
+    db.query.lessons.findMany({ columns: { id: true, title: true }, where: own }),
+    db.query.products.findMany({ columns: { id: true, name: true }, where: own }),
+    db.query.brandDocuments.findMany({ columns: { id: true, title: true }, where: own }),
+    db.query.brandOpenings.findMany({ columns: { id: true, title: true }, where: own }),
+    db.query.brandProblems.findMany({ columns: { id: true, title: true }, where: own }),
+    db.query.steps.findMany({
+      columns: { content: true, id: true, mediaAssetId: true, position: true },
       where: {
         OR: [
           where,
-          { answerExplanations: { some: where } },
-          { sharedTutorAnswers: { some: where } },
-          { tutorFigures: { some: where } },
+          { answerExplanations: where },
+          { sharedTutorAnswers: where },
+          { tutorFigures: where },
         ],
         lesson: { organizationId },
       },
+      with: {
+        answerExplanations: { columns: { id: true }, where },
+        sharedTutorAnswers: { columns: { id: true }, where },
+        tutorFigures: { columns: { id: true }, where },
+      },
     }),
-    prisma.mediaAsset.findMany({ select: { alt: true, id: true, url: true }, where }),
-    prisma.item.findMany({
-      select: {
-        answerExplanations: { select: { id: true }, where },
-        content: true,
-        id: true,
+    db.query.mediaAssets.findMany({ columns: { alt: true, id: true, url: true }, where }),
+    db.query.items.findMany({
+      columns: { content: true, id: true },
+      where: { OR: [where, { answerExplanations: where }], organizationId },
+      with: {
+        answerExplanations: { columns: { id: true }, where },
         skill: {
-          select: {
+          columns: {},
+          with: {
             lessons: {
+              columns: {},
+              limit: 1,
               orderBy: { lessonId: "asc" },
-              select: { lesson: { select: { title: true } } },
-              take: 1,
               where: ownLesson,
+              with: { lesson: { columns: { title: true } } },
             },
           },
         },
       },
-      where: { OR: [where, { answerExplanations: { some: where } }], organizationId },
     }),
-    prisma.source.findMany({
-      select: { id: true, title: true },
-      where: { ...where, ownerId: null },
+    db.query.sources.findMany({
+      columns: { id: true, title: true },
+      where: { ...where, ownerId: { isNull: true } },
     }),
-    prisma.lessonSkill.findMany({
+    db.query.lessonSkills.findMany({
+      columns: { skillId: true },
       orderBy: { lessonId: "asc" },
-      select: { lesson: { select: { title: true } }, skillId: true },
-      where: { ...ownLesson, skillId: { in: ids } },
+      where: { ...ownLesson, skillId: { in: [...ids] } },
+      with: { lesson: { columns: { title: true } } },
     }),
   ]);
 
@@ -137,9 +135,9 @@ export async function loadReviewNames({
 
   const shown =
     stepPictures.length > 0
-      ? await prisma.mediaAsset.findMany({
-          select: { alt: true, id: true, url: true },
-          where: { id: { in: stepPictures } },
+      ? await db.query.mediaAssets.findMany({
+          columns: { alt: true, id: true, url: true },
+          where: { id: { in: [...stepPictures] } },
         })
       : [];
 

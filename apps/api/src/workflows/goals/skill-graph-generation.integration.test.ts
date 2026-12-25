@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -117,8 +117,9 @@ describe("durable skill graph generation", () => {
 
     const otherExam = await examBlueprintFixture();
 
-    await prisma.examSkillGraph.create({
-      data: {
+    await db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: otherExam.id,
         generatedAt: new Date(),
         graph: { skills: [{ courseIds: [course.id], lessons: 4, skillId: skill.id }] },
@@ -126,8 +127,7 @@ describe("durable skill graph generation", () => {
         model: "test",
         promptVersion: "test",
         runId: randomUUID(),
-      },
-    });
+      });
 
     const { data, ...frame } = taskResult({
       ...FRAME,

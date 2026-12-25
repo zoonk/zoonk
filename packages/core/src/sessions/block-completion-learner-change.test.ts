@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -99,7 +99,7 @@ async function prepareCompletion({
   }
 
   if (kind === "empty") {
-    await prisma.item.delete({ where: { id: item.id } });
+    await db.delete(tables.items).where(eq(tables.items.id, item.id));
     return;
   }
 
@@ -114,7 +114,7 @@ async function prepareCompletion({
 }
 
 async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
   return { inputVersion: saved.inputVersion };
 }
 
@@ -131,11 +131,12 @@ async function assertCompleted({
   "planStatus" | "status"
 >) {
   await expect(
-    prisma.studySessionBlock.findUniqueOrThrow({ where: { id: day.block.id } }),
+    db.query.studySessionBlocks.findFirst({ where: { id: day.block.id } }).then(foundRow),
   ).resolves.toMatchObject({ status });
 
   const planItem =
-    day.planItem && (await prisma.planItem.findUniqueOrThrow({ where: { id: day.planItem.id } }));
+    day.planItem &&
+    foundRow(await db.query.planItems.findFirst({ where: { id: day.planItem.id } }));
 
   expect(planItem?.status ?? null).toBe(planStatus);
 }

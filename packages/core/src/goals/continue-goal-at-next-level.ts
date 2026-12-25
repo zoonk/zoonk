@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type CourseLevel, type Goal, prisma } from "@zoonk/db";
+import { type CourseLevel, type Goal, db, foundRow, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../cache/tags";
@@ -72,8 +72,8 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
   const { completed, id, status } = await writeLearnerChange<NextGoal>(
     { planInputs: true, userId },
     async (tx) => {
-      const started = await tx.goal.findUnique({
-        select: { id: true, status: true },
+      const started = await tx.query.goals.findFirst({
+        columns: { id: true, status: true },
         where: { replacesGoalId: goal.id },
       });
 
@@ -90,19 +90,23 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
         return opened ? result : unchanged(result);
       }
 
-      const { count } = await tx.goal.updateMany({
-        data: { status: "completed" },
-        where: { id: goal.id, status: { not: "completed" } },
-      });
+      const { rowCount } = await tx
+        .update(tables.goals)
+        .set({ status: "completed" })
+        .where(matching.goals({ id: goal.id, status: { ne: "completed" } }));
+
+      const count = rowCount ?? 0;
 
       const details = isJsonObject(goal.details) ? goal.details : {};
       const savedStart = readCourseStart(details);
       const start = savedStart ?? (goal.sourceCourseId ? { chapterId: null } : null);
 
-      const course = await tx.course.findUniqueOrThrow({
-        select: { audience: true, country: true, title: true },
-        where: { id: courseId },
-      });
+      const course = foundRow(
+        await tx.query.courses.findFirst({
+          columns: { audience: true, country: true, title: true },
+          where: { id: courseId },
+        }),
+      );
 
       // A bounded goal's next level is the same ask one band deeper, so it keeps the ask's name.
       const breadth = start ? undefined : readBreadth(details.breadth);
@@ -156,8 +160,8 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
   revalidateCacheTags([getGoalsCacheTag(userId), getLearningProfileCacheTag(userId)]);
 
   const [next, activeGoalId] = await Promise.all([
-    prisma.goal.findUniqueOrThrow({ where: { id } }),
-    findActiveGoalId(userId, undefined, prisma, goal.organizationId),
+    db.query.goals.findFirst({ where: { id } }).then(foundRow),
+    findActiveGoalId(userId, undefined, db, goal.organizationId),
   ]);
 
   const [view] = await loadGoalViews({ activeGoalId, goals: [next] });

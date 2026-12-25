@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { toExamOutline } from "../../library/curriculum/exam-curriculum-outline";
 import { prunePlanNoticeGraph } from "../../library/curriculum/prune-plan-notice-graph";
@@ -50,8 +50,8 @@ async function graphProblem(
   }
 
   const [rows, courses] = await Promise.all([
-    db.skill.findMany({ where: { id: { in: ids } } }),
-    db.course.findMany({ where: { id: { in: courseIds } } }),
+    db.query.skills.findMany({ where: { id: { in: [...ids] } } }),
+    db.query.courses.findMany({ where: { id: { in: [...courseIds] } } }),
   ]);
 
   if (rows.length !== ids.length || courses.length !== courseIds.length) {
@@ -159,13 +159,15 @@ async function changedLanguage(
   const id = old.success ? old.data.skills[0]?.skillId : undefined;
 
   const skill =
-    id && idSchema.safeParse(id).success ? await db.skill.findUnique({ where: { id } }) : null;
+    id && idSchema.safeParse(id).success
+      ? await db.query.skills.findFirst({ where: { id } })
+      : null;
 
-  return (
-    skill !== null &&
+  return Boolean(
+    skill &&
     rows.some(
       (row) => row.language !== skill.language || row.targetLanguage !== skill.targetLanguage,
-    )
+    ),
   );
 }
 
@@ -176,10 +178,8 @@ async function outlineProblem(
   const outline = graph.courseOutline;
 
   if (outline && outline.startChapterId) {
-    const placement = await db.courseChapter.findUnique({
-      where: {
-        courseId_chapterId: { chapterId: outline.startChapterId, courseId: outline.courseId },
-      },
+    const placement = await db.query.courseChapters.findFirst({
+      where: { chapterId: outline.startChapterId, courseId: outline.courseId },
     });
 
     if (!placement) {
@@ -197,13 +197,13 @@ export const examGraph = collectionHandler({
   load: async (db, id, value) => {
     const next = graphSchema.parse(value);
 
-    const row = await db.examSkillGraph.findUnique({
-      include: { examBlueprint: true },
+    const row = await db.query.examSkillGraphs.findFirst({
       where: { id },
+      with: { examBlueprint: true },
     });
 
     if (!row) {
-      return null;
+      return;
     }
 
     const primaryCourseId =
@@ -242,20 +242,27 @@ export const examGraph = collectionHandler({
   op: "setGraph",
   rules: `${GRAPH_RULES} ${examGraphEffect.text}`,
   schema: graphSchema,
-  table: sql`localized_exam_skill_graphs`,
+  table: "localized_exam_skill_graphs",
   write: async (tx, id, value) => {
     const next = graphSchema.parse(value);
-    await tx.examSkillGraph.update({ data: next, where: { id } });
+
+    foundRow(
+      await tx
+        .update(tables.examSkillGraphs)
+        .set(next)
+        .where(eq(tables.examSkillGraphs.id, id))
+        .returning({ id: tables.examSkillGraphs.id }),
+    );
   },
 });
 
 export const languageGraph = collectionHandler({
   load: async (db, id, value) => {
     const next = graphSchema.parse(value);
-    const row = await db.languageSkillGraph.findUnique({ where: { id } });
+    const row = await db.query.languageSkillGraphs.findFirst({ where: { id } });
 
     if (!row) {
-      return null;
+      return;
     }
 
     const primaryCourseId =
@@ -276,8 +283,14 @@ export const languageGraph = collectionHandler({
   op: "setGraph",
   rules: `${GRAPH_RULES} ${languageGraphEffect.text}`,
   schema: graphSchema,
-  table: sql`language_skill_graphs`,
+  table: "language_skill_graphs",
   write: async (tx, id, value) => {
-    await tx.languageSkillGraph.update({ data: graphSchema.parse(value), where: { id } });
+    foundRow(
+      await tx
+        .update(tables.languageSkillGraphs)
+        .set(graphSchema.parse(value))
+        .where(eq(tables.languageSkillGraphs.id, id))
+        .returning({ id: tables.languageSkillGraphs.id }),
+    );
   },
 });

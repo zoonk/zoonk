@@ -31,24 +31,29 @@ async function readVocabularyBank(
 
   const organization =
     declaredWords.length + declaredSentences.length > 0
-      ? await db.organization.findUnique({
-          select: { id: true, slug: true },
+      ? await db.query.organizations.findFirst({
+          columns: { id: true, slug: true },
           where: org ? { id: org } : { slug: AI_ORG_SLUG },
         })
       : null;
 
-  const scope = { organizationId: organization?.id, targetLanguage: targetLanguage ?? "" };
+  const scope = organization && {
+    organizationId: organization.id,
+    targetLanguage: targetLanguage ?? "",
+  };
 
   const [bankWords, bankSentences] = await Promise.all([
-    organization && declaredWords.length > 0
-      ? db.word.findMany({ where: { ...scope, word: { in: declaredWords } } })
+    scope && declaredWords.length > 0
+      ? db.query.words.findMany({ where: { ...scope, word: { in: [...declaredWords] } } })
       : [],
-    organization && declaredSentences.length > 0
-      ? db.sentence.findMany({ where: { ...scope, sentence: { in: declaredSentences } } })
+    scope && declaredSentences.length > 0
+      ? db.query.sentences.findMany({
+          where: { ...scope, sentence: { in: [...declaredSentences] } },
+        })
       : [],
   ]);
 
-  return { bankSentences, bankWords, organization };
+  return { bankSentences, bankWords, organization: organization ?? null };
 }
 
 function editSentence(

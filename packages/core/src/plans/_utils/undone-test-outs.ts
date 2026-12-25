@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type ClaimEvent } from "../../learner/_utils/skill-claims";
 import { parsePlanChangePayload } from "./plan-change-payload";
@@ -7,10 +7,10 @@ import { parsePlanChangePayload } from "./plan-change-payload";
 /** Every skill the goal's undone test-outs touched, whichever skills the caller asks about. */
 export async function loadUndoneTestOuts(
   goalId: string,
-  { timeZone = "UTC", tx = prisma }: { timeZone?: string; tx?: TransactionClient } = {},
+  { timeZone = "UTC", tx = db }: { timeZone?: string; tx?: TransactionClient } = {},
 ): Promise<ClaimEvent[]> {
-  const changes = await tx.planChange.findMany({
-    select: { createdAt: true, payload: true },
+  const changes = await tx.query.planChanges.findMany({
+    columns: { createdAt: true, payload: true },
     where: { kind: { in: ["testedOut", "relearn"] }, plan: { goalId }, status: "undone" },
   });
 
@@ -42,13 +42,10 @@ export async function loadUndoneTestOuts(
     return reclaim;
   }
 
-  const items = await tx.planItem.findMany({
-    select: {
-      id: true,
-      lesson: { select: { skills: { select: { skillId: true } } } },
-      skillId: true,
-    },
+  const items = await tx.query.planItems.findMany({
+    columns: { id: true, skillId: true },
     where: { id: { in: undone.map((entry) => entry.itemId) } },
+    with: { lesson: { columns: {}, with: { skills: { columns: { skillId: true } } } } },
   });
 
   const skillsOf = new Map(

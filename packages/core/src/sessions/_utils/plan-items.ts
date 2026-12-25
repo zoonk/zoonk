@@ -1,4 +1,13 @@
-import { type PlanItem, type TransactionClient } from "@zoonk/db";
+import {
+  type Filter,
+  type PlanItem,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { after } from "next/server";
 import { awardCourseCertificates } from "../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../certificates/_utils/award-language-certificates";
@@ -24,8 +33,8 @@ export async function completePlanItem(
   tx: TransactionClient,
   { now, planItemId, userId }: { now: Date; planItemId: string; userId: string },
 ) {
-  const item = await tx.planItem.findFirst({
-    select: { id: true, kind: true, planId: true, status: true },
+  const item = await tx.query.planItems.findFirst({
+    columns: { id: true, kind: true, planId: true, status: true },
     where: { id: planItemId, plan: { goal: { userId } }, status: { in: ["todo", "skipped"] } },
   });
 
@@ -33,10 +42,13 @@ export async function completePlanItem(
     return { certificateCodes: [], completed: false, wasTodo: false };
   }
 
-  await tx.planItem.update({
-    data: { completedAt: now, status: "done" },
-    where: { id: planItemId },
-  });
+  foundRow(
+    await tx
+      .update(tables.planItems)
+      .set({ completedAt: now, status: "done" })
+      .where(eq(tables.planItems.id, planItemId))
+      .returning({ id: tables.planItems.id }),
+  );
 
   return {
     certificateCodes: await awardPlanCertificates(tx, [item]),
@@ -50,10 +62,13 @@ export async function passOverPlanItem(
   tx: TransactionClient,
   { planItemId, userId }: { planItemId: string; userId: string },
 ): Promise<boolean> {
-  const { count } = await tx.planItem.updateMany({
-    data: { status: "skipped" },
-    where: { id: planItemId, plan: { goal: { userId } }, status: "todo" },
-  });
+  const count =
+    (
+      await tx
+        .update(tables.planItems)
+        .set({ status: "skipped" })
+        .where(matching.planItems({ id: planItemId, plan: { goal: { userId } }, status: "todo" }))
+    ).rowCount ?? 0;
 
   return count > 0;
 }
@@ -78,11 +93,11 @@ export function creditedGoals({
 }) {
   return {
     OR: [
-      { organizationId: null },
+      { organizationId: { isNull: true } },
       ...(runOrganizationId ? [{ organizationId: runOrganizationId }] : []),
     ],
     userId,
-  };
+  } satisfies Filter<"goals">;
 }
 
 /** Completes every plan occurrence of the lesson in the goals it's credited to, skipped ones included, since the learner studied it; scheduleLessonCanDos must run after commit for returned language goals. */
@@ -97,17 +112,20 @@ export async function completeLessonPlanItems(
 ): Promise<CompletedLessonItems> {
   const goal = creditedGoals({ runOrganizationId, userId });
 
-  const provisional = await tx.$queryRaw<{ id: string }[]>`
+  const provisional = (
+    await tx.execute<{ id: string }>(sql`
     SELECT i.id FROM plan_items i JOIN plans p ON p.id = i.plan_id JOIN goals g ON g.id = p.goal_id
     WHERE i.lesson_id = ${lessonId}::uuid AND g.user_id = ${userId}::uuid AND i.status = 'tested_out'
     AND (g.organization_id IS NULL OR g.organization_id = ${runOrganizationId}::uuid)
     AND EXISTS (SELECT 1 FROM plan_changes c WHERE c.plan_id = p.id AND c.kind = 'testedOut'
       AND c.status = 'applied' AND c.payload ? 'startedPastSkillIds' AND (c.payload->'planItemIds') ? i.id::text)
-  `;
+  `)
+  ).rows;
 
-  const open = await tx.planItem.findMany({
-    select: { id: true, plan: { select: { goalId: true } }, status: true },
+  const open = await tx.query.planItems.findMany({
+    columns: { id: true, status: true },
     where: { lessonId, plan: { goal }, status: { in: ["todo", "skipped"] } },
+    with: { plan: { columns: { goalId: true } } },
   });
 
   const owed = open.filter((item) => item.status === "todo");
@@ -116,18 +134,24 @@ export async function completeLessonPlanItems(
     open.flatMap((item) => (item.status === "skipped" ? item.plan.goalId : [])),
   );
 
-  const checked = await tx.planItem.updateManyAndReturn({
-    data: { completedAt: now, status: "done" },
-    select: { id: true, kind: true, planId: true },
-    where: {
-      OR: [
-        { status: { in: ["todo", "skipped"] } },
-        { id: { in: provisional.map((item) => item.id) }, status: "testedOut" },
-      ],
-      lessonId,
-      plan: { goal },
-    },
-  });
+  const checked = await tx
+    .update(tables.planItems)
+    .set({ completedAt: now, status: "done" })
+    .where(
+      matching.planItems({
+        OR: [
+          { status: { in: ["todo", "skipped"] } },
+          { id: { in: provisional.map((item) => item.id) }, status: "testedOut" },
+        ],
+        lessonId,
+        plan: { goal },
+      }),
+    )
+    .returning({
+      id: tables.planItems.id,
+      kind: tables.planItems.kind,
+      planId: tables.planItems.planId,
+    });
 
   if (checked.length === 0) {
     return { certificateCodes: [], languageGoals: [], planItemIds: [], wasTodoIds: [] };
@@ -147,8 +171,8 @@ export async function completeLessonPlanItems(
     planIds: [...new Set(checked.map((item) => item.planId))],
   });
 
-  const languageGoals = await tx.goal.findMany({
-    select: { id: true },
+  const languageGoals = await tx.query.goals.findMany({
+    columns: { id: true },
     where: { kind: "language", plan: { id: { in: checked.map((item) => item.planId) } } },
   });
 

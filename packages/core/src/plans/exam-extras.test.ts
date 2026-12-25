@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -47,15 +47,21 @@ describe("exam strategy", () => {
     mockSession(user.id);
 
     const listItems = () =>
-      prisma.planItem.findMany({
+      db.query.planItems.findMany({
         orderBy: { position: "asc" },
         where: { kind: "lesson", planId: plan.id, status: "todo" },
       });
 
     const countExtraItems = () =>
-      prisma.planItem.count({
-        where: { kind: "lesson", planId: plan.id, skillId: strategy!.skillId, status: "todo" },
-      });
+      db.$count(
+        tables.planItems,
+        matching.planItems({
+          kind: "lesson",
+          planId: plan.id,
+          skillId: strategy!.skillId,
+          status: "todo",
+        }),
+      );
 
     const skillIds = [strategy!.skillId];
     const operations = [{ kind: "setExtras" as const, skillIds }];
@@ -73,19 +79,21 @@ describe("exam strategy", () => {
     await expect(edit(operations)).resolves.toMatchObject({ status: "applied" });
     await expect(countExtraItems()).resolves.toBe(5);
 
-    const accepted = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
-    const changes = await prisma.planChange.count({ where: { planId: plan.id } });
+    const accepted = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
+    const changes = await db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id));
 
     await expect(edit(operations)).resolves.toStrictEqual({
       onboardingMissions: null,
       status: "unchanged",
     });
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(changes);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(changes);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toStrictEqual(
-      accepted,
-    );
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toStrictEqual(accepted);
 
     await expect(getPathSyllabusView({ goalId: goal.id })).resolves.toMatchObject({
       status: "ready",

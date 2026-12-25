@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { persistLearnerAnswer } from "../../../learner/record-learner-answer";
@@ -32,8 +32,8 @@ export async function writePronunciationAnswer(
     userId,
   }: { answer: PronunciationAnswer; attemptId: string; reviewId: string; userId: string },
 ) {
-  const review = await tx.pronunciationReview.findFirst({
-    select: { id: true, language: true, stage: true, userLanguage: true },
+  const review = await tx.query.pronunciationReviews.findFirst({
+    columns: { id: true, language: true, stage: true, userLanguage: true },
     where: { id: reviewId, userId },
   });
 
@@ -71,13 +71,15 @@ export async function writePronunciationAnswer(
     transaction: tx,
   });
 
-  await tx.pronunciationReview.updateMany({
-    data: { ...next, lastReviewedAt: answeredAt },
-    where: {
-      OR: [{ lastReviewedAt: null }, { lastReviewedAt: { lt: answeredAt } }],
-      id: review.id,
-    },
-  });
+  await tx
+    .update(tables.pronunciationReviews)
+    .set({ ...next, lastReviewedAt: answeredAt })
+    .where(
+      matching.pronunciationReviews({
+        OR: [{ lastReviewedAt: { isNull: true } }, { lastReviewedAt: { lt: answeredAt } }],
+        id: review.id,
+      }),
+    );
 
   return answered;
 }

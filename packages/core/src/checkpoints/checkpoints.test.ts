@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { layOutPlanFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -29,12 +29,15 @@ async function bossSetup({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
   const fixture = await sessionGoalFixture({ itemsPerSkill, lessons: 3, userId: user.id });
   const [first, second, third] = fixture.planItems;
 
-  await prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } });
+  await db
+    .update(tables.planItems)
+    .set({ position: 5, stage: 2 })
+    .where(eq(tables.planItems.id, foundRow(third).id));
 
-  await prisma.planItem.updateMany({
-    data: { status: "done" },
-    where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-  });
+  await db
+    .update(tables.planItems)
+    .set({ status: "done" })
+    .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } }));
 
   const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
   await layOutPlanFixture(fixture.plan.id);
@@ -135,11 +138,11 @@ describe("a stage's fight", () => {
     );
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
+      db.query.planItems.findFirst({ where: { id: boss.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "done" });
 
     await expect(
-      prisma.learningEvent.findFirst({ where: { kind: "checkpoint", userId: user.id } }),
+      db.query.learningEvents.findFirst({ where: { kind: "checkpoint", userId: user.id } }),
     ).resolves.toMatchObject({ correctAnswers: 6, lessonKind: "boss" });
   });
 
@@ -162,7 +165,7 @@ describe("a stage's fight", () => {
     });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
+      db.query.planItems.findFirst({ where: { id: boss.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "done" });
   });
 
@@ -209,7 +212,7 @@ describe("a stage's fight", () => {
     });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
+      db.query.planItems.findFirst({ where: { id: boss.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "skipped" });
   });
 
@@ -268,11 +271,11 @@ describe("a stage's fight", () => {
     ).toStrictEqual([]);
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: boss.id } }),
+      db.query.planItems.findFirst({ where: { id: boss.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "skipped" });
 
     await expect(
-      prisma.learningEvent.findFirst({ where: { kind: "checkpoint", userId: user.id } }),
+      db.query.learningEvents.findFirst({ where: { kind: "checkpoint", userId: user.id } }),
     ).resolves.toMatchObject({ correctAnswers: 0, incorrectAnswers: 2, lessonKind: "boss" });
 
     const rematch = await startBoss(boss.id);
@@ -287,7 +290,7 @@ describe("a stage's fight", () => {
     const started = await getStudyBlock(ref);
     const asked = started.status === "ready" ? started.detail.questions : [];
 
-    await prisma.item.delete({ where: { id: asked.at(-1)?.itemId } });
+    await db.delete(tables.items).where(eq(tables.items.id, foundRow(asked.at(-1)).itemId));
 
     const shortened = await getCheckpoint(ref.blockId);
     const view = shortened.status === "ready" ? shortened.checkpoint : null;
@@ -374,7 +377,7 @@ describe("a stage's fight", () => {
       status: "ready",
     });
 
-    await prisma.item.delete({ where: { id: questions[4]?.itemId } });
+    await db.delete(tables.items).where(eq(tables.items.id, foundRow(questions[4]).itemId));
     const reopened = await getCheckpoint(ref.blockId);
 
     expect(reopened).toMatchObject({
@@ -406,10 +409,10 @@ describe("a stage's fight", () => {
         status: "done",
         titleSnapshot: lesson.title,
       }),
-      prisma.planItem.updateMany({
-        data: { status: "done" },
-        where: { id: { in: planItems.map((item) => item.id) } },
-      }),
+      db
+        .update(tables.planItems)
+        .set({ status: "done" })
+        .where(matching.planItems({ id: { in: planItems.map((item) => item.id) } })),
       planItemFixture({
         kind: "boss",
         planId: plan.id,
@@ -422,7 +425,7 @@ describe("a stage's fight", () => {
 
     mockSession(user.id);
     const { blockId, sessionId } = await startBoss(boss.id);
-    const row = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const row = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
     const block = await getStudyBlock({ blockId, sessionId });
     const payload = readBlockPayload(row);
 

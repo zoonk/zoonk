@@ -1,6 +1,15 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type BrandClaimProof, type BrandDomain, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandClaimProof,
+  type BrandDomain,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { takeTeamWordsOff } from "../academy/team-courses";
 import { moveBill } from "../billing/move-bill";
 import { endConnections } from "../connections/_utils/end-connections";
@@ -21,7 +30,7 @@ export type FormerTeam = {
 };
 
 /** For the write around `giveBrandPage`: a company can have hundreds of lessons to move. */
-export const HANDOVER_TIMEOUT = { timeout: 60_000 };
+export const HANDOVER_TIMEOUT = { timeoutMs: 60_000 };
 
 type Handover = {
   claimProof: BrandClaimProof | null;
@@ -40,24 +49,32 @@ async function hideTeam(
   { claimProof, disputeId, organizationId }: Handover,
   people: Person[],
 ): Promise<string> {
-  const { name } = await tx.organization.findUniqueOrThrow({
-    select: { name: true },
-    where: { id: organizationId },
-  });
+  const { name } = foundRow(
+    await tx.query.organizations.findFirst({
+      columns: { name: true },
+      where: { id: organizationId },
+    }),
+  );
 
-  const { id } = await tx.organization.create({
-    data: { kind: "hidden", name, slug: `hidden-${randomUUID()}` },
-  });
+  const { id } = foundRow(
+    await tx
+      .insert(tables.organizations)
+      .values({ kind: "hidden", name, slug: `hidden-${randomUUID()}` })
+      .returning(),
+  );
 
-  await tx.brandHandover.create({
-    data: {
-      claimProof,
-      disputeId,
-      hiddenId: id,
-      organizationId,
-      people: { create: people.map(({ role, userId }) => ({ role, userId })) },
-    },
-  });
+  const handover = foundRow(
+    await tx
+      .insert(tables.brandHandovers)
+      .values({ claimProof, disputeId, hiddenId: id, organizationId })
+      .returning({ id: tables.brandHandovers.id }),
+  );
+
+  if (people.length > 0) {
+    await tx
+      .insert(tables.brandHandoverPeople)
+      .values(people.map(({ role, userId }) => ({ handoverId: handover.id, role, userId })));
+  }
 
   return id;
 }
@@ -74,31 +91,39 @@ async function hideTeam(
 async function endTeam(tx: TransactionClient, handover: Handover): Promise<FormerTeam> {
   const { organizationId } = handover;
 
-  const team = await tx.member.findMany({
-    select: { role: true, user: { select: { email: true } }, userId: true },
+  const team = await tx.query.members.findMany({
+    columns: { role: true, userId: true },
     where: { organizationId },
+    with: { user: { columns: { email: true } } },
   });
 
   const hiddenId = await hideTeam(tx, handover, team);
   const move = { from: organizationId, to: hiddenId };
 
   // Ended for good: they set these up again if the page comes back.
-  await tx.invitation.deleteMany({ where: { organizationId } });
-  await tx.member.deleteMany({ where: { organizationId } });
+  await tx.delete(tables.invitations).where(eq(tables.invitations.organizationId, organizationId));
+  await tx.delete(tables.members).where(eq(tables.members.organizationId, organizationId));
   await endConnections(tx, { organizationId });
 
   // Read before its history moves away with it.
   await takeTeamWordsOff(tx, organizationId);
 
   await dropTeamWebsites(tx, organizationId);
-  const { state } = await tx.brandSite.findUniqueOrThrow({ where: { organizationId } });
+  const { state } = foundRow(await tx.query.brandSites.findFirst({ where: { organizationId } }));
 
   // Once its websites count as nobody's, so no proof leaves with them.
   const setupTags = state === "ready" ? [] : await putSetupAway(tx, move);
 
   const domain = await oweDomain(tx, organizationId);
   const planEnded = await moveBill(tx, move);
-  await tx.brandSite.update({ data: { toolsSeeTeam: false }, where: { organizationId } });
+
+  foundRow(
+    await tx
+      .update(tables.brandSites)
+      .set({ toolsSeeTeam: false })
+      .where(eq(tables.brandSites.organizationId, organizationId))
+      .returning({ id: tables.brandSites.id }),
+  );
 
   // Kept for `returnToTeam`.
   await putAgreementsAway(tx, { hiddenId, organizationId });
@@ -120,7 +145,7 @@ async function putAgreementsAway(
   tx: TransactionClient,
   { hiddenId, organizationId }: Kept,
 ): Promise<void> {
-  await tx.$executeRaw`
+  await tx.execute(sql`
     INSERT INTO brand_handover_agreements
       (handover_id, user_id, consented_at, followed_at, follow_agreed_at, news_seen_at)
     SELECT handover.id, person.user_id, person.consented_at, person.followed_at,
@@ -128,19 +153,19 @@ async function putAgreementsAway(
     FROM brand_people person JOIN brand_handovers handover ON handover.hidden_id = ${hiddenId}::uuid
     WHERE person.organization_id = ${organizationId}::uuid
       AND COALESCE(person.consented_at, person.followed_at, person.follow_agreed_at) IS NOT NULL
-  `;
+  `);
 
-  await tx.brandPerson.updateMany({
-    data: { consentedAt: null, followAgreedAt: null, followedAt: null, newsSeenAt: null },
-    where: { organizationId },
-  });
+  await tx
+    .update(tables.brandPeople)
+    .set({ consentedAt: null, followAgreedAt: null, followedAt: null, newsSeenAt: null })
+    .where(eq(tables.brandPeople.organizationId, organizationId));
 }
 
 async function bringAgreementsBack(
   tx: TransactionClient,
   { hiddenId, organizationId }: Kept,
 ): Promise<void> {
-  await tx.$executeRaw`
+  await tx.execute(sql`
     INSERT INTO brand_people
       (organization_id, user_id, consented_at, followed_at, follow_agreed_at, news_seen_at)
     SELECT ${organizationId}::uuid, kept.user_id, kept.consented_at, kept.followed_at,
@@ -153,9 +178,11 @@ async function bringAgreementsBack(
       follow_agreed_at = EXCLUDED.follow_agreed_at,
       news_seen_at = EXCLUDED.news_seen_at,
       updated_at = now()
-  `;
+  `);
 
-  await tx.brandHandoverAgreement.deleteMany({ where: { handover: { hiddenId } } });
+  await tx
+    .delete(tables.brandHandoverAgreements)
+    .where(matching.brandHandoverAgreements({ handover: { hiddenId } }));
 }
 
 /** After `giveBrandPage` gave the page back to the team `hiddenId` was made for. */
@@ -163,7 +190,14 @@ export async function returnToTeam(
   tx: TransactionClient,
   { hiddenId, organizationId }: Kept,
 ): Promise<string[]> {
-  await tx.brandHandover.update({ data: { undoneAt: new Date() }, where: { hiddenId } });
+  foundRow(
+    await tx
+      .update(tables.brandHandovers)
+      .set({ undoneAt: new Date() })
+      .where(eq(tables.brandHandovers.hiddenId, hiddenId))
+      .returning({ id: tables.brandHandovers.id }),
+  );
+
   await bringAgreementsBack(tx, { hiddenId, organizationId });
   const setupTags = await bringSetupBack(tx, { from: hiddenId, to: organizationId });
 
@@ -176,9 +210,23 @@ export async function returnToTeam(
 export async function deleteHidden(tx: TransactionClient, hiddenId: string) {
   const deleted = await deleteTeamContent(tx, hiddenId);
   const files = await deleteSetup(tx, hiddenId);
-  await tx.brandHandoverPerson.deleteMany({ where: { handover: { hiddenId } } });
-  await tx.brandHandoverAgreement.deleteMany({ where: { handover: { hiddenId } } });
-  await tx.brandHandover.update({ data: { sweptAt: new Date() }, where: { hiddenId } });
+
+  await tx
+    .delete(tables.brandHandoverPeople)
+    .where(matching.brandHandoverPeople({ handover: { hiddenId } }));
+
+  await tx
+    .delete(tables.brandHandoverAgreements)
+    .where(matching.brandHandoverAgreements({ handover: { hiddenId } }));
+
+  foundRow(
+    await tx
+      .update(tables.brandHandovers)
+      .set({ sweptAt: new Date() })
+      .where(eq(tables.brandHandovers.hiddenId, hiddenId))
+      .returning({ id: tables.brandHandovers.id }),
+  );
+
   return { ...deleted, files: [...deleted.files, ...files] };
 }
 
@@ -202,27 +250,34 @@ export async function giveBrandPage(
 ): Promise<FormerTeam | null> {
   await lockTeam(tx, organizationId);
 
-  const { claimProof, claimedAt } = await tx.brandSite.findUniqueOrThrow({
-    select: { claimProof: true, claimedAt: true },
-    where: { organizationId },
-  });
+  const { claimProof, claimedAt } = foundRow(
+    await tx.query.brandSites.findFirst({
+      columns: { claimProof: true, claimedAt: true },
+      where: { organizationId },
+    }),
+  );
 
   const former = claimedAt ? await endTeam(tx, { claimProof, disputeId, organizationId }) : null;
 
-  await tx.member.createMany({
-    data: people.map(({ role, userId }) => ({ organizationId, role, userId })),
-  });
+  if (people.length > 0) {
+    await tx
+      .insert(tables.members)
+      .values(people.map(({ role, userId }) => ({ organizationId, role, userId })));
+  }
 
-  await tx.brandSite.update({
-    // Its new owners are written to about their own setup.
-    data: {
-      academyMailedAt: null,
-      claimProof: proof,
-      claimedAt: new Date(),
-      setupRemindedAt: null,
-    },
-    where: { organizationId },
-  });
+  foundRow(
+    await tx
+      .update(tables.brandSites)
+      // Its new owners are written to about their own setup.
+      .set({
+        academyMailedAt: null,
+        claimProof: proof,
+        claimedAt: new Date(),
+        setupRemindedAt: null,
+      })
+      .where(eq(tables.brandSites.organizationId, organizationId))
+      .returning({ id: tables.brandSites.id }),
+  );
 
   return former;
 }

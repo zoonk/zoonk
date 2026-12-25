@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 
@@ -9,10 +9,10 @@ export async function readCurriculumRebuild(userId: string, goalId: string): Pro
 
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  const owed = await prisma.followUp.findUnique({
-    select: { failedAt: true },
-    where: { userKindKey: { key: goalId, kind: "rebuildGoalCurriculum", userId } },
+  const owed = await db.query.followUps.findFirst({
+    columns: { failedAt: true },
+    where: { key: goalId, kind: "rebuildGoalCurriculum", userId },
   });
 
-  return owed !== null && owed.failedAt === null;
+  return owed?.failedAt === null;
 }

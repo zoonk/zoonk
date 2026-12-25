@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { lockBill } from "./_utils/lock-bill";
 
@@ -14,41 +14,71 @@ export async function moveBill(
 ): Promise<boolean> {
   await lockBill(tx, from);
 
-  const { stripeCustomerId } = await tx.organization.findUniqueOrThrow({
-    select: { stripeCustomerId: true },
-    where: { id: from },
-  });
+  const { stripeCustomerId } = foundRow(
+    await tx.query.organizations.findFirst({
+      columns: { stripeCustomerId: true },
+      where: { id: from },
+    }),
+  );
 
-  const move = { data: { organizationId: to }, where: { organizationId: from } };
+  const moved = { organizationId: to };
 
-  await tx.organization.update({ data: { stripeCustomerId: null }, where: { id: from } });
-  await tx.organization.update({ data: { stripeCustomerId }, where: { id: to } });
-  await tx.brandHold.updateMany(move);
-  await tx.brandCharge.updateMany(move);
-  await tx.brandPeriod.updateMany(move);
+  foundRow(
+    await tx
+      .update(tables.organizations)
+      .set({ stripeCustomerId: null })
+      .where(eq(tables.organizations.id, from))
+      .returning({ id: tables.organizations.id }),
+  );
+
+  foundRow(
+    await tx
+      .update(tables.organizations)
+      .set({ stripeCustomerId })
+      .where(eq(tables.organizations.id, to))
+      .returning({ id: tables.organizations.id }),
+  );
+
+  await tx.update(tables.brandHolds).set(moved).where(eq(tables.brandHolds.organizationId, from));
+
+  await tx
+    .update(tables.brandCharges)
+    .set(moved)
+    .where(eq(tables.brandCharges.organizationId, from));
+
+  await tx
+    .update(tables.brandPeriods)
+    .set(moved)
+    .where(eq(tables.brandPeriods.organizationId, from));
 
   // Closed, so work still running for the last team is on nobody's bill.
   const now = new Date();
 
-  await tx.brandPeriod.updateMany({
-    data: { closedAt: now, reservedMicros: 0 },
-    where: { closedAt: null, organizationId: to },
-  });
+  await tx
+    .update(tables.brandPeriods)
+    .set({ closedAt: now, reservedMicros: 0n })
+    .where(matching.brandPeriods({ closedAt: { isNull: true }, organizationId: to }));
 
-  await tx.brandHold.updateMany({
-    data: { settledAt: now },
-    where: { organizationId: to, settledAt: null },
-  });
+  await tx
+    .update(tables.brandHolds)
+    .set({ settledAt: now })
+    .where(matching.brandHolds({ organizationId: to, settledAt: { isNull: true } }));
 
-  await tx.brandSite.update({
-    data: { monthlyLimitMicros: null, paysJobPrep: false },
-    where: { organizationId: from },
-  });
+  foundRow(
+    await tx
+      .update(tables.brandSites)
+      .set({ monthlyLimitMicros: null, paysJobPrep: false })
+      .where(eq(tables.brandSites.organizationId, from))
+      .returning({ id: tables.brandSites.id }),
+  );
 
-  const plans = await tx.subscription.updateManyAndReturn({
-    data: { referenceId: to },
-    where: { plan: COMPANY_PLAN.name, provider: "stripe", referenceId: from },
-  });
+  const plans = await tx
+    .update(tables.subscriptions)
+    .set({ referenceId: to })
+    .where(
+      matching.subscriptions({ plan: COMPANY_PLAN.name, provider: "stripe", referenceId: from }),
+    )
+    .returning();
 
   return plans.some((plan) => plan.endedAt === null);
 }

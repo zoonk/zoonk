@@ -9,7 +9,7 @@ export type EssayContent = Extract<
 >["content"] & { writing: z.infer<typeof writtenItemSchema> };
 
 export function readEssayContent(
-  item: Pick<Item, "content" | "format"> | null,
+  item: Pick<Item, "content" | "format"> | null | undefined,
 ): EssayContent | null {
   if (item?.format !== "essay") {
     return null;

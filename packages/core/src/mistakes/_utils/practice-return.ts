@@ -1,5 +1,5 @@
 import "server-only";
-import { type MistakePracticeRound, prisma } from "@zoonk/db";
+import { type Filter, type MistakePracticeRound, db, foundRow, matching, tables } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
@@ -16,7 +16,7 @@ import { practiceScopeKey, roundPlace, roundSteps } from "./practice-round";
 import { readFixedMistakeIds } from "./practice-runs";
 import { visibleMistakeWhere } from "./visible-mistake";
 
-export async function practiceReturn(round: MistakePracticeRound | null) {
+export async function practiceReturn(round: MistakePracticeRound | null | undefined) {
   const place = round && roundPlace(round);
 
   if (!round || !place || !("answerId" in place) || !place.debrief || !place.answerId) {
@@ -26,8 +26,8 @@ export async function practiceReturn(round: MistakePracticeRound | null) {
   const { userId } = round;
 
   const [attempt, mistake] = await Promise.all([
-    prisma.attempt.findFirst({ where: { id: place.answerId, userId } }),
-    prisma.mistake.findFirst({ where: { ...visibleMistakeWhere, id: place.mistakeId, userId } }),
+    db.query.attempts.findFirst({ where: { id: place.answerId, userId } }),
+    db.query.mistakes.findFirst({ where: { ...visibleMistakeWhere, id: place.mistakeId, userId } }),
   ]);
 
   if (!attempt || !mistake || attempt.stepId !== mistake.stepId) {
@@ -97,8 +97,16 @@ export async function retryNotebookPractice({
   }
 
   const scope = practiceScopeKey(input.run);
-  const where = { endedAt: null, id: roundId, scope, userId };
-  const round = await prisma.mistakePracticeRound.findFirst({ where });
+
+  const where = {
+    endedAt: { isNull: true },
+    id: roundId,
+    scope,
+    userId,
+  } satisfies Filter<"mistakePracticeRounds">;
+
+  const round = await db.query.mistakePracticeRounds.findFirst({ where });
+
   const prior = await practiceReturn(round);
 
   if (
@@ -131,7 +139,7 @@ export async function retryNotebookPractice({
   const result = toCheckResult({ savedMistake: false, verdict });
 
   return writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.mistakePracticeRound.findFirst({ where });
+    const current = await tx.query.mistakePracticeRounds.findFirst({ where });
     const place = current && roundPlace(current);
 
     if (
@@ -144,15 +152,18 @@ export async function retryNotebookPractice({
       return unchanged(null);
     }
 
-    await tx.mistakePracticeRound.update({
-      data: {
-        steps: [
-          ...roundSteps(current).slice(0, -1),
-          { ...place, retry: { answer: answer.answer, result } },
-        ],
-      },
-      where: { userId_id: { id: roundId, userId } },
-    });
+    foundRow(
+      await tx
+        .update(tables.mistakePracticeRounds)
+        .set({
+          steps: [
+            ...roundSteps(current).slice(0, -1),
+            { ...place, retry: { answer: answer.answer, result } },
+          ],
+        })
+        .where(matching.mistakePracticeRounds({ id: roundId, userId }))
+        .returning({ userId: tables.mistakePracticeRounds.userId }),
+    );
 
     return { ...prior.submitted.feedback, lessonResult: result };
   });

@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -133,9 +133,9 @@ async function formatsSetup() {
 
   await Promise.all([
     planItemFixture({ kind: "lesson", planId: plan.id, position: 0, skillId: skill.id }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
   ]);
 
   mockSession(user.id);
@@ -247,7 +247,7 @@ describe("a mock in the exam's own answer formats", () => {
       outcome: "partial",
     });
 
-    const attempts = await prisma.attempt.findMany({ where: { mockExamId: id } });
+    const attempts = await db.query.attempts.findMany({ where: { mockExamId: id } });
     const numberAttempt = attempts.find((attempt) => attempt.itemId === itemIds.number);
 
     expect(numberAttempt).toMatchObject({ answer: { number: 2 / 3 }, isCorrect: true });

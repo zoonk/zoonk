@@ -1,15 +1,20 @@
 import { type CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";
-import { type CourseGetPayload } from "@zoonk/db";
+import { type Organization, type Product, type ProductRelease } from "@zoonk/db";
 import { formatReleaseDate } from "./current-release";
 
 type PromptProduct = NonNullable<CourseOutlineParams["product"]>;
 
 export const COURSE_PRODUCT_SELECT = {
-  product: { select: { name: true, organization: { select: { name: true } } } },
-  productRelease: { select: { name: true, releasedAt: true, releasedMonthOnly: true } },
+  with: {
+    product: { columns: { name: true }, with: { organization: { columns: { name: true } } } },
+    productRelease: { columns: { name: true, releasedAt: true, releasedMonthOnly: true } },
+  },
 } as const;
 
-type CourseProduct = CourseGetPayload<{ select: typeof COURSE_PRODUCT_SELECT }>;
+type CourseProduct = {
+  product: (Pick<Product, "name"> & { organization: Pick<Organization, "name"> }) | null;
+  productRelease: Pick<ProductRelease, "name" | "releasedAt" | "releasedMonthOnly"> | null;
+};
 
 /** What a product course's outline and lessons are written for; null for any other course. */
 export function toPromptProduct(course: CourseProduct): PromptProduct | null {

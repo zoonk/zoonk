@@ -5,7 +5,7 @@ import {
   type StatuteDrill,
   generateStatuteDrills,
 } from "@zoonk/ai/tasks/items/statute-drills";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
 import { asksShortAnswers } from "../../library/exams/short-answers";
 import {
@@ -83,9 +83,9 @@ function findLawSkill({
 
 /** Internal workflow bridge: the goal must come from the public boundary that created it. */
 export async function loadStatuteDrillTargets(goalId: string): Promise<StatuteDrillTarget[]> {
-  const goal = await prisma.goal.findUnique({
-    include: { examBlueprint: true, plan: { select: { graph: true } } },
+  const goal = await db.query.goals.findFirst({
     where: { id: goalId },
+    with: { examBlueprint: true, plan: { columns: { graph: true } } },
   });
 
   const blueprint = goal?.examBlueprint;
@@ -94,12 +94,13 @@ export async function loadStatuteDrillTargets(goalId: string): Promise<StatuteDr
     return [];
   }
 
-  const sources = await prisma.goalSource.findMany({
-    select: { source: true },
+  const sources = await db.query.goalSources.findMany({
+    columns: {},
     where: {
       goalId,
-      source: { extractedText: { not: null }, kind: { not: "upload" }, visibility: "public" },
+      source: { extractedText: { isNotNull: true }, kind: { ne: "upload" }, visibility: "public" },
     },
+    with: { source: true },
   });
 
   const skills = parsePlanGraph(goal.plan?.graph).skills;
@@ -153,8 +154,8 @@ export async function loadStatuteDrillTargets(goalId: string): Promise<StatuteDr
     return [];
   }
 
-  const practitionerSkills = await prisma.skill.findMany({
-    select: { id: true },
+  const practitionerSkills = await db.query.skills.findMany({
+    columns: { id: true },
     where: { audience: "practitioner", id: { in: targets.map((target) => target.skillId) } },
   });
 

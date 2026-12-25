@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -23,7 +23,11 @@ describe(getPlanTabPathView, () => {
       learnerGoalFixture({ rounds: [1], userId: user.id }),
     ]);
 
-    await prisma.goal.update({ data: { status: "paused" }, where: { id: paused.goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ status: "paused" })
+      .where(eq(tables.goals.id, paused.goal.id));
+
     mockSession(user.id);
 
     await expect(getPlanTabPathView()).resolves.toMatchObject({
@@ -53,14 +57,14 @@ describe(getPlanTabPathView, () => {
     await updatePathGoal({ goalId: current.id, input: { status: "archived" } });
 
     await expect(
-      prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: user.id } }),
+      db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ activeGoalId: goal.id });
 
     // Older profiles lost the selection on archive.
-    await prisma.userLearningProfile.update({
-      data: { activeGoalId: null },
-      where: { userId: user.id },
-    });
+    await db
+      .update(tables.userLearningProfiles)
+      .set({ activeGoalId: null })
+      .where(eq(tables.userLearningProfiles.userId, user.id));
 
     await expect(getToday({})).resolves.toMatchObject({ status: "goalNotActive" });
 
@@ -85,10 +89,10 @@ describe(getPlanTabPathView, () => {
     const user = await userFixture();
     const { goal } = await learnerGoalFixture({ rounds: [1], userId: user.id });
 
-    await prisma.goal.update({
-      data: { details: { answered: ["level", "purpose"] }, planRevealedAt: null },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { answered: ["level", "purpose"] }, planRevealedAt: null })
+      .where(eq(tables.goals.id, goal.id));
 
     mockAccountSession({ user });
 

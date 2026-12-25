@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
@@ -14,11 +14,19 @@ export type FreshnessCommandAccess =
 
 async function targetExists(target: FreshnessTarget): Promise<boolean> {
   if (target.kind === "exam") {
-    const count = await prisma.examBlueprint.count({ where: { id: target.examBlueprintId } });
+    const count = await db.$count(
+      tables.examBlueprints,
+      eq(tables.examBlueprints.id, target.examBlueprintId),
+    );
+
     return count > 0;
   }
 
-  const count = await prisma.source.count({ where: { id: target.sourceId, url: { not: null } } });
+  const count = await db.$count(
+    tables.sources,
+    matching.sources({ id: target.sourceId, url: { isNotNull: true } }),
+  );
+
   return count > 0;
 }
 

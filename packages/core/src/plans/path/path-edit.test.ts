@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { revalidateTag } from "next/cache";
@@ -35,7 +35,7 @@ describe("path content changes", () => {
 
     sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
     const graph = parsePlanGraph(plan.graph);
     const skill = graph.skills.at(-1);
 
@@ -100,10 +100,9 @@ describe("path content changes", () => {
     expect(refresh.result).toStrictEqual({ status: "unchanged" });
     expect(refresh.writes).toBe(0);
 
-    const restored = await prisma.plan.findUniqueOrThrow({
-      include: { items: true },
-      where: { goalId },
-    });
+    const restored = foundRow(
+      await db.query.plans.findFirst({ where: { goalId }, with: { items: true } }),
+    );
 
     expect(restored.inputsKey).toMatch(/^stages:/u);
     expect(restored.settings).toMatchObject({ reducedAreas: [] });
@@ -142,10 +141,10 @@ describe("path content changes", () => {
 
     const { goal } = await unplannedGoalFixture({ kind: "exam", userId: user.id });
 
-    await prisma.goal.update({
-      data: { targetDate: new Date("2027-03-01") },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ targetDate: new Date("2027-03-01") })
+      .where(eq(tables.goals.id, goal.id));
 
     sessionBoundary.getSession.mockResolvedValue({ user: { id: user.id } });
 
@@ -182,7 +181,7 @@ describe("path content changes", () => {
     sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
     vi.mocked(revalidateTag).mockClear();
 
-    const before = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
 
     await expect(
       changeGoalPath({
@@ -193,10 +192,9 @@ describe("path content changes", () => {
 
     expect(revalidateTag).toHaveBeenCalledWith(getGoalsCacheTag(userId), { expire: 0 });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { goalId } })).resolves.toMatchObject({
-      settings: before.settings,
-      version: before.version,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { goalId } }).then(foundRow),
+    ).resolves.toMatchObject({ settings: before.settings, version: before.version });
   });
 
   it("rejects dated operations in the path edit input", () => {
@@ -243,7 +241,10 @@ describe("path content changes", () => {
       throw new Error(`The path content proposal answered ${proposal.status}.`);
     }
 
-    const stored = await prisma.planChange.findUniqueOrThrow({ where: { id: proposal.changeId } });
+    const stored = foundRow(
+      await db.query.planChanges.findFirst({ where: { id: proposal.changeId } }),
+    );
+
     const original = parsePlanChangePayload(stored.payload).pathEffect;
 
     expect(original).toStrictEqual({
@@ -252,18 +253,18 @@ describe("path content changes", () => {
       topics: [library.skills[1]!.name],
     });
 
-    await prisma.plan.update({
-      data: {
+    await db
+      .update(tables.plans)
+      .set({
         graph: {
           ...library.graph,
           skills: library.graph.skills.map((skill) =>
             skill.area === "Beta" ? { ...skill, lessons: 4 } : skill,
           ),
         },
-        inputVersion: { increment: 1 },
-      },
-      where: { id: plan.id },
-    });
+        inputVersion: sql`${tables.plans.inputVersion} + 1`,
+      })
+      .where(eq(tables.plans.id, plan.id));
 
     await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "refreshed" });
 
@@ -285,7 +286,7 @@ describe("path content changes", () => {
       throw new Error(`The repriced proposal answered ${repriced.status}.`);
     }
 
-    await expect(prisma.plan.findUnique({ where: { goalId } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { goalId } })).resolves.toMatchObject({
       settings: { skippedAreas: [] },
     });
 
@@ -314,18 +315,20 @@ describe("path content changes", () => {
     sessionBoundary.getSession.mockResolvedValue({ user: { id: userId } });
     await refreshGoalPath({ goalId });
 
-    const lesson = await prisma.planItem.findFirstOrThrow({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", lessonId: { not: null }, plan: { goalId }, status: "todo" },
-    });
+    const lesson = foundRow(
+      await db.query.planItems.findFirst({
+        orderBy: { position: "asc" },
+        where: { kind: "lesson", lessonId: { isNotNull: true }, plan: { goalId }, status: "todo" },
+      }),
+    );
 
     const now = new Date();
 
-    await prisma.$transaction(async (tx) => {
-      await tx.planItem.update({
-        data: { completedAt: now, status: "testedOut" },
-        where: { id: lesson.id },
-      });
+    await db.transaction(async (tx) => {
+      await tx
+        .update(tables.planItems)
+        .set({ completedAt: now, status: "testedOut" })
+        .where(eq(tables.planItems.id, lesson.id));
 
       await recordTestOutChange({
         goalId,
@@ -338,9 +341,9 @@ describe("path content changes", () => {
       });
     });
 
-    const change = await prisma.planChange.findFirstOrThrow({
-      where: { kind: "testedOut", planId: lesson.planId },
-    });
+    const change = foundRow(
+      await db.query.planChanges.findFirst({ where: { kind: "testedOut", planId: lesson.planId } }),
+    );
 
     await expect(refreshGoalPath({ goalId })).resolves.toStrictEqual({ status: "refreshed" });
 
@@ -353,9 +356,8 @@ describe("path content changes", () => {
       decidePathChange({ changeId: change.id, decision: { status: "undone" }, goalId }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
-    await expect(prisma.planItem.findUnique({ where: { id: lesson.id } })).resolves.toMatchObject({
-      position: lesson.position,
-      status: "todo",
-    });
+    await expect(db.query.planItems.findFirst({ where: { id: lesson.id } })).resolves.toMatchObject(
+      { position: lesson.position, status: "todo" },
+    );
   });
 });

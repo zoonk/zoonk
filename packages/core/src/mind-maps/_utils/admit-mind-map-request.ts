@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
@@ -44,20 +44,19 @@ export async function linkExactMap({
 }): Promise<string> {
   const id = randomUUID();
 
-  const map = await prisma.mindMap.findUniqueOrThrow({
-    select: { title: true },
-    where: { id: mindMapId },
-  });
+  const map = foundRow(
+    await db.query.mindMaps.findFirst({ columns: { title: true }, where: { id: mindMapId } }),
+  );
 
-  await prisma.learnerMindMap.create({
-    data: {
+  await db
+    .insert(tables.learnerMindMaps)
+    .values({
       ...rowData({ id, sent, userId }),
       mindMapId,
       origin: "reused",
       status: "linked",
       title: map.title,
-    },
-  });
+    });
 
   return id;
 }
@@ -83,8 +82,9 @@ async function createMaterialMap({
     ownerId: viewer.userId,
   });
 
-  await transaction.mindMap.createMany({
-    data: {
+  await transaction
+    .insert(tables.mindMaps)
+    .values({
       identityKey,
       language: sent.language,
       normalizedTitle: "",
@@ -92,16 +92,19 @@ async function createMaterialMap({
       scope: "",
       title: "",
       visibility: "private",
-    },
-    skipDuplicates: true,
-  });
+    })
+    .onConflictDoNothing();
 
-  const [locked] = await transaction.$queryRaw<{ id: string }[]>`
+  const { id: mindMapId } = foundRow(
+    (
+      await transaction.execute<{ id: string }>(sql`
     SELECT id FROM mind_maps
     WHERE identity_key = ${identityKey} AND language = ${sent.language}
-    FOR UPDATE`;
+    FOR UPDATE`)
+    ).rows,
+  );
 
-  const map = await transaction.mindMap.findUniqueOrThrow({ where: { id: locked?.id } });
+  const map = foundRow(await transaction.query.mindMaps.findFirst({ where: { id: mindMapId } }));
   const now = new Date();
 
   if (!isDrawnOrDrawing(map)) {
@@ -116,15 +119,22 @@ async function createMaterialMap({
       return decision;
     }
 
-    await transaction.mindMap.update({
-      data: { runId: null, status: "running", updatedAt: now },
-      where: { id: map.id },
-    });
+    foundRow(
+      await transaction
+        .update(tables.mindMaps)
+        .set({ runId: null, status: "running", updatedAt: now })
+        .where(eq(tables.mindMaps.id, map.id))
+        .returning({ id: tables.mindMaps.id }),
+    );
   }
 
-  await transaction.learnerMindMap.create({
-    data: { ...rowData({ id, sent, userId: viewer.userId }), mindMapId: map.id, status: "linked" },
-  });
+  await transaction
+    .insert(tables.learnerMindMaps)
+    .values({
+      ...rowData({ id, sent, userId: viewer.userId }),
+      mindMapId: map.id,
+      status: "linked",
+    });
 
   return null;
 }
@@ -152,7 +162,10 @@ async function createReadingRequest({
     return decision;
   }
 
-  await transaction.learnerMindMap.create({ data: rowData({ id, sent, userId: viewer.userId }) });
+  await transaction
+    .insert(tables.learnerMindMaps)
+    .values(rowData({ id, sent, userId: viewer.userId }));
+
   return null;
 }
 
@@ -171,7 +184,7 @@ export async function admitRequest({
       ownerId: viewer.userId,
     });
 
-    await releaseEndedDrawing({ languageIdentity: { identityKey, language: sent.language } });
+    await releaseEndedDrawing({ identityKey, language: sent.language });
   }
 
   const admitted = await writeLearnerChange<

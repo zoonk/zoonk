@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
@@ -153,7 +153,10 @@ describe(loadQuestionBank, () => {
     }
 
     await expect(
-      prisma.learnerSkill.count({ where: { skillId: skill.id, userId: user.id } }),
+      db.$count(
+        tables.learnerSkills,
+        matching.learnerSkills({ skillId: skill.id, userId: user.id }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -186,7 +189,7 @@ describe(loadQuestionBank, () => {
     const { fromLibrary, fromPaper, skill, user } = await sharedSkill();
     const survivor = await skillFixture();
 
-    await prisma.learnerSkill.deleteMany({ where: { skillId: skill.id } });
+    await db.delete(tables.learnerSkills).where(eq(tables.learnerSkills.skillId, skill.id));
     await mergeSkills({ duplicateId: skill.id, survivorId: survivor.id });
 
     const bank = await bankOf({
@@ -210,7 +213,11 @@ describe(loadQuestionBank, () => {
         skillIds: [skill.id],
         visibility: "private",
       }),
-      prisma.member.create({ data: { organizationId: paper.id, userId: colleague.id } }),
+      db
+        .insert(tables.members)
+        .values({ organizationId: paper.id, userId: colleague.id })
+        .returning()
+        .then(foundRow),
     ]);
 
     const ask = async (courseId: string, userId: string) => {
@@ -224,7 +231,7 @@ describe(loadQuestionBank, () => {
     await expect(ask(fromPaper.course.id, customer.id)).resolves.not.toContain(teamItemId);
     await expect(ask(team.course.id, colleague.id)).resolves.toContain(teamItemId);
 
-    await prisma.member.deleteMany({ where: { userId: colleague.id } });
+    await db.delete(tables.members).where(eq(tables.members.userId, colleague.id));
 
     await expect(ask(team.course.id, colleague.id)).resolves.not.toContain(teamItemId);
   });

@@ -1,39 +1,54 @@
 import "server-only";
-import { type Milestone, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type Milestone,
+  type TransactionClient,
+  db,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { CHALLENGE_WIN_PREFIX, getTrapHunterBadge } from "../milestone-rules";
 
-const challengeWinFilter = { key: { startsWith: CHALLENGE_WIN_PREFIX }, kind: "badge" } as const;
+const challengeWinFilter = {
+  key: { like: `${CHALLENGE_WIN_PREFIX}%` },
+  kind: "badge",
+} satisfies Filter<"milestones">;
 
 export function findChallengeWin(
   { planItemId, userId }: { planItemId: string; userId: string },
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ) {
   const { key } = getTrapHunterBadge(planItemId);
-  return db.milestone.findUnique({ where: { userMilestone: { key, kind: "badge", userId } } });
+
+  return client.query.milestones
+    .findFirst({ where: { key, kind: "badge", userId } })
+    .then((row) => row ?? null);
 }
 
 export function countChallengeWins(
   userId: string,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
   through?: Pick<Milestone, "earnedAt" | "id">,
 ): Promise<number> {
-  return tx.milestone.count({
-    where: {
+  return tx.$count(
+    tables.milestones,
+    matching.milestones({
       ...challengeWinFilter,
       ...(through && {
         OR: [
           { earnedAt: { lt: through.earnedAt } },
-          { earnedAt: through.earnedAt, id: { lte: through.id } },
+          { earnedAt: { eq: through.earnedAt }, id: { lte: through.id } },
         ],
       }),
       userId,
-    },
-  });
+    }),
+  );
 }
 
 /** Wins earned before `before`, such as by a week's end, so a past week shows the tier it had. */
 export function countChallengeWinsBefore(userId: string, before: Date): Promise<number> {
-  return prisma.milestone.count({
-    where: { ...challengeWinFilter, earnedAt: { lt: before }, userId },
-  });
+  return db.$count(
+    tables.milestones,
+    matching.milestones({ ...challengeWinFilter, earnedAt: { lt: before }, userId }),
+  );
 }

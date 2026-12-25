@@ -2,7 +2,7 @@
 
 Exercise the real capability against the configured test database. Use the workspace's Vitest setup and helpers in `packages/testing/src/fixtures`; inspect neighboring tests for the current authentication/request harness. Do not copy an old app data-layer or caller-selected-user API into new tests.
 
-- Persist fixtures with real Prisma and call the exported business capability. Assert both its result and the relevant database state when writes, constraints, cascades, or transactions are the behavior under test.
+- Persist fixtures in the real database and call the exported business capability. Assert both its result and the relevant database state when writes, constraints, cascades, or transactions are the behavior under test.
 - Public authenticated core capabilities derive the acting user through the shared session boundary. Sign in with the real test auth helpers and establish request context through the existing harness; do not bypass authorization with an acting `userId` parameter.
 - When access is what could break, test the caller who must be refused, such as another learner. Don't impose every role on every function.
 - Use unique users and records for mutable state. Create independent fixtures with `Promise.all`; keep dependent records ordered. A shared mutable `beforeAll` fixture can leak state across tests.

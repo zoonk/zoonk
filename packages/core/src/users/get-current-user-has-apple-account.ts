@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { getSession } from "./get-session";
 
 /** Requires sign-in; provider linkage is omitted from bearer sessions, so native deletion reads it separately. */
@@ -10,9 +10,10 @@ export async function getCurrentUserHasAppleAccount() {
     return null;
   }
 
-  const appleAccountCount = await prisma.account.count({
-    where: { providerId: "apple", userId: session.user.id },
-  });
+  const appleAccountCount = await db.$count(
+    tables.accounts,
+    matching.accounts({ providerId: "apple", userId: session.user.id }),
+  );
 
   return appleAccountCount > 0;
 }

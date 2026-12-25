@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
 import { SHORT_TITLES, createWrittenExamGoal, startWrittenQuestion } from "./written-exam-fixtures";
@@ -37,9 +37,9 @@ test.describe("Written exam practice", () => {
 
       await expect
         .poll(async () => {
-          const block = await prisma.studySessionBlock.findUniqueOrThrow({
-            where: { id: blockId },
-          });
+          const block = foundRow(
+            await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }),
+          );
 
           return JSON.stringify(block.payload).includes(DRAFT);
         })

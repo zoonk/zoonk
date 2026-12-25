@@ -4,7 +4,7 @@ import {
   type ItemFormat,
   type StepKind,
   type TutorSharedAnswer,
-  prisma,
+  db,
 } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
@@ -91,18 +91,18 @@ function readVisual(content: unknown): LessonVisual | null {
 
 /** A lesson's screens now, with what people read and get back on each. */
 export function findEditedSteps(lessonId: string) {
-  return prisma.step.findMany({
-    include: {
-      answerExplanations: { orderBy: { id: "asc" } },
-      item: { select: { format: true } },
-      mediaAsset: { select: { id: true, url: true } },
-      optionPictures: { include: { mediaAsset: { select: { url: true } } } },
-      sharedTutorAnswers: { orderBy: { id: "asc" } },
-      source: { select: citedSourceSelect },
-      tutorFigures: { orderBy: { id: "asc" }, where: { status: "ready" } },
-    },
+  return db.query.steps.findMany({
     orderBy: { position: "asc" },
     where: { lessonId, ...CURRENT_STEPS },
+    with: {
+      answerExplanations: { orderBy: { id: "asc" } },
+      item: { columns: { format: true } },
+      mediaAsset: { columns: { id: true, url: true } },
+      optionPictures: { with: { mediaAsset: { columns: { url: true } } } },
+      sharedTutorAnswers: { orderBy: { id: "asc" } },
+      source: { ...citedSourceSelect },
+      tutorFigures: { orderBy: { id: "asc" }, where: { status: "ready" } },
+    },
   });
 }
 

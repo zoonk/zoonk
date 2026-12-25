@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { getSkillArea } from "../../plans/path/graph-areas";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
@@ -11,7 +11,12 @@ import {
   toGraphEntries,
   unique,
 } from "./goal-plan-projection";
-import { type GoalPlanSource, type PlanItemRow, loadSavedGoalPlanSource } from "./goal-plan-source";
+import {
+  type GoalPlanSource,
+  type PlanItemRow,
+  loadSavedGoalPlanSource,
+  loadSavedGoalPlanSources,
+} from "./goal-plan-source";
 import { type LibrarySource, readItemSkillRows, readSurvivorOf } from "./plan-library-rows";
 
 function loadItemSkills(
@@ -84,7 +89,7 @@ export type PlanRead = {
   withLeftOut: boolean;
 };
 
-export function getLibrarySource({ sharedLibrary, tx = prisma }: PlanRead): LibrarySource {
+export function getLibrarySource({ sharedLibrary, tx = db }: PlanRead): LibrarySource {
   return sharedLibrary ? "shared" : tx;
 }
 
@@ -163,7 +168,7 @@ function resolvePlan(
 
 /** Returns null without a plan and resolves merged skills to their survivors. */
 export async function loadPlanEntries(input: PlanRead) {
-  const { goalId, source, withLeftOut, tx = prisma } = input;
+  const { goalId, source, withLeftOut, tx = db } = input;
   const saved = source ?? (await loadSavedGoalPlanSource(goalId, tx));
 
   if (!saved) {
@@ -213,10 +218,9 @@ export async function loadPlannedSkillIds(
   goalIds: readonly string[],
   { sharedLibrary = false }: { sharedLibrary?: boolean } = {},
 ): Promise<string[]> {
-  const from: LibrarySource = sharedLibrary ? "shared" : prisma;
+  const from: LibrarySource = sharedLibrary ? "shared" : db;
 
-  const saved = await Promise.all(goalIds.map((goalId) => loadSavedGoalPlanSource(goalId)));
-  const plans = saved.flatMap((source) => (source ? [toLearnPlan(source)] : []));
+  const plans = (await loadSavedGoalPlanSources(goalIds)).map((source) => toLearnPlan(source));
 
   if (plans.length === 0) {
     return [];

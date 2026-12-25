@@ -1,4 +1,4 @@
-import { type BrandSite, getOpenCourseWhere, prisma } from "@zoonk/db";
+import { type BrandSite, db, eq, foundRow, getOpenCourseWhere, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -31,7 +31,12 @@ const CHAPTERS = [
 /** A course the company's own people, or their AI, wrote: every chapter and lesson is theirs. */
 async function writtenCourse(audience: "public" | "team", state: BrandSite["state"] = "ready") {
   const { organizationId, owner } = await companyWorld();
-  await prisma.brandSite.update({ data: { state }, where: { organizationId } });
+
+  await db
+    .update(tables.brandSites)
+    .set({ state })
+    .where(eq(tables.brandSites.organizationId, organizationId));
+
   await signInAs(owner);
 
   const published = await publish(organizationId, {
@@ -47,10 +52,12 @@ async function writtenCourse(audience: "public" | "team", state: BrandSite["stat
 
   expect(published).toMatchObject({ fixes: [{ status: "applied" }], status: "published" });
 
-  const course = await prisma.course.findFirstOrThrow({
-    include: { courseChapters: { orderBy: { position: "asc" } } },
-    where: { organizationId, title: "Loaner bikes" },
-  });
+  const course = foundRow(
+    await db.query.courses.findFirst({
+      where: { organizationId, title: "Loaner bikes" },
+      with: { courseChapters: { orderBy: { position: "asc" } } },
+    }),
+  );
 
   return {
     chapterIds: course.courseChapters.map((place) => place.chapterId),
@@ -64,16 +71,19 @@ function publish(organizationId: string, change: object) {
 }
 
 async function readLessons(goalId: string) {
-  const { items } = await prisma.plan.findUniqueOrThrow({
-    select: {
-      items: {
-        orderBy: { position: "asc" },
-        select: { titleSnapshot: true },
-        where: { kind: "lesson" },
+  const { items } = foundRow(
+    await db.query.plans.findFirst({
+      columns: {},
+      where: { goalId },
+      with: {
+        items: {
+          columns: { titleSnapshot: true },
+          orderBy: { position: "asc" },
+          where: { kind: "lesson" },
+        },
       },
-    },
-    where: { goalId },
-  });
+    }),
+  );
 
   return items.map((item) => item.titleSnapshot);
 }
@@ -82,8 +92,8 @@ describe("a course the company wrote itself", () => {
   it("is nowhere on zoonk.com while its company's academy is only for its team", async () => {
     const [live, waiting] = [await writtenCourse("public"), await writtenCourse("public", "draft")];
 
-    const open = await prisma.course.findMany({
-      select: { id: true },
+    const open = await db.query.courses.findMany({
+      columns: { id: true },
       where: getOpenCourseWhere({ id: { in: [live.courseId, waiting.courseId] } }),
     });
 
@@ -146,7 +156,7 @@ describe("a course the company wrote itself", () => {
     ]);
 
     const [goal, items] = await Promise.all([
-      prisma.goal.findUniqueOrThrow({ where: { id: goalId } }),
+      db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
       loadPathItems({ goalId }),
     ]);
 

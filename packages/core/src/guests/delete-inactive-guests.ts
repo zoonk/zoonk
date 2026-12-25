@@ -1,6 +1,6 @@
 import "server-only";
 import { prepareUserBlobDeletion } from "@zoonk/auth/user-blobs";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, sql, tables } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { lockLearnerPlans } from "@zoonk/db/learner-writes";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -15,10 +15,10 @@ function getInactiveGuestWhere(now: Date) {
   const cutoff = new Date(now.getTime() - GUEST_INACTIVE_DAYS * MS_PER_DAY);
 
   return {
+    NOT: { sessions: { updatedAt: { gte: cutoff } } },
     createdAt: { lt: cutoff },
     isAnonymous: true,
-    sessions: { none: { updatedAt: { gte: cutoff } } },
-  };
+  } satisfies Filter<"users">;
 }
 
 /**
@@ -26,16 +26,16 @@ function getInactiveGuestWhere(now: Date) {
  * or a disputed take whose recording they agreed to send.
  */
 async function prepareGuestFileDeletion(guestIds: string[]) {
-  const owners = await prisma.user.findMany({
-    select: { id: true },
+  const owners = await db.query.users.findMany({
+    columns: { id: true },
     where: {
       OR: [
-        { ownedMediaAssets: { some: {} } },
-        { ownedChapters: { some: { mindMap: { imageUrl: { not: null } } } } },
-        { sourceUploads: { some: {} } },
-        { spokenTakes: { some: { sharedAt: { not: null } } } },
+        { ownedMediaAssets: true },
+        { ownedChapters: { mindMap: { imageUrl: { isNotNull: true } } } },
+        { sourceUploads: true },
+        { spokenTakes: { sharedAt: { isNotNull: true } } },
       ],
-      id: { in: guestIds },
+      id: { in: [...guestIds] },
     },
   });
 
@@ -46,10 +46,10 @@ async function prepareGuestFileDeletion(guestIds: string[]) {
 export async function deleteInactiveGuests(): Promise<{ deleted: number }> {
   const where = getInactiveGuestWhere(new Date());
 
-  const guests = await prisma.user.findMany({
+  const guests = await db.query.users.findMany({
+    columns: { id: true },
+    limit: GUEST_BATCH_SIZE,
     orderBy: { createdAt: "asc" },
-    select: { id: true },
-    take: GUEST_BATCH_SIZE,
     where,
   });
 
@@ -61,18 +61,20 @@ export async function deleteInactiveGuests(): Promise<{ deleted: number }> {
 
   const deleteFiles = await prepareGuestFileDeletion(guestIds);
 
-  const count = await prisma.$transaction(
+  const count = await db.transaction(
     async (transaction) => {
       await lockLearnerPlans(transaction, { userIds: guestIds });
 
       // Guest linking takes this same lock before it transfers ownership.
-      const locked = await transaction.$queryRaw<{ id: string }[]>`
-        SELECT id FROM users WHERE id = ANY(${guestIds}::uuid[]) AND is_anonymous
+      const locked = (
+        await transaction.execute<{ id: string }>(sql`
+        SELECT id FROM users WHERE id = ANY(${sql.param(guestIds)}::uuid[]) AND is_anonymous
         ORDER BY id FOR UPDATE
-      `;
+      `)
+      ).rows;
 
-      const inactive = await transaction.user.findMany({
-        select: { id: true },
+      const inactive = await transaction.query.users.findMany({
+        columns: { id: true },
         where: { ...where, id: { in: locked.map(({ id }) => id) } },
       });
 
@@ -81,11 +83,14 @@ export async function deleteInactiveGuests(): Promise<{ deleted: number }> {
       await deleteFiles?.(transaction, userIds);
 
       await anonymizeLearnerRecords({ emails: [], transaction, userIds });
-      const deleted = await transaction.user.deleteMany({ where: { id: { in: userIds } } });
 
-      return deleted.count;
+      const deleted = await transaction
+        .delete(tables.users)
+        .where(matching.users({ id: { in: [...userIds] } }));
+
+      return deleted.rowCount ?? 0;
     },
-    { timeout: SWEEP_TIMEOUT_MS },
+    { timeoutMs: SWEEP_TIMEOUT_MS },
   );
 
   return { deleted: count };

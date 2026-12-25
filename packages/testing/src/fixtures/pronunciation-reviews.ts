@@ -1,9 +1,9 @@
-import { type PronunciationReview, prisma } from "@zoonk/db";
+import { type PronunciationReview, db, foundRow, tables } from "@zoonk/db";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 import { sentenceFixture } from "./words";
 
 async function sentenceForWord(wordId: string) {
-  const word = await prisma.word.findUniqueOrThrow({ where: { id: wordId } });
+  const word = foundRow(await db.query.words.findFirst({ where: { id: wordId } }));
 
   return sentenceFixture({
     organizationId: word.organizationId,
@@ -19,7 +19,9 @@ export async function pronunciationReviewFixture(
   const sentence = attrs.sentenceId === undefined ? await sentenceForWord(attrs.wordId) : null;
   const sentenceId = sentence ? sentence.id : attrs.sentenceId;
 
-  return prisma.pronunciationReview.create({
-    data: { dueAt: new Date(), language: "en", userLanguage: "pt", ...attrs, sentenceId },
-  });
+  return db
+    .insert(tables.pronunciationReviews)
+    .values({ dueAt: new Date(), language: "en", userLanguage: "pt", ...attrs, sentenceId })
+    .returning()
+    .then(foundRow);
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Goal, type Plan, type TransactionClient } from "@zoonk/db";
+import { type Goal, type Plan, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { hasCountryReading } from "../../../goals/_utils/goal-content-country";
@@ -27,7 +27,7 @@ function withoutAnswered(details: unknown) {
 
 type AnswerGoal = {
   current: Goal & { plan: Plan | null };
-  data: Parameters<TransactionClient["goal"]["update"]>[0]["data"];
+  data: Partial<typeof tables.goals.$inferInsert>;
   input: OnboardingAnswerInput;
   own: boolean;
   tx: TransactionClient;
@@ -83,7 +83,13 @@ async function saveGoalAnswer({ current, data, input, own, tx }: AnswerGoal): Pr
     return false;
   }
 
-  await tx.goal.update({ data, where: { id: current.id } });
+  foundRow(
+    await tx
+      .update(tables.goals)
+      .set(data)
+      .where(eq(tables.goals.id, current.id))
+      .returning({ id: tables.goals.id }),
+  );
 
   if (!own || current.planRevealedAt) {
     return true;

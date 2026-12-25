@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isFileNameTitle } from "./file-name-title";
 
 /**
@@ -14,8 +14,8 @@ export async function retitleFileNameSource({
   sourceId: string;
   title: string;
 }): Promise<void> {
-  const source = await prisma.source.findUnique({
-    select: { title: true, url: true },
+  const source = await db.query.sources.findFirst({
+    columns: { title: true, url: true },
     where: { id: sourceId },
   });
 
@@ -23,5 +23,8 @@ export async function retitleFileNameSource({
     return;
   }
 
-  await prisma.source.updateMany({ data: { title }, where: { id: sourceId, title: source.title } });
+  await db
+    .update(tables.sources)
+    .set({ title })
+    .where(matching.sources({ id: sourceId, title: source.title }));
 }

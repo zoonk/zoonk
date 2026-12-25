@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -37,10 +37,10 @@ describe("a goal's lesson 1 and its required questions", () => {
     const structure = isJsonObject(blueprint.structure) ? blueprint.structure : {};
     const subjects = Array.isArray(structure.subjects) ? structure.subjects.slice(2) : [];
 
-    await prisma.examBlueprint.update({
-      data: { structure: { ...structure, subjects } },
-      where: { id: blueprint.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ structure: { ...structure, subjects } })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     await expect(
       linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: goal.id }),
@@ -56,8 +56,8 @@ describe("a goal's lesson 1 and its required questions", () => {
     await expect(start(lesson.id)).resolves.toStrictEqual({ status: "setupRequired" });
     await expect(start(other.id)).resolves.toMatchObject({ status: "started" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      openingStartedAt: null,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ openingStartedAt: null });
   });
 });

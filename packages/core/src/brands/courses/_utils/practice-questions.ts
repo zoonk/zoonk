@@ -1,3 +1,4 @@
+import { type Filter } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 
 /**
@@ -12,11 +13,11 @@ export function practicedWith({
   skillIds: string[];
 }) {
   return {
-    examBlueprintId: null,
+    NOT: { steps: CURRENT_STEPS },
+    examBlueprintId: { isNull: true },
     mockOnly: false,
     organizationId,
-    setId: null,
-    skillId: { in: skillIds },
-    steps: { none: CURRENT_STEPS },
-  };
+    setId: { isNull: true },
+    skillId: { in: [...skillIds] },
+  } satisfies Filter<"items">;
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
-import { databaseSchema } from "@zoonk/db/schema";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { databaseSchema } from "@zoonk/db/database-schema";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
@@ -75,29 +75,32 @@ describe("staff record routes", () => {
 
   it("strips stored credentials from actual account, session and subscription rows", async () => {
     const { accessToken, user } = await signInStaff();
-    const account = await prisma.account.findFirstOrThrow({ where: { userId: user.id } });
+    const account = foundRow(await db.query.accounts.findFirst({ where: { userId: user.id } }));
 
     const secrets = ["access", "refresh", "id", "purchase"].map(
       (kind) => `${kind}-${randomUUID()}`,
     );
 
-    await prisma.account.update({
-      data: { accessToken: secrets[0], idToken: secrets[2], refreshToken: secrets[1] },
-      where: { id: account.id },
-    });
+    await db
+      .update(tables.accounts)
+      .set({ accessToken: secrets[0], idToken: secrets[2], refreshToken: secrets[1] })
+      .where(eq(tables.accounts.id, account.id));
 
-    const session = await prisma.session.findFirstOrThrow({ where: { userId: user.id } });
+    const session = foundRow(await db.query.sessions.findFirst({ where: { userId: user.id } }));
 
-    const subscription = await prisma.subscription.create({
-      data: {
-        plan: "plus",
-        provider: "google",
-        providerSubscriptionId: secrets[3],
-        referenceId: user.id,
-        status: "active",
-        userId: user.id,
-      },
-    });
+    const subscription = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({
+          plan: "plus",
+          provider: "google",
+          providerSubscriptionId: secrets[3],
+          referenceId: user.id,
+          status: "active",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     const responses = await Promise.all([
       get({ id: account.id, model: "Account" }),
@@ -164,9 +167,9 @@ describe("staff record routes", () => {
     await signInStaff();
     const name = `staff-page-${randomUUID()}`;
 
-    await prisma.user.createMany({
-      data: Array.from({ length: 101 }, () => ({ email: `${randomUUID()}@example.test`, name })),
-    });
+    await db
+      .insert(tables.users)
+      .values(Array.from({ length: 101 }, () => ({ email: `${randomUUID()}@example.test`, name })));
 
     const where = [{ field: "name", op: "eq", value: name }];
 
@@ -227,9 +230,9 @@ describe("staff record routes", () => {
     });
   });
 
-  it("replays concurrent reads without writes and refuses forged Prisma and actor fields", async () => {
+  it("replays concurrent reads without writes and refuses forged query and actor fields", async () => {
     const { user } = await signInStaff();
-    const before = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    const before = foundRow(await db.query.users.findFirst({ where: { id: user.id } }));
     const input = { model: "User", where: [{ field: "id", op: "eq", value: user.id }] };
     const repeated = await Promise.all(Array.from({ length: 3 }, () => list(input)));
     const bodies = await Promise.all(repeated.map((response) => response.json()));
@@ -237,9 +240,9 @@ describe("staff record routes", () => {
     expect(repeated.map((response) => response.status)).toStrictEqual([200, 200, 200]);
     expect(bodies).toStrictEqual([bodies[0], bodies[0], bodies[0]]);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: user.id } })).resolves.toStrictEqual(
-      before,
-    );
+    await expect(
+      db.query.users.findFirst({ where: { id: user.id } }).then(foundRow),
+    ).resolves.toStrictEqual(before);
 
     const forged = await Promise.all([
       list({ ...input, include: { accounts: true } }),

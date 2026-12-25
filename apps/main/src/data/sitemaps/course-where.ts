@@ -1,5 +1,5 @@
 import "server-only";
-import { getListedCourseWhere, prisma } from "@zoonk/db";
+import { db, getListedCourseWhere, matching, tables } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { cacheLife } from "next/cache";
 
@@ -7,10 +7,10 @@ async function getSitemapLanguages(): Promise<string[]> {
   "use cache";
   cacheLife("days");
 
-  const languages = await prisma.course.groupBy({
-    by: ["language"],
-    where: getListedCourseWhere(),
-  });
+  const languages = await db
+    .selectDistinct({ language: tables.courses.language })
+    .from(tables.courses)
+    .where(matching.courses(getListedCourseWhere()));
 
   return languages
     .filter(({ language }) => getContentLocale(language) !== null)

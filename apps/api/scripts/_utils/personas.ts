@@ -1,13 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
 import { type ScenarioState, seedPathPersonaCopy } from "@zoonk/core/seed/seed";
-import { prisma } from "@zoonk/db";
-import { seedPlus } from "@zoonk/db/prisma/seed";
-import { type SeedLanguage } from "@zoonk/db/prisma/seed/_utils/localize";
-import {
-  findSeedPersonaName,
-  listSeedPersonas,
-} from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { db, foundRow } from "@zoonk/db";
+import { seedPlus } from "@zoonk/db/seed";
+import { type SeedLanguage } from "@zoonk/db/seed/_utils/localize";
+import { findSeedPersonaName, listSeedPersonas } from "@zoonk/db/seed/learners/seed-personas";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { type TimeShift, findLastWrite, writeLearnerCopy } from "./copy-learner";
@@ -135,17 +132,17 @@ function getCloneShift({
 }
 
 export async function hasPlus(userId: string): Promise<boolean> {
-  const subscription = await prisma.subscription.findFirst(
+  const subscription = await db.query.subscriptions.findFirst(
     getActiveSubscriptionQuery({ now: new Date(), userId }),
   );
 
-  return subscription !== null;
+  return subscription !== undefined;
 }
 
 async function findSource(email: string) {
-  const source = await prisma.user.findUnique({
-    include: { goals: { include: { plan: true }, orderBy: { createdAt: "desc" } } },
+  const source = await db.query.users.findFirst({
     where: { email: email.toLowerCase() },
+    with: { goals: { orderBy: { createdAt: "desc" }, with: { plan: true } } },
   });
 
   if (!source || source.isAnonymous) {
@@ -183,13 +180,15 @@ export async function clonePersona({ awayDays, day, from, plus, timeZone }: Pers
   const userId = await writeLearnerCopy({ account: { email, username }, learner, shift, timeZone });
 
   if (plus ?? source.plus) {
-    await seedPlus(prisma, { now, userId });
+    await seedPlus(db, { now, userId });
   }
 
-  const goal = await prisma.goal.findFirstOrThrow({
-    orderBy: { createdAt: "desc" },
-    where: { plan: { isNot: null }, userId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({
+      orderBy: { createdAt: "desc" },
+      where: { plan: true, userId },
+    }),
+  );
 
   return { email, goalId: goal.id, movedDays: shift.days, userId };
 }
