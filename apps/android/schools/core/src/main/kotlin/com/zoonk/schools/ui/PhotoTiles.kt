@@ -6,16 +6,11 @@ import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -38,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -49,23 +45,16 @@ import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.schools.R
 import com.zoonk.android.R as ZoonkR
 
-/** A board is wider than it's tall. */
-private const val BOARD = 4f / 3
-private const val ACROSS = 3
+/** A board is wider than it's tall. Three fit across a small phone. */
+private val BOARD = DpSize(92.dp, 69.dp)
 private val GAP = 10.dp
-private val MOST_WIDE = 480.dp
 val BOARD_TILE = RoundedCornerShape(12.dp)
 
-/** Photos of the board, three across. [content] gives each tile its size and shape. */
+/** Photos of the board. [content] gives each tile its size and shape. */
 @Composable
 fun BoardTiles(content: @Composable (tile: Modifier) -> Unit) {
-    BoxWithConstraints(Modifier.widthIn(max = MOST_WIDE).fillMaxWidth()) {
-        val tile = Modifier.width((maxWidth - GAP * (ACROSS - 1)) / ACROSS).aspectRatio(BOARD).clip(BOARD_TILE)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(GAP),
-            verticalArrangement = Arrangement.spacedBy(GAP),
-            maxItemsInEachRow = ACROSS,
-        ) { content(tile) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(GAP), verticalArrangement = Arrangement.spacedBy(GAP)) {
+        content(Modifier.size(BOARD).clip(BOARD_TILE))
     }
 }
 
