@@ -1,8 +1,6 @@
 package com.zoonk.android.feature.settings
 
-import android.content.Intent
 import android.os.Build
-import android.provider.Settings
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,7 +38,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +58,7 @@ import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountrySheet
 import com.zoonk.android.feature.country.choices
 import com.zoonk.android.feature.country.shownLanguage
+import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -87,12 +85,13 @@ import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.format.formattingLocale
+import com.zoonk.android.ui.format.showAppIn
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.launch
-import java.util.Locale
 import com.zoonk.api.models.Buddy as ProfileBuddy
 
 /** A change that didn't save is put back, and the page says so in the app's snackbars, on the visit that changed it. */
@@ -161,7 +160,7 @@ class PreferencesViewModel(
 
 /**
  * Main's preferences: the buddy's card, then one group of marked rows: lesson sounds, the app's language,
- * which Android's own per-app language setting changes, and where the learner lives. Visitors only get the language.
+ * which Android keeps, and where the learner lives. Visitors only get the language.
  */
 @Composable
 fun PreferencesScreen(
@@ -324,10 +323,10 @@ internal fun PreferenceRows(
             SelectRow(
                 icon = R.drawable.ic_translate,
                 label = stringResource(R.string.settings_preferences_app_language),
-                shown = appLanguageName(currentLocale()),
-                onOpen = {
-                    context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()))
-                },
+                shown = appLanguageName(currentLocale().language),
+                options = AppLink.languages.toList(),
+                optionLabel = { appLanguageName(it) },
+                onPick = context::showAppIn,
             )
         }
         profile?.let { HomeCountryRow(it, preferences) }
@@ -366,10 +365,22 @@ private fun HomeCountryRow(
 
 /** As each language names itself, with the country Zoonk writes it for where it has more than one. */
 @Composable
-private fun appLanguageName(locale: Locale): String =
-    when (locale.language) {
-        "en" -> stringResource(R.string.settings_app_language_en)
-        "es" -> stringResource(R.string.settings_app_language_es)
-        "pt" -> stringResource(R.string.settings_app_language_pt)
-        else -> locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
+private fun appLanguageName(language: String): String =
+    when (language) {
+        "en" -> {
+            stringResource(R.string.settings_app_language_en)
+        }
+
+        "es" -> {
+            stringResource(R.string.settings_app_language_es)
+        }
+
+        "pt" -> {
+            stringResource(R.string.settings_app_language_pt)
+        }
+
+        else -> {
+            val own = formattingLocale(language)
+            own.getDisplayLanguage(own).replaceFirstChar { it.titlecase(own) }
+        }
     }

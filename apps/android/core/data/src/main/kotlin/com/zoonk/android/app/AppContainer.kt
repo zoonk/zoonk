@@ -492,6 +492,13 @@ class AppContainer private constructor(
                     buddy.status.invalidate()
                 }
         }
+        scope.launch {
+            context
+                .shownLanguage()
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { cache.followLanguage() }
+        }
         if (preview == null) codeLanguages.refresh()
     }
 
