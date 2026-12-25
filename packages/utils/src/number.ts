@@ -3,7 +3,7 @@ export function validateOffset(value?: unknown): number {
   return Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0;
 }
 
-export function sumOf(values: number[]): number {
+export function sumOf(values: readonly number[]): number {
   return values.reduce((a, b) => a + b, 0);
 }
 

@@ -1,4 +1,5 @@
 import { toNameWords } from "@zoonk/utils/name-words";
+import { isSameList } from "@zoonk/utils/same-list";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { type listWrittenTasks } from "../../../library/exams/written-tasks";
 import { namesMatch } from "../../_utils/name-match";
@@ -141,9 +142,7 @@ export function isSameWritingScope({
   choices: readonly WritingChoice[];
   prompt: { chosenSubjects?: readonly string[] };
 }): boolean {
-  const own = toChosenSubjects(choices);
-  const stored = prompt.chosenSubjects ?? [];
-  return stored.length === own.length && stored.every((name, index) => name === own[index]);
+  return isSameList(prompt.chosenSubjects ?? [], toChosenSubjects(choices));
 }
 
 /** The subject with topics that the scope's earlier prompts used least, so questions spread across them. */

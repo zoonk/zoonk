@@ -1,11 +1,12 @@
+import { toGraphemes } from "@zoonk/utils/graphemes";
+
 /** Stress, length, syllable marks, tie bars and delimiters don't change which sounds are said. */
 const IGNORED_MARKS = /[ˈˌːˑ.‿/[\]\s]|͡|͜/gu;
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 /** Each sound as one unit, a nasal "ĩ" included, so a missing mark counts as one change. */
 function toSounds(ipa: string): string[] {
   const sounds = ipa.normalize("NFC").replaceAll(IGNORED_MARKS, "").replaceAll("g", "ɡ");
-  return Array.from(graphemes.segment(sounds), (segment) => segment.segment);
+  return toGraphemes(sounds);
 }
 
 /**

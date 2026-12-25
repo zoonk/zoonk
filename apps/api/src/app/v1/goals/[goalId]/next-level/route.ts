@@ -1,4 +1,4 @@
-import { errors, httpStatus } from "@/lib/api-errors";
+import { accessError, errors, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { prepareGoals } from "@/lib/goal-content";
 import { goalPathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -12,12 +12,8 @@ type Refusal = Exclude<
 >;
 
 function refuse({ status }: Refusal) {
-  if (status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (status === "notFound") {
-    return errors.notFound();
+  if (status === "unauthorized" || status === "notFound") {
+    return accessError(status);
   }
 
   return status === "notFinished"

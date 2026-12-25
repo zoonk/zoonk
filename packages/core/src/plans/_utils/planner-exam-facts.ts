@@ -28,12 +28,6 @@ type NoticeBlueprint = LearnerBlueprint<
   Pick<ExamBlueprint, "edition" | "ownerId" | "structure" | "topicFrequency">
 >;
 
-function readNoticeBlueprint(goal: Pick<Goal, "examBlueprintId" | "language">) {
-  return goal.examBlueprintId
-    ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
-    : null;
-}
-
 function matchPlanAreas(graph: PlanGraph, subjects: ExamStructure["subjects"]) {
   const areas = [...new Set(graph.skills.flatMap((skill) => skill.area ?? []))];
   const matches = matchAreasToSubjects({ areas, subjects });
@@ -57,7 +51,7 @@ async function loadNoticeFacts({
   graph: PlanGraph;
   picks: ExamPicks;
 }): Promise<ExamFacts> {
-  const blueprint = known === undefined ? await readNoticeBlueprint(goal) : known;
+  const blueprint = known === undefined ? await loadLearnerBlueprint(goal) : known;
 
   const stored = readLearnerExamStructure(blueprint);
 

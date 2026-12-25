@@ -76,6 +76,24 @@ export function slowDownError({
   return response;
 }
 
+export function materialUnavailableError(sourceIds?: readonly string[]) {
+  return createErrorResponse({
+    code: "MATERIAL_UNAVAILABLE",
+    details: sourceIds && { sourceIds },
+    message: "Material in sourceIds names none of the learner's uploads",
+    status: httpStatus.unprocessableEntity,
+  });
+}
+
+/** Answers a caught error's own response; one without a response goes on to the route's error boundary. */
+export function respondOrThrow(error: Error, response: Response | null) {
+  if (response) {
+    return response;
+  }
+
+  throw error;
+}
+
 /** Another learner's resource reads as missing too. */
 export function accessError(status: "notFound" | "unauthorized", notFoundMessage?: string) {
   return status === "unauthorized" ? errors.unauthorized() : errors.notFound(notFoundMessage);

@@ -24,9 +24,7 @@ export async function loadChosenExamNotice({
   }
 
   const [blueprint, picks] = await Promise.all([
-    knownBlueprint === undefined
-      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
-      : knownBlueprint,
+    knownBlueprint === undefined ? loadLearnerBlueprint(goal) : knownBlueprint,
     knownPicks ?? loadExamPicks(goal.id),
   ]);
 

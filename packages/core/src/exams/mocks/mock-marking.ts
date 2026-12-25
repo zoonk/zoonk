@@ -8,11 +8,11 @@ import {
   getPointsPerQuestion,
 } from "../../library/exams/part-points";
 import { getStatedSubjectQuestions } from "../../library/exams/subject-questions";
+import { findAreaSubject } from "../_utils/match-areas";
 import { sumKnown } from "../_utils/sum-known";
 import { listCountedSubjects } from "../choices/choice-groups";
 import { getWrongPenalty } from "../scoring/mock-scoring";
 import { getChoiceFormatKey, getFormatSelection } from "./mock-format-mix";
-import { findAreaSubject } from "./mock-options";
 import { type MockCandidate, type MockPlan, getPlannedItemIds } from "./mock-plan";
 import { type ItemMarking, type MockMarking } from "./mock-points-contract";
 import {

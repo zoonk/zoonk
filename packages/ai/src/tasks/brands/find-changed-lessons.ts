@@ -1,5 +1,6 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -57,12 +58,12 @@ function keepKnown({
   changed: readonly ChangedLesson[];
   lessonCount: number;
 }): ChangedLesson[] {
-  return changed
-    .filter(({ lesson }) => lesson >= 1 && lesson <= lessonCount)
-    .filter(
-      ({ lesson }, index, known) => known.findIndex((other) => other.lesson === lesson) === index,
-    )
-    .map(({ lesson, reason }) => ({ lesson, reason: toPlainLine(reason) }));
+  const known = changed.filter(({ lesson }) => lesson >= 1 && lesson <= lessonCount);
+
+  return uniqueBy(known, ({ lesson }) => lesson).map(({ lesson, reason }) => ({
+    lesson,
+    reason: toPlainLine(reason),
+  }));
 }
 
 export async function findChangedLessons({

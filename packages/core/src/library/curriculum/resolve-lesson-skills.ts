@@ -2,6 +2,7 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type CourseLevel } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type ContentOwner } from "../_utils/content-organization";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
@@ -46,11 +47,6 @@ type LessonContext = ScopeContext & {
   level: CourseLevel;
 };
 
-function uniqueByName<T extends { name: string }>(skills: readonly T[]): T[] {
-  const names = skills.map((skill) => normalizeString(skill.name));
-  return skills.filter((_, index) => names.indexOf(names[index] ?? "") === index);
-}
-
 type ResolvedSkillRow = { created: boolean; id: string };
 
 async function toSkillRow({
@@ -90,7 +86,7 @@ export function planScopeSkills({
   serviceTier,
   skills,
 }: ScopeSkillsInput) {
-  const unique = uniqueByName(skills);
+  const unique = uniqueBy(skills, (skill) => normalizeString(skill.name));
 
   const batch = {
     analytics,

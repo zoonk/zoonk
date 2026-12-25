@@ -12,6 +12,7 @@ import {
 } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { FIGHT_LEDGER_KINDS } from "../../checkpoints/_utils/checkpoint-results";
 import { loadAnswerPerItem } from "../../learner/_utils/answer-per-item";
 import { getSkillOwners } from "../../learner/_utils/goal-skill-graph";
@@ -242,11 +243,10 @@ export async function readPreparationInputs({
     }),
   );
 
-  const areas = plan.skills
-    .filter(
-      (node, index) => plan.skills.findIndex((other) => other.areaId === node.areaId) === index,
-    )
-    .map((node) => ({ areaId: node.areaId, title: node.areaTitle }));
+  const areas = uniqueBy(plan.skills, (node) => node.areaId).map((node) => ({
+    areaId: node.areaId,
+    title: node.areaTitle,
+  }));
 
   return {
     answers,

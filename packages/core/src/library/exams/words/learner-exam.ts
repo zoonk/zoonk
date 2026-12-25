@@ -192,9 +192,13 @@ export async function loadLearnerBlueprint(
     examBlueprintId,
     language,
     wording,
-  }: { examBlueprintId: string; language: string; wording?: Wording },
+  }: { examBlueprintId: string | null; language: string; wording?: Wording },
   client: TransactionClient = db,
 ): Promise<LearnerBlueprint<ExamBlueprint> | null> {
+  if (!examBlueprintId) {
+    return null;
+  }
+
   const blueprint = await client.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
   return blueprint ? toLearnerBlueprint({ blueprint, language, wording }, client) : null;
 }

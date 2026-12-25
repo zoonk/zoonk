@@ -156,8 +156,8 @@ export async function loadSyllabusInput(
   } = {},
 ): Promise<SyllabusInput | null> {
   const blueprintRead =
-    blueprint === undefined && goal.kind === "exam" && goal.examBlueprintId
-      ? loadLearnerBlueprint({ examBlueprintId: goal.examBlueprintId, language: goal.language })
+    blueprint === undefined && goal.kind === "exam"
+      ? loadLearnerBlueprint(goal)
       : (blueprint ?? null);
 
   const [plan, knownBlueprint] = await Promise.all([

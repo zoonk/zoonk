@@ -1,3 +1,4 @@
+import { respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { authRateLimitError } from "@/lib/auth-rate-limit-error";
 import { createAppChallenge } from "@zoonk/auth/native-app-challenge";
@@ -10,13 +11,7 @@ async function createChallenge(request: NextRequest) {
   );
 
   if (error) {
-    const response = authRateLimitError(error);
-
-    if (response) {
-      return response;
-    }
-
-    throw error;
+    return respondOrThrow(error, authRateLimitError(error));
   }
 
   return NextResponse.json(data, { status: 201 });

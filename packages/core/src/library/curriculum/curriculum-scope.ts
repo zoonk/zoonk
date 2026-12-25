@@ -7,6 +7,7 @@ import {
   type GoalKind,
 } from "@zoonk/db";
 import { getLanguageName } from "@zoonk/utils/languages";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { getContentCountryScope } from "../content-country";
 import { type CandidateExam } from "../exams/candidate-exams";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
@@ -167,12 +168,6 @@ export function toExamSkillAreas({
       skills.flatMap((skill) => (skill.area ? [[skill.skillId, skill.area] as const] : [])),
     ),
   };
-}
-
-function uniqueBy<T>(values: readonly T[], getKey: (value: T) => string): T[] {
-  return values.filter(
-    (value, index) => values.findIndex((other) => getKey(other) === getKey(value)) === index,
-  );
 }
 
 function joinBands([first, ...rest]: readonly [CourseBandNeed, ...CourseBandNeed[]]) {

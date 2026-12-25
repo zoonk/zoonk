@@ -175,13 +175,7 @@ async function confirmAdmission(
 }
 
 export async function loadPromptTask(item: Item, taskKey: string) {
-  const blueprint = item.examBlueprintId
-    ? await loadLearnerBlueprint({
-        examBlueprintId: item.examBlueprintId,
-        language: item.language,
-        wording: "store",
-      })
-    : null;
+  const blueprint = await loadLearnerBlueprint({ ...item, wording: "store" });
 
   const tasks = listBlueprintWritingTasks(blueprint);
 

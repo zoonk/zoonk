@@ -1,4 +1,4 @@
-import { createErrorResponse, errors, httpStatus } from "@/lib/api-errors";
+import { errors, materialUnavailableError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { readBody } from "@/lib/request-input";
 import { startMaterialInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
@@ -29,11 +29,7 @@ async function saveMaterial(request: NextRequest) {
     return errors.conflict("The material has changed since this revision");
   }
 
-  return createErrorResponse({
-    code: "MATERIAL_UNAVAILABLE",
-    message: "Material in sourceIds names none of the learner's uploads",
-    status: httpStatus.unprocessableEntity,
-  });
+  return materialUnavailableError();
 }
 
 export const GET = withApiErrorBoundary("/v1/onboarding/material", readMaterial);

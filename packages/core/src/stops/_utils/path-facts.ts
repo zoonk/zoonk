@@ -84,15 +84,11 @@ export type PathFacts = {
 export type ReadBlueprint = () => Promise<LearnerExamBlueprint | null>;
 
 /** Only the exam text is shared between planning and the reply. The locked start reads fresh. */
-export function startBlueprint({ examBlueprintId, language }: Goal): ReadBlueprint {
+export function startBlueprint(goal: Goal): ReadBlueprint {
   const attempt: { blueprint?: ReturnType<typeof loadLearnerBlueprint> } = {};
 
   return () => {
-    if (!examBlueprintId) {
-      return Promise.resolve(null);
-    }
-
-    attempt.blueprint ??= loadLearnerBlueprint({ examBlueprintId, language });
+    attempt.blueprint ??= loadLearnerBlueprint(goal);
     return attempt.blueprint;
   };
 }
@@ -111,12 +107,7 @@ export async function hasWritingTasks({
     return false;
   }
 
-  const blueprint = await (knownBlueprint
-    ? knownBlueprint()
-    : loadLearnerBlueprint(
-        { examBlueprintId: goal.examBlueprintId, language: goal.language },
-        client,
-      ));
+  const blueprint = await (knownBlueprint ? knownBlueprint() : loadLearnerBlueprint(goal, client));
 
   if (!blueprint || (blueprint.ownerId !== goal.userId && blueprint.visibility !== "public")) {
     return false;

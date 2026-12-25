@@ -3,7 +3,7 @@ import { db } from "@zoonk/db";
 import { readMockEssays } from "../../learner/facts/mock-essays";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
 import { subjectLabels } from "../_utils/subject-labels";
@@ -46,9 +46,7 @@ export async function getMockOptions({
 
   const [setup, access, running, recent] = await Promise.all([
     loadAnytimeMockSetup({
-      blueprint: goal.examBlueprintId
-        ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-        : null,
+      blueprint: readGoalBlueprint(goal),
       goal,
       page: {
         essays: readMockEssays(goal.userId, goal.id, goal.examBlueprintId),

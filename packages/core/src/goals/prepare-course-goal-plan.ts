@@ -47,7 +47,7 @@ export async function prepareCourseGoalPlan({
   const [outline, exam, blueprint] = await Promise.all([
     loadCourseOutline({ courseId: course.id, userId: goal.userId }),
     examBlueprintId ? findExamSkillGraph({ examBlueprintId, language }) : null,
-    examBlueprintId ? loadLearnerBlueprint({ examBlueprintId, language }) : null,
+    loadLearnerBlueprint({ examBlueprintId, language }),
   ]);
 
   const examGraph = exam ? parsePlanGraph(exam.graph) : null;

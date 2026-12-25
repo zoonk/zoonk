@@ -1,14 +1,8 @@
+import { getSiteHost } from "@zoonk/utils/site-host";
+
 const GOVERNMENT_LABELS = new Set(["go", "gob", "gouv", "gov", "govt"]);
 const COUNTRY_CODE_LENGTH = 2;
 const SHORT_SECOND_LEVEL = 3;
-
-function toHost(url: string | null): string | null {
-  return url
-    ? (URL.parse(url)
-        ?.hostname.toLowerCase()
-        .replace(/^www\./u, "") ?? null)
-    : null;
-}
 
 function toSite(host: string): string {
   const labels = host.split(".");
@@ -35,14 +29,14 @@ export function isOfficialHost({
   knownUrls: readonly (string | null)[];
   url: string | null;
 }): boolean {
-  const host = toHost(url);
+  const host = getSiteHost(url);
 
   if (!host) {
     return false;
   }
 
   const sites = knownUrls.flatMap((known) => {
-    const knownHost = toHost(known);
+    const knownHost = getSiteHost(known);
     return knownHost ? [toSite(knownHost)] : [];
   });
 

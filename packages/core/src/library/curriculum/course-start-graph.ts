@@ -5,6 +5,7 @@ import {
   type CourseLevel,
   type Goal,
 } from "@zoonk/db";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
 import { type CourseOutlineChapter, toCoursePlanGraph } from "../../goals/_utils/course-plan-graph";
 import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
@@ -64,11 +65,8 @@ export function pinPlanGraphToCourse({
 
   const roundIndexes = [...new Set(skills.map((skill) => skill.round))].toSorted((a, b) => a - b);
 
-  const pinned = skills
-    .filter(
-      (skill, index) => skills.findIndex((other) => other.skillId === skill.skillId) === index,
-    )
-    .map(({ area, lessons, name, outcome, round, skillId, topics, weight }) => ({
+  const pinned = uniqueBy(skills, (skill) => skill.skillId).map(
+    ({ area, lessons, name, outcome, round, skillId, topics, weight }) => ({
       area: area || course.title,
       courseIds: [course.id],
       lessons,
@@ -78,7 +76,8 @@ export function pinPlanGraphToCourse({
       skillId,
       ...(topics ? { topics } : {}),
       weight,
-    }));
+    }),
+  );
 
   const outlined = toCoursePlanGraph({
     chapters,

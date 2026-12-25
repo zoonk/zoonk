@@ -1,4 +1,5 @@
 import { OPTION_CHARACTERS, SCREEN_CHARACTERS } from "@zoonk/ai/tasks/_utils/screen-length";
+import { toGraphemes } from "@zoonk/utils/graphemes";
 import { isJsonObject } from "@zoonk/utils/json";
 import { segmentWords } from "@zoonk/utils/string";
 
@@ -17,10 +18,8 @@ const LONE_LONG_MIN_GAP = 15;
 const COPIED_OPTION_LENGTH = OPTION_CHARACTERS;
 const COPIED_WORD_SHARE = 0.75;
 
-const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
 function countGraphemes(text: unknown): number {
-  return typeof text === "string" ? [...GRAPHEMES.segment(text)].length : 0;
+  return typeof text === "string" ? toGraphemes(text).length : 0;
 }
 
 function readOptions(content: unknown): { isCorrect: boolean; text: string }[] {

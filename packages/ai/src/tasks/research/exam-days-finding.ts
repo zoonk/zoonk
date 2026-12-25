@@ -1,3 +1,5 @@
+import { uniqueBy } from "@zoonk/utils/unique-by";
+
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 
 export type ExamDaysStatus = "draft" | "lastSitting" | "official";
@@ -41,7 +43,7 @@ function cleanDays(dates: FoundDay[]): FoundDay[] {
     .map((day) => ({ date: day.date, label: day.label.trim(), passage: day.passage.trim() }))
     .toSorted((first, second) => first.date.localeCompare(second.date));
 
-  return real.filter((day, index) => real.findIndex((other) => other.date === day.date) === index);
+  return uniqueBy(real, (day) => day.date);
 }
 
 /** Days with a quote, from a page a search returned; whether the page says them is core's check. */

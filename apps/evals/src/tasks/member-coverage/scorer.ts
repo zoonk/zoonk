@@ -1,6 +1,7 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { type MemberCoverage } from "@zoonk/ai/tasks/curriculum/member-coverage";
+import { isSameList } from "@zoonk/utils/same-list";
 
 /** A goal that names no complete list, or one with this many members and these uncovered. */
 export type MemberCoverageExpected = { size: number; uncovered: number[] } | { set: null };
@@ -15,10 +16,6 @@ function getGenerated(output: string): Generated {
     size: members.length,
     uncovered: uncovered.map((member) => member.number).toSorted((a, b) => a - b),
   };
-}
-
-function sameNumbers(a: readonly number[], b: readonly number[]): boolean {
-  return a.length === b.length && a.every((value, index) => value === b[index]);
 }
 
 function scoreNoSet(generated: Generated) {
@@ -55,7 +52,7 @@ export const scoreMemberCoverage: TaskScorer<MemberCoverageExpected> = ({ output
   }
 
   // A missed member stays out of the plan, and a wrong one adds a skill the graph already teaches.
-  if (!sameNumbers(generated.uncovered, wanted)) {
+  if (!isSameList(generated.uncovered, wanted)) {
     return createFixedScore({
       conclusion: `Uncovered members ${generated.uncovered.join(", ") || "none"}; expected ${wanted.join(", ") || "none"}.`,
       score: 6,

@@ -1,5 +1,6 @@
 import { MATCH_SIDE_TARGET } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemFormat } from "@zoonk/db";
+import { toGraphemes } from "@zoonk/utils/graphemes";
 import { interleave } from "@zoonk/utils/interleave";
 import { isJsonObject } from "@zoonk/utils/json";
 import { segmentWords } from "@zoonk/utils/string";
@@ -15,7 +16,6 @@ const MATCH_LABEL_HEADROOM = 1.25;
 export const MAX_MATCH_LABEL_LENGTH = Math.ceil(MATCH_SIDE_TARGET * MATCH_LABEL_HEADROOM);
 const MAX_MATCH_LABEL_WORDS = 5;
 export const MAX_LIGHT_MATCH_PAIRS = 5;
-const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 export type DueSkill = { lessonId: string | null; skillId: string; title: string };
 
@@ -68,7 +68,7 @@ export function isShortMatchLabel(label: unknown): boolean {
 
   return (
     Boolean(text) &&
-    [...GRAPHEMES.segment(text)].length <= MAX_MATCH_LABEL_LENGTH &&
+    toGraphemes(text).length <= MAX_MATCH_LABEL_LENGTH &&
     segmentWords(text).length <= MAX_MATCH_LABEL_WORDS
   );
 }

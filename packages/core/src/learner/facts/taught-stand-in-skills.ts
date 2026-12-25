@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { listTaughtStandInSkills } from "../../lookahead/plan-outline-needs";
 import { readAdmittedGoal } from "./owned-goal";
 import { readSavedPlan } from "./saved-plan";
@@ -22,12 +22,7 @@ export async function readTaughtStandInSkills(userId: string, goalId: string) {
   }
 
   return listTaughtStandInSkills({
-    blueprint: goal.examBlueprintId
-      ? await readLearnerExamBlueprint({
-          blueprintId: goal.examBlueprintId,
-          language: goal.language,
-        })
-      : null,
+    blueprint: await readGoalBlueprint(goal),
     goal,
     graph: saved.graph,
     items: saved.items,

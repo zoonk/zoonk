@@ -1,7 +1,6 @@
 "use client";
 
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
-import { sameInput } from "@zoonk/core/library/activities/programs/program-input";
 import {
   type ProgramLanguage,
   isCodeTooLong,
@@ -13,6 +12,7 @@ import {
   timedSlowDown,
   useLiveLimit,
 } from "@zoonk/learn/_components/help-limit-notice";
+import { isSameList } from "@zoonk/utils/same-list";
 import { useRef, useState } from "react";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type CodeRunOutcome } from "../../lesson/lesson-player-types";
@@ -167,7 +167,7 @@ export function useCodeRun({
     }
 
     const done = result.stop === "done";
-    const comparable = done && sameInput(source.input, activityInput);
+    const comparable = done && isSameList(source.input, activityInput);
 
     if (comparable && sameOutput(result.output, expected)) {
       onAnswerChange({

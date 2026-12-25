@@ -6,6 +6,7 @@ import {
 import { type ExamBlueprint, db, sql } from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getBaseLanguage } from "@zoonk/utils/languages";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { EXAM_BLUEPRINT_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
 import { isCurrentEdition } from "./blueprint-reading";
@@ -89,9 +90,7 @@ async function inLanguageWhereStored({
       blueprint,
   );
 
-  return picked.filter(
-    (blueprint, index) => picked.findIndex((item) => item.id === blueprint.id) === index,
-  );
+  return uniqueBy(picked, (blueprint) => blueprint.id);
 }
 
 export type ExamRequest = Omit<ExamIdentity, "country"> & { country: string | null };

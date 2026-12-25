@@ -1,5 +1,6 @@
 import { toLettersAndDigits } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type ExamOutline, placeInExam } from "../exam-outline";
 import { toExamWeight } from "./exam-weight";
 import { toSkillLessons } from "./skill-lessons";
@@ -169,9 +170,7 @@ export function normalizeExamWeights({
       : [];
   });
 
-  return valid.filter(
-    (change, index) => valid.findIndex((other) => other.key === change.key) === index,
-  );
+  return uniqueBy(valid, (change) => change.key);
 }
 
 function isSamePlace({ placement, skill }: { placement: SkillPlacement; skill: GraphSkill }) {
@@ -244,7 +243,5 @@ export function normalizePlacements({
     ...placeNamedSkills({ graphSkills, outline }),
   ];
 
-  return valid.filter(
-    (item, index) => valid.findIndex((other) => other.key === item.key) === index,
-  );
+  return uniqueBy(valid, (item) => item.key);
 }

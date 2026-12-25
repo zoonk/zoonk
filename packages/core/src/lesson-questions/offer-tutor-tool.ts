@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type GoalTutorAppTool } from "@zoonk/ai/tasks/tutor/goal-tutor-tools";
 import { type Goal, db, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnytimeMockAccess } from "../exams/mocks/_utils/anytime-mock-access";
 import {
@@ -77,9 +78,7 @@ async function listNextChapters({ area, goalId }: { area: string | null; goalId:
       : [],
   );
 
-  return chapters.filter(
-    (chapter, index) => chapters.findIndex((other) => other.id === chapter.id) === index,
-  );
+  return uniqueBy(chapters, (chapter) => chapter.id);
 }
 
 async function offerChapterTest({

@@ -8,6 +8,7 @@ import { repairPlainText } from "@zoonk/ai/tasks/language/learner-text";
 import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
 import { normalizePunctuation, segmentWords } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { MAX_TIP_STEPS } from "./grammar-tip";
 import { isRomanizationOf, toStoredRomanization } from "./romanization";
 import { cleanMarks } from "./tip-marks";
@@ -40,21 +41,6 @@ function cleanRomanization({
   const cleaned = cleanOptional(romanization);
   const written = cleaned && isRomanizationOf({ romanization: cleaned, text }) ? cleaned : null;
   return toStoredRomanization({ language, romanization: written, text });
-}
-
-function uniqueBy<TItem>(items: readonly TItem[], getKey: (item: TItem) => string): TItem[] {
-  const seen = new Set<string>();
-
-  return items.filter((item) => {
-    const key = getKey(item);
-
-    if (!key || seen.has(key)) {
-      return false;
-    }
-
-    seen.add(key);
-    return true;
-  });
 }
 
 function toWordKeys(text: string): Set<string> {
@@ -119,11 +105,13 @@ function cleanWords({
   }
 
   const words = uniqueBy(
-    content.words.map((word) => ({
-      ...word,
-      translation: cleanText(word.translation),
-      word: cleanText(word.word),
-    })),
+    content.words
+      .map((word) => ({
+        ...word,
+        translation: cleanText(word.translation),
+        word: cleanText(word.word),
+      }))
+      .filter((word) => normalizeDistractorKey(word.word)),
     (word) => normalizeDistractorKey(word.word),
   ).filter((word) => hasMeaning({ sameLanguage, word }) && !alreadyKnown(word));
 
@@ -167,10 +155,9 @@ function cleanSentence(
 }
 
 function cleanSentences({ content, targetLanguage }: CleanLessonInput) {
-  const sentences = content.sentences.map((row) => ({
-    ...row,
-    ...cleanSentence(row, targetLanguage),
-  }));
+  const sentences = content.sentences
+    .map((row) => ({ ...row, ...cleanSentence(row, targetLanguage) }))
+    .filter((row) => normalizeDistractorKey(row.sentence));
 
   return uniqueBy(sentences, (sentence) => normalizeDistractorKey(sentence.sentence))
     .filter((sentence) => sentence.translation && sentence.explanation)
@@ -208,8 +195,9 @@ function cleanPractice(content: LanguageLessonContent): LanguageLessonContent["p
 }
 
 function cleanWriting(content: LanguageLessonContent): LanguageLessonContent["writing"] {
-  const answers = uniqueBy(content.writing.answers.map(cleanText), (answer) =>
-    normalizeDistractorKey(answer),
+  const answers = uniqueBy(
+    content.writing.answers.map(cleanText).filter((answer) => normalizeDistractorKey(answer)),
+    (answer) => normalizeDistractorKey(answer),
   );
 
   return {

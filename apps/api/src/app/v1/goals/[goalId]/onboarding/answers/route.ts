@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError, errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { prepareGoals } from "@/lib/goal-content";
 import { onboardingQuerySchema } from "@/lib/openapi/schemas/onboarding";
@@ -28,12 +28,8 @@ async function createOnboardingAnswer(
     locale: getLocaleFromRequest({ acceptLanguage: request.headers.get("accept-language") }),
   });
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound();
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status);
   }
 
   if (result.status === "invalid") {

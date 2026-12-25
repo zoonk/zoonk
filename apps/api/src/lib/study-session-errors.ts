@@ -1,5 +1,5 @@
 import { type UsageDecision } from "@zoonk/core/entitlements/contract";
-import { createErrorResponse, errors, httpStatus } from "./api-errors";
+import { accessError, createErrorResponse, httpStatus } from "./api-errors";
 import { usageDecisionError } from "./lesson-player-errors";
 
 export const studySessionErrorCodes = {
@@ -57,12 +57,8 @@ export function studySessionError(refusal: StudySessionRefusal) {
     return usageDecisionError(refusal.refusal);
   }
 
-  if (refusal.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (refusal.status === "notFound") {
-    return errors.notFound();
+  if (refusal.status === "unauthorized" || refusal.status === "notFound") {
+    return accessError(refusal.status);
   }
 
   const { message, status } = REFUSALS[refusal.status];

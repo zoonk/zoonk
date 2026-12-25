@@ -1,3 +1,4 @@
+import { getSiteHost } from "@zoonk/utils/site-host";
 import { toLettersAndDigits } from "@zoonk/utils/string";
 
 export type SourceLookupKind = "law" | "guideline";
@@ -63,11 +64,7 @@ export function isOfficialSite({
   domains: readonly string[];
   url: string | null;
 }): boolean {
-  const host = url
-    ? URL.parse(url)
-        ?.hostname.toLowerCase()
-        .replace(/^www\./u, "")
-    : null;
+  const host = getSiteHost(url);
 
   return Boolean(host) && domains.some((domain) => host === domain || host?.endsWith(`.${domain}`));
 }

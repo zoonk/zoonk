@@ -108,12 +108,7 @@ export async function loadProduce({
   }
 
   const blueprint =
-    knownBlueprint === undefined
-      ? await loadLearnerBlueprint({
-          examBlueprintId: goal.examBlueprintId,
-          language: goal.language,
-        })
-      : knownBlueprint;
+    knownBlueprint === undefined ? await loadLearnerBlueprint(goal) : knownBlueprint;
 
   if (!blueprint || (blueprint.ownerId !== userId && blueprint.visibility !== "public")) {
     return null;

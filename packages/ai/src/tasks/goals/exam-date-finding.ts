@@ -1,3 +1,5 @@
+import { uniqueBy } from "@zoonk/utils/unique-by";
+
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 
 type RawExamDate = { date: string; label: string };
@@ -32,9 +34,7 @@ function cleanDates({ dates, today }: { dates: RawExamDate[]; today: string }): 
     .map((day) => ({ date: day.date, label: day.label.trim() }))
     .toSorted((a, b) => a.date.localeCompare(b.date));
 
-  return ahead.filter(
-    (day, index) => ahead.findIndex((other) => other.date === day.date) === index,
-  );
+  return uniqueBy(ahead, (day) => day.date);
 }
 
 /** Anything but an official day ahead, from a page a search returned, reads as not known yet. */

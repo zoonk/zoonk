@@ -84,12 +84,7 @@ async function loadWritingContext({
   }
 
   const examBlueprint =
-    goal.examBlueprint === undefined
-      ? await loadLearnerBlueprint(
-          { examBlueprintId: goal.examBlueprintId, language: goal.language },
-          tx,
-        )
-      : goal.examBlueprint;
+    goal.examBlueprint === undefined ? await loadLearnerBlueprint(goal, tx) : goal.examBlueprint;
 
   const plan = await tx.query.plans.findFirst({
     columns: { settings: true },

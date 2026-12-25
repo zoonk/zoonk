@@ -21,9 +21,7 @@ export async function loadSkillHeadings(context: PlanContext): Promise<Map<strin
   const { examBlueprintId, kind, language } = context.goal;
 
   const blueprint =
-    kind === "exam" && examBlueprintId
-      ? await loadLearnerBlueprint({ examBlueprintId, language })
-      : null;
+    kind === "exam" ? await loadLearnerBlueprint({ examBlueprintId, language }) : null;
 
   return listSkillHeadings({
     graph: context.state.graph,

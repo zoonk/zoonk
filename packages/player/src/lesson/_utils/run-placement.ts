@@ -1,6 +1,7 @@
 import { mergeLessonPlaces } from "@zoonk/core/lesson-player/lesson-place";
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { isSameList } from "@zoonk/utils/same-list";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
@@ -20,10 +21,6 @@ import {
 } from "./lesson-resume";
 import { restorePicturedSteps } from "./restore-pictured-steps";
 import { undoSkip } from "./today-skips";
-
-function isSameList(a: string[], b: string[]): boolean {
-  return a.length === b.length && a.every((id, index) => b[index] === id);
-}
 
 function isSameProgress(a: Record<string, boolean>, b: Record<string, boolean>): boolean {
   const entries = Object.entries(a);

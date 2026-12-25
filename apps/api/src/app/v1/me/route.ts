@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { errors, respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { meDeletionSchema, meUpdateSchema } from "@/lib/openapi/schemas/me";
 import { readBody } from "@/lib/request-input";
@@ -19,13 +19,7 @@ async function updateCurrentUserAccount(request: NextRequest) {
   const { data: result, error } = await safeAsync(() => updateCurrentUser({ input: parsed }));
 
   if (error) {
-    const response = getProfileUpdateErrorResponse(error);
-
-    if (response) {
-      return response;
-    }
-
-    throw error;
+    return respondOrThrow(error, getProfileUpdateErrorResponse(error));
   }
 
   if (!result) {
@@ -50,13 +44,7 @@ async function deleteCurrentUserAccount(request: NextRequest) {
   const { data: result, error } = await safeAsync(() => deleteCurrentUser(parsed));
 
   if (error) {
-    const response = getAccountDeletionErrorResponse(error);
-
-    if (response) {
-      return response;
-    }
-
-    throw error;
+    return respondOrThrow(error, getAccountDeletionErrorResponse(error));
   }
 
   return NextResponse.json(result);

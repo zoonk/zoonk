@@ -1,3 +1,4 @@
+import { toGraphemes } from "@zoonk/utils/graphemes";
 import { type AnswerDiffPart } from "../_components/answer-diff-parts";
 
 const UNSPACED =
@@ -5,12 +6,6 @@ const UNSPACED =
 
 function isUnspaced(text: string): boolean {
   return UNSPACED.test(text) && !/\s/u.test(text);
-}
-
-const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
-function toGraphemes(text: string): string[] {
-  return Array.from(GRAPHEMES.segment(text), ({ segment }) => segment);
 }
 
 function sharedLength(first: readonly string[], second: readonly string[]): number {

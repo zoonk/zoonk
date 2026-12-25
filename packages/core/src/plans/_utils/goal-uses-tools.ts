@@ -31,13 +31,7 @@ export async function goalUsesTools(
     return usesTools({ examStructure: null, kind: goal.kind });
   }
 
-  const blueprint =
-    known === undefined
-      ? await loadLearnerBlueprint(
-          { examBlueprintId: goal.examBlueprintId, language: goal.language },
-          client,
-        )
-      : known;
+  const blueprint = known === undefined ? await loadLearnerBlueprint(goal, client) : known;
 
   return usesTools({ examStructure: readLearnerExamStructure(blueprint), kind: goal.kind });
 }

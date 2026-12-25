@@ -1,6 +1,4 @@
-function isSameOrder(left: readonly string[], right: readonly string[]): boolean {
-  return left.length === right.length && left.every((id, index) => id === right[index]);
-}
+import { isSameList } from "@zoonk/utils/same-list";
 
 /** Puts each of `others` after the one before it that's in the list too, or first. */
 function putIn({
@@ -42,10 +40,10 @@ export function mergeOrder({
   const [inBase, inMine, inTheirs] = [new Set(base), new Set(mine), new Set(theirs)];
   const isShared = (id: string) => inBase.has(id) && inMine.has(id) && inTheirs.has(id);
   const [was, is, now] = [base, mine, theirs].map((list) => list.filter((id) => isShared(id)));
-  const iMoved = !isSameOrder(is ?? [], was ?? []);
+  const iMoved = !isSameList(is ?? [], was ?? []);
 
   const isConflict =
-    iMoved && !isSameOrder(now ?? [], was ?? []) && !isSameOrder(is ?? [], now ?? []);
+    iMoved && !isSameList(now ?? [], was ?? []) && !isSameList(is ?? [], now ?? []);
 
   const isAdded = (id: string) => !inBase.has(id);
 

@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError, errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { usageDecisionError } from "@/lib/lesson-player-errors";
 import { lessonQuestionPathParamsSchema } from "@/lib/openapi/schemas/paths";
@@ -119,12 +119,8 @@ async function createLessonQuestionAnswer(
 
   const result = await claimLessonQuestionAnswer({ questionId: path.questionId });
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound();
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status);
   }
 
   if (result.status === "conflict") {

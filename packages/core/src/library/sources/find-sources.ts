@@ -9,6 +9,7 @@ import { type ExamResearchPlan, type ResearchTopic } from "@zoonk/ai/tasks/resea
 import { type SourceResearchPlan } from "@zoonk/ai/tasks/research/source-research-plan";
 import { type UploadVisibility } from "@zoonk/ai/tasks/research/upload-visibility";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
+import { toHost } from "../products/site-addresses";
 import { toSourceUrl } from "./fetch-document";
 import { readPage } from "./read-page";
 import { type ResearchAnalytics } from "./research-analytics";
@@ -30,10 +31,6 @@ function selectDocuments(documents: FoundSourceDocument[]): FoundSourceDocument[
   );
 }
 
-function getSite(url: string): string {
-  return new URL(url).hostname.replace(/^www\./u, "");
-}
-
 /** A site that refuses downloads refuses them on its other addresses too (vunesp.com.br and documento.vunesp.com.br). */
 function selectCopies({
   documents,
@@ -42,10 +39,10 @@ function selectCopies({
   documents: FoundSourceDocument[];
   unreadable: readonly string[];
 }): FoundSourceDocument[] {
-  const blocked = unreadable.map((url) => getSite(url));
+  const blocked = unreadable.map((url) => toHost(url));
 
   const isBlocked = (url: string) => {
-    const site = getSite(url);
+    const site = toHost(url);
     return blocked.some((other) => site === other || site.endsWith(`.${other}`));
   };
 
