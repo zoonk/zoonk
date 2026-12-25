@@ -8,7 +8,6 @@ import {
   type MindMapStatus,
   type SaveMindMapInput,
 } from "@zoonk/core/mind-maps/mind-map-contract";
-import { type MindMapLimit } from "@zoonk/learn/_components/help-limit-notice";
 import {
   type MindMapActions,
   type MindMapLibraryActions,
