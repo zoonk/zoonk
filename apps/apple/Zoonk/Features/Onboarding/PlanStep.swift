@@ -17,7 +17,6 @@ struct PlanStep: View {
 
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
-  @Environment(GoalSetupFlow.self) private var flow: GoalSetupFlow?
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(TodayStore.self) private var today
   @Environment(\.revealsPlan) private var revealsPlan
@@ -29,10 +28,6 @@ struct PlanStep: View {
   private enum Shown {
     case plan
     case wait
-  }
-
-  private struct Poll: Equatable {
-    let active: Bool
   }
 
   var body: some View {
@@ -63,7 +58,7 @@ struct PlanStep: View {
         shows = .plan
       }
     }
-    .task(id: Poll(active: polls(read))) {
+    .task(id: polls(read)) {
       guard polls(read) else { return }
 
       while !Task.isCancelled {
@@ -265,14 +260,8 @@ private struct PlanWaitView: View {
   private func lessonTitle(_ phase: SetupWait.LessonPhase) -> Text {
     switch phase {
     case .notice: noticeTitle
-    case .preparing:
-      Text(
-        "Getting lesson 1 ready", tableName: "Onboarding",
-        comment: "The strip over a wait while the learner's first lesson is prepared")
-    case .writing:
-      Text(
-        "Writing lesson 1", tableName: "Onboarding",
-        comment: "The strip over a wait while the learner's first lesson is written")
+    case .preparing: Text(LocalizedStringResource.preparingLessonOne)
+    case .writing: Text(LocalizedStringResource.writingLessonOne)
     }
   }
 
@@ -460,7 +449,6 @@ private struct PlanReveal: View {
     .keyboardShortcut(.defaultAction)
   }
 
-  /// What a tap couldn't do.
   private var barNote: BarNote? {
     switch start.outcome {
     case .save:

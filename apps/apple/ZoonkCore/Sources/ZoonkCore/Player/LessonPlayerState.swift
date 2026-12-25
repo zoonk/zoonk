@@ -739,11 +739,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   /// "Turn back on": the screens the skip left out come back, and the learner is where they were.
   public mutating func restoreSkipped(now: Date = .now) {
-    guard let restore = skipRestore, notice == restore.notice, phase == .playing else {
+    guard phase == .playing, let restore = takeBackSkip() else {
       return
     }
 
-    takeBack(restore)
     let leftOut = unavailableStepIds + skippedWritingStepIds
     queue = restore.queue.enumerated().filter { index, id in
       index < restore.position || !leftOut.contains(id)
@@ -765,12 +764,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return nil
     }
 
-    takeBack(restore)
-    return restore
-  }
-
-  private mutating func takeBack(_ restore: SkipRestore) {
     self[keyPath: Self.leftOutList(restore.notice)].removeAll { restore.leftOut.contains($0) }
+    return restore
   }
 
   /// The screen in view and those ahead that `isLeftOut` picks are left out, with `notice` and the
@@ -1304,7 +1299,6 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     enter(check.returnPosition, now: now)
   }
 
-  /// A lesson with nothing left ends.
   private mutating func leaveOutAhead(
     _ isLeftOut: (String) -> Bool, completionStatus: Completion.Status, now: Date
   ) {
