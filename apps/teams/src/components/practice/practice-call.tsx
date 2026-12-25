@@ -1,6 +1,7 @@
 "use client";
 
 import { getFirstName } from "@/lib/first-name";
+import { getLineAddress } from "@/lib/practice-call-contract";
 import { CALL_MINUTES } from "@zoonk/core/practice/call/call-minutes";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
@@ -26,6 +27,7 @@ import { startChatAction } from "./practice-actions";
 import { OtherPerson, QuietLine } from "./practice-parts";
 import { trySituationAction } from "./try-actions";
 import { type PracticeAnswer, usePracticeAction } from "./use-practice-action";
+import { useWokenLines } from "./use-woken-lines";
 
 type Problem = Exclude<LiveCallError, "dropped" | "limit" | "plusRequired">;
 
@@ -97,15 +99,26 @@ function usePracticeTask({
     [company, onGoals, runId],
   );
 
+  const [linesAt, setLinesAt] = useState<string | null>(null);
+
   const actions = useMemo(
     () => ({
-      connect: () => connectCall({ company, runId }),
+      connect: async () => {
+        const connected = await connectCall({ company, runId });
+
+        if (connected.status === "ready") {
+          const { connectionId } = connected.setup;
+          setLinesAt(getLineAddress({ company, connectionId, runId }));
+        }
+
+        return connected;
+      },
       end: (connectionId: string) => leaveCall({ company, connectionId, runId }),
     }),
     [company, runId],
   );
 
-  return { actions, task: { hearLine, hiding: "drops", minutes: CALL_MINUTES } as const };
+  return { actions, linesAt, task: { hearLine, hiding: "drops", minutes: CALL_MINUTES } as const };
 }
 
 function CallRun({
@@ -141,7 +154,7 @@ function CallRun({
     [forget, onGoals],
   );
 
-  const { actions, task } = usePracticeTask({ company, onGoals: onHeard, runId });
+  const { actions, linesAt, task } = usePracticeTask({ company, onGoals: onHeard, runId });
 
   const save = useCallback(
     ({ turns }: CallSummary) => {
@@ -160,6 +173,8 @@ function CallRun({
     tappedAudio,
     task,
   });
+
+  useWokenLines({ address: linesAt, phase: call.phase });
 
   const secondary = <ByChat company={company} practice={practice} />;
 

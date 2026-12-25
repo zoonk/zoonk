@@ -27,6 +27,7 @@ import { seePractice } from "../see-practice";
 import { startPractice } from "../start-practice";
 import { connectPracticeCall, leavePracticeCall, redeemPracticeCallSdp } from "./connect-call";
 import { hearCallLine } from "./hear-call-line";
+import { isOnCall } from "./is-on-call";
 
 vi.mock("@zoonk/ai/tasks/practice/mark-practice-line", () => ({ markPracticeLine: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/practice/write-practice-line", () => ({ writePracticeLine: vi.fn() }));
@@ -156,13 +157,16 @@ describe("a practice call", () => {
         return answer;
       });
 
+    const isOn = (call: { connectionId: string; runId: string }) =>
+      own(() => isOnCall({ company, ...call }));
+
     const leave = (runId: string, connectionId: string) =>
       own(() => leavePracticeCall({ company, connectionId, runId }));
 
     const see = (runId: string) =>
       own(() => runOwn({ capability: seePractice, company, sent: { runId } }));
 
-    return { connect, goLive, hear, leave, open, redeem, see, start };
+    return { connect, goLive, hear, isOn, leave, open, redeem, see, start };
   }
 
   it("answers at once and lets out what she hides, or a yes, only when our rules open the door", async () => {
@@ -514,6 +518,33 @@ describe("a practice call", () => {
     await nina.leave(runId, connectionId);
 
     await expect(nina.hear(call, ASK)).resolves.toMatchObject({ status: "notFound" });
+    expect(markPracticeLine).not.toHaveBeenCalled();
+  });
+
+  it("lets only whoever is on a call wake its server, from the first ring until it ends", async () => {
+    const nina = as("nina");
+    const runId = await nina.open();
+    const connected = await nina.connect(runId);
+    const connectionId = connected.status === "ready" ? connected.setup.connectionId : "";
+    const call = { connectionId, runId };
+
+    await expect(nina.isOn(call)).resolves.toBe(true);
+    await expect(as("leo").isOn(call)).resolves.toBe(false);
+    await expect(nina.isOn({ connectionId: randomUUID(), runId })).resolves.toBe(false);
+
+    await nina.redeem(runId, connectionId);
+
+    await expect(nina.isOn(call)).resolves.toBe(true);
+
+    // It isn't a sign that somebody is on it, or a page left open would keep the call paid for.
+    await expect(
+      db.query.liveCallConnections.findFirst({ where: { id: connectionId } }).then(foundRow),
+    ).resolves.toMatchObject({ lastActiveAt: null });
+
+    await nina.leave(runId, connectionId);
+
+    await expect(nina.isOn(call)).resolves.toBe(false);
+
     expect(markPracticeLine).not.toHaveBeenCalled();
   });
 

@@ -1,10 +1,11 @@
 import { type heardLineSchema } from "@/lib/practice-call-contract";
-import { refuseCall, streamCallAnswer } from "@/lib/practice-call-request";
+import { answerNothing, refuseCall, streamCallAnswer } from "@/lib/practice-call-request";
 import {
   type HearingCallLine,
   hearCallLine,
   heardCallLineInput,
 } from "@zoonk/core/practice/call/hear-call-line";
+import { isOnCall, onCallInput } from "@zoonk/core/practice/call/is-on-call";
 import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
 import { reportFailure } from "@zoonk/utils/logger";
 import { after } from "next/server";
@@ -23,10 +24,27 @@ async function toAnswer({
   return { goOn, goalsDone, isDanger: danger !== null, leaves, note };
 }
 
-export async function POST(
-  request: Request,
-  { params }: RouteContext<"/api/practice/calls/[connection]/line">,
-): Promise<Response> {
+type Context = RouteContext<"/api/practice/calls/[connection]/line">;
+
+/**
+ * Asked before the first line, since a server that just started took 2 s before it could read one. It only loads
+ * what a line needs: this file's code and a connection to the database.
+ */
+export async function GET(request: Request, { params }: Context): Promise<Response> {
+  const { searchParams } = new URL(request.url);
+  const { connection } = await params;
+
+  const call = onCallInput.safeParse({
+    company: searchParams.get("company"),
+    connectionId: connection,
+    runId: searchParams.get("run"),
+  });
+
+  const isTheirs = call.success && (await isOnCall(call.data));
+  return isTheirs ? answerNothing() : refuseCall();
+}
+
+export async function POST(request: Request, { params }: Context): Promise<Response> {
   const body = await readPostedBody(request, heardCallLineInput.omit({ connectionId: true }));
 
   if (body instanceof Response) {

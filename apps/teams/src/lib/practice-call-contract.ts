@@ -26,14 +26,16 @@ export const heardLineSchema = z.object({
   note: z.string(),
 });
 
-export function getCallAddress({
-  company,
-  connectionId,
-  runId,
-}: {
-  company: string;
-  connectionId: string;
-  runId: string;
-}): string {
-  return `/api/practice/calls/${connectionId}?${new URLSearchParams({ company, run: runId })}`;
+type CallAddress = { company: string; connectionId: string; runId: string };
+
+function toQuery({ company, runId }: CallAddress): URLSearchParams {
+  return new URLSearchParams({ company, run: runId });
+}
+
+export function getCallAddress(call: CallAddress): string {
+  return `/api/practice/calls/${call.connectionId}?${toQuery(call)}`;
+}
+
+export function getLineAddress(call: CallAddress): string {
+  return `/api/practice/calls/${call.connectionId}/line?${toQuery(call)}`;
 }

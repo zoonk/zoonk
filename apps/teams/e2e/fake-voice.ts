@@ -167,6 +167,7 @@ export async function fakeVoice(
   }: CallPlan & { isMicrophoneBlocked?: boolean; opening: string },
 ) {
   const asked: string[] = [];
+  const woken: string[] = [];
   const sent = { connections: 0 };
 
   await page.addInitScript(installMicrophone, { isBlocked: isMicrophoneBlocked });
@@ -217,7 +218,13 @@ export async function fakeVoice(
     ),
   );
 
-  await page.route(`**/api/practice/calls/${CONNECTION}/line`, async (route) => {
+  await page.route(`**/api/practice/calls/${CONNECTION}/line*`, async (route) => {
+    if (route.request().method() === "GET") {
+      woken.push(route.request().url());
+      await route.fulfill({ status: 204 });
+      return;
+    }
+
     const text = getString(route.request().postDataJSON(), "text") ?? "";
     asked.push(text);
 
@@ -241,5 +248,6 @@ export async function fakeVoice(
         (line) => globalThis.dispatchEvent(new CustomEvent("teams-says", { detail: line })),
         text,
       ),
+    woken: () => woken.length,
   };
 }
