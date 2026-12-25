@@ -41,10 +41,10 @@ describe(readSkillMistakeSignals, () => {
     await expect(signal()).resolves.toMatchObject({ latestMiss: { id: counted.id }, stuck: false });
   });
 
-  it("keeps a skill stuck when its only later right answers had help", async () => {
+  it("counts misses that had help, but no right answers that did", async () => {
     const { answer, signal } = await setup();
     const right = { cause: null, isCorrect: true } as const;
-    const miss = { evidence: "independent", isCorrect: false } as const;
+    const miss = { evidence: "guided", isCorrect: false } as const;
 
     await Promise.all([
       answer(new Date("2026-11-20T12:00:00Z"), { ...miss, cause: "gap" }),
