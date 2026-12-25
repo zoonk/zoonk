@@ -9961,11 +9961,6 @@ msgid "English for meetings"
 msgstr "会議で使う英語"
 
 #: src/components/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "フッター"

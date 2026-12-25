@@ -1,31 +1,28 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { type Pieces } from "@zoonk/ui/components/poster";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { describe, expect, it } from "vitest";
 import { CAST, getCastName } from "./cast";
-import { getPieceShots } from "./piece-shots";
-import { type PieceName, SCENE_PIECES, SCREEN_PIECES, TOOL_PIECES } from "./pieces";
+import { SCENE_PIECES, SCREEN_PIECES, TOOL_PIECES } from "./pieces";
+import pieces from "./pieces.json";
 import { FEATURE_LOOKS, SOLUTION_LOOKS, getArtSrc } from "./tones";
 
 const PUBLIC = join(import.meta.dirname, "../../../public");
-
-function isPieceName(name: string): name is PieceName {
-  return name in SCREEN_PIECES || name in SCENE_PIECES || name in TOOL_PIECES;
-}
+const { screens, tools }: Pieces = pieces;
 
 describe("the public site's pictures", () => {
   it("has every piece on disk in every language and theme", () => {
-    const names = [SCREEN_PIECES, SCENE_PIECES, TOOL_PIECES]
-      .flatMap((pieces) => Object.keys(pieces))
-      .filter((name) => isPieceName(name));
+    const names = [SCREEN_PIECES, SCENE_PIECES, TOOL_PIECES].flatMap((kind) => Object.keys(kind));
 
     const missing = names.flatMap((name) =>
       SUPPORTED_LOCALES.flatMap((locale) => {
-        const { dark, light } = getPieceShots({ locale, name });
+        const shots = tools?.[name] ?? screens[name]?.[locale];
+        const files = shots ? [shots.dark.src, shots.light.src] : ["no picture"];
 
-        return [dark, light]
-          .filter((file) => !existsSync(join(PUBLIC, file.src)))
-          .map((file) => `${name} ${locale}: ${file.src}`);
+        return files
+          .filter((src) => !existsSync(join(PUBLIC, src)))
+          .map((src) => `${name} ${locale}: ${src}`);
       }),
     );
 
