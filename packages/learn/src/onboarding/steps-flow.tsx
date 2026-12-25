@@ -17,7 +17,7 @@ import {
   isWaitingForAnswers,
 } from "./_utils/answered-step";
 import { AnswersWait, getStepFailure } from "./answers-wait";
-import { OnboardingBuddyProvider } from "./buddy-says";
+import { OnboardingBuddyContext } from "./buddy-says";
 import {
   type InitialTest,
   type OnboardingActions,
@@ -31,7 +31,7 @@ import { OnboardingAnnouncer } from "./onboarding-announcer";
 import { stepBarProgress } from "./onboarding-bar";
 import { OnboardingClock } from "./onboarding-clock";
 import { OnboardingFrame } from "./onboarding-frame";
-import { OnboardingRailProvider } from "./onboarding-rail";
+import { OnboardingRailContext } from "./onboarding-rail";
 import { OnboardingStepScreen } from "./onboarding-step-screen";
 import { PlanReceipt } from "./plan-receipt";
 import { useAnswersWithMoments, useSetupIntro } from "./setup-intro";
@@ -94,11 +94,11 @@ function StepsFrame({
       onboardingId={getString(view.goal.details, "onboardingId") ?? undefined}
       step={current}
     >
-      <OnboardingRailProvider rail={<PlanReceipt goal={view.goal} instrument={view.instrument} />}>
+      <OnboardingRailContext value={<PlanReceipt goal={view.goal} instrument={view.instrument} />}>
         <OnboardingAnnouncer>
           <OnboardingFrame {...frame}>{children}</OnboardingFrame>
         </OnboardingAnnouncer>
-      </OnboardingRailProvider>
+      </OnboardingRailContext>
     </OnboardingClock>
   );
 }
@@ -217,7 +217,7 @@ export function StepsFlow({
   const toPrevious = previousStep({ backLabel, setState, state, toCard });
 
   return (
-    <OnboardingBuddyProvider buddy={buddy ?? null}>
+    <OnboardingBuddyContext value={buddy ?? null}>
       <StepsFrame
         state={state}
         bar={{
@@ -272,6 +272,6 @@ export function StepsFlow({
           )}
         </FlowScreen>
       </StepsFrame>
-    </OnboardingBuddyProvider>
+    </OnboardingBuddyContext>
   );
 }

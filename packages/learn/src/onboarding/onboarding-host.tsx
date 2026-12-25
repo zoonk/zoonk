@@ -108,21 +108,11 @@ export const NO_BAR: OnboardingBar = {};
 
 type OnboardingScreen = { bar: OnboardingBar; failure: ReactNode; notice: ReactNode };
 
-const OnboardingScreenContext = createContext<OnboardingScreen>({
+export const OnboardingScreenContext = createContext<OnboardingScreen>({
   bar: NO_BAR,
   failure: null,
   notice: null,
 });
-
-export function OnboardingScreenProvider({
-  children,
-  value,
-}: {
-  children: ReactNode;
-  value: OnboardingScreen;
-}) {
-  return <OnboardingScreenContext value={value}>{children}</OnboardingScreenContext>;
-}
 
 export function useOnboardingScreen(): OnboardingScreen {
   return use(OnboardingScreenContext);
