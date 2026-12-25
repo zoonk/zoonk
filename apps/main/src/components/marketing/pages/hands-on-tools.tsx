@@ -156,8 +156,12 @@ async function getOtherTools(): Promise<readonly Tool[]> {
       top: 210,
     },
     {
-      alt: t("A lesson on the layers of Earth, with names to place on a diagram."),
-      line: t("Put each name in its place"),
+      alt: t("A lesson asks which layer of Earth number 3 is, with three names to pick from."),
+      line: t({
+        description:
+          "On a card about pictures in lessons: the learner picks the right name for each numbered part.",
+        message: "Name each part",
+      }),
       name: t({ description: "A lesson tool: pictures with parts to name.", message: "Diagrams" }),
       piece: "earth",
       tone: "blue",

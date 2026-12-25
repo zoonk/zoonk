@@ -3403,9 +3403,9 @@ msgstr "Lezioni che finirai davvero."
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3gPL0I"
-msgid "A lesson on the layers of Earth, with names to place on a diagram."
-msgstr "Una lezione sugli strati della Terra, con i nomi da collocare su un diagramma."
+msgctxt "marketing.R8dIMT"
+msgid "A lesson asks which layer of Earth number 3 is, with three names to pick from."
+msgstr "Una lezione chiede quale strato della Terra è il numero 3, offrendo tre nomi tra cui scegliere."
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"
@@ -4392,10 +4392,11 @@ msgctxt "marketing.f3PWfc"
 msgid "learn to play the piano"
 msgstr "imparare a suonare il piano"
 
+#. {button} is the name of a button in a lesson, such as “Show me”.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.u_vUlq"
-msgid "A hint shows you where to start. Ask for another if you need it, then try again."
-msgstr "Un suggerimento ti indica da dove iniziare. Se ti serve, chiedine un altro e poi riprova."
+msgctxt "marketing.cB-goa"
+msgid "Press “{button}” and the lesson does that step for you. Then you carry on with the next one."
+msgstr "Premi “{button}” e la lezione svolge quel passaggio al posto tuo. Poi prosegui con quello successivo."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.4WU9I8"
@@ -4447,6 +4448,7 @@ msgstr "Quale angolo fa arrivare una palla più lontano? Sposta il cursore e sco
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WNQ21J"
 msgid "A slider changes the discount and shows the bike’s new price."
 msgstr "Un cursore modifica lo sconto e mostra il nuovo prezzo della bici."
@@ -4534,10 +4536,11 @@ msgctxt "marketing.JG-BXO"
 msgid "Sheet music"
 msgstr "Partitura"
 
+#. On a card about pictures in lessons: the learner picks the right name for each numbered part.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.-qygnO"
-msgid "Put each name in its place"
-msgstr "Metti ogni nome al suo posto"
+msgctxt "marketing.f-g5oC"
+msgid "Name each part"
+msgstr "Dai un nome a ogni parte"
 
 #. A lesson tool: pictures with parts to name.
 #: src/components/marketing/pages/hands-on-tools.tsx
@@ -5035,6 +5038,12 @@ msgctxt "marketing.VFDRxL"
 msgid "Is it free?"
 msgstr "È gratis?"
 
+#. Button that appears when the learner is stuck in a lesson's practice: the app does this step for them.
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "3eR8iC"
+msgid "Show me"
+msgstr "Mostramelo"
+
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.lh3zun"
 msgid "A lesson screen with a bar chart of sales by month."
@@ -5051,10 +5060,11 @@ msgctxt "marketing.meWquW"
 msgid "Then it’s <em>your turn.</em>"
 msgstr "Poi tocca <em>a te.</em>"
 
+#. {button} is the name of a button in a lesson, such as “Show me”.
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.dzszI2"
-msgid "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears."
-msgstr "Dopo l’esempio, tocca a te. Modifica lo sconto e guarda cambiare il prezzo della bici. Se ti blocchi, compare un suggerimento."
+msgctxt "marketing.jnmC0R"
+msgid "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, press “{button}” and the lesson does that step for you."
+msgstr "Dopo l’esempio, tocca a te. Modifica lo sconto e guarda come cambia il prezzo della bici. Se ti blocchi, premi “{button}” e la lezione svolge quel passaggio al posto tuo."
 
 #. The closing goal box's example on the Ask a question page, after “I want to”.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -6168,11 +6178,6 @@ msgstr "Svolgi un esempio, poi prova una domanda simile a quelle del tuo esame."
 msgctxt "marketing.L74rlu"
 msgid "A worked example that finds a percent change in three steps."
 msgstr "Un esempio svolto che calcola una variazione percentuale in tre passaggi."
-
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MlLVai"
-msgid "A practice question on percent change, with three answers to choose from."
-msgstr "Una domanda di esercitazione sulla variazione percentuale, con tre risposte tra cui scegliere."
 
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
