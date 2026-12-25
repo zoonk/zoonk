@@ -10410,12 +10410,6 @@ msgstr "직원 수"
 
 #. In a company's history, after “changed”: a part of the company's page that somebody changed.
 #: src/lib/history/company-words.ts
-msgctxt "history.EIusPt"
-msgid "the time zone"
-msgstr "시간대"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/company-words.ts
 msgctxt "history.wFuc3p"
 msgid "words we never use"
 msgstr "절대 쓰지 않는 표현"
