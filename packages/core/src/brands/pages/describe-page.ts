@@ -6,8 +6,8 @@ import { findOwnSources } from "../../library/sources/own-sources";
 import { getBrandActor } from "../_utils/brand-actor";
 import { countOnceToday } from "../_utils/daily-count";
 import { getRequestTeamSite, sitePageTags } from "../sites/get-site";
-import { sourceKey } from "./generation";
 import { type PageJob } from "./request-page";
+import { sourceKey } from "./source-key";
 
 const MAX_WORDS = 2000;
 const MAX_CHARACTERS = 60_000;

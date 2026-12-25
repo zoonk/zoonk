@@ -4,7 +4,7 @@ import { libraryRowsFor } from "../../../library/_utils/library-visibility";
 import { listProductPageIds } from "../../../library/products/product-pages";
 import { type SourceTopic, toSourceTitle } from "../../../library/sources/source-contract";
 import { DOCUMENT_USES, type DocumentUse } from "../../documents/contract";
-import { sourceKey } from "../../pages/generation";
+import { sourceKey } from "../../pages/source-key";
 
 /** What a writer can read at all, of files and again of web pages. */
 const MAX_SOURCES = 60;

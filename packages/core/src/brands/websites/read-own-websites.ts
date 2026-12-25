@@ -1,6 +1,6 @@
 import "server-only";
 import { asc, db } from "@zoonk/db";
-import { sourceKey } from "../pages/generation";
+import { sourceKey } from "../pages/source-key";
 import { type OwnWebsite, listOwnWebsites } from "./own-websites";
 
 type WebsitePage = { sourceId: string; text: string };

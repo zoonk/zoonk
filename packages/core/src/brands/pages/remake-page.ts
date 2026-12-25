@@ -16,9 +16,9 @@ import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
 import { keepProductClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
-import { sourceKey } from "./generation";
 import { type BrandSite, readBrandSite } from "./read-brand-site";
 import { saveProducts } from "./save-products";
+import { sourceKey } from "./source-key";
 import { startPages } from "./start-pages";
 
 /**

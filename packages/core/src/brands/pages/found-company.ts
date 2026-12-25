@@ -7,9 +7,10 @@ import { lockBrandProducts } from "../../library/products/brand-lock";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
 import { holdsPassage } from "./brand-page-claims";
-import { type PageRun, type PageToPublish, sourceKey } from "./generation";
+import { type PageRun, type PageToPublish } from "./generation";
 import { type BrandSite } from "./read-brand-site";
 import { saveProducts } from "./save-products";
+import { sourceKey } from "./source-key";
 
 type Reading = PageRun & { site: BrandSite };
 

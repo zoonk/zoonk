@@ -14,12 +14,10 @@ import { decideBrandPage } from "./brand-page-policy";
 import { type BrandSite, readBrandSite, searchForBrandSite } from "./read-brand-site";
 import { type PageJob } from "./request-page";
 import { saveProducts } from "./save-products";
+import { sourceKey } from "./source-key";
 
 export type PageRun = PageJob & { runId: string };
 type Reading = PageRun & { site: BrandSite };
-/** Names the text a company's page was made from. */
-export const sourceKey = (id: string) => `brand-site:${id}`;
-
 export async function beginPage(run: PageRun) {
   const { organizationId, language, runId } = run;
 
