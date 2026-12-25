@@ -1,11 +1,8 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
 import {
   ListGroup,
   ListRowContent,
@@ -16,6 +13,7 @@ import {
   ListRowTitle,
 } from "../../_components/list-group";
 import { ChangeSaveError } from "../../_components/save-error";
+import { useSave } from "../../_components/use-save";
 
 export type AlphabetLink = { href: string; pending: boolean; title: string };
 
@@ -28,19 +26,7 @@ export function AlphabetRow({
   onSkip: () => Promise<boolean>;
 }) {
   const t = useExtracted();
-  const [isPending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
-
-  const skip = () =>
-    startTransition(async () => {
-      const { data: skipped } = await safeAsync(() => untilNavigation(onSkip()));
-
-      if (skipped === LEFT) {
-        return;
-      }
-
-      setFailed(!skipped);
-    });
+  const { failed, isPending, save } = useSave();
 
   return (
     <div className="flex flex-col gap-2">
@@ -69,7 +55,13 @@ export function AlphabetRow({
       {alphabet.pending && (
         <div className="flex flex-wrap items-center gap-2">
           {/* Quiet, so the lesson leads and skipping it stays the learner's other choice. */}
-          <Button busy={isPending} edge="start" size="sm" onClick={skip} variant="ghost">
+          <Button
+            busy={isPending}
+            edge="start"
+            size="sm"
+            onClick={() => save(onSkip)}
+            variant="ghost"
+          >
             {t("I can already read it")}
           </Button>
           {failed && <ChangeSaveError />}
