@@ -597,7 +597,8 @@ describe("deleting a learner's private files", () => {
       }),
     ]);
 
-    vi.mocked(list).mockRejectedValue(new Error("Blob unavailable"));
+    vi.mocked(list).mockResolvedValue(listed({ urls: ["https://blob.test/sources/a.pdf"] }));
+    vi.mocked(del).mockRejectedValueOnce(new Error("Blob unavailable"));
 
     await expect(deleteUserDependenciesBeforeAuthDelete(user)).rejects.toThrow("Blob unavailable");
     expect(mocks.revokeStoredAppleAuthorization).not.toHaveBeenCalled();
