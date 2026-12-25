@@ -4,6 +4,7 @@ import ZoonkSchoolsAPI
 struct StudentDayPage: View {
   /// The page's own, since its rows leave as they're scrolled.
   @State private var opener = ItemOpener()
+  @Environment(SchoolDependencies.self) private var dependencies
 
   let day: Resource<StudentToday>
 
@@ -14,6 +15,7 @@ struct StudentDayPage: View {
       StudentDay(opener: opener, day: $0)
     }
     .onVisitEnd { opener.leave() }
+    .task(id: day.revision) { if day.value != nil { await dependencies.student.keepLines() } }
   }
 }
 

@@ -206,6 +206,30 @@ final class StudentStore {
     kept.keep(read.shown, as: Self.name(ofTest: id, of: owner), of: owner)
   }
 
+  /// Keeps the free lines on the device, since a call needs no signal. Who's there and who's coming
+  /// changes by the minute.
+  func keepLines() async {
+    await talk.prepare()
+    guard let owner = cache.session.current?.ownerID, var lines = talk.value else { return }
+    lines.asked = nil
+    lines.helper = nil
+    kept.keep(lines, as: Self.lines(of: owner), of: owner)
+  }
+
+  /// Shows those until the school answers, and asks it though an earlier try failed.
+  func openTalk() async {
+    if let owner = cache.session.current?.ownerID, talk.value == nil,
+      let lines = try? await kept.read(OwnTalk.self, prefix: Self.lines(of: owner)).first,
+      cache.session.current?.ownerID == owner
+    {
+      talk.offer(lines)
+    }
+
+    await talk.load()
+  }
+
+  private static func lines(of owner: String) -> String { "own-lines:\(owner)" }
+
   func startTest(_ id: String, key: UUID) async -> MutationResult<SchoolAnswer<Void>> {
     let started = await cache.change { [client] session in
       _ = try await client.change(session, key: key) {
