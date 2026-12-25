@@ -1,16 +1,19 @@
+import { type Filter } from "@zoonk/db";
 import { LISTED_COURSE } from "../../academy/listed-course";
 
-export const OFFERED_PRODUCT = { product: { archivedAt: null } };
+export const OFFERED_PRODUCT = {
+  product: { archivedAt: { isNull: true } },
+} satisfies Filter<"brandProblemProducts">;
 
 /**
  * A problem the company still helps with: its lessons are up, and of the products that solve it at
  * least one is still offered.
  */
 export const ANSWERED_PROBLEM = {
-  NOT: { course: { archivedAt: { not: null } } },
-  OR: [{ products: { none: {} } }, { products: { some: OFFERED_PRODUCT } }],
+  NOT: { course: { archivedAt: { isNotNull: true } } },
+  OR: [{ products: false }, { products: OFFERED_PRODUCT }],
   answerable: true,
-};
+} satisfies Filter<"brandProblems">;
 
 /**
  * A course whose lessons may be named to anyone: one on the company's page, whoever's problem leads
@@ -18,5 +21,5 @@ export const ANSWERED_PROBLEM = {
  * since nobody at the company approved those words.
  */
 export const PUBLIC_ANSWER = {
-  OR: [{ academyCourse: LISTED_COURSE }, { academyCourse: null, brandProblems: { none: {} } }],
-};
+  OR: [{ academyCourse: LISTED_COURSE }, { academyCourse: false, brandProblems: false }],
+} satisfies Filter<"courses">;

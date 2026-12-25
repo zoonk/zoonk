@@ -4,7 +4,10 @@ import {
   type ChapterSkill,
   type CourseChapter,
   type CourseLevel,
-  prisma,
+  db,
+  foundRow,
+  matching,
+  tables,
 } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
@@ -15,8 +18,9 @@ export async function libraryChapterFixture(attrs?: FixtureAttrs<Chapter, "tools
   const key = randomUUID();
   const title = attrs?.title ?? "Test Library Chapter";
 
-  return prisma.chapter.create({
-    data: {
+  return db
+    .insert(tables.chapters)
+    .values({
       description: "Test library chapter description",
       identityKey: `test-chapter-${key}`,
       language: "en",
@@ -27,8 +31,9 @@ export async function libraryChapterFixture(attrs?: FixtureAttrs<Chapter, "tools
       title,
       ...fixtureProvenance(),
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /** Tests that place several chapters in parallel should pass positions. */
@@ -39,13 +44,20 @@ export async function courseChapterFixture(
 
   const position =
     attrs.position ??
-    (await prisma.courseChapter.count({ where: { courseId: attrs.courseId, level } }));
+    (await db.$count(
+      tables.courseChapters,
+      matching.courseChapters({ courseId: attrs.courseId, level }),
+    ));
 
-  return prisma.courseChapter.create({ data: { ...attrs, level, position } });
+  return db
+    .insert(tables.courseChapters)
+    .values({ ...attrs, level, position })
+    .returning()
+    .then(foundRow);
 }
 
 export async function chapterSkillFixture(attrs: Pick<ChapterSkill, "chapterId" | "skillId">) {
-  return prisma.chapterSkill.create({ data: attrs });
+  return db.insert(tables.chapterSkills).values(attrs).returning().then(foundRow);
 }
 
 export async function courseBandsFixture({

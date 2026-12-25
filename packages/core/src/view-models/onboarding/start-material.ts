@@ -1,5 +1,6 @@
-import "server-only";
 import { randomUUID } from "node:crypto";
+import "server-only";
+import { tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -42,7 +43,7 @@ export async function saveStartMaterial(input: StartMaterialInput): Promise<Save
   const userId = session.user.id;
 
   const result = await writeLearnerChange<SaveResult>({ userId }, async (tx) => {
-    const profile = await tx.userLearningProfile.findUnique({ where: { userId } });
+    const profile = await tx.query.userLearningProfiles.findFirst({ where: { userId } });
 
     if ((profile?.startRevision ?? null) !== input.revision) {
       return unchanged({ status: "conflict" });
@@ -60,11 +61,10 @@ export async function saveStartMaterial(input: StartMaterialInput): Promise<Save
     const revision = randomUUID();
     const data = { startRevision: revision, startSourceIds: sources.map((source) => source.id) };
 
-    await tx.userLearningProfile.upsert({
-      create: { ...data, userId },
-      update: data,
-      where: { userId },
-    });
+    await tx
+      .insert(tables.userLearningProfiles)
+      .values({ ...data, userId })
+      .onConflictDoUpdate({ set: data, target: tables.userLearningProfiles.userId });
 
     return { material: { revision, sources }, status: "saved" };
   });

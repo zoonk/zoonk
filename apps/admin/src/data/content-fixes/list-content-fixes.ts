@@ -1,24 +1,28 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { loadContentFixLocations } from "./_utils/content-fix-locations";
 
 const MAX_PENDING = 100;
 const MAX_DECIDED = 50;
 
 const fixSelect = {
-  batchId: true,
-  createdAt: true,
-  decidedAt: true,
-  decider: { select: { name: true } },
-  id: true,
-  proposer: { select: { name: true } },
-  reason: true,
-  revertedBy: { select: { id: true, status: true }, where: { status: "applied" } },
-  revertsId: true,
-  status: true,
-  unit: true,
-  unitId: true,
+  columns: {
+    batchId: true,
+    createdAt: true,
+    decidedAt: true,
+    id: true,
+    reason: true,
+    revertsId: true,
+    status: true,
+    unit: true,
+    unitId: true,
+  },
+  with: {
+    decider: { columns: { name: true } },
+    proposer: { columns: { name: true } },
+    revertedBy: { columns: { id: true, status: true }, where: { status: "applied" } },
+  },
 } as const;
 
 /** Every staff fix waiting for a decision, then the latest decisions. A company reviews its own. */
@@ -27,17 +31,17 @@ export async function listContentFixes() {
   await requireAdminRouteAccess();
 
   const [pending, decided] = await Promise.all([
-    prisma.contentFix.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: fixSelect,
-      take: MAX_PENDING,
-      where: { organizationId: null, status: "proposed" },
+    db.query.contentFixes.findMany({
+      ...fixSelect,
+      limit: MAX_PENDING,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: { organizationId: { isNull: true }, status: "proposed" },
     }),
-    prisma.contentFix.findMany({
-      orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
-      select: fixSelect,
-      take: MAX_DECIDED,
-      where: { organizationId: null, status: { not: "proposed" } },
+    db.query.contentFixes.findMany({
+      ...fixSelect,
+      limit: MAX_DECIDED,
+      orderBy: (row) => [desc(row.decidedAt), desc(row.id)],
+      where: { organizationId: { isNull: true }, status: { ne: "proposed" } },
     }),
   ]);
 

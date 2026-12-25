@@ -1,6 +1,6 @@
 import { type WritingEvidence, gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import "server-only";
-import { type Item, type TransactionClient } from "@zoonk/db";
+import { type Item, type TransactionClient, sql } from "@zoonk/db";
 import { countWords } from "@zoonk/utils/string";
 import {
   type RecordedOutcome,
@@ -132,31 +132,31 @@ async function confirmAdmission(
   tx: TransactionClient,
   { activeBlockId, conditions, item, mockExamId, studySessionId, userId }: AdmittedGrade,
 ) {
-  const admission = await tx.$queryRaw<{ id: string }[]>`
+  const { rows: admission } = await tx.execute<{ id: string }>(sql`
     SELECT id FROM writing_admissions
     WHERE id = ${conditions.admissionId}::uuid AND user_id = ${userId}::uuid
       AND ${item.id}::uuid = ANY(item_ids)
     FOR SHARE
-  `;
+  `);
 
   if (admission.length === 0) {
     return false;
   }
 
   if (conditions.origin === "mock" && mockExamId) {
-    const finished = await tx.$queryRaw<{ id: string }[]>`
+    const { rows: finished } = await tx.execute<{ id: string }>(sql`
       SELECT id FROM mock_exams
       WHERE id = ${mockExamId}::uuid AND user_id = ${userId}::uuid
         AND ${handedInSql}
         AND conditions->>'writingAdmissionId' = ${conditions.admissionId}
       FOR SHARE
-    `;
+    `);
 
     return finished.length > 0;
   }
 
   if (conditions.origin === "block" && activeBlockId && studySessionId && !mockExamId) {
-    const blocks = await tx.$queryRaw<{ id: string }[]>`
+    const { rows: blocks } = await tx.execute<{ id: string }>(sql`
       SELECT block.id FROM study_session_blocks AS block
       INNER JOIN study_sessions AS session ON session.id = block.session_id
       WHERE block.id = ${activeBlockId}::uuid AND session.id = ${studySessionId}::uuid
@@ -165,7 +165,7 @@ async function confirmAdmission(
         AND block.kind = 'produce' AND block.payload->'writing'->>'admissionId' = ${conditions.admissionId}
         AND block.payload->'itemIds'->>0 = ${item.id}
       FOR SHARE OF block
-    `;
+    `);
 
     return blocks.length > 0;
   }

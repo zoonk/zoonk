@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { createDatabasePool } from "../../../db/src/pool";
 import { withOneFreeConnection } from "./one-free-connection";
@@ -100,8 +100,8 @@ describe("a write's transaction", () => {
       const held = Promise.withResolvers<null>();
       const released = Promise.withResolvers<null>();
 
-      const lastConnection = prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT 1`;
+      const lastConnection = db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT 1`);
         held.resolve(null);
         await released.promise;
       });
@@ -111,7 +111,9 @@ describe("a write's transaction", () => {
 
       try {
         const write = Promise.allSettled([
-          prisma.$transaction((tx) => tx.$queryRaw`SELECT 1 AS ok`),
+          db.transaction((tx) =>
+            tx.execute<{ ok: number }>(sql`SELECT 1 AS ok`).then(({ rows }) => rows),
+          ),
         ]);
 
         await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0));

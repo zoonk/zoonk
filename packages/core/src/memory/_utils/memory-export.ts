@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { readLearningProfile } from "../../learner/facts/learning-profile";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type MemoryExport } from "../memory-contract";
@@ -7,8 +7,8 @@ import { toMemoryFactView } from "./memory-fact-view";
 export async function loadMemoryExport(userId: string): Promise<MemoryExport> {
   const [profile, facts, now] = await Promise.all([
     readLearningProfile(userId),
-    prisma.memoryFact.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    db.query.memoryFacts.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { userId },
     }),
     getRequestInstant(),

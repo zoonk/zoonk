@@ -81,9 +81,9 @@ export async function loadSkillCourseLevels(
 
   const stored =
     unplaced.length > 0
-      ? await db.skill.findMany({
-          select: { id: true, level: true },
-          where: { id: { in: unplaced } },
+      ? await db.query.skills.findMany({
+          columns: { id: true, level: true },
+          where: { id: { in: [...unplaced] } },
         })
       : [];
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
@@ -57,8 +57,9 @@ describe(addExamWords, () => {
     ]);
 
     const gradedAnswer = (studySessionId: string) =>
-      prisma.attempt.create({
-        data: {
+      db
+        .insert(tables.attempts)
+        .values({
           answer: {
             examBlueprintId,
             itemId: crypto.randomUUID(),
@@ -72,79 +73,100 @@ describe(addExamWords, () => {
           studySessionId,
           userId,
           weekday: 1,
-        },
-      });
+        })
+        .returning()
+        .then(foundRow);
 
     const [graded, gradedInPortuguese] = await Promise.all([
       gradedAnswer(enSession.id),
       gradedAnswer(ptSession.id),
     ]);
 
-    const recording = await prisma.itemSet.create({
-      data: {
-        content: { scriptLanguage: "ru", task: "Часть 1" },
-        examBlueprintId,
-        kind: "audio",
-        language: "en",
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
-    });
+    const recording = foundRow(
+      await db
+        .insert(tables.itemSets)
+        .values({
+          content: { scriptLanguage: "ru", task: "Часть 1" },
+          examBlueprintId,
+          kind: "audio",
+          language: "en",
+          model: "test",
+          promptVersion: "test",
+          runId: "test",
+        })
+        .returning(),
+    );
 
-    const proposal = await prisma.planChange.create({
-      data: {
-        kind: "edit",
-        payload: { operations: [{ areas: ["Алгебра"], kind: "skipAreas" }] },
-        planId: plan.id,
-        reason: "Skip algebra",
-        status: "proposed",
-      },
-    });
+    const proposal = foundRow(
+      await db
+        .insert(tables.planChanges)
+        .values({
+          kind: "edit",
+          payload: { operations: [{ areas: ["Алгебра"], kind: "skipAreas" }] },
+          planId: plan.id,
+          reason: "Skip algebra",
+          status: "proposed",
+        })
+        .returning(),
+    );
 
-    const result = await prisma.examResult.create({
-      data: { examBlueprintId, examName: "ЕГЭ, 2, Профильная математика", goalId: goal.id, userId },
-    });
+    const result = foundRow(
+      await db
+        .insert(tables.examResults)
+        .values({
+          examBlueprintId,
+          examName: "ЕГЭ, 2, Профильная математика",
+          goalId: goal.id,
+          userId,
+        })
+        .returning(),
+    );
 
-    const mock = await prisma.mockExam.create({
-      data: {
-        conditions: {},
-        examBlueprintId,
-        goalId: goal.id,
-        result: {
-          areas: [{ name: "Алгебра", part: "Часть 1", score: 3 }],
-          movedTopics: ["Логарифмы"],
-          points: {
-            parts: [{ name: "Часть 1" }],
-            unjudged: [{ name: "Часть 1" }],
-            written: [{ name: "Часть 1", tasks: [{ key: "essay", name: "Алгебра" }] }],
+    const mock = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({
+          conditions: {},
+          examBlueprintId,
+          goalId: goal.id,
+          result: {
+            areas: [{ name: "Алгебра", part: "Часть 1", score: 3 }],
+            movedTopics: ["Логарифмы"],
+            points: {
+              parts: [{ name: "Часть 1" }],
+              unjudged: [{ name: "Часть 1" }],
+              written: [{ name: "Часть 1", tasks: [{ key: "essay", name: "Алгебра" }] }],
+            },
           },
-        },
-        sectionStartedAt: new Date(),
-        userId,
-      },
-    });
+          sectionStartedAt: new Date(),
+          userId,
+        })
+        .returning(),
+    );
 
-    const running = await prisma.mockExam.create({
-      data: {
-        conditions: {
-          marking: {
-            items: { "item-1": { part: "Часть 1", points: 1, wrongPenalty: 0 } },
-            parts: [{ name: "Часть 1", objective: true }],
+    const running = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({
+          conditions: {
+            marking: {
+              items: { "item-1": { part: "Часть 1", points: 1, wrongPenalty: 0 } },
+              parts: [{ name: "Часть 1", objective: true }],
+            },
+            sections: [
+              { itemIds: [], kind: "objective", name: "Часть 1", questions: 12, tools: "Линейка" },
+            ],
+            shape: { area: "Алгебра", day: null, kind: "area" },
+            unpicked: ["Геометрия"],
+            writtenParts: [{ name: "Часть 1", tasks: [{ key: "essay", name: "Алгебра" }] }],
           },
-          sections: [
-            { itemIds: [], kind: "objective", name: "Часть 1", questions: 12, tools: "Линейка" },
-          ],
-          shape: { area: "Алгебра", day: null, kind: "area" },
-          unpicked: ["Геометрия"],
-          writtenParts: [{ name: "Часть 1", tasks: [{ key: "essay", name: "Алгебра" }] }],
-        },
-        examBlueprintId,
-        goalId: goal.id,
-        sectionStartedAt: new Date(),
-        userId,
-      },
-    });
+          examBlueprintId,
+          goalId: goal.id,
+          sectionStartedAt: new Date(),
+          userId,
+        })
+        .returning(),
+    );
 
     // The first translation can also be preparing a reading that removed a subject.
     const incoming = {
@@ -154,7 +176,7 @@ describe(addExamWords, () => {
 
     await addExamWords({ exam: incoming, examBlueprintId, language: "en", words });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       graph: {
         skills: [
           { area: "Algebra", topics: ["Logarithms"] },
@@ -166,29 +188,29 @@ describe(addExamWords, () => {
       version: plan.version,
     });
 
-    await expect(prisma.attempt.findUnique({ where: { id: graded.id } })).resolves.toMatchObject({
+    await expect(db.query.attempts.findFirst({ where: { id: graded.id } })).resolves.toMatchObject({
       answer: { writing: { part: "Part 1", subject: "Algebra" } },
     });
 
     await expect(
-      prisma.attempt.findUnique({ where: { id: gradedInPortuguese.id } }),
+      db.query.attempts.findFirst({ where: { id: gradedInPortuguese.id } }),
     ).resolves.toMatchObject({ answer: { writing: { part: "Часть 1", subject: "Алгебра" } } });
 
-    await expect(prisma.itemSet.findUnique({ where: { id: recording.id } })).resolves.toMatchObject(
-      { content: { scriptLanguage: "ru", task: "Part 1" } },
-    );
+    await expect(
+      db.query.itemSets.findFirst({ where: { id: recording.id } }),
+    ).resolves.toMatchObject({ content: { scriptLanguage: "ru", task: "Part 1" } });
 
     await expect(
-      prisma.planChange.findUnique({ where: { id: proposal.id } }),
+      db.query.planChanges.findFirst({ where: { id: proposal.id } }),
     ).resolves.toMatchObject({
       payload: { operations: [{ areas: ["Algebra"], kind: "skipAreas" }] },
     });
 
-    await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(db.query.goals.findFirst({ where: { id: goal.id } })).resolves.toMatchObject({
       details: { courseWeights: { subjects: [{ name: "Algebra", weight: 3 }] } },
     });
 
-    await expect(prisma.mockExam.findUnique({ where: { id: mock.id } })).resolves.toMatchObject({
+    await expect(db.query.mockExams.findFirst({ where: { id: mock.id } })).resolves.toMatchObject({
       result: {
         areas: [{ name: "Algebra", part: "Part 1", score: 3 }],
         movedTopics: ["Logarithms"],
@@ -200,7 +222,9 @@ describe(addExamWords, () => {
       },
     });
 
-    await expect(prisma.mockExam.findUnique({ where: { id: running.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.mockExams.findFirst({ where: { id: running.id } }),
+    ).resolves.toMatchObject({
       conditions: {
         marking: {
           items: { "item-1": { part: "Part 1", points: 1 } },
@@ -214,9 +238,9 @@ describe(addExamWords, () => {
       result: null,
     });
 
-    await expect(prisma.examResult.findUnique({ where: { id: result.id } })).resolves.toMatchObject(
-      { examName: "EGE, 2, Advanced Mathematics" },
-    );
+    await expect(
+      db.query.examResults.findFirst({ where: { id: result.id } }),
+    ).resolves.toMatchObject({ examName: "EGE, 2, Advanced Mathematics" });
   });
 
   it("moves what a learner's goal, schedule, history, questions and day stored under the exam's names", async () => {
@@ -248,23 +272,27 @@ describe(addExamWords, () => {
     });
 
     const [applied, thread] = await Promise.all([
-      prisma.planChange.create({
-        data: {
+      db
+        .insert(tables.planChanges)
+        .values({
           kind: "edit",
           payload: { operations: [{ areas: ["Алгебра"], kind: "focusAreas" }] },
           planId: plan.id,
           reason: "Focus on algebra",
           status: "applied",
-        },
-      }),
-      prisma.lessonQuestionThread.create({
-        data: { kind: "subject", subjectGoalId: goal.id, subjectKey: toKey("Алгебра"), userId },
-      }),
+        })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.lessonQuestionThreads)
+        .values({ kind: "subject", subjectGoalId: goal.id, subjectKey: toKey("Алгебра"), userId })
+        .returning()
+        .then(foundRow),
     ]);
 
     await addExamWords({ exam: EGE, examBlueprintId, language: "en", words: EGE_WORDS });
 
-    await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(db.query.goals.findFirst({ where: { id: goal.id } })).resolves.toMatchObject({
       details: {
         courseWeights: { subjects: [{ name: "Algebra", weight: 2 }] },
         focusTest: {
@@ -279,18 +307,18 @@ describe(addExamWords, () => {
       },
     });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       settings: {
         writingSchedule: [{ tasks: [{ title: "Part 1" }], test: { title: "Part 1 / Algebra" } }],
       },
     });
 
     await expect(
-      prisma.planChange.findUnique({ where: { id: applied.id } }),
+      db.query.planChanges.findFirst({ where: { id: applied.id } }),
     ).resolves.toMatchObject({ payload: { operations: [{ areas: ["Algebra"] }] } });
 
     await expect(
-      prisma.lessonQuestionThread.findUnique({ where: { id: thread.id } }),
+      db.query.lessonQuestionThreads.findFirst({ where: { id: thread.id } }),
     ).resolves.toMatchObject({ subjectKey: toKey("Algebra") });
   });
 
@@ -300,9 +328,11 @@ describe(addExamWords, () => {
     const goal = await goalFixture({ examBlueprintId, kind: "exam", language: "en", userId });
 
     const thread = (subject: string) =>
-      prisma.lessonQuestionThread.create({
-        data: { kind: "subject", subjectGoalId: goal.id, subjectKey: toKey(subject), userId },
-      });
+      db
+        .insert(tables.lessonQuestionThreads)
+        .values({ kind: "subject", subjectGoalId: goal.id, subjectKey: toKey(subject), userId })
+        .returning()
+        .then(foundRow);
 
     const [kept, already, renamed] = await Promise.all([
       thread("Алгебра"),
@@ -313,8 +343,8 @@ describe(addExamWords, () => {
     await addExamWords({ exam: EGE, examBlueprintId, language: "en", words: EGE_WORDS });
 
     await expect(
-      prisma.lessonQuestionThread.findMany({
-        select: { id: true, subjectKey: true },
+      db.query.lessonQuestionThreads.findMany({
+        columns: { id: true, subjectKey: true },
         where: { id: { in: [kept.id, already.id, renamed.id] } },
       }),
     ).resolves.toStrictEqual(
@@ -367,7 +397,10 @@ describe(addExamWords, () => {
     );
 
     const [rows, kept] = await Promise.all([
-      prisma.examBlueprintWords.count({ where: { examBlueprintId } }),
+      db.$count(
+        tables.examBlueprintWords,
+        eq(tables.examBlueprintWords.examBlueprintId, examBlueprintId),
+      ),
       loadExamWords({ examBlueprintId, language: "en" }),
     ]);
 
@@ -393,9 +426,9 @@ describe(addExamWords, () => {
   it("still adds words to an exam whose kept wording already made two names one", async () => {
     const { id: examBlueprintId } = await examBlueprintFixture(EGE_ROW);
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId, language: "en", words: { Алгебра: "Maths", Геометрия: "Maths" } },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId, language: "en", words: { Алгебра: "Maths", Геометрия: "Maths" } });
 
     await expect(
       addExamWords({ exam: EGE, examBlueprintId, language: "en", words: EGE_WORDS }),

@@ -1,15 +1,22 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { type CourseGetPayload, prisma } from "@zoonk/db";
+import {
+  type Course,
+  type CourseChapter,
+  type Filter,
+  type Organization,
+  count,
+  db,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
-const courseListInclude = {
-  courseChapters: { select: { chapterId: true } },
-  organization: true,
-} as const;
-
-type CourseWithOutline = CourseGetPayload<{ include: typeof courseListInclude }>;
+type CourseWithOutline = Course & {
+  courseChapters: Pick<CourseChapter, "chapterId">[];
+  organization: Organization | null;
+};
 
 export type ListedCourse = Omit<CourseWithOutline, "courseChapters"> & {
   chapterCount: number;
@@ -21,18 +28,20 @@ async function cachedListCourses(limit: number, offset: number, search?: string)
   await requireAdminRouteAccess();
 
   const where = search
-    ? { normalizedTitle: { contains: escapeLike(normalizeString(search)) } }
+    ? ({
+        normalizedTitle: { like: `%${escapeLike(normalizeString(search))}%` },
+      } satisfies Filter<"courses">)
     : undefined;
 
   const [courses, total] = await Promise.all([
-    prisma.course.findMany({
-      include: courseListInclude,
+    db.query.courses.findMany({
+      limit,
+      offset,
       orderBy: { createdAt: "desc" },
-      skip: offset,
-      take: limit,
-      where,
+      ...(where && { where }),
+      with: { courseChapters: { columns: { chapterId: true } }, organization: true },
     }),
-    prisma.course.count({ where }),
+    db.$count(tables.courses, where && matching.courses(where)),
   ]);
 
   const writtenLessons = await countWrittenLessons(
@@ -42,15 +51,19 @@ async function cachedListCourses(limit: number, offset: number, search?: string)
   return { courses: courses.map((course) => addOutlineCounts(course, writtenLessons)), total };
 }
 
-/** A relation `_count` would count every chapter's lessons, not only the page's. */
 async function countWrittenLessons(chapterIds: string[]): Promise<Map<string, number>> {
-  const counts = await prisma.chapterLesson.groupBy({
-    _count: { lessonId: true },
-    by: ["chapterId"],
-    where: { chapterId: { in: [...new Set(chapterIds)] }, lesson: { contentStatus: "completed" } },
-  });
+  const counts = await db
+    .select({ chapterId: tables.chapterLessons.chapterId, lessons: count() })
+    .from(tables.chapterLessons)
+    .where(
+      matching.chapterLessons({
+        chapterId: { in: [...new Set(chapterIds)] },
+        lesson: { contentStatus: "completed" },
+      }),
+    )
+    .groupBy(tables.chapterLessons.chapterId);
 
-  return new Map(counts.map((row) => [row.chapterId, row._count.lessonId]));
+  return new Map(counts.map((row) => [row.chapterId, row.lessons]));
 }
 
 export async function listCourses(params: { limit: number; offset: number; search?: string }) {

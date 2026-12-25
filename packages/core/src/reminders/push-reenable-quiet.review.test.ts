@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockAccountSession } from "../_test-utils/mock-session";
@@ -7,9 +7,12 @@ import { selectStudyReminderPhone } from "./study-reminder-phone";
 import { updateStudyReminder } from "./update-study-reminder";
 
 async function signIn(user: Awaited<ReturnType<typeof userFixture>>) {
-  const session = await prisma.session.create({
-    data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id },
-  });
+  const session = foundRow(
+    await db
+      .insert(tables.sessions)
+      .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id })
+      .returning(),
+  );
 
   mockAccountSession({ sessionId: session.id, user });
   return session;
@@ -39,12 +42,12 @@ describe("turning push back on after signing out of the phone", () => {
       await updateStudyReminder({ locale: "en", pushOn: true });
 
       if (state === "deleted") {
-        await prisma.session.delete({ where: { id: first.id } });
+        await db.delete(tables.sessions).where(eq(tables.sessions.id, first.id));
       } else {
-        await prisma.session.update({
-          data: { expiresAt: new Date("2026-10-02T12:00:00Z") },
-          where: { id: first.id },
-        });
+        await db
+          .update(tables.sessions)
+          .set({ expiresAt: new Date("2026-10-02T12:00:00Z") })
+          .where(eq(tables.sessions.id, first.id));
       }
 
       vi.setSystemTime(new Date("2026-11-07T12:00:00Z"));
@@ -62,7 +65,7 @@ describe("turning push back on after signing out of the phone", () => {
       });
 
       await expect(
-        prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+        db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
       ).resolves.toMatchObject({ enabledAt: new Date("2026-11-07T12:00:00Z") });
 
       vi.setSystemTime(new Date("2026-11-15T12:00:00Z"));
@@ -72,7 +75,7 @@ describe("turning push back on after signing out of the phone", () => {
       ).resolves.toMatchObject({ reminder: { quiet: true } });
 
       await expect(
-        prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+        db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
       ).resolves.toMatchObject({ enabledAt: new Date("2026-11-07T12:00:00Z") });
     },
   );

@@ -1,5 +1,10 @@
 import "server-only";
-import { type BrandBillNoticeKind, type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandBillNoticeKind,
+  type BrandPeriod,
+  type TransactionClient,
+  tables,
+} from "@zoonk/db";
 import { MICROS_PER_DOLLAR, NEW_LESSON_MICROS, SUBSCRIPTION_MICROS } from "./bill-amounts";
 import { getRoom } from "./period";
 
@@ -17,14 +22,14 @@ async function isFarAboveLast(tx: TransactionClient, period: BrandPeriod): Promi
     return false;
   }
 
-  const last = await tx.brandPeriod.findFirst({
+  const last = await tx.query.brandPeriods.findFirst({
+    columns: { settledMicros: true },
     orderBy: { startsAt: "desc" },
-    select: { settledMicros: true },
     where: { organizationId: period.organizationId, startsAt: { lt: period.startsAt } },
   });
 
   return (
-    last !== null &&
+    last !== undefined &&
     period.settledMicros >= last.settledMicros * 2n &&
     period.settledMicros >= last.settledMicros + JUMP_MICROS
   );
@@ -55,9 +60,9 @@ export async function noteBill(
   const kinds = await listReached(tx, { limit, period });
 
   if (kinds.length > 0) {
-    await tx.brandBillNotice.createMany({
-      data: kinds.map((kind) => ({ kind, periodId: period.id })),
-      skipDuplicates: true,
-    });
+    await tx
+      .insert(tables.brandBillNotices)
+      .values(kinds.map((kind) => ({ kind, periodId: period.id })))
+      .onConflictDoNothing();
   }
 }

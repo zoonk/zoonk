@@ -1,20 +1,20 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, matching, sql, tables } from "@zoonk/db";
 import { type MockConditions } from "../mock-contract";
 import { type MockCandidate } from "../mock-plan";
 import { hasStoredTimeRunOutAway } from "./owned-mock";
 
 async function listExpiredMocks(client: TransactionClient, userId: string, instant = new Date()) {
-  const sittings = await client.mockExam.findMany({
-    select: {
-      answers: { select: { answer: true } },
+  const sittings = await client.query.mockExams.findMany({
+    columns: {
       conditions: true,
       id: true,
       sectionIndex: true,
       sectionStartedAt: true,
       status: true,
     },
-    where: { itemUses: { some: {} }, status: "active", userId },
+    where: { itemUses: true, status: "active", userId },
+    with: { answers: { columns: { answer: true } } },
   });
 
   return sittings
@@ -33,9 +33,9 @@ export async function unavailableMockUse(
   return {
     userId,
     ...(reuse
-      ? { mockExam: { status: "active" as const }, mockExamId: { notIn: expired } }
-      : { OR: [{ spentAt: { not: null } }, { mockExamId: { notIn: expired } }] }),
-  };
+      ? { mockExam: { status: "active" }, mockExamId: { notIn: expired } }
+      : { OR: [{ spentAt: { isNotNull: true } }, { mockExamId: { notIn: expired } }] }),
+  } satisfies Filter<"mockItemUses">;
 }
 
 function sectionItemIds(section: MockConditions["sections"][number]) {
@@ -46,9 +46,15 @@ export async function releaseExpiredMockItems(tx: TransactionClient, userId: str
   const expired = await listExpiredMocks(tx, userId);
 
   if (expired.length > 0) {
-    await tx.mockItemUse.deleteMany({
-      where: { mockExamId: { in: expired }, spentAt: null, userId },
-    });
+    await tx
+      .delete(tables.mockItemUses)
+      .where(
+        matching.mockItemUses({
+          mockExamId: { in: [...expired] },
+          spentAt: { isNull: true },
+          userId,
+        }),
+      );
   }
 }
 
@@ -77,7 +83,7 @@ export async function claimMockItems({
     })),
   );
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     INSERT INTO mock_item_uses (user_id, mock_exam_id, item_id, section, spent_at)
     SELECT DISTINCT ON (item_id) ${userId}::uuid, ${mockExamId}::uuid, item_id, section, spent_at
     FROM jsonb_to_recordset(${JSON.stringify(uses)}::jsonb)
@@ -87,7 +93,7 @@ export async function claimMockItems({
       mock_exam_id = EXCLUDED.mock_exam_id,
       section = EXCLUDED.section,
       spent_at = COALESCE(EXCLUDED.spent_at, mock_item_uses.spent_at)
-  `;
+  `);
 }
 
 export async function spendSection({
@@ -109,8 +115,8 @@ export async function spendSection({
     return;
   }
 
-  await tx.mockItemUse.updateMany({
-    data: { spentAt: now },
-    where: { mockExamId, section, userId },
-  });
+  await tx
+    .update(tables.mockItemUses)
+    .set({ spentAt: now })
+    .where(matching.mockItemUses({ mockExamId, section, userId }));
 }

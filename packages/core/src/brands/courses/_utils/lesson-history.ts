@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { contentFixChangesSchema } from "../../../content-fixes/contract";
 import { DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { toNamedPerson } from "../../_utils/person-name";
@@ -37,21 +37,21 @@ function findApplied({
   organizationId: string;
   skillIds: string[];
 }) {
-  return prisma.contentFix.findMany({
-    include: {
-      proposer: { select: { email: true, image: true, name: true } },
-      revertedBy: { select: { id: true }, where: { status: "applied" } },
-    },
+  return db.query.contentFixes.findMany({
+    limit: HISTORY_READ,
     orderBy: { id: "desc" },
-    take: HISTORY_READ,
     where: {
       OR: [
         { unit: "lesson", unitId: lessonId },
-        { unit: "item", unitId: { in: itemIds } },
-        { unit: "skill", unitId: { in: skillIds } },
+        { unit: "item", unitId: { in: [...itemIds] } },
+        { unit: "skill", unitId: { in: [...skillIds] } },
       ],
       organizationId,
       status: "applied",
+    },
+    with: {
+      proposer: { columns: { email: true, image: true, name: true } },
+      revertedBy: { columns: { id: true }, where: { status: "applied" } },
     },
   });
 }

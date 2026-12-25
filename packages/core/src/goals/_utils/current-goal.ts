@@ -46,9 +46,14 @@ export async function fallbackGoalId(
   userId: string,
   organizationId?: string,
 ) {
-  const goals = await db.goal.findMany({
-    select: { createdAt: true, id: true, kind: true, status: true, updatedAt: true },
-    where: { kind: { not: "explain" }, organizationId, status: { not: "archived" }, userId },
+  const goals = await db.query.goals.findMany({
+    columns: { createdAt: true, id: true, kind: true, status: true, updatedAt: true },
+    where: {
+      kind: { ne: "explain" },
+      ...(organizationId && { organizationId }),
+      status: { ne: "archived" },
+      userId,
+    },
   });
 
   return currentGoal({ goals })?.id ?? null;

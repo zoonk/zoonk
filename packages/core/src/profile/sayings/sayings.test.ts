@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -15,7 +15,7 @@ async function learner() {
     goalFixture({ status: "archived", userId: user.id }),
   ]);
 
-  await prisma.userLearningProfile.create({ data: { activeGoalId: active.id, userId: user.id } });
+  await db.insert(tables.userLearningProfiles).values({ activeGoalId: active.id, userId: user.id });
   mockSession(user.id);
 
   return { active, archived, user };
@@ -25,13 +25,15 @@ describe("a learner's sayings", () => {
   it("admits only one last sentence when saves race", async () => {
     const { user } = await learner();
 
-    await prisma.learnerSaying.createMany({
-      data: Array.from({ length: 29 }, (_, index) => ({
-        source: "settings" as const,
-        text: String(index),
-        userId: user.id,
-      })),
-    });
+    await db
+      .insert(tables.learnerSayings)
+      .values(
+        Array.from({ length: 29 }, (_, index) => ({
+          source: "settings" as const,
+          text: String(index),
+          userId: user.id,
+        })),
+      );
 
     await Promise.all([addSaying({ text: "One" }), addSaying({ text: "Two" })]);
 

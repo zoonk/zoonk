@@ -2,7 +2,7 @@ import "server-only";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 
 type ExamResultRow = {
   /** Official score minus the middle of the estimate, on reports with both on the same scale. */
@@ -21,7 +21,8 @@ export async function getExamResults(start: Date, end: Date, timeZone: string) {
 
   const range = getZonedRange({ end, start, timeZone });
 
-  return prisma.$queryRaw<ExamResultRow[]>`
+  return db
+    .execute<ExamResultRow>(sql`
     SELECT
       exam_results.exam_name AS "examName",
       COUNT(*)::int AS reports,
@@ -44,5 +45,6 @@ export async function getExamResults(start: Date, end: Date, timeZone: string) {
       AND exam_results.reported_at <= ${range.end}
     GROUP BY exam_results.exam_name
     ORDER BY reports DESC
-  `;
+  `)
+    .then(({ rows }) => rows);
 }

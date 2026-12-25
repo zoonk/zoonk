@@ -1,7 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { findUncoveredTopics } from "@zoonk/ai/tasks/curriculum/exam-outline";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
@@ -48,7 +48,7 @@ function toExamScope({
 export async function loadExamGraphReconcile({ examBlueprintId, language }: GraphKey) {
   const [stored, official] = await Promise.all([
     findExamSkillGraph({ examBlueprintId, language }),
-    prisma.examBlueprint.findUnique({ where: { id: examBlueprintId } }),
+    db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
   ]);
 
   if (!stored || !official || official.ownerId) {
@@ -97,12 +97,12 @@ export function saveReconciledExamGraph({
   structure,
 }: Pick<ExamGraphReconcile, "storedGraph" | "structure"> &
   GraphKey & { graph: PlanGraph }): Promise<boolean> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
 
     const [current, official] = await Promise.all([
       findExamSkillGraph({ examBlueprintId, language }, tx),
-      tx.examBlueprint.findUnique({ where: { id: examBlueprintId } }),
+      tx.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
     ]);
 
     if (
@@ -126,10 +126,13 @@ export function saveReconciledExamGraph({
     });
 
     if (!isDeepStrictEqual(parsePlanGraph(current.graph), pruned.graph)) {
-      await tx.examSkillGraph.update({
-        data: { graph: toStoredGraph(pruned.graph) },
-        where: { id: current.id },
-      });
+      foundRow(
+        await tx
+          .update(tables.examSkillGraphs)
+          .set({ graph: toStoredGraph(pruned.graph) })
+          .where(eq(tables.examSkillGraphs.id, current.id))
+          .returning({ id: tables.examSkillGraphs.id }),
+      );
     }
 
     return true;
@@ -145,10 +148,10 @@ function toNoticeRepair({ graph, subjects }: { graph: PlanGraph; subjects: Notic
 /** The notice's subjects as the graph in `language` names them; null when the exam is gone. */
 export async function loadNoticeSubjects(
   { examBlueprintId, language }: GraphKey,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<NoticeSubjects | null> {
-  const official = await db.examBlueprint.findUnique({
-    select: { id: true, language: true, structure: true },
+  const official = await client.query.examBlueprints.findFirst({
+    columns: { id: true, language: true, structure: true },
     where: { id: examBlueprintId },
   });
 
@@ -159,7 +162,7 @@ export async function loadNoticeSubjects(
   try {
     const blueprint = await toLearnerBlueprint(
       { blueprint: official, language, wording: "store" },
-      db,
+      client,
     );
 
     return noticeSubjects(readLearnerExamStructure(blueprint));
@@ -189,7 +192,7 @@ export async function prepareNoticeGraphRepair(key: GraphKey) {
     return toNoticeRepair({ graph, subjects });
   }
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockSourceBlueprint(tx, examBlueprintId);
 
     const [current, currentSubjects] = await Promise.all([
@@ -208,10 +211,13 @@ export async function prepareNoticeGraphRepair(key: GraphKey) {
     });
 
     if (current && pruned.dropped.length > 0) {
-      await tx.examSkillGraph.update({
-        data: { graph: toStoredGraph(pruned.graph) },
-        where: { id: current.id },
-      });
+      foundRow(
+        await tx
+          .update(tables.examSkillGraphs)
+          .set({ graph: toStoredGraph(pruned.graph) })
+          .where(eq(tables.examSkillGraphs.id, current.id))
+          .returning({ id: tables.examSkillGraphs.id }),
+      );
     }
 
     return toNoticeRepair({ graph: pruned.graph, subjects: currentSubjects });
@@ -221,7 +227,7 @@ export async function prepareNoticeGraphRepair(key: GraphKey) {
 /** Repairs the exam's shared graph in every language it has one; false when the exam is gone. */
 export async function prepareNoticeGraphRepairs(examBlueprintId: string): Promise<boolean> {
   const [blueprint, languages] = await Promise.all([
-    prisma.examBlueprint.findUnique({ select: { id: true }, where: { id: examBlueprintId } }),
+    db.query.examBlueprints.findFirst({ columns: { id: true }, where: { id: examBlueprintId } }),
     listExamGraphLanguages(examBlueprintId),
   ]);
 

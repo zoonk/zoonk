@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type ExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -51,8 +51,9 @@ function rawSkill(
 async function saveExamGraph(placed: readonly { courseId: string; skillId: string }[]) {
   const blueprint = await examBlueprintFixture({ language: "pt" });
 
-  await prisma.examSkillGraph.create({
-    data: {
+  await db
+    .insert(tables.examSkillGraphs)
+    .values({
       ...provenance,
       examBlueprintId: blueprint.id,
       graph: {
@@ -69,8 +70,7 @@ async function saveExamGraph(placed: readonly { courseId: string; skillId: strin
       },
       language: blueprint.language,
       runId: randomUUID(),
-    },
-  });
+    });
 }
 
 describe("an exam's Library courses and prerequisites", () => {
@@ -157,14 +157,12 @@ describe("an exam's Library courses and prerequisites", () => {
       skillFixture({ language: "en" }),
     ]);
 
-    await prisma.skillPrerequisite.createMany({
-      data: [
-        { prerequisiteId: foundation.id, skillId: applied.id },
-        { prerequisiteId: applied.id, skillId: foundation.id },
-        { prerequisiteId: hidden.id, skillId: applied.id },
-        { prerequisiteId: foreign.id, skillId: applied.id },
-      ],
-    });
+    await db.insert(tables.skillPrerequisites).values([
+      { prerequisiteId: foundation.id, skillId: applied.id },
+      { prerequisiteId: applied.id, skillId: foundation.id },
+      { prerequisiteId: hidden.id, skillId: applied.id },
+      { prerequisiteId: foreign.id, skillId: applied.id },
+    ]);
 
     await saveExamGraph(
       [applied, foundation, hidden, foreign].map((skill) => ({
@@ -243,9 +241,9 @@ describe("an exam's Library courses and prerequisites", () => {
     await Promise.all([
       courseChapterFixture({ chapterId: chapter.id, courseId: mathematics.id }),
       chapterSkillFixture({ chapterId: chapter.id, skillId: foundation.id }),
-      prisma.skillPrerequisite.create({
-        data: { prerequisiteId: foundation.id, skillId: applied.id },
-      }),
+      db
+        .insert(tables.skillPrerequisites)
+        .values({ prerequisiteId: foundation.id, skillId: applied.id }),
     ]);
 
     await saveExamGraph([{ courseId: physics.id, skillId: applied.id }]);

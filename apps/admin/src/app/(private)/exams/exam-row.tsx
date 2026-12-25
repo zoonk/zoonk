@@ -21,7 +21,7 @@ export function ExamRow({ exam }: { exam: ListedExam }) {
       />
       <TableCell>{countryName(exam.country)}</TableCell>
       <TableCell className="text-right">{formatExamDate(exam.examDate)}</TableCell>
-      <AdminTableCount count={exam._count.goals} one="goal" />
+      <AdminTableCount count={exam.totals.goals} one="goal" />
       <TableCell>
         <AdminCheckDate date={exam.nextCheckAt} emptyLabel="—" kind="next-check" />
       </TableCell>

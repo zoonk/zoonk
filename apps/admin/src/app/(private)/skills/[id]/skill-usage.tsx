@@ -32,7 +32,7 @@ function getUsageDescription(total: number): string | undefined {
 
 export async function SkillUsage({ skillId }: { skillId: string }) {
   const [skill, usage] = await Promise.all([getSkill(skillId), getSkillUsage(skillId)]);
-  const counts = skill?._count ?? { chapters: 0, items: 0, lessons: 0 };
+  const counts = skill?.totals ?? { chapters: 0, items: 0, lessons: 0 };
 
   return (
     <div className="flex flex-col gap-8">

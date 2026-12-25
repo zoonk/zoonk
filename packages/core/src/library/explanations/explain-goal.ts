@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
@@ -26,20 +26,22 @@ export function isDeclinedExplanation(details: Record<string, unknown>): boolean
 
 /** Internal workflow bridge: the public boundary must already have authorized the goal. */
 export async function loadExplainGoal(goalId: string): Promise<ExplainGoal | null> {
-  const goal = await prisma.goal.findUnique({
-    include: {
-      goalSources: { select: { sourceId: true }, where: { origin: "upload" } },
+  const goal = await db.query.goals.findFirst({
+    where: { id: goalId },
+    with: {
+      goalSources: { columns: { sourceId: true }, where: { origin: "upload" } },
       plan: {
-        select: {
+        columns: {},
+        with: {
           items: {
-            select: { lesson: { select: { contentStatus: true } } },
+            columns: {},
             where: { kind: "lesson" },
+            with: { lesson: { columns: { contentStatus: true } } },
           },
         },
       },
-      user: { select: { isAnonymous: true } },
+      user: { columns: { isAnonymous: true } },
     },
-    where: { id: goalId },
   });
 
   if (goal?.kind !== "explain") {
@@ -67,12 +69,14 @@ export async function loadExplainGoal(goalId: string): Promise<ExplainGoal | nul
 
 /** A question too harmful to explain: nothing is written for it, and its explanation says why. */
 export async function declineExplanation(goalId: string): Promise<void> {
-  const [goal] = await prisma.$queryRaw<{ userId: string }[]>`
+  const {
+    rows: [goal],
+  } = await db.execute<{ userId: string }>(sql`
     UPDATE goals
     SET details = jsonb_set(details, '{declined}', 'true'::jsonb)
     WHERE id = ${goalId}::uuid AND kind = 'explain'
     RETURNING user_id AS "userId"
-  `;
+  `);
 
   if (goal) {
     revalidateCacheTags([getGoalsCacheTag(goal.userId)]);

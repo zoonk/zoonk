@@ -1,24 +1,24 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag } from "../cache/tags";
 
 export async function findPublishedCourseEditions(familyId: string) {
-  return prisma.course.findMany({
-    orderBy: { language: "asc" },
-    select: {
+  return db.query.courses.findMany({
+    columns: {
       audience: true,
       country: true,
       format: true,
       id: true,
       language: true,
-      organization: { select: { slug: true } },
       slug: true,
       targetLanguage: true,
       title: true,
     },
-    where: { familyId, isPublished: true, userId: null, visibility: "public" },
+    orderBy: { language: "asc" },
+    where: { familyId, isPublished: true, userId: { isNull: true }, visibility: "public" },
+    with: { organization: { columns: { slug: true } } },
   });
 }
 
@@ -27,8 +27,8 @@ async function getCachedCourseEditions(courseId: string) {
   cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId));
 
-  const course = await prisma.course.findUnique({
-    select: { familyId: true },
+  const course = await db.query.courses.findFirst({
+    columns: { familyId: true },
     where: { id: courseId },
   });
 
@@ -37,7 +37,7 @@ async function getCachedCourseEditions(courseId: string) {
   }
 
   const [members, editions] = await Promise.all([
-    prisma.course.findMany({ select: { id: true }, where: { familyId: course.familyId } }),
+    db.query.courses.findMany({ columns: { id: true }, where: { familyId: course.familyId } }),
     findPublishedCourseEditions(course.familyId),
   ]);
 

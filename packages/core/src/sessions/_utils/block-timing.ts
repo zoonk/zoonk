@@ -1,5 +1,12 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type StudySessionBlock,
+  type TransactionClient,
+  eq,
+  foundRow,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { pauseTiming } from "../../player/contracts/completion-duration";
 import { type BlockPayload, readBlockPayload } from "../block-payload";
@@ -38,7 +45,8 @@ export async function lockStudyBlockClocks({
   tx: TransactionClient;
   userId: string;
 }): Promise<string[]> {
-  const blocks = await tx.$queryRaw<{ id: string }[]>`
+  const blocks = (
+    await tx.execute<{ id: string }>(sql`
     SELECT block.id FROM study_session_blocks AS block
     JOIN study_sessions AS session ON session.id = block.session_id
     WHERE session.user_id = ${userId}::uuid
@@ -51,7 +59,8 @@ export async function lockStudyBlockClocks({
         )
       )
     ORDER BY block.id FOR UPDATE OF block
-  `;
+  `)
+  ).rows;
 
   return blocks.map((block) => block.id);
 }
@@ -66,19 +75,21 @@ async function pauseStudyBlocks({
   now: Date;
   tx: TransactionClient;
 }): Promise<void> {
-  const blocks = await tx.studySessionBlock.findMany({ where: { id: { in: [...ids] } } });
+  const blocks = await tx.query.studySessionBlocks.findMany({ where: { id: { in: [...ids] } } });
 
   await Promise.all(
     blocks.map((block) =>
-      tx.studySessionBlock.update({
-        data: {
+      tx
+        .update(tables.studySessionBlocks)
+        .set({
           payload: {
             ...readBlockPayload(block),
             timing: { ...pausedBlockTiming({ block, now }), clock: null },
           },
-        },
-        where: { id: block.id },
-      }),
+        })
+        .where(eq(tables.studySessionBlocks.id, block.id))
+        .returning()
+        .then(foundRow),
     ),
   );
 }
@@ -109,14 +120,16 @@ export async function pauseRunBlockClocks({
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  const held = await tx.$queryRaw<{ id: string }[]>`
+  const held = (
+    await tx.execute<{ id: string }>(sql`
     SELECT block.id FROM study_session_blocks AS block
     JOIN study_sessions AS session ON session.id = block.session_id
     WHERE session.user_id = ${userId}::uuid
       AND block.status = 'active'
       AND block.payload #>> '{timing,clock,runId}' = ${runId}
     ORDER BY block.id FOR UPDATE OF block
-  `;
+  `)
+  ).rows;
 
   await pauseStudyBlocks({ ids: held.map((block) => block.id), now, tx });
 }

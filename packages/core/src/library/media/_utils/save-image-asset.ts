@@ -2,7 +2,7 @@ import "server-only";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 // oxlint-disable-next-line zoonk/no-current-prompt-version -- Labels a new picture with the style that drew it; no lookup reads it.
 import { IMAGE_STYLE_VERSION } from "@zoonk/ai/tasks/images/image-style";
-import { type MediaAsset, prisma } from "@zoonk/db";
+import { type MediaAsset, db, foundRow, tables } from "@zoonk/db";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";
 import { getPrivateImageFolder } from "@zoonk/utils/user-blobs";
 import sharp from "sharp";
@@ -88,8 +88,9 @@ function saveAsset({
     create: async () => {
       const file = await loadFile();
 
-      return prisma.mediaAsset.create({
-        data: {
+      return db
+        .insert(tables.mediaAssets)
+        .values({
           alt: input.alt,
           checkOwedAt,
           kind: "image",
@@ -103,10 +104,14 @@ function saveAsset({
           ...file,
           ...toPrivateColumns(input),
           ...toProvenanceData(input.provenance),
-        },
-      });
+        })
+        .returning()
+        .then(foundRow);
     },
-    findExisting: () => prisma.mediaAsset.findUnique({ where: { reuseKey: input.reuseKey } }),
+    findExisting: () =>
+      db.query.mediaAssets
+        .findFirst({ where: { reuseKey: input.reuseKey } })
+        .then((row) => row ?? null),
   });
 }
 

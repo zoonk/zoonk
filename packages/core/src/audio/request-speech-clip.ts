@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type MediaAsset, prisma } from "@zoonk/db";
+import { type MediaAsset, db, sql } from "@zoonk/db";
 import { type SafeReturn } from "@zoonk/utils/error";
 import { getOtherScript, inReadingScript } from "@zoonk/utils/reading-script";
 import { type RefusedUsage } from "../entitlements/contract";
@@ -36,11 +36,13 @@ function toResult(
 
 /** Older clients ask for a missing bank recording as ordinary shared speech. */
 async function isListeningPassage({ language, text }: { language: string; text: string }) {
-  const passages = await prisma.$queryRaw<{ passage: string }[]>`
+  const passages = (
+    await db.execute<{ passage: string }>(sql`
     SELECT message #>> '{}' AS passage
     FROM language_level_tests,
       LATERAL jsonb_path_query(content, '$.*[*] ? (@.skill == "listening").passage') AS message
-    WHERE target_language = ${language} AND jsonb_typeof(message) = 'string'`;
+    WHERE target_language = ${language} AND jsonb_typeof(message) = 'string'`)
+  ).rows;
 
   const script = getOtherScript(language);
 

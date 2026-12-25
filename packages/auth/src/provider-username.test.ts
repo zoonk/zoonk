@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { type GenericEndpointContext } from "better-auth";
 import { betterAuth } from "better-auth/minimal";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -75,9 +75,9 @@ describe(nameProviderAccount, () => {
   it("adds a few numbers when another account has the email's name", async () => {
     const prefix = uniquePrefix();
 
-    await prisma.user.create({
-      data: { email: `${prefix}@other.test`, name: "", username: prefix },
-    });
+    await db
+      .insert(tables.users)
+      .values({ email: `${prefix}@other.test`, name: "", username: prefix });
 
     const user = newUser({ email: `${prefix}@example.test`, name: "Ana Souza" });
 
@@ -151,10 +151,9 @@ describe("browser Google sign-up", () => {
     expect(second.location).toBe("/");
 
     await expect(
-      prisma.user.findUniqueOrThrow({
-        select: { username: true },
-        where: { email: `${prefix}@other.test` },
-      }),
+      db.query.users
+        .findFirst({ columns: { username: true }, where: { email: `${prefix}@other.test` } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ username: prefix });
   });
 });

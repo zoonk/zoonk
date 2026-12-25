@@ -1,7 +1,7 @@
 import { generateWholeSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { type GoalSkillGraph } from "@zoonk/core/library/curriculum/save-goal-skills";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { chapterSkillFixture, courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -45,8 +45,16 @@ export async function savedGoal() {
 
   const { chapter, lesson, skill } = band;
   await chapterSkillFixture({ chapterId: chapter.id, skillId: skill.id });
-  await prisma.chapter.update({ data: { outlineStatus: "completed" }, where: { id: chapter.id } });
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } });
+
+  await db
+    .update(tables.chapters)
+    .set({ outlineStatus: "completed" })
+    .where(eq(tables.chapters.id, chapter.id));
+
+  await db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed" })
+    .where(eq(tables.lessons.id, lesson.id));
 
   const opening = {
     course: { countrySpecific: false, id: course.id, key: "course", title: course.title },
@@ -127,7 +135,7 @@ const HTTP_ACCEPTED = 202;
 
 export async function goalRun(goalId: string) {
   return vi.waitFor(async () => {
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
 
     if (!goal.generationRunId) {
       throw new Error("Expected goal.generationRunId");

@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { checkName, lockNames, moveAddress } from "./address";
@@ -27,12 +27,12 @@ export async function nameBrandPage({
     return gate;
   }
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     await lockNames(tx);
 
-    const site = await tx.brandSite.findUnique({
-      include: { organization: { select: { domain: true } } },
-      where: { organizationId, removedAt: null },
+    const site = await tx.query.brandSites.findFirst({
+      where: { organizationId, removedAt: { isNull: true } },
+      with: { organization: { columns: { domain: true } } },
     });
 
     if (!site) {

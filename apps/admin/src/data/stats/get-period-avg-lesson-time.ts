@@ -3,7 +3,7 @@ import { registeredAnalyticsUserRelationWhere } from "@/data/stats/_utils/analyt
 import { timedLessonWhere } from "@/data/stats/_utils/lesson-run";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma } from "@zoonk/db";
+import { avg, db, foundRow, matching, tables } from "@zoonk/db";
 
 export async function getPeriodAvgLessonTime(start: Date, end: Date, timeZone: string) {
   "use cache: private";
@@ -11,14 +11,17 @@ export async function getPeriodAvgLessonTime(start: Date, end: Date, timeZone: s
 
   const range = getZonedRange({ end, start, timeZone });
 
-  const result = await prisma.learningEvent.aggregate({
-    _avg: { seconds: true },
-    where: {
-      ...registeredAnalyticsUserRelationWhere,
-      ...timedLessonWhere,
-      endedAt: { gte: range.start, lte: range.end },
-    },
-  });
+  const result = await db
+    .select({ seconds: avg(tables.learningEvents.seconds).mapWith(Number) })
+    .from(tables.learningEvents)
+    .where(
+      matching.learningEvents({
+        ...registeredAnalyticsUserRelationWhere,
+        ...timedLessonWhere,
+        endedAt: { gte: range.start, lte: range.end },
+      }),
+    )
+    .then(foundRow);
 
-  return result._avg.seconds;
+  return result.seconds;
 }

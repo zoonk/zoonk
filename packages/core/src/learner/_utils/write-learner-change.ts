@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { markLearnerChanged } from "./mark-learner-changed";
 
@@ -24,7 +24,7 @@ export async function writeLearnerChange<T, Kept = T>(
   const kept: { outcome?: { result: Kept } } = {};
 
   const { data, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    db.transaction(async (tx) => {
       await markLearnerChanged(tx, marker);
       const written = await write(tx);
 

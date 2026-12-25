@@ -2,7 +2,7 @@ import { checkRecallOverlap } from "@zoonk/ai/tasks/items/check-recall-overlap";
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -76,14 +76,14 @@ describe(prepareSkillExamFormatItems, () => {
 
     await Promise.all([
       lessonSkillFixture({ lessonId: lesson.id, skillId: pick.skill.id }),
-      prisma.lessonSource.create({
-        data: {
+      db
+        .insert(tables.lessonSources)
+        .values({
           articles: [],
           lessonId: lesson.id,
           searchTerms: ["recurrent pregnancy loss definition"],
           sourceId: guideline.id,
-        },
-      }),
+        }),
     ]);
 
     await prepareSkillExamFormatItems({ pick, wait: "soon", workflowRunId: crypto.randomUUID() });
@@ -94,7 +94,7 @@ describe(prepareSkillExamFormatItems, () => {
 
     expect(generateLessonLaws).not.toHaveBeenCalled();
 
-    const stored = await prisma.item.findMany({ where: { skillId: pick.skill.id } });
+    const stored = await db.query.items.findMany({ where: { skillId: pick.skill.id } });
 
     expect(stored.length).toBeGreaterThan(0);
     expect(stored.every((item) => item.sourceId === guideline.id)).toBe(true);
@@ -119,7 +119,7 @@ describe(prepareSkillExamFormatItems, () => {
       ),
     );
 
-    const skills = await prisma.skill.findMany({
+    const skills = await db.query.skills.findMany({
       where: { id: { in: [numeric.skill.id, severalPicks.skill.id] } },
     });
 
@@ -201,8 +201,8 @@ describe(prepareSkillExamFormatItems, () => {
     expect(written).toBe(1);
 
     await expect(
-      prisma.item.findMany({
-        select: { content: true, mockOnly: true },
+      db.query.items.findMany({
+        columns: { content: true, mockOnly: true },
         where: { skillId: mock.id },
       }),
     ).resolves.toStrictEqual([
@@ -243,9 +243,9 @@ describe(prepareSkillExamFormatItems, () => {
     expect(checkRecallOverlap).not.toHaveBeenCalled();
 
     await expect(
-      prisma.item.findMany({
+      db.query.items.findMany({
+        columns: { content: true, mockOnly: true },
         orderBy: { id: "asc" },
-        select: { content: true, mockOnly: true },
         where: { skillId: pick.skill.id },
       }),
     ).resolves.toStrictEqual([
@@ -322,8 +322,8 @@ describe(prepareSkillExamFormatItems, () => {
 
     expect(written).toBe(3);
 
-    const stored = await prisma.item.findMany({
-      select: { content: true },
+    const stored = await db.query.items.findMany({
+      columns: { content: true },
       where: { skillId: pick.skill.id },
     });
 

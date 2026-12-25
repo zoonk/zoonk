@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { capitalizeFirst } from "@zoonk/utils/string";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type RefusedUsage } from "../../entitlements/contract";
@@ -30,7 +30,10 @@ async function readPlanTitle({
 }): Promise<string> {
   const problem =
     target.kind === "problem"
-      ? await prisma.brandProblem.findUnique({ select: { title: true }, where: { id: target.id } })
+      ? await db.query.brandProblems.findFirst({
+          columns: { title: true },
+          where: { id: target.id },
+        })
       : null;
 
   return capitalizeFirst(problem?.title ?? title);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { headers } from "next/headers";
 import { findLiveSite } from "../sites/get-site";
 import { requestSiteHost } from "../sites/request";
@@ -14,8 +14,14 @@ export async function recordFirstOpen(): Promise<void> {
     return;
   }
 
-  await prisma.brandSite.updateMany({
-    data: { firstOpenedAt: new Date() },
-    where: { claimedAt: null, firstOpenedAt: null, organizationId: site.organizationId },
-  });
+  await db
+    .update(tables.brandSites)
+    .set({ firstOpenedAt: new Date() })
+    .where(
+      matching.brandSites({
+        claimedAt: { isNull: true },
+        firstOpenedAt: { isNull: true },
+        organizationId: site.organizationId,
+      }),
+    );
 }

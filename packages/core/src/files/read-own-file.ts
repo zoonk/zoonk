@@ -1,6 +1,6 @@
 import "server-only";
 import { get } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { mediaResponse } from "@zoonk/utils/media-response";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
@@ -27,8 +27,15 @@ type FileRequest = LearnerScope & { pathname: string };
 /** Theirs, or their company's team's while they're on it. A company's site opens only its own. */
 function privateRowsOf({ organizationId, userId }: LearnerScope) {
   return {
-    OR: [{ ownerId: userId }, { organizationId, ownerId: null, ...teamRowsVisibleTo(userId) }],
-  };
+    OR: [
+      { ownerId: userId },
+      {
+        ...(organizationId && { organizationId }),
+        ownerId: { isNull: true },
+        ...teamRowsVisibleTo(userId),
+      },
+    ],
+  } satisfies Filter<"mediaAssets">;
 }
 
 /**
@@ -36,24 +43,24 @@ function privateRowsOf({ organizationId, userId }: LearnerScope) {
  * out of the guest's folder.
  */
 async function ownsMediaAsset({ pathname, ...learner }: FileRequest) {
-  const picture = await prisma.mediaAsset.findFirst({
-    select: { id: true },
-    where: { ...privateRowsOf(learner), url: { endsWith: `/${escapeLike(pathname)}` } },
+  const picture = await db.query.mediaAssets.findFirst({
+    columns: { id: true },
+    where: { ...privateRowsOf(learner), url: { like: `%/${escapeLike(pathname)}` } },
   });
 
-  return picture !== null;
+  return Boolean(picture);
 }
 
 /** On a company's site, only a picture of a lesson or a question that opens there. */
 async function isPictureHere({ pathname, ...learner }: FileRequest & { organizationId: string }) {
-  const picture = await prisma.mediaAsset.findFirst({
-    select: {
-      items: { select: { organizationId: true } },
-      organizationId: true,
-      stepOptions: { select: { step: { select: { lessonId: true } } } },
-      steps: { select: { lessonId: true } },
+  const picture = await db.query.mediaAssets.findFirst({
+    columns: { organizationId: true },
+    where: { ...privateRowsOf(learner), url: { like: `%/${escapeLike(pathname)}` } },
+    with: {
+      items: { columns: { organizationId: true } },
+      stepOptions: { columns: {}, with: { step: { columns: { lessonId: true } } } },
+      steps: { columns: { lessonId: true } },
     },
-    where: { ...privateRowsOf(learner), url: { endsWith: `/${escapeLike(pathname)}` } },
   });
 
   if (!picture) {
@@ -82,49 +89,49 @@ async function isPictureHere({ pathname, ...learner }: FileRequest & { organizat
 
 /** A file they gave this company's page. */
 async function isUploadHere({ organizationId, pathname, userId }: FileRequest) {
-  const upload = await prisma.source.findFirst({
-    select: { id: true },
+  const upload = await db.query.sources.findFirst({
+    columns: { id: true },
     where: {
-      blobUrl: { endsWith: `/${escapeLike(pathname)}` },
-      learnerSources: { some: { ...givenTo(organizationId), userId } },
+      blobUrl: { like: `%/${escapeLike(pathname)}` },
+      learnerSources: { ...givenTo(organizationId), userId },
       ownerId: userId,
     },
   });
 
-  return upload !== null;
+  return Boolean(upload);
 }
 
 /** A chapter's or a standalone map's picture, still in the guest folder it was drawn in. */
 async function ownsMovedMindMap({ pathname, ...learner }: FileRequest) {
-  const url = { endsWith: `/${escapeLike(pathname)}` };
+  const url = { like: `%/${escapeLike(pathname)}` };
   const picture = [{ imageUrl: url }, { thumbnailUrl: url }];
 
   const [chapterMap, map] = await Promise.all([
-    prisma.chapterMindMap.findFirst({
-      select: { id: true },
+    db.query.chapterMindMaps.findFirst({
+      columns: { id: true },
       where: { OR: picture, chapter: privateRowsOf(learner) },
     }),
-    prisma.mindMap.findFirst({
-      select: { id: true },
+    db.query.mindMaps.findFirst({
+      columns: { id: true },
       where: { OR: picture, ownerId: learner.userId },
     }),
   ]);
 
-  return chapterMap !== null || map !== null;
+  return Boolean(chapterMap ?? map);
 }
 
 /** A sent recording opens only while its disputed take is kept. */
 async function ownsKeptRecording({ pathname, userId }: { pathname: string; userId: string }) {
-  const take = await prisma.spokenTake.findFirst({
-    select: { id: true },
+  const take = await db.query.spokenTakes.findFirst({
+    columns: { id: true },
     where: {
       ...unexpiredTakesWhere(),
-      recordingUrl: { endsWith: `/${escapeLike(pathname)}` },
+      recordingUrl: { like: `%/${escapeLike(pathname)}` },
       userId,
     },
   });
 
-  return take !== null;
+  return Boolean(take);
 }
 
 /**

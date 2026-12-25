@@ -1,6 +1,6 @@
-import { type PlanItemStatus, prisma } from "@zoonk/db";
+import { type PlanItemStatus, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
   studySessionBlockFixture,
@@ -104,7 +104,7 @@ describe("a plan an earlier release saved", () => {
     ]);
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ inputsKey: null });
   });
 
@@ -126,10 +126,12 @@ describe("a plan an earlier release saved", () => {
       nextKey: stopKey,
     });
 
-    const saved = await prisma.plan.findUniqueOrThrow({
-      include: { changes: true, items: { orderBy: { position: "asc" } } },
-      where: { goalId: goal.id },
-    });
+    const saved = foundRow(
+      await db.query.plans.findFirst({
+        where: { goalId: goal.id },
+        with: { changes: true, items: { orderBy: { position: "asc" } } },
+      }),
+    );
 
     expect(saved.inputsKey).toMatch(/^stages:/u);
     expect(saved.changes.map((change) => change.status)).toStrictEqual(["replaced"]);
@@ -155,10 +157,12 @@ describe("a plan an earlier release saved", () => {
 
     expect([started.status, skipped.status]).toStrictEqual(["started", "skipped"]);
 
-    const plan = await prisma.plan.findUniqueOrThrow({
-      include: { items: { orderBy: { position: "asc" } } },
-      where: { goalId: goal.id },
-    });
+    const plan = foundRow(
+      await db.query.plans.findFirst({
+        where: { goalId: goal.id },
+        with: { items: { orderBy: { position: "asc" } } },
+      }),
+    );
 
     expect(plan.inputsKey).toMatch(/^stages:/u);
 
@@ -167,9 +171,14 @@ describe("a plan an earlier release saved", () => {
     ).toStrictEqual(lessons.map(({ id }, index) => [id, index === 2 ? "skipped" : "todo"]));
 
     await expect(
-      prisma.studySessionBlock.count({
-        where: { lessonId: pick(lessons, 1).id, session: { goalId: goal.id }, status: "active" },
-      }),
+      db.$count(
+        tables.studySessionBlocks,
+        matching.studySessionBlocks({
+          lessonId: pick(lessons, 1).id,
+          session: { goalId: goal.id },
+          status: "active",
+        }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -190,7 +199,7 @@ describe("a plan an earlier release saved", () => {
     await playLesson({ lessonId: lesson.id, steps: chapters[0]?.rows[0]?.steps ?? [] });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: active.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: active.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
@@ -202,30 +211,40 @@ describe("a plan an earlier release saved", () => {
     setClock();
     const { goal, lessons, plan } = await earlierPlanFixture();
 
-    const current = await prisma.plan.update({
-      data: { settings: { difficultyBias: "harder" } },
-      include: { items: { orderBy: { position: "asc" } } },
-      where: { id: plan.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ settings: { difficultyBias: "harder" } })
+      .where(eq(tables.plans.id, plan.id));
 
-    const change = await prisma.planChange.create({
-      data: {
-        kind: "edited",
-        payload: {
-          effect: { endDateAfter: null, endDateBefore: null, lessonsAdded: 0, lessonsRemoved: 0 },
-          operations: [{ bias: "harder", kind: "setDifficultyBias" }],
-          source: "learner",
-          todaySession: "unchanged",
-          versionAfter: current.version,
-        },
-        planId: plan.id,
-        reason: "",
-        status: "applied",
-      },
-    });
+    const current = foundRow(
+      await db.query.plans.findFirst({
+        where: { id: plan.id },
+        with: { items: { orderBy: { position: "asc" } } },
+      }),
+    );
 
-    await prisma.planChangeSnapshot.create({
-      data: {
+    const change = foundRow(
+      await db
+        .insert(tables.planChanges)
+        .values({
+          kind: "edited",
+          payload: {
+            effect: { endDateAfter: null, endDateBefore: null, lessonsAdded: 0, lessonsRemoved: 0 },
+            operations: [{ bias: "harder", kind: "setDifficultyBias" }],
+            source: "learner",
+            todaySession: "unchanged",
+            versionAfter: current.version,
+          },
+          planId: plan.id,
+          reason: "",
+          status: "applied",
+        })
+        .returning(),
+    );
+
+    await db
+      .insert(tables.planChangeSnapshots)
+      .values({
         changeId: change.id,
         plan: {
           coveredShare: 0.8,
@@ -256,8 +275,7 @@ describe("a plan an earlier release saved", () => {
           summary: null,
           todaySession: null,
         },
-      },
-    });
+      });
 
     mockSession(goal.userId);
 
@@ -265,10 +283,12 @@ describe("a plan an earlier release saved", () => {
       decidePathChange({ changeId: change.id, decision: { status: "undone" }, goalId: goal.id }),
     ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
 
-    const saved = await prisma.plan.findUniqueOrThrow({
-      include: { items: { orderBy: { position: "asc" } } },
-      where: { id: plan.id },
-    });
+    const saved = foundRow(
+      await db.query.plans.findFirst({
+        where: { id: plan.id },
+        with: { items: { orderBy: { position: "asc" } } },
+      }),
+    );
 
     expect(saved.inputsKey).toMatch(/^stages:/u);
     expect(saved.settings).toMatchObject({ difficultyBias: "standard" });
@@ -329,28 +349,35 @@ async function foughtBeforeStages({
 
   await Promise.all([
     settleItems({ ids: items.slice(0, done).map(({ id }) => id) }),
-    prisma.chapter.updateMany({
-      data: { homeCourseId: course.id },
-      where: { id: { in: fixture.chapters.map(({ chapter }) => chapter.id) } },
-    }),
+    db
+      .update(tables.chapters)
+      .set({ homeCourseId: course.id })
+      .where(matching.chapters({ id: { in: fixture.chapters.map(({ chapter }) => chapter.id) } })),
   ]);
 
   for (const item of items.toReversed()) {
     // oxlint-disable-next-line no-await-in-loop -- Each row moves into a place the last one freed.
-    await prisma.planItem.update({ data: { position: item.position * 2 }, where: { id: item.id } });
+    await db
+      .update(tables.planItems)
+      .set({ position: item.position * 2 })
+      .where(eq(tables.planItems.id, item.id));
   }
 
-  await prisma.planItem.createMany({
-    data: fights.map(({ after, status }) => ({
-      completedAt: status === "done" ? PATH_NOW : null,
-      kind: "boss" as const,
-      planId: plan.id,
-      position: after * 2 + 1,
-      stage: null,
-      status,
-      titleSnapshot: "Basics",
-    })),
-  });
+  if (fights.length > 0) {
+    await db
+      .insert(tables.planItems)
+      .values(
+        fights.map(({ after, status }) => ({
+          completedAt: status === "done" ? PATH_NOW : null,
+          kind: "boss" as const,
+          planId: plan.id,
+          position: after * 2 + 1,
+          stage: null,
+          status,
+          titleSnapshot: "Basics",
+        })),
+      );
+  }
 
   const readFights = async () => {
     const rows = await listItems(plan.id);
@@ -511,17 +538,17 @@ describe("a goal set up before its first lesson was saved", () => {
     await expect(readNext(goal.id)).resolves.not.toMatchObject({ nextKey: begunKey });
 
     await Promise.all([
-      prisma.lesson.update({
-        data: { contentStatus: "pending", specStatus: "pending" },
-        where: { id: begun.lessonId ?? "" },
-      }),
-      prisma.goal.update({
-        data: {
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "pending", specStatus: "pending" })
+        .where(eq(tables.lessons.id, begun.lessonId ?? "")),
+      db
+        .update(tables.goals)
+        .set({
           openingLessonId: begun.lessonId,
           openingStartedAt: new Date("2026-09-01T12:00:00Z"),
-        },
-        where: { id: goal.id },
-      }),
+        })
+        .where(eq(tables.goals.id, goal.id)),
     ]);
 
     await refreshGoalPath({ goalId: goal.id });

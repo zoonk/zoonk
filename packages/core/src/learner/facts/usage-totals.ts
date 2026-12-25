@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getAllowanceCacheTag } from "../../cache/tags";
 import { type UsageTotals, loadUsageTotals } from "../../entitlements/_utils/usage-counts";
@@ -15,7 +15,7 @@ export async function readUsageTotals(
   cacheTag(getAllowanceCacheTag(userId));
 
   return loadUsageTotals({
-    client: prisma,
+    client: db,
     includeReservations: false,
     now: await getRequestInstant(),
     sponsorId,

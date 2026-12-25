@@ -1,7 +1,7 @@
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -42,29 +42,27 @@ async function owedLessonFixture({ attempts = 0 }: { attempts?: number } = {}) {
 
   const owedAt = new Date(Date.now() - MS_PER_DAY);
 
-  await prisma.lesson.update({
-    data: { sentenceOrdersAttempts: attempts, updatedAt: owedAt },
-    where: { id: lesson.id },
-  });
+  await db
+    .update(tables.lessons)
+    .set({ sentenceOrdersAttempts: attempts, updatedAt: owedAt })
+    .where(eq(tables.lessons.id, lesson.id));
 
-  await prisma.lessonSentence.updateMany({
-    data: { ordersOwedAt: owedAt },
-    where: { lessonId: lesson.id },
-  });
+  await db
+    .update(tables.lessonSentences)
+    .set({ ordersOwedAt: owedAt })
+    .where(eq(tables.lessonSentences.lessonId, lesson.id));
 
   return { lessonId: lesson.id, owedAt, sentenceId: sentence.id };
 }
 
 function readOrders({ lessonId, sentenceId }: { lessonId: string; sentenceId: string }) {
-  return prisma.lessonSentence.findUniqueOrThrow({
-    select: {
-      lesson: { select: { sentenceOrdersAttempts: true, updatedAt: true } },
-      ordersOwedAt: true,
-      otherSentenceOrders: true,
-      otherTranslationOrders: true,
-    },
-    where: { lessonId_sentenceId: { lessonId, sentenceId } },
-  });
+  return db.query.lessonSentences
+    .findFirst({
+      columns: { ordersOwedAt: true, otherSentenceOrders: true, otherTranslationOrders: true },
+      where: { lessonId, sentenceId },
+      with: { lesson: { columns: { sentenceOrdersAttempts: true, updatedAt: true } } },
+    })
+    .then(foundRow);
 }
 
 function writeOrdersOf(lessonId: string) {
@@ -74,12 +72,15 @@ function writeOrdersOf(lessonId: string) {
 async function owedJapaneseLesson(sentence = "昨日ご飯を食べませんでした") {
   const owed = await owedLessonFixture();
 
-  await prisma.sentence.update({
-    data: { sentence, targetLanguage: "ja" },
-    where: { id: owed.sentenceId },
-  });
+  await db
+    .update(tables.sentences)
+    .set({ sentence, targetLanguage: "ja" })
+    .where(eq(tables.sentences.id, owed.sentenceId));
 
-  await prisma.lesson.update({ data: { targetLanguage: "ja" }, where: { id: owed.lessonId } });
+  await db
+    .update(tables.lessons)
+    .set({ targetLanguage: "ja" })
+    .where(eq(tables.lessons.id, owed.lessonId));
 
   return owed;
 }
@@ -90,9 +91,9 @@ function mockStoredClips() {
 }
 
 function readTileWords(words = ["食べませんでした", "ご飯"]) {
-  return prisma.word.findMany({
-    select: { audioUrl: true, updatedAt: true, word: true },
-    where: { targetLanguage: "ja", word: { in: words } },
+  return db.query.words.findMany({
+    columns: { audioUrl: true, updatedAt: true, word: true },
+    where: { targetLanguage: "ja", word: { in: [...words] } },
   });
 }
 
@@ -159,10 +160,10 @@ describe(sentenceOrdersWorkflow, () => {
     mockGenerated(RENT_CANDIDATES);
 
     vi.mocked(checkSentenceOrders).mockImplementation(async () => {
-      await prisma.lessonSentence.updateMany({
-        data: { translation: "Qual é o valor do aluguel?" },
-        where: { lessonId: owed.lessonId },
-      });
+      await db
+        .update(tables.lessonSentences)
+        .set({ translation: "Qual é o valor do aluguel?" })
+        .where(eq(tables.lessonSentences.lessonId, owed.lessonId));
 
       return taskResult({ sentences: RENT_REVIEW });
     });
@@ -239,10 +240,12 @@ describe(sentenceOrdersWorkflow, () => {
       ]),
     );
 
-    const { updatedAt } = await prisma.lesson.findUniqueOrThrow({
-      select: { updatedAt: true },
-      where: { id: owed.lessonId },
-    });
+    const { updatedAt } = foundRow(
+      await db.query.lessons.findFirst({
+        columns: { updatedAt: true },
+        where: { id: owed.lessonId },
+      }),
+    );
 
     const lastVoiced = Math.max(...tiles.map((tile) => tile.updatedAt.getTime()));
 

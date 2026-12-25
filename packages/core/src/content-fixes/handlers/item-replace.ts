@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../_utils/fix-scope";
 import { toOriginId } from "../_utils/origin-id";
@@ -42,7 +42,9 @@ async function replacementProblem(
   db: TransactionClient,
   replacementId: string | undefined,
 ): Promise<string | null> {
-  const taken = replacementId ? await db.item.count({ where: { id: replacementId } }) : 0;
+  const taken = replacementId
+    ? await db.$count(tables.items, eq(tables.items.id, replacementId))
+    : 0;
 
   return taken > 0 ? `Item ${replacementId ?? ""} already replaced this question.` : null;
 }
@@ -124,14 +126,10 @@ async function resolveItemRestore(
   { answers, id, retires }: { answers: Answers; id: string; retires: string },
   scope: FixScope,
 ): Promise<Resolution<RestoreStored>> {
-  const items = await db.item.findMany({
-    select: {
-      id: true,
-      retiredAt: true,
-      skill: { select: { ownerId: true, visibility: true } },
-      teamOnly: true,
-    },
+  const items = await db.query.items.findMany({
+    columns: { id: true, retiredAt: true, teamOnly: true },
     where: { id: { in: [id, retires] } },
+    with: { skill: { columns: { ownerId: true, visibility: true } } },
   });
 
   const original = items.find((item) => item.id === id);
@@ -194,10 +192,11 @@ function itemTargets(ids: readonly string[]): FixTarget[] {
 export const itemReplace = defineFixHandler({
   apply: async (tx, stored, context) => {
     const { fixId, now } = context;
-    const original = await tx.item.findUniqueOrThrow({ where: { id: stored.id } });
+    const original = foundRow(await tx.query.items.findFirst({ where: { id: stored.id } }));
 
-    await tx.item.create({
-      data: {
+    await tx
+      .insert(tables.items)
+      .values({
         content: contentOf(stored.fields),
         difficulty: original.difficulty,
         examBlueprintId: original.examBlueprintId,
@@ -217,10 +216,15 @@ export const itemReplace = defineFixHandler({
         sourceHash: original.sourceHash,
         sourceId: original.sourceId,
         teamOnly: original.teamOnly,
-      },
-    });
+      });
 
-    await tx.item.update({ data: { retiredAt: now }, where: { id: stored.id } });
+    foundRow(
+      await tx
+        .update(tables.items)
+        .set({ retiredAt: now })
+        .where(eq(tables.items.id, stored.id))
+        .returning({ id: tables.items.id }),
+    );
 
     await moveCompanyAnswers(tx, {
       answers: stored.answers,
@@ -269,9 +273,21 @@ export const itemReplace = defineFixHandler({
 
 export const itemRestore = defineFixHandler({
   apply: async (tx, { answers, id, retires }, context) => {
-    await tx.item.update({ data: { retiredAt: null }, where: { id } });
+    foundRow(
+      await tx
+        .update(tables.items)
+        .set({ retiredAt: null })
+        .where(eq(tables.items.id, id))
+        .returning({ id: tables.items.id }),
+    );
 
-    const from = await tx.item.update({ data: { retiredAt: context.now }, where: { id: retires } });
+    const from = foundRow(
+      await tx
+        .update(tables.items)
+        .set({ retiredAt: context.now })
+        .where(eq(tables.items.id, retires))
+        .returning(),
+    );
 
     await moveCompanyAnswers(tx, { answers, context, from, to: id });
   },

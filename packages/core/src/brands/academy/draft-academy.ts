@@ -1,7 +1,7 @@
 import "server-only";
 import { checkAcademyLines } from "@zoonk/ai/tasks/brands/check-academy-lines";
 import { writeBrandAcademy } from "@zoonk/ai/tasks/brands/write-brand-academy";
-import { prisma } from "@zoonk/db";
+import { asc, db, foundRow } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
 import { getProductLines } from "../directory/_utils/page-line";
@@ -22,17 +22,19 @@ async function listWritten({
   language: string;
   organizationId: string;
 }) {
-  const shelves = await prisma.academyShelf.findMany({
+  const shelves = await db.query.academyShelves.findMany({
+    columns: {},
     orderBy: { position: "asc" },
-    select: {
+    where: { organizationId },
+    with: {
       courses: {
+        columns: {},
         orderBy: { position: "asc" },
-        select: { course: { select: { title: true } } },
-        where: { course: { archivedAt: null } },
+        where: { course: { archivedAt: { isNull: true } } },
+        with: { course: { columns: { title: true } } },
       },
       titles: { where: { language } },
     },
-    where: { organizationId },
   });
 
   return shelves.flatMap(({ courses, titles: [name] }) =>
@@ -41,15 +43,11 @@ async function listWritten({
 }
 
 async function loadProducts({ language, productIds }: AcademyWork) {
-  const products = await prisma.product.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      description: true,
-      id: true,
-      name: true,
-      organization: { select: { brandPages: { where: { language } } } },
-    },
-    where: { archivedAt: null, id: { in: productIds } },
+  const products = await db.query.products.findMany({
+    columns: { description: true, id: true, name: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { archivedAt: { isNull: true }, id: { in: [...productIds] } },
+    with: { organization: { columns: {}, with: { brandPages: { where: { language } } } } },
   });
 
   return products.map(({ description, id, name, organization }) => {
@@ -78,10 +76,9 @@ export async function draftAcademy({
   const { language } = work;
 
   const [{ domain, name }, material, products, courses] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: { domain: true, name: true },
-      where: { id: organizationId },
-    }),
+    db.query.organizations
+      .findFirst({ columns: { domain: true, name: true }, where: { id: organizationId } })
+      .then(foundRow),
     gatherAcademyMaterial(organizationId),
     loadProducts(work),
     listWritten({ language, organizationId }),
@@ -130,7 +127,7 @@ export async function placeAcademy({
   language: string;
   organizationId: string;
 }): Promise<AcademyGroup[]> {
-  const groups = await prisma.$transaction((tx) =>
+  const groups = await db.transaction((tx) =>
     openAcademy(tx, { academy: draft.academy, language, organizationId }),
   );
 
@@ -145,10 +142,12 @@ export async function checkAcademyGroup({
   organizationId,
   runId,
 }: Run & { draft: DraftedAcademy; group: AcademyGroup }): Promise<AcademyGroup> {
-  const { name } = await prisma.organization.findUniqueOrThrow({
-    select: { name: true },
-    where: { id: organizationId },
-  });
+  const { name } = foundRow(
+    await db.query.organizations.findFirst({
+      columns: { name: true },
+      where: { id: organizationId },
+    }),
+  );
 
   const { courses } = group;
 
@@ -177,7 +176,7 @@ export async function publishAcademyGroup({
   language: string;
   organizationId: string;
 }): Promise<SavedCourse[]> {
-  const saved = await prisma.$transaction((tx) =>
+  const saved = await db.transaction((tx) =>
     saveAcademyGroup(tx, {
       group,
       language,

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { findActiveGoalId } from "../../../goals/_utils/goal-view";
 import { type CallSource } from "../call-page-contract";
 
@@ -22,23 +22,22 @@ export async function scopeCall<T extends CallSource>({
       return null;
     }
 
-    const block = await prisma.studySessionBlock.findFirst({
-      select: { id: true },
+    const block = await db.query.studySessionBlocks.findFirst({
+      columns: { id: true },
       where: { id: source.blockId, session: { goal: { organizationId }, userId } },
     });
 
     return block ? source : null;
   }
 
-  const goalId =
-    source.goalId ?? (await findActiveGoalId(userId, undefined, prisma, organizationId));
+  const goalId = source.goalId ?? (await findActiveGoalId(userId, undefined, db, organizationId));
 
   if (!goalId) {
     return null;
   }
 
-  const owned = await prisma.goal.findFirst({
-    select: { id: true },
+  const owned = await db.query.goals.findFirst({
+    columns: { id: true },
     where: { id: goalId, organizationId, userId },
   });
 

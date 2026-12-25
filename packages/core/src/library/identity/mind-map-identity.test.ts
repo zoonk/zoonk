@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -23,8 +23,9 @@ async function chapterWithMap({
     visibility: ownerId ? "private" : "public",
   });
 
-  await prisma.chapterMindMap.create({
-    data: {
+  await db
+    .insert(tables.chapterMindMaps)
+    .values({
       chapterId: chapter.id,
       imageCheckedAt: checked ? new Date() : null,
       imageUrl: "https://blob.test/mind-map.webp",
@@ -32,8 +33,7 @@ async function chapterWithMap({
       status: "completed",
       structure,
       thumbnailUrl: "https://blob.test/mind-map-thumb.webp",
-    },
-  });
+    });
 
   return chapter;
 }
@@ -75,19 +75,22 @@ describe("mind map identity", () => {
     const owner = await userFixture();
     const title = `Tectonic plates ${randomUUID().slice(0, 8)}`;
 
-    const map = await prisma.mindMap.create({
-      data: {
-        identityKey: title.toLowerCase(),
-        imageCheckedAt: new Date(),
-        language: "en",
-        normalizedTitle: title.toLowerCase(),
-        ownerId: owner.id,
-        scope: "",
-        status: "completed",
-        title,
-        visibility: "private",
-      },
-    });
+    const map = foundRow(
+      await db
+        .insert(tables.mindMaps)
+        .values({
+          identityKey: title.toLowerCase(),
+          imageCheckedAt: new Date(),
+          language: "en",
+          normalizedTitle: title.toLowerCase(),
+          ownerId: owner.id,
+          scope: "",
+          status: "completed",
+          title,
+          visibility: "private",
+        })
+        .returning(),
+    );
 
     await expect(search(title).exact()).resolves.toBeNull();
     await expect(search(title).candidates()).resolves.not.toContain(map.id);

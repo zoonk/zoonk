@@ -1,7 +1,7 @@
 import { extractMemoryFacts } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { reconcileMemoryFact } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -20,18 +20,21 @@ const NOTHING_TO_REMEMBER = taskResult({ facts: [] });
 async function settledCall() {
   const user = await userFixture();
 
-  const conversation = await prisma.languageConversation.create({
-    data: {
-      kind: "practice",
-      language: "pt",
-      level: "A2",
-      minutes: 2,
-      scenario: RENTING_SCENARIO,
-      targetLanguage: "en",
-      titleSnapshot: RENTING_SCENARIO.title,
-      userId: user.id,
-    },
-  });
+  const conversation = foundRow(
+    await db
+      .insert(tables.languageConversations)
+      .values({
+        kind: "practice",
+        language: "pt",
+        level: "A2",
+        minutes: 2,
+        scenario: RENTING_SCENARIO,
+        targetLanguage: "en",
+        titleSnapshot: RENTING_SCENARIO.title,
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   return {
     conversationId: conversation.id,
@@ -57,14 +60,16 @@ describe(callMemoryWorkflow, () => {
       userId,
     });
 
-    await prisma.memoryFact.createMany({
-      data: Array.from({ length: 8 }, (_, index) => ({
-        category: "context" as const,
-        origin: "said" as const,
-        statement: `Plays sport ${index}`,
-        userId,
-      })),
-    });
+    await db
+      .insert(tables.memoryFacts)
+      .values(
+        Array.from({ length: 8 }, (_, index) => ({
+          category: "context" as const,
+          origin: "said" as const,
+          statement: `Plays sport ${index}`,
+          userId,
+        })),
+      );
 
     const statement = "Moving to Toronto";
 
@@ -101,7 +106,7 @@ describe(callMemoryWorkflow, () => {
     const replay = await start(callMemoryWorkflow, [call]);
     await replay.returnValue;
 
-    const active = await prisma.memoryFact.findMany({ where: { status: "active", userId } });
+    const active = await db.query.memoryFacts.findMany({ where: { status: "active", userId } });
 
     expect(
       active.filter((fact) => [home.statement, statement].includes(fact.statement)),

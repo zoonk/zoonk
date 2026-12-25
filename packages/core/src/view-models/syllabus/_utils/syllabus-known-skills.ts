@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getFoundationSkillIds, getSkillArea } from "../../../plans/path/graph-areas";
 import { type PlanGraph, type PlanSettings } from "../../../plans/path/plan-state";
 import { type SyllabusItem } from "./syllabus-input";
@@ -19,12 +19,12 @@ export async function withTestedOutSkills({
   }
 
   const [lessonRows, chapterRows] = await Promise.all([
-    prisma.lessonSkill.findMany({
-      select: { lessonId: true, skillId: true },
+    db.query.lessonSkills.findMany({
+      columns: { lessonId: true, skillId: true },
       where: { lessonId: { in: testedOut.flatMap((item) => item.lessonId ?? []) } },
     }),
-    prisma.chapterSkill.findMany({
-      select: { chapterId: true, skillId: true },
+    db.query.chapterSkills.findMany({
+      columns: { chapterId: true, skillId: true },
       where: { chapterId: { in: testedOut.flatMap((item) => item.chapterId ?? []) } },
     }),
   ]);

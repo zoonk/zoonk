@@ -1,7 +1,7 @@
 import { waitForSleep } from "@workflow/vitest";
 import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import { closeGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,19 +22,22 @@ async function liveConnection() {
   const startedAt = new Date();
   const providerSessionId = `live_${crypto.randomUUID()}`;
 
-  return prisma.liveCallConnection.create({
-    data: {
-      conversationId: crypto.randomUUID(),
-      costMicros: 72_500,
-      deadlineAt: new Date(startedAt.getTime() + MS_PER_HOUR),
-      heldSeconds: HELD_SECONDS,
-      liveModel: GEMINI_LIVE_MODEL,
-      providerSessionId,
-      startedAt,
-      state: "live",
-      userId: user.id,
-    },
-  });
+  return foundRow(
+    await db
+      .insert(tables.liveCallConnections)
+      .values({
+        conversationId: crypto.randomUUID(),
+        costMicros: 72_500,
+        deadlineAt: new Date(startedAt.getTime() + MS_PER_HOUR),
+        heldSeconds: HELD_SECONDS,
+        liveModel: GEMINI_LIVE_MODEL,
+        providerSessionId,
+        startedAt,
+        state: "live",
+        userId: user.id,
+      })
+      .returning(),
+  );
 }
 
 describe(liveCallDeadlineWorkflow, () => {
@@ -59,7 +62,7 @@ describe(liveCallDeadlineWorkflow, () => {
     expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith(connection.providerSessionId);
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
+      db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
     ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
   });
 
@@ -76,14 +79,14 @@ describe(liveCallDeadlineWorkflow, () => {
     await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
+      db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
     ).resolves.toMatchObject({ state: "live" });
 
     await getRun(run.runId).wakeUp({ correlationIds: [await waitForSleep(run)] });
     await run.returnValue;
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: connection.id } }),
+      db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
     ).resolves.toMatchObject({ endReason: "deadline", state: "ended" });
   });
 });

@@ -1,5 +1,5 @@
 import "server-only";
-import { isPrismaUniqueConstraintError } from "@zoonk/db";
+import { isUniqueConstraintError } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { type ContentOwner } from "./content-organization";
 
@@ -48,7 +48,7 @@ export async function createOrFindByIdentity<T>({
 }: {
   attempt?: number;
   create: () => Promise<T>;
-  findExisting: () => Promise<T | null>;
+  findExisting: () => Promise<T | null | undefined>;
 }): Promise<{ created: boolean; row: T }> {
   const existing = await findExisting();
 
@@ -62,7 +62,7 @@ export async function createOrFindByIdentity<T>({
     return { created: true, row: result.data };
   }
 
-  if (!isPrismaUniqueConstraintError(result.error)) {
+  if (!isUniqueConstraintError(result.error)) {
     throw result.error;
   }
 

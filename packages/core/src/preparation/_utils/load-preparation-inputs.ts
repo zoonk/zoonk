@@ -1,4 +1,15 @@
-import { type Attempt, type LearnerSkill, type TransactionClient, prisma, sql } from "@zoonk/db";
+import {
+  type Attempt,
+  type Filter,
+  type LearnerSkill,
+  type TransactionClient,
+  db,
+  jsonAt,
+  matching,
+  min,
+  sql,
+  tables,
+} from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { FIGHT_LEDGER_KINDS } from "../../checkpoints/_utils/checkpoint-results";
@@ -17,10 +28,9 @@ import { type MeasuredSkill } from "./load-measured-skills";
 import { type GoalTest, loadPreparationFacts } from "./preparation-facts";
 
 const DONT_KNOW = { dontKnow: true };
-const DONT_KNOW_ANSWER = { answer: { equals: DONT_KNOW } };
 
 async function loadUnseenAnswers({
-  db,
+  db: client,
   owners,
   skillIds,
   userId,
@@ -36,9 +46,9 @@ async function loadUnseenAnswers({
     columns: sql`answered_at AS "answeredAt", is_correct AS "isCorrect", skill_id AS "skillId",
       NOT from_lesson AS "isCold"`,
     order: "first",
-    tx: db,
+    tx: client,
     userId,
-    where: sql`skill_id = ANY(${skillIds}::uuid[]) AND answer <> ${JSON.stringify(DONT_KNOW)}::jsonb`,
+    where: sql`skill_id = ANY(${sql.param(skillIds)}::uuid[]) AND answer <> ${JSON.stringify(DONT_KNOW)}::jsonb`,
   });
 
   return firstAnswers.flatMap(({ isCold, skillId, ...answer }) => {
@@ -49,14 +59,14 @@ async function loadUnseenAnswers({
 
 const SHOWING_ANSWER = {
   OR: [
-    { itemId: null },
+    { itemId: { isNull: true } },
     { fromLesson: true },
-    { isCorrect: true, isPlacement: false, studySessionId: { not: null } },
+    { isCorrect: true, isPlacement: false, studySessionId: { isNotNull: true } },
   ],
-};
+} satisfies Filter<"attempts">;
 
 async function loadFirstAnswers({
-  db,
+  db: client,
   skillIds,
   userId,
 }: {
@@ -64,15 +74,22 @@ async function loadFirstAnswers({
   skillIds: string[];
   userId: string;
 }) {
-  const rows = await db.attempt.groupBy({
-    _min: { answeredAt: true },
-    by: ["skillId"],
-    where: { ...SHOWING_ANSWER, NOT: DONT_KNOW_ANSWER, skillId: { in: skillIds }, userId },
-  });
+  const rows = await client
+    .select({ first: min(tables.attempts.answeredAt), skillId: tables.attempts.skillId })
+    .from(tables.attempts)
+    .where(
+      matching.attempts({
+        ...SHOWING_ANSWER,
+        NOT: { RAW: (row) => jsonAt(row.answer).eq(DONT_KNOW) },
+        skillId: { in: [...skillIds] },
+        userId,
+      }),
+    )
+    .groupBy(tables.attempts.skillId);
 
   return new Map(
-    rows.flatMap((row): [string, Date][] =>
-      row.skillId && row._min.answeredAt ? [[row.skillId, row._min.answeredAt]] : [],
+    rows.flatMap(({ first, skillId }): [string, Date][] =>
+      skillId && first ? [[skillId, first]] : [],
     ),
   );
 }
@@ -129,26 +146,21 @@ function toPreparationSkill({
   };
 }
 
-function getTestEvents(kind: PreparationTestKind) {
+function getTestEvents(kind: PreparationTestKind): Filter<"learningEvents"> {
   switch (kind) {
     case "fullReviews":
-      return {
-        OR: [
-          { kind: "mock" as const },
-          { kind: "questions" as const, lessonKind: FULL_REVIEW_LEDGER_KIND },
-        ],
-      };
+      return { OR: [{ kind: "mock" }, { kind: "questions", lessonKind: FULL_REVIEW_LEDGER_KIND }] };
     case "mockExams":
-      return { kind: "mock" as const };
+      return { kind: "mock" };
     case "weeklyChallenges":
-      return { kind: "checkpoint" as const, lessonKind: { in: FIGHT_LEDGER_KINDS } };
+      return { kind: "checkpoint", lessonKind: { in: [...FIGHT_LEDGER_KINDS] } };
     default:
       return kind satisfies never;
   }
 }
 
 async function loadTests({
-  db,
+  db: client,
   goalId,
   test,
   userId,
@@ -160,20 +172,23 @@ async function loadTests({
 }): Promise<{ mocks: MockResult[]; tests: MockResult[] }> {
   const kind = test.kind === "mockExams" && !test.mocksOnly ? "fullReviews" : test.kind;
 
-  const events = await db.learningEvent.findMany({
-    orderBy: { endedAt: "desc" },
-    select: {
-      contentIds: kind === "weeklyChallenges",
+  const events = await client.query.learningEvents.findMany({
+    columns: {
+      contentIds: true,
       correctAnswers: true,
       endedAt: true,
       incorrectAnswers: true,
       kind: true,
     },
-    where: { endedAt: { not: null }, goalId, userId, ...getTestEvents(kind) },
+    orderBy: { endedAt: "desc" },
+    where: { endedAt: { isNotNull: true }, goalId, userId, ...getTestEvents(kind) },
   });
 
   const toResult = (event: (typeof events)[number]): MockResult[] => {
-    const planItemId = isJsonObject(event.contentIds) ? event.contentIds.planItemId : null;
+    const planItemId =
+      kind === "weeklyChallenges" && isJsonObject(event.contentIds)
+        ? event.contentIds.planItemId
+        : null;
 
     return event.endedAt
       ? [
@@ -195,7 +210,7 @@ async function loadTests({
 
 /** `db` is a transaction when the measure must see that transaction's own answers and credit. */
 export async function readPreparationInputs({
-  db = prisma,
+  db: client = db,
   facts,
   now,
 }: {
@@ -211,10 +226,10 @@ export async function readPreparationInputs({
   );
 
   const [learnerSkills, firstAnswers, answers, tests, weights] = await Promise.all([
-    db.learnerSkill.findMany({ where: { skillId: { in: evidenceIds }, userId } }),
-    loadFirstAnswers({ db, skillIds: evidenceIds, userId }),
-    loadUnseenAnswers({ db, owners, skillIds: evidenceIds, userId }),
-    loadTests({ db, goalId, test, userId }),
+    client.query.learnerSkills.findMany({ where: { skillId: { in: [...evidenceIds] }, userId } }),
+    loadFirstAnswers({ db: client, skillIds: evidenceIds, userId }),
+    loadUnseenAnswers({ db: client, owners, skillIds: evidenceIds, userId }),
+    loadTests({ db: client, goalId, test, userId }),
     facts.weights,
   ]);
 

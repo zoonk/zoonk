@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 
 export async function wordFixture(attrs: {
   organizationId: string;
@@ -11,8 +11,9 @@ export async function wordFixture(attrs: {
   audioUrl?: string | null;
   updatedAt?: Date;
 }) {
-  return prisma.word.create({
-    data: {
+  return db
+    .insert(tables.words)
+    .values({
       audioFailures: attrs.audioFailures,
       audioUrl: attrs.audioUrl ?? null,
       createdAt: attrs.createdAt,
@@ -22,8 +23,9 @@ export async function wordFixture(attrs: {
       targetLanguage: attrs.targetLanguage ?? "es",
       updatedAt: attrs.updatedAt,
       word: attrs.word ?? `word-${crypto.randomUUID()}`,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export async function wordPronunciationFixture(attrs: {
@@ -32,14 +34,16 @@ export async function wordPronunciationFixture(attrs: {
   pronunciation?: string;
   tip?: string | null;
 }) {
-  return prisma.wordPronunciation.create({
-    data: {
+  return db
+    .insert(tables.wordPronunciations)
+    .values({
       pronunciation: attrs.pronunciation ?? "test-pronunciation",
       tip: attrs.tip ?? null,
       userLanguage: attrs.userLanguage ?? "en",
       wordId: attrs.wordId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export async function sentenceFixture(attrs: {
@@ -54,10 +58,12 @@ export async function sentenceFixture(attrs: {
 
   const key = { organizationId: attrs.organizationId, sentence, targetLanguage };
 
-  await prisma.sentence.createMany({
-    data: [{ ...key, audioUrl: attrs.audioUrl ?? null, romanization: attrs.romanization ?? null }],
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.sentences)
+    .values([
+      { ...key, audioUrl: attrs.audioUrl ?? null, romanization: attrs.romanization ?? null },
+    ])
+    .onConflictDoNothing();
 
-  return prisma.sentence.findUniqueOrThrow({ where: { orgSentence: key } });
+  return db.query.sentences.findFirst({ where: { ...key } }).then(foundRow);
 }

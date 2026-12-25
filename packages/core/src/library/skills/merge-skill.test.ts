@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import {
   attemptFixture,
   learnerSkillFixture,
@@ -77,16 +77,16 @@ describe(mergeSkillForAdmin, () => {
 
     const [merged, learnerSkills, movedAttempt, mistakes, movedItem, lessonSkills, edges] =
       await Promise.all([
-        prisma.skill.findUniqueOrThrow({ where: { id: duplicate.id } }),
-        prisma.learnerSkill.findMany({
+        db.query.skills.findFirst({ where: { id: duplicate.id } }).then(foundRow),
+        db.query.learnerSkills.findMany({
           orderBy: { reps: "asc" },
           where: { userId: { in: [onlyDuplicate.id, both.id] } },
         }),
-        prisma.attempt.findUniqueOrThrow({ where: { id: attempt.id } }),
-        prisma.mistake.findMany({ where: { userId: onlyDuplicate.id } }),
-        prisma.item.findUniqueOrThrow({ where: { id: item.id } }),
-        prisma.lessonSkill.findMany({ where: { lessonId: lesson.id } }),
-        prisma.skillPrerequisite.findMany({
+        db.query.attempts.findFirst({ where: { id: attempt.id } }).then(foundRow),
+        db.query.mistakes.findMany({ where: { userId: onlyDuplicate.id } }),
+        db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
+        db.query.lessonSkills.findMany({ where: { lessonId: lesson.id } }),
+        db.query.skillPrerequisites.findMany({
           where: { OR: [{ skillId: survivor.id }, { prerequisiteId: survivor.id }] },
         }),
       ]);
@@ -112,7 +112,9 @@ describe(mergeSkillForAdmin, () => {
       ]),
     );
 
-    await expect(prisma.learnerSkill.count({ where: { skillId: duplicate.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learnerSkills, eq(tables.learnerSkills.skillId, duplicate.id)),
+    ).resolves.toBe(0);
   });
 
   it("keeps the survivor's row when the learner reviewed it more", async () => {
@@ -131,7 +133,7 @@ describe(mergeSkillForAdmin, () => {
     await merge({ duplicateId: duplicate.id, survivorId: survivor.id });
 
     await expect(
-      prisma.learnerSkill.findMany({ where: { userId: user.id } }),
+      db.query.learnerSkills.findMany({ where: { userId: user.id } }),
     ).resolves.toMatchObject([{ reps: 5, skillId: survivor.id, state: "mastered" }]);
   });
 
@@ -144,8 +146,14 @@ describe(mergeSkillForAdmin, () => {
     ]);
 
     await Promise.all([
-      prisma.skill.update({ data: { mergedIntoId: root.id }, where: { id: survivor.id } }),
-      prisma.skill.update({ data: { mergedIntoId: duplicate.id }, where: { id: earlier.id } }),
+      db
+        .update(tables.skills)
+        .set({ mergedIntoId: root.id })
+        .where(eq(tables.skills.id, survivor.id)),
+      db
+        .update(tables.skills)
+        .set({ mergedIntoId: duplicate.id })
+        .where(eq(tables.skills.id, earlier.id)),
     ]);
 
     const merge = await signInAdmin();
@@ -155,7 +163,7 @@ describe(mergeSkillForAdmin, () => {
     ).resolves.toMatchObject({ status: "merged", survivorId: root.id });
 
     await expect(
-      prisma.skill.findMany({ where: { id: { in: [duplicate.id, earlier.id] } } }),
+      db.query.skills.findMany({ where: { id: { in: [duplicate.id, earlier.id] } } }),
     ).resolves.toStrictEqual([
       expect.objectContaining({ mergedIntoId: root.id }),
       expect.objectContaining({ mergedIntoId: root.id }),
@@ -172,7 +180,11 @@ describe(mergeSkillForAdmin, () => {
       skillFixture(),
     ]);
 
-    await prisma.skill.update({ data: { mergedIntoId: english.id }, where: { id: looped.id } });
+    await db
+      .update(tables.skills)
+      .set({ mergedIntoId: english.id })
+      .where(eq(tables.skills.id, looped.id));
+
     const merge = await signInAdmin();
 
     const results = await Promise.all([
@@ -186,7 +198,7 @@ describe(mergeSkillForAdmin, () => {
     expect(results).toStrictEqual(Array.from({ length: 5 }, () => ({ status: "invalid" })));
 
     await expect(
-      prisma.skill.findUniqueOrThrow({ where: { id: english.id } }),
+      db.query.skills.findFirst({ where: { id: english.id } }).then(foundRow),
     ).resolves.toMatchObject({ mergedIntoId: null });
   });
 
@@ -212,7 +224,7 @@ describe(mergeSkillForAdmin, () => {
     await expect(merge()).resolves.toMatchObject({ status: "approvalNeeded" });
 
     await expect(
-      prisma.skill.findUniqueOrThrow({ where: { id: duplicate.id } }),
+      db.query.skills.findFirst({ where: { id: duplicate.id } }).then(foundRow),
     ).resolves.toMatchObject({ mergedIntoId: null });
   });
 });

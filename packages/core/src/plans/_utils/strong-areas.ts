@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { count, db, matching, tables } from "@zoonk/db";
 import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
@@ -26,8 +26,8 @@ export async function loadStrongAreas({
     }),
   );
 
-  const taught = await prisma.lessonSkill.findMany({
-    select: { lessonId: true, skillId: true },
+  const taught = await db.query.lessonSkills.findMany({
+    columns: { lessonId: true, skillId: true },
     where: { lessonId: { in: [...lessonArea.keys()] } },
   });
 
@@ -39,11 +39,15 @@ export async function loadStrongAreas({
     ...areaOf,
   ]);
 
-  const answers = await prisma.attempt.groupBy({
-    _count: true,
-    by: ["skillId", "isCorrect"],
-    where: { skillId: { in: [...skillArea.keys()] }, userId },
-  });
+  const answers = await db
+    .select({
+      isCorrect: tables.attempts.isCorrect,
+      skillId: tables.attempts.skillId,
+      total: count(),
+    })
+    .from(tables.attempts)
+    .where(matching.attempts({ skillId: { in: [...skillArea.keys()] }, userId }))
+    .groupBy(tables.attempts.skillId, tables.attempts.isCorrect);
 
   const totals = answers.reduce((areas, row) => {
     const area = row.skillId ? skillArea.get(row.skillId) : undefined;
@@ -55,8 +59,8 @@ export async function loadStrongAreas({
     const total = areas.get(area) ?? { answered: 0, right: 0 };
 
     return areas.set(area, {
-      answered: total.answered + row._count,
-      right: total.right + (row.isCorrect ? row._count : 0),
+      answered: total.answered + row.total,
+      right: total.right + (row.isCorrect ? row.total : 0),
     });
   }, new Map<string, { answered: number; right: number }>());
 
