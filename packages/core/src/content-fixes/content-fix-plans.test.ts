@@ -1,5 +1,5 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -73,7 +73,7 @@ function withTemplate(index: number, activityTemplate: string) {
 }
 
 function readLesson(id: string) {
-  return prisma.lesson.findUniqueOrThrow({ where: { id } });
+  return db.query.lessons.findFirst({ where: { id } }).then(foundRow);
 }
 
 describe("Lesson setPlan", () => {
@@ -123,9 +123,9 @@ describe("Lesson setPlan", () => {
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({ spec: lesson.spec });
 
-    await expect(prisma.step.findMany({ where: { lessonId: lesson.id } })).resolves.toStrictEqual([
-      step,
-    ]);
+    await expect(
+      db.query.steps.findMany({ where: { lessonId: lesson.id } }),
+    ).resolves.toStrictEqual([step]);
   });
 
   it("accepts a correction when an existing plan issue remains", async () => {

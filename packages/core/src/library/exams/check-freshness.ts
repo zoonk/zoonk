@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
@@ -17,6 +17,7 @@ import { type SourceToLookUp } from "../sources/source-lookup-identity";
 import { toLookupToRepeat } from "../sources/source-lookups";
 import { type OwedSourceChange, getOwedSourceChange } from "../sources/unnoticed-changes";
 import { refreshWebSource } from "../sources/web-sources";
+import { getExamStopReason, getSourceStopReason } from "./_utils/freshness-stop-reason";
 import {
   countActiveExamGoals,
   countActiveSourceGoals,
@@ -66,54 +67,17 @@ function getRegistrationStart(dates: { date: string; kind: string }[]): Date | n
   return start ? new Date(`${start.date}T00:00:00.000Z`) : null;
 }
 
-function getExamStopReason({
-  learners,
-  stop,
-  url,
-}: {
-  learners: number;
-  stop: "examPassed" | null;
-  url: string | null | undefined;
-}): FreshnessStopReason | null {
-  if (stop) {
-    return stop;
-  }
-
-  if (learners === 0) {
-    return "noLearners";
-  }
-
-  return url ? null : "noUrl";
-}
-
-function getSourceStopReason({
-  inUse,
-  replaced,
-  url,
-}: {
-  inUse: boolean;
-  replaced: boolean;
-  url: string | null | undefined;
-}): FreshnessStopReason | null {
-  if (replaced) {
-    return "replaced";
-  }
-
-  if (!url) {
-    return "noUrl";
-  }
-
-  return inUse ? null : "noLearners";
-}
-
 /**
  * A lesson linked to the source or a practice question in use written from it keeps it checked
  * with no goal active, since the next learner to open it reads what it says now.
  */
 async function isBuiltOn(sourceId: string): Promise<boolean> {
   const [lesson, item] = await Promise.all([
-    prisma.lessonSource.findFirst({ select: { lessonId: true }, where: { sourceId } }),
-    prisma.item.findFirst({ select: { id: true }, where: { retiredAt: null, sourceId } }),
+    db.query.lessonSources.findFirst({ columns: { lessonId: true }, where: { sourceId } }),
+    db.query.items.findFirst({
+      columns: { id: true },
+      where: { retiredAt: { isNull: true }, sourceId },
+    }),
   ]);
 
   return Boolean(lesson ?? item);
@@ -130,7 +94,7 @@ async function findEditionCheck({
     return null;
   }
 
-  const oldest = await prisma.sourceLookup.findFirst({
+  const oldest = await db.query.sourceLookups.findFirst({
     orderBy: { checkedAt: "asc" },
     where: { kind: "guideline", sourceId: source.id },
   });
@@ -165,7 +129,13 @@ async function searchNextNotice({
   const waiting = await countNextEditionGoals({ after: examDate, examBlueprintId });
   const nextCheckAt = waiting > 0 ? addDays(now, NEXT_NOTICE_SEARCH_DAYS) : null;
 
-  await prisma.examBlueprint.update({ data: { nextCheckAt }, where: { id: examBlueprintId } });
+  foundRow(
+    await db
+      .update(tables.examBlueprints)
+      .set({ nextCheckAt })
+      .where(eq(tables.examBlueprints.id, examBlueprintId))
+      .returning({ id: tables.examBlueprints.id }),
+  );
 
   if (!nextCheckAt) {
     return { reason: "examPassed", status: "stopped" };
@@ -192,9 +162,9 @@ async function checkExam({
   examBlueprintId: string;
   now: Date;
 }): Promise<FreshnessCheck> {
-  const blueprint = await prisma.examBlueprint.findUnique({
-    include: { source: { select: { contentHash: true, id: true, url: true } } },
+  const blueprint = await db.query.examBlueprints.findFirst({
     where: { id: examBlueprintId },
+    with: { source: { columns: { contentHash: true, id: true, url: true } } },
   });
 
   if (!blueprint) {
@@ -220,7 +190,14 @@ async function checkExam({
   const reason = getExamStopReason({ learners, stop: schedule.stop, url: blueprint.source?.url });
 
   if (reason || !blueprint.source || !schedule.nextCheckAt) {
-    await prisma.examBlueprint.update({ data: { nextCheckAt: null }, where: { id: blueprint.id } });
+    foundRow(
+      await db
+        .update(tables.examBlueprints)
+        .set({ nextCheckAt: null })
+        .where(eq(tables.examBlueprints.id, blueprint.id))
+        .returning({ id: tables.examBlueprints.id }),
+    );
+
     return { reason: reason ?? "noUrl", status: "stopped" };
   }
 
@@ -233,10 +210,13 @@ async function checkExam({
     scheduled: schedule.nextCheckAt,
   });
 
-  const updated = await prisma.examBlueprint.update({
-    data: { nextCheckAt },
-    where: { id: blueprint.id },
-  });
+  const updated = foundRow(
+    await db
+      .update(tables.examBlueprints)
+      .set({ nextCheckAt })
+      .where(eq(tables.examBlueprints.id, blueprint.id))
+      .returning(),
+  );
 
   const { edition } = readBlueprintContent(updated);
   const isBehind = sourceHash !== edition.sourceHash && sourceHash !== edition.setAside?.sourceHash;
@@ -264,17 +244,17 @@ async function checkSource({
   sourceId: string;
 }): Promise<FreshnessCheck> {
   const [source, learners, builtOn, products] = await Promise.all([
-    prisma.source.findUnique({ omit: { extractedText: true }, where: { id: sourceId } }),
+    db.query.sources.findFirst({ columns: { extractedText: false }, where: { id: sourceId } }),
     countActiveSourceGoals(sourceId),
     isBuiltOn(sourceId),
-    prisma.product.findMany({
-      select: {
+    db.query.products.findMany({
+      columns: {
         id: true,
         releasesHash: true,
         releasesSourceId: true,
         unreadableReleasesHash: true,
       },
-      where: { archivedAt: null, ...checksProductPage(sourceId) },
+      where: { archivedAt: { isNull: true }, ...checksProductPage(sourceId) },
     }),
   ]);
 
@@ -289,7 +269,14 @@ async function checkSource({
   });
 
   if (reason) {
-    await prisma.source.update({ data: { nextCheckAt: null }, where: { id: source.id } });
+    foundRow(
+      await db
+        .update(tables.sources)
+        .set({ nextCheckAt: null })
+        .where(eq(tables.sources.id, source.id))
+        .returning({ id: tables.sources.id }),
+    );
+
     return { reason, status: "stopped" };
   }
 
@@ -304,7 +291,13 @@ async function checkSource({
     }),
   });
 
-  await prisma.source.update({ data: { nextCheckAt }, where: { id: source.id } });
+  foundRow(
+    await db
+      .update(tables.sources)
+      .set({ nextCheckAt })
+      .where(eq(tables.sources.id, source.id))
+      .returning({ id: tables.sources.id }),
+  );
 
   // A releases page is read for its releases, never turned into a notice for learners. A product
   // whose checked page this is, its releases page or its docs, is read again too while its newest

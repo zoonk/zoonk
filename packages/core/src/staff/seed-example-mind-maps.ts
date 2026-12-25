@@ -1,6 +1,6 @@
 import "server-only";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, tables } from "@zoonk/db";
 import { SITE_URL } from "@zoonk/utils/url";
 import {
   findPublicMindMapByKey,
@@ -70,7 +70,7 @@ async function previewMap(map: ExampleMindMap): Promise<ExampleMindMapSeed> {
     return { key, language, slug: existing.slug, status: "unchanged" };
   }
 
-  const slug = await pickSlug({ title: map.structure.title, transaction: prisma });
+  const slug = await pickSlug({ title: map.structure.title, transaction: db });
   return { key, language, slug, status: "wouldInsert" };
 }
 
@@ -78,7 +78,7 @@ async function previewMap(map: ExampleMindMap): Promise<ExampleMindMapSeed> {
 function insertMap({ map, now }: { map: ExampleMindMap; now: Date }) {
   const { key, language } = map;
 
-  return prisma.$transaction(async (transaction): Promise<ExampleMindMapSeed> => {
+  return db.transaction(async (transaction): Promise<ExampleMindMapSeed> => {
     const existing = await findExisting(map, transaction);
 
     if (existing) {
@@ -87,10 +87,13 @@ function insertMap({ map, now }: { map: ExampleMindMap; now: Date }) {
 
     const slug = await pickSlug({ title: map.structure.title, transaction });
 
-    const { count } = await transaction.mindMap.createMany({
-      data: toRow({ map, now, slug }),
-      skipDuplicates: true,
-    });
+    const count =
+      (
+        await transaction
+          .insert(tables.mindMaps)
+          .values(toRow({ map, now, slug }))
+          .onConflictDoNothing()
+      ).rowCount ?? 0;
 
     if (count === 0) {
       const raced = await findExisting(map, transaction);

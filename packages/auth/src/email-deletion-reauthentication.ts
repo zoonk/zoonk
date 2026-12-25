@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { type BetterAuthOptions } from "better-auth/types";
 import {
@@ -16,7 +16,7 @@ async function throwAfterSessionCleanup({
   sessionToken: string;
 }): Promise<never> {
   try {
-    await prisma.session.deleteMany({ where: { token: sessionToken } });
+    await db.delete(tables.sessions).where(eq(tables.sessions.token, sessionToken));
   } catch (cleanupError) {
     throw new Error("Email reauthentication session cleanup failed", { cause: cleanupError });
   }

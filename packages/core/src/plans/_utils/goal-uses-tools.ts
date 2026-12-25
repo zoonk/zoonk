@@ -1,4 +1,4 @@
-import { type ExamBlueprint, type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Goal, type TransactionClient, db } from "@zoonk/db";
 import "server-only";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import {
@@ -25,7 +25,7 @@ export function usesTools({
 export async function goalUsesTools(
   goal: Pick<Goal, "examBlueprintId" | "kind" | "language">,
   known?: LearnerBlueprint<Pick<ExamBlueprint, "structure">> | null,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<boolean> {
   if (goal.kind !== "exam" || !goal.examBlueprintId) {
     return usesTools({ examStructure: null, kind: goal.kind });
@@ -35,7 +35,7 @@ export async function goalUsesTools(
     known === undefined
       ? await loadLearnerBlueprint(
           { examBlueprintId: goal.examBlueprintId, language: goal.language },
-          db,
+          client,
         )
       : known;
 

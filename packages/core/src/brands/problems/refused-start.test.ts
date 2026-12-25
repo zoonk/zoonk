@@ -1,4 +1,4 @@
-import { type User, prisma } from "@zoonk/db";
+import { type Filter, type User, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { after } from "next/server";
@@ -34,9 +34,9 @@ async function learner({ goals = 0, organizationId }: { goals?: number; organiza
   const user = await userFixture();
 
   await Promise.all([
-    prisma.brandPerson.create({
-      data: { consentedAt: new Date(), organizationId, userId: user.id },
-    }),
+    db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: new Date(), organizationId, userId: user.id }),
     ...Array.from({ length: goals }, () => goalFixture({ userId: user.id })),
   ]);
 
@@ -45,7 +45,13 @@ async function learner({ goals = 0, organizationId }: { goals?: number; organiza
 
 async function guest(): Promise<User> {
   const user = await userFixture();
-  return prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+
+  return db
+    .update(tables.users)
+    .set({ isAnonymous: true })
+    .where(eq(tables.users.id, user.id))
+    .returning()
+    .then(foundRow);
 }
 
 function start({ brandSlug, courseId, organizationId }: Place, user: User) {
@@ -56,25 +62,30 @@ function start({ brandSlug, courseId, organizationId }: Place, user: User) {
 
 function spendGuestDay(organizationId: string, spentMicros: number) {
   const day = new Date(new Date().toISOString().slice(0, "2026-12-24".length));
-  return prisma.brandGuestSpendDay.create({ data: { day, organizationId, spentMicros } });
+
+  return db
+    .insert(tables.brandGuestSpendDays)
+    .values({ day, organizationId, spentMicros })
+    .returning()
+    .then(foundRow);
 }
 
 /** Everything a start writes, for the people who pressed and the company they pressed at. */
 async function readTraces({ organizationId }: Place, users: readonly User[]) {
-  const mine = { userId: { in: users.map((user) => user.id) } };
+  const mine = { userId: { in: users.map((user) => user.id) } } satisfies Filter<"goals">;
 
   const [goals, plans, items, followUps, missions, usage, people, holds, periods, days] =
     await Promise.all([
-      prisma.goal.findMany({ orderBy: { id: "asc" }, where: mine }),
-      prisma.plan.count({ where: { goal: mine } }),
-      prisma.planItem.count({ where: { plan: { goal: mine } } }),
-      prisma.followUp.count({ where: mine }),
-      prisma.onboardingMissions.count({ where: mine }),
-      prisma.usageRecord.count({ where: mine }),
-      prisma.brandPerson.findMany({ orderBy: { userId: "asc" }, where: mine }),
-      prisma.brandHold.count({ where: { organizationId } }),
-      prisma.brandPeriod.findMany({ where: { organizationId } }),
-      prisma.brandGuestSpendDay.findMany({ where: { organizationId } }),
+      db.query.goals.findMany({ orderBy: { id: "asc" }, where: mine }),
+      db.$count(tables.plans, matching.plans({ goal: mine })),
+      db.$count(tables.planItems, matching.planItems({ plan: { goal: mine } })),
+      db.$count(tables.followUps, matching.followUps(mine)),
+      db.$count(tables.onboardingMissions, matching.onboardingMissions(mine)),
+      db.$count(tables.usageRecords, matching.usageRecords(mine)),
+      db.query.brandPeople.findMany({ orderBy: { userId: "asc" }, where: mine }),
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId)),
+      db.query.brandPeriods.findMany({ where: { organizationId } }),
+      db.query.brandGuestSpendDays.findMany({ where: { organizationId } }),
     ]);
 
   return {
@@ -94,16 +105,16 @@ async function readTraces({ organizationId }: Place, users: readonly User[]) {
 /** One got the last of the room, and only their goal, plan and work exist. */
 async function expectOneStarted(place: Place, users: readonly User[], refused: string) {
   const results = await Promise.all(users.map((user) => start(place, user)));
-  const mine = { userId: { in: users.map((user) => user.id) } };
-  const here = { ...mine, organizationId: place.organizationId };
+  const mine = { userId: { in: users.map((user) => user.id) } } satisfies Filter<"goals">;
+  const here = { ...mine, organizationId: place.organizationId } satisfies Filter<"goals">;
 
   expect(results.map((result) => result.status).toSorted()).toStrictEqual(
     ["created", refused].toSorted(),
   );
 
-  await expect(prisma.goal.count({ where: here })).resolves.toBe(1);
-  await expect(prisma.plan.count({ where: { goal: here } })).resolves.toBe(1);
-  await expect(prisma.followUp.count({ where: mine })).resolves.toBe(1);
+  await expect(db.$count(tables.goals, matching.goals(here))).resolves.toBe(1);
+  await expect(db.$count(tables.plans, matching.plans({ goal: here }))).resolves.toBe(1);
+  await expect(db.$count(tables.followUps, matching.followUps(mine))).resolves.toBe(1);
 }
 
 describe("a start nobody can pay for", () => {
@@ -161,9 +172,9 @@ describe("a start nobody can pay for", () => {
     const measured = await payingPlace();
     await start(measured, await learner(measured));
 
-    const { reservedMicros } = await prisma.brandPeriod.findFirstOrThrow({
-      where: { organizationId: measured.organizationId },
-    });
+    const { reservedMicros } = foundRow(
+      await db.query.brandPeriods.findFirst({ where: { organizationId: measured.organizationId } }),
+    );
 
     // A company's limit counts its plan.
     const place = await payingPlace(Number(SUBSCRIPTION_MICROS + reservedMicros));
@@ -173,7 +184,7 @@ describe("a start nobody can pay for", () => {
     await expectOneStarted(place, users, "limitReached");
 
     await expect(
-      prisma.brandHold.count({ where: { organizationId: place.organizationId } }),
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, place.organizationId)),
     ).resolves.toBe(1);
   });
 
@@ -181,16 +192,18 @@ describe("a start nobody can pay for", () => {
     const measured = await freePlace();
     await start(measured, await guest());
 
-    const { spentMicros } = await prisma.brandGuestSpendDay.findFirstOrThrow({
-      where: { organizationId: measured.organizationId },
-    });
+    const { spentMicros } = foundRow(
+      await db.query.brandGuestSpendDays.findFirst({
+        where: { organizationId: measured.organizationId },
+      }),
+    );
 
     const place = await freePlace();
     await spendGuestDay(place.organizationId, GUEST_DAY_MICROS - spentMicros);
     await expectOneStarted(place, [await guest(), await guest()], "signUpRequired");
 
     await expect(
-      prisma.brandGuestSpendDay.findFirst({ where: { organizationId: place.organizationId } }),
+      db.query.brandGuestSpendDays.findFirst({ where: { organizationId: place.organizationId } }),
     ).resolves.toMatchObject({ spentMicros: GUEST_DAY_MICROS });
   });
 
@@ -198,9 +211,9 @@ describe("a start nobody can pay for", () => {
     const [one, other] = [await freePlace(), await freePlace()];
     const user = await learner({ ...one, goals: FREE_GOALS - 1 });
 
-    await prisma.brandPerson.create({
-      data: { organizationId: other.organizationId, userId: user.id },
-    });
+    await db
+      .insert(tables.brandPeople)
+      .values({ organizationId: other.organizationId, userId: user.id });
 
     const results = await Promise.all([start(one, user), start(other, user)]);
 
@@ -209,7 +222,12 @@ describe("a start nobody can pay for", () => {
       "limitReached",
     ]);
 
-    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(FREE_GOALS);
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, user.id))).resolves.toBe(
+      FREE_GOALS,
+    );
+
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      1,
+    );
   });
 });

@@ -37,7 +37,7 @@ export async function readJob(
   const counts = { ...EMPTY_COUNTS };
 
   for (const group of groups) {
-    counts[group.status] = group._count;
+    counts[group.status] = group.count;
   }
 
   return {

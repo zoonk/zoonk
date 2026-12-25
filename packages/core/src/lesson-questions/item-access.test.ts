@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -20,7 +20,7 @@ async function learner(isAnonymous = false) {
   const user = await userFixture();
 
   if (isAnonymous) {
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
   }
 
   await learnerGoalFixture({ itemsPerSkill: 0, rounds: [1], userId: user.id });
@@ -110,7 +110,10 @@ describe("item tutor access", () => {
       expect(snapshots).toStrictEqual([null, null]);
 
       await expect(
-        prisma.lessonQuestionThread.count({ where: { itemId: item.id, userId: caller.id } }),
+        db.$count(
+          tables.lessonQuestionThreads,
+          matching.lessonQuestionThreads({ itemId: item.id, userId: caller.id }),
+        ),
       ).resolves.toBe(0);
     },
   );
@@ -183,10 +186,10 @@ describe("item tutor access", () => {
       throw new Error("Expected an item tutor question");
     }
 
-    await prisma.skill.update({
-      data: { ownerId: owner.id, visibility: "private" },
-      where: { id: skill.id },
-    });
+    await db
+      .update(tables.skills)
+      .set({ ownerId: owner.id, visibility: "private" })
+      .where(eq(tables.skills.id, skill.id));
 
     await expect(getLessonQuestion({ questionId: created.question.id })).resolves.toStrictEqual({
       status: "notFound",

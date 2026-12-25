@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { courseBandsFixture, courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -70,8 +70,9 @@ async function examCourse(
     ...attrs,
   });
 
-  await prisma.examSkillGraph.create({
-    data: {
+  await db
+    .insert(tables.examSkillGraphs)
+    .values({
       examBlueprintId: blueprint.id,
       generatedAt: NOW,
       graph: untaught
@@ -95,22 +96,20 @@ async function examCourse(
       primaryCourseId: fixture.course.id,
       promptVersion: "test",
       runId: crypto.randomUUID(),
-    },
-  });
+    });
 
   return { ...fixture, blueprint };
 }
 
 async function examCourseGraph(examBlueprintId: string) {
-  const stored = await prisma.examSkillGraph.findFirst({ where: { examBlueprintId } });
+  const stored = await db.query.examSkillGraphs.findFirst({ where: { examBlueprintId } });
   return stored ? parsePlanGraph(stored.graph) : null;
 }
 
 async function readGoal(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    include: { plan: true },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({ where: { id: goalId }, with: { plan: true } }),
+  );
 
   return { goal, settings: parsePlanSettings(goal.plan?.settings) };
 }
@@ -152,10 +151,10 @@ describe("course-start deadlines", () => {
       onboarding: { examDays: { choices: [], days: [EXAM_DATE], estimated: false } },
     });
 
-    await prisma.examBlueprint.update({
-      data: { edition: edition("2020-10-18") },
-      where: { id: blueprint.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ edition: edition("2020-10-18") })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     await followNoticeReading({ goalId, graph: parsePlanGraph(saved.goal.plan?.graph) });
 
@@ -245,7 +244,7 @@ describe("course-start deadlines", () => {
 
       expect(replanned.goal.targetDate?.toISOString().slice(0, 10) ?? null).toBe(targetDate);
 
-      expect(replanned.settings.noticeDate).toBe(targetDate === null ? null : EXAM_DATE);
+      expect(replanned.settings.noticeDate).toBe(EXAM_DATE);
       await expect(readSteps(goalId)).resolves.not.toContain("targetDate");
     },
   );

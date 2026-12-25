@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, jsonAt } from "@zoonk/db";
 import { readAiPrice } from "./_utils/ai-price";
 import { LESSON_HOLD_MICROS, toWorkKey } from "./_utils/bill-amounts";
 import { type CompanyWork, holdCompanyWork } from "./hold-company-work";
@@ -26,10 +26,12 @@ export async function holdApprovedRewrite({
     return { holdId: null, status: "ready" };
   }
 
-  const { organizationId } = await prisma.contentFix.findUniqueOrThrow({
-    select: { organizationId: true },
-    where: { id: fixId, status: "applied" },
-  });
+  const { organizationId } = foundRow(
+    await db.query.contentFixes.findFirst({
+      columns: { organizationId: true },
+      where: { id: fixId, status: "applied" },
+    }),
+  );
 
   const work: CompanyWork = organizationId
     ? await holdCompanyWork({
@@ -45,18 +47,18 @@ export async function holdApprovedRewrite({
 
 /** The lessons a company approved to be written again that no run could start yet. */
 export async function listWaitingRewrites(organizationId: string): Promise<string[]> {
-  const approved = await prisma.contentFix.findMany({
-    select: { id: true, unitId: true },
+  const approved = await db.query.contentFixes.findMany({
+    columns: { id: true, unitId: true },
     where: {
-      changes: { array_contains: [{ op: "rewrite" }] },
+      RAW: (row) => jsonAt(row.changes).contains([{ op: "rewrite" }]),
       organizationId,
       status: "applied",
       unit: "lesson",
     },
   });
 
-  const holds = await prisma.brandHold.findMany({
-    select: { workKey: true },
+  const holds = await db.query.brandHolds.findMany({
+    columns: { workKey: true },
     where: { workKey: { in: approved.map(({ id }) => toWorkKey("system", toRewriteWork(id))) } },
   });
 

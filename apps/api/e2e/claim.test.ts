@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
 import { codeOf } from "@zoonk/core/brands/pages/claim-code";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -11,16 +11,24 @@ async function askedCode() {
   const domain = `oak-${randomUUID()}.com`;
   const { organization } = await brandSiteFixture({ name: "Oak Lamps", site: { claimedAt: null } });
   const organizationId = organization.id;
-  await prisma.organization.update({ data: { domain }, where: { id: organizationId } });
+
+  await db
+    .update(tables.organizations)
+    .set({ domain })
+    .where(eq(tables.organizations.id, organizationId));
+
   const email = `claire@${domain}`;
 
-  const { id } = await prisma.verification.create({
-    data: {
-      expiresAt: new Date(Date.now() + 10 * MS_PER_MINUTE),
-      identifier: `brand-claim-visitor:${organizationId}:${email}`,
-      value: randomUUID(),
-    },
-  });
+  const { id } = foundRow(
+    await db
+      .insert(tables.verifications)
+      .values({
+        expiresAt: new Date(Date.now() + 10 * MS_PER_MINUTE),
+        identifier: `brand-claim-visitor:${organizationId}:${email}`,
+        value: randomUUID(),
+      })
+      .returning(),
+  );
 
   const site = `https://${organization.slug}.zoonk.app`;
   const claim = "/claim?method=email&name=claire";
@@ -30,7 +38,7 @@ async function askedCode() {
     claimUrl: `${site}${claim}`,
     email,
     /** The code in the last email. */
-    mailed: async () => codeOf(await prisma.verification.findUniqueOrThrow({ where: { id } })),
+    mailed: async () => codeOf(foundRow(await db.query.verifications.findFirst({ where: { id } }))),
     organizationId,
     path: `/auth/en/claim?${new URLSearchParams({ code: id, redirectTo: callback }).toString()}`,
     site,
@@ -61,18 +69,20 @@ test.describe("Entering the code for a company's page", () => {
 
     expect(new URL(page.url()).searchParams.get("token")).toBeTruthy();
 
-    const { id: sessionId } = await prisma.session.findFirstOrThrow({ where: { user: { email } } });
+    const { id: sessionId } = foundRow(
+      await db.query.sessions.findFirst({ where: { user: { email } } }),
+    );
 
     await expect(
-      prisma.verification.findFirst({
+      db.query.verifications.findFirst({
         where: { identifier: `brand-claim-proven:${sessionId}:${organizationId}` },
       }),
     ).resolves.toMatchObject({ value: email });
 
     // Nothing is taken here: the company's own page does that.
-    await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
-      { claimedAt: null },
-    );
+    await expect(
+      db.query.brandSites.findFirst({ where: { organizationId } }),
+    ).resolves.toMatchObject({ claimedAt: null });
   });
 
   test("a wrong code is gone after one try, and a new one signs in", async ({ page }) => {

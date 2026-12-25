@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import * as database from "@zoonk/db";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -15,6 +15,7 @@ import * as courseTags from "../cache/tags";
 import { getCourseCacheTag, getCourseRouteCacheTag } from "../cache/tags";
 import { finishCourseOutline } from "../library/curriculum/course-outline-state";
 import * as routeParams from "../navigation/decode-route-param";
+import * as savedSubjects from "./_utils/saved-subjects";
 import { getCourse } from "./get-course-by-slug";
 import { renameCourseForAdmin } from "./rename-course";
 
@@ -63,6 +64,7 @@ async function courseCachePlatform() {
     imports: {
       "../cache/tags": courseTags,
       "../navigation/decode-route-param": routeParams,
+      "./_utils/saved-subjects": savedSubjects,
       "@zoonk/db": database,
       "next/cache": { cacheLife, cacheTag },
     },
@@ -92,7 +94,7 @@ describe(getCourse, () => {
 
     const result = await getCourse({ brandSlug: organization.slug, courseSlug: course.slug });
 
-    expect(result).not.toBeNull();
+    expect(result).toBeDefined();
     expect(result?.id).toBe(course.id);
     expect(result?.title).toBe(course.title);
     expect(result?.description).toBe(course.description);
@@ -138,7 +140,7 @@ describe(getCourse, () => {
 
     await expect(
       getCourse({ brandSlug: organization.slug, courseSlug: "%broken" }),
-    ).resolves.toBeNull();
+    ).resolves.toBeUndefined();
 
     expect(cacheTag).toHaveBeenCalledWith(
       getCourseRouteCacheTag({ brandSlug: organization.slug, courseSlug: "%broken" }),
@@ -156,7 +158,7 @@ describe(getCourse, () => {
 
     const result = await getCourse({ brandSlug: organization.slug, courseSlug: course.slug });
 
-    expect(result).toBeNull();
+    expect(result).toBeUndefined();
   });
 
   it("returns null when the brand slug does not match", async () => {
@@ -175,7 +177,7 @@ describe(getCourse, () => {
       courseSlug: course.slug,
     });
 
-    expect(result).toBeNull();
+    expect(result).toBeUndefined();
   });
 });
 
@@ -235,7 +237,7 @@ describe("the complete course route cache", () => {
       ).resolves.toMatchObject({ status: "renamed" });
 
       expect(revalidateTag).toHaveBeenCalledWith(tag, { expire: 0 });
-      await expect(platform.getCourse(params)).resolves.toBeNull();
+      await expect(platform.getCourse(params)).resolves.toBeUndefined();
 
       await expect(
         platform.getCourse({ ...params, courseSlug: "compatible-address" }),
@@ -258,10 +260,12 @@ describe("the complete course route cache", () => {
 
     expect(first?.id).toBe(course.id);
 
-    await prisma.course.update({
-      data: { categories: { create: { category: "languages" } }, title: "Updated elsewhere" },
-      where: { id: course.id },
-    });
+    await db.insert(tables.courseCategories).values({ category: "languages", courseId: course.id });
+
+    await db
+      .update(tables.courses)
+      .set({ title: "Updated elsewhere" })
+      .where(eq(tables.courses.id, course.id));
 
     platform.nextRequest();
 
@@ -280,14 +284,14 @@ describe("the complete course route cache", () => {
     expect(edited?.title).toBe("Updated elsewhere");
     expect(edited?.categories.map((item) => item.category)).toStrictEqual(["languages"]);
 
-    await prisma.course.update({
-      data: { slug: `${course.slug}-renamed` },
-      where: { id: course.id },
-    });
+    await db
+      .update(tables.courses)
+      .set({ slug: `${course.slug}-renamed` })
+      .where(eq(tables.courses.id, course.id));
 
     revalidateCourseContent([getCourseRouteCacheTag(params)]);
 
-    await expect(platform.getCourse(params)).resolves.toBeNull();
+    await expect(platform.getCourse(params)).resolves.toBeUndefined();
 
     await expect(
       platform.getCourse({ ...params, courseSlug: `${course.slug}-renamed` }),
@@ -308,7 +312,7 @@ describe("the complete course route cache", () => {
 
     const params = { brandSlug: organization.slug, courseSlug: course.slug };
 
-    await expect(platform.getCourse(params)).resolves.toBeNull();
+    await expect(platform.getCourse(params)).resolves.toBeUndefined();
 
     await finishCourseOutline({ courseId: course.id, status: "completed", workflowRunId });
 
@@ -319,10 +323,10 @@ describe("the complete course route cache", () => {
 
     await expect(platform.getCourse(params)).resolves.toMatchObject({ id: course.id });
 
-    await prisma.course.update({
-      data: { title: "Changed in this app" },
-      where: { id: course.id },
-    });
+    await db
+      .update(tables.courses)
+      .set({ title: "Changed in this app" })
+      .where(eq(tables.courses.id, course.id));
 
     revalidateCourseContent([getCourseCacheTag(course.id)]);
 

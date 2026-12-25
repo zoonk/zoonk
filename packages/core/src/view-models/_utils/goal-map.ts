@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import "server-only";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
@@ -50,9 +50,10 @@ async function loadAreaDetails({
   chapterIds: string[];
   primaryCourseId: string | null;
 }) {
-  const chapters = await prisma.chapter.findMany({
-    select: { courses: { select: { courseId: true } }, homeCourseId: true, id: true, title: true },
-    where: { id: { in: chapterIds } },
+  const chapters = await db.query.chapters.findMany({
+    columns: { homeCourseId: true, id: true, title: true },
+    where: { id: { in: [...chapterIds] } },
+    with: { courses: { columns: { courseId: true } } },
   });
 
   return new Map(
@@ -93,11 +94,13 @@ export async function loadGoalMap({
   ];
 
   const [texts, learnerSkills, areaDetails] = await Promise.all([
-    prisma.skill.findMany({
-      select: { description: true, id: true, name: true },
-      where: { id: { in: skillIds } },
+    db.query.skills.findMany({
+      columns: { description: true, id: true, name: true },
+      where: { id: { in: [...skillIds] } },
     }),
-    prisma.learnerSkill.findMany({ where: { skillId: { in: skillIds }, userId: goal.userId } }),
+    db.query.learnerSkills.findMany({
+      where: { skillId: { in: [...skillIds] }, userId: goal.userId },
+    }),
     loadAreaDetails({ chapterIds, primaryCourseId: goal.primaryCourseId }),
   ]);
 

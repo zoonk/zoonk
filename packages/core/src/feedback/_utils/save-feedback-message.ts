@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { logWarning } from "@zoonk/utils/logger";
 import { type StoredFeedbackContext } from "../contract";
 import { sendFeedbackMessage } from "../send-feedback-message";
@@ -21,7 +21,10 @@ export async function saveFeedbackMessage({
   subject?: string;
   userId: string | null;
 }) {
-  const feedback = await prisma.feedback.create({ data: { context, email, message, userId } });
+  const feedback = foundRow(
+    await db.insert(tables.feedback).values({ context, email, message, userId }).returning(),
+  );
+
   const { error } = await sendFeedbackMessage({ context, email, message, subject });
 
   if (error) {

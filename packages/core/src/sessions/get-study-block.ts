@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { io } from "next/cache";
 import "server-only";
 import {
@@ -114,20 +114,22 @@ export async function getOwnStudyBlock(blockId: string): Promise<StudyBlockResul
     return { status: "unauthorized" };
   }
 
-  const block = await prisma.studySessionBlock.findFirst({
-    select: { sessionId: true },
+  const block = await db.query.studySessionBlocks.findFirst({
+    columns: { sessionId: true },
     where: { id: blockId, session: { userId: session.user.id } },
   });
 
   return block ? getStudyBlock({ blockId, sessionId: block.sessionId }) : { status: "notFound" };
 }
 
-function loadSayItAnswer({ payload, userId }: { payload: BlockPayload; userId: string }) {
+async function loadSayItAnswer({ payload, userId }: { payload: BlockPayload; userId: string }) {
   const id = payload.sayIt?.attemptId;
 
-  return id
-    ? prisma.attempt.findFirst({ select: { isCorrect: true }, where: { id, userId } })
+  const answer = id
+    ? await db.query.attempts.findFirst({ columns: { isCorrect: true }, where: { id, userId } })
     : null;
+
+  return answer ?? null;
 }
 
 function toSayItView({
@@ -202,17 +204,13 @@ export async function loadStudyBlock(owned: Extract<OwnedStudyBlock, { status: "
     blockedTestOutChapters,
     sayItAnswer,
   ] = await Promise.all([
-    prisma.item.findMany({
-      include: {
-        ...ITEM_IMAGE_INCLUDE,
-        ...ITEM_SET_INCLUDE,
-        source: { select: citedSourceSelect },
-      },
-      where: { ...itemsReadableBy(owned.userId), id: { in: storedItemIds } },
+    db.query.items.findMany({
+      where: { ...itemsReadableBy(owned.userId), id: { in: [...storedItemIds] } },
+      with: { ...ITEM_IMAGE_INCLUDE.with, ...ITEM_SET_INCLUDE.with, source: citedSourceSelect },
     }),
-    prisma.attempt.findMany({
-      orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-      select: { answer: true, id: true, isCorrect: true, itemId: true },
+    db.query.attempts.findMany({
+      columns: { answer: true, id: true, isCorrect: true, itemId: true },
+      orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
       where: {
         OR: getAnswerTargets(storedPayload, storedItemIds),
         fromLesson: false,

@@ -15,10 +15,7 @@
   "rules": {
     "eslint/capitalized-comments": "off",
     "eslint/func-style": ["error", "declaration", { "allowArrowFunctions": true }],
-    "eslint/no-underscore-dangle": [
-      "error",
-      { "allow": ["_avg", "_count", "_max", "_min", "_sum"] }
-    ],
+    "eslint/no-underscore-dangle": "error",
     "eslint/id-length": [
       "error",
       { "min": 2, "exceptions": ["i", "j", "x", "y", "z", "_", "a", "b", "t", "T"] }
@@ -217,6 +214,8 @@
     "zoonk/one-stage": "error",
     "zoonk/shortcut-keys": "error",
     "zoonk/static-failure-operation": "error",
+    "unicorn/no-await-expression-member": "off",
+    "zoonk/ordered-sort": "error",
     "zoonk/padding-around-multiline-statements": "error",
     "zoonk/tailwind-canonical-classes": "error",
     "zoonk/unchecked-action-input": "error",
@@ -471,6 +470,23 @@
     {
       "files": ["**/*skeleton*", "**/*-skeleton*"],
       "rules": { "react/no-array-index-key": "off" }
+    },
+    {
+      "files": [
+        "packages/db/src/enums.ts",
+        "packages/db/src/index.ts",
+        "packages/db/src/tables/**"
+      ],
+      "rules": {
+        "eslint/id-length": "off",
+        "eslint/max-lines": "off",
+        "eslint/max-lines-per-function": "off",
+        "eslint/no-redeclare": "off",
+        "eslint/sort-keys": "off",
+        "import/no-cycle": "off",
+        "import/no-namespace": "off",
+        "oxc/no-barrel-file": "off"
+      }
     },
     {
       "files": ["packages/oxlint-plugin/**/*.js"],

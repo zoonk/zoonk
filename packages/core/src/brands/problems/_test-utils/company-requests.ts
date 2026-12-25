@@ -19,12 +19,7 @@ import {
   finishOutlineChapter,
 } from "../../../library/curriculum/save-outline-chapter";
 import { getSession } from "../../../users/get-session";
-import {
-  claimAnswer,
-  ensureAnswerCourse,
-  finishAnswerCourse,
-  planAnswerChapter,
-} from "../answer-course";
+import { ensureAnswerCourse } from "../answer-course";
 import { type AnswerTarget } from "../brand-request-contract";
 import { pickAnswerPages } from "../pick-answer-pages";
 import { toProblemRequest } from "../problem-request";
@@ -32,6 +27,7 @@ import { saveAcademyLessons } from "../save-academy-lessons";
 import { readLatestProblem, saveProblem } from "../save-problem";
 import { completeRequest, readRequest, recordRequestRun } from "../understand-request";
 import { listPlacedLessons, writeAnswer } from "../write-answer";
+import { claimAnswer, finishAnswerCourse, planAnswerChapter } from "../write-answer-course";
 
 const RUN = "answering";
 

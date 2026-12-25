@@ -1,5 +1,5 @@
 import "server-only";
-import { type LibraryVisibility, prisma } from "@zoonk/db";
+import { type LibraryVisibility, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import {
@@ -9,19 +9,13 @@ import {
 } from "../../cache/tags";
 
 const homeCourseSelect = {
-  id: true,
-  isPublished: true,
-  language: true,
-  organization: { select: { kind: true, slug: true } },
-  slug: true,
-  visibility: true,
+  columns: { id: true, isPublished: true, language: true, slug: true, visibility: true },
+  with: { organization: { columns: { kind: true, slug: true } } },
 } as const;
 
 const homeChapterSelect = {
-  homeCourse: { select: homeCourseSelect },
-  id: true,
-  slug: true,
-  visibility: true,
+  columns: { id: true, slug: true, visibility: true },
+  with: { homeCourse: { ...homeCourseSelect } },
 } as const;
 
 type HomeCourse = {
@@ -68,8 +62,8 @@ async function getCachedChapterHomeRoute(chapterId: string) {
   cacheLife("catalog");
   cacheTag(getLibraryChapterCacheTag(chapterId));
 
-  const chapter = await prisma.chapter.findUnique({
-    select: homeChapterSelect,
+  const chapter = await db.query.chapters.findFirst({
+    ...homeChapterSelect,
     where: { id: chapterId },
   });
 
@@ -77,7 +71,7 @@ async function getCachedChapterHomeRoute(chapterId: string) {
     cacheTag(getCourseCacheTag(chapter.homeCourse.id));
   }
 
-  return toChapterRoute(chapter);
+  return toChapterRoute(chapter ?? null);
 }
 
 async function getCachedLessonHomeRoute(lessonId: string) {
@@ -85,9 +79,10 @@ async function getCachedLessonHomeRoute(lessonId: string) {
   cacheLife("catalog");
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { homeChapter: { select: homeChapterSelect }, slug: true, visibility: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { slug: true, visibility: true },
     where: { id: lessonId },
+    with: { homeChapter: { ...homeChapterSelect } },
   });
 
   const homeChapter = lesson?.homeChapter ?? null;

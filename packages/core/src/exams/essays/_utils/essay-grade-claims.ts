@@ -1,6 +1,6 @@
 import "server-only";
 import { setTimeout as wait } from "node:timers/promises";
-import { type Attempt, prisma } from "@zoonk/db";
+import { type Attempt, db } from "@zoonk/db";
 import { ANSWER_GRADE_CLAIM_TTL_MS } from "../../../learner/_utils/answer-grade-rules";
 import { releaseWorkClaim, takeWorkClaim } from "../../../learner/_utils/work-claim";
 import { writeLearnerChange } from "../../../learner/_utils/write-learner-change";
@@ -37,7 +37,9 @@ function claimRound({
   userId: string;
 }): Promise<ClaimRound[]> {
   return writeLearnerChange({ userId }, async (tx) => {
-    const receipt = await tx.writingAdmission.findFirst({ where: { id: admissionId, userId } });
+    const receipt = await tx.query.writingAdmissions.findFirst({
+      where: { id: admissionId, userId },
+    });
 
     const allowed = new Set(
       receipt?.itemIds.map((itemId) => getWritingAttemptId({ admissionId, itemId })),
@@ -47,7 +49,9 @@ function claimRound({
       return attemptIds.map((attemptId) => ({ attemptId, status: "notAdmitted" as const }));
     }
 
-    const saved = await tx.attempt.findMany({ where: { id: { in: [...attemptIds] }, userId } });
+    const saved = await tx.query.attempts.findMany({
+      where: { id: { in: [...attemptIds] }, userId },
+    });
 
     return Promise.all(
       attemptIds.map(async (attemptId): Promise<ClaimRound> => {
@@ -75,10 +79,7 @@ export async function releaseEssayGradeClaims(claims: readonly EssayGradeClaim[]
   await Promise.all(
     claims.flatMap((claim) =>
       claim.status === "claimed"
-        ? releaseWorkClaim(prisma, {
-            claimedAt: claim.claimedAt,
-            key: getClaimKey(claim.attemptId),
-          })
+        ? releaseWorkClaim(db, { claimedAt: claim.claimedAt, key: getClaimKey(claim.attemptId) })
         : [],
     ),
   );

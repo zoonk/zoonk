@@ -1,11 +1,11 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readFocusTestAsking } from "../learner/placement/focus-test-summary";
 
 /** Workflow bridge: goalId must come from the request's authorized goal access. */
 export async function isGoalFocusTestAsking(goalId: string): Promise<boolean> {
-  const goal = await prisma.goal.findUnique({
-    select: { details: true, kind: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { details: true, kind: true },
     where: { id: goalId },
   });
 

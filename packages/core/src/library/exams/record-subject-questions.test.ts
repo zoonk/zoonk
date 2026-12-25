@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -61,7 +61,9 @@ describe(recordSubjectQuestions, () => {
       subjects: ["Direito Civil", "Direito Penal", "Ética Profissional"],
     });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
+    );
 
     expect(examStructureSchema.parse(stored.structure).pastQuestions).toMatchObject({
       edition: "45º Exame",
@@ -87,7 +89,9 @@ describe(recordSubjectQuestions, () => {
       subjects: ["Direito Civil", "Direito Penal", "Ética Profissional"],
     });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
+    );
 
     expect(examStructureSchema.parse(stored.structure).pastQuestions).toMatchObject({
       source: { url: "https://example.com/oab" },

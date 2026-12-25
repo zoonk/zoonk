@@ -1,5 +1,5 @@
 import "server-only";
-import { type GenerationStatus, prisma } from "@zoonk/db";
+import { type Filter, type GenerationStatus, db, matching, sameAs, tables } from "@zoonk/db";
 import { readMapRun } from "../map-run";
 
 type Drawing = { runId: string | null; status: GenerationStatus; updatedAt: Date };
@@ -28,13 +28,24 @@ export async function resolveDrawing<T extends Drawing>({
   const data = { runId: null, status: "failed" } as const;
 
   if (releaseEnded) {
-    const where = { redrawOwedAt: null, runId, status: "running", updatedAt } as const;
+    const where = {
+      redrawOwedAt: { isNull: true },
+      runId: sameAs(runId),
+      status: "running",
+      updatedAt: { eq: updatedAt },
+    } satisfies Filter<"chapterMindMaps">;
 
     const released = await (kind === "chapter"
-      ? prisma.chapterMindMap.updateMany({ data, where: { ...where, chapterId: id } })
-      : prisma.mindMap.updateMany({ data, where: { ...where, id } }));
+      ? db
+          .update(tables.chapterMindMaps)
+          .set(data)
+          .where(matching.chapterMindMaps({ ...where, chapterId: id }))
+      : db
+          .update(tables.mindMaps)
+          .set(data)
+          .where(matching.mindMaps({ ...where, id })));
 
-    if (released.count > 0) {
+    if (released.rowCount) {
       return { ...row, ...data };
     }
   }
@@ -61,7 +72,8 @@ export function resolveChapterRun(row: RunningChapter, releaseEnded: boolean) {
     id: chapterId,
     kind: "chapter",
     releaseEnded,
-    reload: () => prisma.chapterMindMap.findUnique({ where: { chapterId } }),
+    reload: () =>
+      db.query.chapterMindMaps.findFirst({ where: { chapterId } }).then((map) => map ?? null),
     row: { ...row, status: "running" },
   });
 }

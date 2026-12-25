@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { interpretPlanEdit } from "@zoonk/ai/tasks/plans/plan-edit-intent";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
@@ -58,13 +58,13 @@ async function examGoal({ days, targetDate }: { days: 1 | 2; targetDate: string 
   });
 
   await Promise.all([
-    prisma.item.updateMany({
-      data: { examBlueprintId: blueprint.id },
-      where: { skillId: { in: fixture.skills.map((skill) => skill.id) } },
-    }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: fixture.user.id, status: "active" },
-    }),
+    db
+      .update(tables.items)
+      .set({ examBlueprintId: blueprint.id })
+      .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } })),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: fixture.user.id, status: "active" }),
   ]);
 
   const firstBlock = fixture.items.find((item) => item.kind !== "lesson")?.position ?? 0;
@@ -78,23 +78,29 @@ async function examGoal({ days, targetDate }: { days: 1 | 2; targetDate: string 
 
 /** The buddy's answer to a question in the goal's plan conversation, mid-generation. */
 async function buddyAnswer({ goalId, userId }: { goalId: string; userId: string }) {
-  const thread = await prisma.lessonQuestionThread.create({
-    data: { goalId, kind: "plan", userId },
-  });
+  const thread = foundRow(
+    await db
+      .insert(tables.lessonQuestionThreads)
+      .values({ goalId, kind: "plan", userId })
+      .returning(),
+  );
 
-  const question = await prisma.lessonQuestion.create({
-    data: {
-      contextKind: "plan",
-      contextSnapshot: {},
-      generationRevision: 1,
-      goalId,
-      question: "No practice this week, and mocks on Thursday and Friday",
-      requestFingerprint: randomUUID(),
-      requestId: randomUUID(),
-      status: "running",
-      threadId: thread.id,
-    },
-  });
+  const question = foundRow(
+    await db
+      .insert(tables.lessonQuestions)
+      .values({
+        contextKind: "plan",
+        contextSnapshot: {},
+        generationRevision: 1,
+        goalId,
+        question: "No practice this week, and mocks on Thursday and Friday",
+        requestFingerprint: randomUUID(),
+        requestId: randomUUID(),
+        status: "running",
+        threadId: thread.id,
+      })
+      .returning(),
+  );
 
   return { questionId: question.id, revision: 1 };
 }
@@ -109,7 +115,7 @@ function blockKinds(next: Awaited<ReturnType<typeof readNext>>) {
 }
 
 async function readTurns(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
   return parsePlanSettings(plan.settings).mocks.turns;
 }
 
@@ -403,10 +409,10 @@ describe("mocks a learner dates through the buddy", () => {
     const today = [{ day: null, from: "2026-09-29" }];
 
     // The paper the sitting asks is written: its questions are kept for mocks.
-    await prisma.item.updateMany({
-      data: { mockOnly: true },
-      where: { examBlueprintId: goal.examBlueprintId },
-    });
+    await db
+      .update(tables.items)
+      .set({ mockOnly: true })
+      .where(matching.items({ examBlueprintId: sameAs(goal.examBlueprintId) }));
 
     const dated = await changeGoalPath({
       goalId: goal.id,
@@ -441,7 +447,10 @@ describe("mocks a learner dates through the buddy", () => {
     ).resolves.toMatchObject({ status: "unchanged" });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ datedMock: null });
-    await expect(prisma.mockExam.count({ where: { goalId: goal.id } })).resolves.toBe(1);
+
+    await expect(db.$count(tables.mockExams, eq(tables.mockExams.goalId, goal.id))).resolves.toBe(
+      1,
+    );
   });
 
   it("refuses a paper day the exam doesn't have, and a move into the exam's last days", async () => {

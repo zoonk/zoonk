@@ -1,14 +1,16 @@
 import "server-only";
-import { type BuddyGlasses, type TransactionClient } from "@zoonk/db";
+import { type BuddyGlasses, type TransactionClient, tables } from "@zoonk/db";
 
 export async function grantGlasses(
   tx: TransactionClient,
   { glasses, userId }: { glasses: Exclude<BuddyGlasses, "round">; userId: string },
 ) {
-  const { count } = await tx.milestone.createMany({
-    data: { key: glasses, kind: "glasses", userId },
-    skipDuplicates: true,
-  });
+  const { rowCount } = await tx
+    .insert(tables.milestones)
+    .values({ key: glasses, kind: "glasses", userId })
+    .onConflictDoNothing();
+
+  const count = rowCount ?? 0;
 
   return count ? glasses : null;
 }

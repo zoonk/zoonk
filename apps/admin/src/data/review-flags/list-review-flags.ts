@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { asc, db, desc, matching, tables } from "@zoonk/db";
 
 const MAX_OPEN_FLAGS = 200;
 
@@ -10,20 +10,20 @@ export async function listOpenReviewFlags() {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  return prisma.contentReviewFlag.findMany({
-    include: {
-      item: { select: { content: true, format: true, id: true, sourceCitation: true } },
-      lesson: { select: { id: true, title: true } },
+  return db.query.contentReviewFlags.findMany({
+    limit: MAX_OPEN_FLAGS,
+    orderBy: (row) => [desc(row.createdAt), asc(row.id)],
+    where: { status: "open" },
+    with: {
+      item: { columns: { content: true, format: true, id: true, sourceCitation: true } },
+      lesson: { columns: { id: true, title: true } },
       notice: {
-        include: {
-          examBlueprint: { select: { id: true, name: true } },
-          source: { select: { id: true, title: true, url: true } },
+        with: {
+          examBlueprint: { columns: { id: true, name: true } },
+          source: { columns: { id: true, title: true, url: true } },
         },
       },
     },
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-    take: MAX_OPEN_FLAGS,
-    where: { status: "open" },
   });
 }
 
@@ -31,5 +31,8 @@ export async function countOpenReviewFlags(target: { itemId: string } | { lesson
   "use cache: private";
   await requireAdminRouteAccess();
 
-  return prisma.contentReviewFlag.count({ where: { ...target, status: "open" } });
+  return db.$count(
+    tables.contentReviewFlags,
+    matching.contentReviewFlags({ ...target, status: "open" }),
+  );
 }

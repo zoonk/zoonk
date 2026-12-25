@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -172,7 +172,7 @@ describe("admission against the database", () => {
       ),
     );
 
-    const runs = await prisma.learningEvent.count({ where: { userId: user.id } });
+    const runs = await db.$count(tables.learningEvents, eq(tables.learningEvents.userId, user.id));
     const allowance = await getAllowance();
     const item = allowance?.items.find((entry) => entry.kind === "lessonStart");
 
@@ -203,8 +203,8 @@ describe("admission against the database", () => {
     });
 
     await expect(
-      prisma.usageRecord.findUnique({
-        where: { userUsageTarget: { kind: "lessonStart", targetId, userId: user.id } },
+      db.query.usageRecords.findFirst({
+        where: { kind: "lessonStart", targetId, userId: user.id },
       }),
     ).resolves.toMatchObject({
       countedAt: NOW,
@@ -217,7 +217,9 @@ describe("admission against the database", () => {
 
     await expect(lessonAllowance()).resolves.toMatchObject({ usedLast30Days: 1 });
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(1);
   });
 
   it("serializes a start and automatic preparation of the same lesson into one counted row", async () => {
@@ -244,7 +246,9 @@ describe("admission against the database", () => {
       Array.from({ length: 3 }, () => ({ status: "allowed" })),
     );
 
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(1);
 
     await expect(lessonAllowance()).resolves.toMatchObject({ remaining: 19, usedLast30Days: 1 });
   });

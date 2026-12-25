@@ -9,12 +9,9 @@ export async function listPlayedLessons(
   db: TransactionClient,
   { lessonIds, userId }: { lessonIds: string[]; userId: string },
 ): Promise<Set<string>> {
-  const played = await db.lesson.findMany({
-    select: { id: true },
-    where: {
-      id: { in: lessonIds },
-      skills: { some: { skill: { attempts: { some: { userId } } } } },
-    },
+  const played = await db.query.lessons.findMany({
+    columns: { id: true },
+    where: { id: { in: [...lessonIds] }, skills: { skill: { attempts: { userId } } } },
   });
 
   return new Set(played.map((lesson) => lesson.id));

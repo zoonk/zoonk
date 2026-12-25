@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { ACCESS_ERROR_CODES } from "../access-contract";
@@ -35,7 +35,7 @@ const guardPlusPurchase = createAuthMiddleware(async (context) => {
     });
   }
 
-  const plus = await prisma.subscription.findFirst(
+  const plus = await db.query.subscriptions.findFirst(
     getActiveSubscriptionQuery({ now: new Date(), userId: session.user.id }),
   );
 
@@ -61,7 +61,7 @@ const guardCompany = createAuthMiddleware(async () => {
 
 /**
  * Better Auth hands each field to the database as sent, so an object such as `{ "set": "…" }` would
- * become a Prisma update that skips every check written for text.
+ * become an update that skips every check written for text.
  */
 const guardProfileUpdate = createAuthMiddleware(async (context) => {
   if (!profileUpdateSchema.safeParse(context.body).success) {

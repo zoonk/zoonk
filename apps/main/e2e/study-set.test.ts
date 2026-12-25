@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -96,11 +96,16 @@ test.describe("A block of lessons", () => {
     await page.getByRole("button", { exact: true, name: "Start" }).click();
     await page.waitForURL((url) => url.searchParams.has("block"));
 
-    const blockWhere = { kind: "practice" as const, session: { goalId: goal.id } };
+    const blockWhere = {
+      kind: "practice",
+      session: { goalId: goal.id },
+    } satisfies Filter<"studySessionBlocks">;
 
-    await expect.poll(() => prisma.studySessionBlock.count({ where: blockWhere })).toBe(1);
+    await expect
+      .poll(() => db.$count(tables.studySessionBlocks, matching.studySessionBlocks(blockWhere)))
+      .toBe(1);
 
-    const block = await prisma.studySessionBlock.findFirstOrThrow({ where: blockWhere });
+    const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: blockWhere }));
     const rawIds = isJsonObject(block.payload) ? block.payload.itemIds : null;
     const itemIds = Array.isArray(rawIds) ? rawIds.filter((id) => typeof id === "string") : [];
 
@@ -119,15 +124,15 @@ test.describe("A block of lessons", () => {
     );
 
     // A block's closing practice counts only the answers it recorded.
-    await prisma.studySessionBlock.update({
-      data: {
+    await db
+      .update(tables.studySessionBlocks)
+      .set({
         payload: {
           ...(isJsonObject(block.payload) ? block.payload : {}),
           checkpointAnswers: answers,
         },
-      },
-      where: { id: block.id },
-    });
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     await page.reload();
     const finish = page.getByRole("button", { exact: true, name: "Finish" });
@@ -135,7 +140,10 @@ test.describe("A block of lessons", () => {
     await expect(finish).toBeVisible();
 
     const readStatus = async () => {
-      const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
+      const saved = foundRow(
+        await db.query.studySessionBlocks.findFirst({ where: { id: block.id } }),
+      );
+
       return saved.status;
     };
 
@@ -161,8 +169,9 @@ test.describe("A block of lessons", () => {
     await expect(storyTitle(page, "Finding the new price")).toBeVisible();
 
     const status = () =>
-      prisma.planItem
-        .findFirstOrThrow({ where: { lessonId: lesson.id, plan: { goalId: goal.id } } })
+      db.query.planItems
+        .findFirst({ where: { lessonId: lesson.id, plan: { goalId: goal.id } } })
+        .then(foundRow)
         .then((item) => item.status);
 
     await expect.poll(status).toBe("skipped");
@@ -225,7 +234,7 @@ test.describe("A block of lessons", () => {
 });
 
 async function readRunId(lessonId: string) {
-  const { contentRunId } = await prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } });
+  const { contentRunId } = foundRow(await db.query.lessons.findFirst({ where: { id: lessonId } }));
   return contentRunId;
 }
 
@@ -266,10 +275,10 @@ test.describe("A lesson that isn't written yet", () => {
     const { lesson, user } = await createStudySet({ written: false });
     const runId = `e2e-set-lesson-${randomUUID()}`;
 
-    await prisma.lesson.update({
-      data: { contentRunId: runId, contentStatus: "running" },
-      where: { id: lesson.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentRunId: runId, contentStatus: "running" })
+      .where(eq(tables.lessons.id, lesson.id));
 
     const page = await openAs(browser, user);
     const reads: string[] = [];
@@ -316,10 +325,10 @@ test.describe("A lesson that isn't written yet", () => {
       { entityId: lesson.id, status: "started", step: "writeLesson" },
     ];
 
-    await prisma.lesson.update({
-      data: { contentRunId: runId, contentStatus: "running" },
-      where: { id: lesson.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentRunId: runId, contentStatus: "running" })
+      .where(eq(tables.lessons.id, lesson.id));
 
     const page = await openAs(browser, user);
     await followRun({ events, page, runId });

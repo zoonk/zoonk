@@ -1,7 +1,8 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, desc } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
+import { spelledInAnyCase } from "../../library/language/_utils/any-case";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../../library/language/sentence-orders-constants";
 import { listTargetBankWords } from "../../player/contracts/build-word-bank-options";
 import { type ExerciseResources, serializeStep } from "../../player/contracts/prepare-lesson-data";
@@ -76,14 +77,10 @@ async function loadTargetWords({
   }
 
   // Later rows win a tile's merged audio, so the oldest voiced spelling comes last.
-  return tx.word.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { audioUrl: true, id: true, romanization: true, word: true },
-    where: {
-      readingKey: "",
-      targetLanguage,
-      word: { in: [...new Set(texts)], mode: "insensitive" },
-    },
+  return tx.query.words.findMany({
+    columns: { audioUrl: true, id: true, romanization: true, word: true },
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+    where: { readingKey: "", targetLanguage, ...spelledInAnyCase([...new Set(texts)]) },
   });
 }
 
@@ -107,18 +104,16 @@ async function loadExerciseResources({
   const [lessonWords, lessonSentences] = await readDatabaseFacts(
     tx,
     () =>
-      tx.lessonWord.findMany({
-        include: {
-          word: { include: { pronunciations: { where: { userLanguage: lesson.language } } } },
-        },
+      tx.query.lessonWords.findMany({
         orderBy: { position: "asc" },
         where: { lessonId: lesson.id },
+        with: { word: { with: { pronunciations: { where: { userLanguage: lesson.language } } } } },
       }),
     () =>
-      tx.lessonSentence.findMany({
-        include: { sentence: true },
+      tx.query.lessonSentences.findMany({
         orderBy: { position: "asc" },
         where: { lessonId: lesson.id },
+        with: { sentence: true },
       }),
   );
 
@@ -248,7 +243,7 @@ export async function loadCompletionScreens(lesson: ExerciseLesson & { steps: Sc
     forCompletion: true,
     lesson,
     rows: lesson.steps,
-    tx: prisma,
+    tx: db,
   });
 
   const sameLanguage = isOwnLanguage(lesson);
@@ -259,7 +254,7 @@ export async function loadCompletionScreens(lesson: ExerciseLesson & { steps: Sc
 export async function loadPlayableSteps({
   lesson,
   rows,
-  tx = prisma,
+  tx = db,
 }: {
   lesson: ExerciseLesson;
   rows: PlayableStepRow[];

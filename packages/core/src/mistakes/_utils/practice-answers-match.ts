@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { mockMistakeWhere } from "./mock-practice";
 import { type findPracticeBlock } from "./practice-block";
@@ -28,13 +28,14 @@ export async function answersMatchScope({
   }
 
   if (mockId) {
-    const matches = await prisma.mistake.count({
-      where: {
+    const matches = await db.$count(
+      tables.mistakes,
+      matching.mistakes({
         ...visibleMistakeWhere,
         ...(await mockMistakeWhere({ mockId, userId })),
         id: { in: [...answerMistakes] },
-      },
-    });
+      }),
+    );
 
     return matches === answerMistakes.size;
   }

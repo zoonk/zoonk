@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getStudyReminderCacheTag } from "../cache/tags";
 
@@ -19,12 +19,12 @@ export async function clearStudyReminderPhone({
   token: string;
   userId: string;
 }): Promise<void> {
-  const cleared = await prisma.studyReminder.updateMany({
-    data: NO_PHONE,
-    where: { pushToken: token, userId },
-  });
+  const cleared = await db
+    .update(tables.studyReminders)
+    .set(NO_PHONE)
+    .where(matching.studyReminders({ pushToken: token, userId }));
 
-  if (cleared.count > 0) {
+  if ((cleared.rowCount ?? 0) > 0) {
     revalidateCacheTags([getStudyReminderCacheTag(userId)]);
   }
 }

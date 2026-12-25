@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -26,7 +26,7 @@ async function recordEvidence(input: Parameters<typeof loadLanguageStepEvidence>
   const evidence = await loadLanguageStepEvidence(input);
 
   if (evidence) {
-    await prisma.$transaction((tx) => writeLanguageStepEvidence(tx, evidence));
+    await db.transaction((tx) => writeLanguageStepEvidence(tx, evidence));
   }
 }
 
@@ -41,9 +41,11 @@ describe(writeLanguageStepEvidence, () => {
       userId: user.id,
     });
 
-    const listening = await prisma.languageSkillLevel.findUniqueOrThrow({
-      where: { userLanguageSkill: { language: "en", skill: "listening", userId: user.id } },
-    });
+    const listening = foundRow(
+      await db.query.languageSkillLevels.findFirst({
+        where: { language: "en", skill: "listening", userId: user.id },
+      }),
+    );
 
     expect(listening).toMatchObject({
       score: 2,
@@ -81,7 +83,9 @@ describe(writeLanguageStepEvidence, () => {
       userId: user.id,
     });
 
-    await expect(prisma.learnerWord.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.learnerWords, eq(tables.learnerWords.userId, user.id)),
+    ).resolves.toBe(1);
   });
 
   it("counts every answer given at the same moment, even before the skill has a level", async () => {
@@ -101,9 +105,12 @@ describe(writeLanguageStepEvidence, () => {
       ),
     );
 
-    const levels = await prisma.languageSkillLevel.findMany({ where: { userId: user.id } });
+    const levels = await db.query.languageSkillLevels.findMany({ where: { userId: user.id } });
 
     expect(levels).toMatchObject([{ windowCorrect: answers, windowTotal: answers }]);
-    await expect(prisma.learnerWord.count({ where: { userId: user.id } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.learnerWords, eq(tables.learnerWords.userId, user.id)),
+    ).resolves.toBe(1);
   });
 });

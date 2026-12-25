@@ -1,14 +1,15 @@
 import "server-only";
-import { type Product, type ProductRelease, prisma } from "@zoonk/db";
+import { type Product, type ProductRelease, db, desc } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { whatsNewKey } from "./whats-new-key";
 
 const NEWS_SELECT = {
-  id: true,
-  name: true,
-  product: { select: { id: true, imageUrl: true, name: true, organizationId: true, slug: true } },
-  releasedAt: true,
-  releasedMonthOnly: true,
+  columns: { id: true, name: true, releasedAt: true, releasedMonthOnly: true },
+  with: {
+    product: {
+      columns: { id: true, imageUrl: true, name: true, organizationId: true, slug: true },
+    },
+  },
 } as const;
 
 export type ReleaseNews = Pick<ProductRelease, "id" | "name" | "releasedMonthOnly"> & {
@@ -29,15 +30,28 @@ export async function listReleaseNews({
   product: { id: string } | { organizationId: string | { in: string[] } };
   take?: number;
 }): Promise<ReleaseNews[]> {
-  const rows = await prisma.productRelease.findMany({
-    distinct: newestOfEach ? ["productId"] : undefined,
-    orderBy: [{ releasedAt: "desc" }, { id: "desc" }],
-    select: NEWS_SELECT,
-    take,
-    where: { product: { ...product, archivedAt: null }, releasedAt: { lte: now, not: null } },
+  const rows = await db.query.productReleases.findMany({
+    ...NEWS_SELECT,
+    limit: newestOfEach ? undefined : take,
+    orderBy: (row) => [desc(row.releasedAt), desc(row.id)],
+    where: {
+      product: { ...product, archivedAt: { isNull: true } },
+      releasedAt: { isNotNull: true, lte: now },
+    },
   });
 
-  return rows.flatMap(({ releasedAt, ...row }) => (releasedAt ? [{ ...row, releasedAt }] : []));
+  const products = new Set<string>();
+
+  const news = rows.flatMap(({ releasedAt, ...row }) => {
+    if (!releasedAt || (newestOfEach && products.has(row.product.id))) {
+      return [];
+    }
+
+    products.add(row.product.id);
+    return [{ ...row, releasedAt }];
+  });
+
+  return news.slice(0, take);
 }
 
 /** A release by a name that stands alone: "Trail rack 2", and "Trail rack 2.1" for one named "2.1". */
@@ -64,25 +78,22 @@ export async function findReleaseLessons({
   const chapters =
     keys.size === 0
       ? []
-      : await prisma.chapter.findMany({
-          select: {
-            homeCourse: { select: { id: true, slug: true } },
-            identityKey: true,
-            title: true,
-          },
+      : await db.query.chapters.findMany({
+          columns: { identityKey: true, title: true },
           where: {
             homeCourse: {
-              archivedAt: null,
+              archivedAt: { isNull: true },
               isPublished: true,
               language,
-              userId: null,
+              userId: { isNull: true },
               visibility: "public",
             },
             identityKey: { in: [...keys.keys()] },
-            lessons: { some: { lesson: { setAsideAt: null, visibility: "public" } } },
+            lessons: { lesson: { setAsideAt: { isNull: true }, visibility: "public" } },
             outlineStatus: "completed",
             visibility: "public",
           },
+          with: { homeCourse: { columns: { id: true, slug: true } } },
         });
 
   return new Map(

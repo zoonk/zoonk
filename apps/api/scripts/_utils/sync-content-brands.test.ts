@@ -3,7 +3,7 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { upsertOrganizations } from "../../../../packages/db/src/prisma/_sync-content/upserts";
+import { upsertOrganizations } from "../../../../packages/db/src/_sync-content/upserts";
 
 const COLUMNS = [
   "id",

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getNewsletterCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
@@ -29,8 +29,8 @@ export async function getNewsletter(): Promise<NewsletterResult> {
 
   cacheTag(getNewsletterCacheTag(account.userId));
 
-  const subscriber = await prisma.newsletterSubscriber.findUnique({
-    select: { unsubscribedAt: true },
+  const subscriber = await db.query.newsletterSubscribers.findFirst({
+    columns: { unsubscribedAt: true },
     where: { email: account.email },
   });
 

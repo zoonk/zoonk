@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { type LearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
 import { type TutorSubject } from "./tutor-subject";
@@ -20,7 +20,7 @@ async function findScreenGoalId({
 
   return (
     (subject.kind === "mock" ? subject.goalId : null) ??
-    findActiveGoalId(userId, undefined, prisma, organizationId)
+    findActiveGoalId(userId, undefined, db, organizationId)
   );
 }
 
@@ -41,5 +41,9 @@ export async function findSubjectGoal({
 
   const goalId = await findScreenGoalId({ learner, subject });
 
-  return goalId ? prisma.goal.findFirst({ where: { id: goalId, ...goalsOf(learner) } }) : null;
+  const goal = goalId
+    ? await db.query.goals.findFirst({ where: { id: goalId, ...goalsOf(learner) } })
+    : null;
+
+  return goal ?? null;
 }

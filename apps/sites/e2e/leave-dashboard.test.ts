@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { siteAccount } from "./site-account";
@@ -16,12 +16,10 @@ async function companyWithTeammate() {
 
   await Promise.all([
     subscribeCompany(organizationId),
-    prisma.member.createMany({
-      data: [
-        { organizationId, role: "owner", userId: account.userId },
-        { organizationId, role: "member", userId: teammate.id },
-      ],
-    }),
+    db.insert(tables.members).values([
+      { organizationId, role: "owner", userId: account.userId },
+      { organizationId, role: "member", userId: teammate.id },
+    ]),
   ]);
 
   const { slug } = company.organization;
@@ -53,7 +51,7 @@ test("saving another address opens the page there at once, with no page to cut o
   const { organizationId, slug, ...visit } = await companyWithTeammate();
   const picked = `${slug}-days`;
   // One it had before is its own to take back, so nothing asks a model about it.
-  await prisma.brandPastAddress.create({ data: { organizationId, slug: picked } });
+  await db.insert(tables.brandPastAddresses).values({ organizationId, slug: picked });
 
   const origin = await visitSite(visit);
   const next = `https://${picked}.zoonk.app/login?next=%2Fdashboard%2Fsettings%2Fdomain`;
@@ -74,6 +72,6 @@ test("saving another address opens the page there at once, with no page to cut o
   await page.waitForURL(next);
 
   await expect(
-    prisma.organization.findUniqueOrThrow({ where: { id: organizationId } }),
+    db.query.organizations.findFirst({ where: { id: organizationId } }).then(foundRow),
   ).resolves.toMatchObject({ slug: picked });
 });

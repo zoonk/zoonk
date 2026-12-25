@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, sql, tables } from "@zoonk/db";
 
 /** A private-use language with a random script subtag so test pairs stay distinct and Intl-readable. */
 export function fixtureLanguageCode(): string {
@@ -49,23 +49,26 @@ export async function storeLevelTestBankFixture({
   content,
   pair,
 }: {
-  content: Parameters<typeof prisma.languageLevelTest.create>[0]["data"]["content"];
+  content: unknown;
   pair: { language: string; targetLanguage: string };
 }) {
-  const bank = await prisma.languageLevelTest.create({
-    data: {
-      ...pair,
-      audioOwedAt: new Date(),
-      content,
-      model: "test",
-      promptVersion: "test",
-      runId: randomUUID(),
-    },
-  });
+  const bank = foundRow(
+    await db
+      .insert(tables.languageLevelTests)
+      .values({
+        ...pair,
+        audioOwedAt: new Date(),
+        content,
+        model: "test",
+        promptVersion: "test",
+        runId: randomUUID(),
+      })
+      .returning(),
+  );
 
-  await prisma.$executeRaw`
+  await db.execute(sql`
     UPDATE language_level_tests SET content = content || '{"voicing":true}'::jsonb
-    WHERE id = ${bank.id}`;
+    WHERE id = ${bank.id}`);
 
   return bank;
 }
@@ -90,14 +93,16 @@ export async function recordedLevelTestsFixture({
     id,
   }));
 
-  await prisma.anonymousLevelTest.createMany({
-    data: Array.from({ length: count }, () => ({
-      ...pair,
-      answers,
-      bankRunId: runId,
-      id: randomUUID(),
-      questions: [],
-      startScore,
-    })),
-  });
+  await db
+    .insert(tables.anonymousLevelTests)
+    .values(
+      Array.from({ length: count }, () => ({
+        ...pair,
+        answers,
+        bankRunId: runId,
+        id: randomUUID(),
+        questions: [],
+        startScore,
+      })),
+    );
 }
