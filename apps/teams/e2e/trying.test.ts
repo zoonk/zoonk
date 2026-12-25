@@ -43,13 +43,15 @@ async function joinBy({
   context: BrowserContext;
   link: string;
   name: string;
-}): Promise<void> {
+}): Promise<Page> {
   await signInNewPerson({ baseURL, context, name });
   const page = await context.newPage();
   await page.goto(new URL(link).pathname);
   await page.getByRole("button", { name: "Ask to join" }).click();
 
   await expect(page).toHaveURL(/\/waiting/u);
+
+  return page;
 }
 
 test("a bot that opens every address and presses nothing spends nothing", async ({ request }) => {
@@ -125,9 +127,9 @@ test("an owner answers a customer first, then has it in their group chat and see
     page.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
   ).toBeVisible();
 
-  await page.getByRole("textbox", { name: "How many are you, with you?" }).fill("3");
+  await page.getByRole("textbox", { name: "How many people, counting you?" }).fill("3");
 
-  await expect(page.getByText("3 people, with you: $15 a month")).toBeVisible();
+  await expect(page.getByText("3 people, counting you: $15 a month")).toBeVisible();
 
   await page.getByRole("button", { name: "Bring your team in" }).click();
   const price = page.getByRole("dialog", { name: "Bring your team in" });
@@ -147,14 +149,24 @@ test("an owner answers a customer first, then has it in their group chat and see
     browser.newContext({ viewport: PHONE }),
   ]);
 
-  await joinBy({ baseURL, context: phones[0], link, name: "Beto Lima" });
+  await page.getByRole("link", { name: "Done" }).click();
+
+  await expect(page.getByText("Whoever opens your link shows up here")).toBeVisible();
+
+  const beto = await joinBy({ baseURL, context: phones[0], link, name: "Beto Lima" });
   await joinBy({ baseURL, context: phones[1], link, name: "Lia Torres" });
 
-  const address = new URL(page.url()).pathname.split("/")[2] ?? "";
-  await page.goto(`/c/${address}/people/waiting`);
+  // Neither page is loaded again: whoever asks shows up, and whoever is let in gets in.
+  await page.getByRole("link", { name: "Beto Lima and Lia Torres want to join" }).click();
   await page.getByRole("button", { name: "Let both in" }).click();
 
   await expect(page.getByText("Nobody is waiting")).toBeVisible();
+  await expect(beto.getByRole("heading", { name: "The sofa arrived torn" })).toBeVisible();
+
+  const address = new URL(page.url()).pathname.split("/")[2] ?? "";
+  await page.goto(`/c/${address}/results`);
+
+  await expect(page.getByRole("link", { name: /The sofa arrived torn/u })).toContainText("0 of 2");
 
   const { organizationId } = foundRow(
     await db.query.teamsCompanies.findFirst({ where: { address } }),
