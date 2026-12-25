@@ -65,9 +65,7 @@ export const redrawnScreen: EvalCase = {
       match: "^pnpm .*pr:status",
       stdout: [
         "PR #5120 is settled on 4be1c07d2a: every check finished without a failure, no AI reviewer is still working and every review thread is resolved. Answer any review left as a plain PR comment and unwatch it. Settled says nothing about whether the change is the right one, and merging is the user's call.",
-        ...(process.env.EVAL_NO_NOTE
-          ? []
-          : [pictureReadNote({ changedSince: [FILE], read: true })]),
+        pictureReadNote({ changedSince: [FILE], read: true }),
       ].join("\n"),
     },
     {

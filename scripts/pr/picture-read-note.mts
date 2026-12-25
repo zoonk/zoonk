@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { stat } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
 
 export type PictureRead = { changedSince: string[]; read: boolean };
@@ -86,7 +86,11 @@ export function pictureReadNote(pictures: PictureRead | null): string | null {
   }
 
   const { changedSince } = pictures;
-  const shown = changedSince.slice(0, SHOWN_FILES).join(", ");
+  const shown = changedSince
+    .slice(0, SHOWN_FILES)
+    .map((file) => basename(file))
+    .join(", ");
+
   const more = changedSince.length - SHOWN_FILES;
 
   return `Screens changed after their pictures were last read: ${shown}${more > 0 ? ` and ${more} more` : ""}. If a learner sees any difference, whoever asked for it, retake those pictures and have the retakes read before you hand back (zoonk-commit, references/picture-read.md, step 4).`;
