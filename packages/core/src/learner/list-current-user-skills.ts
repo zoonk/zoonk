@@ -6,33 +6,23 @@ import { type GoalSkillNode } from "./_utils/goal-skill-graph";
 import { getLearnerScope } from "./_utils/learner-scope";
 import { readGoalPlan } from "./_utils/read-goal-plan";
 import { type SkillStatus, toSkillStatus } from "./_utils/skill-status";
-import { type SkillListInput } from "./contract";
 import { getRequestInstant } from "./facts/request-instant";
 import { getOwnedGoal } from "./get-owned-goal";
-import { type SkillStateCounts, countSkillStates } from "./mastery-state";
 
 type SkillCard = SkillStatus &
   Pick<Skill, "description" | "example" | "name"> & {
-    areaId: string | null;
-    areaTitle: string | null;
+    areaId: string;
+    areaTitle: string;
     sectionTitle: string | null;
     skillId: string;
   };
 
 export type CurrentUserSkills =
-  | { counts: SkillStateCounts; skills: SkillCard[]; status: "ready" }
+  | { skills: SkillCard[]; status: "ready" }
   | { status: "notFound" }
   | { status: "unauthorized" };
 
 type SkillText = Pick<Skill, "description" | "example" | "id" | "name">;
-
-function matchesFilter(card: SkillCard, filter: SkillListInput["filter"]): boolean {
-  if (!filter || filter === "all") {
-    return true;
-  }
-
-  return filter === "fading" ? card.fading : card.state === filter;
-}
 
 function toCard({
   learnerSkill,
@@ -41,23 +31,21 @@ function toCard({
   skill,
 }: {
   learnerSkill: LearnerSkill | undefined;
-  node: GoalSkillNode | null;
+  node: GoalSkillNode;
   now: Date;
   skill: SkillText;
 }): SkillCard {
   return {
     ...toSkillStatus({ learnerSkill, now }),
-    areaId: node?.areaId ?? null,
-    areaTitle: node?.areaTitle ?? null,
+    areaId: node.areaId,
+    areaTitle: node.areaTitle,
     description: skill.description,
     example: skill.example,
     name: skill.name,
-    sectionTitle: node?.sectionTitle ?? null,
+    sectionTitle: node.sectionTitle,
     skillId: skill.id,
   };
 }
-
-const skillTextSelect = { description: true, example: true, id: true, name: true } as const;
 
 async function loadGoalCards({
   goalId,
@@ -72,7 +60,10 @@ async function loadGoalCards({
   const skillIds = nodes.map((node) => node.id);
 
   const [skills, learnerSkills] = await Promise.all([
-    prisma.skill.findMany({ select: skillTextSelect, where: { id: { in: skillIds } } }),
+    prisma.skill.findMany({
+      select: { description: true, example: true, id: true, name: true },
+      where: { id: { in: skillIds } },
+    }),
     prisma.learnerSkill.findMany({ where: { skillId: { in: skillIds }, userId } }),
   ]);
 
@@ -84,20 +75,12 @@ async function loadGoalCards({
   });
 }
 
-async function loadAllCards({ now, userId }: { now: Date; userId: string }) {
-  const learnerSkills = await prisma.learnerSkill.findMany({
-    include: { skill: { select: skillTextSelect } },
-    orderBy: { skill: { name: "asc" } },
-    where: { userId },
-  });
-
-  return learnerSkills.map(({ skill, ...learnerSkill }) =>
-    toCard({ learnerSkill, node: null, now, skill }),
-  );
-}
-
-/** A goal includes every plan skill in plan order, including New; without one, includes only started skills. */
-export async function listCurrentUserSkills(input: SkillListInput): Promise<CurrentUserSkills> {
+/** Every skill of the goal's plan in plan order, including New. */
+export async function listCurrentUserSkills({
+  goalId,
+}: {
+  goalId: string;
+}): Promise<CurrentUserSkills> {
   "use cache: private";
 
   const learner = await getLearnerScope();
@@ -106,31 +89,15 @@ export async function listCurrentUserSkills(input: SkillListInput): Promise<Curr
     return { status: "unauthorized" };
   }
 
-  // What someone knows from every goal is theirs alone, so a company's site asks about one.
-  if (learner.organizationId && !input.goalId) {
-    return { status: "notFound" };
-  }
-
   const { userId } = learner;
   cacheTag(getLearnerModelCacheTag(userId));
 
-  if (input.goalId) {
-    const owned = await getOwnedGoal(input.goalId);
+  const owned = await getOwnedGoal(goalId);
 
-    if (owned.status !== "ready") {
-      return owned;
-    }
+  if (owned.status !== "ready") {
+    return owned;
   }
 
   const now = await getRequestInstant();
-
-  const cards = input.goalId
-    ? await loadGoalCards({ goalId: input.goalId, now, userId })
-    : await loadAllCards({ now, userId });
-
-  return {
-    counts: countSkillStates(cards),
-    skills: cards.filter((card) => matchesFilter(card, input.filter)),
-    status: "ready",
-  };
+  return { skills: await loadGoalCards({ goalId, now, userId }), status: "ready" };
 }

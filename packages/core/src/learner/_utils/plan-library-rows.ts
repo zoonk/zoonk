@@ -139,7 +139,7 @@ export function readChapterTitles(chapterIds: readonly string[], from: LibrarySo
       });
 }
 
-export function readSkillEdges(skillIds: readonly string[], from: LibrarySource) {
+function readSkillEdges(skillIds: readonly string[], from: LibrarySource) {
   return from === "shared"
     ? getSkillPrerequisiteRows(toIdKey(skillIds))
     : from.skillPrerequisite.findMany({

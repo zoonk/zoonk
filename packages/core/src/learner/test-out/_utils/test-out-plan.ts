@@ -8,11 +8,8 @@ import {
 import { type LearnerExamBlueprint } from "../../../library/exams/words/learner-exam";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { unique } from "../../_utils/goal-plan-projection";
-import {
-  type GoalPlanItem,
-  type GoalPlanSource,
-  type GoalSkillNode,
-} from "../../_utils/goal-skill-graph";
+import { type GoalPlanSource } from "../../_utils/goal-plan-source";
+import { type GoalPlanItem, type GoalSkillNode } from "../../_utils/goal-skill-graph";
 import { loadPlanEntries } from "../../_utils/plan-entries";
 import { loadWritingSkillIds } from "../../writing-skills";
 

@@ -93,12 +93,7 @@ function toLearnPlan(saved: GoalPlanSource): GoalPlanSource {
   return { ...saved, items: saved.items.filter((item) => LEARN_KINDS.has(item.kind)) };
 }
 
-type ProjectedPlan = {
-  allEntries: SkillEntry[];
-  itemSkills: ItemSkillRows;
-  members: MemberEntry[];
-  plan: GoalPlanSource;
-};
+type ProjectedPlan = { allEntries: SkillEntry[]; members: MemberEntry[]; plan: GoalPlanSource };
 
 /** itemSkills may hold other plans' rows too: each plan takes only its own items' rows. */
 function projectPlan({
@@ -124,7 +119,6 @@ function projectPlan({
 
   return {
     allEntries: [...planned, ...leftOut],
-    itemSkills,
     members: toMemberEntries({ items: plan.items, skills: itemSkills }),
     plan,
   };
