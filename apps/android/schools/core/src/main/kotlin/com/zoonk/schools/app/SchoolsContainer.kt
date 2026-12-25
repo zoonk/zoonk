@@ -101,6 +101,17 @@ import java.time.Instant
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
+private const val SCHOOLS = "schools"
+
+/** What a school keeps of its people. Each opens only with the session of whoever may see it. */
+private enum class FileFolder(
+    val path: String,
+) {
+    Board("board-photos"),
+    Message("message-files"),
+    Work("work-files"),
+}
+
 /** Everything that lives as long as the app, wired once. A session's end reaches each part that holds something of a person's. */
 class SchoolsContainer(
     context: Context,
@@ -118,7 +129,7 @@ class SchoolsContainer(
         }
     private val api = SchoolsClients(apiRoot, http)
     val papers = PaperFiles(context)
-    val images = PrivateImages(api.baseUrl, imageLoader(context, http), listOf("files", "schools/work-files", "schools/message-files"))
+    val images = PrivateImages(api.baseUrl, imageLoader(context, http), listOf("files") + FileFolder.entries.map { "$SCHOOLS/${it.path}" })
 
     val sessions: SchoolSessions =
         SchoolSessions(
@@ -170,25 +181,31 @@ class SchoolsContainer(
     fun workFileUrl(
         workId: String,
         name: String,
-    ): String = fileUrl("work-files", workId, name)
+    ): String = fileUrl(FileFolder.Work, workId, name)
 
     /** What was on the board of a class. */
     fun boardPhotoUrl(
         sessionId: String,
         name: String,
-    ): String = fileUrl("board-photos", sessionId, name)
+    ): String = fileUrl(FileFolder.Board, sessionId, name)
 
     /** A photo or a paper a family sent back with an answer. */
     fun messageFileUrl(
         deliveryId: String,
         name: String,
-    ): String = fileUrl("message-files", deliveryId, name)
+    ): String = fileUrl(FileFolder.Message, deliveryId, name)
 
-    private fun fileUrl(vararg path: String): String =
+    private fun fileUrl(
+        folder: FileFolder,
+        id: String,
+        name: String,
+    ): String =
         api.baseUrl
             .newBuilder()
-            .addPathSegment("schools")
-            .apply { path.forEach(::addPathSegment) }
+            .addPathSegment(SCHOOLS)
+            .addPathSegment(folder.path)
+            .addPathSegment(id)
+            .addPathSegment(name)
             .build()
             .toString()
 
