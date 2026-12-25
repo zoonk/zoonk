@@ -15,6 +15,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { users } from "./accounts";
+import { appNow } from "./column-types";
 import { practiceChannel, practiceEnding, practiceSide } from "./enums";
 
 /** Where somebody is in one lesson of something given, or of a course they opened by themselves. */

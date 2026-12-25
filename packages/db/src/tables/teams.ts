@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type PgTableExtraConfigValue,
   bigint,
   boolean,
   check,
@@ -13,10 +14,12 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import { appNow } from "./column-types";
 import {
   practiceChannel,
   teamsContentState,
@@ -167,7 +170,8 @@ export const teamsPeople = pgTable(
      */
     userId: uuid("user_id"),
   },
-  (t) => [
+  // Somebody comes by a link, and somebody made it, so TypeScript has to be told where that ends.
+  (t): PgTableExtraConfigValue[] => [
     foreignKey({
       columns: [t.organizationId, t.buddyId],
       foreignColumns: [t.organizationId, t.id],
@@ -1351,13 +1355,10 @@ export const teamsTopics = pgTable(
       .onUpdate("cascade")
       .onDelete("cascade"),
     index("teams_topics_organization_id_training_id_idx").on(t.organizationId, t.trainingId),
-    uniqueIndex("teams_topics_week_key").on(
-      t.organizationId,
-      t.groupId,
-      t.trainingId,
-      t.week,
-      t.kind,
-    ),
+    // Two empty sides are the same week, so a team or a course left out counts too.
+    unique("teams_topics_week_key")
+      .on(t.organizationId, t.groupId, t.trainingId, t.week, t.kind)
+      .nullsNotDistinct(),
   ],
 );
 export type TeamsTopics = typeof teamsTopics.$inferSelect;

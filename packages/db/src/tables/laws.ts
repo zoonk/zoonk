@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { appNow } from "./column-types";
 
 /**
  * An official page a law's card cites, read again on a schedule by code alone. When it says something else, staff

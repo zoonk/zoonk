@@ -1,4 +1,5 @@
 import { index, integer, pgTable, primaryKey, timestamp, uuid } from "drizzle-orm/pg-core";
+import { appNow } from "./column-types";
 
 /**
  * A lesson's version somebody still plays outside Zoonk's own learners, such as a class. The nightly sweep

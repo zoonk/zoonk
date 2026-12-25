@@ -291,8 +291,8 @@ export async function writeSeedTeamsCourse(
   await writeLibraryCourse({
     company: { isPrivate: true, organizationId },
     course,
-    organizationId,
     db,
+    organizationId,
   });
 
   return {

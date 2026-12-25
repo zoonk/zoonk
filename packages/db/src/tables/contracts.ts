@@ -16,6 +16,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, subscriptions } from "./accounts";
+import { appNow } from "./column-types";
 import { contractPriceUnit, contractProduct, contractState } from "./enums";
 
 /** From "talk to us" to over. Agreeing something new makes another one and shortens this, so the old one stays. */
