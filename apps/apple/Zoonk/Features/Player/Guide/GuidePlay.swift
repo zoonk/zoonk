@@ -103,9 +103,16 @@ struct GuidePlay {
     case .pick(let pick):
       pick.options.first(where: \.isCorrect).map { ($0.text, pick.isCode) }
     case .type(let typed):
-      (ActivityNumberFormat.format(typed.accepts.value, unit: typed.unit), false)
+      (Self.exactly(typed.accepts.value, unit: typed.unit), false)
     case .build, .look, .set, .tap, .tool: nil
     }
+  }
+
+  /// Every decimal of a right number, so it reads the same as in the reason under it.
+  private static func exactly(_ value: Double, unit: String?) -> String {
+    ActivityNumberFormat.format(
+      value, unit: unit,
+      digits: max(ActivityNumberFormat.fractionDigits(value), PressedNumber.decimals(value)))
   }
 
   @MainActor

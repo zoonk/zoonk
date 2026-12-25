@@ -123,6 +123,13 @@ public enum PressedNumber {
     value == value.rounded() && abs(value) < 1e15 ? String(Int(value)) : String(value)
   }
 
+  /// How many decimals the number has as it's written.
+  public static func decimals(_ value: Double) -> Int {
+    guard value.isFinite, let point = write(abs(value)).split(separator: ".").dropFirst().first
+    else { return 0 }
+    return min(point.count, 3)
+  }
+
   static func read(_ press: String) -> Double? {
     Double(press.trimmingCharacters(in: .whitespacesAndNewlines))
   }
