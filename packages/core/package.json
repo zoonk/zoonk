@@ -273,6 +273,7 @@
     "./courses/get-course-detail": "./src/courses/get-course-detail.ts",
     "./courses/list-courses": "./src/courses/list-courses.ts",
     "./courses/list-published-course-editions": "./src/courses/list-published-course-editions.ts",
+    "./courses/listed-course": "./src/courses/listed-course.ts",
     "./courses/rename-course": "./src/courses/rename-course.ts",
     "./entitlements/contract": "./src/entitlements/contract.ts",
     "./entitlements/find-goal-start-limit": "./src/entitlements/find-goal-start-limit.ts",

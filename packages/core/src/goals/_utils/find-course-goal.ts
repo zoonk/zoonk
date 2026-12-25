@@ -1,21 +1,39 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type CourseGetPayload, type TransactionClient } from "@zoonk/db";
 import { isWiderField } from "../goal-breadth";
+
+const edition = { id: true, listsCourses: { select: { id: true } } } as const;
+const family = { select: { courses: { select: edition } } } as const;
 
 const membership = {
   select: {
-    family: { select: { courses: { select: { id: true } } } },
+    ...edition,
+    family,
     format: true,
-    id: true,
+    listedAs: { select: { ...edition, family, format: true, targetLanguage: true } },
     productId: true,
     targetLanguage: true,
     visibility: true,
   },
 } as const;
 
+type Membership = CourseGetPayload<typeof membership>;
+
+function listEditions(course: Pick<Membership, "family" | "id" | "listsCourses">) {
+  return course.family?.courses ?? [course];
+}
+
+/** The catalog's course in place of one of the same kind; a language's course isn't its exam's. */
+function listListedEditions({ format, listedAs, targetLanguage }: Membership) {
+  return listedAs?.format === format && listedAs.targetLanguage === targetLanguage
+    ? listEditions(listedAs)
+    : [];
+}
+
 /**
- * Each course opens the newest active goal that started from or follows any of its editions. An
- * exam does not follow its subject courses, nor a bounded question its wider public field. A goal
- * started with a company is apart from the learner's own, whatever course both follow.
+ * Each course opens the newest active goal that started from or follows any of its editions, or
+ * else one on a course the catalog lists as it, or on the one it's listed as. An exam does not
+ * follow its subject courses, nor a bounded question its wider public field. A goal started with a
+ * company is apart from the learner's own, whatever course both follow.
  */
 export async function getCourseGoalIds(
   db: TransactionClient,
@@ -40,13 +58,25 @@ export async function getCourseGoalIds(
     },
   });
 
-  const matches = goals.flatMap((goal) =>
+  const followed = goals.flatMap((goal) =>
     [goal.primaryCourse, goal.sourceCourse].flatMap((course) =>
       course && (goal.kind !== "exam" || course.format === "exam") && !isWiderField(goal, course)
-        ? (course.family?.courses ?? [course]).map(({ id }) => [id, goal.id] as const)
+        ? [{ course, goalId: goal.id }]
         : [],
     ),
   );
 
-  return new Map(matches);
+  return new Map([
+    ...followed.flatMap(({ course, goalId }) =>
+      listEditions(course).flatMap(({ listsCourses }) =>
+        listsCourses.map(({ id }) => [id, goalId] as const),
+      ),
+    ),
+    ...followed.flatMap(({ course, goalId }) =>
+      listListedEditions(course).map(({ id }) => [id, goalId] as const),
+    ),
+    ...followed.flatMap(({ course, goalId }) =>
+      listEditions(course).map(({ id }) => [id, goalId] as const),
+    ),
+  ]);
 }

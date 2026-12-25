@@ -5,7 +5,8 @@ import {
   SUBJECT_CATEGORIES,
 } from "@zoonk/ai/tasks/courses/course-details";
 
-export type CourseDetailsExpected = { categories?: string[] };
+/** `foreignLanguage` decides whether the catalog lists the course, so a case that sets it checks it. */
+export type CourseDetailsExpected = { categories?: string[]; foreignLanguage?: string | null };
 
 const MAX_CATEGORIES = 2;
 
@@ -48,6 +49,20 @@ function checkCategories({
   ].filter((problem) => typeof problem === "string");
 }
 
+function checkForeignLanguage({
+  details,
+  expected,
+}: {
+  details: CourseDetails;
+  expected?: CourseDetailsExpected;
+}): string[] {
+  const wanted = expected?.foreignLanguage;
+
+  return wanted === undefined || details.foreignLanguage === wanted
+    ? []
+    : [`foreignLanguage is ${details.foreignLanguage}; this course needs ${wanted}.`];
+}
+
 function checkText(details: CourseDetails): string[] {
   const { description, landingPage } = details;
   const allText = JSON.stringify(details);
@@ -81,6 +96,7 @@ function checkCourseDetails({
       criterion: "fit",
       problems: expected?.categories ? checkCategories({ details, expected }) : [],
     },
+    { criterion: "fit", problems: checkForeignLanguage({ details, expected }) },
   ];
 
   const failed = checks.filter((check) => check.problems.length > 0);

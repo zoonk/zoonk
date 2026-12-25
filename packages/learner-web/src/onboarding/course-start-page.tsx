@@ -4,6 +4,7 @@ import {
   getGoalsCacheTag,
 } from "@zoonk/core/cache/tags";
 import { listPublishedCourseEditions } from "@zoonk/core/courses/list-published-course-editions";
+import { isListingCourse } from "@zoonk/core/courses/listed-course";
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
 import { getCourseQuickTestMinutes } from "@zoonk/core/goals/course-quick-test";
@@ -73,7 +74,12 @@ function toFailure(error: string | null): CourseStartFailure | null {
 
 async function loadStartableCourse(courseId: string) {
   const course = isUuid(courseId) ? await getLibraryCourse({ courseId }) : null;
-  return course && (course.isPublished || course.visibility === "private") ? course : null;
+
+  const isStartable =
+    course &&
+    (course.isPublished || course.visibility === "private" || (await isListingCourse(course.id)));
+
+  return isStartable ? course : null;
 }
 
 export async function getCourseStartMetadata({ params }: Props): Promise<Metadata> {
@@ -195,6 +201,10 @@ async function CourseStartContent({ params, searchParams }: Props) {
       href: existing.inOnboarding || !existing.isActive ? `/start/${existing.goalId}` : "/today",
       locale: lang,
     });
+  }
+
+  if (course.listedAsId) {
+    redirect({ href: getCourseStartHref({ courseId: course.listedAsId }), locale: lang });
   }
 
   if (start.kind === "edition") {
