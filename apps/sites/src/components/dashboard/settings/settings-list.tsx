@@ -1,11 +1,4 @@
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRowIconLink } from "@zoonk/learn/_components/list-group";
 import {
   AppWindowIcon,
   BotIcon,
@@ -71,15 +64,7 @@ export function SettingsList({
   return (
     <ListGroup>
       {rows.map(({ href, icon: Icon, label, value }) => (
-        <ListRowLink href={href} key={href}>
-          <ListRowIcon>
-            <Icon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{label}</ListRowTitle>
-          </ListRowContent>
-          {value && <ListRowTrailing>{value}</ListRowTrailing>}
-        </ListRowLink>
+        <ListRowIconLink href={href} icon={<Icon />} key={href} title={label} value={value} />
       ))}
     </ListGroup>
   );

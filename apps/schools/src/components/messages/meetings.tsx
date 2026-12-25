@@ -2,6 +2,7 @@
 
 import { Choices } from "@/components/app/choices";
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { useMeetingWays } from "@/components/family/meeting-times";
 import { cancelMeetingAction, offerMeetingsAction } from "@/lib/message-actions";
 import { showSchoolMoment } from "@/lib/school-clock";
@@ -47,7 +48,8 @@ function OfferTimes({
 }) {
   const t = useExtracted();
   const ways = useMeetingWays();
-  const [forClass, onDay, from, to, where] = [useId(), useId(), useId(), useId(), useId()];
+  const forClass = useId();
+  const onDay = useId();
   const [classId, setClassId] = useState(classes[0]?.id ?? "");
   const [day, setDay] = useState(tomorrow);
   const [starts, setStarts] = useState("18:00");
@@ -115,30 +117,20 @@ function OfferTimes({
         />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field>
-          <FieldLabel htmlFor={from}>
-            {t({ description: "The hour the meetings start.", message: "Starts" })}
-          </FieldLabel>
-          <Input
-            id={from}
-            onChange={(event) => setStarts(event.target.value)}
-            required
-            type="time"
-            value={starts}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor={to}>
-            {t({ description: "The hour the meetings end.", message: "Ends" })}
-          </FieldLabel>
-          <Input
-            id={to}
-            onChange={(event) => setEnds(event.target.value)}
-            required
-            type="time"
-            value={ends}
-          />
-        </Field>
+        <TextField
+          label={t({ description: "The hour the meetings start.", message: "Starts" })}
+          onChange={setStarts}
+          required
+          type="time"
+          value={starts}
+        />
+        <TextField
+          label={t({ description: "The hour the meetings end.", message: "Ends" })}
+          onChange={setEnds}
+          required
+          type="time"
+          value={ends}
+        />
       </div>
       <Choices label={t("Each talk")}>
         {LENGTHS.map((length) => (
@@ -167,15 +159,12 @@ function OfferTimes({
         ))}
       </Choices>
       {how !== "phone" && (
-        <Field>
-          <FieldLabel htmlFor={where}>{how === "video" ? t("Video link") : t("Room")}</FieldLabel>
-          <Input
-            id={where}
-            inputMode={how === "video" ? "url" : "text"}
-            onChange={(event) => setPlace(event.target.value)}
-            value={place}
-          />
-        </Field>
+        <TextField
+          inputMode={how === "video" ? "url" : "text"}
+          label={how === "video" ? t("Video link") : t("Room")}
+          onChange={setPlace}
+          value={place}
+        />
       )}
     </FormSheet>
   );

@@ -1900,7 +1900,6 @@ msgid "Which company?"
 msgstr "Quale azienda?"
 
 #: src/app/[lang]/continue/page.tsx
-#: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Pagina non trovata"

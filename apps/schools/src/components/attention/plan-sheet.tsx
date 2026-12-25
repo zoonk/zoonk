@@ -1,9 +1,9 @@
 "use client";
 
+import { TextField } from "@/components/app/text-field";
 import { type TalkRow } from "@zoonk/core/schools/attention/see-to-talk";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { FileTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -83,18 +83,13 @@ export function PlanSheet({
       title={talk.name}
     >
       <div className="flex flex-col gap-3">
-        <Field>
-          <FieldLabel htmlFor={`${id}-step`}>
-            {t({ description: "What a team does next about a student.", message: "Next step" })}
-          </FieldLabel>
-          <Input
-            autoComplete="off"
-            id={`${id}-step`}
-            maxLength={MAX_STEP}
-            onChange={(event) => setStep(event.target.value)}
-            value={step}
-          />
-        </Field>
+        <TextField
+          autoComplete="off"
+          label={t({ description: "What a team does next about a student.", message: "Next step" })}
+          maxLength={MAX_STEP}
+          onChange={setStep}
+          value={step}
+        />
         <div className="flex flex-wrap gap-2">
           {ideas.map((idea) => (
             <Button key={idea} onClick={() => setStep(idea)} size="sm" variant="outline">

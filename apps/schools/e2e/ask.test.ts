@@ -1,5 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { expectHydrated } from "@zoonk/e2e/hydration";
+import { openSearchBox } from "./search-box";
 import { signInTeacher } from "./teacher";
 
 test("a principal asks how many students there are, without any model", async ({
@@ -21,10 +21,8 @@ test("a question goes from the box to its page in the same words", async ({
   page,
 }) => {
   await signInTeacher({ baseURL, context, isPrincipal: true });
-  await page.goto("/classes");
-  await expectHydrated(page.getByRole("button", { name: "Search or ask…" }));
-  await page.keyboard.press("ControlOrMeta+k");
-  await page.getByRole("combobox", { name: "Search or ask" }).fill("how many came to school today");
+  const box = await openSearchBox(page);
+  await box.fill("how many came to school today");
 
   await page
     .getByRole("group", { name: "Ask about your school" })

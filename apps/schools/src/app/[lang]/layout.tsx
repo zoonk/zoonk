@@ -20,6 +20,7 @@ import "../base.css";
 export const ensureStatic = "shell";
 
 /** What a page may read from a request. The build fails on one that reads a name missing here. */
+// copied-on-purpose: Next reads this from the file without running it, so it can't come from an import.
 export const instant = {
   unstable_samples: [
     {

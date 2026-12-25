@@ -76,7 +76,7 @@ export default async function DocPage({ params }: Props) {
 
   return (
     <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
-      <SiteHeader current="docs" tone="paper" />
+      <SiteHeader current="/docs" tone="paper" />
       <DocNavBar current={slug} map={map} />
       <div className="st-wrap brands-doc-page flex-1">
         <DocNav current={slug} map={map} />

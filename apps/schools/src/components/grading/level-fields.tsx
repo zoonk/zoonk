@@ -1,13 +1,12 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { type LevelScale } from "./grading-view";
+import { AddLine, RemoveLine } from "./list-buttons";
 
 type Level = { id: string; label: string; saved: Record<string, string> | null };
 export type LevelDraft = { levels: Level[]; pass: string };
@@ -110,37 +109,28 @@ export function LevelFields({
               }
               value={label}
             />
-            <Button
-              aria-label={t("Remove {name}", { name: label })}
+            <RemoveLine
               disabled={draft.levels.length <= FEWEST_LEVELS}
-              edge="end"
-              onClick={() =>
+              label={t("Remove {name}", { name: label })}
+              onRemove={() =>
                 onChange({ ...draft, levels: draft.levels.filter((level) => level.id !== id) })
               }
-              size="icon-sm"
-              variant="ghost"
-            >
-              <XIcon aria-hidden="true" />
-            </Button>
+            />
           </div>
         ))}
-        <Button
-          className="self-start"
-          icon={<PlusIcon aria-hidden="true" />}
-          onClick={() =>
+        <AddLine
+          onAdd={() =>
             onChange({
               ...draft,
               levels: [...draft.levels, { id: `level-${Date.now()}`, label: "", saved: null }],
             })
           }
-          size="sm"
-          variant="outline"
         >
           {t({
             description: "Adds one more word to a scale, such as “Excellent”.",
             message: "Add one",
           })}
-        </Button>
+        </AddLine>
       </fieldset>
       {decides && (
         <Field>

@@ -1,7 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassPage } from "@/components/class/class-page";
 import { ListCredits } from "@/components/library/official-text";
-import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
+import { ReadPage } from "@/components/library/page-skeleton";
 import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -18,7 +18,6 @@ import { PrinterIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/classes/[classId]/plan">;
 
@@ -96,24 +95,10 @@ async function ClassPlans({ params }: Props) {
   );
 }
 
-export default async function ClassPlansPage(props: Props) {
-  const t = await getExtracted();
-
+export default function ClassPlansPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <LibraryChildSkeleton
-          back={{
-            href: "/classes",
-            label: t({
-              description: "The groups of students a school teaches.",
-              message: "Classes",
-            }),
-          }}
-        />
-      }
-    >
+    <ReadPage from="classes">
       <ClassPlans {...props} />
-    </Suspense>
+    </ReadPage>
   );
 }

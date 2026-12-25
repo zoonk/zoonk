@@ -1,6 +1,6 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { signInNewPerson } from "./account";
-import { makeSchool } from "./school";
+import { SIXTH_GRADE, makeSchool } from "./school";
 
 test("a teacher alone makes a class from first names in one box", async ({
   baseURL,
@@ -62,7 +62,7 @@ test("the office gives a class its teacher and hours, typed the way a school say
   const { email } = await signInNewPerson({ baseURL, context, name: "Rita Alvarez" });
 
   await makeSchool({
-    classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+    classes: [SIXTH_GRADE],
     name: "Riverbend School",
     staff: [
       { email, name: ["Rita", "Alvarez"], role: "office" },

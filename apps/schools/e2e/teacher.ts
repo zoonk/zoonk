@@ -1,5 +1,6 @@
-import { type BrowserContext } from "@playwright/test";
+import { type BrowserContext, type Page } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { expect } from "@zoonk/e2e/fixtures";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool, schoolClassFixture } from "../../../packages/core/src/_test-utils/school-class";
 import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
@@ -88,7 +89,51 @@ export async function signInTeacher({
       status: "active",
     });
 
-  return { ...schoolClass, email };
+  return { ...schoolClass, email, teacherId: personId };
+}
+
+type SchoolClass = Pick<
+  Awaited<ReturnType<typeof schoolClassFixture>>,
+  "classId" | "classSubjectId" | "schoolId"
+>;
+
+/** Changes what a class studies or when, as its setup would. */
+export async function changeSubject(
+  { classSubjectId, schoolId }: SchoolClass,
+  changes: Partial<typeof tables.classSubjects.$inferInsert>,
+) {
+  await asSchool(schoolId, (client) =>
+    client
+      .update(tables.classSubjects)
+      .set(changes)
+      .where(eq(tables.classSubjects.id, classSubjectId))
+      .returning()
+      .then(foundRow),
+  );
+}
+
+/** Work for the whole class that no student has opened yet. */
+export async function giveWork(
+  { classId, classSubjectId, schoolId, teacherId }: SchoolClass & { teacherId: string },
+  given: Pick<typeof tables.assignments.$inferInsert, "content" | "kind" | "title">,
+): Promise<string> {
+  const { id } = await asSchool(schoolId, (client) =>
+    client
+      .insert(tables.assignments)
+      .values({ classId, classSubjectId, givenById: teacherId, ...given })
+      .returning()
+      .then(foundRow),
+  );
+
+  return id;
+}
+
+/** Gives what the teacher has just written, with no day to hand it in by. */
+export async function giveForAnyDay(page: Page, title: string) {
+  await page.getByRole("button", { name: "Any day" }).click();
+  await page.getByRole("button", { name: "Give it" }).click();
+
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
 }
 
 /** A teacher whose class has math every day at 7:30, from a curriculum with a class ready for its first topic. */
@@ -107,25 +152,17 @@ export async function signInMathTeacher({
     runInCore("write-curriculum.ts", { isWriting }),
   ]);
 
-  const { classSubjectId, schoolId } = schoolClass;
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core's own script wrote it.
   const { curriculum, first } = JSON.parse(written) as Awaited<ReturnType<typeof writeItems>>;
 
-  await asSchool(schoolId, (client) =>
-    client
-      .update(tables.classSubjects)
-      .set({
-        grades: [{ curriculum, grade: "6" }],
-        meets: Array.from({ length: DAYS_PER_WEEK }, (_, day) => ({
-          day: day + 1,
-          ends: "08:20",
-          starts: "07:30",
-        })),
-      })
-      .where(eq(tables.classSubjects.id, classSubjectId))
-      .returning()
-      .then(foundRow),
-  );
+  await changeSubject(schoolClass, {
+    grades: [{ curriculum, grade: "6" }],
+    meets: Array.from({ length: DAYS_PER_WEEK }, (_, day) => ({
+      day: day + 1,
+      ends: "08:20",
+      starts: "07:30",
+    })),
+  });
 
   return { ...schoolClass, itemId: first };
 }

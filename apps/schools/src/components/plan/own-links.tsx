@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { type PlanLink } from "@zoonk/core/schools/teaching/own-plan";
 import {
   ListGroup,
@@ -11,11 +12,9 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { ExternalLinkIcon, LinkIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { type PlanLinks } from "./use-plan-links";
 
 const MOST_TITLE = 120;
@@ -82,7 +81,6 @@ function AddLinkSheet({
   onClose: () => void;
 }) {
   const t = useExtracted();
-  const ids = { address: useId(), title: useId() };
   const [address, setAddress] = useState("");
   const [title, setTitle] = useState("");
   const url = readAddress(address);
@@ -96,33 +94,23 @@ function AddLinkSheet({
       onSubmit={() => url && onAdd({ title: title.trim() || showHost(url.href), url: url.href })}
       title={t("Add a link")}
     >
-      <Field>
-        <FieldLabel htmlFor={ids.address}>
-          {t({ description: "The web address of a page or a video.", message: "Address" })}
-        </FieldLabel>
-        <Input
-          autoCapitalize="none"
-          autoComplete="off"
-          id={ids.address}
-          inputMode="url"
-          onChange={(event) => setAddress(event.target.value)}
-          spellCheck={false}
-          value={address}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={ids.title}>
-          {t({ description: "What a link to a page or a video is called.", message: "Title" })}
-        </FieldLabel>
-        <Input
-          autoComplete="off"
-          id={ids.title}
-          maxLength={MOST_TITLE}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder={url ? showHost(url.href) : undefined}
-          value={title}
-        />
-      </Field>
+      <TextField
+        autoCapitalize="none"
+        autoComplete="off"
+        inputMode="url"
+        label={t({ description: "The web address of a page or a video.", message: "Address" })}
+        onChange={setAddress}
+        spellCheck={false}
+        value={address}
+      />
+      <TextField
+        autoComplete="off"
+        label={t({ description: "What a link to a page or a video is called.", message: "Title" })}
+        maxLength={MOST_TITLE}
+        onChange={setTitle}
+        placeholder={url ? showHost(url.href) : undefined}
+        value={title}
+      />
     </FormSheet>
   );
 }

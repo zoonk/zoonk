@@ -1,4 +1,5 @@
 import { type Tone } from "@zoonk/ui/components/poster-field";
+import { SitePageFrame } from "@zoonk/ui/components/site-page-frame";
 import { type ReactNode } from "react";
 import { SiteClosing } from "./site-closing";
 import { SiteFooter } from "./site-footer";
@@ -17,11 +18,16 @@ export function SitePage({
   tone: Tone;
 }) {
   return (
-    <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
-      <SiteHeader current={current} tone={tone} />
-      <main className="flex-1">{children}</main>
-      {closing && <SiteClosing />}
-      <SiteFooter />
-    </div>
+    <SitePageFrame
+      footer={
+        <>
+          {closing && <SiteClosing />}
+          <SiteFooter />
+        </>
+      }
+      header={<SiteHeader current={current} tone={tone} />}
+    >
+      {children}
+    </SitePageFrame>
   );
 }

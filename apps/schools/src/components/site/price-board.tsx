@@ -9,9 +9,9 @@ import {
 import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { PlanLines, PlanPrice } from "@zoonk/ui/components/site-prices";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getFormattingLocale } from "@zoonk/utils/locale";
-import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { formatPlacePrice } from "./place-price";
@@ -57,28 +57,8 @@ function PlanCard({
       <a className={cn("st-button", !main && "st-button-ghost")} href={href}>
         {go}
       </a>
-      <ul className="st-plan-inc">
-        {lines.map((line) => (
-          <li className="flex gap-3" key={line}>
-            <CheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-            {line}
-          </li>
-        ))}
-      </ul>
+      <PlanLines lines={lines} />
     </div>
-  );
-}
-
-const LONG_PRICE = 4;
-
-function PriceTag({ amount, per }: { amount: string; per?: string }) {
-  return (
-    <p className="st-price" data-long={amount.length > LONG_PRICE || undefined}>
-      <span className="st-price-amount">
-        <b>{amount}</b>
-      </span>
-      {per && <span className="st-price-per">{per}</span>}
-    </p>
   );
 }
 
@@ -138,7 +118,7 @@ function PaidCard({
       main={plan === "schoolAndLessons"}
       name={name}
       price={
-        <PriceTag
+        <PlanPrice
           amount={price(year.student)}
           per={t({
             description: "Beside a price: what it pays for, one student for one year.",
@@ -273,7 +253,7 @@ export function PriceBoard({
             description: "The name of the plan for a teacher on their own.",
             message: "One teacher",
           })}
-          price={<PriceTag amount={price(0)} />}
+          price={<PlanPrice amount={price(0)} />}
         >
           {t("Nothing to pay")}
         </PlanCard>

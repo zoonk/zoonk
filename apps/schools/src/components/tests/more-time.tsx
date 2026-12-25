@@ -9,6 +9,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Choices } from "../app/choices";
 import { FormSheet } from "../app/form-sheet";
+import { StudentToggles } from "./student-toggles";
 import { useTestReasons } from "./use-test-reasons";
 
 const STEP = 5;
@@ -66,19 +67,11 @@ export function MoreTime({
         >
           {t({ description: "Every student of the class.", message: "Everyone" })}
         </Toggle>
-        {students
-          .filter(({ state }) => state !== "notYet")
-          .map((student) => (
-            <Toggle
-              key={student.enrollmentId}
-              onPressedChange={() => setEnrollmentId(student.enrollmentId)}
-              pressed={student.enrollmentId === enrollmentId}
-              size="lg"
-              variant="outline"
-            >
-              {student.name.short}
-            </Toggle>
-          ))}
+        <StudentToggles
+          enrollmentId={enrollmentId}
+          onPick={setEnrollmentId}
+          students={students.filter(({ state }) => state !== "notYet")}
+        />
       </Choices>
     </FormSheet>
   );

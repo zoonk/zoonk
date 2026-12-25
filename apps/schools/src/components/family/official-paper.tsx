@@ -1,10 +1,7 @@
 "use client";
 
+import { PaperPage } from "@/components/app/paper-page";
 import { type SharedMarks } from "@zoonk/core/schools/marks/shared-marks";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { PrintArea } from "@zoonk/print/print-area";
-import { Button } from "@zoonk/ui/components/button";
-import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { notFound } from "next/navigation";
 import { ReportPaper } from "../marks/paper-view";
@@ -22,23 +19,16 @@ export function OfficialPaper({ backTo, marks }: { backTo: string; marks: Shared
   const isYearly = paper.template.every === "year";
 
   return (
-    <PlaceChildPage
-      actions={
-        <Button onClick={() => globalThis.print()} size="bar" variant="outline">
-          <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-          {t({ description: "Prints report cards.", message: "Print" })}
-        </Button>
-      }
+    <PaperPage
       back={{ href: backTo, label: student.name }}
+      print={t({ description: "Prints report cards.", message: "Print" })}
       title={paper.words.reportCard}
     >
-      <PrintArea onScreen="paper">
-        <ReportPaper
-          facts={paper}
-          student={student}
-          termKey={isYearly ? null : (terms[0]?.key ?? null)}
-        />
-      </PrintArea>
-    </PlaceChildPage>
+      <ReportPaper
+        facts={paper}
+        student={student}
+        termKey={isYearly ? null : (terms[0]?.key ?? null)}
+      />
+    </PaperPage>
   );
 }

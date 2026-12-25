@@ -3,7 +3,7 @@
 import { getSchoolSubject } from "@/lib/school-subject";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type DayItem } from "@zoonk/core/schools/student/day-contract";
-import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { SubjectLabel } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -11,7 +11,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CardFrame } from "../today/card-frame";
-import { useOpenItem } from "./use-open-item";
+import { StartItem } from "./start-item";
 
 function Card({
   action,
@@ -42,25 +42,10 @@ function Card({
 export function TopCard({ item, languages }: { item: DayItem; languages: string[] }) {
   const t = useExtracted();
   const language = useAppLocale();
-  const { href, isOpening, open } = useOpenItem(item);
-
-  const label = item.isStarted
-    ? t({ description: "Goes on with work already begun.", message: "Continue" })
-    : t({ description: "[start-button] Begins a lesson, a practice or a task.", message: "Start" });
 
   return (
     <Card
-      action={
-        href ? (
-          <EnterLink className="shrink-0" href={href} size="lg">
-            {label}
-          </EnterLink>
-        ) : (
-          <EnterButton busy={isOpening} className="shrink-0" onClick={open} size="lg">
-            {label}
-          </EnterButton>
-        )
-      }
+      action={<StartItem className="shrink-0" item={item} size="lg" />}
       detail={item.minutes ? t("{minutes, number} min", { minutes: item.minutes }) : null}
       title={item.title}
     >

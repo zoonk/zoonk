@@ -170,8 +170,6 @@ msgstr "반 설정"
 #. The groups of students a school teaches.
 #: src/app/[lang]/(app)/classes/[classId]/edit/page.tsx
 #: src/app/[lang]/(app)/classes/[classId]/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/plan/page.tsx
-#: src/app/[lang]/(app)/classes/[classId]/plan/skill/page.tsx
 #: src/app/[lang]/(app)/classes/new/page.tsx
 #: src/app/[lang]/(app)/classes/page.tsx
 #: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
@@ -179,6 +177,7 @@ msgstr "반 설정"
 #: src/components/app/waiting-page.tsx
 #: src/components/class/class-page.tsx
 #: src/components/library/item-view.tsx
+#: src/components/library/page-skeleton.tsx
 #: src/components/results/square-view.tsx
 #: src/components/roles/use-area-names.ts
 #: src/components/search/search-dialog.tsx
@@ -379,9 +378,7 @@ msgstr "학생 로그인 방법"
 #. A school's official topics.
 #: src/app/[lang]/(app)/library/[itemId]/[piece]/page.tsx
 #: src/app/[lang]/(app)/library/[itemId]/page.tsx
-#: src/app/[lang]/(app)/library/[itemId]/plan/page.tsx
 #: src/app/[lang]/(app)/library/courses/page.tsx
-#: src/app/[lang]/(app)/library/from-file/page.tsx
 #: src/app/[lang]/(app)/library/page.tsx
 #: src/app/[lang]/(app)/library/tests/page.tsx
 #: src/app/[lang]/(app)/library/training/page.tsx
@@ -389,6 +386,7 @@ msgstr "학생 로그인 방법"
 #: src/components/app/school-navigation.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/library/item-view.tsx
+#: src/components/library/page-skeleton.tsx
 #: src/components/library/teacher-file.tsx
 #: src/components/search/search-dialog.tsx
 msgctxt "StcK67"
@@ -517,7 +515,6 @@ msgid "My grades"
 msgstr "내 성적"
 
 #: src/app/[lang]/(app)/not-found.tsx
-#: src/app/global-not-found.tsx
 #: src/components/site/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -907,13 +904,6 @@ msgstr "인증서"
 msgctxt "xI7xvP"
 msgid "Need to talk?"
 msgstr "이야기하고 싶나요?"
-
-#. [school-test] A test a teacher gives a class.
-#: src/app/[lang]/(app)/tests/[assignmentId]/page.tsx
-#: src/app/[lang]/(task)/test/[assignmentId]/page.tsx
-msgctxt "schoolTest"
-msgid "Test"
-msgstr "시험"
 
 #: src/app/[lang]/(app)/today/families/page.tsx
 msgctxt "lkua9n"
@@ -2142,6 +2132,7 @@ msgstr "찾았어요"
 #. [button] Closes a sheet, keeping what was picked.
 #: src/components/absences/absence-list.tsx
 #: src/components/attendance/attendance-bar.tsx
+#: src/components/lesson/course-end.tsx
 #: src/components/lesson/lesson-end.tsx
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/council-present.tsx
@@ -2321,8 +2312,7 @@ msgstr "이 기기를 포함해 모든 휴대전화와 컴퓨터에서 로그아
 #: src/components/people/undo-import.tsx
 #: src/components/roles/role-people.tsx
 #: src/components/search/search-dialog.tsx
-#: src/components/settings/add-lessons.tsx
-#: src/components/settings/renew-switch.tsx
+#: src/components/settings/plan-change-button.tsx
 #: src/components/year/year-steps.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
@@ -3276,11 +3266,10 @@ msgstr "이름"
 #. A column of a curriculum: the grade each statement is for.
 #: src/components/classes/class-facts.tsx
 #: src/components/classes/class-sheets.tsx
-#: src/components/classes/grade-rows.tsx
+#: src/components/classes/grade-pick.tsx
 #: src/components/classes/new-class.tsx
 #: src/components/grading/sheet-columns.tsx
 #: src/components/people/class-fields.tsx
-#: src/components/setup/class-doubts.tsx
 msgctxt "qXTiEd"
 msgid "Grade"
 msgstr "학년"
@@ -3994,8 +3983,7 @@ msgstr "초대장에 적힌 코드"
 #: src/components/setup/grade-doubts.tsx
 #: src/components/setup/ready-step.tsx
 #: src/components/setup/text-step.tsx
-#: src/components/student-app/catch-up.tsx
-#: src/components/student-app/top-card.tsx
+#: src/components/student-app/start-item.tsx
 #: src/components/training/training-view.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -5991,13 +5979,6 @@ msgctxt "vHJ7u1"
 msgid "Your code to join. Cut along the lines."
 msgstr "참여할 때 쓰는 코드예요. 선을 따라 자르세요."
 
-#: src/components/invite/invite-who-asked.tsx
-#: src/components/roles/give-role.tsx
-#: src/components/search/search-dialog.tsx
-msgctxt "bHpDGi"
-msgid "Which class?"
-msgstr "어느 반인가요?"
-
 #. Somebody asked to join a school with the same name as someone on its list.
 #: src/components/invite/invite-who-asked.tsx
 msgctxt "i-5jPd"
@@ -6052,6 +6033,13 @@ msgstr "다른 분이 이미 답했어요."
 msgctxt "6SD8zX"
 msgid "Their name or email changed. Look again."
 msgstr "이름이나 이메일이 바뀌었어요. 다시 확인하세요."
+
+#: src/components/invite/invite-who-asked.tsx
+#: src/components/roles/give-role.tsx
+#: src/components/search/search-dialog.tsx
+msgctxt "bHpDGi"
+msgid "Which class?"
+msgstr "어느 반인가요?"
 
 #: src/components/keys/class-keys-screen.tsx
 msgctxt "K3kPdC"
@@ -6168,9 +6156,8 @@ msgid "Students can log in once your school is confirmed"
 msgstr "학교 확인이 끝나면 학생이 로그인할 수 있어요"
 
 #: src/components/keys/keys-missing.tsx
-#: src/components/people/undo-import.tsx
 #: src/components/people/use-person-reasons.ts
-#: src/components/setup/people-found.tsx
+#: src/components/setup/use-import-change.ts
 msgctxt "2nfy3z"
 msgid "That school year is closed."
 msgstr "이미 마감한 학년도예요."
@@ -6210,18 +6197,17 @@ msgctxt "blVFRT"
 msgid "They lost it: cancel it and print another"
 msgstr "카드를 잃어버렸어요: 취소하고 새로 인쇄"
 
+#: src/components/lesson/course-end.tsx
+msgctxt "3AFes8"
+msgid "Your certificate is ready"
+msgstr "인증서가 나왔어요"
+
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/lesson-result.tsx
 #: src/components/training/training-end.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
 msgstr "다음 레슨"
-
-#: src/components/lesson/lesson-end.tsx
-#: src/components/training/training-end.tsx
-msgctxt "3AFes8"
-msgid "Your certificate is ready"
-msgstr "인증서가 나왔어요"
 
 #: src/components/lesson/lesson-end.tsx
 #: src/components/training/training-end.tsx
@@ -7368,7 +7354,7 @@ msgstr "인터넷이 끊겼어요. 다시 연결될 때까지 답은 여기에 �
 #. [start-button] Opens the first step of setting a school up.
 #: src/components/own-test/own-test.tsx
 #: src/components/room/room-start.tsx
-#: src/components/student-app/catch-up.tsx
+#: src/components/student-app/start-item.tsx
 #: src/components/student-app/top-card.tsx
 #: src/components/today/first-day.tsx
 #: src/components/work/teacher-reply.tsx
@@ -9641,11 +9627,15 @@ msgctxt "eCXKmF"
 msgid "{price} a year for everything"
 msgstr "모두 합쳐 1년에 {price}"
 
-#. Adds the lessons to a school's plan.
 #: src/components/settings/add-lessons.tsx
-msgctxt "au7S4Y"
-msgid "Add lessons"
-msgstr "레슨 추가하기"
+msgctxt "ePrBD0"
+msgid "It’s the difference for the rest of this year. From the next one, everything is {price} a year."
+msgstr "올해 남은 기간의 차액이에요. 다음 해부터는 모두 합쳐 1년에 {price}."
+
+#: src/components/settings/add-lessons.tsx
+msgctxt "sVJwG3"
+msgid "Nothing to pay now. From the next payment, everything is {price} a year."
+msgstr "지금은 낼 금액이 없어요. 다음 결제부터 모두 합쳐 1년에 {price}."
 
 #: src/components/settings/add-lessons.tsx
 msgctxt "BsrTvm"
@@ -9657,15 +9647,11 @@ msgctxt "SvHUF1"
 msgid "Add lessons to what you pay?"
 msgstr "요금제에 레슨을 추가할까요?"
 
+#. Adds the lessons to a school's plan.
 #: src/components/settings/add-lessons.tsx
-msgctxt "ePrBD0"
-msgid "It’s the difference for the rest of this year. From the next one, everything is {price} a year."
-msgstr "올해 남은 기간의 차액이에요. 다음 해부터는 모두 합쳐 1년에 {price}."
-
-#: src/components/settings/add-lessons.tsx
-msgctxt "sVJwG3"
-msgid "Nothing to pay now. From the next payment, everything is {price} a year."
-msgstr "지금은 낼 금액이 없어요. 다음 결제부터 모두 합쳐 1년에 {price}."
+msgctxt "au7S4Y"
+msgid "Add lessons"
+msgstr "레슨 추가하기"
 
 #. Something AI never does in any school.
 #: src/components/settings/ai-never.tsx
@@ -10020,21 +10006,6 @@ msgctxt "6dqYnF"
 msgid "Invoices"
 msgstr "청구서"
 
-#: src/components/settings/crest-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
-
-#: src/components/settings/crest-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이미지를 선택해 주세요."
-
-#: src/components/settings/crest-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
-
 #. Replaces a school's crest.
 #: src/components/settings/crest-field.tsx
 msgctxt "NWyXzo"
@@ -10052,6 +10023,21 @@ msgstr "교표 추가하기"
 msgctxt "removeSchoolCrest"
 msgid "Remove"
 msgstr "삭제"
+
+#: src/components/settings/crest-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
+
+#: src/components/settings/crest-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이미지를 선택해 주세요."
+
+#: src/components/settings/crest-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "h4fm4a"
@@ -10200,21 +10186,21 @@ msgctxt "-HNIPi"
 msgid "Keep our plan"
 msgstr "요금제 계속 쓰기"
 
-#. Stops a plan from being paid again. It goes on until its last day.
 #: src/components/settings/renew-switch.tsx
-msgctxt "UQc3vo"
-msgid "Stop renewing"
-msgstr "자동 갱신 중지하기"
+msgctxt "V5uRZn"
+msgid "You won’t be charged again. After that day everything works for 30 days more, and then you have 90 days to take your records."
+msgstr "더 이상 청구되지 않아요. 그날 이후 30일 동안은 모두 쓸 수 있고, 그 뒤 90일 동안 기록을 가져갈 수 있어요."
 
 #: src/components/settings/renew-switch.tsx
 msgctxt "WAVwvt"
 msgid "Stop on {day}?"
 msgstr "{day}에 끝낼까요?"
 
+#. Stops a plan from being paid again. It goes on until its last day.
 #: src/components/settings/renew-switch.tsx
-msgctxt "V5uRZn"
-msgid "You won’t be charged again. After that day everything works for 30 days more, and then you have 90 days to take your records."
-msgstr "더 이상 청구되지 않아요. 그날 이후 30일 동안은 모두 쓸 수 있고, 그 뒤 90일 동안 기록을 가져갈 수 있어요."
+msgctxt "UQc3vo"
+msgid "Stop renewing"
+msgstr "자동 갱신 중지하기"
 
 #: src/components/settings/student-sign-in-form.tsx
 msgctxt "v9WjrZ"
@@ -11261,14 +11247,14 @@ msgid "So, which one is <em>your school?</em>"
 msgstr "그럼, <em>어느 학교인가요?</em>"
 
 #: src/components/site/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "하단 메뉴"
+
+#: src/components/site/site-footer.tsx
+msgctxt "k7JNE3"
+msgid "© {year} Zoonk"
+msgstr "© {year} Zoonk"
 
 #: src/components/site/site-footer.tsx
 msgctxt "2OvvJx"
@@ -13283,6 +13269,12 @@ msgstr "시기"
 msgctxt "R_WSfp"
 msgid "What for"
 msgstr "평가한 내용"
+
+#. [school-test] A test a teacher gives a class.
+#: src/lib/tests/test-metadata.ts
+msgctxt "schoolTest"
+msgid "Test"
+msgstr "시험"
 
 #: src/lib/use-change.ts
 msgctxt "vOCAcb"

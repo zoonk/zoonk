@@ -52,6 +52,7 @@ One app for everyone in a school: teachers, students, families, the office and t
 - **A page nobody may open answers as one that isn't there:** `readyOrMissing` on the capability's answer. A menu shows only what `areas` has.
 - **Ways in are `[lang]/(enter)`,** with nothing of anybody around them. What a card's square or an invitation's link holds comes after the address's `#`, so no server writes it down, and leaves the address as soon as it's read.
 - **A child signs in on a device somebody else just used.** The page is replaced and never pushed, the browser's storage is cleared (`leave-device.ts`), and an adult signed in here or on Zoonk itself is asked to log out first.
+- **A labeled box is `TextField`,** a few fields that save together are a `FormSheet`, and a page still being read is `ListPage` or `ReadPage`.
 - **A write goes through `useChange`,** which asks for the second step when it's needed and says why a change was turned down. An action answers with the change's own status (`run-change.ts`).
 - **A Server Action can't read the page's language.** It returns which of our pages to open, and the router opens it.
 - **Never leave a page right after a Server Action.** One that changed something, even a cookie, draws the whole page again in its answer, and leaving meanwhile shows an error in Safari and Firefox. Getting in, joining and logging out post to `api/enter` instead ([enter-requests.ts](src/lib/enter/enter-requests.ts)), and an action that goes on to Stripe ends with `leaveFromAction`.

@@ -2,7 +2,7 @@ import { db, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { signInNewPerson } from "./account";
-import { makeSchool } from "./school";
+import { SIXTH_GRADE, makeSchool } from "./school";
 
 const HOUR_MS = 3_600_000;
 
@@ -22,7 +22,7 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   });
 
   await makeSchool({
-    classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+    classes: [SIXTH_GRADE],
     contract: {
       endsOn: "2099-12-31",
       people: 400,
@@ -76,7 +76,7 @@ test("a school that never had a plan starts its trial from Today, and what a pla
   const { email, id: userId } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
 
   await makeSchool({
-    classes: [{ grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] }],
+    classes: [SIXTH_GRADE],
     contract: null,
     name: "Riverbend School",
     staff: [{ email, name: ["Dana", "Cole"], role: "principal" }],

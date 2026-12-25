@@ -1,15 +1,13 @@
+import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { StudentCertificate } from "@/components/student-app/student-certificate";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentCertificatePath } from "@/lib/school-paths";
 import { getCertificateUrl } from "@/lib/training/certificate-url";
 import { getCertificates } from "@zoonk/core/schools/student/get-certificates";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/certificates/[personId]/[code]">;
 
@@ -45,14 +43,8 @@ export default async function CertificatePage(props: Props) {
   const t = await getExtracted();
 
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage back={{ href: "/subjects", label: t("Subjects") }} title={<PendingTitle />}>
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <ListPage back={{ href: "/subjects", label: t("Subjects") }}>
       <Certificate {...props} />
-    </Suspense>
+    </ListPage>
   );
 }

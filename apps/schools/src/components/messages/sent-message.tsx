@@ -42,7 +42,7 @@ async function FamilyRow({ choices, family }: { choices: Seen["choices"]; family
   const { answer, children, deliveryId, hasWritten, initials, isOpened, name } = family;
   const picked = choices.find(({ key }) => key === answer?.choice)?.label;
 
-  const content = (
+  const who = (
     <>
       <ListRowLeading>
         <Face initials={initials} />
@@ -51,6 +51,12 @@ async function FamilyRow({ choices, family }: { choices: Seen["choices"]; family
         <ListRowTitle>{format.list(children)}</ListRowTitle>
         <ListRowDescription>{name}</ListRowDescription>
       </ListRowContent>
+    </>
+  );
+
+  const content = (
+    <>
+      {who}
       <ListRowTrailing className="flex items-center gap-2">
         {picked}
         {!picked && isOpened && (
@@ -68,13 +74,7 @@ async function FamilyRow({ choices, family }: { choices: Seen["choices"]; family
   if (answer && answer.papers.length > 0) {
     return (
       <ListRow className="items-center">
-        <ListRowLeading>
-          <Face initials={initials} />
-        </ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle>{format.list(children)}</ListRowTitle>
-          <ListRowDescription>{name}</ListRowDescription>
-        </ListRowContent>
+        {who}
         <span className="text-sm font-medium">
           <TheirFiles deliveryId={deliveryId} papers={answer.papers} />
         </span>

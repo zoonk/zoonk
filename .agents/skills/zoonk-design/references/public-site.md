@@ -35,6 +35,7 @@ The message marks one line in `<em>`: the second, or the first in a language tha
 
 ## Shared parts
 
+- **The small sites (brands, schools) share one frame** in `packages/ui/src/components`: `SiteMenuBar`, `SitePageFrame`, `SiteLegalLine`, `SiteAnswers`, `SitePrices` and `SiteNotFound`. Each site passes its own words, links and pages, so a third one starts from these.
 - One header and footer on every public page; the footer offers every language by its own name. No email address on a public page: "Ask us" and "Write to us" open Help's form.
 - The way to the apps is `/download`: the stores' own badges (`StoreBadges`), never redrawn or tilted, Apple's first, only the phone's own store on a phone, and a code to scan on a computer. Everything else that offers the app (the footer, the account menu, Settings, search) reads "Get the app" and opens it.
 - On a phone, `AppBanner` sits over public pages and the app's own, never over a task: Apple's tag draws it in Safari, and we draw it for Android and the iPhone's other browsers. It gives way to the usage question, and one press on either of its buttons ends it on that phone.

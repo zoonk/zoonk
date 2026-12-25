@@ -1,15 +1,13 @@
+import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { OwnTestReview } from "@/components/marks/own-test-review";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getOwnTestPath } from "@/lib/school-paths";
 import { getOwnTest } from "@zoonk/core/schools/marks/get-marks";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/my-marks/[assignmentId]">;
 
@@ -50,14 +48,8 @@ export default async function OwnTestPage({ params }: Props) {
   };
 
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage back={back} title={<PendingTitle />}>
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <ListPage back={back}>
       <Review back={back} params={params} />
-    </Suspense>
+    </ListPage>
   );
 }

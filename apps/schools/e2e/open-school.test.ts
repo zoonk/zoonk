@@ -1,6 +1,6 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { signInNewPerson } from "./account";
-import { makeSchool } from "./school";
+import { SIXTH_GRADE, makeSchool } from "./school";
 
 const LIST = [
   "Student Name,Homeroom,DOB,Mother,Mother's phone",
@@ -71,7 +71,7 @@ test("the office moves a child to another class, and takes it back", async ({
 
   await makeSchool({
     classes: [
-      { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] },
+      SIXTH_GRADE,
       { grade: "6", name: "6B", students: [["Ben", "Ito"]], subjects: ["math"] },
     ],
     name: "Riverbend School",

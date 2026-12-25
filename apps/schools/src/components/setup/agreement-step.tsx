@@ -1,5 +1,6 @@
 "use client";
 
+import { TextField } from "@/components/app/text-field";
 import { acceptAgreementAction } from "@/lib/setup-actions";
 import { getSetupPath } from "@/lib/setup-paths";
 import { AGREEMENT_VERSION } from "@zoonk/core/schools/schools/agreement-version";
@@ -9,8 +10,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { Field, FieldGroup, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
+import { FieldGroup } from "@zoonk/ui/components/field";
 import { safeAsync } from "@zoonk/utils/error";
 import { ClockIcon, ShieldCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -142,32 +142,26 @@ export function AgreementStep({
         }}
       >
         <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor={`${id}-name`}>{t("Full name")}</FieldLabel>
-            <Input
-              autoComplete="name"
-              id={`${id}-name`}
-              maxLength={MAX_LENGTH}
-              onChange={(event) => setName(event.target.value)}
-              required
-              value={name}
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${id}-job`}>{t("Your job at the school")}</FieldLabel>
-            <Input
-              autoComplete="organization-title"
-              id={`${id}-job`}
-              maxLength={MAX_LENGTH}
-              onChange={(event) => setJob(event.target.value)}
-              placeholder={t({
-                description: "An example of someone's job at a school, in an empty box.",
-                message: "Principal",
-              })}
-              required
-              value={job}
-            />
-          </Field>
+          <TextField
+            autoComplete="name"
+            label={t("Full name")}
+            maxLength={MAX_LENGTH}
+            onChange={setName}
+            required
+            value={name}
+          />
+          <TextField
+            autoComplete="organization-title"
+            label={t("Your job at the school")}
+            maxLength={MAX_LENGTH}
+            onChange={setJob}
+            placeholder={t({
+              description: "An example of someone's job at a school, in an empty box.",
+              message: "Principal",
+            })}
+            required
+            value={job}
+          />
         </FieldGroup>
       </form>
     </StepPage>

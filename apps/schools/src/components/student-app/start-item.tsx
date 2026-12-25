@@ -1,0 +1,28 @@
+import { type DayItem } from "@zoonk/core/schools/student/day-contract";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { useExtracted } from "next-intl";
+import { type ComponentProps } from "react";
+import { useOpenItem } from "./use-open-item";
+
+/** Begins something a student has to do, or goes on with it. */
+export function StartItem({
+  item,
+  ...look
+}: Pick<ComponentProps<typeof EnterButton>, "className" | "size"> & { item: DayItem }) {
+  const t = useExtracted();
+  const { href, isOpening, open } = useOpenItem(item);
+
+  const label = item.isStarted
+    ? t({ description: "Goes on with work already begun.", message: "Continue" })
+    : t({ description: "[start-button] Begins a lesson, a practice or a task.", message: "Start" });
+
+  return href ? (
+    <EnterLink href={href} {...look}>
+      {label}
+    </EnterLink>
+  ) : (
+    <EnterButton busy={isOpening} onClick={open} {...look}>
+      {label}
+    </EnterButton>
+  );
+}

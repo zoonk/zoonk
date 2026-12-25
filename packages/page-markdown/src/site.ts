@@ -72,3 +72,56 @@ export function getMarkdownUrl(pageUrl: string): string {
 export function getMarkdownAlternate(pageUrl: string) {
   return { [MARKDOWN_TYPE]: getMarkdownUrl(pageUrl) };
 }
+
+/** What a page's metadata says of its address: its own, the same page in every language and its Markdown for AI agents. */
+export function getPageAlternates<Locale extends string>({
+  getUrl,
+  locale,
+  locales,
+}: {
+  /** The page's address in a language. */
+  getUrl: (locale: Locale) => string;
+  locale: Locale;
+  /** The default language first, which a reader of any other gets. */
+  locales: readonly [Locale, ...Locale[]];
+}) {
+  const canonical = getUrl(locale);
+
+  return {
+    canonical,
+    languages: {
+      ...Object.fromEntries(locales.map((language) => [language, getUrl(language)])),
+      "x-default": getUrl(locales[0]),
+    },
+    types: getMarkdownAlternate(canonical),
+  };
+}
+
+/** The addresses of the pages a site has in every language: each one's metadata, and all of them for the sitemap. */
+export function createSiteAddresses<Locale extends string, Path extends string>({
+  getUrl,
+  locales,
+  paths,
+}: {
+  getUrl: (page: { href: Path; locale: Locale }) => string;
+  /** The default language first. */
+  locales: readonly [Locale, ...Locale[]];
+  paths: readonly Path[];
+}) {
+  const getAlternates = ({ href, locale }: { href: Path; locale: Locale }) =>
+    getPageAlternates({
+      getUrl: (language) => getUrl({ href, locale: language }),
+      locale,
+      locales,
+    });
+
+  const listPages = () =>
+    locales.flatMap((locale) =>
+      paths.map((href) => {
+        const { canonical, languages } = getAlternates({ href, locale });
+        return { alternates: { languages }, url: canonical };
+      }),
+    );
+
+  return { getAlternates, listPages };
+}

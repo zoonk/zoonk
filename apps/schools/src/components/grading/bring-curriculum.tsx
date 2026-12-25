@@ -1,16 +1,15 @@
 "use client";
 
+import { TextField } from "@/components/app/text-field";
 import { bringCurriculumAction, previewCurriculumAction } from "@/lib/grading-actions";
 import { useChange } from "@/lib/use-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { PickSheet, type ReadSheet } from "./pick-sheet";
 import { type PickedColumns, SheetColumns } from "./sheet-columns";
 import { SheetProblems } from "./sheet-problems";
@@ -37,7 +36,6 @@ export function BringCurriculum({
 }) {
   const t = useExtracted();
   const router = useRouter();
-  const nameId = useId();
   const { change, pending } = useChange();
   const [read, setRead] = useState<ReadSheet | null>(null);
   const [name, setName] = useState("");
@@ -113,22 +111,17 @@ export function BringCurriculum({
             )}
           </div>
         )}
-        <Field>
-          <FieldLabel htmlFor={nameId}>
-            {t({
-              description: "[profile-or-buddy-name] What a person, a class or a role is called.",
-              message: "Name",
-            })}
-          </FieldLabel>
-          <Input
-            autoComplete="off"
-            id={nameId}
-            maxLength={MAX_NAME}
-            onChange={(event) => setName(event.target.value)}
-            required
-            value={name}
-          />
-        </Field>
+        <TextField
+          autoComplete="off"
+          label={t({
+            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            message: "Name",
+          })}
+          maxLength={MAX_NAME}
+          onChange={setName}
+          required
+          value={name}
+        />
         <SheetColumns
           columns={columns}
           headings={read.headings}

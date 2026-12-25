@@ -2832,6 +2832,16 @@ msgid "Another color"
 msgstr "Başka bir renk"
 
 #: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "Logoyu değiştir"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "Logo ekle"
+
+#: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "Bu görsel 4 MB’tan büyük. Daha küçük bir tane seç."
@@ -2845,16 +2855,6 @@ msgstr "Bu görsel net görünemeyecek kadar küçük. Daha büyük bir tane se�
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "Bu görseli açamadık. PNG veya JPEG dene."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "Logoyu değiştir"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "Logo ekle"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "133esS"

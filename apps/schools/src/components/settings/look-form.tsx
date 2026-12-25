@@ -1,15 +1,14 @@
 "use client";
 
+import { TextField } from "@/components/app/text-field";
 import { saveLookAction } from "@/lib/school-look-actions";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { ColorField } from "./color-field";
 import { CrestField } from "./crest-field";
 
@@ -19,7 +18,6 @@ type Look = { color: string | null; crestUrl: string | null; name: string };
 
 export function LookForm({ look, schoolId }: { look: Look; schoolId: string }) {
   const t = useExtracted();
-  const nameId = useId();
   const onFailed = useChangeSaveFailed();
   const [saving, startTransition] = useTransition();
   const [name, setName] = useState(look.name);
@@ -53,22 +51,17 @@ export function LookForm({ look, schoolId }: { look: Look; schoolId: string }) {
           save();
         }}
       >
-        <Field>
-          <FieldLabel htmlFor={nameId}>
-            {t({
-              description: "[profile-or-buddy-name] What a person, a class or a role is called.",
-              message: "Name",
-            })}
-          </FieldLabel>
-          <Input
-            autoComplete="off"
-            id={nameId}
-            maxLength={MAX_NAME}
-            onChange={(event) => setName(event.target.value)}
-            required
-            value={name}
-          />
-        </Field>
+        <TextField
+          autoComplete="off"
+          label={t({
+            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            message: "Name",
+          })}
+          maxLength={MAX_NAME}
+          onChange={setName}
+          required
+          value={name}
+        />
         <ColorField onChange={setColor} saved={look.color} value={color} />
         <Button
           busy={saving}

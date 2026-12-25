@@ -1,5 +1,5 @@
 import { SchoolOnly } from "@/components/app/school-only";
-import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
+import { ReadPage } from "@/components/library/page-skeleton";
 import { WritingView } from "@/components/library/writing-view";
 import { WrittenWith } from "@/components/library/written-with";
 import { ActivityWords } from "@/components/plan/activity-words";
@@ -20,7 +20,6 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/library/[itemId]/[piece]">;
 
@@ -208,21 +207,10 @@ async function PieceOf({ params, searchParams }: Props) {
   );
 }
 
-export default async function PiecePage(props: Props) {
-  const t = await getExtracted();
-
+export default function PiecePage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <LibraryChildSkeleton
-          back={{
-            href: "/library",
-            label: t({ description: "A school's official topics.", message: "Library" }),
-          }}
-        />
-      }
-    >
+    <ReadPage from="library">
       <PieceOf {...props} />
-    </Suspense>
+    </ReadPage>
   );
 }

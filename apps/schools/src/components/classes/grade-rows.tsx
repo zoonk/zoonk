@@ -6,47 +6,11 @@ import {
   ListRowContent,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
-
-type Grade = { key: string; name: string };
+import { type Grade, GradePick } from "./grade-pick";
 
 /** By a student's id. Whoever isn't in it has none yet. */
 export type PickedGrades = Readonly<Record<string, string>>;
-
-function GradePick({
-  disabled = false,
-  grades,
-  label,
-  onPick,
-  value,
-}: {
-  disabled?: boolean;
-  grades: readonly Grade[];
-  label: string;
-  onPick: (key: string) => void;
-  value: string;
-}) {
-  const t = useExtracted();
-
-  return (
-    <NativeSelect
-      aria-label={label}
-      disabled={disabled}
-      onChange={(event) => onPick(event.target.value)}
-      value={value}
-    >
-      <NativeSelectOption disabled value="">
-        {t({ description: "An empty box where a school year is picked.", message: "Grade" })}
-      </NativeSelectOption>
-      {grades.map(({ key, name }) => (
-        <NativeSelectOption key={key} value={key}>
-          {name}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
-  );
-}
 
 /** Each student of a class of several grades with theirs, and one pick for everyone who has none yet. */
 export function GradeRows({

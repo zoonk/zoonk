@@ -2,6 +2,7 @@
 
 import { makeBoardSender } from "@/lib/room/board-sender";
 import { type BoardWish } from "@/lib/room/board-wish";
+import { useTryAgain } from "@/lib/use-try-again";
 import {
   type PhoneRoom,
   findOpenRoom,
@@ -42,30 +43,23 @@ export function useOpenRoom(opened: RoomToAsk) {
 export function useSendRooms({ saved }: { saved: number }) {
   const t = useExtracted();
 
-  const send = useEffectEvent(async () => {
+  const send = async () => {
     const refused = await sendWaitingRooms();
 
     refused.forEach((name) => {
       showErrorToast(t("What {name} answered couldn’t be saved.", { name }));
     });
-  });
+  };
+
+  const onSaved = useEffectEvent(() => void send());
 
   useEffect(() => {
     if (saved > 0) {
-      void send();
+      onSaved();
     }
   }, [saved]);
 
-  useEffect(() => {
-    const again = () => void send();
-    const timer = setInterval(again, TRY_AGAIN_MS);
-    globalThis.addEventListener("online", again);
-
-    return () => {
-      clearInterval(timer);
-      globalThis.removeEventListener("online", again);
-    };
-  }, []);
+  useTryAgain({ everyMs: TRY_AGAIN_MS, send });
 }
 
 /** Says on the class's board what this phone shows, once somebody asked for its code. */

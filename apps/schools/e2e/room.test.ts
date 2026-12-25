@@ -1,4 +1,4 @@
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
@@ -10,7 +10,7 @@ import {
 import { playableLessonFixture } from "../../../packages/testing/src/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "../../../packages/testing/src/fixtures/skills";
 import { holdUpCards } from "./hold-up-cards";
-import { signInTeacher } from "./teacher";
+import { changeSubject, signInTeacher } from "./teacher";
 
 const QUESTION = "Which one rolls?";
 
@@ -31,8 +31,6 @@ async function signInWithQuestions(input: Parameters<typeof signInTeacher>[0]) {
   await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 });
   await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
-  const { classSubjectId, schoolId } = schoolClass;
-
   await itemFixture({
     content: {
       context: null,
@@ -52,16 +50,12 @@ async function signInWithQuestions(input: Parameters<typeof signInTeacher>[0]) {
     stage: "youngTeens",
   });
 
-  await db.update(tables.schools).set({ place: "GB" }).where(eq(tables.schools.id, schoolId));
+  await db
+    .update(tables.schools)
+    .set({ place: "GB" })
+    .where(eq(tables.schools.id, schoolClass.schoolId));
 
-  await asSchool(schoolId, (client) =>
-    client
-      .update(tables.classSubjects)
-      .set({ grades: [{ course: course.id, grade: "6" }] })
-      .where(eq(tables.classSubjects.id, classSubjectId))
-      .returning()
-      .then(foundRow),
-  );
+  await changeSubject(schoolClass, { grades: [{ course: course.id, grade: "6" }] });
 
   return schoolClass;
 }

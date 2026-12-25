@@ -1,13 +1,13 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
 import { changeClosedMarkAction } from "@/lib/marks-actions";
 import { useChange } from "@/lib/use-change";
 import { isSameMark } from "@zoonk/core/schools/marks/typed-mark";
 import { type Scale } from "@zoonk/core/schools/places/place-schema";
 import { Checkbox } from "@zoonk/ui/components/checkbox";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -36,7 +36,7 @@ export function ClosedMarkSheet({
   student: GradeStudent;
 }) {
   const t = useExtracted();
-  const [excusedId, whyId] = [useId(), useId()];
+  const excusedId = useId();
   const { change, pending } = useChange();
   const was = toSaved(student.cells[column.id]);
   const [text, setText] = useState(was.is === "mark" ? String(was.value) : "");
@@ -86,17 +86,12 @@ export function ClosedMarkSheet({
           {t({ description: "A mark this student doesn't owe.", message: "Doesn’t count" })}
         </FieldLabel>
       </Field>
-      <Field>
-        <FieldLabel htmlFor={whyId}>
-          {t({ description: "The reason for a decision or a change.", message: "Why?" })}
-        </FieldLabel>
-        <Input
-          id={whyId}
-          maxLength={MAX_WHY}
-          onChange={(event) => setWhy(event.target.value)}
-          value={why}
-        />
-      </Field>
+      <TextField
+        label={t({ description: "The reason for a decision or a change.", message: "Why?" })}
+        maxLength={MAX_WHY}
+        onChange={setWhy}
+        value={why}
+      />
     </FormSheet>
   );
 }

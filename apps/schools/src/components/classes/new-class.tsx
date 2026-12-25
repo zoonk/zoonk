@@ -1,13 +1,12 @@
 "use client";
 
+import { TextField } from "@/components/app/text-field";
 import { makeClassAction } from "@/lib/class-actions";
 import { getClassSetupPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
@@ -36,7 +35,6 @@ export function NewClass({
   const t = useExtracted();
   const router = useRouter();
   const formId = useId();
-  const nameId = useId();
   const { change, pending } = useChange();
   const [name, setName] = useState("");
   const [gradeKeys, setGradeKeys] = useState<string[]>([]);
@@ -95,23 +93,18 @@ export function NewClass({
         }}
       >
         <fieldset className="max-w-column flex min-w-0 flex-col gap-8" disabled={pending}>
-          <Field>
-            <FieldLabel htmlFor={nameId}>
-              {t({
-                description: "[profile-or-buddy-name] What a person, a class or a role is called.",
-                message: "Name",
-              })}
-            </FieldLabel>
-            <Input
-              autoComplete="off"
-              id={nameId}
-              maxLength={MAX_NAME}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="6A"
-              required
-              value={name}
-            />
-          </Field>
+          <TextField
+            autoComplete="off"
+            label={t({
+              description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+              message: "Name",
+            })}
+            maxLength={MAX_NAME}
+            onChange={setName}
+            placeholder="6A"
+            required
+            value={name}
+          />
           <PickChips
             label={t("Grade")}
             onChange={setGradeKeys}

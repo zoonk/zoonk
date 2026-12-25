@@ -14,12 +14,12 @@ import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { formatPrice } from "@zoonk/utils/currency";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getFormattingLocale } from "@zoonk/utils/locale";
-import { BookOpenIcon, CalendarDaysIcon, CircleAlertIcon } from "lucide-react";
+import { CalendarDaysIcon, CircleAlertIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { AddLessons } from "./add-lessons";
 import { BillToPay } from "./bill-to-pay";
 import { CardRow } from "./card-row";
-import { getLeftOut, getPlanName } from "./plan-words";
+import { PlanRow } from "./plan-row";
 
 type Running = NonNullable<SchoolBill["running"]>;
 
@@ -92,12 +92,7 @@ export async function CardPlan({
 }) {
   const { amount, currency, email, isFailing, perStudent, plan, students, upgrade } = running;
 
-  const [t, { toCount, toPrice }, name, leftOut] = await Promise.all([
-    getExtracted(),
-    getWriters(currency),
-    getPlanName(plan),
-    getLeftOut(plan),
-  ]);
+  const [t, { toCount, toPrice }] = await Promise.all([getExtracted(), getWriters(currency)]);
 
   return (
     <>
@@ -121,14 +116,7 @@ export async function CardPlan({
         </span>
       </div>
       <ListGroup>
-        <ListRow>
-          <ListRowIcon>
-            <BookOpenIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{name}</ListRowTitle>
-            {leftOut && <ListRowDescription>{leftOut}</ListRowDescription>}
-          </ListRowContent>
+        <PlanRow plan={plan}>
           <ListRowTrailing>
             {perStudent === null
               ? t({ description: "The least a school pays in a year.", message: "Smallest bill" })
@@ -139,7 +127,7 @@ export async function CardPlan({
                 })}
           </ListRowTrailing>
           <ListRowChevronSpace />
-        </ListRow>
+        </PlanRow>
         <NextInvoice running={running} />
         <CardRow email={email} schoolId={schoolId} />
       </ListGroup>

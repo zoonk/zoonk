@@ -12,9 +12,10 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { GradePick } from "../classes/grade-pick";
 import { PickChips } from "../classes/pick-chips";
 import { useLocalName } from "./use-local-name";
 
@@ -44,29 +45,11 @@ function useGrades({ grades, languages }: Pick<Shared, "grades" | "languages">) 
   };
 }
 
-function GradeSelect({
-  label,
-  onPick,
-  options,
-  value,
-}: {
-  label: string;
-  onPick: (key: string) => void;
-  options: readonly { key: string; name: string }[];
-  value: string;
-}) {
+function GradeSelect(props: Omit<React.ComponentProps<typeof GradePick>, "children">) {
   const t = useExtracted();
 
   return (
-    <NativeSelect aria-label={label} onChange={(event) => onPick(event.target.value)} value={value}>
-      <NativeSelectOption disabled value="">
-        {t({ description: "An empty box where a school year is picked.", message: "Grade" })}
-      </NativeSelectOption>
-      {options.map(({ key, name }) => (
-        <NativeSelectOption key={key} value={key}>
-          {name}
-        </NativeSelectOption>
-      ))}
+    <GradePick {...props}>
       <NativeSelectOption value={SEVERAL}>
         {t({
           description:
@@ -74,7 +57,7 @@ function GradeSelect({
           message: "More than one",
         })}
       </NativeSelectOption>
-    </NativeSelect>
+    </GradePick>
   );
 }
 
@@ -107,7 +90,7 @@ function ClassRow({
             answer([value]);
           }
         }}
-        options={options}
+        grades={options}
         value={isSeveral ? SEVERAL : ""}
       />
       {isSeveral && (
@@ -196,7 +179,7 @@ export function NoClassDoubt({
         <GradeSelect
           label={t("The class’s grade")}
           onPick={pick}
-          options={options}
+          grades={options}
           value={isSeveral ? SEVERAL : (picked[0] ?? "")}
         />
         {isSeveral && (

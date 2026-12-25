@@ -1,12 +1,12 @@
 "use client";
 
 import { getLibraryPath } from "@/lib/school-paths";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useTypedQuery } from "@/lib/use-typed-query";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef } from "react";
 
 const PAUSE_MS = 150;
 
@@ -20,14 +20,15 @@ function listFound(area: HTMLElement): HTMLElement[] {
  */
 export function LibrarySearch({ children, find }: { children: React.ReactNode; find: string }) {
   const t = useExtracted();
-  const router = useRouter();
   const area = useRef<HTMLDivElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [typed, setTyped] = useState(find);
-  const [isPending, startTransition] = useTransition();
-  const label = t("Type a code or a topic");
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const { isPending, type, typed } = useTypedQuery({
+    getPath: getLibraryPath,
+    pauseMs: PAUSE_MS,
+    query: find,
+  });
+
+  const label = t("Type a code or a topic");
 
   const move = (event: React.KeyboardEvent, by: -1 | 1) => {
     const found = area.current ? listFound(area.current) : [];
@@ -74,17 +75,7 @@ export function LibrarySearch({ children, find }: { children: React.ReactNode; f
           autoCorrect="off"
           className="text-lg sm:text-xl"
           enterKeyHint="search"
-          onChange={(event) => {
-            const next = event.target.value;
-            setTyped(next);
-            clearTimeout(timer.current);
-
-            timer.current = setTimeout(() => {
-              startTransition(() => {
-                router.replace(getLibraryPath(next.trim()), { scroll: false });
-              });
-            }, PAUSE_MS);
-          }}
+          onChange={(event) => type(event.target.value)}
           onKeyDown={(event) => {
             // What's listed answers the words that are there, never the ones before them.
             if (event.key === "Enter" && !isPending && typed.trim() === find && area.current) {

@@ -6,6 +6,7 @@ import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-se
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useLocalName } from "../setup/use-local-name";
+import { ClassSelect } from "./class-select";
 
 /** Grades come with the names their own place gives them, so no other language is looked for first. */
 const NO_OTHERS: readonly string[] = [];
@@ -59,25 +60,17 @@ export function ClassFields({
 
   return (
     <>
-      <Field>
-        <FieldLabel htmlFor={`${id}-class`}>{t("Class")}</FieldLabel>
-        <NativeSelect
-          id={`${id}-class`}
-          onChange={(event) => pick.pickClass(event.target.value)}
-          value={pick.classId}
-        >
-          {classes.map((one) => (
-            <NativeSelectOption key={one.id} value={one.id}>
-              {one.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
+      <ClassSelect
+        classes={classes}
+        classId={pick.classId}
+        label={t("Class")}
+        onPick={pick.pickClass}
+      />
       {pick.asks && (
         <Field>
-          <FieldLabel htmlFor={`${id}-grade`}>{t("Grade")}</FieldLabel>
+          <FieldLabel htmlFor={id}>{t("Grade")}</FieldLabel>
           <NativeSelect
-            id={`${id}-grade`}
+            id={id}
             onChange={(event) => pick.pickGrade(event.target.value)}
             required
             value={pick.gradeKey}

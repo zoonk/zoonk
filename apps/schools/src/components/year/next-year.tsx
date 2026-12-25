@@ -19,6 +19,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ArrowRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { NamesSkeleton } from "../student-app/list-skeleton";
 import {
   LEAVES,
   type NextGroup,
@@ -229,16 +230,7 @@ export function NextYearSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-7">
       <Skeleton className="h-11 w-52 rounded-lg" />
-      <ListGroup>
-        {ROWS.map((width) => (
-          <ListRow className="items-center" key={width}>
-            <ListRowContent>
-              <Skeleton className={`${width} h-3.5 rounded-sm`} />
-            </ListRowContent>
-            <Skeleton className="h-7.5 w-36 rounded-md" />
-          </ListRow>
-        ))}
-      </ListGroup>
+      <NamesSkeleton trailing={<Skeleton className="h-7.5 w-36 rounded-md" />} widths={ROWS} />
     </div>
   );
 }

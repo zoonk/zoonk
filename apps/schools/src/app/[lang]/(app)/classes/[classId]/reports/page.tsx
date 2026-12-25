@@ -1,6 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
 import { ReportsScreen } from "@/components/marks/reports-screen";
+import { getMarkedSubject } from "@/lib/marked-subject";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getReportsPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
@@ -9,7 +10,6 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/classes/[classId]/reports">;
@@ -31,11 +31,7 @@ async function Reports({ params, searchParams }: Props) {
   }
 
   const seen = readyOrMissing(answer);
-  const subject = seen.subjects.find(({ id }) => id === query.subject) ?? seen.subjects[0];
-
-  if (!seen.may.seeMarks || !subject) {
-    notFound();
-  }
+  const subject = getMarkedSubject(seen, query.subject);
 
   const reports = readyOrMissing(
     await getReports({

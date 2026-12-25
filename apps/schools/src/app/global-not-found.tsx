@@ -1,25 +1,18 @@
 import { NotFoundPage } from "@/components/site/not-found-page";
-import { LOCALE_HEADER, routing } from "@zoonk/learner-web/i18n/routing";
-import { FONT_VARIABLES } from "@zoonk/ui/fonts";
-import { type Metadata } from "next";
-import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getExtracted } from "next-intl/server";
-import { headers } from "next/headers";
-import { connection } from "next/server";
-import { Suspense } from "react";
+import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
+import { getNotFoundLocale } from "@zoonk/learner-web/i18n/locale";
+import { routing } from "@zoonk/learner-web/i18n/routing";
+import { NotFoundDocument } from "@zoonk/ui/components/not-found-document";
+import { NextIntlClientProvider } from "next-intl";
 import "./base.css";
 import "./public-site.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getExtracted({ locale: routing.defaultLocale });
-  return { robots: { follow: false, index: false }, title: t("Page not found") };
+export function generateMetadata() {
+  return getNotFoundMetadata(routing.defaultLocale);
 }
 
 async function LocalizedNotFound() {
-  await connection();
-  const requestHeaders = await headers();
-  const requested = requestHeaders.get(LOCALE_HEADER);
-  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
+  const locale = await getNotFoundLocale();
 
   return (
     <NextIntlClientProvider messages={{}}>
@@ -32,12 +25,8 @@ async function LocalizedNotFound() {
 
 export default function GlobalNotFound() {
   return (
-    <html className={FONT_VARIABLES} lang={routing.defaultLocale}>
-      <body className="font-sans antialiased">
-        <Suspense fallback={<div className="min-h-dvh" />}>
-          <LocalizedNotFound />
-        </Suspense>
-      </body>
-    </html>
+    <NotFoundDocument lang={routing.defaultLocale}>
+      <LocalizedNotFound />
+    </NotFoundDocument>
   );
 }

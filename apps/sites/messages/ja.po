@@ -2832,6 +2832,16 @@ msgid "Another color"
 msgstr "別の色"
 
 #: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "ロゴを変更"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "ロゴを追加"
+
+#: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "この画像は4MBを超えています。サイズの小さい画像を選んでください。"
@@ -2845,16 +2855,6 @@ msgstr "この画像は鮮明に表示するには小さすぎます。サイズ
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "この画像を開けませんでした。PNGまたはJPEGをお試しください。"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "ロゴを変更"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "ロゴを追加"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "133esS"

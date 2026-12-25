@@ -1,5 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { expectHydrated } from "@zoonk/e2e/hydration";
+import { openSearchBox } from "./search-box";
 import { signInTeacher } from "./teacher";
 
 test("a principal finds a student from any page without the mouse", async ({
@@ -8,13 +8,8 @@ test("a principal finds a student from any page without the mouse", async ({
   page,
 }) => {
   await signInTeacher({ baseURL, context, isPrincipal: true });
-  await page.goto("/settings");
-
-  // The page shows before its scripts hear a key.
-  await expectHydrated(page.getByRole("button", { name: "Search or ask…" }));
-
-  await page.keyboard.press("ControlOrMeta+k");
-  await page.getByRole("combobox", { name: "Search or ask" }).fill("student 2");
+  const box = await openSearchBox(page, "/settings");
+  await box.fill("student 2");
 
   await expect(page.getByRole("option", { name: "Student 2" })).toBeVisible();
 
@@ -51,10 +46,7 @@ test("a word the app never says still leads to the page it's about", async ({
   page,
 }) => {
   await signInTeacher({ baseURL, context });
-  await page.goto("/classes");
-  await page.getByRole("button", { name: "Search or ask…" }).click();
-
-  const box = page.getByRole("combobox", { name: "Search or ask" });
+  const box = await openSearchBox(page);
   await box.fill("marks");
 
   await expect(page.getByRole("option", { name: /^Grades/u })).toBeVisible();
