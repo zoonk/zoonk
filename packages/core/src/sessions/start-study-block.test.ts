@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import {
   studySessionBlockFixture,
@@ -41,7 +41,7 @@ describe(startStudyBlock, () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.studySessionBlock.findUnique({ where: { id: active.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: active.id } }),
     ).resolves.toMatchObject({ sessionId: session.id, status: "active" });
   });
 });

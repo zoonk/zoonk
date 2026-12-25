@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 const RECENT_DAYS = 14;
 
@@ -12,11 +12,11 @@ export async function listUserStudyDays(userId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const blocks = await prisma.studySessionBlock.findMany({
-    include: { session: { include: { goal: true } } },
+  const blocks = await db.query.studySessionBlocks.findMany({
+    limit: RECENT_BLOCKS,
     orderBy: { completedAt: "desc" },
-    take: RECENT_BLOCKS,
-    where: { finishedOn: { not: null }, session: { userId }, status: "completed" },
+    where: { finishedOn: { isNotNull: true }, session: { userId }, status: "completed" },
+    with: { session: { with: { goal: true } } },
   });
 
   const days = Map.groupBy(

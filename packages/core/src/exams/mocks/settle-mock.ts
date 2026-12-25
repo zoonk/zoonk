@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../cache/tags";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -52,8 +52,8 @@ async function findPlanBlock(mock: MockSitting): Promise<PlanBlock | null> {
     return null;
   }
 
-  const block = await prisma.studySessionBlock.findUnique({
-    select: { sessionId: true },
+  const block = await db.query.studySessionBlocks.findFirst({
+    columns: { sessionId: true },
     where: { id: mock.blockId },
   });
 
@@ -96,17 +96,20 @@ async function keepAskedQuestions({
   tx: TransactionClient;
 }) {
   const asked = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);
-  const block = await tx.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = foundRow(await tx.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
   const payload = readBlockPayload(block);
 
   if (
     asked.length !== payload.itemIds.length ||
     asked.some((id, index) => id !== payload.itemIds[index])
   ) {
-    await tx.studySessionBlock.update({
-      data: { payload: { ...payload, itemIds: asked } },
-      where: { id: blockId },
-    });
+    foundRow(
+      await tx
+        .update(tables.studySessionBlocks)
+        .set({ payload: { ...payload, itemIds: asked } })
+        .where(eq(tables.studySessionBlocks.id, blockId))
+        .returning({ id: tables.studySessionBlocks.id }),
+    );
   }
 }
 
@@ -155,9 +158,11 @@ async function settleProgress({
   const { finishedAt, mock } = facts;
 
   return writeLearnerChange({ planInputs: true, userId: mock.userId }, async (tx) => {
-    const [locked] = await tx.$queryRaw<{ result: unknown; status: string }[]>`
+    const {
+      rows: [locked],
+    } = await tx.execute<{ result: unknown; status: string }>(sql`
       SELECT status, result FROM mock_exams WHERE id = ${mock.id}::uuid FOR UPDATE
-    `;
+    `);
 
     const zone = mock.blockId
       ? timeZone
@@ -186,7 +191,7 @@ async function settleProgress({
       transaction: tx,
     });
 
-    await tx.$executeRaw`
+    await tx.execute(sql`
       UPDATE attempts
       SET evidence = CASE WHEN answer->'mockReplay' = 'true'::jsonb
         THEN 'replay'::"AttemptEvidence" ELSE 'independent'::"AttemptEvidence" END
@@ -194,7 +199,7 @@ async function settleProgress({
         AND user_id = ${mock.userId}::uuid
         AND skill_id IS NOT NULL
         AND answer <> ${JSON.stringify(MOCK_BLANK_ANSWER)}::jsonb
-    `;
+    `);
 
     const reached = await creditMock({ facts, timeZone: zone, tx });
     const measuredAfter = await measureIn({ facts: facts.preparation, now: finishedAt, tx });
@@ -210,7 +215,13 @@ async function settleProgress({
       reached,
     };
 
-    await tx.mockExam.update({ data: { result }, where: { id: mock.id } });
+    foundRow(
+      await tx
+        .update(tables.mockExams)
+        .set({ result })
+        .where(eq(tables.mockExams.id, mock.id))
+        .returning({ id: tables.mockExams.id }),
+    );
 
     return { recorded, zone };
   });
@@ -227,11 +238,13 @@ async function finishSettledMock({
   mock: MockSitting;
   timeZone: string;
 }): Promise<boolean> {
-  return prisma.$transaction(async (tx) => {
-    const { count } = await tx.mockExam.updateMany({
-      data: { status: "finished" },
-      where: { id: mock.id, status: "handedIn" },
-    });
+  return db.transaction(async (tx) => {
+    const { rowCount } = await tx
+      .update(tables.mockExams)
+      .set({ status: "finished" })
+      .where(matching.mockExams({ id: mock.id, status: "handedIn" }));
+
+    const count = rowCount ?? 0;
 
     if (count > 0) {
       await oweFollowUps({
@@ -269,7 +282,7 @@ async function readSettleFacts(mock: MockSitting): Promise<SettleFacts | null> {
  * everything it earned is saved. Every step is safe to repeat.
  */
 export async function settleMock({ mockId, timeZone, userId }: SettleMockInput): Promise<void> {
-  const mock = await findMockSitting(prisma, mockId);
+  const mock = await findMockSitting(db, mockId);
 
   if (mock?.userId !== userId || mock.status !== "handedIn") {
     return;

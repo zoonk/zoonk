@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { loadListeningExam, toListeningExam } from "../../listening/listening-exam";
 import { getMockFormatMix } from "../mock-format-mix";
 import { planOptionMock } from "../mock-option-plan";
@@ -37,7 +37,7 @@ async function loadAvailableSetup({
   const audio = await loadListeningCandidates({
     client,
     exam:
-      client === prisma
+      client === db
         ? toListeningExam({ ...goal, examBlueprint: setup.blueprint })
         : await loadListeningExam(goal.id, client),
     mix: getMockFormatMix(setup.structure),
@@ -77,7 +77,7 @@ export async function planFromBank({
 }
 
 export async function loadMockBank({
-  client = prisma,
+  client = db,
   now,
   reuse = false,
   goal,
@@ -95,7 +95,7 @@ export async function loadMockBank({
   });
 
   const available =
-    reuse || client !== prisma
+    reuse || client !== db
       ? await loadAvailableSetup({ client, goal, now, reuse, setup, userId })
       : setup;
 

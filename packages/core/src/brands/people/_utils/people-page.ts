@@ -1,4 +1,4 @@
-import { type BrandPersonWhereInput, prisma } from "@zoonk/db";
+import { type Filter, db, matching, sql, tables } from "@zoonk/db";
 import { LIST_PAGE_SIZE, getPageOffset } from "../../_utils/list-page";
 import { goalsSeenBy } from "../../_utils/team-only";
 import { countFinishedLessons } from "./finished-lessons";
@@ -24,7 +24,8 @@ export type ListedPerson = {
 };
 
 export async function countUnnamed(organizationId: string): Promise<number> {
-  const [row] = await prisma.$queryRaw<{ people: number }[]>`
+  const [row] = (
+    await db.execute<{ people: number }>(sql`
     SELECT count(*)::int AS people FROM (
       SELECT user_id FROM goals WHERE organization_id = ${organizationId}::uuid
       UNION
@@ -35,7 +36,8 @@ export async function countUnnamed(organizationId: string): Promise<number> {
       WHERE organization_id = ${organizationId}::uuid
         AND (consented_at IS NOT NULL OR (follow_agreed_at IS NOT NULL AND followed_at IS NOT NULL))
     ) unnamed
-  `;
+  `)
+  ).rows;
 
   return row?.people ?? 0;
 }
@@ -56,14 +58,14 @@ type Search = {
   view: PeopleView;
 };
 
-function foundPeople({ search, ...people }: Search): BrandPersonWhereInput {
-  const contains = { contains: search, mode: "insensitive" as const };
+function foundPeople({ search, ...people }: Search): Filter<"brandPeople"> {
+  const contains = { ilike: `%${search}%` };
   const found = search ? { user: { OR: [{ name: contains }, { email: contains }] } } : {};
   return { AND: [namedPeople(people), found] };
 }
 
 export function countNamedPeople(search: Search): Promise<number> {
-  return prisma.brandPerson.count({ where: foundPeople(search) });
+  return db.$count(tables.brandPeople, matching.brandPeople(foundPeople(search)));
 }
 
 export async function listPeople({
@@ -74,34 +76,32 @@ export async function listPeople({
   seesTeam = true,
   view,
 }: Search & { page: number; seesTeam?: boolean }): Promise<ListedPerson[]> {
-  const rows = await prisma.brandPerson.findMany({
-    include: {
+  const rows = await db.query.brandPeople.findMany({
+    limit: LIST_PAGE_SIZE,
+    offset: getPageOffset(page),
+    orderBy: (row, { asc, sql: order }) => [
+      order`${row.consentedAt} desc nulls last`,
+      order`${row.followAgreedAt} desc nulls last`,
+      asc(row.userId),
+    ],
+    where: foundPeople({ openingId, organizationId, search, view }),
+    with: {
       user: {
-        select: {
-          email: true,
+        columns: { email: true, image: true, name: true },
+        with: {
           goals: {
+            ...PLAN_NAME_SELECT,
+            limit: 1,
             orderBy: { updatedAt: "desc" },
-            select: PLAN_NAME_SELECT,
-            take: 1,
             where: {
               ...sharedGoals(organizationId),
               ...goalsSeenBy({ seesTeam }),
-              brandOpeningId: openingId,
+              ...(openingId && { brandOpeningId: openingId }),
             },
           },
-          image: true,
-          name: true,
         },
       },
     },
-    orderBy: [
-      { consentedAt: { nulls: "last", sort: "desc" } },
-      { followAgreedAt: { nulls: "last", sort: "desc" } },
-      { userId: "asc" },
-    ],
-    skip: getPageOffset(page),
-    take: LIST_PAGE_SIZE,
-    where: foundPeople({ openingId, organizationId, search, view }),
   });
 
   const lessons = await countFinishedLessons({

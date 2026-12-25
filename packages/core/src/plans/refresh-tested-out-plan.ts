@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { isPlanReady } from "./_utils/apply-plan-change";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanAtToken } from "./_utils/plan-token";
@@ -8,10 +8,11 @@ import { refreshGoalPath } from "./refresh-goal-path";
 
 export async function refreshTestedOutPlan({ goalId, userId }: { goalId: string; userId: string }) {
   await withPlanRetry(async () => {
-    const change = await prisma.planChange.findFirst({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { payload: true, plan: { select: { version: true } } },
+    const change = await db.query.planChanges.findFirst({
+      columns: { payload: true },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { kind: "testedOut", plan: { goal: { userId }, goalId }, status: "applied" },
+      with: { plan: { columns: { version: true } } },
     });
 
     const payload = parsePlanChangePayload(change?.payload);

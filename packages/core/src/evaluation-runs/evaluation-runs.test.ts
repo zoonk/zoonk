@@ -1,5 +1,5 @@
 import { type EvaluationRunRecord } from "@zoonk/ai/evaluate/evaluation-run-sink";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { evaluationRunFixture } from "@zoonk/testing/fixtures/evaluation-runs";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -32,7 +32,7 @@ async function recordThroughSink(record: EvaluationRunRecord) {
 }
 
 function findByHash(inputHash: string) {
-  return prisma.evaluationRun.findFirstOrThrow({ where: { inputHash } });
+  return db.query.evaluationRuns.findFirst({ where: { inputHash } }).then(foundRow);
 }
 
 describe(recordEvaluationRun, () => {
@@ -55,9 +55,11 @@ describe(recordEvaluationRun, () => {
       userId: user.id,
     });
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
-    await expect(prisma.evaluationRun.findUnique({ where: { id: stored.id } })).resolves.toBeNull();
+    await expect(
+      db.query.evaluationRuns.findFirst({ where: { id: stored.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it("keeps a decision about shared Library content when the learner who started it is deleted", async () => {
@@ -73,7 +75,7 @@ describe(recordEvaluationRun, () => {
     });
 
     await recordThroughSink(record);
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
     await expect(findByHash(record.inputHash)).resolves.toMatchObject({
       contentScope: "shared",
@@ -112,8 +114,10 @@ describe(purgeEvaluationRuns, () => {
     expect(purged).toBeGreaterThanOrEqual(1);
 
     await Promise.all([
-      expect(prisma.evaluationRun.findUnique({ where: { id: old.id } })).resolves.toBeNull(),
-      expect(prisma.evaluationRun.findUnique({ where: { id: recent.id } })).resolves.not.toBeNull(),
+      expect(db.query.evaluationRuns.findFirst({ where: { id: old.id } })).resolves.toBeUndefined(),
+      expect(
+        db.query.evaluationRuns.findFirst({ where: { id: recent.id } }),
+      ).resolves.toBeDefined(),
     ]);
   });
 });

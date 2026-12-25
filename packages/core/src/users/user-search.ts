@@ -1,17 +1,14 @@
+import { type Filter } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 
-export function getUserSearchWhere({ search }: { search?: string }) {
-  if (!search) {
-    return;
-  }
-
+export function getUserSearchWhere({ search }: { search: string }) {
   const contains = escapeLike(search);
 
   return {
     OR: [
-      { name: { contains, mode: "insensitive" as const } },
-      { email: { contains, mode: "insensitive" as const } },
-      { username: { contains, mode: "insensitive" as const } },
+      { name: { ilike: `%${contains}%` } },
+      { email: { ilike: `%${contains}%` } },
+      { username: { ilike: `%${contains}%` } },
     ],
-  };
+  } satisfies Filter<"users">;
 }

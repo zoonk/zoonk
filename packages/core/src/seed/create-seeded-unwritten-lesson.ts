@@ -1,10 +1,10 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { loadGoalNext } from "../stops/_utils/goal-agenda";
 
 async function findNextLesson({ goalId, now }: { goalId: string; now: Date }) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   const next = await loadGoalNext({ goal, now });
 
   if (next?.status !== "study") {
@@ -36,11 +36,11 @@ export async function createSeededUnwrittenLesson({
   const id = crypto.randomUUID();
   const lessonId = await findNextLesson({ goalId, now: pathNow });
 
-  return prisma.$transaction(async (tx) => {
-    const item = await tx.planItem.findFirst({
-      include: { lesson: { include: { skills: true } } },
+  return db.transaction(async (tx) => {
+    const item = await tx.query.planItems.findFirst({
       orderBy: { position: "asc" },
       where: { kind: "lesson", lessonId, plan: { goalId }, status: "todo" },
+      with: { lesson: { with: { skills: true } } },
     });
 
     if (!item?.lesson) {
@@ -49,8 +49,9 @@ export async function createSeededUnwrittenLesson({
 
     const { lesson } = item;
 
-    await tx.lesson.create({
-      data: {
+    await tx
+      .insert(tables.lessons)
+      .values({
         canDo: lesson.canDo,
         description: lesson.description,
         estimatedMinutes: lesson.estimatedMinutes,
@@ -63,22 +64,37 @@ export async function createSeededUnwrittenLesson({
         ownerId: userId,
         promptVersion: lesson.promptVersion,
         runId: lesson.runId,
-        skills: { create: lesson.skills.map(({ skillId }) => ({ skillId })) },
         slug: lesson.slug,
         targetLanguage: lesson.targetLanguage,
         title: lesson.title,
         visibility: "private",
-      },
-    });
+      });
 
-    await tx.planItem.update({ data: { lessonId: id }, where: { id: item.id } });
+    if (lesson.skills.length > 0) {
+      await tx
+        .insert(tables.lessonSkills)
+        .values(lesson.skills.map(({ skillId }) => ({ lessonId: id, skillId })));
+    }
 
-    const earlier = await tx.planItem.count({
-      where: { plan: { goalId }, position: { lt: item.position } },
-    });
+    await tx
+      .update(tables.planItems)
+      .set({ lessonId: id })
+      .where(eq(tables.planItems.id, item.id))
+      .returning({ id: tables.planItems.id })
+      .then(foundRow);
+
+    const earlier = await tx.$count(
+      tables.planItems,
+      matching.planItems({ plan: { goalId }, position: { lt: item.position } }),
+    );
 
     if (earlier === 0) {
-      await tx.goal.update({ data: { openingLessonId: id }, where: { id: goalId } });
+      await tx
+        .update(tables.goals)
+        .set({ openingLessonId: id })
+        .where(eq(tables.goals.id, goalId))
+        .returning({ id: tables.goals.id })
+        .then(foundRow);
     }
 
     return id;

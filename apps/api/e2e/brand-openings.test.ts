@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
 import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { z } from "zod";
@@ -18,19 +18,21 @@ async function hiringCompany() {
   const organizationId = organization.id;
 
   await Promise.all([
-    prisma.subscription.create({
-      data: { plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" },
-    }),
-    prisma.brandOpening.createMany({
-      data: ["guide", "closed"].map((slug) => ({
-        applyUrl: "https://harbor.example/apply",
-        asks: { en: ["Clear writing"] },
-        organizationId,
-        slug,
-        status: slug === "closed" ? ("closed" as const) : ("open" as const),
-        title: "Kayak Guide",
-      })),
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" }),
+    db
+      .insert(tables.brandOpenings)
+      .values(
+        ["guide", "closed"].map((slug) => ({
+          applyUrl: "https://harbor.example/apply",
+          asks: { en: ["Clear writing"] },
+          organizationId,
+          slug,
+          status: slug === "closed" ? ("closed" as const) : ("open" as const),
+          title: "Kayak Guide",
+        })),
+      ),
   ]);
 
   return {
@@ -71,7 +73,10 @@ test("anyone reads a company's open jobs, and only a plan needs a yes, a payer a
   expect(unpaid.status()).toBe(402);
   expect(await unpaid.json()).toMatchObject({ error: { code: "PLUS_REQUIRED" } });
 
-  await prisma.brandSite.update({ data: { paysJobPrep: true }, where: { organizationId } });
+  await db
+    .update(tables.brandSites)
+    .set({ paysJobPrep: true })
+    .where(eq(tables.brandSites.organizationId, organizationId));
 
   const unasked = await apiContext.post(`${path}/guide/goals`, { data });
 
@@ -91,7 +96,7 @@ test("anyone reads a company's open jobs, and only a plan needs a yes, a payer a
 
   expect(again.goalId).toBe(plan.goalId);
 
-  const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
+  const profile = await db.query.userLearningProfiles.findFirst({ where: { userId: user.id } });
 
   expect(profile?.activeGoalId).toBe(plan.goalId);
 

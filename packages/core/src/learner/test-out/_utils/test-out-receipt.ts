@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, db, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readFinishedChapter } from "../../../mind-maps/finished-chapters";
 import { type FinishedChapter } from "../../../sessions/completion-contract";
@@ -37,7 +37,7 @@ export async function readTestOutReceipt(event: LearningEvent): Promise<TestOutR
 export function findTestOutEvent({
   goalId,
   testOutId,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   goalId: string;
@@ -45,12 +45,14 @@ export function findTestOutEvent({
   tx?: TransactionClient;
   userId: string;
 }) {
-  return tx.learningEvent.findFirst({
-    where: {
-      contentIds: { equals: testOutId, path: ["testOutId"] },
-      goalId,
-      lessonKind: "testOut",
-      userId,
-    },
-  });
+  return tx.query.learningEvents
+    .findFirst({
+      where: {
+        RAW: (row) => jsonAt(row.contentIds, ["testOutId"]).eq(testOutId),
+        goalId,
+        lessonKind: "testOut",
+        userId,
+      },
+    })
+    .then((row) => row ?? null);
 }

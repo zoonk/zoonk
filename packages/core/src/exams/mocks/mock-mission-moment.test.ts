@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -23,15 +23,15 @@ async function setDayMissions({
   planItemId: string;
   sessionId: string;
 }) {
-  await prisma.studySession.update({
-    data: {
+  await db
+    .update(tables.studySessions)
+    .set({
       missions: {
         picks: [{ anchor: { blockKind: "checkpoint", planItemId }, kind: "mock", total: 1 }],
         version: 1,
       },
-    },
-    where: { id: sessionId },
-  });
+    })
+    .where(eq(tables.studySessions.id, sessionId));
 }
 
 async function sitMock(blockId: string) {
@@ -60,12 +60,12 @@ describe("a mock's mission moment", () => {
 
   it("says the mock completed the day's mission on every read that day", async () => {
     const { blockId, planItemId, user } = await scheduledMockSetup();
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
     await setDayMissions({ planItemId, sessionId: block.sessionId });
 
     await sitMock(blockId);
 
-    const mock = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });
+    const mock = foundRow(await db.query.mockExams.findFirst({ where: { blockId } }));
     const source = { id: mock.id, kind: "mockExam" };
     const moment = await readMoment(blockId);
 
@@ -76,18 +76,22 @@ describe("a mock's mission moment", () => {
 
     await expect(readMoment(blockId)).resolves.toStrictEqual(moment);
 
-    const session = await prisma.studySession.findUniqueOrThrow({ where: { id: block.sessionId } });
+    const session = foundRow(
+      await db.query.studySessions.findFirst({ where: { id: block.sessionId } }),
+    );
 
     expect(session.missions).toMatchObject({ picks: [{ completedBy: source, kind: "mock" }] });
 
-    const progress = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+    const progress = foundRow(
+      await db.query.userProgress.findFirst({ where: { userId: user.id } }),
+    );
 
     await expect(finishAndSettle({ blockId, input: {} })).resolves.toMatchObject({
       status: "finished",
     });
 
     await expect(
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
+      db.query.userProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ totalBrainPower: progress.totalBrainPower });
 
     vi.setSystemTime(new Date(SESSION_NOW.getTime() + 2 * MS_PER_DAY));
@@ -98,11 +102,10 @@ describe("a mock's mission moment", () => {
   it("keeps the level its Brain Power reached for every read of its result", async () => {
     const { blockId, user } = await scheduledMockSetup();
 
-    await prisma.userProgress.upsert({
-      create: { lastActiveAt: SESSION_NOW, totalBrainPower: 249n, userId: user.id },
-      update: { totalBrainPower: 249n },
-      where: { userId: user.id },
-    });
+    await db
+      .insert(tables.userProgress)
+      .values({ lastActiveAt: SESSION_NOW, totalBrainPower: 249n, userId: user.id })
+      .onConflictDoUpdate({ set: { totalBrainPower: 249n }, target: tables.userProgress.userId });
 
     await sitMock(blockId);
 
@@ -111,7 +114,10 @@ describe("a mock's mission moment", () => {
       return result.status === "ready" ? result.mock.reached : "notReady";
     };
 
-    const progress = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+    const progress = foundRow(
+      await db.query.userProgress.findFirst({ where: { userId: user.id } }),
+    );
+
     const { color, level } = calculateBeltLevel(Number(progress.totalBrainPower));
 
     expect(level).toBeGreaterThan(1);
@@ -120,10 +126,10 @@ describe("a mock's mission moment", () => {
 
     await expect(read()).resolves.toMatchObject({ level: crossing });
 
-    await prisma.userProgress.update({
-      data: { totalBrainPower: { increment: 1000 } },
-      where: { userId: user.id },
-    });
+    await db
+      .update(tables.userProgress)
+      .set({ totalBrainPower: sql`${tables.userProgress.totalBrainPower} + ${1000}` })
+      .where(eq(tables.userProgress.userId, user.id));
 
     await expect(read()).resolves.toMatchObject({ level: crossing });
   });
@@ -132,10 +138,11 @@ describe("a mock's mission moment", () => {
     const { blockId } = await scheduledMockSetup();
     await sitMock(blockId);
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
 
-    await prisma.studySessionBlock.update({
-      data: {
+    await db
+      .update(tables.studySessionBlocks)
+      .set({
         payload: {
           ...(isJsonObject(block.payload) ? block.payload : {}),
           missionResult: {
@@ -154,9 +161,8 @@ describe("a mock's mission moment", () => {
             },
           },
         },
-      },
-      where: { id: blockId },
-    });
+      })
+      .where(eq(tables.studySessionBlocks.id, blockId));
 
     await expect(getMock(blockId)).resolves.toMatchObject({
       mock: { status: "finished" },
@@ -168,17 +174,17 @@ describe("a mock's mission moment", () => {
     const { blockId } = await scheduledMockSetup();
     await sitMock(blockId);
 
-    const mock = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });
+    const mock = foundRow(await db.query.mockExams.findFirst({ where: { blockId } }));
 
-    await prisma.mockExam.update({
-      data: {
+    await db
+      .update(tables.mockExams)
+      .set({
         result: {
           ...(isJsonObject(mock.result) ? mock.result : {}),
           reached: { energy: 80, level: { color: "white", level: 2 } },
         },
-      },
-      where: { id: mock.id },
-    });
+      })
+      .where(eq(tables.mockExams.id, mock.id));
 
     await expect(getMock(blockId)).resolves.toMatchObject({
       mock: { reached: { energy: 80, level: null } },
@@ -198,8 +204,9 @@ describe("a mock's mission moment", () => {
     });
 
     const [call] = await Promise.all([
-      prisma.languageConversation.create({
-        data: {
+      db
+        .insert(tables.languageConversations)
+        .values({
           endedAt: SESSION_NOW,
           goalId: goal.id,
           kind: "examSpeaking",
@@ -214,8 +221,9 @@ describe("a mock's mission moment", () => {
           targetLanguage: "es",
           titleSnapshot: "Tarea 1",
           userId: user.id,
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
       studySessionFixture({
         goalId: goal.id,
         localDate: new Date("2026-09-30T00:00:00Z"),

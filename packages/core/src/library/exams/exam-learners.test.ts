@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -117,9 +117,9 @@ describe(linkGoalToExamBlueprint, () => {
       ]),
     );
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: blueprint.id, language: "en", words },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: blueprint.id, language: "en", words });
 
     const goal = await goalFixture({
       details: { answered: ["examChoice"] },
@@ -135,7 +135,7 @@ describe(linkGoalToExamBlueprint, () => {
     });
 
     await linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: goal.id });
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const saved = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
     expect(parsePlanSettings(saved.settings).examChoices).toStrictEqual([
       { group: "Foreign language paper", subjects: ["English language"] },
@@ -168,7 +168,7 @@ describe(linkGoalToExamBlueprint, () => {
       linkGoalToExamBlueprint({ examBlueprintId: other.id, goalId: unread.id }),
     ]);
 
-    const goals = await prisma.goal.findMany({ where: { id: { in: [goal.id, unread.id] } } });
+    const goals = await db.query.goals.findMany({ where: { id: { in: [goal.id, unread.id] } } });
 
     expect(
       Object.fromEntries(
@@ -209,7 +209,9 @@ describe(linkGoalToExamBlueprint, () => {
       linkGoalToExamBlueprint({ examBlueprintId: american.id, goalId: unplaced.id }),
     ).resolves.toBe(true);
 
-    const goals = await prisma.goal.findMany({ where: { id: { in: [placed.id, unplaced.id] } } });
+    const goals = await db.query.goals.findMany({
+      where: { id: { in: [placed.id, unplaced.id] } },
+    });
 
     expect(Object.fromEntries(goals.map((row) => [row.id, row.examBlueprintId]))).toStrictEqual({
       [placed.id]: canadian.id,
@@ -249,7 +251,9 @@ describe(linkGoalToExamBlueprint, () => {
       linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: refused.id }),
     ]);
 
-    const plans = await prisma.plan.findMany({ where: { goalId: { in: [named.id, refused.id] } } });
+    const plans = await db.query.plans.findMany({
+      where: { goalId: { in: [named.id, refused.id] } },
+    });
 
     const picks = (goalId: string) =>
       parsePlanSettings(plans.find((plan) => plan.goalId === goalId)?.settings).examChoices;
@@ -281,13 +285,13 @@ describe(linkGoalToExamBlueprint, () => {
       list.map(({ text }) => [text, text === SOFTWARE ? "Systems Development" : `EN ${text}`]),
     );
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: blueprint.id, language: "en", words },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: blueprint.id, language: "en", words });
 
     await expect(link()).resolves.toBe(true);
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
     expect(parsePlanSettings(plan.settings).examChoices).toStrictEqual([
       { group: `EN ${SPECIALTY}`, subjects: ["Systems Development"] },
@@ -311,7 +315,7 @@ describe(linkGoalToExamBlueprint, () => {
 
     await linkGoalToExamBlueprint({ examBlueprintId: blueprint.id, goalId: goal.id });
 
-    const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(parsePlanSettings(saved.settings).examChoices).toStrictEqual(auditing);
     expect(saved.inputVersion).toBe(plan.inputVersion);
@@ -331,7 +335,9 @@ describe(countActiveSourceGoals, () => {
 
     await Promise.all([
       chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id }),
-      prisma.lessonSource.create({ data: { articles: [], lessonId: lesson.id, sourceId: law.id } }),
+      db
+        .insert(tables.lessonSources)
+        .values({ articles: [], lessonId: lesson.id, sourceId: law.id }),
     ]);
 
     await expect(countActiveSourceGoals(law.id)).resolves.toBe(0);

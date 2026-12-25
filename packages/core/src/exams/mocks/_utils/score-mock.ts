@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { analyzeMock, getMockMeasure } from "../mock-analysis";
@@ -56,14 +56,14 @@ async function loadPreviousMeasure(mock: MockSitting): Promise<number | null> {
     return null;
   }
 
-  const previous = await prisma.mockExam.findMany({
+  const previous = await db.query.mockExams.findMany({
+    columns: { conditions: true, result: true },
+    limit: PREVIOUS_MOCKS_READ,
     orderBy: { finishedAt: "desc" },
-    select: { conditions: true, result: true },
-    take: PREVIOUS_MOCKS_READ,
     where: {
       goalId: mock.goalId,
-      id: { not: mock.id },
-      result: { not: { equals: null } },
+      id: { ne: mock.id },
+      result: { isNotNull: true },
       status: HANDED_IN,
       ...(mock.finishedAt && { finishedAt: { lt: mock.finishedAt } }),
     },

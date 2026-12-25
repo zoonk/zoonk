@@ -1,5 +1,5 @@
 import { setTimeout } from "node:timers/promises";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 
 const RETRY_DELAY_MS = 500;
 
@@ -12,7 +12,7 @@ export async function getOTPForEmail(email: string, maxRetries = 10): Promise<st
 
   for (let i = 0; i < maxRetries; i += 1) {
     // oxlint-disable-next-line no-await-in-loop -- Polls until Better Auth has stored the code it emailed.
-    const verification = await prisma.verification.findFirst({
+    const verification = await db.query.verifications.findFirst({
       orderBy: { createdAt: "desc" },
       where: { identifier },
     });

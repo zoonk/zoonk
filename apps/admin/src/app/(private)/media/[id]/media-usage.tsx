@@ -14,7 +14,7 @@ const SCREEN_COLUMNS: AdminTableColumn[] = [
 
 /** The lesson screens that show the asset, so staff can open the lesson a learner saw it in. */
 export function MediaUsage({ asset }: { asset: AdminMediaAsset }) {
-  const total = asset._count.steps;
+  const total = asset.totals.steps;
 
   return (
     <AdminSection

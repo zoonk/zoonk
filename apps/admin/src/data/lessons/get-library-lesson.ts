@@ -1,81 +1,98 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
-import { prisma } from "@zoonk/db";
+import { count, db, eq, inArray, tables } from "@zoonk/db";
 
 const libraryLessonInclude = {
-  _count: { select: { planItems: true, questionThreads: true, studyBlocks: true } },
-  chapters: {
-    include: {
-      chapter: {
-        select: {
-          courses: { select: { course: { select: { id: true, title: true } }, level: true } },
-          homeCourse: { select: { id: true, title: true } },
-          id: true,
-          title: true,
+  with: {
+    chapters: {
+      orderBy: { createdAt: "asc" },
+      with: {
+        chapter: {
+          columns: { id: true, title: true },
+          with: {
+            courses: {
+              columns: { level: true },
+              with: { course: { columns: { id: true, title: true } } },
+            },
+            homeCourse: { columns: { id: true, title: true } },
+          },
         },
       },
     },
-    orderBy: { createdAt: "asc" as const },
-  },
-  homeChapter: {
-    select: { homeCourse: { select: { id: true, title: true } }, id: true, title: true },
-  },
-  owner: { select: { email: true, id: true, name: true } },
-  sentences: {
-    include: { sentence: { select: { audioUrl: true, sentence: true } } },
-    orderBy: { position: "asc" as const },
-  },
-  skills: { include: { skill: { select: { id: true, name: true } } } },
-  steps: {
-    include: {
-      item: { select: { format: true, id: true } },
-      mediaAsset: { select: { id: true, kind: true, url: true } },
-      sentence: { select: { sentence: true } },
-      word: { select: { word: true } },
+    homeChapter: {
+      columns: { id: true, title: true },
+      with: { homeCourse: { columns: { id: true, title: true } } },
     },
-    orderBy: { position: "asc" as const },
-    where: CURRENT_STEPS,
+    owner: { columns: { email: true, id: true, name: true } },
+    sentences: {
+      orderBy: { position: "asc" },
+      with: { sentence: { columns: { audioUrl: true, sentence: true } } },
+    },
+    skills: { with: { skill: { columns: { id: true, name: true } } } },
+    steps: {
+      orderBy: { position: "asc" },
+      where: CURRENT_STEPS,
+      with: {
+        item: { columns: { format: true, id: true } },
+        mediaAsset: { columns: { id: true, kind: true, url: true } },
+        sentence: { columns: { sentence: true } },
+        word: { columns: { word: true } },
+      },
+    },
+    words: {
+      orderBy: { position: "asc" },
+      with: { word: { columns: { audioUrl: true, word: true } } },
+    },
   },
-  words: {
-    include: { word: { select: { audioUrl: true, word: true } } },
-    orderBy: { position: "asc" as const },
-  },
-};
+} as const;
 
 /** Attempts point at steps with SetNull, so a rewritten lesson starts over at zero. */
 async function countStepAnswers(stepIds: string[]) {
-  const rows = await prisma.attempt.groupBy({
-    _count: { id: true },
-    by: ["stepId", "isCorrect"],
-    where: { stepId: { in: stepIds } },
-  });
+  const rows = await db
+    .select({
+      isCorrect: tables.attempts.isCorrect,
+      stepId: tables.attempts.stepId,
+      total: count(),
+    })
+    .from(tables.attempts)
+    .where(inArray(tables.attempts.stepId, stepIds))
+    .groupBy(tables.attempts.stepId, tables.attempts.isCorrect);
 
   return rows.reduce((answers, row) => {
     const stepId = row.stepId ?? "";
     const current = answers.get(stepId) ?? { correct: 0, total: 0 };
 
     return answers.set(stepId, {
-      correct: current.correct + (row.isCorrect ? row._count.id : 0),
-      total: current.total + row._count.id,
+      correct: current.correct + (row.isCorrect ? row.total : 0),
+      total: current.total + row.total,
     });
   }, new Map<string, { correct: number; total: number }>());
 }
 
-type StepCountRow = { _count: { id: number }; stepId: string | null };
+type StepCountRow = { stepId: string | null; total: number };
 
 function countsByStep(rows: readonly StepCountRow[]): Map<string | null, number> {
-  return new Map(rows.map((row) => [row.stepId, row._count.id]));
+  return new Map(rows.map((row) => [row.stepId, row.total]));
 }
 
-/** A relation `_count` would count every screen's rows, not only this lesson's. */
 async function countStepRows(stepIds: string[]) {
-  const where = { stepId: { in: stepIds } };
-
   const [answerExplanations, exampleLines, mistakes] = await Promise.all([
-    prisma.answerExplanation.groupBy({ _count: { id: true }, by: ["stepId"], where }),
-    prisma.stepExampleLine.groupBy({ _count: { id: true }, by: ["stepId"], where }),
-    prisma.mistake.groupBy({ _count: { id: true }, by: ["stepId"], where }),
+    db
+      .select({ stepId: tables.answerExplanations.stepId, total: count() })
+      .from(tables.answerExplanations)
+      .where(inArray(tables.answerExplanations.stepId, stepIds))
+      .groupBy(tables.answerExplanations.stepId),
+    db
+      .select({ stepId: tables.stepExampleLines.stepId, total: count() })
+      .from(tables.stepExampleLines)
+      .where(inArray(tables.stepExampleLines.stepId, stepIds))
+      .groupBy(tables.stepExampleLines.stepId),
+    db
+      .select({ stepId: tables.mistakes.stepId, total: count() })
+      .from(tables.mistakes)
+      .where(inArray(tables.mistakes.stepId, stepIds))
+      .groupBy(tables.mistakes.stepId),
   ]);
 
   const counts = {
@@ -95,10 +112,15 @@ export async function getLibraryLesson(lessonId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const lesson = await prisma.lesson.findUnique({
-    include: libraryLessonInclude,
-    where: { id: lessonId },
-  });
+  const [lesson, planItems, questionThreads, studyBlocks] = await Promise.all([
+    db.query.lessons.findFirst({ ...libraryLessonInclude, where: { id: lessonId } }),
+    db.$count(tables.planItems, eq(tables.planItems.lessonId, lessonId)),
+    db.$count(
+      tables.lessonQuestionThreads,
+      eq(tables.lessonQuestionThreads.libraryLessonId, lessonId),
+    ),
+    db.$count(tables.studySessionBlocks, eq(tables.studySessionBlocks.lessonId, lessonId)),
+  ]);
 
   if (!lesson) {
     return null;
@@ -115,7 +137,8 @@ export async function getLibraryLesson(lessonId: string) {
     answers,
     lesson: {
       ...lesson,
-      steps: lesson.steps.map((step) => ({ ...step, _count: stepCounts(step.id) })),
+      steps: lesson.steps.map((step) => ({ ...step, totals: stepCounts(step.id) })),
+      totals: { planItems, questionThreads, studyBlocks },
     },
   };
 }

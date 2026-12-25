@@ -6,7 +6,7 @@ import {
   fixAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
@@ -19,7 +19,8 @@ import { parseStepContent } from "../../steps/contract/step-contract";
 import { toAlphabetLessonCheck } from "./alphabet-lesson-check";
 import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
 import { checkAlphabetFix } from "./alphabet-lesson-validator";
-import { listAlphabetClips, saveAlphabetVersion } from "./write-alphabet-lesson";
+import { saveAlphabetVersion } from "./save-alphabet-version";
+import { listAlphabetClips } from "./write-alphabet-lesson";
 
 type Analytics = Parameters<typeof checkLessonQuality>[0]["analytics"];
 
@@ -63,16 +64,20 @@ async function loadPublishedAlphabetLesson({
     return null;
   }
 
-  const lesson = await prisma.lesson.findFirst({
-    select: {
+  const lesson = await db.query.lessons.findFirst({
+    columns: {
       canDo: true,
       description: true,
       language: true,
       model: true,
       runId: true,
+      targetLanguage: true,
+      title: true,
+    },
+    where: { contentStatus: "completed", id: lessonId },
+    with: {
       steps: {
-        orderBy: { position: "asc" },
-        select: {
+        columns: {
           content: true,
           generatedAt: true,
           kind: true,
@@ -81,12 +86,10 @@ async function loadPublishedAlphabetLesson({
           runId: true,
           version: true,
         },
+        orderBy: { position: "asc" },
         where: CURRENT_STEPS,
       },
-      targetLanguage: true,
-      title: true,
     },
-    where: { contentStatus: "completed", id: lessonId },
   });
 
   const [first] = lesson?.steps ?? [];
@@ -257,7 +260,7 @@ export async function publishAlphabetFix({
   });
 
   const { data: version, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    db.transaction(async (tx) => {
       if (
         (await lockCurrentLessonVersion(tx, lessonId)) !== replaces ||
         (await readLessonRepairBase({ lessonId, version: replaces }, tx)) !== repairBase

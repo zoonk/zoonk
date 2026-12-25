@@ -1,5 +1,5 @@
 import "server-only";
-import { type LibraryVisibility, prisma } from "@zoonk/db";
+import { type LibraryVisibility, db, matching, max, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import {
@@ -61,22 +61,24 @@ type LoadedPlayableLesson = {
 };
 
 function findPlayableLessonRow(lessonId: string, version: number | null) {
-  return prisma.lesson.findUnique({
-    include: {
-      homeChapter: { select: { id: true, title: true } },
-      skills: {
-        include: { skill: { select: { id: true, name: true } } },
-        orderBy: { createdAt: "asc" },
+  return db.query.lessons
+    .findFirst({
+      columns: { spec: false },
+      where: { id: lessonId },
+      with: {
+        homeChapter: { columns: { id: true, title: true } },
+        skills: {
+          orderBy: { createdAt: "asc" },
+          with: { skill: { columns: { id: true, name: true } } },
+        },
+        steps: {
+          ...playableStepInclude,
+          orderBy: { position: "asc" },
+          where: stepsOfVersion(version),
+        },
       },
-      steps: {
-        include: playableStepInclude,
-        orderBy: { position: "asc" },
-        where: stepsOfVersion(version),
-      },
-    },
-    omit: { spec: true },
-    where: { id: lessonId },
-  });
+    })
+    .then((row) => row ?? null);
 }
 
 type PlayableLessonRow = NonNullable<Awaited<ReturnType<typeof findPlayableLessonRow>>>;
@@ -168,15 +170,15 @@ async function getCachedPlayableLesson({
 }
 
 async function findLessonSave(lessonId: string, version: number | null): Promise<string | null> {
-  const [lesson, steps] = await Promise.all([
-    prisma.lesson.findUnique({ select: { updatedAt: true }, where: { id: lessonId } }),
-    prisma.step.aggregate({
-      _max: { updatedAt: true },
-      where: { lessonId, ...stepsOfVersion(version) },
-    }),
+  const [lesson, [steps]] = await Promise.all([
+    db.query.lessons.findFirst({ columns: { updatedAt: true }, where: { id: lessonId } }),
+    db
+      .select({ updatedAt: max(tables.steps.updatedAt) })
+      .from(tables.steps)
+      .where(matching.steps({ lessonId, ...stepsOfVersion(version) })),
   ]);
 
-  return lesson ? `${lesson.updatedAt.getTime()}:${steps._max.updatedAt?.getTime() ?? 0}` : null;
+  return lesson ? `${lesson.updatedAt.getTime()}:${steps?.updatedAt?.getTime() ?? 0}` : null;
 }
 
 /**

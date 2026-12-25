@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type LibrarySource, readChapterTitles } from "../../../learner/_utils/plan-library-rows";
 import {
   getCourseCardRows,
@@ -12,7 +12,7 @@ import { type AreaCourse, type SyllabusItem } from "./syllabus-input";
 
 export async function loadAreaCourses(
   graph: PlanGraph,
-  from: LibrarySource = prisma,
+  from: LibrarySource = db,
 ): Promise<Map<string, AreaCourse>> {
   const areaCourseIds = new Map(
     graph.skills
@@ -28,8 +28,8 @@ export async function loadAreaCourses(
   const courses =
     from === "shared"
       ? await getCourseCardRows(toIdKey(courseIds))
-      : await from.course.findMany({
-          select: { id: true, imageUrl: true, title: true },
+      : await from.query.courses.findMany({
+          columns: { id: true, imageUrl: true, title: true },
           where: { id: { in: courseIds } },
         });
 
@@ -70,9 +70,9 @@ async function loadLessonSkills({
   }
 
   return lessonIds.length > 0
-    ? from.lessonSkill.findMany({
+    ? from.query.lessonSkills.findMany({
+        columns: { lessonId: true, skillId: true },
         orderBy: { createdAt: "asc" },
-        select: { lessonId: true, skillId: true },
         where: { lessonId: { in: [...lessonIds] } },
       })
     : [];
@@ -88,10 +88,10 @@ async function loadContentSkills(items: readonly SyllabusItem[], from: LibrarySo
   const [lessonRows, chapterRows] = await Promise.all([
     loadLessonSkills({ from, lessonIds, planLessonIds }),
     chapterIds.length > 0
-      ? prisma.chapterSkill.findMany({
+      ? db.query.chapterSkills.findMany({
+          columns: { chapterId: true, skillId: true },
           orderBy: { createdAt: "asc" },
-          select: { chapterId: true, skillId: true },
-          where: { chapterId: { in: chapterIds } },
+          where: { chapterId: { in: [...chapterIds] } },
         })
       : [],
   ]);

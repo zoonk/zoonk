@@ -187,11 +187,7 @@ export async function voiceClip({
   text,
   usage,
 }: VoiceClipInput): Promise<VoiceClipResult> {
-  const analytics: ClipAnalytics = {
-    ...(content?.distinctId ? { distinctId: content.distinctId } : {}),
-    ...(content?.goalId ? { goalId: content.goalId } : {}),
-    traceId: getWorkflowMetadata().workflowRunId,
-  };
+  const analytics = { ...content, traceId: getWorkflowMetadata().workflowRunId };
 
   const clip = { analytics, destination, language, ...(reading ? { reading } : {}), text };
 

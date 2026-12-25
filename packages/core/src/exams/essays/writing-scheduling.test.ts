@@ -1,5 +1,5 @@
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -91,15 +91,18 @@ describe("writing with an empty prompt bank", () => {
 
       const linked = initial
         ? goal
-        : await prisma.goal.update({
-            data: { examBlueprintId: blueprint.id },
-            where: { id: goal.id },
-          });
+        : foundRow(
+            await db
+              .update(tables.goals)
+              .set({ examBlueprintId: blueprint.id })
+              .where(eq(tables.goals.id, goal.id))
+              .returning(),
+          );
 
       const request = { count: 1, taskKey: "short" };
 
       await expect(
-        findWritingPrompts({ goalId: goal.id, requests: [request], tx: prisma, userId: user.id }),
+        findWritingPrompts({ goalId: goal.id, requests: [request], tx: db, userId: user.id }),
       ).resolves.toStrictEqual({ requests: [request], status: "missing" });
 
       await expect(
@@ -119,19 +122,19 @@ describe("writing with an empty prompt bank", () => {
       });
 
       await expect(write()).rejects.toThrow("Writer temporarily unavailable");
-      await expect(prisma.item.findUnique({ where: { id: itemId } })).resolves.toBeNull();
+      await expect(db.query.items.findFirst({ where: { id: itemId } })).resolves.toBeUndefined();
 
       await write();
       await write();
 
       expect(writer).toHaveBeenCalledTimes(2);
 
-      await expect(prisma.item.findUnique({ where: { id: itemId } })).resolves.toMatchObject({
+      await expect(db.query.items.findFirst({ where: { id: itemId } })).resolves.toMatchObject({
         content: { writing: { lines: 20, points: 70, taskKey: "short" } },
       });
 
       await expect(
-        findWritingPrompts({ goalId: goal.id, requests: [request], tx: prisma, userId: user.id }),
+        findWritingPrompts({ goalId: goal.id, requests: [request], tx: db, userId: user.id }),
       ).resolves.toStrictEqual({ itemIds: [itemId], status: "ready" });
     },
   );

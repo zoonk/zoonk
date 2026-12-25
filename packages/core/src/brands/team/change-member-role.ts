@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type BrandActor } from "../_utils/brand-actor";
@@ -40,7 +40,13 @@ function giveRole(actor: BrandActor, change: RoleChange) {
       return member;
     }
 
-    await tx.member.update({ data: { role }, where: { id: memberId } });
+    foundRow(
+      await tx
+        .update(tables.members)
+        .set({ role })
+        .where(eq(tables.members.id, memberId))
+        .returning({ id: tables.members.id }),
+    );
 
     if (member.role === "owner") {
       await withdrawInvitationsFrom({ organizationId, tx, userId: member.userId });

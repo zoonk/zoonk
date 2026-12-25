@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { isWholeCourse } from "../library/courses/whole-course";
@@ -22,7 +22,7 @@ export async function prepareCourseGoalPlan({
   goalId: string;
   platform?: AnalyticsPlatform | null;
 }): Promise<void> {
-  const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+  const goal = await db.query.goals.findFirst({ where: { id: goalId } });
 
   const start = goal && isJsonObject(goal.details) ? readCourseStart(goal.details) : null;
 
@@ -31,8 +31,11 @@ export async function prepareCourseGoalPlan({
   }
 
   const [course, plan] = await Promise.all([
-    prisma.course.findUnique({ omit: { landingPage: true }, where: { id: goal.primaryCourseId } }),
-    prisma.plan.findUnique({ where: { goalId } }),
+    db.query.courses.findFirst({
+      columns: { landingPage: false },
+      where: { id: goal.primaryCourseId },
+    }),
+    db.query.plans.findFirst({ where: { goalId } }),
   ]);
 
   if (!course || parsePlanGraph(plan?.graph).skills.length > 0) {

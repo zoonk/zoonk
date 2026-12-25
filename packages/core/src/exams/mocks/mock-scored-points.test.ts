@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -196,16 +196,16 @@ describe("a mock scored in the notice's points", () => {
 
     const id = await startFullMock(goal.id);
 
-    await prisma.examBlueprint.update({
-      data: { structure: structure({ p2Points: 5 }) },
-      where: { id: blueprint.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ structure: structure({ p2Points: 5 }) })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     await answerAll({ id, isRight: (question) => question.skillId === mathSkillId });
 
     await finishMock({ blockId: id, input: { timeZone: UTC } });
 
-    const row = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const row = foundRow(await db.query.mockExams.findFirst({ where: { id } }));
     const marking = mockConditionsSchema.parse(row.conditions).marking;
     const finished = await readMock(id);
 
@@ -231,7 +231,7 @@ describe("a mock scored in the notice's points", () => {
     const { goal } = await setup(scaledStructure());
 
     const id = await startFullMock(goal.id);
-    const row = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const row = foundRow(await db.query.mockExams.findFirst({ where: { id } }));
     const items = mockConditionsSchema.parse(row.conditions).marking?.items ?? {};
     await answerAll({ id, isRight: (question) => items[question.itemId]?.points === 2 });
 

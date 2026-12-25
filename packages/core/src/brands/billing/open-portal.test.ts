@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { pressAsOwner } from "../../_test-utils/brand-member";
@@ -32,10 +32,10 @@ describe("a company's card and invoices", () => {
     const url = `https://billing.stripe.test/${organizationId}`;
     stripe.createSession.mockResolvedValue({ url });
 
-    await prisma.organization.update({
-      data: { stripeCustomerId: `cus_${organizationId}` },
-      where: { id: organizationId },
-    });
+    await db
+      .update(tables.organizations)
+      .set({ stripeCustomerId: `cus_${organizationId}` })
+      .where(eq(tables.organizations.id, organizationId));
 
     await expect(pressAsOwner({ action, organizationId, owner })).resolves.toStrictEqual({
       returnTo: url,
@@ -48,9 +48,9 @@ describe("a company's card and invoices", () => {
       return_url: `https://${organization.slug}.zoonk.app/dashboard/settings/billing`,
     });
 
-    await expect(prisma.verification.count({ where: { value: { contains: url } } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.verifications, matching.verifications({ value: { like: `%${url}%` } })),
+    ).resolves.toBe(0);
   });
 
   it("have nothing to open before a company ever subscribed", async () => {

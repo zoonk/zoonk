@@ -1,5 +1,14 @@
 import "server-only";
-import { type Course, type CourseLevel, type Lesson, prisma } from "@zoonk/db";
+import {
+  type Course,
+  type CourseLevel,
+  type Lesson,
+  asc,
+  db,
+  matching,
+  sameAs,
+  tables,
+} from "@zoonk/db";
 import {
   COURSE_ORGANIZATION_SELECT,
   getCourseContentOwner,
@@ -66,13 +75,10 @@ async function findSavedOpening(
   goalId: string,
   scope: OpeningScope,
 ): Promise<{ lessonId: string | null; saved: SavedGoalOpening | null }> {
-  const goal = await prisma.goal.findUnique({
-    select: {
-      openingLesson: { select: OPENING_LESSON },
-      openingSkill: true,
-      openingStartedAt: true,
-    },
-    where: { audience: scope.audience ?? null, id: goalId },
+  const goal = await db.query.goals.findFirst({
+    columns: { openingSkill: true, openingStartedAt: true },
+    where: { audience: sameAs(scope.audience ?? null), id: goalId },
+    with: { openingLesson: { columns: OPENING_LESSON } },
   });
 
   if (!goal?.openingLesson) {
@@ -88,15 +94,16 @@ async function findSavedOpening(
     return { lessonId: lesson.id, saved: null };
   }
 
-  const course = await prisma.course.findUnique({
-    select: {
-      ...COURSE_ORGANIZATION_SELECT,
+  const course = await db.query.courses.findFirst({
+    columns: {
+      ...COURSE_ORGANIZATION_SELECT.columns,
       audience: true,
       country: true,
       userId: true,
       visibility: true,
     },
     where: { id: skill.course.id },
+    with: COURSE_ORGANIZATION_SELECT.with,
   });
 
   const contentOwner = course && getCourseContentOwner(course);
@@ -172,29 +179,31 @@ async function findOpeningLesson({
 }): Promise<string | null> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const placements = await prisma.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: {
+  const placements = await db.query.courseChapters.findMany({
+    columns: {},
+    orderBy: (row) => [asc(row.level), asc(row.position)],
+    where: {
+      chapter: { ...visible, goalSkills: { skillId }, outlineStatus: "completed" },
+      courseId,
+    },
+    with: {
       chapter: {
-        select: {
-          goalSkills: { select: { skillId: true } },
+        columns: {},
+        with: {
+          goalSkills: { columns: { skillId: true } },
           lessons: {
+            columns: {},
             orderBy: { position: "asc" },
-            select: {
+            where: { lesson: { ...visible, setAsideAt: { isNull: true } } },
+            with: {
               lesson: {
-                select: { id: true, skills: { select: { skillId: true }, where: { skillId } } },
+                columns: { id: true },
+                with: { skills: { columns: { skillId: true }, where: { skillId } } },
               },
             },
-            where: { lesson: { ...visible, setAsideAt: null } },
           },
         },
       },
-    },
-    where: {
-      chapter: {
-        is: { ...visible, goalSkills: { some: { skillId } }, outlineStatus: "completed" },
-      },
-      courseId,
     },
   });
 
@@ -218,7 +227,10 @@ export async function withLibraryBand({
 }): Promise<GoalOpeningSkill> {
   const saved = courseLevel
     ? null
-    : await prisma.skill.findUnique({ select: { level: true }, where: { id: opening.skill.id } });
+    : await db.query.skills.findFirst({
+        columns: { level: true },
+        where: { id: opening.skill.id },
+      });
 
   const level = courseLevel ?? saved?.level ?? opening.skill.level;
 
@@ -307,36 +319,37 @@ export async function saveGoalOpening({
   opening: GoalOpeningSkill;
   scope: OpeningScope;
 }): Promise<SavedGoalOpening | null> {
-  const { audience } = scope;
-  const found = await findSavedOpening(goalId, scope);
+  const { audience = null } = scope;
+  const { lessonId: current, saved } = await findSavedOpening(goalId, scope);
 
-  if (found.saved) {
-    return found.saved;
+  if (saved) {
+    return saved;
   }
 
-  await prisma.goal.updateMany({
-    data: {
-      openingLessonId: lessonId,
-      openingSkill: { ...opening, ...(audience && { audience }) },
-    },
-    where: { audience: audience ?? null, id: goalId, openingLessonId: found.lessonId },
-  });
+  await db
+    .update(tables.goals)
+    .set({ openingLessonId: lessonId, openingSkill: { ...opening, ...(audience && { audience }) } })
+    .where(
+      matching.goals({ audience: sameAs(audience), id: goalId, openingLessonId: sameAs(current) }),
+    );
 
   const settled = await findSavedOpening(goalId, scope);
   return settled.saved;
 }
 
-function readOpeningGoal(goalId: string) {
-  return prisma.goal.findUnique({
-    include: { goalSources: { select: { sourceId: true }, take: 1, where: { origin: "upload" } } },
+async function readOpeningGoal(goalId: string) {
+  const goal = await db.query.goals.findFirst({
     where: { id: goalId },
+    with: { goalSources: { columns: { sourceId: true }, limit: 1, where: { origin: "upload" } } },
   });
+
+  return goal ? { ...goal, hasMaterial: goal.goalSources.length > 0 } : null;
 }
 
 /** Internal workflow bridge: `goalId` must come from the goal's own run. */
 export async function findGoalOpening(goalId: string): Promise<OpeningStart | null> {
   const goal = await readOpeningGoal(goalId);
-  const found = goal && (await findOpening({ ...goal, hasMaterial: goal.goalSources.length > 0 }));
+  const found = goal && (await findOpening(goal));
   return found && { lessonId: found.lesson.id, opening: found.skill };
 }
 
@@ -344,15 +357,16 @@ export async function findGoalOpening(goalId: string): Promise<OpeningStart | nu
 export async function hasGoalLanguageBand(goalId: string): Promise<boolean> {
   const goal = await readOpeningGoal(goalId);
 
-  return Boolean(
-    goal && (await hasLanguageBand({ ...goal, hasMaterial: goal.goalSources.length > 0 })),
-  );
+  return Boolean(goal && (await hasLanguageBand(goal)));
 }
 
 /** Internal workflow bridge: `goalId` must come from the goal's own run. */
 export async function readStartedGoalOpening(goalId: string): Promise<OpeningStart | null> {
-  const goal = await prisma.goal.findFirst({
-    where: { id: goalId, openingLesson: { contentStatus: "completed", setAsideAt: null } },
+  const goal = await db.query.goals.findFirst({
+    where: {
+      id: goalId,
+      openingLesson: { contentStatus: "completed", setAsideAt: { isNull: true } },
+    },
   });
 
   const opening = goalOpeningSkillSchema.safeParse(goal?.openingSkill).data;
@@ -364,9 +378,10 @@ export async function readStartedGoalOpening(goalId: string): Promise<OpeningSta
 
 /** Internal workflow bridge: `goalId` must come from the goal's own run. */
 export async function readOpeningLesson(goalId: string): Promise<OpeningLesson | null> {
-  const goal = await prisma.goal.findUnique({
-    select: { openingLesson: { select: OPENING_LESSON } },
+  const goal = await db.query.goals.findFirst({
+    columns: {},
     where: { id: goalId },
+    with: { openingLesson: { columns: OPENING_LESSON } },
   });
 
   return goal?.openingLesson ? toOpeningLesson(goal.openingLesson) : null;

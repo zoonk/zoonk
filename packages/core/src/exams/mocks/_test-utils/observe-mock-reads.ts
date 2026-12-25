@@ -1,19 +1,19 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { vi } from "vitest";
 
 export function observeMockReads(observe: (client: TransactionClient) => () => void) {
-  const restoreRoot = observe(prisma);
-  const transaction = prisma.$transaction.bind(prisma);
+  const restoreRoot = observe(db);
+  const transaction = db.transaction.bind(db);
 
   const transactions = vi
-    .spyOn(prisma, "$transaction")
+    .spyOn(db, "transaction")
     .mockImplementation(
       async (
-        callback: Parameters<typeof prisma.$transaction>[0],
-        options: Parameters<typeof prisma.$transaction>[1],
+        callback: Parameters<typeof db.transaction>[0],
+        options: Parameters<typeof db.transaction>[1],
       ) =>
         transaction(async (client) => {
-          /** Transaction proxies inherit root methods; installing both hooks would stack them. */
+          /** The transaction's own reads are the ones to race, so the root's stop waiting. */
           restoreRoot();
           const restore = observe(client);
 

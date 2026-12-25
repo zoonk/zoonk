@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow } from "@zoonk/db";
 import { type AudienceOpening } from "../../library/curriculum/opening-graph";
 import {
   type GoalRebuildFollowUp,
@@ -18,9 +18,9 @@ async function verifyAudienceReplacement({
   tx: TransactionClient;
 }): Promise<void> {
   const [goal, lesson] = await Promise.all([
-    tx.goal.findUniqueOrThrow({ where: { id: goalId } }),
-    tx.lesson.findUnique({
-      where: { contentStatus: "completed", id: opening.lessonId, setAsideAt: null },
+    tx.query.goals.findFirst({ where: { id: goalId } }).then(foundRow),
+    tx.query.lessons.findFirst({
+      where: { contentStatus: "completed", id: opening.lessonId, setAsideAt: { isNull: true } },
     }),
   ]);
 
@@ -70,7 +70,7 @@ export async function verifyGoalRebuild({
     return;
   }
 
-  const owed = await tx.followUp.findUnique({
+  const owed = await tx.query.followUps.findFirst({
     where: { id: followUp.id, key: goalId, kind: "rebuildGoalCurriculum" },
   });
 

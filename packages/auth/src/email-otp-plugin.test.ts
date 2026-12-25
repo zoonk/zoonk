@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { betterAuth } from "better-auth/minimal";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -84,7 +84,7 @@ describe("email sign-in codes", () => {
     expect(sendVerificationOTP).not.toHaveBeenCalled();
 
     await expect(
-      prisma.subscription.findMany(
+      db.query.subscriptions.findMany(
         getActiveSubscriptionQuery({ now: new Date(), userId: user.id }),
       ),
     ).resolves.toMatchObject([
@@ -103,7 +103,7 @@ describe("email sign-in codes", () => {
     const signedIn = await reviewer.signInEmailOTP({ body: { email: other, otp: original } });
 
     await expect(
-      prisma.subscription.count({ where: { referenceId: signedIn.user.id } }),
+      db.$count(tables.subscriptions, eq(tables.subscriptions.referenceId, signedIn.user.id)),
     ).resolves.toBe(0);
   });
 
@@ -154,13 +154,13 @@ describe("email sign-in codes", () => {
     const email = createTestEmail();
     const start = Date.now();
 
-    await prisma.verification.create({
-      data: {
+    await db
+      .insert(tables.verifications)
+      .values({
         expiresAt: new Date(start - MS_PER_MINUTE),
         identifier: `sign-in-otp-${email}`,
         value: "expired-and-never-typed:0",
-      },
-    });
+      });
 
     vi.useFakeTimers({ now: start, toFake: ["Date"] });
     const first = await sendCode(email);

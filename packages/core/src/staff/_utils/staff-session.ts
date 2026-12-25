@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getSession } from "../../users/get-session";
 import { isStaffAccount } from "../staff-account";
 
@@ -22,8 +22,8 @@ export async function getStaffSessionUser(): Promise<
     return { status: "forbidden" };
   }
 
-  const user = await prisma.user.findUnique({
-    select: { banned: true, id: true, role: true },
+  const user = await db.query.users.findFirst({
+    columns: { banned: true, id: true, role: true },
     where: { id: session.user.id },
   });
 

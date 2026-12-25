@@ -1,4 +1,4 @@
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -35,8 +35,9 @@ function setGraphAreas({
   planId: string;
   skills: { area: string; round?: number; skill: Skill }[];
 }) {
-  return prisma.plan.update({
-    data: {
+  return db
+    .update(tables.plans)
+    .set({
       graph: {
         skills: skills.map(({ area, round = 0, skill }) => ({
           area,
@@ -47,9 +48,10 @@ function setGraphAreas({
           weight: null,
         })),
       },
-    },
-    where: { id: planId },
-  });
+    })
+    .where(eq(tables.plans.id, planId))
+    .returning()
+    .then(foundRow);
 }
 
 const LISTENING_GOAL = { kind: "exam", language: "pt", targetLanguage: "en" } as const;
@@ -76,10 +78,12 @@ async function listeningLearnerFixture(fightsDone = true) {
         skill,
       })),
     }),
-    prisma.planItem.updateMany({
-      data: { completedAt: daysAgo(4), status: "done" },
-      where: { id: { in: fixture.planItems.slice(0, 2).map((item) => item.id) } },
-    }),
+    db
+      .update(tables.planItems)
+      .set({ completedAt: daysAgo(4), status: "done" })
+      .where(
+        matching.planItems({ id: { in: fixture.planItems.slice(0, 2).map((item) => item.id) } }),
+      ),
   ]);
 
   const heardId = heard?.id ?? "";
@@ -146,12 +150,18 @@ async function listeningStageFixture() {
   const { plan, planItems, skills } = fixture;
 
   await Promise.all([
-    prisma.planItem.update({ data: { status: "todo" }, where: { id: planItems[1]?.id } }),
-    ...planItems
-      .slice(1)
-      .map((item, index) =>
-        prisma.planItem.update({ data: { position: 5 + index, stage: 2 }, where: { id: item.id } }),
-      ),
+    db
+      .update(tables.planItems)
+      .set({ status: "todo" })
+      .where(eq(tables.planItems.id, foundRow(planItems[1]).id)),
+    ...planItems.slice(1).map((item, index) =>
+      db
+        .update(tables.planItems)
+        .set({ position: 5 + index, stage: 2 })
+        .where(eq(tables.planItems.id, item.id))
+        .returning()
+        .then(foundRow),
+    ),
     setGraphAreas({
       planId: plan.id,
       skills: skills.map((skill, index) => ({
@@ -168,7 +178,7 @@ async function listeningStageFixture() {
 }
 
 async function readReview(goalId: string, readClaims?: () => Promise<string[]>) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   const facts = await loadPathFacts({ goal, now: new Date() });
 
   if (!facts) {
@@ -186,9 +196,9 @@ async function readReview(goalId: string, readClaims?: () => Promise<string[]>) 
 }
 
 async function startBoss(goalId: string) {
-  const boss = await prisma.planItem.findFirstOrThrow({
-    where: { kind: "boss", plan: { goalId } },
-  });
+  const boss = foundRow(
+    await db.query.planItems.findFirst({ where: { kind: "boss", plan: { goalId } } }),
+  );
 
   const opened = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 
@@ -196,9 +206,9 @@ async function startBoss(goalId: string) {
     return null;
   }
 
-  const row = await prisma.studySessionBlock.findUniqueOrThrow({
-    where: { id: opened.destination.blockId },
-  });
+  const row = foundRow(
+    await db.query.studySessionBlocks.findFirst({ where: { id: opened.destination.blockId } }),
+  );
 
   const payload = readBlockPayload(row);
   return { itemIds: getBlockItemIds(payload), payload };
@@ -246,13 +256,18 @@ describe("an exam's listening skills outside practice", () => {
       recordingFixture(heardId),
       dueSkillFixture({ skillId: heardId, userId: user.id }),
       dueSkillFixture({ skillId: readIds[0] ?? "", userId: user.id }),
-      prisma.plan.update({
-        data: { settings: { skippedAreas: ["Reading"] } },
-        where: { id: plan.id },
-      }),
+      db
+        .update(tables.plans)
+        .set({ settings: { skippedAreas: ["Reading"] } })
+        .where(eq(tables.plans.id, plan.id))
+        .returning()
+        .then(foundRow),
     ]);
 
-    await prisma.item.update({ data: { skillId: readIds[0] }, where: { id: mixed[0]?.id } });
+    await db
+      .update(tables.items)
+      .set({ skillId: readIds[0] })
+      .where(eq(tables.items.id, foundRow(mixed[0]).id));
 
     await expect(readReview(goal.id)).resolves.toStrictEqual([]);
 
@@ -272,9 +287,9 @@ describe("an exam's listening skills outside practice", () => {
       throw new Error(`Expected practice, got ${practice.status}`);
     }
 
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: practice.block.id },
-    });
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: practice.block.id } }),
+    );
 
     expect(readBlockPayload(block)).toMatchObject({ itemIds: expected, skillIds: [heardId] });
   });
@@ -295,7 +310,10 @@ describe("an exam's listening skills outside practice", () => {
         }),
       ]);
 
-      await prisma.item.update({ data: { skillId: otherId }, where: { id: recording[0]?.id } });
+      await db
+        .update(tables.items)
+        .set({ skillId: otherId })
+        .where(eq(tables.items.id, foundRow(recording[0]).id));
 
       await expect(readReview(goal.id, readClaims)).resolves.toStrictEqual([]);
 
@@ -415,14 +433,14 @@ describe("an exam's listening skills outside practice", () => {
       await listeningLearnerFixture(false);
 
     await Promise.all([
-      ...planItems
-        .slice(2)
-        .map((item, index) =>
-          prisma.planItem.update({
-            data: { position: 5 + index, stage: 2 },
-            where: { id: item.id },
-          }),
-        ),
+      ...planItems.slice(2).map((item, index) =>
+        db
+          .update(tables.planItems)
+          .set({ position: 5 + index, stage: 2 })
+          .where(eq(tables.planItems.id, item.id))
+          .returning()
+          .then(foundRow),
+      ),
       setGraphAreas({
         planId: plan.id,
         skills: skills.map((skill, index) => ({
@@ -561,10 +579,10 @@ describe("an exam's listening skills in text tests", () => {
     });
 
     await Promise.all([
-      prisma.goal.update({
-        data: { ...LISTENING_GOAL, examBlueprintId: blueprint.id },
-        where: { id: goal.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ ...LISTENING_GOAL, examBlueprintId: blueprint.id })
+        .where(eq(tables.goals.id, goal.id)),
       setGraphAreas({
         planId: plan.id,
         skills: skills.map((skill, index) => ({

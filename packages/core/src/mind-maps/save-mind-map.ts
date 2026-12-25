@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getSavedMindMapsCacheTag } from "../cache/tags";
@@ -41,8 +41,8 @@ async function findLessonTarget({
   goal: Goal;
   lessonId: string;
 }): Promise<SaveTarget> {
-  const placements = await prisma.chapterLesson.findMany({
-    select: { chapterId: true },
+  const placements = await db.query.chapterLessons.findMany({
+    columns: { chapterId: true },
     where: { lessonId },
   });
 
@@ -89,7 +89,7 @@ export async function saveMindMap({
   const { goal, userId } = owned;
 
   if (!saved) {
-    await prisma.savedMindMap.deleteMany({ where: { kind, targetId, userId } });
+    await db.delete(tables.savedMindMaps).where(matching.savedMindMaps({ kind, targetId, userId }));
     revalidateCacheTags([getSavedMindMapsCacheTag(userId)]);
     return { saved: false, status: "ready" };
   }
@@ -103,11 +103,11 @@ export async function saveMindMap({
     return { status: target.status };
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.savedMindMap.createMany({
-      data: [{ goalId: goal.id, kind, targetId, title: target.title, userId }],
-      skipDuplicates: true,
-    });
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(tables.savedMindMaps)
+      .values([{ goalId: goal.id, kind, targetId, title: target.title, userId }])
+      .onConflictDoNothing();
 
     await grantGlasses(tx, { glasses: "hexagon", userId });
   });

@@ -1,4 +1,4 @@
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, db, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { startAnytimeMock } from "../start-anytime-mock";
@@ -41,9 +41,9 @@ export async function mockLearnerFixture({
       planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
     ),
     plus
-      ? prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-        })
+      ? db
+          .insert(tables.subscriptions)
+          .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
       : null,
   ]);
 

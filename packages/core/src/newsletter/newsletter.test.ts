@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockAccountSession, mockGuestSession, mockSession } from "../_test-utils/mock-session";
@@ -7,7 +7,7 @@ import { setNewsletter } from "./set-newsletter";
 import { subscribeEmailToNewsletter } from "./subscribe-email-to-newsletter";
 
 async function findRow(email: string) {
-  return prisma.newsletterSubscriber.findUnique({ where: { email: email.toLowerCase() } });
+  return db.query.newsletterSubscribers.findFirst({ where: { email: email.toLowerCase() } });
 }
 
 describe("newsletter", () => {
@@ -25,7 +25,9 @@ describe("newsletter", () => {
 
     await subscribeEmailToNewsletter({ email, locale: "de", source: "site" });
 
-    await expect(prisma.newsletterSubscriber.count({ where: { email } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.newsletterSubscribers, eq(tables.newsletterSubscribers.email, email)),
+    ).resolves.toBe(1);
 
     const row = await findRow(email);
 
@@ -106,9 +108,9 @@ describe("newsletter", () => {
     mockAccountSession({ user });
 
     await setNewsletter({ locale: "fr", subscribed: true });
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
-    await expect(findRow(user.email)).resolves.toBeNull();
+    await expect(findRow(user.email)).resolves.toBeUndefined();
   });
 
   it("needs an account with a verified address", async () => {
@@ -126,6 +128,6 @@ describe("newsletter", () => {
       status: "accountRequired",
     });
 
-    await expect(findRow(unverified.email)).resolves.toBeNull();
+    await expect(findRow(unverified.email)).resolves.toBeUndefined();
   });
 });

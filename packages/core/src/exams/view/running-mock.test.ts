@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
@@ -78,10 +78,13 @@ describe("the exam's running mock", () => {
   it("has no clock left once every section is handed in and it waits to be graded", async () => {
     const { goal } = await scheduledMockSetup();
     const { id } = await startAnytime(goal.id);
-    const mock = await prisma.mockExam.findUniqueOrThrow({ where: { id } });
+    const mock = foundRow(await db.query.mockExams.findFirst({ where: { id } }));
     const { sections } = mockConditionsSchema.parse(mock.conditions);
 
-    await prisma.mockExam.update({ data: { sectionIndex: sections.length }, where: { id } });
+    await db
+      .update(tables.mockExams)
+      .set({ sectionIndex: sections.length })
+      .where(eq(tables.mockExams.id, id));
 
     await expect(examOf(goal.id)).resolves.toMatchObject({
       runningMocks: [{ deadline: null, id }],

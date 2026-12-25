@@ -5,7 +5,7 @@ import {
   checkLevelTestQuestions,
   findLevelTestQuestionProblem,
 } from "@zoonk/ai/tasks/language/check-level-test-questions";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { logInfo } from "@zoonk/utils/logger";
 import {
@@ -60,14 +60,17 @@ export async function checkLevelTestBankQuestions<Question extends CheckableQues
   return questions.filter((_, index) => !problems[index]);
 }
 
-const owesCheck = { checkedAt: null, model: { not: "" } };
+const owesCheck = {
+  checkedAt: { isNull: true },
+  model: { ne: "" },
+} satisfies Filter<"languageLevelTests">;
 
 /** Internal workflow bridge for the daily sweep: banks stored before their questions were checked. */
 export async function listOwedLevelTestBankChecks(): Promise<LanguagePair[]> {
-  return prisma.languageLevelTest.findMany({
+  return db.query.languageLevelTests.findMany({
+    columns: { language: true, targetLanguage: true },
+    limit: OWED_BANKS_PER_SWEEP,
     orderBy: { generatedAt: "asc" },
-    select: { language: true, targetLanguage: true },
-    take: OWED_BANKS_PER_SWEEP,
     where: owesCheck,
   });
 }
@@ -79,17 +82,26 @@ export async function listOwedLevelTestBankChecks(): Promise<LanguagePair[]> {
 export async function claimLevelTestBankCheck(
   pair: LanguagePair,
 ): Promise<LevelTestQuestion[] | null> {
-  const row = await prisma.languageLevelTest.findFirst({ where: { ...owesCheck, ...pair } });
-  const bank = readBank(row);
+  const row = await db.query.languageLevelTests.findFirst({ where: { ...owesCheck, ...pair } });
+  const bank = readBank(row ?? null);
 
   if (!row || !bank) {
     return null;
   }
 
-  const { count } = await prisma.languageLevelTest.updateMany({
-    data: { checkedAt: new Date() },
-    where: { checkedAt: null, id: row.id, runId: row.runId },
-  });
+  const count =
+    (
+      await db
+        .update(tables.languageLevelTests)
+        .set({ checkedAt: new Date() })
+        .where(
+          matching.languageLevelTests({
+            checkedAt: { isNull: true },
+            id: row.id,
+            runId: row.runId,
+          }),
+        )
+    ).rowCount ?? 0;
 
   return count > 0 ? bank.questions : null;
 }

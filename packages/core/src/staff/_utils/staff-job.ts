@@ -1,5 +1,15 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type TransactionClient,
+  count,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  sum,
+  tables,
+} from "@zoonk/db";
 
 export async function listStaffJobLanes({
   jobId,
@@ -8,16 +18,13 @@ export async function listStaffJobLanes({
   jobId: string;
   maxLanes: number;
 }): Promise<number[]> {
-  const job = await prisma.staffJob.findUnique({
-    select: { _count: { select: { items: true } }, endedAt: true },
+  const job = await db.query.staffJobs.findFirst({
+    columns: { endedAt: true },
     where: { id: jobId },
+    with: { items: { columns: { targetId: true }, limit: maxLanes, orderBy: { position: "asc" } } },
   });
 
-  if (!job || job.endedAt) {
-    return [];
-  }
-
-  return Array.from({ length: Math.min(maxLanes, job._count.items) }, (_, lane) => lane);
+  return job && !job.endedAt ? job.items.map((_item, lane) => lane) : [];
 }
 
 export async function claimNextStaffJobItem({
@@ -27,8 +34,8 @@ export async function claimNextStaffJobItem({
   jobId: string;
   lane: number;
 }): Promise<string | null> {
-  const own = await prisma.staffJobItem.findFirst({
-    select: { targetId: true },
+  const own = await db.query.staffJobItems.findFirst({
+    columns: { targetId: true },
     where: { jobId, lane, status: "running" },
   });
 
@@ -36,7 +43,8 @@ export async function claimNextStaffJobItem({
     return own.targetId;
   }
 
-  const [claimed] = await prisma.$queryRaw<{ target_id: string }[]>`
+  const [claimed] = (
+    await db.execute<{ target_id: string }>(sql`
     UPDATE staff_job_items AS item
     SET status = 'running', lane = ${lane}
     WHERE item.job_id = ${jobId}::uuid AND item.target_id = (
@@ -47,16 +55,23 @@ export async function claimNextStaffJobItem({
       FOR UPDATE SKIP LOCKED
     )
     RETURNING item.target_id
-  `;
+  `)
+  ).rows;
 
   return claimed?.target_id ?? null;
 }
 
 export async function endStaffJob(jobId: string): Promise<void> {
-  await prisma.staffJob.updateMany({
-    data: { endedAt: new Date() },
-    where: { endedAt: null, id: jobId, items: { none: { status: { in: ["queued", "running"] } } } },
-  });
+  await db
+    .update(tables.staffJobs)
+    .set({ endedAt: new Date() })
+    .where(
+      matching.staffJobs({
+        NOT: { items: { status: { in: ["queued", "running"] } } },
+        endedAt: { isNull: true },
+        id: jobId,
+      }),
+    );
 }
 
 type Admission =
@@ -70,14 +85,16 @@ export function admitStaffJob({
 }: {
   key: string;
   proposerId: string;
-  reserve: (db: TransactionClient, jobId: string) => Promise<string | null>;
+  reserve: (client: TransactionClient, jobId: string) => Promise<string | null>;
 }) {
-  return prisma.$transaction(async (db): Promise<Admission> => {
-    await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('staff_jobs:lesson_activities'))`;
+  return db.transaction(async (client): Promise<Admission> => {
+    await client.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext('staff_jobs:lesson_activities'))`,
+    );
 
-    const running = await db.staffJob.findFirst({
-      select: { id: true, key: true, proposerId: true },
-      where: { endedAt: null },
+    const running = await client.query.staffJobs.findFirst({
+      columns: { id: true, key: true, proposerId: true },
+      where: { endedAt: { isNull: true } },
     });
 
     if (running) {
@@ -85,11 +102,23 @@ export function admitStaffJob({
       return { jobId: running.id, status: same ? "joined" : "busy" };
     }
 
-    const job = await db.staffJob.create({ data: { key, proposerId }, select: { id: true } });
-    const limit = await reserve(db, job.id);
+    const job = foundRow(
+      await client
+        .insert(tables.staffJobs)
+        .values({ key, proposerId })
+        .returning({ id: tables.staffJobs.id }),
+    );
+
+    const limit = await reserve(client, job.id);
 
     if (limit) {
-      await db.staffJob.delete({ where: { id: job.id } });
+      foundRow(
+        await client
+          .delete(tables.staffJobs)
+          .where(eq(tables.staffJobs.id, job.id))
+          .returning({ id: tables.staffJobs.id }),
+      );
+
       return { message: limit, status: "limited" };
     }
 
@@ -97,9 +126,9 @@ export function admitStaffJob({
   });
 }
 
-export async function readStaffJob(jobId: string, db: TransactionClient = prisma) {
-  const job = await db.staffJob.findUnique({
-    select: { createdAt: true, endedAt: true, id: true, key: true },
+export async function readStaffJob(jobId: string, client: TransactionClient = db) {
+  const job = await client.query.staffJobs.findFirst({
+    columns: { createdAt: true, endedAt: true, id: true, key: true },
     where: { id: jobId },
   });
 
@@ -107,17 +136,20 @@ export async function readStaffJob(jobId: string, db: TransactionClient = prisma
     return null;
   }
 
-  const groups = await db.staffJobItem.groupBy({
-    _count: true,
-    _sum: { costUsd: true },
-    by: ["status"],
-    where: { jobId },
-  });
+  const groups = await client
+    .select({
+      costUsd: sum(tables.staffJobItems.costUsd).mapWith(Number),
+      count: count(),
+      status: tables.staffJobItems.status,
+    })
+    .from(tables.staffJobItems)
+    .where(eq(tables.staffJobItems.jobId, jobId))
+    .groupBy(tables.staffJobItems.status);
 
   return {
-    costUsd: groups.reduce((sum, group) => sum + (group._sum.costUsd ?? 0), 0),
+    costUsd: groups.reduce((total, group) => total + (group.costUsd ?? 0), 0),
     groups,
     job,
-    targets: groups.reduce((sum, group) => sum + group._count, 0),
+    targets: groups.reduce((total, group) => total + group.count, 0),
   };
 }

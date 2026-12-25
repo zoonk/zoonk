@@ -1,7 +1,5 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-
-type UnderstandingResult = Parameters<typeof prisma.goalUnderstanding.create>[0]["data"]["result"];
 
 export async function goalUnderstandingFixture({
   goal,
@@ -11,16 +9,24 @@ export async function goalUnderstandingFixture({
 }: {
   goal: string;
   language?: string;
-  result: UnderstandingResult;
+  result: unknown;
   userId: string;
 }) {
   const normalizedPrompt = normalizeString(goal);
 
   const data = { generatedAt: new Date(), model: "test", promptVersion: "test", result };
 
-  return prisma.goalUnderstanding.upsert({
-    create: { ...data, language, normalizedPrompt, userId },
-    update: data,
-    where: { userLanguagePrompt: { language, normalizedPrompt, userId } },
-  });
+  return db
+    .insert(tables.goalUnderstandings)
+    .values({ ...data, language, normalizedPrompt, userId })
+    .onConflictDoUpdate({
+      set: data,
+      target: [
+        tables.goalUnderstandings.userId,
+        tables.goalUnderstandings.language,
+        tables.goalUnderstandings.normalizedPrompt,
+      ],
+    })
+    .returning()
+    .then(foundRow);
 }

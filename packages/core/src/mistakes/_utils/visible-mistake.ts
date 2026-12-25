@@ -1,15 +1,18 @@
 import "server-only";
-import { type Goal, type LanguageConversationWhereInput } from "@zoonk/db";
+import { type Filter, type Goal } from "@zoonk/db";
 
 export const visibleMistakeWhere = {
   OR: [
-    { attemptId: null },
-    { attempt: { mockExamId: null } },
-    { attempt: { mockExam: { status: "finished" as const } } },
+    { attemptId: { isNull: true } },
+    { attempt: { mockExamId: { isNull: true } } },
+    { attempt: { mockExam: { status: "finished" } } },
   ],
-};
+} satisfies Filter<"mistakes">;
 
-export const openVisibleMistakeWhere = { ...visibleMistakeWhere, status: "open" as const };
+export const openVisibleMistakeWhere = {
+  ...visibleMistakeWhere,
+  status: "open",
+} satisfies Filter<"mistakes">;
 
 /**
  * A learner's mistakes, or one goal's owner's. A company's goal and its site ask only what was
@@ -35,7 +38,7 @@ export function mistakesOf({
       ],
     }),
     userId,
-  };
+  } satisfies Filter<"mistakes">;
 }
 
 export type MistakeGoal = Pick<Goal, "id" | "organizationId" | "userId">;
@@ -45,13 +48,13 @@ function mistakesIn({
   goal,
   skillIds,
 }: {
-  calls: LanguageConversationWhereInput[];
+  calls: Filter<"languageConversations">[];
   goal: MistakeGoal;
   skillIds: readonly string[];
 }) {
   const { AND = [], userId } = mistakesOf(goal);
   const places = [{ skillId: { in: [...skillIds] } }, { conversation: { OR: calls } }];
-  return { AND: [...AND, { OR: places }], userId };
+  return { AND: [...AND, { OR: places }], userId } satisfies Filter<"mistakes">;
 }
 
 /** A goal's own mistakes: on these skills, and in its calls, whose mistakes are on no skill. */
@@ -64,9 +67,9 @@ export function goalMistakesOf(goal: MistakeGoal, skillIds: readonly string[]) {
  * calls on no goal the learner can open, which have no other notebook to show in.
  */
 export function notebookOf(goal: MistakeGoal, skillIds: readonly string[]) {
-  const outside: LanguageConversationWhereInput[] = goal.organizationId
+  const outside: Filter<"languageConversations">[] = goal.organizationId
     ? []
-    : [{ goalId: null }, { goal: { status: "archived" } }];
+    : [{ goalId: { isNull: true } }, { goal: { status: "archived" } }];
 
   return mistakesIn({ calls: [{ goalId: goal.id }, ...outside], goal, skillIds });
 }

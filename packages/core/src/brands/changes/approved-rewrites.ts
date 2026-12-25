@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, jsonAt, matching, sameAs, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
@@ -27,9 +27,9 @@ async function keepWrittenLessons({
   comparison,
   id,
 }: ReleaseMove): Promise<ReleaseComparisonResult> {
-  const written = await prisma.lesson.findMany({
+  const written = await db.query.lessons.findMany({
+    columns: { id: true },
     orderBy: { id: "asc" },
-    select: { id: true },
     where: { contentStatus: "completed", homeChapter: { homeCourseId: id } },
   });
 
@@ -38,9 +38,9 @@ async function keepWrittenLessons({
 
 /** Internal workflow bridge: what an approved batch asks to write, as the approver read it. */
 export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRewrites | null> {
-  const fixes = await prisma.contentFix.findMany({
+  const fixes = await db.query.contentFixes.findMany({
     orderBy: { id: "asc" },
-    where: { batchId, organizationId: { not: null }, status: "applied" },
+    where: { batchId, organizationId: { isNotNull: true }, status: "applied" },
   });
 
   if (fixes.length === 0) {
@@ -78,9 +78,10 @@ function toRewriteRun(fixId: string): string {
 }
 
 async function readEarlier(tx: TransactionClient, lessonId: string): Promise<EarlierLesson | null> {
-  const steps = await tx.step.findMany({
-    select: { item: { select: { id: true, retiredAt: true } }, version: true },
+  const steps = await tx.query.steps.findMany({
+    columns: { version: true },
     where: { lessonId, ...CURRENT_STEPS },
+    with: { item: { columns: { id: true, retiredAt: true } } },
   });
 
   const [first] = steps;
@@ -98,20 +99,21 @@ async function changedSinceApproval(
   tx: TransactionClient,
   { fixId, lessonId }: { fixId: string; lessonId: string },
 ): Promise<boolean> {
-  const fix = await tx.contentFix.findUniqueOrThrow({ where: { id: fixId } });
+  const fix = foundRow(await tx.query.contentFixes.findFirst({ where: { id: fixId } }));
   const since = { gt: fix.decidedAt ?? fix.createdAt };
 
   const [written, edited] = [
-    await tx.step.count({ where: { createdAt: since, lessonId, ...CURRENT_STEPS } }),
-    await tx.contentFix.count({
-      where: {
-        NOT: { changes: { array_contains: [{ op: "rewrite" }] } },
+    await tx.$count(tables.steps, matching.steps({ createdAt: since, lessonId, ...CURRENT_STEPS })),
+    await tx.$count(
+      tables.contentFixes,
+      matching.contentFixes({
+        NOT: { RAW: (row) => jsonAt(row.changes).contains([{ op: "rewrite" }]) },
         decidedAt: since,
         status: "applied",
         unit: "lesson",
         unitId: lessonId,
-      },
-    }),
+      }),
+    ),
   ];
 
   return written + edited > 0;
@@ -131,14 +133,14 @@ export async function openLessonRewrite({
 }): Promise<EarlierLesson | null> {
   const run = toRewriteRun(fixId);
 
-  const earlier = await prisma.$transaction(async (tx) => {
-    const lesson = await tx.lesson.findFirst({
-      omit: { spec: true, summary: true },
+  const earlier = await db.transaction(async (tx) => {
+    const lesson = await tx.query.lessons.findFirst({
+      columns: { spec: false, summary: false },
       where: {
         OR: [{ contentStatus: "completed" }, { contentRunId: run, contentStatus: "failed" }],
-        chapters: { some: { chapter: { courses: { some: { course: { archivedAt: null } } } } } },
+        chapters: { chapter: { courses: { course: { archivedAt: { isNull: true } } } } },
         id: lessonId,
-        setAsideAt: null,
+        setAsideAt: { isNull: true },
       },
     });
 
@@ -154,14 +156,19 @@ export async function openLessonRewrite({
       return null;
     }
 
-    const { count } = await tx.lesson.updateMany({
-      data: { contentRunId: run, contentStatus: "failed", specStatus: "pending" },
-      where: {
-        contentRunId: lesson.contentRunId,
-        contentStatus: lesson.contentStatus,
-        id: lessonId,
-      },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.lessons)
+          .set({ contentRunId: run, contentStatus: "failed", specStatus: "pending" })
+          .where(
+            matching.lessons({
+              contentRunId: sameAs(lesson.contentRunId),
+              contentStatus: lesson.contentStatus,
+              id: lessonId,
+            }),
+          )
+      ).rowCount ?? 0;
 
     return count > 0 ? current : null;
   });
@@ -184,31 +191,37 @@ export async function restoreEarlierLesson({
   earlier: EarlierLesson;
   lessonId: string;
 }): Promise<boolean> {
-  const restored = await prisma.$transaction(async (tx) => {
+  const restored = await db.transaction(async (tx) => {
     await markReadingPlansChanged(tx, { lessonIds: [lessonId] });
 
-    const rewritten = await tx.step.count({
-      where: { lessonId, ...CURRENT_STEPS, version: { gt: version } },
-    });
+    const rewritten = await tx.$count(
+      tables.steps,
+      matching.steps({ lessonId, ...CURRENT_STEPS, version: { gt: version } }),
+    );
 
-    const { count } =
-      rewritten > 0
-        ? { count: 0 }
-        : await tx.lesson.updateMany({
-            data: { contentStatus: "completed", heldBackDrafts: [], setAsideAt: null },
-            where: { contentStatus: { not: "running" }, id: lessonId },
-          });
-
-    if (count === 0) {
+    if (rewritten > 0) {
       return false;
     }
 
-    await tx.step.updateMany({
-      data: { retiredAt: null },
-      where: { lessonId, staged: false, version },
-    });
+    const reopened = await tx
+      .update(tables.lessons)
+      .set({ contentStatus: "completed", heldBackDrafts: [], setAsideAt: null })
+      .where(matching.lessons({ contentStatus: { ne: "running" }, id: lessonId }));
 
-    await tx.item.updateMany({ data: { retiredAt: null }, where: { id: { in: itemIds } } });
+    if (reopened.rowCount === 0) {
+      return false;
+    }
+
+    await tx
+      .update(tables.steps)
+      .set({ retiredAt: null })
+      .where(matching.steps({ lessonId, staged: false, version }));
+
+    await tx
+      .update(tables.items)
+      .set({ retiredAt: null })
+      .where(matching.items({ id: { in: [...itemIds] } }));
+
     return true;
   });
 

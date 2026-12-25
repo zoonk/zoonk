@@ -33,11 +33,8 @@ export function readingKey({
 }
 
 export const readingSelect = {
-  meaning: true,
-  pronunciations: { select: { pronunciation: true, userLanguage: true } },
-  readingKey: true,
-  readingLanguage: true,
-  romanization: true,
+  columns: { meaning: true, readingKey: true, readingLanguage: true, romanization: true },
+  with: { pronunciations: { columns: { pronunciation: true, userLanguage: true } } },
 } as const;
 
 export function wordReading(row: {

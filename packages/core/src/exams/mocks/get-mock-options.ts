@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readMockEssays } from "../../learner/facts/mock-essays";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
@@ -73,7 +73,7 @@ export async function getMockOptions({
       goal,
       now,
       option,
-      reuse: await canReuseMockItems(prisma, goal.userId, now),
+      reuse: await canReuseMockItems(db, goal.userId, now),
       setup,
       userId: goal.userId,
     }));

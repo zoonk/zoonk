@@ -1,6 +1,6 @@
 import { gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -88,7 +88,10 @@ async function openWritingDay(goalId: string) {
     throw new Error(opened.status);
   }
 
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: opened.blockId } });
+  const block = foundRow(
+    await db.query.studySessionBlocks.findFirst({ where: { id: opened.blockId } }),
+  );
+
   return { block, sessionId: block.sessionId };
 }
 
@@ -220,7 +223,10 @@ describe("CGU written exam preparation", () => {
     }
 
     await expect(startWriting({ blockId: block.id })).resolves.toStrictEqual(started);
-    await expect(prisma.writingAdmission.count({ where: { userId: user.id } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.writingAdmissions, eq(tables.writingAdmissions.userId, user.id)),
+    ).resolves.toBe(1);
 
     const shortTask = { distinctLines: true, lines: 30, number: 1, points: 30, total: 2 };
 
@@ -274,9 +280,9 @@ describe("CGU written exam preparation", () => {
       userId: user.id,
     });
 
-    const skillRow = { userSkill: { skillId: writing.id, userId: user.id } };
+    const skillRow = { skillId: writing.id, userId: user.id } satisfies Filter<"learnerSkills">;
 
-    await expect(prisma.learnerSkill.findUnique({ where: skillRow })).resolves.toBeNull();
+    await expect(db.query.learnerSkills.findFirst({ where: skillRow })).resolves.toBeUndefined();
 
     const withoutShort = readBlueprintContent(blueprint).structure;
     const written = withoutShort.mock?.sections.find(({ kind }) => kind === "written");
@@ -287,10 +293,10 @@ describe("CGU written exam preparation", () => {
 
     written.tasks = written.tasks.filter(({ key }) => key !== "short");
 
-    await prisma.examBlueprint.update({
-      data: { structure: withoutShort },
-      where: { id: blueprint.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ structure: withoutShort })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     vi.setSystemTime(new Date(NOW.getTime() + 2 * MS_PER_DAY));
 
@@ -318,7 +324,11 @@ describe("CGU written exam preparation", () => {
 
     task.lines = 1;
     task.points = 12;
-    await prisma.examBlueprint.update({ data: { structure }, where: { id: blueprint.id } });
+
+    await db
+      .update(tables.examBlueprints)
+      .set({ structure })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     const text = [
       TEXT,
@@ -339,7 +349,9 @@ describe("CGU written exam preparation", () => {
       status: "writingGraded",
     });
 
-    const first = await prisma.attempt.findFirstOrThrow({ where: { itemId, userId: user.id } });
+    const first = foundRow(
+      await db.query.attempts.findFirst({ where: { itemId, userId: user.id } }),
+    );
 
     expect(first).toMatchObject({ cause: null, evidence: null });
     expect(first.score).toBeNull();
@@ -384,7 +396,7 @@ describe("CGU written exam preparation", () => {
       status: "ready",
     });
 
-    await expect(prisma.learnerSkill.findUnique({ where: skillRow })).resolves.toMatchObject({
+    await expect(db.query.learnerSkills.findFirst({ where: skillRow })).resolves.toMatchObject({
       state: "solid",
     });
 
@@ -406,12 +418,15 @@ describe("CGU written exam preparation", () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.milestone.count({ where: { key: "halfMoon", kind: "glasses", userId: goal.userId } }),
+      db.$count(
+        tables.milestones,
+        matching.milestones({ key: "halfMoon", kind: "glasses", userId: goal.userId }),
+      ),
     ).resolves.toBe(1);
 
-    const originalSession = await prisma.studySession.findUniqueOrThrow({
-      where: { id: sessionId },
-    });
+    const originalSession = foundRow(
+      await db.query.studySessions.findFirst({ where: { id: sessionId } }),
+    );
 
     vi.setSystemTime(new Date(NOW.getTime() + 3 * MS_PER_DAY));
 
@@ -499,7 +514,10 @@ describe("CGU written exam preparation", () => {
     ).resolves.toMatchObject({ draft: { attemptId: first.id, text }, status: "writingGraded" });
 
     expect(gradeWritingEvidence).toHaveBeenCalledTimes(3);
-    await expect(prisma.attempt.count({ where: { itemId, userId: user.id } })).resolves.toBe(2);
+
+    await expect(
+      db.$count(tables.attempts, matching.attempts({ itemId, userId: user.id })),
+    ).resolves.toBe(2);
 
     const latestId = getWritingAttemptId({ admissionId: rewrite.admissionId, itemId });
 
@@ -514,28 +532,31 @@ describe("CGU written exam preparation", () => {
     await expect(getWritingAttempt(first.id)).resolves.not.toHaveProperty("attempt.blockId");
 
     await expect(
-      prisma.studySession.findUniqueOrThrow({ where: { id: sessionId } }),
+      db.query.studySessions.findFirst({ where: { id: sessionId } }).then(foundRow),
     ).resolves.toStrictEqual(originalSession);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "completed" });
 
-    await expect(prisma.learnerSkill.findUnique({ where: skillRow })).resolves.toMatchObject({
+    await expect(db.query.learnerSkills.findFirst({ where: skillRow })).resolves.toMatchObject({
       state: "solid",
     });
 
     // Rewriting that replayed answer can't join its graded rewrite, and the refusal admits nothing:
     // the block still offers its newest answer, which the learner rewrites with the edits.
-    const admissions = await prisma.writingAdmission.count({ where: { userId: user.id } });
+    const admissions = await db.$count(
+      tables.writingAdmissions,
+      eq(tables.writingAdmissions.userId, user.id),
+    );
 
     await expect(
       startWriting({ blockId: block.id, previousAttemptId: first.id }),
     ).resolves.toStrictEqual({ status: "invalidRewrite" });
 
-    await expect(prisma.writingAdmission.count({ where: { userId: user.id } })).resolves.toBe(
-      admissions,
-    );
+    await expect(
+      db.$count(tables.writingAdmissions, eq(tables.writingAdmissions.userId, user.id)),
+    ).resolves.toBe(admissions);
 
     await expect(getEssay({ blockId: block.id })).resolves.toMatchObject({
       essay: {
@@ -571,10 +592,10 @@ describe("CGU written exam preparation", () => {
     const { block: scheduled } = await openWritingDay(goal.id);
     const { extra: _extra, ...payload } = scheduled.payload as Record<string, unknown>;
 
-    await prisma.studySessionBlock.update({
-      data: { payload: payload as object },
-      where: { id: scheduled.id },
-    });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ payload: payload as object })
+      .where(eq(tables.studySessionBlocks.id, scheduled.id));
 
     const { block: extra } = await openWritingDay(goal.id);
 
@@ -600,7 +621,11 @@ describe("CGU written exam preparation", () => {
     }
 
     task.points = 40;
-    await prisma.examBlueprint.update({ data: { structure }, where: { id: blueprint.id } });
+
+    await db
+      .update(tables.examBlueprints)
+      .set({ structure })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     const { block } = await openWritingDay(goal.id);
 
@@ -618,7 +643,7 @@ describe("CGU written exam preparation", () => {
       status: "ready",
     });
 
-    await expect(prisma.item.findUnique({ where: { id: stale.itemId } })).resolves.toMatchObject({
+    await expect(db.query.items.findFirst({ where: { id: stale.itemId } })).resolves.toMatchObject({
       content: { writing: { points: 30 } },
       retiredAt: null,
     });

@@ -1,6 +1,6 @@
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { ensureGoalExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -20,7 +20,7 @@ describe(wordExamWorkflow, () => {
     const states: (Date | null | undefined)[] = [];
 
     vi.mocked(translateExamWords).mockImplementation(async ({ lines }) => {
-      const row = await prisma.examBlueprintWords.findUnique({ where: { blueprintLanguage: key } });
+      const row = await db.query.examBlueprintWords.findFirst({ where: { ...key } });
       states.push(row?.wordingFailedAt);
       return taskResult({ words: Object.fromEntries(lines.map(({ text }) => [text, text])) });
     });
@@ -31,7 +31,7 @@ describe(wordExamWorkflow, () => {
     expect(states).toStrictEqual([null, null, null, null]);
 
     await expect(
-      prisma.examBlueprintWords.findUnique({ where: { blueprintLanguage: key } }),
+      db.query.examBlueprintWords.findFirst({ where: { ...key } }),
     ).resolves.toMatchObject({ wordingFailedAt: expect.any(Date), wordingOwner: null });
 
     await expect(ensureGoalExamWords(key)).rejects.toThrow();

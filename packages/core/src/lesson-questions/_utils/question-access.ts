@@ -1,13 +1,15 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 
 function findLibraryLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
-  return prisma.lesson.findFirst({
-    omit: { spec: true, summary: true },
-    where: { ...libraryRowsVisibleTo(userId), contentStatus: "completed", id: lessonId },
-  });
+  return db.query.lessons
+    .findFirst({
+      columns: { spec: false, summary: false },
+      where: { ...libraryRowsVisibleTo(userId), contentStatus: "completed", id: lessonId },
+    })
+    .then((row) => row ?? null);
 }
 
 export type LibraryQuestionLesson = NonNullable<Awaited<ReturnType<typeof findLibraryLesson>>>;
@@ -35,15 +37,10 @@ export async function getLessonQuestionAccess({
 
 export async function loadQuestionLessonContext(lesson: LibraryQuestionLesson) {
   const homeChapter = lesson.homeChapterId
-    ? await prisma.chapter.findUnique({
-        select: {
-          description: true,
-          homeCourse: { select: { description: true, title: true, visibility: true } },
-          homeCourseId: true,
-          title: true,
-          visibility: true,
-        },
+    ? await db.query.chapters.findFirst({
+        columns: { description: true, homeCourseId: true, title: true, visibility: true },
         where: { id: lesson.homeChapterId },
+        with: { homeCourse: { columns: { description: true, title: true, visibility: true } } },
       })
     : null;
 

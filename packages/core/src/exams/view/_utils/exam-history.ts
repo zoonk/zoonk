@@ -1,8 +1,8 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc, matching, tables } from "@zoonk/db";
 import { type SubjectLabel } from "../../_utils/subject-labels";
 import {
-  FINISHED_MOCK_SELECT,
+  FINISHED_MOCK_COLUMNS,
   readFinishedMock,
   toMockSummary,
 } from "../../mocks/_utils/finished-mocks";
@@ -27,22 +27,21 @@ export async function loadExamHistory({
   mocks: ExamMockSummary[];
   progress: ExamMockProgress | null;
 }> {
-  const [rows, total, calibration] =
-    await /** A completion between reads must not shift numbers or add unseen calibration. */
-    prisma.$transaction(
-      (transaction) =>
-        Promise.all([
-          transaction.mockExam.findMany({
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-            select: FINISHED_MOCK_SELECT,
-            take: MOCK_PROGRESS_SIZE,
-            where: { goalId, status: HANDED_IN },
-          }),
-          transaction.mockExam.count({ where: { goalId, status: HANDED_IN } }),
-          loadExamCalibration({ goalId, transaction }),
-        ]),
-      { isolationLevel: "RepeatableRead" },
-    );
+  // A completion between reads must not shift numbers or add unseen calibration.
+  const [rows, total, calibration] = await db.transaction(
+    (transaction) =>
+      Promise.all([
+        transaction.query.mockExams.findMany({
+          columns: FINISHED_MOCK_COLUMNS,
+          limit: MOCK_PROGRESS_SIZE,
+          orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+          where: { goalId, status: HANDED_IN },
+        }),
+        transaction.$count(tables.mockExams, matching.mockExams({ goalId, status: HANDED_IN })),
+        loadExamCalibration({ goalId, transaction }),
+      ]),
+    { isolationLevel: "repeatable read" },
+  );
 
   const older = total - rows.length;
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -34,37 +34,40 @@ async function textSitting(format: "typed" | "essay") {
 
   const itemIds = items.map((item) => item.id);
 
-  const mock = await prisma.mockExam.create({
-    data: {
-      conditions: {
-        day: null,
-        examQuestions: null,
-        fullLength: true,
-        partialCredit: "allOrNothing",
-        purpose: "practice",
-        reused: 0,
-        scoring: "raw",
-        sections: [
-          {
-            essays: format === "essay" ? itemIds : [],
-            itemIds: format === "typed" ? itemIds : [],
-            minutes: 1,
-            name: "Written answers",
-            questions: format === "typed" ? 2 : 0,
-            routing: null,
-          },
-        ],
-        shape: null,
-        startTime: null,
-        timeZone: null,
-        timedOutSections: [],
-        wrongPenalty: 1,
-      },
-      sectionStartedAt: NOW,
-      startedAt: NOW,
-      userId: user.id,
-    },
-  });
+  const mock = foundRow(
+    await db
+      .insert(tables.mockExams)
+      .values({
+        conditions: {
+          day: null,
+          examQuestions: null,
+          fullLength: true,
+          partialCredit: "allOrNothing",
+          purpose: "practice",
+          reused: 0,
+          scoring: "raw",
+          sections: [
+            {
+              essays: format === "essay" ? itemIds : [],
+              itemIds: format === "typed" ? itemIds : [],
+              minutes: 1,
+              name: "Written answers",
+              questions: format === "typed" ? 2 : 0,
+              routing: null,
+            },
+          ],
+          shape: null,
+          startTime: null,
+          timeZone: null,
+          timedOutSections: [],
+          wrongPenalty: 1,
+        },
+        sectionStartedAt: NOW,
+        startedAt: NOW,
+        userId: user.id,
+      })
+      .returning(),
+  );
 
   mockSession(user.id);
 
@@ -97,9 +100,9 @@ describe("cleared text in an abandoned mock", () => {
 
       await expect(save(text)).resolves.toStrictEqual({ status: "saved" });
 
-      const draft = await prisma.mockExamAnswer.findFirstOrThrow({
-        where: { mockExamId: mock.id },
-      });
+      const draft = foundRow(
+        await db.query.mockExamAnswers.findFirst({ where: { mockExamId: mock.id } }),
+      );
 
       expect(draft.answer).toStrictEqual({ text });
 
@@ -115,11 +118,16 @@ describe("cleared text in an abandoned mock", () => {
         status: "expired",
       });
 
-      await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(0);
-      await expect(prisma.learningEvent.count({ where: { userId: user.id } })).resolves.toBe(0);
+      await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(
+        0,
+      );
 
       await expect(
-        prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } }),
+        db.$count(tables.learningEvents, eq(tables.learningEvents.userId, user.id)),
+      ).resolves.toBe(0);
+
+      await expect(
+        db.query.mockExams.findFirst({ where: { id: mock.id } }).then(foundRow),
       ).resolves.toMatchObject({ finishedAt: null, result: null });
     },
   );

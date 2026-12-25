@@ -1,11 +1,11 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { MOCK_PROGRESS_SIZE } from "../view/_utils/mock-progress";
 import { observeMockReads } from "./_test-utils/observe-mock-reads";
-import { HANDED_IN } from "./_utils/handed-in-mock";
 import { getMockOptions } from "./get-mock-options";
 import { type MockResult } from "./mock-contract";
 
@@ -34,8 +34,9 @@ describe(getMockOptions, () => {
     const firstDate = new Date("2026-01-01T00:00:00Z");
     const secondDate = new Date("2026-01-02T00:00:00Z");
 
-    await prisma.mockExam.create({
-      data: {
+    await db
+      .insert(tables.mockExams)
+      .values({
         conditions: {},
         createdAt: firstDate,
         finishedAt: firstDate,
@@ -44,43 +45,48 @@ describe(getMockOptions, () => {
         sectionStartedAt: firstDate,
         status: "finished",
         userId: user.id,
-      },
-    });
+      });
 
-    const pending = await prisma.mockExam.create({
-      data: {
-        conditions: {},
-        createdAt: secondDate,
-        goalId: goal.id,
-        sectionStartedAt: secondDate,
-        status: "active",
-        userId: user.id,
-      },
-    });
+    const pending = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({
+          conditions: {},
+          createdAt: secondDate,
+          goalId: goal.id,
+          sectionStartedAt: secondDate,
+          status: "active",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     mockSession(user.id);
     const completed = Promise.withResolvers<null>();
 
     const restore = observeMockReads((client) => {
-      const findMany = client.mockExam.findMany.bind(client.mockExam);
-      const count = client.mockExam.count.bind(client.mockExam);
+      const { mockExams } = client.query;
+      const findMany = mockExams.findMany.bind(mockExams);
+      const count = client.$count.bind(client);
 
-      const newest = vi.spyOn(client.mockExam, "findMany").mockImplementation((async (
+      const newest = vi.spyOn(mockExams, "findMany").mockImplementation((async (
         args: Parameters<typeof findMany>[0],
       ) => {
         const rows = await findMany(args);
 
-        if (args?.where?.goalId === goal.id && args.where.status === HANDED_IN) {
+        if (args?.limit === MOCK_PROGRESS_SIZE) {
           try {
             await asAnotherRequest(() =>
-              prisma.mockExam.update({
-                data: {
+              db
+                .update(tables.mockExams)
+                .set({
                   finishedAt: secondDate,
                   result: { ...RESULT, correct: 2 },
                   status: "finished",
-                },
-                where: { id: pending.id },
-              }),
+                })
+                .where(eq(tables.mockExams.id, pending.id))
+                .returning()
+                .then(foundRow),
             );
           } finally {
             completed.resolve(null);
@@ -90,11 +96,11 @@ describe(getMockOptions, () => {
         return rows;
       }) as unknown as typeof findMany);
 
-      const numbering = vi.spyOn(client.mockExam, "count").mockImplementation((async (
-        args: Parameters<typeof count>[0],
+      const numbering = vi.spyOn(client, "$count").mockImplementation((async (
+        ...args: Parameters<typeof count>
       ) => {
         await completed.promise;
-        return count(args);
+        return count(...args);
       }) as unknown as typeof count);
 
       return () => {
@@ -118,7 +124,7 @@ describe(getMockOptions, () => {
     }
 
     await expect(
-      prisma.mockExam.count({ where: { goalId: goal.id, status: "finished" } }),
+      db.$count(tables.mockExams, matching.mockExams({ goalId: goal.id, status: "finished" })),
     ).resolves.toBe(2);
 
     const fresh = await getMockOptions({ goalId: goal.id });

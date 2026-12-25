@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { getSession } from "../../users/get-session";
 import { siteAddress } from "./host";
 
@@ -10,19 +10,14 @@ export async function getMyCompanies() {
     return null;
   }
 
-  const organizations = await prisma.organization.findMany({
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-    select: {
-      brandSite: { select: { color: true } },
-      id: true,
-      logo: true,
-      name: true,
-      slug: true,
-    },
+  const organizations = await db.query.organizations.findMany({
+    columns: { id: true, logo: true, name: true, slug: true },
+    orderBy: (row) => [asc(row.name), asc(row.id)],
     where: {
-      brandSite: { claimedAt: { not: null }, removedAt: null },
-      members: { some: { userId: account.user.id } },
+      brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } },
+      members: { userId: account.user.id },
     },
+    with: { brandSite: { columns: { color: true } } },
   });
 
   const companies = organizations.flatMap(({ brandSite, id, name, slug, logo }) => {

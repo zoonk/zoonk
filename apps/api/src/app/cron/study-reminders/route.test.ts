@@ -1,5 +1,5 @@
 import { studyReminderWorkflow } from "@/workflows/reminders/study-reminder-workflow";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -22,9 +22,9 @@ describe("POST /cron/study-reminders", () => {
 
     const user = await userFixture();
 
-    await prisma.studyReminder.create({
-      data: { emailOn: true, locale: "en", time: "19:00", userId: user.id },
-    });
+    await db
+      .insert(tables.studyReminders)
+      .values({ emailOn: true, locale: "en", time: "19:00", userId: user.id });
 
     vi.mocked(start).mockResolvedValue({ runId: "wrun_reminder" } as Awaited<
       ReturnType<typeof start>

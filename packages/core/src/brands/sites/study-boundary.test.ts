@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -54,7 +54,7 @@ async function learnerOfBoth() {
       }),
     ),
     learningProfileFixture({ activeGoalId: personal.id, userId }),
-    prisma.brandPerson.create({ data: { currentGoalId: goal.id, organizationId, userId } }),
+    db.insert(tables.brandPeople).values({ currentGoalId: goal.id, organizationId, userId }),
   ]);
 
   return { chapterId: answer.chapter.id, first, goal, organizationId, personal, userId };
@@ -91,10 +91,10 @@ describe("Studying on a company's site", () => {
 
     const { id: questionId } = elsewhere.question;
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "Yes, at your other job too.", status: "completed" },
-      where: { id: questionId },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "Yes, at your other job too.", status: "completed" })
+      .where(eq(tables.lessonQuestions.id, questionId));
 
     mockSiteSession({ organizationId, userId });
 
@@ -115,9 +115,9 @@ describe("Studying on a company's site", () => {
       throw new Error(`Expected a question, received ${asked.status}`);
     }
 
-    const saved = await prisma.lessonQuestion.findUniqueOrThrow({
-      where: { id: asked.question.id },
-    });
+    const saved = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: asked.question.id } }),
+    );
 
     expect(saved.goalId).toBe(goal.id);
 
@@ -139,7 +139,10 @@ describe("Studying on a company's site", () => {
       playableMistakeFixture(shared),
     ]);
 
-    await prisma.item.update({ data: { organizationId }, where: { id: own.itemId ?? "" } });
+    await db
+      .update(tables.items)
+      .set({ organizationId })
+      .where(eq(tables.items.id, own.itemId ?? ""));
 
     mockSiteSession({ organizationId, userId });
 
@@ -180,10 +183,19 @@ describe("Studying on a company's site", () => {
     const [own] = await Promise.all([
       playableMistakeFixture(shared),
       playableMistakeFixture(shared),
-      prisma.chapter.update({ data: { targetLanguage: "en" }, where: { id: chapterId } }),
+      db
+        .update(tables.chapters)
+        .set({ targetLanguage: "en" })
+        .where(eq(tables.chapters.id, chapterId))
+        .returning()
+        .then(foundRow),
     ]);
 
-    await prisma.item.update({ data: { organizationId }, where: { id: own.itemId ?? "" } });
+    await db
+      .update(tables.items)
+      .set({ organizationId })
+      .where(eq(tables.items.id, own.itemId ?? ""));
+
     mockSiteSession({ organizationId, userId });
 
     const view = await getLanguageUnitView({ chapterId });

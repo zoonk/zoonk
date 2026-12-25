@@ -1,12 +1,12 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 
 export async function isMemoryEnabled(
   userId: string,
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<boolean> {
-  const profile = await client.userLearningProfile.findUnique({
-    select: { memoryEnabled: true },
+  const profile = await client.query.userLearningProfiles.findFirst({
+    columns: { memoryEnabled: true },
     where: { userId },
   });
 

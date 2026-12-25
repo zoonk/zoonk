@@ -61,9 +61,9 @@ async function MockContent({ params, searchParams }: Props) {
 
   const { mock } = result;
 
-  const sessionReturn = mock.sessionId
-    ? getSessionBlockReturn({ query, sessionId: mock.sessionId })
-    : { continueHref: "/today", query: {}, search: "" };
+  const continueHref = mock.sessionId
+    ? getSessionBlockReturn({ query, sessionId: mock.sessionId }).continueHref
+    : "/today";
 
   const answersHrefs = Object.fromEntries(
     mock.essays.map(({ itemId, writing }) => [
@@ -79,7 +79,7 @@ async function MockContent({ params, searchParams }: Props) {
           <MockClient
             againHref={MOCK_ENTRY_HREFS.choose}
             answersHrefs={answersHrefs}
-            continueHref={sessionReturn.continueHref}
+            continueHref={continueHref}
             mock={mock}
             tutor={{ ...tutor, goalId: mock.goalId ?? tutor.goalId }}
           />

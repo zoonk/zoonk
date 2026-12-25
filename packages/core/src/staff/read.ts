@@ -1,5 +1,6 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, sql } from "@zoonk/db";
+import { getErrorCode } from "@zoonk/db/error-code";
 import { type SafeReturn, safeAsync, toError } from "@zoonk/utils/error";
 import { logInfo } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";
@@ -37,46 +38,18 @@ type ActorRead<T> = { call: Call; run: (actor: { userId: string }) => Promise<Re
 
 type ReadOptions<T, Input extends object> = InputRead<T, Input> | ActorRead<T>;
 
-function queryErrorCode(error: unknown): string | undefined {
-  if (!error || typeof error !== "object") {
-    return;
-  }
-
-  const meta = "meta" in error ? error.meta : undefined;
-
-  if (meta && typeof meta === "object") {
-    const adapter = "driverAdapterError" in meta ? meta.driverAdapterError : undefined;
-    const cause = adapter instanceof Error ? adapter.cause : undefined;
-
-    if (
-      cause &&
-      typeof cause === "object" &&
-      "originalCode" in cause &&
-      typeof cause.originalCode === "string"
-    ) {
-      return cause.originalCode;
-    }
-  }
-
-  return "code" in error && typeof error.code === "string" ? error.code : undefined;
-}
-
 function failedRead(error: unknown): ReadFailure {
   if (error instanceof StaffInputError) {
     return { message: error.message, status: "invalid" };
   }
 
-  const code = queryErrorCode(error);
+  const code = getErrorCode(error);
 
   if (code === "57014") {
     return {
       message: "The query exceeded 5 seconds. Use narrower filters and try again.",
       status: "timeout",
     };
-  }
-
-  if (code === "P2029") {
-    return { message: "Too many filter values in one request.", status: "invalid" };
   }
 
   if (code?.startsWith("22")) {
@@ -178,14 +151,14 @@ async function prepareRead<T, Input extends object>(options: ReadOptions<T, Inpu
 
 export function staffTransaction<T>(
   run: (client: TransactionClient) => Promise<T>,
-  { isolationLevel }: { isolationLevel?: "RepeatableRead" } = {},
+  { isolationLevel }: { isolationLevel?: "repeatable read" } = {},
 ): Promise<T> {
-  return prisma.$transaction(
+  return db.transaction(
     async (client) => {
-      await client.$executeRaw`SET LOCAL statement_timeout = '5s'`;
+      await client.execute(sql`SET LOCAL statement_timeout = '5s'`);
       return run(client);
     },
-    { isolationLevel, timeout: 10_000 },
+    { isolationLevel, timeoutMs: 10_000 },
   );
 }
 

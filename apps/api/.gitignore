@@ -44,9 +44,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 
-# prisma
-/generated/prisma
-
 # next-intl
 messages/*.d.json.ts
 

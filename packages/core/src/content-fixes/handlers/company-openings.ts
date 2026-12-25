@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { BrandOpeningStatus } from "@zoonk/db/enums";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { webUrlSchema } from "@zoonk/utils/web-url";
@@ -35,7 +35,7 @@ export const openingSet = sharedRowHandler({
   audience: "company",
   fields: openingFields,
   load: async (db, id) => {
-    const row = await db.brandOpening.findUnique({ where: { id } });
+    const row = await db.query.brandOpenings.findFirst({ where: { id } });
 
     return (
       row && {
@@ -53,12 +53,14 @@ export const openingSet = sharedRowHandler({
   },
   model: "BrandOpening",
   rules: "A job opening. Its address keeps its slug.",
-  table: sql`brand_openings`,
+  table: "brand_openings",
   write: (tx, id, values) =>
-    tx.brandOpening.update({
-      data: { ...z.object(openingFields).partial().parse(values), editedAt: new Date() },
-      where: { id },
-    }),
+    tx
+      .update(tables.brandOpenings)
+      .set({ ...z.object(openingFields).partial().parse(values), editedAt: new Date() })
+      .where(eq(tables.brandOpenings.id, id))
+      .returning()
+      .then(foundRow),
 });
 
 /** Undoing an opening closes it, as filling it does, since people may already have a plan for it. */
@@ -80,18 +82,19 @@ export const openingCreate = createHandler({
   prepare: async (_db, { fields }) => ({ row: fields }),
   row: newOpeningFields,
   rules: "create: { title, applyUrl, place?, team?, applicantsKnow? } adds a job opening.",
-  table: sql`brand_openings`,
+  table: "brand_openings",
   toFields: (row) => row,
   undo: closeOpening,
   unit: (id) => ({ id, kind: "brandOpening" }),
   write: async (tx, { id, organizationId, row }) => {
-    const taken = await tx.brandOpening.findMany({
-      select: { slug: true },
+    const taken = await tx.query.brandOpenings.findMany({
+      columns: { slug: true },
       where: { organizationId },
     });
 
-    await tx.brandOpening.create({
-      data: {
+    await tx
+      .insert(tables.brandOpenings)
+      .values({
         ...row,
         id,
         organizationId,
@@ -99,7 +102,6 @@ export const openingCreate = createHandler({
           base: toSlug(row.title) || "job",
           taken: taken.map((opening) => opening.slug),
         }),
-      },
-    });
+      });
   },
 });

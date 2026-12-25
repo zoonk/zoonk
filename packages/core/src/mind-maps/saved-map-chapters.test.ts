@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -18,10 +18,10 @@ import { listGoalMindMaps } from "./list-goal-mind-maps";
 import { requestChapterMindMap } from "./request-chapter-mind-map";
 
 async function writeLessons(lessonIds: string[]) {
-  await prisma.lesson.updateMany({
-    data: { contentStatus: "completed" },
-    where: { id: { in: lessonIds } },
-  });
+  await db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed" })
+    .where(matching.lessons({ id: { in: [...lessonIds] } }));
 }
 
 function noticeSubject(name: string, topic: string, shortName?: string) {
@@ -140,48 +140,51 @@ describe("mind maps read from the saved plan", () => {
     );
 
     await Promise.all([
-      prisma.goal.update({ data: { kind: "language" }, where: { id: language?.goal.id } }),
+      db
+        .update(tables.goals)
+        .set({ kind: "language" })
+        .where(eq(tables.goals.id, foundRow(language).goal.id)),
       writeLessons([...firstLessons(written), ...firstLessons(owed), ...firstLessons(language)]),
-      prisma.lesson.updateMany({
-        data: { contentStatus: "failed", setAsideAt: new Date() },
-        where: { id: { in: firstLessons(setAside) } },
-      }),
-      prisma.chapter.update({
-        data: { targetLanguage: "es" },
-        where: { id: setAside?.chapters[1]?.id },
-      }),
-      prisma.chapterMindMap.create({
-        data: {
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "failed", setAsideAt: new Date() })
+        .where(matching.lessons({ id: { in: firstLessons(setAside) } })),
+      db
+        .update(tables.chapters)
+        .set({ targetLanguage: "es" })
+        .where(eq(tables.chapters.id, foundRow(setAside?.chapters[1]).id)),
+      db
+        .insert(tables.chapterMindMaps)
+        .values({
           chapterId: stale?.chapters[0]?.id ?? "",
           language: "en",
           runId: "ended",
           status: "running",
-        },
-      }),
-      prisma.chapterMindMap.create({
-        data: {
+        }),
+      db
+        .insert(tables.chapterMindMaps)
+        .values({
           chapterId: making?.chapters[0]?.id ?? "",
           language: "en",
           runId: "making",
           status: "running",
-        },
-      }),
-      prisma.chapterMindMap.create({
-        data: {
+        }),
+      db
+        .insert(tables.chapterMindMaps)
+        .values({
           chapterId: broken?.chapters[0]?.id ?? "",
           language: "en",
           status: "completed",
           structure: { title: "Half a map" },
-        },
-      }),
-      prisma.followUp.create({
-        data: {
+        }),
+      db
+        .insert(tables.followUps)
+        .values({
           input: { chapterId: owed?.chapters[0]?.id, goalId: owed?.goal.id },
           key: owed?.chapters[0]?.id ?? "",
           kind: "makeChapterMindMap",
           userId: user.id,
-        },
-      }),
+        }),
     ]);
 
     const goals = [written, stale, making, owed, language, broken, setAside].flatMap((fixture) =>
@@ -227,7 +230,12 @@ describe("mind maps read from the saved plan", () => {
     const moveItems = (toPosition: (index: number) => number) =>
       Promise.all(
         items.map((item, index) =>
-          prisma.planItem.update({ data: { position: toPosition(index) }, where: { id: item.id } }),
+          db
+            .update(tables.planItems)
+            .set({ position: toPosition(index) })
+            .where(eq(tables.planItems.id, item.id))
+            .returning()
+            .then(foundRow),
         ),
       );
 
@@ -328,7 +336,7 @@ describe("mind maps read from the saved plan", () => {
           titleSnapshot: lesson.title,
         }),
         writeLessons(lessons.slice(0, 2).map((row) => row.id)),
-        prisma.courseChapter.deleteMany({ where: { chapterId: beginner.id } }),
+        db.delete(tables.courseChapters).where(eq(tables.courseChapters.chapterId, beginner.id)),
       ]);
 
       await expect(getChapterMindMap({ chapterId: beginner.id })).resolves.toStrictEqual({

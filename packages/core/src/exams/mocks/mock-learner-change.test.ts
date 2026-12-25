@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -51,22 +51,22 @@ async function inLockOrder<T>(userId: string, requests: (() => Promise<T>)[]): P
 describe("mock writes under the learner's lock", () => {
   it("marks scheduled creation and expired unlink, while an existing sitting is unchanged", async () => {
     const { blockId, user } = await scheduledMockSetup();
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
     await startStudyBlock({ blockId, input: {}, sessionId: block.sessionId });
     const start = () => startMock({ blockId, input: {} });
     await inLockOrder(user.id, [start, start]);
     await startMock({ blockId, input: {} });
-    const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { blockId } });
+    const sitting = foundRow(await db.query.mockExams.findFirst({ where: { blockId } }));
 
-    await prisma.mockExam.update({
-      data: { sectionStartedAt: new Date(Date.now() - 86_400_000) },
-      where: { id: sitting.id },
-    });
+    await db
+      .update(tables.mockExams)
+      .set({ sectionStartedAt: new Date(Date.now() - 86_400_000) })
+      .where(eq(tables.mockExams.id, sitting.id));
 
     await startMock({ blockId, input: {} });
 
     await expect(
-      prisma.mockExam.findUniqueOrThrow({ where: { id: sitting.id } }),
+      db.query.mockExams.findFirst({ where: { id: sitting.id } }).then(foundRow),
     ).resolves.toMatchObject({ blockId: null });
   });
 
@@ -107,10 +107,10 @@ describe("mock writes under the learner's lock", () => {
   it("serializes competing break ends at the learner marker and commits only one", async () => {
     const { mock, user } = await sittingFixture();
 
-    await prisma.mockExam.update({
-      data: { sectionStartedAt: new Date(Date.now() + 600_000) },
-      where: { id: mock.id },
-    });
+    await db
+      .update(tables.mockExams)
+      .set({ sectionStartedAt: new Date(Date.now() + 600_000) })
+      .where(eq(tables.mockExams.id, mock.id));
 
     const end = () => endMockBreak({ blockId: mock.id });
     const outcomes = await inLockOrder(user.id, [end, end]);
@@ -166,7 +166,7 @@ describe("mock writes under the learner's lock", () => {
     const settle = () => settleMock({ mockId: mock.id, timeZone: "UTC", userId: user.id });
     await inLockOrder(user.id, [settle, settle]);
 
-    const settled = await prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } });
+    const settled = foundRow(await db.query.mockExams.findFirst({ where: { id: mock.id } }));
 
     expect(settled).toMatchObject({
       result: { correct: 1, reached: expect.any(Object) },
@@ -176,14 +176,16 @@ describe("mock writes under the learner's lock", () => {
     await settle();
 
     await expect(
-      prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } }),
+      db.query.mockExams.findFirst({ where: { id: mock.id } }).then(foundRow),
     ).resolves.toStrictEqual(settled);
 
     await expect(
-      prisma.learningEvent.findMany({ where: { kind: "mock", userId: user.id } }),
+      db.query.learningEvents.findMany({ where: { kind: "mock", userId: user.id } }),
     ).resolves.toMatchObject([{ contentIds: { mockExamId: mock.id }, lessonKind: "anytimeMock" }]);
 
-    await expect(prisma.attempt.count({ where: { mockExamId: mock.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.mockExamId, mock.id))).resolves.toBe(
+      1,
+    );
   });
 
   it("refuses a save that reaches the lock after its section was handed in", async () => {
@@ -201,7 +203,10 @@ describe("mock writes under the learner's lock", () => {
 
     expect(handIn).toMatchObject({ status: "next" });
     expect(save).toStrictEqual({ status: "notRunning" });
-    await expect(prisma.mockExamAnswer.count({ where: { mockExamId: mock.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.mockExamAnswers, eq(tables.mockExamAnswers.mockExamId, mock.id)),
+    ).resolves.toBe(0);
   });
 
   it("charges one answer change when two saves change the same review question at once", async () => {
@@ -229,9 +234,9 @@ describe("mock writes under the learner's lock", () => {
     expect(saves).toStrictEqual([{ status: "saved" }, { status: "saved" }]);
 
     await expect(
-      prisma.mockExamAnswer.findUniqueOrThrow({
-        where: { mockItem: { itemId: first, mockExamId: mock.id } },
-      }),
+      db.query.mockExamAnswers
+        .findFirst({ where: { itemId: first, mockExamId: mock.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ answer: { selectedIndex: 2 }, changes: 1 });
   });
 
@@ -248,7 +253,7 @@ describe("mock writes under the learner's lock", () => {
       () => submitMockSection({ blockId: mock.id, input: {}, section: 0 }),
     ]);
 
-    const stored = await prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } });
+    const stored = foundRow(await db.query.mockExams.findFirst({ where: { id: mock.id } }));
 
     expect(mockConditionsSchema.parse(stored.conditions).sections[1]?.itemIds).toStrictEqual([
       harder,
@@ -265,7 +270,7 @@ describe("mock writes under the learner's lock", () => {
     ]);
 
     await expect(
-      prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } }),
+      db.query.mockExams.findFirst({ where: { id: mock.id } }).then(foundRow),
     ).resolves.toMatchObject({ result: { correct: 1 }, status: "handedIn" });
   });
 
@@ -346,7 +351,7 @@ describe("mock writes under the learner's lock", () => {
         request: () => finishMock({ blockId: mock.id, input: {} }),
       });
 
-      const stored = await prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } });
+      const stored = foundRow(await db.query.mockExams.findFirst({ where: { id: mock.id } }));
 
       expect(mockConditionsSchema.parse(stored.conditions).timedOutSections).toStrictEqual([0]);
     });

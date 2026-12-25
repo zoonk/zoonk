@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -19,7 +19,7 @@ async function setup() {
 }
 
 async function versions(fixture: Awaited<ReturnType<typeof setup>>) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: fixture.plan.id } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: fixture.plan.id } }));
   return { inputVersion: plan.inputVersion };
 }
 
@@ -35,7 +35,7 @@ describe("declined placement writes", () => {
     await expect(decline(fixture.goal.id)).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: fixture.goal.id } }),
+      db.query.goals.findFirst({ where: { id: fixture.goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ details: { placementDeclined: true, subject: "Physics" } });
 
     const changed = { inputVersion: before.inputVersion + 1 };
@@ -63,10 +63,12 @@ describe("declined placement writes", () => {
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.goal.update({
-          data: { details: { subject: "Physics", updatedBeforeDecline: true } },
-          where: { id: fixture.goal.id },
-        }),
+        tx
+          .update(tables.goals)
+          .set({ details: { subject: "Physics", updatedBeforeDecline: true } })
+          .where(eq(tables.goals.id, fixture.goal.id))
+          .returning()
+          .then(foundRow),
       userId: fixture.user.id,
     });
 
@@ -85,7 +87,7 @@ describe("declined placement writes", () => {
     });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: fixture.goal.id } }),
+      db.query.goals.findFirst({ where: { id: fixture.goal.id } }).then(foundRow),
     ).resolves.toMatchObject({
       details: { placementDeclined: true, subject: "Physics", updatedBeforeDecline: true },
     });

@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { type BetterAuthPlugin } from "better-auth";
 import { createAuthEndpoint } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
@@ -155,15 +155,15 @@ export async function linkNativeAppleGuest({
     return;
   }
 
-  const guest = await prisma.user.findUnique({
-    select: { id: true },
+  const guest = await db.query.users.findFirst({
+    columns: { id: true },
     where: { id: current.user.id, isAnonymous: true },
   });
 
   if (guest) {
-    const session = await prisma.session.findUniqueOrThrow({
-      where: { token: sessionToken, userId },
-    });
+    const session = foundRow(
+      await db.query.sessions.findFirst({ where: { token: sessionToken, userId } }),
+    );
 
     await linkGuestAccount({
       account: { id: userId },

@@ -1,5 +1,5 @@
 import "server-only";
-import { type MistakeCause, prisma } from "@zoonk/db";
+import { type MistakeCause, db } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { mockMistakeWhere } from "../../../mistakes/_utils/mock-practice";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
@@ -73,8 +73,8 @@ function toEntry({
 }
 
 async function loadTopicNames(skillIds: string[]): Promise<Map<string, string>> {
-  const skills = await prisma.skill.findMany({
-    select: { id: true, name: true },
+  const skills = await db.query.skills.findMany({
+    columns: { id: true, name: true },
     where: { id: { in: [...new Set(skillIds)] } },
   });
 
@@ -145,8 +145,8 @@ export async function loadMockReview({
   // A mock's mistakes show once it settles; until then the notebook has none of them.
   const mistakes =
     mock.status === "finished"
-      ? await prisma.mistake.findMany({
-          select: { cause: true },
+      ? await db.query.mistakes.findMany({
+          columns: { cause: true },
           where: {
             ...visibleMistakeWhere,
             ...(await mockMistakeWhere({ mockId: mockExamId, userId })),

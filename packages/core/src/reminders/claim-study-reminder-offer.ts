@@ -1,3 +1,4 @@
+import { tables } from "@zoonk/db";
 import "server-only";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getStudyReminderCacheTag } from "../cache/tags";
@@ -22,9 +23,9 @@ export async function claimStudyReminderOffer(
   const userId = session.user.id;
 
   const claimed = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.studyReminder.findUnique({
-      include: { pushSession: { select: { expiresAt: true } } },
+    const current = await tx.query.studyReminders.findFirst({
       where: { userId },
+      with: { pushSession: { columns: { expiresAt: true } } },
     });
 
     const offeredAt = new Date();
@@ -33,11 +34,13 @@ export async function claimStudyReminderOffer(
       return unchanged(false);
     }
 
-    await tx.studyReminder.upsert({
-      create: { locale: input.locale, offeredAt, time: DEFAULT_REMINDER_TIME, userId },
-      update: { locale: input.locale, offeredAt },
-      where: { userId },
-    });
+    await tx
+      .insert(tables.studyReminders)
+      .values({ locale: input.locale, offeredAt, time: DEFAULT_REMINDER_TIME, userId })
+      .onConflictDoUpdate({
+        set: { locale: input.locale, offeredAt },
+        target: tables.studyReminders.userId,
+      });
 
     return true;
   });

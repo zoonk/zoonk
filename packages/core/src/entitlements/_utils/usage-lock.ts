@@ -9,7 +9,7 @@ export async function lockUsageForViewer({
   transaction: TransactionClient;
   userId: string;
 }): Promise<void> {
-  await transaction.$queryRaw(
+  await transaction.execute(
     sql`SELECT pg_advisory_xact_lock(${USAGE_LOCK_NAMESPACE}::int, hashtext(${userId}))::text`,
   );
 }

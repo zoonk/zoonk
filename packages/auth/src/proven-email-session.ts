@@ -1,5 +1,5 @@
 import { auth } from "@zoonk/auth";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 
 /**
  * Signs in the owner of a mailbox the caller has just proved with a code of its own, and answers with
@@ -15,6 +15,10 @@ export async function signInProvenEmail({
 }): Promise<string> {
   const otp = await auth.api.createVerificationOTP({ body: { email, type: "sign-in" } });
   const { token } = await auth.api.signInEmailOTP({ body: { email, otp }, headers });
-  const { id } = await prisma.session.findUniqueOrThrow({ select: { id: true }, where: { token } });
+
+  const { id } = foundRow(
+    await db.query.sessions.findFirst({ columns: { id: true }, where: { token } }),
+  );
+
   return id;
 }

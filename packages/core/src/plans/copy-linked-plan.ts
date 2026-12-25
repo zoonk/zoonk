@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { toExamOutline } from "../library/curriculum/exam-curriculum-outline";
 import { prunePlanNoticeGraph } from "../library/curriculum/prune-plan-notice-graph";
@@ -41,8 +41,8 @@ export async function loadWordedLinkedPlan(planId: string, userId: string) {
 
   // A rebuild can publish a new graph and audience while the link is being opened.
   const read = () =>
-    prisma.$transaction((db) => loadLinkedPlan({ db, planId }), {
-      isolationLevel: "RepeatableRead",
+    db.transaction((client) => loadLinkedPlan({ db: client, planId }), {
+      isolationLevel: "repeatable read",
     });
 
   const source = await read();
@@ -62,9 +62,10 @@ export async function loadWordedLinkedPlan(planId: string, userId: string) {
  * run to write a plan.
  */
 export async function copyLinkedPlan(goalId: string): Promise<void> {
-  const plan = await prisma.plan.findFirst({
-    select: { goal: { select: { language: true, sourcePlanId: true, userId: true } } },
-    where: { goal: { sourcePlanId: { not: null } }, goalId, inputsKey: null },
+  const plan = await db.query.plans.findFirst({
+    columns: {},
+    where: { goal: { sourcePlanId: { isNotNull: true } }, goalId, inputsKey: { isNull: true } },
+    with: { goal: { columns: { language: true, sourcePlanId: true, userId: true } } },
   });
 
   const source = plan?.goal.sourcePlanId

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -39,14 +39,14 @@ function toInput(world: CompanyWorld, { picture }: { picture: boolean }) {
 async function payingWorld() {
   const world = await companyWorld();
 
-  await prisma.subscription.updateMany({
-    data: {
+  await db
+    .update(tables.subscriptions)
+    .set({
       periodEnd: new Date(Date.now() + 10_000_000),
       periodStart: new Date(Date.now() - 10_000),
       plan: "company",
-    },
-    where: { referenceId: world.organizationId },
-  });
+    })
+    .where(eq(tables.subscriptions.referenceId, world.organizationId));
 
   return world;
 }
@@ -63,7 +63,7 @@ async function proposeByTool(world: CompanyWorld, { picture = true }: { picture?
     throw new Error(`Expected a proposal, got ${JSON.stringify(result)}`);
   }
 
-  const [fix] = await prisma.contentFix.findMany({ where: { batchId: result.batchId } });
+  const [fix] = await db.query.contentFixes.findMany({ where: { batchId: result.batchId } });
 
   if (!fix) {
     throw new Error("Expected a fix");
@@ -74,11 +74,14 @@ async function proposeByTool(world: CompanyWorld, { picture = true }: { picture?
 }
 
 function countOwed(fixId: string) {
-  return prisma.followUp.count({ where: { key: fixId, kind: "prepareContentFixMedia" } });
+  return db.$count(
+    tables.followUps,
+    matching.followUps({ key: fixId, kind: "prepareContentFixMedia" }),
+  );
 }
 
 function readHolds(organizationId: string) {
-  return prisma.brandHold.count({ where: { organizationId } });
+  return db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId));
 }
 
 describe("a picture an AI tool asks for", () => {
@@ -143,7 +146,7 @@ describe("a picture an AI tool asks for", () => {
     await signInAs(other.owner);
 
     // Matches the attacker's own company and everyone else's.
-    const filter = { not: randomUUID() } as unknown as string;
+    const filter = { ne: randomUUID() } as unknown as string;
 
     await Promise.all(
       [world.organizationId, filter].map((organizationId) =>
@@ -214,9 +217,11 @@ describe("a picture an AI tool asks for", () => {
 
     expect(own.status).toBe("preparing");
 
-    const fix = await prisma.contentFix.findFirstOrThrow({
-      where: { batchId: "batchId" in own ? own.batchId : "" },
-    });
+    const fix = foundRow(
+      await db.query.contentFixes.findFirst({
+        where: { batchId: "batchId" in own ? own.batchId : "" },
+      }),
+    );
 
     await expect(countOwed(fix.id)).resolves.toBe(1);
     await expect(holdFixMedia(fix.id)).resolves.toMatchObject({ status: "ready" });

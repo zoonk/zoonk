@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { type PathItem } from "../../plans/path/path-item";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { isOpeningStarted } from "./ready-opening";
@@ -13,10 +13,12 @@ export async function settlePlanOpening(
     return;
   }
 
-  const goal = await tx.goal.findUniqueOrThrow({
-    select: { openingLessonId: true, openingStartedAt: true, planRevealedAt: true },
-    where: { id },
-  });
+  const goal = foundRow(
+    await tx.query.goals.findFirst({
+      columns: { openingLessonId: true, openingStartedAt: true, planRevealedAt: true },
+      where: { id },
+    }),
+  );
 
   const first = items.find((item) => LEARN_KINDS.has(item.kind) && item.status === "todo");
 
@@ -29,8 +31,11 @@ export async function settlePlanOpening(
     return;
   }
 
-  await tx.goal.update({
-    data: { openingLessonId: first.lessonId, openingSkill: DbNull },
-    where: { id },
-  });
+  foundRow(
+    await tx
+      .update(tables.goals)
+      .set({ openingLessonId: first.lessonId, openingSkill: null })
+      .where(eq(tables.goals.id, id))
+      .returning({ id: tables.goals.id }),
+  );
 }

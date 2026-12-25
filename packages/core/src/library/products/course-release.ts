@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, jsonAt } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logWarning } from "@zoonk/utils/logger";
 import { findFullCompanies } from "../../brands/billing/full-bills";
@@ -45,45 +45,43 @@ export function courseFollowersFilter(courseId: string) {
   return {
     OR: [
       { primaryCourseId: courseId },
-      { plan: { graph: { array_contains: [{ courseIds: [courseId] }], path: ["skills"] } } },
+      {
+        plan: { RAW: (row) => jsonAt(row.graph, ["skills"]).contains([{ courseIds: [courseId] }]) },
+      },
     ],
-    status: "active" as const,
-  };
+    status: "active",
+  } satisfies Filter<"goals">;
 }
 
 async function hasFollower(courseId: string): Promise<boolean> {
-  const goal = await prisma.goal.findFirst({
-    select: { id: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { id: true },
     where: courseFollowersFilter(courseId),
   });
 
-  return goal !== null;
+  return goal !== undefined;
 }
 
 function loadMainCourses(where: { id?: string | { in: string[] }; productId?: string }) {
-  return prisma.course.findMany({
-    select: {
-      id: true,
-      isPinned: true,
-      organizationId: true,
-      product: {
-        select: {
-          docsSourceId: true,
-          releases: {
-            select: { id: true, releasedAt: true, releasedMonthOnly: true, sourceId: true },
-          },
-          releasesSourceId: true,
-        },
-      },
-      productReleaseId: true,
-    },
+  return db.query.courses.findMany({
+    columns: { id: true, isPinned: true, organizationId: true, productReleaseId: true },
     where: {
-      archivedAt: null,
+      archivedAt: { isNull: true },
       isPinned: false,
-      product: { archivedAt: null },
-      userId: null,
+      product: { archivedAt: { isNull: true } },
+      userId: { isNull: true },
       visibility: "public",
       ...where,
+    },
+    with: {
+      product: {
+        columns: { docsSourceId: true, releasesSourceId: true },
+        with: {
+          releases: {
+            columns: { id: true, releasedAt: true, releasedMonthOnly: true, sourceId: true },
+          },
+        },
+      },
     },
   });
 }
@@ -129,8 +127,8 @@ export async function listCoursesBehind({
 const REWRITE_DAYS = 2;
 
 async function hasOpenFlags({ courseId, now }: { courseId: string; now: Date }): Promise<boolean> {
-  const flag = await prisma.contentReviewFlag.findFirst({
-    select: { id: true },
+  const flag = await db.query.contentReviewFlags.findFirst({
+    columns: { id: true },
     where: {
       createdAt: { gt: new Date(now.getTime() - REWRITE_DAYS * MS_PER_DAY) },
       lesson: { homeChapter: { homeCourseId: courseId } },
@@ -138,7 +136,7 @@ async function hasOpenFlags({ courseId, now }: { courseId: string; now: Date }):
     },
   });
 
-  return flag !== null;
+  return flag !== undefined;
 }
 
 export type CourseReleaseState =

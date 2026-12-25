@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
@@ -46,8 +46,8 @@ async function renameSharedGraphs(
   tx: TransactionClient,
   { examBlueprintId, language, names, outline }: PlanRenameInput,
 ): Promise<void> {
-  const graphs = await tx.examSkillGraph.findMany({
-    select: { graph: true, id: true },
+  const graphs = await tx.query.examSkillGraphs.findMany({
+    columns: { graph: true, id: true },
     where: { OR: inLanguage(language), examBlueprintId },
   });
 
@@ -60,9 +60,9 @@ async function renameSharedGraphs(
       });
 
       if (isJsonObject(graph) && hasUnplacedAreas(outline, storedSkills(graph))) {
-        const goal = await tx.goal.findFirst({
+        const goal = await tx.query.goals.findFirst({
+          columns: { userId: true },
           orderBy: { id: "asc" },
-          select: { userId: true },
           where: { OR: inLanguage(language), examBlueprintId },
         });
 
@@ -81,10 +81,13 @@ async function renameSharedGraphs(
       }
 
       if (!isDeepStrictEqual(graph, stored.graph)) {
-        await tx.examSkillGraph.update({
-          data: { graph: storedJson.parse(graph) },
-          where: { id: stored.id },
-        });
+        foundRow(
+          await tx
+            .update(tables.examSkillGraphs)
+            .set({ graph: storedJson.parse(graph) })
+            .where(eq(tables.examSkillGraphs.id, stored.id))
+            .returning({ id: tables.examSkillGraphs.id }),
+        );
       }
     }),
   );
@@ -94,9 +97,10 @@ async function renamePlans(
   tx: TransactionClient,
   { examBlueprintId, language, names, outline }: PlanRenameInput,
 ): Promise<void> {
-  const plans = await tx.plan.findMany({
-    select: { goal: { select: { userId: true } }, graph: true, id: true, settings: true },
+  const plans = await tx.query.plans.findMany({
+    columns: { graph: true, id: true, settings: true },
     where: { goal: { OR: inLanguage(language), examBlueprintId } },
+    with: { goal: { columns: { userId: true } } },
   });
 
   await Promise.all(
@@ -129,24 +133,27 @@ async function renamePlans(
 
       if (!isDeepStrictEqual(graph, plan.graph) || !isDeepStrictEqual(settings, plan.settings)) {
         // It refuses a save prepared with the old names. A new `version` would also retire the open Undo.
-        await tx.plan.update({
-          data: {
-            inputVersion: { increment: 1 },
-            ...(!isDeepStrictEqual(graph, plan.graph) && { graph: storedJson.parse(graph) }),
-            ...(!isDeepStrictEqual(settings, plan.settings) && {
-              settings: storedJson.parse(settings),
-            }),
-          },
-          where: { id: plan.id },
-        });
+        foundRow(
+          await tx
+            .update(tables.plans)
+            .set({
+              inputVersion: sql`${tables.plans.inputVersion} + 1`,
+              ...(!isDeepStrictEqual(graph, plan.graph) && { graph: storedJson.parse(graph) }),
+              ...(!isDeepStrictEqual(settings, plan.settings) && {
+                settings: storedJson.parse(settings),
+              }),
+            })
+            .where(eq(tables.plans.id, plan.id))
+            .returning({ id: tables.plans.id }),
+        );
       }
 
       await renameOpenUndo(tx, plan.id, [names, { areas: settled, topics: new Map() }]);
     }),
   );
 
-  const changes = await tx.planChange.findMany({
-    select: { id: true, payload: true },
+  const changes = await tx.query.planChanges.findMany({
+    columns: { id: true, payload: true },
     where: { planId: { in: plans.map((plan) => plan.id) } },
   });
 
@@ -157,10 +164,12 @@ async function renamePlans(
       return isDeepStrictEqual(payload, change.payload)
         ? []
         : [
-            tx.planChange.update({
-              data: { payload: storedJson.parse(payload) },
-              where: { id: change.id },
-            }),
+            tx
+              .update(tables.planChanges)
+              .set({ payload: storedJson.parse(payload) })
+              .where(eq(tables.planChanges.id, change.id))
+              .returning({ id: tables.planChanges.id })
+              .then(foundRow),
           ];
     }),
   );
@@ -170,8 +179,8 @@ async function renameResults(
   tx: TransactionClient,
   { examBlueprintId, language, names }: RenameInput,
 ): Promise<void> {
-  const results = await tx.examResult.findMany({
-    select: { examName: true, id: true },
+  const results = await tx.query.examResults.findMany({
+    columns: { examName: true, id: true },
     where: { examBlueprintId, goal: { OR: inLanguage(language) } },
   });
 
@@ -182,10 +191,10 @@ async function renameResults(
 
   for (const [examName, rows] of Map.groupBy(renamed, (row) => row.examName)) {
     // oxlint-disable-next-line no-await-in-loop -- One statement per new name, in turn on the transaction's one connection.
-    await tx.examResult.updateMany({
-      data: { examName },
-      where: { id: { in: rows.map((row) => row.id) } },
-    });
+    await tx
+      .update(tables.examResults)
+      .set({ examName })
+      .where(matching.examResults({ id: { in: rows.map((row) => row.id) } }));
   }
 }
 
@@ -193,8 +202,8 @@ async function renameWritingItems(
   tx: TransactionClient,
   { examBlueprintId, language, names }: RenameInput,
 ): Promise<void> {
-  const items = await tx.item.findMany({
-    select: { content: true, id: true },
+  const items = await tx.query.items.findMany({
+    columns: { content: true, id: true },
     where: { OR: inLanguage(language), examBlueprintId, format: "essay" },
   });
 
@@ -203,10 +212,12 @@ async function renameWritingItems(
 
     if (!isDeepStrictEqual(content, item.content)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.item.update({
-        data: { content: storedJson.parse(content) },
-        where: { id: item.id },
-      });
+      await tx
+        .update(tables.items)
+        .set({ content: storedJson.parse(content) })
+        .where(eq(tables.items.id, item.id))
+        .returning({ id: tables.items.id })
+        .then(foundRow);
     }
   }
 }
@@ -215,8 +226,8 @@ async function renameListeningSets(
   tx: TransactionClient,
   { examBlueprintId, language, names }: RenameInput,
 ): Promise<void> {
-  const sets = await tx.itemSet.findMany({
-    select: { content: true, id: true },
+  const sets = await tx.query.itemSets.findMany({
+    columns: { content: true, id: true },
     where: { OR: inLanguage(language), examBlueprintId, kind: "audio" },
   });
 
@@ -225,10 +236,12 @@ async function renameListeningSets(
 
     if (!isDeepStrictEqual(content, set.content)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.itemSet.update({
-        data: { content: storedJson.parse(content) },
-        where: { id: set.id },
-      });
+      await tx
+        .update(tables.itemSets)
+        .set({ content: storedJson.parse(content) })
+        .where(eq(tables.itemSets.id, set.id))
+        .returning({ id: tables.itemSets.id })
+        .then(foundRow);
     }
   }
 }
@@ -239,17 +252,21 @@ async function renameHistories(
 ) {
   // A running mock's writes hold its learner while they rewrite the mock's snapshot, so the learners
   // lock first: a write can't put back the old names after this rename.
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT id FROM users WHERE id IN (
       SELECT user_id FROM goals
       WHERE exam_blueprint_id=${examBlueprintId}::uuid AND lower(split_part(replace(language,'_','-'),'-',1))=${language})
-    ORDER BY id FOR NO KEY UPDATE`;
+    ORDER BY id FOR NO KEY UPDATE`);
 
-  const mocks = await tx.$queryRaw<{ id: string; conditions: unknown; result: unknown }[]>`
+  const { rows: mocks } = await tx.execute<{
+    id: string;
+    conditions: unknown;
+    result: unknown;
+  }>(sql`
     SELECT m.id, m.conditions, m.result FROM mock_exams m JOIN goals g ON g.id=m.goal_id
     WHERE m.exam_blueprint_id=${examBlueprintId}::uuid
       AND lower(split_part(replace(g.language,'_','-'),'-',1))=${language}
-    ORDER BY m.id FOR UPDATE OF m`;
+    ORDER BY m.id FOR UPDATE OF m`);
 
   await Promise.all(
     mocks.flatMap((mock) => {
@@ -260,13 +277,15 @@ async function renameHistories(
 
       return resultChanged || conditionsChanged
         ? [
-            tx.mockExam.update({
-              data: {
+            tx
+              .update(tables.mockExams)
+              .set({
                 ...(resultChanged && { result: storedJson.parse(result) }),
                 ...(conditionsChanged && { conditions: storedJson.parse(conditions) }),
-              },
-              where: { id: mock.id },
-            }),
+              })
+              .where(eq(tables.mockExams.id, mock.id))
+              .returning({ id: tables.mockExams.id })
+              .then(foundRow),
           ]
         : [];
     }),

@@ -3,7 +3,7 @@ import { auth } from "@zoonk/auth";
 import { findAvailableUsername } from "@zoonk/auth/available-username";
 import { type ProfileUpdate } from "@zoonk/auth/profile-update";
 import { normalizeUsername } from "@zoonk/auth/username-rules";
-import { type User, prisma } from "@zoonk/db";
+import { type User, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -38,7 +38,7 @@ function toCurrentUser(user: User): CurrentUser {
 }
 
 async function findCurrentUser(userId: string): Promise<CurrentUser | null> {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await db.query.users.findFirst({ where: { id: userId } });
   return user ? toCurrentUser(user) : null;
 }
 

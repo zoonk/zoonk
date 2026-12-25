@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { CERTIFICATE_FACTS_INCLUDE, toCertificateFacts } from "./_utils/certificate-facts";
 import { type CertificateFacts, normalizeCertificateCode } from "./certificate-contract";
 
@@ -15,9 +15,9 @@ export async function getPublicCertificate(code: string): Promise<CertificateFac
     return null;
   }
 
-  const row = await prisma.certificate.findUnique({
-    include: CERTIFICATE_FACTS_INCLUDE,
-    where: { code: normalized, issuedAt: { not: null } },
+  const row = await db.query.certificates.findFirst({
+    ...CERTIFICATE_FACTS_INCLUDE,
+    where: { code: normalized, issuedAt: { isNotNull: true } },
   });
 
   return row ? toCertificateFacts(row) : null;
