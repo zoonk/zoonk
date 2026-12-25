@@ -50,11 +50,14 @@ function NextRow({ item, track }: NextForClass) {
 /** Before anything is typed: what each class needs next, and what this teacher made. */
 export function LibraryHome({
   canBringFile,
+  givesTests,
   next,
   own,
   teaches,
 }: {
   canBringFile: boolean;
+  /** A substitute plans classes and gives none of them a test. */
+  givesTests: boolean;
   next: readonly NextForClass[];
   own: readonly OwnLibraryLesson[];
   teaches: boolean;
@@ -87,14 +90,16 @@ export function LibraryHome({
                 <ListRowTitle>{t("Lesson plans")}</ListRowTitle>
               </ListRowContent>
             </ListRowLink>
-            <ListRowLink href={OWN_TESTS_PATH}>
-              <ListRowIcon>
-                <ClipboardCheckIcon />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{t("Tests")}</ListRowTitle>
-              </ListRowContent>
-            </ListRowLink>
+            {givesTests && (
+              <ListRowLink href={OWN_TESTS_PATH}>
+                <ListRowIcon>
+                  <ClipboardCheckIcon />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{t("Tests")}</ListRowTitle>
+                </ListRowContent>
+              </ListRowLink>
+            )}
             {canBringFile && (
               <ListRowLink href="/library/from-file">
                 <ListRowIcon>
