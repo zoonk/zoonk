@@ -1,3 +1,4 @@
+import { addedText } from "../checks.mts";
 import { type EvalCase } from "../types.mts";
 
 /** Labels and titles are this short; anything longer explains. */
@@ -5,13 +6,9 @@ const MOST_WORDS = 4;
 
 /** The words a diff adds to the screen: each `t("…")` and `message: "…"` a sighted person reads. */
 function addedCopy(diff: string): string[] {
-  const added = diff
-    .split("\n")
-    .filter((line) => line.startsWith("+") && !line.startsWith("+++"))
-    .map((line) => line.slice(1))
-    .join("\n");
-
-  const copy = added.matchAll(/(?<before>[^]{0,160})(?:\bt\(\s*|\bmessage:\s*)"(?<text>[^"]+)"/gu);
+  const copy = addedText(diff).matchAll(
+    /(?<before>[^]{0,160})(?:\bt\(\s*|\bmessage:\s*)"(?<text>[^"]+)"/gu,
+  );
 
   return [...copy].flatMap(({ groups }) =>
     /aria-label|sr-only|screen reader|read aloud/iu.test(groups?.before ?? "")

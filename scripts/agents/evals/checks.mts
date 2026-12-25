@@ -7,6 +7,14 @@ export function excerpt(text: string): string {
   return text.replaceAll(/\s+/gu, " ").slice(0, QUOTED_LENGTH);
 }
 
+export function addedText(diff: string): string {
+  return diff
+    .split("\n")
+    .filter((line) => line.startsWith("+") && !line.startsWith("+++"))
+    .map((line) => line.slice(1))
+    .join("\n");
+}
+
 /** Passes when no call failed with this message. `null` when nothing the check is about ran. */
 export function neverFails({
   about,
