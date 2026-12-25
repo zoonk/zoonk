@@ -184,6 +184,8 @@ private struct Knows: View {
 
 /// What happened and what was said, newest first.
 private struct Notes: View {
+  @Environment(\.stacksContent) private var isStacked
+
   let read: StudentNotes
   let page: StudentPage
   let canWrite: Bool
@@ -227,7 +229,7 @@ private struct Notes: View {
                 Image(systemName: "plus")
               }
             }
-            .buttonStyle(.ghost.onEdge(.trailing))
+            .buttonStyle(.ghost.onEdge(isStacked ? .leading : .trailing))
             .controlSize(.small)
           }
         }

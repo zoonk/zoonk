@@ -12,6 +12,7 @@ struct MeetingsPage: SchoolPage {
 private struct MeetingsScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolSessions.self) private var sessions
+  @Environment(\.stacksContent) private var isStacked
   @State private var cancelling = OneChange()
   @State private var isOffering = false
   @State private var wasOffered = false
@@ -102,7 +103,8 @@ private struct MeetingsScreen: View {
     ListRow(
       time.child
         ?? String(localized: "Still free", table: "Teacher", comment: "A time nobody took."),
-      description: time.takenBy.map { Text(verbatim: $0) }, valuePart: .declared
+      description: time.takenBy.map { Text(verbatim: $0) }, stackedLeadingSpacing: 2,
+      valuePart: .declared
     ) {
       DayDetail(words: SchoolDay.time(time.startsAt, in: zone))
         .frame(minWidth: 72, alignment: .leading)
@@ -118,7 +120,7 @@ private struct MeetingsScreen: View {
         }
         .labelStyle(.iconOnly)
       }
-      .buttonStyle(.ghost.icon)
+      .buttonStyle(.ghost.icon.onEdge(isStacked ? .leading : .trailing))
       .disabled(cancelling.running != nil)
     }
   }

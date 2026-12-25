@@ -202,7 +202,7 @@ private struct Progress: View {
           }
           .labelStyle(.iconOnly)
         }
-        .buttonStyle(.ghost.icon)
+        .buttonStyle(.ghost.icon.onEdge(.trailing))
       }
     }
 
