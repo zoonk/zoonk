@@ -93,9 +93,9 @@ const REASONS: Record<string, string> = {
   "schools/core FamilyStore.change(write)": "Private: the store's own write.",
   "schools/core OwnTestStore.note(change)":
     "Private: the store's own change to what the phone keeps of a test.",
-  "schools/core OwnWorkStore.keepDraft(onKept)":
-    "HandInViewModel's own note of what the school has, which the draft on the phone needs after its page is gone; it touches no frame.",
   "schools/core OwnWorkStore.kept(change)": "Private: the store's own change to its cached work.",
+  "schools/core OwnWorkStore.save(block)":
+    "HandInViewModel's own save, which goes on after its page is gone; it touches no frame.",
   "schools/core PracticeStore.kept(change)":
     "Private: the store's own change to its cached practice.",
   "schools/core RoomStore.change(change)":
@@ -109,6 +109,7 @@ const REASONS: Record<string, string> = {
   "schools/family AnswerViewModel.send(onSaved)":
     "Private: the view model's own change to the words and the voice it holds.",
   "schools/student HandInViewModel.change(write)": "Private: the view model's own write.",
+  "schools/student HandInViewModel.send(write)": "Private: the view model's own save.",
   "schools/tests PileViewModel.move(change)":
     "Private and runs at once: the next state of the pile, worked out from the one on screen.",
 };
