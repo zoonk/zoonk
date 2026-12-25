@@ -1,31 +1,25 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { findOpenList, readWhatsThere } from "./_utils/known-people";
 import {
-  MAX_CELL,
-  MAX_COLUMNS,
-  MAX_FILE_NAME,
-  MAX_ROWS,
-  UNDO_DAYS,
-  agreedSchema,
-  madeSchema,
-  planSchema,
-} from "./_utils/list-contract";
+  droppedListInput,
+  getUndoEnd,
+  listRecent,
+  startList,
+  startedListOutput,
+} from "./_utils/dropped-list";
+import { findOpenList, readWhatsThere } from "./_utils/known-people";
+import { agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
 import { matchColumns } from "./list/match-columns";
 import { firstRowOf, planList } from "./list/plan-list";
 import { readPeople } from "./list/read-people";
 
 export const startPeopleList = defineTeamsChange({
-  input: z.strictObject({
-    fileName: z.string().trim().max(MAX_FILE_NAME).nullable(),
-    rows: z.array(z.array(z.string().max(MAX_CELL)).max(MAX_COLUMNS)).max(MAX_ROWS),
-  }),
+  input: droppedListInput,
   name: "startPeopleList",
   needs: "runs",
-  output: z.object({ id: uuidSchema() }),
+  output: startedListOutput,
   reach: "people",
   run: async ({ db }, { fileName, rows }) => {
     const matched = matchColumns(rows);
@@ -36,14 +30,7 @@ export const startPeopleList = defineTeamsChange({
       return refuse("nobodyFound");
     }
 
-    const list = await db.teamsImport.create({ data: { fileName, kind: "people", rows: listed } });
-
-    return {
-      aboutId: list.id,
-      after: { fileName, lines: listed.length },
-      before: null,
-      output: { id: list.id },
-    };
+    return startList(db, { fileName, kind: "people", lines: listed.length, rows: listed });
   },
   tool: false,
 });
@@ -114,13 +101,7 @@ export const listPeopleLists = defineTeamsRead({
   ),
   reach: "people",
   run: async ({ db, now }) => {
-    const lists = await db.teamsImport.findMany({
-      orderBy: [{ appliedAt: "desc" }, { id: "desc" }],
-      where: {
-        appliedAt: { gt: new Date(now.getTime() - UNDO_DAYS * MS_PER_DAY) },
-        kind: "people",
-      },
-    });
+    const lists = await listRecent(db, { kind: "people", now });
 
     return lists.flatMap(({ appliedAt, fileName, id, made: saved, rows }) => {
       const made = madeSchema.safeParse(saved).data;
@@ -141,7 +122,7 @@ export const listPeopleLists = defineTeamsRead({
           id,
           state: made.state,
           total: add.length + change.length + leave.length,
-          undoUntil: new Date(appliedAt.getTime() + UNDO_DAYS * MS_PER_DAY),
+          undoUntil: getUndoEnd(appliedAt),
         },
       ];
     });

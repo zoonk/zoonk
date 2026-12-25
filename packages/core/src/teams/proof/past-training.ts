@@ -1,7 +1,6 @@
 import "server-only";
 import { DbNull } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
@@ -11,12 +10,13 @@ import { changeTeams } from "../access/run-teams-capability";
 import { systemDb } from "../access/system-db";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
 import {
-  MAX_CELL,
-  MAX_COLUMNS,
-  MAX_FILE_NAME,
-  MAX_ROWS,
-  UNDO_DAYS,
-} from "../joining/_utils/list-contract";
+  droppedListInput,
+  findToUndo,
+  getUndoEnd,
+  listRecent,
+  startList,
+  startedListOutput,
+} from "../joining/_utils/dropped-list";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
 import { getCompanyDay } from "../required/_utils/today";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
@@ -68,13 +68,10 @@ async function readPeople(db: PeopleDb) {
 }
 
 const startPastTraining = defineTeamsChange({
-  input: z.strictObject({
-    fileName: z.string().trim().max(MAX_FILE_NAME).nullable(),
-    rows: z.array(z.array(z.string().max(MAX_CELL)).max(MAX_COLUMNS)).max(MAX_ROWS),
-  }),
+  input: droppedListInput,
   name: "startPastTraining",
   needs: "runs",
-  output: z.object({ id: uuidSchema() }),
+  output: startedListOutput,
   reach: "people",
   run: async ({ db, now }, { fileName, rows }) => {
     const { country, timeZone } = await db.teamsCompany.findFirstOrThrow({
@@ -92,16 +89,12 @@ const startPastTraining = defineTeamsChange({
       return refuse("noDays");
     }
 
-    const list = await db.teamsImport.create({
-      data: { fileName, kind: "proofs", rows: { kind: "list", lines } },
+    return startList(db, {
+      fileName,
+      kind: "proofs",
+      lines: lines.length,
+      rows: { kind: "list", lines },
     });
-
-    return {
-      aboutId: list.id,
-      after: { fileName, lines: lines.length },
-      before: null,
-      output: { id: list.id },
-    };
   },
   tool: false,
 });
@@ -168,7 +161,7 @@ export const readPastTraining = defineTeamsRead({
 
     return {
       ...plan,
-      canUndo: appliedAt !== null && !undoneAt && isInTime(appliedAt, now),
+      canUndo: appliedAt !== null && !undoneAt && getUndoEnd(appliedAt) > now,
       fileName,
       id: listId,
       isAdded: appliedAt !== null,
@@ -177,10 +170,6 @@ export const readPastTraining = defineTeamsRead({
   },
   tool: false,
 });
-
-function isInTime(appliedAt: Date, now: Date): boolean {
-  return now.getTime() - appliedAt.getTime() < UNDO_DAYS * MS_PER_DAY;
-}
 
 export const listPastLists = defineTeamsRead({
   input: z.strictObject({}),
@@ -196,14 +185,8 @@ export const listPastLists = defineTeamsRead({
   ),
   reach: "people",
   run: async ({ db, now }) => {
-    const lists = await db.teamsImport.findMany({
-      orderBy: [{ appliedAt: "desc" }, { id: "desc" }],
-      where: {
-        appliedAt: { gt: new Date(now.getTime() - UNDO_DAYS * MS_PER_DAY) },
-        kind: "proofs",
-        undoneAt: null,
-      },
-    });
+    const recent = await listRecent(db, { kind: "proofs", now });
+    const lists = recent.filter(({ undoneAt }) => !undoneAt);
 
     const counts = await db.teamsProof.groupBy({
       _count: true,
@@ -300,15 +283,7 @@ export const undoPastTraining = defineTeamsChange({
   output: z.object({ removed: z.int().nonnegative() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { listId }) => {
-    const list = await db.teamsImport.findFirst({ where: { id: listId, kind: "proofs" } });
-
-    if (!list?.appliedAt) {
-      return notThere();
-    }
-
-    if (list.undoneAt || !isInTime(list.appliedAt, now)) {
-      return refuse("tooLate");
-    }
+    const list = await findToUndo(db, { kind: "proofs", listId, now });
 
     const { organizationId } = actor;
     const system = systemDb(tx, organizationId);

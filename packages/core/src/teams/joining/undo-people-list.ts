@@ -1,9 +1,9 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { notThere, refuse } from "../access/teams-answer";
-import { UNDO_DAYS, madeSchema } from "./_utils/list-contract";
+import { refuse } from "../access/teams-answer";
+import { findToUndo } from "./_utils/dropped-list";
+import { madeSchema } from "./_utils/list-contract";
 import { oweListMove } from "./_utils/owe-list-move";
 
 /**
@@ -18,16 +18,10 @@ export const undoPeopleList = defineTeamsChange({
   output: z.object({ removed: z.int().nonnegative() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { listId }) => {
-    const list = await db.teamsImport.findFirst({ where: { id: listId, kind: "people" } });
-
-    if (!list?.appliedAt) {
-      return notThere();
-    }
-
+    const list = await findToUndo(db, { kind: "people", listId, now });
     const made = madeSchema.safeParse(list.made);
-    const isLate = now.getTime() - list.appliedAt.getTime() > UNDO_DAYS * MS_PER_DAY;
 
-    if (list.undoneAt || isLate || !made.success) {
+    if (!made.success) {
       return refuse("tooLate");
     }
 
