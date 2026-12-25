@@ -37,7 +37,7 @@ extension SchoolDay {
 
   /// "Thu, Dec 24", or "Dec 24 – 26" for several.
   static func span(from start: String, to end: String, today: String) -> String {
-    guard start != end, let first = PlanDate.date(start), let last = PlanDate.date(end) else {
+    guard let first = PlanDate.date(start), let last = PlanDate.date(end), first < last else {
       return PlanDate.text(start, today: today, weekday: true)
     }
 

@@ -10,6 +10,8 @@ struct QuestionView: View {
   /// The page about one child, past a code for whoever came by the link.
   let openReport: (_ childID: String) -> Void
 
+  @State private var way: FileWay?
+
   private var kind: String { message.kind.rawValue }
   private var isAlarm: Bool { message.state == .alarm }
   private var isOver: Bool {
@@ -44,7 +46,7 @@ struct QuestionView: View {
 
       if !isOver { answers }
 
-      if let problem = flow.problem { FailureLine(message: problem.words) }
+      if let problem = flow.problem, !problem.isOfFile { FailureLine(message: problem.words) }
 
       FactSegments(
         [message.sender, SchoolDay.moment(message.sentAt, in: message.timeZone)].compactMap(\.self)
@@ -52,6 +54,7 @@ struct QuestionView: View {
       .typeStyle(.note)
       .foregroundStyle(.mutedForeground)
     }
+    .picksFiles($way, add: flow.send)
   }
 
   private var asked: some View {
@@ -87,8 +90,8 @@ struct QuestionView: View {
         flow: flow, size: .extraLarge)
     }
 
-    if message.kind == .file {
-      SendPaper(isDone: message.answer?.choice == "file", flow: flow)
+    if let sendPaper = message.ours.sendPaper {
+      SendPapers(message: message, label: sendPaper, flow: flow, way: $way)
     }
 
     if message.kind == .meeting {
@@ -106,6 +109,12 @@ extension AnswerProblem {
     switch self {
     case .fileNotSent:
       LocalizedStringResource("That file didn’t get through. Try again.", table: "Family")
+    case .fileTooBig:
+      LocalizedStringResource(
+        "That file is too big. The most is \(PickedFile.mostMegabytes) MB.", table: "Family")
+    case .fileUnreadable:
+      LocalizedStringResource(
+        "We couldn’t read that file. Try again, or try a PDF.", table: "Family")
     case .notSent:
       LocalizedStringResource("That didn’t get through. Try again.", table: "Family")
     case .timeTaken:
@@ -182,8 +191,6 @@ private struct AfterAnswerCard: View {
   let message: SeenMessage
   let isAlarm: Bool
 
-  private static let app = Locale.appLanguage.identifier(.bcp47)
-
   @ScaledMetric(relativeTo: .title3) private var mark = 24.0
 
   /// Words alone may say that nobody knows where the child is, so nothing here says the school does.
@@ -204,14 +211,19 @@ private struct AfterAnswerCard: View {
         .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: 2) {
-        if isToRead, !isAlarm {
-          Text("Sent", tableName: "Family").typeStyle(.stepHeading).wordedIn(Self.app)
-        } else {
-          Text(verbatim: ours).typeStyle(.stepHeading).writtenIn(message.language)
-        }
+        Text(verbatim: ours).typeStyle(.stepHeading).writtenIn(message.language)
 
         if let detail {
           Text(verbatim: detail).typeStyle(.reading)
+        }
+
+        if let papers = message.answer?.papers.count, papers > 0 {
+          HStack(spacing: 6) {
+            Image(systemName: "paperclip").accessibilityHidden(true)
+            Text(papers, format: .number)
+          }
+          .typeStyle(.reading)
+          .foregroundStyle(.mutedForeground)
         }
       }
       .fixedSize(horizontal: false, vertical: true)
@@ -225,7 +237,7 @@ private struct AfterAnswerCard: View {
   }
 
   private var ours: String {
-    guard isAlarm else { return message.ours.thanks }
+    guard isAlarm else { return isToRead ? message.ours.sent : message.ours.thanks }
     return message.calledBy == nil ? message.ours.waitForCall : message.ours.calling
   }
 }

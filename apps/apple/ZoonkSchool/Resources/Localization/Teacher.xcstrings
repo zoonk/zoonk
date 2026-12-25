@@ -280,7 +280,6 @@
       "comment" : "How a meeting happens."
     },
     "Attendance" : {},
-    "Aunt" : {},
     "Blank" : {
       "comment" : "[answer-status] A question a student didn't answer."
     },
@@ -309,15 +308,11 @@
     "Families" : {},
     "Families can pick a time now" : {},
     "Family" : {},
-    "Father" : {},
     "Finish" : {
       "comment" : "[finish-button] Ends the questions."
     },
     "Found" : {},
     "Good to know" : {},
-    "Grandfather" : {},
-    "Grandmother" : {},
-    "Guardian" : {},
     "Hands" : {
       "comment" : "Students raise their hands to answer."
     },
@@ -374,7 +369,6 @@
     },
     "Message" : {},
     "Morning" : {},
-    "Mother" : {},
     "Move %@ to the next table" : {
       "comment" : "The variable is a student."
     },
@@ -529,7 +523,6 @@
       "comment" : "The answer to a true or false question."
     },
     "Two wrong answers in a row" : {},
-    "Uncle" : {},
     "Undo" : {},
     "Use their cards" : {
       "comment" : "[button] Takes attendance from the paper cards a class holds up."

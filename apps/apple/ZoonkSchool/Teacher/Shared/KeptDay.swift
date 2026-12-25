@@ -41,10 +41,23 @@ final class KeptDay {
   /// Of whoever is signed in.
   private var own: Held? { held.flatMap { $0.owner == sessions.current?.ownerID ? $0 : nil } }
 
-  var rolls: [Roll] {
+  private var rolls: [Roll] {
     guard let own else { return [] }
     let days = own.day.days(at: clock.now)
     return own.rolls.filter { days.isToday($0.roll.day, at: $0.school) }.map(\.roll)
+  }
+
+  /// A place that names no lesson is the class's lesson on now or next. Once they're all over it's the
+  /// first nobody took, as the school picks it.
+  func roll(at place: RollPlace) -> Roll? {
+    let rolls = rolls.filter { $0.isAt(place) }
+    guard let own, place.slot == nil, rolls.count > 1 else { return rolls.first }
+    let meetings = own.day.on(clock.now).meetings.filter {
+      $0.classId == place.classID && $0.roll != nil
+    }
+    let now = DayNow(meetings, at: clock.now, times: \.times).current.first?.roll?.slot
+    return rolls.first { $0.slot?.slot == now } ?? rolls.first { $0.slot?.isTaken == false }
+      ?? rolls.last
   }
 
   /// The day it is at a class's school.

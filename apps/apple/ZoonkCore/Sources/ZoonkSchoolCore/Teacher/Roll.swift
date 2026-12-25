@@ -170,6 +170,9 @@ public struct Roll: Codable, Hashable, Sendable {
     RollMarks(uniqueKeysWithValues: students.compactMap { one in one.code.map { (one.id, $0) } })
   }
 
+  /// The days its attendance can be looked at. A school sets up its year before the first day comes.
+  public var daysSoFar: ClosedRange<String> { min(yearStarts, today)...today }
+
   public func isAt(_ place: RollPlace) -> Bool {
     classID == place.classID && (place.day == nil || day == place.day)
       && (place.slot == nil || slot?.slot == place.slot)

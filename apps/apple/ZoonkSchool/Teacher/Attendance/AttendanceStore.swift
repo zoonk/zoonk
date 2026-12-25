@@ -89,7 +89,7 @@ final class AttendanceStore {
     place.day = place.day ?? keptDay.today(of: place.classID)
     let resource = rolls[place]
     // What this device kept of today's classes, for a room with no signal.
-    if let kept = keptDay.rolls.first(where: { $0.isAt(place) }) { resource.offer(kept) }
+    if let kept = keptDay.roll(at: place) { resource.offer(kept) }
     return resource
   }
 

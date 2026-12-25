@@ -73,6 +73,7 @@ public struct PeopleHere: Codable, Hashable, Sendable {
 }
 
 public protocol PeopleHereStoring {
+  /// Throws while the device can't open it, such as before its first unlock.
   func read() throws -> PeopleHere?
   func write(_ here: PeopleHere) throws
   func clear() throws

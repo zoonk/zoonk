@@ -118,8 +118,9 @@ struct SchoolsClient: Sendable {
 /// Waits longer for what a model answers, or what carries a file, than for anything else.
 private struct PatientTransport: ClientTransport {
   private static let slow: Set<String> = [
-    "askWhyWrong", "checkLessonAnswer", "readPhotoText", "sendBoardPhoto", "sendPieceOfVoice",
-    "sendWorkFile",
+    "askWhyWrong", "checkLessonAnswer", "hearMyAnswer", "printPapers", "readPhotoText",
+    "sendAnswerFile", "sendBoardPhoto", "sendPieceOfVoice", "sendTestSheet", "sendWorkFile",
+    "voiceMessage",
   ]
 
   let quick: any ClientTransport

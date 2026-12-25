@@ -37,41 +37,54 @@ public struct MessageDraft: Hashable, Sendable {
     }
   }
 
+  /// Whom a class's message can go to, as the school last said.
+  public struct Recipients: Hashable, Sendable {
+    public let students: [Student]
+    public let groups: [Group]
+
+    public init(students: [Student], groups: [Group]) {
+      self.students = students
+      self.groups = groups
+    }
+  }
+
+  /// All of it, as it goes out.
+  public struct Message: Hashable, Sendable {
+    /// Nil for everyone, whoever is there when it's sent.
+    public let studentIDs: [String]?
+    public let words: String
+    public let asks: Asks
+    /// What a family picks one of.
+    public let answers: [String]
+    /// It goes to one family, so it's the start of a talk with them.
+    public let isTalk: Bool
+  }
+
   public static let mostLetters = 2000
   public static let mostAnswerLetters = 60
   public static let mostAnswers = 6
   private static let fewestAnswers = 2
 
-  public let students: [Student]
-  public let groups: [Group]
-  /// To every family of a school, with nobody to pick.
-  public let isToSchool: Bool
+  /// Whom it's for, never who that is: a class's records change while it's written, so each question
+  /// below is asked with the recipients the screen shows.
   public var who: Who
-  public private(set) var pickedIDs: Set<String>
+  public private(set) var pickedIDs: Set<String> = []
   public var words = ""
   public var asks = Asks.nothing
   /// What a family picks one of, as typed.
   public var answers = ["", ""]
 
   /// It starts with the fewest it could be for: one student, the first group the records suggest, or
-  /// nobody yet.
-  public init(students: [Student], groups: [Group], about studentID: String?) {
-    self.students = students
-    self.groups = groups
-    isToSchool = false
-    pickedIDs = studentID.map { [$0] } ?? []
-    who = studentID == nil ? groups.first.map { .group($0.id) } ?? .picked : .picked
-  }
-
-  /// To every family of a school.
-  public static func toSchool() -> MessageDraft { MessageDraft() }
-
-  private init() {
-    students = []
-    groups = []
-    isToSchool = true
-    pickedIDs = []
-    who = .everyone
+  /// nobody yet. `recipients` is nil for every family of a school.
+  public init(to recipients: Recipients?, about studentID: String? = nil) {
+    if let studentID {
+      pickedIDs = [studentID]
+      who = .picked
+    } else if let recipients {
+      who = recipients.groups.first.map { .group($0.id) } ?? .picked
+    } else {
+      who = .everyone
+    }
   }
 
   public mutating func pick(_ ids: Set<String>) {
@@ -80,39 +93,41 @@ public struct MessageDraft: Hashable, Sendable {
   }
 
   /// The students whose families get it.
-  public var chosen: [Student] {
+  public func chosen(from recipients: Recipients) -> [Student] {
+    let ids: Set<String>
+
     switch who {
-    case .everyone: return students
-    case .picked: return students.filter { pickedIDs.contains($0.id) }
-    case .group(let id):
-      let ids = Set(groups.first { $0.id == id }?.studentIDs ?? [])
-      return students.filter { ids.contains($0.id) }
+    case .everyone: return recipients.students
+    case .picked: ids = pickedIDs
+    case .group(let id): ids = Set(recipients.groups.first { $0.id == id }?.studentIDs ?? [])
     }
+
+    return recipients.students.filter { ids.contains($0.id) }
   }
 
-  /// Nil for every family of the class, whoever is in it when it's sent.
-  public var chosenIDs: [String]? { who == .everyone ? nil : chosen.map(\.id) }
-
-  public var wordsToSend: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-  public var answersToSend: [String] {
-    answers.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+  /// The group it was for isn't there anymore, such as "away today" once everyone came.
+  public func hasLostItsGroup(in recipients: Recipients) -> Bool {
+    if case .group(let id) = who { !recipients.groups.contains { $0.id == id } } else { false }
   }
 
-  public var canSend: Bool {
-    !wordsToSend.isEmpty && (isToSchool || !chosen.isEmpty)
-      && (asks != .choice || answersToSend.count >= Self.fewestAnswers)
+  /// Nil while there's something left to write or to pick.
+  public func message(to recipients: Recipients?) -> Message? {
+    let words = words.trimmed
+    let answers = asks == .choice ? answers.map(\.trimmed).filter { !$0.isEmpty } : []
+    let chosen = recipients.map { chosen(from: $0) }
+
+    guard !words.isEmpty, chosen?.isEmpty != true,
+      asks != .choice || answers.count >= Self.fewestAnswers
+    else {
+      return nil
+    }
+
+    return Message(
+      studentIDs: who == .everyone ? nil : chosen?.map(\.id), words: words, asks: asks,
+      answers: answers, isTalk: chosen?.count == 1 && recipients?.students.count != 1)
   }
+}
 
-  /// It goes to one family, so it's the start of a talk with them.
-  public var isTalk: Bool { !isToSchool && chosen.count == 1 && students.count > 1 }
-
-  /// Whose family wouldn't get it.
-  public var unreached: [Student] { chosen.filter(\.languages.isEmpty) }
-
-  /// What it's put into for them, each once.
-  public var languages: [String] {
-    var seen: Set<String> = []
-    return chosen.flatMap(\.languages).filter { seen.insert($0).inserted }
-  }
+extension String {
+  fileprivate var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }

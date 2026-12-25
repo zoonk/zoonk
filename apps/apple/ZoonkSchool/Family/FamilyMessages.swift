@@ -172,7 +172,7 @@ private struct AnsweringOne: FamilyAnswering {
     }
   }
 
-  func keep(_ file: FamilyFile) async -> MutationResult<SchoolAnswer<StoredFile>> {
+  func keep(_ file: FileToSend) async -> MutationResult<SchoolAnswer<StoredFile>> {
     await messages.give {
       let kept = try await $0.sendAnswerFile(
         body: .multipartForm([
@@ -185,7 +185,7 @@ private struct AnsweringOne: FamilyAnswering {
     }
   }
 
-  func hear(_ voice: FamilyFile) async -> MutationResult<SchoolAnswer<SpokenWords>> {
+  func hear(_ voice: FileToSend) async -> MutationResult<SchoolAnswer<SpokenWords>> {
     await messages.give {
       let heard = try await $0.hearMyAnswer(
         body: .multipartForm([

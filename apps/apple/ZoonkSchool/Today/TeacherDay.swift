@@ -2,7 +2,7 @@ import SwiftUI
 import ZoonkSchoolsAPI
 
 extension TeacherMeeting {
-  fileprivate var times: ClassTimes {
+  var times: ClassTimes {
     ClassTimes(
       start: startsAt, end: endsAt, rollKey: "\(classId) \(roll?.slot ?? -1)",
       isUntaken: roll != nil && roll?.taken == nil)
