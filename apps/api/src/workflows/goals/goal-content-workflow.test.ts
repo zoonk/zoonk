@@ -1819,10 +1819,17 @@ describe(goalContentWorkflow, () => {
 
   it("plans two learners who answered the same at once from one graph", async () => {
     const answers = italianAnswers();
+    const bothWriting = Promise.withResolvers<null>();
 
     vi.mocked(generateWholeSkillGraph)
-      .mockResolvedValueOnce(graphResult(inEveryBand(isolatedGraph())))
-      .mockResolvedValueOnce(graphResult(inEveryBand(isolatedGraph())));
+      .mockImplementationOnce(async () => {
+        await bothWriting.promise;
+        return graphResult(inEveryBand(isolatedGraph()));
+      })
+      .mockImplementationOnce(async () => {
+        bothWriting.resolve(null);
+        return graphResult(inEveryBand(isolatedGraph()));
+      });
 
     const learners = await Promise.all([newGoal(answers), newGoal(answers)]);
     await Promise.all(learners.map(({ goal }) => goalContentWorkflow({ goalId: goal.id })));
