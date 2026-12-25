@@ -3597,10 +3597,6 @@ msgctxt "y12lGQ"
 msgid "End the call?"
 msgstr "Terminer l’appel ?"
 
-msgctxt "y4s2GS"
-msgid "{count, plural, one {Speakers and headphones can play a little late. Tap along with # click so your taps are timed right.} other {Speakers and headphones can play a little late. Tap along with # clicks so your taps are timed right.}}"
-msgstr "{count, plural, one {Les haut-parleurs et les écouteurs peuvent diffuser le son avec un léger retard. Appuie au rythme de # clic pour synchroniser tes appuis.} many {Les haut-parleurs et les écouteurs peuvent diffuser le son avec un léger retard. Appuie au rythme de # clics pour synchroniser tes appuis.} other {Les haut-parleurs et les écouteurs peuvent diffuser le son avec un léger retard. Appuie au rythme de # clics pour synchroniser tes appuis.}}"
-
 msgctxt "y6n2ui"
 msgid "Weekly score trend: {arg1}. {arg2}"
 msgstr "Évolution hebdomadaire du Score : {arg1}. {arg2}"
