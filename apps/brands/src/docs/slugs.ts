@@ -13,5 +13,3 @@ export const DOC_SLUGS = [
   "tools",
   "api",
 ] as const;
-
-export type DocSlug = (typeof DOC_SLUGS)[number];

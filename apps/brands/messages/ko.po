@@ -492,11 +492,6 @@ msgid "So, what’s <em>your website?</em>"
 msgstr "그럼, <em>웹사이트 주소를 입력해 주세요.</em>"
 
 #: src/components/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "하단 메뉴"
@@ -538,11 +533,6 @@ msgid "How it works"
 msgstr "작동 방식"
 
 #: src/components/site-header.tsx
-msgctxt "tKMlOc"
-msgid "Menu"
-msgstr "메뉴"
-
-#: src/components/site-header.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "로그인"
@@ -551,6 +541,11 @@ msgstr "로그인"
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "닫기"
+
+#: src/components/site-header.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "메뉴"
 
 #. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
 #: src/components/website-box.tsx

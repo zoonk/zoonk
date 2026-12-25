@@ -4,8 +4,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { type Tone } from "@zoonk/ui/components/poster-field";
-import { SiteSheet } from "@zoonk/ui/components/site-sheet";
-import { SiteTop } from "@zoonk/ui/components/site-top";
+import { SiteMenu } from "@zoonk/ui/components/site-menu";
 import { useExtracted } from "next-intl";
 import { HomeLink } from "./home-link";
 import { TalkToUs } from "./talk-to-us";
@@ -53,30 +52,30 @@ function PageLinks({ className, current }: { className: string; current?: LawPat
 export function SiteHeader({ current, tone }: { current?: LawPath | OpenPath; tone: Tone }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const menu = t("Menu");
 
   return (
-    <SiteTop tone={tone}>
-      <div className="st-wrap st-top-row">
-        <HomeLink />
-        <nav aria-label={menu} className="st-nav">
-          <PageLinks className="st-nav-word" current={current} />
-        </nav>
-        <div className="st-acts">
+    <SiteMenu
+      acts={
+        <>
           <span className="contents max-lg:hidden">
             <TalkToUs className="st-login" />
           </span>
           <a className="st-login" href={getLoginPath({ locale })}>
             {t("Log in")}
           </a>
-          <SiteSheet closeLabel={t("Close")} label={menu} logo={<HomeLink />}>
-            <nav aria-label={menu} className="st-sheet-nav st-wrap">
-              <PageLinks className="st-acc st-acc-link" current={current} />
-              <TalkToUs className="st-acc st-acc-link" />
-            </nav>
-          </SiteSheet>
-        </div>
-      </div>
-    </SiteTop>
+        </>
+      }
+      closeLabel={t("Close")}
+      home={<HomeLink />}
+      label={t("Menu")}
+      rows={
+        <>
+          <PageLinks className="st-acc st-acc-link" current={current} />
+          <TalkToUs className="st-acc st-acc-link" />
+        </>
+      }
+      tone={tone}
+      words={<PageLinks className="st-nav-word" current={current} />}
+    />
   );
 }

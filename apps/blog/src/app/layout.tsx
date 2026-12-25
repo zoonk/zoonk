@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { HeldPressScript, KeepTypingScript } from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
+import { SiteFrame } from "@zoonk/ui/components/site-frame";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { PublicVisitCount } from "@zoonk/usage-data/visit-count";
 import { BLOG_URL } from "@zoonk/utils/url";
@@ -32,12 +33,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </head>
       )}
       <body className="font-sans antialiased">
-        <div className="st flex min-h-dvh flex-col overflow-x-clip">
+        <SiteFrame>
           <SiteHeader />
           <main className="flex-1">{children}</main>
           <Closing />
           <SiteFooter newsletter={newsletter} />
-        </div>
+        </SiteFrame>
 
         {newsletter && <HeldPressCommit />}
         <PublicVisitCount />
