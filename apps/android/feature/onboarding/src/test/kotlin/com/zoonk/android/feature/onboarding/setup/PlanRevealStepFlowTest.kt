@@ -17,7 +17,6 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,13 +28,13 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.GenerationFirstLesson
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.draftGuide
 import com.zoonk.android.feature.onboarding.examGoal
 import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.syllabusOf
@@ -54,7 +53,9 @@ import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalNext
+import com.zoonk.api.models.OnboardingGuide
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathGoal
 import kotlinx.coroutines.CompletableDeferred
@@ -159,15 +160,17 @@ class PlanRevealStepFlowTest {
                     )
                 } else if (!leaves || navigator.currentRoute == SETUP) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                        PlanRevealStep(
-                            goal,
-                            GenerationRun(status = GenerationRun.Status.Following),
-                            onRetryRun = null,
-                            plans,
-                            onboarding,
-                            navigator,
-                            doors,
-                        )
+                        CompositionLocalProvider(LocalSetupWait provides SetupWaitContext(guide = GUIDE)) {
+                            PlanRevealStep(
+                                goal,
+                                GenerationRun(status = GenerationRun.Status.Following),
+                                onRetryRun = null,
+                                plans,
+                                onboarding,
+                                navigator,
+                                doors,
+                            )
+                        }
                     }
                 }
             }
@@ -299,7 +302,7 @@ class PlanRevealStepFlowTest {
         show()
 
         // Lesson 1 isn't known yet, so it's what the wait names.
-        rule.onNodeWithText(appString(R.string.wait_getting_lesson_one_ready)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.wait_writing_lesson_one)).assertIsDisplayed()
         planApi.shownPlan = planOf()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
@@ -352,7 +355,7 @@ class PlanRevealStepFlowTest {
         rule.onNodeWithText(appString(R.string.generation_reconnect)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(POLL_MILLIS)
 
-        rule.onNodeWithText(appString(R.string.wait_plan_ready)).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_see_plan)).assertExists()
         rule.onNode(revealAction()).assertDoesNotExist()
     }
 
@@ -368,6 +371,7 @@ class PlanRevealStepFlowTest {
         const val UNSEEN_MILLIS = 400L
         const val ELEVEN_MINUTES = 11 * 60_000L
         val SETUP = AppRoute.GoalSetup(GOAL_ID)
+        val GUIDE: OnboardingGuide = ApiJson.decodeFromString(draftGuide(steps = listOf("done", "done", "current", "todo")))
         const val FIRST_KEY = "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101"
         const val FIRST_STOP = "What you own when you buy a share"
     }

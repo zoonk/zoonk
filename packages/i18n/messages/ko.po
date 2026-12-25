@@ -3208,10 +3208,6 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "나: {arg1}"
 
-msgctxt "t5T2Hv"
-msgid "Your plan, from what you told us"
-msgstr "알려 주신 내용을 바탕으로 세운 계획"
-
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
 msgid "Update Zoonk, <em>keep learning.</em>"
@@ -3608,10 +3604,6 @@ msgstr "주간 점수 추이: {arg1}. {arg2}"
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"
 msgstr "{arg1}번째 줄. 이 줄의 문장 부호와 따옴표 짝이 맞는지 확인해 보세요. {arg2}"
-
-msgctxt "yEE1eI"
-msgid "Reading the official documents"
-msgstr "공식 문서를 읽고 있어요"
 
 #. [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done.
 msgctxt "yHbGwD"

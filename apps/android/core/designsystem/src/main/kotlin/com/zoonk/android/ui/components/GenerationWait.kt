@@ -97,19 +97,8 @@ fun GenerationWait(
             val shown = share ?: rememberGenerationProgress(kind, run, since)
             val weights = progress.phases.map { it.phase.seconds }
             val name = stringResource(kind.label)
-            // Reading has no reported steps. Its built-plan phase only sets the meter's starting point.
-            val reading = kind == GenerationKind.NoticeReading || kind == GenerationKind.GuideReading
-            if (reading) {
-                WaitProgress(name, shown, listOf(weights.sum()), listOf(progress.phases.last().status))
-            } else {
-                WaitProgress(name, shown, weights, progress.phases.map { it.status })
-            }
-            val activity =
-                progress.phases.firstOrNull { !reading && it.status == PhaseStatus.Active }?.let {
-                    stringResource(
-                        it.phase.label,
-                    )
-                }
+            WaitProgress(name, shown, weights, progress.phases.map { it.status })
+            val activity = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
             WaitLine(
                 step = (activity ?: name).takeUnless { header != null && it == name },
                 remainingSeconds = weights.sum() * (1 - shown),

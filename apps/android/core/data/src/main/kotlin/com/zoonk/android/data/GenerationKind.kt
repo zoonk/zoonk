@@ -126,17 +126,6 @@ enum class GenerationKind(
         doneOnCompleted = "createPlan",
     ),
 
-    /** An exam's official documents read after its plan was built; no run reports it, so it's drawn by time. */
-    NoticeReading(
-        label = R.string.onboarding_reveal_reading_title,
-        phases = readingPhases(),
-        steps = READING_STEPS,
-    ),
-    GuideReading(
-        label = R.string.onboarding_reveal_reading_title,
-        phases = readingPhases(),
-        steps = READING_STEPS,
-    ),
     LevelTestBank(
         label = R.string.generation_level_test,
         phases =
@@ -569,23 +558,3 @@ private fun share(
 ) = if (total == 0f) 0f else value / total
 
 private val CALL_STEPS = mapOf("callReady" to StepPlace.Done, "joinRunningCall" to StepPlace.Join, "writeCall" to StepPlace.Phase("write"))
-
-/** Main weighs the built plan as 40% of the wait and the reading, about four minutes, as the rest. */
-private fun readingPhases() =
-    listOf(
-        GenerationPhase("plan", 160, R.string.onboarding_reveal_reading_done_step),
-        GenerationPhase(
-            "read",
-            240,
-            R.string.onboarding_reveal_reading_step,
-        ),
-    )
-
-private val READING_STEPS = mapOf("planBuilt" to StepPlace.Phase("plan"), "readNotice" to StepPlace.Phase("read"))
-
-/** The run a notice reading shows: its plan built, its documents being read. */
-val READING_RUN =
-    GenerationRun(
-        status = GenerationRun.Status.Following,
-        steps = mapOf("planBuilt" to StepState.Completed, "readNotice" to StepState.Started),
-    )

@@ -11,16 +11,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,7 +45,6 @@ import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GoalRing
-import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.glyphScale
@@ -79,7 +75,7 @@ private fun minutesLeft(
 
 /**
  * Main's `useMinutesLeft`: what's left of a wait that usually takes [seconds], read from its ring's [share]. The ring
- * only eases toward its end, so once the estimate has run out by the clock, [runsFor] seconds from [since] (the run's
+ * only eases toward its end, so once the estimate has run out by the clock, [seconds] from [since] (the run's
  * start, or the screen's opening when there is none), no time is shown.
  */
 @Composable
@@ -87,10 +83,9 @@ fun rememberMinutesLeft(
     seconds: Int,
     share: Float,
     since: Long?,
-    runsFor: Int = seconds,
 ): Int? {
     val opened = rememberSaveable { System.currentTimeMillis() }
-    val endsAt = (since ?: opened) + runsFor * 1000L
+    val endsAt = (since ?: opened) + seconds * 1000L
     var ranOut by remember(endsAt) { mutableStateOf(System.currentTimeMillis() >= endsAt) }
     LaunchedEffect(endsAt) {
         delay(endsAt - System.currentTimeMillis())
@@ -127,15 +122,13 @@ fun WaitStrip(
     share: Float,
     steps: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    children: @Composable ColumnScope.() -> Unit = {},
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     WaitPanel(modifier) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable(enabled = enabled, role = Role.Button) { open = true }
+                .clickable(role = Role.Button) { open = true }
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
                 .padding(LINE_PADDING),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -159,7 +152,6 @@ fun WaitStrip(
                 )
             }
         }
-        children()
     }
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {
@@ -208,7 +200,6 @@ fun ReadyStrip(
     facts: String? = null,
     arrives: Boolean = false,
     onClick: (() -> Unit)? = null,
-    children: @Composable ColumnScope.() -> Unit = {},
 ) {
     WaitPanel(modifier) {
         Row(
@@ -229,7 +220,6 @@ fun ReadyStrip(
                 }
             }
         }
-        children()
     }
 }
 
@@ -268,7 +258,6 @@ fun StoppedStrip(
     failure: GenerationFailure,
     onRetry: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    children: @Composable ColumnScope.() -> Unit = {},
 ) {
     val lost = failure == GenerationFailure.Connection
     WaitPanel(modifier) {
@@ -306,7 +295,6 @@ fun StoppedStrip(
                 }
             }
         }
-        children()
     }
 }
 

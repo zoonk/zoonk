@@ -264,7 +264,6 @@ internal fun ColumnScope.PlacementTestFlow(
             val failedStart = shown is PlacementTestPhase.PreparationFailed
             PlacementWaiting(
                 startFailed = held == PlacementTestPhase.Arrived,
-                existingPlan = onboarding == null,
                 run =
                     if (failedStart) {
                         GenerationRun(GenerationRun.Status.Failed, GenerationFailure.Generation)
