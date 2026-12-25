@@ -2,7 +2,11 @@ import "server-only";
 import { type GoalTutorLookUpResult } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { type Goal, db } from "@zoonk/db";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
-import { mistakesOf, visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
+import {
+  mistakesOf,
+  notebookOf,
+  visibleMistakeWhere,
+} from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
 import { loadNotebookSkillIds } from "../../../mistakes/notebook-skills";
 import { toIsoDate } from "../../../plans/path/plan-date";
@@ -67,7 +71,12 @@ export async function lookUpMistakes({
     columns: { cause: true, createdAt: true, snapshot: true, status: true },
     limit: SEARCHED_MISTAKES,
     orderBy: { createdAt: "desc" },
-    where: { ...visibleMistakeWhere, ...mistakesOf(goal), skillId: { in: [...skillIds] } },
+    where: {
+      ...visibleMistakeWhere,
+      ...(area
+        ? { ...mistakesOf(goal), skillId: { in: [...skillIds] } }
+        : notebookOf(goal, skillIds)),
+    },
     with: { skill: { columns: { name: true } } },
   });
 

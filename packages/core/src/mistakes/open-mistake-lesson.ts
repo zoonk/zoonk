@@ -96,7 +96,12 @@ async function lessonFromSnapshot({
   mistake,
   userId,
 }: {
-  mistake: { id: string; snapshot: unknown; attempt: AttemptContext | null };
+  mistake: {
+    attempt: AttemptContext | null;
+    conversationId: string | null;
+    id: string;
+    snapshot: unknown;
+  };
   userId: string;
 }) {
   const saved = readMistakeSnapshot(mistake.snapshot);
@@ -116,7 +121,8 @@ async function lessonFromSnapshot({
       identityKey: scopeIdentityKey({ key: `mistake:${mistake.id}`, ownerId: userId }),
       language,
       level: replay?.kind === "lesson" ? replay.lesson.level : null,
-      name: topicName(saved.question),
+      // A call's mistake asks what the character said; what the learner meant to say is its topic.
+      name: topicName((mistake.conversationId && saved.correctAnswer) || saved.question),
       ownerId: userId,
       provenance: {
         generatedAt: new Date(),
@@ -170,7 +176,7 @@ export async function openMistakeLesson(
   const { userId } = learner;
 
   const mistake = await db.query.mistakes.findFirst({
-    columns: { id: true, itemId: true, skillId: true, snapshot: true },
+    columns: { conversationId: true, id: true, itemId: true, skillId: true, snapshot: true },
     where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: mistakeId },
     with: {
       attempt: {

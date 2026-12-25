@@ -221,6 +221,7 @@ export async function recordMistake({
   const mistake: Mistake = {
     attemptId,
     cause,
+    conversationId: null,
     createdAt: now,
     fixedAt: null,
     id: randomUUIDv7(),

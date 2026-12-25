@@ -6294,6 +6294,17 @@
     },
     {
       "statementType": "create_index",
+      "statementTarget": ["index", "public", "mistakes", "mistakes_conversation_id_idx"],
+      "writes": [
+        "s|idx|public.mistakes_conversation_id_idx",
+        "n|idx|public.mistakes_conversation_id_idx",
+        "e|idx|public.mistakes_conversation_id_idx",
+        "n|rel|public.mistakes_conversation_id_idx"
+      ],
+      "reads": ["n|tbl|public.mistakes", "n|sch|public", "n|col|public.mistakes.conversation_id"]
+    },
+    {
+      "statementType": "create_index",
       "statementTarget": ["index", "public", "mistakes", "mistakes_item_id_idx"],
       "writes": [
         "s|idx|public.mistakes_item_id_idx",
@@ -12913,6 +12924,25 @@
         "n|col|public.mistakes.attempt_id",
         "n|col|public.attempts.id",
         "e|uniqueness|public.attempts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "mistakes"],
+      "writes": [
+        "s|fk|public.mistakes.mistakes_conversation_id_fkey",
+        "n|fk|public.mistakes.mistakes_conversation_id_fkey",
+        "e|fk|public.mistakes.mistakes_conversation_id_fkey",
+        "n|con|public.mistakes.mistakes_conversation_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.mistakes",
+        "n|sch|public",
+        "n|tbl|public.language_conversations",
+        "n|sch|public",
+        "n|col|public.mistakes.conversation_id",
+        "n|col|public.language_conversations.id",
+        "e|uniqueness|public.language_conversations.id"
       ]
     },
     {
@@ -29352,6 +29382,19 @@
       "notNull": true,
       "dimensions": 0,
       "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mistakes",
+      "name": "conversation_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -47484,6 +47527,26 @@
     {
       "schema": "public",
       "table": "mistakes",
+      "name": "mistakes_conversation_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "conversation_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "mistakes",
       "name": "mistakes_item_id_idx",
       "nameExplicit": true,
       "columns": [
@@ -54706,6 +54769,19 @@
       "columns": ["attempt_id"],
       "schemaTo": "public",
       "tableTo": "attempts",
+      "columnsTo": ["id"],
+      "onUpdate": "CASCADE",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "mistakes",
+      "name": "mistakes_conversation_id_fkey",
+      "nameExplicit": true,
+      "columns": ["conversation_id"],
+      "schemaTo": "public",
+      "tableTo": "language_conversations",
       "columnsTo": ["id"],
       "onUpdate": "CASCADE",
       "onDelete": "SET NULL",

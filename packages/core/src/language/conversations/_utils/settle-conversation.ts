@@ -27,6 +27,7 @@ import { getConversationBrainPower } from "../conversation-rules";
 import { type CallEnding } from "./call-ending";
 import { type WrittenFeedback } from "./conversation-feedback";
 import { type ConversationRow, getCheckpointOutcome } from "./conversation-view";
+import { saveCallMistakes } from "./save-call-mistakes";
 
 const LEDGER_KINDS = {
   checkpoint: "checkpoint",
@@ -233,6 +234,8 @@ export async function settleConversation(
     if (count === 0) {
       return unchanged(null);
     }
+
+    await saveCallMistakes(tx, { feedback, row, saidAt: lock.completedAt });
 
     const glasses = await grantGlasses(tx, { glasses: "heart", userId });
 

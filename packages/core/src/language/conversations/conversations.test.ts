@@ -11,6 +11,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanupTestCalls,
@@ -24,6 +25,10 @@ import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
 import { getUsageCounts, loadUsageTotals } from "../../entitlements/_utils/usage-counts";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../../entitlements/limits";
+import { answerMistakePractice } from "../../mistakes/answer-mistake-practice";
+import { mistakeListInputSchema } from "../../mistakes/contract";
+import { getMistakePractice } from "../../mistakes/get-mistake-practice";
+import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
 import { pick } from "../../stops/_test-utils/path-goal";
 import { startedLiveCalls } from "./_test-utils/started-live-calls";
 import { writeTestCall } from "./_test-utils/write-test-call";
@@ -60,6 +65,15 @@ const FEEDBACK = {
   ],
   pronunciation: [],
   strength: null,
+};
+
+/** The review names each quote's line; what a call keeps doesn't. */
+const REVIEW = {
+  ...FEEDBACK,
+  corrections: FEEDBACK.corrections.map((correction) => ({
+    ...correction,
+    occurrences: correction.occurrences.map((occurrence) => ({ ...occurrence, line: 2 })),
+  })),
 };
 
 const TURNS = [
@@ -160,7 +174,7 @@ describe("language conversations", () => {
     vi.mocked(checkCallGoodbye).mockResolvedValue(goodbyeAnswer(false));
 
     vi.mocked(writeConversationFeedback).mockResolvedValue({
-      data: { ...FEEDBACK, understood: 2 },
+      data: { ...REVIEW, understood: 2 },
       provenance: PROVENANCE,
       systemPrompt: "",
       usage: undefined as never,
@@ -914,6 +928,67 @@ describe("language conversations", () => {
       spoke: true,
       unitEvidence: true,
     });
+  });
+
+  it("asks a call's mistake again from the next day, once, and fixes it on the right reply", async () => {
+    freezeClock();
+    const { goal, renting, user } = await languageGoalFixture();
+    mockSession(user.id);
+    const { conversationId } = await connectPractice(renting.id);
+    const input = testCallCompletionInput(conversationId, COMPLETION);
+
+    await completeLanguageConversation({ conversationId, input, runs: reviewRunsInline });
+    await completeLanguageConversation({ conversationId, input, runs: reviewRunsInline });
+
+    const notebook = await listCurrentUserMistakes(
+      mistakeListInputSchema.parse({ goalId: goal.id, status: "open" }),
+    );
+
+    expect(notebook).toMatchObject({
+      counts: { open: 1 },
+      mistakes: [
+        {
+          skill: { id: conversationId, name: RENTING_SCENARIO.title },
+          snapshot: {
+            answer: "It is available?",
+            correctAnswer: "Is it available?",
+            explanation: "Em perguntas, o verbo vem antes do sujeito.",
+            question: "Hi! Are you calling about the apartment?",
+          },
+        },
+      ],
+    });
+
+    vi.setSystemTime(Date.now() + MS_PER_DAY);
+
+    const practice = await getMistakePractice({
+      goalId: goal.id,
+      includeAllFormats: true,
+      skillId: conversationId,
+      timeZone: "UTC",
+    });
+
+    const entry = practice.status === "ready" ? practice.practice[0] : undefined;
+    const step = entry?.lesson?.step;
+
+    if (!entry || step?.kind !== "check") {
+      throw new Error("Expected the call's mistake to be asked");
+    }
+
+    const right = step.content.options.find((option) => option.text === "Is it available?");
+
+    await expect(
+      answerMistakePractice({
+        input: {
+          answer: { kind: "check", optionId: right?.id ?? "" },
+          attemptId: randomUUID(),
+          durationMs: 4000,
+          stepId: step.id,
+          timeZone: "UTC",
+        },
+        mistakeId: entry.mistakeId,
+      }),
+    ).resolves.toMatchObject({ feedback: { fixed: true, isCorrect: true } });
   });
 
   it("records a call's speaking evidence when the settle that wrote it failed and the call is finished again", async () => {

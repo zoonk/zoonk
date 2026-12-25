@@ -4,8 +4,8 @@ import { cacheTag } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
 import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
 import { getOwnedGoal } from "../learner/get-owned-goal";
-import { getScopeSkillIds } from "./_utils/mistake-scope";
-import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
+import { getScopeSkillIds, scopedMistakes } from "./_utils/mistake-scope";
+import { visibleMistakeWhere } from "./_utils/visible-mistake";
 
 async function loadGoalScope(goalId: string) {
   const owned = await getOwnedGoal(goalId);
@@ -39,8 +39,12 @@ export async function countGoalMistakes(input: {
       matching.mistakes({
         ...visibleMistakeWhere,
         status: "fixed",
-        ...mistakesOf(scope.goal),
-        ...(scope.skillIds ? { skillId: { in: [...scope.skillIds] } } : {}),
+        ...scopedMistakes({
+          goal: scope.goal,
+          learner: scope.goal,
+          skillIds: scope.skillIds,
+          topicId: undefined,
+        }),
       }),
     ),
     readPracticeMistakes(scope.userId, input.goalId),

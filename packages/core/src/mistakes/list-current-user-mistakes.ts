@@ -1,14 +1,5 @@
 import "server-only";
-import {
-  type Filter,
-  type Mistake,
-  type MistakeCause,
-  count,
-  db,
-  desc,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type Mistake, type MistakeCause, count, db, desc, matching, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag, io } from "next/cache";
 import { getLearnerModelCacheTag } from "../cache/tags";
@@ -26,10 +17,10 @@ import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
 import { QUESTION_CAP } from "../sessions/question-cap";
-import { getScopeSkillIds, readMistakeStructure } from "./_utils/mistake-scope";
+import { getScopeSkillIds, readMistakeStructure, scopedMistakes } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { openPracticeRound, roundSteps } from "./_utils/practice-round";
-import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
+import { visibleMistakeWhere } from "./_utils/visible-mistake";
 import { type MistakeAvailability, type MistakeListInput } from "./contract";
 import { getPracticeTimeZone, loadMistakePracticeAvailability } from "./mistake-availability";
 import { type MistakeLesson, findMistakeLessons, getMistakeLessonPlace } from "./mistake-lessons";
@@ -67,7 +58,18 @@ export type CurrentUserMistakes =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-async function countMistakes(where: Filter<"mistakes">) {
+/** A call's mistakes are on no skill, so the call they were said in names them. */
+function toTopic({
+  conversation,
+  skill,
+}: {
+  conversation: { id: string; titleSnapshot: string } | null;
+  skill: MistakeEntry["skill"];
+}): MistakeEntry["skill"] {
+  return skill ?? (conversation && { id: conversation.id, name: conversation.titleSnapshot });
+}
+
+async function countMistakes(where: ReturnType<typeof scopedMistakes>) {
   const groups = await db
     .select({ cause: tables.mistakes.cause, count: count(), status: tables.mistakes.status })
     .from(tables.mistakes)
@@ -120,16 +122,13 @@ export async function listCurrentUserMistakes(
   await io();
 
   const [skillIds, structure, readyIds, timeZone] = await Promise.all([
-    getScopeSkillIds({ goalId: input.goalId, skillId: input.skillId, userId }),
+    getScopeSkillIds({ goalId: input.goalId, userId }),
     readMistakeStructure(goal),
     loadMistakePracticeAvailability({ goalId: input.goalId, skillId: input.skillId, userId }),
     getPracticeTimeZone({ goal, timeZone: input.timeZone, userId }),
   ]);
 
-  const scope = {
-    ...mistakesOf(goal ?? learner),
-    ...(skillIds ? { skillId: { in: [...skillIds] } } : {}),
-  } satisfies Filter<"mistakes">;
+  const scope = scopedMistakes({ goal, learner, skillIds, topicId: input.skillId });
 
   const filter = filterMistakes(input.status, readyIds);
 
@@ -144,7 +143,11 @@ export async function listCurrentUserMistakes(
         ...(input.cause && { cause: input.cause }),
         ...filter,
       },
-      with: { skill: { columns: { id: true, name: true } }, step: { columns: { lessonId: true } } },
+      with: {
+        conversation: { columns: { id: true, titleSnapshot: true } },
+        skill: { columns: { id: true, name: true } },
+        step: { columns: { lessonId: true } },
+      },
     }),
     openPracticeRound({
       input,
@@ -192,7 +195,7 @@ export async function listCurrentUserMistakes(
             itemId: row.itemId,
             lesson: lessons.get(row.id) ?? null,
             practiceAvailable: readyIds.has(row.id),
-            skill: row.skill,
+            skill: toTopic(row),
             snapshot: toMistakeSnapshotView(row.snapshot),
             status: row.status,
           },

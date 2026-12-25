@@ -1307,7 +1307,8 @@ CREATE TABLE "mistakes" (
 	"missed_at" timestamp(3) DEFAULT now() NOT NULL,
 	"snapshot" jsonb NOT NULL,
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
-	"updated_at" timestamp(3) DEFAULT now() NOT NULL
+	"updated_at" timestamp(3) DEFAULT now() NOT NULL,
+	"conversation_id" uuid
 );
 --> statement-breakpoint
 CREATE TABLE "test_outs" (
@@ -2837,6 +2838,7 @@ CREATE INDEX "learner_skills_user_id_due_idx" ON "learner_skills" ("user_id","du
 CREATE UNIQUE INDEX "learner_skills_user_id_skill_id_key" ON "learner_skills" ("user_id","skill_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "mistake_practice_one_open" ON "mistake_practice_rounds" ("user_id","scope") WHERE (ended_at IS NULL);--> statement-breakpoint
 CREATE INDEX "mistakes_attempt_id_idx" ON "mistakes" ("attempt_id");--> statement-breakpoint
+CREATE INDEX "mistakes_conversation_id_idx" ON "mistakes" ("conversation_id");--> statement-breakpoint
 CREATE INDEX "mistakes_item_id_idx" ON "mistakes" ("item_id");--> statement-breakpoint
 CREATE INDEX "mistakes_skill_id_idx" ON "mistakes" ("skill_id");--> statement-breakpoint
 CREATE INDEX "mistakes_step_id_idx" ON "mistakes" ("step_id");--> statement-breakpoint
@@ -3205,6 +3207,7 @@ ALTER TABLE "learner_skills" ADD CONSTRAINT "learner_skills_skill_id_fkey" FOREI
 ALTER TABLE "learner_skills" ADD CONSTRAINT "learner_skills_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "mistake_practice_rounds" ADD CONSTRAINT "mistake_practice_rounds_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "mistakes" ADD CONSTRAINT "mistakes_attempt_id_fkey" FOREIGN KEY ("attempt_id") REFERENCES "attempts"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
+ALTER TABLE "mistakes" ADD CONSTRAINT "mistakes_conversation_id_fkey" FOREIGN KEY ("conversation_id") REFERENCES "language_conversations"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "mistakes" ADD CONSTRAINT "mistakes_item_id_fkey" FOREIGN KEY ("item_id") REFERENCES "items"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "mistakes" ADD CONSTRAINT "mistakes_skill_id_fkey" FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint
 ALTER TABLE "mistakes" ADD CONSTRAINT "mistakes_step_id_fkey" FOREIGN KEY ("step_id") REFERENCES "library_steps"("id") ON DELETE SET NULL ON UPDATE CASCADE;--> statement-breakpoint

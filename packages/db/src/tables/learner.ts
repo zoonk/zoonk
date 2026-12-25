@@ -21,6 +21,7 @@ import { appNow } from "./column-types";
 import { attemptEvidence, cefrLevel, masteryState, mistakeCause, mistakeStatus } from "./enums";
 import { mockExams } from "./exams";
 import { goals } from "./goals";
+import { languageConversations } from "./language";
 import { steps } from "./library";
 import { items, skills } from "./skills";
 import { studySessions } from "./study-sessions";
@@ -195,6 +196,8 @@ export const mistakes = pgTable(
   {
     attemptId: uuid("attempt_id"),
     cause: mistakeCause(),
+    /** The call it was said in; the call's goal is the mistake's, which has no skill. */
+    conversationId: uuid("conversation_id"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     fixedAt: timestamp("fixed_at", { precision: 3 }),
     id: uuid()
@@ -222,6 +225,13 @@ export const mistakes = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("set null"),
+    foreignKey({
+      columns: [t.conversationId],
+      foreignColumns: [languageConversations.id],
+      name: "mistakes_conversation_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
     foreignKey({ columns: [t.itemId], foreignColumns: [items.id], name: "mistakes_item_id_fkey" })
       .onUpdate("cascade")
       .onDelete("set null"),
@@ -239,6 +249,7 @@ export const mistakes = pgTable(
       .onUpdate("cascade")
       .onDelete("cascade"),
     index("mistakes_attempt_id_idx").on(t.attemptId),
+    index("mistakes_conversation_id_idx").on(t.conversationId),
     index("mistakes_item_id_idx").on(t.itemId),
     index("mistakes_skill_id_idx").on(t.skillId),
     index("mistakes_step_id_idx").on(t.stepId),

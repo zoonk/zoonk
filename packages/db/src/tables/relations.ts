@@ -605,6 +605,7 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.languageConversations.memoryFactId,
       to: r.memoryFacts.id,
     }),
+    mistakes: r.many.mistakes({ from: r.languageConversations.id, to: r.mistakes.conversationId }),
     questionThreads: r.many.lessonQuestionThreads({
       from: r.languageConversations.id,
       to: r.lessonQuestionThreads.languageConversationId,
@@ -808,6 +809,10 @@ export const relations = defineRelations(tables, (r) => ({
   },
   mistakes: {
     attempt: r.one.attempts({ from: r.mistakes.attemptId, to: r.attempts.id }),
+    conversation: r.one.languageConversations({
+      from: r.mistakes.conversationId,
+      to: r.languageConversations.id,
+    }),
     item: r.one.items({ from: r.mistakes.itemId, to: r.items.id }),
     skill: r.one.skills({ from: r.mistakes.skillId, to: r.skills.id }),
     step: r.one.steps({ from: r.mistakes.stepId, to: r.steps.id }),

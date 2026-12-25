@@ -11,6 +11,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
+import { toChoiceStep } from "../../mistakes/_utils/choice-step";
 import { type MistakeReplay, loadMistakeReplays } from "../../mistakes/mistake-replay";
 import { type MistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import {
@@ -108,33 +109,18 @@ export function findNextRule(rules: readonly StoredRule[]): StoredRule | null {
   return rules.find((rule) => rule.unasked.length > 0) ?? null;
 }
 
-type LessonReplay = Extract<MistakeReplay, { kind: "lesson" }>;
-
-function toRuleStep(
-  question: RuleQuestion,
-  skillId: string | null,
-): LessonReplay["lesson"]["step"] {
-  return {
-    citation: null,
-    content: {
-      basis: null,
-      ...(question.translation && { context: question.translation }),
-      options: question.options.map((text, index) => ({
-        id: `option-${index}`,
-        isCorrect: text.trim() === question.answer.trim(),
-        reason: question.feedback,
-        text,
-      })),
-      question: question.sentence,
-    },
+function toRuleStep(question: RuleQuestion, skillId: string | null) {
+  return toChoiceStep({
+    context: question.translation,
     id: question.id,
-    image: null,
-    imagePending: false,
-    kind: "check",
-    marks: null,
-    position: 0,
+    options: question.options.map((text) => ({
+      isCorrect: text.trim() === question.answer.trim(),
+      reason: question.feedback,
+      text,
+    })),
+    question: question.sentence,
     skillId,
-  };
+  });
 }
 
 /** Asked with the level and languages of a lesson one of the rule's mistakes comes from. */
@@ -182,6 +168,7 @@ async function toRuleMistakes({
     return {
       attemptId: null,
       cause: "gap",
+      conversationId: null,
       createdAt: mistake.createdAt,
       fixedAt: null,
       id: question.id,
