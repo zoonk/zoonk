@@ -139,6 +139,7 @@ async function loadLessons({
     .map(({ createdAt: _createdAt, ...lesson }) => lesson);
 }
 
+/** @internal Its tests load the lessons of chosen skills. */
 export async function loadSkillLessons({
   bank,
   blueprint,
