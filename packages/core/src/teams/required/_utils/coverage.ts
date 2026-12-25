@@ -1,7 +1,8 @@
-import { type Filter, matching, tables } from "@zoonk/db";
+import { type Filter, tables } from "@zoonk/db";
 import "server-only";
 import { addMonths } from "@zoonk/utils/calendar-day";
 import { type PeopleDb } from "../../access/company-db";
+import { matching } from "../../access/matching";
 import { isAwayOn } from "../../people/_utils/is-away";
 
 /**

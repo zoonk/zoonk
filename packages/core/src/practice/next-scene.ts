@@ -1,5 +1,6 @@
 import { type PracticePage, type PracticeScene } from "@zoonk/ai/tasks/practice/practice-page";
-import { matching, tables } from "@zoonk/db";
+import { tables } from "@zoonk/db";
+import { matching } from "../teams/access/matching";
 import { type PracticeReads, findUnspoken } from "./_utils/find-unspoken";
 import { pickOtherName } from "./_utils/other-names";
 import { pickScene } from "./scene";

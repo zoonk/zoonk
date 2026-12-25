@@ -195,9 +195,11 @@ const answerSchema = z.object({
 async function readAnswersWaiting(database: OwnDb): Promise<z.output<typeof answerSchema>[]> {
   const [notes, shown] = await Promise.all([
     database.query.teamsNotes.findMany({
+      orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
       where: { answerSeenAt: { isNull: true }, answeredAt: { isNotNull: true } },
     }),
     database.query.teamsShownPractices.findMany({
+      orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
       where: { answerSeenAt: { isNull: true }, answeredAt: { isNotNull: true } },
     }),
   ]);

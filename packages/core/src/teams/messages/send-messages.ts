@@ -7,7 +7,6 @@ import {
   db,
   eq,
   foundRow,
-  matching,
   tables,
 } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -15,6 +14,7 @@ import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
 import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { companyDb } from "../access/company-db";
+import { matching } from "../access/matching";
 import { type SystemDb, everyCompanyDb, systemDb } from "../access/system-db";
 import { findReach, findTeamsActor, holdsNeed } from "../access/teams-actor";
 import { MESSAGE_READERS, type TeamsMessageFacts, type TeamsMessageKind } from "./message-facts";
@@ -146,9 +146,16 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
     const { person, ...message } = found;
     const { kind, organizationId } = message;
     const client = systemDb(tx, organizationId);
-    const to = await findAddress(tx, person);
 
-    if (person.leftOn || person.company.closedAt || !to || !isKind(kind)) {
+    const [to, here] = await Promise.all([
+      findAddress(tx, person),
+      client.query.teamsPeople.findFirst({
+        columns: { id: true },
+        where: { id: person.id, leftOn: { isNull: true } },
+      }),
+    ]);
+
+    if (!here || person.company.closedAt || !to || !isKind(kind)) {
       return drop(client, id);
     }
 

@@ -1,6 +1,7 @@
 import "server-only";
-import { asc, db, matching, tables } from "@zoonk/db";
+import { asc, db, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { type PersonScores, findHardest, findSteps } from "../work/same-without-anyone";
 

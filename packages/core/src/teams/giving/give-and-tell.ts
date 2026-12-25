@@ -34,7 +34,11 @@ async function pickWhatToTell(
     // Whoever starts on a day ahead hears it from their invitation.
     db.query.teamsStays.findMany({
       columns: { personId: true },
-      where: { personId: { in: works.map(({ personId }) => personId) }, toDay: { isNull: true } },
+      where: {
+        person: { leftOn: { isNull: true } },
+        personId: { in: works.map(({ personId }) => personId) },
+        toDay: { isNull: true },
+      },
     }),
   ]);
 

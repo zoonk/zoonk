@@ -1,11 +1,12 @@
 import "server-only";
-import { type Filter, type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
 import { toProofFile } from "../proof/proof-files";

@@ -1,6 +1,7 @@
 import "server-only";
-import { db, matching, tables } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { matching } from "../access/matching";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { giveWhatWaited } from "../giving/give-what-waited";
 import { findTeachableCourse, listFirstLessons } from "../trainings/find-teachable-course";

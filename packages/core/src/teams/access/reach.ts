@@ -1,7 +1,8 @@
 import { type Filter } from "@zoonk/db";
 import { relations } from "@zoonk/db/tables/relations";
 import { type TeamsCompanyTable, isTeamsCompanyTable } from "@zoonk/db/teams-tables";
-import { type Args, both, isPlain } from "./open-door";
+import { isPlain } from "./matching";
+import { type Args, both } from "./open-door";
 
 export type TeamsReach =
   | {

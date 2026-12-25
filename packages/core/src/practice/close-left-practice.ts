@@ -1,7 +1,8 @@
 import "server-only";
-import { type PracticeRun, asc, db, matching, tables } from "@zoonk/db";
+import { type PracticeRun, asc, db, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
+import { matching } from "../teams/access/matching";
 import { ownDb } from "../teams/access/own-db";
 import { everyCompanyDb, systemDb } from "../teams/access/system-db";
 import { shareOwnStay } from "../teams/people/_utils/lock-company";

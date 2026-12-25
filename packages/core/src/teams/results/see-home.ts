@@ -1,4 +1,4 @@
-import { asc, desc, matching, tables } from "@zoonk/db";
+import { asc, desc, tables } from "@zoonk/db";
 import "server-only";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -132,7 +132,7 @@ async function readDecisions(
       },
     }),
     db.query.teamsNotes.findMany({
-      orderBy: { createdAt: "asc" },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { answeredAt: { isNull: true }, toId: personId },
     }),
     readDue(db, today),
@@ -212,7 +212,7 @@ export const seeHome = defineTeamsRead({
         },
       }),
       countLearners(db, { periodDays: DAYS_PER_WEEK, periods: WEEKS, today }),
-      db.$count(tables.teamsStays, matching.teamsStays({ toDay: { isNull: true } })),
+      db.countThere(),
       db.$count(tables.teamsTrainings),
     ]);
 

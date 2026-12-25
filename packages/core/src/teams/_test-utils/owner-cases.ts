@@ -32,6 +32,8 @@ export type OwnerCase = {
   deletion: (typeof DELETIONS)[number];
   first: Act;
   job: "late" | "on time";
+  /** Whose last day was yesterday, before our job ended their stay. */
+  passed: OnList | "nobody";
   second: Act;
   team: keyof typeof TEAMS;
   when: "after" | "at once";
@@ -90,18 +92,29 @@ export function listOwnerCases(): OwnerCase[] {
         .flatMap((second) => {
           const hasDeletion = first.what === "deletes" || second.what === "deletes";
 
-          return (["after", "at once"] as const).flatMap((when) =>
+          const each = (["after", "at once"] as const).flatMap((when) =>
             (hasDeletion ? DELETIONS : ([DELETIONS[0]] as const)).flatMap((deletion) =>
               (["on time", "late"] as const).map((job): OwnerCase => ({
                 deletion,
                 first,
                 job,
+                passed: "nobody",
                 second,
                 team,
                 when,
               })),
             ),
           );
+
+          // One after the other is enough here: two at once are one of them first.
+          const inTurn = each.filter(
+            ({ deletion, when }) => when === "after" && deletion === "works",
+          );
+
+          return [
+            ...each,
+            ...TEAMS[team].flatMap((passed) => inTurn.map((one) => ({ ...one, passed }))),
+          ];
         }),
     );
   });
@@ -109,5 +122,5 @@ export function listOwnerCases(): OwnerCase[] {
 
 const nameAct = ({ what, who }: Act) => `${who} ${what}`;
 
-export const nameOwnerCase = ({ deletion, first, job, second, team, when }: OwnerCase) =>
-  `${team}: ${nameAct(first)}, ${when} ${nameAct(second)}, a deletion ${deletion}, job ${job}`;
+export const nameOwnerCase = ({ deletion, first, job, passed, second, team, when }: OwnerCase) =>
+  `${team}, last day passed for ${passed}: ${nameAct(first)}, ${when} ${nameAct(second)}, a deletion ${deletion}, job ${job}`;

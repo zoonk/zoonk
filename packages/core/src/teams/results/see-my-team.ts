@@ -1,9 +1,10 @@
 import "server-only";
-import { type TeamsWork, asc, matching, tables } from "@zoonk/db";
+import { type TeamsWork, asc, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { type TeamsActor } from "../access/teams-actor";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
@@ -92,7 +93,7 @@ export const seeMyTeam = defineTeamsRead({
       }),
       readTopics(db, { actor, trainingId: null }),
       db.query.teamsShownPractices.findMany({
-        orderBy: { createdAt: "asc" },
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: { answeredAt: { isNull: true }, until: { gt: now } },
         with: { person: { columns: { id: true, name: true } }, situation: true },
       }),

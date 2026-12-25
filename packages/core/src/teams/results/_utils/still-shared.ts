@@ -1,5 +1,6 @@
-import { type TeamsTopics, matching, tables } from "@zoonk/db";
+import { type TeamsTopics, tables } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
+import { matching } from "../../access/matching";
 import { FEWEST_PEOPLE } from "../../work/same-without-anyone";
 
 type Said = Pick<TeamsTopics, "groupId" | "kind" | "week">;

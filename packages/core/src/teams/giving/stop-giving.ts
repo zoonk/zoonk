@@ -1,8 +1,9 @@
-import { eq, matching, tables } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { giveMissing } from "../work/give-missing";
 import { nameSome, readGiving, readTheirs } from "./_utils/read-giving";

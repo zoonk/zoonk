@@ -47,7 +47,8 @@ export const seeGroup = defineTeamsRead({
           people: {
             // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
             orderBy: { leads: "desc", person: { name: "asc" }, personId: "asc" },
-            with: { person: { columns: { id: true, leftOn: true, name: true } } },
+            where: { person: { leftOn: { isNull: true } } },
+            with: { person: { columns: { id: true, name: true } } },
           },
         },
       }),
@@ -82,18 +83,17 @@ export const seeGroup = defineTeamsRead({
       return notThere();
     }
 
-    const here = group.people.filter(({ person }) => !person.leftOn);
-    const toPerson = ({ person: { id, name } }: (typeof here)[number]) => ({ id, name });
+    const { people: here } = group;
 
     return {
-      faces: here.slice(0, FACES).map((member) => toPerson(member)),
+      faces: here.slice(0, FACES).map(({ person }) => person),
       given: assignments.map(({ situation, training, words, ...assignment }) => ({
         ...assignment,
         isRequired: Boolean(training?.cardId),
         title: training?.title ?? situation?.title ?? words,
       })),
       id: group.id,
-      leads: here.filter(({ leads }) => leads).map((member) => toPerson(member)),
+      leads: here.filter(({ leads }) => leads).map(({ person }) => person),
       name: group.name,
       paths,
       people: here.length,

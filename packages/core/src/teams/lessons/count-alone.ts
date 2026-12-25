@@ -1,9 +1,10 @@
 import "server-only";
-import { type TeamsOwnPart, matching, tables } from "@zoonk/db";
+import { type TeamsOwnPart, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { type OwnDb } from "../access/own-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { finishWork, startWork } from "../work/finish-work";

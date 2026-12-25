@@ -1,15 +1,9 @@
 import "server-only";
-import {
-  type Filter,
-  type TeamsProof,
-  type TransactionClient,
-  jsonAt,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type Filter, type TeamsProof, type TransactionClient, jsonAt, tables } from "@zoonk/db";
 import { addDays, latest } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { findLawCard } from "../../requirements/requirements";
+import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { KEPT_DAYS, findWhoIsGone } from "../people/forget-who-left";
 import { listPossibleFacts, readPlacedCompany } from "../required/law-facts";

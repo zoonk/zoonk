@@ -55,13 +55,16 @@ export async function findWhoCanAct(
 export const findOwners = (client: TransactionClient, organizationIds?: readonly string[]) =>
   findWhoCanAct(client, { organizationIds, roles: ["owns"] });
 
-/** Whether somebody owns it without these. Ask under the company's lock, before one of them stops. */
+/**
+ * Whether somebody goes on owning it without these: one with a last day ahead doesn't. Ask under the company's lock,
+ * before one of them stops.
+ */
 export async function hasOtherOwner(
   tx: TransactionClient,
   { organizationId, personIds }: { organizationId: string; personIds: readonly string[] },
 ): Promise<boolean> {
   const owners = await findOwners(tx, [organizationId]);
-  return owners.some(({ id }) => !personIds.includes(id));
+  return owners.some(({ id, leavesOn }) => !leavesOn && !personIds.includes(id));
 }
 
 /**

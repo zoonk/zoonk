@@ -1,7 +1,8 @@
-import { desc, matching, tables } from "@zoonk/db";
+import { desc, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
+import { matching } from "../../access/matching";
 
 const MOST_PRACTICES = 3;
 const LATEST_GIVEN = 50;

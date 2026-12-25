@@ -16,7 +16,7 @@ import { readToday } from "./_utils/read-today";
 import { comeBack } from "./away";
 import { changeGroupPeople } from "./change-group-people";
 import { changeRole } from "./change-role";
-import { endLastDays } from "./end-last-days";
+import { keepOwned } from "./keep-owned";
 import { listWhoLeft } from "./list-who-left";
 import { endStay, openStay, openWaitingStays } from "./stays";
 import { bringBackPerson, takeOutPerson } from "./take-out";
@@ -565,7 +565,7 @@ describe("somebody who comes and goes", () => {
       .set({ leavesOn: lastDay })
       .where(eq(tables.teamsPeople.id, personId));
 
-    await endLastDays({ now: NOW, organizationId });
+    await keepOwned(organizationId);
 
     await expect(client.query.teamsStays.findMany({ where: { personId } })).resolves.toMatchObject([
       { toDay: lastDay },

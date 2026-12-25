@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, type TeamsWork, db, desc, matching, tables } from "@zoonk/db";
+import { type Filter, type TeamsWork, db, desc, tables } from "@zoonk/db";
 import { daysBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -7,6 +7,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { notThere } from "../access/teams-answer";
 import { type GivenTo } from "../giving/_utils/give-contract";
 import { lawGivingSchema, readLawGiving } from "../giving/_utils/law-giving";

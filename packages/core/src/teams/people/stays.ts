@@ -1,15 +1,8 @@
 import "server-only";
-import {
-  type Filter,
-  type TransactionClient,
-  asc,
-  eq,
-  foundRow,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, eq, foundRow, tables } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { inTurn } from "../../_utils/in-turn";
+import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { giveMissing } from "../work/give-missing";
@@ -89,12 +82,7 @@ async function countRoom(
     return Number.POSITIVE_INFINITY;
   }
 
-  const there = await systemDb(tx, organizationId).$count(
-    tables.teamsStays,
-    matching.teamsStays({ toDay: { isNull: true } }),
-  );
-
-  return there === 0 ? 1 : 0;
+  return (await systemDb(tx, organizationId).countThere()) === 0 ? 1 : 0;
 }
 
 async function startStays(
@@ -313,7 +301,7 @@ async function closeStays(
 
 /**
  * The one function that ends stays, however people leave. Their next request is refused. What they started
- * and finished stays on the company's record, and what they never opened leaves it. Nobody leaves when no
+ * and finished stays on the company's record, and what they never opened leaves it. Nobody is taken out when no
  * owner would be left. It answers who left.
  *
  * The bill counts the days of a stay, so it ends today, or on the last day somebody set while it was still
@@ -334,16 +322,21 @@ export async function endStays(
 
   const db = systemDb(tx, organizationId);
 
-  const people = await db.query.teamsPeople.findMany({
-    columns: { id: true, role: true, userId: true },
-    where: { id: { in: [...personIds] }, leftOn: { isNull: true } },
+  const found = await db.query.teamsPeople.findMany({
+    columns: { id: true, leftOn: true, role: true, userId: true },
+    where: { id: { in: [...personIds] } },
   });
+
+  // As it's written: somebody whose last day passed has left for everybody else, and this is what writes it.
+  const people = found.filter(({ leftOn: left }) => left === null);
 
   await lockStays(tx, { organizationId, userIds: people.flatMap(({ userId }) => userId ?? []) });
 
   const ids = people.map(({ id }) => id);
 
+  // Nobody stays past a day that passed. Whoever settles the company finds its next owner.
   if (
+    !setAhead &&
     people.some(({ role }) => role === "owns") &&
     !(await hasOtherOwner(tx, { organizationId, personIds: ids }))
   ) {

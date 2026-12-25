@@ -1,14 +1,7 @@
 import "server-only";
-import {
-  type TeamsOwnPart,
-  type TransactionClient,
-  eq,
-  matching,
-  sameAs,
-  sql,
-  tables,
-} from "@zoonk/db";
+import { type TeamsOwnPart, type TransactionClient, eq, sameAs, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { matching } from "../access/matching";
 import { type OwnDb } from "../access/own-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";

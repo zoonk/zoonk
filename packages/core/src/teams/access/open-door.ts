@@ -4,7 +4,6 @@ import {
   type TransactionClient,
   and,
   count,
-  matching,
   max,
   min,
   sql,
@@ -12,6 +11,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { type NewValues, type TeamsTable } from "@zoonk/db/teams-tables";
+import { closeWhere, isPlain, matching } from "./matching";
 
 type Tables = typeof tables;
 export type TableOf<Name extends TeamsTable> = Tables[Name];
@@ -94,7 +94,6 @@ export type Deletes<Name extends TeamsTable> = {
   delete: <Table extends TableOf<Name>>(table: Table) => Changing<Table>;
 };
 
-export type Where = Record<string, unknown>;
 export type Args = Record<string, unknown>;
 
 /** Whose rows of one table a door opens. */
@@ -108,35 +107,6 @@ type Rule = {
 
 export type Rules = Readonly<Partial<Record<TeamsTable, Rule>>>;
 
-const NOTHING: Where = { organizationId: { in: [] } };
-
-export function isPlain(value: unknown): value is Where {
-  return typeof value === "object" && value !== null && value.constructor === Object;
-}
-
-function closeValue(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map((one) => closeValue(one));
-  }
-
-  return isPlain(value) ? closeEmptyOr(value) : value;
-}
-
-/** Drizzle throws at an empty `OR`. Whoever asks for nobody finds nobody, at any depth. */
-function closeEmptyOr(where: Where): Where {
-  const { OR, ...others } = where;
-
-  const closed = Object.fromEntries(
-    Object.entries(others).map(([key, value]) => [key, closeValue(value)]),
-  );
-
-  if (!Array.isArray(OR)) {
-    return closed;
-  }
-
-  return OR.length === 0 ? { AND: [closed, NOTHING] } : { ...closed, OR: closeValue(OR) };
-}
-
 export function both(filter: object, where: unknown): object {
   if (where === undefined) {
     return filter;
@@ -146,13 +116,13 @@ export function both(filter: object, where: unknown): object {
     throw new TypeError("A read finds rows by a filter, not by SQL.");
   }
 
-  return { AND: [filter, closeEmptyOr(where)] };
+  return { AND: [filter, where] };
 }
 
 /** A filter as `query` takes it, for everything else. */
 export function toCondition(name: TeamsTable, filter: object): SQL {
   const match = matching[name];
-  return match(closeEmptyOr({ ...filter }));
+  return match(filter);
 }
 
 type Filtered = { where: (condition: SQL | undefined) => unknown };
@@ -241,6 +211,35 @@ export function groupRows(tx: TransactionClient): GroupRows {
   };
 }
 
+/** Rows a read brings along are found by the same meaning as the ones it asks for. */
+function closeArgs({ where, with: along, ...args }: Args): Args {
+  return {
+    ...args,
+    ...(where !== undefined && { where: isPlain(where) ? closeWhere(where) : where }),
+    ...(along !== undefined && {
+      with: isPlain(along)
+        ? Object.fromEntries(
+            Object.entries(along).map(([key, asked]) => [
+              key,
+              isPlain(asked) ? closeArgs(asked) : asked,
+            ]),
+          )
+        : along,
+    }),
+  };
+}
+
+/** One table's reads, of whatever company the filter is about. */
+export function openTable(tx: TransactionClient, name: TeamsTable): Runs {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One type for the reads of any table.
+  const reads = tx.query[name] as unknown as Runs;
+
+  return {
+    findFirst: (args = {}) => reads.findFirst(closeArgs(args)),
+    findMany: (args = {}) => reads.findMany(closeArgs(args)),
+  };
+}
+
 function listRules(rules: Rules): [TeamsTable, Rule][] {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `Object.entries` types keys as text.
   return Object.entries(rules) as [TeamsTable, Rule][];
@@ -268,8 +267,7 @@ export function openDoor(tx: TransactionClient, rules: Rules): OpenDoor {
   };
 
   const openReads = (name: TeamsTable, { filter, prepare = (args) => args }: Rule): Runs => {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- One type for the reads of any table.
-    const reads = tx.query[name] as unknown as Runs;
+    const reads = openTable(tx, name);
     const keep = (args: Args) => ({ ...prepare(args), where: both(filter, args.where) });
 
     return {

@@ -1,8 +1,9 @@
-import { type TeamsNote, type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TeamsNote, type TransactionClient, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { type Brief, type BriefQuestion, changeBrief, readBrief } from "./brief";

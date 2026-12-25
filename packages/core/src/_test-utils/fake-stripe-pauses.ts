@@ -1,9 +1,12 @@
-import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { z } from "zod";
 import { toPlanInvoice } from "./fake-stripe-invoices";
 import { change, get, type makeInsert, type makeRows, page } from "./fake-stripe-rows";
 
 const itemsSchema = z.object({ data: z.tuple([z.object({ current_period_start: z.number() })]) });
+
+const DAYS_KEPT = 30;
+const SECONDS_KEPT = (DAYS_KEPT * MS_PER_DAY) / MS_PER_SECOND;
 
 const toSeconds = () => Math.floor(Date.now() / MS_PER_SECOND);
 
@@ -27,20 +30,24 @@ export function makePauses({
       items: { data: [{ current_period_end: to, current_period_start: from }] },
     });
 
-  /** Stripe keeps what happened for a month, and nothing else says when a plan was paused. */
+  /** Stripe keeps what happened for 30 days, and nothing else says when a plan was paused. */
   const tell = (id: string, type: "paused" | "resumed") =>
     insert(events, {
       created: toSeconds(),
-      data: { object: get(subscriptions, id) },
+      data: { object: { ...get(subscriptions, id), object: "subscription" } },
       type: `customer.subscription.${type}`,
     });
 
   return {
     events: {
-      list: ({ created, types }: { created: { gte: number }; types: string[] }) =>
+      /** For as long as Stripe keeps them, the newest first. */
+      list: ({ types }: { types: string[] }) =>
         page(
           events
-            .filter((one) => Number(one.created) >= created.gte && types.includes(String(one.type)))
+            .filter(
+              ({ created, type }) =>
+                Number(created) >= toSeconds() - SECONDS_KEPT && types.includes(String(type)),
+            )
             .toReversed(),
         ),
     },

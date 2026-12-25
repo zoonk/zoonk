@@ -1,7 +1,8 @@
-import { type Filter, asc, matching, tables } from "@zoonk/db";
+import { type Filter, asc, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { byName } from "../people/_utils/by-name";
 
 /** From the least. Leading is a mark on a team, beside the other four. */

@@ -1,8 +1,9 @@
-import { type TeamsPoint, matching, tables } from "@zoonk/db";
+import { type TeamsPoint, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { notThere } from "../access/teams-answer";
 
 const MAX_POINTS = 500;

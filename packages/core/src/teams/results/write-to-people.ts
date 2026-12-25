@@ -1,9 +1,10 @@
-import { matching, tables } from "@zoonk/db";
+import { tables } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { notThere } from "../access/teams-answer";
 import { oweMessages } from "../messages/owe-message";
 import { toNudgeAbout } from "../messages/read-work-messages";

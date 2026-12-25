@@ -1,9 +1,10 @@
 import "server-only";
-import { db, matching, tables } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { defineOwnRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { notThere } from "../access/teams-answer";
 import { loadToPlay, showGivenLesson } from "./_utils/given-content";
 import { readAnswers } from "./_utils/own-part";

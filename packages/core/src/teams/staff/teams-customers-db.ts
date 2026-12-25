@@ -1,6 +1,7 @@
 import "server-only";
-import { type TransactionClient, db, sql } from "@zoonk/db";
+import { type TransactionClient, db, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { matching } from "../access/matching";
 import { everyCompanyDb } from "../access/system-db";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
@@ -36,11 +37,11 @@ export async function countTeams(
   const since = new Date(now.getTime() - LEARNED_DAYS * MS_PER_DAY);
 
   const [people, learned, trainings] = await Promise.all([
-    db
-      .execute<Counted>(sql`
-      SELECT organization_id AS "organizationId", count(*)::int AS count
-      FROM teams_stays WHERE to_day IS NULL GROUP BY 1`)
-      .then(({ rows }) => rows),
+    everyCompanyDb(db).$groups(
+      tables.teamsPeople,
+      { by: ["organizationId"] },
+      matching.teamsPeople({ leftOn: { isNull: true }, stays: { toDay: { isNull: true } } }),
+    ),
     db
       .execute<Counted>(sql`
       SELECT organization_id AS "organizationId", count(DISTINCT user_id)::int AS count

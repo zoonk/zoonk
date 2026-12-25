@@ -1,5 +1,6 @@
 import "server-only";
-import { type TransactionClient, matching, tables } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { reachedWhere } from "../giving/_utils/reach-people";
 import { byName } from "../people/_utils/by-name";

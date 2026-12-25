@@ -81,7 +81,7 @@ async function findMeetings({ now, organizationId }: OneCompany) {
 
   const people = await client.query.teamsPeople.findMany({
     where: {
-      buddyId: { isNotNull: true },
+      buddy: { leftOn: { isNull: true } },
       leftOn: { isNull: true },
       stays: { toDay: { isNull: true } },
       ...hereOn(companyDay),
@@ -90,7 +90,7 @@ async function findMeetings({ now, organizationId }: OneCompany) {
   });
 
   return people.flatMap(({ buddy, buddyUntil, id }) => {
-    if (!buddy || buddy.leftOn) {
+    if (!buddy) {
       return [];
     }
 

@@ -7,7 +7,8 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { type CompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { followTimeZone } from "../people/_utils/follow-time-zone";
-import { lockCompany, shareCompany } from "../people/_utils/lock-company";
+import { shareCompany } from "../people/_utils/lock-company";
+import { settle } from "../people/keep-owned";
 import { type Asker, FRESH_ASKER, PAGE_ASKER } from "./asker";
 import { companyDb } from "./company-db";
 import {
@@ -127,7 +128,7 @@ export async function saveTeamsChange(
   tx: TransactionClient,
   { caller, capability, sent }: { caller: CompanyCaller; capability: TeamsChange; sent: unknown },
 ): Promise<Outcome> {
-  const hold = capability.changesPeople ? lockCompany : shareCompany;
+  const hold = capability.changesPeople ? settle : shareCompany;
   await hold(tx, caller.organizationId);
   const admitted = admit(await findTeamsActor(tx, caller), capability, sent);
 

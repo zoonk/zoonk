@@ -92,7 +92,7 @@ export const listRequired = defineTeamsRead({
         with: {
           assignments: {
             columns: { everyMonths: true },
-            orderBy: { createdAt: "asc" },
+            orderBy: (row) => [asc(row.createdAt), asc(row.id)],
             where: { stoppedAt: { isNull: true } },
           },
         },

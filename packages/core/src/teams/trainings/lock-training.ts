@@ -1,5 +1,6 @@
 import "server-only";
-import { type TransactionClient, eq, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, eq, sql, tables } from "@zoonk/db";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { EDITIONS_IN_ORDER } from "./in-order";

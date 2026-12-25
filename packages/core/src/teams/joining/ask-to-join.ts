@@ -1,11 +1,12 @@
 import "server-only";
-import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { dropNullCharacters } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { writeZoonkHistory } from "../access/history";
+import { matching } from "../access/matching";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
@@ -13,10 +14,11 @@ import { openClosed } from "../money/_utils/teams-bill-settings";
 import { findWhoCanAct } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 import { becomeOwner } from "../people/become-owner";
-import { settle } from "../people/keep-owned";
+import { isClosedOnceSettled } from "../people/keep-owned";
 import { type OpenedStay, openStay } from "../people/stays";
 import { countEarlier } from "../work/count-earlier";
 import { findByDomain } from "./_utils/find-by-domain";
+import { openLink } from "./_utils/links";
 import { findWhoAnswers } from "./_utils/people-who-answer";
 import { type Account, readAccount } from "./_utils/read-account";
 import { digestToken } from "./tokens";
@@ -171,9 +173,8 @@ async function findLink(token: string, now: Date) {
       where: {
         company: { closedAt: { isNull: true } },
         digest: digestToken(token),
-        endsAt: { gt: now },
         kind: "join",
-        stoppedAt: { isNull: true },
+        ...openLink(now),
       },
       with: { company: { columns: { color: true } } },
     })
@@ -220,7 +221,7 @@ export async function joinWithLink({
   const { groupId, id: linkId, maxPeople, organizationId } = link;
 
   const joined = await db.transaction(async (tx): Promise<Joined> =>
-    (await settle(tx, organizationId))
+    (await isClosedOnceSettled(tx, organizationId))
       ? { status: "ended" }
       : join(tx, {
           account,
@@ -328,7 +329,7 @@ export async function joinByDomain({
   const { organizationId } = company;
 
   const joined = await db.transaction(async (tx): Promise<Joined> => {
-    const isClosed = await settle(tx, organizationId);
+    const isClosed = await isClosedOnceSettled(tx, organizationId);
     const asking = { account, locale, name, now: new Date(), organizationId };
 
     if (!isClosed) {

@@ -10,6 +10,7 @@ import {
 import { openEarlierRows } from "./earlier-rows";
 import { type OwnScope } from "./own-db";
 import { type TeamsReach } from "./reach";
+import { stillHere } from "./still-here";
 
 type TeamsRole = TeamsPerson["role"];
 
@@ -65,8 +66,8 @@ export async function findTeamsActor(
 ): Promise<FoundActor | null> {
   const person = await client.query.teamsPeople.findFirst({
     where: {
+      ...stillHere(),
       approvedAt: { isNotNull: true },
-      leftOn: { isNull: true },
       organizationId,
       stays: { toDay: { isNull: true } },
       userId,
@@ -125,15 +126,18 @@ export async function findReach(
     return { kind: "nobody" };
   }
 
-  const people = await client.query.teamsPeople.findMany({
-    columns: { approvedAt: true, id: true, leftOn: true, userId: true },
-    where: { groups: { groupId: { in: [...leads] } }, organizationId },
-  });
+  const led = { groups: { groupId: { in: [...leads] } }, organizationId };
+
+  const [people, here] = await Promise.all([
+    client.query.teamsPeople.findMany({ columns: { id: true }, where: led }),
+    client.query.teamsPeople.findMany({
+      columns: { id: true, userId: true },
+      where: { ...led, ...stillHere(), approvedAt: { isNotNull: true } },
+    }),
+  ]);
 
   // Whoever joined again brings their certificates from before, whichever team they were in.
-  const earlier = await openEarlierRows(client, organizationId).findEarlier(
-    people.filter(({ approvedAt, leftOn }) => approvedAt && !leftOn),
-  );
+  const earlier = await openEarlierRows(client, organizationId).findEarlier(here);
 
   return {
     earlierIds: [...earlier.keys()],

@@ -1,10 +1,11 @@
 import "server-only";
-import { db, matching, tables } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isCompanyFile } from "../../brands/documents/_utils/company-file";
 import { openUploadPlace } from "../../brands/documents/register-document";
 import { defineOwnChange, defineOwnRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { notThere } from "../access/teams-answer";
 import { findGiven } from "../lessons/given";
 import { oweMessage } from "../messages/owe-message";

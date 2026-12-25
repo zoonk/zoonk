@@ -1,6 +1,7 @@
 import "server-only";
-import { type Filter, db, matching, tables } from "@zoonk/db";
+import { type Filter, db, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
+import { matching } from "../access/matching";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { UNDO_DAYS } from "./_utils/list-contract";
 

@@ -13,6 +13,7 @@ import {
   type Rules,
   groupRows,
   openDoor,
+  openTable,
 } from "./open-door";
 
 const TABLES: readonly TeamsTable[] = [...TEAMS_COMPANY_TABLES, ...TEAMS_OWN_TABLES];
@@ -49,6 +50,8 @@ type EveryCompanyDb = Groups<TeamsTable> & Reads<TeamsTable>;
 
 /** To read what a sweep has to do. Each change then opens its own company. */
 export function everyCompanyDb(tx: TransactionClient): EveryCompanyDb {
+  const query = Object.fromEntries(TABLES.map((name) => [name, openTable(tx, name)]));
+
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What its type says of a group's columns.
-  return { $groups: groupRows(tx), query: tx.query } as unknown as EveryCompanyDb;
+  return { $groups: groupRows(tx), query } as unknown as EveryCompanyDb;
 }

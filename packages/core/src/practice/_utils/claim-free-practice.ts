@@ -1,4 +1,5 @@
-import { type TransactionClient, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, sql, tables } from "@zoonk/db";
+import { matching } from "../../teams/access/matching";
 import { everyCompanyDb, systemDb } from "../../teams/access/system-db";
 
 const FREE_RUNS = 3;

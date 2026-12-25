@@ -1,5 +1,6 @@
 import "server-only";
-import { db, matching, tables } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 

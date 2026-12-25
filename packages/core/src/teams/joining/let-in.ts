@@ -1,6 +1,7 @@
 import "server-only";
-import { type Filter, asc, db, matching, tables } from "@zoonk/db";
+import { type Filter, asc, db, tables } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { matching } from "../access/matching";
 import { everyCompanyDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { CLOCK, oweMessages, readClock } from "../messages/owe-message";

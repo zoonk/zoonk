@@ -21,29 +21,28 @@ type Person = {
   /** Deleted, or banned for good. */
   account: "banned" | "gone" | "works";
   isThere: boolean;
-  leaves: boolean;
+  /** Days from the first to their last one. */
+  leavesIn: number | null;
   role: Role;
   /** They said yes, and there's no place for them. */
   waits: boolean;
 };
 
-const mayPress = ({ account, isThere, role }: Person) =>
-  account === "works" && isThere && role !== "learns";
-
 /** Who owns a company after what each did, by the simplest rules, without asking our code anything. */
 export class OwnerModel {
   isClosed = false;
-  private readonly people: Map<Name, Person>;
+  private people: Map<Name, Person>;
   private hasZoeAccount = true;
+  private today = 0;
 
-  constructor(team: OwnerCase["team"]) {
+  constructor({ passed, team }: Pick<OwnerCase, "passed" | "team">) {
     this.people = new Map(
       [...listTeam(team), "Mo" as const].map((name) => [
         name,
         {
           account: "works",
           isThere: PEOPLE[name].came !== null,
-          leaves: false,
+          leavesIn: name === passed ? -1 : null,
           role: PEOPLE[name].role,
           waits: PEOPLE[name].came === null,
         },
@@ -51,15 +50,28 @@ export class OwnerModel {
     );
   }
 
+  private hasPassed({ leavesIn }: Person): boolean {
+    return leavesIn !== null && leavesIn < this.today;
+  }
+
+  private mayPress(person: Person): boolean {
+    const { account, isThere, role } = person;
+    return account === "works" && isThere && role !== "learns" && !this.hasPassed(person);
+  }
+
   listOwners(): Name[] {
     return [...this.people]
-      .filter(([, person]) => mayPress(person) && person.role === "owns")
+      .filter(([, person]) => this.mayPress(person) && person.role === "owns")
       .map(([name]) => name)
       .toSorted();
   }
 
+  /** Another who owns it and stays. */
   private isLast(name: Name): boolean {
-    return this.people.get(name)?.role === "owns" && this.listOwners().every((one) => one === name);
+    return (
+      this.people.get(name)?.role === "owns" &&
+      !this.listOwners().some((one) => one !== name && this.people.get(one)?.leavesIn === null)
+    );
   }
 
   act({ what, who }: Act, deletion: OwnerCase["deletion"]): void {
@@ -91,8 +103,8 @@ export class OwnerModel {
       person.account = person.account === "works" ? "banned" : person.account;
     } else if (what === "is taken out") {
       this.leave(who);
-    } else if (mayPress(person)) {
-      this.press({ what, who }, person);
+    } else if (person.account === "works") {
+      this.press({ what, who });
     }
   }
 
@@ -100,7 +112,7 @@ export class OwnerModel {
   private findWaiting(): Person | null {
     const waiting = (["Lu", "Nia"] as const)
       .flatMap((name) => this.people.get(name) ?? [])
-      .find(({ account, waits }) => waits && account === "works");
+      .find((person) => person.waits && person.account === "works" && !this.hasPassed(person));
 
     return this.isClosed ? null : (waiting ?? null);
   }
@@ -113,7 +125,7 @@ export class OwnerModel {
       this.people.set("Nia", {
         account: "works",
         isThere: false,
-        leaves: false,
+        leavesIn: null,
         role: "owns",
         waits: true,
       });
@@ -128,7 +140,7 @@ export class OwnerModel {
 
     this.keepOwned();
 
-    if ([...this.people.values()].some((person) => mayPress(person))) {
+    if ([...this.people.values()].some((person) => this.mayPress(person))) {
       return;
     }
 
@@ -137,7 +149,7 @@ export class OwnerModel {
     this.people.set("Zoe", {
       account: "works",
       isThere: true,
-      leaves: false,
+      leavesIn: null,
       role: "owns",
       waits: false,
     });
@@ -153,20 +165,29 @@ export class OwnerModel {
     }
   }
 
-  private press({ what, who }: Act, person: Person): void {
-    if (what === "leaves tomorrow") {
-      person.leaves ||= !this.isLast(who);
-    } else if (what === "steps down") {
-      person.role = this.isLast(who) ? "owns" : "learns";
-    } else {
-      this.makeMoOwn(person);
+  /** What nobody runs anymore is settled first, whoever presses. A press that's refused leaves nothing of it. */
+  private press({ what, who }: Act): void {
+    const { isClosed } = this;
+    const before = structuredClone(this.people);
+    this.keepOwned();
+    const person = this.people.get(who);
+
+    if (!person || !this.mayPress(person)) {
+      return;
     }
-  }
 
-  private makeMoOwn({ role }: Person): void {
     const mo = this.people.get("Mo");
+    const isMoThere = mo !== undefined && !this.hasPassed(mo);
+    const isRefused = what === "makes Mo an owner" ? !isMoThere : this.isLast(who);
 
-    if (mo && role === "owns") {
+    if (isRefused) {
+      this.isClosed = isClosed;
+      this.people = before;
+    } else if (what === "leaves tomorrow") {
+      person.leavesIn = 1;
+    } else if (what === "steps down") {
+      person.role = "learns";
+    } else if (mo && person.role === "owns") {
       mo.role = "owns";
     }
   }
@@ -181,17 +202,22 @@ export class OwnerModel {
     }
   }
 
-  /** The morning after tomorrow: owners one by one, by who came first here. */
-  passLastDays(order: readonly Name[]): void {
-    for (const name of order) {
-      if (this.people.get(name)?.leaves) {
-        this.leave(name);
-      }
-    }
+  /** Three days later, before any job. */
+  passLastDays(): void {
+    this.today = 3;
   }
 
-  /** Whoever's account is gone owns nothing. Then who has run it for the longest does, or it closes. */
+  /**
+   * Whoever's last day passed is out, and whoever's account is gone owns nothing. Then who has run it for the longest
+   * does, first of those who stay, or it closes.
+   */
   keepOwned(): void {
+    for (const person of this.people.values()) {
+      if (this.hasPassed(person)) {
+        Object.assign(person, { isThere: false, leavesIn: null, role: "learns", waits: false });
+      }
+    }
+
     for (const person of this.people.values()) {
       person.role = person.account === "gone" && person.role === "owns" ? "learns" : person.role;
     }
@@ -200,14 +226,15 @@ export class OwnerModel {
       return;
     }
 
-    const next = (["Jo", "Kai"] as const)
+    const [next] = (["Jo", "Kai"] as const)
       .flatMap((name) => this.people.get(name) ?? [])
-      .find((person) => mayPress(person) && person.role === "runs");
+      .filter((person) => this.mayPress(person) && person.role === "runs")
+      .toSorted((a, b) => Number(a.leavesIn !== null) - Number(b.leavesIn !== null));
 
     const person = next ?? this.findWaiting();
 
     if (person) {
-      Object.assign(person, { isThere: true, role: "owns", waits: false });
+      Object.assign(person, { isThere: true, leavesIn: null, role: "owns", waits: false });
     } else {
       this.isClosed = true;
     }

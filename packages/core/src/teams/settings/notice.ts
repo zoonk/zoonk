@@ -1,6 +1,7 @@
-import { type Filter, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { oweMessages } from "../messages/owe-message";
 import { getNoticeVersion } from "./notice-version";

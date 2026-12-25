@@ -1,8 +1,9 @@
 import "server-only";
-import { type TransactionClient, eq, matching, tables } from "@zoonk/db";
+import { type TransactionClient, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";

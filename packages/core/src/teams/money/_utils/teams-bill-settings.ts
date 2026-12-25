@@ -1,13 +1,7 @@
 import "server-only";
-import {
-  type BrandPeriod,
-  type TeamsStay,
-  type TransactionClient,
-  matching,
-  sql,
-  tables,
-} from "@zoonk/db";
+import { type BrandPeriod, type TeamsStay, type TransactionClient, sql, tables } from "@zoonk/db";
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
+import { matching } from "../../access/matching";
 import { type Changes } from "../../access/open-door";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 import { findOwners, findWhoCanAct } from "../../people/_utils/owners";
@@ -72,14 +66,37 @@ export async function listStays(
   const start = earliest(...periods.map(({ startsAt }) => startsAt));
   const end = latest(...periods.map(({ endsAt }) => endsAt));
 
-  return everyCompanyDb(tx).query.teamsStays.findMany({
-    columns: { createdAt: true, fromDay: true, organizationId: true, toDay: true },
-    where: {
-      OR: [{ toDay: { isNull: true } }, { toDay: { gte: addDays(start, -DAYS_AWAY) } }],
-      fromDay: { lt: addDays(end, DAYS_AWAY) },
-      organizationId: { in: periods.map(({ organizationId }) => organizationId) },
-    },
-  });
+  const organizationId = { in: periods.map((period) => period.organizationId) };
+
+  const [stays, stillHere] = await Promise.all([
+    everyCompanyDb(tx).query.teamsStays.findMany({
+      columns: {
+        createdAt: true,
+        fromDay: true,
+        organizationId: true,
+        personId: true,
+        toDay: true,
+      },
+      where: {
+        OR: [{ toDay: { isNull: true } }, { toDay: { gte: addDays(start, -DAYS_AWAY) } }],
+        fromDay: { lt: addDays(end, DAYS_AWAY) },
+        organizationId,
+      },
+      with: { person: { columns: { leavesOn: true } } },
+    }),
+    everyCompanyDb(tx).query.teamsPeople.findMany({
+      columns: { id: true },
+      where: { leavesOn: { isNotNull: true }, leftOn: { isNull: true }, organizationId },
+    }),
+  ]);
+
+  const isHere = new Set(stillHere.map(({ id }) => id));
+
+  // Whoever's last day passed was there until then, before our job ends their stay too.
+  return stays.map(({ person, personId, toDay, ...stay }) => ({
+    ...stay,
+    toDay: toDay ?? (isHere.has(personId) ? null : person.leavesOn),
+  }));
 }
 
 export async function listOwnerIds(
@@ -102,10 +119,7 @@ export async function listRunnerIds(
 }
 
 export function countPeople(tx: TransactionClient, organizationId: string): Promise<number> {
-  return systemDb(tx, organizationId).$count(
-    tables.teamsStays,
-    matching.teamsStays({ toDay: { isNull: true } }),
-  );
+  return systemDb(tx, organizationId).countThere();
 }
 
 export function countWaitingForPlan(

@@ -50,6 +50,7 @@ import staticFailureOperation from "./rules/static-failure-operation.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
 import teamsDoors from "./rules/teams-doors.js";
+import teamsMatching from "./rules/teams-matching.js";
 import uncheckedActionInput from "./rules/unchecked-action-input.js";
 import uniqueSiblingKeys from "./rules/unique-sibling-keys.js";
 import visibleMistakes from "./rules/visible-mistakes.js";
@@ -109,6 +110,7 @@ export default eslintCompatPlugin({
     "story-not-dialog": storyNotDialog,
     "tailwind-canonical-classes": tailwindCanonicalClasses,
     "teams-doors": teamsDoors,
+    "teams-matching": teamsMatching,
     "unchecked-action-input": uncheckedActionInput,
     "unique-sibling-keys": uniqueSiblingKeys,
     "visible-mistakes": visibleMistakes,

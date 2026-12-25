@@ -223,6 +223,7 @@
     "zoonk/tailwind-canonical-classes": "error",
     "zoonk/contract-rows": "error",
     "zoonk/teams-doors": "error",
+    "zoonk/teams-matching": "error",
     "zoonk/unchecked-action-input": "error",
     "zoonk/unique-sibling-keys": "error"
   },
@@ -646,6 +647,7 @@
         "packages/core/src/practice/test-situation.ts",
         "packages/core/src/teams/access/find-company.ts",
         "packages/core/src/teams/access/history.ts",
+        "packages/core/src/teams/access/still-here.ts",
         "packages/core/src/teams/access/teams-actor.ts",
         "packages/core/src/teams/access/teams-editor.ts",
         "packages/core/src/teams/ai/count-teams.ts",
@@ -700,7 +702,7 @@
         "packages/core/src/teams/people/away.ts",
         "packages/core/src/teams/people/_utils/read-today.ts",
         "packages/core/src/teams/people/become-owner.ts",
-        "packages/core/src/teams/people/end-last-days.ts",
+        "packages/core/src/teams/people/end-passed-days.ts",
         "packages/core/src/teams/people/forget-who-left.ts",
         "packages/core/src/teams/people/keep-owned.ts",
         "packages/core/src/teams/people/leave-with-account.ts",
@@ -795,6 +797,7 @@
         "zoonk/no-own-zoonk-in-teams": "off",
         "zoonk/no-silent-catch": "off",
         "zoonk/teams-doors": "off",
+        "zoonk/teams-matching": "off",
         "zoonk/visible-mistakes": "off"
       }
     },

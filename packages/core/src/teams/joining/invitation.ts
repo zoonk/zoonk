@@ -1,14 +1,15 @@
 import "server-only";
 import { signInProvenEmail } from "@zoonk/auth/proven-email-session";
-import { type TeamsPerson, asc, db, desc, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type TeamsPerson, asc, db, desc, eq, foundRow, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { io } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
+import { matching } from "../access/matching";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
-import { settle } from "../people/keep-owned";
+import { isClosedOnceSettled } from "../people/keep-owned";
 import { openStay } from "../people/stays";
 import { countEarlier } from "../work/count-earlier";
 import { findInviter } from "./_utils/find-inviter";
@@ -180,7 +181,7 @@ export async function acceptInvitation(
   const { id: personId, organizationId } = invited;
 
   const used = await db.transaction(async (tx): Promise<UsedInvitation> => {
-    if (await settle(tx, organizationId)) {
+    if (await isClosedOnceSettled(tx, organizationId)) {
       return { status: "ended" };
     }
 

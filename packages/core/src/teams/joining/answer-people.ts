@@ -1,7 +1,8 @@
-import { type Filter, asc, matching, tables } from "@zoonk/db";
+import { type Filter, asc, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { oweMessages } from "../messages/owe-message";
 import { openStays } from "../people/stays";
