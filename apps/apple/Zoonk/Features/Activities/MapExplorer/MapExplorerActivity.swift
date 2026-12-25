@@ -84,11 +84,13 @@ private struct MapExplorerDrawing<Content: View>: View {
 
   var body: some View {
     if let baseMap, let resource = maps?.map(baseMap.baseMapId) {
-      if let map = resource.value {
-        content(map, baseMap.places)
-      } else {
-        BaseMapLoad(resource: resource)
-      }
+      Group {
+        if let map = resource.value {
+          content(map, baseMap.places)
+        } else {
+          BaseMapLoad(resource: resource)
+        }
+      }.loads([resource], refreshable: false)
     } else {
       Text(
         "This map can’t be shown. Continue to the next screen.", tableName: "Activities"
