@@ -7,7 +7,7 @@ import numpy as np
 
 import looks
 import run as physics
-from kit import (FRAMES, TIMES, box, circle, empty, follow, key, lathe, plate, rod, rolling, slab, sweep, words)
+from kit import (FRAMES, TIMES, box, circle, empty, key, lathe, plate, rod, rolling, slab, sweep, words)
 
 P = physics.PLINTH
 FONT = Path(__file__).resolve().parents[4] / "packages/player/src/_test-utils/fonts/geist-latin.woff2"
@@ -24,7 +24,7 @@ def balls(run):
     for name, path in (("ball one", run.ball_one), ("ball two", run.ball_two), ("ball three", run.ball_three)):
         spots = path(TIMES)
         sphere = lathe(name, [(np.sin(a), -np.cos(a)) for a in np.linspace(0, np.pi, 49)], "ball", 96, 0)
-        follow(sphere, spots)
+        key(sphere, "location", spots)
         rolling(sphere, spots)
 
 
@@ -230,7 +230,7 @@ def balance(run, folder, cut):
     for side in (-1, 1):
         spot = run.pan(TIMES, side)
         pan = empty("pan", at=spot[0])
-        follow(pan, spot)
+        key(pan, "location", spot)
         q = np.linspace(0, 3.7, 24)
         dish = [(r, r * r / 26 + max(0, r - 3.0) ** 2 * 1.1) for r in q]
         lathe("pan dish", [*dish, (3.85, dish[-1][1] + 0.05), *[(r, z - 0.16) for r, z in dish[::-1]]], "brass", 128, 0, parent=pan)

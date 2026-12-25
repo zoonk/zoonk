@@ -19,7 +19,7 @@ function pulled(now: Moment, hole: { radius: number; x: number; y: number }, eat
   const { beat, height, pick, width } = now;
   const size = pick(146, 150);
   const gap = size * 0.93;
-  const text = `${say(now).hole} `;
+  const text = `${say(now).goal} `;
   const word = set(text, size);
   const step = word.width + size * 0.2;
   const turn = 0.25 + out(along(beat, 0.1, 3.2)) * 1.5;

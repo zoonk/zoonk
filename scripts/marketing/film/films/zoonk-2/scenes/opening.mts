@@ -110,7 +110,7 @@ type Goal = {
   wide: readonly number[];
 };
 
-const GOALS: Record<string, Goal> = {
+const GOALS: Record<"briefcase" | "hole" | "mouth" | "owl", Goal> = {
   briefcase: {
     color: "yellow",
     ink: "black",
@@ -154,11 +154,6 @@ const goal = (index: number) =>
   shot(`goal${index}`, 3, (now) => {
     const { beat, pick } = now;
     const wish = GOALS[ORDER[now.lang][index] ?? "owl"];
-
-    if (!wish) {
-      throw new Error("No goal to show");
-    }
-
     const [x = 0, y = 0, width = 0] = pick(wish.wide, wish.tall);
     const spin = wish.photo === "blackhole" ? Math.floor(beat * 6) * 7 : 0;
     const slap: Move = { at: 0.08, loose: 1.4 };

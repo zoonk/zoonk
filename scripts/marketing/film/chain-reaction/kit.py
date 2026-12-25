@@ -201,10 +201,6 @@ def key(thing, path, values, index=-1):
     line.update()
 
 
-def follow(thing, path):
-    key(thing, "location", path)
-
-
 def rolling(thing, path):
     grip = physics.SEAT / (physics.BALL + physics.RAIL)
     turn = Matrix.Identity(3).to_quaternion()

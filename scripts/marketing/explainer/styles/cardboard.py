@@ -21,6 +21,7 @@ from draw import (
     outline,
     paint,
     place,
+    polygon,
     rounded_path,
     seed,
 )
@@ -96,7 +97,7 @@ def change(canvas, gone, last_frame, new_frame):
     for side in (-1, 1):
         wide, low = (width / 2 + 14) * left, (1 - left) * 90
         outer, inner = (0, wide) if side < 0 else (width, width - wide)
-        flap = _outline(((outer, -10), (inner, low - 10), (inner, height + 10 - low), (outer, height + 10)))
+        flap = polygon(((outer, -10), (inner, low - 10), (inner, height + 10 - low), (outer, height + 10)))
         _cast(canvas, flap, 26, 0, 14, 0.5)
         canvas.drawPath(flap, paint("kraft"))
         canvas.save()
@@ -410,12 +411,6 @@ def fit(line, size, width, thin=False):
     return min(size, size * width / max(1, words_width(line, size, thin)))
 
 
-def _outline(points):
-    path = skia.Path()
-    path.addPoly([skia.Point(*point) for point in points], True)
-    return path
-
-
 def _cast(canvas, path, blur=16, right=10, down=18, dark=0.42):
     """The shadow of a card that lies over the picture."""
     brush = paint("shade", dark)
@@ -464,7 +459,7 @@ def tag(canvas, t, x, y, line, at, size=84, name="cream", ink="ink", align="cent
     width, height = words_width(line, size) + 3 * pad, size * 1.28
     x += {"left": width / 2, "center": 0, "right": -width / 2}[align]
     luck = noise(seed(line) + math.floor(t * 4 + noise(seed(line))) * 3.1) - 0.5
-    shape = _outline(
+    shape = polygon(
         ((hole, 0), (width, 0), (width, height), (hole, height), (0, height * 0.74), (0, height * 0.26)),
     )
     canvas.save()
