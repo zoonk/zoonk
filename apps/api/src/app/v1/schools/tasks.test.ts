@@ -14,12 +14,8 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
-
-vi.mock("next/headers", () => ({
-  cookies: vi.fn(async () => new Map()),
-  headers: vi.fn(async () => new Headers()),
-}));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
+vi.mock("next/headers", () => import("@/_test-utils/request-headers"));
 
 vi.mock("@zoonk/mailer", async (importOriginal) => ({
   ...(await importOriginal<object>()),

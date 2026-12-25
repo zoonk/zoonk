@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
+import { askEach } from "../_test-utils/ask-each";
 import { CAPABILITY_CASES, type CapabilityCase } from "../_test-utils/capability-cases";
 import { findOutsider } from "../_test-utils/find-outsider";
 import { addOwnWork } from "../_test-utils/own-work";
@@ -72,20 +73,7 @@ async function whoGetsIn({
       };
     });
 
-  // A change that's put back has one person try it at a time.
-  const answers = test.undo
-    ? await PERSONAS.reduce<Promise<Awaited<ReturnType<typeof ask>>[]>>(
-        async (earlier, persona) => {
-          const done = await earlier;
-          const answer = await ask(persona);
-
-          await test.undo?.(world);
-
-          return [...done, answer];
-        },
-        Promise.resolve([]),
-      )
-    : await Promise.all(PERSONAS.map((persona) => ask(persona)));
+  const answers = await askEach({ ask, people: PERSONAS, undo: test.undo, world });
 
   // A refusal is an answer too: only someone who got in hears it.
   const known = new Set(["notFound", "ready", "refused"]);
