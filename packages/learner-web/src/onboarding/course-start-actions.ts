@@ -47,20 +47,6 @@ export type CourseStartOutcome =
   | ({ status: "limitReached" } & GoalLimit)
   | { status: "failed" | "signInRequired" };
 
-function toRefusedOutcome({
-  json,
-  status,
-}: {
-  json: unknown;
-  status: number | null;
-}): CourseStartOutcome {
-  if (status === UNAUTHORIZED) {
-    return { status: "signInRequired" };
-  }
-
-  return toGoalStartFailure(json);
-}
-
 export async function startCourseAction(
   input: Unchecked<{
     chapterId?: string | null;
@@ -85,7 +71,9 @@ export async function startCourseAction(
   });
 
   if (!response.ok) {
-    return toRefusedOutcome(response);
+    return response.status === UNAUTHORIZED
+      ? { status: "signInRequired" }
+      : toGoalStartFailure(response.json);
   }
 
   const started = startSchema.safeParse(response.json).data;

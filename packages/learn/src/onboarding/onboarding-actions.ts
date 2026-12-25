@@ -57,15 +57,18 @@ export type UnderstandingActions = {
   ) => Promise<StartUnderstandingOutcome>;
 };
 
-export type GoalLimitReason =
-  | "activeGoals"
-  | "dailyExplanations"
-  | "dailyGoals"
-  | "guest"
-  | "monthlyExplanations"
-  | "monthlyGoals"
-  | "signUpRequired"
-  | "slowDown";
+export const GOAL_LIMIT_REASONS = [
+  "activeGoals",
+  "dailyExplanations",
+  "dailyGoals",
+  "guest",
+  "monthlyExplanations",
+  "monthlyGoals",
+  "signUpRequired",
+  "slowDown",
+] as const;
+
+export type GoalLimitReason = (typeof GOAL_LIMIT_REASONS)[number];
 
 const ACCOUNT_REASONS = new Set<GoalLimitReason>(["guest", "signUpRequired"]);
 

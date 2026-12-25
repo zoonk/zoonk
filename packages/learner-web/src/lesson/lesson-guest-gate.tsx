@@ -78,11 +78,9 @@ export function LessonGuestGate({
               >
                 {t("Log in")}
               </CurrentPageLoginLink>
-              {failed && (
-                <Button className="flex-1" onClick={retry} size="xl">
-                  {t("Try again")}
-                </Button>
-              )}
+              <Button className="flex-1" onClick={retry} size="xl">
+                {t("Try again")}
+              </Button>
             </TaskActions>
           </TaskActionBar>
         )

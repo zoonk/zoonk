@@ -34,11 +34,15 @@ export async function setGoalStatusAction(
   return result?.status === "updated" ? "saved" : "failed";
 }
 
-async function saveGoalUpdate(goalId: Unchecked<string>, update: unknown): Promise<boolean> {
+async function saveGoalUpdate(
+  goalId: Unchecked<string>,
+  update: unknown,
+  action = "saveGoalUpdate",
+): Promise<boolean> {
   const input = pathGoalUpdateInputSchema.safeParse(update);
 
   if (!input.success || !isUuid(goalId)) {
-    await logRefusedInput("saveGoalUpdate", input.error);
+    await logRefusedInput(action, input.error);
     return false;
   }
 
@@ -100,13 +104,5 @@ export async function renameGoalAction(
   goalId: Unchecked<string>,
   displayName: unknown,
 ): Promise<boolean> {
-  const input = pathGoalUpdateInputSchema.safeParse({ displayName });
-
-  if (!input.success || !isUuid(goalId)) {
-    await logRefusedInput("renameGoalAction", input.error);
-    return false;
-  }
-
-  const result = await unlessPlanConflict(() => updatePathGoal({ goalId, input: input.data }));
-  return result?.status === "updated";
+  return saveGoalUpdate(goalId, { displayName }, "renameGoalAction");
 }

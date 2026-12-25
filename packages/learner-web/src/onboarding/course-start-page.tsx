@@ -13,7 +13,10 @@ import { resolveCourseStartLanguage } from "@zoonk/core/goals/resolve-course-sta
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
 import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
-import { type GoalLimitReason } from "@zoonk/learn/onboarding/onboarding-actions";
+import {
+  GOAL_LIMIT_REASONS,
+  type GoalLimitReason,
+} from "@zoonk/learn/onboarding/onboarding-actions";
 import {
   OnboardingColumn,
   OnboardingFrame,
@@ -44,16 +47,7 @@ import { OnboardingNotFound } from "./onboarding-not-found";
 
 type Props = RouteProps<"courseId">;
 
-const LIMIT_REASONS = new Set<string>([
-  "activeGoals",
-  "dailyExplanations",
-  "dailyGoals",
-  "guest",
-  "monthlyExplanations",
-  "monthlyGoals",
-  "signUpRequired",
-  "slowDown",
-]);
+const LIMIT_REASONS = new Set<string>(GOAL_LIMIT_REASONS);
 
 function isLimitReason(value: string): value is GoalLimitReason {
   return LIMIT_REASONS.has(value);
