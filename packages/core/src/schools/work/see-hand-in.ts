@@ -9,7 +9,7 @@ import { studentPointSchema, toStudentPoints } from "../writing/student-points";
 import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { FILE_ANSWERS } from "./file-answers";
 import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
-import { findStudentInClass } from "./student-in-class";
+import { findSelfInClass } from "./student-in-class";
 import { findLatestTry, hasReply, isWorkDone, readWorkDecision } from "./work-decision";
 
 const handInSchema = z.object({
@@ -64,9 +64,9 @@ export const seeHandIn = defineSchoolRead({
   isOnPhone: true,
   name: "seeHandIn",
   output: handInSchema.nullable(),
-  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
-    const { classId } = target;
-    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
+  run: async (given, { assignmentId }) => {
+    const { db } = given;
+    const found = await findSelfInClass(given);
     const task = await readHandInTask(db, assignmentId);
 
     if (!found || !task) {

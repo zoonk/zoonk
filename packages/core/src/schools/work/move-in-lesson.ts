@@ -5,7 +5,7 @@ import { moveClock } from "../../lesson-player/_utils/move-clock";
 import { type LessonClockInput } from "../../lesson-player/lesson-clock-contract";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { type loadGivenRows } from "./given-lesson";
-import { holdLessonWork } from "./hold-work";
+import { holdGivenLesson, holdLessonWork } from "./hold-work";
 import { toJson } from "./to-json";
 import { readWorkPlace, toSavedPlace } from "./work-place";
 
@@ -28,9 +28,9 @@ export async function saveLessonPlace({
   steps: Awaited<ReturnType<typeof loadGivenRows>>;
   workId: string;
 }): Promise<MoveOutcome> {
-  const held = await holdLessonWork(db, workId);
+  const held = await holdGivenLesson(db, { given, workId });
 
-  if (held?.assignment.lessonId !== given.lessonId || held.assignment.version !== given.version) {
+  if (!held) {
     return { status: "notFound" };
   }
 

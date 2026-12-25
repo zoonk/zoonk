@@ -9,6 +9,18 @@ export type SchoolAnswer<Data> =
   | { name?: string; now?: unknown; reason: string; status: "refused" }
   | { status: "held" | "notFound" | "secondStepNeeded" | "signedOut" };
 
+/** What a page makes of an answer. Null stays null, and what isn't ready is said as it came. */
+export async function answerWith<Seen, Made>(
+  answer: SchoolAnswer<Seen | null>,
+  make: (seen: Seen) => Made | Promise<Made>,
+): Promise<SchoolAnswer<Made | null>> {
+  if (answer.status !== "ready") {
+    return answer;
+  }
+
+  return { data: answer.data === null ? null : await make(answer.data), status: "ready" };
+}
+
 export type Outcome = SchoolAnswer<unknown>;
 
 export const NOT_FOUND: Outcome = { status: "notFound" };

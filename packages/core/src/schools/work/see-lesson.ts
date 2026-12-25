@@ -9,14 +9,12 @@ import { mayUseAi } from "../ai/may-use-ai";
 import { shownSigningSchema } from "../places/signing-schema";
 import { readSigning } from "../signing/read-signing";
 import { findClassCourse, readOpenLessons } from "./class-course";
+import { findLessonPlayer, lessonAtVersion, lessonInAssignment } from "./find-lesson-player";
 import { loadToPlay } from "./load-to-play";
-import { isOldEnough } from "./old-enough";
 import { readGivenLesson, showGivenLesson, toGivenRun } from "./start-lesson";
-import { findStudentInClass } from "./student-in-class";
+import { findSelfInClass, findStudentInClass } from "./student-in-class";
 
 const STUDENT = ["student"] as const;
-const lessonAtVersion = { lessonId: uuidSchema(), version: z.int().positive() };
-const inAssignment = { assignmentId: uuidSchema(), ...lessonAtVersion };
 
 /** What the page needs to know before it can read the lesson itself. */
 export const seeGivenWork = defineSchoolRead({
@@ -59,7 +57,7 @@ export const seeGivenWork = defineSchoolRead({
 export const seeGivenLesson = defineSchoolRead({
   area: "learning",
   audiences: STUDENT,
-  input: z.strictObject(inAssignment),
+  input: lessonInAssignment,
   isOnPhone: true,
   load: loadToPlay,
   name: "seeGivenLesson",
@@ -77,27 +75,23 @@ export const seeGivenLesson = defineSchoolRead({
       .nullable(),
     learnerId: uuidSchema(),
   }),
-  run: async ({ actor, db, loaded, now, school, target }, { assignmentId, lessonId, version }) => {
+  run: async (given, sent) => {
+    const { actor, db, now, school } = given;
     const { personId } = actor;
+    const player = await findLessonPlayer(given, sent);
 
-    const assignment = foundRow(
-      await db.query.assignments.findFirst({ where: { id: assignmentId } }),
-    );
-
-    const found = await findStudentInClass({ classId: target.classId, db, now, personId, school });
-
-    if (
-      !loaded ||
-      !found ||
-      assignment.lessonId !== lessonId ||
-      assignment.lessonVersion !== version ||
-      found.age === null ||
-      !isOldEnough({ age: found.age, stage: loaded.stage })
-    ) {
+    if (!player) {
       return { given: null, learnerId: personId };
     }
 
-    const { lesson, rows } = loaded;
+    const { assignmentId, lessonId } = sent;
+
+    const {
+      assignment,
+      found,
+      loaded: { lesson, rows },
+    } = player;
+
     const enrollmentId = found.student.id;
     const { answers, round, work } = await readGivenLesson({ assignmentId, db, enrollmentId });
 
@@ -131,10 +125,10 @@ export const seeNextLesson = defineSchoolRead({
   load: ({ courseId }) => loadCourseLessons(courseId),
   name: "seeNextLesson",
   output: z.object({ lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable() }),
-  run: async ({ actor, db, loaded, now, school, target }, { classSubjectId, courseId }) => {
-    const { classId } = target;
+  run: async (given, { classSubjectId, courseId }) => {
+    const { actor, db, loaded } = given;
     const { personId } = actor;
-    const found = await findStudentInClass({ classId, db, now, personId, school });
+    const found = await findSelfInClass(given);
     const { gradeKey = "" } = found?.student ?? {};
 
     if (!found || (await findClassCourse({ classSubjectId, db, gradeKey })) !== courseId) {

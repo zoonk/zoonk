@@ -2,11 +2,11 @@ import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { type WorkAnswer, eq, foundRow, matching, tables } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadsOf } from "../access/in-schools";
 import { type AskedQuestion } from "./asked-question";
 import { type GivenQuestion } from "./assignment-content";
 import { findCurrentSkills } from "./current-skills";
+import { listGivenQuestions } from "./given-questions";
 import { sealWords } from "./own-words";
 import { type PersonSkill, rebuildMastery } from "./rebuild-mastery";
 import { type SavedAnswer, readSavedAnswer } from "./saved-answer";
@@ -44,16 +44,9 @@ async function loadGivenQuestions(db: RecorderDb, answers: readonly AnswerToReco
   });
 
   return new Map(
-    assignments.flatMap(({ content, id }) => {
-      const questions =
-        isJsonObject(content) && Array.isArray(content.questions) ? content.questions : [];
-
-      return questions.flatMap((question: unknown) =>
-        isJsonObject(question) && typeof question.id === "string"
-          ? [[`${id}:${question.id}`, question] as const]
-          : [],
-      );
-    }),
+    assignments.flatMap(({ content, id }) =>
+      listGivenQuestions(content).map((question) => [`${id}:${question.id}`, question] as const),
+    ),
   );
 }
 

@@ -11,7 +11,7 @@ import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
 import { isSharedLesson, readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { askSchool } from "../access/run-school-capability";
-import { type SchoolAnswer } from "../access/school-answer";
+import { type SchoolAnswer, answerWith } from "../access/school-answer";
 import { type TextToRead, listTextsFor, readReadingText } from "../reading/reading-texts";
 import { getCourseUnits } from "../student/get-my-day";
 import { type ExamToGive, listExamsToGive } from "../tests/official-exams";
@@ -105,21 +105,13 @@ function keepOldEnough({ stage, students }: { stage: ContentStage | null; studen
   return students.filter(({ age }) => age !== null && isOldEnough({ age, stage }));
 }
 
-/** What a teacher could give next: the course's next lessons, and practice on what they did lately. */
-export async function getGiveMenu({
+async function makeGiveMenu({
   classSubjectId,
+  room,
 }: {
   classSubjectId: string;
-}): Promise<SchoolAnswer<GiveMenu | null>> {
-  "use cache: private";
-
-  const answer = await askSchool(seeToGive, { classSubjectId });
-
-  if (answer.status !== "ready" || !answer.data) {
-    return answer.status === "ready" ? { data: null, status: "ready" } : answer;
-  }
-
-  const room = answer.data;
+  room: Room;
+}): Promise<GiveMenu> {
   const given = new Set(room.lessonIds);
   const age = getOldest(room);
 
@@ -156,22 +148,31 @@ export async function getGiveMenu({
   const newest = taught.toSorted((a, b) => recent.indexOf(b.lessonId) - recent.indexOf(a.lessonId));
 
   return {
-    data: {
-      ...toRoom(room),
-      exams,
-      hasCourse: room.courses.length > 0,
-      lessons: [
-        ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
-        ...lessons,
-      ],
-      ownTests,
-      skills: [...new Set(newest.map(({ skillId }) => skillId))]
-        .filter((id) => askable.has(id))
-        .slice(0, MOST_SKILLS)
-        .map((id) => ({ id, name: names.find((row) => row.id === id)?.name ?? "" })),
-    },
-    status: "ready",
+    ...toRoom(room),
+    exams,
+    hasCourse: room.courses.length > 0,
+    lessons: [
+      ...own.filter(({ stage }) => age !== null && isOldEnough({ age, stage })),
+      ...lessons,
+    ],
+    ownTests,
+    skills: [...new Set(newest.map(({ skillId }) => skillId))]
+      .filter((id) => askable.has(id))
+      .slice(0, MOST_SKILLS)
+      .map((id) => ({ id, name: names.find((row) => row.id === id)?.name ?? "" })),
   };
+}
+
+/** What a teacher could give next: the course's next lessons, and practice on what they did lately. */
+export async function getGiveMenu({
+  classSubjectId,
+}: {
+  classSubjectId: string;
+}): Promise<SchoolAnswer<GiveMenu | null>> {
+  "use cache: private";
+
+  const answer = await askSchool(seeToGive, { classSubjectId });
+  return answerWith(answer, (room) => makeGiveMenu({ classSubjectId, room }));
 }
 
 export type ToGive = GiveRoom & {
@@ -213,14 +214,7 @@ async function findLessonToGive({
   return lesson ? { ...lesson, stage } : null;
 }
 
-/** One lesson, or practice on one skill, ready to give with a press. */
-export async function getToGive({
-  classSubjectId,
-  lessonId,
-  personIds = [],
-  skillId,
-  textId,
-}: {
+type Asked = {
   classSubjectId: string;
   lessonId?: string;
   /** Whom the teacher has in mind. */
@@ -228,16 +222,12 @@ export async function getToGive({
   skillId?: string;
   /** Something to read aloud. */
   textId?: string;
-}): Promise<SchoolAnswer<ToGive | null>> {
-  "use cache: private";
+};
 
-  const answer = await askSchool(seeToGive, { classSubjectId });
-
-  if (answer.status !== "ready" || !answer.data) {
-    return answer.status === "ready" ? { data: null, status: "ready" } : answer;
-  }
-
-  const room = answer.data;
+async function makeToGive(
+  room: Room,
+  { lessonId, personIds = [], skillId, textId }: Omit<Asked, "classSubjectId">,
+): Promise<ToGive> {
   const age = getYoungestOf({ personIds, students: room.students }) ?? getOldest(room);
 
   if (skillId && age !== null) {
@@ -245,21 +235,15 @@ export async function getToGive({
     const practice = await getPracticeToGive({ age, askedItemIds, skillId });
 
     return {
-      data: {
-        ...toReceivers({ room, stage: practice?.stage ?? null }),
-        what: practice && { kind: "practice", ...practice },
-      },
-      status: "ready",
+      ...toReceivers({ room, stage: practice?.stage ?? null }),
+      what: practice && { kind: "practice", ...practice },
     };
   }
 
   if (textId) {
     const text = room.canListen ? await readReadingText(textId) : null;
 
-    return {
-      data: { ...toRoom(room), isForAll: true, what: text && { kind: "readAloud", ...text } },
-      status: "ready",
-    };
+    return { ...toRoom(room), isForAll: true, what: text && { kind: "readAloud", ...text } };
   }
 
   const lesson =
@@ -268,19 +252,25 @@ export async function getToGive({
       : null;
 
   return {
-    data: {
-      ...(lesson
-        ? toReceivers({ room, stage: lesson.stage })
-        : { ...toRoom(room), isForAll: true }),
-      what: lesson && {
-        kind: "lesson",
-        lessonId: lesson.id,
-        minutes: lesson.estimatedMinutes,
-        title: lesson.title,
-      },
+    ...(lesson ? toReceivers({ room, stage: lesson.stage }) : { ...toRoom(room), isForAll: true }),
+    what: lesson && {
+      kind: "lesson",
+      lessonId: lesson.id,
+      minutes: lesson.estimatedMinutes,
+      title: lesson.title,
     },
-    status: "ready",
   };
+}
+
+/** One lesson, or practice on one skill, ready to give with a press. */
+export async function getToGive({
+  classSubjectId,
+  ...asked
+}: Asked): Promise<SchoolAnswer<ToGive | null>> {
+  "use cache: private";
+
+  const answer = await askSchool(seeToGive, { classSubjectId });
+  return answerWith(answer, (room) => makeToGive(room, asked));
 }
 
 /** What this class could read aloud, the easiest first. Null where the school doesn't listen. */

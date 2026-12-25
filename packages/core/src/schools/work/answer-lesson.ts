@@ -1,6 +1,8 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { isUuid } from "@zoonk/utils/uuid";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
 import { isFixedSince } from "../../content-fixes/fixed-since";
 import { checkSaved, toCheckResult } from "../../lesson-player/_utils/check-results";
 import { pickClosingAnswer } from "../../lesson-player/_utils/closing-answer";
@@ -23,6 +25,8 @@ import {
   type LessonStepAnswer,
   type LessonStepCheckInput,
   type LessonStepCheckResult,
+  lessonStepCheckInputSchema,
+  lessonStepCheckResultSchema,
 } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { toAskedQuestion } from "./asked-question";
@@ -64,6 +68,18 @@ type LessonAnswerInput = Pick<
   "answer" | "durationMs" | "retryRound" | "usedHelp"
 > & { attemptId: string };
 
+/** What a device sends with an answer. Which try it's in is each caller's to add. */
+export const lessonAnswerInput = lessonStepCheckInputSchema
+  .pick({ answer: true, durationMs: true, retryRound: true, usedHelp: true })
+  .extend({ attemptId: uuidSchema(), stepId: uuidSchema() });
+
+export const lessonAnswerOutput = z.object({
+  outcome: z.union([
+    z.object({ result: lessonStepCheckResultSchema, status: z.literal("checked") }),
+    z.object({ status: z.enum(["invalid", "notFound", "runEnded"]) }),
+  ]),
+});
+
 export type LessonAnswerOutcome =
   | { result: LessonStepCheckResult; status: "checked" }
   | { status: "invalid" | "notFound" | "runEnded" };
@@ -85,6 +101,12 @@ export async function loadScreen(stepId: string) {
   ]);
 
   return { fixedAt: fixed.get(row.id) ?? null, loaded, row };
+}
+
+export async function loadAnsweredScreen({ stepId }: { stepId: string }) {
+  // Taken before the screen is read, which can reorder two answers sent together.
+  const receivedAt = new Date();
+  return { receivedAt, screen: await loadScreen(stepId) };
 }
 
 type LoadedScreen = NonNullable<Awaited<ReturnType<typeof loadScreen>>>;

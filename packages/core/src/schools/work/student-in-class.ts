@@ -1,5 +1,7 @@
 import "server-only";
-import { type ReadsOf } from "../access/in-schools";
+import { foundRow } from "@zoonk/db";
+import { type SchoolActor } from "../access/define-school-capability";
+import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import { openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { yearRulesSchema } from "../places/year-schema";
@@ -51,4 +53,48 @@ export async function findStudentInClass({
     student,
     yearEnds: endsOn,
   };
+}
+
+/** What a capability about a class or its work is given, for whoever is asking. */
+export type SelfInClass = {
+  actor: Pick<SchoolActor, "personId">;
+  db: SchoolsDb;
+  now: Date;
+  school: SchoolFacts;
+  target: { classId: string | null };
+};
+
+/** The same for whoever is asking, in the class it's about. */
+export function findSelfInClass({ actor, db, now, school, target }: SelfInClass) {
+  const { classId } = target;
+  return findStudentInClass({ classId, db, now, personId: actor.personId, school });
+}
+
+/** A student whose work a teacher does for them, with what was given. Null when it isn't for them. */
+export async function findGivenStudent({
+  assignmentId,
+  classId,
+  db,
+  enrollmentId,
+}: {
+  assignmentId: string;
+  classId: string | null;
+  db: ReadsOf<"assignments" | "enrollments">;
+  enrollmentId: string;
+}) {
+  const enrollment = await db.query.enrollments.findFirst({ where: { id: enrollmentId } });
+
+  const assignment = foundRow(
+    await db.query.assignments.findFirst({ where: { id: assignmentId } }),
+  );
+
+  const { enrollmentIds } = assignment;
+  const isForThem = enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
+
+  if (!enrollment || !isForThem || enrollment.classId !== classId) {
+    return null;
+  }
+
+  const { personId } = enrollment;
+  return { assignment, student: { classId: enrollment.classId, id: enrollmentId, personId } };
 }

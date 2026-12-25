@@ -61,6 +61,16 @@ export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWo
   return { answers, assignment: { id, lessonId, version }, work };
 }
 
+/** The same, only when it's the lesson and version the screens on their device were read from. */
+export async function holdGivenLesson(
+  db: WorkDb,
+  { given, workId }: { given: { lessonId: string; version: number }; workId: string },
+): Promise<HeldWork | null> {
+  const held = await holdLessonWork(db, workId);
+  const { lessonId, version } = held?.assignment ?? {};
+  return lessonId === given.lessonId && version === given.version ? held : null;
+}
+
 /** Names one try, so a scene and the order of choices are this work's own and stay put until it ends. */
 export function getWorkSeed({
   enrollmentId,

@@ -11,10 +11,11 @@ import { readSignedQuestions } from "../signing/read-signing";
 import { answerQuestions } from "./answer-questions";
 import { FIRST_VERSION, readAssignmentContent } from "./assignment-content";
 import { explainAnswer } from "./explain-answer";
+import { finishedLessonSchema } from "./finish-lesson";
 import { holdWork } from "./hold-work";
 import { findOpenTry, openTry } from "./open-try";
 import { showQuestion } from "./show-question";
-import { findStudentInClass } from "./student-in-class";
+import { findSelfInClass } from "./student-in-class";
 
 const STUDENT = ["student"] as const;
 /** Longer than anyone looks at one question. */
@@ -58,15 +59,9 @@ export const seePractice = defineSchoolRead({
   isOnPhone: true,
   name: "seePractice",
   output: practiceSchema.nullable(),
-  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
-    const found = await findStudentInClass({
-      classId: target.classId,
-      db,
-      now,
-      personId: actor.personId,
-      school,
-    });
-
+  run: async (given, { assignmentId }) => {
+    const { actor, db, school } = given;
+    const found = await findSelfInClass(given);
     const practice = await readPractice(db, assignmentId);
 
     if (!found || !practice) {
@@ -112,9 +107,9 @@ export const startPractice = defineSchoolChange({
   isOwnWork: true,
   name: "startPractice",
   output: z.object({ workId: uuidSchema() }),
-  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
-    const { classId } = target;
-    const found = await findStudentInClass({ classId, db, now, personId: actor.personId, school });
+  run: async (given, { assignmentId }) => {
+    const { db, now } = given;
+    const found = await findSelfInClass(given);
 
     if (!found || !(await readPractice(db, assignmentId))) {
       return refuse("notForYou");
@@ -216,9 +211,7 @@ export const finishPractice = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "finishPractice",
-  output: z.object({
-    finished: z.object({ right: z.int(), waiting: z.int(), wrong: z.int() }).nullable(),
-  }),
+  output: z.object({ finished: finishedLessonSchema.nullable() }),
   run: async ({ db, now }, { workId }) => {
     const held = await holdWork(db, workId);
     const practice = held && (await readPractice(db, held.assignment.id));

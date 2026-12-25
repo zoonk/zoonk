@@ -20,6 +20,16 @@ export function toBankQuestion<Question extends GivenQuestion>(question: Questio
   return { ...question, image: question.picture, skillId: question.skillId ?? "" };
 }
 
+type NumericItem = Extract<ReturnType<typeof toBankQuestion>, { format: "numeric" }>;
+
+export function gradeNumber({ answer, item }: { answer: QuestionAnswer; item: NumericItem }) {
+  return gradeMathAnswer({
+    answer: "number" in answer ? answer.number : null,
+    item,
+    version: withWrittenNumbers({ ...item.content, language: item.language }),
+  });
+}
+
 function gradeByCode(question: GivenQuestion, answer: QuestionAnswer) {
   const item = toBankQuestion(question);
 
@@ -33,11 +43,7 @@ function gradeByCode(question: GivenQuestion, answer: QuestionAnswer) {
         item,
       });
     case "numeric":
-      return gradeMathAnswer({
-        answer: "number" in answer ? answer.number : null,
-        item,
-        version: withWrittenNumbers({ ...item.content, language: item.language }),
-      });
+      return gradeNumber({ answer, item });
     case "order":
       return gradeArrangedOrder({ answer, item, order: savedPlaces(item.content.steps) });
     case "typed":

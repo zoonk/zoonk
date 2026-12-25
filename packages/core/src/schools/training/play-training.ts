@@ -10,10 +10,6 @@ import {
 import { type TrainingCourse, loadCatalogCourse } from "../../courses/training-courses";
 import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-place";
 import { moveClock } from "../../lesson-player/_utils/move-clock";
-import {
-  lessonStepCheckInputSchema,
-  lessonStepCheckResultSchema,
-} from "../../lesson-player/contract";
 import { lessonClockInputSchema } from "../../lesson-player/lesson-clock-contract";
 import { lessonPlaceSchema } from "../../lesson-player/lesson-place-contract";
 import { toStudiedMinutes } from "../../progress/studied-minutes";
@@ -25,8 +21,13 @@ import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
-import { answerLessonTry, loadScreen } from "../work/answer-lesson";
-import { stopSitting, tallyLessonTry } from "../work/finish-lesson";
+import {
+  answerLessonTry,
+  lessonAnswerInput,
+  lessonAnswerOutput,
+  loadAnsweredScreen,
+} from "../work/answer-lesson";
+import { finishedLessonSchema, stopSitting, tallyLessonTry } from "../work/finish-lesson";
 import { loadGivenRows, loadGivenScreens } from "../work/given-lesson";
 import { openSitting, toLessonRun } from "../work/start-lesson";
 import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
@@ -101,24 +102,13 @@ export const startTraining = defineSchoolChange({
   target,
 });
 
-const checked = z.object({ result: lessonStepCheckResultSchema, status: z.literal("checked") });
-
 export const answerTraining = defineSchoolChange({
   area: "teaching",
-  input: lessonStepCheckInputSchema
-    .pick({ answer: true, durationMs: true, retryRound: true, usedHelp: true })
-    .extend({ ...inRun, attemptId: uuidSchema(), stepId: uuidSchema() })
-    .strict(),
+  input: lessonAnswerInput.extend(inRun).strict(),
   isOwnWork: true,
-  load: async ({ stepId }) => {
-    // Taken before the screen is read, which can reorder two answers sent together.
-    const receivedAt = new Date();
-    return { receivedAt, screen: await loadScreen(stepId) };
-  },
+  load: loadAnsweredScreen,
   name: "answerTraining",
-  output: z.object({
-    outcome: z.union([checked, z.object({ status: z.enum(["invalid", "notFound", "runEnded"]) })]),
-  }),
+  output: lessonAnswerOutput,
   run: async (
     { actor: { personId }, db, loaded: { receivedAt, screen } },
     { runId, schoolId: _schoolId, stepId: _stepId, ...input },
@@ -287,7 +277,7 @@ export const finishTraining = defineSchoolChange({
       .object({ code: z.string(), completedOn: z.iso.date(), name: z.string(), title: z.string() })
       .nullable(),
     /** Null when an answer they gave never arrived, so the lesson goes back to it, or when it `hadEnded`. */
-    finished: z.object({ right: z.int(), waiting: z.int(), wrong: z.int() }).nullable(),
+    finished: finishedLessonSchema.nullable(),
     /** It ended before this was sent, and its answers were deleted then: only their device has them. */
     hadEnded: z.boolean(),
   }),
