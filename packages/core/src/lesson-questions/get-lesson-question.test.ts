@@ -1,12 +1,11 @@
-import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
+import { askQuestion } from "./_test-utils/ask-question";
 import { createLessonQuestionFixture } from "./_test-utils/create-question";
-import { createLessonQuestion } from "./create-lesson-question";
 import { getLessonQuestion } from "./get-lesson-question";
 
 describe(getLessonQuestion, () => {
@@ -71,24 +70,17 @@ describe(getLessonQuestion, () => {
 
     mockSession(user.id);
 
-    const created = await createLessonQuestion({
-      input: {
-        context: { kind: "chapter" },
-        question: "Како се каже hello?",
-        requestId: randomUUID(),
-      },
+    const created = await askQuestion({
+      context: { kind: "chapter" },
+      question: "Како се каже hello?",
       target: { chapterId: chapter.id, kind: "chapter" },
     });
-
-    if (created.status !== "created") {
-      throw new Error(`Expected a created question, received ${created.status}`);
-    }
 
     await db.transaction(async (tx) => {
       await tx
         .update(tables.lessonQuestions)
         .set({ answer: "Кажемо „Здраво“.", status: "completed" })
-        .where(eq(tables.lessonQuestions.id, created.question.id))
+        .where(eq(tables.lessonQuestions.id, created.id))
         .returning()
         .then(foundRow);
 
@@ -99,7 +91,7 @@ describe(getLessonQuestion, () => {
         .then(foundRow);
     });
 
-    await expect(getLessonQuestion({ questionId: created.question.id })).resolves.toMatchObject({
+    await expect(getLessonQuestion({ questionId: created.id })).resolves.toMatchObject({
       question: { answer: "Kažemo „Zdravo“.", question: "Како се каже hello?" },
       status: "ready",
     });

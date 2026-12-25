@@ -20,6 +20,7 @@ import { trackServerEvent } from "../analytics/server";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
 import { parseSessionItem, toSessionQuestion } from "../sessions/_utils/session-items";
+import { claimAnswer } from "./_test-utils/ask-question";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { claimLessonQuestionAnswer } from "./answer-lifecycle";
 import { type LessonQuestionContextInput } from "./contract";
@@ -80,13 +81,8 @@ async function askAnswered({ answer, ...asked }: Parameters<typeof ask>[0] & { a
 }
 
 async function claimedHistory(questionId: string) {
-  const claimed = await claimLessonQuestionAnswer({ questionId });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return claimed.claim.priorTurns;
+  const { priorTurns } = await claimAnswer(questionId);
+  return priorTurns;
 }
 
 async function missQuestion({

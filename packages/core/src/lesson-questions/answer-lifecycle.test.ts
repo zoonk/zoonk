@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getDailySpendBudgetMicros } from "../entitlements/limits";
+import { askLesson, claimAnswer } from "./_test-utils/ask-question";
 import { createLessonQuestionFixture } from "./_test-utils/create-question";
 import {
   parseLessonQuestionContextSnapshot,
@@ -31,16 +32,7 @@ async function createFollowUpQuestion({
   lessonId: string;
   question: string;
 }) {
-  const created = await createLessonQuestion({
-    input: { context: { kind: "lesson" }, question, requestId: randomUUID() },
-    target: { kind: "lesson", lessonId },
-  });
-
-  if (created.status !== "created") {
-    throw new Error(`Expected a created follow-up, received ${created.status}`);
-  }
-
-  return created.question;
+  return askLesson({ context: { kind: "lesson" }, lessonId, question });
 }
 
 describe("lesson question answer lifecycle", () => {
@@ -99,22 +91,13 @@ describe("lesson question answer lifecycle", () => {
       throw new Error("Expected the first step");
     }
 
-    const followUp = await createLessonQuestion({
-      input: {
-        context: { kind: "step", stepId: firstStep.id, stepNumber: 1 },
-        question: "Can you give an example?",
-        requestId: randomUUID(),
-      },
-      target: { kind: "lesson", lessonId: lesson.id },
+    const followUp = await askLesson({
+      context: { kind: "step", stepId: firstStep.id, stepNumber: 1 },
+      lessonId: lesson.id,
+      question: "Can you give an example?",
     });
 
-    if (followUp.status !== "created") {
-      throw new Error("Expected a follow-up");
-    }
-
-    await expect(
-      claimLessonQuestionAnswer({ questionId: followUp.question.id }),
-    ).resolves.toMatchObject({
+    await expect(claimLessonQuestionAnswer({ questionId: followUp.id })).resolves.toMatchObject({
       claim: {
         priorTurns: [{ answer: "First step explanation", question: first.question.question }],
       },
@@ -209,11 +192,7 @@ describe("lesson question answer lifecycle", () => {
   it.each(["failed", "abandoned"])("safely retries a %s answer", async (cause) => {
     const { lesson, question, user } = await createLessonQuestionFixture();
 
-    const firstClaim = await claimLessonQuestionAnswer({ questionId: question.id });
-
-    if (firstClaim.status !== "ready") {
-      throw new Error(`Expected a ready claim, received ${firstClaim.status}`);
-    }
+    const firstClaim = await claimAnswer(question.id);
 
     if (cause === "abandoned") {
       await db
@@ -224,17 +203,13 @@ describe("lesson question answer lifecycle", () => {
       await failLessonQuestionAnswer({
         answerShown: true,
         questionId: question.id,
-        revision: firstClaim.claim.revision,
+        revision: firstClaim.revision,
       });
     }
 
-    const retry = await claimLessonQuestionAnswer({ questionId: question.id });
+    const retry = await claimAnswer(question.id);
 
-    if (retry.status !== "ready") {
-      throw new Error(`Expected a ready retry, received ${retry.status}`);
-    }
-
-    expect(retry.claim.revision).toBe(2);
+    expect(retry.revision).toBe(2);
 
     await expect(
       db.$count(
@@ -251,7 +226,7 @@ describe("lesson question answer lifecycle", () => {
         model: "openai/gpt-6-luna",
         provider: "openai",
         questionId: question.id,
-        revision: firstClaim.claim.revision,
+        revision: firstClaim.revision,
       }),
     ).resolves.toStrictEqual({ status: "stale" });
 
@@ -263,7 +238,7 @@ describe("lesson question answer lifecycle", () => {
         model: "google/gemini-3.1-flash-lite",
         provider: "google",
         questionId: question.id,
-        revision: retry.claim.revision,
+        revision: retry.revision,
       }),
     ).resolves.toStrictEqual({ status: "updated" });
 
@@ -297,11 +272,7 @@ describe("lesson question answer lifecycle", () => {
 
   it("gives the tutor message back once for an answer that failed before any words", async () => {
     const { question, user } = await createLessonQuestionFixture();
-    const claim = await claimLessonQuestionAnswer({ questionId: question.id });
-
-    if (claim.status !== "ready") {
-      throw new Error(`Expected a ready claim, received ${claim.status}`);
-    }
+    const claim = await claimAnswer(question.id);
 
     const charged = {
       kind: "tutorMessage",
@@ -309,7 +280,7 @@ describe("lesson question answer lifecycle", () => {
       userId: user.id,
     } satisfies Filter<"usageRecords">;
 
-    const failure = { answerShown: false, questionId: question.id, revision: claim.claim.revision };
+    const failure = { answerShown: false, questionId: question.id, revision: claim.revision };
 
     await expect(failLessonQuestionAnswer(failure)).resolves.toStrictEqual({ status: "updated" });
     await expect(failLessonQuestionAnswer(failure)).resolves.toStrictEqual({ status: "stale" });
@@ -375,16 +346,12 @@ describe("lesson question answer lifecycle", () => {
 
   it("keeps the tutor message of a failed answer the learner saw part of", async () => {
     const { question, user } = await createLessonQuestionFixture();
-    const claim = await claimLessonQuestionAnswer({ questionId: question.id });
-
-    if (claim.status !== "ready") {
-      throw new Error(`Expected a ready claim, received ${claim.status}`);
-    }
+    const claim = await claimAnswer(question.id);
 
     await failLessonQuestionAnswer({
       answerShown: true,
       questionId: question.id,
-      revision: claim.claim.revision,
+      revision: claim.revision,
     });
 
     await claimLessonQuestionAnswer({ questionId: question.id });
@@ -526,13 +493,9 @@ describe("lesson question answer lifecycle", () => {
 
     const followUp = await createFollowUpQuestion({ lessonId: lesson.id, question: "Question 16" });
 
-    const claim = await claimLessonQuestionAnswer({ questionId: followUp.id });
+    const claim = await claimAnswer(followUp.id);
 
-    if (claim.status !== "ready") {
-      throw new Error(`Expected a ready claim, received ${claim.status}`);
-    }
-
-    expect(claim.claim.priorTurns).toStrictEqual(
+    expect(claim.priorTurns).toStrictEqual(
       Array.from({ length: 12 }, (_, index) => {
         const questionNumber = index + 4;
         return { answer: `Answer ${questionNumber}`, question: `Question ${questionNumber}` };

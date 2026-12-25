@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -24,9 +23,9 @@ import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { askBuddy, lookUp } from "./_test-utils/ask-buddy";
+import { askQuestion } from "./_test-utils/ask-question";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
-import { createLessonQuestion } from "./create-lesson-question";
 import { lookUpTutorData } from "./look-up-tutor-data";
 
 const MODEL = "openai/gpt-6-luna";
@@ -569,21 +568,14 @@ describe("the exam's question counts the buddy reads", () => {
   it("are the ones the app shows: the latest edition's when the notice gives none, with their source", async () => {
     const goal = await oabLearner();
 
-    const created = await createLessonQuestion({
-      input: {
-        context: { kind: "plan" },
-        question: "A Ética cai quanto?",
-        requestId: randomUUID(),
-      },
+    const created = await askQuestion({
+      context: { kind: "plan" },
+      question: "A Ética cai quanto?",
       target: buddyTarget(goal.id),
     });
 
-    if (created.status !== "created") {
-      throw new Error(`Expected a created question, received ${created.status}`);
-    }
-
     const [claimed, syllabus] = await Promise.all([
-      claimLessonQuestionAnswer({ questionId: created.question.id }),
+      claimLessonQuestionAnswer({ questionId: created.id }),
       getPathSyllabusView({ goalId: goal.id }),
     ]);
 
