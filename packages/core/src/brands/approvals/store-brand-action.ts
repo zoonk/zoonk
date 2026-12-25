@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type BrandActor, DASHBOARD_CLIENT } from "../_utils/brand-actor";
@@ -43,8 +43,9 @@ export async function storeBrandAction(
   const isTool = actor.clientId !== DASHBOARD_CLIENT;
   const expiresAt = new Date(Date.now() + (isTool ? TOOL_REQUEST_MS : REQUEST_MS));
 
-  await prisma.verification.create({
-    data: {
+  await db
+    .insert(tables.verifications)
+    .values({
       expiresAt,
       identifier: requestIdentifier(requestId),
       value: JSON.stringify({
@@ -54,8 +55,7 @@ export async function storeBrandAction(
         status: "waiting",
         userId: actor.userId,
       }),
-    },
-  });
+    });
 
   return {
     expiresAt,

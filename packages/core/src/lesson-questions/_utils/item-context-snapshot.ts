@@ -1,6 +1,6 @@
 import "server-only";
 import { type ItemScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
-import { type Attempt, prisma } from "@zoonk/db";
+import { type Attempt, db, jsonAt } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { ITEM_SET_INCLUDE, toItemSetView } from "../../library/items/item-sets";
@@ -34,7 +34,7 @@ async function findQuestionBlock({
   itemId: string;
   learner: LearnerScope;
 }) {
-  const block = await prisma.studySessionBlock.findFirst({
+  const block = await db.query.studySessionBlocks.findFirst({
     where: {
       id: blockId,
       session: { ...(organizationId && { goal: { organizationId } }), userId },
@@ -72,14 +72,18 @@ function findLatestAnswer({
   sessionId: string | null;
   userId: string;
 }) {
-  return prisma.attempt.findFirst({
-    orderBy: { answeredAt: "desc" },
-    where: {
-      userId,
-      ...(mistakeId ? { answer: { equals: mistakeId, path: ["practiceMistakeId"] } } : { itemId }),
-      ...(sessionId ? { studySessionId: sessionId } : {}),
-    },
-  });
+  return db.query.attempts
+    .findFirst({
+      orderBy: { answeredAt: "desc" },
+      where: {
+        userId,
+        ...(mistakeId
+          ? { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistakeId) }
+          : { itemId }),
+        ...(sessionId ? { studySessionId: sessionId } : {}),
+      },
+    })
+    .then((row) => row ?? null);
 }
 
 function describeAnswer({
@@ -119,16 +123,18 @@ async function buildMistakeItemContext({
   context,
   itemId,
   learner,
+  mistakeId,
 }: {
   context: LessonQuestionItemContext;
   itemId: string;
   learner: LearnerScope;
+  mistakeId: string;
 }): Promise<ItemScopeContext | null> {
   const { userId } = learner;
 
-  const mistake = await prisma.mistake.findFirst({
-    include: { skill: { select: { name: true } } },
-    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: context.mistakeId },
+  const mistake = await db.query.mistakes.findFirst({
+    where: { ...visibleMistakeWhere, ...mistakesOf(learner), id: mistakeId },
+    with: { skill: { columns: { name: true } } },
   });
 
   const replay = mistake ? await loadMistakeReplay({ mistake, userId }) : null;
@@ -173,27 +179,27 @@ export async function buildItemContextSnapshot({
   const { organizationId, userId } = learner;
 
   if (context.mistakeId) {
-    return buildMistakeItemContext({ context, itemId, learner });
+    return buildMistakeItemContext({ context, itemId, learner, mistakeId: context.mistakeId });
   }
 
   const [row, block] = await Promise.all([
-    prisma.item.findFirst({
-      include: { ...ITEM_SET_INCLUDE, skill: { select: { name: true } } },
+    db.query.items.findFirst({
       where: {
-        AND: [itemsReadableBy(userId), organizationId ? { organizationId } : {}],
+        AND: [itemsReadableBy(userId), ...(organizationId ? [{ organizationId }] : [])],
         id: itemId,
         skill: libraryRowsVisibleTo(userId),
         ...(context.blockId
           ? {}
           : {
               OR: [
-                { attempts: { some: { userId } } },
+                { attempts: { userId } },
                 // A handed-in paper's answers become attempts a moment later, once it settles.
-                { mockUses: { some: { mockExam: { status: "handedIn" }, userId } } },
-                { skill: { mistakes: { some: { ...visibleMistakeWhere, userId } } } },
+                { mockUses: { mockExam: { status: "handedIn" }, userId } },
+                { skill: { mistakes: { ...visibleMistakeWhere, userId } } },
               ],
             }),
       },
+      with: { ...ITEM_SET_INCLUDE.with, skill: { columns: { name: true } } },
     }),
     context.blockId ? findQuestionBlock({ blockId: context.blockId, itemId, learner }) : null,
   ]);

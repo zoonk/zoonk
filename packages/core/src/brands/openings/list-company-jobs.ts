@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db, foundRow } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { getRequestInstant } from "../../learner/facts/request-instant";
@@ -49,13 +49,12 @@ export async function listCompanyJobs({
   cacheTag(siteTag(reader.organizationId));
 
   const [{ brandSite, domain }, openings, preparing, now] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      include: { brandSite: true },
-      where: { id: reader.organizationId },
-    }),
-    prisma.brandOpening.findMany({
-      orderBy: [{ title: "asc" }, { id: "asc" }],
-      select: { id: true, place: true, postingUrl: true, status: true, title: true },
+    db.query.organizations
+      .findFirst({ where: { id: reader.organizationId }, with: { brandSite: true } })
+      .then(foundRow),
+    db.query.brandOpenings.findMany({
+      columns: { id: true, place: true, postingUrl: true, status: true, title: true },
+      orderBy: (row) => [asc(row.title), asc(row.id)],
       where: { organizationId: reader.organizationId },
     }),
     countPreparing(reader.organizationId),

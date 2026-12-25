@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db, matching, sql, tables } from "@zoonk/db";
 
 /** A learner-local day something was finished on, and what those activities add up to. */
 export type StudiedDay = { date: Date; questions: number; seconds: number };
@@ -8,39 +8,44 @@ export type StudiedDay = { date: Date; questions: number; seconds: number };
 export function finishedActivities({ goalId, userId }: { goalId: string | null; userId: string }) {
   return {
     ...(goalId && { goalId }),
-    endedAt: { not: null },
-    kind: { not: "session" as const },
+    endedAt: { isNotNull: true },
+    kind: { ne: "session" as const },
     userId,
-  };
+  } satisfies Filter<"learningEvents">;
 }
 
 /** The days studied in a goal, or by the learner when it's null; none for a day without a finish. */
 export async function loadStudiedDays({
-  client = prisma,
+  client = db,
   from,
   goalId,
   until,
   userId,
 }: {
-  client?: Pick<TransactionClient, "learningEvent">;
+  client?: TransactionClient;
   from: Date;
   goalId: string | null;
   /** The first day left out. */
   until: Date;
   userId: string;
 }): Promise<StudiedDay[]> {
-  const days = await client.learningEvent.groupBy({
-    _sum: { correctAnswers: true, incorrectAnswers: true, seconds: true },
-    by: ["localDate"],
-    orderBy: { localDate: "asc" },
-    where: { ...finishedActivities({ goalId, userId }), localDate: { gte: from, lt: until } },
-  });
+  const { learningEvents } = tables;
 
-  return days.map(({ _sum, localDate }) => ({
-    date: localDate,
-    questions: (_sum.correctAnswers ?? 0) + (_sum.incorrectAnswers ?? 0),
-    seconds: _sum.seconds ?? 0,
-  }));
+  return client
+    .select({
+      date: learningEvents.localDate,
+      questions: sql<number>`coalesce(sum(${learningEvents.correctAnswers} + ${learningEvents.incorrectAnswers}), 0)::int`,
+      seconds: sql<number>`coalesce(sum(${learningEvents.seconds}), 0)::int`,
+    })
+    .from(learningEvents)
+    .where(
+      matching.learningEvents({
+        ...finishedActivities({ goalId, userId }),
+        localDate: { gte: from, lt: until },
+      }),
+    )
+    .groupBy(learningEvents.localDate)
+    .orderBy(asc(learningEvents.localDate));
 }
 
 /**
@@ -60,9 +65,9 @@ export async function loadGoalStudyTimes({
   until: Date;
   userId: string;
 }): Promise<(moment: Date) => boolean> {
-  const activities = await prisma.learningEvent.findMany({
+  const activities = await db.query.learningEvents.findMany({
+    columns: { endedAt: true, goalId: true, startedAt: true },
     orderBy: { startedAt: "desc" },
-    select: { endedAt: true, goalId: true, startedAt: true },
     where: {
       ...finishedActivities({ goalId: null, userId }),
       localDate: { gte: from, lte: until },

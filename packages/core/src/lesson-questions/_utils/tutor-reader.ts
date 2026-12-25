@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { type LearnerText } from "../../language/reading-script/_utils/in-reader-script";
@@ -65,13 +65,13 @@ function getScreenLanguage(snapshot: unknown): string | null {
 
 async function findGoalLanguage({ goalId, userId }: { goalId: string | null; userId: string }) {
   const goal = goalId
-    ? await prisma.goal.findFirst({
-        select: { kind: true, targetLanguage: true },
+    ? await db.query.goals.findFirst({
+        columns: { kind: true, targetLanguage: true },
         where: { id: goalId, userId },
       })
     : null;
 
-  return getGoalContentLanguage(goal);
+  return getGoalContentLanguage(goal ?? null);
 }
 
 /**

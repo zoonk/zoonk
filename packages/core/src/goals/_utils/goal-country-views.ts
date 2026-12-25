@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type UserLearningProfile, prisma } from "@zoonk/db";
+import { type Goal, type UserLearningProfile, db } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
@@ -128,8 +128,8 @@ function toRebuildState(owed: OwedRebuild | undefined): GoalRebuild {
 export async function loadGoalRebuild(
   goal: Pick<Goal, "id" | "userId">,
 ): Promise<Exclude<GoalRebuild, "none"> | null> {
-  const owed = await prisma.followUp.findFirst({
-    select: { failedAt: true, input: true },
+  const owed = await db.query.followUps.findFirst({
+    columns: { failedAt: true, input: true },
     where: { key: goal.id, kind: "rebuildGoalCurriculum", userId: goal.userId },
   });
 
@@ -159,15 +159,17 @@ export async function loadGoalCountryViews({
   const ids = goals.map(({ id }) => id);
 
   const [savedProfile, recent, rebuilds, audienceGoals] = await Promise.all([
-    profile === undefined ? prisma.userLearningProfile.findUnique({ where: { userId } }) : profile,
+    profile === undefined
+      ? db.query.userLearningProfiles.findFirst({ where: { userId } })
+      : profile,
     readRecentCountries(userId, organizationId ?? undefined),
-    prisma.followUp.findMany({
-      select: { failedAt: true, input: true, key: true },
-      where: { key: { in: ids }, kind: "rebuildGoalCurriculum", userId },
+    db.query.followUps.findMany({
+      columns: { failedAt: true, input: true, key: true },
+      where: { key: { in: [...ids] }, kind: "rebuildGoalCurriculum", userId },
     }),
-    prisma.goal.findMany({
-      select: { id: true },
-      where: { ...AUDIENCE_GOALS, id: { in: ids }, userId },
+    db.query.goals.findMany({
+      columns: { id: true },
+      where: { ...AUDIENCE_GOALS, id: { in: [...ids] }, userId },
     }),
   ]);
 

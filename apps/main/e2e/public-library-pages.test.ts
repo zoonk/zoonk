@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { instant } from "@next/playwright";
 import { type Route } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
 import { waitForFullPrefetch, waitForStaticPagePrefetch } from "@zoonk/e2e/full-prefetch";
 import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
@@ -358,7 +358,7 @@ test.describe("public Library chapter and course pages", () => {
 
     const description = `How the smallest things behave ${id}: </script><h1>Injected heading ${id}</h1><script type="application/ld+json">`;
 
-    await prisma.course.update({ data: { description }, where: { id: course.id } });
+    await db.update(tables.courses).set({ description }).where(eq(tables.courses.id, course.id));
 
     const response = await request.get(coursePath);
     const html = await response.text();

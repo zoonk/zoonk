@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { reply } from "./generation-run";
@@ -18,10 +18,12 @@ export async function confirmLessonWriter({
   runId: string | null;
 }) {
   await page.route(`**/v1/library/lessons/${lessonId}/readiness`, async (route) => {
-    const { contentStatus } = await prisma.lesson.findUniqueOrThrow({
-      select: { contentStatus: true },
-      where: { id: lessonId },
-    });
+    const { contentStatus } = foundRow(
+      await db.query.lessons.findFirst({
+        columns: { contentStatus: true },
+        where: { id: lessonId },
+      }),
+    );
 
     const written = contentStatus === "completed";
     const writing = !written && runId !== null;
@@ -56,5 +58,8 @@ export async function writeLessonElsewhere(lessonId: string) {
     }),
   ]);
 
-  await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+  await db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed" })
+    .where(eq(tables.lessons.id, lessonId));
 }

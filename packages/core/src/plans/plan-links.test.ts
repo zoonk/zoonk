@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
@@ -106,10 +106,10 @@ describe("plan links", () => {
 
     await expect(getPathLink(plan.id)).resolves.toMatchObject({ outline });
 
-    await prisma.goal.update({
-      data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: course.id },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ examBlueprintId: exam.id, kind: "exam", primaryCourseId: course.id })
+      .where(eq(tables.goals.id, goal.id));
 
     await expect(getPathLink(plan.id)).resolves.toMatchObject({
       outline: { ...outline, subject: { title: exam.name } },
@@ -149,17 +149,16 @@ describe("plan links", () => {
 
     const goalId = result.status === "created" ? result.goal.id : "";
 
-    const copy = await prisma.plan.findUniqueOrThrow({
-      include: { items: true },
-      where: { goalId },
-    });
+    const copy = foundRow(
+      await db.query.plans.findFirst({ where: { goalId }, with: { items: true } }),
+    );
 
     expect(copy.graph).toMatchObject({ skills: library.graph.skills });
     expect(JSON.stringify(copy.graph)).not.toContain("Acme");
     expect(copy.items.map((item) => item.skillId)).not.toContain(secret.id);
     expect(copy.items.filter((item) => item.kind === "lesson")).toHaveLength(3);
 
-    const own = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const own = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
 
     expect(own).toMatchObject({
       audience: null,
@@ -195,7 +194,7 @@ describe("plan links", () => {
       { keptReading: { subjectIsDiscipline: false }, sourcePlanId: plan.id },
     );
 
-    const goalId = lost.status === "created" ? lost.goals[0]?.id : undefined;
+    const goalId = lost.status === "created" ? foundRow(lost.goals).id : "";
 
     await expect(listOwed(visitor.id)).resolves.toContainEqual({
       input: { goalId, platform: null },
@@ -214,12 +213,11 @@ describe("plan links", () => {
 
     expect(again).toMatchObject([same, same]);
 
-    await expect(prisma.goal.count({ where: { userId: visitor.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.goals, eq(tables.goals.userId, visitor.id))).resolves.toBe(1);
 
-    const copy = await prisma.plan.findUniqueOrThrow({
-      include: { items: true },
-      where: { goalId },
-    });
+    const copy = foundRow(
+      await db.query.plans.findFirst({ where: { goalId }, with: { items: true } }),
+    );
 
     expect(copy.graph).toMatchObject({ skills: library.graph.skills });
     expect(copy.items.filter((item) => item.kind === "lesson")).toHaveLength(3);
@@ -269,10 +267,12 @@ describe("plan links", () => {
 
     const goalId = result.status === "created" ? result.goal.id : "";
 
-    const copy = await prisma.goal.findUniqueOrThrow({
-      include: { plan: { include: { items: true } } },
-      where: { id: goalId },
-    });
+    const copy = foundRow(
+      await db.query.goals.findFirst({
+        where: { id: goalId },
+        with: { plan: { with: { items: true } } },
+      }),
+    );
 
     expect(copy).toMatchObject({
       audience: "practitioner",
@@ -328,10 +328,10 @@ describe("plan links", () => {
       visibility: "private",
     });
 
-    await prisma.goal.update({
-      data: { examBlueprintId: exam.id, kind: "exam", primaryCourseId: null },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ examBlueprintId: exam.id, kind: "exam", primaryCourseId: null })
+      .where(eq(tables.goals.id, goal.id));
 
     const visitor = await userFixture();
     mockSession(visitor.id);
@@ -369,7 +369,11 @@ describe("plan links", () => {
       status: "unauthorized",
     });
 
-    await prisma.goal.update({ data: { primaryCourseId: null }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ primaryCourseId: null })
+      .where(eq(tables.goals.id, goal.id));
+
     const visitor = await userFixture();
     mockSession(visitor.id);
 

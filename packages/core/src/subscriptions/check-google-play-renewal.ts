@@ -1,11 +1,13 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import {
   getGooglePlayRenewalCheckAt,
   saveGooglePlayPurchase,
 } from "./reconcile-google-play-subscription";
 
 function findGooglePlaySubscription(subscriptionId: string) {
-  return prisma.subscription.findFirst({ where: { id: subscriptionId, provider: "google" } });
+  return db.query.subscriptions
+    .findFirst({ where: { id: subscriptionId, provider: "google" } })
+    .then((row) => row ?? null);
 }
 
 /** When the API's renewal workflow should next check this row, or null once it needs no check. */

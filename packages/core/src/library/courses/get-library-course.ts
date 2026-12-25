@@ -1,5 +1,5 @@
 import "server-only";
-import { CourseLevel, prisma } from "@zoonk/db";
+import { CourseLevel, asc, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../cache/tags";
@@ -14,18 +14,20 @@ import { getDefaultLessonMinutes } from "../lessons/lesson-minutes";
 const LEVEL_ORDER = Object.values(CourseLevel);
 
 const outlineLessonSelect = {
-  description: true,
-  estimatedMinutes: true,
-  homeChapterId: true,
-  id: true,
-  identityKey: true,
-  level: true,
-  organizationId: true,
-  ownerId: true,
-  slug: true,
-  targetLanguage: true,
-  title: true,
-  visibility: true,
+  columns: {
+    description: true,
+    estimatedMinutes: true,
+    homeChapterId: true,
+    id: true,
+    identityKey: true,
+    level: true,
+    organizationId: true,
+    ownerId: true,
+    slug: true,
+    targetLanguage: true,
+    title: true,
+    visibility: true,
+  },
 } as const;
 
 async function getCachedLibraryCourse(courseId: string) {
@@ -33,25 +35,27 @@ async function getCachedLibraryCourse(courseId: string) {
   cacheLife("catalog");
   cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
-  return prisma.course.findUnique({
-    include: {
-      courseChapters: {
-        include: {
-          chapter: {
-            include: {
-              lessons: {
-                include: { lesson: { select: outlineLessonSelect } },
-                orderBy: { position: "asc" },
+  return db.query.courses
+    .findFirst({
+      where: { id: courseId },
+      with: {
+        courseChapters: {
+          orderBy: (row) => [asc(row.level), asc(row.position)],
+          with: {
+            chapter: {
+              with: {
+                lessons: {
+                  orderBy: { position: "asc" },
+                  with: { lesson: { ...outlineLessonSelect } },
+                },
               },
             },
           },
         },
-        orderBy: [{ level: "asc" }, { position: "asc" }],
+        productRelease: { columns: { name: true } },
       },
-      productRelease: { select: { name: true } },
-    },
-    where: { id: courseId },
-  });
+    })
+    .then((row) => row ?? null);
 }
 
 type CachedCourse = NonNullable<Awaited<ReturnType<typeof getCachedLibraryCourse>>>;

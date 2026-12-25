@@ -12,7 +12,7 @@ import {
   readContentFixMedia,
 } from "@zoonk/core/content-fixes/media-schema";
 import { uploadImage } from "@zoonk/core/images/upload-image";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
@@ -49,37 +49,40 @@ async function owedWordFix(needs: ContentFixMediaNeed[] = [wordClip]) {
 
   const word = await wordFixture({ organizationId: organization.id, targetLanguage: "en" });
 
-  const fix = await prisma.contentFix.create({
-    data: {
-      batchId: randomUUID(),
-      changes: [
-        {
-          clip: {
-            after: null,
-            before: {
-              audioGeneratedAt: null,
-              audioModel: null,
-              audioPromptVersion: null,
-              audioRunId: null,
-              audioUrl: null,
+  const fix = foundRow(
+    await db
+      .insert(tables.contentFixes)
+      .values({
+        batchId: randomUUID(),
+        changes: [
+          {
+            clip: {
+              after: null,
+              before: {
+                audioGeneratedAt: null,
+                audioModel: null,
+                audioPromptVersion: null,
+                audioRunId: null,
+                audioUrl: null,
+              },
             },
+            fields: [{ after: "rental", before: word.word, field: "word" }],
+            id: word.id,
+            model: "Word",
+            op: "set",
           },
-          fields: [{ after: "rental", before: word.word, field: "word" }],
-          id: word.id,
-          model: "Word",
-          op: "set",
-        },
-      ],
-      effects: [],
-      media: needs.map((need) => ({ need, result: null })),
-      mediaOwedAt: new Date(),
-      proposerClientId: "test",
-      proposerId: proposer.id,
-      reason: "Test fix",
-      unit: "word",
-      unitId: word.id,
-    },
-  });
+        ],
+        effects: [],
+        media: needs.map((need) => ({ need, result: null })),
+        mediaOwedAt: new Date(),
+        proposerClientId: "test",
+        proposerId: proposer.id,
+        reason: "Test fix",
+        unit: "word",
+        unitId: word.id,
+      })
+      .returning(),
+  );
 
   return { fix, proposer };
 }
@@ -159,7 +162,7 @@ describe("preparing media for a proposed content fix", () => {
     );
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      db.query.contentFixes.findFirst({ where: { id: fix.id } }).then(foundRow),
     ).resolves.toMatchObject({
       media: [
         {
@@ -186,7 +189,7 @@ describe("preparing media for a proposed content fix", () => {
     await mediaTask({ fixId: fix.id, userId: proposer.id });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      db.query.contentFixes.findFirst({ where: { id: fix.id } }).then(foundRow),
     ).resolves.toMatchObject({ media: [{ result: "failed" }], mediaOwedAt: expect.any(Date) });
   });
 
@@ -206,7 +209,7 @@ describe("preparing media for a proposed content fix", () => {
     expect(checkLessonImage).toHaveBeenCalledOnce();
     expect(generateLessonIconImage).toHaveBeenCalledOnce();
 
-    const stored = await prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } });
+    const stored = foundRow(await db.query.contentFixes.findFirst({ where: { id: fix.id } }));
     const media = readContentFixMedia(stored.media);
 
     expect(stored.mediaOwedAt).toBeNull();
@@ -223,7 +226,7 @@ describe("preparing media for a proposed content fix", () => {
     }
 
     await expect(
-      prisma.mediaAsset.findUniqueOrThrow({ where: { id: result.mediaAssetId } }),
+      db.query.mediaAssets.findFirst({ where: { id: result.mediaAssetId } }).then(foundRow),
     ).resolves.toMatchObject({ checkOwedAt: null, url: result.url });
   });
 
@@ -244,7 +247,7 @@ describe("preparing media for a proposed content fix", () => {
     expect(generateLessonImage).toHaveBeenLastCalledWith(expect.objectContaining(drawnFrom));
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      db.query.contentFixes.findFirst({ where: { id: fix.id } }).then(foundRow),
     ).resolves.toMatchObject({ media: [{ result: { kind: "picture" } }], mediaOwedAt: null });
   });
 
@@ -257,14 +260,17 @@ describe("preparing media for a proposed content fix", () => {
     expect(checkLessonImage).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      db.query.contentFixes.findFirst({ where: { id: fix.id } }).then(foundRow),
     ).resolves.toMatchObject({
       media: [{ need: picture, problems: ["wrong object"], result: "failed" }],
       mediaOwedAt: expect.any(Date),
     });
 
     await expect(
-      prisma.mediaAsset.count({ where: { reuseKey: { startsWith: `image:fix:${fix.id}:` } } }),
+      db.$count(
+        tables.mediaAssets,
+        matching.mediaAssets({ reuseKey: { like: `image:fix:${fix.id}:%` } }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -295,7 +301,7 @@ describe("preparing media for a proposed content fix", () => {
     await mediaTask({ fixId: marked.fix.id, userId: marked.proposer.id });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: marked.fix.id } }),
+      db.query.contentFixes.findFirst({ where: { id: marked.fix.id } }).then(foundRow),
     ).resolves.toMatchObject({
       media: [{ result: { kind: "marks", screens: [{ example, underline: null }] } }],
       mediaOwedAt: null,
@@ -306,7 +312,7 @@ describe("preparing media for a proposed content fix", () => {
     await mediaTask({ fixId: failed.fix.id, userId: failed.proposer.id });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: failed.fix.id } }),
+      db.query.contentFixes.findFirst({ where: { id: failed.fix.id } }).then(foundRow),
     ).resolves.toMatchObject({
       media: [{ result: { kind: "marks", screens: [] } }],
       mediaOwedAt: null,

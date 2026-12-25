@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -121,7 +121,11 @@ describe(findOpening, () => {
     ]);
 
     const [first, second] = held.chapters[0]?.lessons ?? [];
-    await prisma.lesson.update({ data: { setAsideAt: new Date() }, where: { id: first?.id } });
+
+    await db
+      .update(tables.lessons)
+      .set({ setAsideAt: new Date() })
+      .where(eq(tables.lessons.id, foundRow(first).id));
 
     await expect(openSubject(unwritten.course.title)).resolves.toMatchObject({
       lesson: { id: unwritten.chapters[0]?.lessons[0]?.id },

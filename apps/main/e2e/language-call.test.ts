@@ -1,7 +1,7 @@
 import { type Page } from "@playwright/test";
 import { getSpeechClipKey } from "@zoonk/core/audio/speech-clip-key";
 import { PROFILE_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -33,8 +33,9 @@ function createFinishedCall({
   goalId: string;
   userId: string;
 }) {
-  return prisma.languageConversation.create({
-    data: {
+  return db
+    .insert(tables.languageConversations)
+    .values({
       chapterId,
       endedAt: new Date(),
       feedback: {
@@ -63,8 +64,9 @@ function createFinishedCall({
       targetLanguage: "en",
       titleSnapshot: RENTING_SCENARIO.title,
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 function onboardingGoal(userId: string) {
@@ -109,33 +111,37 @@ function levelTestBankContent() {
 async function ensureLevelTestBank() {
   const content = levelTestBankContent();
 
-  await prisma.languageLevelTest.upsert({
-    create: {
+  await db
+    .insert(tables.languageLevelTests)
+    .values({
       content,
       language: "pt",
       model: "test",
       promptVersion: "test",
       runId: "test",
       targetLanguage: "en",
-    },
-    update: { content },
-    where: { languagePair: { language: "pt", targetLanguage: "en" } },
-  });
+    })
+    .onConflictDoUpdate({
+      set: { content },
+      target: [tables.languageLevelTests.language, tables.languageLevelTests.targetLanguage],
+    });
 
-  await prisma.mediaAsset.createMany({
-    data: content.questions
-      .filter(({ skill }) => skill === "listening")
-      .map(({ passage }) => ({
-        kind: "audio" as const,
-        language: "en",
-        model: "test",
-        promptVersion: "test",
-        reuseKey: getSpeechClipKey({ language: "en", text: passage }),
-        runId: "test",
-        url: CLIP_URL,
-      })),
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.mediaAssets)
+    .values(
+      content.questions
+        .filter(({ skill }) => skill === "listening")
+        .map(({ passage }) => ({
+          kind: "audio" as const,
+          language: "en",
+          model: "test",
+          promptVersion: "test",
+          reuseKey: getSpeechClipKey({ language: "en", text: passage }),
+          runId: "test",
+          url: CLIP_URL,
+        })),
+    )
+    .onConflictDoNothing();
 }
 
 const CLIP_SAMPLE_RATE = 8000;
@@ -196,7 +202,7 @@ test.describe("Language calls", () => {
     await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.id } }),
+      db.query.languageConversations.findFirst({ where: { id: call.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "completed" });
 
     // The result is screens the learner presses through, with the way on only on the last one.
@@ -279,7 +285,7 @@ test.describe("Language calls", () => {
     ).toBeFocused();
 
     await expect(
-      prisma.liveCallConnection.count({ where: { conversationId: call.id } }),
+      db.$count(tables.liveCallConnections, eq(tables.liveCallConnections.conversationId, call.id)),
     ).resolves.toBe(0);
 
     await page.getByRole("button", { name: "Type instead" }).click();
@@ -333,7 +339,7 @@ test.describe("Language calls", () => {
     await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: call.id } }),
+      db.query.languageConversations.findFirst({ where: { id: call.id } }).then(foundRow),
     ).resolves.toMatchObject({ endedAt: null, status: "ready" });
 
     await page.context().close();
@@ -372,10 +378,9 @@ test.describe("Language calls", () => {
     await expect(drawer.getByText(answer)).toBeVisible();
 
     await expect(
-      prisma.lessonQuestionThread.findFirstOrThrow({
-        select: { languageConversationId: true },
-        where: { userId: user.id },
-      }),
+      db.query.lessonQuestionThreads
+        .findFirst({ columns: { languageConversationId: true }, where: { userId: user.id } })
+        .then(foundRow),
     ).resolves.toEqual({ languageConversationId: call.id });
 
     await page.reload();
@@ -412,13 +417,13 @@ test.describe("Language practice in the plan", () => {
       ensureLevelTestBank(),
     ]);
 
-    await prisma.goal.update({
-      data: {
+    await db
+      .update(tables.goals)
+      .set({
         details: { answered: [...ANSWERED, "placement"], level: "A2" },
         planRevealedAt: new Date(),
-      },
-      where: { id: goal.id },
-    });
+      })
+      .where(eq(tables.goals.id, goal.id));
 
     await page.goto("/level-test");
     await page.getByRole("button", { exact: true, name: "Start" }).click();
@@ -564,7 +569,7 @@ test.describe("Language practice in the plan", () => {
 
     await expect
       .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+        const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
         return saved.details;
       })
       .toMatchObject({
@@ -580,7 +585,7 @@ test.describe("Language practice in the plan", () => {
       });
 
     // A test that didn't finish both skills shows what it found and moves no level the plan uses.
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect(saved.details).not.toHaveProperty("skillLevels.listening");
     expect(saved.details).not.toHaveProperty("skillLevels.speaking");

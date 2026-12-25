@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
@@ -42,10 +42,11 @@ export async function setAsidePublishedLesson({
   const holdKey = `${lessonId}:published:${version}`;
 
   const { data: heldBack, error } = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
-      const existing = await tx.step.findFirst({
-        select: { lesson: { select: { contentStatus: true, setAsideAt: true } }, version: true },
+    db.transaction(async (tx) => {
+      const existing = await tx.query.steps.findFirst({
+        columns: { version: true },
         where: { lessonId, ...CURRENT_STEPS },
+        with: { lesson: { columns: { contentStatus: true, setAsideAt: true } } },
       });
 
       if (existing?.version !== version) {
@@ -68,10 +69,13 @@ export async function setAsidePublishedLesson({
         throw new PublishedLessonReplacedError();
       }
 
-      await tx.lesson.update({
-        data: { contentStatus: "failed", heldBackDrafts, setAsideAt: new Date() },
-        where: { id: lessonId },
-      });
+      foundRow(
+        await tx
+          .update(tables.lessons)
+          .set({ contentStatus: "failed", heldBackDrafts, setAsideAt: new Date() })
+          .where(eq(tables.lessons.id, lessonId))
+          .returning({ id: tables.lessons.id }),
+      );
 
       await retireUnaskedQuestions(tx, { lessonId });
 

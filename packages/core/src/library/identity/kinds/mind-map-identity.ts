@@ -1,12 +1,6 @@
 import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import {
-  type ChapterMindMapWhereInput,
-  DbNull,
-  type TransactionClient,
-  prisma,
-  sql,
-} from "@zoonk/db";
+import { type Filter, type TransactionClient, db, sql } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { type IdentityKindSearch, type MindMapIdentityRequest } from "../_utils/identity-requests";
@@ -25,20 +19,20 @@ export function adoptableChapterMapWhere({
 }: {
   language: string;
   normalizedTitle?: string;
-}): ChapterMindMapWhereInput {
+}): Filter<"chapterMindMaps"> {
   return {
     chapter: {
       language,
-      normalizedTitle,
-      ownerId: null,
-      targetLanguage: null,
+      ...(normalizedTitle !== undefined && { normalizedTitle }),
+      ownerId: { isNull: true },
+      targetLanguage: { isNull: true },
       visibility: "public",
     },
-    imageCheckedAt: { not: null },
-    imageUrl: { not: null },
-    redrawOwedAt: null,
+    imageCheckedAt: { isNotNull: true },
+    imageUrl: { isNotNull: true },
+    redrawOwedAt: { isNull: true },
     status: "completed",
-    structure: { not: DbNull },
+    structure: { isNotNull: true },
   };
 }
 
@@ -79,11 +73,11 @@ export function getPrivateMindMapIdentityKey({
 /** A public map under the same key is the same map, joined whatever its state. */
 export async function findPublicMindMapByKey(
   { identityKey, language }: { identityKey: string; language: string },
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ) {
-  return client.mindMap.findUnique({
-    where: { languageIdentity: { identityKey, language }, visibility: "public" },
-  });
+  return client.query.mindMaps
+    .findFirst({ where: { identityKey, language, visibility: "public" } })
+    .then((row) => row ?? null);
 }
 
 async function findExactMindMap(request: MindMapIdentityRequest): Promise<string | null> {
@@ -94,9 +88,9 @@ async function findExactMindMap(request: MindMapIdentityRequest): Promise<string
     return map.id;
   }
 
-  const chapterMap = await prisma.chapterMindMap.findFirst({
+  const chapterMap = await db.query.chapterMindMaps.findFirst({
+    columns: { chapterId: true },
     orderBy: { createdAt: "asc" },
-    select: { chapterId: true },
     where: adoptableChapterMapWhere({ language: request.language, normalizedTitle: identityKey }),
   });
 
@@ -139,12 +133,12 @@ export async function loadMindMapCandidates(
   ids: readonly string[],
 ): Promise<LibraryIdentityCandidate[]> {
   const [maps, chapters] = await Promise.all([
-    prisma.mindMap.findMany({
-      select: { id: true, scope: true, title: true },
+    db.query.mindMaps.findMany({
+      columns: { id: true, scope: true, title: true },
       where: { id: { in: [...ids] }, visibility: "public" },
     }),
-    prisma.chapter.findMany({
-      select: { description: true, id: true, objectives: true, title: true },
+    db.query.chapters.findMany({
+      columns: { description: true, id: true, objectives: true, title: true },
       where: { id: { in: [...ids] }, visibility: "public" },
     }),
   ]);

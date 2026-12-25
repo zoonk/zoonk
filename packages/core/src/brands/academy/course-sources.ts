@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { sourceKey } from "../pages/generation";
 import { type AcademyPlan } from "./academy-plan";
 
@@ -31,19 +31,19 @@ async function nameSources({
     return new Map();
   }
 
-  const documents = await prisma.brandDocument.findMany({
-    include: { sources: { where: { sourceId: { in: [...sourceIds] } } } },
+  const documents = await db.query.brandDocuments.findMany({
     where: {
-      OR: [{ isMain: true }, { sources: { some: { sourceId: { in: [...sourceIds] } } } }],
+      OR: [{ isMain: true }, { sources: { sourceId: { in: [...sourceIds] } } }],
       organizationId,
     },
+    with: { sources: { where: { sourceId: { in: [...sourceIds] } } } },
   });
 
   const main = documents.find((document) => document.isMain);
 
   const first = main
-    ? await prisma.source.findFirst({
-        select: { id: true },
+    ? await db.query.sources.findFirst({
+        columns: { id: true },
         where: { id: { in: [...sourceIds] }, identityKey: sourceKey(organizationId) },
       })
     : null;

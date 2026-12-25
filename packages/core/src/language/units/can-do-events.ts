@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { type AnalyticsEvent } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { type LanguageUnit, isUnitFinished, loadLanguageUnits } from "./language-units";
@@ -8,7 +8,7 @@ type UnitGoal = Pick<Goal, "id">;
 
 async function loadWonCallUnitIds({
   chapterIds,
-  db = prisma,
+  db: client = db,
   exceptId,
   userId,
 }: {
@@ -17,11 +17,11 @@ async function loadWonCallUnitIds({
   exceptId?: string;
   userId: string;
 }): Promise<Set<string>> {
-  const calls = await db.languageConversation.findMany({
-    select: { chapterId: true },
+  const calls = await client.query.languageConversations.findMany({
+    columns: { chapterId: true },
     where: {
       chapterId: { in: [...chapterIds] },
-      id: exceptId ? { not: exceptId } : undefined,
+      ...(exceptId && { id: { ne: exceptId } }),
       status: "completed",
       unitEvidence: true,
       userId,
@@ -32,7 +32,7 @@ async function loadWonCallUnitIds({
 }
 
 export async function loadDoneUnitIds({
-  db,
+  db: client,
   units,
   userId,
 }: {
@@ -42,7 +42,7 @@ export async function loadDoneUnitIds({
 }): Promise<Set<string>> {
   const wonCalls = await loadWonCallUnitIds({
     chapterIds: units.map((unit) => unit.chapterId),
-    db,
+    db: client,
     userId,
   });
 
@@ -141,8 +141,8 @@ export async function trackCallCanDos({
     return;
   }
 
-  const goal = await prisma.goal.findFirst({
-    select: { id: true, primaryCourseId: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { id: true, primaryCourseId: true },
     where: { id: goalId, kind: "language", userId },
   });
 

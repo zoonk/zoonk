@@ -1,5 +1,6 @@
 import "server-only";
 import { type ProposeTeachingChange } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../../cache/tags";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
@@ -50,8 +51,8 @@ export async function proposeTeachingChange({
   const { form } = teaching;
 
   const result = await writeLearnerChange<Proposal>({ userId }, async (tx) => {
-    const current = await tx.lessonQuestion.findFirst({
-      select: { teachingChange: { include: { figure: true } } },
+    const current = await tx.query.lessonQuestions.findFirst({
+      columns: {},
       where: {
         generationRevision: revision,
         goalId,
@@ -59,10 +60,11 @@ export async function proposeTeachingChange({
         status: "running",
         thread: { userId },
       },
+      with: { teachingChange: { with: { figure: true } } },
     });
 
-    const step = await tx.step.findFirst({
-      select: { kind: true },
+    const step = await tx.query.steps.findFirst({
+      columns: { kind: true },
       where: { ...CURRENT_STEPS, id: stepId },
     });
 
@@ -87,9 +89,12 @@ export async function proposeTeachingChange({
 
     const previewStepId = step.kind === "explanation" ? stepId : undefined;
 
-    const change = await tx.teachingChange.create({
-      data: { form, goalId, questionId, text, userId },
-    });
+    const change = foundRow(
+      await tx
+        .insert(tables.teachingChanges)
+        .values({ form, goalId, questionId, text, userId })
+        .returning(),
+    );
 
     if (teaching.scope === "standing") {
       const status = await applyTeachingChange({ change, previewStepId, stepId, tx });
@@ -101,16 +106,19 @@ export async function proposeTeachingChange({
       await claimFigures({ batches: [{ stepIds: [previewStepId] }], form, tx, userId });
     }
 
-    const saved = previewStepId
-      ? await tx.teachingChange.update({
-          data: { figure: { connect: { stepId_form: { form, stepId: previewStepId } } } },
-          include: { figure: true },
-          where: { id: change.id },
-        })
+    const drawn = previewStepId
+      ? foundRow(await tx.query.tutorFigures.findFirst({ where: { form, stepId: previewStepId } }))
       : null;
 
+    if (drawn) {
+      await tx
+        .update(tables.teachingChanges)
+        .set({ figureId: drawn.id })
+        .where(eq(tables.teachingChanges.id, change.id));
+    }
+
     const status = teaching.scope === "standing" ? "applied" : "proposed";
-    const figure = toTutorFigureView(saved?.figure ?? null);
+    const figure = toTutorFigureView(drawn);
 
     const card = {
       change: toTeachingChangeView({ change: { ...change, status }, figure }),

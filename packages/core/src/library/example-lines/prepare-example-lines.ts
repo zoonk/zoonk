@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readCurrentLessonVersion } from "../lessons/lesson-versions";
 import { type ExampleLineContext, loadExampleLineContext } from "./_utils/example-line-context";
 import {
@@ -55,8 +55,8 @@ export async function listExampleLineLessons({
     return [];
   }
 
-  const written = await prisma.lesson.findMany({
-    select: { id: true },
+  const written = await db.query.lessons.findMany({
+    columns: { id: true },
     where: { contentStatus: "completed", id: { in: [...lessonIds] } },
   });
 

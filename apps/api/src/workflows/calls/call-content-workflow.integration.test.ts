@@ -3,7 +3,7 @@ import { startCallWriting } from "@/lib/call-writing";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
 import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -55,7 +55,10 @@ function modelAnswer<T>(data: T) {
 
 async function unwrittenUnitCall() {
   const { renting, user } = await languageGoalFixture();
-  await prisma.conversationScenario.deleteMany({ where: { chapterId: renting.id } });
+
+  await db
+    .delete(tables.conversationScenarios)
+    .where(eq(tables.conversationScenarios.chapterId, renting.id));
 
   const unit = {
     description: renting.description,
@@ -123,26 +126,32 @@ describe(callContentWorkflow, () => {
     expect(generateConversationScenario).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.conversationScenario.count({ where: { chapterId: renting.id, level: "A2" } }),
+      db.$count(
+        tables.conversationScenarios,
+        matching.conversationScenarios({ chapterId: renting.id, level: "A2" }),
+      ),
     ).resolves.toBe(1);
   });
 
   it("retries a private situation in the same run without paying for a second one", async () => {
     const { goal, user } = await languageGoalFixture();
 
-    const draft = await prisma.learnerCallScenario.create({
-      data: {
-        goalId: goal.id,
-        level: "A2",
-        scenarioId: randomUUID(),
-        situation: "Ask about an apartment",
-        userId: user.id,
-      },
-    });
+    const draft = foundRow(
+      await db
+        .insert(tables.learnerCallScenarios)
+        .values({
+          goalId: goal.id,
+          level: "A2",
+          scenarioId: randomUUID(),
+          situation: "Ask about an apartment",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
-    await prisma.usageRecord.create({
-      data: { generated: true, kind: "conversation", targetId: draft.id, userId: user.id },
-    });
+    await db
+      .insert(tables.usageRecords)
+      .values({ generated: true, kind: "conversation", targetId: draft.id, userId: user.id });
 
     vi.mocked(generateConversationScenario)
       .mockRejectedValueOnce(new Error("The model is down"))
@@ -156,11 +165,14 @@ describe(callContentWorkflow, () => {
     expect(generateConversationScenario).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.learnerCallScenario.findUnique({ where: { id: draft.id } }),
+      db.query.learnerCallScenarios.findFirst({ where: { id: draft.id } }),
     ).resolves.toMatchObject({ content: RENTING_SCENARIO });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "conversation", userId: user.id } }),
+      db.$count(
+        tables.usageRecords,
+        matching.usageRecords({ kind: "conversation", userId: user.id }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -177,7 +189,10 @@ describe(callContentWorkflow, () => {
     expect(generateConversationScenario).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.conversationScenario.count({ where: { chapterId: renting.id, level: "A2" } }),
+      db.$count(
+        tables.conversationScenarios,
+        matching.conversationScenarios({ chapterId: renting.id, level: "A2" }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -196,8 +211,8 @@ describe(callContentWorkflow, () => {
     expect(generateExamSpeakingCard).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.languageConversation.findMany({
-        select: { kind: true, sectionId: true, startedAt: true },
+      db.query.languageConversations.findMany({
+        columns: { kind: true, sectionId: true, startedAt: true },
         where: { goalId: goal.id },
       }),
     ).resolves.toStrictEqual([{ kind: "examSpeaking", sectionId: null, startedAt: null }]);
@@ -206,39 +221,42 @@ describe(callContentWorkflow, () => {
   it("binds a whole speaking paper to its sitting in one save", async () => {
     const goal = await deleGoal();
 
-    const mock = await prisma.mockExam.create({
-      data: {
-        conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
-          sections: [
-            {
-              essays: [],
-              itemIds: [],
-              kind: "speaking",
-              minutes: 20,
-              name: "Expresión e interacción orales",
-              questions: 0,
-              routing: null,
-            },
-          ],
-          shape: null,
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
-          wrongPenalty: 0,
-        },
-        goalId: goal.id,
-        sectionStartedAt: new Date(),
-        startedAt: new Date(),
-        userId: goal.userId,
-      },
-    });
+    const mock = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({
+          conditions: {
+            day: null,
+            examQuestions: null,
+            fullLength: true,
+            partialCredit: "allOrNothing",
+            purpose: "practice",
+            reused: 0,
+            scoring: "raw",
+            sections: [
+              {
+                essays: [],
+                itemIds: [],
+                kind: "speaking",
+                minutes: 20,
+                name: "Expresión e interacción orales",
+                questions: 0,
+                routing: null,
+              },
+            ],
+            shape: null,
+            startTime: null,
+            timeZone: null,
+            timedOutSections: [],
+            wrongPenalty: 0,
+          },
+          goalId: goal.id,
+          sectionStartedAt: new Date(),
+          startedAt: new Date(),
+          userId: goal.userId,
+        })
+        .returning(),
+    );
 
     const writing = { kind: "speakingPaper", mockId: mock.id, userId: goal.userId } as const;
     const run = await start(callContentWorkflow, [writing]);
@@ -246,8 +264,8 @@ describe(callContentWorkflow, () => {
     await expect(run.returnValue).resolves.toStrictEqual({ status: "written" });
 
     const [sitting, calls] = await Promise.all([
-      prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } }),
-      prisma.languageConversation.findMany({ where: { goalId: goal.id } }),
+      db.query.mockExams.findFirst({ where: { id: mock.id } }).then(foundRow),
+      db.query.languageConversations.findMany({ where: { goalId: goal.id } }),
     ]);
 
     const sectionId = mockConditionsSchema.parse(sitting.conditions).sections[0]?.speakingSectionId;

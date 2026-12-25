@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -69,8 +69,8 @@ describe("onboarding a goal for some of an exam's subjects", () => {
       ENGLISH_JA,
     ]);
 
-    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
-    const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId } }));
+    const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
 
     expect(parsePlanSettings(plan.settings).examSubjects).toStrictEqual(["英語", "数学"]);
     expect(goal.details).not.toHaveProperty("examSubjects");

@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
@@ -55,16 +56,18 @@ async function recordTake({
       pieces: take.pieces,
     };
 
-    await tx.modelGrade.upsert({
-      create: {
+    await tx
+      .insert(tables.modelGrades)
+      .values({
         id: recordingId,
         questionId: reviewId,
         result: { grade: saved, status: "graded" },
         userId,
-      },
-      update: { result: { grade: saved, status: "graded" } },
-      where: { id: recordingId },
-    });
+      })
+      .onConflictDoUpdate({
+        set: { result: { grade: saved, status: "graded" } },
+        target: tables.modelGrades.id,
+      });
 
     return { events: answered?.events ?? [], grade: saved };
   });
@@ -118,7 +121,7 @@ export async function recordOrHoldTake({
 
   const held = await holdSpokenTake({
     canHold: async (tx) => {
-      const saved = await tx.modelGrade.findUnique({ where: { id: recordingId } });
+      const saved = await tx.query.modelGrades.findFirst({ where: { id: recordingId } });
 
       if (isJsonObject(saved?.result) && saved.result.status === DISPUTED_REVIEW_GRADE.status) {
         return false;

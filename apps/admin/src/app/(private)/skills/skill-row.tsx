@@ -22,9 +22,9 @@ export function SkillRow({ skill }: { skill: ListedSkill }) {
           .join(FACT_SEPARATOR)}
         title={skill.name}
       />
-      <AdminTableCount count={skill._count.lessons} one="lesson" />
-      <TableCell numeric>{skill._count.items.toLocaleString("en")}</TableCell>
-      <TableCell numeric>{skill._count.learnerSkills.toLocaleString("en")}</TableCell>
+      <AdminTableCount count={skill.totals.lessons} one="lesson" />
+      <TableCell numeric>{skill.totals.items.toLocaleString("en")}</TableCell>
+      <TableCell numeric>{skill.totals.learnerSkills.toLocaleString("en")}</TableCell>
     </AdminTableRow>
   );
 }

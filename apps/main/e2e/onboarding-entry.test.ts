@@ -1,4 +1,4 @@
-import { DbNull, prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
@@ -15,7 +15,7 @@ function uniqueWords(words: string) {
 }
 
 async function findDraft(prompt: string) {
-  return prisma.onboardingDraft.findFirstOrThrow({ where: { prompt } });
+  return db.query.onboardingDrafts.findFirst({ where: { prompt } }).then(foundRow);
 }
 
 test.describe("Sending a goal", () => {
@@ -32,7 +32,10 @@ test.describe("Sending a goal", () => {
 
     await expect
       .poll(() =>
-        prisma.onboardingDraft.count({ where: { prompt: "learn to cook for my family" } }),
+        db.$count(
+          tables.onboardingDrafts,
+          eq(tables.onboardingDrafts.prompt, "learn to cook for my family"),
+        ),
       )
       .toBe(0);
   });
@@ -118,7 +121,7 @@ test.describe("Sending a goal", () => {
     await personalizeGoal(page);
 
     await expect(page).toHaveURL(first);
-    await expect(prisma.goal.count({ where: { prompt: goal } })).resolves.toBe(1);
+    await expect(db.$count(tables.goals, eq(tables.goals.prompt, goal))).resolves.toBe(1);
   });
 });
 
@@ -133,25 +136,25 @@ test.describe("Coming back", () => {
 
     const draft = await findDraft(question);
 
-    await prisma.onboardingDraft.update({
-      data: {
+    await db
+      .update(tables.onboardingDrafts)
+      .set({
         status: "understood",
         understanding: { question: "Why ice floats", status: "explain" },
-      },
-      where: { id: draft.id },
-    });
+      })
+      .where(eq(tables.onboardingDrafts.id, draft.id));
 
     await page.reload();
 
     await expect(page.getByRole("button", { exact: true, name: "Explain it" })).toBeVisible();
     await expect(page).toHaveURL(DRAFT_URL);
-    await expect(prisma.goal.count({ where: { prompt: question } })).resolves.toBe(0);
+    await expect(db.$count(tables.goals, eq(tables.goals.prompt, question))).resolves.toBe(0);
 
     await page.getByRole("button", { exact: true, name: "Explain it" }).click();
 
     await expect(page).toHaveURL(/\/explain\/[0-9a-f-]{36}$/u);
     await expect(page.getByRole("heading", { name: "Why ice floats" })).toBeVisible();
-    await expect(prisma.goal.count({ where: { prompt: question } })).resolves.toBe(1);
+    await expect(db.$count(tables.goals, eq(tables.goals.prompt, question))).resolves.toBe(1);
   });
 
   test("a guest returning to Today can start fresh or continue the same goal", async ({ page }) => {
@@ -210,13 +213,13 @@ test.describe("Coming back", () => {
 
     const draft = await findDraft(goal);
 
-    await prisma.onboardingDraft.update({
-      data: {
+    await db
+      .update(tables.onboardingDrafts)
+      .set({
         status: "understood",
         understanding: { choices: [], question: "Which exam are you taking?", status: "unclear" },
-      },
-      where: { id: draft.id },
-    });
+      })
+      .where(eq(tables.onboardingDrafts.id, draft.id));
 
     await page.reload();
 
@@ -238,7 +241,9 @@ test.describe("Coming back", () => {
         clarifications: [{ answer: "IELTS", choices: [], question: "Which exam are you taking?" }],
       });
 
-    await expect(prisma.onboardingDraft.count({ where: { id: draft.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.id, draft.id)),
+    ).resolves.toBe(0);
 
     const next = await findDraft(goal);
 
@@ -252,19 +257,22 @@ test.describe("Coming back", () => {
     await send.click();
 
     await expect(page.getByText(FAILED_READ)).toBeVisible();
-    await expect(prisma.onboardingDraft.count({ where: { prompt: goal } })).resolves.toBe(1);
 
-    await prisma.onboardingDraft.update({
-      data: {
+    await expect(
+      db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.prompt, goal)),
+    ).resolves.toBe(1);
+
+    await db
+      .update(tables.onboardingDrafts)
+      .set({
         status: "understood",
         understanding: {
           choices: ["Academic", "General Training"],
           question: "Which IELTS test?",
           status: "unclear",
         },
-      },
-      where: { id: next.id },
-    });
+      })
+      .where(eq(tables.onboardingDrafts.id, next.id));
 
     await page.reload();
     await page.getByRole("radio", { name: "Something else" }).click();
@@ -324,20 +332,20 @@ test.describe("Coming back", () => {
       status: "goals",
     };
 
-    await prisma.onboardingDraft.update({
-      data: { status: "understood", understanding },
-      where: { id: draft.id },
-    });
+    await db
+      .update(tables.onboardingDrafts)
+      .set({ status: "understood", understanding })
+      .where(eq(tables.onboardingDrafts.id, draft.id));
 
     await page.getByRole("button", { name: "Try again" }).click();
     await reachGoalOverview(page);
 
     await expect(page.getByText("Juggling", { exact: true })).toBeVisible();
 
-    await prisma.onboardingDraft.update({
-      data: { status: "understanding", understanding: DbNull },
-      where: { id: draft.id },
-    });
+    await db
+      .update(tables.onboardingDrafts)
+      .set({ status: "understanding", understanding: null })
+      .where(eq(tables.onboardingDrafts.id, draft.id));
 
     const release = Promise.withResolvers<null>();
 
@@ -345,10 +353,10 @@ test.describe("Coming back", () => {
     await page.route(`**/v1/generations/${draft.runId}/events**`, async (route) => {
       await release.promise;
 
-      await prisma.onboardingDraft.update({
-        data: { status: "understood", understanding },
-        where: { id: draft.id },
-      });
+      await db
+        .update(tables.onboardingDrafts)
+        .set({ status: "understood", understanding })
+        .where(eq(tables.onboardingDrafts.id, draft.id));
 
       const events = [
         { status: "started", step: "readGoal" },

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findOwnedGoal } from "../../_utils/owned-goal";
 import { type TestOutResult } from "../get-test-out";
@@ -9,7 +9,7 @@ import { type TestOutCelebration, readTestOutView } from "./test-out-view";
 export function findOwnSitting({
   goalId,
   testOutId,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   goalId: string;
@@ -18,7 +18,7 @@ export function findOwnSitting({
   userId: string;
 }) {
   return isUuid(testOutId)
-    ? tx.testOut.findFirst({ where: { goalId, id: testOutId, userId } })
+    ? tx.query.testOuts.findFirst({ where: { goalId, id: testOutId, userId } })
     : null;
 }
 

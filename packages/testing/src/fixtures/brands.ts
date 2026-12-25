@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type BrandSite, type Course, type Lesson, prisma } from "@zoonk/db";
+import { type BrandSite, type Course, type Lesson, db, eq, foundRow, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 import { courseFixture } from "./courses";
@@ -68,10 +68,10 @@ export async function companyCourseFixture({
       await Promise.all([
         chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
         lessonSkillFixture({ lessonId: lesson.id, skillId }),
-        prisma.step.updateMany({
-          data: { itemId: item.id, skillId },
-          where: { id: steps.at(-1)?.id },
-        }),
+        db
+          .update(tables.steps)
+          .set({ itemId: item.id, skillId })
+          .where(eq(tables.steps.id, foundRow(steps.at(-1)).id)),
       ]);
 
       return { item, lesson, skillId };
@@ -90,8 +90,9 @@ export async function brandSiteFixture({
   const organizationId = organization.id;
 
   const [brandSite, product, answer, member] = await Promise.all([
-    prisma.brandSite.create({
-      data: {
+    db
+      .insert(tables.brandSites)
+      .values({
         claimedAt: new Date(),
         color: "#2f6f4f",
         languages: ["en"],
@@ -99,38 +100,53 @@ export async function brandSiteFixture({
         state: "ready",
         ...site,
         organizationId,
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
     productFixture({ name: `${name} Invoices`, organizationId }),
     companyCourseFixture({ organizationId }),
-    prisma.member.create({ data: { organizationId, role: "owner", userId: owner.id } }),
+    db
+      .insert(tables.members)
+      .values({ organizationId, role: "owner", userId: owner.id })
+      .returning()
+      .then(foundRow),
   ]);
 
   const [page, problem] = await Promise.all([
-    prisma.brandPage.create({
-      data: {
+    db
+      .insert(tables.brandPages)
+      .values({
         example: "get paid by my customers on time",
         language: "en",
         organizationId,
         productLines: [{ line: "Sends an invoice in a minute.", productId: product.id }],
-      },
-    }),
-    prisma.brandProblem.create({
-      data: {
+      })
+      .returning()
+      .then(foundRow),
+    db
+      .insert(tables.brandProblems)
+      .values({
         answerable: true,
         courseId: answer.course.id,
         identityKey: normalizeString(PROBLEM),
         language: "en",
         organizationId,
-        products: {
-          create: { line: "It reminds customers for you.", position: 0, productId: product.id },
-        },
         summary: "Customers pay late because invoices go out late or miss the due date.",
         title: PROBLEM,
         ...fixtureProvenance(),
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   ]);
+
+  await db
+    .insert(tables.brandProblemProducts)
+    .values({
+      line: "It reminds customers for you.",
+      position: 0,
+      problemId: problem.id,
+      productId: product.id,
+    });
 
   return { answer, member, organization, owner, page, problem, product, site: brandSite };
 }

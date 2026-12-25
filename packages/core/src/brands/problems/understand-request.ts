@@ -1,6 +1,6 @@
 import "server-only";
 import { understandBrandNeed } from "@zoonk/ai/tasks/brands/understand-brand-need";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -30,22 +30,24 @@ export async function recordRequestRun({
   draftId: string;
   runId: string;
 }): Promise<RequestDraft | null> {
-  await prisma.onboardingDraft.updateMany({
-    data: { runId },
-    where: { id: draftId, organizationId: { not: null } },
-  });
+  await db
+    .update(tables.onboardingDrafts)
+    .set({ runId })
+    .where(matching.onboardingDrafts({ id: draftId, organizationId: { isNotNull: true } }));
 
-  return prisma.onboardingDraft.findFirst({
-    select: {
-      brandHoldId: true,
-      id: true,
-      language: true,
-      sourceIds: true,
-      status: true,
-      userId: true,
-    },
-    where: { id: draftId, organizationId: { not: null } },
-  });
+  return db.query.onboardingDrafts
+    .findFirst({
+      columns: {
+        brandHoldId: true,
+        id: true,
+        language: true,
+        sourceIds: true,
+        status: true,
+        userId: true,
+      },
+      where: { id: draftId, organizationId: { isNotNull: true } },
+    })
+    .then((row) => row ?? null);
 }
 
 /** A long file says what it's about at its start, and more of it would match every product. */
@@ -60,11 +62,13 @@ const MAX_KNOWN_PROBLEMS = 150;
  * static site online" to lessons on building a portfolio. The search and its judge reach them.
  */
 function listKnownProblems({ language, organizationId }: ProblemScope) {
-  return prisma.brandProblem.findMany({
-    orderBy: [{ onboardingDrafts: { _count: "desc" } }, { id: "asc" }],
-    select: { _count: { select: { products: true } }, answerable: true, id: true, title: true },
-    take: MAX_KNOWN_PROBLEMS,
+  return db.query.brandProblems.findMany({
+    columns: { answerable: true, id: true, title: true },
+    limit: MAX_KNOWN_PROBLEMS,
+    // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
+    orderBy: { onboardingDrafts: "desc(count)", id: "asc" },
     where: { language, organizationId },
+    with: { products: { columns: { productId: true } } },
   });
 }
 
@@ -84,7 +88,7 @@ function findRecognized({
   problem: KnownProblem | undefined;
 }): string | null {
   const asks = outcome === "helps" || outcome === "beyond";
-  const isWhole = Boolean(problem?.answerable && problem._count.products > 0);
+  const isWhole = Boolean(problem?.answerable && problem.products.length > 0);
 
   return problem && asks && (!isPersonal || isWhole) ? problem.id : null;
 }
@@ -94,9 +98,9 @@ function findRecognized({
  * words: one that still carries a detail of theirs is kept as theirs alone.
  */
 export async function readRequest(draftId: string): Promise<RequestReading | null> {
-  const draft = await prisma.onboardingDraft.findFirst({
-    include: { organization: { select: { name: true } }, user: { select: { name: true } } },
-    where: { id: draftId, organization: { brandSite: { removedAt: null } } },
+  const draft = await db.query.onboardingDrafts.findFirst({
+    where: { id: draftId, organization: { brandSite: { removedAt: { isNull: true } } } },
+    with: { organization: { columns: { name: true } }, user: { columns: { name: true } } },
   });
 
   if (!draft?.organizationId || !draft.organization) {
@@ -203,14 +207,22 @@ async function toUnderstanding({
   const problem =
     problemId === null || outcome === "unclear" || outcome === "unsafe"
       ? null
-      : await prisma.brandProblem.findUniqueOrThrow({
-          include: {
-            _count: { select: { products: true } },
-            course: { select: { archivedAt: true } },
-            products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT },
-          },
-          where: { id: problemId },
-        });
+      : foundRow(
+          await db.query.brandProblems.findFirst({
+            extras: {
+              productCount: (row) =>
+                db.$count(
+                  tables.brandProblemProducts,
+                  eq(tables.brandProblemProducts.problemId, row.id),
+                ),
+            },
+            where: { id: problemId },
+            with: {
+              course: { columns: { archivedAt: true } },
+              products: { orderBy: { position: "asc" }, where: OFFERED_PRODUCT },
+            },
+          }),
+        );
 
   if (!problem) {
     return toOwnUnderstanding(reading);
@@ -219,7 +231,7 @@ async function toUnderstanding({
   const { summary, title } = reading.need;
   const shown = { fileLine: reading.fileLine, need: { summary, title } };
 
-  const isOffered = problem._count.products === 0 || problem.products.length > 0;
+  const isOffered = problem.productCount === 0 || problem.products.length > 0;
   const isAnswered = problem.answerable && isOffered && !problem.course?.archivedAt;
 
   return isAnswered
@@ -252,10 +264,13 @@ export async function completeRequest({
   const { userId } = owner;
 
   await writeLearnerChange({ userId }, async (tx) => {
-    const { count } = await tx.onboardingDraft.updateMany({
-      data: { brandProblemId: problemId, status: "understood", understanding },
-      where: { id: draftId, status: { not: "understood" }, userId },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.onboardingDrafts)
+          .set({ brandProblemId: problemId, status: "understood", understanding })
+          .where(matching.onboardingDrafts({ id: draftId, status: { ne: "understood" }, userId }))
+      ).rowCount ?? 0;
 
     return count === 0 ? unchanged(null) : null;
   });
@@ -265,10 +280,10 @@ export async function completeRequest({
 }
 
 export async function failRequest(draftId: string): Promise<void> {
-  await prisma.onboardingDraft.updateMany({
-    data: { status: "failed" },
-    where: { id: draftId, status: "understanding" },
-  });
+  await db
+    .update(tables.onboardingDrafts)
+    .set({ status: "failed" })
+    .where(matching.onboardingDrafts({ id: draftId, status: "understanding" }));
 
   const owner = await readRequestOwner(draftId);
 

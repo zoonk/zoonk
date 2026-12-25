@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Browser, type Page, type Route } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -22,8 +22,9 @@ async function createWebSubscriber() {
   const user = await createE2EUser(getBaseURL());
   const now = Math.floor(Date.now() / 1000) * 1000;
 
-  await prisma.subscription.create({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       periodEnd: new Date(now + 86_400_000),
       periodStart: new Date(now - 30 * 86_400_000),
       plan: "plus",
@@ -31,8 +32,7 @@ async function createWebSubscriber() {
       referenceId: user.id,
       status: "active",
       ...getStripeSubscriptionFields(),
-    },
-  });
+    });
 
   return user;
 }
@@ -105,7 +105,7 @@ test.describe("Subscription Page - With Plus Subscription", () => {
 
     await expect
       .poll(async () =>
-        prisma.subscription.findFirst({ where: { provider: "stripe", referenceId: user.id } }),
+        db.query.subscriptions.findFirst({ where: { provider: "stripe", referenceId: user.id } }),
       )
       .toMatchObject({ cancelAtPeriodEnd: true, status: "active" });
 
@@ -116,7 +116,7 @@ test.describe("Subscription Page - With Plus Subscription", () => {
 
     await expect
       .poll(async () =>
-        prisma.subscription.findFirst({ where: { provider: "stripe", referenceId: user.id } }),
+        db.query.subscriptions.findFirst({ where: { provider: "stripe", referenceId: user.id } }),
       )
       .toMatchObject({ cancelAt: null, cancelAtPeriodEnd: false, status: "active" });
 
@@ -131,16 +131,18 @@ async function openBackFromCheckout(browser: Browser) {
   const page = await openAs(browser, user);
 
   const confirm = () =>
-    prisma.subscription.create({
-      data: {
+    db
+      .insert(tables.subscriptions)
+      .values({
         id: randomUUID(),
         plan: "plus",
         provider: "stripe",
         referenceId: user.id,
         status: "active",
         ...getStripeSubscriptionFields(),
-      },
-    });
+      })
+      .returning()
+      .then(foundRow);
 
   return { confirm, page };
 }

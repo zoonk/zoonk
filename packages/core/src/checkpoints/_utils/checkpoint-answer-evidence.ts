@@ -1,3 +1,4 @@
+import { type Filter } from "@zoonk/db";
 import { type BlockPayload, getSavedQuestionIds } from "../../sessions/block-payload";
 import { isTricksterDuel } from "../../sessions/brain-power";
 
@@ -44,15 +45,15 @@ export function getCheckpointQuestionCount({
 
 export function getSessionAttemptTarget(payload: BlockPayload, itemId: string) {
   if (getSavedQuestionIds(payload).includes(itemId)) {
-    return { id: itemId };
+    return { id: itemId } satisfies Filter<"attempts">;
   }
 
   if (!countsOwnAnswersOnly(payload)) {
-    return { itemId };
+    return { itemId } satisfies Filter<"attempts">;
   }
 
   const stored = payload.checkpointAnswers.find((answer) => answer.itemId === itemId);
-  return { id: { in: stored ? [stored.attemptId] : [] } };
+  return { id: { in: stored ? [stored.attemptId] : [] } } satisfies Filter<"attempts">;
 }
 
 export function getAnswerTargets(payload: BlockPayload, itemIds: string[]) {
@@ -65,5 +66,7 @@ export function getAnswerTargets(payload: BlockPayload, itemIds: string[]) {
     },
   };
 
-  return countsOwnAnswersOnly(payload) ? [stored] : [{ itemId: { in: itemIds } }, stored];
+  return (
+    countsOwnAnswersOnly(payload) ? [stored] : [{ itemId: { in: [...itemIds] } }, stored]
+  ) satisfies Filter<"attempts">[];
 }

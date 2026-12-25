@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -149,9 +149,11 @@ describe("shared daily skill reviews", () => {
       const fixture = await setup();
       await answerShared(fixture, correct);
 
-      const memory = await prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: fixture.shared.id, userId: fixture.user.id } },
-      });
+      const memory = foundRow(
+        await db.query.learnerSkills.findFirst({
+          where: { skillId: fixture.shared.id, userId: fixture.user.id },
+        }),
+      );
 
       expect(memory.lastReviewedAt).toStrictEqual(NOW);
       expect(memory.due?.getTime()).toBeGreaterThan(TODAY.getTime());
@@ -166,16 +168,18 @@ describe("shared daily skill reviews", () => {
       ).toStrictEqual([fixture.third.id]);
 
       await expect(
-        prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.otherBlock.id } }),
+        db.query.studySessionBlocks
+          .findFirst({ where: { id: fixture.otherBlock.id } })
+          .then(foundRow),
       ).resolves.toStrictEqual(fixture.otherBlock);
 
       await expect(
         startStudyBlock({ blockId: fixture.otherBlock.id, input: {}, sessionId: fixture.other.id }),
       ).resolves.toMatchObject({ status: "ready" });
 
-      const saved = await prisma.studySessionBlock.findUniqueOrThrow({
-        where: { id: fixture.otherBlock.id },
-      });
+      const saved = foundRow(
+        await db.query.studySessionBlocks.findFirst({ where: { id: fixture.otherBlock.id } }),
+      );
 
       expect(readBlockPayload(saved).capsules).toMatchObject([
         { itemIds: [fixture.third.id], skillIds: [fixture.remaining.id] },
@@ -195,8 +199,9 @@ describe("shared daily skill reviews", () => {
   it("skips a fully reviewed block once and owes no settlement", async () => {
     const fixture = await setup();
 
-    await prisma.studySessionBlock.update({
-      data: {
+    await db
+      .update(tables.studySessionBlocks)
+      .set({
         payload: toBlockPayload({
           capsules: [
             {
@@ -210,9 +215,8 @@ describe("shared daily skill reviews", () => {
           ],
           skillIds: [fixture.shared.id],
         }),
-      },
-      where: { id: fixture.otherBlock.id },
-    });
+      })
+      .where(eq(tables.studySessionBlocks.id, fixture.otherBlock.id));
 
     await answerShared(fixture, false);
 
@@ -227,7 +231,9 @@ describe("shared daily skill reviews", () => {
     await expect(start()).resolves.toStrictEqual({ status: "blockFinished" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.otherBlock.id } }),
+      db.query.studySessionBlocks
+        .findFirst({ where: { id: fixture.otherBlock.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({
       brainPower: 0,
       completedAt: null,
@@ -236,7 +242,10 @@ describe("shared daily skill reviews", () => {
     });
 
     await expect(
-      prisma.followUp.count({ where: { kind: "settleSessionDay", userId: fixture.user.id } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "settleSessionDay", userId: fixture.user.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -244,10 +253,10 @@ describe("shared daily skill reviews", () => {
     const fixture = await setup();
     await answerShared(fixture, false);
 
-    await prisma.learnerSkill.update({
-      data: { due: TODAY },
-      where: { userSkill: { skillId: fixture.shared.id, userId: fixture.user.id } },
-    });
+    await db
+      .update(tables.learnerSkills)
+      .set({ due: TODAY })
+      .where(matching.learnerSkills({ skillId: fixture.shared.id, userId: fixture.user.id }));
 
     await expect(
       loadReviewCapsules({
@@ -279,7 +288,10 @@ describe("shared daily skill reviews", () => {
 
     await Promise.all([
       itemFixture({ content, format: "matchPairs", skillId: shared.id }),
-      prisma.item.update({ data: { content, format: "matchPairs" }, where: { id: third.id } }),
+      db
+        .update(tables.items)
+        .set({ content, format: "matchPairs" })
+        .where(eq(tables.items.id, third.id)),
     ]);
 
     const capsules = await loadReviewCapsules({
@@ -317,9 +329,9 @@ describe("shared daily skill reviews", () => {
       status: "ready",
     });
 
-    const saved = await prisma.studySessionBlock.findUniqueOrThrow({
-      where: { id: fixture.otherBlock.id },
-    });
+    const saved = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: fixture.otherBlock.id } }),
+    );
 
     expect(readBlockPayload(saved).capsules).toMatchObject([{ itemIds: [fixture.third.id] }]);
   });
@@ -327,7 +339,10 @@ describe("shared daily skill reviews", () => {
   it("keeps distinct exam practice and mistake drills after the skill's review elsewhere", async () => {
     const fixture = await setup();
     await answerShared(fixture, false);
-    const mistake = await prisma.mistake.findFirstOrThrow({ where: { userId: fixture.user.id } });
+
+    const mistake = foundRow(
+      await db.query.mistakes.findFirst({ where: { userId: fixture.user.id } }),
+    );
 
     const practice = await studySessionBlockFixture({
       kind: "practice",
@@ -336,16 +351,16 @@ describe("shared daily skill reviews", () => {
       sessionId: fixture.other.id,
     });
 
-    await prisma.studySessionBlock.update({
-      data: {
+    await db
+      .update(tables.studySessionBlocks)
+      .set({
         payload: toBlockPayload({
           drills: [
             { itemIds: [fixture.second.id], kind: "retry", lessonId: null, mistakeId: mistake.id },
           ],
         }),
-      },
-      where: { id: fixture.otherBlock.id },
-    });
+      })
+      .where(eq(tables.studySessionBlocks.id, fixture.otherBlock.id));
 
     for (const block of [practice, fixture.otherBlock]) {
       // oxlint-disable-next-line no-await-in-loop -- each separate kind of practice must remain startable
@@ -363,10 +378,10 @@ describe("shared daily skill reviews", () => {
   it("uses the target goal's local midnight and allows the skill again on its next local day", async () => {
     const fixture = await setup();
 
-    await prisma.goal.update({
-      data: { timezone: "America/Sao_Paulo" },
-      where: { id: fixture.other.goalId ?? "" },
-    });
+    await db
+      .update(tables.goals)
+      .set({ timezone: "America/Sao_Paulo" })
+      .where(eq(tables.goals.id, fixture.other.goalId ?? ""));
 
     await answerShared(fixture, false);
     vi.setSystemTime(new Date("2020-09-29T02:30:00Z"));

@@ -9,7 +9,7 @@ import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
 import { type SourceToLookUp } from "@zoonk/core/library/sources/source-lookup-identity";
 import { readSourceLookup, recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -295,8 +295,8 @@ describe(readLessonLaws, () => {
 
     const lookup = await readSourceLookup(toLookup(law));
 
-    const links = await prisma.lessonSource.findMany({
-      select: { articles: true, lessonId: true, sourceId: true },
+    const links = await db.query.lessonSources.findMany({
+      columns: { articles: true, lessonId: true, sourceId: true },
       where: { lessonId: { in: [first.id, second.id] } },
     });
 

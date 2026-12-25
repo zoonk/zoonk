@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
@@ -62,12 +62,16 @@ test.describe("A goal sent with the learner's material", () => {
 
     await expect(page).toHaveURL(DRAFT_URL);
 
-    const sent = await prisma.onboardingDraft.findFirstOrThrow({ where: { prompt: words } });
+    const sent = foundRow(await db.query.onboardingDrafts.findFirst({ where: { prompt: words } }));
 
     expect(sent.materialIntent).toBeNull();
 
     await page.getByRole("button", { name: /^Back\b/u }).click();
-    await prisma.learnerSource.deleteMany({ where: { origin: "upload", userId: user.id } });
+
+    await db
+      .delete(tables.learnerSources)
+      .where(matching.learnerSources({ origin: "upload", userId: user.id }));
+
     await send.click();
 
     await expect(
@@ -88,11 +92,12 @@ test.describe("A goal sent with the learner's material", () => {
     await expect(page).toHaveURL(DRAFT_URL);
 
     const [draft, upload] = await Promise.all([
-      prisma.onboardingDraft.findFirstOrThrow({
-        orderBy: { createdAt: "desc" },
-        where: { prompt: words },
-      }),
-      prisma.learnerSource.findFirstOrThrow({ where: { origin: "upload", userId: user.id } }),
+      db.query.onboardingDrafts
+        .findFirst({ orderBy: { createdAt: "desc" }, where: { prompt: words } })
+        .then(foundRow),
+      db.query.learnerSources
+        .findFirst({ where: { origin: "upload", userId: user.id } })
+        .then(foundRow),
     ]);
 
     expect(draft.sourceIds).toStrictEqual([upload.sourceId]);
@@ -101,14 +106,14 @@ test.describe("A goal sent with the learner's material", () => {
     await resumeReads();
 
     // The reading of "test on Friday" stores the intent with the card; here it's written for it.
-    await prisma.onboardingDraft.update({
-      data: {
+    await db
+      .update(tables.onboardingDrafts)
+      .set({
         materialIntent: "exam",
         status: "understood",
         understanding: cellCycleCard({ draftId: draft.id, prompt: words }),
-      },
-      where: { id: draft.id },
-    });
+      })
+      .where(eq(tables.onboardingDrafts.id, draft.id));
 
     await page.getByRole("button", { name: "Try again" }).click();
 
@@ -157,17 +162,17 @@ test.describe("A goal sent with the learner's material", () => {
 
     await expect(material).toBeVisible();
 
-    const goal = await prisma.goal.findFirstOrThrow({
-      select: { details: true, id: true },
-      where: { onboardingDraftId: draft.id },
-    });
+    const goal = foundRow(
+      await db.query.goals.findFirst({
+        columns: { details: true, id: true },
+        where: { onboardingDraftId: draft.id },
+      }),
+    );
 
     expect(goal.details).toMatchObject({ materialIntent: "exam" });
 
     await expect(
-      prisma.goalSource.findUnique({
-        where: { goalId_sourceId: { goalId: goal.id, sourceId: upload.sourceId } },
-      }),
+      db.query.goalSources.findFirst({ where: { goalId: goal.id, sourceId: upload.sourceId } }),
     ).resolves.toMatchObject({ origin: "upload" });
   });
 });
@@ -226,15 +231,14 @@ test.describe("Material sent with the learner's words, or without any", () => {
 
     await expect(page).toHaveURL(DRAFT_URL);
 
-    const upload = await prisma.learnerSource.findFirstOrThrow({
-      where: { origin: "upload", userId: user.id },
-    });
+    const upload = foundRow(
+      await db.query.learnerSources.findFirst({ where: { origin: "upload", userId: user.id } }),
+    );
 
     await expect(
-      prisma.onboardingDraft.findFirstOrThrow({
-        orderBy: { createdAt: "desc" },
-        where: { userId: user.id },
-      }),
+      db.query.onboardingDrafts
+        .findFirst({ orderBy: { createdAt: "desc" }, where: { userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ materialIntent: "exam", sourceIds: [upload.sourceId] });
   });
 
@@ -295,13 +299,13 @@ test.describe("Material sent with the learner's words, or without any", () => {
 
     await expect(page).toHaveURL(DRAFT_URL);
 
-    await prisma.onboardingDraft.updateMany({
-      data: {
+    await db
+      .update(tables.onboardingDrafts)
+      .set({
         status: "understood",
         understanding: { question: "The cell cycle checkpoints", status: "explain" },
-      },
-      where: { prompt: question, userId: user.id },
-    });
+      })
+      .where(matching.onboardingDrafts({ prompt: question, userId: user.id }));
 
     await page.getByRole("button", { name: "Try again" }).click();
 

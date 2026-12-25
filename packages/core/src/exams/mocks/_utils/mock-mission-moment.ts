@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { io } from "next/cache";
 import { type WeekBeat, findWeekBeat } from "../../../sessions/_utils/week-beat";
 import { type MissionMomentView } from "../../../sessions/completion-contract";
@@ -22,10 +22,10 @@ export async function loadMockMissionMoment({
 
   const calls =
     sectionIds.length > 0
-      ? await prisma.languageConversation.findMany({
+      ? await db.query.languageConversations.findMany({
+          columns: { id: true },
           orderBy: { endedAt: "asc" },
-          select: { id: true },
-          where: { sectionId: { in: sectionIds }, status: "completed", userId: mock.userId },
+          where: { sectionId: { in: [...sectionIds] }, status: "completed", userId: mock.userId },
         })
       : [];
 
@@ -58,10 +58,10 @@ export async function loadMockWeek(mock: MockSitting | null): Promise<WeekBeat |
 
   const finish = blockId
     ? null
-    : await prisma.learningEvent.findFirst({
-        select: { id: true },
+    : await db.query.learningEvents.findFirst({
+        columns: { id: true },
         where: {
-          contentIds: { equals: mock.id, path: ["mockExamId"] },
+          RAW: (row) => jsonAt(row.contentIds, ["mockExamId"]).eq(mock.id),
           kind: "mock",
           userId: mock.userId,
         },

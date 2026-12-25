@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { createAuthenticatedApiContext } from "./helpers/auth";
@@ -15,12 +15,15 @@ test("reopens the same preparing level test-out by sitting ID", async ({ baseURL
 
   const { goal, skills } = await languageGoalFixture({ userId: user.id });
 
-  await prisma.goal.update({ data: { details: { level: "B2" } }, where: { id: goal.id } });
+  await db
+    .update(tables.goals)
+    .set({ details: { level: "B2" } })
+    .where(eq(tables.goals.id, goal.id));
 
-  await prisma.skill.updateMany({
-    data: { cefrLevel: "C1" },
-    where: { id: { in: skills.map(({ id }) => id) } },
-  });
+  await db
+    .update(tables.skills)
+    .set({ cefrLevel: "C1" })
+    .where(matching.skills({ id: { in: skills.map(({ id }) => id) } }));
 
   const path = `/v1/goals/${goal.id}/test-outs`;
   const start = await apiContext.post(path, { data: { level: "C1" } });

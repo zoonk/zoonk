@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
@@ -123,8 +123,9 @@ describe("skill graph retries and course resolution", () => {
       skillFixture({ name: `Classificar receitas públicas ${title}` }),
     ]);
 
-    await prisma.examSkillGraph.create({
-      data: {
+    await db
+      .insert(tables.examSkillGraphs)
+      .values({
         examBlueprintId: otherBlueprint.id,
         generatedAt: new Date(),
         graph: {
@@ -145,8 +146,7 @@ describe("skill graph retries and course resolution", () => {
         model: "test",
         promptVersion: "test",
         runId: randomUUID(),
-      },
-    });
+      });
 
     vi.mocked(generateSkillGraphFrame).mockImplementation(async (params) => {
       const copied = params.libraryCourses?.find((course) => course.title === title)?.title;
@@ -259,8 +259,8 @@ describe("skill graph retries and course resolution", () => {
     const run = await start(skillGraphTestWorkflow, [goal.id, false, true]);
     const built = await run.returnValue;
 
-    const created = await prisma.course.findMany({
-      select: { id: true },
+    const created = await db.query.courses.findMany({
+      columns: { id: true },
       where: { title: `Mathematics ${word}` },
     });
 

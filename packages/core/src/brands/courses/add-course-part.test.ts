@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
@@ -43,7 +43,9 @@ describe(addCoursePart, () => {
       lesson: { screens: [], writing: "pending" },
     });
 
-    await expect(prisma.brandHold.count({ where: { organizationId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId)),
+    ).resolves.toBe(0);
   });
 
   it("adds a chapter with its first lesson, which one undo takes back, and nothing to another company", async () => {

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,11 +25,14 @@ async function reachedBoss() {
   const [first, second, third] = fixture.planItems;
 
   await Promise.all([
-    prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
-    prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-    }),
+    db
+      .update(tables.planItems)
+      .set({ position: 5, stage: 2 })
+      .where(eq(tables.planItems.id, foundRow(third).id)),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } })),
   ]);
 
   const [boss] = await Promise.all([
@@ -37,7 +40,11 @@ async function reachedBoss() {
     checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 6, stage: 2 }),
   ]);
 
-  await prisma.plan.update({ data: { inputsKey: "stages:test" }, where: { id: fixture.plan.id } });
+  await db
+    .update(tables.plans)
+    .set({ inputsKey: "stages:test" })
+    .where(eq(tables.plans.id, fixture.plan.id));
+
   mockSession(user.id);
 
   const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
@@ -47,7 +54,7 @@ async function reachedBoss() {
   }
 
   const { blockId, sessionId } = started.destination;
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
   return { block, sessionId, user };
 }
 
@@ -115,23 +122,24 @@ describe(getCheckpoint, () => {
   it("shows the fifth win before the completion story is assembled and keeps that count", async () => {
     const { block, sessionId, user } = await reachedBoss();
 
-    await prisma.milestone.createMany({
-      data: Array.from({ length: 4 }, (_, index) => ({
-        ...getTrapHunterBadge(`earlier-${index}`),
-        earnedAt: new Date(0),
-        userId: user.id,
-      })),
-    });
+    await db
+      .insert(tables.milestones)
+      .values(
+        Array.from({ length: 4 }, (_, index) => ({
+          ...getTrapHunterBadge(`earlier-${index}`),
+          earnedAt: new Date(0),
+          userId: user.id,
+        })),
+      );
 
     await startStudyBlock({ blockId: block.id, input: {}, sessionId });
     await answerBlockInOrder({ blockId: block.id, sessionId });
 
     const [active, session] = await Promise.all([
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
-      prisma.studySession.findUniqueOrThrow({
-        include: { blocks: true, goal: true },
-        where: { id: sessionId },
-      }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
+      db.query.studySessions
+        .findFirst({ where: { id: sessionId }, with: { blocks: true, goal: true } })
+        .then(foundRow),
     ]);
 
     await expect(
@@ -143,13 +151,13 @@ describe(getCheckpoint, () => {
       status: "ready",
     });
 
-    await prisma.milestone.create({
-      data: {
+    await db
+      .insert(tables.milestones)
+      .values({
         ...getTrapHunterBadge("later"),
         earnedAt: new Date(SESSION_NOW.getTime() + 1),
         userId: user.id,
-      },
-    });
+      });
 
     const finished = await finishStudyBlock({ blockId: block.id, input: {}, sessionId });
 
@@ -163,8 +171,12 @@ describe(getCheckpoint, () => {
   it("keeps the checkpoint's status and abandonment flag together when finishing during a read", async () => {
     const { block, sessionId, user } = await reachedBoss();
     await startStudyBlock({ blockId: block.id, input: {}, sessionId });
-    const row = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } });
-    await prisma.item.deleteMany({ where: { id: { in: getBlockItemIds(readBlockPayload(row)) } } });
+    const row = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: block.id } }));
+
+    await db
+      .delete(tables.items)
+      .where(matching.items({ id: { in: getBlockItemIds(readBlockPayload(row)) } }));
+
     const identity = await getSession();
 
     vi.mocked(getSession)

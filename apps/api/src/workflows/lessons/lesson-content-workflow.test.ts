@@ -11,7 +11,7 @@ import {
   admitPlanLessons,
   createPlanGenerationManifest,
 } from "@zoonk/core/lookahead/speculative-lessons";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   chapterSkillFixture,
@@ -111,7 +111,7 @@ describe(lessonContentWorkflow, () => {
         await expect(lessonContentWorkflow({ lessonId: lesson.id })).rejects.toThrow(failure);
 
         await expect(
-          prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+          db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
         ).resolves.toMatchObject({ contentStatus: "failed" });
       } finally {
         spy.mockRestore();
@@ -137,7 +137,7 @@ describe(lessonContentWorkflow, () => {
       status: "ready",
     });
 
-    const hold = await prisma.brandHold.findFirstOrThrow({ where: { organizationId } });
+    const hold = foundRow(await db.query.brandHolds.findFirst({ where: { organizationId } }));
     const held = expect.objectContaining({ holdId: hold.id });
 
     const calls = [
@@ -161,7 +161,11 @@ describe(lessonContentWorkflow, () => {
 
     expect(hold).toMatchObject({ lessonId: lesson.id, settledAt: expect.any(Date) });
 
-    await prisma.lesson.update({ data: { contentStatus: "pending" }, where: { id: lesson.id } });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "pending" })
+      .where(eq(tables.lessons.id, lesson.id));
+
     vi.mocked(generateLessonSpec).mockClear();
     vi.mocked(writeLessonDraft).mockClear();
     await lessonContentWorkflow({ lessonId: lesson.id });
@@ -181,7 +185,11 @@ describe(lessonContentWorkflow, () => {
 
     expect(planManifest?.targets.map((target) => target.lessonId)).toStrictEqual([lesson.id]);
 
-    await prisma.planItem.update({ data: { status: "testedOut" }, where: { id: item.id } });
+    await db
+      .update(tables.planItems)
+      .set({ status: "testedOut" })
+      .where(eq(tables.planItems.id, item.id));
+
     vi.mocked(buildPath).mockClear();
 
     await expect(
@@ -208,14 +216,17 @@ describe(lessonContentWorkflow, () => {
 
       await expect(admitPlanLessons(pick)).resolves.toStrictEqual([lesson.id]);
 
-      const before = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+      const before = foundRow(await db.query.lessons.findFirst({ where: { id: lesson.id } }));
 
       if (change === "paused") {
-        await prisma.goal.update({ data: { status: "paused" }, where: { id: goal.id } });
+        await db.update(tables.goals).set({ status: "paused" }).where(eq(tables.goals.id, goal.id));
       } else if (change === "deleted") {
-        await prisma.goal.delete({ where: { id: goal.id } });
+        await db.delete(tables.goals).where(eq(tables.goals.id, goal.id));
       } else {
-        await prisma.planItem.update({ data: { status: change }, where: { id: item.id } });
+        await db
+          .update(tables.planItems)
+          .set({ status: change })
+          .where(eq(tables.planItems.id, item.id));
       }
 
       await expect(
@@ -234,7 +245,7 @@ describe(lessonContentWorkflow, () => {
       expect(getStreamedEvents()).toStrictEqual([]);
 
       await expect(
-        prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+        db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
       ).resolves.toStrictEqual(before);
     },
   );
@@ -287,7 +298,7 @@ describe(lessonContentWorkflow, () => {
     "writes a guest's own lesson when they make an account during its %s",
     async (moment) => {
       const [guest, account] = await Promise.all([userFixture(), userFixture()]);
-      await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+      await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
 
       const lesson = await outlinedLesson({
         identityKey: scopeIdentityKey({ key: crypto.randomUUID(), ownerId: guest.id }),
@@ -315,7 +326,7 @@ describe(lessonContentWorkflow, () => {
       ).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
 
       await expect(
-        prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+        db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
       ).resolves.toMatchObject({ contentStatus: "completed", ownerId: account.id });
     },
   );
@@ -331,10 +342,12 @@ describe(lessonContentWorkflow, () => {
       }),
     ).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
 
-    const stored = await prisma.lesson.findUniqueOrThrow({
-      include: { skills: true, steps: true },
-      where: { id: lesson.id },
-    });
+    const stored = foundRow(
+      await db.query.lessons.findFirst({
+        where: { id: lesson.id },
+        with: { skills: true, steps: true },
+      }),
+    );
 
     expect(stored).toMatchObject({
       canDo: recordedSpec.lessons[0]?.canDo,
@@ -407,8 +420,10 @@ describe(lessonContentWorkflow, () => {
     expect(fixLessonDraft).not.toHaveBeenCalled();
 
     const [stored, decorativeStep] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.step.findFirstOrThrow({ where: { lessonId: lesson.id, position: decorative } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
+      db.query.steps
+        .findFirst({ where: { lessonId: lesson.id, position: decorative } })
+        .then(foundRow),
     ]);
 
     expect(decorativeStep.content).not.toHaveProperty("image");
@@ -443,7 +458,7 @@ describe(lessonContentWorkflow, () => {
     );
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ specStatus: "failed" });
 
     expect(generateLessonSpec).toHaveBeenCalledOnce();
@@ -453,7 +468,7 @@ describe(lessonContentWorkflow, () => {
   it("reports the spec ready when its save step runs again after saving, without saving again", async () => {
     const lesson = await outlinedLesson();
     await lessonContentWorkflow({ lessonId: lesson.id });
-    const saved = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const saved = foundRow(await db.query.lessons.findFirst({ where: { id: lesson.id } }));
 
     await expect(
       saveLessonSpecStep({
@@ -478,7 +493,7 @@ describe(lessonContentWorkflow, () => {
     ).resolves.toStrictEqual({ tags: [], value: "ready" });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toStrictEqual(saved);
   });
 
@@ -512,10 +527,12 @@ describe(lessonContentWorkflow, () => {
       }),
     );
 
-    const stored = await prisma.lesson.findUniqueOrThrow({
-      include: { chapters: true, steps: true },
-      where: { id: lessonId },
-    });
+    const stored = foundRow(
+      await db.query.lessons.findFirst({
+        where: { id: lessonId },
+        with: { chapters: true, steps: true },
+      }),
+    );
 
     expect(stored).toMatchObject({ chapters: [], contentStatus: "completed" });
     expect(stored.steps).toHaveLength(recordedDraft.screens.length);
@@ -620,10 +637,10 @@ describe(lessonContentWorkflow, () => {
     runOwner({ active: true });
 
     vi.mocked(sleep).mockImplementation(async () => {
-      await prisma.lesson.update({
-        data: { contentStatus: "completed" },
-        where: { id: lesson.id },
-      });
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, lesson.id));
     });
 
     await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
@@ -639,10 +656,10 @@ describe(lessonContentWorkflow, () => {
     runOwner({ active: true });
 
     vi.mocked(sleep).mockImplementation(async () => {
-      await prisma.lesson.update({
-        data: { spec: recordedSpec.lessons[0], specStatus: "completed" },
-        where: { id: lesson.id },
-      });
+      await db
+        .update(tables.lessons)
+        .set({ spec: recordedSpec.lessons[0], specStatus: "completed" })
+        .where(eq(tables.lessons.id, lesson.id));
     });
 
     await expect(lessonContentWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
@@ -663,7 +680,7 @@ describe(lessonContentWorkflow, () => {
     );
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "failed", specStatus: "completed" });
 
     expect(trackSystemEvent).toHaveBeenCalledExactlyOnceWith({
@@ -828,7 +845,7 @@ describe(lessonContentWorkflow, () => {
 
   it("draws no pictures and tags nothing for a guest's own lesson", async () => {
     const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
     const lesson = await outlinedLesson({ ownerId: guest.id, visibility: "private" });
 
     await expect(
@@ -848,7 +865,7 @@ describe(lessonContentWorkflow, () => {
     );
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "failed", specStatus: "failed" });
 
     expect(writeLessonDraft).not.toHaveBeenCalled();

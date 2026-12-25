@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { del, setTtl } from "@vercel/blob";
-import { type BrandSite, prisma } from "@zoonk/db";
+import { type BrandSite, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,12 +12,8 @@ import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-
 import { claimWebsiteSearch } from "../websites/website-searches";
 import { addDocumentAddress, addDocumentFile } from "./add-brand-document";
 import { finishDocumentReading, startDocumentReading } from "./document-reading";
-import {
-  getBrandDocument,
-  listBrandDocuments,
-  readDocumentAgain,
-  skipUnreadPages,
-} from "./list-brand-documents";
+import { getBrandDocument, listBrandDocuments } from "./list-brand-documents";
+import { readDocumentAgain, skipUnreadPages } from "./read-document-again";
 
 async function company({
   isSubscribed = true,
@@ -36,8 +32,8 @@ async function company({
 }
 
 function readingsOwedTo(userId: string) {
-  return prisma.followUp.findMany({
-    select: { input: true },
+  return db.query.followUps.findMany({
+    columns: { input: true },
     where: { kind: "readBrandDocument", userId },
   });
 }
@@ -56,7 +52,7 @@ describe(addDocumentAddress, () => {
     const documentId = added.status === "added" ? added.documentId : "";
 
     await expect(
-      prisma.brandDocument.findUnique({ where: { id: documentId } }),
+      db.query.brandDocuments.findFirst({ where: { id: documentId } }),
     ).resolves.toMatchObject({
       audience: "public",
       organizationId,
@@ -101,7 +97,9 @@ describe("two tabs adding one address", () => {
 
     await Promise.all([1, 2].map(() => addDocumentAddress({ input, organizationId })));
 
-    await expect(prisma.brandDocument.count({ where: { organizationId } })).resolves.toBe(1);
+    await expect(
+      db.$count(tables.brandDocuments, eq(tables.brandDocuments.organizationId, organizationId)),
+    ).resolves.toBe(1);
   });
 });
 
@@ -131,15 +129,15 @@ describe("a company setting up its academy", () => {
     await expect(addAddress("github.com/halden/docs")).resolves.toMatchObject({ status: "added" });
     await expect(addFile(pathnames[0])).resolves.toMatchObject({ status: "added" });
 
-    await prisma.brandDocument.createMany({
-      data: Array.from({ length: SETUP_LIMITS.sources - 3 }, (_, index) => ({
+    await db.insert(tables.brandDocuments).values(
+      Array.from({ length: SETUP_LIMITS.sources - 3 }, (_, index) => ({
         // One they took out counts too.
         archivedAt: index === 0 ? new Date() : null,
         organizationId,
         origin: "upload" as const,
         title: "Old.pdf",
       })),
-    });
+    );
 
     const bothKept = Promise.withResolvers<[]>();
 
@@ -174,7 +172,10 @@ describe("a company setting up its academy", () => {
     ).resolves.toMatchObject({ status: "invalid" });
 
     // Live, more of it takes a plan.
-    await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ state: "ready" })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     await expect(addFile(pathnames[3])).resolves.toStrictEqual({ status: "subscriptionNeeded" });
   });
@@ -198,7 +199,10 @@ describe("a company that doesn't pay yet", () => {
 
     await expect(add("store.halden.example")).resolves.toStrictEqual({ status: "limited" });
 
-    await prisma.brandDocument.update({ data: { state: "ready" }, where: { id: documentId } });
+    await db
+      .update(tables.brandDocuments)
+      .set({ state: "ready" })
+      .where(eq(tables.brandDocuments.id, documentId));
 
     await expect(readDocumentAgain({ documentId, organizationId })).resolves.toStrictEqual({
       status: "limited",
@@ -260,9 +264,12 @@ describe(addDocumentFile, () => {
     const { organizationId } = await company();
     const [inUse, waiting, newest] = [1, 2, 3].map(() => toPathname(organizationId));
 
-    const document = await prisma.brandDocument.create({
-      data: { organizationId, origin: "upload", state: "ready", title: "a.pdf", url: inUse },
-    });
+    const document = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({ organizationId, origin: "upload", state: "ready", title: "a.pdf", url: inUse })
+        .returning(),
+    );
 
     for (const pathname of [waiting, newest]) {
       // oxlint-disable-next-line no-await-in-loop -- The second file is sent after the first.
@@ -275,7 +282,7 @@ describe(addDocumentFile, () => {
     expect(vi.mocked(del).mock.calls.map(([pathname]) => pathname)).toStrictEqual([waiting]);
 
     await expect(
-      prisma.brandDocument.findUnique({ where: { id: document.id } }),
+      db.query.brandDocuments.findFirst({ where: { id: document.id } }),
     ).resolves.toMatchObject({ replacementUrl: newest, url: inUse });
   });
 
@@ -283,17 +290,20 @@ describe(addDocumentFile, () => {
     const { organizationId, user } = await company();
     const other = await company();
 
-    const { id: documentId } = await prisma.brandDocument.create({
-      data: {
-        organizationId: other.organizationId,
-        origin: "upload",
-        pagesRead: [],
-        problem: "pagesUnread",
-        state: "failed",
-        title: "a.pdf",
-        unreadPages: [12],
-      },
-    });
+    const { id: documentId } = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({
+          organizationId: other.organizationId,
+          origin: "upload",
+          pagesRead: [],
+          problem: "pagesUnread",
+          state: "failed",
+          title: "a.pdf",
+          unreadPages: [12],
+        })
+        .returning(),
+    );
 
     await signInAs(user);
 
@@ -375,9 +385,12 @@ describe("a company's Docs", () => {
   it("read a file once, however often it's taken out and put back or asked for", async () => {
     const { organizationId, user } = await company();
 
-    const { id } = await prisma.brandDocument.create({
-      data: { organizationId, origin: "upload", title: "Scan.pdf", url: "scan.pdf" },
-    });
+    const { id } = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({ organizationId, origin: "upload", title: "Scan.pdf", url: "scan.pdf" })
+        .returning(),
+    );
 
     const takeOutAndPutBack = async () => {
       const removed = await publishBrandChanges({
@@ -410,7 +423,7 @@ describe("a company's Docs", () => {
 
     await expect(startDocumentReading({ documentId: id, runId: runs[1] })).resolves.toBeNull();
 
-    await prisma.followUp.deleteMany({ where: { userId: user.id } });
+    await db.delete(tables.followUps).where(eq(tables.followUps.userId, user.id));
     await takeOutAndPutBack();
 
     await expect(readingsOwedTo(user.id)).resolves.toStrictEqual([]);
@@ -433,7 +446,7 @@ describe("a company's Docs", () => {
 
     await expect(listBrandDocuments({ organizationId })).resolves.toMatchObject({ documents: [] });
 
-    await prisma.followUp.deleteMany({ where: { userId: user.id } });
+    await db.delete(tables.followUps).where(eq(tables.followUps.userId, user.id));
 
     await undoBrandChanges({
       input: { batchId: "batchId" in removed ? removed.batchId : "" },

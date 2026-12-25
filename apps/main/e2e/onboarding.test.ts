@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
@@ -90,10 +90,9 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(page).toHaveURL(GOAL_URL);
 
-    await expect(prisma.goal.findFirstOrThrow({ where: { prompt: goal } })).resolves.toMatchObject({
-      targetLanguage: "es",
-      targetRegion: "ES",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { prompt: goal } }).then(foundRow),
+    ).resolves.toMatchObject({ targetLanguage: "es", targetRegion: "ES" });
 
     const first = page.url();
     await page.goBack();
@@ -121,10 +120,9 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(page).toHaveURL(first);
 
-    await expect(prisma.goal.findFirstOrThrow({ where: { prompt: goal } })).resolves.toMatchObject({
-      status: "active",
-      targetRegion: "ES",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { prompt: goal } }).then(foundRow),
+    ).resolves.toMatchObject({ status: "active", targetRegion: "ES" });
   });
 
   test("browser Back reopens the card and a pencil correction replaces the original setup", async ({
@@ -174,8 +172,8 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(page).toHaveURL(GOAL_URL);
     await expect(page).not.toHaveURL(original);
 
-    const goals = await prisma.goal.findMany({
-      select: { status: true, targetRegion: true },
+    const goals = await db.query.goals.findMany({
+      columns: { status: true, targetRegion: true },
       where: { userId: noProgressUser.id },
     });
 
@@ -295,7 +293,7 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(page).not.toHaveURL(original);
 
     await expect(
-      prisma.goal.findFirstOrThrow({ where: { status: "active", userId } }),
+      db.query.goals.findFirst({ where: { status: "active", userId } }).then(foundRow),
     ).resolves.toMatchObject({ prompt: goal });
   });
 
@@ -327,7 +325,7 @@ test.describe("Onboarding from a typed goal", () => {
     await expect(page).toHaveURL(GOAL_URL);
 
     await expect(
-      prisma.goal.findMany({ select: { prompt: true }, where: { status: "active", userId } }),
+      db.query.goals.findMany({ columns: { prompt: true }, where: { status: "active", userId } }),
     ).resolves.toEqual([{ prompt: correction }]);
   });
 
@@ -342,7 +340,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(page).toHaveURL(GOAL_URL);
 
-    const { id } = await prisma.goal.findFirstOrThrow({ where: { prompt: goal } });
+    const { id } = foundRow(await db.query.goals.findFirst({ where: { prompt: goal } }));
     const proceed = page.getByRole("button", { exact: true, name: "Continue" });
     await page.getByRole("radio", { name: /^The basics/u }).click();
 
@@ -376,13 +374,13 @@ test.describe("Onboarding from a typed goal", () => {
 
     await reachGoalOverview(page);
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id } });
+    const saved = foundRow(await db.query.goals.findFirst({ where: { id } }));
 
     expect(saved.details).toMatchObject({ level: "basic" });
 
     await expect(
-      prisma.profileAnswer.findMany({
-        select: { outcome: true, question: true },
+      db.query.profileAnswers.findMany({
+        columns: { outcome: true, question: true },
         where: { userId: saved.userId },
       }),
     ).resolves.toStrictEqual([{ outcome: "declined", question: "work" }]);
@@ -421,7 +419,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(page).toHaveURL(GOAL_URL);
 
-    const created = await prisma.goal.findFirstOrThrow({ where: { prompt: goal } });
+    const created = foundRow(await db.query.goals.findFirst({ where: { prompt: goal } }));
 
     await expect(
       page.getByRole("heading", { name: "How much do you already know?" }),
@@ -460,15 +458,14 @@ test.describe("Onboarding from a typed goal", () => {
     // See plan counts the plan seen: the onboarding's last press.
     await expect
       .poll(async () => {
-        const saved = await prisma.goal.findUniqueOrThrow({ where: { id: created.id } });
+        const saved = foundRow(await db.query.goals.findFirst({ where: { id: created.id } }));
         return saved.planRevealedAt;
       })
       .not.toBeNull();
 
-    const saved = await prisma.goal.findUniqueOrThrow({
-      include: { user: true },
-      where: { id: created.id },
-    });
+    const saved = foundRow(
+      await db.query.goals.findFirst({ where: { id: created.id }, with: { user: true } }),
+    );
 
     expect(saved.user.isAnonymous).toBe(true);
 
@@ -513,9 +510,9 @@ test.describe("Onboarding from a typed goal", () => {
       level: "basic",
     });
 
-    const profile = await prisma.userLearningProfile.findUniqueOrThrow({
-      where: { userId: saved.userId },
-    });
+    const profile = foundRow(
+      await db.query.userLearningProfiles.findFirst({ where: { userId: saved.userId } }),
+    );
 
     expect(profile).toMatchObject({
       activeGoalId: created.id,
@@ -544,9 +541,11 @@ test("a learner who starts another goal from Today lands on it, never on the goa
     goalFixture({ timezone: "UTC", title: `Learn chemistry ${tag}`, userId: user.id }),
     playableLessonFixture({ lesson: { title: previousLesson }, steps: ["check"] }),
     goalUnderstandingFixture({ goal: words, result: QUANTUM, userId: user.id }),
-    prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-    }),
+    db
+      .insert(tables.subscriptions)
+      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+      .returning()
+      .then(foundRow),
   ]);
 
   await Promise.all([
@@ -569,7 +568,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
 
   await expect(page).toHaveURL(GOAL_URL);
 
-  const created = await prisma.goal.findFirstOrThrow({ where: { prompt: words } });
+  const created = foundRow(await db.query.goals.findFirst({ where: { prompt: words } }));
 
   await page.getByRole("radio", { name: /^The basics/u }).click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
@@ -636,14 +635,17 @@ test("a first goal opens on its overview, from the server's page on, for a learn
   const prompt = `pass my biology exam ${uniqueTag()}`;
 
   const [draft] = await Promise.all([
-    prisma.onboardingDraft.create({
-      data: { language: "en", prompt, status: "understood", timeZone: "UTC", userId: user.id },
-    }),
+    db
+      .insert(tables.onboardingDrafts)
+      .values({ language: "en", prompt, status: "understood", timeZone: "UTC", userId: user.id })
+      .returning()
+      .then(foundRow),
     learningProfileFixture({ buddyKind: "noodle", userId: user.id }),
   ]);
 
-  await prisma.onboardingDraft.update({
-    data: {
+  await db
+    .update(tables.onboardingDrafts)
+    .set({
       understanding: {
         goals: [
           {
@@ -661,9 +663,8 @@ test("a first goal opens on its overview, from the server's page on, for a learn
         ],
         status: "goals",
       },
-    },
-    where: { id: draft.id },
-  });
+    })
+    .where(eq(tables.onboardingDrafts.id, draft.id));
 
   const page = await openAs(browser, user);
   const release = await holdScripts(page);

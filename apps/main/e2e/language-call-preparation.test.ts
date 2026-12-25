@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { expect, test } from "./fixtures";
 import { type StreamEvent } from "./generation-run";
@@ -15,30 +15,30 @@ const CONNECT_MS = 2500;
 async function createUnwrittenCheckpoint() {
   const { block, renting, user } = await createLanguageChallenge({ plus: true });
 
-  await prisma.languageSkillLevel.create({
-    data: {
+  await db
+    .insert(tables.languageSkillLevels)
+    .values({
       language: "en",
       score: B1_SCORE,
       skill: "speaking",
       startScore: B1_SCORE,
       userId: user.id,
-    },
-  });
+    });
 
   return { block, renting, user };
 }
 
 async function writeB1Call(chapterId: string) {
-  await prisma.conversationScenario.create({
-    data: {
+  await db
+    .insert(tables.conversationScenarios)
+    .values({
       chapterId,
       content: RENTING_SCENARIO,
       level: "B1",
       model: "test",
       promptVersion: "test",
       runId: "test",
-    },
-  });
+    });
 }
 
 const RUN_EVENTS = "**/v1/generations/*/events**";
@@ -113,14 +113,16 @@ test.describe("Language calls written ahead", () => {
     await expect(page.getByText("Getting your call ready")).toBeVisible();
     await expect(page).not.toHaveURL(/Renting/u);
 
-    const saved = await prisma.learnerCallScenario.findFirstOrThrow({
-      where: { situation: "Renting", userId: user.id },
-    });
+    const saved = foundRow(
+      await db.query.learnerCallScenarios.findFirst({
+        where: { situation: "Renting", userId: user.id },
+      }),
+    );
 
-    await prisma.learnerCallScenario.update({
-      data: { content: RENTING_SCENARIO, generatedAt: new Date() },
-      where: { id: saved.id },
-    });
+    await db
+      .update(tables.learnerCallScenarios)
+      .set({ content: RENTING_SCENARIO, generatedAt: new Date() })
+      .where(eq(tables.learnerCallScenarios.id, saved.id));
 
     run.written.resolve(null);
 
@@ -128,9 +130,9 @@ test.describe("Language calls written ahead", () => {
     await expect(page).toHaveURL(new RegExp(saved.scenarioId, "u"));
     await expect(page).not.toHaveURL(/Renting/u);
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
 
     await page.getByRole("button", { name: "Call Linda" }).click();
 
@@ -142,7 +144,7 @@ test.describe("Language calls written ahead", () => {
 
     // The first tap's own connection: reading the page again under the call would have ended it.
     await expect(
-      prisma.liveCallConnection.findMany({ where: { userId: user.id } }),
+      db.query.liveCallConnections.findMany({ where: { userId: user.id } }),
     ).resolves.toMatchObject([{ state: "live" }]);
 
     await page.context().close();
@@ -161,7 +163,7 @@ test.describe("Language calls written ahead", () => {
     await expect(page.getByText("Something went wrong on our side")).toBeVisible();
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ).resolves.toMatchObject({ startedAt: null, status: "active" });
 
     run.failing = false;
@@ -174,12 +176,12 @@ test.describe("Language calls written ahead", () => {
 
     await expect(page.getByRole("button", { name: "Call Linda" })).toBeVisible();
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "active" });
 
     await page.context().close();

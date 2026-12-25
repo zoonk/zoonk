@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { loadListeningSkillIds } from "../../../exams/listening/listening-skills";
 import { loadQuestionBank } from "../../../library/items/load-question-bank";
@@ -20,7 +20,7 @@ const MIN_READY_PROBES = 4;
 
 export async function readCourseProbes(
   goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "userId">,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
   savedPlan?: GoalPlan,
 ) {
   const [plan, writing, listening] = await readDatabaseFacts(
@@ -55,7 +55,7 @@ export async function readCourseProbes(
 
 export async function readCourseBank(
   goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "primaryCourseId" | "userId">,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ) {
   const { ahead, eligible, ids, opening, plan, position, possible } = await readCourseProbes(
     goal,

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -17,8 +17,9 @@ export function createPracticeCall(
   { goal, renting, user }: Awaited<ReturnType<typeof createLanguageLearner>>,
   { minutes = 1 } = {},
 ) {
-  return prisma.languageConversation.create({
-    data: {
+  return db
+    .insert(tables.languageConversations)
+    .values({
       chapterId: renting.id,
       goalId: goal.id,
       kind: "practice",
@@ -30,6 +31,7 @@ export function createPracticeCall(
       targetLanguage: "en",
       titleSnapshot: RENTING_SCENARIO.title,
       userId: user.id,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

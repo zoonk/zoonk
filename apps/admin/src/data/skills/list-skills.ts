@@ -1,42 +1,51 @@
 import "server-only";
+import { matchingAny } from "@/data/_utils/matching-any";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { type LibraryVisibility, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type LibraryVisibility,
+  count,
+  db,
+  desc,
+  inArray,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
-/** A relation `_count` would count every skill's rows, not only the page's. */
 async function countSkillRows(skillIds: string[]) {
   const [items, learnerSkills, lessons, prerequisites] = await Promise.all([
-    prisma.item.groupBy({
-      _count: { id: true },
-      by: ["skillId"],
-      where: { skillId: { in: skillIds } },
-    }),
-    prisma.learnerSkill.groupBy({
-      _count: { id: true },
-      by: ["skillId"],
-      where: { skillId: { in: skillIds }, ...trackedAnalyticsUserRelationWhere },
-    }),
-    prisma.lessonSkill.groupBy({
-      _count: { lessonId: true },
-      by: ["skillId"],
-      where: { skillId: { in: skillIds } },
-    }),
-    prisma.skillPrerequisite.groupBy({
-      _count: { prerequisiteId: true },
-      by: ["skillId"],
-      where: { skillId: { in: skillIds } },
-    }),
+    db
+      .select({ skillId: tables.items.skillId, total: count() })
+      .from(tables.items)
+      .where(inArray(tables.items.skillId, skillIds))
+      .groupBy(tables.items.skillId),
+    db
+      .select({ skillId: tables.learnerSkills.skillId, total: count() })
+      .from(tables.learnerSkills)
+      .where(
+        matching.learnerSkills({ skillId: { in: skillIds }, ...trackedAnalyticsUserRelationWhere }),
+      )
+      .groupBy(tables.learnerSkills.skillId),
+    db
+      .select({ skillId: tables.lessonSkills.skillId, total: count() })
+      .from(tables.lessonSkills)
+      .where(inArray(tables.lessonSkills.skillId, skillIds))
+      .groupBy(tables.lessonSkills.skillId),
+    db
+      .select({ skillId: tables.skillPrerequisites.skillId, total: count() })
+      .from(tables.skillPrerequisites)
+      .where(inArray(tables.skillPrerequisites.skillId, skillIds))
+      .groupBy(tables.skillPrerequisites.skillId),
   ]);
 
-  const itemsBySkill = new Map(items.map((row) => [row.skillId, row._count.id]));
-  const learnersBySkill = new Map(learnerSkills.map((row) => [row.skillId, row._count.id]));
-  const lessonsBySkill = new Map(lessons.map((row) => [row.skillId, row._count.lessonId]));
+  const itemsBySkill = new Map(items.map((row) => [row.skillId, row.total]));
+  const learnersBySkill = new Map(learnerSkills.map((row) => [row.skillId, row.total]));
+  const lessonsBySkill = new Map(lessons.map((row) => [row.skillId, row.total]));
 
-  const prerequisitesBySkill = new Map(
-    prerequisites.map((row) => [row.skillId, row._count.prerequisiteId]),
-  );
+  const prerequisitesBySkill = new Map(prerequisites.map((row) => [row.skillId, row.total]));
 
   return (skillId: string) => ({
     items: itemsBySkill.get(skillId) ?? 0,
@@ -58,25 +67,25 @@ async function cachedListSkills(
   await requireAdminRouteAccess();
 
   const where = {
-    language,
-    visibility,
-    ...(includeMerged ? {} : { mergedIntoId: null }),
-    ...(search ? { normalizedName: { contains: escapeLike(normalizeString(search)) } } : {}),
-  };
+    ...(language && { language }),
+    ...(visibility && { visibility }),
+    ...(includeMerged ? {} : { mergedIntoId: { isNull: true } }),
+    ...(search ? { normalizedName: { like: `%${escapeLike(normalizeString(search))}%` } } : {}),
+  } satisfies Filter<"skills">;
 
   const [skills, total] = await Promise.all([
-    prisma.skill.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: offset,
-      take: limit,
+    db.query.skills.findMany({
+      limit,
+      offset,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where,
     }),
-    prisma.skill.count({ where }),
+    db.$count(tables.skills, matchingAny(matching.skills, where)),
   ]);
 
   const counts = await countSkillRows(skills.map((skill) => skill.id));
 
-  return { skills: skills.map((skill) => ({ ...skill, _count: counts(skill.id) })), total };
+  return { skills: skills.map((skill) => ({ ...skill, totals: counts(skill.id) })), total };
 }
 
 export type ListedSkill = Awaited<ReturnType<typeof listSkills>>["skills"][number];

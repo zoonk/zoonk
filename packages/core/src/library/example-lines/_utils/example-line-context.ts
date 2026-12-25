@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { currentFactsWhere } from "../../../memory/_utils/memory-fact-view";
 import { memorySourceSchema } from "../../../memory/memory-contract";
 import { readLessonPreferences } from "../../../profile/sayings/_utils/lesson-lens";
@@ -26,8 +26,8 @@ async function findEligibleFacts({
     return [];
   }
 
-  const facts = await client.memoryFact.findMany({
-    select: { id: true, sourceRef: true, statement: true },
+  const facts = await client.query.memoryFacts.findMany({
+    columns: { id: true, sourceRef: true, statement: true },
     where: { ...currentFactsWhere({ now: new Date(), userId }), sensitive: false },
   });
 
@@ -64,15 +64,15 @@ function hashContext({
 }
 
 export async function loadExampleLineContext({
-  client = prisma,
+  client = db,
   userId,
 }: {
   client?: TransactionClient;
   userId: string;
 }): Promise<ExampleLineContext | null> {
-  const profile = await client.userLearningProfile.findUnique({
-    include: { activeGoal: { select: { status: true, title: true } } },
+  const profile = await client.query.userLearningProfiles.findFirst({
     where: { userId },
+    with: { activeGoal: { columns: { status: true, title: true } } },
   });
 
   const active = profile?.activeGoal?.status === "active";

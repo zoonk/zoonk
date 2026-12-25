@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 
@@ -36,7 +36,7 @@ test("central login keeps its form on an error and rejects a revoked cached sess
     await page.getByRole("link", { name: "Try again" }).click();
     await goesOn;
 
-    await prisma.session.deleteMany({ where: { userId: user.id } });
+    await db.delete(tables.sessions).where(eq(tables.sessions.userId, user.id));
     await page.goto("/auth/login");
 
     await expect(page.getByLabel("Email")).toBeVisible();

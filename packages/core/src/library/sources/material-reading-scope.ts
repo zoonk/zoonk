@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { findCourseMaterialGoalIds, findLessonMaterialGoalIds } from "./goal-material";
 
 export type MaterialReadingScope =
@@ -11,8 +11,8 @@ export type MaterialReadingScope =
 async function findGoalIds(scope: Exclude<MaterialReadingScope, { kind: "sources" }>) {
   switch (scope.kind) {
     case "course": {
-      const course = await prisma.course.findUnique({
-        select: { id: true, userId: true, visibility: true },
+      const course = await db.query.courses.findFirst({
+        columns: { id: true, userId: true, visibility: true },
         where: { id: scope.courseId },
       });
 
@@ -33,17 +33,13 @@ export async function findOwedMaterialSourceIds(scope: MaterialReadingScope): Pr
     return [];
   }
 
-  const target =
+  const target: Filter<"sources"> =
     scope.kind === "sources"
-      ? { id: { in: scope.sourceIds } }
-      : {
-          goalSources: {
-            some: { goalId: { in: await findGoalIds(scope) }, origin: "upload" as const },
-          },
-        };
+      ? { id: { in: [...scope.sourceIds] } }
+      : { goalSources: { goalId: { in: await findGoalIds(scope) }, origin: "upload" } };
 
-  const sources = await prisma.source.findMany({
-    select: { id: true },
+  const sources = await db.query.sources.findMany({
+    columns: { id: true },
     where: { ...target, readState: "owed" },
   });
 

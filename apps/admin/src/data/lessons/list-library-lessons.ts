@@ -1,8 +1,9 @@
 import "server-only";
+import { matchingAny } from "@/data/_utils/matching-any";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type LibraryLessonStatus } from "@/lib/library-lesson-filters";
 import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
-import { prisma } from "@zoonk/db";
+import { type Filter, count, db, desc, inArray, matching, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
@@ -14,14 +15,17 @@ type LibraryLessonFilter = {
 };
 
 const libraryLessonListInclude = {
-  homeChapter: {
-    select: { homeCourse: { select: { id: true, title: true } }, id: true, title: true },
-  },
-  steps: {
-    orderBy: { position: "asc" as const },
-    select: { generatedAt: true, model: true, promptVersion: true, runId: true },
-    take: 1,
-    where: CURRENT_STEPS,
+  with: {
+    homeChapter: {
+      columns: { id: true, title: true },
+      with: { homeCourse: { columns: { id: true, title: true } } },
+    },
+    steps: {
+      columns: { generatedAt: true, model: true, promptVersion: true, runId: true },
+      limit: 1,
+      orderBy: { position: "asc" as const },
+      where: CURRENT_STEPS,
+    },
   },
 } as const;
 
@@ -30,13 +34,22 @@ const libraryLessonListInclude = {
  * prompt filters match lessons by their current screens.
  */
 function buildLibraryLessonWhere({ model, promptVersion, search, status }: LibraryLessonFilter) {
-  const containsSearch = search ? { contains: escapeLike(normalizeString(search)) } : undefined;
+  const containsSearch = search ? { like: `%${escapeLike(normalizeString(search))}%` } : undefined;
   const hasProvenanceFilter = Boolean(model ?? promptVersion);
 
   return {
-    ...(status === "setAside" && { setAsideAt: { not: null } }),
-    ...(status !== "all" && status !== "setAside" && { contentStatus: status, setAsideAt: null }),
-    ...(hasProvenanceFilter ? { steps: { some: { ...CURRENT_STEPS, model, promptVersion } } } : {}),
+    ...(status === "setAside" && { setAsideAt: { isNotNull: true } }),
+    ...(status !== "all" &&
+      status !== "setAside" && { contentStatus: status, setAsideAt: { isNull: true } }),
+    ...(hasProvenanceFilter
+      ? {
+          steps: {
+            ...CURRENT_STEPS,
+            ...(model !== undefined && { model }),
+            ...(promptVersion !== undefined && { promptVersion }),
+          },
+        }
+      : {}),
     ...(containsSearch
       ? {
           OR: [
@@ -46,26 +59,25 @@ function buildLibraryLessonWhere({ model, promptVersion, search, status }: Libra
           ],
         }
       : {}),
-  };
+  } satisfies Filter<"lessons">;
 }
 
-/** A relation `_count` would count every lesson's rows, not only the page's. */
 async function countLessonRows(lessonIds: string[]) {
   const [chapters, steps] = await Promise.all([
-    prisma.chapterLesson.groupBy({
-      _count: { chapterId: true },
-      by: ["lessonId"],
-      where: { lessonId: { in: lessonIds } },
-    }),
-    prisma.step.groupBy({
-      _count: { id: true },
-      by: ["lessonId"],
-      where: { lessonId: { in: lessonIds }, ...CURRENT_STEPS },
-    }),
+    db
+      .select({ lessonId: tables.chapterLessons.lessonId, total: count() })
+      .from(tables.chapterLessons)
+      .where(inArray(tables.chapterLessons.lessonId, lessonIds))
+      .groupBy(tables.chapterLessons.lessonId),
+    db
+      .select({ lessonId: tables.steps.lessonId, total: count() })
+      .from(tables.steps)
+      .where(matching.steps({ lessonId: { in: lessonIds }, ...CURRENT_STEPS }))
+      .groupBy(tables.steps.lessonId),
   ]);
 
-  const chaptersByLesson = new Map(chapters.map((row) => [row.lessonId, row._count.chapterId]));
-  const stepsByLesson = new Map(steps.map((row) => [row.lessonId, row._count.id]));
+  const chaptersByLesson = new Map(chapters.map((row) => [row.lessonId, row.total]));
+  const stepsByLesson = new Map(steps.map((row) => [row.lessonId, row.total]));
 
   return (lessonId: string) => ({
     chapters: chaptersByLesson.get(lessonId) ?? 0,
@@ -87,20 +99,20 @@ async function cachedListLibraryLessons(
   const where = buildLibraryLessonWhere({ model, promptVersion, search, status });
 
   const [lessons, total] = await Promise.all([
-    prisma.lesson.findMany({
-      include: libraryLessonListInclude,
-      omit: { spec: true, summary: true },
-      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-      skip: offset,
-      take: limit,
+    db.query.lessons.findMany({
+      ...libraryLessonListInclude,
+      columns: { spec: false, summary: false },
+      limit,
+      offset,
+      orderBy: (row) => [desc(row.updatedAt), desc(row.id)],
       where,
     }),
-    prisma.lesson.count({ where }),
+    db.$count(tables.lessons, matchingAny(matching.lessons, where)),
   ]);
 
   const counts = await countLessonRows(lessons.map((lesson) => lesson.id));
 
-  return { lessons: lessons.map((lesson) => ({ ...lesson, _count: counts(lesson.id) })), total };
+  return { lessons: lessons.map((lesson) => ({ ...lesson, totals: counts(lesson.id) })), total };
 }
 
 export type ListedLibraryLesson = Awaited<ReturnType<typeof listLibraryLessons>>["lessons"][number];

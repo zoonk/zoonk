@@ -1,4 +1,11 @@
-import { type Attempt, type TransactionClient } from "@zoonk/db";
+import {
+  type Attempt,
+  type Filter,
+  type TransactionClient,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { type WordBoard } from "../block-payload";
 import { type QuestionAnswer } from "../contract";
@@ -64,10 +71,12 @@ export async function scheduleMeanings({
   const missed = new Set(misses.map(({ left }) => left));
 
   // A vocabulary merge moves the schedule under the word lock. Never recreate a retired id.
-  const active = await tx.$queryRaw<{ id: string }[]>`
-    SELECT id FROM words WHERE id = ANY(${board.pairs.map((pair) => pair.wordId)}::uuid[])
+  const active = (
+    await tx.execute<{ id: string }>(sql`
+    SELECT id FROM words WHERE id = ANY(${sql.param(board.pairs.map((pair) => pair.wordId))}::uuid[])
     ORDER BY id FOR KEY SHARE
-  `;
+  `)
+  ).rows;
 
   await Promise.all(
     board.pairs.map(async (pair, index) => {
@@ -85,7 +94,7 @@ export async function scheduleMeanings({
         userId: attempt.userId,
         userLanguage: board.language,
         wordId: pair.wordId,
-      };
+      } satisfies Filter<"wordMeaningReviews">;
 
       const data = {
         dueOn: new Date(attempt.localDate.getTime() + days * MS_PER_DAY),
@@ -95,11 +104,19 @@ export async function scheduleMeanings({
 
       // Two goals can freeze the same due word. Only the first answer moves that schedule.
       return pair.reviewedAt
-        ? tx.wordMeaningReview.updateMany({
-            data,
-            where: { ...identity, lastReviewedAt: new Date(pair.reviewedAt) },
-          })
-        : tx.wordMeaningReview.createMany({ data: { ...identity, ...data }, skipDuplicates: true });
+        ? tx
+            .update(tables.wordMeaningReviews)
+            .set(data)
+            .where(
+              matching.wordMeaningReviews({
+                ...identity,
+                lastReviewedAt: { eq: new Date(pair.reviewedAt) },
+              }),
+            )
+        : tx
+            .insert(tables.wordMeaningReviews)
+            .values({ ...identity, ...data })
+            .onConflictDoNothing();
     }),
   );
 }

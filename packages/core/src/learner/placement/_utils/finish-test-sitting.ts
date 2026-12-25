@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type Goal, foundRow } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type z } from "zod";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
@@ -60,10 +60,9 @@ export async function beginSittingCompletion({
   const { id: goalId, userId } = goal;
 
   return writeLearnerChange<string | null>({ userId }, async (tx) => {
-    const current = await tx.goal.findUniqueOrThrow({
-      select: { details: true },
-      where: { id: goalId },
-    });
+    const current = foundRow(
+      await tx.query.goals.findFirst({ columns: { details: true }, where: { id: goalId } }),
+    );
 
     const sitting = readFocusTestRecord(current)?.sitting;
 
@@ -126,8 +125,8 @@ export async function closeTestSitting({
       return unchanged(null);
     }
 
-    const answers = await tx.attempt.findMany({
-      select: { answer: true, durationMs: true, isCorrect: true },
+    const answers = await tx.query.attempts.findMany({
+      columns: { answer: true, durationMs: true, isCorrect: true },
       where: { focusTestId: before.sitting.id, ...SITTING_ANSWER_FILTER, userId },
     });
 

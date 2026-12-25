@@ -5,7 +5,7 @@ import {
   generateLanguageLesson,
 } from "@zoonk/ai/tasks/language/language-lesson";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import {
@@ -50,7 +50,7 @@ type WriteLanguageLessonResult =
   | { draft: LanguageLessonDraft; status: "drafted" };
 
 async function getSharedOrganization() {
-  return prisma.organization.findUniqueOrThrow({ where: { slug: AI_ORG_SLUG } });
+  return db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }).then(foundRow);
 }
 
 function withSharedIds({
