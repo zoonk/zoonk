@@ -77,7 +77,7 @@ export function ContractFileField({
       onChange={(event) => send(takeFiles(event.target)[0])}
       size="lg"
     >
-      {sending ? <Spinner /> : <PaperclipIcon aria-hidden="true" />}
+      {sending ? <Spinner aria-hidden="true" /> : <PaperclipIcon aria-hidden="true" />}
       PDF or photo
     </FileButton>
   );

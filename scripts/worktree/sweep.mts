@@ -114,10 +114,12 @@ function removeOldEvidence({
   dryRun,
   folder,
   now,
+  report,
 }: {
   dryRun: boolean;
   folder: string;
   now: number;
+  report: (line: string) => void;
 }): void {
   try {
     const evidence = findOldEvidence({ folder, now });
@@ -233,7 +235,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
   }
 
   for (const folder of listReviewFolders().filter((directory) => !isBusy(directory))) {
-    removeOldEvidence({ dryRun, folder, now });
+    removeOldEvidence({ dryRun, folder, now, report });
   }
 
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
