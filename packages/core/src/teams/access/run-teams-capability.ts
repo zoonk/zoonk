@@ -6,12 +6,19 @@ import { type z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
+import { followTimeZone } from "../people/_utils/follow-time-zone";
 import { lockCompany, shareCompany } from "../people/_utils/lock-company";
 import { companyDb } from "./company-db";
 import { type TeamsCapability, type TeamsChange, type TeamsRead } from "./define-teams-capability";
 import { findCompanyId } from "./find-company";
 import { writeTeamsHistory } from "./history";
-import { type TeamsActor, findReach, findTeamsActor, holdsNeed } from "./teams-actor";
+import {
+  type FoundActor,
+  type TeamsActor,
+  findReach,
+  findTeamsActor,
+  holdsNeed,
+} from "./teams-actor";
 import { NOT_FOUND, type Outcome, type TeamsAnswer, toOutcome } from "./teams-answer";
 
 export function getTeamsTag(organizationId: string): string {
@@ -37,7 +44,7 @@ async function getCaller(capability: TeamsCapability, company: string) {
   return getCompanyCaller({ organizationId, toolScope: capability.tool ? scope : undefined });
 }
 
-type Allowed = { actor: TeamsActor; refused: null } | { refused: Outcome };
+type Allowed = { actor: FoundActor; refused: null } | { refused: Outcome };
 
 async function findAllowed({
   caller,
@@ -116,6 +123,7 @@ export async function saveTeamsChange(
   }
 
   const { actor } = allowed;
+  await followTimeZone(actor);
   const db = await openDoor(tx, { actor, reach: capability.reach });
   const changed = await prepared.run({ actor, db, now: new Date(), tx });
   const data = capability.output.parse(changed.output);

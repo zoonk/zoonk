@@ -1,16 +1,11 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
+import { getPersonDay } from "../required/_utils/today";
 import { findOurTrainings } from "../required/our-trainings";
 import { earliest } from "./_utils/days";
 import { lockPeople, lockWork } from "./_utils/lock-people";
-import {
-  type OpenWork,
-  findLastDay,
-  getPersonDay,
-  listWorkNeeds,
-  readOpenWorks,
-} from "./_utils/open-works";
+import { type OpenWork, findLastDay, listWorkNeeds, readOpenWorks } from "./_utils/open-works";
 import { readFinished, writeProof } from "./_utils/write-proof";
 import { giveMissing } from "./give-missing";
 import { type WorkFacts, type WorkNeed, signatureSchema } from "./work-facts";

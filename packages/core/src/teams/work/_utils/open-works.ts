@@ -1,26 +1,13 @@
 import "server-only";
-import { type TeamsCompany, type TeamsPerson, type prisma } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { type prisma } from "@zoonk/db";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
 import { findPlaces } from "../../path/_utils/find-who";
+import { getPersonDay } from "../../required/_utils/today";
 import { readPlacedCompany, toPersonFacts } from "../../required/law-facts";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 import { latest } from "./days";
 import { type FinishedWork, listNeeds } from "./list-needs";
-
-/** Where the person works, which is the day a certificate prints. */
-export function getPersonDay({
-  company,
-  now,
-  person,
-}: {
-  company: Pick<TeamsCompany, "timeZone">;
-  now: Date;
-  person: Pick<TeamsPerson, "timeZone">;
-}): Date {
-  return getDateInTimeZone({ date: now, timeZone: person.timeZone ?? company.timeZone });
-}
 
 export const WITH_ITS_RULES = {
   assignment: true,

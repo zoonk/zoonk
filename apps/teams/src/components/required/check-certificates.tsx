@@ -168,7 +168,10 @@ function SentCertificate({
   );
 }
 
-/** None counts before somebody here says so. */
+/**
+ * None counts before somebody here says so. One from today where they work may be from tomorrow here, and
+ * sending it already checked that day.
+ */
 export function CheckCertificates({
   company,
   sent,
@@ -188,7 +191,7 @@ export function CheckCertificates({
         company={company}
         key={first.id}
         sent={first}
-        today={today}
+        today={first.doneOn > today ? first.doneOn : today}
         trainings={trainings}
       />
     )

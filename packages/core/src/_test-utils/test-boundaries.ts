@@ -18,7 +18,7 @@ export const nextCache = {
 // with `runDeferredWork` from `deferred-work.ts`.
 export const nextServer = { after: vi.fn() };
 
-export const nextHeaders = { cookies: vi.fn(), headers: vi.fn() };
+export const nextHeaders = { cookies: vi.fn(async () => new Map()), headers: vi.fn() };
 
 const getSession = vi.fn();
 export const session = { getLearnerSession: getSession, getMemberSession: vi.fn(), getSession };

@@ -291,6 +291,25 @@ describe("a certificate from another school", () => {
     });
 
     await expect(send("2026-12-25")).resolves.toMatchObject({ status: "ready" });
+
+    const waiting = await get(world, { capability: listSentCertificates });
+    const counts = { said: { ...said, doneOn: "2026-12-25" }, trainingId: null };
+
+    const accept = (certificateId?: string) =>
+      ask(world, { capability: answerCertificate, sent: { certificateId, counts } });
+
+    const isHers = ({ person }: (typeof waiting)[number]) => person.id === personId;
+
+    // Whoever sent the other one works in New York, where that day hasn't come.
+    await expect(accept(waiting.find((sent) => !isHers(sent))?.id)).resolves.toStrictEqual({
+      reason: "notYet",
+      status: "refused",
+    });
+
+    await expect(accept(waiting.find((sent) => isHers(sent))?.id)).resolves.toMatchObject({
+      data: { added: true },
+      status: "ready",
+    });
   });
 
   it("counts once somebody says yes, by the law’s own dates, and one photo is one certificate", async () => {

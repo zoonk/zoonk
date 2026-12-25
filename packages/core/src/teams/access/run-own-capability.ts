@@ -5,6 +5,7 @@ import { type z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { type CompanyCaller, getCompanyCaller } from "../../companies/company-caller";
 import { getRequestInstant } from "../../learner/facts/request-instant";
+import { followTimeZone } from "../people/_utils/follow-time-zone";
 import { shareOwnStay } from "../people/_utils/lock-company";
 import { type OwnCapability, type OwnChange, type OwnRead } from "./define-teams-capability";
 import { findCompanyId } from "./find-company";
@@ -57,6 +58,10 @@ async function runWith({
 
   if (!actor) {
     return NOT_FOUND;
+  }
+
+  if (capability.kind === "change") {
+    await followTimeZone(actor);
   }
 
   const begunIds = await findBegunIds(db, actor);

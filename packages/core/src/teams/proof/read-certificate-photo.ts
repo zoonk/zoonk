@@ -11,7 +11,7 @@ import { defineOwnChange } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
 import { holdForCompany } from "../money/hold-for-company";
-import { getCompanyDay, toIsoDay } from "../required/_utils/today";
+import { getLastDayReached, toIsoDay } from "../required/_utils/today";
 import { type CertificateReading, toCertificateReading } from "./certificate-reading";
 import { openProofFile, toOwnProofFile } from "./proof-files";
 
@@ -34,9 +34,13 @@ const startReadingPhoto = defineOwnChange({
   }),
   run: async ({ actor, db, now, tx }, { url }) => {
     const file = toOwnProofFile(actor, url);
-    const place = await db.teamsCompany.findFirst();
 
-    if (!file || !place) {
+    const [company, person] = await Promise.all([
+      db.teamsCompany.findFirst(),
+      db.teamsPerson.findFirst(),
+    ]);
+
+    if (!file || !company || !person) {
       return notThere();
     }
 
@@ -52,11 +56,11 @@ const startReadingPhoto = defineOwnChange({
 
     return held.status === "held"
       ? {
-          country: place.country,
+          country: company.country,
           file,
           holdId: held.holdId,
           name,
-          today: toIsoDay(getCompanyDay(place, now)),
+          today: toIsoDay(getLastDayReached({ company, now, person })),
           userId,
         }
       : refuse(held.status);

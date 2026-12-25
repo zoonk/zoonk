@@ -1,6 +1,5 @@
 import "server-only";
 import { DbNull, prisma } from "@zoonk/db";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -12,8 +11,7 @@ import {
 import { type OwnDb } from "../access/own-db";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
-import { readTimeZone } from "../lessons/returns";
-import { toIsoDay } from "../required/_utils/today";
+import { getLastDayReached, toIsoDay } from "../required/_utils/today";
 import { getEditionTitles } from "../trainings/get-edition";
 import { lockPeople } from "../work/_utils/lock-people";
 import { addOutsideProofs } from "./_utils/outside-proof";
@@ -53,21 +51,24 @@ export const sendCertificate = defineOwnChange({
   input: z.strictObject({ said: saidSchema.refine(isInOrder), url: z.string() }),
   name: "sendCertificate",
   output: z.object({ id: uuidSchema() }),
-  run: async ({ actor, db: own, now, tx }, { said, url }) => {
+  run: async ({ actor, now, tx }, { said, url }) => {
     const file = toOwnProofFile(actor, url);
 
     if (!file) {
       return notThere();
     }
 
-    const today = getDateInTimeZone({ date: now, timeZone: await readTimeZone(own) });
-
-    if (said.doneOn > toIsoDay(today)) {
-      return refuse("notYet");
-    }
-
     const { organizationId, personId } = actor;
     const db = systemDb(tx, organizationId);
+
+    const { company, ...person } = await db.teamsPerson.findFirstOrThrow({
+      select: { company: { select: { timeZone: true } }, timeZone: true },
+      where: { id: personId },
+    });
+
+    if (said.doneOn > toIsoDay(getLastDayReached({ company, now, person }))) {
+      return refuse("notYet");
+    }
 
     // One photo is one certificate, so turning one down can never take another's with it.
     await lockPeople(tx, { organizationId, personIds: [personId] });

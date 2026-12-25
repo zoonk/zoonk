@@ -1,9 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { describe, expect, it } from "vitest";
+import { cookies } from "next/headers";
+import { describe, expect, it, vi } from "vitest";
+import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { actWhileDeciding } from "../_test-utils/act-while";
+import { get } from "../_test-utils/ask-teams";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { digestToken } from "../joining/tokens";
+import { pickLanguage } from "../people/pick-language";
+import { changeWorkingHours } from "./change-working-hours";
 import { oweMessage, oweMessages } from "./owe-message";
 import { listDueMessages, returnMessage, takeMessage } from "./send-messages";
 
@@ -71,6 +76,33 @@ describe("messages of a company", () => {
       new Date("2026-06-04T12:00:00Z"),
       new Date("2026-06-08T13:00:00Z"),
     ]);
+  });
+
+  it("goes by where they last saved something from, unless their browser hides it", async () => {
+    const world = await makeTeamsWorld();
+    const settle = runDeferredWork();
+
+    const zoneAfter = async (as: "maya" | "nina", zone: string) => {
+      vi.mocked(cookies).mockResolvedValue(new Map([["tz", { name: "tz", value: zone }]]) as never);
+
+      await (as === "nina"
+        ? get(world, { as, capability: pickLanguage, sent: { language: "en" } })
+        : get(world, { as, capability: changeWorkingHours, sent: { groupId: null, hours: null } }));
+
+      await settle();
+
+      const { timeZone } = await world.db.teamsPerson.findFirstOrThrow({
+        where: { id: world.people[as].id },
+      });
+
+      return timeZone;
+    };
+
+    await expect(zoneAfter("nina", "America/Los_Angeles")).resolves.toBe("America/Los_Angeles");
+    await expect(zoneAfter("nina", "UTC")).resolves.toBe("America/Los_Angeles");
+    await expect(zoneAfter("nina", "Mars/Base")).resolves.toBe("America/Los_Angeles");
+    await expect(zoneAfter("nina", "America/New_York")).resolves.toBeNull();
+    await expect(zoneAfter("maya", "Europe/London")).resolves.toBe("Europe/London");
   });
 
   it("is taken once by runs that overlap, and comes back when the mail service refuses it", async () => {

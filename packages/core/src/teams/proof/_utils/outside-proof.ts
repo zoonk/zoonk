@@ -5,7 +5,7 @@ import { pickClause } from "../../../requirements/applies-to";
 import { findLawCard } from "../../../requirements/requirements";
 import { systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
-import { getCompanyDay } from "../../required/_utils/today";
+import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
 import { addDays, addMonths } from "../../work/_utils/days";
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
@@ -53,13 +53,17 @@ export async function addOutsideProofs(
   ]);
 
   const today = getCompanyDay(company, now);
-
-  if (proofs.some(({ doneOn }) => doneOn > today)) {
-    return refuse("notYet");
-  }
-
   const facts = toRequirementFacts(company);
   const personOf = new Map(people.map((person) => [person.id, person]));
+
+  const isAhead = ({ doneOn, personId }: OutsideProof) => {
+    const person = personOf.get(personId);
+    return person !== undefined && doneOn > getLastDayReached({ company, now, person });
+  };
+
+  if (proofs.some((proof) => isAhead(proof))) {
+    return refuse("notYet");
+  }
 
   const laws = new Map(
     await Promise.all(

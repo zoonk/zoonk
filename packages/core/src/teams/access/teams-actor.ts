@@ -44,7 +44,11 @@ export function holdsNeed({ leads, role }: Pick<TeamsActor, "leads" | "role">, n
   }
 }
 
-type FoundActor = TeamsActor & { address: string };
+export type FoundActor = TeamsActor & {
+  address: string;
+  /** Theirs is null while they're where their company is. */
+  timeZones: { company: string; theirs: string | null };
+};
 
 type ActorResult = CompanyRefusal | (TeamsActor & { status: "ready" });
 
@@ -58,7 +62,7 @@ export async function findTeamsActor(
 ): Promise<FoundActor | null> {
   const person = await db.teamsPerson.findFirst({
     include: {
-      company: { select: { address: true, aiProposes: true, aiSeesNames: true } },
+      company: { select: { address: true, aiSeesNames: true, timeZone: true } },
       groups: { select: { groupId: true }, where: { leads: true } },
     },
     where: {
@@ -81,6 +85,7 @@ export async function findTeamsActor(
       personId: person.id,
       role: person.role,
       seesNames: clientId === DASHBOARD_CLIENT || person.company.aiSeesNames,
+      timeZones: { company: person.company.timeZone, theirs: person.timeZone },
       userId,
     }
   );

@@ -46,7 +46,10 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
   context,
   page,
 }) => {
-  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const phone = await browser.newContext({
+    timezoneId: "America/Los_Angeles",
+    viewport: { height: 844, width: 390 },
+  });
 
   const { company, group, trainingId, worker } = await openShop({
     baseURL,
@@ -82,6 +85,16 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
   await expect(page.getByRole("img", { name: "Done" })).toBeVisible();
   // How they answered is theirs.
   await expect(page.getByText(HEAVY.question)).toHaveCount(0);
+
+  // Their company is in another time zone, and what we write to them arrives by their own clock.
+  await expect
+    .poll(() =>
+      prisma.teamsPerson.findFirst({
+        select: { timeZone: true },
+        where: { company: { address: company }, name: worker },
+      }),
+    )
+    .toStrictEqual({ timeZone: "America/Los_Angeles" });
 });
 
 test("an answer given with no connection is there when it comes back, and the lesson ends", async ({

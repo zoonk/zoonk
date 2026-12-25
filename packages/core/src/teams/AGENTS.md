@@ -47,6 +47,7 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **A document to sign can stand alone:** a training with a policy and no editions. What people sign is a copy of its words that day, so a change to the file changes nothing until somebody puts the new words there.
 - **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
 - **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does, and so do the proofs no law may still ask for ([forget-proofs.ts](proof/forget-proofs.ts)).
+- **Somebody's own clock is where they last saved something from** ([follow-time-zone.ts](people/_utils/follow-time-zone.ts)), or their company's. Their messages, what's due and the day on a certificate go by it, and the company never sees it.
 
 ## Somebody new
 
