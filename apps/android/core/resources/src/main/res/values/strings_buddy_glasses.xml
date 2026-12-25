@@ -17,19 +17,6 @@
     <string name="buddy_glasses_hexagon">Hexagon</string>
     <!-- Glasses with tinted lenses that flip up above the clear ones. -->
     <string name="buddy_glasses_flip_up">Flip-up</string>
-    <string name="buddy_glasses_worn_round">Round glasses</string>
-    <string name="buddy_glasses_worn_star">Star glasses</string>
-    <string name="buddy_glasses_worn_aviator">Aviator glasses</string>
-    <string name="buddy_glasses_worn_cat_eye">Cat-eye glasses</string>
-    <string name="buddy_glasses_worn_retro">Retro glasses</string>
-    <string name="buddy_glasses_worn_monocle">A monocle</string>
-    <string name="buddy_glasses_worn_diamond">Diamond glasses</string>
-    <string name="buddy_glasses_worn_heart">Heart glasses</string>
-    <string name="buddy_glasses_worn_shutter">Shutter glasses</string>
-    <string name="buddy_glasses_worn_half_moon">Half-moon glasses</string>
-    <string name="buddy_glasses_worn_goggles">Goggles</string>
-    <string name="buddy_glasses_worn_hexagon">Hexagon glasses</string>
-    <string name="buddy_glasses_worn_flip_up">Flip-up glasses</string>
     <string name="buddy_glasses_earn_round">Comes with your buddy</string>
     <!-- How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
     <string name="buddy_glasses_earn_star">Beat your first stage</string>
