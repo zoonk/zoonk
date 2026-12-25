@@ -4,6 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findPublishedCourseEditions } from "../courses/list-published-course-editions";
+import { findListedAsId } from "../courses/listed-course";
 import { getExamCalendarDay, getPlanExamDays } from "../exams/_utils/plan-exam-days";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
@@ -49,6 +50,8 @@ function findStartableCourse({ courseId, userId }: { courseId: string; userId: s
     where: {
       OR: [
         { isPublished: true, visibility: "public" },
+        // Before anyone outlined it (`isListingCourse`).
+        { listsCourses: { some: {} }, visibility: "public" },
         { userId, visibility: "private" },
       ],
       id: courseId,
@@ -103,6 +106,35 @@ async function resolveStart({
   return { course: { ...course, instrument: source.instrument }, decision };
 }
 
+/**
+ * Old links still open a course the catalog lists as another, such as an exam's on a language, but
+ * starting there starts the listed one. Whoever already studies the opened course keeps it.
+ */
+async function toListedStart({
+  courseId,
+  input,
+  organizationId,
+  userId,
+}: {
+  courseId: string;
+  input: CoursePathStartInput;
+  organizationId: string | null;
+  userId: string;
+}): Promise<{ courseId: string; input: CoursePathStartInput }> {
+  const listedAsId = isUuid(courseId) ? await findListedAsId(courseId) : null;
+
+  if (!listedAsId) {
+    return { courseId, input };
+  }
+
+  const goals = await getCourseGoalIds(prisma, { organizationId, userId });
+
+  return {
+    courseId: goals.has(courseId) ? courseId : listedAsId,
+    input: { ...input, chapterId: undefined },
+  };
+}
+
 async function toExistingResult(goalId: string): Promise<CoursePathStartResult> {
   const { getPathOnboarding } = await import("../view-models/onboarding/get-onboarding");
   const result = await getPathOnboarding({ goalId });
@@ -115,7 +147,7 @@ async function toExistingResult(goalId: string): Promise<CoursePathStartResult> 
   return { goal, inOnboarding: !planRevealed, status: "existing" };
 }
 
-async function findCourseStart(
+export async function findCoursePathStart(
   courseId: string,
 ): Promise<{ goalId: string; inOnboarding: boolean; isActive: boolean } | null> {
   const session = await getLearnerSession();
@@ -238,10 +270,7 @@ async function setDefaultExamDate({
  * Guests can start one. It counts against the goal limits, and the learner's goal already on the
  * course comes back instead of a second one.
  */
-async function startCourse({
-  courseId,
-  input,
-}: {
+async function startCourse(asked: {
   courseId: string;
   input: CoursePathStartInput;
 }): Promise<CoursePathStartResult> {
@@ -252,6 +281,13 @@ async function startCourse({
   }
 
   const userId = session.user.id;
+
+  const { courseId, input } = await toListedStart({
+    ...asked,
+    organizationId: session.site?.organizationId ?? null,
+    userId,
+  });
+
   const start = await resolveStart({ courseId, language: input.language, userId });
 
   if (!start) {
@@ -311,10 +347,6 @@ async function startCourse({
   return goal
     ? { goal: await setDefaultExamDate({ exam, goal, input, userId }), status: "created" }
     : { status: "notFound" };
-}
-
-export function findCoursePathStart(courseId: string) {
-  return findCourseStart(courseId);
 }
 
 export function startCoursePath({

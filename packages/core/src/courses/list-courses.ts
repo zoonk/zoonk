@@ -30,6 +30,7 @@ const COURSE_CARD_SELECT = {
   instrument: true,
   landingPage: true,
   language: true,
+  listsCourses: { select: { title: true } },
   organization: { select: { id: true, logo: true, name: true, slug: true } },
   slug: true,
   targetLanguage: true,
