@@ -9,7 +9,7 @@ import { recordAnswerOnce } from "../../learner/_utils/answer-once";
 import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-window";
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
 import { type LessonStepCheckInput } from "../contract";
-import { playedTurns } from "../lesson-run";
+import { playedTurns, wasShownATurn } from "../lesson-run";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { findClosingAnswer, finishPractice, savePracticeAnswer } from "./answer-recording";
 import { checkSaved, toCheckResult } from "./check-results";
@@ -86,7 +86,7 @@ export async function recordCheck({
         expectedDurationMs: EXPECTED_ANSWER_MS[answeredKind],
         isCorrect: verdict.isCorrect,
         score: verdict.score,
-        usedHint: input.usedHelp || (turns?.turns.some(({ shown }) => shown) ?? false),
+        usedHint: input.usedHelp || wasShownATurn(input.answer),
       },
       itemId: row.itemId,
       language: row.lesson.language,

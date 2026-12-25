@@ -1,5 +1,5 @@
 import { formatWithUnit } from "@zoonk/utils/math-answer";
-import { type ActivityContentFor, type ActivityStepContent } from "../activity-templates";
+import { type ActivityContentFor } from "../activity-templates";
 
 type Item = ActivityContentFor<"categorize">["fields"]["items"][number];
 
@@ -20,14 +20,14 @@ function inWords({ amounts, facts = [], quote, text }: Item, language: string): 
 }
 
 /** Each case with what it's judged by written out, for the apps installed before cases drew it. */
-export function withCasesInWords(content: ActivityStepContent, language: string) {
-  return content.template === "categorize"
-    ? {
-        ...content,
-        fields: {
-          ...content.fields,
-          items: content.fields.items.map((item) => ({ ...item, text: inWords(item, language) })),
-        },
-      }
-    : content;
+export function withCasesInWords(content: ActivityContentFor<"categorize">, language: string) {
+  const { fields } = content;
+
+  return {
+    ...content,
+    fields: {
+      ...fields,
+      items: fields.items.map((item) => ({ ...item, text: inWords(item, language) })),
+    },
+  };
 }

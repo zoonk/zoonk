@@ -1,9 +1,12 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { checkActivityAnswer } from "../activity-answers";
 import { type ActivityStepContent } from "../activity-templates";
 import { type ActivityIssue } from "../define-activity-template";
+import { fillGap } from "../templates/_utils/gap-steps";
+import { patternAccepts, testFormulaExamples } from "../templates/_utils/pattern-checks";
 import { issue } from "../templates/_utils/template-helpers";
-import { builtUpCheck } from "./built-up-check";
+import { builtUpCheck, sameResultIssue } from "./built-up-check";
 import { instrumentJavaScript } from "./instrument-javascript";
 import { type ProgramCheck, runIssues } from "./program-check";
 import { inputReadByStep } from "./program-input";
@@ -191,7 +194,77 @@ function sqlPlaygroundCheck(content: ContentOf<"sqlPlayground">): ProgramCheck {
   };
 }
 
+type PatternFields = ContentOf<"patternTester">["fields"];
+
+/** What a pattern does with every example: whether it lets it in, or the number it gives. */
+function patternResults(fields: PatternFields, pattern: string) {
+  if (fields.mode === "regex") {
+    return patternAccepts(pattern, [...fields.shouldMatch, ...fields.shouldNotMatch]);
+  }
+
+  const { examples, tolerance } = fields;
+
+  return testFormulaExamples(pattern, {
+    examples: examples.map(({ inputs, output }) => ({
+      inputs: Object.fromEntries(inputs.map(({ name, value }) => [name, value])),
+      output,
+    })),
+    tolerance,
+  }).map(({ value }) => value);
+}
+
+function patternIssues(fields: PatternFields): ActivityIssue[] {
+  return (fields.steps ?? []).flatMap(({ answer, code, others }, index) => {
+    const path = `fields.steps.${index}`;
+    const right = patternResults(fields, fillGap(code, answer));
+
+    return others.flatMap(({ text }, place) =>
+      isDeepStrictEqual(patternResults(fields, fillGap(code, [text])), right)
+        ? [sameResultIssue(text, `${path}.others.${place}`)]
+        : [],
+    );
+  });
+}
+
+/** A pattern a model wrote runs here once, never on a read: a slow one would hold up the server. */
+function withAcceptedSamples(content: ContentOf<"patternTester">): ActivityStepContent {
+  const { fields } = content;
+
+  if (fields.mode !== "regex" || !fields.steps) {
+    return content;
+  }
+
+  const { example, shouldMatch, shouldNotMatch, steps } = fields;
+
+  const accepted = (code: string) =>
+    patternAccepts(code, [...shouldMatch, ...shouldNotMatch]) ?? undefined;
+
+  return {
+    ...content,
+    fields: {
+      ...fields,
+      ...(example && { example: { ...example, shows: accepted(example.code) } }),
+      steps: steps.map((step) => ({
+        ...step,
+        others: step.others.map((other) => ({
+          ...other,
+          shows: accepted(fillGap(step.code, [other.text])),
+        })),
+        shows: accepted(fillGap(step.code, step.answer)),
+      })),
+    },
+  };
+}
+
 function programCheck(content: ActivityStepContent): ProgramCheck {
+  if (content.template === "patternTester") {
+    return {
+      fill: () => withAcceptedSamples(content),
+      jobs: [],
+      judge: () => patternIssues(content.fields),
+    };
+  }
+
   if (content.template === "codeRunner") {
     return codeRunnerCheck(content);
   }

@@ -36,7 +36,7 @@ function board({ columns }: Placement, placed: readonly Placed[]): GuideBlock[] 
   ];
 }
 
-/** A card two columns take comes last, so no later board has to say which of them it went to. */
+/** A card two columns take comes last, and no later board says which of them it went to. */
 function inOrder({ cards }: Placement) {
   return cards.toSorted((first, second) => first.accepts.length - second.accepts.length);
 }
@@ -47,8 +47,8 @@ function placementTurns(content: Content, fields: Placement, ask: string) {
   const placedBefore = (index: number) =>
     cards
       .slice(0, index)
-      .flatMap(({ accepts, label }): Placed[] =>
-        accepts[0] ? [{ label, stage: accepts[0] }] : [],
+      .flatMap(({ accepts: [stage, other], label }): Placed[] =>
+        stage && !other ? [{ label, stage }] : [],
       );
 
   return {
@@ -75,7 +75,12 @@ function placementTurns(content: Content, fields: Placement, ask: string) {
         scene: board(fields, placedBefore(index)),
         tell: `**${card.label}.** ${card.state}`,
       })),
-      finish(content, board(fields, placedBefore(cards.length))),
+      finish(
+        content,
+        cards.some(({ accepts }) => accepts.length > 1)
+          ? []
+          : board(fields, placedBefore(cards.length)),
+      ),
     ],
   };
 }

@@ -34,11 +34,13 @@ const hintsSchema = z
 
 const patternSchema = z.string().min(1).max(MAX_PATTERN_LENGTH);
 
-/** What the examples say about a piece is worked out where it's drawn, so a step stores no result. */
+/** Whether a pattern lets each sample in, the ones to match first. A formula's results are worked out where they're drawn. */
+const acceptedSchema = z.array(z.boolean());
+
 const builtUp = {
-  example: z.strictObject({ code: patternSchema }).optional(),
+  example: z.strictObject({ code: patternSchema, shows: acceptedSchema.optional() }).optional(),
   free: promptSchema.optional(),
-  steps: gapSteps(patternSchema, z.null()).optional(),
+  steps: gapSteps(patternSchema, acceptedSchema).optional(),
 };
 
 const patternTesterFields = z.discriminatedUnion("mode", [

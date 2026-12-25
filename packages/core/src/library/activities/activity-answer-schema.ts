@@ -2,7 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { playedSetSchema } from "../instruments/play-contract";
 import { namedValueSchema } from "./activity-schemas";
-import { MAX_ANSWER_ITEMS, MAX_ANSWER_TEXT } from "./answer-limits";
+import { MAX_ANSWER_ITEMS, MAX_ANSWER_TEXT, fitsPractice } from "./answer-limits";
 import { MAX_CODE_BYTES } from "./programs/program-languages";
 import { MAX_PROGRAM_OUTPUT_LENGTH, MAX_QUERY_ROWS } from "./programs/program-limits";
 import { sceneAnswerSchema } from "./scene-contract";
@@ -11,6 +11,11 @@ import { MAX_DEVICE_DELAY_MS, MIN_DEVICE_DELAY_MS } from "./templates/_utils/mus
 
 const answerTextSchema = z.string().max(MAX_ANSWER_TEXT);
 const answerIdsSchema = z.array(answerTextSchema).max(MAX_ANSWER_ITEMS);
+/** PostgreSQL keeps neither a null character nor half of a surrogate pair. */
+const pressedTextSchema = answerTextSchema.refine(
+  (text) => text.isWellFormed() && !text.includes("\u0000"),
+);
+
 const programTextSchema = z.string().max(MAX_PROGRAM_OUTPUT_LENGTH);
 const cellSchema = z.union([programTextSchema, z.number(), z.null()]);
 
@@ -127,16 +132,18 @@ export const activityAnswerSchema = z
           .array(
             z
               .strictObject({
-                id: answerTextSchema,
-                presses: answerIdsSchema.meta({
-                  description: "Every option, place, piece or value pressed, in order",
-                }),
+                id: pressedTextSchema,
+                presses: z
+                  .array(pressedTextSchema)
+                  .max(MAX_ANSWER_ITEMS)
+                  .meta({ description: "Every option, place, piece or value pressed, in order" }),
                 shown: z.boolean().meta({ description: "The app did the turn for the learner" }),
               })
               .meta({ id: "PlayedTurn" }),
           )
           .max(MAX_ANSWER_ITEMS),
       })
+      .refine((answer) => fitsPractice(answer))
       .meta({ description: "A practice played through its `guide`" }),
     z
       .object({

@@ -7,7 +7,6 @@ import {
   sortedUnique,
 } from "../../templates/_utils/music";
 import { displayNoteName } from "../../templates/_utils/note-names";
-import { type GuideTurn } from "../guide-contract";
 import { type GuideBuilder, finish, freeTool, tap, tool } from "../guide-turns";
 
 type Fields = ActivityContentFor<"keyboardFretboard">["fields"];
@@ -27,7 +26,10 @@ function pitchesOf(target: Fields["target"] | undefined): number[] {
   return sortedUnique(pitches ?? []);
 }
 
-/** From one chord to another, a note at a time. Any other task is the whole keyboard's. */
+/**
+ * From one chord to another by one note. With more to change any of them could come next, so that
+ * and any other task is the whole keyboard's.
+ */
 export const keyboardFretboardGuide: GuideBuilder<"keyboardFretboard"> = ({
   content,
   language,
@@ -44,31 +46,32 @@ export const keyboardFretboardGuide: GuideBuilder<"keyboardFretboard"> = ({
 
   const start = pitchesOf(fields.start);
   const target = pitchesOf(fields.target);
-  const removed = start.filter((pitch) => !target.includes(pitch));
-  const added = target.filter((pitch) => !start.includes(pitch));
+  const [from, ...otherRemoved] = start.filter((pitch) => !target.includes(pitch));
+  const [to, ...otherAdded] = target.filter((pitch) => !start.includes(pitch));
 
   if (
     fields.byEar ||
     !fields.instruments.includes("piano") ||
     isKeyboardMelody(fields) ||
-    removed.length === 0 ||
-    removed.length !== added.length
+    from === undefined ||
+    to === undefined ||
+    otherRemoved.length > 0 ||
+    otherAdded.length > 0
   ) {
     return { turns: [] };
   }
 
-  const changes = removed.flatMap((from, index): GuideTurn[] => {
-    const to = added[index] ?? from;
-    const gone = new Set(removed.slice(0, index));
-    const before = [...start.filter((pitch) => !gone.has(pitch)), ...added.slice(0, index)];
-    const between = before.filter((pitch) => pitch !== from);
+  const between = start.filter((pitch) => pitch !== from);
 
-    return [
+  return {
+    opening: pressed(start),
+    press: "listen",
+    turns: [
       {
         ask: words.whichNote,
         id: `from:${from}`,
         move: tap(
-          before.map((pitch) => ({
+          start.map((pitch) => ({
             id: String(pitch),
             isCorrect: pitch === from,
             line: pitch === from ? null : words.stays(name(pitch)),
@@ -77,7 +80,7 @@ export const keyboardFretboardGuide: GuideBuilder<"keyboardFretboard"> = ({
           })),
           words.notHere,
         ),
-        scene: pressed(before),
+        scene: pressed(start),
         tell: content.prompt,
       },
       {
@@ -96,12 +99,8 @@ export const keyboardFretboardGuide: GuideBuilder<"keyboardFretboard"> = ({
         scene: pressed(between),
         tell: content.prompt,
       },
-    ];
-  });
-
-  return {
-    opening: pressed(start),
-    press: "listen",
-    turns: [...changes, finish(content, pressed(target)), freeTool(words.free)],
+      finish(content, pressed(target)),
+      freeTool(words.free),
+    ],
   };
 };

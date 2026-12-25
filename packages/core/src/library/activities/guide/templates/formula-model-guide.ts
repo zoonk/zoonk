@@ -21,7 +21,10 @@ function reading({ events = [], outputs, variables }: Fields, check: Check, sett
   });
 }
 
-/** The stretch of a slider around its answer where the model still reads right. */
+/**
+ * The stretch of a slider around its answer where the model still reads right, or null when it reads
+ * right somewhere else too: a turn has one place to rest, and another would be refused.
+ */
 function rightStretch(fields: Fields, check: Check, variable: Variable, solution: Settings) {
   const { kind, value } = check.tolerance;
   const within = (kind === "relative" ? value * Math.abs(check.answer) : value) + CLOSE;
@@ -42,10 +45,20 @@ function rightStretch(fields: Fields, check: Check, variable: Variable, solution
     );
 
     const end = settings.findIndex((setting) => !holds(setting));
-    return (end === -1 ? settings.at(-1) : settings[end - 1]) ?? answer;
+
+    return end === -1
+      ? { edge: settings.at(-1) ?? answer, isOnly: true }
+      : {
+          edge: settings[end - 1] ?? answer,
+          isOnly: !settings.slice(end).some((setting) => holds(setting)),
+        };
   };
 
-  return { from: reach(-1) - step / 2, to: reach(1) + step / 2 };
+  const [below, above] = [reach(-1), reach(1)];
+
+  return below.isOnly && above.isOnly
+    ? { from: below.edge - step / 2, to: above.edge + step / 2 }
+    : null;
 }
 
 function withSettings(expression: string, settings: Settings): string {
@@ -90,6 +103,13 @@ function settingTurns(content: Content, check: Check, setTo: (value: string) => 
   const start = Object.fromEntries(fields.variables.map(({ initial, name }) => [name, initial]));
   const moved = fields.variables.filter(({ initial, name }) => solution[name] !== initial);
 
+  const last = moved.at(-1);
+  const right = last && rightStretch(fields, check, last, solution);
+
+  if (!right) {
+    return [];
+  }
+
   return moved.map((variable, index): GuideTurn => {
     const isLast = index === moved.length - 1;
     const { initial, label, name, step, unit } = variable;
@@ -110,9 +130,7 @@ function settingTurns(content: Content, check: Check, setTo: (value: string) => 
         control: name,
         kind: "set",
         line: isLast ? check.explanation : null,
-        right: isLast
-          ? rightStretch(fields, check, variable, solution)
-          : { from: answer - step / 2, to: answer + step / 2 },
+        right: isLast ? right : { from: answer - step / 2, to: answer + step / 2 },
       },
       scene: [
         fields.shapes
