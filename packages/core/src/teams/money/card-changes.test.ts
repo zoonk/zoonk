@@ -351,6 +351,30 @@ const WAYS: Way[] = [
     until: "2027-04-05",
   },
   {
+    // A whole January, and 22 of February's 28 days: neither the ones its card closed nor the ones we paused.
+    card: [1000, 786],
+    free: ["2027-03-01"],
+    name: "has a card that failed and was paid, and our team pauses it in the same month",
+    open: [
+      ["2027-01-01", "2027-02-07"],
+      ["2027-02-11", "2027-02-14"],
+      ["2027-02-18", "2027-03-01"],
+    ],
+    paused: [
+      ["2027-02-08", "2027-02-10"],
+      ["2027-02-15", "2027-02-17"],
+    ],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-31", decline],
+      ["2027-02-11", pay],
+      ["2027-02-15", ({ pauseCard }) => pauseCard()],
+      ["2027-02-18", ({ resumeCard }) => resumeCard("unchanged")],
+      ["2027-02-20", ({ cancelCard }) => cancelCard()],
+    ],
+    until: "2027-04-05",
+  },
+  {
     card: [1000, 1000],
     free: ["2027-03-01"],
     name: "pays on the last day before it closes, as if it never failed",
