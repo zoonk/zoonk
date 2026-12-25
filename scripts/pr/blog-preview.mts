@@ -202,14 +202,6 @@ function collectLinks({
     : [];
 }
 
-function parseUrl(raw: string): URL | null {
-  try {
-    return new URL(raw);
-  } catch {
-    return null;
-  }
-}
-
 function normalizeRoute(pathname: string): string {
   const trimmed = pathname.replace(/\/+$/u, "");
   return trimmed === "" ? "/" : trimmed;
@@ -220,7 +212,7 @@ function blogPreviewLinks(body: string): URL[] {
   const definitions = new Map(collectDefinitions(tree));
 
   return collectLinks({ definitions, node: tree })
-    .map((raw) => parseUrl(raw))
+    .map((raw) => URL.parse(raw))
     .filter(
       (url): url is URL =>
         url !== null && url.protocol === "https:" && VERCEL_BLOG_PREVIEW_HOST.test(url.hostname),

@@ -1,18 +1,14 @@
 /* oxlint-disable no-console -- This CLI prints where the pictures went and the panel to paste. */
-import { basename, dirname, extname, join, relative, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { checkAppFrame } from "./app-frame.mts";
 import { compareShots, describeChange } from "./compare.mts";
 import { writePairPictures } from "./focus.mts";
-import { fileName, pairPanel } from "./media.mts";
+import { displayPath, fileName, pairPanel } from "./media.mts";
 import { guessScale } from "./places.mts";
 
 const repository = resolve(import.meta.dirname, "../..");
-
-function link(file: string): string {
-  return relative(repository, file).replaceAll("\\", "/");
-}
 
 /** `plan-after.png` is "plan" and `today/after.png` is "today", so pairs in one folder don't overwrite each other. */
 function pairName(after: string): string {
@@ -100,9 +96,9 @@ async function comparePair({ positionals, values }: ReturnType<typeof readArgume
     [
       "",
       ...pairPanel({
-        after: link(pictures?.after ?? after),
-        before: link(pictures?.before ?? before),
-        focus: pictures && link(pictures.focus),
+        after: displayPath(pictures?.after ?? after),
+        before: displayPath(pictures?.before ?? before),
+        focus: pictures && displayPath(pictures.focus),
         label: name,
         note: deviceScreenshot ? "Device screenshots: nothing measured their layout." : undefined,
       }),

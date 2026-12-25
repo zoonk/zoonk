@@ -1,8 +1,6 @@
 import { type Box, type Pixels, UNSEEN_LEVELS, offsetOf } from "./pixels.mts";
 import { MARGIN, differsBy, growToBlank } from "./place-edges.mts";
 
-export { type Box } from "./pixels.mts";
-
 /** In CSS pixels: changes closer than this read as one thing, such as a card's title and its line below. */
 const MERGE_GAP = 24;
 
@@ -206,13 +204,9 @@ function onlyMoved({
   scale,
 }: {
   box: Box;
-  images: Pixels[];
+  images: [Pixels, Pixels];
   scale: number;
 }): boolean {
-  if (!before || !after) {
-    return false;
-  }
-
   const farthest = MOST_MOVED * scale;
 
   for (let shift = -farthest; shift <= farthest; shift += 1) {
@@ -241,7 +235,7 @@ export function placesOf({
 }: {
   cells: Uint8Array;
   columns: number;
-  images: Pixels[];
+  images: [Pixels, Pixels];
   rows: number;
   scale: number;
 }): Box[] {

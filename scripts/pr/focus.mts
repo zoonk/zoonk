@@ -1,7 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
-import { type Box } from "./places.mts";
+import { type Box } from "./pixels.mts";
 
 /** Chosen to stand out on Zoonk's light and dark screens, whose accents are blue and neutral. */
 const MARK = "#e6007e";
