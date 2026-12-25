@@ -82,7 +82,7 @@ interface GuideActions {
     fun next()
 }
 
-/** Answered in the bar on a phone, and right under the drawing where the screen is wide. */
+/** Answered in the bar on a phone, under the drawing where the screen is wide, and on a book's second page. */
 internal val GuideTurn.asksInBar: Boolean
     get() =
         when (move) {

@@ -92,6 +92,7 @@ import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.spreadFold
+import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.GuideBlock
 import com.zoonk.api.models.GuideHelp
@@ -178,7 +179,14 @@ fun GuideScreen(
                     actions,
                     showMe = help == IdleHelp.Show,
                     words = { TurnWords(shown) },
-                    drawing = {
+                    answer = {
+                        if (shown.turn.asksInBar && answersOnPage()) {
+                            Box(Modifier.bringIntoViewRequester(answers).padding(bottom = PAGE_ROOM)) {
+                                GuideAnswer(shown, isNudged = help != IdleHelp.None, actions)
+                            }
+                        }
+                    },
+                    drawing = { between ->
                         val isNudged = help != IdleHelp.None
                         val taps = shown.taps(isNudged, actions)
                         val tool = @Composable { tool: GuideTool ->
@@ -187,11 +195,7 @@ fun GuideScreen(
                         }
                         val picture = @Composable { StepPicture(step, PictureFrame.Question) }
                         GuideScene(shown.progress.scene.take(shown.drawn), taps, tool, picture, later = shown.later)
-                        if (shown.turn.asksInBar && isWideBar()) {
-                            Box(Modifier.bringIntoViewRequester(answers).padding(bottom = PAGE_ROOM)) {
-                                GuideAnswer(shown, isNudged, actions)
-                            }
-                        }
+                        between()
                         // Under the answers, so they hold still when a press adds to the drawing.
                         GuideScene(
                             shown.added,
@@ -339,7 +343,7 @@ private fun TurnVerdict(
     key(shown.turn.id, shown.done.presses.size) {
         VerdictBar(verdict.tone) {
             VerdictHeader(stringResource(verdict.label))
-            if (shown.done.shown && !isWideBar()) GivenAnswer(shown.turn.move)
+            if (shown.done.shown && !answersOnPage()) GivenAnswer(shown.turn.move)
             shown.progress.line?.let { VerdictReason(it) }
         }
     }
@@ -367,6 +371,10 @@ private fun GivenAnswer(move: GuideMove) {
     }
 }
 
+/** Under the drawing where the screen is wide, and at the top of a book's second page, where the eye goes from the first. */
+@Composable
+private fun answersOnPage(): Boolean = isWideBar() || spreadShows()
+
 /** On a phone the answers sit in the bar, and what comes next takes their place. */
 @Composable
 private fun TurnBar(
@@ -378,9 +386,9 @@ private fun TurnBar(
     actions: GuideActions,
     ask: @Composable () -> Unit,
 ) {
-    val isWide = isWideBar()
+    val onPage = answersOnPage()
     TaskActionBar {
-        if (isAnswering && !isWide) {
+        if (isAnswering && !onPage) {
             if (shown.turn.asksInBar) GuideAnswer(shown, isNudged = help != IdleHelp.None, actions)
             return@TaskActionBar
         }
@@ -422,7 +430,7 @@ private fun Forward(
 private const val SWIPE_DISTANCE = 96f
 private val PAGE_ROOM = 16.dp
 
-/** One column, or, across a book's fold, the drawing on one page and its words over the bar on the other. */
+/** One column, or, across a book's fold, the drawing on one page and its words and answers on the other. */
 @Composable
 private fun TurnPages(
     shown: GuidedTurn,
@@ -435,7 +443,10 @@ private fun TurnPages(
     actions: GuideActions,
     showMe: Boolean,
     words: @Composable () -> Unit,
-    drawing: @Composable () -> Unit,
+    /** Drawn here unless the bar has it. */
+    answer: @Composable () -> Unit,
+    /** Takes what goes between the drawing and what a press adds to it. */
+    drawing: @Composable (between: @Composable () -> Unit) -> Unit,
 ) {
     val scroll = rememberScrollState()
     val wordsScroll = rememberScrollState()
@@ -480,7 +491,7 @@ private fun TurnPages(
             if (fold == null) {
                 TurnColumn(Modifier.fillMaxSize(), Alignment.CenterHorizontally, scroll, shown.turn.id) {
                     words()
-                    drawing()
+                    drawing(answer)
                     if (showMe) Spacer(Modifier.height(SHOW_ME_ROOM))
                 }
             } else {
@@ -491,11 +502,13 @@ private fun TurnPages(
                     Alignment.End,
                     scroll,
                     focusOn = null,
-                    if (hasDrawing) drawing else words,
-                )
+                ) {
+                    if (hasDrawing) drawing {} else words()
+                }
                 // The page starts after the fold: one that spans the window hides the other from TalkBack.
                 TurnColumn(Modifier.fillMaxSize().padding(start = fold.end).then(page), Alignment.Start, wordsScroll, shown.turn.id) {
                     if (hasDrawing) words()
+                    answer()
                 }
             }
         }
