@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
 import { normalizeEmailAddress } from "@zoonk/utils/string";
-import { leaveCompanies } from "./company-leaver";
+import { leaveCompanies } from "./leave-companies";
 import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
 import { reviewIdentifier } from "./store-review";
 import { stripeClient } from "./stripe/client";
