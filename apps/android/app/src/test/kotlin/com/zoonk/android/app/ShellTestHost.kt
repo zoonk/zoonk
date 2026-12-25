@@ -29,18 +29,17 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.RouteFrame
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.api.models.LearnerSummary
-import com.zoonk.api.models.LearnerSummaryPlaces
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 object ShellTest {
     lateinit var navigator: AppNavigator
-    var summary by mutableStateOf(everyPlace)
+    var summary by mutableStateOf(noGoal)
     val viewModelsCreated = mutableMapOf<String, Int>()
     val viewModelsCleared = mutableListOf<String>()
 
     fun reset() {
-        summary = everyPlace
+        summary = noGoal
         viewModelsCreated.clear()
         viewModelsCleared.clear()
     }
@@ -57,25 +56,10 @@ object ShellTest {
     }
 }
 
-/** A goal with every Study place. */
-val everyPlace: LearnerSummary =
-    summary(
-        readAt = 0,
-        nextChangeAt = 0,
-    ).copy(
-        places =
-            LearnerSummaryPlaces(
-                certificates = true,
-                exam = true,
-                lessons = true,
-                mindMaps = true,
-                mistakes = false,
-                speaking = true,
-            ),
-    )
+private val noGoal: LearnerSummary = summary(readAt = 0, nextChangeAt = 0)
 
 @Composable
-fun ShellTestHost(summary: LearnerSummary = everyPlace) {
+fun ShellTestHost(summary: LearnerSummary) {
     val navigator = rememberAppNavigator()
     val context = LocalContext.current
     val app = remember { AppContainer.preview(context) }
