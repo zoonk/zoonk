@@ -31,7 +31,6 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlanPlacementTest
 
 /**

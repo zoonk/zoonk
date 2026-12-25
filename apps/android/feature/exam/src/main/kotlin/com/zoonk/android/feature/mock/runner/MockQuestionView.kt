@@ -85,7 +85,6 @@ import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.MockExam
-import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 

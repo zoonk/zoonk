@@ -16,7 +16,6 @@ import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.session.todayRead
 import com.zoonk.android.feature.session.todayResponse
 import com.zoonk.android.navigation.AppRoute
-import com.zoonk.api.models.Today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

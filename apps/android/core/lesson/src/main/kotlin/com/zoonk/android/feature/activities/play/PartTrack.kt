@@ -13,7 +13,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -33,7 +32,6 @@ import androidx.compose.ui.unit.sp
 import com.zoonk.android.feature.activities.music.AbcTune
 import com.zoonk.android.feature.activities.music.DrawnNotation
 import com.zoonk.android.feature.activities.music.NotationDrawing
-import com.zoonk.android.feature.activities.music.NotationElementId
 import com.zoonk.android.feature.activities.music.NotationTextStyles
 import com.zoonk.android.ui.theme.withTabularFigures
 import kotlin.math.max

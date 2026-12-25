@@ -72,7 +72,6 @@ import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.android.ui.theme.zoonkType
 import java.text.Collator
 import java.util.Locale
 

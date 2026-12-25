@@ -1,6 +1,5 @@
 package com.zoonk.android.navigation
 
-import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider

@@ -11,7 +11,6 @@ import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathBase
-import com.zoonk.api.models.PathBasesAdvice
 import com.zoonk.api.models.PathChangeResult
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Plan
