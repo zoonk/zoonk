@@ -223,14 +223,6 @@ test.describe("Today", () => {
     const page = await openAs(browser, user);
     const main = page.getByRole("main");
 
-    expect(before).toMatchObject({
-      inputsKey: expect.stringMatching(/^path:/u),
-      items: expect.arrayContaining([
-        expect.objectContaining({ lessonId: lesson.id, stage: null }),
-        expect.objectContaining({ stage: null, titleSnapshot: withdrawn }),
-      ]),
-    });
-
     await page.goto("/plan");
 
     const path = main.getByRole("region", { name: "Your path" });

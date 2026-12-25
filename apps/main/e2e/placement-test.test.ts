@@ -86,7 +86,7 @@ test.describe("Testing what you know from the plan", () => {
   test("a test finds where the learner starts, skips the lessons before it, and Undo restores them", async ({
     noProgressUser,
     userWithoutProgress: page,
-  }, testInfo) => {
+  }) => {
     const goal = await createLearnGoal(noProgressUser.id);
 
     await page.goto("/plan");
@@ -100,16 +100,12 @@ test.describe("Testing what you know from the plan", () => {
     await expect(page.getByText(/^\d+ lessons? skipped$/u)).toBeVisible();
     expect(await skippedLessons(goal.id)).toBeGreaterThan(0);
 
-    await page.screenshot({ path: testInfo.outputPath("placement-result.png") });
-
     await page.getByRole("button", { exact: true, name: "Undo" }).click();
 
     await expect(page.getByRole("heading", { name: "No lessons skipped" })).toBeVisible();
     await expect(page.getByText(/^The lessons? (?:is|are) back in your plan\.$/u)).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Undo" })).toBeHidden();
     await expect(page.getByRole("button", { exact: true, name: "Done" })).toBeEnabled();
-
-    await page.screenshot({ path: testInfo.outputPath("placement-undo.png") });
 
     await page.getByRole("button", { exact: true, name: "Done" }).click();
 
@@ -241,7 +237,7 @@ test.describe("Testing what you know from the plan", () => {
 test("onboarding's test ends on where the learner starts, which a reload keeps", async ({
   noProgressUser,
   userWithoutProgress: page,
-}, testInfo) => {
+}) => {
   const goal = await createLearnGoal(noProgressUser.id, { onboarding: true });
 
   await page.goto(`/start/${goal.id}`);
@@ -252,7 +248,6 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
 
   await expect(testLeave(page)).toBeVisible();
 
-  await page.screenshot({ path: testInfo.outputPath("offer-cards.png") });
   await page.getByRole("button", { exact: true, name: "Start" }).click();
   await atQuestion(page, 1);
   await answerRight(page);

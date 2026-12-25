@@ -113,7 +113,7 @@ export async function createCheckpointLearner() {
   return { block, boss, goal, user };
 }
 
-async function checkDuelQuestion(page: Page, number: number) {
+export async function answerDuelQuestion(page: Page, number: number) {
   await expect(
     page.getByRole("progressbar", { name: `Question ${number} of ${CHECKPOINT_QUESTIONS}` }),
   ).toBeAttached();
@@ -127,10 +127,6 @@ async function checkDuelQuestion(page: Page, number: number) {
 
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toHaveText(/^Hit!/u);
-}
-
-export async function answerDuelQuestion(page: Page, number: number) {
-  await checkDuelQuestion(page, number);
   await page.keyboard.press("Enter");
 }
 

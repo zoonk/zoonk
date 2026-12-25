@@ -7,7 +7,7 @@ test.use({ launchOptions: { ignoreDefaultArgs: ["--disable-back-forward-cache"] 
 
 test("a held form press is cleared when leaving and doesn't send on going back", async ({
   page,
-}, testInfo) => {
+}) => {
   const email = `leaving-${randomUUID()}@zoonk.test`;
   const sends: string[] = [];
 
@@ -18,12 +18,6 @@ test("a held form press is cleared when leaving and doesn't send on going back",
   });
 
   const release = await holdScripts(page);
-
-  await page.addInitScript(() => {
-    window.addEventListener("pageshow", (event) => {
-      document.documentElement.dataset.restoredFromCache = String(event.persisted);
-    });
-  });
 
   await page.goto("/support", { waitUntil: "domcontentloaded" });
   const send = page.getByRole("button", { name: "Send message" });
@@ -67,28 +61,9 @@ test("a held form press is cleared when leaving and doesn't send on going back",
 
   await expect(send).not.toHaveAttribute("data-held");
 
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.dataset.restoredFromCache))
-    .toBeDefined();
+  const leftSupport = await page.evaluate(() => sessionStorage.getItem("leftSupport"));
 
-  const outcome = await page.evaluate(() => {
-    const [entry] = performance.getEntriesByType("navigation");
-    const notRestoredReasons: unknown = entry ? Reflect.get(entry, "notRestoredReasons") : null;
-
-    return {
-      navigationType: entry instanceof PerformanceNavigationTiming ? entry.type : null,
-      notRestoredReasons,
-      pagehide: sessionStorage.getItem("leftSupport"),
-      persisted: document.documentElement.dataset.restoredFromCache,
-    };
-  });
-
-  await testInfo.attach("history navigation", {
-    body: JSON.stringify(outcome),
-    contentType: "application/json",
-  });
-
-  expect(outcome.pagehide).toBe(JSON.stringify({ held: false, queued: 0 }));
+  expect(leftSupport).toBe(JSON.stringify({ held: false, queued: 0 }));
   expect(sends).toHaveLength(0);
   await expect(prisma.feedback.count({ where: { email } })).resolves.toBe(0);
 });

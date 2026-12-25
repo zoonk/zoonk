@@ -5,7 +5,7 @@ import { asPersona } from "./learn-personas";
 
 const NOT_THROUGH = "That didn’t go through. Your answers are saved. Try again in a moment.";
 
-async function holdPosts(page: Page, matches: (request: Request) => boolean) {
+async function holdServerActions(page: Page, matches: (body: string) => boolean) {
   const held: Route[] = [];
   const { promise: intercepted, resolve } = Promise.withResolvers<Request>();
   let holding = true;
@@ -13,7 +13,12 @@ async function holdPosts(page: Page, matches: (request: Request) => boolean) {
   await page.route("**/*", async (route) => {
     const request = route.request();
 
-    if (holding && request.method() === "POST" && matches(request)) {
+    if (
+      holding &&
+      request.method() === "POST" &&
+      request.headers()["next-action"] &&
+      matches(request.postData() ?? "")
+    ) {
       held.push(route);
       resolve(request);
       return;
@@ -28,17 +33,7 @@ async function holdPosts(page: Page, matches: (request: Request) => boolean) {
       holding = false;
       await Promise.all(held.map((route) => route.abort().catch(() => null)));
     },
-    stopHolding: () => {
-      holding = false;
-    },
   };
-}
-
-function holdServerActions(page: Page, matches: (body: string) => boolean) {
-  return holdPosts(
-    page,
-    (request) => Boolean(request.headers()["next-action"]) && matches(request.postData() ?? ""),
-  );
 }
 
 test.describe("Exam goal", () => {

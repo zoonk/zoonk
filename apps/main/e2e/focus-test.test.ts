@@ -173,7 +173,7 @@ test.describe("An exam's Focus test in onboarding", () => {
   test("counts an answer once on a bad connection, picks up after a reload and leads to the plan", async ({
     noProgressUser,
     userWithoutProgress: page,
-  }, testInfo) => {
+  }) => {
     const goal = await createExamGoalAtFocusTest(noProgressUser.id);
     await dropFirstAnswerResponse(page);
 
@@ -209,8 +209,6 @@ test.describe("An exam's Focus test in onboarding", () => {
 
     await expect(question(page, 2)).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-ready-on-arrival", "true");
-
-    await page.screenshot({ path: testInfo.outputPath("focus-recovered.png") });
 
     await expect(page.getByRole("alert").filter({ hasText: "Not saved yet" })).toBeHidden();
 
@@ -271,7 +269,6 @@ test.describe("An exam's Focus test in onboarding", () => {
 
     await expect(question(other, 3)).toBeVisible();
 
-    await other.screenshot({ path: testInfo.outputPath("focus-after-stop.png") });
     await other.close();
 
     await stopTest(page);

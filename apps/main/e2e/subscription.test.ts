@@ -5,8 +5,9 @@ import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { expect, test } from "./fixtures";
+import { openAs } from "./study-flow";
 
-type StripeSubscriptionActionPath = "/api/auth/subscription/upgrade";
+const UPGRADE_PATH = "/api/auth/subscription/upgrade";
 
 function getStripeSubscriptionFields() {
   const uniqueId = uniqueTag();
@@ -36,22 +37,8 @@ async function createWebSubscriber() {
   return user;
 }
 
-async function openWithSubscription(browser: Browser) {
-  const user = await createWebSubscriber();
-  const browserContext = await browser.newContext({ storageState: user.storageState });
-  const page = await browserContext.newPage();
-
-  return { browserContext, page, user };
-}
-
-async function captureStripeActionRequest({
-  page,
-  path,
-}: {
-  page: Page;
-  path: StripeSubscriptionActionPath;
-}) {
-  await page.route(`**${path}`, async (route) => {
+async function captureStripeActionRequest(page: Page) {
+  await page.route(`**${UPGRADE_PATH}`, async (route) => {
     await route.fulfill({
       body: JSON.stringify({ url: "/subscription" }),
       contentType: "application/json",
@@ -61,7 +48,8 @@ async function captureStripeActionRequest({
 
   return page
     .waitForRequest(
-      (actionRequest) => actionRequest.method() === "POST" && actionRequest.url().endsWith(path),
+      (actionRequest) =>
+        actionRequest.method() === "POST" && actionRequest.url().endsWith(UPGRADE_PATH),
     )
     .then((actionRequest) => actionRequest.postDataJSON() as unknown);
 }
@@ -76,7 +64,7 @@ test.describe("Subscription Page - Checkout", () => {
       /Lessons\s*\d+ of \d+ left/u,
     );
 
-    const checkout = captureStripeActionRequest({ page, path: "/api/auth/subscription/upgrade" });
+    const checkout = captureStripeActionRequest(page);
     await page.getByRole("button", { exact: true, name: "Subscribe" }).click();
 
     await expect(checkout).resolves.toMatchObject({
@@ -90,7 +78,8 @@ test.describe("Subscription Page - With Plus Subscription", () => {
   test("shows a subscriber their plan instead of the offer, and cancels it in the app", async ({
     browser,
   }) => {
-    const { browserContext, page, user } = await openWithSubscription(browser);
+    const user = await createWebSubscriber();
+    const page = await openAs(browser, user);
 
     await page.goto("/settings");
 
@@ -131,7 +120,7 @@ test.describe("Subscription Page - With Plus Subscription", () => {
       )
       .toMatchObject({ cancelAt: null, cancelAtPeriodEnd: false, status: "active" });
 
-    await browserContext.close();
+    await page.context().close();
   });
 });
 
@@ -139,8 +128,7 @@ const CONFIRMATION_CHECK_MS = 3000;
 
 async function openBackFromCheckout(browser: Browser) {
   const user = await createE2EUser(getBaseURL());
-  const context = await browser.newContext({ storageState: user.storageState });
-  const page = await context.newPage();
+  const page = await openAs(browser, user);
 
   const confirm = () =>
     prisma.subscription.create({
@@ -154,14 +142,14 @@ async function openBackFromCheckout(browser: Browser) {
       },
     });
 
-  return { confirm, context, page };
+  return { confirm, page };
 }
 
 test.describe("Subscription Page - Back From Checkout", () => {
   test("confirms the subscription instead of showing the offer, then shows the plan", async ({
     browser,
   }) => {
-    const { confirm, context, page } = await openBackFromCheckout(browser);
+    const { confirm, page } = await openBackFromCheckout(browser);
 
     const firstAnswer = page.waitForResponse(
       (response) =>
@@ -203,6 +191,6 @@ test.describe("Subscription Page - Back From Checkout", () => {
 
     await expect(page.getByRole("heading", { level: 2, name: "Plus" })).toBeVisible();
 
-    await context.close();
+    await page.context().close();
   });
 });
