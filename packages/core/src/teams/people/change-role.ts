@@ -1,7 +1,8 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { notThere, refuse } from "../access/teams-answer";
+import { refuse } from "../access/teams-answer";
+import { findToChange } from "./_utils/find-to-change";
 import { isLastOwner } from "./_utils/is-last-owner";
 
 const roleSchema = z.enum(["learns", "writes", "runs", "owns"]);
@@ -18,13 +19,9 @@ export const changeRole = defineTeamsChange({
   output: z.object({ id: uuidSchema(), role: roleSchema }),
   reach: "people",
   run: async ({ actor, db }, { personId, role }) => {
-    const person = await db.teamsPerson.findFirst({ where: { id: personId, leftOn: null } });
+    const person = await findToChange(db, { actor, personId });
 
-    if (!person) {
-      return notThere();
-    }
-
-    if (actor.role !== "owns" && (role === "owns" || person.role === "owns")) {
+    if (role === "owns" && actor.role !== "owns") {
       return refuse("ownersOnly");
     }
 
