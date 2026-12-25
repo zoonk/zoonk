@@ -9,24 +9,8 @@ import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { sourceVisibilityWorkflow } from "./source-visibility-workflow";
-
-const TASK_RESULT = {
-  provenance: {
-    costUsd: 0,
-    generatedAt: "2026-09-26T12:00:00.000Z",
-    latencyMs: 1,
-    model: "openai/gpt-6-luna",
-    promptVersion: "v1",
-    provider: "openai",
-    requestedModel: "openai/gpt-6-luna",
-    runId: "recorded",
-    usage: {},
-  },
-  systemPrompt: "",
-  usage: {} as never,
-  userPrompt: "",
-};
 
 const NOTICE_TITLE = "Edital nº 1 – TCDF/ANACE, de 8 de julho de 2026";
 
@@ -77,18 +61,16 @@ async function privateUpload(
 }
 
 function classifyAs(visibility: "public" | "private") {
-  vi.mocked(classifyUploadVisibility).mockResolvedValue({
-    ...TASK_RESULT,
-    data: { language: "pt", publisher: "Cebraspe", title: NOTICE_TITLE, visibility },
-  });
+  vi.mocked(classifyUploadVisibility).mockResolvedValue(
+    taskResult({ language: "pt", publisher: "Cebraspe", title: NOTICE_TITLE, visibility }),
+  );
 }
 
 describe(sourceVisibilityWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(findOfficialSources).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { board: null, documents: [officialDocument({})], searchCalls: 1 },
-    });
+    vi.mocked(findOfficialSources).mockResolvedValue(
+      taskResult({ board: null, documents: [officialDocument({})], searchCalls: 1 }),
+    );
   });
 
   it("shares an upload the classifier calls public when the publisher's copy reads the same", async () => {
@@ -135,9 +117,8 @@ describe(sourceVisibilityWorkflow, () => {
     const missingUrl = "https://cdn.cebraspe.org.br/concursos/tc_df_26_analista/removido.pdf";
     classifyAs("public");
 
-    vi.mocked(findOfficialSources).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findOfficialSources).mockResolvedValue(
+      taskResult({
         board: null,
         documents: [
           officialDocument({
@@ -148,8 +129,8 @@ describe(sourceVisibilityWorkflow, () => {
           officialDocument({}),
         ],
         searchCalls: 1,
-      },
-    });
+      }),
+    );
 
     servePages({
       [NOTICE_URL]: text,
@@ -184,9 +165,8 @@ describe(sourceVisibilityWorkflow, () => {
     const { source, user } = await privateUpload();
     classifyAs("public");
 
-    vi.mocked(findOfficialSources).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findOfficialSources).mockResolvedValue(
+      taskResult({
         board: null,
         documents: [
           {
@@ -199,8 +179,8 @@ describe(sourceVisibilityWorkflow, () => {
           },
         ],
         searchCalls: 1,
-      },
-    });
+      }),
+    );
 
     await expect(
       sourceVisibilityWorkflow({ ownerId: user.id, sourceId: source.id }),

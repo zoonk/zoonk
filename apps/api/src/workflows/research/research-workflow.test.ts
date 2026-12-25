@@ -53,6 +53,7 @@ import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-g
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { followWithOutdatedSummary, readFollowerDetails } from "../_test-utils/focus-test-follower";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import * as noticeReconcile from "../freshness/reconcile-exam-notice";
 import { goalContentWorkflow } from "../goals/goal-content-workflow";
 import { researchWorkflow } from "./research-workflow";
@@ -83,24 +84,27 @@ function otherRun(status: "completed" | "failed" | "running") {
   return { cancel };
 }
 
-const PROVENANCE = {
-  costUsd: 0,
-  generatedAt: "2026-09-26T12:00:00.000Z",
-  latencyMs: 1,
-  model: "google/gemini-3.8-flash",
-  promptVersion: "v1",
-  provider: "google",
-  requestedModel: "google/gemini-3.8-flash",
-  runId: "recorded",
-  usage: {},
-};
+type SharedExam = Pick<Parameters<typeof buildExamIdentityKey>[0], "country" | "name" | "role">;
 
-const TASK_RESULT = {
-  provenance: PROVENANCE,
-  systemPrompt: "",
-  usage: {} as never,
-  userPrompt: "",
-};
+function sharedExamKey({ country, name, role }: SharedExam) {
+  return buildExamIdentityKey({ country, name, ownerId: null, role });
+}
+
+async function privateNotice(userId: string) {
+  const contentHash = `hash-${randomUUID()}`;
+
+  return sourceFixture({
+    contentHash,
+    extractedText: await readFixture("tcdf-2026-notice.txt"),
+    identityKey: `private:${userId}:upload:${contentHash}`,
+    kind: "upload",
+    language: "pt",
+    mimeType: "text/plain",
+    ownerId: userId,
+    url: null,
+    visibility: "private",
+  });
+}
 
 type RecordedSearch = Awaited<ReturnType<typeof findOfficialSources>>["data"];
 
@@ -143,18 +147,14 @@ async function replayTcdfResearch() {
     url: `${document.url}?test=${suffix}`,
   }));
 
-  vi.mocked(generateExamResearchPlan).mockResolvedValue({ ...TASK_RESULT, data: uniquePlan });
+  vi.mocked(generateExamResearchPlan).mockResolvedValue(taskResult(uniquePlan));
 
-  vi.mocked(findOfficialSources).mockResolvedValue({
-    ...TASK_RESULT,
-    data: { ...search, documents },
-  });
+  vi.mocked(findOfficialSources).mockResolvedValue(taskResult({ ...search, documents }));
 
-  vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK_RESULT, data: extraction });
+  vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(extraction));
 
-  vi.mocked(extractQuestionFormats).mockResolvedValue({
-    ...TASK_RESULT,
-    data: [
+  vi.mocked(extractQuestionFormats).mockResolvedValue(
+    taskResult([
       ...extraction.formats,
       {
         count: null,
@@ -170,8 +170,8 @@ async function replayTcdfResearch() {
         sections: [],
         select: null,
       },
-    ],
-  });
+    ]),
+  );
 
   vi.mocked(fetch).mockImplementation(async (input) => {
     const url = requestedUrl(input);
@@ -193,16 +193,14 @@ async function publishedPdf(text: string) {
 }
 
 function supportAll() {
-  vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
-    ...TASK_RESULT,
-    data: { supportedIds: facts.map((fact) => fact.id) },
-  }));
+  vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) =>
+    taskResult({ supportedIds: facts.map((fact) => fact.id) }),
+  );
 }
 
 function findNothingOfficial() {
-  vi.mocked(findOfficialSources).mockResolvedValue({
-    ...TASK_RESULT,
-    data: {
+  vi.mocked(findOfficialSources).mockResolvedValue(
+    taskResult({
       board: null,
       documents: [
         {
@@ -215,8 +213,8 @@ function findNothingOfficial() {
         },
       ],
       searchCalls: 2,
-    },
-  });
+    }),
+  );
 }
 
 async function examGoal() {
@@ -240,42 +238,37 @@ describe(researchWorkflow, () => {
 
     vi.mocked(generateSearchTerms).mockImplementation(
       async ({ subjects }) =>
-        ({
-          ...TASK_RESULT,
-          data: { subjects: subjects.map(() => ({ terms: [`zq${randomUUID().slice(0, 8)}`] })) },
+        taskResult({
+          subjects: subjects.map(() => ({ terms: [`zq${randomUUID().slice(0, 8)}`] })),
         }) as never,
     );
 
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
 
-    vi.mocked(checkExamReading).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { missingSubjects: [], statedCounts: [] },
-    });
+    vi.mocked(checkExamReading).mockResolvedValue(
+      taskResult({ missingSubjects: [], statedCounts: [] }),
+    );
 
-    vi.mocked(findSubjectQuestions).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { board: null, edition: null, questions: [], source: null, status: "unknown" },
-    });
+    vi.mocked(findSubjectQuestions).mockResolvedValue(
+      taskResult({ board: null, edition: null, questions: [], source: null, status: "unknown" }),
+    );
 
-    vi.mocked(findChoiceOptions).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { board: null, options: null, source: null, status: "unknown" },
-    });
+    vi.mocked(findChoiceOptions).mockResolvedValue(
+      taskResult({ board: null, options: null, source: null, status: "unknown" }),
+    );
 
-    vi.mocked(findTopicFrequency).mockResolvedValue({ ...TASK_RESULT, data: { subjects: [] } });
+    vi.mocked(findTopicFrequency).mockResolvedValue(taskResult({ subjects: [] }));
 
-    vi.mocked(findTargetCutoff).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findTargetCutoff).mockResolvedValue(
+      taskResult({
         edition: null,
         maxScore: null,
         quota: null,
         score: null,
         source: null,
         status: "unknown",
-      },
-    });
+      }),
+    );
   });
 
   it("links a first notice before reconciling its graph, and keeps the link if reconcile fails", async () => {
@@ -316,16 +309,15 @@ describe(researchWorkflow, () => {
     const { extraction } = await replayTcdfResearch();
     const observed: { pastQuestions?: unknown } = {};
 
-    vi.mocked(findSubjectQuestions).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findSubjectQuestions).mockResolvedValue(
+      taskResult({
         board: "Cebraspe",
         edition: "TCDF 2023",
         questions: extraction.subjects.map((_, index) => index + 1),
         source: { title: "Distribuição de itens", url: "https://example.com/tcdf" },
         status: "found",
-      },
-    });
+      }),
+    );
 
     const reconcile = vi
       .spyOn(noticeReconcile, "reconcileExamNotice")
@@ -400,17 +392,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
       include: { source: true },
-      where: {
-        languageIdentity: {
-          identityKey: buildExamIdentityKey({
-            country: plan.country,
-            name: plan.name,
-            ownerId: null,
-            role: plan.role,
-          }),
-          language: "pt",
-        },
-      },
+      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
     });
 
     expect(result).toMatchObject({ examBlueprintId: blueprint.id });
@@ -491,37 +473,23 @@ describe(researchWorkflow, () => {
       ),
     };
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { ...extraction, mock },
-    });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult({ ...extraction, mock }));
 
-    vi.mocked(findWrittenTaskSubjects).mockResolvedValue({
-      ...TASK_RESULT,
-      data: [
+    vi.mocked(findWrittenTaskSubjects).mockResolvedValue(
+      taskResult([
         {
           document: 1,
           passage: question,
           subjects: ["Direito Administrativo", "Auditoria Governamental"],
           task: "4.1",
         },
-      ],
-    });
+      ]),
+    );
 
     await researchWorkflow({ goalId: goal.id });
 
     const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      where: {
-        languageIdentity: {
-          identityKey: buildExamIdentityKey({
-            country: plan.country,
-            name: plan.name,
-            ownerId: null,
-            role: plan.role,
-          }),
-          language: "pt",
-        },
-      },
+      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
     });
 
     const written = examStructureSchema
@@ -542,27 +510,16 @@ describe(researchWorkflow, () => {
       const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
       linkedAtCall.push(current.examBlueprintId);
 
-      return {
-        ...TASK_RESULT,
-        data: { words: Object.fromEntries(lines.map(({ text }) => [text, `EN: ${text}`])) },
-      };
+      return taskResult({
+        words: Object.fromEntries(lines.map(({ text }) => [text, `EN: ${text}`])),
+      });
     });
 
     await researchWorkflow({ goalId: goal.id });
 
     const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
       include: { words: true },
-      where: {
-        languageIdentity: {
-          identityKey: buildExamIdentityKey({
-            country: plan.country,
-            name: plan.name,
-            ownerId: null,
-            role: plan.role,
-          }),
-          language: "pt",
-        },
-      },
+      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
     });
 
     const [kept] = blueprint.words;
@@ -589,16 +546,15 @@ describe(researchWorkflow, () => {
     const { extraction } = await replayTcdfResearch();
     const counts = extraction.subjects.map((_, index) => index + 1);
 
-    vi.mocked(findSubjectQuestions).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findSubjectQuestions).mockResolvedValue(
+      taskResult({
         board: "Cebraspe",
         edition: "TCDF 2023",
         questions: counts,
         source: { title: "Distribuição de itens", url: "https://example.com/tcdf" },
         status: "found",
-      },
-    });
+      }),
+    );
 
     const result = await researchWorkflow({ goalId: goal.id });
     const examBlueprintId = result.status === "ready" ? result.examBlueprintId : null;
@@ -625,9 +581,8 @@ describe(researchWorkflow, () => {
     const { extraction } = await replayTcdfResearch();
     const [portuguese] = extraction.subjects;
 
-    vi.mocked(findTopicFrequency).mockImplementation(async ({ subjects }) => ({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findTopicFrequency).mockImplementation(async ({ subjects }) =>
+      taskResult({
         subjects: subjects
           .filter((subject) => subject.name === portuguese?.name)
           .map((subject) => ({
@@ -637,8 +592,8 @@ describe(researchWorkflow, () => {
             source: { title: "Assuntos que mais caem", url: "https://example.com/cebraspe" },
             topics: [{ appearances: 12, level: "high" as const, topic: subject.topics[0] ?? "" }],
           })),
-      },
-    }));
+      }),
+    );
 
     const result = await researchWorkflow({ goalId: goal.id });
     const examBlueprintId = result.status === "ready" ? result.examBlueprintId : null;
@@ -695,29 +650,26 @@ describe(researchWorkflow, () => {
         throw new Error("The search provider failed");
       }
 
-      return {
-        ...TASK_RESULT,
-        data: {
-          subjects: subjects.map((subject) => ({
-            basis: "questões de 2019 a 2025",
-            board: "Cebraspe",
-            name: subject.name,
-            source: { title: "Assuntos que mais caem", url: "https://example.com/cebraspe" },
-            topics: subject.topics.map((topic) => ({
-              appearances: 3,
-              level: "high" as const,
-              topic,
-            })),
+      return taskResult({
+        subjects: subjects.map((subject) => ({
+          basis: "questões de 2019 a 2025",
+          board: "Cebraspe",
+          name: subject.name,
+          source: { title: "Assuntos que mais caem", url: "https://example.com/cebraspe" },
+          topics: subject.topics.map((topic) => ({
+            appearances: 3,
+            level: "high" as const,
+            topic,
           })),
-        },
-      };
+        })),
+      });
     });
 
     const result = await researchWorkflow({ goalId: goal.id });
     const examBlueprintId = result.status === "ready" ? (result.examBlueprintId ?? "") : "";
 
     vi.mocked(findTopicFrequency).mockClear();
-    vi.mocked(findTopicFrequency).mockResolvedValue({ ...TASK_RESULT, data: { subjects: [] } });
+    vi.mocked(findTopicFrequency).mockResolvedValue(taskResult({ subjects: [] }));
 
     await lookUpTopicFrequencyStep({ analytics: { contentScope: "shared" }, examBlueprintId });
 
@@ -758,10 +710,9 @@ describe(researchWorkflow, () => {
       url: `${document.url}?test=${suffix}`,
     }));
 
-    vi.mocked(findOfficialSources).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { ...recorded, documents: [...scriptPages, ...notice] },
-    });
+    vi.mocked(findOfficialSources).mockResolvedValue(
+      taskResult({ ...recorded, documents: [...scriptPages, ...notice] }),
+    );
 
     const result = await researchWorkflow({ goalId: goal.id });
 
@@ -775,17 +726,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
       include: { source: true },
-      where: {
-        languageIdentity: {
-          identityKey: buildExamIdentityKey({
-            country: plan.country,
-            name: plan.name,
-            ownerId: null,
-            role: plan.role,
-          }),
-          language: "pt",
-        },
-      },
+      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
     });
 
     expect(blueprint.source?.url).toContain("132841120D");
@@ -822,13 +763,12 @@ describe(researchWorkflow, () => {
       url: `https://www.cebraspe.org.br/concursos/tc_df_26_format_${index}?test=${suffix}`,
     }));
 
-    vi.mocked(findOfficialSources).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findOfficialSources).mockResolvedValue(
+      taskResult({
         ...recorded,
         documents: [{ ...notice, url: `${notice.url}?test=${suffix}` }, ...pages],
-      },
-    });
+      }),
+    );
 
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = requestedUrl(input);
@@ -862,7 +802,7 @@ describe(researchWorkflow, () => {
       readFixture("tcdf-2026-notice.txt"),
     ]);
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK_RESULT, data: extraction });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(extraction));
 
     const suffix = randomUUID();
 
@@ -895,14 +835,13 @@ describe(researchWorkflow, () => {
 
     const initialDocuments = allBlocked ? [notice, coachingPage] : found;
 
-    vi.mocked(findOfficialSources).mockImplementation(async ({ unreadable = [] }) => ({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findOfficialSources).mockImplementation(async ({ unreadable = [] }) =>
+      taskResult({
         board: "Cebraspe",
         documents: unreadable.length > 0 ? [blockedCopy, readableCopy] : initialDocuments,
         searchCalls: 2,
-      },
-    }));
+      }),
+    );
 
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = requestedUrl(input);
@@ -939,17 +878,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
       include: { source: true },
-      where: {
-        languageIdentity: {
-          identityKey: buildExamIdentityKey({
-            country: plan.country,
-            name: plan.name,
-            ownerId: null,
-            role: plan.role,
-          }),
-          language: "pt",
-        },
-      },
+      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
     });
 
     expect(blueprint.source?.url).toBe(readableCopy.url);
@@ -962,10 +891,9 @@ describe(researchWorkflow, () => {
 
     const { data: recorded } = await findOfficialSources({} as never);
 
-    vi.mocked(findOfficialSources).mockImplementation(async ({ unreadable = [] }) => ({
-      ...TASK_RESULT,
-      data: { ...recorded, documents: unreadable.length > 0 ? [] : recorded.documents },
-    }));
+    vi.mocked(findOfficialSources).mockImplementation(async ({ unreadable = [] }) =>
+      taskResult({ ...recorded, documents: unreadable.length > 0 ? [] : recorded.documents }),
+    );
 
     vi.mocked(fetch).mockImplementation(async (input) =>
       requestedUrl(input).includes("132841120D")
@@ -1026,12 +954,9 @@ describe(researchWorkflow, () => {
     ]);
 
     const notice = await publishedPdf(text);
-    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK_RESULT, data: extraction });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(extraction));
 
-    vi.mocked(extractQuestionFormats).mockResolvedValue({
-      ...TASK_RESULT,
-      data: extraction.formats,
-    });
+    vi.mocked(extractQuestionFormats).mockResolvedValue(taskResult(extraction.formats));
 
     vi.mocked(fetch)
       .mockImplementationOnce(answerPdf)
@@ -1057,12 +982,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = await examBlueprintFixture({
       examDate: new Date(Date.now() + 30 * 86_400_000),
-      identityKey: buildExamIdentityKey({
-        country: plan.country,
-        name: plan.name,
-        ownerId: null,
-        role: plan.role,
-      }),
+      identityKey: sharedExamKey(plan),
       language: "pt",
       name: plan.name,
       promptVersion: "older-instructions",
@@ -1085,15 +1005,14 @@ describe(researchWorkflow, () => {
     const passage = extraction.subjects.at(-1)?.passages[0]?.passage ?? "";
     const leftOut = { ...extraction, subjects: extraction.subjects.slice(0, -1) };
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({ ...TASK_RESULT, data: leftOut });
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(leftOut));
 
-    vi.mocked(checkExamReading).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(checkExamReading).mockResolvedValue(
+      taskResult({
         missingSubjects: [{ document: 1, name: "Gestão de Contratos", passage }],
         statedCounts: [],
-      },
-    });
+      }),
+    );
 
     await expect(researchWorkflow({ goalId: first.goal.id })).resolves.toMatchObject({
       status: "ready",
@@ -1108,12 +1027,7 @@ describe(researchWorkflow, () => {
       expect.objectContaining({ corrections: [] }),
     );
 
-    const identityKey = buildExamIdentityKey({
-      country: plan.country,
-      name: plan.name,
-      ownerId: null,
-      role: plan.role,
-    });
+    const identityKey = sharedExamKey(plan);
 
     const stored = await prisma.examBlueprint.findUniqueOrThrow({
       where: { languageIdentity: { identityKey, language: "pt" } },
@@ -1142,12 +1056,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = await examBlueprintFixture({
       examDate: new Date(Date.now() + 30 * 86_400_000),
-      identityKey: buildExamIdentityKey({
-        country: plan.country,
-        name: plan.name,
-        ownerId: null,
-        role: plan.role,
-      }),
+      identityKey: sharedExamKey(plan),
       language: "pt",
       name: plan.name,
       role: plan.role,
@@ -1155,17 +1064,16 @@ describe(researchWorkflow, () => {
 
     const source = { title: "Resultado final", url: `https://www.cebraspe.org.br/${randomUUID()}` };
 
-    vi.mocked(findTargetCutoff).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findTargetCutoff).mockResolvedValue(
+      taskResult({
         edition: "TCDF 2021",
         maxScore: 100,
         quota: "ampla concorrência",
         score: 78.5,
         source,
         status: "found",
-      },
-    });
+      }),
+    );
 
     await researchWorkflow({ goalId: first.goal.id });
     await researchWorkflow({ goalId: second.goal.id });
@@ -1209,12 +1117,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = await examBlueprintFixture({
       examDate: new Date(Date.now() + 30 * 86_400_000),
-      identityKey: buildExamIdentityKey({
-        country: plan.country,
-        name: plan.name,
-        ownerId: null,
-        role: plan.role,
-      }),
+      identityKey: sharedExamKey(plan),
       language: "pt",
       name: plan.name,
       role: plan.role,
@@ -1228,10 +1131,9 @@ describe(researchWorkflow, () => {
 
     const source = { title: "Pesos do curso", url: `https://www.unb.br/${randomUUID()}` };
 
-    vi.mocked(findCourseWeights).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { edition: "SISU 2026", source, status: "found", weights: [3, 2] },
-    });
+    vi.mocked(findCourseWeights).mockResolvedValue(
+      taskResult({ edition: "SISU 2026", source, status: "found", weights: [3, 2] }),
+    );
 
     await researchWorkflow({ goalId: first.goal.id });
     await prisma.user.delete({ where: { id: first.user.id } });
@@ -1273,12 +1175,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = await examBlueprintFixture({
       examDate: new Date(Date.now() + 30 * 86_400_000),
-      identityKey: buildExamIdentityKey({
-        country: plan.country,
-        name: plan.name,
-        ownerId: null,
-        role: plan.role,
-      }),
+      identityKey: sharedExamKey(plan),
       language: "pt",
       name: plan.name,
       role: plan.role,
@@ -1292,15 +1189,14 @@ describe(researchWorkflow, () => {
 
     const follower = await followWithOutdatedSummary(blueprint.id);
 
-    vi.mocked(findChoiceOptions).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findChoiceOptions).mockResolvedValue(
+      taskResult({
         board: "Cebraspe",
         options: 5,
         source: { url: "https://example.com/provas" },
         status: "found",
-      },
-    });
+      }),
+    );
 
     await researchWorkflow({ goalId: goal.id });
 
@@ -1380,14 +1276,13 @@ describe(researchWorkflow, () => {
       url: `https://coaching.example.com/${randomUUID()}`,
     };
 
-    vi.mocked(findOfficialSources).mockImplementation(async ({ unreadable = [] }) => ({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findOfficialSources).mockImplementation(async ({ unreadable = [] }) =>
+      taskResult({
         board: "Cebraspe",
         documents: unreadable.length > 0 ? [] : [...official, secondary],
         searchCalls: 1,
-      },
-    }));
+      }),
+    );
 
     vi.mocked(fetch).mockImplementation(async (input) =>
       requestedUrl(input).includes("coaching.example.com")
@@ -1432,12 +1327,7 @@ describe(researchWorkflow, () => {
 
     const lastEdition = await examBlueprintFixture({
       examDate: new Date(Date.now() - 30 * 86_400_000),
-      identityKey: buildExamIdentityKey({
-        country: plan.country,
-        name: plan.name,
-        ownerId: null,
-        role: plan.role,
-      }),
+      identityKey: sharedExamKey(plan),
       language: "pt",
       name: plan.name,
       role: plan.role,
@@ -1465,27 +1355,21 @@ describe(researchWorkflow, () => {
 
     const lastEdition = await examBlueprintFixture({
       examDate: new Date(Date.now() - 300 * 86_400_000),
-      identityKey: buildExamIdentityKey({
-        country: plan.country,
-        name: plan.name,
-        ownerId: null,
-        role: plan.role,
-      }),
+      identityKey: sharedExamKey(plan),
       language: "pt",
       name: plan.name,
       role: plan.role,
     });
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(extractExamBlueprint).mockResolvedValue(
+      taskResult({
         ...extraction,
         dates: extraction.dates.map((date) => ({
           ...date,
           date: date.date.replace("2026", "2024"),
         })),
-      },
-    });
+      }),
+    );
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({
       examBlueprintId: lastEdition.id,
@@ -1507,21 +1391,15 @@ describe(researchWorkflow, () => {
     const lastEdition = await examBlueprintFixture({
       board: "FGV",
       examDate: new Date(Date.now() - 300 * 86_400_000),
-      identityKey: buildExamIdentityKey({
-        country: plan.country,
-        name: plan.name,
-        ownerId: null,
-        role: plan.role,
-      }),
+      identityKey: sharedExamKey(plan),
       language: "pt",
       name: plan.name,
       role: plan.role,
     });
 
-    vi.mocked(generateSourceChangeNotice).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { message: "Saiu o edital de 2026." },
-    });
+    vi.mocked(generateSourceChangeNotice).mockResolvedValue(
+      taskResult({ message: "Saiu o edital de 2026." }),
+    );
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({
       examBlueprintId: lastEdition.id,
@@ -1552,10 +1430,9 @@ describe(researchWorkflow, () => {
 
     const annexSource = await sourceFixture({ language: "pt", url: annex.url });
 
-    vi.mocked(findOfficialSources).mockImplementation(async ({ unreadable = [] }) => ({
-      ...TASK_RESULT,
-      data: { ...recorded, documents: unreadable.length > 0 ? [] : [notice, annex] },
-    }));
+    vi.mocked(findOfficialSources).mockImplementation(async ({ unreadable = [] }) =>
+      taskResult({ ...recorded, documents: unreadable.length > 0 ? [] : [notice, annex] }),
+    );
 
     const fetchNotice = vi.mocked(fetch).getMockImplementation();
 
@@ -1578,21 +1455,15 @@ describe(researchWorkflow, () => {
         year: 2024,
       },
       examDate: new Date(Date.now() - 300 * 86_400_000),
-      identityKey: buildExamIdentityKey({
-        country: plan.country,
-        name: plan.name,
-        ownerId: null,
-        role: plan.role,
-      }),
+      identityKey: sharedExamKey(plan),
       language: "pt",
       name: plan.name,
       role: plan.role,
     });
 
-    vi.mocked(generateSourceChangeNotice).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { message: "Saiu o edital de 2026." },
-    });
+    vi.mocked(generateSourceChangeNotice).mockResolvedValue(
+      taskResult({ message: "Saiu o edital de 2026." }),
+    );
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({
       examBlueprintId: lastEdition.id,
@@ -1614,29 +1485,18 @@ describe(researchWorkflow, () => {
     const { goal } = await examGoal();
     const { extraction, plan } = await replayTcdfResearch();
 
-    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) => ({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(checkCitedFacts).mockImplementation(async ({ facts }) =>
+      taskResult({
         supportedIds: facts
           .map((fact) => fact.id)
           .filter((id) => !/\.(?:day|description|minutes|questions|weight)$/u.test(id)),
-      },
-    }));
+      }),
+    );
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({ status: "ready" });
 
     const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      where: {
-        languageIdentity: {
-          identityKey: buildExamIdentityKey({
-            country: plan.country,
-            name: plan.name,
-            ownerId: null,
-            role: plan.role,
-          }),
-          language: "pt",
-        },
-      },
+      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
     });
 
     const structure = examStructureSchema.parse(blueprint.structure);
@@ -1656,25 +1516,13 @@ describe(researchWorkflow, () => {
   it("answers the ask with the learner's upload and rebuilds the goal's curriculum from it", async () => {
     const { goal, user } = await examGoal();
     await replayTcdfResearch();
-    const notice = await readFixture("tcdf-2026-notice.txt");
-    const contentHash = `hash-${randomUUID()}`;
 
     await prisma.goal.update({
       data: { researchUploadReason: "noOfficialSource" },
       where: { id: goal.id },
     });
 
-    const upload = await sourceFixture({
-      contentHash,
-      extractedText: notice,
-      identityKey: `private:${user.id}:upload:${contentHash}`,
-      kind: "upload",
-      language: "pt",
-      mimeType: "text/plain",
-      ownerId: user.id,
-      url: null,
-      visibility: "private",
-    });
+    const upload = await privateNotice(user.id);
 
     const result = await researchWorkflow({ goalId: goal.id, sourceIds: [upload.id] });
 
@@ -1699,12 +1547,7 @@ describe(researchWorkflow, () => {
     const [shared, upload] = await Promise.all([
       examBlueprintFixture({
         examDate: new Date(Date.now() + 90 * 86_400_000),
-        identityKey: buildExamIdentityKey({
-          country: plan.country,
-          name: plan.name,
-          ownerId: null,
-          role: plan.role,
-        }),
+        identityKey: sharedExamKey(plan),
         language: "pt",
         name: plan.name,
         role: plan.role,
@@ -1744,7 +1587,7 @@ describe(researchWorkflow, () => {
 
     vi.mocked(extractExamBlueprint).mockImplementation(async () => {
       await linkGuestAccount({ account: { id: account.id }, guestUserId: user.id });
-      return { ...TASK_RESULT, data: extraction };
+      return taskResult(extraction);
     });
 
     await expect(
@@ -1764,10 +1607,7 @@ describe(researchWorkflow, () => {
 
     await prisma.goal.update({ data: { examBlueprintId: notice.id }, where: { id: goal.id } });
 
-    vi.mocked(generateExamResearchPlan).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { ...plan, classTest: true },
-    });
+    vi.mocked(generateExamResearchPlan).mockResolvedValue(taskResult({ ...plan, classTest: true }));
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
       reason: "classMaterial",
@@ -1788,7 +1628,7 @@ describe(researchWorkflow, () => {
     await replayTcdfResearch();
 
     vi.mocked(extractExamBlueprint).mockRejectedValue(new Error("Fetching the notice failed"));
-    vi.mocked(extractQuestionFormats).mockResolvedValue({ ...TASK_RESULT, data: [] });
+    vi.mocked(extractQuestionFormats).mockResolvedValue(taskResult([]));
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
       reason: "unverified",
@@ -1804,9 +1644,8 @@ describe(researchWorkflow, () => {
     const { goal } = await examGoal();
     const { extraction, plan } = await replayTcdfResearch();
 
-    vi.mocked(extractExamBlueprint).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(extractExamBlueprint).mockResolvedValue(
+      taskResult({
         ...extraction,
         dates: [],
         edition: { ...extraction.edition, questionCount: null },
@@ -1818,10 +1657,10 @@ describe(researchWorkflow, () => {
           questions: null,
           weight: null,
         })),
-      },
-    });
+      }),
+    );
 
-    vi.mocked(extractQuestionFormats).mockResolvedValue({ ...TASK_RESULT, data: [] });
+    vi.mocked(extractQuestionFormats).mockResolvedValue(taskResult([]));
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
       reason: "unverified",
@@ -1833,17 +1672,7 @@ describe(researchWorkflow, () => {
     await expect(
       Promise.all([
         prisma.examBlueprint.findUnique({
-          where: {
-            languageIdentity: {
-              identityKey: buildExamIdentityKey({
-                country: plan.country,
-                name: plan.name,
-                ownerId: null,
-                role: plan.role,
-              }),
-              language: "pt",
-            },
-          },
+          where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
         }),
         prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
       ]),
@@ -1853,25 +1682,10 @@ describe(researchWorkflow, () => {
   it("reads the material a learner gave at onboarding instead of asking for it again", async () => {
     const { goal, user } = await examGoal();
     const { plan } = await replayTcdfResearch();
-    const material = await readFixture("tcdf-2026-notice.txt");
-    const contentHash = `hash-${randomUUID()}`;
 
-    vi.mocked(generateExamResearchPlan).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { ...plan, classTest: true },
-    });
+    vi.mocked(generateExamResearchPlan).mockResolvedValue(taskResult({ ...plan, classTest: true }));
 
-    const notes = await sourceFixture({
-      contentHash,
-      extractedText: material,
-      identityKey: `private:${user.id}:upload:${contentHash}`,
-      kind: "upload",
-      language: "pt",
-      mimeType: "text/plain",
-      ownerId: user.id,
-      url: null,
-      visibility: "private",
-    });
+    const notes = await privateNotice(user.id);
 
     await learnerSourceFixture({ goalId: goal.id, sourceId: notes.id, userId: user.id });
 
@@ -1894,27 +1708,12 @@ describe(researchWorkflow, () => {
   it("plans from a learner's notes whose subjects the fact check refuses", async () => {
     const { goal, user } = await examGoal();
     const { extraction, plan } = await replayTcdfResearch();
-    const material = await readFixture("tcdf-2026-notice.txt");
-    const contentHash = `hash-${randomUUID()}`;
 
-    vi.mocked(generateExamResearchPlan).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { ...plan, classTest: true },
-    });
+    vi.mocked(generateExamResearchPlan).mockResolvedValue(taskResult({ ...plan, classTest: true }));
 
-    vi.mocked(checkCitedFacts).mockResolvedValue({ ...TASK_RESULT, data: { supportedIds: [] } });
+    vi.mocked(checkCitedFacts).mockResolvedValue(taskResult({ supportedIds: [] }));
 
-    const notes = await sourceFixture({
-      contentHash,
-      extractedText: material,
-      identityKey: `private:${user.id}:upload:${contentHash}`,
-      kind: "upload",
-      language: "pt",
-      mimeType: "text/plain",
-      ownerId: user.id,
-      url: null,
-      visibility: "private",
-    });
+    const notes = await privateNotice(user.id);
 
     await learnerSourceFixture({ goalId: goal.id, sourceId: notes.id, userId: user.id });
 
@@ -1941,17 +1740,16 @@ describe(researchWorkflow, () => {
     const { goal } = await examGoal();
     const { plan } = await replayTcdfResearch();
 
-    vi.mocked(generateExamResearchPlan).mockResolvedValueOnce({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(generateExamResearchPlan).mockResolvedValueOnce(
+      taskResult({
         ...plan,
         board: "Instituto Veritas",
         edition: "47º Exame 2026, veritas.example",
         officialDomains: ["veritas.example"],
         queries: ["edital TCDF Instituto Veritas"],
         searchTerms: [...plan.searchTerms, "veritas.example"],
-      },
-    });
+      }),
+    );
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({ status: "ready" });
 
@@ -1992,20 +1790,8 @@ describe(researchWorkflow, () => {
   it("keeps a blueprint read from the learner's private upload in their own key space", async () => {
     const { goal, user } = await examGoal();
     const { plan } = await replayTcdfResearch();
-    const notice = await readFixture("tcdf-2026-notice.txt");
-    const contentHash = `hash-${randomUUID()}`;
 
-    const upload = await sourceFixture({
-      contentHash,
-      extractedText: notice,
-      identityKey: `private:${user.id}:upload:${contentHash}`,
-      kind: "upload",
-      language: "pt",
-      mimeType: "text/plain",
-      ownerId: user.id,
-      url: null,
-      visibility: "private",
-    });
+    const upload = await privateNotice(user.id);
 
     await learnerSourceFixture({ goalId: goal.id, sourceId: upload.id, userId: user.id });
 
@@ -2078,9 +1864,8 @@ describe("research for goals that aren't exams", () => {
 
     vi.mocked(generateSearchTerms).mockImplementation(
       async ({ subjects }) =>
-        ({
-          ...TASK_RESULT,
-          data: { subjects: subjects.map(() => ({ terms: [`zq${randomUUID().slice(0, 8)}`] })) },
+        taskResult({
+          subjects: subjects.map(() => ({ terms: [`zq${randomUUID().slice(0, 8)}`] })),
         }) as never,
     );
 
@@ -2098,19 +1883,15 @@ describe("research for goals that aren't exams", () => {
     const goal = await learnGoal({ purpose: "deep" });
     vi.mocked(detectChangingFacts).mockResolvedValue("none");
 
-    vi.mocked(generateSourceResearchPlan).mockResolvedValue({
-      ...TASK_RESULT,
-      data: syllabusPlan(word),
-    });
+    vi.mocked(generateSourceResearchPlan).mockResolvedValue(taskResult(syllabusPlan(word)));
 
-    vi.mocked(findOfficialSources).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findOfficialSources).mockResolvedValue(
+      taskResult({
         board: null,
         documents: [syllabusDocument(word, "MIT"), syllabusDocument(word, "Stanford")],
         searchCalls: 2,
-      },
-    });
+      }),
+    );
 
     const result = await researchWorkflow({ goalId: goal.id });
 
@@ -2143,17 +1924,15 @@ describe("research for goals that aren't exams", () => {
     const goal = await learnGoal({ purpose: "deep" });
     const plan = syllabusPlan(word);
     vi.mocked(detectChangingFacts).mockResolvedValue("none");
-    vi.mocked(generateSourceResearchPlan).mockResolvedValue({ ...TASK_RESULT, data: plan });
+    vi.mocked(generateSourceResearchPlan).mockResolvedValue(taskResult(plan));
 
-    vi.mocked(generateSourceResearchPlan).mockResolvedValueOnce({
-      ...TASK_RESULT,
-      data: { ...plan, officialDomains: ["veritas.example"], queries: ["veritas.example"] },
-    });
+    vi.mocked(generateSourceResearchPlan).mockResolvedValueOnce(
+      taskResult({ ...plan, officialDomains: ["veritas.example"], queries: ["veritas.example"] }),
+    );
 
-    vi.mocked(findOfficialSources).mockResolvedValue({
-      ...TASK_RESULT,
-      data: { board: null, documents: [syllabusDocument(word, "MIT")], searchCalls: 1 },
-    });
+    vi.mocked(findOfficialSources).mockResolvedValue(
+      taskResult({ board: null, documents: [syllabusDocument(word, "MIT")], searchCalls: 1 }),
+    );
 
     await researchWorkflow({ goalId: goal.id });
 
@@ -2172,10 +1951,9 @@ describe("research for goals that aren't exams", () => {
     const goal = await learnGoal({ purpose: "deep" });
     vi.mocked(detectChangingFacts).mockResolvedValue("none");
 
-    vi.mocked(generateSourceResearchPlan).mockResolvedValue({
-      ...TASK_RESULT,
-      data: syllabusPlan(`zq${randomUUID().slice(0, 8)}`, []),
-    });
+    vi.mocked(generateSourceResearchPlan).mockResolvedValue(
+      taskResult(syllabusPlan(`zq${randomUUID().slice(0, 8)}`, [])),
+    );
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
       examBlueprintId: null,
@@ -2201,9 +1979,8 @@ describe("research for goals that aren't exams", () => {
       validUntil: new Date(Date.now() + 10 * MS_PER_DAY),
     });
 
-    vi.mocked(generateSourceResearchPlan).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(generateSourceResearchPlan).mockResolvedValue(
+      taskResult({
         country: "BR",
         language: "pt",
         name: `LGPD ${word}`,
@@ -2211,8 +1988,8 @@ describe("research for goals that aren't exams", () => {
         product: null,
         queries: ["lei 13.709 texto compilado"],
         searchTerms: [`Proteção de Dados ${word}`],
-      },
-    });
+      }),
+    );
 
     vi.mocked(decideLibraryIdentity).mockImplementation(async ({ candidates }) => {
       const verdicts = candidates.map((candidate) => ({

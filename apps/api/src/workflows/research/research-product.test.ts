@@ -22,27 +22,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { readProductReleases } from "../products/product-releases";
 import { researchWorkflow } from "./research-workflow";
-
-const PROVENANCE = {
-  costUsd: 0,
-  generatedAt: "2026-11-06T12:00:00.000Z",
-  latencyMs: 1,
-  model: "openai/gpt-6.1-terra",
-  promptVersion: "v1",
-  provider: "openai",
-  requestedModel: "openai/gpt-6.1-terra",
-  runId: "recorded",
-  usage: {},
-};
-
-const TASK_RESULT = {
-  provenance: PROVENANCE,
-  systemPrompt: "",
-  usage: {} as never,
-  userPrompt: "",
-};
 
 const ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8"/></svg>`;
 
@@ -123,9 +105,8 @@ function servePages({
 }
 
 function planProduct({ release = null, site }: { release?: string | null; site: Site }) {
-  vi.mocked(generateSourceResearchPlan).mockResolvedValue({
-    ...TASK_RESULT,
-    data: {
+  vi.mocked(generateSourceResearchPlan).mockResolvedValue(
+    taskResult({
       country: "ZZ",
       language: "en",
       name: "Orbit Notes",
@@ -133,23 +114,36 @@ function planProduct({ release = null, site }: { release?: string | null; site: 
       product: { brand: site.brandName, name: "Orbit Notes", release },
       queries: ["orbit notes release notes"],
       searchTerms: ["orbit notes"],
-    },
+    }),
+  );
+}
+
+type ProductPages = Awaited<ReturnType<typeof findProductPages>>["data"];
+
+function foundPages(pages: Partial<ProductPages>) {
+  return taskResult<ProductPages>({
+    brandUrl: null,
+    docsUrl: null,
+    makerUrls: [],
+    productUrl: null,
+    releaseUrl: null,
+    releasesUrl: null,
+    searchCalls: 1,
+    ...pages,
   });
 }
 
+function usualPages(site: Site) {
+  return {
+    brandUrl: `https://${site.brand}/`,
+    docsUrl: `https://${site.product}/docs`,
+    productUrl: `https://${site.product}/`,
+    releasesUrl: `https://${site.product}/releases`,
+  };
+}
+
 function findPages(site: Site) {
-  vi.mocked(findProductPages).mockResolvedValue({
-    ...TASK_RESULT,
-    data: {
-      brandUrl: `https://${site.brand}/`,
-      docsUrl: `https://${site.product}/docs`,
-      makerUrls: [],
-      productUrl: `https://${site.product}/`,
-      releaseUrl: null,
-      releasesUrl: `https://${site.product}/releases`,
-      searchCalls: 2,
-    },
-  });
+  vi.mocked(findProductPages).mockResolvedValue(foundPages(usualPages(site)));
 }
 
 const READING: ProductReading = {
@@ -174,7 +168,7 @@ const READING: ProductReading = {
 };
 
 function readPages(reading: ProductReading = READING) {
-  vi.mocked(readProductPages).mockResolvedValue({ ...TASK_RESULT, data: reading });
+  vi.mocked(readProductPages).mockResolvedValue(taskResult(reading));
 }
 
 async function productGoal() {
@@ -219,37 +213,13 @@ function findReleasePage({
 }) {
   findPages(site);
 
-  const search = vi
-    .mocked(findProductPages)
-    .mockResolvedValueOnce({
-      ...TASK_RESULT,
-      data: {
-        brandUrl: `https://${site.brand}/`,
-        docsUrl: `https://${site.product}/docs`,
-        makerUrls: [],
-        productUrl: `https://${site.product}/`,
-        releaseUrl: null,
-        releasesUrl: `https://${site.product}/releases`,
-        searchCalls: 2,
-      },
-    });
+  const search = vi.mocked(findProductPages).mockResolvedValueOnce(foundPages(usualPages(site)));
 
   if (outage) {
     search.mockRejectedValueOnce(new Error("Search is down"));
   }
 
-  search.mockResolvedValueOnce({
-    ...TASK_RESULT,
-    data: {
-      brandUrl: null,
-      docsUrl: null,
-      makerUrls: [],
-      productUrl: null,
-      releaseUrl: releasePage,
-      releasesUrl: null,
-      searchCalls: 1,
-    },
-  });
+  search.mockResolvedValueOnce(foundPages({ releaseUrl: releasePage }));
 }
 
 describe("product research", () => {
@@ -448,19 +418,15 @@ describe("product research", () => {
       });
 
       vi.mocked(readProductPages)
-        .mockResolvedValueOnce({
-          ...TASK_RESULT,
-          data: { ...READING, learnerRelease: named, releases: UNDATED },
-        })
-        .mockResolvedValueOnce({
-          ...TASK_RESULT,
-          data: {
+        .mockResolvedValueOnce(taskResult({ ...READING, learnerRelease: named, releases: UNDATED }))
+        .mockResolvedValueOnce(
+          taskResult({
             brand: null,
             learnerRelease: "Orbit Notes 5.2",
             product: null,
             releases: [{ ...UNDATED[1]!, document: 1, ...releaseNote }],
-          },
-        });
+          }),
+        );
 
       const [run] = await Promise.allSettled([researchWorkflow({ goalId: goal.id })]);
 
@@ -512,7 +478,7 @@ describe("product research", () => {
         language: "en",
         pinnedReleaseId: linked.productReleaseId,
         productId: product.id,
-        provenance: PROVENANCE,
+        provenance: taskResult(null).provenance,
       });
 
       expect(linked).toMatchObject({ productId: product.id, productReleaseId: null });
@@ -555,18 +521,7 @@ describe("product research", () => {
     planProduct({ site });
 
     vi.mocked(findProductPages)
-      .mockResolvedValueOnce({
-        ...TASK_RESULT,
-        data: {
-          brandUrl: `https://${site.brand}/`,
-          docsUrl: `https://${site.product}/docs`,
-          makerUrls: [],
-          productUrl: `https://${site.product}/`,
-          releaseUrl: null,
-          releasesUrl: null,
-          searchCalls: 2,
-        },
-      })
+      .mockResolvedValueOnce(foundPages({ ...usualPages(site), releasesUrl: null }))
       .mockRejectedValueOnce(new Error("Search is down"));
 
     servePages({
@@ -737,18 +692,7 @@ describe("product research", () => {
       site,
     });
 
-    vi.mocked(findProductPages).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
-        brandUrl: null,
-        docsUrl: null,
-        makerUrls: [],
-        productUrl: null,
-        releaseUrl,
-        releasesUrl: null,
-        searchCalls: 1,
-      },
-    });
+    vi.mocked(findProductPages).mockResolvedValue(foundPages({ releaseUrl }));
 
     readPages({
       brand: null,
@@ -921,18 +865,9 @@ describe("product research", () => {
     readPages({ ...READING, releases: [] });
     vi.mocked(judgeBrandPage).mockResolvedValue("makesThisProduct");
 
-    vi.mocked(findProductPages).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
-        brandUrl: null,
-        docsUrl: null,
-        makerUrls: [],
-        productUrl: `https://developer.${site.brand}/orbit`,
-        releaseUrl: null,
-        releasesUrl: null,
-        searchCalls: 1,
-      },
-    });
+    vi.mocked(findProductPages).mockResolvedValue(
+      foundPages({ productUrl: `https://developer.${site.brand}/orbit` }),
+    );
 
     await researchWorkflow({ goalId: goal.id });
 
@@ -971,24 +906,15 @@ describe("product research", () => {
         : refusing!(input, init),
     );
 
-    const pages = {
-      brandUrl: `https://www.${site.brand}/`,
-      docsUrl: null,
-      makerUrls: [],
-      releaseUrl: null,
-      releasesUrl: null,
-      searchCalls: 1,
-    };
+    const brandUrl = `https://www.${site.brand}/`;
 
     vi.mocked(findProductPages)
-      .mockResolvedValueOnce({
-        ...TASK_RESULT,
-        data: { ...pages, productUrl: `https://www.${site.brand}/orbit` },
-      })
-      .mockResolvedValueOnce({
-        ...TASK_RESULT,
-        data: { ...pages, productUrl: `https://developer.${site.brand}/orbit` },
-      });
+      .mockResolvedValueOnce(
+        foundPages({ brandUrl, productUrl: `https://www.${site.brand}/orbit` }),
+      )
+      .mockResolvedValueOnce(
+        foundPages({ brandUrl, productUrl: `https://developer.${site.brand}/orbit` }),
+      );
 
     await researchWorkflow({ goalId: goal.id });
 
@@ -1014,18 +940,13 @@ describe("product research", () => {
       page.url.includes("forums.") ? "other" : "makesThisProduct",
     );
 
-    vi.mocked(findProductPages).mockResolvedValue({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(findProductPages).mockResolvedValue(
+      foundPages({
         brandUrl: `https://${site.brand}/`,
         docsUrl: `https://forums.${site.brand}/t/orbit-notes-guide`,
-        makerUrls: [],
         productUrl: `https://${site.product}/`,
-        releaseUrl: null,
-        releasesUrl: null,
-        searchCalls: 1,
-      },
-    });
+      }),
+    );
 
     await researchWorkflow({ goalId: goal.id });
 
@@ -1143,9 +1064,8 @@ describe("product research", () => {
     servePages({ site });
     readPages();
 
-    vi.mocked(generateSourceResearchPlan).mockResolvedValueOnce({
-      ...TASK_RESULT,
-      data: {
+    vi.mocked(generateSourceResearchPlan).mockResolvedValueOnce(
+      taskResult({
         country: "ZZ",
         language: "en",
         name: "Orbit Notes",
@@ -1157,8 +1077,8 @@ describe("product research", () => {
         },
         queries: [],
         searchTerms: [],
-      },
-    });
+      }),
+    );
 
     await researchWorkflow({ goalId: goal.id });
 

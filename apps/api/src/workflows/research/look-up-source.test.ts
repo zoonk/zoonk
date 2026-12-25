@@ -11,34 +11,17 @@ import {
   type SourceToLookUp,
   toSourceLookupKey,
 } from "@zoonk/core/library/sources/source-lookup-identity";
-import { recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
 import { prisma } from "@zoonk/db";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
-import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
+import { guidelineToLookUp, sharedLessonGuideline } from "../_test-utils/shared-guideline";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lookUpSource } from "./look-up-source";
 import { sourceLookupWorkflow } from "./source-lookup-workflow";
 
 const NEWER_EDITION =
   "Recurrent pregnancy loss: a committee opinion (2026). Ultrasound is not required.";
-
-function guidelineToLookUp(attrs: Partial<SourceToLookUp> = {}): SourceToLookUp {
-  const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;
-
-  return {
-    issuer: "ASRM",
-    kind: "guideline",
-    language: "en",
-    name: `Recurrent pregnancy loss ${word}`,
-    officialDomains: ["asrm.org"],
-    queries: [`asrm recurrent pregnancy loss ${word}`],
-    searchTerms: [word],
-    ...attrs,
-  };
-}
 
 function guidelineAddress(url: string): FoundSourceDocument {
   return {
@@ -63,36 +46,6 @@ function findAndServe(documents: FoundSourceDocument[]) {
 
 function findLookup(source: SourceToLookUp) {
   return prisma.sourceLookup.findUnique({ where: { lookupKey: toSourceLookupKey(source) } });
-}
-
-/** A lesson that reads the guideline's stored edition, checked over 30 days ago. */
-async function sharedLessonGuideline(guideline: SourceToLookUp) {
-  const [old, lesson] = await Promise.all([
-    sourceFixture({
-      extractedText:
-        "Recurrent pregnancy loss: a committee opinion (2012). Two clinical pregnancies.",
-      language: "en",
-      readVersion: 1,
-      structure: { images: 0, pages: null, topic: "guideline" },
-      title: "Evaluation and treatment of recurrent pregnancy loss (2012)",
-      url: `https://www.asrm.org/${randomUUID()}`,
-    }),
-    libraryLessonFixture(),
-  ]);
-
-  await recordSourceLookup({ source: guideline, sourceId: old.id });
-
-  await Promise.all([
-    prisma.sourceLookup.updateMany({
-      data: { checkedAt: new Date(Date.now() - 31 * 86_400_000) },
-      where: { sourceId: old.id },
-    }),
-    prisma.lessonSource.create({
-      data: { articles: [], lessonId: lesson.id, searchTerms: [], sourceId: old.id },
-    }),
-  ]);
-
-  return { lesson, old };
 }
 
 describe(lookUpSource, () => {
