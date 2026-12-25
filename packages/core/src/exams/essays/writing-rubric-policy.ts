@@ -9,7 +9,6 @@ import { type WritingRowKind } from "./writing-contract";
 
 type TaskBasis = Pick<WrittenTask, "grading" | "points">;
 type Basis = TaskBasis & { aspects?: SheetBasis["aspects"]; rowKinds?: WritingRowKind[] };
-export type { WritingGrader } from "./_utils/writing-calibration";
 
 export function getWritingCalibration({
   basis,

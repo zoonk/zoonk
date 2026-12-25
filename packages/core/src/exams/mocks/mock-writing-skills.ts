@@ -2,6 +2,7 @@ import "server-only";
 import { GENERATED_ITEM_SCHEMAS } from "@zoonk/ai/tasks/items/item-schemas";
 import { type RecallQuestion, toRecallQuestion } from "@zoonk/ai/tasks/items/recall-question";
 import { prisma } from "@zoonk/db";
+import { interleave } from "@zoonk/utils/interleave";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readLearnerExamContent, toLearnerExamGoal } from "../../library/exams/words/learner-exam";
 import { toItemSetStimulus } from "../../library/items/check-item-set-keys";
@@ -107,9 +108,7 @@ async function loadSkillHistory(
 
   return {
     earlier: [
-      ...Array.from({ length: Math.max(practice.length, lessons.length) }, (_, index) =>
-        [practice[index], lessons[index]].filter((entry) => entry !== undefined),
-      ).flat(),
+      ...interleave([practice, lessons]),
       ...questions.filter((item) => item.reserve).map((item) => item.example),
     ],
     usedSituations: [

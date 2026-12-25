@@ -21,9 +21,10 @@ import {
   WRITING_MAX_CHARACTERS_PER_LINE,
   countWritingLines,
 } from "../writing-lines";
-import { type WritingGrader, isNumericWritingRubric } from "../writing-rubric-policy";
+import { isNumericWritingRubric } from "../writing-rubric-policy";
 import { type EssayContent, readEssayContent } from "./essay-content";
 import { getWritingAttemptId } from "./writing-attempt-id";
+import { type WritingGrader } from "./writing-calibration";
 import { applyWritingArithmetic, buildWritingFeedback } from "./writing-feedback";
 import { getScoringRowKinds, getWritingGraderSheet } from "./writing-sheet";
 import { indexWritingTasks } from "./writing-task-positions";
