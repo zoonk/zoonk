@@ -456,25 +456,22 @@ describe("profile question capabilities", () => {
     await expect(activeFacts(user.id)).resolves.toStrictEqual([]);
   });
 
-  it.each([{ labels: ["Novelas"], picks: ["novelas"], question: "watch", unselected: "kDramas" }])(
-    "keeps saved Portuguese $question options selectable in English",
-    async ({ labels, picks, question, unselected }) => {
-      await signInLearner();
-      await save({ answer: { picks }, question }, "pt");
-      const view = await getProfileQuestions({ locale: "en" });
-      const saved = view?.questions.find((item) => item.id === question);
+  it("keeps saved Portuguese options selectable in English", async () => {
+    await signInLearner();
+    await save({ answer: { picks: ["novelas"] }, question: "watch" }, "pt");
+    const view = await getProfileQuestions({ locale: "en" });
+    const saved = view?.questions.find((item) => item.id === "watch");
 
-      expect(saved?.status).toBe("answered");
-      expect(saved?.saved.picks).toStrictEqual(picks);
+    expect(saved?.status).toBe("answered");
+    expect(saved?.saved.picks).toStrictEqual(["novelas"]);
 
-      expect(
-        saved?.saved.picks.map((id) => saved.options.find((option) => option.id === id)?.label),
-      ).toStrictEqual(labels);
+    expect(
+      saved?.saved.picks.map((id) => saved.options.find((option) => option.id === id)?.label),
+    ).toStrictEqual(["Novelas"]);
 
-      expect(saved?.options.some((option) => option.id === unselected)).toBe(false);
-      expect(new Set(saved?.options.map((option) => option.id)).size).toBe(saved?.options.length);
-    },
-  );
+    expect(saved?.options.some((option) => option.id === "kDramas")).toBe(false);
+    expect(new Set(saved?.options.map((option) => option.id)).size).toBe(saved?.options.length);
+  });
 
   it("exports structured facts, status records, sayings and consented conditions", async () => {
     await signInLearner();

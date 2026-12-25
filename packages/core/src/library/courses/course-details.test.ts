@@ -28,29 +28,28 @@ describe(writeCourseDetails, () => {
     >);
   });
 
-  it.each(["older-landing-copy"])(
-    "keeps %s landing-copy provenance when filling only metadata",
-    async (promptVersion) => {
-      const course = await outlinedCourse({
-        detailsPromptVersion: promptVersion,
-        landingPage: storedLandingPage,
-      });
+  it("keeps older landing-copy provenance when filling only metadata", async () => {
+    const promptVersion = "older-landing-copy";
 
-      await expect(writeCourseDetails({ courseId: course.id })).resolves.toBe("written");
+    const course = await outlinedCourse({
+      detailsPromptVersion: promptVersion,
+      landingPage: storedLandingPage,
+    });
 
-      const stored = await readCourse(course.id);
+    await expect(writeCourseDetails({ courseId: course.id })).resolves.toBe("written");
 
-      expect(stored).toMatchObject({
-        description: details.description,
-        detailsGeneratedAt: null,
-        detailsPromptVersion: promptVersion,
-        detailsRunId: null,
-        landingPage: storedLandingPage,
-      });
+    const stored = await readCourse(course.id);
 
-      expect(stored.categories.map((item) => item.category)).toStrictEqual(["health", "science"]);
-    },
-  );
+    expect(stored).toMatchObject({
+      description: details.description,
+      detailsGeneratedAt: null,
+      detailsPromptVersion: promptVersion,
+      detailsRunId: null,
+      landingPage: storedLandingPage,
+    });
+
+    expect(stored.categories.map((item) => item.category)).toStrictEqual(["health", "science"]);
+  });
 
   it("writes the description, landing copy and categories of a new shared course from its outline", async () => {
     const course = await outlinedCourse();

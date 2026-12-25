@@ -143,56 +143,53 @@ describe("answers to a screen fixed during the run", () => {
     },
   );
 
-  it.each(["reading"] as const)(
-    "excuses an arrangement of a sentence a fix changed, on a %s screen",
-    async (kind) => {
-      const [user, { lesson, sentence, steps }] = await Promise.all([
-        userFixture(),
-        languageLessonFixture(),
-      ]);
+  it("excuses an arrangement of a sentence a fix changed", async () => {
+    const [user, { lesson, sentence, steps }] = await Promise.all([
+      userFixture(),
+      languageLessonFixture(),
+    ]);
 
-      const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-      mockSession(user.id);
+    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    mockSession(user.id);
 
-      await db
-        .update(tables.sentences)
-        .set({ sentence: "How much is the monthly rent?" })
-        .where(eq(tables.sentences.id, sentence.id));
+    await db
+      .update(tables.sentences)
+      .set({ sentence: "How much is the monthly rent?" })
+      .where(eq(tables.sentences.id, sentence.id));
 
-      await appliedFixFixture({
-        changes: [
-          {
-            fields: [
-              {
-                after: "How much is the monthly rent?",
-                before: sentence.sentence,
-                field: "sentence",
-              },
-            ],
-            id: sentence.id,
-            model: "Sentence",
-            op: "set",
-          },
-        ],
-        unitId: lesson.id,
-      });
+    await appliedFixFixture({
+      changes: [
+        {
+          fields: [
+            {
+              after: "How much is the monthly rent?",
+              before: sentence.sentence,
+              field: "sentence",
+            },
+          ],
+          id: sentence.id,
+          model: "Sentence",
+          op: "set",
+        },
+      ],
+      unitId: lesson.id,
+    });
 
-      const step = stepOfKind(steps, kind);
+    const step = stepOfKind(steps, "reading");
 
-      await expect(
-        answer({
-          runId: run.id,
-          stepId: step.id,
-          value: { arrangedWords: ["How", "much", "is", "the", "rent?"], kind },
-        }),
-      ).resolves.toMatchObject(EXCUSED);
+    await expect(
+      answer({
+        runId: run.id,
+        stepId: step.id,
+        value: { arrangedWords: ["How", "much", "is", "the", "rent?"], kind: "reading" },
+      }),
+    ).resolves.toMatchObject(EXCUSED);
 
-      await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toStrictEqual({
-        attempts: 0,
-        mistakes: 0,
-      });
-    },
-  );
+    await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toStrictEqual({
+      attempts: 0,
+      mistakes: 0,
+    });
+  });
 
   it("excuses retired translation screens when the lesson no longer teaches their word", async () => {
     const [user, { lesson, steps, word }] = await Promise.all([

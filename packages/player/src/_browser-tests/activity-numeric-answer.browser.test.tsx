@@ -31,19 +31,16 @@ describe("activity numeric answers", () => {
     await expect.element(valueInput()).toHaveValue("252");
   });
 
-  it.each([{ token: "--success", value: "0.5", verdict: "Correct!" }] as const)(
-    "Enter keeps the $verdict border while the answer has focus",
-    async ({ value, verdict, token }) => {
-      openActivity({ template: "unitCircle" });
-      await valueInput().fill(value);
-      await userEvent.keyboard("{Enter}");
-      await expectVerdict(verdict);
+  it("Enter keeps the verdict's border while the answer has focus", async () => {
+    openActivity({ template: "unitCircle" });
+    await valueInput().fill("0.5");
+    await userEvent.keyboard("{Enter}");
+    await expectVerdict("Correct!");
 
-      expect(document.activeElement).toBe(valueInput().element());
+    expect(document.activeElement).toBe(valueInput().element());
 
-      const color = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--success").trim();
 
-      await expect.poll(() => getComputedStyle(numericGroup()).borderTopColor).toBe(color);
-    },
-  );
+    await expect.poll(() => getComputedStyle(numericGroup()).borderTopColor).toBe(color);
+  });
 });

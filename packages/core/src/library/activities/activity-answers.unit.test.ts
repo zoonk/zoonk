@@ -153,19 +153,19 @@ describe(checkActivityAnswer, () => {
     expect(grade(guess, { kind: "numeric", value: 1.1001 })).toBe(false);
   });
 
-  it.each([1e-8])("keeps a small-unit guess's tolerance relative to %s", (expected) => {
+  it("keeps a small-unit guess's tolerance relative to a tiny answer", () => {
     const guess = content(
       "guessReveal",
       {
-        max: 2 * expected,
+        max: 2 * 1e-8,
         min: 0,
         scale: "linear",
         takeaway: "Lengths can be measured in meters.",
-        truth: { kind: "cited", value: expected },
+        truth: { kind: "cited", value: 1e-8 },
         unit: "m",
       },
       {
-        answer: expected,
+        answer: 1e-8,
         explanation: "Why.",
         kind: "numeric",
         question: "How long is it?",
@@ -173,51 +173,45 @@ describe(checkActivityAnswer, () => {
       },
     );
 
-    expect(grade(guess, { kind: "numeric", value: expected * 1.1 })).toBe(true);
-    expect(grade(guess, { kind: "numeric", value: expected * 0.9 })).toBe(true);
-    expect(grade(guess, { kind: "numeric", value: expected * 1.2 })).toBe(false);
-    expect(grade(guess, { kind: "numeric", value: expected * 0.8 })).toBe(false);
+    expect(grade(guess, { kind: "numeric", value: 1e-8 * 1.1 })).toBe(true);
+    expect(grade(guess, { kind: "numeric", value: 1e-8 * 0.9 })).toBe(true);
+    expect(grade(guess, { kind: "numeric", value: 1e-8 * 1.2 })).toBe(false);
+    expect(grade(guess, { kind: "numeric", value: 1e-8 * 0.8 })).toBe(false);
   });
 
-  it.each(["absolute"])(
-    "accepts floating-point noise around zero with zero %s tolerance",
-    (kind) => {
-      const formula = content("patternTester", {
-        examples: [
-          { inputs: [{ name: "noise", value: 1e-17 }], output: 0 },
-          { inputs: [{ name: "noise", value: -1e-17 }], output: 0 },
-        ],
-        hints: [],
-        mode: "formula",
-        solution: "0",
-        task: "Return zero.",
-        tolerance: { kind, value: 0 },
-      });
+  it("accepts floating-point noise around zero with zero absolute tolerance", () => {
+    const formula = content("patternTester", {
+      examples: [
+        { inputs: [{ name: "noise", value: 1e-17 }], output: 0 },
+        { inputs: [{ name: "noise", value: -1e-17 }], output: 0 },
+      ],
+      hints: [],
+      mode: "formula",
+      solution: "0",
+      task: "Return zero.",
+      tolerance: { kind: "absolute", value: 0 },
+    });
 
-      expect(grade(formula, { kind: "pattern", pattern: "noise" })).toBe(true);
-      expect(grade(formula, { kind: "pattern", pattern: "0.001" })).toBe(false);
-    },
-  );
+    expect(grade(formula, { kind: "pattern", pattern: "noise" })).toBe(true);
+    expect(grade(formula, { kind: "pattern", pattern: "0.001" })).toBe(false);
+  });
 
-  it.each([{ kind: "relative", value: 0.1 }])(
-    "keeps formula examples' $kind tolerance small",
-    (tolerance) => {
-      const formula = content("patternTester", {
-        examples: [
-          { inputs: [{ name: "length", value: 1e-8 }], output: 1e-8 },
-          { inputs: [{ name: "length", value: 5e-9 }], output: 5e-9 },
-        ],
-        hints: [],
-        mode: "formula",
-        solution: "length",
-        task: "Return the length in meters.",
-        tolerance,
-      });
+  it("keeps formula examples' relative tolerance small", () => {
+    const formula = content("patternTester", {
+      examples: [
+        { inputs: [{ name: "length", value: 1e-8 }], output: 1e-8 },
+        { inputs: [{ name: "length", value: 5e-9 }], output: 5e-9 },
+      ],
+      hints: [],
+      mode: "formula",
+      solution: "length",
+      task: "Return the length in meters.",
+      tolerance: { kind: "relative", value: 0.1 },
+    });
 
-      expect(grade(formula, { kind: "pattern", pattern: "length * 1.1" })).toBe(true);
-      expect(grade(formula, { kind: "pattern", pattern: "length * 1.2" })).toBe(false);
-    },
-  );
+    expect(grade(formula, { kind: "pattern", pattern: "length * 1.1" })).toBe(true);
+    expect(grade(formula, { kind: "pattern", pattern: "length * 1.2" })).toBe(false);
+  });
 
   it("checks each guessed year even when the order is right", () => {
     const timeline = content("timeline", {

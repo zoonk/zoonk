@@ -585,15 +585,12 @@ describe(isOfficialPage, () => {
     expect(isOfficialPage({ sites, url: `${repository}/wiki/Releases` })).toBe(false);
   });
 
-  it.each(["issues/123"])(
-    "refuses a %s page even when the product page links straight to it",
-    (path) => {
-      const link = `https://code.example/lumen/orbit/${path}`;
-      const linked = { ...sites, product: { ...sites.product, links: [link] } };
+  it("refuses an issue page even when the product page links straight to it", () => {
+    const link = `https://code.example/lumen/orbit/issues/123`;
+    const linked = { ...sites, product: { ...sites.product, links: [link] } };
 
-      expect(isOfficialPage({ sites: linked, url: link })).toBe(false);
-    },
-  );
+    expect(isOfficialPage({ sites: linked, url: link })).toBe(false);
+  });
 
   it("accepts a release under a stored releases page", () => {
     const stored = {

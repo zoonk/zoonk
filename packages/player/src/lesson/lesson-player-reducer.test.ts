@@ -1152,34 +1152,29 @@ describe(lessonPlayerReducer, () => {
     expect([graded.phase, graded.checkFailed]).toStrictEqual(["feedback", false]);
   });
 
-  it.each([{ status: "limitReached", tier: "guest" } as const])(
-    "says why an answer wasn't graded (%o), until the next try",
-    (issue) => {
-      const refused = play(
-        [typedAnswerStep("spoken")],
-        [
-          {
-            answer: { kind: "typedAnswer", text: "A map" },
-            stepId: "spoken",
-            type: "selectAnswer",
-          },
-          { stepId: "spoken", type: "checkStarted" },
-          { issue, stepId: "spoken", type: "checkFailed" },
-        ],
-      );
+  it("says why an answer wasn't graded, until the next try", () => {
+    const issue = { status: "limitReached", tier: "guest" } as const;
 
-      expect([refused.phase, refused.checkFailed, refused.checkIssue]).toStrictEqual([
-        "playing",
-        true,
-        issue,
-      ]);
+    const refused = play(
+      [typedAnswerStep("spoken")],
+      [
+        { answer: { kind: "typedAnswer", text: "A map" }, stepId: "spoken", type: "selectAnswer" },
+        { stepId: "spoken", type: "checkStarted" },
+        { issue, stepId: "spoken", type: "checkFailed" },
+      ],
+    );
 
-      const retried = scenarios.act(refused, { stepId: "spoken", type: "checkStarted" });
-      const failed = scenarios.act(retried, { stepId: "spoken", type: "checkFailed" });
+    expect([refused.phase, refused.checkFailed, refused.checkIssue]).toStrictEqual([
+      "playing",
+      true,
+      issue,
+    ]);
 
-      expect([retried.checkIssue, failed.checkIssue]).toStrictEqual([null, null]);
-    },
-  );
+    const retried = scenarios.act(refused, { stepId: "spoken", type: "checkStarted" });
+    const failed = scenarios.act(retried, { stepId: "spoken", type: "checkFailed" });
+
+    expect([retried.checkIssue, failed.checkIssue]).toStrictEqual([null, null]);
+  });
 
   it('brings the explanation in front of a question with "Explain first" and marks it helped', () => {
     const steps = [

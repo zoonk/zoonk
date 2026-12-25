@@ -127,16 +127,16 @@ describe(keepOtherArrangeOrders, () => {
     expect(segmentLearnerWords(kept!)).toStrictEqual(["毎朝", "私は", "コーヒーを", "飲みます"]);
   });
 
-  it.each([
-    {
-      kept: "Python を 私は 勉強しています",
-      order: "Pythonを私は勉強しています",
-      text: "私は Python を勉強しています",
-    },
-  ])("keeps joined Japanese phrases around a spaced Latin word: $text", ({ kept, order, text }) => {
-    const orders = keepOtherArrangeOrders({ kind: "listening", orders: [order], text });
+  it("keeps joined Japanese phrases around a spaced Latin word", () => {
+    const text = "私は Python を勉強しています";
 
-    expect(orders).toStrictEqual([kept]);
+    const orders = keepOtherArrangeOrders({
+      kind: "listening",
+      orders: ["Pythonを私は勉強しています"],
+      text,
+    });
+
+    expect(orders).toStrictEqual(["Python を 私は 勉強しています"]);
 
     expect(segmentLearnerWords(orders[0]!).toSorted()).toStrictEqual(
       segmentLearnerWords(text).toSorted(),

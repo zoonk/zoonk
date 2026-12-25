@@ -215,32 +215,31 @@ describe(getLayout, () => {
     expect(layout.rows[0]?.lines.every((line) => getLabelWidth(line) <= NARROW)).toBe(true);
   });
 
-  it.each([{ values: [180, 420, 640, 300, 220], width: NARROW }])(
-    "keeps tick labels under sideways bars apart where they're drawn ($width px)",
-    ({ values, width }) => {
-      const layout = rows(
-        getLayout({
-          formatTick: (tick) => `${tick} km/h`,
-          formatValue: String,
-          visual: { ...visual, categories: REGIONS, series: [{ name: "A", values }] },
-          width,
-        }),
-      );
+  it("keeps tick labels under sideways bars apart where they're drawn", () => {
+    const layout = rows(
+      getLayout({
+        formatTick: (tick) => `${tick} km/h`,
+        formatValue: String,
+        visual: {
+          ...visual,
+          categories: REGIONS,
+          series: [{ name: "A", values: [180, 420, 640, 300, 220] }],
+        },
+        width: NARROW,
+      }),
+    );
 
-      const bounds = layout.xTicks.map(({ center, label }) => {
-        const half = getLabelWidth(label) / 2;
-        return { left: center - half, right: center + half };
-      });
+    const bounds = layout.xTicks.map(({ center, label }) => {
+      const half = getLabelWidth(label) / 2;
+      return { left: center - half, right: center + half };
+    });
 
-      expect(bounds.length).toBeGreaterThan(1);
+    expect(bounds.length).toBeGreaterThan(1);
 
-      expect(
-        bounds.every(
-          (bound, index) => index === 0 || bound.left >= (bounds[index - 1]?.right ?? 0),
-        ),
-      ).toBe(true);
-    },
-  );
+    expect(
+      bounds.every((bound, index) => index === 0 || bound.left >= (bounds[index - 1]?.right ?? 0)),
+    ).toBe(true);
+  });
 
   it("names every bar in full and keeps values inside the chart, whatever the names and width", async () => {
     const name = stringMatching(/^[A-Za-zÀ-ú]{1,12}(?:[ -][A-Za-zÀ-ú]{1,12}){0,3}$/u);

@@ -5,31 +5,20 @@ import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 
 describe("language-only reason answers", () => {
-  it.each(["exam"] as const)(
-    "refuses a forged reason on a %s goal and preserves its target",
-    async (kind) => {
-      const user = await signInLearner();
+  it("refuses a forged reason on an exam goal and preserves its target", async () => {
+    const user = await signInLearner();
 
-      const goal = await goalFixture({
-        details: {
-          answered: ["target"],
-          examName: "IELTS",
-          examTarget: "score",
-          targetScore: "7.5",
-        },
-        kind,
-        userId: user.id,
-      });
+    const goal = await goalFixture({
+      details: { answered: ["target"], examName: "IELTS", examTarget: "score", targetScore: "7.5" },
+      kind: "exam",
+      userId: user.id,
+    });
 
-      const saved = await saveAnswerInputs({
-        goal,
-        input: { question: "reason", reason: "travel" },
-      });
+    const saved = await saveAnswerInputs({ goal, input: { question: "reason", reason: "travel" } });
 
-      const result = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
+    const result = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
-      expect(result.details).toStrictEqual(goal.details);
-      expect(saved.status).toBe("invalid");
-    },
-  );
+    expect(result.details).toStrictEqual(goal.details);
+    expect(saved.status).toBe("invalid");
+  });
 });
