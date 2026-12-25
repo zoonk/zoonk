@@ -66,5 +66,7 @@ export function shownState(id: string, state: GuidePartState, taps: Tappable): G
     return "wrong";
   }
 
-  return state === "plain" && taps.found.includes(id) ? "done" : state;
+  // Found is the news, even when what was looked for is a mistake.
+  const isSettled = state === "plain" || state === "wrong";
+  return isSettled && taps.found.includes(id) ? "done" : state;
 }
