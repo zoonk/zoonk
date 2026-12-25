@@ -153,7 +153,13 @@ describe("what’s left after the lessons", () => {
 
     const proof = await world.db.teamsProof.findFirstOrThrow({ where: { workId } });
 
-    expect(proof).toMatchObject({ minimumMet: true, textHashes: ["words", policyHash] });
+    const { drawing, how, name, textHash } = drawn;
+
+    expect(proof).toMatchObject({
+      minimumMet: true,
+      signature: { policy: { drawing, how, name, textHash } },
+      textHashes: ["words", policyHash],
+    });
 
     const seen = await get(world, { capability: readRequired, sent: { trainingId } });
 
