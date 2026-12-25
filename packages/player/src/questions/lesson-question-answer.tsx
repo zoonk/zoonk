@@ -5,7 +5,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { Marker, MarkerContent } from "@zoonk/ui/components/marker";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useMemo } from "react";
 import { type LessonQuestionApiError } from "./lesson-question-api";
 import {
   QuestionErrorAction,
@@ -41,10 +40,7 @@ function useAnswerLinks({
   const { appLinks, linkComponent } = useLessonQuestionNavigation();
   const verified = linksVerified && status === "completed";
 
-  return useMemo(
-    () => (appLinks ? { Link: linkComponent, openBlock: appLinks.openBlock, verified } : undefined),
-    [appLinks, linkComponent, verified],
-  );
+  return appLinks ? { Link: linkComponent, openBlock: appLinks.openBlock, verified } : undefined;
 }
 
 export function Thinking() {

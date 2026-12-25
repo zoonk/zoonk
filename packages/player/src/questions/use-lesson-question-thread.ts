@@ -84,7 +84,7 @@ export function useLessonQuestionThread({
     [loadThread, state.context],
   );
 
-  const loadEarlier = useCallback(async () => {
+  const loadEarlier = async () => {
     if (!canAskQuestions || !state.hasMore || !state.nextCursor || state.isLoadingEarlier) {
       return;
     }
@@ -115,45 +115,30 @@ export function useLessonQuestionThread({
       questions: result.data.questions,
       type: "earlierThreadLoaded",
     });
-  }, [
-    connection,
-    canAskQuestions,
-    dispatch,
-    target,
-    state.context,
-    state.hasMore,
-    state.isLoadingEarlier,
-    state.nextCursor,
-  ]);
+  };
 
-  const reconcileLatestThread = useCallback(
-    async (context: LessonQuestionContext) => {
-      const dispatchToSession = (action: LessonQuestionAction) =>
-        dispatchToContext({ action, context });
+  const reconcileLatestThread = async (context: LessonQuestionContext) => {
+    const dispatchToSession = (action: LessonQuestionAction) =>
+      dispatchToContext({ action, context });
 
-      if (!canAskQuestions) {
-        return false;
-      }
+    if (!canAskQuestions) {
+      return false;
+    }
 
-      const result = await getLessonQuestionThreadRequest({
-        connection,
-        target,
-        ...getLessonQuestionScopeQuery(context),
-      });
+    const result = await getLessonQuestionThreadRequest({
+      connection,
+      target,
+      ...getLessonQuestionScopeQuery(context),
+    });
 
-      if (result.status === "error") {
-        return false;
-      }
+    if (result.status === "error") {
+      return false;
+    }
 
-      dispatchToSession({
-        questions: result.data?.questions ?? [],
-        type: "latestThreadReconciled",
-      });
+    dispatchToSession({ questions: result.data?.questions ?? [], type: "latestThreadReconciled" });
 
-      return true;
-    },
-    [connection, canAskQuestions, dispatchToContext, target],
-  );
+    return true;
+  };
 
   return { load, loadEarlier, loadThread, reconcileLatestThread };
 }

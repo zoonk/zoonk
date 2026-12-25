@@ -16,7 +16,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
 import { AskTutorFace } from "./ask-tutor-face";
 import { QuestionComposer } from "./lesson-question-composer";
@@ -59,23 +59,20 @@ function DockComposer({ buddy }: { buddy: TutorBuddy }) {
     }
   }, [docked]);
 
-  const dockController = useMemo<LessonQuestionController>(
-    () => ({
-      ...controller,
-      send: () => {
-        const question = state.draft.trim();
+  const dockController: LessonQuestionController = {
+    ...controller,
+    send: () => {
+      const question = state.draft.trim();
 
-        buddy.ask({
-          question,
-          suggestion:
-            question === state.suggestion?.question ? state.suggestion.suggestion : undefined,
-        });
+      buddy.ask({
+        question,
+        suggestion:
+          question === state.suggestion?.question ? state.suggestion.suggestion : undefined,
+      });
 
-        return Promise.resolve();
-      },
-    }),
-    [buddy, controller, state.draft, state.suggestion],
-  );
+      return Promise.resolve();
+    },
+  };
 
   return (
     <QuestionComposer

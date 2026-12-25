@@ -5,7 +5,7 @@ import { TUTOR_COMPOSER_FRAME_CLASS } from "@zoonk/learn/conversation/tutor-comp
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { type LessonTutorConfig } from "../lesson/tutor/lesson-tutor-context";
 import { QuestionComposer } from "./lesson-question-composer";
 import {
@@ -218,38 +218,34 @@ export function TutorConversation({
     onRejected.current = onQuestionRejected;
   }, [onQuestionRejected, onQuestionSaved]);
 
-  const reportSaved = useCallback<NonNullable<LessonQuestionHost["onQuestionSaved"]>>(
-    ({ context: asked, question }) => {
-      if (asked.kind === "plan") {
-        onSaved.current?.({ conversationId: asked.conversationId, question });
-      }
-    },
-    [],
-  );
+  const reportSaved: NonNullable<LessonQuestionHost["onQuestionSaved"]> = ({
+    context: asked,
+    question,
+  }) => {
+    if (asked.kind === "plan") {
+      onSaved.current?.({ conversationId: asked.conversationId, question });
+    }
+  };
 
-  const reportRejected = useCallback<NonNullable<LessonQuestionHost["onQuestionRejected"]>>(
-    ({ context: asked }) => {
-      if (asked.kind === "plan") {
-        onRejected.current?.({ conversationId: asked.conversationId });
-      }
-    },
-    [],
-  );
+  const reportRejected: NonNullable<LessonQuestionHost["onQuestionRejected"]> = ({
+    context: asked,
+  }) => {
+    if (asked.kind === "plan") {
+      onRejected.current?.({ conversationId: asked.conversationId });
+    }
+  };
 
-  const host = useMemo<LessonQuestionHost>(
-    () => ({
-      activeContext: context,
-      canAskQuestions: tutor.canAsk,
-      initialThread: thread,
-      lessonStepIds: [],
-      onMissionMoment: missionMoment.receive,
-      onQuestionRejected: reportRejected,
-      onQuestionSaved: reportSaved,
-      page: true,
-      preload: false,
-    }),
-    [context, missionMoment.receive, reportRejected, reportSaved, thread, tutor.canAsk],
-  );
+  const host: LessonQuestionHost = {
+    activeContext: context,
+    canAskQuestions: tutor.canAsk,
+    initialThread: thread,
+    lessonStepIds: [],
+    onMissionMoment: missionMoment.receive,
+    onQuestionRejected: reportRejected,
+    onQuestionSaved: reportSaved,
+    page: true,
+    preload: false,
+  };
 
   return (
     <LessonQuestionNavigationContext value={tutor.navigation}>
