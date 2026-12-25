@@ -12,10 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -27,6 +25,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.characters.rect
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -144,35 +143,27 @@ fun BeltLevel(
     }
 }
 
-private fun polygon(vararg points: Float) =
+internal fun polygon(vararg points: Float) =
     Path().apply {
         moveTo(points[0], points[1])
         for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
         close()
     }
 
-private fun roundRect(
-    x: Float,
-    y: Float,
-    width: Float,
-    height: Float,
-    radius: Float,
-) = Path().apply { addRoundRect(RoundRect(x, y, x + width, y + height, CornerRadius(radius))) }
-
 /** Main's belt shapes and the boxes they're drawn in, so a knotted belt and a folded one stand at one height. */
 private val TIED =
     listOf(
         polygon(18.6f, 12.5f, 22.4f, 12.5f, 16.6f, 27.6f, 12.2f, 27.6f),
         polygon(21.6f, 12.5f, 25.4f, 12.5f, 31.8f, 27.6f, 27.4f, 27.6f),
-        roundRect(1.5f, 6f, 41f, 8f, 2f),
-        roundRect(17f, 3.5f, 10f, 13f, 3f),
+        rect(1.5f, 6f, 41f, 8f, 2f),
+        rect(17f, 3.5f, 10f, 13f, 3f),
     )
 private val TIED_BOX = Rect(0f, 0f, 44f, 30f)
 private val FOLDED =
     listOf(
-        roundRect(5f, 7.5f, 34f, 7f, 2f),
-        roundRect(5f, 15.5f, 34f, 7f, 2f),
-        roundRect(31f, 7.5f, 8f, 15f, 2f),
+        rect(5f, 7.5f, 34f, 7f, 2f),
+        rect(5f, 15.5f, 34f, 7f, 2f),
+        rect(31f, 7.5f, 8f, 15f, 2f),
     )
 private val FOLDED_BOX = Rect(3.5f, 0f, 40.5f, 30f)
 
