@@ -566,7 +566,9 @@ enum UnderstoodRows {
 
   /// A reference, never a promise.
   private static func cutoffRow(_ cutoff: Components.Schemas.TargetCutoff) -> UnderstoodRow {
-    let number = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1)).locale(
+    let number = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1)).rounded(
+      rule: ActivityNumberFormat.halfUp
+    ).locale(
       .appLanguage)
     let detail = [
       cutoff.course, cutoff.position, cutoff.course == nil ? nil : cutoff.institution,

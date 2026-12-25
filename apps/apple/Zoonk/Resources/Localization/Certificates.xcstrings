@@ -274,6 +274,9 @@
     "For finishing every lesson and quiz of this plan." : {},
     "Win every Trickster fight" : {
       "comment" : "Fight requirement to earn a certificate"
+    },
+    "This certificate didn’t load." : {
+      "comment" : "Over the full view of a certificate whose picture didn't load"
     }
   },
   "version" : "1.0"

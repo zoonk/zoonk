@@ -101,19 +101,12 @@ final class LessonPlaceSaves {
     later?.cancel()
     later = nil
     guard sending == nil, !pending.isEmpty else { return }
-    var background = UIBackgroundTaskIdentifier.invalid
-    func endBackground() {
-      guard background != .invalid else { return }
-      UIApplication.shared.endBackgroundTask(background)
-      background = .invalid
-    }
     // Leaving the app is when the latest place matters most to the learner's other devices.
-    background = UIApplication.shared.beginBackgroundTask(
-      withName: "Save place", expirationHandler: endBackground)
+    let time = BackgroundTime("Save place")
     sending = Task {
       defer {
         sending = nil
-        endBackground()
+        time.end()
       }
       var tried: [Pending] = []
       // A place kept while another was on its way goes next, unless it waits its turn.

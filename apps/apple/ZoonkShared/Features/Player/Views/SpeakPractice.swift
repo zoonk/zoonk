@@ -175,7 +175,7 @@ struct SpeakPractice: View {
     if result != nil || deferred {
       if let review {
         review()
-      } else if deferred {
+      } else if result == nil {
         store.leavePractice(step.id)
       } else {
         store.continueLesson()
@@ -220,7 +220,9 @@ struct SpeakPractice: View {
     return line
   }
   @ViewBuilder private var playback: some View {
-    if let take = clip ?? store.practiceTakes[step.id] {
+    // A result plays the take that got it, never a later one that couldn't be checked.
+    let isRestored = result != nil && reopened == nil
+    if let take = (isRestored ? nil : clip) ?? store.practiceTakes[step.id] {
       TakePlayback(take: take)
     }
   }

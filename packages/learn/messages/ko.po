@@ -11890,6 +11890,12 @@ msgctxt "lv_2Yj"
 msgid "{value} choose {base}"
 msgstr "{value}개 중에서 {base}개 선택"
 
+#. Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "fPCL2L"
+msgid "composed with"
+msgstr "합성"
+
 #. Screen reader words for logical disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "Ntjkqd"
@@ -11902,11 +11908,23 @@ msgctxt "taDaN1"
 msgid "floor of"
 msgstr "내림 괄호"
 
+#. Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "AMoKX0"
+msgid "from {lower} to {upper}"
+msgstr "{lower}부터 {upper}까지"
+
 #. Screen reader words for a remainder operation in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "ePZxNT"
 msgid "modulo"
 msgstr "나머지 연산"
+
+#. Screen reader words for what a sum or an integral covers when it has no upper limit, said after its symbol: "∑ over i".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "JfZl7J"
+msgid "over {lower}"
+msgstr "{lower}에 대해"
 
 #. Screen reader words for a brace above a group in a formula.
 #: src/rich-text/use-spoken-text.ts
@@ -11937,6 +11955,12 @@ msgstr "밑줄 친 {value}"
 msgctxt "8YYiY6"
 msgid "unknown symbol"
 msgstr "알 수 없는 기호"
+
+#. Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: "∑ up to n".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "4bIvhE"
+msgid "up to {upper}"
+msgstr "{upper}까지"
 
 #. Screen reader words for exclusive disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts

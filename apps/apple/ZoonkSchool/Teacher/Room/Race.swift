@@ -175,7 +175,7 @@ struct RaceTrack: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
           Text(
-            "Table \(table + 1): \(places[table].formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage)))",
+            "Table \(table + 1): \(places[table].formatted(.share()))",
             tableName: "Teacher",
             comment: "How far one table got in a race. The second variable is a share, such as 40%."
           ))

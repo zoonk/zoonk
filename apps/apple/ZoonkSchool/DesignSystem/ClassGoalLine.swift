@@ -31,7 +31,7 @@ struct ClassGoalLine: View {
       .accessibilityElement()
       .accessibilityLabel(
         Text(
-          "\(share, format: .percent.precision(.fractionLength(0))) done", tableName: "Study",
+          "\(share, format: .share()) done", tableName: "Study",
           comment: "How much of a subject or a class's goal is done, such as “45% done”.")
       )
       .listBlock()

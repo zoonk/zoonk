@@ -57,8 +57,8 @@ async function GoalsReachedAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod 
         current: reached,
         previous: sumOf(previousRows.map((row) => row.count)),
       }}
-      description={`Completed goals last updated during the selected period. ${completed.toLocaleString()} of ${allGoals.toLocaleString()} goals are completed overall.`}
-      value={reached.toLocaleString()}
+      description={`Completed goals last updated during the selected period. ${completed.toLocaleString("en")} of ${allGoals.toLocaleString("en")} goals are completed overall.`}
+      value={reached.toLocaleString("en")}
     >
       <AdminMetricTrendChart
         dataPoints={buildMetricTrend({
@@ -106,7 +106,7 @@ async function MockExamAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
   return (
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: score, previous: getScore(previousRows) }}
-      description={`Average score of ${finished.toLocaleString()} mock exams finished in the selected period.`}
+      description={`Average score of ${finished.toLocaleString("en")} mock exams finished in the selected period.`}
       value={formatPercent(score)}
     >
       <AdminMetricTrendChart
@@ -157,8 +157,8 @@ async function CheckpointAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod })
         current: passed,
         previous: sumOf(previousRows.map((row) => row.passed)),
       }}
-      description={`${passed.toLocaleString()} of ${finished.toLocaleString()} Trickster fights reached the pass mark of seven in ten (${passRate}).`}
-      value={passed.toLocaleString()}
+      description={`${passed.toLocaleString("en")} of ${finished.toLocaleString("en")} Trickster fights reached the pass mark of seven in ten (${passRate}).`}
+      value={passed.toLocaleString("en")}
     >
       <AdminMetricTrendChart
         dataPoints={buildMetricTrend({
@@ -202,8 +202,8 @@ async function ExamResultsAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }
             {rows.map((row) => (
               <AdminTableRow key={row.examName}>
                 <TableCell className="font-medium">{row.examName}</TableCell>
-                <TableCell numeric>{row.reports.toLocaleString()}</TableCell>
-                <TableCell numeric>{row.passed.toLocaleString()}</TableCell>
+                <TableCell numeric>{row.reports.toLocaleString("en")}</TableCell>
+                <TableCell numeric>{row.passed.toLocaleString("en")}</TableCell>
                 <TableCell numeric>
                   {row.withEstimate > 0
                     ? formatPercent(

@@ -79,7 +79,7 @@ private struct ClassList: View {
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(
             Text(
-              "\(progress.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) taught",
+              "\(progress.formatted(.share())) taught",
               tableName: "Teacher",
               comment: "On a class: how much of the year's curriculum was taught, such as 40%."))
       }

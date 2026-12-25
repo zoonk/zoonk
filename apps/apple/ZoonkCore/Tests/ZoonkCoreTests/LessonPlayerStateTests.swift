@@ -742,6 +742,16 @@ final class LocalizedNumberTests: XCTestCase {
     }
   }
 
+  func testReadsATableAmountWithThousandsMarks() {
+    let portuguese = Locale(identifier: "pt_BR")
+
+    XCTAssertEqual(readTableAmount("1.200", locale: portuguese), "120000")
+    XCTAssertEqual(readTableAmount("1.200,50", locale: portuguese), "120050")
+    XCTAssertEqual(readTableAmount("1200,", locale: portuguese), "120000")
+    XCTAssertNil(readTableAmount("1,200", locale: portuguese))
+    XCTAssertNil(readTableAmount("10.000.000", locale: portuguese))
+  }
+
   // Mirrors main's `localized-number.test.ts`.
   func testShowsFewerDecimalsAsNumbersGrowAndKeepsTinyValuesReadable() {
     XCTAssertEqual(

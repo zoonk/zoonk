@@ -404,6 +404,11 @@ msgctxt "5_fIOF"
 msgid "Still unsure? {arg1}."
 msgstr "Noch unsicher? {arg1}."
 
+#. Over the full view of a certificate whose picture didn't load
+msgctxt "5coPPK"
+msgid "This certificate didn’t load."
+msgstr "Dieses Zertifikat konnte nicht geladen werden."
+
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
 msgid "That’s all the goals you can study at once. Pause one, or subscribe to study more."
@@ -880,6 +885,7 @@ msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "in London Englisch sprechen können"
 
+#. The list's next page didn't load
 msgctxt "Dlievc"
 msgid "That didn’t load. Try again."
 msgstr "Das Laden hat nicht geklappt. Versuch es noch einmal."
@@ -2888,6 +2894,10 @@ msgstr "mehr gibt es am **{arg1}**"
 msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "Dieser Benutzername ist bereits vergeben."
+
+msgctxt "lhVyqD"
+msgid "This map can’t be shown. Continue to the next screen."
+msgstr "Diese Karte kann nicht angezeigt werden. Geh zur nächsten Seite."
 
 #. Title when a lesson cannot be loaded.
 msgctxt "li5mHH"

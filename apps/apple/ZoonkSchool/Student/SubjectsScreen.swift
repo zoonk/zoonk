@@ -53,7 +53,7 @@ struct SubjectsScreen: View {
                 .frame(width: 96)
                 .accessibilityLabel(
                   Text(
-                    "\(share, format: .percent.precision(.fractionLength(0))) done",
+                    "\(share, format: .share()) done",
                     tableName: "Study",
                     comment: "How much of a subject or a class's goal is done, such as “45% done”.")
                 )

@@ -44,7 +44,9 @@ func pointsText(_ points: Double, of all: Double) -> String {
 }
 
 func schoolNumber(_ number: Double) -> String {
-  number.formatted(.number.precision(.fractionLength(0...2)).locale(.appLanguage))
+  number.formatted(
+    .number.precision(.fractionLength(0...2)).rounded(rule: ActivityNumberFormat.halfUp)
+      .locale(.appLanguage))
 }
 
 private struct TermSection: View {

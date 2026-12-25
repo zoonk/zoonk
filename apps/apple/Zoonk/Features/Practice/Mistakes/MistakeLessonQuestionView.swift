@@ -359,6 +359,7 @@ struct MistakeLessonQuestionView: View {
       ) { show(MistakePracticeGrade($0)) }
     )
     .environment(\.lessonLanguage, replay.targetLanguage)
+    .environment(\.contentLocale, formattingLocale(replay.language))
   }
 
   private func show(_ feedback: MistakePracticeGrade) {

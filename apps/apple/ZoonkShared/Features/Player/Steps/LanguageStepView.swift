@@ -544,17 +544,26 @@ private struct FillBlankView: View {
   }
 
   var body: some View {
-    FlowLayout(spacing: 8, alignment: .firstTextBaseline) {
-      ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
-        if !segment.isEmpty {
-          Text(segment.trimmingCharacters(in: .whitespaces))
-            .typeStyle(.section.weight(.regular))
-            .dimsOnceChecked()
-        }
+    VStack(alignment: .leading, spacing: 8) {
+      FlowLayout(spacing: 8, alignment: .firstTextBaseline) {
+        ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
+          if !segment.isEmpty {
+            Text(segment.trimmingCharacters(in: .whitespaces))
+              .typeStyle(.section.weight(.regular))
+              .dimsOnceChecked()
+          }
 
-        if index < blanks.count {
-          blank(index)
+          if index < blanks.count {
+            blank(index)
+          }
         }
+      }
+
+      if let reading = exercise.templateReading {
+        Text(reading)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+          .accessibilityHidden(true)
       }
     }
     .revealsAnswer(context)

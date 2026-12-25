@@ -165,7 +165,7 @@ private struct Knows: View {
               Meter(value: share).accessibilityHidden(true)
               DayDetail(
                 words: share.formatted(
-                  .percent.precision(.fractionLength(0)).locale(.appLanguage)))
+                  .share()))
             }
             .accessibilityElement(children: .combine)
           }

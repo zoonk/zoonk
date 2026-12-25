@@ -13,7 +13,7 @@ import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDate, toWords } from "@/lib/format";
 import { formatMinutes } from "@/lib/format-duration";
 import { languagePairName } from "@/lib/language-filter";
-import { libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
+import { isLessonInUse, lessonStateMark } from "@/lib/lesson-state";
 import { readQueryParam } from "@/lib/query-param";
 import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
@@ -52,14 +52,7 @@ async function LessonContent({ params, searchParams }: PageProps<"/lessons/[id]"
   return (
     <>
       <AdminDetailHeader
-        alert={
-          lesson.contentStatus === "completed"
-            ? null
-            : {
-                children: libraryLessonStatusLabels[lesson.contentStatus],
-                state: lesson.contentStatus,
-              }
-        }
+        alert={isLessonInUse(lesson) ? null : lessonStateMark(lesson)}
         facts={[
           languagePairName(lesson),
           toWords(lesson.level),

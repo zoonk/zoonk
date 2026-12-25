@@ -166,7 +166,7 @@ struct PracticeAPI: Sendable {
     durationMs: Int
   ) async throws -> StudyAnswerOutcome {
     let body = Components.Schemas.StudyAnswerInput(
-      answer: try PracticeJSON.recode(answer), durationMs: min(durationMs, 3_600_000),
+      answer: try PracticeJSON.recode(answer), durationMs: AnswerTime.sent(durationMs),
       itemId: itemId,
       timeZone: timeZone)
 
@@ -190,7 +190,7 @@ struct PracticeAPI: Sendable {
     attemptId: String, durationMs: Int, reason: SayItListeningReason
   ) async throws -> SayItListenOutcome {
     let request = SayItListeningRequest(
-      answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000),
+      answer: answer, attemptId: attemptId, durationMs: AnswerTime.sent(durationMs),
       reason: reason, stepId: stepId, timeZone: timeZone)
     let body: Components.Schemas.SayItListeningInput = try PracticeJSON.recode(request)
 
@@ -339,7 +339,7 @@ struct PracticeAPI: Sendable {
     try await submitMistake(
       token: token, mistakeId: mistakeId,
       request: MistakeAnswerRequest(
-        answer: answer, durationMs: min(durationMs, 3_600_000), itemId: itemId,
+        answer: answer, durationMs: AnswerTime.sent(durationMs), itemId: itemId,
         showing: showing, stepId: nil, attemptId: attemptId,
         run: run, timeZone: timeZone))
   }
@@ -349,7 +349,7 @@ struct PracticeAPI: Sendable {
     attemptId: String, run: MistakeRun, usedHelp: Bool? = nil, practiceRetry: Bool? = nil
   ) async throws -> MistakePracticeGrade {
     let request = MistakeAnswerRequest(
-      answer: LessonMistakeAnswer(answer), durationMs: min(durationMs, 3_600_000),
+      answer: LessonMistakeAnswer(answer), durationMs: AnswerTime.sent(durationMs),
       itemId: nil, showing: nil, stepId: stepId, attemptId: attemptId,
       run: run, timeZone: timeZone, usedHelp: usedHelp, practiceRetry: practiceRetry)
     return try await submitMistake(token: token, mistakeId: mistakeId, request: request)
@@ -557,15 +557,22 @@ struct PracticeAPI: Sendable {
 
 }
 
+enum AnswerTime {
+  /// The time an answer took, as the API takes it: past an hour it counts as an hour, and a device
+  /// clock set back mid-question measures below zero, which the API refuses.
+  static func sent(_ measuredMs: Int) -> Int {
+    min(max(measuredMs, 0), 3_600_000)
+  }
+}
+
 struct PracticeChoiceAnswer: Equatable, Codable {
   var answer: PracticeAnswer
   var durationMs: Int
   var itemId: String
 
-  /// As the API takes it: a duration past an hour counts as an hour.
   var sent: Self {
     var sent = self
-    sent.durationMs = min(durationMs, 3_600_000)
+    sent.durationMs = AnswerTime.sent(durationMs)
     return sent
   }
 }

@@ -457,6 +457,10 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(BalanceModel.text(.init(units: 1, x: 2), symbol: "x") { "\(Int($0))" }, "2x + 1")
     XCTAssertEqual(BalanceModel.text(.init(units: 0, x: 1), symbol: "x") { "\(Int($0))" }, "x")
     XCTAssertEqual(
+      BalanceModel.text(.init(units: -3, x: 2), symbol: "x") { "\(Int($0))" }, "2x − 3")
+    XCTAssertEqual(
+      BalanceModel.text(.init(units: 5, x: -1), symbol: "x") { "\(Int($0))" }, "−x + 5")
+    XCTAssertEqual(
       BalanceModel.moveChoices(next: "B", wrongMoves: ["A", "B", "C"], index: 1), ["A", "C", "B"])
   }
 

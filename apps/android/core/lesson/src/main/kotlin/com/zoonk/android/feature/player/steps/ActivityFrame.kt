@@ -67,7 +67,6 @@ import com.zoonk.android.feature.activities.play.canDrawFrom
 import com.zoonk.android.feature.activities.play.playRenderer
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
-import com.zoonk.android.feature.activities.reasoning.fillsGridFirst
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
 import com.zoonk.android.feature.activities.reasoning.markTextRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
@@ -243,7 +242,7 @@ internal fun ActivityView(
             )
         }
     }
-    val fillsFirst = renderer == combinationGridRenderer && remember(content.content) { fillsGridFirst(content.content) }
+    val canvasAsksFirst = renderer != null && remember(content.content) { renderer.asksFirst(content.content) }
     val props =
         ActivityProps(
             content.content,
@@ -345,7 +344,7 @@ internal fun ActivityView(
                 canvas()
             }
             if (!preview) {
-                if (fillsFirst) QuestionAfterCanvas(check) else check()
+                if (canvasAsksFirst) QuestionAfterCanvas(check) else check()
             }
             if (!preview && practice != null) {
                 if (result == null) {

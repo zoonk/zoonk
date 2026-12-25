@@ -195,6 +195,8 @@ extension EnvironmentValues {
   @Entry var highlightsLessonTerms = false
   /// The language a language lesson teaches; nil in any other lesson.
   @Entry var lessonLanguage: String?
+  /// How the lesson itself writes its numbers, whatever language the app is in.
+  @Entry var contentLocale: Locale = .appLanguage
   @Entry var lessonScreenHeight: CGFloat = .infinity
   /// Between the lesson's bars: what a screen and its action bar share.
   @Entry var lessonPageHeight: CGFloat = .infinity

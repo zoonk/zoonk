@@ -177,7 +177,7 @@ struct LessonPlayerAPI: Sendable {
     token: String
   ) async throws -> LessonCheckOutcome {
     let body = Components.Schemas.LessonStepCheckInput(
-      answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000),
+      answer: answer, attemptId: attemptId, durationMs: AnswerTime.sent(durationMs),
       practiceAction: practiceAction, recording: recording?.base64EncodedString(),
       retryRound: retryRound, runId: runId,
       timeZone: TimeZone.current.identifier, usedHelp: usedHelp)
