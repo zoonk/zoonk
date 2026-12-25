@@ -263,22 +263,20 @@ describe("next year", () => {
     ]);
   });
 
-  it("comes at the sooner of its certificate's end and what the company picked", () => {
-    const yearlong = [{ ...done, validUntil: day("2027-04-08") }];
-    const today = day("2027-03-09");
-    const every = (everyMonths: number | null) => [given("yearly", { everyMonths })];
+  it.each([
+    [24, "2027-03-09", "2027-04-08"],
+    [null, "2027-03-09", "2027-04-08"],
+    [6, "2026-09-10", "2026-10-08"],
+  ])(
+    "comes at the sooner of its certificate's end and every %s months",
+    (everyMonths, today, dueOn) => {
+      const works = [{ ...done, validUntil: day("2027-04-08") }];
 
-    expect(gets(every(24), { today, works: yearlong })).toStrictEqual([
-      ["yearly", "2027-04-08", 2],
-    ]);
-    expect(gets(every(null), { today, works: yearlong })).toStrictEqual([
-      ["yearly", "2027-04-08", 2],
-    ]);
-
-    expect(gets(every(6), { today: day("2026-09-10"), works: yearlong })).toStrictEqual([
-      ["yearly", "2026-10-08", 2],
-    ]);
-  });
+      expect(gets([given("yearly", { everyMonths })], { today: day(today), works })).toStrictEqual([
+        ["yearly", dueOn, 2],
+      ]);
+    },
+  );
 
   it("counts from last year's training somewhere else, by the day it's good until", () => {
     const proofs = [

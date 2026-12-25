@@ -6,7 +6,8 @@ import {
   findMonthStart,
   findRowDay,
 } from "../../path/_utils/month-start";
-import { addDays, addMonths, daysBetween, earliest, latest } from "./days";
+import { addDays, daysBetween, earliest, latest } from "./days";
+import { type CertifiedFinish, findNextDay } from "./find-next-day";
 
 export const ROUND_AHEAD_DAYS = 30;
 
@@ -46,12 +47,7 @@ type PlannedWork = Pick<
   | "startedOn"
   | "trainingId"
   | "trainingVersion"
-> & {
-  language: string | null;
-  row: HeldRow | null;
-  /** Its certificate's last day. Null when it has none. */
-  validUntil: Date | null;
-};
+> & { language: string | null; row: HeldRow | null; validUntil: Date | null };
 
 type PlannedProof = { doneOn: Date; trainingId: string; validUntil: Date | null };
 
@@ -72,7 +68,7 @@ export type MovedWork = Pick<TeamsWork, "assignmentId" | "dueOn" | "id" | "round
 
 export type WorkPlan = { create: NewWork[]; drop: string[]; move: MovedWork[] };
 
-type Finish = { doneOn: Date; isOurs: boolean; validUntil: Date | null; version: number | null };
+type Finish = CertifiedFinish & { version: number | null };
 
 type Offer = {
   assignment: PlannedAssignment;
@@ -153,23 +149,6 @@ function finishesOf(assignment: PlannedAssignment, person: PlannedPerson): Finis
     .flatMap((work) => toFinish(work));
 }
 
-/**
- * A company may ask for it sooner than its certificate ends, and never later. One from somewhere else is good until
- * the day it says.
- */
-function findNextDay(
-  { doneOn, isOurs, validUntil }: Finish,
-  { everyMonths }: PlannedAssignment,
-): Date | null {
-  const picked = everyMonths === null ? null : addMonths(doneOn, everyMonths);
-
-  if (!validUntil || !picked) {
-    return validUntil ?? picked;
-  }
-
-  return isOurs ? earliest(validUntil, picked) : validUntil;
-}
-
 /** The next time comes from each person's own finish, and is there a month before its day. */
 function nextOffer({
   assignment,
@@ -182,7 +161,7 @@ function nextOffer({
   from: Date;
   today: Date;
 }): Offer | null {
-  const next = findNextDay(finish, assignment);
+  const next = findNextDay({ ...finish, everyMonths: assignment.everyMonths });
 
   if (!next || addDays(next, -ROUND_AHEAD_DAYS) > today) {
     return null;
