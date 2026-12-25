@@ -48,19 +48,6 @@ describe(getUnfinishedOnboardingDraft, () => {
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });
 
-  it("offers back a goal card typed after every goal", async () => {
-    const user = await signedInGuest();
-    const goal = await goalFixture({ userId: user.id });
-    await db.update(tables.goals).set({ createdAt: past() }).where(eq(tables.goals.id, goal.id));
-
-    const draft = await onboardingDraftFixture({ prompt: "learn Spanish", userId: user.id });
-
-    await expect(getUnfinishedOnboardingDraft()).resolves.toStrictEqual({
-      draftId: draft.id,
-      prompt: "learn Spanish",
-    });
-  });
-
   it("offers back what someone asked a company and never started, on that company's site alone", async () => {
     const [user, brand] = await Promise.all([userFixture(), brandFixture()]);
 

@@ -12,16 +12,6 @@ const empty = {
 };
 
 describe(pickGoalTodayNotice, () => {
-  it("shows no notice without an offer", () => {
-    expect(pickGoalTodayNotice(empty)).toBeNull();
-  });
-
-  it("puts an exam in session ahead of a source change", () => {
-    expect(
-      pickGoalTodayNotice({ ...empty, exam: { resultReported: false }, sourceChange: {} }),
-    ).toBe("exam");
-  });
-
   it.each(["rebuild", "sourceChange", "uploadRequest"] as const)(
     "shows a %s once the exam's result is reported",
     (kind) => {

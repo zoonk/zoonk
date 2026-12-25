@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -22,10 +21,8 @@ import { startGoalUnderstanding } from "./start-goal-understanding";
 
 async function setup() {
   const user = await userFixture();
-  const goal = await goalFixture({ userId: user.id });
-  const plan = await planFixture({ goalId: goal.id });
   mockSession(user.id);
-  return { plan, user };
+  return { user };
 }
 
 describe("onboarding writes", () => {

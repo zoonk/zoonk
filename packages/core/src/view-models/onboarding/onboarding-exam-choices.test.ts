@@ -249,16 +249,13 @@ describe("onboarding an exam with a choice", () => {
   });
 
   // The goal reading records no position for these, so only the goal's own words name an option.
-  it.each(["Passar na CGU, preciso estudar os dados do edital"])(
-    "asks which specialty for %j",
-    async (prompt) => {
-      const { goal } = await specialtyGoal(prompt);
-      const onboarding = await loadOnboarding(goal.id);
+  it("asks which specialty when the goal only mentions studying the notice's data", async () => {
+    const { goal } = await specialtyGoal("Passar na CGU, preciso estudar os dados do edital");
+    const onboarding = await loadOnboarding(goal.id);
 
-      expect(onboarding.steps).toContain("examChoice");
-      expect(onboarding.examChoices).toMatchObject([{ group: SPECIALTY, subjects: [] }]);
-    },
-  );
+    expect(onboarding.steps).toContain("examChoice");
+    expect(onboarding.examChoices).toMatchObject([{ group: SPECIALTY, subjects: [] }]);
+  });
 
   it("takes the specialty when the position the learner types is its name", async () => {
     const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
@@ -279,25 +276,22 @@ describe("onboarding an exam with a choice", () => {
     });
   });
 
-  it.each(["Ainda não sei, mas não quero Auditoria"])(
-    "asks which specialty when the learner types %j as their position",
-    async (target) => {
-      const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
-        examTarget: "position",
-      });
+  it("asks which specialty when the learner types one they don't want as their position", async () => {
+    const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
+      examTarget: "position",
+    });
 
-      await answerPathOnboardingQuestion({
-        goalId: goal.id,
-        input: { question: "target", target },
-      });
+    await answerPathOnboardingQuestion({
+      goalId: goal.id,
+      input: { question: "target", target: "Ainda não sei, mas não quero Auditoria" },
+    });
 
-      await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
+    await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
 
-      await expect(loadOnboarding(goal.id)).resolves.toMatchObject({
-        steps: expect.arrayContaining(["examChoice"]),
-      });
-    },
-  );
+    await expect(loadOnboarding(goal.id)).resolves.toMatchObject({
+      steps: expect.arrayContaining(["examChoice"]),
+    });
+  });
 
   it("never picks for a learner who chose to decide later", async () => {
     const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {

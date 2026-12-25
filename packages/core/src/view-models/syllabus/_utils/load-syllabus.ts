@@ -21,12 +21,7 @@ import { type PathItem } from "../../../plans/path/path-item";
 import { LEARN_KINDS } from "../../../plans/path/plan-item-rules";
 import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
 import { loadAreaCourses, loadChapterTitles, withSkills } from "./syllabus-content";
-import {
-  type SyllabusInput,
-  type SyllabusItem,
-  type SyllabusSkill,
-  hasSyllabusNotice,
-} from "./syllabus-input";
+import { type SyllabusInput, type SyllabusItem, type SyllabusSkill } from "./syllabus-input";
 import { getPastBasicsSkillIds, withTestedOutSkills } from "./syllabus-known-skills";
 import { loadNotice } from "./syllabus-notice";
 import { getSkillSubjects } from "./syllabus-subjects";
@@ -240,56 +235,24 @@ export async function loadSyllabusInput(
   };
 }
 
-async function loadPlanSubjects(
+/** Returns no labels with fewer than two subjects. */
+export async function loadSkillSubjects(
   goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">,
-  blueprint?: LearnerExamBlueprint | null,
-  savedPlan?: Pick<SavedPlan, "graph" | "settings"> | null,
-): Promise<{ graph: PlanGraph; hasNotice: boolean; subjects: Map<string, string> }> {
+): Promise<Map<string, string>> {
   const [plan, notice] = await Promise.all([
-    savedPlan === undefined
-      ? db.query.plans.findFirst({ columns: { graph: true }, where: { goalId: goal.id } })
-      : savedPlan,
-    loadNotice(goal, blueprint, savedPlan ? readExamPicks(savedPlan.settings) : undefined),
+    db.query.plans.findFirst({ columns: { graph: true }, where: { goalId: goal.id } }),
+    loadNotice(goal),
   ]);
 
   const graph = parsePlanGraph(plan?.graph);
 
-  const hasNotice = hasSyllabusNotice(notice);
-
   if (graph.skills.length === 0) {
-    return { graph, hasNotice, subjects: new Map() };
-  }
-
-  const areaCourses = await loadAreaCourses(graph, savedPlan === undefined ? db : "shared");
-
-  return {
-    graph,
-    hasNotice,
-    subjects: getSkillSubjects({
-      areaCourses,
-      notice,
-      skills: toSkills(graph).filter((skill) => !skill.extra),
-    }),
-  };
-}
-
-/** Returns no labels with fewer than two subjects; GET callers should share their blueprint and saved plan. */
-export async function loadSkillSubjects(
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language"> | null,
-  blueprint?: LearnerExamBlueprint | null,
-  savedPlan?: Pick<SavedPlan, "graph" | "settings"> | null,
-): Promise<Map<string, string>> {
-  if (!goal) {
     return new Map();
   }
 
-  const { subjects } = await loadPlanSubjects(goal, blueprint, savedPlan);
-  return subjects;
-}
-
-export async function loadSkillGroups(
-  goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">,
-): Promise<Map<string, string> | null> {
-  const { subjects } = await loadPlanSubjects(goal);
-  return subjects.size > 0 ? subjects : null;
+  return getSkillSubjects({
+    areaCourses: await loadAreaCourses(graph),
+    notice,
+    skills: toSkills(graph).filter((skill) => !skill.extra),
+  });
 }

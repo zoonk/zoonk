@@ -91287,7 +91287,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PathChapterLesson"
-            }
+            },
+            "description": "The chapter's lessons in the plan's order, then the ones the plan leaves out"
           },
           "mistakes": {
             "type": "object",
@@ -91432,7 +91433,8 @@
             "enum": [
               "planned",
               "notPlanned"
-            ]
+            ],
+            "description": "Whether the lesson counts in the Plan's chapter row. Every lesson counts when the goal has no plan or plans the whole chapter."
           },
           "skillIds": {
             "type": "array",

@@ -6,7 +6,6 @@ import { type ReadingScript, isReadingScriptOf } from "@zoonk/utils/reading-scri
 import { loadTargetCutoff } from "../../../exams/cutoffs/load-target-cutoff";
 import { toContentCountryView } from "../../../goals/_utils/content-country-view";
 import { isGoalRegion } from "../../../goals/_utils/goal-region";
-import { type GoalDraft } from "../../../goals/goal-contract";
 import { isLanguageAim } from "../../../language/aims/language-aims";
 import { canHaveLanguageFocus } from "../../../language/aims/language-focus";
 import { type InstrumentId } from "../../../library/instruments/play-contract";
@@ -15,9 +14,7 @@ import { type OnboardingDraftEdit } from "../onboarding-draft-edit-contract";
 import { getUnderstoodAim } from "./understanding-view";
 
 type GoalsUnderstanding = Extract<GoalUnderstandingView, { status: "goals" }>;
-type GoalEdit = OnboardingDraftEdit;
-type Details = NonNullable<GoalDraft["details"]>;
-type TextEdit = Extract<GoalEdit, { value: string | null; field: string }>;
+type TextEdit = Extract<OnboardingDraftEdit, { value: string | null; field: string }>;
 
 function withoutKey<Value extends object, Key extends keyof Value>(
   value: Value,
@@ -25,18 +22,6 @@ function withoutKey<Value extends object, Key extends keyof Value>(
 ): Omit<Value, Key> {
   const { [key]: _removed, ...rest } = value;
   return rest;
-}
-
-function setDetail({
-  details,
-  key,
-  value,
-}: {
-  details: Details;
-  key: string;
-  value: string | null;
-}) {
-  return value === null ? withoutKey(details, key) : { ...details, [key]: value };
 }
 
 /** null restores exam dates; a learner deadline overrides them. */
@@ -116,30 +101,40 @@ function reviseInstrument({
     : null;
 }
 
+function reviseContentCountry({
+  goal,
+  value,
+}: {
+  goal: UnderstoodGoalView;
+  value: string | null;
+}): UnderstoodGoalView | null {
+  return goal.draft.kind === "learn" && (value === null || isCountryCode(value))
+    ? {
+        ...goal,
+        contentCountry: goal.countryDependent
+          ? toContentCountryView({
+              code: value ?? getLanguageCountry(goal.draft.language),
+              editable: true,
+              kind: "content",
+              language: goal.draft.language,
+              source: "picked",
+            })
+          : null,
+        draft: { ...goal.draft, contentCountry: value },
+      }
+    : null;
+}
+
 function reviseGoal({
   edit,
   goal,
 }: {
-  edit: Exclude<GoalEdit, { field: "instrument" | "languageFocus" | "purpose" }>;
+  edit: OnboardingDraftEdit;
   goal: UnderstoodGoalView;
 }): UnderstoodGoalView | null {
   switch (edit.field) {
     case "contentCountry":
-      return goal.draft.kind === "learn" && (edit.value === null || isCountryCode(edit.value))
-        ? {
-            ...goal,
-            contentCountry: goal.countryDependent
-              ? toContentCountryView({
-                  code: edit.value ?? getLanguageCountry(goal.draft.language),
-                  editable: true,
-                  kind: "content",
-                  language: goal.draft.language,
-                  source: "picked",
-                })
-              : null,
-            draft: { ...goal.draft, contentCountry: edit.value },
-          }
-        : null;
+      return reviseContentCountry({ goal, value: edit.value });
     case "displayName":
     case "title":
       return { ...goal, draft: { ...goal.draft, [edit.field]: edit.value } };
@@ -153,6 +148,12 @@ function reviseGoal({
       return goal.draft.kind === "language" && !isLanguageAim(edit.value)
         ? null
         : setTextDetail({ edit, goal });
+    case "purpose":
+      return goal.draft.kind === "learn" ? setTextDetail({ edit, goal }) : null;
+    case "instrument":
+      return reviseInstrument({ goal, value: edit.value });
+    case "languageFocus":
+      return goal.languageFocus ? { ...goal, languageFocus: edit.value } : null;
     case "institution":
     case "reason":
     case "role":
@@ -172,28 +173,6 @@ function getCardFocus(goal: UnderstoodGoalView): { languageFocus?: LanguageFocus
     : {};
 }
 
-function reviseAnyGoal({
-  edit,
-  goal,
-}: {
-  edit: GoalEdit;
-  goal: UnderstoodGoalView;
-}): UnderstoodGoalView | null {
-  if (edit.field === "purpose") {
-    return goal.draft.kind === "learn" ? setTextDetail({ edit, goal }) : null;
-  }
-
-  if (edit.field === "instrument") {
-    return reviseInstrument({ goal, value: edit.value });
-  }
-
-  if (edit.field !== "languageFocus") {
-    return reviseGoal({ edit, goal });
-  }
-
-  return goal.languageFocus ? { ...goal, languageFocus: edit.value } : null;
-}
-
 function setTextDetail({
   edit,
   goal,
@@ -201,11 +180,12 @@ function setTextDetail({
   edit: Exclude<TextEdit, { field: "targetDate" | "targetRegion" }>;
   goal: UnderstoodGoalView;
 }): UnderstoodGoalView {
-  const details = setDetail({
-    details: goal.draft.details ?? {},
-    key: edit.field,
-    value: edit.value,
-  });
+  const { details: current = {} } = goal.draft;
+
+  const details =
+    edit.value === null
+      ? withoutKey(current, edit.field)
+      : { ...current, [edit.field]: edit.value };
 
   return { ...goal, draft: { ...goal.draft, details } };
 }
@@ -219,7 +199,7 @@ export async function reviseUnderstanding({
   understanding: GoalsUnderstanding;
 }): Promise<GoalsUnderstanding | null> {
   const goal = understanding.goals[edit.goal];
-  const revised = goal ? reviseAnyGoal({ edit, goal }) : null;
+  const revised = goal ? reviseGoal({ edit, goal }) : null;
 
   if (!revised) {
     return null;

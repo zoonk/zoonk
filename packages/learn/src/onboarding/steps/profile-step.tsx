@@ -1,7 +1,7 @@
 "use client";
 
 import { type ProfileQuestionView } from "@zoonk/core/profile/questions/profile-question-contract";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getString } from "@zoonk/utils/json";
 import { useState } from "react";
 import { useDeclineLabel } from "../../profile-questions/profile-body-parts";
@@ -131,7 +131,7 @@ export function ProfileStepScreen({
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   pending: boolean;
   step: ProfileQuestionView["id"];
-  view: PathOnboardingView;
+  view: OnboardingView;
 }) {
   const question = view.profile.questions.find((item) => item.id === step);
 

@@ -2,7 +2,7 @@
 
 import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getString } from "@zoonk/utils/json";
 import { ChangeSaveError } from "../_components/save-error";
 import { usePressGuard } from "../_utils/use-press-guard";
@@ -52,7 +52,7 @@ type StepsFlowProps = {
   initialPlan: RevealedPlan | null;
   initialTest: InitialTest | null;
   navigation: OnboardingNavigation;
-  onboarding: PathOnboardingView;
+  onboarding: OnboardingView;
   /** Returns to the screen this opened from: the goal's card, or the plan whose questions are left. */
   onBackToCard?: () => void;
   openStop: OpenStop;

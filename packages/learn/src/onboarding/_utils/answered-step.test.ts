@@ -1,5 +1,7 @@
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import {
+  type OnboardingStep,
+  type OnboardingView,
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { describe, expect, it } from "vitest";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import {
@@ -20,15 +22,11 @@ import {
   saveAnswer,
 } from "./answered-step";
 
-function viewWith(steps: PathOnboardingStep[], goalId = "goal"): PathOnboardingView {
-  return {
-    goal: { id: goalId, language: "en" },
-    required: [],
-    steps,
-  } as unknown as PathOnboardingView;
+function viewWith(steps: OnboardingStep[], goalId = "goal"): OnboardingView {
+  return { goal: { id: goalId, language: "en" }, required: [], steps } as unknown as OnboardingView;
 }
 
-function start(steps: PathOnboardingStep[]): FlowState {
+function start(steps: OnboardingStep[]): FlowState {
   return { current: steps[0] ?? "plan", history: [], queue: EMPTY_QUEUE, view: viewWith(steps) };
 }
 
@@ -39,7 +37,7 @@ function answer(state: FlowState, input: OnboardingAnswer, waits = false): FlowS
 }
 
 /** Sends the oldest answer and saves it with the steps the server would list after it. */
-function saveNext(state: FlowState, steps: PathOnboardingStep[], goalId = "goal"): FlowState {
+function saveNext(state: FlowState, steps: OnboardingStep[], goalId = "goal"): FlowState {
   const next = findAnswerToSend(state.queue);
 
   if (!next) {

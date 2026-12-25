@@ -12,7 +12,7 @@ import {
 
 type GoalKind = "exam" | "explain" | "language" | "learn";
 
-type StepGoal = {
+export type StepGoal = {
   dateProblem?: OnboardingDateProblem["kind"] | null;
   /** An exam whose organizer states no days, so the learner's own is asked. */
   daysUnknown?: boolean;
@@ -268,5 +268,3 @@ export function getStepsThatDecideWhatFollows(kind: GoalKind): OnboardingStep[] 
 export function isPlanRevealOwed(goal: Pick<Goal, "kind" | "planRevealedAt">): boolean {
   return goal.kind !== "explain" && goal.planRevealedAt === null;
 }
-
-export type PathOnboardingStep = OnboardingStep;

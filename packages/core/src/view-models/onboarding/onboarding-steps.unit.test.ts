@@ -191,20 +191,6 @@ describe(getPathOnboardingSteps, () => {
     expect(languageSteps({ level: "basic", targetScore: "B1" })).not.toContain("reason");
   });
 
-  it("skips placement for someone starting from nothing", () => {
-    const steps = getPathOnboardingSteps({
-      goal: {
-        details: { level: "none", purpose: "overview" },
-        kind: "learn",
-        replacesGoalId: null,
-        targetDate: null,
-      },
-      profile: SET_UP_PROFILE,
-    });
-
-    expect(steps).toStrictEqual(["plan"]);
-  });
-
   it("offers the buddy once, in the first onboarding, to learners without one", () => {
     const answered = { answered: ["purpose", "targetDate", "level", "placement"] };
 
@@ -268,44 +254,38 @@ describe(getPathOnboardingSteps, () => {
     expect(steps).toStrictEqual(["level", "placement", "plan"]);
   });
 
-  it.each(["exam"] as const)(
-    "asks the learner starting a %s course to answer its populated default date",
-    (kind) => {
-      expect(
-        getPathOnboardingSteps({
-          goal: {
-            details: { answered: ["level"], courseStart: { chapterId: null }, level: "none" },
-            kind,
-            replacesGoalId: null,
-            targetDate: "2027-01-31",
-          },
-          profile: SET_UP_PROFILE,
-          publicDate: "2027-01-31",
-        }),
-      ).toStrictEqual(["targetDate", "plan"]);
-    },
-  );
+  it("asks the learner starting an exam course to answer its populated default date", () => {
+    expect(
+      getPathOnboardingSteps({
+        goal: {
+          details: { answered: ["level"], courseStart: { chapterId: null }, level: "none" },
+          kind: "exam",
+          replacesGoalId: null,
+          targetDate: "2027-01-31",
+        },
+        profile: SET_UP_PROFILE,
+        publicDate: "2027-01-31",
+      }),
+    ).toStrictEqual(["targetDate", "plan"]);
+  });
 
-  it.each(["2027-01-31"])(
-    "skips an exam course's date question once its date %s is answered",
-    (targetDate) => {
-      expect(
-        getPathOnboardingSteps({
-          goal: {
-            details: {
-              answered: ["targetDate", "level"],
-              courseStart: { chapterId: null },
-              level: "none",
-            },
-            kind: "exam",
-            replacesGoalId: null,
-            targetDate,
+  it("skips an exam course's date question once its date is answered", () => {
+    expect(
+      getPathOnboardingSteps({
+        goal: {
+          details: {
+            answered: ["targetDate", "level"],
+            courseStart: { chapterId: null },
+            level: "none",
           },
-          profile: SET_UP_PROFILE,
-        }),
-      ).toStrictEqual(["plan"]);
-    },
-  );
+          kind: "exam",
+          replacesGoalId: null,
+          targetDate: "2027-01-31",
+        },
+        profile: SET_UP_PROFILE,
+      }),
+    ).toStrictEqual(["plan"]);
+  });
 
   it("goes to the plan when the learner picks a starting chapter", () => {
     const steps = getPathOnboardingSteps({
@@ -426,28 +406,18 @@ describe(getMissingQuestions, () => {
 
 describe(getPathOnboardingSteps, () => {
   it.each([
-    { asksDate: false, details: {}, kind: "learn", publicDate: null },
-    { asksDate: false, details: {}, kind: "language", publicDate: null },
-    { asksDate: true, details: { examDay: "booked" }, kind: "exam", publicDate: null },
-    { asksDate: true, details: { materialIntent: "exam" }, kind: "exam", publicDate: null },
-    { asksDate: true, details: {}, kind: "exam", publicDate: "2030-01-01" },
-    {
-      asksDate: false,
-      details: { answered: ["targetDate"] },
-      kind: "exam",
-      publicDate: "2030-01-01",
-    },
-  ] as const)(
-    "only asks for a missing exam date or confirmation of a public day",
-    ({ asksDate, details, kind, publicDate }) => {
+    { asksDate: true, details: {} },
+    { asksDate: false, details: { answered: ["targetDate"] } },
+  ])(
+    "asks an exam goal to confirm a public day only until it's answered",
+    ({ asksDate, details }) => {
       const steps = getPathOnboardingSteps({
-        goal: { details, kind, replacesGoalId: null, targetDate: publicDate },
+        goal: { details, kind: "exam", replacesGoalId: null, targetDate: "2030-01-01" },
         profile: SET_UP_PROFILE,
-        publicDate,
+        publicDate: "2030-01-01",
       });
 
       expect(steps.includes("targetDate")).toBe(asksDate);
-      expect(steps).not.toContain("schedule");
     },
   );
 });

@@ -29,7 +29,6 @@ type AnswerGoal = {
   current: Goal & { plan: Plan | null };
   data: Partial<typeof tables.goals.$inferInsert>;
   input: OnboardingAnswerInput;
-  own: boolean;
   tx: TransactionClient;
 };
 
@@ -64,8 +63,8 @@ function needsCurriculumRebuild({
   );
 }
 
-async function saveGoalAnswer({ current, data, input, own, tx }: AnswerGoal): Promise<boolean> {
-  if (own && input.question === "contentCountry" && savesAsGoalEdit(current)) {
+async function saveGoalAnswer({ current, data, input, tx }: AnswerGoal): Promise<boolean> {
+  if (input.question === "contentCountry" && savesAsGoalEdit(current)) {
     const saved = await saveMetadataInTransaction(tx, {
       goal: current,
       input: { contentCountry: input.country },
@@ -91,7 +90,7 @@ async function saveGoalAnswer({ current, data, input, own, tx }: AnswerGoal): Pr
       .returning({ id: tables.goals.id }),
   );
 
-  if (!own || current.planRevealedAt) {
+  if (current.planRevealedAt) {
     return true;
   }
 
@@ -112,11 +111,11 @@ async function saveGoalAnswer({ current, data, input, own, tx }: AnswerGoal): Pr
 export async function saveAnswerGoal(answer: AnswerGoal): Promise<boolean> {
   const changed = await saveGoalAnswer(answer);
 
-  if (changed && answer.own && answer.input.question === "contentCountry") {
+  if (changed && answer.input.question === "contentCountry") {
     await oweExamCountryResearch(answer.tx, answer.current);
   }
 
-  if (changed && answer.own && START_QUESTIONS.has(answer.input.question)) {
+  if (changed && START_QUESTIONS.has(answer.input.question)) {
     await refreshReadyOpening(answer.tx, answer.current.id);
   }
 

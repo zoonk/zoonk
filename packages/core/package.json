@@ -1133,7 +1133,6 @@
     "./view-models/map/get-field-map-view": "./src/view-models/map/get-field-map-view.ts",
     "./view-models/map/get-path-chapter-view": "./src/view-models/map/get-path-chapter-view.ts",
     "./view-models/map/map-contract": "./src/view-models/map/map-contract.ts",
-    "./view-models/map/path-chapter-contract": "./src/view-models/map/path-chapter-contract.ts",
     "./view-models/onboarding/answer-onboarding-question": "./src/view-models/onboarding/answer-onboarding-question.ts",
     "./view-models/onboarding/get-lesson-fit": "./src/view-models/onboarding/get-lesson-fit.ts",
     "./view-models/onboarding/get-onboarding": "./src/view-models/onboarding/get-onboarding.ts",

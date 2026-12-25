@@ -38,19 +38,17 @@ export function getNotPlannedReason({
     return "skippedBase";
   }
 
-  const absent = "missing";
-  return pastBasics ? "pastBasics" : absent;
+  return pastBasics ? "pastBasics" : "missing";
 }
 
-/** Set-aside lessons count as neither studied nor known. */
-function getTopicStatus(items: readonly SyllabusItem[], deferred = false): SyllabusTopic["status"] {
+function getTopicStatus(items: readonly SyllabusItem[]): SyllabusTopic["status"] {
   const done = items.filter((item) => isWorkFinished(item.status)).length;
 
-  if (!deferred && items.every((item) => getWorkProgress(item.status) === "testedOut")) {
+  if (items.every((item) => getWorkProgress(item.status) === "testedOut")) {
     return "known";
   }
 
-  if (!deferred && done === items.length) {
+  if (done === items.length) {
     return "studied";
   }
 

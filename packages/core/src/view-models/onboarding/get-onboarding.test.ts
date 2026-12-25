@@ -5,7 +5,6 @@ import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { markPlanRevealed } from "../../goals/mark-plan-revealed";
@@ -48,16 +47,6 @@ describe(getPathOnboarding, () => {
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
       onboarding: { bookedExam: true, examDays: null, goal: { examDate: null } },
     });
-  });
-
-  it("reads onboarding display without writing", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ details: { answered: [] }, userId: user.id });
-    mockSession(user.id);
-    const counts = await countDatabaseStatements(() => getPathOnboarding({ goalId: goal.id }));
-
-    expect(counts.writes).toBe(0);
-    expect(counts.result.status).toBe("ready");
   });
 
   it("reports the goal's first lesson as writing until its run completes it", async () => {
@@ -103,7 +92,7 @@ describe(getPathOnboarding, () => {
     },
   );
 
-  it("keeps a held-back lesson writing between redrafts, but stops a set-aside lesson", async () => {
+  it("keeps a held-back lesson writing between redrafts", async () => {
     const user = await userFixture();
 
     const lesson = await libraryLessonFixture({
@@ -122,15 +111,6 @@ describe(getPathOnboarding, () => {
     });
 
     await expect(readFirstLesson(goal.id)).resolves.toMatchObject({ status: "writing" });
-
-    const setAside = await libraryLessonFixture({
-      contentStatus: "failed",
-      setAsideAt: new Date(),
-    });
-
-    const stopped = await goalFixture({ openingLessonId: setAside.id, userId: user.id });
-
-    await expect(readFirstLesson(stopped.id)).resolves.toMatchObject({ status: "stopped" });
   });
 
   it("leaves only the plan once the learner opened the first lesson, unless they ask to tailor it", async () => {

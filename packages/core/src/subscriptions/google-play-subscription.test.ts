@@ -441,19 +441,16 @@ describe("Google Play subscriptions", () => {
       });
     });
 
-    it.each([{ basePlanId: "weekly", productId: "plus" }])(
-      "refuses $productId:$basePlanId, which Zoonk doesn't sell",
-      async (product) => {
-        const user = await userFixture();
-        const purchaseToken = makePurchaseToken();
-        setPurchase(purchaseToken, { accountId: user.id, ...product });
-        mockSession(user.id);
+    it("refuses plus:weekly, which Zoonk doesn't sell", async () => {
+      const user = await userFixture();
+      const purchaseToken = makePurchaseToken();
+      setPurchase(purchaseToken, { accountId: user.id, basePlanId: "weekly", productId: "plus" });
+      mockSession(user.id);
 
-        await expect(sync(purchaseToken)).rejects.toMatchObject({ reason: "invalidProduct" });
+      await expect(sync(purchaseToken)).rejects.toMatchObject({ reason: "invalidProduct" });
 
-        expect(google.acknowledgements).toStrictEqual([]);
-      },
-    );
+      expect(google.acknowledgements).toStrictEqual([]);
+    });
 
     it("grants nothing while a purchase waits for payment", async () => {
       const user = await userFixture();

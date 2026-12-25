@@ -1,6 +1,7 @@
 import { onboardingMissionsResponseSchema } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
   goalUnderstandingInputSchema,
+  onboardingAnswerInputSchema,
   startMaterialInputSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
@@ -9,10 +10,7 @@ import {
   onboardingResumeSchema,
   startMaterialSchema,
 } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
-import {
-  pathOnboardingAnswerInputSchema,
-  releaseConfirmedSetupInputSchema,
-} from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
+import { releaseConfirmedSetupInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
 import { z } from "zod";
 import {
   explanationResponseSchema,
@@ -166,7 +164,7 @@ export const onboardingPaths = {
       description:
         "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. An `examChoice` naming an option the goal's exam doesn't offer, such as one from the notice the goal read before research moved it to another, saves nothing, and the setup returned carries the exam's current `examChoices`. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
       operationId: "answerOnboardingQuestion",
-      requestBody: jsonBody(pathOnboardingAnswerInputSchema),
+      requestBody: jsonBody(onboardingAnswerInputSchema),
       requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
         ...authenticatedResourceErrors,

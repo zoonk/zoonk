@@ -20,19 +20,7 @@ async function signedInGuest() {
   return user;
 }
 
-async function age({ id, model }: { id: string; model: "draft" | "goal" }) {
-  const past = new Date(Date.now() - 60_000);
-
-  if (model === "goal") {
-    await db.update(tables.goals).set({ createdAt: past }).where(eq(tables.goals.id, id));
-    return;
-  }
-
-  await db
-    .update(tables.onboardingDrafts)
-    .set({ createdAt: past })
-    .where(eq(tables.onboardingDrafts.id, id));
-}
+const past = () => new Date(Date.now() - 60_000);
 
 describe(getOnboardingResume, () => {
   it("needs a session", async () => {
@@ -140,8 +128,7 @@ describe(getOnboardingResume, () => {
 
   it("leaves a draft set aside for a newer goal, and continues one typed after it", async () => {
     const user = await signedInGuest();
-    const older = await onboardingDraftFixture({ userId: user.id });
-    await age({ id: older.id, model: "draft" });
+    await onboardingDraftFixture({ createdAt: past(), userId: user.id });
 
     const goal = await goalFixture({ details: FINISHED_DETAILS, userId: user.id });
 
@@ -150,7 +137,7 @@ describe(getOnboardingResume, () => {
       status: "ready",
     });
 
-    await age({ id: goal.id, model: "goal" });
+    await db.update(tables.goals).set({ createdAt: past() }).where(eq(tables.goals.id, goal.id));
     const newer = await onboardingDraftFixture({ prompt: "learn Spanish", userId: user.id });
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({
@@ -161,12 +148,12 @@ describe(getOnboardingResume, () => {
 
   it("continues the draft a changed answer made, even when the one it replaced finishes reading later", async () => {
     const user = await signedInGuest();
-    const replaced = await onboardingDraftFixture({ status: "understanding", userId: user.id });
 
-    await db
-      .update(tables.onboardingDrafts)
-      .set({ createdAt: new Date(Date.now() - 60_000) })
-      .where(eq(tables.onboardingDrafts.id, replaced.id));
+    const replaced = await onboardingDraftFixture({
+      createdAt: past(),
+      status: "understanding",
+      userId: user.id,
+    });
 
     const current = await onboardingDraftFixture({ prompt: "pass the SAT", userId: user.id });
 

@@ -4,13 +4,9 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getPathOnboarding } from "./get-onboarding";
-import { type PathOnboardingAnswerInput } from "./path-onboarding-contract";
+import { type OnboardingAnswerInput } from "./onboarding-contract";
 
-const cases: {
-  details: Record<string, unknown>;
-  input: PathOnboardingAnswerInput;
-  name: string;
-}[] = [
+const cases: { details: Record<string, unknown>; input: OnboardingAnswerInput; name: string }[] = [
   {
     details: {
       answered: ["contentCountry", "purpose"],

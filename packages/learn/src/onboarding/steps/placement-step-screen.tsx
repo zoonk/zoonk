@@ -1,6 +1,6 @@
 "use client";
 
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { FocusTestFlow } from "../../focus-test/focus-test-flow";
 import { type GenerationRun } from "../../generation/generation-run";
 import { LanguagePlanTestFlow } from "../../language/level-test/level-test-flow";
@@ -23,7 +23,7 @@ export function PlacementStepScreen({
   onDone: (attemptId?: string) => Promise<boolean>;
   run: GenerationRun | null;
   subject: string;
-  view: PathOnboardingView;
+  view: OnboardingView;
 }) {
   const { goal, placement } = view;
   // The server decides: a test the learner asked for opens at once, an offered one waits for a pick.

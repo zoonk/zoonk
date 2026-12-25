@@ -11,12 +11,12 @@ import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contr
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import {
   type GoalUnderstandingInput,
   type OnboardingAnswerInput,
   type OnboardingDraftView,
   type OnboardingFirstLesson,
+  type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { type BuddyKind } from "@zoonk/utils/buddy";
@@ -103,7 +103,7 @@ export type OnboardingAnswer = Exclude<OnboardingAnswerInput, { question: "sched
 /** `refused`: the server won't take that answer as sent; `failed`: it didn't get it, so sending again can work. */
 export type AnswerOutcome =
   | {
-      onboarding: PathOnboardingView;
+      onboarding: OnboardingView;
       /** The onboarding missions after the answer, naming those it finished. */
       onboardingMissions: OnboardingMissionsView | null;
       status: "saved";
@@ -212,9 +212,7 @@ export type RevealedPlan = {
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
 
 export type OnboardingActions = {
-  readFirstLesson: (
-    goalId: string,
-  ) => Promise<Pick<PathOnboardingView, "firstLesson" | "required">>;
+  readFirstLesson: (goalId: string) => Promise<Pick<OnboardingView, "firstLesson" | "required">>;
   /** `tailor` goes on with every question left, also once lesson 1 was started. */
   answer: (input: {
     goalId: string;

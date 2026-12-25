@@ -1,6 +1,7 @@
 "use client";
 
 import { type ExamChoiceView } from "@zoonk/core/exams/choices/exam-choice-contract";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CoverageBar, CoverageLegend } from "../_components/coverage-bar";
@@ -19,7 +20,6 @@ import { SharedExamsNote, useAlsoIn } from "./shared-exams";
 import { SubjectGroups } from "./subject-groups";
 import { CourseWeightsNote, QuestionsSourceNote } from "./syllabus-notes";
 import { type SyllabusSectionSubject, type SyllabusSectionView } from "./syllabus-section-view";
-import { type SyllabusView } from "./syllabus-types";
 import { getSubjectShare, useSubjectProgress } from "./use-subject-progress";
 
 const SECTION_TITLE_ID = "journey-syllabus-title";

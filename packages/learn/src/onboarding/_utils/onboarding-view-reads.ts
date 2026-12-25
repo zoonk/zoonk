@@ -1,9 +1,9 @@
 import { type LanguageReason, isLanguageReason } from "@zoonk/core/language/aims/language-aims";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getString } from "@zoonk/utils/json";
 import { type ExamTarget } from "../steps/question-steps";
 
-export function getNativeLanguage(view: PathOnboardingView): string {
+export function getNativeLanguage(view: OnboardingView): string {
   const native = view.goal.details.nativeLanguage;
   return typeof native === "string" && native.trim() ? native : view.goal.language;
 }

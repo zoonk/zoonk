@@ -2,8 +2,10 @@
 
 import { type GoalAudience } from "@zoonk/core/goals/audience-contract";
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import {
+  type OnboardingStep,
+  type OnboardingView,
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
@@ -38,7 +40,7 @@ import { type WaitStop } from "./steps/wait-run";
 
 type QuestionStep = (typeof QUESTION_STEPS)[number];
 
-function isQuestionStep(step: PathOnboardingStep): step is QuestionStep {
+function isQuestionStep(step: OnboardingStep): step is QuestionStep {
   return QUESTION_STEPS.some((question) => question === step);
 }
 
@@ -53,7 +55,7 @@ function QuestionStepScreen({
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   step: QuestionStep;
-  view: PathOnboardingView;
+  view: OnboardingView;
 }) {
   const props = { onAnswer, pending };
   const start = { given, view };
@@ -163,10 +165,10 @@ function StepScreen({
   profile: ProfileStepState;
   routes: OnboardingRoutes;
   run: GenerationRun | null;
-  step: PathOnboardingStep;
+  step: OnboardingStep;
   subject: string;
   toToday: () => void;
-  view: PathOnboardingView;
+  view: OnboardingView;
 }) {
   const props = { onAnswer, pending };
 

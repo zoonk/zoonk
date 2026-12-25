@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { pathOnboardingViewSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
+import { onboardingViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
@@ -239,7 +239,7 @@ test.describe("Learner model API", () => {
       result: { lessonsSkipped: 0 },
     });
 
-    await readBody({ response: await complete(), schema: pathOnboardingViewSchema });
+    await readBody({ response: await complete(), schema: onboardingViewSchema });
     const retake = await readBody({ response: await begin(), schema: placementResponseSchema });
 
     expect(retake.attempt).toMatchObject({ answered: 0, questions: 8 });
