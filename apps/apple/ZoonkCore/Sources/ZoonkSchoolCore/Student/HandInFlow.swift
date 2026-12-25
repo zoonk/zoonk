@@ -200,13 +200,12 @@ public final class HandInFlow {
   /// Each read of it. What they're in the middle of stays theirs.
   public func take(_ read: HandInTask) async {
     if task == nil {
-      let left = read.isOpen ? await draft.read() : nil
-      guard task == nil else { return }
-      self.left = left
-      show(read)
-    } else if !isSending, uploading == 0, read != task {
-      show(read)
+      left = read.isOpen ? await draft.read() : nil
+      // A later read may have come first.
+      if task == nil { return show(read) }
     }
+
+    if !isSending, uploading == 0, read != task { show(read) }
   }
 
   /// The box holds the newest of what they wrote, and both when they were writing here too.
