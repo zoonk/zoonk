@@ -35,11 +35,13 @@ function textSections({
 }
 
 function outputSections({
+  audit,
   images,
   input,
   output,
   renderer,
 }: {
+  audit: boolean;
   images: Map<string, string>;
   input: Record<string, unknown>;
   output: PacketOutput;
@@ -52,7 +54,7 @@ function outputSections({
   return [
     {
       body: html`<img class="picture" alt="" src="${images.get(output.image) ?? ""}" />`,
-      label: "Picture · tap to enlarge and flip",
+      label: `Picture · tap to enlarge${audit ? "" : " and flip"}`,
     },
   ];
 }
@@ -196,10 +198,12 @@ export function caseView({
 }): Html {
   const renderer = rendererFor(taskId);
   const audit = pair.B === null;
-  const a = outputSections({ images, input: pair.input, output: pair.A, renderer });
+  const a = outputSections({ audit, images, input: pair.input, output: pair.A, renderer });
 
   const b =
-    pair.B === null ? [] : outputSections({ images, input: pair.input, output: pair.B, renderer });
+    pair.B === null
+      ? []
+      : outputSections({ audit, images, input: pair.input, output: pair.B, renderer });
 
   const notes = renderer.rowNotes?.(pair.input) ?? [];
   const short = audit || textLength([...a, ...b]) < SHORT_PAIR;
