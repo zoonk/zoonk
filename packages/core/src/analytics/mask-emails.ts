@@ -1,12 +1,12 @@
 import { mapJsonStrings } from "@zoonk/utils/json";
-import { type CaptureResult, type PostHogConfig } from "posthog-js";
+import { type CaptureResult, type PostHogConfig, type Properties } from "posthog-js";
 
 /**
  * `%40` is the "@" of an address inside a URL, and `%2540` of one inside a URL that URL carries. The
  * lookbehind tries each run of characters once, so a long data URL stays cheap.
  */
 const EMAIL =
-  /(?<![\p{L}\p{M}\p{N}._%+'-])[\p{L}\p{M}\p{N}._%+'-]+(?:@|%(?:25)*40)[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)+/giu;
+  /(?<![^\s@/?&=#:;,<>()[\]"])[^\s@/?&=#:;,<>()[\]"]+(?:@|%(?:25)*40)[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)+/giu;
 
 /** Where the recorder puts a stylesheet's whole text, about 500 KB of ours, which names nobody. */
 const STYLESHEET_ATTRIBUTE = "_cssText";
@@ -15,20 +15,27 @@ function maskEmails(text: string): string {
   return text.replaceAll(EMAIL, "[email]");
 }
 
+function maskProperties(properties: Properties): Properties {
+  return Object.fromEntries(
+    Object.entries(properties).map(([key, value]) => [
+      key,
+      value instanceof Date ? value : mapJsonStrings(value, maskEmails),
+    ]),
+  );
+}
+
 /** A replay's own data arrives here compressed, where a match would corrupt it. */
 function maskEvent(event: CaptureResult | null): CaptureResult | null {
   if (!event || event.event === "$snapshot") {
     return event;
   }
 
-  const properties = Object.fromEntries(
-    Object.entries(event.properties).map(([key, value]) => [
-      key,
-      mapJsonStrings(value, maskEmails),
-    ]),
-  );
-
-  return { ...event, properties };
+  return {
+    ...event,
+    ...(event.$set && { $set: maskProperties(event.$set) }),
+    ...(event.$set_once && { $set_once: maskProperties(event.$set_once) }),
+    properties: maskProperties(event.properties),
+  };
 }
 
 /**

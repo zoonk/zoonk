@@ -135,7 +135,7 @@ describe("PostHog in the browser", () => {
 
     expect(replay?.maskTextSelector).toBe("*");
 
-    expect(replay?.maskTextFn("Enviamos o código para joão.d'ávila+z@example.com.br.")).toBe(
+    expect(replay?.maskTextFn("Enviamos o código para joão.d'ávila!z@example.com.br.")).toBe(
       "Enviamos o código para [email].",
     );
 
@@ -153,13 +153,23 @@ describe("PostHog in the browser", () => {
 
     expect(
       maskEvent?.({
+        $set_once: { $initial_current_url: url },
         event: "$autocapture",
-        properties: { $current_url: url, $elements: [{ $el_text: "Ana ana@example.com" }] },
+        properties: {
+          $current_url: url,
+          $elements: [{ $el_text: "Ana ana@example.com" }],
+          at: new Date(0),
+        },
         uuid: "event",
       }),
     ).toStrictEqual({
+      $set_once: { $initial_current_url: maskedUrl },
       event: "$autocapture",
-      properties: { $current_url: maskedUrl, $elements: [{ $el_text: "Ana [email]" }] },
+      properties: {
+        $current_url: maskedUrl,
+        $elements: [{ $el_text: "Ana [email]" }],
+        at: new Date(0),
+      },
       uuid: "event",
     });
   });
