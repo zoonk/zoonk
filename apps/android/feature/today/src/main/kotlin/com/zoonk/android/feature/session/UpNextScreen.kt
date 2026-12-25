@@ -27,7 +27,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
-import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
@@ -70,7 +69,6 @@ import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.rememberGenerationProgress
 import com.zoonk.android.ui.components.rememberMoveFocus
-import com.zoonk.android.ui.components.taskOption
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.ResultScreen
@@ -271,73 +269,70 @@ internal fun UpNextScreen(
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip && practiceKey == null) TaskBlockMenu(skip, stop = stop) },
             // A wait with no step of its own keeps Start in its place, disabled, so nothing moves when the stop is ready.
-            bottomBar =
-                run {
-                    {
-                        TaskActionBar {
-                            if (viewModel.failed) {
-                                Text(
-                                    stringResource(R.string.today_open_failed),
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
-                            OpeningWaitLine(opening)
-                            TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
-                                if (limit != null) {
-                                    LessonLimitAction(limit, main, navigator::open, enabled = !busy)
-                                }
-                                if (ready && practiceKey != null) {
-                                    PracticeInsteadButton(
-                                        busy = viewModel.starting == practiceKey,
-                                        enabled = !busy,
-                                        onClick = { viewModel.start(StopRef(goalId, practiceKey)) },
-                                    )
-                                } else if (failed && stop.canSkip) {
-                                    OutlinedButton(
-                                        onClick = { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
-                                        enabled = !busy,
-                                    ) {
-                                        Text(stringResource(R.string.today_skip))
-                                    }
-                                }
-                                if (limit == null && alternative == null && !ready && !failed) {
-                                    Button(
-                                        onClick = {},
-                                        modifier = main,
-                                        enabled = false,
-                                    ) { Text(stringResource(R.string.session_next_start)) }
-                                }
-                                if (ready || failed) {
-                                    LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
-                                    val open = { start(stop) }
-                                    Button(
-                                        busy = viewModel.starting == stop.key,
-                                        onClick = open,
-                                        modifier = main.focusMoveTarget(startFocus),
-                                        enabled = !busy,
-                                    ) {
-                                        val label =
-                                            when {
-                                                failed -> R.string.load_failed_try_again
-                                                stop.status == StopStatus.Active -> R.string.session_next_continue
-                                                else -> R.string.session_next_start
-                                            }
-                                        Text(stringResource(label))
-                                    }
-                                }
-                                alternative?.takeIf { limit == null }?.let { other ->
-                                    Button(
-                                        busy = viewModel.starting == other.key,
-                                        onClick = { start(other) },
-                                        modifier = main,
-                                        enabled = !busy,
-                                    ) { Text(stringResource(R.string.session_next_review_now)) }
-                                }
+            bottomBar = {
+                TaskActionBar {
+                    if (viewModel.failed) {
+                        Text(
+                            stringResource(R.string.today_open_failed),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    OpeningWaitLine(opening)
+                    TaskActions(back = story?.back?.let { back -> { StepBackButton(onClick = back) } }) { main ->
+                        if (limit != null) {
+                            LessonLimitAction(limit, main, navigator::open, enabled = !busy)
+                        }
+                        if (ready && practiceKey != null) {
+                            PracticeInsteadButton(
+                                busy = viewModel.starting == practiceKey,
+                                enabled = !busy,
+                                onClick = { viewModel.start(StopRef(goalId, practiceKey)) },
+                            )
+                        } else if (failed && stop.canSkip) {
+                            OutlinedButton(
+                                onClick = { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
+                                enabled = !busy,
+                            ) {
+                                Text(stringResource(R.string.today_skip))
                             }
                         }
+                        if (limit == null && alternative == null && !ready && !failed) {
+                            Button(
+                                onClick = {},
+                                modifier = main,
+                                enabled = false,
+                            ) { Text(stringResource(R.string.session_next_start)) }
+                        }
+                        if (ready || failed) {
+                            LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
+                            val open = { start(stop) }
+                            Button(
+                                busy = viewModel.starting == stop.key,
+                                onClick = open,
+                                modifier = main.focusMoveTarget(startFocus),
+                                enabled = !busy,
+                            ) {
+                                val label =
+                                    when {
+                                        failed -> R.string.load_failed_try_again
+                                        stop.status == StopStatus.Active -> R.string.session_next_continue
+                                        else -> R.string.session_next_start
+                                    }
+                                Text(stringResource(label))
+                            }
+                        }
+                        alternative?.takeIf { limit == null }?.let { other ->
+                            Button(
+                                busy = viewModel.starting == other.key,
+                                onClick = { start(other) },
+                                modifier = main,
+                                enabled = !busy,
+                            ) { Text(stringResource(R.string.session_next_review_now)) }
+                        }
                     }
-                },
+                }
+            },
         ) { padding ->
             CelebrationScope(play = story?.arrives == true) {
                 Stage(Modifier.padding(padding)) {

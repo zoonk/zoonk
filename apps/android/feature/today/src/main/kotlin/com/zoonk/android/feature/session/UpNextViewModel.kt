@@ -223,7 +223,7 @@ class UpNextViewModel(
         lessonReadiness.followRun(generationId)
         lessonReadiness.follow(read = { cache.request(shows = null) { readiness(it, lessonId) } }) { answer ->
             val waiting = asked && answer.status == LessonReadiness.Status.NOT_STARTED
-            if (!waiting) lesson = answer.toState(lessonId)
+            if (!waiting) lesson = LessonState(lessonId, answer.status, answer.setAside)
             !answer.setAside &&
                 (waiting || answer.status == LessonReadiness.Status.GENERATING || answer.status == LessonReadiness.Status.FAILED)
         }
@@ -289,10 +289,3 @@ private fun endOf(
         run.isStopped -> StopEnd.Stopped
         else -> null
     }
-
-private fun LessonReadiness.toState(lessonId: UUID) =
-    LessonState(
-        lessonId,
-        status,
-        setAside,
-    )

@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.today
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -208,8 +207,6 @@ class TodayViewModel(
     fun endVisit() {
         visits.end()
         noticeHold = null
-        examChoiceMade = null
-        examChoiceFailedOn = null
     }
 
     /** An answer or a failed tap that comes back after the learner left Today belongs to no card or row and opens nothing. */
@@ -244,9 +241,10 @@ class TodayViewModel(
         }
     }
 
-    /** The exam choice just made, so its card says what it did after Today stops asking. */
-    var examChoiceMade by mutableStateOf<ExamChoiceMade?>(null)
-        private set
+    private val examChoiceAnswer = visits.outcome<ExamChoiceMade>()
+
+    /** The exam choice just made on this visit, so its card says what it did after Today stops asking. */
+    val examChoiceMade get() = examChoiceAnswer.value
 
     var isDismissingFocusTest by mutableStateOf(false)
         private set
@@ -288,9 +286,10 @@ class TodayViewModel(
         }
     }
 
-    /** The goal and day whose exam choice didn't save, so the error shows on that notice only. */
-    var examChoiceFailedOn by mutableStateOf<NoticeVisit?>(null)
-        private set
+    private val examChoiceFailure = visits.outcome<NoticeVisit>()
+
+    /** The goal and day whose exam choice didn't save on this visit, so the error shows on that notice only. */
+    val examChoiceFailedOn get() = examChoiceFailure.value
 
     /** The answer saving after a goal's exam date passed; it stays once saved, until Today's next read shows what it did. */
     var examOverAnswer by mutableStateOf<ExamOverAnswer?>(null)
@@ -333,24 +332,23 @@ class TodayViewModel(
         isSavingExamChoice = true
         val on = read.noticeVisit()
         val started = visit
-        examChoiceFailedOn = null
+        examChoiceFailure.clear()
 
         viewModelScope.launch {
             val result = plans.chooseExamOption(on.goalId, group, subjects)
             isSavingExamChoice = false
-            if (visit != started) return@launch
             when (result) {
                 is MutationResult.Done -> {
                     val change = result.value.change?.takeIf { result.value.status == PathChangeResult.Status.APPLIED }
                     if (change == null) {
-                        examChoiceFailedOn = on
+                        examChoiceFailure.send(started, on)
                     } else {
-                        examChoiceMade = ExamChoiceMade(on, subjects, change.id, change.canUndo)
+                        examChoiceAnswer.send(started, ExamChoiceMade(on, subjects, change.id, change.canUndo))
                     }
                 }
 
                 is MutationResult.Failed -> {
-                    examChoiceFailedOn = on
+                    examChoiceFailure.send(started, on)
                 }
 
                 MutationResult.Obsolete -> {}
@@ -362,19 +360,18 @@ class TodayViewModel(
         if (isSavingExamChoice) return
         isSavingExamChoice = true
         val started = visit
-        examChoiceFailedOn = null
+        examChoiceFailure.clear()
 
         viewModelScope.launch {
             val result = plans.undo(made.visit.goalId, made.changeId)
             isSavingExamChoice = false
-            if (visit != started) return@launch
             when (result) {
                 is MutationResult.Done -> {
-                    if (examChoiceMade == made) examChoiceMade = null
+                    examChoiceAnswer.acted(made)
                 }
 
                 is MutationResult.Failed -> {
-                    examChoiceFailedOn = made.visit
+                    examChoiceFailure.send(started, made.visit)
                 }
 
                 MutationResult.Obsolete -> {}
