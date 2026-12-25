@@ -33,17 +33,13 @@ function isUnstartedCall(block: CallBlock): boolean {
 export async function isCallLocked({
   block,
   goalKind,
-  readSubscription,
   userId,
 }: {
   block: CallBlock;
   goalKind: Goal["kind"];
-  readSubscription?: typeof findActiveSubscription;
   userId: string;
 }): Promise<boolean> {
   return (
-    isUnstartedCall(block) &&
-    goalKind === "language" &&
-    !(await hasUnitCalls({ goalKind, readSubscription, userId }))
+    isUnstartedCall(block) && goalKind === "language" && !(await hasUnitCalls({ goalKind, userId }))
   );
 }

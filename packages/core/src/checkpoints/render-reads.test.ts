@@ -1,14 +1,8 @@
 import { prisma } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { mockSession } from "../_test-utils/mock-session";
-import {
-  SESSION_NOW,
-  checkpointItemFixture,
-  sessionGoalFixture,
-} from "../sessions/_test-utils/session-goal";
+import { SESSION_NOW, reachedFightFixture } from "../sessions/_test-utils/session-goal";
 import { getChallenge } from "./get-challenge";
 import { getCheckpoint } from "./get-checkpoint";
 import { startChallenge } from "./start-challenge";
@@ -17,35 +11,14 @@ describe("checkpoint render reads", () => {
   it("reads the due challenge before a session exists and the saved checkpoint without writing", async () => {
     freezeClock();
     vi.setSystemTime(SESSION_NOW);
-    const user = await userFixture();
-    const fixture = await sessionGoalFixture({ lessons: 3, userId: user.id });
-    const [first, second, third] = fixture.planItems;
+    const { boss, goal } = await reachedFightFixture();
 
-    await prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: [first!.id, second!.id] } },
-    });
-
-    await prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third!.id } });
-
-    const boss = await checkpointItemFixture({
-      kind: "boss",
-      planId: fixture.plan.id,
-      position: 2,
-    });
-
-    mockSession(user.id);
-
-    const counts = await countDatabaseStatements(() =>
-      getChallenge({ input: {}, planItemId: boss.id }),
-    );
+    const counts = await countDatabaseStatements(() => getChallenge({ planItemId: boss.id }));
 
     expect(counts.writes).toBe(0);
     expect(counts.result.status).toBe("ready");
 
-    await expect(prisma.studySession.count({ where: { goalId: fixture.goal.id } })).resolves.toBe(
-      0,
-    );
+    await expect(prisma.studySession.count({ where: { goalId: goal.id } })).resolves.toBe(0);
 
     const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 

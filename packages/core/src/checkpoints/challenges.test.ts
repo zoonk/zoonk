@@ -3,37 +3,20 @@ import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import {
-  SESSION_NOW,
-  checkpointItemFixture,
-  sessionGoalFixture,
-} from "../sessions/_test-utils/session-goal";
+import { SESSION_NOW, reachedFightFixture } from "../sessions/_test-utils/session-goal";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
 import { getChallenge } from "./get-challenge";
 import { startChallenge } from "./start-challenge";
 
-async function bossSetup({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
-  const user = await userFixture();
-  const fixture = await sessionGoalFixture({ itemsPerSkill, lessons: 3, userId: user.id });
-  const [first, second, third] = fixture.planItems;
+async function bossSetup(options?: { itemsPerSkill: number }) {
+  const fixture = await reachedFightFixture(options);
 
-  await prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } });
-
-  await prisma.planItem.updateMany({
-    data: { status: "done" },
-    where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-  });
-
-  const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
   await prisma.plan.update({ data: { inputsKey: "stages:test" }, where: { id: fixture.plan.id } });
-
-  mockSession(user.id);
-
-  return { ...fixture, boss, user };
+  return fixture;
 }
 
 async function challengeOf(planItemId: string) {
-  const result = await getChallenge({ input: {}, planItemId });
+  const result = await getChallenge({ planItemId });
 
   if (result.status !== "ready") {
     throw new Error(`Expected the challenge, got ${result.status}`);
@@ -94,7 +77,7 @@ describe("a stage's fight", () => {
     const [{ boss }, other] = await Promise.all([bossSetup(), userFixture()]);
     mockSession(other.id);
 
-    await expect(getChallenge({ input: {}, planItemId: boss.id })).resolves.toStrictEqual({
+    await expect(getChallenge({ planItemId: boss.id })).resolves.toStrictEqual({
       status: "notFound",
     });
 

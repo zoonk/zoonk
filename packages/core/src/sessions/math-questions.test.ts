@@ -15,8 +15,8 @@ import { dailyReviewFixture } from "./_test-utils/block-questions";
 import {
   SESSION_NOW,
   SESSION_TODAY,
-  checkpointItemFixture,
   dueSkillFixture,
+  reachedFightFixture,
   sessionGoalFixture,
 } from "./_test-utils/session-goal";
 import { answerStudyQuestion } from "./answer-study-question";
@@ -243,28 +243,12 @@ describe("math problems in sessions", () => {
   });
 
   it("asks math problems in a boss and shows their worked steps once the duel ends", async () => {
-    const user = await userFixture();
-    const fixture = await sessionGoalFixture({ itemsPerSkill: 0, lessons: 3, userId: user.id });
-    const [first, second, third] = fixture.planItems;
+    const { boss, skills } = await reachedFightFixture({ itemsPerSkill: 0 });
 
-    await Promise.all([
-      prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
-      prisma.planItem.updateMany({
-        data: { status: "done" },
-        where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-      }),
-      ...fixture.skills
-        .slice(0, 2)
-        .flatMap((skill) => [0, 1, 2].map(() => mathItemFixture(skill.id))),
-    ]);
+    await Promise.all(
+      skills.slice(0, 2).flatMap((skill) => [0, 1, 2].map(() => mathItemFixture(skill.id))),
+    );
 
-    const boss = await checkpointItemFixture({
-      kind: "boss",
-      planId: fixture.plan.id,
-      position: 2,
-    });
-
-    mockSession(user.id);
     const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 
     if (started.status !== "ready") {

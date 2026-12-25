@@ -27,8 +27,6 @@ export const studySessionTimeZoneInputSchema = z
   .strict()
   .meta({ id: "StudySessionTimeZone" });
 
-export type StudySessionTimeZoneInput = z.infer<typeof studySessionTimeZoneInputSchema>;
-
 export const studyBlockCompletionInputSchema = z
   .object({
     played: playedSetSchema

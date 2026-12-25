@@ -8,7 +8,7 @@ import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
 import {
   SESSION_NOW,
   checkpointItemFixture,
-  sessionGoalFixture,
+  reachedFightFixture,
 } from "../sessions/_test-utils/session-goal";
 import { settleQuestionBlock } from "../sessions/_utils/settle-question-block";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
@@ -20,25 +20,12 @@ import { getCheckpoint } from "./get-checkpoint";
 import { startChallenge } from "./start-challenge";
 
 async function reachedBoss() {
-  const user = await userFixture();
-  const fixture = await sessionGoalFixture({ lessons: 3, userId: user.id });
-  const [first, second, third] = fixture.planItems;
+  const { boss, plan, user } = await reachedFightFixture();
 
   await Promise.all([
-    prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
-    prisma.planItem.updateMany({
-      data: { status: "done" },
-      where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-    }),
+    checkpointItemFixture({ kind: "boss", planId: plan.id, position: 6, stage: 2 }),
+    prisma.plan.update({ data: { inputsKey: "stages:test" }, where: { id: plan.id } }),
   ]);
-
-  const [boss] = await Promise.all([
-    checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 }),
-    checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 6, stage: 2 }),
-  ]);
-
-  await prisma.plan.update({ data: { inputsKey: "stages:test" }, where: { id: fixture.plan.id } });
-  mockSession(user.id);
 
   const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 

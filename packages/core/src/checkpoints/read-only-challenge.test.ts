@@ -34,7 +34,7 @@ async function dueFightFixture() {
 }
 
 async function readIntro(planItemId: string) {
-  const read = await getChallenge({ input: { timeZone: "UTC" }, planItemId });
+  const read = await getChallenge({ planItemId });
 
   if (read.status !== "ready") {
     throw new Error("Expected the actual owned challenge intro");

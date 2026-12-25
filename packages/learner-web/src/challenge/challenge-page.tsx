@@ -41,7 +41,7 @@ async function loadChallenge(planItemId: string) {
     cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
   }
 
-  return getChallenge({ input: {}, planItemId });
+  return getChallenge({ planItemId });
 }
 
 async function ChallengeContent({ params, searchParams }: Props) {
