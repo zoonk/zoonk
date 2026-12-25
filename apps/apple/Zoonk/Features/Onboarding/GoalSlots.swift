@@ -13,7 +13,8 @@ struct GoalSlots: View {
 
   var body: some View {
     LazyVGrid(
-      columns: [GridItem(.adaptive(minimum: slot + 16), spacing: 12, alignment: .top)], spacing: 16
+      columns: [GridItem(.adaptive(minimum: slot + 16), spacing: 12, alignment: .topLeading)],
+      alignment: .leading, spacing: 16
     ) {
       ForEach(goals) { goal in
         item(
@@ -55,9 +56,9 @@ struct GoalSlots: View {
     letter: String?, flag: String?, company: Brand? = nil, dashed: Bool,
     @ViewBuilder name: () -> some View
   ) -> some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: Radius.xxl, style: .continuous)
 
-    return VStack(spacing: 8) {
+    return VStack(alignment: .leading, spacing: 8) {
       Group {
         if let company {
           CompanyMark(company, size: 32)
@@ -84,7 +85,6 @@ struct GoalSlots: View {
 
       name()
         .typeStyle(.body)
-        .multilineTextAlignment(.center)
         .lineLimit(2, reservesSpace: true)
     }
     .accessibilityElement(children: .combine)

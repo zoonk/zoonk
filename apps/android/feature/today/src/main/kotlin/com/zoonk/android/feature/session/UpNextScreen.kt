@@ -447,7 +447,7 @@ internal fun UpNextScreen(
                                 writing = writing,
                                 onReconnect = if (stopRun != null) viewModel::reconnectStop else null,
                                 barHasMainAction = alternative != null,
-                                modifier = Modifier.padding(top = 24.dp),
+                                modifier = Modifier.padding(top = 12.dp),
                             )
                         }
                     }

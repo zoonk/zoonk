@@ -217,7 +217,7 @@ private fun RingTime(
     }
 }
 
-private const val RING_TEXT_SCALE = 1.2f
+private const val RING_TEXT_SCALE = 1.3f
 private const val KIND_TINT = 0.15f
 private const val FAILED_TINT = 0.12f
 

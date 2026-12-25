@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -102,7 +101,6 @@ private fun GoalSlot(
 
     Column(
         Modifier.width(width),
-        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
@@ -134,7 +132,7 @@ private fun GoalSlot(
                         size = 24.dp * scale,
                         share = 0.75f,
                         color = colors.onSurface,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                     )
                 }
             }
@@ -146,7 +144,6 @@ private fun GoalSlot(
             color = if (dashed) colors.onSurface else colors.onSurfaceVariant,
             fontWeight = if (dashed) FontWeight.Medium else null,
             style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -155,6 +152,6 @@ private fun GoalSlot(
 
 private val SLOT_SIZE = 56.dp
 private val SLOT_WIDTH = 72.dp
-private val SLOT_RADIUS = 16.dp
+private val SLOT_RADIUS = 18.dp
 private val SLOT_GAP = 12.dp
 private val SLOTS_WIDTH = 576.dp

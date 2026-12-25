@@ -37,7 +37,7 @@ function GoalSlot({
   label: React.ReactNode;
 }) {
   return (
-    <li className="flex min-w-0 flex-col items-center gap-2">
+    <li className="flex min-w-0 flex-col items-start gap-2">
       <span
         className={cn(
           SLOT_CLASS,
@@ -49,7 +49,7 @@ function GoalSlot({
       {label && (
         <span
           className={cn(
-            "line-clamp-2 max-w-full text-center text-sm text-balance wrap-break-word",
+            "line-clamp-2 max-w-full text-start text-sm text-balance wrap-break-word",
             dashed ? "font-medium" : "text-muted-foreground",
           )}
         >

@@ -200,6 +200,8 @@ struct UpNextScreen: View {
           .listRowSeparator(.hidden, edges: .top)
         } else if readiness == .writing {
           WritingSteps(wait: steps(stop), name: writingTitle(stop))
+            // On the title's own room, as main's: the row's top inset would set it apart.
+            .rowInsets(.top, 0)
             .listRowSeparator(.hidden, edges: .top)
         }
 
