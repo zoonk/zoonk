@@ -1,10 +1,10 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { MemoryUpdated } from "@zoonk/learn/memory/memory-updated";
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { expectCount, focusOn, press } from "../_test-utils/activity-player";
-import { HARNESS_VIEWPORT, atViewport } from "../_test-utils/browser-viewport";
+import { atViewport } from "../_test-utils/browser-viewport";
 import { codeLines } from "../_test-utils/code-lines";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import {
@@ -25,10 +25,6 @@ const TABLET_PORTRAIT = { height: 1180, width: 820 };
 
 async function showDrawerSize() {
   await page.viewport(TABLET_PORTRAIT.width, TABLET_PORTRAIT.height);
-}
-
-async function restoreViewport() {
-  await page.viewport(HARNESS_VIEWPORT.width, HARNESS_VIEWPORT.height);
 }
 
 const FIRST_POLL_MS = 1200;
@@ -124,8 +120,6 @@ function connectionLost() {
 
 describe("asking the tutor", () => {
   beforeEach(showDrawerSize);
-
-  afterEach(restoreViewport);
 
   it("keeps a late history preload in its own step and restores it on return", async () => {
     const { api, lesson } = lessonWithTutor({
@@ -453,8 +447,6 @@ describe("asking the tutor", () => {
 describe("tutor answers", () => {
   beforeEach(showDrawerSize);
 
-  afterEach(restoreViewport);
-
   it("renders a streamed answer as Markdown while it arrives", async () => {
     const { api, lesson } = lessonWithTutor();
     const stream = tutorAnswerStream();
@@ -560,8 +552,6 @@ describe("tutor answers", () => {
 
 describe("answers still being written", () => {
   beforeEach(showDrawerSize);
-
-  afterEach(restoreViewport);
 
   it("waits for another tap after reopening a pending question that failed to reach the API", async () => {
     const { api, lesson } = lessonWithTutor();
@@ -768,8 +758,6 @@ describe("answers still being written", () => {
 describe("tutor history", () => {
   beforeEach(showDrawerSize);
 
-  afterEach(restoreViewport);
-
   it("loads history again when the sheet first opens after its preload failed", async () => {
     const { api, lesson } = lessonWithTutor();
 
@@ -955,8 +943,6 @@ describe("tutor history", () => {
 
 describe("the learner's buddy", () => {
   beforeEach(showDrawerSize);
-
-  afterEach(restoreViewport);
 
   it('explains the screen more simply in one tap on "I didn\'t get this"', async () => {
     const reading = teachingStep("explanation");
