@@ -246,7 +246,7 @@ export const CELEBRATION_LADDER: readonly CelebrationStep[] = [
     often: "Several a day",
   },
   {
-    how: "Its own screen of the story: the mission's mark lands among the day's. Asked of the buddy in the chat, its check lands there and its part of the track fills.",
+    how: "Its own screen of the story: the mission's mark lands among the day's. Asked of the buddy in the chat, its part of the track fills there.",
     moment: "A mission done",
     often: "Up to three a day",
   },
