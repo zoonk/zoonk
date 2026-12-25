@@ -94,6 +94,7 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
+      turbopackCjsTreeShaking: true,
       turbopackFileSystemCacheForBuild: true,
       turbopackRustReactCompiler: true,
       typedEnv: true,
