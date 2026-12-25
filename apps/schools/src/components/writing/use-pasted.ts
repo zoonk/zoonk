@@ -45,7 +45,7 @@ export function usePasted(text: string): {
   useEffect(() => {
     const own = bare(text);
 
-    if (own.length > LONG_PASTE) {
+    if (own.length >= LONG_PASTE) {
       theirs.current = [...theirs.current, own].slice(-MOST_KEPT);
     }
   }, [text]);
