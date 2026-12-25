@@ -104,7 +104,6 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
-      turbopackCjsTreeShaking: true,
       // Vercel builds Sites and Teams from nothing (`fromNothing` in `scripts/deploy/config.mts`), so none would read it.
       turbopackFileSystemCacheForBuild:
         !isThrowawayBuild && (app === "main" || !process.env.VERCEL),
