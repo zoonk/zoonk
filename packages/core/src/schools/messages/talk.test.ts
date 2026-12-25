@@ -141,11 +141,12 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     expect(JSON.stringify(await see("ida", his?.id ?? ""))).not.toContain("Ana will come.");
   });
 
-  it("has every page a family sends of a paper, one photo after the other", async () => {
+  it("has every page a family sends of a paper, one photo after the other, and when the first came", async () => {
     await ask("file");
     const [copy] = await listCopies(ROSA);
     const deliveryId = copy?.id ?? "";
     const pages = ["front.webp", "back.pdf"];
+    const answeredAt = new Date().toISOString();
 
     for (const pathname of pages) {
       const file = { pathname, proof: signAnswerFile({ deliveryId, pathname }) };
@@ -154,10 +155,12 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
       await as("rosa", () =>
         changeSchool(answerMessage, { choice: null, deliveryId, file, words: null }),
       );
+
+      vi.setSystemTime(Date.now() + 60_000);
     }
 
     await expect(see("ida", deliveryId)).resolves.toMatchObject({
-      messages: [{ answer: { papers: ["paper-0.webp", "paper-1.pdf"] } }],
+      messages: [{ answer: { papers: ["paper-0.webp", "paper-1.pdf"] }, answeredAt }],
     });
 
     const opened = await Promise.all(

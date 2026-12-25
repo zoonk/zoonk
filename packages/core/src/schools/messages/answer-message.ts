@@ -32,6 +32,19 @@ function getAnsweredCase({ absence, asks }: { absence: Absence | null; asks: unk
   return isThere ? null : (absence?.id ?? null);
 }
 
+/** Another page of a paper leaves the hour they answered. */
+function getAnsweredAt({
+  before,
+  hasSaid,
+  now,
+}: {
+  before: Date | null;
+  hasSaid: boolean;
+  now: Date;
+}): Date {
+  return hasSaid ? now : (before ?? now);
+}
+
 /** What they said last, with the papers they sent before it. */
 function addPaper({
   asks,
@@ -120,7 +133,10 @@ export const answerMessage = defineSchoolChange({
         .update(tables.messageDeliveries)
         .set({
           openedAt: delivery.openedAt ?? now,
-          ...(isAnswer && { answer: toJson(answer), answeredAt: now }),
+          ...(isAnswer && {
+            answer: toJson(answer),
+            answeredAt: getAnsweredAt({ before: delivery.answeredAt, hasSaid, now }),
+          }),
         })
         .where(eq(tables.messageDeliveries.id, deliveryId))
         .returning({ id: tables.messageDeliveries.id }),

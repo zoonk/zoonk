@@ -2,6 +2,7 @@ package com.zoonk.schools.messages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -159,35 +160,41 @@ private fun Said(
     val answer = said.answer
     val picked = said.choices.firstOrNull { it.key == answer?.choice }?.label
 
-    Column(
-        Modifier.fillMaxWidth(),
-        Arrangement.spacedBy(6.dp),
-        if (said.isMine) Alignment.End else Alignment.Start,
-    ) {
-        // What came back is on the other side of what was asked.
-        val answered = Modifier.align(if (said.isMine) Alignment.Start else Alignment.End)
-        if (words.isNotEmpty()) SaidBubble(words, shown?.language ?: said.language, isMine = said.isMine)
-        if (said.hasVoice) SaidAloud(app.sound) { app.talks.voice(UUID.fromString(said.deliveryId)) }
-        picked?.let { SaidBubble(it, said.language, isMine = !said.isMine, answered) }
-        if (answer != null && answer.papers.isNotEmpty()) {
-            TheirFiles(app, said.deliveryId, answer.papers, answered, answer.mayOpenPapers)
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (original != null) {
-                TextButton(
-                    onClick = { isOriginal = !isOriginal },
-                    size = ButtonSize.Small,
-                    leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_translate) },
-                ) { Text(languageName(if (isOriginal) said.language else original.language, currentLocale())) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Side(isMine = said.isMine) {
+            if (words.isNotEmpty()) SaidBubble(words, shown?.language ?: said.language, isMine = said.isMine)
+            if (said.hasVoice) SaidAloud(app.sound) { app.talks.voice(UUID.fromString(said.deliveryId)) }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (original != null) {
+                    TextButton(
+                        onClick = { isOriginal = !isOriginal },
+                        size = ButtonSize.Small,
+                        leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_translate) },
+                    ) { Text(languageName(if (isOriginal) said.language else original.language, currentLocale())) }
+                }
+                Detail(showSchoolMoment(said.at.toJavaInstant(), timeZone))
+                if (said.isMine) Reached(said)
             }
-            Detail(showSchoolMoment(said.at.toJavaInstant(), timeZone))
-            if (said.isMine) Reached(said)
+        }
+        // What came back is on the other side of what was asked.
+        if (answer != null && (picked != null || answer.papers.isNotEmpty())) {
+            Side(isMine = !said.isMine) {
+                picked?.let { SaidBubble(it, said.language, isMine = !said.isMine) }
+                if (answer.papers.isNotEmpty()) TheirFiles(app, said.deliveryId, answer.papers, mayOpen = answer.mayOpenPapers)
+                said.answeredAt?.let { Detail(showSchoolMoment(it.toJavaInstant(), timeZone)) }
+            }
         }
     }
 }
+
+@Composable
+private fun Side(
+    isMine: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), if (isMine) Alignment.End else Alignment.Start, content)
 
 @Composable
 private fun Detail(words: String) {
@@ -199,11 +206,10 @@ private fun SaidBubble(
     words: String,
     language: String,
     isMine: Boolean,
-    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier.widthIn(max = 480.dp),
+        modifier = Modifier.widthIn(max = 480.dp),
         shape =
             RoundedCornerShape(
                 topStart = 16.dp,

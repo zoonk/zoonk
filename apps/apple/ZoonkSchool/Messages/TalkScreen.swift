@@ -160,41 +160,57 @@ private struct SaidView: View {
     let words = shown?.words ?? (said.words.isEmpty ? said.title : said.words)
     let picked = said.choices.first { $0.key == said.answer?.value1.choice }?.label
 
-    VStack(alignment: said.isMine ? .trailing : .leading, spacing: 6) {
-      if !words.isEmpty {
-        SaidBubble(words: words, language: shown?.language ?? said.language, isMine: said.isMine)
+    VStack(spacing: 12) {
+      side(isMine: said.isMine) {
+        if !words.isEmpty {
+          SaidBubble(words: words, language: shown?.language ?? said.language, isMine: said.isMine)
+        }
+
+        if said.hasVoice {
+          SaidAloudButton { [talks = dependencies.talks, id = said.deliveryId] in
+            await talks.voice(id)
+          }
+        }
+
+        FlowLayout(spacing: 12, rowAlignment: said.isMine ? .trailing : .leading, rowSpacing: 4) {
+          if let original = said.original { translation(original) }
+          moment(said.at)
+          if said.isMine { Reached(said: said) }
+        }
+        .typeStyle(.meta)
+        .foregroundStyle(.mutedForeground)
       }
 
-      if said.hasVoice {
-        SaidAloudButton { [talks = dependencies.talks, id = said.deliveryId] in
-          await talks.voice(id)
+      // What came back is on the other side of what was asked.
+      if let answer = said.answer?.value1, picked != nil || !answer.papers.isEmpty {
+        side(isMine: !said.isMine) {
+          if let picked {
+            SaidBubble(words: picked, language: said.language, isMine: !said.isMine)
+          }
+
+          if !answer.papers.isEmpty {
+            TheirFiles(
+              deliveryID: said.deliveryId, papers: answer.papers, mayOpen: answer.mayOpenPapers,
+              isMine: !said.isMine)
+          }
+
+          if let answeredAt = said.answeredAt {
+            moment(answeredAt)
+              .typeStyle(.meta)
+              .foregroundStyle(.mutedForeground)
+          }
         }
       }
-
-      if let picked {
-        SaidBubble(words: picked, language: said.language, isMine: !said.isMine)
-          .frame(maxWidth: .infinity, alignment: said.isMine ? .leading : .trailing)
-      }
-
-      if let answer = said.answer?.value1, !answer.papers.isEmpty {
-        TheirFiles(
-          deliveryID: said.deliveryId, papers: answer.papers, mayOpen: answer.mayOpenPapers,
-          isMine: !said.isMine
-        )
-        .frame(maxWidth: .infinity, alignment: said.isMine ? .leading : .trailing)
-      }
-
-      FlowLayout(spacing: 12, rowAlignment: said.isMine ? .trailing : .leading, rowSpacing: 4) {
-        if let original = said.original { translation(original) }
-
-        Text(verbatim: SchoolDay.moment(said.at, in: timeZone))
-
-        if said.isMine { Reached(said: said) }
-      }
-      .typeStyle(.meta)
-      .foregroundStyle(.mutedForeground)
     }
-    .frame(maxWidth: .infinity, alignment: said.isMine ? .trailing : .leading)
+  }
+
+  private func side(isMine: Bool, @ViewBuilder _ content: () -> some View) -> some View {
+    VStack(alignment: isMine ? .trailing : .leading, spacing: 6, content: content)
+      .frame(maxWidth: .infinity, alignment: isMine ? .trailing : .leading)
+  }
+
+  private func moment(_ time: Date) -> Text {
+    Text(verbatim: SchoolDay.moment(time, in: timeZone))
   }
 
   private func translation(_ original: SaidMessage.OriginalPayload) -> some View {

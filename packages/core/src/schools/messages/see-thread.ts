@@ -43,6 +43,8 @@ const deliveryStates = z
 
 const said = z.object({
   answer: answerSchema.nullable(),
+  /** When the family answered it, on the school's clock like `at`. */
+  answeredAt: z.iso.datetime().nullable(),
   at: z.iso.datetime(),
   choices: z.array(answerChoiceSchema),
   /** This reader's own copy or the one they sent. */
@@ -193,6 +195,7 @@ export const seeThread = defineSchoolRead({
             readAnswer(row.answer),
             !isFamily && (message.absenceId === null || mayOpenSickNotes(may)),
           ),
+          answeredAt: row.answeredAt?.toISOString() ?? null,
           at: message.createdAt.toISOString(),
           choices: composed.choices,
           deliveryId: row.id,

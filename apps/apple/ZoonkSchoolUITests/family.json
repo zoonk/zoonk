@@ -15,6 +15,7 @@
           "messages": [
             {
               "answer": null,
+              "answeredAt": null,
               "at": "2026-12-24T20:21:21.411Z",
               "choices": [],
               "deliveryId": "01a2a9b7-2384-7cfb-9810-438db79bcfb5",
@@ -31,6 +32,7 @@
             },
             {
               "answer": null,
+              "answeredAt": null,
               "at": "2026-12-24T20:21:21.753Z",
               "choices": [],
               "deliveryId": "01a2a9b7-24da-74c9-aa1d-f0a83d982a00",
@@ -223,6 +225,7 @@
           "messages": [
             {
               "answer": null,
+              "answeredAt": null,
               "at": "2026-12-24T20:21:21.411Z",
               "choices": [],
               "deliveryId": "01a2a9b7-2384-7cfb-9810-438db79bcfb5",
@@ -461,6 +464,7 @@
           "messages": [
             {
               "answer": { "choice": "yes", "papers": [], "mayOpenPapers": false },
+              "answeredAt": "2026-12-24T21:08:11.068Z",
               "at": "2026-12-24T20:21:11.068Z",
               "choices": [
                 { "key": "yes", "label": "Yes" },
@@ -632,6 +636,7 @@
           "messages": [
             {
               "answer": null,
+              "answeredAt": null,
               "at": "2026-12-24T20:21:13.882Z",
               "choices": [],
               "deliveryId": "01a2a9b7-061f-7b0c-81af-ff5b6d718fd7",
@@ -704,6 +709,7 @@
           "messages": [
             {
               "answer": null,
+              "answeredAt": null,
               "at": "2026-12-24T20:21:11.068Z",
               "choices": [
                 { "key": "yes", "label": "Yes" },
