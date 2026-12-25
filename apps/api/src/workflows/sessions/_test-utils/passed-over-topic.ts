@@ -25,11 +25,11 @@ function writeTapQuestions() {
 }
 
 /** A goal whose learner said they know a topic's basics, so its plan passed over it, still to confirm. */
-export async function passedOverTopic() {
+export async function passedOverTopic({ organizationId }: { organizationId?: string } = {}) {
   const user = await userFixture();
 
   const [goal, nucleus] = await Promise.all([
-    goalFixture({ details: { placementDeclined: true }, userId: user.id }),
+    goalFixture({ details: { placementDeclined: true }, organizationId, userId: user.id }),
     skillFixture({ name: "Identificar as funções do núcleo" }),
   ]);
 
