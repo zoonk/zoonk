@@ -108,9 +108,10 @@ async function startStays(
       .values(fresh.map(({ id: personId }) => ({ fromDay: today, personId })));
   }
 
+  // A last day somebody set before they came is still theirs.
   await db
     .update(tables.teamsPeople)
-    .set({ leavesOn: null, leftOn: null })
+    .set({ leftOn: null })
     .where(matching.teamsPeople({ id: { in: people.map(({ id }) => id) } }));
 }
 
@@ -221,7 +222,7 @@ export async function bringBack(
 
   await db
     .update(tables.teamsPeople)
-    .set({ leavesOn: null, leftOn: null })
+    .set({ leftOn: null })
     .where(eq(tables.teamsPeople.id, personId));
 
   await giveMissing(tx, { now, organizationId, personIds: [personId] });

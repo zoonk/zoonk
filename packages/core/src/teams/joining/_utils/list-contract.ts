@@ -69,6 +69,8 @@ export const madeSchema = z.object({
   added: z.array(uuidSchema()),
   changed: z.array(
     z.object({
+      /** What the list wrote, so an undo leaves alone what somebody changed since. */
+      after: personFieldsSchema,
       before: personFieldsSchema,
       /** Whether they had an account there already, or came in later by an email the list gave them. */
       hadCome: z.boolean(),
@@ -76,7 +78,14 @@ export const madeSchema = z.object({
     }),
   ),
   changedCount: z.int().nonnegative(),
-  ended: z.array(uuidSchema()),
+  /** Whoever the list took out, with what they were there and the last day they had already. */
+  ended: z.array(
+    z.object({
+      id: uuidSchema(),
+      leavesOn: z.iso.date().nullable(),
+      role: z.enum(["learns", "writes"]),
+    }),
+  ),
   groups: z.array(uuidSchema()),
   joined: z.array(memberSchema),
   left: z.array(memberSchema),

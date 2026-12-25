@@ -117,6 +117,7 @@ async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<
     return person
       ? [
           {
+            after,
             before: personFieldsSchema.parse(
               pickKeys(
                 { ...person, firstDay: person.firstDay && toIsoDay(person.firstDay) },
@@ -171,12 +172,24 @@ async function takeOut(
   tx: TransactionClient,
   { lot, made, now, organizationId }: Lot & { lot: readonly string[] },
 ): Promise<Made> {
-  const gone = await endStays(tx, { now, organizationId, personIds: lot });
+  const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
+    columns: { id: true, leavesOn: true, role: true },
+    // Whoever runs or owns it since the list was agreed to isn't among the missing anymore.
+    where: { id: { in: [...lot] }, leftOn: { isNull: true }, role: { in: ["learns", "writes"] } },
+  });
+
+  await endStays(tx, { now, organizationId, personIds: people.map(({ id }) => id) });
 
   return {
     ...made,
-    // Whoever runs or owns it is never among the missing, so an owner always stays.
-    ended: [...made.ended, ...(gone === "lastOwner" ? [] : gone)],
+    ended: [
+      ...made.ended,
+      ...people.map(({ id, leavesOn, role }) => ({
+        id,
+        leavesOn: leavesOn && toIsoDay(leavesOn),
+        role: role === "writes" ? role : ("learns" as const),
+      })),
+    ],
     leftCount: made.leftCount + lot.length,
   };
 }

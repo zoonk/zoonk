@@ -700,6 +700,7 @@
         "packages/core/src/teams/people/_utils/owners.ts",
         "packages/core/src/teams/people/_utils/present-names.ts",
         "packages/core/src/teams/people/away.ts",
+        "packages/core/src/teams/people/_utils/read-hand-over.ts",
         "packages/core/src/teams/people/_utils/read-today.ts",
         "packages/core/src/teams/people/become-owner.ts",
         "packages/core/src/teams/people/end-passed-days.ts",

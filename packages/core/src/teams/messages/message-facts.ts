@@ -30,6 +30,7 @@ import {
   readFirstMonth,
   readNewPeople,
 } from "../path/month-messages";
+import { readLastDayBefore } from "../people/_utils/read-hand-over";
 import {
   type ShownAnswerFacts,
   type ShownFacts,
@@ -73,8 +74,8 @@ export type TeamsMessageFacts = {
     path: string;
   };
   newPeople: NewPeopleFacts;
-  /** Nothing to read: it says what they are now. */
-  nowOwns: { isOwner: true };
+  /** `wasLeavingOn`: a last day they had, which owning it took off. */
+  nowOwns: { wasLeavingOn: Date | null };
   question: { answerBy: Date | null; from: string | null; question: string; title: string };
   leadWeek: LeadWeekFacts;
   shown: ShownFacts;
@@ -291,7 +292,12 @@ export const MESSAGE_READERS: Readers = {
   },
 
   // Whoever gave it to somebody else since has nothing to hear.
-  nowOwns: { read: () => Promise.resolve({ isOwner: true }), to: "owns" },
+  nowOwns: {
+    read: async ({ person: { id: personId, organizationId }, tx }) => ({
+      wasLeavingOn: await readLastDayBefore(tx, { organizationId, personId }),
+    }),
+    to: "owns",
+  },
 
   nudge: { read: readNudge, to: "themselves" },
 

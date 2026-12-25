@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, type TransactionClient, desc, eq, foundRow, sameAs, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, desc, foundRow, sameAs, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -223,12 +223,7 @@ export async function giveBack(
   { held, organizationId, personId }: { held: Held; organizationId: string; personId: string },
 ): Promise<string[]> {
   const db = systemDb(tx, organizationId);
-  const { buddyOf, checks, courses, leavesOn, links, notes, stoppedAt, works } = held;
-
-  await db
-    .update(tables.teamsPeople)
-    .set({ leavesOn: toDate(leavesOn) })
-    .where(eq(tables.teamsPeople.id, personId));
+  const { buddyOf, checks, courses, links, notes, stoppedAt, works } = held;
 
   await inTurn(works, ({ assignmentId, dueOn, excusedUntil, excusedWhy }) =>
     db

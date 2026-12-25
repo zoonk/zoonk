@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
-import { latest } from "@zoonk/utils/calendar-day";
+import { latest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { endContractsOnClosing } from "../../contracts/end-contracts-on-closing";
 import { lockPlanDays } from "../../contracts/held-plans";
 import { writeZoonkHistory } from "../access/history";
@@ -121,15 +121,29 @@ async function handOver(
   tx: TransactionClient,
   { now, organizationId, personIds }: Company & { personIds: readonly string[] },
 ): Promise<boolean> {
+  const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
+    columns: { id: true, leavesOn: true },
+    where: { id: { in: [...personIds] } },
+  });
+
+  const lastDays = new Map(people.map(({ id, leavesOn }) => [id, leavesOn]));
+
   for (const personId of personIds) {
     // oxlint-disable-next-line no-await-in-loop -- The next one only if this one can't.
     if (await becomeOwner(tx, { now, organizationId, personId })) {
       // oxlint-disable-next-line no-await-in-loop -- The last thing it does.
       await oweMessages(tx, { about: personId, kind: "nowOwns", personIds: [personId] });
 
+      const lastDay = lastDays.get(personId);
+
       // oxlint-disable-next-line no-await-in-loop -- The same.
       await writeZoonkHistory(tx, {
-        entry: { aboutId: personId, after: { role: "owns" }, before: null, what: "handOver" },
+        entry: {
+          aboutId: personId,
+          after: { role: "owns" },
+          before: lastDay ? { day: toIsoDay(lastDay) } : null,
+          what: "handOver",
+        },
         organizationId,
       });
 
