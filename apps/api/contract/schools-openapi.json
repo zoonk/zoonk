@@ -4224,78 +4224,6 @@
         }
       }
     },
-    "/schools/proveSecondStep": {
-      "post": {
-        "operationId": "proveSecondStep",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "schoolSession": []
-          }
-        ],
-        "summary": "Prove second step",
-        "tags": [
-          "tasks"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProveSecondStepInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Done",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/ProveSecondStepOutput"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/InvalidRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/SignedOut"
-          },
-          "402": {
-            "$ref": "#/components/responses/PlanEnded"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotThere"
-          },
-          "409": {
-            "$ref": "#/components/responses/Refused"
-          },
-          "428": {
-            "$ref": "#/components/responses/SecondStepNeeded"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyTries"
-          },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          }
-        }
-      }
-    },
     "/schools/readPhotoText": {
       "post": {
         "operationId": "readPhotoText",
@@ -7544,78 +7472,6 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SendPieceOfVoiceOutput"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/InvalidRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/SignedOut"
-          },
-          "402": {
-            "$ref": "#/components/responses/PlanEnded"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotThere"
-          },
-          "409": {
-            "$ref": "#/components/responses/Refused"
-          },
-          "428": {
-            "$ref": "#/components/responses/SecondStepNeeded"
-          },
-          "429": {
-            "$ref": "#/components/responses/TooManyTries"
-          },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          }
-        }
-      }
-    },
-    "/schools/sendSecondStepCode": {
-      "post": {
-        "operationId": "sendSecondStepCode",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "schoolSession": []
-          }
-        ],
-        "summary": "Send second step code",
-        "tags": [
-          "tasks"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SendSecondStepCodeInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Done",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/SendSecondStepCodeOutput"
                     }
                   },
                   "required": [
@@ -39520,24 +39376,6 @@
         ],
         "additionalProperties": false
       },
-      "ProveSecondStepInput": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "pattern": "^\\d{6}$"
-          }
-        },
-        "required": [
-          "code"
-        ],
-        "additionalProperties": false
-      },
-      "ProveSecondStepOutput": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
       "QuestionAnswer": {
         "anyOf": [
           {
@@ -44421,23 +44259,6 @@
         },
         "required": [
           "at"
-        ],
-        "additionalProperties": false
-      },
-      "SendSecondStepCodeInput": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "SendSecondStepCodeOutput": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "email"
         ],
         "additionalProperties": false
       },
@@ -51342,7 +51163,7 @@
         }
       },
       "SecondStepNeeded": {
-        "description": "The person proves it's them first, with `sendSecondStepCode` and `proveSecondStep`, and it's sent again. Error code: SECOND_STEP_NEEDED",
+        "description": "The person proves it's them first, on the web. Error code: SECOND_STEP_NEEDED",
         "content": {
           "application/json": {
             "schema": {

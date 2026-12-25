@@ -78,7 +78,7 @@ const ERRORS = {
   },
   "428": {
     ...errorResponse(
-      `The person proves it's them first, with \`sendSecondStepCode\` and \`proveSecondStep\`, and it's sent again. Error code: ${schoolErrorCodes.secondStepNeeded}`,
+      `The person proves it's them first, on the web. Error code: ${schoolErrorCodes.secondStepNeeded}`,
     ),
     id: "SecondStepNeeded",
   },
