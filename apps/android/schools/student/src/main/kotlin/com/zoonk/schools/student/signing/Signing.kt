@@ -1,6 +1,7 @@
 package com.zoonk.schools.student.signing
 
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,8 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -57,6 +56,8 @@ import com.zoonk.android.R as ZoonkR
 private val PATIENCE = 90.seconds
 
 private val WIDE = 640.dp
+private val WIDTH = 280.dp
+private val HEIGHT = 392.dp
 
 /** A student's one choice of having their lessons signed, kept with them for any device. */
 @Stable
@@ -189,21 +190,27 @@ private fun Signer(
     if (shown == null || !isShown) return
 
     val pixels = LocalWindowInfo.current.containerSize.width
-    val window = with(LocalDensity.current) { pixels.toDp() }
-    Box(
-        modifier
-            .padding(end = 8.dp, bottom = 96.dp)
-            .graphicsLayer {
-                // Main's `scale-80`: it's laid out whole, and a phone shows it smaller.
-                val shown = if (window < WIDE) 0.8f else 1f
-                scaleX = shown
-                scaleY = shown
-                transformOrigin = TransformOrigin(1f, 1f)
-            }.size(280.dp, 392.dp),
-    ) {
+    val density = LocalDensity.current
+    // Main's `scale-80`: it's laid out whole, and a phone shows it smaller.
+    val scale = if (with(density) { pixels.toDp() } < WIDE) 0.8f else 1f
+    Box(modifier.padding(end = 8.dp, bottom = 96.dp).size(WIDTH * scale, HEIGHT * scale)) {
         // Behind it, since its own page covers this as soon as there is one.
         if (shown.state == Translator.State.Loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
-        AndroidView(factory = { shown.view.also { (it.parent as? ViewGroup)?.removeView(it) } }, modifier = Modifier.fillMaxSize())
+        AndroidView(
+            factory = { context ->
+                (shown.view.parent as? ViewGroup)?.removeView(shown.view)
+                // Shrunk by Android and not by Compose, whose touches would land where the whole one's buttons are.
+                shown.view.pivotX = 0f
+                shown.view.pivotY = 0f
+                val size = with(density) { FrameLayout.LayoutParams(WIDTH.roundToPx(), HEIGHT.roundToPx()) }
+                FrameLayout(context).apply { addView(shown.view, size) }
+            },
+            modifier = Modifier.fillMaxSize(),
+            update = {
+                shown.view.scaleX = scale
+                shown.view.scaleY = scale
+            },
+        )
         if (shown.state == Translator.State.Failed) {
             Text(
                 stringResource(R.string.school_signing_failed),
