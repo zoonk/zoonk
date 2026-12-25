@@ -136,8 +136,7 @@ internal fun ToolBlock(
                                     next.selectionIds?.let { tap(changedPart(taps.found, it)) }
                                 },
                                 baseMap = content.baseMap,
-                                // As the web has it: a tool that asks nothing rounds nothing for an answer.
-                                roundedAnswer = content.roundedAnswer.takeUnless { block.explores },
+                                roundedAnswer = content.roundedAnswer,
                                 preview = free == null && control?.isLive != true,
                                 stepId = step.id,
                                 step = step,
