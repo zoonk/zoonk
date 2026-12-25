@@ -718,10 +718,9 @@ msgid "Get started"
 msgstr "Başlarken"
 
 #. [start-button] Starts a course from its page.
-#. [start-button] Button to start a lesson once it is ready.
 #. [start-button] Button that starts a learning activity.
 #: src/company/course-screen.tsx
-#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/lesson-stage.tsx
 #: src/lesson/wait-lesson-player.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -879,7 +878,7 @@ msgstr "Zoonk’ta öğren"
 #: src/company/request-actions.tsx
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/lesson-stage.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
@@ -1345,41 +1344,6 @@ msgstr "{count, plural, other {# kavramı tekrar et}}"
 msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "Bu ders hakkında"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "uaZ--2"
-msgid "Getting your lesson ready"
-msgstr "Dersini hazırlıyoruz"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "RV5w7O"
-msgid "This lesson isn’t ready yet"
-msgstr "Bu ders henüz hazır değil"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "4Wktrz"
-msgid "Your lesson is ready"
-msgstr "Dersin hazır"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "x0ieQd"
-msgid "We couldn’t get this lesson ready"
-msgstr "Bu dersi hazırlayamadık"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "UjSkiv"
-msgid "Getting it ready takes a few minutes."
-msgstr "Hazırlamamız birkaç dakika sürüyor."
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "clDFQB"
-msgid "It keeps going if you leave."
-msgstr "Çıksan da hazırlamaya devam ederiz."
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "SSl2nr"
-msgid "Prepare"
-msgstr "Hazırla"
 
 #: src/lesson/lesson-waiting.tsx
 msgctxt "iCO2M8"

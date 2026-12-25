@@ -131,10 +131,10 @@ export function StopWords({
   written,
 }: {
   children: React.ReactNode;
-  extra: React.ReactNode;
+  extra?: React.ReactNode;
   failed: boolean;
   isReady: boolean;
-  stop: NextStopView;
+  stop: Pick<NextStopView, "about" | "facts" | "kind" | "lessonId" | "line" | "title">;
   written: boolean;
 }) {
   const t = useExtracted();

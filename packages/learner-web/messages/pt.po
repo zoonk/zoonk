@@ -718,10 +718,9 @@ msgid "Get started"
 msgstr "Primeiros passos"
 
 #. [start-button] Starts a course from its page.
-#. [start-button] Button to start a lesson once it is ready.
 #. [start-button] Button that starts a learning activity.
 #: src/company/course-screen.tsx
-#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/lesson-stage.tsx
 #: src/lesson/wait-lesson-player.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -879,7 +878,7 @@ msgstr "Aprender no Zoonk"
 #: src/company/request-actions.tsx
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-wait-note.tsx
+#: src/lesson/lesson-stage.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tentar de novo"
@@ -1345,41 +1344,6 @@ msgstr "{count, plural, one {Revisar # ideia} other {Revisar # ideias}}"
 msgctxt "A6lEGi"
 msgid "About this lesson"
 msgstr "Sobre esta aula"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "uaZ--2"
-msgid "Getting your lesson ready"
-msgstr "Preparando sua aula"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "RV5w7O"
-msgid "This lesson isn’t ready yet"
-msgstr "Esta aula ainda não está pronta"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "4Wktrz"
-msgid "Your lesson is ready"
-msgstr "Sua aula está pronta"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "x0ieQd"
-msgid "We couldn’t get this lesson ready"
-msgstr "A gente não conseguiu preparar esta aula"
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "UjSkiv"
-msgid "Getting it ready takes a few minutes."
-msgstr "Isso leva alguns minutos."
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "clDFQB"
-msgid "It keeps going if you leave."
-msgstr "A preparação continua mesmo se você sair."
-
-#: src/lesson/lesson-wait-note.tsx
-msgctxt "SSl2nr"
-msgid "Prepare"
-msgstr "Preparar"
 
 #: src/lesson/lesson-waiting.tsx
 msgctxt "iCO2M8"

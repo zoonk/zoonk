@@ -127,7 +127,7 @@ test("loading an unwritten lesson asks for nothing, and it opens once another ap
 }) => {
   const unwritten = await libraryLessonFixture({ title: `Electron clouds ${uniqueTag(6)}` });
 
-  const start = page.getByRole("button", { name: "Prepare" });
+  const start = page.getByRole("button", { name: /^Start/u });
   const asked: string[] = [];
 
   page.on("request", (request) => {
@@ -140,7 +140,7 @@ test("loading an unwritten lesson asks for nothing, and it opens once another ap
 
   await page.goto(`/learn/${unwritten.id}`);
 
-  await expect(page.getByText("This lesson isn’t ready yet")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: unwritten.title })).toBeVisible();
   await expect(start).toBeVisible();
 
   await page.reload();
@@ -188,7 +188,7 @@ test.describe("A lesson still being written", () => {
     const heading = page.getByRole("heading", { level: 1 });
 
     await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
-    await expect(heading).toHaveText("Getting your lesson ready");
+    await expect(heading).toHaveText(unwritten.title);
     expect(asked).toStrictEqual([]);
 
     await expect(
@@ -256,12 +256,9 @@ test.describe("A lesson still being written", () => {
 
     await page.clock.install();
     await page.goto(`/learn/${unwritten.id}`);
-    await page.getByRole("button", { name: "Prepare" }).click();
+    await page.getByRole("button", { name: /^Start/u }).click();
 
-    const stopped = page.getByRole("heading", {
-      level: 1,
-      name: "We couldn’t get this lesson ready",
-    });
+    const stopped = page.getByText("We couldn’t get this lesson ready");
 
     const progress = page.getByRole("status").filter({ hasText: "Writing the lesson" });
 
@@ -301,7 +298,7 @@ test.describe("A lesson still being written", () => {
         await page.clock.install();
         await page.goto(`/learn/${unwritten.id}?generation=e2e-lesson-${randomUUID()}`);
 
-        await expect(page.getByRole("button", { name: "Prepare" })).toBeVisible();
+        await expect(page.getByRole("button", { name: /^Start/u })).toBeVisible();
 
         await page.clock.runFor(60_000);
 
@@ -351,10 +348,9 @@ test.describe("A lesson still being written", () => {
     await failLessonWriting(page);
     await page.goto(`/learn/${unwritten.id}`);
 
-    await expect(page.getByText(unwritten.title, { exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("This lesson isn’t ready yet");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(unwritten.title);
 
-    const start = page.getByRole("button", { name: "Prepare" });
+    const start = page.getByRole("button", { name: /^Start/u });
 
     await expect(start).toBeVisible();
 
