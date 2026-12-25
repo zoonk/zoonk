@@ -29,7 +29,6 @@ private class GoalExample(
     val quick: Boolean = false,
 )
 
-/** Main's start-page examples: an exam, a language, a subject and a quick question, each a goal sent at a tap. */
 @Composable
 internal fun GoalExamples(
     enabled: Boolean,

@@ -103,7 +103,6 @@ fun PathGoal.facts() =
         isLearn = kind == PathGoal.Kind.LEARN,
     )
 
-/** What a goal to play an instrument, or to sing, plays. */
 internal val PathUnderstoodGoal.instrument: InstrumentChoice?
     get() = instrumentChoices.pickable.firstOrNull { it.id == draft.instrument }
 
@@ -125,14 +124,12 @@ data class UnderstoodRow(
     val suggestedDate: LocalDate? = null,
     val choiceDates: List<LocalDate> = emptyList(),
     val scriptChoices: List<ScriptChoice> = emptyList(),
-    /** For the instrument row, the one the goal plays. */
     val instrument: InstrumentChoice? = null,
 )
 
 class UnderstoodRows(
     private val resources: Resources,
     private val locale: Locale,
-    private val is24Hour: Boolean,
     /** The draft's calendar day in its zone, as core counts its dates. */
     private val today: LocalDate,
 ) {
@@ -340,7 +337,6 @@ class UnderstoodRows(
         )
     }
 
-    /** The alphabet's name in the app's language, as the platform names scripts: "Latin", "Cyrillic". */
     private fun scriptName(script: ReadingScript): String =
         Locale
             .Builder()
@@ -468,7 +464,7 @@ class UnderstoodRows(
                 ?: return UnderstoodRow(
                     id = "targetDate",
                     label = text(R.string.onboarding_row_exam_date),
-                    value = toBeConfirmed(ExamSittings.examMonth(draft.details), examYear(draft, examDates)),
+                    value = toBeConfirmed(ExamSittings.examMonth(draft.details), ExamSittings.examYear(draft.details)),
                     // Only a public exam the learner names has a notice or a calendar; a class test on their notes doesn't.
                     note =
                         when {
@@ -602,11 +598,6 @@ class UnderstoodRows(
                 text(R.string.onboarding_row_date_to_be_confirmed, formatDate(LocalDate.of(year, month, 1), locale, DateStyle.Month, today))
             }
         }
-
-    private fun examYear(
-        draft: PathGoalDraftOutput,
-        dates: List<OnboardingExamDate>,
-    ) = ExamSittings.examYear(draft.details) ?: dates.firstOrNull()?.day?.year
 
     private fun examDaysText(days: List<OnboardingExamDate>): String {
         val sameYear = days.map { it.day.year }.distinct().size == 1

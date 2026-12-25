@@ -3,13 +3,11 @@ package com.zoonk.android.feature.focustest
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.SetupContent
@@ -21,11 +19,9 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.SheetRow
-import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
@@ -56,7 +52,6 @@ internal fun FocusTestFocus.waitingProposal(plan: PlanControls?): PlanChange? =
 internal fun ColumnScope.FocusTestCheckpoint(
     test: FocusTest,
     plan: PlanControls?,
-    canContinue: Boolean,
     pressed: Pressed?,
     failed: Boolean,
     onDone: () -> Unit,
@@ -90,7 +85,6 @@ internal fun ColumnScope.FocusTestCheckpoint(
                 test,
                 plan,
                 focus,
-                sitsNow = canContinue,
                 pressed = pressed,
                 onContinueTest = onContinueTest,
             )
@@ -245,7 +239,6 @@ private fun PlanRows(
     test: FocusTest,
     plan: PlanControls,
     focus: FocusTestFocus?,
-    sitsNow: Boolean,
     pressed: Pressed?,
     onContinueTest: () -> Unit,
 ) {
@@ -265,16 +258,13 @@ private fun PlanRows(
                 }
             }
         }
-        if (sitsNow) {
+        test.offer?.let { offer ->
             if (focusRow != null) ListDivider()
-            val count = test.offer?.questions?.takeIf { sitsNow && it > 0 }
+            val count = offer.questions.takeIf { it > 0 }
             SheetRow(
                 R.drawable.ic_playlist_add,
                 stringResource(R.string.focustest_more_questions),
-                trailing =
-                    test.offer?.let { offer ->
-                        { Text(stringResource(R.string.placementtest_about, formatMinutes(offer.minutes.toInt(), currentLocale()))) }
-                    },
+                trailing = { Text(stringResource(R.string.placementtest_about, formatMinutes(offer.minutes.toInt(), currentLocale()))) },
             ) {
                 count?.toInt()?.let { Note(pluralStringResource(R.plurals.placementtest_up_to_questions, it, it)) }
                 OutlinedButton(

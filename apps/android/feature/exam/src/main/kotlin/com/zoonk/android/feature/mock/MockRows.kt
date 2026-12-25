@@ -52,7 +52,6 @@ fun mockEntryRoute(
     (runningId ?: options.running?.id?.toString())?.let { AppRoute.Mock(it) }
         ?: AppRoute.MockChooser.takeIf { options.options.isNotEmpty() }
 
-/** The page's main action: take a mock exam, or go back to the one running. */
 @Composable
 fun MockEntryButton(
     options: MockOptions,

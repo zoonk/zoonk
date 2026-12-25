@@ -13,7 +13,6 @@ import com.zoonk.android.feature.onboarding.ANSWER_DEADLINE
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.setupView
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathOnboardingAnswerInput
@@ -28,8 +27,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -139,8 +136,7 @@ class AnswerQueueTest {
             assertFalse(vm.flow.queue.failed)
             assertEquals(
                 PathOnboardingStep.BUDDY,
-                vm.flow.queue.refused
-                    ?.answer
+                vm.flow.queue.refusedAnswer
                     ?.step,
             )
         }

@@ -10,14 +10,15 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
-import com.zoonk.android.data.Visit
-import com.zoonk.android.data.VisitOutcome
 import com.zoonk.android.feature.onboarding.DRAFT_ID
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.onboarding.actTwice
+import com.zoonk.android.feature.onboarding.leaveWhile
+import com.zoonk.android.feature.onboarding.recreateWhile
 import com.zoonk.android.feature.onboarding.understoodDraft
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.PathOnboardingDraft
@@ -75,35 +76,6 @@ class StartOutcomesTest {
 
     private fun <T : ViewModel> T.kept() = also { models.put("$it", it) }
 
-    /** What the screen's next frame does (`ActOn`): acts on what's owed, then says so, as often as it's owed. */
-    private fun <T : Any> VisitOutcome<T>.actTwice(): List<T> {
-        val acted = mutableListOf<T>()
-        repeat(2) {
-            value?.let {
-                acted += it
-                acted(it)
-            }
-        }
-        return acted
-    }
-
-    private fun TestScope.leaveWhile(
-        visit: Visit,
-        request: () -> Unit,
-    ) {
-        request()
-        runCurrent()
-        visit.end()
-        gate.complete(Unit)
-        runCurrent()
-    }
-
-    private fun TestScope.recreateWhile(request: () -> Unit) {
-        request()
-        gate.complete(Unit)
-        runCurrent()
-    }
-
     private fun startGoal(store: OnboardingStore) = StartGoalViewModel(store, SavedStateHandle(), null, null, null).kept()
 
     private val question = understoodDraft(understanding = """{"status":"explain","question":"What is a tort?"}""")
@@ -114,7 +86,7 @@ class StartOutcomesTest {
     fun wordsSentAfterTheWelcomeWasLeftOpenNothingOnReturn() =
         check { store ->
             val vm = GoalSenderViewModel(store).kept()
-            leaveWhile(vm.visit) { vm.send("pass the bar exam", "en") }
+            leaveWhile(vm.visit, gate) { vm.send("pass the bar exam", "en") }
 
             assertNull(vm.sent.value)
         }
@@ -123,7 +95,7 @@ class StartOutcomesTest {
     fun wordsSentWhileTheWelcomeIsRecreatedOpenTheirDraftOnce() =
         check { store ->
             val vm = GoalSenderViewModel(store).kept()
-            recreateWhile { vm.send("pass the bar exam", "en") }
+            recreateWhile(gate) { vm.send("pass the bar exam", "en") }
 
             assertEquals(listOf(DRAFT_ID), vm.sent.actTwice())
         }
@@ -132,7 +104,7 @@ class StartOutcomesTest {
     fun wordsThatFailAfterTheWelcomeWasLeftSayNothingOnReturn() =
         check(fails = true) { store ->
             val vm = GoalSenderViewModel(store).kept()
-            leaveWhile(vm.visit) { vm.send("pass the bar exam", "en") }
+            leaveWhile(vm.visit, gate) { vm.send("pass the bar exam", "en") }
 
             assertNull(vm.error)
         }
@@ -141,7 +113,7 @@ class StartOutcomesTest {
     fun aGoalMadeAfterTheStartWasLeftOpensNothingOnReturn() =
         check { store ->
             val vm = startGoal(store)
-            leaveWhile(vm.visit) { vm.create(explanation(), GoalOpens.Explanation) }
+            leaveWhile(vm.visit, gate) { vm.create(explanation(), GoalOpens.Explanation) }
 
             assertNull(vm.created.value)
         }
@@ -150,7 +122,7 @@ class StartOutcomesTest {
     fun aGoalMadeWhileTheStartIsRecreatedOpensWhatItsCardChoseOnce() =
         check { store ->
             val vm = startGoal(store)
-            recreateWhile { vm.create(explanation(), GoalOpens.Explanation) }
+            recreateWhile(gate) { vm.create(explanation(), GoalOpens.Explanation) }
 
             assertEquals(listOf(CreatedGoal(GOAL_ID, GoalOpens.Explanation)), vm.created.actTwice())
         }
@@ -159,7 +131,7 @@ class StartOutcomesTest {
     fun aCreateThatFailsAfterTheStartWasLeftSaysNothingOnReturn() =
         check(fails = true) { store ->
             val vm = startGoal(store)
-            leaveWhile(vm.visit) { vm.create(explanation(), GoalOpens.Explanation) }
+            leaveWhile(vm.visit, gate) { vm.create(explanation(), GoalOpens.Explanation) }
 
             assertNull(vm.creationError)
         }
@@ -168,7 +140,7 @@ class StartOutcomesTest {
     fun aCreateThatFailsWhileTheStartIsRecreatedSaysSo() =
         check(fails = true) { store ->
             val vm = startGoal(store)
-            recreateWhile { vm.create(explanation(), GoalOpens.Explanation) }
+            recreateWhile(gate) { vm.create(explanation(), GoalOpens.Explanation) }
 
             assertEquals(GoalError.CouldNotSave, vm.creationError)
         }
@@ -177,7 +149,7 @@ class StartOutcomesTest {
     fun aConfirmedCardMadeAfterTheStartWasLeftOpensNothingOnReturn() =
         check { store ->
             val vm = startGoal(store)
-            leaveWhile(vm.visit) { vm.confirm(explanation()) }
+            leaveWhile(vm.visit, gate) { vm.confirm(explanation()) }
 
             assertNull(vm.created.value)
         }
@@ -186,7 +158,7 @@ class StartOutcomesTest {
     fun aConfirmedCardMadeWhileTheStartIsRecreatedOpensItsSetupOnce() =
         check { store ->
             val vm = startGoal(store)
-            recreateWhile { vm.confirm(explanation()) }
+            recreateWhile(gate) { vm.confirm(explanation()) }
 
             assertEquals(listOf(CreatedGoal(GOAL_ID, GoalOpens.Setup)), vm.created.actTwice())
         }

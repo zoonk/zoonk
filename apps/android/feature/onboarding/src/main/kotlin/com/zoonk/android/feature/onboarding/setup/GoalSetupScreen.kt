@@ -30,10 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -94,6 +90,7 @@ import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
@@ -231,7 +228,7 @@ fun GoalSetupScreen(
         }
     }
     val waysOut = rememberWaysOut()
-    val saveBlocked = vm.flow.queue.failed || vm.flow.queue.refused != null
+    val saveBlocked = vm.flow.queue.failed || vm.flow.queue.refusedAnswer != null
     LaunchedEffect(saveBlocked) { if (saveBlocked) waysOut.value = false }
     val back: () -> Unit = {
         when {
@@ -519,7 +516,6 @@ private fun ColumnScope.QuestionStep(
 
         PathOnboardingStep.CONTENT_COUNTRY -> {
             CountryStep(
-                subject,
                 view.contentCountry,
                 view.goal.kind == PathGoal.Kind.EXAM,
                 view.goal.language,
@@ -532,7 +528,6 @@ private fun ColumnScope.QuestionStep(
         PathOnboardingStep.REASON -> {
             val words = rememberUnsentWords(vm.goalId, step.value, count = 2, openingReason(given, details))
             ReasonStep(
-                subject,
                 view.languageAim,
                 certificateExample(view.goal.targetLanguage, view.goal.targetRegion),
                 pending,
@@ -548,7 +543,6 @@ private fun ColumnScope.QuestionStep(
                     "score" -> TextQuestion.Score
                     else -> TextQuestion.Admission
                 },
-                subject,
                 pending,
                 words,
             ) { vm.answer(it, words = words.values) }
@@ -556,7 +550,6 @@ private fun ColumnScope.QuestionStep(
 
         PathOnboardingStep.TARGET_DATE -> {
             DateStep(
-                subject,
                 view.bookedExam,
                 view.examDays,
                 openingDate(given, view.goal)?.toJavaLocalDate(),
@@ -568,15 +561,14 @@ private fun ColumnScope.QuestionStep(
         }
 
         PathOnboardingStep.EXAM_CHOICE -> {
-            ExamChoiceStep(subject, view.examChoices, pending, vm::answer)
+            ExamChoiceStep(view.examChoices, pending, vm::answer)
         }
 
         PathOnboardingStep.LEVEL -> {
             if (view.examSubjects.size > 1) {
-                SubjectsLevelStep(subject, view.examSubjects, openingKnownSubjects(given, details), pending, vm::answer)
+                SubjectsLevelStep(view.examSubjects, openingKnownSubjects(given, details), pending, vm::answer)
             } else {
                 LevelStep(
-                    subject,
                     openingLevel(given, view.goal),
                     view.quickTestMinutes.toInt(),
                     pending,
@@ -758,28 +750,18 @@ private fun setupFailure(
     onReport: () -> Unit,
 ): (@Composable () -> Unit)? {
     val queue = vm.flow.queue
-    val refused = queue.refused?.takeIf { it.answer.step == step }
+    val refused = queue.refusedAnswer?.takeIf { it.step == step }
     return when {
         queue.failed -> {
             { SaveErrorText(queue.failures, onRetry = vm::retry, onReport = onReport) }
         }
 
         refused != null || (vm.saveFailed && step != PathOnboardingStep.PLAN) -> {
-            val words = stringResource(R.string.onboarding_save_failed)
-            ({ FailureLine(words) })
+            ({ BarError(stringResource(R.string.onboarding_save_failed)) })
         }
 
         else -> {
             null
         }
     }
-}
-
-@Composable
-private fun FailureLine(words: String) {
-    Text(
-        words,
-        color = MaterialTheme.colorScheme.error,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-    )
 }

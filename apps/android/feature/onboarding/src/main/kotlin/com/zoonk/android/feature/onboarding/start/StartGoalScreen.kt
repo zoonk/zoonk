@@ -331,12 +331,10 @@ fun StartGoalScreen(
 
                             screen is StartScreen.Sending -> {
                                 UnderstandingWait(
+                                    vm,
                                     screen.goal,
                                     GenerationRun(),
                                     onRetry = null,
-                                    since = vm.flow.waitStartedAt,
-                                    attemptId = vm.flow.attemptId,
-                                    onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
                                 )
                             }
 
@@ -355,7 +353,6 @@ fun StartGoalScreen(
     }
 }
 
-/** Draws the open job a goal names, with the way to put it aside. */
 internal typealias DrawJob = @Composable ColumnScope.(NamedOpening, onChange: () -> Unit) -> Unit
 
 internal class StartActions(
@@ -567,17 +564,19 @@ private fun ColumnScope.IntentChoice(
 
 @Composable
 private fun ColumnScope.UnderstandingWait(
+    vm: StartGoalViewModel,
     goal: String?,
     run: GenerationRun,
     onRetry: (() -> Unit)?,
-    since: Long? = null,
-    attemptId: String? = null,
-    onboardingId: String? = null,
 ) {
-    com.zoonk.android.data
-        .TrackVisibleWait("understanding", "curriculum", onboardingId = onboardingId, attemptId = attemptId)
+    com.zoonk.android.data.TrackVisibleWait(
+        "understanding",
+        "curriculum",
+        onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
+        attemptId = vm.flow.attemptId,
+    )
     goal?.let { TypedGoal(it) }
-    GenerationWait(kind = GenerationKind.Understanding, run = run, onRetry = onRetry, since = since) {
+    GenerationWait(kind = GenerationKind.Understanding, run = run, onRetry = onRetry, since = vm.flow.waitStartedAt) {
         OnboardingHeading(
             stringResource(R.string.onboarding_understanding_title),
         )
@@ -626,12 +625,10 @@ private fun ColumnScope.Draft(
             // Only a signed-in learner's own draft can be read; anyone else starts from their words.
             if (!hasSession) LaunchedEffect(id) { vm.backToEntry("") }
             UnderstandingWait(
+                vm,
                 goal = null,
                 run = GenerationRun(),
                 onRetry = null,
-                since = vm.flow.waitStartedAt,
-                attemptId = vm.flow.attemptId,
-                onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
             )
         }
     }
@@ -700,11 +697,10 @@ private fun ColumnScope.DraftContent(
 
                 vm.readFailed -> {
                     UnderstandingWait(
+                        vm,
                         draft.prompt,
                         failedRun(GenerationFailure.Connection),
                         onRetry = vm::reloadRead,
-                        attemptId = vm.flow.attemptId,
-                        onboardingId = draft.id.toString(),
                     )
                 }
 
@@ -712,17 +708,13 @@ private fun ColumnScope.DraftContent(
                     val run by vm.follower.run.collectAsStateWithLifecycle()
                     val canRetry = run.failure == GenerationFailure.Connection || vm.follower.canRestart
                     UnderstandingWait(
+                        vm,
                         draft.prompt,
                         run,
                         onRetry =
                             vm::retryRun.takeIf {
                                 canRetry
                             },
-                        since = vm.flow.waitStartedAt,
-                        attemptId = vm.flow.attemptId,
-                        onboardingId =
-                            (vm.flow.screen as? StartScreen.Draft)
-                                ?.id,
                     )
                 }
 
@@ -737,20 +729,17 @@ private fun ColumnScope.DraftContent(
                         }
                     if (vm.isRetrying) {
                         UnderstandingWait(
+                            vm,
                             draft.prompt,
                             GenerationRun(),
                             onRetry = null,
-                            since = vm.flow.waitStartedAt,
-                            attemptId = vm.flow.attemptId,
-                            onboardingId = (vm.flow.screen as? StartScreen.Draft)?.id,
                         )
                     } else {
                         UnderstandingWait(
+                            vm,
                             draft.prompt,
                             failedRun(failure),
                             onRetry = vm::retryRead,
-                            attemptId = vm.flow.attemptId,
-                            onboardingId = draft.id.toString(),
                         )
                     }
                 }
@@ -972,12 +961,9 @@ private fun ColumnScope.MaterialQuestions(
         label = label,
         placeholder = label,
         askLabel = stringResource(R.string.onboarding_ask),
-        maxLength = MAX_QUESTION_LENGTH,
+        maxLength = MAX_GOAL_LENGTH,
     )
 }
-
-/** Core's `MAX_MATERIAL_QUESTION_LENGTH`: as long as a goal, so the words a goal was sent with can be asked. */
-private const val MAX_QUESTION_LENGTH = 2000
 
 /** The goals a draft offers the choice for, read as the scaffold needs them; null for the card. */
 private fun PathOnboardingDraft.choiceGoals(): List<com.zoonk.api.models.PathUnderstoodGoal>? =

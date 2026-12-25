@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.country.CountryChoice
 import com.zoonk.android.feature.country.CountrySheet
@@ -38,7 +37,6 @@ import java.util.Locale
  */
 @Composable
 internal fun ColumnScope.CountryStep(
-    subject: String,
     country: PathOnboardingContentCountry,
     exam: Boolean,
     language: String,
@@ -85,7 +83,6 @@ internal fun ColumnScope.CountryStep(
         title = stringResource(if (exam) R.string.onboarding_country_title_exam else R.string.onboarding_country_title),
         why = if (exam) stringResource(R.string.onboarding_why_country_exam) else null,
         description = if (exam) null else stringResource(R.string.onboarding_country_description),
-        subject = subject,
         canContinue = picked != null,
         pending = pending,
         onContinue = { picked?.let { answer(it.code) } },

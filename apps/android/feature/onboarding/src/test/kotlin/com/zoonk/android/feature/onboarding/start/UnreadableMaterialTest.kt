@@ -55,7 +55,7 @@ class UnreadableMaterialTest {
                 val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
                 val store = OnboardingStore(api, AppCache(session, backgroundScope), session) { SignInResult.SignedIn }
                 val vm = StartGoalViewModel(store, SavedStateHandle(), null, null, null).also { models.put("start", it) }
-                vm.setAttached(listOf(notes, slides))
+                vm.composer.show(listOf(notes, slides))
 
                 vm.submit("", "en")
                 assertEquals(StartScreen.Intent, vm.flow.screen)

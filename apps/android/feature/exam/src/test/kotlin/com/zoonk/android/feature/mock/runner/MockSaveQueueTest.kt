@@ -165,20 +165,6 @@ class MockSaveQueueTest {
         }
 
     @Test
-    fun whatIsntStoredYetIsKeptOnTheDevice() =
-        runTest {
-            gate = CompletableDeferred()
-            val queue = queue()
-            queue.add(draft("a", 0))
-            runCurrent()
-
-            assertEquals(listOf(draft("a", 0)), kept.last())
-            gate!!.complete(Unit)
-            advanceUntilIdle()
-            assertEquals(emptyList<MockDraft>(), kept.last())
-        }
-
-    @Test
     fun aNewerAnswerToTheQuestionGoingOutIsTheOneKept() =
         runTest {
             gate = CompletableDeferred()

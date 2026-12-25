@@ -3,7 +3,6 @@ package com.zoonk.android.feature.mock.runner
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.feature.mock.runner.HandedIn
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.MockExam
 import com.zoonk.api.models.MockPlanOfferInput
@@ -28,10 +27,7 @@ internal fun question(
     text: String,
     options: List<String> = listOf("2", "3", "4"),
     format: String = "multipleChoice",
-    wrongPenalty: Double? = null,
-) = """{"area":"Mathematics","context":null,"entry":null,${wrongPenalty?.let {
-    """"wrongPenalty":$it,"""
-}.orEmpty()}"format":"$format","image":null,"itemId":"$item","number":$number,
+) = """{"area":"Mathematics","context":null,"entry":null,"format":"$format","image":null,"itemId":"$item","number":$number,
     "options":[${options.joinToString(
     ",",
 ) { "\"$it\"" }}],"question":"$text","select":null,"set":null,"skillId":"$SKILL","unit":null,"visual":null}"""

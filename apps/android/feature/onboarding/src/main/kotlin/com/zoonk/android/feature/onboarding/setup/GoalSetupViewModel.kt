@@ -185,7 +185,7 @@ internal class GoalSetupViewModel(
                 WriteOutcome.Obsolete -> {}
 
                 else -> {
-                    failure.send(asked, SaveFailure())
+                    failure.send(asked, Unit)
                 }
             }
             puttingOff = false
@@ -196,11 +196,7 @@ internal class GoalSetupViewModel(
     var flow by mutableStateOf(saved.unsent())
         private set
 
-    /** The aim sheet's save; answers never wait for it or for one another. */
-    var isSaving by mutableStateOf(false)
-        private set
-
-    private val failure = visit.outcome<SaveFailure>()
+    private val failure = visit.outcome<Unit>()
 
     /** Start over didn't go through; an answer's own failure is the queue's. */
     val saveFailed get() = failure.value != null
@@ -318,12 +314,7 @@ internal class GoalSetupViewModel(
                     update(flow.refused(answer.id))
                 }
 
-                WriteOutcome.Failed -> {
-                    exitRequested.clear()
-                    update(flow.failed())
-                }
-
-                WriteOutcome.Obsolete -> {
+                WriteOutcome.Failed, WriteOutcome.Obsolete -> {
                     exitRequested.clear()
                     update(flow.failed())
                 }
@@ -368,7 +359,7 @@ internal class GoalSetupViewModel(
     fun requestExit(exit: SetupExit) {
         if (isStartingOver || leaving != null) return
         val queue = flow.queue
-        if (queue.failed || queue.refused != null) {
+        if (queue.failed || queue.refusedAnswer != null) {
             answers++
             unsentWords.clear()
             update(flow.dropped())
@@ -410,7 +401,7 @@ internal class GoalSetupViewModel(
         clearFailure()
         val started = visit.number
         viewModelScope.launch {
-            if (store.startOver(goalIds) is WriteOutcome.Done) startedOver.send(started, Unit) else failure.send(started, SaveFailure())
+            if (store.startOver(goalIds) is WriteOutcome.Done) startedOver.send(started, Unit) else failure.send(started, Unit)
             isStartingOver = false
         }
     }
@@ -437,9 +428,6 @@ private class SentWords(
     val draft: DraftHandle<List<String>>,
     val words: List<String>,
 )
-
-/** Start over that failed on the setup's visit. */
-internal class SaveFailure
 
 /** Lesson 1 to open once the questions are put off, or none while it's written. */
 internal data class LessonFirst(

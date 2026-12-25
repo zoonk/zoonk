@@ -84,7 +84,7 @@ internal fun planFacts(
             stringResource(R.string.onboarding_row_to_be_confirmed),
         ).takeIf { goal.kind == PathGoal.Kind.EXAM && details.answered("targetDate") }
     val resources = LocalResources.current
-    val rows = remember(resources, locale, today) { UnderstoodRows(resources, locale, is24Hour = false, today = today) }
+    val rows = remember(resources, locale, today) { UnderstoodRows(resources, locale, today) }
     val facts = goal.facts()
 
     return listOfNotNull(PlanFact(stringResource(R.string.onboarding_row_goal), goal.displayName), date) +

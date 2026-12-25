@@ -296,29 +296,27 @@ private fun CourseStartForm(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            if (!blocked) {
-                val starting = stringResource(R.string.onboarding_course_starting)
-                TaskActions { main ->
-                    Button(
-                        busy = vm.isStarting,
-                        onClick = start,
-                        modifier =
-                            main.semantics {
-                                liveRegion = LiveRegionMode.Polite
-                                if (vm.isStarting) stateDescription = starting
-                            },
-                        enabled = chapter != null || vm.level != null,
-                    ) { Text(stringResource(R.string.onboarding_continue)) }
-                }
-                if (!signedIn && vm.failure == null) {
-                    Text(
-                        stringResource(R.string.onboarding_course_start_free),
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = if (isWideBar()) TextAlign.End else TextAlign.Center,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
+            val starting = stringResource(R.string.onboarding_course_starting)
+            TaskActions { main ->
+                Button(
+                    busy = vm.isStarting,
+                    onClick = start,
+                    modifier =
+                        main.semantics {
+                            liveRegion = LiveRegionMode.Polite
+                            if (vm.isStarting) stateDescription = starting
+                        },
+                    enabled = chapter != null || vm.level != null,
+                ) { Text(stringResource(R.string.onboarding_continue)) }
+            }
+            if (!signedIn && vm.failure == null) {
+                Text(
+                    stringResource(R.string.onboarding_course_start_free),
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = if (isWideBar()) TextAlign.End else TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         }
     }

@@ -73,13 +73,13 @@ sealed interface OfferAnswer {
 }
 
 data class PlanOffers(
-    val answers: Map<Offer, OfferAnswer> = emptyMap(),
+    val answer: OfferAnswer? = null,
     val applying: Boolean = false,
-)
+) {
+    val isOpen: Boolean get() = answer == null || answer == OfferAnswer.Failed
+}
 
-private val OfferAnswer?.isSettled: Boolean get() = this != null && this != OfferAnswer.Failed
-
-/** Main's `usePlanChange`: one question at a time; the plan changes only on the learner's yes. */
+/** Main's `usePlanChange`: the plan changes only on the learner's yes. */
 class MockPlanOffersViewModel(
     private val store: MockRunStore,
     private val sessions: SessionSource,
@@ -88,36 +88,28 @@ class MockPlanOffersViewModel(
     private val mutable = MutableStateFlow(PlanOffers())
     val state: StateFlow<PlanOffers> = mutable.asStateFlow()
 
-    /** Says yes to [offer] for the session that tapped it. */
-    fun accept(offer: Offer) {
-        if (mutable.value.applying || mutable.value.answers[offer].isSettled) return
+    fun accept() {
+        if (mutable.value.applying || !mutable.value.isOpen) return
         val owner = sessions.current
         mutable.update { it.copy(applying = true) }
         viewModelScope.launch {
             val answer =
-                when (val result = store.adapt(blockId, offer)) {
+                when (val result = store.adapt(blockId, Offer.SKIP)) {
                     is MutationResult.Done -> OfferAnswer.Outcome(result.value)
                     is MutationResult.Failed -> OfferAnswer.Failed
                     MutationResult.Obsolete -> null
                 }
             mutable.update { state ->
                 val kept = answer?.takeIf { sessions.current == owner }
-                state.copy(answers = state.answers + listOfNotNull(kept?.let { offer to it }), applying = false)
+                state.copy(answer = kept ?: state.answer, applying = false)
             }
         }
     }
 
-    fun decline(offer: Offer) {
-        mutable.update { state ->
-            if (state.answers[offer].isSettled) state else state.copy(answers = state.answers + (offer to OfferAnswer.Declined))
-        }
+    fun decline() {
+        mutable.update { state -> if (state.isOpen) state.copy(answer = OfferAnswer.Declined) else state }
     }
 }
-
-/** The offer the learner answers now: the next ones show once this one is answered. */
-internal fun PlanOffers.open(adapt: MockAdapt?): Offer? = planOffers(adapt).firstOrNull { !answers[it].isSettled }
-
-fun planOffers(adapt: MockAdapt?): List<Offer> = listOfNotNull(Offer.SKIP.takeIf { adapt != null })
 
 /**
  * The preparation it measured, the single value when it didn't move. While [measuring], its readout's line names it and the
@@ -131,7 +123,6 @@ internal fun PlanStep(
     offers: PlanOffers,
     measuring: Boolean,
 ) {
-    val question = offers.open(adapt) ?: planOffers(adapt).firstOrNull()
     val pending = preparation == null && measuring
     val prepared = preparation != null || measuring
     val movedIsTitle = !prepared && movedTopics != null
@@ -149,7 +140,7 @@ internal fun PlanStep(
             preparation != null -> PreparationReadout(preparation)
             pending -> PendingReadout(stringResource(R.string.mock_result_your_preparation), style = MaterialTheme.typography.displayMedium)
             movedIsTitle -> StepTitle(stringResource(R.string.mock_result_plan_moved))
-            else -> question?.let { StepTitle(offerTitle(it, adapt)) }
+            else -> adapt?.let { StepTitle(offerTitle(it)) }
         }
     }
     if (preparation != null) {
@@ -158,7 +149,7 @@ internal fun PlanStep(
         MeterSkeleton()
     }
     movedTopics?.let { MovedTopics(it, showTitle = !movedIsTitle) }
-    if (adapt != null && planOffers(adapt).isNotEmpty()) PlanChange(adapt, offers, showTitle = prepared || movedTopics != null)
+    if (adapt != null) PlanChange(adapt, offers, showTitle = prepared || movedTopics != null)
 }
 
 /** The plan already moved these earlier when the mock finished: there's nothing to answer. */
@@ -223,56 +214,26 @@ internal fun PreparationMeter(preparation: MockResultPreparation) {
     )
 }
 
-internal class OfferCopy(
-    val title: String,
-    val accept: String,
-    val decline: String,
-)
-
 @Composable
-private fun offerTitle(
-    offer: Offer,
-    adapt: MockAdapt?,
-): String =
-    when (offer) {
-        Offer.SKIP -> {
-            val lessons = adapt?.skip?.lessons?.toInt() ?: 0
-            pluralStringResource(R.plurals.mock_result_skip_title, lessons, lessons)
-        }
-    }
-
-@Composable
-internal fun offerCopy(
-    offer: Offer,
-    adapt: MockAdapt,
-): OfferCopy =
-    when (offer) {
-        Offer.SKIP -> {
-            OfferCopy(
-                title = offerTitle(offer, adapt),
-                accept = stringResource(R.string.mock_result_skip_them),
-                decline = stringResource(R.string.mock_result_keep_them),
-            )
-        }
-    }
+private fun offerTitle(adapt: MockAdapt): String {
+    val lessons = adapt.skip.lessons.toInt()
+    return pluralStringResource(R.plurals.mock_result_skip_title, lessons, lessons)
+}
 
 @Composable
 internal fun PlanChange(
     adapt: MockAdapt,
     offers: PlanOffers,
     showTitle: Boolean,
-    answers: (@Composable (Offer) -> Unit)? = null,
+    answers: (@Composable () -> Unit)? = null,
 ) {
-    val open = offers.open(adapt)
-
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        OfferStatus(adapt, offers)
-        open?.let { offer ->
-            val copy = offerCopy(offer, adapt)
+        offers.answer?.let { OfferStatus(it) }
+        if (offers.isOpen) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (showTitle) Text(copy.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                if (showTitle) Text(offerTitle(adapt), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 SkipRows(adapt.skip.topics)
-                answers?.invoke(offer)
+                answers?.invoke()
             }
         }
     }
@@ -292,80 +253,60 @@ private fun SkipRows(topics: List<String>) {
 /** The open question's answers inside the page, where the aside asks it; while the mock [settling], they show but wait. */
 @Composable
 internal fun InlinePlanAnswers(
-    adapt: MockAdapt,
-    offer: Offer,
     offers: PlanOffers,
     settling: Boolean,
-    onAccept: (Offer) -> Unit,
-    onDecline: (Offer) -> Unit,
+    onAccept: () -> Unit,
+    onDecline: () -> Unit,
 ) {
-    val copy = offerCopy(offer, adapt)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             busy = offers.applying,
             enabled = !settling,
             focusableWhenDisabled = true,
-            onClick = { onAccept(offer) },
+            onClick = onAccept,
             size = ButtonSize.Small,
-        ) { Text(copy.accept) }
+        ) { Text(stringResource(R.string.mock_result_skip_them)) }
         TextButton(
-            onClick = { onDecline(offer) },
+            onClick = onDecline,
             enabled = !offers.applying && !settling,
             focusableWhenDisabled = true,
             size = ButtonSize.Small,
-        ) { Text(copy.decline) }
+        ) { Text(stringResource(R.string.mock_result_keep_them)) }
     }
 }
 
-/** Main's `PlanChangeStatus`: one line per answer that changed something or failed; a no says nothing. */
 @Composable
-private fun OfferStatus(
-    adapt: MockAdapt,
-    offers: PlanOffers,
-) {
-    val lines =
-        planOffers(adapt).mapNotNull { offer ->
-            val answer = offers.answers[offer] ?: return@mapNotNull null
-            val applied = (answer as? OfferAnswer.Outcome)?.result?.status == MockPlanOfferResult.Status.APPLIED
-            answerLine(answer)?.let { it to applied }
-        }
-    val declinedAll = planOffers(adapt).let { all -> all.isNotEmpty() && all.all { offers.answers[it] == OfferAnswer.Declined } }
-    // Declining writes nothing, so the step would still read as an open question.
-    val shown = if (declinedAll) listOf(stringResource(R.string.plan_stays_as_it_is) to false) else lines
-    if (shown.isEmpty()) return
+private fun OfferStatus(answer: OfferAnswer) {
+    val applied = (answer as? OfferAnswer.Outcome)?.result?.status == MockPlanOfferResult.Status.APPLIED
     val glyph =
         with(LocalDensity.current) {
             MaterialTheme.typography.bodyMedium.lineHeight
                 .toDp()
         }
 
-    Column(
+    Row(
         Modifier.semantics(mergeDescendants = true) {
             liveRegion = LiveRegionMode.Polite
         },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        shown.forEach { (line, applied) ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (applied) {
-                    Icon(
-                        painterResource(R.drawable.ic_check_circle),
-                        contentDescription = null,
-                        modifier = Modifier.size(glyph),
-                        tint = MaterialTheme.colorScheme.tertiary,
-                    )
-                }
-                Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
+        if (applied) {
+            Icon(
+                painterResource(R.drawable.ic_check_circle),
+                contentDescription = null,
+                modifier = Modifier.size(glyph),
+                tint = MaterialTheme.colorScheme.tertiary,
+            )
         }
+        Text(answerLine(answer), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
 @Composable
-private fun answerLine(answer: OfferAnswer): String? =
+private fun answerLine(answer: OfferAnswer): String =
     when (answer) {
         OfferAnswer.Declined -> {
-            null
+            stringResource(R.string.plan_stays_as_it_is)
         }
 
         OfferAnswer.Failed -> {

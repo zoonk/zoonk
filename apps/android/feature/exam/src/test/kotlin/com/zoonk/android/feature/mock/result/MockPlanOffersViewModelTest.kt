@@ -57,14 +57,14 @@ class MockPlanOffersViewModelTest {
             val offers = viewModel()
             api.offerFailure = UNREACHABLE
 
-            offers.accept(Offer.SKIP)
+            offers.accept()
             advanceUntilIdle()
-            assertEquals(OfferAnswer.Failed, offers.state.value.answers[Offer.SKIP])
+            assertEquals(OfferAnswer.Failed, offers.state.value.answer)
 
             api.offerFailure = null
-            offers.accept(Offer.SKIP)
+            offers.accept()
             advanceUntilIdle()
-            offers.accept(Offer.SKIP)
+            offers.accept()
             advanceUntilIdle()
 
             assertEquals(listOf(Offer.SKIP), api.offers)
@@ -77,11 +77,11 @@ class MockPlanOffersViewModelTest {
             val offers = viewModel()
             api.afterOffer = { session.session = AuthenticatedSession("bo", "token-b", "local-b") }
 
-            offers.accept(Offer.SKIP)
+            offers.accept()
             advanceUntilIdle()
 
             assertEquals(listOf(Offer.SKIP), api.offers)
-            assertEquals(null, offers.state.value.answers[Offer.SKIP])
+            assertEquals(null, offers.state.value.answer)
             assertEquals(false, offers.state.value.applying)
         }
 }
