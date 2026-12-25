@@ -337,7 +337,15 @@ internal fun SpeakingMockResult(
             }
             add(ResultStep("band") { BandStep(title, feedback) })
             if (feedback.criteria.isNotEmpty()) {
-                add(ResultStep("criteria", title = criteriaTitle) { MockCriteriaStep(feedback, typed = conversation.result?.spokenSeconds == 0L) })
+                add(
+                    ResultStep("criteria", title = criteriaTitle) {
+                        MockCriteriaStep(
+                            feedback,
+                            typed =
+                                conversation.result?.spokenSeconds == 0L,
+                        )
+                    },
+                )
             }
             focus?.let {
                 add(
