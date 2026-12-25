@@ -124,10 +124,14 @@ export function DateStep({
 }) {
   const today = useTodayInZone(timeZone);
 
+  // A saved date that passed gives way to the exam's own next days.
   const [otherDate, setOtherDate] = useState(
     () =>
       !exam ||
-      (initialDate !== null && initialDate !== exam.days[0] && !exam.choices.includes(initialDate)),
+      (initialDate !== null &&
+        initialDate > today &&
+        initialDate !== exam.days[0] &&
+        !exam.choices.includes(initialDate)),
   );
 
   if (exam && !otherDate && exam.choices.length > 1) {

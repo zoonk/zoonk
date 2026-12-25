@@ -64,6 +64,7 @@ import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.DateLeafSize
 import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.GenerationFailureNotice
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.SectionHeader
@@ -460,10 +461,9 @@ internal fun ColumnScope.DateStep(
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
 ) {
     val examDay = exam?.days?.firstOrNull()?.toJavaLocalDate()
-    val gone =
-        problem is PathOnboardingDateProblem.PathOnboardingDateProblemPassedValue ||
-            problem is PathOnboardingDateProblem.PathOnboardingDateProblemTodayValue
-    val kept = initialDate.takeUnless { gone }
+    val today = LocalDate.now(goalZone(timeZone))
+    // A saved date that passed gives way to the exam's own next days; without them its field says why it's asked again.
+    val kept = initialDate?.takeIf { it > today }
     val choices = exam?.choices.orEmpty().map { it.toJavaLocalDate() }
     val keptChoice = kept?.takeIf { it in choices }
     var otherDate by rememberSaveable {
@@ -490,7 +490,6 @@ internal fun ColumnScope.DateStep(
     }
 
     if (exam != null && examDay != null && !otherDate) {
-        val today = LocalDate.now(goalZone(timeZone))
         StepForm(
             title =
                 stringResource(
@@ -510,10 +509,10 @@ internal fun ColumnScope.DateStep(
         return
     }
 
-    var date by rememberSaveable { mutableStateOf(kept?.toString()) }
+    var date by rememberSaveable { mutableStateOf(initialDate?.toString()) }
     var picking by rememberSaveable { mutableStateOf(false) }
-    val today = LocalDate.now(goalZone(timeZone))
     val picked = date?.let(LocalDate::parse)
+    val passed = picked != null && picked <= today
     val noSitting =
         (problem as? PathOnboardingDateProblem.PathOnboardingDateProblemNoSittingValue)
             ?.value
@@ -522,7 +521,8 @@ internal fun ColumnScope.DateStep(
     StepForm(
         title = stringResource(R.string.onboarding_date_title_booked),
         pending = pending,
-        onContinue = { answer(picked?.takeIf { it > today }) },
+        onContinue = { answer(picked) },
+        canContinue = !passed,
         onSkip = { answer(null) },
         skipLabel = stringResource(if (booked) R.string.onboarding_date_not_booked else R.string.onboarding_date_dont_know),
     ) {
@@ -548,6 +548,7 @@ internal fun ColumnScope.DateStep(
             trailingIcon = { Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = null) },
             interactionSource = presses,
         )
+        if (passed) InlineFailure(stringResource(R.string.onboarding_date_passed))
         if (picked != null) {
             TextButton(onClick = { date = null }, enabled = !pending) {
                 Text(stringResource(R.string.onboarding_date_remove))
