@@ -37,12 +37,12 @@ export type Reveal = {
  * feedback still shows; otherwise the screen gets the room it lacks under the feedback.
  */
 export function getReveal({
-  parts = [],
+  parts,
   feedback,
   room,
   visible,
 }: {
-  parts?: readonly Span[];
+  parts: readonly Span[];
   feedback: Span;
   room: number;
   visible: Span;
