@@ -39,6 +39,7 @@ import com.zoonk.android.feature.player.model.drawnFrom
 import com.zoonk.android.feature.player.steps.ActivityPanelNote
 import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GuideBlock
 import com.zoonk.api.models.GuideTool
 import kotlinx.serialization.json.Json
@@ -133,7 +134,7 @@ internal fun ToolBlock(
                                 onAnswerChange = { next ->
                                     if (free != null) {
                                         freeAnswer = next
-                                        free.edit(FREE_ANSWER, Json.encodeToString(next))
+                                        free.edit(FREE_ANSWER, ApiJson.encodeToString<ActivityAnswer?>(next))
                                     }
                                     if (control?.isLive == true) control.positionIn(next)?.let(control.onMove)
                                     next.selectionIds?.let { tap(changedPart(taps.found, it)) }
@@ -162,7 +163,7 @@ internal fun ToolBlock(
 private const val FREE_ANSWER = "freeAnswer"
 
 private val PracticeWork.freeAnswer: ActivityAnswer?
-    get() = fields[FREE_ANSWER]?.let { saved -> runCatching { Json.decodeFromString<ActivityAnswer?>(saved) }.getOrNull() }
+    get() = fields[FREE_ANSWER]?.let { saved -> runCatching { ApiJson.decodeFromString<ActivityAnswer?>(saved) }.getOrNull() }
 
 private const val NOTATION_PLAYER = "notationPlayer"
 private const val KEYBOARD = "keyboardFretboard"
