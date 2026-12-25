@@ -1,12 +1,12 @@
 import { MarkRead } from "@/components/courses/mark-read";
 import { checkPreviewAction } from "@/lib/actions/lesson-actions";
 import { getTriedLesson } from "@/lib/my-lessons";
+import { missing } from "@/lib/ready-or-missing";
 import { getLessonEditPath } from "@/lib/training-paths";
 import { LessonPreview } from "@zoonk/editor/preview/lesson-preview";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/try/[lesson]">;
@@ -21,7 +21,7 @@ async function Tried({ params }: Pick<Props, "params">) {
   const { answer, organizationId } = await getTriedLesson({ company, lessonId });
 
   if (answer.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   return (

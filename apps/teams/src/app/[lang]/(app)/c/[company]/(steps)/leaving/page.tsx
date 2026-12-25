@@ -2,11 +2,11 @@ import { Leaving } from "@/components/leaving/leaving";
 import { StepSkeleton } from "@/components/steps/step-page";
 import { getMyCompany } from "@/lib/my-company";
 import { getLeaving } from "@/lib/my-learning";
+import { missing } from "@/lib/ready-or-missing";
 import { readCertificate } from "@zoonk/core/teams/proof/read-certificate";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/leaving">;
@@ -20,13 +20,13 @@ async function Mine({ params }: Pick<Props, "params">) {
   const company = await getMyCompany(params);
 
   if (!company) {
-    notFound();
+    return missing();
   }
 
   const seen = await getLeaving(company.address);
 
   if (seen.status !== "ready" || !seen.data.leavesOn) {
-    notFound();
+    return missing();
   }
 
   const certificates = await Promise.all(

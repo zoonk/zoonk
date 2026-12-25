@@ -5,10 +5,10 @@ import { Group } from "@/components/results/group";
 import { getGroup } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
 import { runsCompany } from "@/lib/places";
+import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/people/teams/[group]">;
@@ -30,7 +30,7 @@ async function SeenGroup({ params }: Pick<Props, "params">) {
   const { mine, seen } = await readGroup({ params });
 
   if (!mine || seen.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   const { address, role } = mine;

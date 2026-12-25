@@ -9,13 +9,13 @@ import { getMyCompany } from "@/lib/my-company";
 import { getSituation } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
 import { isForChat } from "@/lib/reads";
+import { missing } from "@/lib/ready-or-missing";
 import { PEOPLE_PARAM, getSendPath, getThingPath } from "@/lib/send-paths";
 import { PAID_PARAM } from "@zoonk/core/teams/money/billing-paths";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/send">;
@@ -77,7 +77,7 @@ async function Send({ params, searchParams }: Props) {
   const [company, query] = await Promise.all([getMyCompany(params), searchParams]);
 
   if (!company) {
-    notFound();
+    return missing();
   }
 
   const [isChat, sending] = await Promise.all([
@@ -90,7 +90,7 @@ async function Send({ params, searchParams }: Props) {
   ]);
 
   if (!sending) {
-    notFound();
+    return missing();
   }
 
   if (!isChat) {

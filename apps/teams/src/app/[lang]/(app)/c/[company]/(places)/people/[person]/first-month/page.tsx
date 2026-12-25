@@ -6,11 +6,11 @@ import { AwayUntil } from "@/components/results/person";
 import { getFirstName } from "@/lib/first-name";
 import { getMyCompany } from "@/lib/my-company";
 import { getFirstMonth } from "@/lib/my-paths";
+import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/people/[person]/first-month">;
@@ -39,7 +39,7 @@ async function SeenMonth({ params }: Pick<Props, "params">) {
   const [t, { mine, seen }] = await Promise.all([getExtracted(), readMonth({ params })]);
 
   if (!mine || seen.status !== "ready") {
-    notFound();
+    return missing();
   }
 
   const { address } = mine;

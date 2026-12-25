@@ -1,11 +1,11 @@
 import { checkKeptAnswerAction } from "@/lib/actions/keep-right-actions";
 import { getKeptLesson } from "@/lib/keep-right";
+import { missing } from "@/lib/ready-or-missing";
 import { getStillRightPath } from "@/lib/training-paths";
 import { LessonPreview } from "@zoonk/editor/preview/lesson-preview";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/[training]/still-right/[lesson]">;
@@ -24,7 +24,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
       check={checkKeptAnswerAction.bind(null, { company, trainingId })}
       exitHref={getStillRightPath({ company, trainingId })}
       isHelp
-      preview={preview ?? notFound()}
+      preview={preview ?? (await missing())}
     />
   );
 }

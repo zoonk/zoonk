@@ -1,11 +1,11 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGroups } from "@/lib/reads";
+import { missing } from "@/lib/ready-or-missing";
 import { getRequirement } from "@/lib/required-reads";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RecordTaught } from "./record-taught";
 
@@ -35,7 +35,7 @@ async function Taught({ params, place }: Props) {
   ]);
 
   if (!required.takesClass) {
-    notFound();
+    return missing();
   }
 
   return (

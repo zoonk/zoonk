@@ -5,13 +5,12 @@ import { PasteThis } from "@/components/own-ai/paste-this";
 import { RefreshOnReturn } from "@/components/own-ai/refresh-on-return";
 import { getMyCompany } from "@/lib/my-company";
 import { getOwnAi } from "@/lib/my-trainings";
-import { readyOrMissing } from "@/lib/ready-or-missing";
+import { missing, readyOrMissing } from "@/lib/ready-or-missing";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 
 type Props = PageProps<"/[lang]/c/[company]/courses/new/your-ai">;
 
@@ -24,7 +23,7 @@ async function YourAi({ params }: Pick<Props, "params">) {
   const [t, { company }, mine] = await Promise.all([getExtracted(), params, getMyCompany(params)]);
 
   if (!mine) {
-    notFound();
+    return missing();
   }
 
   const ai = readyOrMissing(await getOwnAi(company));

@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -68,6 +68,38 @@ test("somebody opens a company, and a colleague comes in by a link", async ({
 
   await expect(colleague.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
   await expect(colleague.getByRole("link", { name: "People" })).toHaveCount(0);
+});
+
+test("whoever's session ended on another device logs in and comes back to the page they were on", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const email = await signInNewPerson({ baseURL, context, name: "Maya Torres" });
+  await page.goto("/new");
+  const { address } = await openCompany(page);
+  await prisma.session.deleteMany({ where: { user: { email } } });
+
+  await page.getByRole("link", { name: "People" }).first().click();
+
+  await expect(page.getByRole("heading", { name: "Log in to continue" })).toBeVisible();
+
+  // One of the company's places, one opened by an id and one of its full screens, each in a tab of its own.
+  const paths = ["/courses", `/people/${randomUUID()}`, "/people/link"];
+
+  await Promise.all(
+    paths.map(async (path) => {
+      const tab = await context.newPage();
+      await tab.goto(`/c/${address}${path}`);
+
+      await expect(tab.getByRole("heading", { name: "Log in to continue" })).toBeVisible();
+
+      await expect(tab.getByRole("link", { name: "Continue" })).toHaveAttribute(
+        "href",
+        new RegExp(encodeURIComponent(`/c/${address}${path}`), "u"),
+      );
+    }),
+  );
 });
 
 test("a pasted list brings everybody at once, and one of them comes in by their invitation", async ({
