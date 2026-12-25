@@ -12,7 +12,7 @@ import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { getActionLocale } from "../i18n/locale";
+import { getRequestLocale } from "../i18n/locale";
 import { redirect } from "../i18n/navigation";
 import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
 import { logRefusedInput } from "../lib/refused-input";
@@ -65,7 +65,7 @@ export async function completeLibraryLessonAction(
         pathname: `/learn/${lessonId}`,
         query: sessionId ? { [STUDY_SESSION_PARAM]: sessionId } : {},
       },
-      locale: await getActionLocale(),
+      locale: await getRequestLocale(),
     });
   }
 

@@ -1,10 +1,10 @@
 import { NotFoundScreen } from "@/components/not-found-screen";
-import { LOCALE_HEADER, routing } from "@zoonk/learner-web/i18n/routing";
+import { getRequestLocale } from "@zoonk/learner-web/i18n/locale";
+import { routing } from "@zoonk/learner-web/i18n/routing";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { type Metadata } from "next";
-import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { NextIntlClientProvider } from "next-intl";
 import { getExtracted } from "next-intl/server";
-import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import "./base.css";
@@ -17,9 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function LocalizedNotFound() {
   await connection();
-  const requestHeaders = await headers();
-  const requested = requestHeaders.get(LOCALE_HEADER);
-  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
+  const locale = await getRequestLocale();
 
   return (
     <NextIntlClientProvider messages={{}}>
