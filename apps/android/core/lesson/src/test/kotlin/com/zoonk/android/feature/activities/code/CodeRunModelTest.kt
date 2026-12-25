@@ -125,20 +125,6 @@ class CodeRunModelTest {
         }
 
     @Test
-    fun editedCodeAfterALostRunIsANewRequest() =
-        runTest(dispatcher) {
-            model.run("a", "go")
-            runCurrent()
-            end(MutationResult.Failed(ApiError.Network))
-            runCurrent()
-
-            model.run("b", "go")
-            runCurrent()
-
-            assertNotEquals(asked[0].first, asked[1].first)
-        }
-
-    @Test
     fun aLostRunAsksAgainByItsRequestOnlyOnTheSameInput() =
         runTest(dispatcher) {
             model.run(RunSource("a", listOf("tea", "3")), "go")

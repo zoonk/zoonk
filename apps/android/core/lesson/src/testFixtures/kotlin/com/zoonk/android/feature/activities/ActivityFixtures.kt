@@ -23,7 +23,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -51,9 +50,7 @@ object ActivityFixtures {
 
     private fun contentJson(name: String): JsonObject = entry(name).getValue("content").jsonObject
 
-    fun fields(name: String): JsonObject = contentJson(name).getValue("fields").jsonObject
-
-    fun value(name: String): Double? = entry(name)["value"]?.jsonPrimitive?.doubleOrNull
+    private fun fields(name: String): JsonObject = contentJson(name).getValue("fields").jsonObject
 
     /** The learner's answer that reaches the expected end state: where both are written alike, a pattern template's solution, a pitch-class answer's notes, or a complete molecule with the expected atoms. */
     fun rightAnswer(name: String): ActivityAnswer? =

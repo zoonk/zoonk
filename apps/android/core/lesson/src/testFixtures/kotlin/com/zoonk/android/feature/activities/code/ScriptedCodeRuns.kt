@@ -10,7 +10,6 @@ class ScriptedCodeRuns(
 ) : CodeRuns {
     val requests = mutableListOf<Pair<UUID, String>>()
     val languages = mutableListOf<String>()
-    val inputs = mutableListOf<List<String>>()
     var gate: CompletableDeferred<Unit>? = null
 
     override fun run(
@@ -21,7 +20,6 @@ class ScriptedCodeRuns(
     ) = flow {
         requests += requestId to code
         languages += language
-        inputs += input
         val (progress, end) = updates.partition { it is CodeRunUpdate.Phase }
         progress.forEach { emit(it) }
         gate?.await()
@@ -31,12 +29,7 @@ class ScriptedCodeRuns(
     companion object {
         const val RUN_ID = "ec8eedd5-7adf-48aa-b686-ed38e40340b5"
 
-        fun printed(
-            output: String,
-            stop: ProgramStop = ProgramStop.Done,
-            error: ProgramError? = null,
-            errorOutput: String = "",
-        ) = ProgramRun(error, errorOutput, output, stop, RUN_ID)
+        fun printed(output: String) = ProgramRun(null, "", output, ProgramStop.Done, RUN_ID)
 
         fun ended(run: ProgramRun) = CodeRunUpdate.Ended(MutationResult.Done(run))
     }
