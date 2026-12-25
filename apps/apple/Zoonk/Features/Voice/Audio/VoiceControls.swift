@@ -138,7 +138,7 @@ enum RecordNote: Equatable {
           label: Text(
             "Open Settings", tableName: "Voice",
             comment:
-              "[system-settings] Opens the app's page in iOS Settings to manage microphone access."),
+              "[system-settings] Opens the app’s page in iOS Settings to manage microphone access."),
           isQuiet: true
         ) {
           if let url = URL(string: UIApplication.openSettingsURLString) {
