@@ -6,7 +6,7 @@ import { seeChat } from "@zoonk/core/teams/giving/send-to-chat";
 import { seeNewPeopleToMe } from "@zoonk/core/teams/path/for-new-people";
 import { listNewPeople } from "@zoonk/core/teams/path/see-first-month";
 import { seeQuestionsToMe } from "@zoonk/core/teams/required/questions";
-import { listToKeepRight } from "@zoonk/core/teams/results/keep-right";
+import { listToKeepRight } from "@zoonk/core/teams/results/list-to-keep-right";
 import { seeHome } from "@zoonk/core/teams/results/see-home";
 import { seeToday } from "@zoonk/core/teams/today/see-today";
 import { readyOrMissing } from "./ready-or-missing";

@@ -1317,6 +1317,7 @@
     "./teams/results/ask-for-fix": "./src/teams/results/ask-for-fix.ts",
     "./teams/results/files": "./src/teams/results/files.ts",
     "./teams/results/keep-right": "./src/teams/results/keep-right.ts",
+    "./teams/results/list-to-keep-right": "./src/teams/results/list-to-keep-right.ts",
     "./teams/results/make-topics": "./src/teams/results/make-topics.ts",
     "./teams/results/say-still-right": "./src/teams/results/say-still-right.ts",
     "./teams/results/see-home": "./src/teams/results/see-home.ts",
