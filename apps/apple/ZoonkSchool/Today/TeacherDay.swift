@@ -13,6 +13,7 @@ extension TeacherMeeting {
 struct TeacherDay: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
+  @Environment(\.stacksContent) private var isStacked
 
   let read: TeacherToday
   /// The day is the one this device had.
@@ -65,7 +66,14 @@ struct TeacherDay: View {
         takeAttendance: { takeAttendance(meeting) },
         // With no signal, attendance is all there is to open.
         open: isOffline ? nil : { open(meeting) },
-        sayHowItWent: { router.show(sheet: HowItWentPage(meeting: meeting)) })
+        sayHowItWent: {
+          router.show(
+            sheet: HowItWentPage(
+              meeting: meeting,
+              takesPhotos: today.schools.contains {
+                $0.id == meeting.schoolId && $0.letsStudentsIn
+              }))
+        })
     }
 
     if day.current.isEmpty, let next = today.next {
@@ -79,10 +87,14 @@ struct TeacherDay: View {
 
     if day.current.isEmpty, today.next == nil, day.later.isEmpty, toCheck == 0 {
       Section {
-        Text("No classes coming up", tableName: "Today")
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
-          .listBlock()
+        Text(
+          today.hasClasses
+            ? LocalizedStringResource("No classes coming up", table: "Today")
+            : LocalizedStringResource("Nothing waiting for you", table: "Today")
+        )
+        .typeStyle(.body)
+        .foregroundStyle(.mutedForeground)
+        .listBlock()
       }
     }
 
@@ -121,8 +133,14 @@ struct TeacherDay: View {
         classID: meeting.classId, name: meeting.className, subjectID: meeting.classSubjectId))
   }
 
+  /// What it's about: the planned topic, or its subject while nothing is planned.
   private func row(_ meeting: TeacherMeeting, now: Date) -> some View {
-    ListRow(meeting.className, valuePart: .declared) {
+    let topic = meeting.plans.compactMap(\.title).joined(separator: ", ")
+    let about = topic.isEmpty ? name(of: meeting) : topic
+
+    return ListRow(
+      about ?? meeting.className, stackedLeadingSpacing: 4, valuePart: .declared
+    ) {
       HStack(spacing: 12) {
         DayDetail(words: meeting.starts.map(SchoolDay.time) ?? "")
           .frame(minWidth: 72, alignment: .leading)
@@ -138,13 +156,14 @@ struct TeacherDay: View {
           Image(systemName: "checkmark").foregroundStyle(Color(.success))
         }
         if let zone = zoneNames(at: now)[meeting.schoolId] { DayDetail(words: zone) }
-        if let subject = name(of: meeting) { DayDetail(words: subject) }
+        if about != nil { DayDetail(words: meeting.className) }
         if let school = school(meeting.schoolId) {
           SchoolCrest(
             name: school.name, color: school.color, url: school.crest, size: 20, isNamed: true)
         }
       }
     }
+    .lineLimit(isStacked ? nil : 2)
   }
 
   private func name(of meeting: TeacherMeeting) -> String? {
