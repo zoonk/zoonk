@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
@@ -303,8 +304,10 @@ private fun MeetingRow(
     school: ShownSchool?,
     onOpen: () -> Unit,
 ) {
+    val topic = meeting.plans.mapNotNull { it.title }.joinToString()
+    val about = topic.ifEmpty { meeting.subjectName?.readName(currentLocale().language, meeting.languages) }
     ListRow(
-        headline = { Text(meeting.className) },
+        headline = { Text(about ?: meeting.className, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         onClick = onOpen,
         lead = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -329,7 +332,7 @@ private fun MeetingRow(
                 }
                 if (meeting.roll?.taken != null) DoneMark()
                 clock?.let { DayDetail(it) }
-                meeting.subjectName?.let { DayDetail(it.readName(currentLocale().language, meeting.languages)) }
+                if (about != null) DayDetail(meeting.className)
                 school?.let { SchoolCrest(it, size = 20.dp, isNamed = true) }
             }
         },
