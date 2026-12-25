@@ -1,5 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
-import { elementName } from "../utils/jsx.js";
+import { attribute, elementName } from "../utils/jsx.js";
 
 const BUDDY_BUTTON = /^(?:TutorAskButton|AskTutor|AskTutorEntry|MainAskTutor|AskBuddy)$/u;
 
@@ -10,12 +10,6 @@ const PASSES_THROUGH = new Set([
   "LogicalExpression",
 ]);
 
-function isRow(opening) {
-  return opening.attributes.some(
-    (attribute) => attribute.type === "JSXAttribute" && attribute.name.name === "appearance",
-  );
-}
-
 export default defineRule({
   createOnce(context) {
     return {
@@ -24,7 +18,7 @@ export default defineRule({
 
         if (
           !BUDDY_BUTTON.test(elementName(opening)) ||
-          isRow(opening) ||
+          attribute(opening, "appearance") ||
           /\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(context.filename)
         ) {
           return;

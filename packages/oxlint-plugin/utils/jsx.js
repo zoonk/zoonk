@@ -8,8 +8,15 @@ export function elementName(opening) {
   return name.type === "JSXMemberExpression" ? name.property.name : "";
 }
 
-function attribute(opening, key) {
+export function attribute(opening, key) {
   return opening.attributes.find((attr) => attr.type === "JSXAttribute" && attr.name.name === key);
+}
+
+/** A prop's string, written bare or in braces (`role="dialog"`, `role={"dialog"}`), else null. */
+export function literalProp(opening, key) {
+  const value = attribute(opening, key)?.value;
+  const literal = value?.type === "JSXExpressionContainer" ? value.expression : value;
+  return literal?.type === "Literal" && typeof literal.value === "string" ? literal.value : null;
 }
 
 /** A JSX element given as a prop's value, such as `render={<Link />}`. */

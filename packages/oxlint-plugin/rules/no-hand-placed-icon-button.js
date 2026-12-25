@@ -1,16 +1,8 @@
 import { defineRule } from "@oxlint/plugins";
-import { classSource, elementName, elementProp } from "../utils/jsx.js";
+import { classSource, elementName, elementProp, literalProp } from "../utils/jsx.js";
 
 const CONTROL = /^Button$|(?:Link|Trigger)$/u;
 const PULL = /(?:^|[\s"'`])(?:[a-z0-9-]+:)*-m[lrxse]-/u;
-
-function sizeOf(opening) {
-  const size = opening.attributes.find(
-    (attr) => attr.type === "JSXAttribute" && attr.name.name === "size",
-  );
-
-  return size?.value?.type === "Literal" ? String(size.value.value) : null;
-}
 
 function onlyIcon(node) {
   const drawn = node.children.filter(
@@ -34,7 +26,10 @@ function iconButton(node) {
     CONTROL.test(elementName(openingElement)) ||
     (rendered !== null && CONTROL.test(elementName(rendered.openingElement)));
 
-  const size = sizeOf(openingElement) ?? (rendered ? sizeOf(rendered.openingElement) : null);
+  const size =
+    literalProp(openingElement, "size") ??
+    (rendered ? literalProp(rendered.openingElement, "size") : null);
+
   return control && (size === null ? onlyIcon(node) : size.startsWith("icon"));
 }
 

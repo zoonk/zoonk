@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { literalProp } from "../utils/jsx.js";
 
 export default defineRule({
   createOnce(context) {
@@ -10,13 +11,7 @@ export default defineRule({
           return;
         }
 
-        const role = node.attributes.find(
-          (attribute) => attribute.type === "JSXAttribute" && attribute.name.name === "role",
-        )?.value;
-
-        const value = role?.type === "JSXExpressionContainer" ? role.expression : role;
-
-        if (value?.type === "Literal" && ["dialog", "alertdialog"].includes(value.value)) {
+        if (["dialog", "alertdialog"].includes(literalProp(node, "role"))) {
           context.report({ messageId: "panel", node });
         }
       },
