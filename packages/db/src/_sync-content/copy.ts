@@ -5,6 +5,7 @@ import {
   type TableRows,
   getColumnValues,
   getRowIds,
+  getUpsertClause,
   insertRows,
   mapColumn,
   runInOrder,
@@ -51,7 +52,17 @@ async function copyTables({
 }): Promise<void> {
   await runInOrder(
     tables.map(([table, data]) => async () => {
-      await insertRows({ data, destination, table });
+      const suffix = data.columns.includes("id")
+        ? getUpsertClause({
+            columns: data.columns,
+            conflict: ["id"],
+            keep: [],
+            returning: ["id"],
+            table,
+          })
+        : "";
+
+      await insertRows({ data, destination, suffix, table });
       logInfo(`Copied ${data.rows.length} ${table}`);
     }),
   );
@@ -67,8 +78,9 @@ async function getExistingIds({
   table: "brand_documents" | "exam_blueprints" | "media_assets" | "sources";
 }): Promise<Set<string>> {
   const result = await destination.query<{ id: string }>(
-    `SELECT id FROM ${table} WHERE id = ANY($1::uuid[])`,
-    [[...new Set(ids)]],
+    `SELECT id FROM ${table}
+      WHERE id = ANY($1::uuid[]) AND id NOT IN (SELECT id FROM sync_owned WHERE table_name = $2)`,
+    [[...new Set(ids)], table],
   );
 
   return new Set(result.rows.map((row) => row.id));
@@ -225,7 +237,7 @@ export async function copyCatalog({
   catalog: SourceCatalog;
   destination: Client;
   organizationId: string;
-}): Promise<void> {
+}): Promise<IdMap> {
   const existing = await getExistingReferences({ catalog, destination });
 
   const { productIds, releaseIds } = await upsertProducts({
@@ -266,4 +278,6 @@ export async function copyCatalog({
     destination,
     tables: getLessonContentTables({ catalog, existing, sentenceIds, wordIds }),
   });
+
+  return courseIds;
 }

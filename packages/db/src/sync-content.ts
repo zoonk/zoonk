@@ -2,15 +2,11 @@ import { logInfo, reportFailure } from "@zoonk/utils/logger";
 import { Client } from "pg";
 import { getContentDatabaseUrls } from "./_sync-content/config";
 import { copyCatalog } from "./_sync-content/copy";
-import {
-  assertNoUnkeptReferences,
-  clearDestinationContent,
-  markRemovedContent,
-} from "./_sync-content/destination";
+import { claimOwnedRows, clearOwnedRows } from "./_sync-content/destination";
 import { readKeptKeys, withoutKeptKeys } from "./_sync-content/kept-keys";
 import { matchLocalCourses } from "./_sync-content/local-courses";
 import { assertCompatibleSchemas, getOrganizationId } from "./_sync-content/metadata";
-import { restoreLearnerReferences, snapshotLearnerReferences } from "./_sync-content/preserve";
+import { removeMissingRows } from "./_sync-content/missing-rows";
 import { readSourceCatalog } from "./_sync-content/source";
 import { renameLocalProducts, upsertOrganizations } from "./_sync-content/upserts";
 
@@ -55,22 +51,22 @@ async function synchronizeConnectedClients({
 
     const localCatalog = await matchLocalCourses({ catalog: organizedCatalog, destination });
 
-    await markRemovedContent({ courses: localCatalog.courses, destination });
+    await claimOwnedRows(destination);
 
     const catalog = withoutKeptKeys({
       catalog: localCatalog,
-      keys: await readKeptKeys({ destination }),
+      keys: await readKeptKeys(destination),
     });
 
-    await assertNoUnkeptReferences(destination);
+    await clearOwnedRows(destination);
 
-    const references = await snapshotLearnerReferences(destination);
+    const courseIds = await copyCatalog({
+      catalog,
+      destination,
+      organizationId: destinationOrganizationId,
+    });
 
-    await clearDestinationContent({ destination });
-
-    await copyCatalog({ catalog, destination, organizationId: destinationOrganizationId });
-
-    await restoreLearnerReferences({ destination, expected: references });
+    await removeMissingRows({ catalog, courseIds, destination });
 
     await source.query("COMMIT");
     await destination.query("COMMIT");
