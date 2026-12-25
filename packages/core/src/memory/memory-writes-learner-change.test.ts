@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
+  holdLock,
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
 import { mockSession } from "../_test-utils/mock-session";
@@ -117,33 +118,27 @@ describe("memory writes under the learner's lock", () => {
     async (writer) => {
       const user = await userFixture();
       const fact = await memoryFactFixture({ userId: user.id });
-      const locked = Promise.withResolvers<number>();
-      const resume = Promise.withResolvers<null>();
 
-      const first = db.transaction(async (tx) => {
-        await markLearnerChanged(tx, { planInputs: false, userId: user.id });
-        await tx.execute(sql`SELECT id FROM memory_facts WHERE id = ${fact.id}::uuid FOR UPDATE`);
-
-        const [backend] = (await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`))
-          .rows;
-
-        locked.resolve(backend!.pid);
-        await resume.promise;
-
-        await tx
-          .update(tables.memoryFacts)
-          .set({ status: "deleted" })
-          .where(eq(tables.memoryFacts.id, fact.id));
+      const first = holdLock({
+        beforeCommit: (tx) =>
+          tx
+            .update(tables.memoryFacts)
+            .set({ status: "deleted" })
+            .where(eq(tables.memoryFacts.id, fact.id)),
+        lock: async (tx) => {
+          await markLearnerChanged(tx, { planInputs: false, userId: user.id });
+          await tx.execute(sql`SELECT id FROM memory_facts WHERE id = ${fact.id}::uuid FOR UPDATE`);
+        },
       });
 
-      const pid = await locked.promise;
+      const pid = await first.pid;
       const attempt = write({ factId: fact.id, userId: user.id, writer });
 
       try {
         await waitForBlockedStatement(pid, LEARNER_LOCK);
       } finally {
-        resume.resolve(null);
-        const outcomes = await Promise.allSettled([first, attempt]);
+        first.release();
+        const outcomes = await Promise.allSettled([first.done, attempt]);
 
         for (const outcome of outcomes) {
           expect(outcome.status).toBe("fulfilled");

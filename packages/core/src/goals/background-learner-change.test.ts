@@ -6,7 +6,8 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionPlanFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { safeAsync } from "@zoonk/utils/error";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { holdLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { setGoalPrimaryCourse } from "../library/curriculum/goal-primary-course";
 import { linkGoalToExamBlueprint, unlinkGoalFromSharedExam } from "../library/exams/exam-learners";
 import { recordGoalNoticeFormats } from "../library/exams/notice-formats";
@@ -248,44 +249,25 @@ describe("background goal plan marks", () => {
 
   it("locks plans before the learner when clearing a run failure, without invalidating plan inputs", async () => {
     const { goal, plan, user } = await setup();
-    const ready = Promise.withResolvers<number>();
-    const release = Promise.withResolvers<null>();
 
-    const holder = db.transaction(async (tx) => {
-      await tx.execute(sql`SET LOCAL lock_timeout = '1s'`);
-      await tx.execute(sql`SELECT id FROM goals WHERE id = ${goal.id}::uuid FOR UPDATE`);
-
-      const {
-        rows: [backend],
-      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-      ready.resolve(backend?.pid ?? 0);
-      await release.promise;
+    const holder = holdLock({
+      lock: async (tx) => {
+        await tx.execute(sql`SET LOCAL lock_timeout = '1s'`);
+        await tx.execute(sql`SELECT id FROM goals WHERE id = ${goal.id}::uuid FOR UPDATE`);
+      },
     });
 
-    const held = Promise.allSettled([holder]);
-    void holder.catch(ready.reject);
+    const held = Promise.allSettled([holder.done]);
 
     try {
-      const holderPid = await ready.promise;
+      const holderPid = await holder.pid;
 
       const writing = Promise.allSettled([
         recordGoalGeneration({ generationId: randomUUID(), goalId: goal.id }),
       ]);
 
       try {
-        await vi.waitFor(async () => {
-          const {
-            rows: [waiting],
-          } = await db.execute<{ blocked: boolean }>(sql`
-            SELECT EXISTS (
-              SELECT 1 FROM pg_stat_activity
-              WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
-            ) AS blocked
-          `);
-
-          expect(waiting?.blocked).toBe(true);
-        });
+        await waitForBlockedStatement(holderPid, /goals/u);
 
         const probe = await safeAsync(() =>
           db.transaction((tx) =>
@@ -295,13 +277,13 @@ describe("background goal plan marks", () => {
 
         expect(probe.error).toMatchObject({ cause: { code: "55P03" } });
       } finally {
-        release.resolve(null);
+        holder.release();
         await writing;
       }
 
       await expect(writing).resolves.toMatchObject([{ status: "fulfilled" }]);
     } finally {
-      release.resolve(null);
+      holder.release();
       await held;
     }
 

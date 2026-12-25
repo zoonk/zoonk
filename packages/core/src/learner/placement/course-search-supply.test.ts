@@ -1,11 +1,11 @@
-import { setTimeout as delay } from "node:timers/promises";
-import { db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
+import { LEARNER_LOCK, holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { recordPlacementPrepared } from "../../lookahead/placement-item-skills";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
@@ -43,58 +43,28 @@ describe("preparing course placement", () => {
 
     await expect(read()).resolves.toMatchObject({ topics: null });
 
-    const held = Promise.withResolvers<number>();
-    const write = Promise.withResolvers<true>();
+    let details: unknown = null;
 
-    const edit = db.transaction(async (tx) => {
-      await lockLearner(tx, { userId: user.id });
-      const snapshot = foundRow(await tx.query.goals.findFirst({ where: { id: goalId } }));
-
-      const {
-        rows: [connection],
-      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-      held.resolve(connection!.pid);
-      await write.promise;
-
-      await tx
-        .update(tables.goals)
-        .set({
-          details: {
-            ...(isJsonObject(snapshot.details) ? snapshot.details : {}),
-            placementDeclined: false,
-          },
-        })
-        .where(eq(tables.goals.id, goalId));
+    const edit = holdLock({
+      beforeCommit: (tx) =>
+        tx
+          .update(tables.goals)
+          .set({ details: { ...(isJsonObject(details) ? details : {}), placementDeclined: false } })
+          .where(eq(tables.goals.id, goalId)),
+      lock: async (tx) => {
+        await lockLearner(tx, { userId: user.id });
+        ({ details } = foundRow(await tx.query.goals.findFirst({ where: { id: goalId } })));
+      },
     });
 
-    const owner = await held.promise;
+    const pid = await edit.pid;
     const freeze = recordPlacementPrepared({ goalId, planRunId: plan.runId });
 
-    const blocked = async (): Promise<void> => {
-      const {
-        rows: [wait],
-      } = await db.execute<{ waiting: boolean }>(sql`SELECT EXISTS (
-        SELECT 1 FROM pg_stat_activity WHERE ${owner}::int = ANY(pg_blocking_pids(pid))
-      ) AS waiting`);
-
-      if (!wait?.waiting) {
-        await delay(5);
-
-        if (!released) {
-          await blocked();
-        }
-      }
-    };
-
-    let released = false;
-
     try {
-      await Promise.race([freeze, blocked()]);
+      await waitForBlockedStatement(pid, LEARNER_LOCK);
     } finally {
-      released = true;
-      write.resolve(true);
-      await Promise.all([edit, freeze]);
+      edit.release();
+      await Promise.all([edit.done, freeze]);
     }
 
     const frozen = await read();

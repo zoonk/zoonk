@@ -5,8 +5,9 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../../../_test-utils/frozen-clock";
+import { holdLock, waitForBlockedStatement } from "../../../_test-utils/learner-lock";
 import { getBlockElapsedMs } from "../../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { settleConversation } from "./settle-conversation";
@@ -171,40 +172,18 @@ describe("conversation settlement during queue changes", () => {
     "reads the linked block after waiting for progress when the queue change is %s",
     async (change) => {
       const { block, currentItem, currentSession, oldItem, row, user } = await settlementFixture();
-      const locked = Promise.withResolvers<number>();
-      const release = Promise.withResolvers<null>();
 
-      const holder = db.transaction(async (tx) => {
-        const [connection] = (
-          await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)
-        ).rows;
-
-        await tx.execute(sql`
-          SELECT id FROM user_progress WHERE user_id = ${user.id}::uuid FOR UPDATE
-        `);
-
-        locked.resolve(connection!.pid);
-        await release.promise;
+      const holder = holdLock({
+        lock: (tx) =>
+          tx.execute(sql`SELECT id FROM user_progress WHERE user_id = ${user.id}::uuid FOR UPDATE`),
       });
 
-      const pid = await locked.promise;
+      const pid = await holder.pid;
 
       const settlement = settle({ row, spokenSeconds: 20, userId: user.id });
 
       try {
-        await vi.waitFor(
-          async () => {
-            const waiting = (
-              await db.execute<{ pid: number }>(sql`
-              SELECT pid FROM pg_stat_activity
-              WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-            `)
-            ).rows;
-
-            expect(waiting.length).toBeGreaterThan(0);
-          },
-          { interval: 10, timeout: 4000 },
-        );
+        await waitForBlockedStatement(pid, /user_progress/u);
 
         if (change === "delete") {
           await db
@@ -217,8 +196,8 @@ describe("conversation settlement during queue changes", () => {
             .where(eq(tables.studySessionBlocks.id, block.id));
         }
       } finally {
-        release.resolve(null);
-        await holder;
+        holder.release();
+        await holder.done;
       }
 
       await expect(settlement).resolves.not.toBeNull();

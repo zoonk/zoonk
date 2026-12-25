@@ -10,7 +10,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { generatedProvenance } from "../../../_test-utils/generated-provenance";
-import { waitForBlockedStatement } from "../../../_test-utils/learner-lock";
+import { holdLock, waitForBlockedStatement } from "../../../_test-utils/learner-lock";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { loadCheckpointCandidates } from "../../../checkpoints/_utils/checkpoint-candidates";
 import { lessonRunFixture } from "../../../lesson-player/_test-utils/lesson-run-fixture";
@@ -466,33 +466,24 @@ describe(saveLessonContent, () => {
     const { lesson, skill: duplicate, workflowRunId } = await claimedLesson();
     const survivor = await skillFixture();
 
-    const held = Promise.withResolvers<number>();
-    const released = Promise.withResolvers<null>();
+    const merge = holdLock({
+      beforeCommit: async (tx) => {
+        await tx
+          .delete(tables.lessonSkills)
+          .where(matching.lessonSkills({ lessonId: lesson.id, skillId: duplicate.id }));
 
-    const merge = db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT id FROM skills WHERE id = ${duplicate.id}::uuid FOR UPDATE`);
+        await tx.insert(tables.lessonSkills).values({ lessonId: lesson.id, skillId: survivor.id });
 
-      const {
-        rows: [backend],
-      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-      held.resolve(backend?.pid ?? 0);
-      await released.promise;
-
-      await tx
-        .delete(tables.lessonSkills)
-        .where(matching.lessonSkills({ lessonId: lesson.id, skillId: duplicate.id }));
-
-      await tx.insert(tables.lessonSkills).values({ lessonId: lesson.id, skillId: survivor.id });
-
-      await tx
-        .update(tables.skills)
-        .set({ mergedIntoId: survivor.id })
-        .where(eq(tables.skills.id, duplicate.id));
+        await tx
+          .update(tables.skills)
+          .set({ mergedIntoId: survivor.id })
+          .where(eq(tables.skills.id, duplicate.id));
+      },
+      lock: (tx) =>
+        tx.execute(sql`SELECT id FROM skills WHERE id = ${duplicate.id}::uuid FOR UPDATE`),
     });
 
-    merge.catch((error: unknown) => held.reject(error));
-    const pid = await held.promise;
+    const pid = await merge.pid;
 
     const writing = saveLessonContent({
       language: "en",
@@ -505,8 +496,8 @@ describe(saveLessonContent, () => {
     try {
       await waitForBlockedStatement(pid, /FROM skills[\s\S]*FOR KEY SHARE/u);
     } finally {
-      released.resolve(null);
-      await merge;
+      merge.release();
+      await merge.done;
     }
 
     await writing;
@@ -788,22 +779,13 @@ describe(saveLessonContent, () => {
       });
 
     const version = await stage();
-    const held = Promise.withResolvers<number>();
-    const released = Promise.withResolvers<null>();
 
-    const holder = db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT id FROM library_lessons WHERE id = ${lesson.id}::uuid FOR SHARE`);
-
-      const {
-        rows: [backend],
-      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
-
-      held.resolve(backend?.pid ?? 0);
-      await released.promise;
+    const holder = holdLock({
+      lock: (tx) =>
+        tx.execute(sql`SELECT id FROM library_lessons WHERE id = ${lesson.id}::uuid FOR SHARE`),
     });
 
-    holder.catch((error: unknown) => held.reject(error));
-    const pid = await held.promise;
+    const pid = await holder.pid;
     const publishing = publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
     let staging: ReturnType<typeof stage> = Promise.resolve(null);
 
@@ -812,8 +794,8 @@ describe(saveLessonContent, () => {
       staging = stage();
       await waitForBlockedStatement(pid, /FOR NO KEY UPDATE/u, 2);
     } finally {
-      released.resolve(null);
-      await holder;
+      holder.release();
+      await holder.done;
     }
 
     const settled = await Promise.allSettled([publishing, staging]);
