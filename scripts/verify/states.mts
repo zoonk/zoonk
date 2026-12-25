@@ -261,8 +261,9 @@ async function walk(
 
   async function attempt(action: Action, run: () => Promise<void>) {
     const depth = trail.length;
+    const waiting = presses?.waiting() ?? 0;
 
-    await run().catch((error: unknown) => {
+    await run().catch(async (error: unknown) => {
       trail.length = depth;
 
       findings.push({
@@ -270,6 +271,12 @@ async function walk(
         level: "warn",
         message: `${action.label}: ${error instanceof Error ? error.message : String(error)}`,
       });
+
+      // A press that can't be undone, such as one that disabled its control, is still judged.
+      for (let left = (presses?.waiting() ?? 0) - waiting; left > 0; left -= 1) {
+        // oxlint-disable-next-line no-await-in-loop -- Each press is judged on the walk's one page, the last one first.
+        await presses?.undone(null);
+      }
     });
   }
 

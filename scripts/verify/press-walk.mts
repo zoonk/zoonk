@@ -235,5 +235,6 @@ export function pressWalk(
         await reload();
       }
     },
+    waiting: () => pending.length,
   };
 }
