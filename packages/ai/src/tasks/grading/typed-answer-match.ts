@@ -38,7 +38,7 @@ const SYMBOL_SPELLINGS: readonly (readonly [RegExp, string])[] = [
  */
 const OPERATOR = String.raw`(?![≈~])\p{Sm}|[*/^_&@()[\]]|(?<=[\p{L}\p{N})]\s*)%(?=\s*(?:\d|\p{L}[^\p{L}\p{N}]*$))`;
 
-const ATTACHED_SYMBOL = String.raw`(?<=\d|(?<!\p{L})\p{L}|\)\s*)!|(?<![\p{L}\p{N}])!(?=[\p{L}(])|(?<=\p{L})#|#(?=\p{L})`;
+const ATTACHED_SYMBOL = String.raw`(?<=\d|(?<!\p{L})\p{L}|\)\s*)!|(?<![\p{L}\p{N}])!(?=\p{L}|\s*\()|(?<=\p{L})#|#(?=\p{L})`;
 
 const PUNCTUATION = String.raw`[^\p{L}\p{N}\p{M}\s'.-]`;
 
@@ -124,8 +124,8 @@ export function toTypedAnswerKey(text: string, locale = "und"): string {
   return keepMeaningfulSymbols(text.normalize("NFC").toLocaleLowerCase(locale))
     .replaceAll(WHITESPACE, " ")
     .trim()
-    .replace(LEADING_PLUS, "")
-    .replace(WHOLE_IN_PARENTHESES, "$<inside>");
+    .replace(WHOLE_IN_PARENTHESES, "$<inside>")
+    .replace(LEADING_PLUS, "");
 }
 
 function parseNumber(normalized: string): number | null {

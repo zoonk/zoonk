@@ -40,6 +40,8 @@ describe(toTypedAnswerKey, () => {
       "a -> b",
       "1,5",
       "(Paris)",
+      "(+5)",
+      "!(a && b)",
     ].map((answer) => toTypedAnswerKey(answer));
 
     expect(keys.map((key) => toTypedAnswerKey(key))).toStrictEqual(keys);
