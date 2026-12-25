@@ -86,7 +86,9 @@ async function moveDates(db: PeopleDb, { doneOn, proof }: { doneOn: Date; proof:
   const kept = getKeepUntil({ card, doneOn, facts, until: validUntil });
 
   const keepUntil = proof.keepUntil && (!kept || kept < proof.keepUntil) ? proof.keepUntil : kept;
-  const startedOn = proof.startedOn && earliest(proof.startedOn, doneOn);
+  // A class starts and ends the day it was. What they did here started on a day nobody typed.
+  const startedOn =
+    proof.source === "inPerson" ? doneOn : proof.startedOn && earliest(proof.startedOn, doneOn);
 
   return { doneOn, keepUntil, startedOn, validUntil };
 }
@@ -156,13 +158,15 @@ export const correctProof = defineTeamsChange({
       },
     });
 
-    if (day) {
+    if (dates) {
       await lockPeople(tx, { organizationId, personIds: [proof.personId] });
 
       if (proof.workId) {
+        const { doneOn, startedOn, taughtOn } = dates;
+
         // The next round counts from the work's own day, which was told wrong with it.
         await db.teamsWork.updateMany({
-          data: day,
+          data: { doneOn, startedOn, taughtOn },
           where: { doneOn: { not: null }, id: proof.workId },
         });
       }

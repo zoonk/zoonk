@@ -7,6 +7,7 @@ import { sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { endStay } from "../people/stays";
 import { recordTaught } from "../required/record-taught";
+import { listEverythingGiven } from "../results/files";
 import { listRenewalLots, renew } from "../today/company-day";
 import { correctProof } from "./correct-proof";
 import {
@@ -188,9 +189,24 @@ describe("a proof", () => {
 
     await expect(proofOf("carla")).resolves.toMatchObject({
       doneOn: new Date("2024-02-10"),
+      startedOn: new Date("2024-02-10"),
       taughtOn: new Date("2024-02-10"),
       validUntil: new Date("2026-02-10"),
     });
+
+    const readTable = async () => {
+      const given = await get(world, { capability: listEverythingGiven });
+
+      return given.flatMap(({ doneOn, name, startedOn, title }) =>
+        name === "Carla Mendes" && title === "Trabalho em altura" && doneOn
+          ? [{ doneOn, startedOn }]
+          : [],
+      );
+    };
+
+    await expect(readTable()).resolves.toStrictEqual([
+      { doneOn: new Date("2024-02-10"), startedOn: new Date("2024-02-10") },
+    ]);
 
     const countOpen = () =>
       world.db.teamsWork.count({
@@ -208,6 +224,10 @@ describe("a proof", () => {
 
     // Good for two years again, so nobody asks for it before then.
     await expect(countOpen()).resolves.toBe(0);
+
+    await expect(readTable()).resolves.toStrictEqual([
+      { doneOn: new Date("2026-05-10"), startedOn: new Date("2026-05-10") },
+    ]);
   });
 
   it("of lessons here and a day in a room is right again when that day was typed wrong", async () => {
@@ -254,7 +274,11 @@ describe("a proof", () => {
     await expect(correct({ doneOn: "2026-04-02" })).resolves.toMatchObject({ reason: "notYours" });
     await expect(correct({ taughtOn: "2026-04-02" })).resolves.toMatchObject({ status: "ready" });
 
-    const days = { doneOn: new Date("2026-04-12"), taughtOn: new Date("2026-04-02") };
+    const days = {
+      doneOn: new Date("2026-04-12"),
+      startedOn: new Date("2026-04-10"),
+      taughtOn: new Date("2026-04-02"),
+    };
 
     await expect(
       db.teamsProof.findFirst({ where: { correctsId: proofId } }),
