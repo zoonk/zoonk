@@ -25,7 +25,6 @@ export const MAX_TICKET_BYTES = 4_000_000;
 type Answer = Awaited<ReturnType<typeof importTicketsAction>>;
 type Imported = Extract<Answer, { status: "imported" }>;
 
-/** Why nothing came of a file, in words that say what to do about it. */
 export function useTicketFailureWords() {
   const t = useExtracted();
 

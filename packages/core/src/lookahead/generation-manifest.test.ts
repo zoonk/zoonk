@@ -2,7 +2,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { unplannedCheckpointFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { markLearnerChanged, markPlansChanged } from "../learner/_utils/mark-learner-changed";
 import {
@@ -69,11 +69,6 @@ describe("parent-issued generation manifests", () => {
     vi.setSystemTime(WAITING_START);
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("revalidates only the target whose content version changed", async () => {

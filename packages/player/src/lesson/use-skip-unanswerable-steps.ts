@@ -68,7 +68,6 @@ function useSkipUnspeakableSteps() {
   }, [actions, canSpeak, unspeakable]);
 }
 
-/** Screens the learner can't answer today, by ear or aloud, are left out of the lesson. */
 export function useSkipUnanswerableSteps() {
   useSkipUnheardDictations();
   useSkipUnspeakableSteps();

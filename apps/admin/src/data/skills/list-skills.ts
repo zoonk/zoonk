@@ -16,7 +16,7 @@ import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
 async function countSkillRows(skillIds: string[]) {
-  const [items, learnerSkills, lessons, prerequisites] = await Promise.all([
+  const [items, learnerSkills, lessons] = await Promise.all([
     db
       .select({ skillId: tables.items.skillId, total: count() })
       .from(tables.items)
@@ -34,24 +34,16 @@ async function countSkillRows(skillIds: string[]) {
       .from(tables.lessonSkills)
       .where(inArray(tables.lessonSkills.skillId, skillIds))
       .groupBy(tables.lessonSkills.skillId),
-    db
-      .select({ skillId: tables.skillPrerequisites.skillId, total: count() })
-      .from(tables.skillPrerequisites)
-      .where(inArray(tables.skillPrerequisites.skillId, skillIds))
-      .groupBy(tables.skillPrerequisites.skillId),
   ]);
 
   const itemsBySkill = new Map(items.map((row) => [row.skillId, row.total]));
   const learnersBySkill = new Map(learnerSkills.map((row) => [row.skillId, row.total]));
   const lessonsBySkill = new Map(lessons.map((row) => [row.skillId, row.total]));
 
-  const prerequisitesBySkill = new Map(prerequisites.map((row) => [row.skillId, row.total]));
-
   return (skillId: string) => ({
     items: itemsBySkill.get(skillId) ?? 0,
     learnerSkills: learnersBySkill.get(skillId) ?? 0,
     lessons: lessonsBySkill.get(skillId) ?? 0,
-    prerequisites: prerequisitesBySkill.get(skillId) ?? 0,
   });
 }
 

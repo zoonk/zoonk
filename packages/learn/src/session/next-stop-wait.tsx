@@ -6,9 +6,9 @@ import {
   type LessonNotWritten,
   LessonNotWrittenNotice,
 } from "../_components/lesson-not-written-notice";
+import { GenerationFailureNotice } from "../generation/generation-failure-notice";
 import { FollowedRun, type FollowedRunProps } from "../generation/generation-follower";
 import { type GenerationRun, UNNAMED_RUN, toAwaitedRun } from "../generation/generation-run";
-import { GenerationFailureNotice } from "../generation/generation-wait";
 import { useReportStopped } from "../generation/use-report-stopped";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";

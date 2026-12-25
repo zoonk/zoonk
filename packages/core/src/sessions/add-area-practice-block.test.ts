@@ -4,8 +4,9 @@ import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, itemSetFixture, textSetContent } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { playBlock } from "../stops/_test-utils/play-stop";
 import { SESSION_NOW, daysAgo, sessionGoalFixture } from "./_test-utils/session-goal";
@@ -41,10 +42,6 @@ describe(addAreaPracticeBlock, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("starts the practice in the goal's record of today, outside its block", async () => {
@@ -83,8 +80,7 @@ describe(addAreaPracticeBlock, () => {
       status: "unauthorized",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(addAreaPracticeBlock({ goalId: goal.id, input })).resolves.toStrictEqual({
       status: "notFound",

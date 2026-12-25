@@ -5,6 +5,7 @@ import { OVERLAY_ACTIONS_CLASS } from "@zoonk/ui/lib/overlay-actions";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { PopupShortcutLayer } from "../hooks/_utils/popup-shortcut-layer";
 import { OVERLAY_DIM_CLASS } from "../lib/overlay-dim";
+import { observeScrollBox } from "../lib/scroll-overflow";
 import { MenuOpenerNotice, useFocusAfterMenuItem } from "./_utils/menu-handoff";
 import { useOpeningFocus } from "./_utils/opening-focus";
 import { PanelCloseButton } from "./_utils/panel-close";
@@ -122,36 +123,22 @@ function watchDrawerEdges(box: HTMLDivElement | null) {
 
   const update = () => {
     const remaining = box.scrollHeight - box.clientHeight - Math.max(0, box.scrollTop);
+    // With only the padding out of sight, the last row is whole, and fading it would hide it.
+    const padding = Number(getComputedStyle(box).paddingBottom.replace("px", ""));
     box.toggleAttribute("data-scrolled", box.scrollTop > 0.5);
-    box.toggleAttribute("data-more-below", remaining > 0.5);
+    box.toggleAttribute("data-more-below", remaining > padding + 0.5);
   };
 
-  const resized = new ResizeObserver(update);
-
-  const watch = () => {
-    resized.disconnect();
-    resized.observe(box);
-
-    for (const child of box.children) {
-      resized.observe(child);
-    }
-
-    update();
-  };
-
-  const changed = new MutationObserver(watch);
-  changed.observe(box, { childList: true });
   box.addEventListener("scroll", update, { passive: true });
-  watch();
+  const stop = observeScrollBox({ box, check: update });
 
   return () => {
-    changed.disconnect();
-    resized.disconnect();
+    stop();
     box.removeEventListener("scroll", update);
   };
 }
 
-function DrawerContent({ className, ...props }: DrawerPrimitive.Content.Props) {
+function DrawerContent({ className, ref, ...props }: DrawerPrimitive.Content.Props) {
   return (
     <DrawerPrimitive.Content
       className={cn(
@@ -160,8 +147,8 @@ function DrawerContent({ className, ...props }: DrawerPrimitive.Content.Props) {
         className,
       )}
       data-slot="drawer-content"
-      ref={watchDrawerEdges}
       {...props}
+      ref={mergeRefs(watchDrawerEdges, ref)}
     />
   );
 }

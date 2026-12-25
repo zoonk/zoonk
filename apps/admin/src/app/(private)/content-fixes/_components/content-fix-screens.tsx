@@ -23,8 +23,6 @@ import {
   readScreenRows,
 } from "./screen-list";
 
-type Context = ScreenContext;
-
 /** "Explanation ×2, Fill blank": each kind once, in the order the screens show them. */
 function kindsInWords(screens: readonly SnapshotScreen[]): string {
   const counts = new Map<string, number>();
@@ -60,7 +58,7 @@ function toRuns(rows: readonly ScreenRow[]): Run[] {
   return runs;
 }
 
-function UnchangedRun({ context, rows }: { context: Context; rows: ScreenRow[] }) {
+function UnchangedRun({ context, rows }: { context: ScreenContext; rows: ScreenRow[] }) {
   const screens = rows.map((row) => row.screen);
   const positions = rows.map((row) => ("position" in row ? row.position : 0));
   const first = positions[0] ?? 0;
@@ -114,7 +112,7 @@ const TINTS: Partial<Record<ScreenRow["status"], string>> = {
   removed: "bg-destructive/5",
 };
 
-function ScreenRuns({ context, rows }: { context: Context; rows: readonly ScreenRow[] }) {
+function ScreenRuns({ context, rows }: { context: ScreenContext; rows: readonly ScreenRow[] }) {
   return toRuns(rows).map((run) => {
     const key = `${run.status}:${run.rows[0]?.screen.id ?? ""}`;
 
@@ -180,7 +178,7 @@ export function ScreenListChange({
   pictures: ReviewPictures;
 }) {
   const rows = readScreenRows(change);
-  const context: Context = { change, ideas: readMapIdeas(change), lang, media, pictures };
+  const context: ScreenContext = { change, ideas: readMapIdeas(change), lang, media, pictures };
 
   return (
     <>

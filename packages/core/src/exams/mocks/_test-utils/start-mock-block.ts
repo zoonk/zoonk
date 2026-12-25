@@ -39,7 +39,6 @@ async function startMockBlock({
   return started.status === "needsChoice" ? started : { status: started.status };
 }
 
-/** Starts a mock's study block the way the app's block start does. */
 export async function startMock({
   blockId,
   input,

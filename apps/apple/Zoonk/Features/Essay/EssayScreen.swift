@@ -4,9 +4,6 @@ import UIKit
 /// A written question of an exam: read it, write it, read the grade, rewrite. Opening it was its
 /// start (`start`), which admitted the grading, or is writing the question, or was refused.
 struct EssayScreen: View {
-  @Environment(ExamStore.self) private var store
-  @Environment(\.dismiss) private var dismiss
-
   let blockId: String
   var start: WritingStart?
 
@@ -514,7 +511,7 @@ private struct EssayContent: View {
 
       switch result {
       case .done(let completion):
-        return .finished(try? StudyJSON.recode(completion, as: BlockMoment.self))
+        return .finished(try? PracticeJSON.recode(completion, as: BlockMoment.self))
       case .failed: return .failed
       case .obsolete: return nil
       }
@@ -603,11 +600,11 @@ struct WritingEditorPage: View {
   /// The app leaving the screen saves the last edit, with the time iOS gives a task to finish.
   private func flushInBackground() {
     let writer = writer
-    let task = UIApplication.shared.beginBackgroundTask(withName: "Save writing")
+    let time = BackgroundTime("Save writing")
 
     Task {
       await writer.flush()
-      UIApplication.shared.endBackgroundTask(task)
+      time.end()
     }
   }
 

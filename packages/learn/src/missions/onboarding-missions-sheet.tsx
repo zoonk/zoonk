@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingMissionKey } from "@zoonk/core/onboarding-missions/catalog";
+import { ONBOARDING_MISSION_KEYS } from "@zoonk/core/onboarding-missions/catalog";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
   AlertDialog,
@@ -31,6 +31,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../_components/list-group";
+import { ChangeSaveError, useChangeSaveFailed } from "../_components/save-error";
 import { useCountOf } from "../_utils/count-of";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import {
@@ -42,23 +43,20 @@ import {
 import { useMissionName } from "./onboarding-mission-name";
 import { MissionBar, StepRow } from "./onboarding-mission-steps";
 
-const MISSION_KEYS: readonly OnboardingMissionKey[] = [
-  "firstSteps",
-  "studyTools",
-  "practice",
-  "courses",
-  "languages",
-  "exams",
-];
-
-function useSkipSaver(save: () => Promise<boolean>) {
+function useSkipSaver(onFailed: () => void) {
   const [pending, startTransition] = useTransition();
 
   return {
     pending,
-    run: () =>
+    run: (save: () => Promise<boolean>, onSaved?: () => void) =>
       startTransition(async () => {
-        await safeAsync(save);
+        const { data: saved } = await safeAsync(save);
+
+        if (saved) {
+          onSaved?.();
+        } else {
+          onFailed();
+        }
       }),
   };
 }
@@ -82,12 +80,13 @@ function OpenMission({
   const countOf = useCountOf();
   const missionName = useMissionName();
   const skipped = mission.state === "skipped";
-  const skipMission = useSkipSaver(() => links.skip([mission.key]));
-  const restoreMission = useSkipSaver(() => links.restore(mission.key));
+  const saveFailed = useChangeSaveFailed();
+  const missionSkip = useSkipSaver(saveFailed);
+  const stepSkip = useSkipSaver(saveFailed);
 
   const skipStep = (step: Step) => {
     stopSkipping();
-    void safeAsync(() => links.skip([step.key]));
+    stepSkip.run(() => links.skip([step.key]));
   };
 
   return (
@@ -110,7 +109,7 @@ function OpenMission({
               mission={mission.key}
               onRestore={
                 step.state === "skipped" && !skipped
-                  ? () => void safeAsync(() => links.restore(step.key))
+                  ? () => stepSkip.run(() => links.restore(step.key))
                   : null
               }
               onSkip={skipping ? skipStep : null}
@@ -122,9 +121,13 @@ function OpenMission({
 
       {mission.state !== "done" && (
         <Button
-          busy={skipped ? restoreMission.pending : skipMission.pending}
+          busy={missionSkip.pending}
           className="text-muted-foreground self-start px-0"
-          onClick={skipped ? restoreMission.run : skipMission.run}
+          onClick={() =>
+            missionSkip.run(() =>
+              skipped ? links.restore(mission.key) : links.skip([mission.key]),
+            )
+          }
           variant="ghost"
         >
           {skipped ? t("Bring this mission back") : t("Skip this mission")}
@@ -215,26 +218,36 @@ function SkipAllDialog({
   open: boolean;
 }) {
   const t = useExtracted();
-  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+  const { pending, run } = useSkipSaver(() => setFailed(true));
+
+  const change = (next: boolean) => {
+    setFailed(false);
+    onOpenChange(next);
+  };
 
   return (
-    <AlertDialog onOpenChange={onOpenChange} open={open}>
+    <AlertDialog onOpenChange={change} open={open}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("Skip every mission?")}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t("Daily missions start tomorrow instead.")}
-          </AlertDialogDescription>
+          {failed ? (
+            <ChangeSaveError />
+          ) : (
+            <AlertDialogDescription>
+              {t("Daily missions start tomorrow instead.")}
+            </AlertDialogDescription>
+          )}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction
             busy={pending}
             onClick={() =>
-              startTransition(async () => {
-                await safeAsync(() => links.skip([...MISSION_KEYS]));
-                onOpenChange(false);
-              })
+              run(
+                () => links.skip([...ONBOARDING_MISSION_KEYS]),
+                () => change(false),
+              )
             }
           >
             {t("Skip all")}
@@ -245,10 +258,6 @@ function SkipAllDialog({
   );
 }
 
-/**
- * The missions sheet, open on the current mission: its steps, the next one tinted, then the other
- * missions one row each. Skipping a mission sits at its foot; a step and all of them in ⋯.
- */
 export function OnboardingMissionsSheet({
   buddy,
   links,

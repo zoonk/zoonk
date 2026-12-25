@@ -8,7 +8,6 @@ import { deliverWritingGrade } from "../writing-guide";
 type SavedAnswer = Pick<Attempt, "answeredAt" | "id">;
 type WrittenAnswer = z.output<typeof writtenAnswerSchema>;
 
-/** A saved written answer as a client reads it. */
 function toEssayDraft(
   attempt: SavedAnswer,
   answer: WrittenAnswer,
@@ -49,7 +48,6 @@ export async function findPreviousGrade({
   return writtenAnswerSchema.safeParse(previous?.answer).data?.grade ?? null;
 }
 
-/** One saved answer as a client reads it, its progress measured from the answer before it. */
 export async function loadEssayDraft(attempt: Attempt): Promise<EssayDraft | null> {
   const answer = writtenAnswerSchema.safeParse(attempt.answer).data;
 
@@ -61,7 +59,6 @@ export async function loadEssayDraft(attempt: Attempt): Promise<EssayDraft | nul
   return toEssayDraft(attempt, answer, previous);
 }
 
-/** The block's answers, newest first, each with its progress since the one before it. */
 export async function loadEssayDrafts({
   itemId,
   sessionId,

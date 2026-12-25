@@ -253,6 +253,15 @@ describe("planning the checks a diff needs", () => {
     );
   });
 
+  it("plans a company site's page and test as it does Main's", () => {
+    const page = "apps/sites/src/app/[host]/[lang]/(site)/jobs/page.tsx";
+    const result = plan([file(page), file("apps/sites/e2e/jobs.test.ts")], { tracked: [page] });
+
+    assert.match(commands(result)["pages:sites"] ?? "", /--app sites .* \/jobs$/u);
+    assert.equal(commands(result)["e2e:sites"], "pnpm e2e:sites e2e/jobs.test.ts");
+    assert.ok(result.questions.some((question) => question.id === "learner-sees"));
+  });
+
   it("asks someone to look at a learner's screen, whichever package holds it", () => {
     for (const path of [
       "packages/learn/src/today/today-header.tsx",

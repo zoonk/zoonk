@@ -48,8 +48,34 @@ extension ActivityRenderer {
     })
 }
 
-/// The step's map once its drawing is in (the lesson's load waits for it), or a line saying it
-/// can't be shown.
+/// What stands in for a map while its drawing isn't here: the wait, or a way to ask for it again.
+struct BaseMapLoad: View {
+  let resource: Resource<BaseMapGeometry>
+
+  var body: some View {
+    switch resource.state {
+    case .loading, .idle:
+      ProgressView()
+    case .failed, .empty:
+      PageLoadFailure(inBar: false) {
+        Label {
+          Text("This page didn’t load", tableName: "Progress")
+        } icon: {
+          Image(systemName: "exclamationmark.triangle")
+        }
+      } description: {
+        Text("Check your connection and try again.", tableName: "Progress")
+      } retry: {
+        await resource.refresh()
+      }
+    case .loaded:
+      EmptyView()
+    }
+  }
+}
+
+/// The step's map once its drawing is in (the lesson's load waits for it). A step without its places
+/// has nothing to load again, so a line says to go on.
 private struct MapExplorerDrawing<Content: View>: View {
   let baseMap: ActivityBaseMap?
   @ViewBuilder let content: (BaseMapGeometry, [ActivityBaseMap.Place]) -> Content
@@ -57,8 +83,14 @@ private struct MapExplorerDrawing<Content: View>: View {
   @Environment(BaseMapStore.self) private var maps: BaseMapStore?
 
   var body: some View {
-    if let baseMap, let map = maps?.map(baseMap.baseMapId).value {
-      content(map, baseMap.places)
+    if let baseMap, let resource = maps?.map(baseMap.baseMapId) {
+      Group {
+        if let map = resource.value {
+          content(map, baseMap.places)
+        } else {
+          BaseMapLoad(resource: resource)
+        }
+      }.loads([resource], refreshable: false)
     } else {
       Text(
         "This map can’t be shown. Continue to the next screen.", tableName: "Activities"
@@ -283,7 +315,6 @@ private struct ExplorerMapLayout: Layout {
   }
 }
 
-/// The map with its sea, streets, inset frames and the pins' true spots.
 private struct MapShapes: View {
   let naming: MapNaming
 
@@ -293,10 +324,6 @@ private struct MapShapes: View {
       let stray = naming.strayRegions(naming.layout(in: context, size: size).spots)
       let painter = BaseMapPainter(map: map, transform: naming.transform)
 
-      func path(_ data: String) -> Path {
-        painter.path(data)
-      }
-
       painter.paint(
         in: context, sphere: BaseMapGeometry.Tone.water, border: .vizGrid, borderWidth: 0.75
       ) { region in
@@ -305,7 +332,7 @@ private struct MapShapes: View {
 
       for street in map.streets {
         context.stroke(
-          path(street.path), with: .color(Color(.systemBackground)),
+          painter.path(street.path), with: .color(Color(.systemBackground)),
           style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
       }
 
@@ -419,9 +446,7 @@ private struct MapLabels: View {
 }
 
 extension BaseMapGeometry.Tone {
-  /// Main's `viz-accent`, the pins' color.
   static var pin: Color { .vizAccent }
-  /// Main's `viz-secondary-soft`, the sea around a map.
   static var water: Color { .vizSecondarySoft }
 
   var fill: Color {
@@ -435,7 +460,6 @@ extension BaseMapGeometry.Tone {
   }
 }
 
-/// Mirrors main's `use-base-map-words`.
 private func streetPositions(_ path: Path) -> [CGPoint] {
   var start: CGPoint?
   path.cgPath.applyWithBlock { pointer in
@@ -457,6 +481,8 @@ private enum MapWords {
     case "americas":
       Text("Map of the Americas", tableName: "Activities")
     case "asia": Text("Map of Asia", tableName: "Activities")
+    case "brazil-regions":
+      Text("Map of Brazil by region", tableName: "Activities")
     case "brazil-states":
       Text("Map of Brazil by state", tableName: "Activities")
     case "europe": Text("Map of Europe", tableName: "Activities")

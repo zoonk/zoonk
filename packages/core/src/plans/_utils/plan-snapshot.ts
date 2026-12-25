@@ -10,7 +10,6 @@ import {
   parsePlanSettings,
   planStateSchema,
 } from "../path/plan-state";
-import { toStoredGraph } from "../path/stored-graph";
 import { type ContextPlanItem, type PlanContext } from "./plan-context";
 import { planItemFactsSchema, readPlanItemFacts } from "./plan-item-facts";
 
@@ -60,7 +59,7 @@ function toPlanSnapshot(context: PlanContext) {
       status: item.status,
       titleSnapshot: item.titleSnapshot,
     })),
-    state: { ...context.state, graph: toStoredGraph(context.state.graph) },
+    state: context.state,
     ...(focus !== undefined && {
       testFocus: focus && isSameFocus(focus, context.state.settings.focusAreas) ? focus : null,
     }),

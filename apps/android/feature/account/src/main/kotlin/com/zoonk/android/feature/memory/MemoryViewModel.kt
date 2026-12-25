@@ -29,7 +29,6 @@ internal class MemoryViewModel(
     private val removals = visit.outcome<List<Removal>>()
     val removal get() = removals.value?.lastOrNull()?.takeUnless { it.status == MemoryUndo.Undoing }
 
-    /** A change didn't save on this visit: it was put back. */
     val saveFailure = visit.outcome<Unit>()
 
     fun setEnabled(enabled: Boolean) = save { store.setEnabled(enabled) }

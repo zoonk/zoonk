@@ -28,11 +28,7 @@ export function readLevelTestAttempts(goal: Pick<Goal, "details">) {
 
 function readOpenAttempt({ attempt }: ReturnType<typeof readLevelTestAttempts>) {
   return attempt?.attemptId && !attempt.result
-    ? {
-        answered: countAsked(attempt.answers),
-        id: attempt.attemptId,
-        testOutLevel: attempt.testOutLevel,
-      }
+    ? { answered: countAsked(attempt.answers), id: attempt.attemptId }
     : null;
 }
 

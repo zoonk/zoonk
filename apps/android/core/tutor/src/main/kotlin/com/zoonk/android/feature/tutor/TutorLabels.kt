@@ -9,8 +9,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.LimitSubject
-import com.zoonk.android.ui.components.limitWords
 import java.util.Locale
 
 val LocalTutorResources = staticCompositionLocalOf<Resources?> { null }
@@ -174,10 +172,9 @@ internal fun aboutLabel(
 @Composable
 internal fun failureMessage(failure: TutorFailure?): String =
     when (failure) {
-        is TutorFailure.Refused -> limitWords(failure.limit, LimitSubject.Messages).run { title ?: line.orEmpty() }
         TutorFailure.SignedOut -> stringResource(R.string.tutor_error_session)
         TutorFailure.PlusRequired -> stringResource(R.string.tutor_error_subscription)
         TutorFailure.Gone -> stringResource(R.string.tutor_error_gone)
         TutorFailure.Invalid -> stringResource(R.string.tutor_error_invalid)
-        TutorFailure.Failed, TutorFailure.Unanswered, null -> stringResource(R.string.tutor_error_failed)
+        is TutorFailure.Refused, TutorFailure.Failed, TutorFailure.Unanswered, null -> stringResource(R.string.tutor_error_failed)
     }

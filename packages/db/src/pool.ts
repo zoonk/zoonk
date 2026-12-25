@@ -1,7 +1,7 @@
 import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
 import { logWarning } from "@zoonk/utils/logger";
-import { Pool, defaults, types } from "pg";
+import { Client, DatabaseError, Pool, defaults, types } from "pg";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
@@ -103,10 +103,62 @@ function logQueries(pool: Pool, file: string) {
   });
 }
 
+/** How PostgreSQL's codes start for a value that doesn't fit its type: their message quotes the value. */
+const BAD_VALUE = "22";
+const QUOTED = /".*"/su;
+
+/**
+ * PostgreSQL quotes the row it refused in an error's `detail` and `where`, and so a learner's words. A
+ * server prints an error nobody caught whole, so it leaves here without them.
+ */
+function dropQuotedValues(error: unknown) {
+  if (!(error instanceof DatabaseError)) {
+    return;
+  }
+
+  delete error.detail;
+  delete error.where;
+
+  if (error.code?.startsWith(BAD_VALUE)) {
+    const { message } = error;
+    error.message = message.replace(QUOTED, "a value");
+    error.stack = error.stack?.replace(message, () => error.message);
+  }
+}
+
+class PrivateClient extends Client {
+  override query(...args: unknown[]): never {
+    // oxlint-disable-next-line typescript/unbound-method -- `Reflect.apply` passes `this`.
+    const run: Run = (...query) => Reflect.apply(super.query, this, query);
+    const callback = args.at(-1);
+
+    // The pool's own `query()` hands the client a callback; transactions await.
+    const sent =
+      typeof callback === "function"
+        ? run(...args.slice(0, -1), (error: unknown, value: unknown) => {
+            dropQuotedValues(error);
+            Reflect.apply(callback, undefined, [error, value]);
+          })
+        : run(...args);
+
+    const result =
+      sent instanceof Promise
+        ? sent.catch((error: unknown) => {
+            dropQuotedValues(error);
+            throw error;
+          })
+        : sent;
+
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What the driver returns, for each of its overloads.
+    return result as never;
+  }
+}
+
 export function createDatabasePool(connectionString: string | undefined) {
   const building = process.env.NEXT_PHASE === "phase-production-build";
   /** Fluid reuses concurrent connections; bound both socket setup and waiting for a free client. */
   const pool = new Pool({
+    Client: PrivateClient,
     connectionString,
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
     idleTimeoutMillis: IDLE_TIMEOUT_MS,

@@ -58,19 +58,14 @@ function toAllowanceItem({
   const common = {
     dailyLimit: (kind === "conversation" ? rule.daySeconds : rule.day) ?? null,
     fairUseDailyLimit: rule.fairUseDay ?? null,
+    rollingLimit: rule.rolling30Days ?? null,
     totalLimit: rule.total ?? null,
+    usedLast30Days: usage.rolling,
     usedToday: usage.day,
     usedTotal: usage.total,
   };
 
-  const remaining = getRemaining({
-    item: { ...common, rollingLimit: rule.rolling30Days ?? null },
-    usage,
-  });
-
-  const rollingLimit = rule.rolling30Days ?? null;
-  const usedLast30Days = kind === "lessonStart" ? totals.lessonStarts.count : usage.rolling;
-
+  const remaining = getRemaining({ item: common, usage });
   const availableAt = getUsageAvailableAt({ counts: used, kind, now, tier });
 
   return {
@@ -78,17 +73,18 @@ function toAllowanceItem({
     availableAt,
     kind,
     remaining: kind === "conversation" && availableAt ? 0 : remaining,
-    rollingLimit,
-    usedLast30Days,
   };
 }
 
+/** `unpaid` is what a company that pays for them leaves out: calls and mock exams. */
 export function toAllowance({
   now,
   tier,
   totals,
+  unpaid = { tier, totals },
 }: {
   now: Date;
+  unpaid?: { tier: EntitlementTier; totals: UsageTotals };
   tier: EntitlementTier;
   totals: UsageTotals;
 }): Allowance {
@@ -96,12 +92,14 @@ export function toAllowance({
 
   return {
     activeGoals: { limit: getActiveGoalLimit(tier), used: totals.activeGoals },
-    examPrep: getExamPrepAccess(tier),
+    examPrep: getExamPrepAccess(unpaid.tier),
     generatedLessons:
       generatedLimit === undefined
         ? null
         : { limit: generatedLimit, used: totals.kinds.get("lessonStart")?.generatedTotal ?? 0 },
-    items: Object.values(USAGE_KINDS).map((kind) => toAllowanceItem({ kind, now, tier, totals })),
+    items: Object.values(USAGE_KINDS).map((kind) =>
+      toAllowanceItem({ kind, now, ...(kind === "conversation" ? unpaid : { tier, totals }) }),
+    ),
     resets: getUsageResets(now),
     tier,
   };

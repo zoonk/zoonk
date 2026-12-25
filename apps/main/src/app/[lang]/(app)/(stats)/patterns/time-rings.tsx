@@ -21,7 +21,6 @@ import {
   getPatternState,
   getPatternTexts,
 } from "./pattern-chart";
-import { getTimePeriodNames } from "./pattern-names";
 import { TimePeriodIcon } from "./time-period-icon";
 
 const PERCENT = 100;
@@ -139,11 +138,10 @@ export async function TimeRings({
   patterns: ScorePatternsData["times"];
   verdict: ScorePatternsData["timeVerdict"];
 }) {
-  const [t, locale, names] = await Promise.all([
-    getExtracted(),
-    getAppLocale(),
-    getTimePeriodNames(),
-  ]);
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
+
+  // In core's period order, which starts at midnight.
+  const names = [t("Night"), t("Morning"), t("Afternoon"), t("Evening")];
 
   const best = verdict.kind === "best" ? verdict.best : [];
 

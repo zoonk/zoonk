@@ -72,10 +72,11 @@ export function RowMark({
   );
 }
 
-export function TrueOrFalse({ isTrue }: { isTrue: boolean }) {
+export function useTrueOrFalse(): (isTrue: boolean) => string {
   const t = useExtracted();
 
-  return isTrue
-    ? t({ description: "An answer to a true or false question.", message: "True" })
-    : t({ description: "An answer to a true or false question.", message: "False" });
+  return (isTrue) =>
+    isTrue
+      ? t({ description: "An answer to a true or false question.", message: "True" })
+      : t({ description: "An answer to a true or false question.", message: "False" });
 }

@@ -16,10 +16,6 @@ export type EmulatorLock = { release: () => void };
 
 const NOOP_LOCK: EmulatorLock = { release: () => false };
 
-function getMaxRunningEmulators(): number {
-  return MAX_EMULATORS;
-}
-
 export function underChoosingLock<T>(action: () => T, lockDirectory = DEFAULT_LOCK_DIRECTORY): T {
   if (process.platform !== "darwin") {
     return action();
@@ -48,12 +44,17 @@ export function tryLockEmulatorSerial(
     return undefined;
   }
 
-  let released = false;
+  return { release: () => closeSync(descriptor) };
+}
+
+/** Released as soon as `adb` lists the emulator, and again by whoever started it, however the boot ends. */
+function bootSlotLock(descriptor: number): EmulatorLock {
+  let held = true;
 
   return {
     release: () => {
-      if (!released) {
-        released = true;
+      if (held) {
+        held = false;
         closeSync(descriptor);
       }
     },
@@ -62,20 +63,18 @@ export function tryLockEmulatorSerial(
 
 function tryClaimBootSlotOnce({
   countRunning,
-  limit,
   lockDirectory,
 }: {
   countRunning: () => number;
-  limit: number;
   lockDirectory: string;
 }):
   | { lock: EmulatorLock; pending: number; running: number }
   | { lock: undefined; pending: number; running: number } {
   return underChoosingLock(() => {
-    const running = countRunning();
-
     if (process.platform !== "darwin") {
-      return running < limit
+      const running = countRunning();
+
+      return running < MAX_EMULATORS
         ? { lock: NOOP_LOCK, pending: 0, running }
         : { lock: undefined, pending: 0, running };
     }
@@ -95,22 +94,11 @@ function tryClaimBootSlotOnce({
       }
     }
 
-    if (claimedDescriptor !== undefined && running + pending < limit) {
-      let released = false;
-      const descriptor = claimedDescriptor;
+    // Counted after the slots: a boot frees its slot once `adb` lists its emulator, so it's never in neither.
+    const running = countRunning();
 
-      return {
-        lock: {
-          release: () => {
-            if (!released) {
-              released = true;
-              closeSync(descriptor);
-            }
-          },
-        },
-        pending,
-        running,
-      };
+    if (claimedDescriptor !== undefined && running + pending < MAX_EMULATORS) {
+      return { lock: bootSlotLock(claimedDescriptor), pending, running };
     }
 
     if (claimedDescriptor !== undefined) {
@@ -123,41 +111,22 @@ function tryClaimBootSlotOnce({
 
 export async function claimEmulatorBootSlot({
   adbPath,
-  countRunning,
   environment,
-  getLimit = getMaxRunningEmulators,
+  countRunning = () => countConnectedEmulators({ adbPath, environment }),
   lockDirectory = DEFAULT_LOCK_DIRECTORY,
   maxWaitMs = MAX_WAIT_MS,
   pollIntervalMs = POLL_INTERVAL_MS,
-  signal,
-}: Partial<Pick<AndroidToolchain, "adbPath" | "environment">> & {
+}: Pick<AndroidToolchain, "adbPath" | "environment"> & {
   countRunning?: () => number;
-  getLimit?: () => number;
   lockDirectory?: string;
   maxWaitMs?: number;
   pollIntervalMs?: number;
-  signal?: AbortSignal;
 }): Promise<EmulatorLock> {
-  const resolveRunning =
-    countRunning ??
-    (() => {
-      if (!adbPath || !environment) {
-        throw new Error("adbPath and environment are required to count connected emulators.");
-      }
-
-      return countConnectedEmulators({ adbPath, environment });
-    });
-
   const deadline = Date.now() + maxWaitMs;
   let lastReported = 0;
 
   while (Date.now() < deadline) {
-    if (signal?.aborted) {
-      throw new Error("Cancelled while waiting for an Android emulator slot.");
-    }
-
-    const limit = getLimit();
-    const attempt = tryClaimBootSlotOnce({ countRunning: resolveRunning, limit, lockDirectory });
+    const attempt = tryClaimBootSlotOnce({ countRunning, lockDirectory });
 
     if (attempt.lock) {
       return attempt.lock;
@@ -168,18 +137,12 @@ export async function claimEmulatorBootSlot({
       const occupied = attempt.running + attempt.pending;
 
       process.stderr.write(
-        `Waiting for an Android emulator slot (${occupied}/${limit} occupied: ${attempt.running} running, ${attempt.pending} booting).\n`,
+        `Waiting for an Android emulator slot (${occupied}/${MAX_EMULATORS} occupied: ${attempt.running} running, ${attempt.pending} booting).\n`,
       );
     }
 
-    try {
-      // oxlint-disable-next-line no-await-in-loop -- polls until a running emulator or pending boot frees a slot
-      await sleep(pollIntervalMs, null, { signal });
-    } catch {
-      if (signal?.aborted) {
-        throw new Error("Cancelled while waiting for an Android emulator slot.");
-      }
-    }
+    // oxlint-disable-next-line no-await-in-loop -- polls until a running emulator or pending boot frees a slot
+    await sleep(pollIntervalMs);
   }
 
   throw new Error("Timed out waiting for a free Android emulator slot.");

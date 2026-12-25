@@ -11,7 +11,7 @@ import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { judgeHears } from "../../_test-utils/pronunciation-judge";
 import { startLanguageConversation } from "../../language/conversations/start-language-conversation";
@@ -92,10 +92,6 @@ describe("an activity done from Today before the learner starts the day", () => 
     vi.useFakeTimers({ now: SESSION_NOW, toFake: ["Date"] });
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("credits a question to the buddy to the day Today showed", async () => {
     const [{ goal, user }, { lesson }] = await Promise.all([
       languageGoalFixture(),
@@ -114,7 +110,6 @@ describe("an activity done from Today before the learner starts the day", () => 
           kind,
           total: 1,
         })),
-        source: "path",
         version: 1,
       },
       userId: user.id,

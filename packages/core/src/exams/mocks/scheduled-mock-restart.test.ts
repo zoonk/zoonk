@@ -1,7 +1,7 @@
 import { db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { getBlockElapsedMs } from "../../sessions/_utils/block-timing";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -16,8 +16,6 @@ describe("starting a mock linked to a study block", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("stops the expired block's focus clock while a replacement paper is preparing", async () => {
     const { blockId, goal } = await scheduledMockSetup();

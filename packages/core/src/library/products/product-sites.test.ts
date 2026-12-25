@@ -1,17 +1,10 @@
 import { type BrandPageKind } from "@zoonk/ai/tasks/research/brand-page-kind";
 import { Response as PageResponse, fetch } from "undici";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { requestedUrl } from "../../_test-utils/served-pages";
 import { readJudgedPage } from "./inspected-page";
 import { type ProductSites, chooseProductSites, toPageKindKey } from "./product-proofs";
 import { inspectProductSites, isOfficialPage, needsOwnerJudgment } from "./product-sites";
-
-function requestedUrl(input: Parameters<typeof fetch>[0]): string {
-  if (typeof input === "string") {
-    return input;
-  }
-
-  return "href" in input ? input.href : input.url;
-}
 
 type Page = { links?: { name?: string; url: string }[]; shell?: boolean; title?: string };
 type Served = Page | string[] | { redirect: string } | "refused";
@@ -55,8 +48,8 @@ function serve(pages: Record<string, Served>) {
   });
 }
 
-/** The brand-page judgment as a function of the page's address. */
-type Judge = (url: string) => BrandPageKind;
+/** The brand-page judgment as a function of the page's address and the brand it may belong to. */
+type Judge = (url: string, brandDomain: string) => BrandPageKind;
 
 const judgeNothing: Judge = () => "other";
 
@@ -85,7 +78,7 @@ async function tie({
   const kinds = Object.fromEntries(
     inspection.pages.map(({ brand, page }) => [
       toPageKindKey({ brand, url: page.url }),
-      judge(page.url),
+      judge(page.url, brand.domain),
     ]),
   );
 
@@ -97,10 +90,6 @@ function judgeAs(kinds: Record<string, BrandPageKind>): Judge {
 }
 
 describe(inspectProductSites, () => {
-  beforeEach(() => {
-    vi.mocked(fetch).mockReset();
-  });
-
   it("ties a single-product maker whose homepage is the product", async () => {
     serve({ "https://orbit.example/": [] });
 
@@ -193,9 +182,12 @@ describe(inspectProductSites, () => {
       "https://orbit.example/": ["https://lumen.example/"],
     });
 
-    await expect(tie({ brandUrl: "https://copycat.example/" })).resolves.toMatchObject({
-      sites: null,
-    });
+    await expect(
+      tie({
+        brandUrl: "https://copycat.example/",
+        judge: judgeAs({ "https://orbit.example/": "makesThisProduct" }),
+      }),
+    ).resolves.toMatchObject({ sites: null });
   });
 
   it("refuses a third-party site that links to a brand that never links back", async () => {
@@ -503,6 +495,8 @@ describe(inspectProductSites, () => {
     await expect(
       tie({
         brandUrl: "https://lumen.example/",
+        judge: (_url, brandDomain) =>
+          brandDomain === "lumen.example" ? "makesThisProduct" : "other",
         productUrls: ["https://code.example/lumen/orbit"],
       }),
     ).resolves.toMatchObject({ sites: null });
@@ -585,15 +579,12 @@ describe(isOfficialPage, () => {
     expect(isOfficialPage({ sites, url: `${repository}/wiki/Releases` })).toBe(false);
   });
 
-  it.each(["issues/123"])(
-    "refuses a %s page even when the product page links straight to it",
-    (path) => {
-      const link = `https://code.example/lumen/orbit/${path}`;
-      const linked = { ...sites, product: { ...sites.product, links: [link] } };
+  it("refuses an issue page even when the product page links straight to it", () => {
+    const link = "https://code.example/lumen/orbit/issues/123";
+    const linked = { ...sites, product: { ...sites.product, links: [link] } };
 
-      expect(isOfficialPage({ sites: linked, url: link })).toBe(false);
-    },
-  );
+    expect(isOfficialPage({ sites: linked, url: link })).toBe(false);
+  });
 
   it("accepts a release under a stored releases page", () => {
     const stored = {

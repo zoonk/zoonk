@@ -73,7 +73,7 @@ public enum MapViewport {
       let t =
         dx == 0 && dy == 0
         ? 0
-        : clamp(
+        : ChartsMath.clamp(
           ((point.x - from.x) * dx + (point.y - from.y) * dy) / (dx * dx + dy * dy), 0, 1)
       return hypot(point.x - from.x - t * dx, point.y - from.y - t * dy)
     }.min() ?? .infinity
@@ -129,12 +129,14 @@ public enum MapViewport {
     let rawY: [Double] =
       [insetY, Double(frame.height) - insetY] + seeds.map { Double($0.y) }
       + obstacles.flatMap { p, _, y in [p.y - ry - y - 3, p.y + ry + y + 3] }
-    let xs = rawX.map { clamp($0, insetX, frame.width - insetX) }.reduce(into: [Double]()) {
-      if !$0.contains($1) { $0.append($1) }
-    }
-    let ys = rawY.map { clamp($0, insetY, frame.height - insetY) }.reduce(into: [Double]()) {
-      if !$0.contains($1) { $0.append($1) }
-    }
+    let xs = rawX.map { ChartsMath.clamp($0, insetX, frame.width - insetX) }
+      .reduce(into: [Double]()) {
+        if !$0.contains($1) { $0.append($1) }
+      }
+    let ys = rawY.map { ChartsMath.clamp($0, insetY, frame.height - insetY) }
+      .reduce(into: [Double]()) {
+        if !$0.contains($1) { $0.append($1) }
+      }
     return xs.flatMap { x in ys.map { y in CGPoint(x: x, y: y) } }
   }
   /// Main's `strayRegions`: the tinted regions to leave off the map. One whose name was left out
@@ -275,13 +277,9 @@ public enum MapViewport {
         }
 
         return CGPoint(
-          x: clamp(point.x + push.x, inset, frame.width - inset),
-          y: clamp(point.y + push.y, inset, frame.height - inset))
+          x: ChartsMath.clamp(point.x + push.x, inset, frame.width - inset),
+          y: ChartsMath.clamp(point.y + push.y, inset, frame.height - inset))
       }
     }
-  }
-
-  private static func clamp(_ value: Double, _ low: Double, _ high: Double) -> Double {
-    min(max(value, low), high)
   }
 }

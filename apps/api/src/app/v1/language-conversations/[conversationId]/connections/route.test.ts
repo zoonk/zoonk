@@ -50,12 +50,8 @@ function post(path: string, body?: unknown) {
 }
 
 async function answerOf(response: Promise<Response>) {
-  const { json, status } = await response.then(async (answer) => ({
-    json: await answer.json(),
-    status: answer.status,
-  }));
-
-  return { json, status };
+  const answer = await response;
+  return { json: await answer.json(), status: answer.status };
 }
 
 function connect(conversationId: string, body?: unknown) {

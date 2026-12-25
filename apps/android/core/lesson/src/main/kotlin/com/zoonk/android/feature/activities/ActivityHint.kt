@@ -14,7 +14,6 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.zoonk
 
-/** Main's `ActivityHintRow`: a hint's sentence after its lightbulb, on a pattern tester and a code exercise alike. */
 @Composable
 fun ActivityHintRow(
     text: String,

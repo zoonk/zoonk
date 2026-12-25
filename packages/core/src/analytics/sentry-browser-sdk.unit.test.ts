@@ -1,5 +1,5 @@
 import { type ErrorEvent, type EventHint, init } from "@sentry/nextjs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { startSentry } from "./sentry-browser-sdk";
 
 /** The SDK sends to Sentry's servers. */
@@ -38,10 +38,6 @@ function send(event: ErrorEvent): ErrorEvent | null {
 }
 
 describe("Sentry in the browser", () => {
-  beforeEach(() => {
-    vi.mocked(init).mockClear();
-  });
-
   it("reports a write the firewall stopped, by its origin alone", () => {
     const event = httpClientError({
       headers: { "x-vercel-mitigated": "challenge" },

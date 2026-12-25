@@ -87,11 +87,7 @@ async function admitForWriter(writer: LessonWriter, lessonIds: string[]): Promis
     return guestId ? [] : lessonIds;
   }
 
-  const admitted = await requestGuestLessonStep({
-    lessonId: next,
-    platform: writer.analytics.platform ?? null,
-    userId: guestId,
-  });
+  const admitted = await requestGuestLessonStep({ lessonId: next, userId: guestId });
 
   return admitted ? [next] : [];
 }

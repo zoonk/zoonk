@@ -10,7 +10,6 @@ import { useState } from "react";
 const NEW_LESSONS = 20;
 const LESSONS = { max: 3000, min: 100, start: 500, step: 100 };
 
-/** Move the lessons people finish in a month, and the month's bill follows. */
 export function BillCard() {
   const t = useExtracted("bill");
   const locale = useAppLocale();

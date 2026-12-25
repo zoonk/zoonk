@@ -43,7 +43,6 @@ import com.zoonk.api.models.PlanChange
 import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.api.models.PathPlanChangeDecisionInput.Status as Decision
 
-/** A change to the plan the buddy offers: the learner applies or declines it here, and may undo it once applied. */
 @Composable
 fun TutorPlanChange(
     change: PlanChange,
@@ -129,14 +128,7 @@ fun TutorPlanChange(
 
             if (!waiting || live) Decisions(change, deciding, onDecide)
 
-            if (failed) {
-                Text(
-                    stringResource(R.string.tutor_plan_change_failed),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+            if (failed) OfferFailure(stringResource(R.string.tutor_plan_change_failed))
         }
     }
 }
@@ -209,10 +201,11 @@ private fun Decisions(
                     focusableWhenDisabled = true,
                     size = ButtonSize.Small,
                 ) {
-                    ButtonLabel(
+                    Text(
                         stringResource(
                             if (overridesOfficialDate) R.string.plan_change_keep_official_date else R.string.tutor_plan_change_not_now,
                         ),
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -229,9 +222,4 @@ private fun Decisions(
             }
         }
     }
-}
-
-@Composable
-private fun ButtonLabel(text: String) {
-    Text(text, textAlign = TextAlign.Center)
 }

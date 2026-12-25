@@ -1,0 +1,61 @@
+import { type Skill } from "@zoonk/db";
+import {
+  goalFixture,
+  planFixture,
+  planItemFixture,
+  plannedSkills,
+} from "@zoonk/testing/fixtures/goals";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { mockSession } from "../../../_test-utils/mock-session";
+import { startAnytimeMock } from "../start-anytime-mock";
+
+/** A signed-in learner with the blueprint's exam goal, a plan of one lesson per skill and Plus. */
+export async function mockLearnerFixture({
+  blueprintId,
+  plus = true,
+  settings,
+  skills,
+  userId,
+}: {
+  blueprintId: string;
+  plus?: boolean;
+  settings?: Parameters<typeof planFixture>[0]["settings"];
+  skills: { area: string | null; skill: Skill }[];
+  userId: string;
+}) {
+  const goal = await goalFixture({
+    examBlueprintId: blueprintId,
+    kind: "exam",
+    timezone: "UTC",
+    userId,
+  });
+
+  const plan = await planFixture({
+    goalId: goal.id,
+    graph: { skills: plannedSkills(skills.map(({ area, skill }) => ({ ...skill, area }))) },
+    settings,
+  });
+
+  await Promise.all([
+    ...skills.map(({ skill }, position) =>
+      planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
+    ),
+    plus ? subscriptionFixture({ referenceId: userId }) : null,
+  ]);
+
+  mockSession(userId);
+  return { goal, plan };
+}
+
+export async function startFullMock(goalId: string): Promise<string> {
+  const started = await startAnytimeMock({
+    goalId,
+    input: { shape: { area: null, day: null, kind: "full" } },
+  });
+
+  if (started.status !== "started") {
+    throw new Error(`Expected a started mock, got ${started.status}`);
+  }
+
+  return started.id;
+}

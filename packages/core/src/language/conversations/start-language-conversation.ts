@@ -93,7 +93,6 @@ async function startPractice({
     kind: "practice",
     language,
     level,
-    markChanged: true,
     minutes: input.minutes,
     scenario,
     targetLanguage,

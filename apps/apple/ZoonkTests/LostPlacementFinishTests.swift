@@ -18,11 +18,7 @@ final class LostPlacementFinishTests: XCTestCase {
     for onboarding in [false, true] {
       var opened: String?
       let server = LostFinishServer(goalID: goalID)
-      let dependencies = AppDependencies(
-        clients: APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-        session: .preview(account: .planTestAccount), imageLoader: .live(),
-        subscriptionStore: .live())
+      let dependencies = AppDependencies.hosted(transport: server)
       let window = try show(
         NavigationStack {
           PlacementTestFlow(
@@ -87,16 +83,12 @@ private actor LostFinishServer: ClientTransport {
         throw URLError(.networkConnectionLost)
       }
 
-      var refused = HTTPResponse(status: .conflict)
-      refused.headerFields[.contentType] = "application/json"
-      return (refused, HTTPBody(#"{"error":{"code":"CONFLICT","message":"Conflict"}}"#))
+      return jsonResponse(#"{"error":{"code":"CONFLICT","message":"Conflict"}}"#, status: .conflict)
     default:
       return (HTTPResponse(status: .notFound), nil)
     }
 
-    var response = HTTPResponse(status: .ok)
-    response.headerFields[.contentType] = "application/json"
-    return (response, HTTPBody(payload))
+    return jsonResponse(payload)
   }
 
   private var over: String {

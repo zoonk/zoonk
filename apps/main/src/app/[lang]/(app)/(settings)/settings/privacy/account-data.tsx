@@ -4,12 +4,11 @@ import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { DeleteAccountRow } from "./delete-account-row";
-import { DeletionPlusNotice } from "./deletion-plus-notice";
+import { DeletionPlusNotice, StoreCancelNotice } from "./deletion-plus-notice";
 import { ExportDataRow } from "./export-data-row";
 
 const YOUR_DATA_ID = "your-data";
 
-/** A copy of the account's data and its deletion, for someone who has an account. */
 export async function AccountData() {
   const [t, session] = await Promise.all([getExtracted(), getSession()]);
 
@@ -26,7 +25,7 @@ export async function AccountData() {
         <ExportDataRow />
         <DeleteAccountRow
           plusNotice={
-            <Suspense>
+            <Suspense fallback={<StoreCancelNotice />}>
               <DeletionPlusNotice />
             </Suspense>
           }

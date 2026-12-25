@@ -1,11 +1,10 @@
 "use client";
 
-import { type NoteTimingEvent, type TimingCallbacks, type TuneObject, type renderAbc } from "abcjs";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { type NoteTimingEvent, type TimingCallbacks, type TuneObject } from "abcjs";
 import { useEffect, useRef, useState } from "react";
 import { useInstrument } from "../_utils/use-instrument";
-import { tuneSound } from "./use-abc-notation";
-
-type Abcjs = { TimingCallbacks: typeof TimingCallbacks; renderAbc: typeof renderAbc };
+import { type Abcjs, tuneSound } from "./use-abc-notation";
 
 const PLAYING_CLASS = "notation-playing";
 
@@ -26,6 +25,23 @@ export function useNotationPlayback({
   const [bar, setBar] = useState<number | null>(null);
   const timing = useRef<TimingCallbacks | null>(null);
   const lit = useRef<Element[]>([]);
+
+  // Another width draws the staff anew, so the notes left to play light up on the new one.
+  useEffect(() => {
+    const callbacks = timing.current;
+
+    if (!tune || !callbacks) {
+      return;
+    }
+
+    const seconds = callbacks.currentMillisecond() / MS_PER_SECOND;
+    callbacks.stop();
+    callbacks.replaceTarget(tune);
+
+    if (seconds > 0) {
+      callbacks.start(seconds, "seconds");
+    }
+  }, [tune]);
 
   function light(elements: Element[]) {
     lit.current.forEach((element) => element.classList.remove(PLAYING_CLASS));
@@ -52,6 +68,15 @@ export function useNotationPlayback({
     [],
   );
 
+  /** The notes light up once they sound, or at once when the piano can't load. */
+  async function followSound(callbacks: TimingCallbacks, sound: Promise<void>) {
+    await sound;
+
+    if (timing.current === callbacks) {
+      callbacks.start();
+    }
+  }
+
   function play() {
     if (!abcjs || !tune) {
       return;
@@ -76,8 +101,11 @@ export function useNotationPlayback({
 
     timing.current = callbacks;
     setBar(1);
-    void piano.play(tuneSound({ beatLength: tune.getBeatLength(), bpm, events }));
-    callbacks.start();
+
+    void followSound(
+      callbacks,
+      piano.play(tuneSound({ beatLength: tune.getBeatLength(), bpm, events })),
+    );
   }
 
   return { bar, isPlaying: bar !== null, play, sound: piano.status, stop };

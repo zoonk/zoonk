@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { invalidAudioError } from "@/lib/language-errors";
 import {
@@ -21,12 +21,8 @@ async function createRecording(
 
   const result = await shareDisputedTake({ audio: form.audio, takeId: path.takeId });
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
-  if (result.status === "notFound") {
-    return errors.notFound("Disputed take not found");
+  if (result.status === "unauthorized" || result.status === "notFound") {
+    return accessError(result.status, "Disputed take not found");
   }
 
   if (result.status === "invalidAudio") {

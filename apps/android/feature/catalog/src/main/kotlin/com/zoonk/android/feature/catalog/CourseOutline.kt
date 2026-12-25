@@ -50,7 +50,7 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 
 @Composable
-internal fun CourseChapter.Level.label(audience: String? = null): String? = courseLevelName(value, audience)
+internal fun CourseChapter.Level.label(audience: String?): String? = courseLevelName(value, audience)
 
 /** Main's `LibraryCourseOutline`: every chapter by level, or by exam area for an exam course, as names and counts. */
 @Composable
@@ -61,7 +61,6 @@ internal fun CourseOutline(
     openLevel: CourseChapter.Level?,
     goal: LearnerSummaryGoal?,
     disclosures: Disclosures,
-    modifier: Modifier = Modifier,
 ) {
     val course = detail.course
     val courseId = course.id.toString()
@@ -70,7 +69,7 @@ internal fun CourseOutline(
     val hereLevel = goal?.takeIf { it.courseChapterId == null }?.courseLevel?.value
     val areas = course.examplePlan?.chapterAreas
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionTitle(stringResource(R.string.catalog_outline))
 
@@ -185,7 +184,7 @@ private fun ChapterGroup(
     )
 }
 
-/** Main's `RouteZone`: a disclosure whose closed state names what's inside; it follows [openByDefault] until tapped. */
+/** A disclosure whose closed state names what's inside; it follows [openByDefault] until tapped. */
 @Composable
 internal fun OutlineZone(
     title: String,

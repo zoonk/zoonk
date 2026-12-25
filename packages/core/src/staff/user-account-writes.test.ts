@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signInStaffWithPasskey, withApproval } from "../_test-utils/staff-approval";
@@ -17,6 +18,12 @@ function sessionFor(userId: string) {
     .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId })
     .returning()
     .then(foundRow);
+}
+
+async function givePlus(userId: string) {
+  const { key } = await signInStaffWithPasskey();
+
+  return withApproval(key, (approval) => changePlanForAdmin({ approval, plan: "plus", userId }));
 }
 
 describe("account writes in Admin", () => {
@@ -139,9 +146,7 @@ describe("account writes in Admin", () => {
   it("leaves a plan a store manages as it is", async () => {
     const learner = await userFixture();
 
-    await db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "stripe", referenceId: learner.id, status: "active" });
+    await subscriptionFixture({ provider: "stripe", referenceId: learner.id });
 
     const { key } = await signInStaffWithPasskey();
 
@@ -154,5 +159,35 @@ describe("account writes in Admin", () => {
     await expect(
       db.query.subscriptions.findFirst({ where: { referenceId: learner.id } }).then(foundRow),
     ).resolves.toMatchObject({ provider: "stripe", status: "active" });
+  });
+
+  it("gives Plus to someone whose Apple period ended before its notice reached us", async () => {
+    const learner = await userFixture();
+
+    await subscriptionFixture({
+      periodEnd: new Date(Date.now() - 60_000),
+      provider: "apple",
+      providerSubscriptionId: randomUUID(),
+      referenceId: learner.id,
+      userId: learner.id,
+    });
+
+    await expect(givePlus(learner.id)).resolves.toStrictEqual({ status: "done" });
+
+    await expect(
+      db.query.subscriptions.findFirst({ where: { provider: "zoonk", referenceId: learner.id } }),
+    ).resolves.toMatchObject({ plan: "plus", status: "active" });
+  });
+
+  it("gives no second Plus while Stripe may still charge a failed renewal", async () => {
+    const learner = await userFixture();
+
+    await subscriptionFixture({ provider: "stripe", referenceId: learner.id, status: "past_due" });
+
+    await expect(givePlus(learner.id)).resolves.toStrictEqual({ status: "storeManaged" });
+
+    await expect(
+      db.$count(tables.subscriptions, eq(tables.subscriptions.referenceId, learner.id)),
+    ).resolves.toBe(1);
   });
 });

@@ -23,7 +23,6 @@ function formulaExamples(fields: Extract<Fields, { mode: "formula" }>): Activity
   }));
 }
 
-/** The formula's result for each example, once it can be read with the task's inputs. */
 export function formulaResults(fields: Fields, pattern: string): FormulaExampleResult[] | null {
   if (fields.mode !== "formula" || readFormula(pattern, inputNames(fields)).kind !== "readable") {
     return null;
@@ -56,7 +55,6 @@ export function passingSummary(
     : null;
 }
 
-/** What the line above a formula's examples says about what the learner typed. */
 export function patternState({
   fields,
   pattern,

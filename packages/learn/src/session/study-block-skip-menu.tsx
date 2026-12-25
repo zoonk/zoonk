@@ -118,33 +118,20 @@ export function SkipAction({
   );
 }
 
-/**
- * The task's own skip, inside a menu that holds other items; nothing when the task can't be skipped.
- * `canSkip` is false once the task is too far in to skip.
- */
-export function TaskStudyBlockSkipItem({
-  beforeSkip,
-  canSkip = true,
-}: {
-  beforeSkip?: () => Promise<boolean>;
-  canSkip?: boolean;
-}) {
+/** The task's own skip, inside a menu that holds other items; nothing when the task can't be skipped. */
+export function TaskStudyBlockSkipItem({ beforeSkip }: { beforeSkip?: () => Promise<boolean> }) {
   const offer = useStudyBlockSkip();
 
-  return (
-    offer &&
-    canSkip && <StudyBlockSkipItem noun={offer.noun} onSelect={() => offer.skip(beforeSkip)} />
-  );
+  return offer && <StudyBlockSkipItem noun={offer.noun} onSelect={() => offer.skip(beforeSkip)} />;
 }
 
+/** `canSkip` is false once the task is too far in to skip. */
 export function TaskStudyBlockSkipMenu({
-  beforeSkip,
   canSkip = true,
   children,
   disabled = false,
   label,
 }: {
-  beforeSkip?: () => Promise<boolean>;
   canSkip?: boolean;
   children?: React.ReactNode;
   disabled?: boolean;
@@ -159,7 +146,7 @@ export function TaskStudyBlockSkipMenu({
   return (
     <TaskHeaderMenu label={label}>
       {children}
-      <TaskStudyBlockSkipItem beforeSkip={beforeSkip} />
+      <TaskStudyBlockSkipItem />
     </TaskHeaderMenu>
   );
 }
@@ -167,12 +154,10 @@ export function TaskStudyBlockSkipMenu({
 /** A stop's own menu, which holds its skip; nothing for a stop that can't be skipped. */
 export function StopSkipMenu({
   onSkip,
-  row = false,
   stop,
   title,
 }: {
   onSkip: (() => Promise<void>) | undefined;
-  row?: boolean;
   stop: GoalStop;
   title: string;
 }) {
@@ -181,7 +166,7 @@ export function StopSkipMenu({
   return (
     stop.canSkip &&
     onSkip && (
-      <TaskHeaderMenu label={t("More options for {title}", { title })} row={row}>
+      <TaskHeaderMenu label={t("More options for {title}", { title })}>
         <StudyBlockSkipItem noun={getSkipNoun(stop)} onSelect={onSkip} />
       </TaskHeaderMenu>
     )

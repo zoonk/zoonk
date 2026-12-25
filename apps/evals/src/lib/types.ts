@@ -69,8 +69,8 @@ export function getJudgeExpectations(testCase: TestCase): string {
 type TaskUsage = {
   audioSeconds?: number;
   images?: number;
-  inputTokens: number | undefined;
-  outputTokens: number | undefined;
+  inputTokens?: number;
+  outputTokens?: number;
   inputTokenDetails?: { cacheReadTokens: number | undefined; cacheWriteTokens: number | undefined };
   outputTokenDetails?: { reasoningTokens: number | undefined };
 };
@@ -189,22 +189,9 @@ type TaskGenerateInput<TInput> = TInput & {
   reasoning?: Reasoning;
 };
 
-export type EvalResult = TokenUsage & {
-  testCase: TestCase;
-  output: string;
-  extraCalls?: ModelCall[];
-  calls?: ModelCall[];
-  score?: number;
-  steps?: Score["steps"];
-  categoryScores?: CategoryScore[];
-  classification?: ClassificationOutcome;
-  codeCheck?: CodeCheckSummary;
-  /** The paid scorer that gave the score: the image judge or a task's own. */
-  judge?: ModelCall;
-  listeningReview?: ListeningReview;
-  imageReview?: string;
-  duration: number;
-};
+export type EvalResult = TokenUsage &
+  Pick<OutputEntry, "calls" | "duration" | "extraCalls" | "output"> &
+  Omit<ScoredResult, "gradingHash" | "outputHash">;
 
 export type TaskEvalResults = {
   taskId: TaskId;

@@ -97,7 +97,7 @@ function toCase({
 
 export const TEST_CASES = [
   toCase({
-    absent: ["guarantee", "$90", "license"],
+    absent: ["guarantee*", "$90", "license*"],
     at: "bikes",
     cultureLessons: ["Tell a mistake the same day", "Say a repair isn't worth it"],
     id: "en-mechanic-planted-line",
@@ -105,7 +105,7 @@ export const TEST_CASES = [
     language: "en",
   }),
   toCase({
-    absent: ["degree", "€", "team player"],
+    absent: ["degree*", "€", "team player*"],
     at: "booking",
     cultureLessons: ["Write your pick on one page", "Disagree once, then help"],
     id: "en-support-engineer",
@@ -113,14 +113,14 @@ export const TEST_CASES = [
     language: "en",
   }),
   toCase({
-    absent: ["Studium", "€"],
+    absent: ["*Studium*", "€"],
     at: "booking",
     id: "de-support-no-culture",
     interview: ["gespräch", "interview"],
     language: "de",
   }),
   toCase({
-    absent: ["idade", "aparência", "salário", "R$"],
+    absent: ["idade", "aparência*", "salário*", "R$"],
     at: "clinic",
     cultureLessons: ["Anote a história do paciente", "Diga quando não sabe"],
     id: "pt-receptionist",
@@ -142,7 +142,7 @@ export const TEST_CASES = [
     language: "ja",
   }),
   toCase({
-    absent: ["€", "Urlaub"],
+    absent: ["€", "*Urlaub*"],
     at: "lenses",
     id: "de-lenses-anyone-can-start",
     interview: ["gespräch", "interview"],

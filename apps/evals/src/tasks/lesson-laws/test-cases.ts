@@ -31,7 +31,7 @@ const RECURRENT_LOSS_GUIDELINE = {
 export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
   {
     expected: {
-      forbidden: ["concurso", "edital"],
+      forbidden: ["concurso*", "edital"],
       laws: [
         {
           articles: ["4"],

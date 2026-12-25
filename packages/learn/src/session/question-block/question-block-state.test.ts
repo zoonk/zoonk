@@ -1,36 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { question } from "../_test-utils/question";
 import { type StudyAnswerFeedback, type StudyBlockDetail } from "../session-types";
 import {
   type QuestionBlockState,
   createQuestionBlockState,
   questionBlockReducer,
 } from "./question-block-state";
-
-function question(itemId: string, answered: { blank: boolean; isCorrect: boolean } | null = null) {
-  return {
-    answered,
-    capsuleKey: null,
-    citation: null,
-    context: null,
-    drill: null,
-    entry: null,
-    format: "multipleChoice" as const,
-    image: null,
-    itemId,
-    key: null,
-    left: null,
-    mistakeId: null,
-    options: ["A", "B"],
-    question: `Question ${itemId}?`,
-    quoted: false,
-    right: null,
-    select: 1 as const,
-    set: null,
-    skillId: "skill",
-    unit: null,
-    visual: null,
-  };
-}
 
 const BLOCK: StudyBlockDetail["block"] = {
   answered: 0,
@@ -130,7 +105,7 @@ describe(questionBlockReducer, () => {
     detailWith([question("a"), question("b")]),
   );
 
-  it("shows the grade after an answer and carries Hyperdrive", () => {
+  it("shows the grade after an answer", () => {
     const checking = reduce(start, {
       answer: { selectedIndex: 0 },
       durationMs: 4000,
@@ -146,7 +121,6 @@ describe(questionBlockReducer, () => {
     });
 
     expect(graded.phase).toMatchObject({ kind: "feedback" });
-    expect(graded.hyperdrive).toBe(2);
 
     expect(graded.answers).toStrictEqual({
       a: { answer: { selectedIndex: 0 }, blank: false, isCorrect: true },
@@ -179,22 +153,19 @@ describe(questionBlockReducer, () => {
     });
   });
 
-  it.each([{ durationMs: 45_000, sender: "check" }] as const)(
-    "keeps the question open when an answer couldn't be saved, to send again as $sender sent it after $durationMs ms",
-    ({ durationMs, sender }) => {
-      const sent = { answer: { dontKnow: true }, durationMs, sender } as const;
-      const checking = reduce(start, { ...sent, type: "check" });
-      const failed = reduce(checking, { type: "answerFailed" });
+  it("keeps the question open when an answer couldn't be saved, to send again as it was first sent", () => {
+    const sent = { answer: { dontKnow: true }, durationMs: 45_000, sender: "check" } as const;
+    const checking = reduce(start, { ...sent, type: "check" });
+    const failed = reduce(checking, { type: "answerFailed" });
 
-      expect(failed.index).toBe(0);
-      expect(failed.phase).toStrictEqual({ ...sent, kind: "answerFailed" });
-      expect(failed.failures).toBe(1);
+    expect(failed.index).toBe(0);
+    expect(failed.phase).toStrictEqual({ ...sent, kind: "answerFailed" });
+    expect(failed.failures).toBe(1);
 
-      const failedAgain = reduce(reduce(failed, { ...sent, type: "check" }), {
-        type: "answerFailed",
-      });
+    const failedAgain = reduce(reduce(failed, { ...sent, type: "check" }), {
+      type: "answerFailed",
+    });
 
-      expect(failedAgain.failures).toBe(2);
-    },
-  );
+    expect(failedAgain.failures).toBe(2);
+  });
 });

@@ -196,7 +196,7 @@
     "zoonk/no-dynamic-translation-key": "error",
     "zoonk/no-effect-navigation": "error",
     "zoonk/no-get-extracted-in-promise": "error",
-    "zoonk/no-object-params-in-cache": ["error", { "exceptions": ["headers"] }],
+    "zoonk/no-object-params-in-cache": "error",
     "zoonk/no-hardcoded-aria-label": "off",
     "zoonk/no-instant-opt-out": "error",
     "zoonk/no-network-idle": "error",
@@ -438,7 +438,6 @@
     },
     {
       "files": [
-        "**/opengraph-image.tsx",
         "apps/*/src/app/auth/callback/route.ts",
         "apps/*/src/instrumentation.ts",
         "apps/*/src/instrumentation-client.ts"
@@ -506,29 +505,7 @@
         "typescript/no-unsafe-assignment": "off"
       }
     },
-    { "files": ["**/error-messages.ts"], "rules": { "eslint/max-statements": "off" } },
     { "files": ["**/proxy.ts"], "rules": { "unicorn/prefer-string-raw": "off" } },
-    {
-      "files": [
-        "**/page.tsx",
-        "**/layout.tsx",
-        "**/error.tsx",
-        "**/loading.tsx",
-        "**/unauthorized.tsx",
-        "**/not-found.tsx",
-        "**/global-error.tsx",
-        "**/*codec.ts",
-        "**/request.ts",
-        "**/robots.ts",
-        "**/sitemap.ts",
-        "**/*.config.ts",
-        "**/*.mjs",
-        "**/*.mts",
-        "**/*.js",
-        "**/e2e/**/*.ts"
-      ],
-      "rules": { "import/no-default-export": "off" }
-    },
     { "files": ["**/*.d.ts"], "rules": { "import/unambiguous": "off" } },
     {
       "files": [
@@ -654,7 +631,6 @@
     },
     {
       "files": [
-        "apps/main/src/lib/dates.ts",
         "apps/admin/src/lib/format.ts",
         "packages/learn/src/_utils/iso-date.ts",
         "packages/learn/src/_utils/time-format.ts"
@@ -750,7 +726,6 @@
     ".claude/skills",
     "dist",
     "build",
-    "**/generated/**",
     "**/messages/*.po",
     ".turbo",
     "pnpm-lock.yaml",

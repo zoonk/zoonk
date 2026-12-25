@@ -472,8 +472,6 @@ const COPIES: (Exam & { unreadable: string[] })[] = [
         contentHints: ["Língua Portuguesa", "Raciocínio Lógico", "Informática", "Escrevente"],
         refusingSites: ["vunesp.com.br"],
       },
-      noticeHints: [],
-      officialDomains: [],
     },
     id: "tjsp-escrevente-2025-copies",
     language: "pt",

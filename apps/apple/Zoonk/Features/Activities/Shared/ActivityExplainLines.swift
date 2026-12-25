@@ -52,18 +52,6 @@ extension ActivityExplainLine where Lead == EmptyView {
   }
 }
 
-extension ActivityExplainLine where Note == EmptyView {
-  init(@ViewBuilder lead: () -> Lead, @ViewBuilder title: () -> Title) {
-    self.init(lead: lead, title: title, note: { EmptyView() })
-  }
-}
-
-extension ActivityExplainLine where Lead == EmptyView, Note == EmptyView {
-  init(@ViewBuilder title: () -> Title) {
-    self.init(lead: { EmptyView() }, title: title, note: { EmptyView() })
-  }
-}
-
 /// A numbered line's number, as main's `w-4` lead.
 struct ActivityExplainNumber: View {
   let number: Int
@@ -87,13 +75,6 @@ struct ActivityExplainMark: View {
       .typeStyle(.body.weight(.semibold))
       .foregroundStyle(isRight ? Color.successText : .destructiveText)
       .accessibilityLabel(
-        isRight
-          ? Text(
-            "Right", tableName: "Activities",
-            comment: "[tile-placement] VoiceOver: a tile the learner placed right")
-          : Text(
-            "Wrong", tableName: "Activities",
-            comment: "[tile-placement] VoiceOver: a tile the learner placed wrong")
-      )
+        (isRight ? ActivityTileMark.right : .wrong).verdict ?? Text(verbatim: ""))
   }
 }

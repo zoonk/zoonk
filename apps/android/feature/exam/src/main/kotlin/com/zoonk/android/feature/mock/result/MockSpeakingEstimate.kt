@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -26,6 +25,7 @@ import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.stepHeading
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.api.models.SpeakingPassRule
 import com.zoonk.api.models.SpeakingSection
 import com.zoonk.api.models.SpeakingSectionTasksInner
@@ -49,7 +49,7 @@ internal fun SpeakingEstimate(
         Column(Modifier.semantics(mergeDescendants = true) { heading() }.stepHeading(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Eyebrow(paper.paper)
             if (points) {
-                ScoreNumber(if (low == high) number(low) else stringResource(R.string.mock_result_range, number(low), number(high)))
+                ScoreNumber(rangeText(number(low), number(high)))
             } else {
                 StepTitle(stringResource(R.string.mock_result_no_estimate))
             }

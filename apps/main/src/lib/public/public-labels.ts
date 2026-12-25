@@ -2,23 +2,16 @@ import { type CourseLevel } from "@zoonk/db";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { formatDuration } from "@zoonk/utils/duration";
 import { getExtracted } from "next-intl/server";
-import { getTotalDuration } from "./total-duration";
+import { MINUTES_PER_HOUR, roundTotalMinutes } from "./total-duration";
 
-const MINUTES_PER_HOUR = 60;
 const SECONDS_PER_MINUTE = 60;
 
-async function getMinutesFormatter(): Promise<(minutes: number) => string> {
-  const locale = await getAppLocale();
-  return (minutes) => formatDuration({ locale, totalSeconds: minutes * SECONDS_PER_MINUTE });
-}
-
 export async function getTotalDurationLabel(totalMinutes: number): Promise<string> {
-  const formatMinutes = await getMinutesFormatter();
-  const duration = getTotalDuration(Math.round(totalMinutes));
+  const locale = await getAppLocale();
+  const minutes = roundTotalMinutes(totalMinutes);
+  const label = formatDuration({ locale, totalSeconds: minutes * SECONDS_PER_MINUTE });
 
-  return "minutes" in duration
-    ? formatMinutes(duration.minutes)
-    : `~${formatMinutes(duration.hours * MINUTES_PER_HOUR)}`;
+  return minutes < MINUTES_PER_HOUR ? label : `~${label}`;
 }
 
 /** Read once: looking each up on its own would run the translations inside `Promise.all`. */

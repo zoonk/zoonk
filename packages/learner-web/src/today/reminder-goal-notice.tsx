@@ -6,7 +6,7 @@ import {
   NoticeCardContent,
   NoticeCardTitle,
 } from "@zoonk/learn/_components/notice-card";
-import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
+import { useGoalSwitchTransition } from "@zoonk/learn/shell/use-goal-switch";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { ArrowRightLeftIcon, BellIcon } from "lucide-react";

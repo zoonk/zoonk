@@ -3,7 +3,6 @@ import { Surface } from "@zoonk/learn/_components/surface";
 import { useExtracted } from "next-intl";
 import { CopyButton } from "../copy-button";
 
-/** One DNS record, each part ready to paste where the domain is managed. */
 export function RecordCard({ record }: { record: DomainRecord }) {
   const t = useExtracted();
 

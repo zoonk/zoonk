@@ -10,6 +10,7 @@ import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.LESSON_CHECK_MILLIS
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonOutline
@@ -20,7 +21,6 @@ import com.zoonk.api.models.Generation
 import com.zoonk.api.models.LessonGeneration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -30,14 +30,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,11 +48,8 @@ class LessonWritingViewModelTest {
     private var runStatus = Generation.Status.COMPLETED
     private var following: Job? = null
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private fun TestScope.writing(): LessonWritingViewModel {
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
@@ -85,6 +79,20 @@ class LessonWritingViewModelTest {
     private fun TestScope.settle() {
         advanceTimeBy(1_000)
         runCurrent()
+    }
+
+    /** Taps Start with the month's free lessons used up, which the server refuses. */
+    private fun TestScope.startPastTheFreeLimit(): LessonWritingViewModel {
+        val limit = Json.parseToJsonElement("""{"limit":{"tier":"free","period":"rolling30Days","resource":"lessonStart"}}""")
+        api.writeResponse = { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 402, limit) }
+        val writing = writing()
+
+        open(writing)
+        settle()
+        writing.start()
+        settle()
+
+        return writing
     }
 
     @Test
@@ -158,14 +166,7 @@ class LessonWritingViewModelTest {
     fun aFreeLearnerOutOfLessonsIsToldWhyAndASetAsideLessonSaysSo() =
         runTest(dispatcher) {
             api.readinessStates += listOf("notStarted", "notStarted")
-            val limit = Json.parseToJsonElement("""{"limit":{"tier":"free","period":"rolling30Days","resource":"lessonStart"}}""")
-            api.writeResponse = { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 402, limit) }
-            val writing = writing()
-
-            open(writing)
-            settle()
-            writing.start()
-            settle()
+            val writing = startPastTheFreeLimit()
             assertEquals(
                 LessonWriting.Refused(LessonRefusal.Limited(Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days))),
                 writing.writing.value,
@@ -184,14 +185,7 @@ class LessonWritingViewModelTest {
     fun aFreeLimitCanBeStartedAgainOnceItRenews() =
         runTest(dispatcher) {
             api.readinessStates += "notStarted"
-            val limit = Json.parseToJsonElement("""{"limit":{"tier":"free","period":"rolling30Days","resource":"lessonStart"}}""")
-            api.writeResponse = { throw ApiException(ApiError.Unavailable, "USAGE_LIMIT_REACHED", 402, limit) }
-            val writing = writing()
-
-            open(writing)
-            settle()
-            writing.start()
-            settle()
+            val writing = startPastTheFreeLimit()
 
             api.writeResponse =
                 { Json.decodeFromString(LessonGeneration.serializer(), """{"generationId":"gen-1","status":"generating"}""") }

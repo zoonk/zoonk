@@ -4,10 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -15,15 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.components.TitledSheet
 
 /**
  * "Stop and use my answers" behind ✕, with [hint] in place of the line on what stopping does when stopping is worth
@@ -43,7 +36,6 @@ fun rememberWaysOut(): MutableState<Boolean> = rememberSaveable { mutableStateOf
  * The sheet behind a test's ✕ while [stop] is offered: "Finish later" leaves with the answers saved, "Stop and use my
  * answers" ends the test with them. Back opens it too while it can stop.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Suppress("LoudOtherAction") // A sheet's own actions, as main's sheet draws them.
 fun TestWaysOut(
@@ -55,23 +47,12 @@ fun TestWaysOut(
     BackHandler(enabled = stop != null && !waysOut.value) { waysOut.value = true }
     if (stop == null || !waysOut.value) return
 
-    ModalBottomSheet(onDismissRequest = { waysOut.value = false }) {
-        Column(
-            Modifier.padding(pagePadding()).navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    stringResource(R.string.placementtest_leave_test),
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Text(
-                    stop.hint ?: stringResource(R.string.placementtest_stop_keeps_answered),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+    TitledSheet(
+        title = stringResource(R.string.placementtest_leave_test),
+        onDismiss = { waysOut.value = false },
+        line = stop.hint ?: stringResource(R.string.placementtest_stop_keeps_answered),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = leave,
                 modifier = Modifier.fillMaxWidth(),

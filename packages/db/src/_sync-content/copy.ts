@@ -5,14 +5,15 @@ import {
   type TableRows,
   getColumnValues,
   getRowIds,
+  getUpsertClause,
   insertRows,
-  keepKnownReferences,
   mapColumn,
   runInOrder,
 } from "./rows";
 import { type SourceCatalog } from "./source";
+import { type IdMap } from "./upsert-rows";
 import {
-  type IdMap,
+  PRODUCT_DOCUMENT_COLUMN,
   PRODUCT_SOURCE_COLUMNS,
   upsertCourses,
   upsertProducts,
@@ -22,14 +23,19 @@ import {
 type Transform = (data: TableRows) => TableRows;
 type TableCopy = readonly [ContentTable, TableRows];
 
-type ExistingIds = { blueprintIds: ReadonlySet<string>; sourceIds: ReadonlySet<string> };
+type ExistingIds = {
+  blueprintIds: ReadonlySet<string>;
+  documentIds: ReadonlySet<string>;
+  mediaIds: ReadonlySet<string>;
+  sourceIds: ReadonlySet<string>;
+};
 
 function remap({ column, ids }: { column: string; ids: IdMap }): Transform {
   return (data) => mapColumn({ column, data, map: (id) => ids.get(id) ?? null });
 }
 
 function keepKnown({ column, known }: { column: string; known: ReadonlySet<string> }): Transform {
-  return (data) => keepKnownReferences({ column, data, known });
+  return (data) => mapColumn({ column, data, map: (value) => (known.has(value) ? value : null) });
 }
 
 function applyTransforms(data: TableRows, transforms: Transform[]): TableRows {
@@ -46,7 +52,17 @@ async function copyTables({
 }): Promise<void> {
   await runInOrder(
     tables.map(([table, data]) => async () => {
-      await insertRows({ data, destination, table });
+      const suffix = data.columns.includes("id")
+        ? getUpsertClause({
+            columns: data.columns,
+            conflict: ["id"],
+            keep: [],
+            returning: ["id"],
+            table,
+          })
+        : "";
+
+      await insertRows({ data, destination, suffix, table });
       logInfo(`Copied ${data.rows.length} ${table}`);
     }),
   );
@@ -59,11 +75,12 @@ async function getExistingIds({
 }: {
   destination: Client;
   ids: string[];
-  table: "exam_blueprints" | "sources";
+  table: "brand_documents" | "exam_blueprints" | "media_assets" | "sources";
 }): Promise<Set<string>> {
   const result = await destination.query<{ id: string }>(
-    `SELECT id FROM ${table} WHERE id = ANY($1::uuid[])`,
-    [[...new Set(ids)]],
+    `SELECT id FROM ${table}
+      WHERE id = ANY($1::uuid[]) AND id NOT IN (SELECT id FROM sync_owned WHERE table_name = $2)`,
+    [[...new Set(ids)], table],
   );
 
   return new Set(result.rows.map((row) => row.id));
@@ -78,8 +95,23 @@ async function getExistingReferences({
 }): Promise<ExistingIds> {
   const blueprintIds = await getExistingIds({
     destination,
-    ids: getColumnValues(catalog.items, "exam_blueprint_id"),
+    ids: [
+      ...getColumnValues(catalog.items, "exam_blueprint_id"),
+      ...getColumnValues(catalog.item_sets, "exam_blueprint_id"),
+    ],
     table: "exam_blueprints",
+  });
+
+  const documentIds = await getExistingIds({
+    destination,
+    ids: getColumnValues(catalog.products, PRODUCT_DOCUMENT_COLUMN),
+    table: "brand_documents",
+  });
+
+  const mediaIds = await getExistingIds({
+    destination,
+    ids: getColumnValues(catalog.library_steps, "media_asset_id"),
+    table: "media_assets",
   });
 
   const sourceIds = await getExistingIds({
@@ -93,7 +125,7 @@ async function getExistingReferences({
     table: "sources",
   });
 
-  return { blueprintIds, sourceIds };
+  return { blueprintIds, documentIds, mediaIds, sourceIds };
 }
 
 /**
@@ -132,9 +164,11 @@ function getCurriculumTables({
   const chapterIds = new Set(getRowIds(catalog.library_chapters));
   const byCourse = remap({ column: "course_id", ids: courseIds });
 
+  const byBlueprint = keepKnown({ column: "exam_blueprint_id", known: existing.blueprintIds });
+
   const items = applyTransforms(catalog.items, [
     keepKnown({ column: "source_id", known: existing.sourceIds }),
-    keepKnown({ column: "exam_blueprint_id", known: existing.blueprintIds }),
+    byBlueprint,
   ]);
 
   const chapters = remap({ column: "home_course_id", ids: courseIds })(catalog.library_chapters);
@@ -148,6 +182,7 @@ function getCurriculumTables({
     ["course_categories", byCourse(catalog.course_categories)],
     ["media_assets", catalog.media_assets],
     ["skill_prerequisites", catalog.skill_prerequisites],
+    ["item_sets", byBlueprint(catalog.item_sets)],
     ["items", items],
     ["library_chapters", chapters],
     ["course_chapters", byCourse(catalog.course_chapters)],
@@ -178,7 +213,10 @@ function getLessonContentTables({
     bySentence,
     keepKnown({ column: "skill_id", known: new Set(getRowIds(catalog.skills)) }),
     keepKnown({ column: "item_id", known: new Set(getRowIds(catalog.items)) }),
-    keepKnown({ column: "media_asset_id", known: new Set(getRowIds(catalog.media_assets)) }),
+    keepKnown({
+      column: "media_asset_id",
+      known: new Set([...getRowIds(catalog.media_assets), ...existing.mediaIds]),
+    }),
     keepKnown({ column: "source_id", known: existing.sourceIds }),
   ]);
 
@@ -186,6 +224,7 @@ function getLessonContentTables({
     ["lesson_words", byWord(catalog.lesson_words)],
     ["lesson_sentences", bySentence(catalog.lesson_sentences)],
     ["library_steps", steps],
+    ["library_step_option_pictures", catalog.library_step_option_pictures],
     ["answer_explanations", catalog.answer_explanations],
   ];
 }
@@ -198,15 +237,15 @@ export async function copyCatalog({
   catalog: SourceCatalog;
   destination: Client;
   organizationId: string;
-}): Promise<void> {
+}): Promise<IdMap> {
   const existing = await getExistingReferences({ catalog, destination });
 
   const { productIds, releaseIds } = await upsertProducts({
     destination,
-    products: applyTransforms(
-      catalog.products,
-      PRODUCT_SOURCE_COLUMNS.map((column) => keepKnown({ column, known: existing.sourceIds })),
-    ),
+    products: applyTransforms(catalog.products, [
+      ...PRODUCT_SOURCE_COLUMNS.map((column) => keepKnown({ column, known: existing.sourceIds })),
+      keepKnown({ column: PRODUCT_DOCUMENT_COLUMN, known: existing.documentIds }),
+    ]),
     releases: keepKnown({ column: "source_id", known: existing.sourceIds })(
       catalog.product_releases,
     ),
@@ -239,4 +278,6 @@ export async function copyCatalog({
     destination,
     tables: getLessonContentTables({ catalog, existing, sentenceIds, wordIds }),
   });
+
+  return courseIds;
 }

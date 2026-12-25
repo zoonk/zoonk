@@ -4,16 +4,19 @@ import { getOptionLastPercent } from "./mock-option-results";
 
 function sat({
   correct = 0,
+  net = null,
   points = null,
   shape,
   total = 0,
 }: {
   correct?: number;
+  net?: { net: number } | null;
   points?: { asked: number; earned: number } | null;
   shape: MockShape | null;
   total?: number;
 }) {
-  return { result: { correct, net: null, points, scoring: "raw" as const, total }, shape };
+  const scoring = net ? ("net" as const) : ("raw" as const);
+  return { result: { correct, net, points, scoring, total }, shape };
 }
 
 const FULL = { area: null, day: null, kind: "full" } as const;
@@ -47,6 +50,12 @@ describe(getOptionLastPercent, () => {
     const mocks = [sat({ correct: 4, shape: ETHICS, total: 5 })];
 
     expect(getOptionLastPercent({ mocks, option: ETHICS })).toBe(80);
+  });
+
+  it("counts the net score where wrong answers cancel right ones", () => {
+    const mocks = [sat({ correct: 12, net: { net: 4 }, shape: FULL, total: 20 })];
+
+    expect(getOptionLastPercent({ mocks, option: FULL })).toBe(20);
   });
 
   it("counts the exam's points where it has them, a penalty never below zero", () => {

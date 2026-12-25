@@ -17,7 +17,6 @@ import { finishStudyBlockFor } from "../../sessions/finish-study-block";
 import { NOTHING_REACHED, type Reached, getReached } from "../../sessions/reached";
 import {
   type GradedQuestion,
-  type MockGrading,
   gradeMockPaper,
   loadMockGrading,
   readMockVerdicts,
@@ -37,7 +36,6 @@ type PlanBlock = Extract<Awaited<ReturnType<typeof findStudyBlockFor>>, { status
 
 type SettleFacts = {
   finishedAt: Date;
-  grading: MockGrading;
   mock: MockSitting;
   plan: PlanBlock | null;
   preparation: Awaited<ReturnType<typeof loadPreparationFacts>> | null;
@@ -275,15 +273,7 @@ async function readSettleFacts(mock: MockSitting): Promise<SettleFacts | null> {
     readStoredMockResult(mock.result) ?? scoreClosedMock({ grading, mock, questions }),
   ]);
 
-  return {
-    finishedAt: mock.finishedAt ?? new Date(),
-    grading,
-    mock,
-    plan,
-    preparation,
-    questions,
-    result,
-  };
+  return { finishedAt: mock.finishedAt ?? new Date(), mock, plan, preparation, questions, result };
 }
 
 /**

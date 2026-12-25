@@ -80,7 +80,7 @@ function toChapters({
   blocks.forEach((block, index) => {
     const done = state === "done" || index < doneBlocks;
     const last = chapters.at(-1);
-    // The stage's last block closes with its fight, the stage's end; every other with a practice.
+
     const closer =
       index < blocks.length - 1
         ? [

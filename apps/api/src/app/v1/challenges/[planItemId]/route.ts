@@ -13,9 +13,9 @@ async function getChallengeRoute(
 ) {
   const path = await readPathParams(context, challengePathParamsSchema);
 
-  const query = readQueryParams(request, studySessionTimeZoneInputSchema);
+  readQueryParams(request, studySessionTimeZoneInputSchema);
 
-  const result = await getChallenge({ input: query, planItemId: path.planItemId });
+  const result = await getChallenge({ planItemId: path.planItemId });
 
   if (result.status !== "ready") {
     return studySessionError(result);

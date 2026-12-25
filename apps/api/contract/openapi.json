@@ -2450,6 +2450,7 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -3633,87 +3634,6 @@
           },
           "400": {
             "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/essays/attempts/{attemptId}": {
-      "get": {
-        "operationId": "getWritingAttempt",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Get a graded writing attempt",
-        "tags": [
-          "Exams"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "attemptId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            },
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The learner's submitted text, question criteria and saved feedback",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WritingAttempt"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -5887,6 +5807,7 @@
           }
         ],
         "requestBody": {
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
@@ -14930,6 +14851,7 @@
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -15190,7 +15112,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Change a Focus test's session questions or suggestion",
+        "summary": "Dismiss a Focus test's suggestion",
         "tags": [
           "Learner"
         ],
@@ -15378,7 +15300,7 @@
     },
     "/goals/{goalId}/placement/completion": {
       "post": {
-        "description": "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"): sessions ask no test questions until it starts; on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the learner reaches it; for a learner with an account, the rest of the current block's lessons and the first lesson of each of the two blocks after it are written too.",
+        "description": "Ends placement at any time. Skills placement is sure about become known and the plan skips what they cover. With fromScratch, nothing changes and every area starts at its beginning. For an exam goal it closes the open Focus test sitting and returns the test with its result (`focusTest.checkpoint`); with no sitting and no answer it postpones the test (\"Skip\"); on a plan the learner has seen, a focus the answers suggest arrives as a proposed plan change (`source: focusTest`), never applied by itself; and `fromScratch` is refused with 422. Finishing before the goal's skill map exists places nothing: `complete` is false. The lesson the plan now opens with starts being written, counted as its start like opening it, so it's ready when the learner reaches it; for a learner with an account, the rest of the current block's lessons and the first lesson of each of the two blocks after it are written too.",
         "operationId": "completeGoalPlacement",
         "security": [
           {
@@ -15492,7 +15414,7 @@
     },
     "/goals/{goalId}/placement/sittings": {
       "post": {
-        "description": "Starts or resumes a course placement attempt. The default is quick. A quick attempt can continue as the whole course without repeating its first part. For an exam goal, opens the sitting `focusTest.offer` describes, whose number of questions is fixed then (`sitting.questions`), and turns the test's session questions on. Asking again while a sitting is open returns that sitting. A learner whose plan wrote no test questions (they started from scratch) gets them written now, free: the state comes back `waitingForQuestions`; ask GET /goals/{goalId}/placement again soon. Every sitting is included in every plan, so it never answers a usage refusal. 404 when the goal has no test available.",
+        "description": "Starts or resumes a course placement attempt. The default is quick. A quick attempt can continue as the whole course without repeating its first part. For an exam goal, opens the sitting `focusTest.offer` describes, whose number of questions is fixed then (`sitting.questions`). Asking again while a sitting is open returns that sitting. A learner whose plan wrote no test questions (they started from scratch) gets them written now, free: the state comes back `waitingForQuestions`; ask GET /goals/{goalId}/placement again soon. Every sitting is included in every plan, so it never answers a usage refusal. 404 when the goal has no test available.",
         "operationId": "createPlacementSitting",
         "security": [
           {
@@ -17246,16 +17168,6 @@
               }
             }
           },
-          "422": {
-            "description": "The stop can't be skipped (its `canSkip` is false). Error code: STOP_NOT_SKIPPABLE.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "500": {
             "description": "Internal server error",
             "content": {
@@ -17947,7 +17859,7 @@
     },
     "/goals/{goalId}/plan/own-level": {
       "post": {
-        "description": "Changes the learner's own level (nothing yet, basic, intermediate or advanced) from the plan. Past work is never undone: known skills and passed test-outs stay. A lower level adds the foundations the plan left out, right before the skills they prepare for, as a change with an undo. A higher level skips nothing: it returns test-outs for the chapters the new level covers. Placement starts from the new level. An `audience` sets whom the lessons are written for, as the learner's own choice: a new one writes the lessons ahead again while the current ones stay playable, and finished lessons stay done. The server prepares the next lessons; ask for nothing after it.",
+        "description": "Sets whom the goal's lessons are written for, as the learner's own choice: a new `audience` writes the lessons ahead again while the current ones stay playable, and finished lessons stay done. The server prepares the next lessons; ask for nothing after it.",
         "operationId": "updateOwnLevel",
         "security": [
           {
@@ -17957,7 +17869,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Change your own level or whom your lessons are written for",
+        "summary": "Change whom your lessons are written for",
         "tags": [
           "Plans"
         ],
@@ -17987,7 +17899,7 @@
         },
         "responses": {
           "200": {
-            "description": "The new level, with the foundations added or the test-outs offered, and the audience switch it made",
+            "description": "The audience switch it made",
             "content": {
               "application/json": {
                 "schema": {
@@ -28872,6 +28784,87 @@
         }
       }
     },
+    "/essays/attempts/{attemptId}": {
+      "get": {
+        "operationId": "getWritingAttempt",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get a graded writing attempt",
+        "tags": [
+          "Exams"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attemptId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner's submitted text, question criteria and saved feedback",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WritingAttempt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/essays/{blockId}/draft": {
       "put": {
         "operationId": "saveWritingDraft",
@@ -34749,6 +34742,8 @@
             ]
           },
           "level": {
+            "deprecated": true,
+            "description": "Changes nothing: apps built from v2.13.0 know it.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OwnLevel"
@@ -41980,6 +41975,14 @@
       "OwnedCertificate": {
         "type": "object",
         "properties": {
+          "audience": {
+            "nullable": true,
+            "description": "Course: whom it was written for when the certificate was earned. Null for a general audience, and for language levels",
+            "type": "string",
+            "enum": [
+              "practitioner"
+            ]
+          },
           "canDo": {
             "type": "array",
             "items": {
@@ -42138,6 +42141,7 @@
           }
         },
         "required": [
+          "audience",
           "canDo",
           "category",
           "code",
@@ -51366,14 +51370,6 @@
                 ],
                 "additionalProperties": false
               },
-              "testOutLevel": {
-                "type": "string",
-                "enum": [
-                  "B2",
-                  "C1",
-                  "C2"
-                ]
-              },
               "total": {
                 "type": "integer",
                 "minimum": 0,
@@ -51560,14 +51556,6 @@
                   "ranges"
                 ],
                 "additionalProperties": false
-              },
-              "testOutLevel": {
-                "type": "string",
-                "enum": [
-                  "B2",
-                  "C1",
-                  "C2"
-                ]
               },
               "total": {
                 "type": "integer",
@@ -54366,6 +54354,14 @@
       "OwnedCertificateFacts": {
         "type": "object",
         "properties": {
+          "audience": {
+            "nullable": true,
+            "description": "Course: whom it was written for when the certificate was earned. Null for a general audience, and for language levels",
+            "type": "string",
+            "enum": [
+              "practitioner"
+            ]
+          },
           "canDo": {
             "type": "array",
             "items": {
@@ -54504,6 +54500,7 @@
           }
         },
         "required": [
+          "audience",
           "canDo",
           "category",
           "code",
@@ -89043,7 +89040,7 @@
               "rule"
             ],
             "additionalProperties": false,
-            "description": "\"Still needed to reach your goal\": the goal's skills below their bar by area (chapter, or topic before chapters exist), with the plan's time for them. Areas already at the bar have nothing left"
+            "description": "\"Still needed to reach your goal\": the goal's skills below their bar by area (chapter, or topic before chapters exist). Areas already at the bar have nothing left"
           }
         },
         "required": [
@@ -89821,7 +89818,7 @@
           },
           "hint": {
             "nullable": true,
-            "description": "`manyUnknown`: the last five answers in a row were \"I don't know yet\"",
+            "description": "`manyUnknown`: the last 3 answers in a row were \"I don't know yet\"",
             "type": "string",
             "enum": [
               "manyUnknown"
@@ -90334,7 +90331,8 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
           "heldUntilTomorrow": {
-            "description": "Fresh answers met the skip rule on a topic whose skip was undone on the same local day",
+            "deprecated": true,
+            "description": "Set only on results saved by older versions: apps built from v2.13.0 read it.",
             "type": "boolean",
             "enum": [
               true
@@ -90547,7 +90545,8 @@
             ]
           },
           "heldUntilTomorrow": {
-            "description": "Fresh answers met the skip rule on a topic whose skip was undone on the same local day",
+            "deprecated": true,
+            "description": "Set only on results saved by older versions: apps built from v2.13.0 read it.",
             "type": "boolean",
             "enum": [
               true
@@ -91312,7 +91311,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PathChapterLesson"
-            }
+            },
+            "description": "The chapter's lessons in the plan's order, then the ones the plan leaves out"
           },
           "mistakes": {
             "type": "object",
@@ -91457,7 +91457,8 @@
             "enum": [
               "planned",
               "notPlanned"
-            ]
+            ],
+            "description": "Whether the lesson counts in the Plan's chapter row. Every lesson counts when the goal has no plan or plans the whole chapter."
           },
           "skillIds": {
             "type": "array",
@@ -91798,6 +91799,14 @@
             "items": {
               "type": "object",
               "properties": {
+                "audience": {
+                  "nullable": true,
+                  "description": "Whom the course is written for; null for a general audience",
+                  "type": "string",
+                  "enum": [
+                    "practitioner"
+                  ]
+                },
                 "courseLevel": {
                   "nullable": true,
                   "type": "string",
@@ -91810,6 +91819,7 @@
                 }
               },
               "required": [
+                "audience",
                 "courseLevel"
               ],
               "additionalProperties": false
@@ -95207,7 +95217,7 @@
         "properties": {
           "audienceChange": {
             "nullable": true,
-            "description": "The audience switch the request made, already applied (its effect's `audience` says from whom to whom): the lessons ahead are written again while the current ones stay playable. Null when the request sent no audience or the lessons already suit it",
+            "description": "The audience switch the request made, already applied (its effect's `audience` says from whom to whom): the lessons ahead are written again while the current ones stay playable. Null when the lessons already suit it",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PlanChange"
@@ -95216,7 +95226,8 @@
           },
           "change": {
             "nullable": true,
-            "description": "Lower levels: the foundations added before the skills they prepare for, with an undo; null when the plan already starts from them",
+            "deprecated": true,
+            "description": "Always null: apps built from v2.13.0 read it.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PlanChange"
@@ -95229,11 +95240,13 @@
               "higher",
               "lower",
               "same"
-            ]
+            ],
+            "deprecated": true,
+            "description": "Always `same`: apps built from v2.13.0 read it."
           },
           "level": {
             "nullable": true,
-            "description": "The learner's level after the request; null when it set only the audience and the learner never said their level",
+            "description": "The level the learner said they have; null when they never said it",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OwnLevel"
@@ -95268,7 +95281,8 @@
               ],
               "additionalProperties": false
             },
-            "description": "Higher levels: chapters the new level covers, to test out of (GET /goals/{goalId}/chapters/{chapterId}/test-out); nothing is skipped until a test-out is passed"
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.13.0 read it."
           }
         },
         "required": [
@@ -102936,7 +102950,7 @@
           },
           "dateProblem": {
             "nullable": true,
-            "description": "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: always for `passed` and `today`, which no plan can be made for, and for `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned",
+            "description": "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned, and also when it passed or is today: `steps` asks for `targetDate` again then",
             "oneOf": [
               {
                 "type": "object",

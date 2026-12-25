@@ -185,18 +185,18 @@ enum AnalyticsEvent: Equatable {
     case .generationWaited(let wait):
       [
         "attempt_id": orNull(wait.attemptID), "content_kind": wait.contentKind,
-        "ended_at": epochMilliseconds(wait.endedAt), "goal_id": orNull(wait.goalID),
-        "milliseconds": epochMilliseconds(wait.endedAt) - epochMilliseconds(wait.startedAt),
+        "ended_at": wait.endedAt.milliseconds, "goal_id": orNull(wait.goalID),
+        "milliseconds": wait.endedAt.milliseconds - wait.startedAt.milliseconds,
         "onboarding_id": orNull(wait.onboardingID),
-        "started_at": epochMilliseconds(wait.startedAt), "surface": wait.surface,
+        "started_at": wait.startedAt.milliseconds, "surface": wait.surface,
       ]
     case .goalTyped(let hasAttachment, let attemptID, let submittedAt):
       [
         "attempt_id": attemptID, "has_attachment": hasAttachment,
-        "submitted_at": epochMilliseconds(submittedAt),
+        "submitted_at": submittedAt.milliseconds,
       ]
     case .onboardingProgressed(let stage, let at):
-      stage.properties.merging(["at": epochMilliseconds(at)]) { first, _ in first }
+      stage.properties.merging(["at": at.milliseconds]) { first, _ in first }
     case .hookAnswered(let lessonID):
       ["lesson_id": lessonID]
     case .planLinkOpened(let planID):
@@ -281,11 +281,6 @@ extension AnalyticsEvent.OnboardingStage {
       ["goal_id": goalID, "lesson_id": lessonID, "stage": "first_answer"]
     }
   }
-}
-
-/// The epoch milliseconds main's events carry their times in.
-private func epochMilliseconds(_ date: Date) -> Int {
-  Int((date.timeIntervalSince1970 * 1000).rounded())
 }
 
 extension AnalyticsEvent.BillingPeriod {

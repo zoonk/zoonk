@@ -3,12 +3,13 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInPlacement } from "../_test-utils/shown-choice";
 import { findCourseWeightsLookup, recordCourseWeights } from "../goals/course-weights-research";
 import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
 import { takeTestOut } from "../learner/_test-utils/test-out";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { holdBackLessonDraft } from "../library/generation/hold-back-lesson";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
@@ -54,19 +55,11 @@ describe("saved input writers", () => {
     vi.setSystemTime(NOW);
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
-
   it("saves course-weight reconciliation before research returns", async () => {
     const citation = { passage: "Weights", sourceId: "notice" };
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: ["Math", "Science"].map((name) => ({
           citation,
           group: null,
@@ -76,7 +69,7 @@ describe("saved input writers", () => {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     });
 
     const { goal, read } = await setup(blueprint.id);

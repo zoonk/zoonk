@@ -50,11 +50,10 @@ fun StepHeading(
 @Composable
 fun BuddySays(
     text: String,
-    modifier: Modifier = Modifier,
     buddy: BuddyLook = LocalSetupBuddy.current ?: BuddyLook(),
 ) {
     Row(
-        modifier.semantics(mergeDescendants = true) {},
+        Modifier.semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(BUDDY_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {

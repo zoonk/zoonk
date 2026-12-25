@@ -106,8 +106,7 @@ fun LessonWaitingScreen(
     val alternative by viewModel.alternative.collectAsStateWithLifecycle()
     val current = writing
     val waits = current == LessonWriting.Writing || current == LessonWriting.Ready
-    val tries = lessons
-    val offersLessons = tries != null
+    val offersLessons = lessons != null
     // Lesson 1 beside lessons to try waits for Start, so nothing opens over the one the learner is about to pick.
     var started by rememberSaveable { mutableStateOf(false) }
     if (waits && current != LessonWriting.Ready) TrackVisibleWait("lessonWait", "lesson", goalId)
@@ -125,7 +124,6 @@ fun LessonWaitingScreen(
         // Written, but the lesson read hasn't shown it yet: Start asks once more.
         stuck = true
     }
-    val holding = stuck
     val firstLessonWait = offersLessons && (waits || current == LessonWriting.Failed)
     val readyGuard = rememberPressGuard(current == LessonWriting.Ready, arrives = true)
 
@@ -157,7 +155,7 @@ fun LessonWaitingScreen(
         return
     }
 
-    if (firstLessonWait && !holding) {
+    if (firstLessonWait && !stuck) {
         val ready = current == LessonWriting.Ready
         val retry = if (current == LessonWriting.Failed) viewModel::start else viewModel::retry
         LessonFrame(
@@ -176,14 +174,14 @@ fun LessonWaitingScreen(
                     null
                 },
         ) {
-            LessonColumnBeforeFold { FirstLessonWait(outline, shown, ready, retry, tries) }
+            LessonColumnBeforeFold { FirstLessonWait(outline, shown, ready, retry, lessons) }
         }
         return
     }
 
     val moment =
         when {
-            holding -> LessonMoment.Written
+            stuck -> LessonMoment.Written
             current == LessonWriting.NotStarted -> LessonMoment.Unwritten
             current == LessonWriting.Failed -> LessonMoment.Failed
             current == LessonWriting.Writing || current == LessonWriting.Ready -> LessonMoment.Writing
@@ -196,7 +194,7 @@ fun LessonWaitingScreen(
         run = shown,
         blockSkip = blockSkip,
         onClose = exits::close,
-        onStart = { if (holding) openRound++ else viewModel.start() },
+        onStart = { if (stuck) openRound++ else viewModel.start() },
         onReconnect = viewModel::retry,
     ) {
         if (moment == null) {
@@ -338,28 +336,25 @@ private fun ColumnScope.FirstLessonWait(
     val readyOnOpen = rememberSaveable { ready }
     val kind = GenerationKind.Lesson
     val share = rememberGenerationProgress(kind, run)
-    val strip: @Composable () -> Unit = {
-        LessonOneReadyStatus(ready) {
-            when {
-                ready -> {
-                    ReadyStrip(outline.title, arrives = !readyOnOpen)
-                }
+    LessonOneReadyStatus(ready) {
+        when {
+            ready -> {
+                ReadyStrip(outline.title, arrives = !readyOnOpen)
+            }
 
-                run.status == GenerationRun.Status.Failed -> {
-                    StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
-                }
+            run.status == GenerationRun.Status.Failed -> {
+                StoppedStrip(run.failure ?: GenerationFailure.Generation, onRetry)
+            }
 
-                else -> {
-                    WaitStrip(
-                        stringResource(R.string.wait_writing_lesson_one),
-                        rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
-                        share,
-                        { GenerationWait(kind, run, onRetry = null, share = share) },
-                    )
-                }
+            else -> {
+                WaitStrip(
+                    stringResource(R.string.wait_writing_lesson_one),
+                    rememberMinutesLeft(kind.progress(run).phases.sumOf { it.phase.seconds }, share, run.startedAt()),
+                    share,
+                    { GenerationWait(kind, run, onRetry = null, share = share) },
+                )
             }
         }
     }
-    strip()
     if (!ready) PlayLessonNow(lessons, Modifier.fillMaxWidth())
 }

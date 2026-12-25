@@ -104,7 +104,7 @@ class CatalogStoreTest {
         }
 
     @Test
-    fun aPageReadWhileTheListWasRefreshedIsDropped() =
+    fun aPageReadWhileTheListWasRefreshedIsAskedAgainFromWhereItEndsNow() =
         runTest {
             val api = FakeCatalogApi()
             val store = store(api)
@@ -120,7 +120,7 @@ class CatalogStoreTest {
 
             assertTrue(more.await())
             assertEquals(
-                listOf("Course 1", "Course 2"),
+                listOf("Course 1", "Course 2", "Course 3", "Course 4"),
                 resource.state.value.value
                     ?.courses
                     ?.map { it.title },

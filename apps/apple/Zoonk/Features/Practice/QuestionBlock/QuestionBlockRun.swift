@@ -105,7 +105,7 @@ final class QuestionBlockRun {
 
     var shown = detail
     shown.questions = detail.questions.filter { !sayIt.replacesItemIds.contains($0.itemId) }
-    return (shown, SayItSlot(index: shown.questions.count, answer: sayIt.answered?.isCorrect))
+    return (shown, SayItSlot(answer: sayIt.answered?.isCorrect))
   }
 
   var question: PracticeQuestion? { state.question }

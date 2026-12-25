@@ -3,6 +3,7 @@ import { type LanguageConversation, db, eq, foundRow, matching, tables } from "@
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
@@ -342,12 +343,7 @@ describe("questions about a call", () => {
 
     await expect(ask({ callId: checkpoint.id })).resolves.toStrictEqual({ status: "notFound" });
 
-    const plus = foundRow(
-      await db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-        .returning(),
-    );
+    const plus = await subscriptionFixture({ referenceId: user.id });
 
     const { questionId } = await askedSnapshot(checkpoint.id);
 

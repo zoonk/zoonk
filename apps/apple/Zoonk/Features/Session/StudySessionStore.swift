@@ -17,39 +17,27 @@ final class StudySessionStore {
   }
 
   func blockStory(_ block: StudyBlockPlace) -> Resource<CompletionStory> {
-    if let resource = blockStories[block] {
-      return resource
+    blockStories.kept(block) {
+      cache.resource(audience: .signedIn) { [api] session in
+        guard let session else { return nil }
+        return try await api.getBlockStory(token: session.bearerToken, block: block)
+      }
     }
-
-    let resource: Resource<CompletionStory> = cache.resource(audience: .signedIn) { [api] session in
-      guard let session else { return nil }
-      return try await api.getBlockStory(token: session.bearerToken, block: block)
-    }
-
-    blockStories[block] = resource
-    return resource
   }
 
   /// The week that holds `day`, as studied in the goal.
   func weeklyRecap(goalID: String, day: String) -> Resource<WeeklyRecap> {
     let key = "\(goalID) \(day)"
 
-    if let resource = recaps[key] {
-      return resource
-    }
+    return recaps.kept(key) {
+      cache.resource(audience: .signedIn, domains: [.userProgress, .userSession]) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let resource: Resource<WeeklyRecap> = cache.resource(
-      audience: .signedIn, domains: [.userProgress, .userSession]
-    ) { [api] session in
-      guard let session else {
-        return nil
+        return try await api.getWeeklyRecap(token: session.bearerToken, goalID: goalID, day: day)
       }
-
-      return try await api.getWeeklyRecap(token: session.bearerToken, goalID: goalID, day: day)
     }
-
-    recaps[key] = resource
-    return resource
   }
 
   /// Today shows what the finished block says comes next at once, instead of the set as it was until

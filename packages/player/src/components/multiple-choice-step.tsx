@@ -5,14 +5,6 @@ import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { ChoiceStepLayout } from "./choice-step-layout";
 
-function getSelectedOptionId(selectedAnswer?: SelectedAnswer): string | null {
-  if (selectedAnswer?.kind !== "multipleChoice") {
-    return null;
-  }
-
-  return selectedAnswer.selectedOptionId;
-}
-
 export function MultipleChoiceStep({
   onSelectAnswer,
   result,
@@ -25,7 +17,9 @@ export function MultipleChoiceStep({
   step: SerializedStep;
 }) {
   const content = parseStepContent("multipleChoice", step.content);
-  const selectedOptionId = getSelectedOptionId(selectedAnswer);
+
+  const selectedOptionId =
+    selectedAnswer?.kind === "multipleChoice" ? selectedAnswer.selectedOptionId : null;
 
   const handleSelect = (optionId: string) => {
     if (selectedOptionId === optionId) {

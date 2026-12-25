@@ -5,11 +5,10 @@ import { getDailySignups } from "@/data/stats/get-daily-signups";
 import { getNewSignups } from "@/data/stats/get-new-signups";
 import { getPaidShare } from "@/data/stats/get-paid-share";
 import { formatPercent } from "@/lib/format";
-import { buildChartData } from "@zoonk/utils/chart";
 import { AdminAnalysisTable } from "../_components/admin-analysis-table";
 import { AdminAnalysisTrend } from "../_components/admin-analysis-trend";
 import { AdminMetricTrendChart } from "../_components/admin-metric-trend-chart";
-import { completeMetricTrend } from "../_utils/complete-metric-trend";
+import { buildMetricTrend } from "../_utils/metric-trend";
 import { type GrowthAnalysisView } from "../_utils/stats-analysis";
 import { type StatsPeriod } from "../_utils/stats-period";
 import { SubscribersTable } from "./subscribers-table";
@@ -43,7 +42,7 @@ export async function GrowthMetrics({
 }
 
 async function SignupAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, dailySignups] = await Promise.all([
     getNewSignups(current.start, current.end, statsPeriod.timeZone),
@@ -51,19 +50,13 @@ async function SignupAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
     getDailySignups(current.start, current.end, statsPeriod.timeZone),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(dailySignups, chartPeriod, "en"),
-    emptyValue: 0,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
-  });
+  const dataPoints = buildMetricTrend({ emptyValue: 0, points: dailySignups, statsPeriod });
 
   return (
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue, previous: previousValue }}
       description="Registered accounts created during the selected period."
-      value={currentValue.toLocaleString()}
+      value={currentValue.toLocaleString("en")}
     >
       <AdminMetricTrendChart dataPoints={dataPoints} label="New signups" valueFormat="number" />
     </AdminAnalysisTrend>
@@ -71,7 +64,7 @@ async function SignupAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
 }
 
 async function ActivationRateAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
-  const { chartEnd, chartPeriod, comparisonLabel, current, previous } = statsPeriod;
+  const { chartPeriod, comparisonLabel, current, previous } = statsPeriod;
 
   const [currentValue, previousValue, trend] = await Promise.all([
     getActivationRate(current.start, current.end, statsPeriod.timeZone),
@@ -79,18 +72,12 @@ async function ActivationRateAnalysis({ statsPeriod }: { statsPeriod: StatsPerio
     getActivationRateTrend(current.start, current.end, chartPeriod, statsPeriod.timeZone),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(trend, chartPeriod, "en"),
-    emptyValue: null,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
-  });
+  const dataPoints = buildMetricTrend({ emptyValue: null, points: trend, statsPeriod });
 
   return (
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue.rate, previous: previousValue.rate }}
-      description={`${currentValue.activated.toLocaleString()} of ${currentValue.total.toLocaleString()} signups completed at least one lesson.`}
+      description={`${currentValue.activated.toLocaleString("en")} of ${currentValue.total.toLocaleString("en")} signups completed at least one lesson.`}
       value={formatPercent(currentValue.rate, { decimals: 1 })}
     >
       <AdminMetricTrendChart
@@ -110,18 +97,16 @@ async function PaidShareAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) 
     getPaidShare(previous.end, previous.end, "month", statsPeriod.timeZone),
   ]);
 
-  const dataPoints = completeMetricTrend({
-    dataPoints: buildChartData(currentValue.trend, chartPeriod, "en"),
+  const dataPoints = buildMetricTrend({
     emptyValue: null,
-    end: chartEnd,
-    period: chartPeriod,
-    start: current.start,
+    points: currentValue.trend,
+    statsPeriod,
   });
 
   return (
     <AdminAnalysisTrend
       comparison={{ comparisonLabel, current: currentValue.rate, previous: previousValue.rate }}
-      description={`${currentValue.paid.toLocaleString()} of ${currentValue.total.toLocaleString()} learners had paid access at the end of the period. Each bar shows the share at that date.`}
+      description={`${currentValue.paid.toLocaleString("en")} of ${currentValue.total.toLocaleString("en")} learners had paid access at the end of the period. Each bar shows the share at that date.`}
       value={formatPercent(currentValue.rate, { decimals: 1 })}
     >
       <AdminMetricTrendChart dataPoints={dataPoints} label="Paid share" valueFormat="percent" />

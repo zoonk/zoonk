@@ -5,7 +5,7 @@ describe(placeChartUnit, () => {
   it("keeps a currency on each number, so its cents still show", () => {
     expect(placeChartUnit({ label: "Price", unit: "R$" })).toStrictEqual({
       label: "Price",
-      numberUnit: "BRL",
+      numberUnit: "R$",
     });
   });
 
@@ -17,7 +17,7 @@ describe(placeChartUnit, () => {
 
     expect(placeChartUnit({ label: "Pay", unit: "R$ per hour" })).toStrictEqual({
       label: "Pay (per hour)",
-      numberUnit: "BRL",
+      numberUnit: "R$",
     });
   });
 });

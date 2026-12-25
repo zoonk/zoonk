@@ -1,5 +1,5 @@
+import { chapterViewSchema } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
-import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-contract";
 import { pathSyllabusViewSchema } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { replacementGoalResponseSchema } from "../schemas/goals";
 import { goalChapterPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
@@ -13,7 +13,7 @@ export const goalMapPaths = {
       operationId: "getGoalChapter",
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
-        "200": jsonResponse(pathChapterViewSchema, "The chapter"),
+        "200": jsonResponse(chapterViewSchema, "The chapter"),
         ...authenticatedResourceErrors,
       },
       summary: "Get a chapter of a goal's plan",

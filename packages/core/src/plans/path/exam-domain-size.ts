@@ -1,9 +1,10 @@
 import { apportion } from "@zoonk/utils/apportion";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { findSubjectPartShare } from "../../library/exams/subject-membership";
-import { PLAN_EPSILON } from "./plan-precision";
 import { type PlanGraph, type PlanGraphSkill } from "./plan-state";
 import { type PlannerLesson, assignLessonSkills } from "./plan-units";
+
+const PLAN_EPSILON = 1e-6;
 
 type TopicGroup = NonNullable<ExamStructure["subjects"][number]["topicGroups"]>[number];
 /** `areas` limits a part's domain to its own subject's skills, which can share topics with others. */

@@ -9,6 +9,7 @@ import { renderLearnScreen } from "../_test-utils/learn-screen";
 import { BLOCK } from "../_test-utils/question-block";
 import {
   buildAdapters,
+  lessonPlace,
   renderLessonPlayer,
   runAnswer,
   startedRun,
@@ -80,7 +81,6 @@ const press = (name: string) => page.getByRole("button", { exact: true, name }).
 describe("a set on a real instrument", () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    localStorage.clear();
   });
 
   it("says nothing is recorded until a set has listened on this device", async () => {
@@ -222,16 +222,7 @@ describe("a set on a real instrument", () => {
   it("shows the notes it heard when the lesson is opened again on another device", async () => {
     const step = activityStep({ content: play });
 
-    const place: LessonPlaceInput["place"] = {
-      atMap: false,
-      examples: [],
-      guesses: [],
-      missing: [],
-      round: 0,
-      samples: [],
-      stepId: step.id,
-      view: "debrief",
-    };
+    const place = lessonPlace({ stepId: step.id, view: "debrief" });
 
     const saved = runAnswer({
       answer: { answer: activityAnswerSchema.parse(playedAnswers.byEar), kind: "activity" },
@@ -298,7 +289,6 @@ describe("a set on a real instrument", () => {
 describe("a practice on a real instrument", () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    localStorage.clear();
   });
 
   it("keeps the finished set while it's played again", async () => {

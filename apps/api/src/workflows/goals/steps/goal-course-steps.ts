@@ -1,8 +1,11 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { writeGoalCourseSearchTerms } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
-import { findGoalCourse, findGoalProductCourse } from "@zoonk/core/library/products/goal-courses";
+import {
+  findOrCreateGoalCourse,
+  writeGoalCourseSearchTerms,
+} from "@zoonk/core/library/curriculum/find-or-create-goal-course";
+import { findGoalProductCourse } from "@zoonk/core/library/products/goal-courses";
 
-type CourseInput = Parameters<typeof findGoalCourse>[0];
+type CourseInput = Parameters<typeof findOrCreateGoalCourse>[0];
 
 export async function writeGoalCourseSearchTermsStep(
   input: Pick<CourseInput, "analytics" | "format" | "scope" | "title"> & {
@@ -26,6 +29,6 @@ export async function findGoalCourseStep(
 ) {
   "use step";
 
-  const { course } = await findGoalCourse(input);
+  const { course } = await findOrCreateGoalCourse(input);
   return course.id;
 }

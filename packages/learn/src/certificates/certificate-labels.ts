@@ -13,7 +13,7 @@ const MINUTES_PER_HOUR = 60;
 
 type NamedFacts = Pick<
   CertificateFacts,
-  "courseLevel" | "kind" | "level" | "targetLanguage" | "title"
+  "audience" | "courseLevel" | "kind" | "level" | "targetLanguage" | "title"
 >;
 
 /** The plan's estimate, so it's shown rounded: whole hours past the first one. */
@@ -45,7 +45,7 @@ export function useCertificateName() {
         description:
           "A course level's certificate name, such as \"Python · Beginner\": the course's title, then the level's name.",
         message: "{course} · {level}",
-        values: { course: facts.title ?? "", level: levelName(facts.courseLevel) },
+        values: { course: facts.title ?? "", level: levelName(facts.courseLevel, facts.audience) },
       });
     }
 
@@ -72,7 +72,7 @@ export function useCertificateRowName() {
 
   return (facts: NamedFacts): { level: string | null; name: string } =>
     facts.kind === "course" && facts.courseLevel
-      ? { level: levelName(facts.courseLevel), name: facts.title ?? "" }
+      ? { level: levelName(facts.courseLevel, facts.audience), name: facts.title ?? "" }
       : { level: null, name: certificateName(facts) };
 }
 
@@ -88,7 +88,6 @@ export function useCertificateDate() {
   return {
     long: (isoDate: string) => formatDate(isoDate, "sentence", { year: "always" }),
     month: (isoDate: string) => formatDate(isoDate, "sentenceMonth", { year: "always" }),
-    short: (isoDate: string) => formatDate(isoDate, "row", { year: "always" }),
   };
 }
 

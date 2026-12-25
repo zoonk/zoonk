@@ -46,6 +46,10 @@ struct MockResultView: View {
   let run: MockRun
   let view: MockView
 
+  private static let practiceMistakes = LocalizedStringResource(
+    "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
+    comment: "Opens practice on the mistakes that are ready to fix.")
+
   /// A task's own result opens over the mock's, as main's link does, so its buddy can open over it.
   private func openTask(_ task: MockSpeaking.Task) {
     router.open(.conversation(conversationId: task.conversationId))
@@ -375,10 +379,7 @@ struct MockResultView: View {
       Button {
         router.open(.mistakePractice(.mock(mockId)))
       } label: {
-        Text(
-          LocalizedStringResource(
-            "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
-            comment: "Opens practice on the mistakes that are ready to fix."))
+        Text(Self.practiceMistakes)
       }.buttonStyle(.outline)
     }
   }
@@ -396,10 +397,7 @@ struct MockResultView: View {
       Button {
         router.open(.mistakePractice(.mock(mockId)))
       } label: {
-        Text(
-          LocalizedStringResource(
-            "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
-            comment: "Opens practice on the mistakes that are ready to fix."))
+        Text(Self.practiceMistakes)
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
@@ -426,11 +424,7 @@ struct MockResultView: View {
         dismiss()
       }
 
-      PracticeMainButton(
-        title: LocalizedStringResource(
-          "practiceMistakesAction", defaultValue: "Practice mistakes", table: "Practice",
-          comment: "Opens practice on the mistakes that are ready to fix.")
-      ) {
+      PracticeMainButton(title: Self.practiceMistakes) {
         router.open(.mistakePractice(.mock(mockId)))
       }
     } else {
@@ -1208,17 +1202,13 @@ private struct MockSpeakingSection: View {
   private var estimateRange: String? {
     guard let points = paper.estimate.points else { return nil }
 
-    if points.low == points.high {
-      return number(points.low)
-    }
-
-    return String(
-      localized: "\(number(points.low))–\(number(points.high))", table: "Mock",
-      comment: "An estimated score range, low to high")
+    return rangeText(number(points.low), number(points.high))
   }
 
   private func number(_ value: Double) -> String {
-    value.formatted(.number.precision(.fractionLength(0...1)).locale(.appLanguage))
+    value.formatted(
+      .number.precision(.fractionLength(0...1)).rounded(rule: ActivityNumberFormat.halfUp).locale(
+        .appLanguage))
   }
 
   private var estimateDetail: String {
@@ -1430,7 +1420,7 @@ private struct MockPreparationRow: View {
   }
 
   private func percent(_ share: Double) -> String {
-    share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))
+    share.formatted(.share())
   }
 }
 
@@ -1622,7 +1612,6 @@ private struct MockNotesSection: View {
     !view.leftOut.compactMap(MockLabels.leftOut).isEmpty || short != nil
       || view.sizeSource.pastEdition != nil
       || view.sizeSource.questions != .notice || view.sizeSource.time != .notice
-      || view.sizeSource.subjects == .even || view.sizeSource.formats == .even
   }
 
   private var short: String? {

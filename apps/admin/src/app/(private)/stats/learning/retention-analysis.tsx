@@ -57,7 +57,7 @@ function RetentionRow({ row }: { row: SignupRetentionRow }) {
       <TableCell className="font-medium max-sm:whitespace-normal">
         {formatDay(row.signupWeek)}
       </TableCell>
-      <TableCell numeric>{row.signups.toLocaleString()}</TableCell>
+      <TableCell numeric>{row.signups.toLocaleString("en")}</TableCell>
       <RetentionCell eligible={row.week2Eligible} retained={row.week2Retained} />
       <RetentionCell eligible={row.week5Eligible} retained={row.week5Retained} />
       <RetentionCell eligible={row.d1Eligible} retained={row.d1Retained} />

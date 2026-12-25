@@ -9,7 +9,7 @@ type Answer = Awaited<ReturnType<typeof checkAddressAction>>;
 
 export type AddressProblem = Exclude<Answer, "available"> | "failed";
 
-type AddressStatus = Answer | "checking" | "failed" | "kept";
+type AddressStatus = Answer | "checking" | "empty" | "failed" | "kept";
 
 /** Long enough that a name is asked about once, when someone stops typing. */
 const PAUSE_MS = 400;
@@ -62,14 +62,17 @@ export function useAddress({ initial, isKept = false }: { initial: string; isKep
       return;
     }
 
-    setStatus("checking");
-
-    if (name) {
-      timer.current = setTimeout(() => void check(name), PAUSE_MS);
+    if (!name) {
+      setStatus("empty");
+      return;
     }
+
+    setStatus("checking");
+    timer.current = setTimeout(() => void check(name), PAUSE_MS);
   };
 
-  const isProblem = status !== "available" && status !== "checking" && status !== "kept";
+  const isProblem =
+    status !== "available" && status !== "checking" && status !== "empty" && status !== "kept";
 
   return {
     change,

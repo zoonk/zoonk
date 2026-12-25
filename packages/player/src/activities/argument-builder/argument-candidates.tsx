@@ -29,7 +29,6 @@ export function ArgumentCandidates({
         {evidence.map((item) => (
           <ArgumentCandidate
             citation={item.citation}
-            disabled={false}
             id={item.id}
             key={item.id}
             label={t("Use as evidence: {quote}, {citation}", {
@@ -49,7 +48,6 @@ export function ArgumentCandidates({
       <ActivityCanvasLabel className="font-medium">{t("Reasoning")}</ActivityCanvasLabel>
       {reasoning.map((item) => (
         <ArgumentCandidate
-          disabled={false}
           id={item.id}
           key={item.id}
           label={t("Use as reasoning: {text}", { text: spoken.inline(item.text) })}

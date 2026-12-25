@@ -16,9 +16,9 @@ import {
   ONBOARDING_QUESTIONS,
   type OnboardingFirstLesson,
   type OnboardingView,
-  onboardingPlacementSchema,
 } from "./onboarding-contract";
 import { onboardingGuideSchema } from "./onboarding-guide-contract";
+import { onboardingPlacementSchema } from "./onboarding-placement-contract";
 
 const planReadinessSchema = z.object({ readingNotice: z.boolean(), ready: z.boolean() });
 
@@ -45,7 +45,7 @@ const dateProblemSchema = z
   .nullable()
   .meta({
     description:
-      "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: always for `passed` and `today`, which no plan can be made for, and for `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned",
+      "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned, and also when it passed or is today: `steps` asks for `targetDate` again then",
   });
 
 export const onboardingFirstLessonSchema = z

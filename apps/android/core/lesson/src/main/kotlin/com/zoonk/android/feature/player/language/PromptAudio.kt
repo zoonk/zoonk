@@ -12,10 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -52,12 +50,12 @@ import com.zoonk.android.ui.components.TaskBarKey
 class PromptAudio internal constructor(
     private val audio: SpokenAudio,
     private val autoplayed: MutableState<String?>,
+    private val slowed: MutableState<Boolean>,
     private val onToggle: () -> Unit,
 ) {
     val state: SpeechState get() = audio.state
 
-    var slow by mutableStateOf(false)
-        private set
+    val slow: Boolean get() = slowed.value
 
     fun toggle(url: String) = toggle(url, slowly = false)
 
@@ -71,7 +69,7 @@ class PromptAudio internal constructor(
         val busy = audio.isBusy
         if (busy) audio.cancel()
         if (!busy || slow != slowly) {
-            slow = slowly
+            slowed.value = slowly
             play(url, if (slowly) SpeechPlayer.SLOW_RATE else 1f)
         }
     }
@@ -89,7 +87,7 @@ class PromptAudio internal constructor(
     ) {
         if (autoplayed.value == stepId) return
         autoplayed.value = stepId
-        slow = false
+        slowed.value = false
         play(url)
     }
 
@@ -106,7 +104,8 @@ fun rememberPromptAudio(
 ): PromptAudio {
     val audio = rememberSpokenAudio(speech, language)
     val autoplayed = rememberSaveable { mutableStateOf<String?>(null) }
-    return PromptAudio(audio, autoplayed, onToggle)
+    val slowed = rememberSaveable { mutableStateOf(false) }
+    return PromptAudio(audio, autoplayed, slowed, onToggle)
 }
 
 fun promptAudioUrl(
@@ -251,15 +250,8 @@ internal fun PromptAudioInlineButton(
 ) {
     val normal = prompt.state.takeUnless { prompt.slow } ?: SpeechState.Idle
     val slow = prompt.state.takeIf { prompt.slow } ?: SpeechState.Idle
-    val label = pronunciationLabel(normal)
     val slowLabel = speechActionLabel(slow, stringResource(R.string.player_language_play_slowly))
-    IconButton(
-        onClick = { prompt.toggle(url) },
-        modifier = Modifier.semantics { contentDescription = label },
-        colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(normal)),
-    ) {
-        SpeechStatusIcon(normal) { PlayIcon() }
-    }
+    PronunciationButton(normal) { prompt.toggle(url) }
     IconButton(
         onClick = { prompt.toggleSlow(url) },
         modifier = Modifier.semantics { contentDescription = slowLabel },
@@ -268,6 +260,21 @@ internal fun PromptAudioInlineButton(
         SpeechStatusIcon(slow) {
             Icon(painterResource(R.drawable.ic_snail), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
         }
+    }
+}
+
+@Composable
+internal fun PronunciationButton(
+    state: SpeechState,
+    onClick: () -> Unit,
+) {
+    val label = pronunciationLabel(state)
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = label },
+        colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(state)),
+    ) {
+        SpeechStatusIcon(state) { PlayIcon() }
     }
 }
 

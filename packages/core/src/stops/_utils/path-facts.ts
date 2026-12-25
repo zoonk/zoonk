@@ -9,6 +9,7 @@ import {
 } from "@zoonk/db";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { findActiveSubscriptionForUser } from "../../auth/subscription";
+import { keepWritingTasks } from "../../exams/essays/_utils/kept-writing-tasks";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -19,7 +20,8 @@ import {
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { hasSavedPath } from "../../plans/path/compute-path";
-import { type PathItem, loadPathItems } from "../../plans/path/path-items";
+import { type PathItem } from "../../plans/path/path-item";
+import { loadPathItems } from "../../plans/path/path-items";
 import { getStartOfWeek } from "../../plans/path/plan-date";
 import {
   type MockCadence,
@@ -83,46 +85,54 @@ export type PathFacts = {
 export type ReadBlueprint = () => Promise<LearnerExamBlueprint | null>;
 
 /** Only the exam text is shared between planning and the reply. The locked start reads fresh. */
-export function startBlueprint({ examBlueprintId, language }: Goal): ReadBlueprint {
+export function startBlueprint(goal: Goal): ReadBlueprint {
   const attempt: { blueprint?: ReturnType<typeof loadLearnerBlueprint> } = {};
 
   return () => {
-    if (!examBlueprintId) {
-      return Promise.resolve(null);
-    }
-
-    attempt.blueprint ??= loadLearnerBlueprint({ examBlueprintId, language });
+    attempt.blueprint ??= loadLearnerBlueprint(goal);
     return attempt.blueprint;
   };
 }
 
-/** An essay is a long task only for an exam whose paper asks a written answer the learner can practise. */
+/**
+ * An essay is a long task only for an exam whose paper asks a written answer the learner can practise:
+ * with `plan`, one they didn't skip.
+ */
 export async function hasWritingTasks({
   client,
   goal,
   knownBlueprint,
+  plan,
 }: {
   client: StopClient;
   goal: Goal;
   knownBlueprint?: ReadBlueprint;
+  plan?: Pick<PathFacts, "graph" | "settings">;
 }) {
   if (!goal.examBlueprintId) {
     return false;
   }
 
-  const blueprint = await (knownBlueprint
-    ? knownBlueprint()
-    : loadLearnerBlueprint(
-        { examBlueprintId: goal.examBlueprintId, language: goal.language },
-        client,
-      ));
+  const blueprint = await (knownBlueprint ? knownBlueprint() : loadLearnerBlueprint(goal, client));
 
   if (!blueprint || (blueprint.ownerId !== goal.userId && blueprint.visibility !== "public")) {
     return false;
   }
 
   const { structure } = readLearnerExamContent(blueprint);
-  return listPracticeWritingTasks({ classTest: Boolean(blueprint.ownerId), structure }).length > 0;
+  const tasks = listPracticeWritingTasks({ classTest: Boolean(blueprint.ownerId), structure });
+
+  const kept = plan
+    ? keepWritingTasks({
+        graph: plan.graph,
+        picks: plan.settings,
+        skippedAreas: plan.settings.skippedAreas,
+        structure,
+        tasks,
+      })
+    : tasks;
+
+  return kept.length > 0;
 }
 
 /** Lessons of the plan the learner studied: the ones a test found known don't count. */
@@ -169,6 +179,7 @@ function toTurnRecords({
 async function loadLongTaskFacts({
   client,
   goal,
+  graph,
   items,
   readBlueprint,
   settings,
@@ -179,6 +190,7 @@ async function loadLongTaskFacts({
 }: {
   client: StopClient;
   goal: Goal;
+  graph: PlanGraph;
   items: readonly PathItem[];
   readBlueprint?: ReadBlueprint;
   settings: PlanSettings;
@@ -211,7 +223,12 @@ async function loadLongTaskFacts({
 
   // The exam's text is read only when an essay would come up now.
   return getDueLongTask({ ...facts, studied: countStudied(items) }) !== "essay" ||
-    (await hasWritingTasks({ client, goal, knownBlueprint: readBlueprint }))
+    (await hasWritingTasks({
+      client,
+      goal,
+      knownBlueprint: readBlueprint,
+      plan: { graph, settings },
+    }))
     ? facts
     : { ...facts, essayCadence: null };
 }
@@ -244,7 +261,7 @@ async function loadActiveBlocks({
 /**
  * Reads fresh, for a write, a worker or a read that already authorized the goal. Null until the
  * goal has a plan with items. Inside a transaction the plan's path must be saved already
- * (`savePathFor`), since an unsaved one is worked out on connections of its own.
+ * (`loadSavedFacts`), since an unsaved one is worked out on connections of its own.
  */
 export async function loadPathFacts({
   client = db,
@@ -275,6 +292,7 @@ export async function loadPathFacts({
   const timeZone = getAnswerTimeZone({ goal, timeZone: requestTimeZone });
   const today = getDateInTimeZone({ date: now, timeZone });
   const settings = parsePlanSettings(plan.settings);
+  const graph = parsePlanGraph(plan.graph);
 
   const [saved, active, subscribed, turns] = await Promise.all([
     known ? known.path : loadPathItems({ client, goalId: goal.id, saved: plan }),
@@ -298,7 +316,7 @@ export async function loadPathFacts({
   return {
     active,
     calls: goal.kind === "language" && subscribed,
-    graph: parsePlanGraph(plan.graph),
+    graph,
     hiddenPractices,
     inputsKey: plan.inputsKey,
     items,
@@ -306,6 +324,7 @@ export async function loadPathFacts({
     longTask: await loadLongTaskFacts({
       client,
       goal,
+      graph,
       items,
       readBlueprint,
       settings,

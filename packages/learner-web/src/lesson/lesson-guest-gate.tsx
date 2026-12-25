@@ -78,11 +78,9 @@ export function LessonGuestGate({
               >
                 {t("Log in")}
               </CurrentPageLoginLink>
-              {failed && (
-                <Button className="flex-1" onClick={retry} size="xl">
-                  {t("Try again")}
-                </Button>
-              )}
+              <Button className="flex-1" onClick={retry} size="xl">
+                {t("Try again")}
+              </Button>
             </TaskActions>
           </TaskActionBar>
         )
@@ -100,7 +98,7 @@ export function LessonGuestGate({
           className="text-muted-foreground flex items-center gap-2 text-sm"
           role="status"
         >
-          <Spinner />
+          <Spinner aria-hidden="true" />
           {t("Opening your lesson")}
         </p>
       )}

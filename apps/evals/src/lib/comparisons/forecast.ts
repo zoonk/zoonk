@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { checkLocalBudget } from "@zoonk/ai/local-spend/local-budget";
@@ -124,15 +125,6 @@ async function paidKeySolves(taskId: string) {
   return records.flatMap((record) => (record && record.costUsd > 0 ? [record.costUsd] : []));
 }
 
-async function exists(file: string) {
-  try {
-    await fs.access(file);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export async function forecastKeySolves({
   generate,
   manifest,
@@ -164,14 +156,14 @@ export async function forecastKeySolves({
 
         if (
           typeof text !== "string" ||
-          (await exists(`${checkFile(manifest, { ...slot, side })}-keys.json`))
+          existsSync(`${checkFile(manifest, { ...slot, side })}-keys.json`)
         ) {
           return false;
         }
 
         // The code checks are local and free, and they decide exactly what a solve would read.
         const solve = await keySolveFor({ check: task?.codeChecks, frozen, output: text });
-        return solve !== null && !(await exists(keySolveFile(manifest.taskId, solve)));
+        return solve !== null && !existsSync(keySolveFile(manifest.taskId, solve));
       }),
     ),
   );

@@ -1,10 +1,7 @@
 import "server-only";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { type SafeReturn, safeAsync, toError } from "@zoonk/utils/error";
 import { type TTSVoice, getBaseLanguage } from "@zoonk/utils/languages";
-import { logWarning } from "@zoonk/utils/logger";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { combineTaskProvenance } from "../../provenance/combine-task-provenance";
 import { type TaskProvenance } from "../../provenance/task-provenance";
 import { type ServiceTier } from "../../provider-options";
 import { decodeSpeechWav, encodeMp3 } from "./convert-wav-to-mp3";
@@ -16,7 +13,6 @@ import {
 import { generateRecordedSpeech } from "./recorded-speech";
 import { assertExpectedAudioSize, getMaxSeconds } from "./speech-limits";
 import { type SpeechModelName, getSpeakingModels, speechModels } from "./speech-models";
-import { type VoicedClip } from "./voice-clip-with-model";
 
 const TASK = "listening-audio";
 
@@ -51,10 +47,6 @@ type PartInput = {
   serviceTier?: ServiceTier;
 };
 
-function listeningModels(language: string) {
-  return getSpeakingModels({ candidates: LISTENING_SPEECH_MODELS, language });
-}
-
 type RecordedPart = { audio: Uint8Array; text: string; model: string; turn: number };
 
 function decodePart({ audio, model, text }: Omit<RecordedPart, "turn">) {
@@ -63,14 +55,14 @@ function decodePart({ audio, model, text }: Omit<RecordedPart, "turn">) {
   return decodeSpeechWav({ audio, maxSeconds, model });
 }
 
-async function voicePartWithModels({
+export async function voiceListeningPart({
   analytics,
   attempt,
   language,
-  models,
   part,
   serviceTier,
-}: PartInput & { models: readonly SpeechModelName[] }) {
+}: PartInput): Promise<{ audio: Uint8Array; provenance: TaskProvenance }> {
+  const models = getSpeakingModels({ candidates: LISTENING_SPEECH_MODELS, language });
   const [requestedModel] = models;
   const model = models[(attempt - 1) % models.length];
 
@@ -94,56 +86,11 @@ async function voicePartWithModels({
   });
 
   decodePart({ audio, model, text });
-  return { audio, model, provenance };
-}
-
-export function voiceListeningPart(
-  input: PartInput,
-): Promise<{ audio: Uint8Array; provenance: TaskProvenance }> {
-  return voicePartWithModels({ ...input, models: listeningModels(input.language) });
+  return { audio, provenance };
 }
 
 export async function joinListeningParts(parts: readonly RecordedPart[]) {
   const joined = joinSpeech(parts.map((part) => ({ audio: decodePart(part), turn: part.turn })));
   const { audio, durationSeconds } = await encodeMp3(joined);
   return { audio, durationMs: Math.round(durationSeconds * MS_PER_SECOND), format: "mp3" as const };
-}
-
-/** @internal Whole-script entry point for voice evaluations. */
-export async function voiceListeningScript({
-  analytics,
-  language,
-  lines,
-  model,
-  serviceTier,
-}: ListeningScript & {
-  analytics?: AiGenerationContext;
-  /** One model for every line, with a second try each, instead of the automatic order (evals). */
-  model?: SpeechModelName;
-  serviceTier?: ServiceTier;
-}): Promise<SafeReturn<VoicedClip>> {
-  const models = model ? [model, model] : listeningModels(language);
-  const parts = splitListeningParts({ language, lines });
-
-  return safeAsync(async () => {
-    const voiced = await Promise.all(
-      parts.map(async (part) => {
-        const input = { analytics, language, models, part, serviceTier };
-
-        const output = await voicePartWithModels({ ...input, attempt: 1 }).catch(
-          (error: unknown) => {
-            logWarning("Voicing a listening part failed; trying it again", toError(error).name);
-            return voicePartWithModels({ ...input, attempt: 2 });
-          },
-        );
-
-        return { ...output, text: part.text, turn: part.turn };
-      }),
-    );
-
-    return {
-      ...(await joinListeningParts(voiced)),
-      provenance: combineTaskProvenance(voiced.map((part) => part.provenance)),
-    };
-  });
 }

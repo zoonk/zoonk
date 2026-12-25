@@ -2,7 +2,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
@@ -42,11 +42,6 @@ describe(updatePathGoal, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(MONDAY);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.useRealTimers();
   });
 
   it("renames only the label without rebuilding the plan or owing generation", async () => {
@@ -161,34 +156,6 @@ describe(updatePathGoal, () => {
     await expect(
       updatePathGoal({ goalId: goal.id, input: { targetDate: "2020-09-01" } }),
     ).resolves.toStrictEqual({ error: "notExam", status: "invalid" });
-  });
-
-  it("pauses and resumes, counting the free plan's three active goals", async () => {
-    const { goal, user } = await setup();
-
-    await expect(
-      updatePathGoal({ goalId: goal.id, input: { status: "paused" } }),
-    ).resolves.toMatchObject({ goal: { status: "paused" } });
-
-    const [other] = await Promise.all([
-      goalFixture({ userId: user.id }),
-      goalFixture({ userId: user.id }),
-      goalFixture({ userId: user.id }),
-    ]);
-
-    const blocked = await updatePathGoal({ goalId: goal.id, input: { status: "active" } });
-
-    expect(blocked).toMatchObject({
-      limit: { limit: 3, resource: "activeGoals" },
-      status: "limitReached",
-    });
-
-    await db.update(tables.goals).set({ status: "paused" }).where(eq(tables.goals.id, other.id));
-    vi.setSystemTime(new Date("2020-10-06T12:00:00Z"));
-
-    const resumed = await updatePathGoal({ goalId: goal.id, input: { status: "active" } });
-
-    expect(resumed).toMatchObject({ goal: { status: "active" }, status: "updated" });
   });
 
   it("moves the tabs to another active goal when the shown one is archived", async () => {

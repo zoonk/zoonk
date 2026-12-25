@@ -4,7 +4,7 @@ import { type MistakeRule } from "../language/patterns/pattern-contract";
 import { readLessonMapSentences } from "../library/lessons/lesson-map";
 import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
 import { teachingLessonsFor } from "./_utils/teaching-lessons";
-import { type DrillLesson, type DrillView, type MistakeDrill } from "./mistake-drills";
+import { type DrillLesson, type DrillView, type MistakeDrillKind } from "./mistake-drills";
 import { type MistakeReplay } from "./mistake-replay";
 
 /** The lesson that teaches each mistake's skill, by mistake; only ones visible to this learner. */
@@ -68,7 +68,7 @@ export function toDrillView({
   drill,
   lessons,
 }: {
-  drill: Pick<MistakeDrill, "kind" | "lessonId">;
+  drill: { kind: MistakeDrillKind; lessonId: string | null };
   lessons: ReadonlyMap<string, DrillLesson>;
 }): DrillView {
   return {

@@ -198,9 +198,6 @@
     "Check your connection." : {
       "comment" : "Under a map that failed to load: what the learner can check"
     },
-    "Close" : {
-
-    },
     "Copied" : {
       "comment" : "A shared map's link was copied"
     },
@@ -259,7 +256,7 @@
 
     },
     "learn about “%@”" : {
-      "comment" : "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””."
+      "comment" : "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””."
     },
     "Lesson maps %lld" : {
       "comment" : "Tab of lesson maps, with how many open"
@@ -435,9 +432,6 @@
     },
     "Try another topic." : {
       "comment" : "Under a refused mind map: what to do"
-    },
-    "understand %@" : {
-      "comment" : "Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title."
     },
     "Understanding" : {
       "comment" : "Meter step while making a mind map: what the learner asked for is being read"

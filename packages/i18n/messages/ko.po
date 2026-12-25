@@ -11,11 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "설명: {arg1}"
 
-#. What the buddy wears: diamond glasses
-msgctxt "-FQPSA"
-msgid "Diamond glasses"
-msgstr "다이아몬드 안경"
-
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -48,11 +43,6 @@ msgstr "수능 준비하기"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "잘 아는 과목은 기초를 건너뛰어요. 나머지 과목은 간단한 테스트로 어디서 시작할지 정해요."
-
-#. What the buddy wears: cat-eye
-msgctxt "-v070s"
-msgid "Cat-eye glasses"
-msgstr "캣아이 안경"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -199,11 +189,6 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "틀린 단계"
 
-#. What the buddy wears: aviators
-msgctxt "26cOD4"
-msgid "Aviator glasses"
-msgstr "보잉 안경"
-
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "말하기 연습 대화(Plus보다 적은 횟수)"
@@ -219,11 +204,6 @@ msgstr "더 많은 말하기 연습 대화"
 msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "챕터로 가기"
-
-#. What the buddy wears: heart glasses
-msgctxt "2bwvfr"
-msgid "Heart glasses"
-msgstr "하트 안경"
 
 #. After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number.
 msgctxt "2meBAa"
@@ -424,6 +404,11 @@ msgctxt "5_fIOF"
 msgid "Still unsure? {arg1}."
 msgstr "아직 궁금한 점이 있나요? {arg1}."
 
+#. Over the full view of a certificate whose picture didn't load
+msgctxt "5coPPK"
+msgid "This certificate didn’t load."
+msgstr "인증서를 불러오지 못했어요."
+
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
 msgid "That’s all the goals you can study at once. Pause one, or subscribe to study more."
@@ -475,6 +460,10 @@ msgstr "최근에 본 짧은 모의고사 {arg1}회에서"
 msgctxt "6Y2Jze"
 msgid "{arg1} selected."
 msgstr "{arg1}을(를) 선택했어요."
+
+msgctxt "6ddy7_"
+msgid "Ask {arg1} about this chapter"
+msgstr "{arg1}에게 이 챕터에 대해 질문하기"
 
 #. VoiceOver: the program printed something else
 msgctxt "6hGMij"
@@ -619,12 +608,6 @@ msgstr "{count, plural, other {고칠 문제 #개}}"
 msgctxt "8_Dykl"
 msgid "**{arg1}** of **{arg2}** right"
 msgstr "**{arg2}**문제 중 **{arg1}**문제 정답"
-
-#. The buddy's first stage
-#. The buddy's first growth stage
-msgctxt "8e8lRB"
-msgid "Baby"
-msgstr "아기"
 
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
@@ -895,6 +878,7 @@ msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "런던 생활을 위해 영어로 대화하기"
 
+#. The list's next page didn't load
 msgctxt "Dlievc"
 msgid "That didn’t load. Try again."
 msgstr "불러오지 못했어요. 다시 시도해 보세요."
@@ -982,11 +966,6 @@ msgstr "{arg1} (들리지 않음)"
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, other {{arg1}회 승리}}"
-
-#. What the buddy wears: retro glasses
-msgctxt "GCD-go"
-msgid "Retro glasses"
-msgstr "복고풍 안경"
 
 #. VoiceOver: a filled square of a grid, its row and column values, then its value
 #. A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple".
@@ -1132,16 +1111,6 @@ msgstr "공식 안내서 올리기"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1}의 기초부터 시작해요."
-
-#. What the buddy wears: flip-up glasses
-msgctxt "IzOtG5"
-msgid "Flip-up glasses"
-msgstr "올림 안경"
-
-#. What the buddy wears: star glasses
-msgctxt "JBPL-w"
-msgid "Star glasses"
-msgstr "별 모양 안경"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1338,11 +1307,6 @@ msgctxt "MFT025"
 msgid "{count, plural, one {Leaving the ones you weren’t sure of blank would have added {arg1} point.} other {Leaving the ones you weren’t sure of blank would have added {arg1} points.}}"
 msgstr "{count, plural, other {헷갈린 답을 빈칸으로 뒀다면 {arg1}점을 더 얻었을 거예요.}}"
 
-#. Guidance when a course request returns no content.
-msgctxt "MLsDHv"
-msgid "Please return to the catalog and choose another course."
-msgstr "코스 목록으로 돌아가서 다른 코스를 골라 보세요."
-
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
 msgid "{arg1} and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
@@ -1424,12 +1388,6 @@ msgctxt "NPLhCP"
 msgid "Pause another goal to start one of these."
 msgstr "이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요."
 
-#. The buddy's grown stage
-#. The buddy's last growth stage
-msgctxt "NQXURN"
-msgid "Adult"
-msgstr "어른"
-
 #. How many goals the free plan has at a time
 #. %d is the number as a digit, at the start: "1 goal".
 msgctxt "NcrnJd"
@@ -1479,11 +1437,6 @@ msgctxt "O1L5Ru"
 msgid "It’s a record of completion on Zoonk, not academic credit."
 msgstr "Zoonk에서 학습을 완료했다는 기록이에요. 학점으로 인정되지는 않아요."
 
-#. A mission the result just completed
-msgctxt "O7X9ak"
-msgid "Just done"
-msgstr "방금 완료"
-
 #. An item once checked, for TalkBack, like "Melting ice, wrong group".
 msgctxt "O9Mbwq"
 msgid "{arg1}, wrong group"
@@ -1502,11 +1455,6 @@ msgstr "더 이용 가능: **내일**"
 msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "지금까지 한 내용은 모두 남아 있어요."
-
-#. What the buddy wears: round glasses
-msgctxt "OXejof"
-msgid "Round glasses"
-msgstr "동그란 안경"
 
 #. For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons.
 msgctxt "ObW7Wg"
@@ -1976,10 +1924,6 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "보안을 위해 {arg1}로 보낸 코드를 입력해 주세요."
 
-msgctxt "W76ufh"
-msgid "Other options"
-msgstr "다른 방법"
-
 #. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
 msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"
@@ -2070,6 +2014,10 @@ msgctxt "XwHqEc"
 msgid "Your goals didn’t load. Try again"
 msgstr "목표를 불러오지 못했어요. 다시 시도"
 
+msgctxt "Y3arZF"
+msgid "Ask {arg1} about this module"
+msgstr "이 모듈에 대해 {arg1}님에게 질문하기"
+
 #. Loading the pronunciation round failed
 msgctxt "Y3mzAt"
 msgid "The sentences didn’t load"
@@ -2119,9 +2067,9 @@ msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "이전 주"
 
-msgctxt "Z7WZxf"
-msgid "Resume your {arg1} goal?"
-msgstr "{arg1} 목표를 이어갈까요?"
+msgctxt "Z77HOL"
+msgid "Ask {arg1} about this mock exam"
+msgstr "{arg1}에게 이 모의고사에 대해 질문하기"
 
 #. In the goal box's paperclip menu: picks photos to add as material
 msgctxt "ZAWOGu"
@@ -2210,6 +2158,10 @@ msgstr "Pictures 폴더에 저장했어요"
 msgctxt "_CE3z5"
 msgid "Wrong"
 msgstr "틀림"
+
+msgctxt "_DI1lf"
+msgid "Ask {arg1} about this subject"
+msgstr "{arg1}에게 이 과목에 대해 질문하기"
 
 #. [public-notice] Labels an exam's optional study, such as its strategy, which the exam's public notice doesn't list
 #. [public-notice] Marks study the exam doesn't test, such as how to manage its time. The document is the exam's public notice (Brazil's "edital").
@@ -2589,11 +2541,6 @@ msgctxt "eyD_ha"
 msgid "Half of day {arg1}"
 msgstr "{arg1}일 차 절반"
 
-#. [year-estimate] Read by TalkBack for an estimated year, such as about 2031.
-msgctxt "f2I5Iv"
-msgid "About {arg1}"
-msgstr "{arg1}쯤"
-
 #. A minimum share of points this mock couldn't check
 #. A minimum this mock couldn't check. %1$s is the percent of their points the objective tests need together, such as "50%".
 msgctxt "f3cOYP"
@@ -2694,10 +2641,6 @@ msgctxt "gUyQwO"
 msgid "{arg1} and {arg2}: {arg3}."
 msgstr "{arg1}와(과) {arg2}: {arg3}."
 
-msgctxt "gVTl59"
-msgid "Your plan is updated."
-msgstr "계획을 수정했어요."
-
 #. For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G."
 msgctxt "gXK4zI"
 msgid "A piano keyboard from {arg1} to {arg2}. Pressed: {arg3}."
@@ -2767,12 +2710,6 @@ msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "노란띠"
 
-#. The buddy's second stage
-#. The buddy's second growth stage
-msgctxt "hkgIYC"
-msgid "Young"
-msgstr "어린이"
-
 msgctxt "hly6uN"
 msgid "Edit lines {arg1}"
 msgstr "{arg1}번 줄을 수정하세요"
@@ -2802,11 +2739,6 @@ msgctxt "iWhv8i"
 msgid "{count, plural, one {{arg1} of {arg2}} other {{arg1} of {arg2}}}"
 msgstr "{count, plural, other {오답 {arg1}/{arg2}개}}"
 
-#. [month-estimate] Read by TalkBack for an estimated month and year, such as about May 2027.
-msgctxt "ifwM3J"
-msgid "About {arg1}"
-msgstr "{arg1}쯤"
-
 msgctxt "igjdKc"
 msgid "Opens the chat"
 msgstr "채팅이 열려요"
@@ -2831,7 +2763,6 @@ msgid "Touch and hold a step to move it."
 msgstr "단계를 길게 눌러 이동하세요."
 
 #. [system-settings] Opens the system's notification settings for the app
-#. [system-settings] Opens the app's page in iOS Settings to manage microphone access.
 #. [system-settings] Opens the app’s page in iOS Settings to manage microphone access.
 #. [system-settings] Opens Android's app settings so the learner can allow microphone access.
 #. [system-settings] Opens Android's notification settings for Zoonk.
@@ -2901,6 +2832,10 @@ msgctxt "kj0qlC"
 msgid "Speaking practice calls, fewer than with Plus (exam speaking tasks come with Plus)"
 msgstr "말하기 연습 대화는 Plus보다 횟수가 적어요(시험 말하기 과제는 Plus에 포함돼요)"
 
+msgctxt "kt4Drn"
+msgid "{count, plural, one {Fix # mistake} other {Fix # mistakes}}"
+msgstr "{count, plural, other {실수 #개 고치기}}"
+
 #. Estimated points on a written answer or part, the range in bold drawn large and the words small, like “54–61 of 100”.
 msgctxt "kycF45"
 msgid "**{arg1}** of {arg2}"
@@ -2930,6 +2865,10 @@ msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "이미 사용 중인 사용자 이름이에요."
 
+msgctxt "lhVyqD"
+msgid "This map can’t be shown. Continue to the next screen."
+msgstr "이 지도를 표시할 수 없어요. 다음 화면으로 넘어가세요."
+
 #. Title when a lesson cannot be loaded.
 msgctxt "li5mHH"
 msgid "Lesson unavailable"
@@ -2943,11 +2882,6 @@ msgstr "학습 알림"
 msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "레슨을 만들고 있어요"
-
-#. What the buddy wears: a monocle
-msgctxt "m57uBA"
-msgid "A monocle"
-msgstr "외알안경"
 
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
@@ -3088,11 +3022,6 @@ msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "인증서에 이 이름이 표시돼요. 짝꿍도 이 이름으로 불러요."
 
-#. What the buddy wears: hexagon glasses
-msgctxt "qAXAfY"
-msgid "Hexagon glasses"
-msgstr "육각형 안경"
-
 #. Read by TalkBack after the Buddy tab's name, for the ring of today's missions around the buddy's face: how many of today's missions are done. %1$s is the number done, %2$s the number of today's missions. The noun counts all of today's missions (%2$s), so it stays plural, as in "1 of 3 missions done today".
 msgctxt "qCrLet"
 msgid "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
@@ -3141,10 +3070,6 @@ msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "웹사이트에서 관리하기"
 
-msgctxt "rHPLsX"
-msgid "Your plan picks up from today, starting with the lessons planned for the days you paused."
-msgstr "오늘부터 계획을 이어 가요. 일시 중지한 기간에 예정됐던 레슨부터 시작해요."
-
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
 msgid "right"
@@ -3186,11 +3111,6 @@ msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "계획에 따라 레슨 {arg1}개마다 에세이를 연습하고, 초안마다 채점받아요."
 
-#. Opens the Focus test for a learner whose time doesn't cover the exam
-msgctxt "slmYqX"
-msgid "Take the Focus test"
-msgstr "집중 진단 받기"
-
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
 msgid "Couldn’t load this subject"
@@ -3207,10 +3127,6 @@ msgstr "구매 내역을 복원했어요"
 msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "나: {arg1}"
-
-msgctxt "t5T2Hv"
-msgid "Your plan, from what you told us"
-msgstr "알려 주신 내용을 바탕으로 세운 계획"
 
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
@@ -3572,11 +3488,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "구매 복원"
 
-#. What the buddy wears: half-moon reading glasses
-msgctxt "xv6_Ce"
-msgid "Half-moon glasses"
-msgstr "반달 안경"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3586,11 +3497,6 @@ msgstr "정답: {arg1}"
 msgctxt "xz5njP"
 msgid "{count, plural, one {These #} other {These #}}"
 msgstr "{count, plural, other {과목 #개}}"
-
-#. What the buddy wears: shutter shades
-msgctxt "y-cFex"
-msgid "Shutter glasses"
-msgstr "셔터 셰이드"
 
 #. Asked when the learner goes back or closes the screen during a call.
 msgctxt "y12lGQ"
@@ -3608,10 +3514,6 @@ msgstr "주간 점수 추이: {arg1}. {arg2}"
 msgctxt "yAfRmv"
 msgid "Line {arg1}. Check the punctuation and matching quotes on this line. {arg2}"
 msgstr "{arg1}번째 줄. 이 줄의 문장 부호와 따옴표 짝이 맞는지 확인해 보세요. {arg2}"
-
-msgctxt "yEE1eI"
-msgid "Reading the official documents"
-msgstr "공식 문서를 읽고 있어요"
 
 #. [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done.
 msgctxt "yHbGwD"

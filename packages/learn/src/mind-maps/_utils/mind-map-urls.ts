@@ -1,3 +1,4 @@
+import { firstValue } from "@zoonk/utils/query-param";
 import { OWN_FILES_WEB_PATH, getPrivateBlobPathname, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { isUuid } from "@zoonk/utils/uuid";
 
@@ -12,10 +13,9 @@ export function toMindMapDownloadHref(url: string): string {
 
 export function toMindMapFileName(title: string, extension: "png" | "webp" = "webp"): string {
   const words = title
-    .normalize("NFD")
-    .replaceAll(/\p{M}/gu, "")
+    .normalize("NFC")
     .toLowerCase()
-    .match(/[\p{L}\p{N}]+/gu);
+    .match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu);
 
   return `${(words ?? ["mind-map"]).join("-")}.${extension}`;
 }
@@ -28,7 +28,13 @@ export function readMindMapTab(value: unknown): MindMapTab | null {
   return MIND_MAP_TABS.find((tab) => tab === value) ?? null;
 }
 
-export function buildMindMapsHref({ page, tab }: { page: string; tab: MindMapTab }): string {
+export function buildMindMapsHref({
+  page,
+  tab,
+}: {
+  page: string;
+  tab: MindMapTab | "yours";
+}): string {
   return `${page}?${new URLSearchParams({ tab }).toString()}`;
 }
 
@@ -45,10 +51,6 @@ export function buildSubjectMindMapsHref({
 
 /** The map a deck opens on: a chapter's map, or one of its lesson maps. */
 export type MindMapPlace = { chapterId: string; lessonId?: string | null };
-
-function firstValue(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 export function readMindMapPlace(
   query: Record<string, string | string[] | undefined>,

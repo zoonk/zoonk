@@ -20,18 +20,14 @@ internal fun goalCountdown(
         }
 
         days == 0 -> {
-            val words = stringResource(if (estimated) R.string.exam_date_tag_day_not_set else R.string.plan_day_is_here)
-            PlanDateWords(words, words)
+            PlanDateWords(stringResource(if (estimated) R.string.exam_date_tag_day_not_set else R.string.plan_day_is_here))
         }
 
         estimated -> {
-            PlanDateWords(
-                pluralStringResource(R.plurals.plan_days_left_estimate, days, days),
-                pluralStringResource(R.plurals.plan_days_left_estimate_spoken, days, days),
-            )
+            PlanDateWords(pluralStringResource(R.plurals.plan_days_left_estimate, days, days))
         }
 
         else -> {
-            pluralStringResource(R.plurals.plan_days_left, days, days).let { PlanDateWords(it, it) }
+            PlanDateWords(pluralStringResource(R.plurals.plan_days_left, days, days))
         }
     }

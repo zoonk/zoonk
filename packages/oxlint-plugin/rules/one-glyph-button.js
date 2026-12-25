@@ -1,5 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
-import { classSource, countChildren, elementName, elementProp } from "../utils/jsx.js";
+import { attribute, classSource, countChildren, elementName, elementProp } from "../utils/jsx.js";
 
 const GLYPH = /(?:Icon|Kbd|Spinner)$/u;
 /** A picker's down chevron marks it as one, the way a select's does. */
@@ -72,9 +72,7 @@ export default defineRule({
           elementName(child.openingElement).endsWith("Icon"),
         );
 
-        const toggle = openingElement.attributes.some(
-          (attr) => attr.type === "JSXAttribute" && attr.name.name === "aria-pressed",
-        );
+        const toggle = attribute(openingElement, "aria-pressed") !== undefined;
 
         // A toggle's icon is its state (a bookmark that fills), so it keeps it beside its keycap.
         const stateMarkAndKey = toggle && glyphs === 2 && keycaps === 1 && icons === 1;

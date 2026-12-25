@@ -18,7 +18,10 @@ const OWN_MOCKS = globSync("src/**/*.test.ts", { cwd: import.meta.dirname }).fil
 
 export default defineConfig({
   plugins: [markdownAsText],
-  resolve: { tsconfigPaths: true },
+  resolve: {
+    alias: { "server-only": resolve(import.meta.dirname, "__mocks__/server-only.ts") },
+    tsconfigPaths: true,
+  },
   test: {
     environment: "node",
     projects: [

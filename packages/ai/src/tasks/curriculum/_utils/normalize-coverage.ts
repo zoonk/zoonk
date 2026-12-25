@@ -1,5 +1,6 @@
-import { normalizeString } from "@zoonk/utils/string";
+import { toLettersAndDigits } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type ExamOutline, placeInExam } from "../exam-outline";
 import { toExamWeight } from "./exam-weight";
 import { toSkillLessons } from "./skill-lessons";
@@ -46,13 +47,6 @@ type GraphSkill = {
   topics?: string[];
 };
 
-function comparable(text: string): string {
-  return normalizeString(text)
-    .replaceAll(/[^\p{L}\p{N} ]/gu, " ")
-    .replaceAll(/\s+/gu, " ")
-    .trim();
-}
-
 function findReference({
   line,
   references,
@@ -60,7 +54,7 @@ function findReference({
   line: string;
   references: readonly { comparableText: string; title: string }[];
 }): string | null {
-  const quote = comparable(line);
+  const quote = toLettersAndDigits(line);
 
   if (!quote) {
     return null;
@@ -121,7 +115,7 @@ export function normalizeCoverage({
   const graphNames = new Set(graphSkills.map((skill) => toSkillNameKey(skill.name)));
 
   const comparableReferences = references.map((reference) => ({
-    comparableText: comparable(reference.text),
+    comparableText: toLettersAndDigits(reference.text),
     title: reference.title,
   }));
 
@@ -176,9 +170,7 @@ export function normalizeExamWeights({
       : [];
   });
 
-  return valid.filter(
-    (change, index) => valid.findIndex((other) => other.key === change.key) === index,
-  );
+  return uniqueBy(valid, (change) => change.key);
 }
 
 function isSamePlace({ placement, skill }: { placement: SkillPlacement; skill: GraphSkill }) {
@@ -251,7 +243,5 @@ export function normalizePlacements({
     ...placeNamedSkills({ graphSkills, outline }),
   ];
 
-  return valid.filter(
-    (item, index) => valid.findIndex((other) => other.key === item.key) === index,
-  );
+  return uniqueBy(valid, (item) => item.key);
 }

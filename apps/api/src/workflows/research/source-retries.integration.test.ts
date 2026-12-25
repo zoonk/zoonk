@@ -3,10 +3,10 @@ import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sour
 import { generateExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { researchWorkflow } from "./research-workflow";
 
 vi.mock("@zoonk/ai/tasks/identity/library-search-terms", async (importOriginal) => ({

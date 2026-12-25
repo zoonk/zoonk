@@ -39,23 +39,21 @@ fun SharedPlanReadout(
 
     val lessons = outline.lessons.toInt()
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Readout(
-                pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons),
-                Modifier.alignByBaseline(),
-                style = MaterialTheme.typography.displayMedium,
-            )
-            Readout(
-                formatTotalDuration(outline.estimatedMinutes, currentLocale()),
-                Modifier.alignByBaseline(),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-        }
+    FlowRow(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Readout(
+            pluralStringResource(R.plurals.plan_lesson_count, lessons, lessons),
+            Modifier.alignByBaseline(),
+            style = MaterialTheme.typography.displayMedium,
+        )
+        Readout(
+            formatTotalDuration(outline.estimatedMinutes, currentLocale()),
+            Modifier.alignByBaseline(),
+            style = MaterialTheme.typography.headlineMedium,
+        )
     }
 }
 

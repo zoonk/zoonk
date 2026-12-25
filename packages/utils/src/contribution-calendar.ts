@@ -28,12 +28,6 @@ export function getContributionCalendarDates({
   );
 }
 
-export function groupContributionCalendarDaysByWeek<Day>(days: Day[]): Day[][] {
-  return Array.from({ length: Math.ceil(days.length / DAYS_PER_WEEK) }, (_, weekIndex) =>
-    days.slice(weekIndex * DAYS_PER_WEEK, (weekIndex + 1) * DAYS_PER_WEEK),
-  );
-}
-
 export function getContributionCalendarMonthDate<Day extends { date: Date }>(
   week: Day[],
 ): Date | null {

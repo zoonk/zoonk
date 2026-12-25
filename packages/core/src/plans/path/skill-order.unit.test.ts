@@ -49,12 +49,12 @@ describe(getExamValue, () => {
     expect(getExamValue({ readiness: undefined, weight: 4 })).toBe(base * 2);
 
     const mastered = getExamValue({
-      readiness: { retrievabilityAtTarget: 0.9, stability: 40, state: "mastered" },
+      readiness: { retrievability: 0.9, stability: 40, state: "mastered" },
       weight: 2,
     });
 
     const fading = getExamValue({
-      readiness: { retrievabilityAtTarget: 0.4, stability: 3, state: "learning" },
+      readiness: { retrievability: 0.4, stability: 3, state: "learning" },
       weight: 2,
     });
 
@@ -63,7 +63,7 @@ describe(getExamValue, () => {
   });
 
   it("puts a state the learner model is unsure about ahead of the same state with reviews behind it", () => {
-    const readiness = { retrievabilityAtTarget: 0.5, stability: 8, state: "solid" as const };
+    const readiness = { retrievability: 0.5, stability: 8, state: "solid" as const };
     const guessed = getExamValue({ readiness: { ...readiness, reps: 1 }, weight: 2 });
     const reviewed = getExamValue({ readiness: { ...readiness, reps: 4 }, weight: 2 });
 
@@ -75,12 +75,12 @@ describe(getExamValue, () => {
     const untouched = getExamValue({ readiness: undefined, weight: 3 });
 
     const missed = getExamValue({
-      readiness: { reps: 1, retrievabilityAtTarget: 0.45, stability: 0.2, state: "learning" },
+      readiness: { reps: 1, retrievability: 0.45, stability: 0.2, state: "learning" },
       weight: 3,
     });
 
     const answered = getExamValue({
-      readiness: { reps: 1, retrievabilityAtTarget: 0.64, stability: 2.3, state: "learning" },
+      readiness: { reps: 1, retrievability: 0.64, stability: 2.3, state: "learning" },
       weight: 3,
     });
 

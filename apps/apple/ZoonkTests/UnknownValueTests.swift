@@ -102,9 +102,7 @@ final class UnknownValueTests: XCTestCase {
   /// The learner's own data: a value or a field this version doesn't know stays in their file.
   func testTheDataExportKeepsWhatTheAPISent() async throws {
     let sent = #"{"addressForm":"notInThisBuild","newField":[1]}"#
-    let clients = APIClientFactory(
-      baseURL: URL(string: "https://api.zoonk.test")!,
-      transport: ContractServer(json: Data(sent.utf8), status: 200))
+    let clients = APIClientFactory.test(ContractServer(json: Data(sent.utf8), status: 200))
 
     let file = try await SettingsAPI(clients: clients).exportAccountData(token: "t")
 
@@ -112,8 +110,6 @@ final class UnknownValueTests: XCTestCase {
       try JSONSerialization.jsonObject(with: file) as? NSDictionary,
       try JSONSerialization.jsonObject(with: Data(sent.utf8)) as? NSDictionary)
   }
-
-  // MARK: The sweep
 
   /// What the app got from the JSON it was sent, only ever read.
   struct Answer: @unchecked Sendable {
@@ -155,23 +151,34 @@ final class UnknownValueTests: XCTestCase {
     var outcomes: [(String, Outcome)] = []
 
     for answer in contract.answers(of: operation) {
-      func read(_ site: Contract.Site, _ change: Contract.Change?) async throws -> Answer {
-        let made = contract.answer(answer.schema, site: site, change: change)
-        let json = try JSONSerialization.data(withJSONObject: made, options: .fragmentsAllowed)
-        let clients = APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!,
-          transport: ContractServer(json: json, status: answer.status))
+      func made(_ site: Contract.Site, _ change: Contract.Change?) throws -> Data {
+        try JSONSerialization.data(
+          withJSONObject: contract.answer(answer.schema, site: site, change: change),
+          options: [.fragmentsAllowed, .sortedKeys])
+      }
+
+      func read(_ json: Data) async throws -> Answer {
+        let clients = APIClientFactory.test(ContractServer(json: json, status: answer.status))
         return Answer(got: try await reader(clients), sent: json)
       }
 
+      // Over half the answers repeat: every field under one row shares the answer without that row.
+      var results: [Data: String] = [:]
+
       func result(_ site: Contract.Site, _ change: Contract.Change?) async throws -> String {
-        described(try await read(site, change).got)
+        let json = try made(site, change)
+        if let result = results[json] { return result }
+        let result = described(try await read(json).got)
+        results[json] = result
+        return result
       }
 
       for site in contract.sites(in: answer.schema, named: operation) {
         var outcome = try await outcome(of: site, result: result)
 
-        if !outcome.isHandled, let new = try? await read(site, .value(Contract.unknownValue)) {
+        if !outcome.isHandled,
+          let new = try? await read(made(site, .value(Contract.unknownValue)))
+        {
           if let file = new.got as? String, try json(Data(file.utf8)) == json(new.sent) {
             outcome = .keptAsSent
           } else if await UnknownValueScreens.leavesOut(site.name, in: new) == true {
@@ -277,8 +284,6 @@ final class UnknownValueTests: XCTestCase {
         .joined(separator: "\t").replacingOccurrences(of: "\n", with: " ")
     }.joined(separator: "\n")
   }
-
-  // MARK: What the app got
 
   /// Everything in a value, in one order, without the ids a model makes for itself.
   private static func described(_ value: Any) -> String {

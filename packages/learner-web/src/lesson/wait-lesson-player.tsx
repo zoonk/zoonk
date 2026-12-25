@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
@@ -22,7 +22,7 @@ import { retryGenerationAction } from "../onboarding/onboarding-actions";
 import { LessonPlayerClient } from "./lesson-player-client";
 
 export type WaitingGoal = FirstLessonRead & {
-  kind: GoalPathView["kind"];
+  kind: GoalView["kind"];
   name: string;
   /** Opened from Today showing the goal's wait, which the lesson leads back to. */
   today: boolean;

@@ -38,21 +38,27 @@ export function replacePracticeResult(
   };
 }
 
+export const BLANK_RESULT = {
+  corrections: [],
+  expected: null,
+  heard: null,
+  keyPoints: null,
+  savedMistake: false,
+  score: null,
+  spelling: null,
+} satisfies Partial<LessonStepResult>;
+
 export function fromLocalGrade(graded: GradedStepAnswer): LessonStepResult {
   return {
+    ...BLANK_RESULT,
     answerText: graded.answerText,
     ...(graded.readings && { readings: graded.readings }),
     checked: graded.checked ?? true,
     correctAnswer: graded.correctAnswer,
-    corrections: [],
     expected: graded.expected,
     feedback: graded.feedback,
-    heard: null,
     isCorrect: graded.isCorrect,
-    keyPoints: null,
-    savedMistake: false,
     score: graded.score ?? null,
-    spelling: null,
   };
 }
 
@@ -80,12 +86,11 @@ export function fromSpokenGrade({
   const checked = grade.checked !== false;
 
   return {
+    ...BLANK_RESULT,
     answerText: grade.transcript,
     checked,
     correctAnswer: grade.isCorrect || !checked ? null : target,
-    corrections: [],
     dispute: openSpokenDispute({ audio, disputeId: grade.disputeId }),
-    expected: null,
     feedback: grade.explanation,
     heard: {
       transcript: grade.transcript,
@@ -93,10 +98,7 @@ export function fromSpokenGrade({
       wordsToPractice: grade.wordsToPractice,
     },
     isCorrect: grade.isCorrect,
-    keyPoints: null,
-    savedMistake: false,
     score: grade.score,
-    spelling: null,
   };
 }
 
@@ -136,17 +138,11 @@ export function revealGuess({
   }
 
   return {
+    ...BLANK_RESULT,
     answerText: picked?.text ?? null,
     checked: true,
     correctAnswer: picked?.isCorrect ? null : (right?.text ?? null),
-    corrections: [],
-    expected: null,
     feedback: step.content.reveal,
-    heard: null,
     isCorrect: picked?.isCorrect ?? false,
-    keyPoints: null,
-    savedMistake: false,
-    score: null,
-    spelling: null,
   };
 }

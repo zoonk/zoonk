@@ -1,8 +1,7 @@
-import { access, readFile, readdir } from "node:fs/promises";
+import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 export const FORMATTING_MODULE = "Features/Plan/PlanModels.swift";
-export const FORMATTING_SEVERITY: "warning" | "error" = "error";
 
 const STYLE = "(?:dateTime|studyDay|relative|units|time|interval|components)";
 
@@ -137,58 +136,13 @@ export function corePurityViolations(source: string, file: string) {
   ).toSorted((a, b) => a.line - b.line);
 }
 
-export async function scanCorePurity(directory: string, relative = "") {
-  try {
-    await access(directory);
-  } catch {
-    return [];
-  }
-
-  const entries = await readdir(directory, { withFileTypes: true });
-
-  const results = await Promise.all(
-    entries.map(async (entry): Promise<ReturnType<typeof corePurityViolations>> => {
-      const file = path.posix.join(relative, entry.name);
-      const full = path.join(directory, entry.name);
-
-      if (entry.isDirectory()) {
-        return scanCorePurity(full, file);
-      }
-
-      return entry.name.endsWith(".swift")
-        ? corePurityViolations(await readFile(full, "utf8"), file)
-        : [];
-    }),
-  );
-
-  return results.flat().toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
-}
-
-export async function scanFormatting(directory: string, relative = "") {
-  try {
-    await access(directory);
-  } catch {
-    return [];
-  }
-
-  const entries = await readdir(directory, { withFileTypes: true });
-
-  const results = await Promise.all(
-    entries.map(async (entry): Promise<ReturnType<typeof formattingViolations>> => {
-      const file = path.posix.join(relative, entry.name);
-      const full = path.join(directory, entry.name);
-
-      if (entry.isDirectory()) {
-        return scanFormatting(full, file);
-      }
-
-      return entry.name.endsWith(".swift")
-        ? formattingViolations(await readFile(full, "utf8"), file)
-        : [];
-    }),
-  );
-
-  return results.flat().toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+export function scanSwift<Violation>(
+  directory: string,
+  check: (source: string, file: string) => Violation[],
+): Violation[] {
+  return globSync("**/*.swift", { cwd: directory })
+    .toSorted()
+    .flatMap((file) => check(readFileSync(path.join(directory, file), "utf8"), file));
 }
 
 // Preserve offsets and interpolation expressions while excluding comments and literal text.

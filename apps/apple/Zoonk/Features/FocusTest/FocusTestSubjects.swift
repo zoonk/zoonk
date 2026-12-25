@@ -5,8 +5,6 @@ extension FocusTest.Subject {
   var rowName: String { shortName ?? name }
 }
 
-/// Main's `FocusSubjects`: the subjects to give more time, each on an amber row with a crosshair and
-/// how its answers went.
 struct FocusSubjectRows: View {
   let rows: [FocusTest.Row]
   let subjects: [FocusTest.Subject]
@@ -44,8 +42,6 @@ struct FocusSubjectRows: View {
   }
 }
 
-/// Main's `OtherSubjects`: every other subject with its dot, or a pen for a part the test can't
-/// ask, and how its answers went.
 struct FocusOtherSubjects: View {
   let focusKeys: [String]
   let subjects: [FocusTest.Subject]

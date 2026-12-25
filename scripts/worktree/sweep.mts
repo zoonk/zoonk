@@ -9,6 +9,7 @@ import {
   lstatSync,
   mkdirSync,
   realpathSync,
+  renameSync,
   rmSync,
   statfsSync,
 } from "node:fs";
@@ -31,9 +32,9 @@ import {
 } from "../../apps/apple/scripts/xcodebuild-args.mts";
 import { MS_PER_WEEK } from "../../packages/utils/src/date.ts";
 import { tryExclusiveLock } from "../dev/exclusive-lock.mts";
-import { isInside, listProcessDirectories } from "./cleanup.mts";
-import { run } from "./postgres.mts";
+import { isInside, listProcessDirectories, listRegisteredWorktrees } from "./cleanup.mts";
 import { removeOrphanedProveBases } from "./prove-bases.mts";
+import { findOldEvidence } from "./review-evidence.mts";
 import {
   IDLE_MS,
   changedSince,
@@ -41,16 +42,6 @@ import {
   moveBuildOutput,
   outputOwner,
   readEntries,
-  shouldSkipAutomaticSweep,
-} from "./sweep-outputs.mts";
-
-export {
-  AUTO_SWEEP_COOLDOWN_MS,
-  IDLE_MS,
-  LOW_DISK_FREE_BYTES,
-  changedSince,
-  findBuildOutputs,
-  moveBuildOutput,
   shouldSkipAutomaticSweep,
 } from "./sweep-outputs.mts";
 
@@ -79,19 +70,6 @@ function realPath(target: string): string {
   }
 }
 
-async function listWorktrees(): Promise<string[]> {
-  const listing = await run({
-    args: ["worktree", "list", "--porcelain"],
-    command: "git",
-    cwd: repository,
-  });
-
-  return listing
-    .split("\n")
-    .filter((line) => line.startsWith("worktree "))
-    .map((line) => realPath(line.slice("worktree ".length)));
-}
-
 function listScratchRoots(): string[] {
   const temporary = realPath("/tmp");
   const { uid } = userInfo();
@@ -109,19 +87,74 @@ function freeBytes(): number {
   return bavail * bsize;
 }
 
-function report(line: string): void {
-  const stamped = `${new Date().toISOString()} ${line}\n`;
-  process.stdout.write(stamped);
-  appendFileSync(logPath, stamped);
+/** The log's date is the last sweep's, so a dry run never writes to it. */
+function reporter({ dryRun }: { dryRun: boolean }): (line: string) => void {
+  return (line) => {
+    const stamped = `${new Date().toISOString()} ${line}\n`;
+    process.stdout.write(stamped);
+
+    if (!dryRun) {
+      appendFileSync(logPath, stamped);
+    }
+  };
 }
 
 /** The sweep empties the trash once everything is moved. */
-function moveToTrash(target: string): void {
+function moveToTrash(target: string, report: (line: string) => void): void {
   try {
     moveBuildOutput({ output: target, to: path.join(trashDirectory, randomUUID()) });
     report(`Removed ${target}`);
   } catch (error) {
     report(`Kept ${target}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/** One log line per folder, since a folder can hold thousands of screenshots. */
+function removeOldEvidence({
+  dryRun,
+  folder,
+  now,
+  report,
+}: {
+  dryRun: boolean;
+  folder: string;
+  now: number;
+  report: (line: string) => void;
+}): void {
+  try {
+    const evidence = findOldEvidence({ folder, now });
+
+    if (!dryRun) {
+      for (const target of evidence) {
+        renameSync(target, path.join(trashDirectory, randomUUID()));
+      }
+    }
+
+    if (evidence.length > 0) {
+      const verb = dryRun ? "Would remove" : "Removed";
+      report(`${verb} ${evidence.length} old screenshots, recordings and results from ${folder}`);
+    }
+  } catch (error) {
+    report(`Kept what's left in ${folder}: ${String(error)}`);
+  }
+}
+
+function sweepReviewFolders({
+  isBusy,
+  ...options
+}: {
+  dryRun: boolean;
+  isBusy: (directory: string) => boolean;
+  now: number;
+  report: (line: string) => void;
+}): void {
+  const folders = readEntries(reviewDirectory)
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => path.join(reviewDirectory, name))
+    .filter((directory) => !isBusy(directory));
+
+  for (const folder of folders) {
+    removeOldEvidence({ ...options, folder });
   }
 }
 
@@ -166,14 +199,19 @@ function removeUnusedCacheEntries({
 /**
  * Deletes build output that tasks left behind and every build remakes: in worktrees, scratch and review
  * folders once nothing touched it for `IDLE_MS`, Swift packages no build used for a week, and
- * simulators' wallpaper snapshots. Never where a process is running. Also shuts down emulators
- * nobody has used for hours.
+ * simulators' wallpaper snapshots. Also deletes the week-old screenshots and recordings of review
+ * folders. Never where a process is running. Also shuts down emulators nobody has used for hours.
  */
 export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Promise<void> {
-  const remove = dryRun ? (target: string) => report(`Would remove ${target}`) : moveToTrash;
+  const report = reporter({ dryRun });
+
+  const remove = (target: string) =>
+    dryRun ? report(`Would remove ${target}`) : moveToTrash(target, report);
+
   const now = Date.now();
   const freeBefore = freeBytes();
-  const worktrees = await listWorktrees();
+  const registered = await listRegisteredWorktrees(repository);
+  const worktrees = registered.map((worktree) => realPath(worktree));
   const isIdle = (output: string) => !changedSince({ since: now - IDLE_MS, target: output });
 
   // The first worktree is the main checkout, which holds someone's own work.
@@ -209,6 +247,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     }
   }
 
+  sweepReviewFolders({ dryRun, isBusy, now, report });
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
 
   for (const cache of SHARED_CACHES) {

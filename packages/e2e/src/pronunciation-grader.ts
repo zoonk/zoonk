@@ -3,14 +3,12 @@ import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 /** @public Next's E2E alias for transcription names its no-speech check; the fake answers every model alike. */
 export const NO_SPEECH_CHECK_MODEL = "e2e/no-speech-check";
 
-export const PRONUNCIATION_RECORDING = ONE_SECOND_RECORDING;
-
 function assertFixtureRecording(audio: Uint8Array) {
   if (process.env.E2E_TESTING !== "true") {
     throw new Error("The pronunciation test grader is restricted to E2E builds.");
   }
 
-  if (!Buffer.from(audio).equals(PRONUNCIATION_RECORDING)) {
+  if (!Buffer.from(audio).equals(ONE_SECOND_RECORDING)) {
     throw new Error("The pronunciation test grader only accepts its fixture recording.");
   }
 }

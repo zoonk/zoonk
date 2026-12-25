@@ -14,15 +14,6 @@ struct QuestionBlockScreen: View {
   @State private var playing: PlayingSetKey.Playing?
   @State private var finished: Components.Schemas.StudyBlockCompletion?
 
-  init(
-    sessionId: String, blockId: String,
-    onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)? = nil
-  ) {
-    self.sessionId = sessionId
-    self.blockId = blockId
-    self.onFinished = onFinished
-  }
-
   var body: some View {
     NavigationStack {
       Group {
@@ -307,7 +298,6 @@ struct QuestionBlockView: View {
       isLocked: !phase.acceptsAnswer,
       continuesSet: run.detail.continuesSet(at: run.state.index),
       askedIn: run.detail.block.id,
-      recordingQuestions: run.detail.recordingQuestions(for: question),
       transcript: graded(phase)?.feedback.transcript,
       draft: $run.draft,
       onSubmit: { answer in
@@ -533,7 +523,7 @@ private struct BlockFinishedView: View {
   let close: () -> Void
 
   var body: some View {
-    let moment = try? StudyJSON.recode(completion, as: BlockMoment.self)
+    let moment = try? PracticeJSON.recode(completion, as: BlockMoment.self)
 
     Story(
       beats: moment?.storyBeats() ?? [], live: true, onDone: close)

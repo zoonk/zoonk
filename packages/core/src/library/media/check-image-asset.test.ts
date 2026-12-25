@@ -9,8 +9,9 @@ import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-conte
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { buildImageReuseKey } from "@zoonk/utils/identity-key";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../../_test-utils/blob-uploads";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { getScreenPictures } from "../../lesson-player/_utils/screen-pictures";
 import { createStepImage } from "./_test-utils/create-step-image";
 import {
@@ -68,12 +69,7 @@ async function shownPicture() {
 function redrawOf(scene = testScene({ focalObject: `a ${randomUUID()} hand` })): PictureRedraw {
   return {
     height: 32,
-    provenance: {
-      generatedAt: "2026-11-04T12:00:00.000Z",
-      model: "openai/gpt-image-2.5-flare",
-      promptVersion: "style-v1-test",
-      runId: "redraw-run",
-    },
+    provenance: generatedProvenance({ runId: "redraw-run" }),
     reuseKey: `image:replanned:${randomUUID()}`,
     scene,
     url: `https://blob.test/${randomUUID()}-step.webp`,
@@ -85,8 +81,6 @@ describe(checkImageAsset, () => {
   let readStoredFile: ReturnType<typeof serveStoredFile>;
 
   beforeEach(async () => {
-    vi.resetAllMocks();
-
     readStoredFile = serveStoredFile({
       data: new Uint8Array(await drawTestImage()),
       mediaType: "image/webp",
@@ -143,7 +137,6 @@ describe(checkImageAsset, () => {
 
 describe(planImageAssetAgain, () => {
   it("plans the scene again from the alt it was drawn for and the check's findings, keeping its labels", async () => {
-    vi.resetAllMocks();
     const labels = [{ target: "the cut", text: "corte" }];
 
     const asset = await mediaAssetFixture({
@@ -169,7 +162,6 @@ describe(planImageAssetAgain, () => {
 
 describe(redrawImageAsset, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     storeBlobUploads();
   });
 
@@ -232,7 +224,6 @@ describe(replaceImageAsset, () => {
   });
 
   it("no longer answers a request for the scene it was planned away from", async () => {
-    vi.resetAllMocks();
     storeBlobUploads();
     const original = testScene({ focalObject: `a ${randomUUID()} skin section` });
     const prompt = describeImageScene(original);

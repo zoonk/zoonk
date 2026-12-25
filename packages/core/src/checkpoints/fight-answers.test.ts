@@ -3,11 +3,12 @@ import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
 import {
@@ -45,13 +46,7 @@ async function setup() {
     estimatedMinutes: 8,
     kind: "checkpoint",
     payload: toBlockPayload({
-      checkpoint: {
-        kind: "boss",
-        mock: false,
-        passMark: getPassMark(questions.length),
-        rematch: false,
-        timeLimitMinutes: null,
-      },
+      checkpoint: bossCheckpoint(getPassMark(questions.length)),
       itemIds: questions.map(({ id }) => id),
       planItemId: item.id,
       skillIds: [skill.id],
@@ -99,8 +94,6 @@ describe("a fight's answers", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("reopens only its own picks, even when the same question appears again", async () => {
     const { answer, block, finish, questions, session, user } = await setup();

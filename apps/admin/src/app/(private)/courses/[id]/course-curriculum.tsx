@@ -6,7 +6,7 @@ import {
   getCourseCurriculum,
 } from "@/data/courses/get-course-curriculum";
 import { formatCount } from "@/lib/format";
-import { libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
+import { isLessonInUse, lessonStateMark } from "@/lib/lesson-state";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 
 type Chapter = CourseCurriculumChapter["chapter"];
@@ -16,11 +16,10 @@ function countWritten(chapters: Chapter[]) {
 
   return {
     total: lessons.length,
-    written: lessons.filter(({ lesson }) => lesson.contentStatus === "completed").length,
+    written: lessons.filter(({ lesson }) => isLessonInUse(lesson)).length,
   };
 }
 
-/** Where a chapter that isn't this course's own comes from, and who else uses it. */
 function chapterNote({ chapter, courseId }: { chapter: Chapter; courseId: string }): string {
   const others = chapter.totals.courses - 1;
   const usage = others > 0 ? `also in ${formatCount(others, "other course")}` : "";
@@ -54,11 +53,9 @@ function ChapterLessons({ chapter }: { chapter: Chapter }) {
             ) : null}
           </span>
           <StateMark
+            {...lessonStateMark(lesson)}
             className="text-muted-foreground shrink-0 text-xs"
-            state={lesson.contentStatus}
-          >
-            {libraryLessonStatusLabels[lesson.contentStatus]}
-          </StateMark>
+          />
         </li>
       ))}
     </ul>
@@ -99,7 +96,6 @@ function CurriculumChapter({
   );
 }
 
-/** A level of the course: how much of it is written, then its chapters and their lessons. */
 function CurriculumLevel({
   courseId,
   level,

@@ -16,7 +16,7 @@ import { countAsks, useAskedLabel } from "./asked-count";
 import { ListPages } from "./list-pages";
 import { useRoughNumber } from "./rough-count";
 
-function ProblemRow({
+export function ProblemRow({
   most,
   problem,
   waiting,

@@ -127,10 +127,8 @@ struct UpNextScreen: View {
       held: held,
       isWritten: lessonRead?.status == .ready,
       isWaiting: readiness == .writing || held != nil, note: note
-    ) { isPane in
-      if isPane {
-        UpNextBlock(next: next, stopKey: stop.key)
-      }
+    ) {
+      UpNextBlock(next: next, stopKey: stop.key)
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
     } actions: {
@@ -232,10 +230,7 @@ struct UpNextScreen: View {
           .frame(maxWidth: .infinity)
           .listRowSeparator(.hidden)
           if moving.outcome == true {
-            FailureLine(
-              message: LocalizedStringResource(
-                "That didn’t save. Try again.", table: "Today",
-                comment: "A change couldn't be saved"))
+            FailureLine(message: .didntSave)
           }
         }
 
@@ -669,7 +664,7 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   let isWritten: Bool
   let isWaiting: Bool
   let note: BarNote?
-  @ViewBuilder let soFar: (_ isPane: Bool) -> SoFar
+  @ViewBuilder let soFar: () -> SoFar
   @ViewBuilder let upNext: () -> UpNext
   @ViewBuilder let actions: () -> Actions
 
@@ -679,7 +674,7 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
     // One column as main's and as in portrait; a foldable's hinge still gives each part a page.
     PaneSplit(atHingeOnly: true) {
       ZoonkList {
-        soFar(true)
+        soFar()
       }
     } secondary: {
       ZoonkList {
@@ -688,7 +683,6 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
       .bottomBar(note: note) { bar }
     } single: {
       ZoonkList {
-        soFar(false)
         upNext()
       }
       .bottomBar(note: note) { bar }

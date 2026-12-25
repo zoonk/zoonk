@@ -2,6 +2,7 @@
 
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { safeAsync } from "@zoonk/utils/error";
+import { wait } from "@zoonk/utils/wait";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { type InstrumentEar, openInstrumentEar } from "./instrument-ear";
 import { keepListened } from "./microphone-note";
@@ -12,12 +13,6 @@ import { useInstrumentSound } from "./use-instrument-sound";
 import { isRunningStage, useRunningSet } from "./use-running-set";
 
 const SOUND_WAIT_MS = 4000;
-
-function waitForSound(): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, SOUND_WAIT_MS);
-  });
-}
 
 /** One set on this device: its microphone, its speaker, and letting both go. */
 export function usePlaySet({
@@ -85,7 +80,7 @@ export function usePlaySet({
         : safeAsync(() =>
             openInstrumentEar({ onEnded: () => pause(next), onHeard: (heard) => next.hear(heard) }),
           ),
-      Promise.race([sound.open().catch(() => null), waitForSound()]),
+      Promise.race([sound.open().catch(() => null), wait(SOUND_WAIT_MS)]),
     ]);
 
     if (starts.current !== started) {

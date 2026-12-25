@@ -30,10 +30,6 @@ type TranslationSourceWord = {
   audioUrl: string | null;
 };
 
-export function serializeDistractorWord(word: DistractorWord): DistractorWord {
-  return { audioUrl: word.audioUrl, id: word.id, romanization: word.romanization, word: word.word };
-}
-
 function toTranslationOption(word: TranslationSourceWord | DistractorWord): TranslationOption {
   return {
     audioUrl: word.audioUrl,

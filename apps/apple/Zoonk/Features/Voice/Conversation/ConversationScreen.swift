@@ -452,7 +452,7 @@ private struct LiveCallRun: View {
   @ViewBuilder
   private func runView(_ call: LiveCall) -> some View {
     if saving == .ended {
-      CallProblemView(problem: .saveEnded) { action in
+      CallProblemView(failure: .ended, limit: nil) { action in
         handle(action, call: call)
       }
     } else if saving != nil {
@@ -489,7 +489,7 @@ private struct LiveCallRun: View {
         }
       }
     } else if call.phase == .failed, let failure = call.failure {
-      CallProblemView(problem: .call(failure, call.limit)) { action in
+      CallProblemView(failure: failure, limit: call.limit) { action in
         handle(action, call: call)
       }
     } else {
@@ -534,16 +534,9 @@ private struct LiveCallRun: View {
     guard let call else { return }
 
     saving = .saving
-    var task = UIBackgroundTaskIdentifier.invalid
-    func endTask() {
-      guard task != .invalid else { return }
-      UIApplication.shared.endBackgroundTask(task)
-      task = .invalid
-    }
-    task = UIApplication.shared.beginBackgroundTask(
-      withName: "End call", expirationHandler: endTask)
+    let time = BackgroundTime("End call")
     Task {
-      defer { endTask() }
+      defer { time.end() }
       await complete(call)
     }
   }

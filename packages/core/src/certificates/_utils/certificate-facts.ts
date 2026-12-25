@@ -1,8 +1,7 @@
 import { type Certificate, type Course, type User } from "@zoonk/db";
+import { CEFR_LEVELS, type CefrLevel } from "@zoonk/utils/cefr";
 import {
-  CERTIFIED_LEVELS,
   type CertificateFacts,
-  type CertifiedLevel,
   type OwnedCertificateFacts,
   courseCertificateDetailsSchema,
   languageLevelCertificateDetailsSchema,
@@ -12,17 +11,18 @@ const LOGICAL_DATE_LENGTH = 10;
 
 export const CERTIFICATE_FACTS_INCLUDE = {
   with: {
-    course: { columns: { isPublished: true, visibility: true } },
+    course: { columns: { audience: true, isPublished: true, visibility: true } },
     user: { columns: { isAnonymous: true, name: true } },
   },
 } as const;
 
 export type CertificateRow = Certificate & {
-  course: Pick<Course, "isPublished" | "visibility"> | null;
+  course: Pick<Course, "audience" | "isPublished" | "visibility"> | null;
   user: Pick<User, "isAnonymous" | "name">;
 };
 
 const NO_DETAILS = {
+  audience: null,
   canDo: [],
   category: null,
   lessonsStudied: null,
@@ -36,13 +36,15 @@ function getRecipientName(user: CertificateRow["user"]): string | null {
   return user.isAnonymous ? null : user.name.trim() || null;
 }
 
-function toCertifiedLevel(level: string | null): CertifiedLevel | null {
-  return CERTIFIED_LEVELS.find((band) => band === level) ?? null;
+function toCertifiedLevel(level: string | null): CefrLevel | null {
+  return CEFR_LEVELS.find((band) => band === level) ?? null;
 }
 
 function getKindDetails(row: CertificateRow) {
   if (row.kind === "course") {
-    return courseCertificateDetailsSchema.parse(row.details);
+    const details = courseCertificateDetailsSchema.parse(row.details);
+    // The release before this one wrote certificates without it while the migration ran.
+    return { ...details, audience: details.audience ?? row.course?.audience ?? null };
   }
 
   return languageLevelCertificateDetailsSchema.parse(row.details);

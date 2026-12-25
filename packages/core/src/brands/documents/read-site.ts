@@ -14,13 +14,54 @@ const MAX_ADDRESSES = 20_000;
 /** Leaves the step running it time to finish before the platform ends it at 800 seconds. */
 const READING_MS = 600_000;
 
-type Results = { gone: string[]; problems: PageProblem[]; read: number };
+type Results = {
+  /** Addresses that no longer exist, by their keys. */
+  gone: string[];
+  problems: PageProblem[];
+  read: number;
+  /** Each page read, under the address it ended at. */
+  readKeys: Set<string>;
+  /** Addresses that now lead to another page, by their keys. */
+  redirected: { from: string; to: string }[];
+};
 
 /** What a reading that brought nothing says went wrong: the reason most of its pages gave. */
-function toOutcome({ gone, problems, read }: Results, addresses: number): ReadingOutcome {
+type Reading = {
+  addresses: number;
+  base: string;
+  known: readonly string[];
+  listed: readonly string[];
+};
+
+/**
+ * The redirects that replaced a page. A site can send several pages to one for a day, such as while
+ * it's repaired, so those count only when that one is a page the site lists or had before.
+ */
+function findMovedKeys(
+  redirected: Results["redirected"],
+  { base, known, listed }: Pick<Reading, "base" | "known" | "listed">,
+): string[] {
+  const pages = new Set([...known, ...listed].map((url) => toAddressKey(url)));
+  pages.delete(toAddressKey(base));
+
+  return [...Map.groupBy(redirected, ({ to }) => to)].flatMap(([to, moves]) =>
+    pages.has(to) || moves.length === 1 ? moves.map(({ from }) => from) : [],
+  );
+}
+
+function toOutcome(results: Results, { addresses, base, known, listed }: Reading): ReadingOutcome {
+  const { gone, problems, read, readKeys, redirected } = results;
+
   if (read > 0) {
-    const empty = problems.filter((problem) => problem === "empty").length;
-    return { found: addresses - gone.length - empty, gone, status: "read" };
+    const missing = problems.filter((problem) => problem === "empty" || problem === "notFound");
+    const repeated = read - readKeys.size;
+    const goneKeys = new Set([...gone, ...findMovedKeys(redirected, { base, known, listed })]);
+
+    return {
+      found: addresses - missing.length - repeated,
+      gone: known.filter((url) => goneKeys.has(toAddressKey(url))),
+      status: "read",
+    };
   }
 
   if (problems.includes("blocked")) {
@@ -68,9 +109,11 @@ export async function readSite({
   let waiting: string[] = [];
 
   const results: Results = {
-    gone: known.filter((url) => !isPageOf({ base, url })),
+    gone: known.flatMap((url) => (isPageOf({ base, url }) ? [] : toAddressKey(url))),
     problems: [],
     read: 0,
+    readKeys: new Set(),
+    redirected: [],
   };
 
   const enqueue = (found: readonly string[]) => {
@@ -112,12 +155,23 @@ export async function readSite({
     results.read += pages.length;
 
     reads.forEach((read, position) => {
-      if (read.status !== "read") {
-        results.problems.push(read.status);
+      const from = toAddressKey(batch[position] ?? "");
+
+      if (read.status === "read") {
+        const to = toAddressKey(read.page.url);
+        results.readKeys.add(to);
+
+        if (from !== to) {
+          results.redirected.push({ from, to });
+        }
+
+        return;
       }
 
+      results.problems.push(read.status);
+
       if (read.status === "notFound") {
-        results.gone.push(batch[position] ?? "");
+        results.gone.push(from);
       }
     });
 
@@ -132,5 +186,10 @@ export async function readSite({
     }
   }
 
-  return toOutcome(results, asked.length + waiting.length);
+  return toOutcome(results, {
+    addresses: asked.length + waiting.length,
+    base,
+    known,
+    listed: urls,
+  });
 }

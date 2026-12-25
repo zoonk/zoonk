@@ -1,4 +1,5 @@
 import { type ExamStructure } from "../blueprint-contract";
+import { blueprintStructure, subject } from "./exam-structure";
 
 const citation = { passage: "…", sourceId: "notice" };
 
@@ -21,10 +22,6 @@ export const CACD_SHARED = [
   "Direito",
 ];
 
-function subject(name: string, extra: Partial<ExamStructure["subjects"][number]>) {
-  return { citation, name, questions: null, topics: [], weight: null, ...extra };
-}
-
 function written(name: string, day: number) {
   return { day, kind: "written" as const, minutes: 300, name, questions: null };
 }
@@ -44,12 +41,8 @@ export function cacdStructure({
   secondQuestions?: number | null;
   worldHistoryItems?: number | null;
 } = {}): ExamStructure {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: {
         description: "",
         ...(finalShares ? { finalShares: [{ citation, parts: [SECOND], share: 1 }] } : {}),
@@ -104,15 +97,13 @@ export function cacdStructure({
         ),
         written(LANGUAGE, LANGUAGE_DAY),
       ],
-      timeLimitMinutes: null,
       totalQuestions: 240,
     },
-    rules: [],
     subjects: [
       ...CACD_SHARED.map((name) => subject(name, { group: SECOND, otherGroups: [FIRST] })),
       subject("História Mundial", { group: FIRST, questions: worldHistoryItems }),
       subject("Língua Espanhola", { choiceGroup: LANGUAGE, group: SECOND }),
       subject("Língua Francesa", { choiceGroup: LANGUAGE, group: SECOND }),
     ],
-  };
+  });
 }

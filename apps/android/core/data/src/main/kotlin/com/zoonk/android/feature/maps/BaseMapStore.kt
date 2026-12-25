@@ -17,18 +17,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlin.time.Duration.Companion.days
 
-/** The public API's base-map drawings, the same for everyone. */
-fun interface BaseMapApi {
-    suspend fun drawing(baseMapId: String): BaseMapDrawing
-}
-
-class LiveBaseMapApi(
-    private val api: ApiClients,
-) : BaseMapApi {
-    override suspend fun drawing(baseMapId: String) =
-        perform { api.clients(null).library.getBaseMap(baseMapId) }.recode<BaseMapGeometry, BaseMapDrawing>()
-}
-
 /** The drawings maps sit on, as the figures that draw them read them. */
 interface BaseMaps {
     /** [baseMapId]'s drawing once a load brought it; null while it hasn't, or couldn't. */
@@ -47,12 +35,14 @@ interface BaseMaps {
  */
 class BaseMapStore(
     cache: AppCache,
-    api: BaseMapApi,
+    api: ApiClients,
 ) : BaseMaps {
     private val drawings =
         cache.keyed<String, BaseMap>(Audience.Everyone, maxAge = 1.days) { _, baseMapId ->
             // A world map is a few hundred kilobytes of path data to parse.
-            withContext(Dispatchers.Default) { BaseMap(api.drawing(baseMapId)) }
+            withContext(Dispatchers.Default) {
+                BaseMap(perform { api.clients(null).library.getBaseMap(baseMapId) }.recode<BaseMapGeometry, BaseMapDrawing>())
+            }
         }
 
     override fun drawing(baseMapId: String) = drawings[baseMapId].state

@@ -30,7 +30,9 @@ export async function matchLocalCourses({
     query: `SELECT courses.organization_id, courses.slug, courses.language, courses.is_pinned,
                    products.normalized_name AS product, releases.normalized_name AS release
               FROM courses
-              LEFT JOIN products ON products.id = courses.product_id
+              LEFT JOIN products
+                ON products.id = courses.product_id
+               AND courses.user_id IS NULL AND courses.visibility = 'public'
               LEFT JOIN product_releases releases
                 ON releases.id = courses.product_release_id AND courses.is_pinned
              WHERE courses.organization_id = ANY($1::uuid[])`,

@@ -37,7 +37,6 @@ export async function endMockBreak({ blockId }: { blockId: string }): Promise<En
 
     if (started) {
       await spendSection({
-        conditions: mock.conditions,
         mockExamId: mock.id,
         now,
         section: mock.sectionIndex,

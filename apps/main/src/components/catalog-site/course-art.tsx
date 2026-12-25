@@ -53,11 +53,7 @@ export function CourseArt({
         height={ART_PIXELS}
         loading={eager ? "eager" : undefined}
         sizes={sizes}
-        src={
-          course.imageUrl ??
-          instrumentArt ??
-          getDefaultChapterImage({ categories: [{ category: subject }] })
-        }
+        src={course.imageUrl ?? instrumentArt ?? getDefaultChapterImage(subject)}
         width={ART_PIXELS}
       />
     </span>

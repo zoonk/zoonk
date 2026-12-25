@@ -181,13 +181,6 @@ function ActivityTitle({
   return typeof title === "string" ? <LessonQuestion id={id}>{title}</LessonQuestion> : title(id);
 }
 
-function checkedTarget(
-  content: ActivityStepProps["content"],
-  expected: ActivityStepProps["expected"],
-) {
-  return expected ?? getActivityExpected(content);
-}
-
 export function ActivityStep({
   before,
   after,
@@ -212,7 +205,7 @@ export function ActivityStep({
   const { answersOnCanvas, badge, loadExplain } = activityRenderers[content.template];
   const places = getActivityRoundedAnswer(content)?.places ?? null;
 
-  const expected = phase === "checked" ? checkedTarget(content, checkedExpected) : null;
+  const expected = phase === "checked" ? (checkedExpected ?? getActivityExpected(content)) : null;
 
   const badgeKind = content.practice ? null : badge(content);
 

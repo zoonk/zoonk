@@ -1,25 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
+import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { NO_EXAM_PICKS, toChosenStructure } from "../choices/exam-choices";
 import { withMockWritingAvailability } from "./_utils/mock-writing-choices";
 import { listMockOptions } from "./mock-options";
 import { listLeftOutChoices, listUnpickedChoices } from "./mock-unpicked";
 
-const citation = { passage: "", sourceId: "notice" };
 const LANGUAGES = "Linguagens, Códigos e suas Tecnologias";
 const FOREIGN = "Língua Estrangeira";
 
-function subject(name: string, questions: number, extra: object = {}) {
-  return { citation, name, questions, topics: [], weight: null, ...extra };
-}
-
-const ENEM: ExamStructure = {
-  formats: [],
+const ENEM: ExamStructure = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "itemResponseTheory" },
     sections: [
       { day: 1, kind: "objective", minutes: 330, name: LANGUAGES, questions: 45 },
@@ -31,17 +23,15 @@ const ENEM: ExamStructure = {
         questions: 45,
       },
     ],
-    timeLimitMinutes: null,
     totalQuestions: 90,
   },
-  rules: [],
   subjects: [
-    subject(LANGUAGES, 45),
-    subject("Língua Inglesa", 5, { choiceGroup: FOREIGN, partOf: LANGUAGES }),
-    subject("Língua Espanhola", 5, { choiceGroup: FOREIGN, partOf: LANGUAGES }),
-    subject("Matemática e suas Tecnologias", 45),
+    subject(LANGUAGES, { questions: 45 }),
+    subject("Língua Inglesa", { choiceGroup: FOREIGN, partOf: LANGUAGES, questions: 5 }),
+    subject("Língua Espanhola", { choiceGroup: FOREIGN, partOf: LANGUAGES, questions: 5 }),
+    subject("Matemática e suas Tecnologias", { questions: 45 }),
   ],
-};
+});
 
 describe(listLeftOutChoices, () => {
   const unpicked = [

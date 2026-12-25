@@ -36,7 +36,6 @@ fun blankStem(
     answer: String,
 ): String = answer.dropLast(patternEnding(choices, answer)?.length ?: 0)
 
-/** The next blank still open after [current], wrapping around. */
 fun nextOpenBlank(
     blanks: List<Int>,
     current: Int?,

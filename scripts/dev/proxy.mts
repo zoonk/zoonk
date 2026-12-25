@@ -37,10 +37,6 @@ function readPortlessVersion(packageDirectory: string): string | undefined {
   }
 }
 
-function getProxyPackageDirectory(command: string): string | undefined {
-  return PROXY_COMMAND_PATTERN.exec(command.trim())?.groups?.packageDirectory;
-}
-
 /**
  * The running proxy's Portless version, or undefined when none can be found: a stale PID file can
  * name an unrelated process, which is never stopped.
@@ -49,28 +45,12 @@ function getRunningProxyVersion(stateDirectory: string): string | undefined {
   try {
     const pid = readFileSync(join(stateDirectory, "proxy.pid"), "utf8").trim();
     const command = execFileSync("ps", ["-o", "command=", "-p", pid], { encoding: "utf8" });
-    const packageDirectory = getProxyPackageDirectory(command);
+    const packageDirectory = PROXY_COMMAND_PATTERN.exec(command.trim())?.groups?.packageDirectory;
 
     return packageDirectory ? readPortlessVersion(packageDirectory) : undefined;
   } catch {
     return undefined;
   }
-}
-
-/**
- * A proxy only sees route changes the way its own version watches for them: 0.17 watches
- * `routes.json` itself, so once 0.18 replaces the file it never sees a new route. Every checkout
- * shares the proxy, so one left running by an older Portless gives way to this checkout's. An older
- * checkout keeps a newer proxy, which reads its routes fine.
- */
-function shouldReplaceProxy({
-  ownVersion,
-  proxyVersion,
-}: {
-  ownVersion: string;
-  proxyVersion: string;
-}): boolean {
-  return proxyVersion.localeCompare(ownVersion, undefined, { numeric: true }) < 0;
 }
 
 const PROXY_LOG_LIMIT = 10 * 1024 * 1024;
@@ -140,7 +120,17 @@ export function startProxy({
     dirname(dirname(fileURLToPath(import.meta.resolve("portless")))),
   );
 
-  if (ownVersion && proxyVersion && shouldReplaceProxy({ ownVersion, proxyVersion })) {
+  /**
+   * A proxy only sees route changes the way its own version watches for them: 0.17 watches
+   * `routes.json` itself, so once 0.18 replaces the file it never sees a new route. Every checkout
+   * shares the proxy, so one left running by an older Portless gives way to this checkout's. An older
+   * checkout keeps a newer proxy, which reads its routes fine.
+   */
+  if (
+    ownVersion &&
+    proxyVersion &&
+    proxyVersion.localeCompare(ownVersion, undefined, { numeric: true }) < 0
+  ) {
     process.stdout.write(
       `Restarting the shared proxy on Portless ${ownVersion} (it ran ${proxyVersion})\n`,
     );

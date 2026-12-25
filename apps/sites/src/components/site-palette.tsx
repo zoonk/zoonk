@@ -223,10 +223,6 @@ function PaletteResults({
   );
 }
 
-/**
- * A company's search: its products, its courses, what people ask it to teach, its lessons, and whatever was
- * typed as a new question for it.
- */
 function Palette({ companySlug }: { companySlug: string }) {
   const t = useExtracted();
   const language = useAppLocale();

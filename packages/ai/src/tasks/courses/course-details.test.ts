@@ -4,8 +4,6 @@ import { createGenerateTextResult } from "../_test-utils/generate-text-result";
 import { generateCourseDetails } from "./course-details";
 import type * as Ai from "ai";
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("./course-details.prompt.md", () => ({
   default:
     "Categories: {{CATEGORIES}}\nWrite in {{LEARNER_LANGUAGE}}.{{#languageCourse}} Teach {{TARGET_LANGUAGE}}.{{/languageCourse}}",

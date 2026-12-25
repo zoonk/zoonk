@@ -8,7 +8,7 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
-import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.perform
 import com.zoonk.api.apis.CoursesApi
 import com.zoonk.api.models.CatalogLesson
@@ -18,7 +18,6 @@ import com.zoonk.api.models.CourseCategoryCounts
 import com.zoonk.api.models.CourseChapter
 import com.zoonk.api.models.CourseResource
 import com.zoonk.api.models.CourseResult
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import java.util.UUID
@@ -139,34 +138,13 @@ class CatalogStore(
             api.search(query.language, query.query)
         }
 
-    /**
-     * Appends the list's next page, unless a refresh replaced the list meanwhile. False when the
-     * page didn't load, so the list offers to try again.
-     */
-    suspend fun loadMore(list: CourseList): Boolean {
-        val resource = courses[list]
-        val page = (resource.state.value as? LoadState.Loaded)?.value ?: return true
-        val cursor = page.nextCursor ?: return true
-        val revision = resource.revision
-
-        val next =
-            try {
-                api.courses(list.language, list.category, cursor)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                return false
-            }
-
-        if (resource.revision == revision) {
-            resource.update { current ->
-                val seen = current.courses.map { it.id }.toSet()
-                CoursePage(current.courses + next.courses.filter { it.id !in seen }, next.nextCursor)
-            }
-        }
-
-        return true
-    }
+    /** Appends the list's next page, as [appendNext] does. */
+    suspend fun loadMore(list: CourseList): Boolean =
+        courses[list].appendNext(
+            cursor = { it.nextCursor },
+            read = { _, cursor -> api.courses(list.language, list.category, cursor) },
+            append = { shown, next -> CoursePage((shown.courses + next.courses).distinctBy { it.id }, next.nextCursor) },
+        )
 
     internal companion object {
         val CATALOG_MAX_AGE = 1.hours

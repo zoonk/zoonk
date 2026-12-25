@@ -24,7 +24,7 @@ export function StatsExplorerLayout({
         actions={
           selectedView.usesPeriod ? (
             <StatsPeriodPicker
-              currentQuery={getCurrentStatsQuery({ periodQuery, selectedView })}
+              currentQuery={`${periodQuery}&view=${selectedView.id}`}
               path={selectedView.path}
               statsPeriod={statsPeriod}
             />
@@ -45,18 +45,6 @@ export function StatsExplorerLayout({
       </ContainerBody>
     </Container>
   );
-}
-
-function getCurrentStatsQuery({
-  periodQuery,
-  selectedView,
-}: {
-  periodQuery: string;
-  selectedView: StatsAnalysisView;
-}): string {
-  const searchParams = new URLSearchParams(periodQuery);
-  searchParams.set("view", selectedView.id);
-  return searchParams.toString();
 }
 
 export function StatsExplorerSkeleton() {

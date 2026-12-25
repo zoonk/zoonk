@@ -7,6 +7,7 @@ import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { chapterSkillFixture, courseBandsFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { NextRequest } from "next/server";
 import { expect, vi } from "vitest";
 import { getRun } from "workflow/api";
@@ -14,19 +15,9 @@ import { mockSession } from "../../../../../../packages/core/src/_test-utils/moc
 import { createSetUpGoalPlan } from "../../../../../../packages/core/src/plans/_test-utils/set-up-plan";
 import { POST as retryGoal } from "../../../app/v1/goals/[goalId]/generations/route";
 import { startOnce } from "../../_shared/run-token";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups-workflow";
 
 export const WAIT = { timeout: 10_000 };
-
-export const CAUSE = {
-  correctAnswer: "since",
-  language: "en",
-  learnerAnswer: "for",
-  misconception: "",
-  question: "I've lived here ___ 2020.",
-  recentAccuracy: "3 of 5 right",
-};
 
 export async function savedGoal() {
   const user = await userFixture();
@@ -92,7 +83,6 @@ export async function savedGoal() {
   const graph: GoalSkillGraph = {
     courses: [{ countrySpecific: false, key: "course", levels: ["beginner"], title: course.title }],
     estimatedHours: 0.1,
-    phases: [{ estimatedHours: 0.1, milestone: "Use the idea", title: "Deep foundations" }],
     skills: [
       {
         area: "Foundations",
@@ -123,38 +113,26 @@ export async function savedGoal() {
 
 export async function editLevel(goalId: string) {
   await answerPathOnboardingQuestion({ goalId, input: { level: "basic", question: "level" } });
-
-  const row = foundRow(
-    await db.query.followUps.findFirst({ where: { key: goalId, kind: "rebuildGoalCurriculum" } }),
-  );
-
-  return { id: row.id, revision: row.revision };
 }
 
 export async function dispatch(userId: string) {
   const runId = await startOnce(followUpsWorkflow, [{ userId }], getFollowUpsToken(userId));
 
   await expect(getRun(runId).returnValue).resolves.toBeUndefined();
-
-  return runId;
 }
 
 const HTTP_ACCEPTED = 202;
 
 export async function goalRun(goalId: string) {
-  await vi.waitFor(async () => {
+  return vi.waitFor(async () => {
     const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
 
-    expect(goal.generationRunId).not.toBeNull();
+    if (!goal.generationRunId) {
+      throw new Error("Expected goal.generationRunId");
+    }
+
+    return getRun(goal.generationRunId);
   }, WAIT);
-
-  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
-
-  if (!goal.generationRunId) {
-    throw new Error("Expected goal.generationRunId");
-  }
-
-  return getRun(goal.generationRunId);
 }
 
 export async function retry(goalId: string) {

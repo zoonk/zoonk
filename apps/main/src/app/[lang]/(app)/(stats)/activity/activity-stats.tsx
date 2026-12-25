@@ -1,6 +1,7 @@
-import { getProgressLearningTimeLabel } from "@/components/progress/progress-learning-time-label";
 import { type LearningActivityData } from "@zoonk/core/progress/get-learning-activity";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { formatDuration } from "@zoonk/utils/duration";
 import { getExtracted } from "next-intl/server";
 
 export async function DaysStudied({ days }: { days: number }) {
@@ -13,14 +14,12 @@ export async function DaysStudied({ days }: { days: number }) {
   );
 }
 
-/** What the studied days add up to, under their calendar. */
 export async function ActivityTotals({
   activity,
 }: {
   activity: Pick<LearningActivityData, "totalLearningSeconds" | "totalLessonCompletions">;
 }) {
-  const t = await getExtracted();
-  const time = await getProgressLearningTimeLabel({ totalSeconds: activity.totalLearningSeconds });
+  const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
 
   return (
     <p className="flex flex-wrap gap-x-10 gap-y-2 border-t pt-6">
@@ -29,7 +28,9 @@ export async function ActivityTotals({
           count: activity.totalLessonCompletions,
         })}
       </BigQuantity>
-      <BigQuantity className="text-3xl">{time}</BigQuantity>
+      <BigQuantity className="text-3xl">
+        {formatDuration({ locale, totalSeconds: activity.totalLearningSeconds })}
+      </BigQuantity>
     </p>
   );
 }

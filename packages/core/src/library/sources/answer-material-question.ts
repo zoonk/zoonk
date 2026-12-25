@@ -73,11 +73,14 @@ export async function answerMaterialQuestion(
     return { status: "notFound" };
   }
 
-  const pages = selectMaterialPages({ pages: toMaterialPages(material), query: input.question });
-
   const result = await runMetered({
     kind: "tutorMessage",
-    run: () => {
+    run: async () => {
+      const pages = selectMaterialPages({
+        pages: toMaterialPages(material),
+        query: input.question,
+      });
+
       after(() =>
         trackLearnerEvents({
           events: [{ name: "Tutor Asked", properties: { scope: "material" } }],
@@ -85,12 +88,14 @@ export async function answerMaterialQuestion(
         }),
       );
 
-      return answerFromMaterial({
+      const { data } = await answerFromMaterial({
         analytics: { contentScope: "personal", distinctId: userId },
         language: input.language,
         material: formatMaterialPages(pages),
         question: input.question,
       });
+
+      return { data, pages };
     },
   });
 
@@ -98,7 +103,7 @@ export async function answerMaterialQuestion(
     return result;
   }
 
-  const { data } = result.value;
+  const { data, pages } = result.value;
   const citations = toCitations({ pages, refs: data.refs });
 
   return {

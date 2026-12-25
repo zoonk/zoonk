@@ -130,7 +130,6 @@ export function markUnknownValues(contract: Node, unknownValues: string[]): stri
   });
 }
 
-/** The operations of `contract` that stream events, with the schema of one. */
 function streamedEvents(contract: Node): Map<string, unknown> {
   return new Map(
     operationsIn(contract).flatMap(({ operation }) =>
@@ -266,7 +265,6 @@ function matters(change: Difference) {
     : HARMFUL.has(id) || (level === BREAKING && !READABLE.test(id));
 }
 
-/** Where in an answer a change is. */
 function place(change: Difference) {
   const answer = `${change.operation} ${change.path} ${statusOf(change)}`;
   return { answer, property: quoted(change)[0] ?? "" };

@@ -1,7 +1,12 @@
 import { getExtracted } from "next-intl/server";
 
-/** `pricing` ends the answer with the way to the prices; no amount is ever written. */
-export type MarketingQuestion = { answer: string; id: string; pricing?: boolean; question: string };
+/** `more` ends the answer with the way to the app or to the prices; no amount is ever written. */
+export type MarketingQuestion = {
+  answer: string;
+  id: string;
+  more?: "download" | "pricing";
+  question: string;
+};
 
 export async function getMockScoreQuestion(): Promise<MarketingQuestion> {
   const t = await getExtracted("marketing");
@@ -46,7 +51,7 @@ export async function getFreeQuestion(): Promise<MarketingQuestion> {
   return {
     answer: t("You can start free, no account needed. Some features come with a subscription."),
     id: "free",
-    pricing: true,
+    more: "pricing",
     question: t("Is it free?"),
   };
 }

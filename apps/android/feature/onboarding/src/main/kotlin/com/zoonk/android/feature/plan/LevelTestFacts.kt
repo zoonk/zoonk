@@ -6,7 +6,6 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 
-/** A language test's ranges, reading then listening, each named by its skill. */
 @Composable
 internal fun levelRangeFacts(ranges: Map<String, LanguageLevelTestResultResultRangesValue>): List<String> =
     listOfNotNull(

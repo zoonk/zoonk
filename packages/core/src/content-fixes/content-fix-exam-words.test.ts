@@ -4,14 +4,12 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { generatedProvenance } from "../_test-utils/generated-provenance";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { EGE_ROW, EGE_WORDS } from "../library/exams/words/_test-utils/ege-exam";
 import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
-import {
-  approve,
-  proposeFix,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { approve, proposeFix, signInProposer } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
 
 async function wordedExam() {
@@ -69,7 +67,7 @@ async function wordedExam() {
     goalOf(russian.id, "ru"),
   ]);
 
-  const provenance = { generatedAt: new Date(), model: "test", promptVersion: "test", runId: "x" };
+  const provenance = generatedProvenance({ generatedAt: new Date() });
 
   const [item, otherItem] = await Promise.all([
     itemFixture({
@@ -157,7 +155,7 @@ describe("fixing an exam's words", () => {
       reason: "The subject covers analysis too",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -220,7 +218,7 @@ describe("fixing an exam's words", () => {
   it("records the missing wording when staff approve an official exam fact", async () => {
     const blueprint = await examBlueprintFixture({
       language: "ru",
-      structure: { formats: [], mock: null, rules: [], subjects: [] },
+      structure: blueprintStructure(),
     });
 
     const key = { examBlueprintId: blueprint.id, language: "en" };
@@ -236,7 +234,7 @@ describe("fixing an exam's words", () => {
       reason: "Use the name in the notice",
     });
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -245,6 +243,64 @@ describe("fixing an exam's words", () => {
     await expect(
       db.query.examBlueprintWords.findFirst({ where: { ...key } }),
     ).resolves.toMatchObject({ wordingDue: true });
+  });
+
+  it("names the two subjects a wording would make one, before anyone can approve it", async () => {
+    const { words } = await wordedExam();
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix({
+        changes: [
+          {
+            id: words.id,
+            model: "ExamBlueprintWords",
+            set: { words: { ...EGE_WORDS, Геометрия: "Algebra" } },
+          },
+        ],
+        reason: "Reword a subject",
+      }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining(
+        'Subjects "Алгебра" and "Геометрия" are both written "Algebra"',
+      ),
+      status: "invalid",
+    });
+  });
+
+  it("refuses changing an exam and its wording in one fix", async () => {
+    const blueprint = await examBlueprintFixture({
+      language: "ru",
+      structure: blueprintStructure(),
+    });
+
+    const stored = { [blueprint.name]: "Test exam" };
+
+    const words = await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: blueprint.id, language: "en", words: stored })
+      .returning()
+      .then(foundRow);
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix({
+        changes: [
+          { id: blueprint.id, model: "ExamBlueprint", set: { name: "Название экзамена" } },
+          {
+            id: words.id,
+            model: "ExamBlueprintWords",
+            set: { words: { ...stored, "Название экзамена": "Exam name" } },
+          },
+        ],
+        reason: "The exam has a new name",
+      }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("both an exam and its wording"),
+      status: "invalid",
+    });
   });
 
   it("refuses a fix that removes a text's wording", async () => {

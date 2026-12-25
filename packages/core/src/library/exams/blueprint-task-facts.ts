@@ -24,11 +24,9 @@ const LEADING_CELL_MARKS = /^[\s|]+/u;
 const WORD_START = /^[\p{L}\p{N}]/u;
 
 /**
- * Tasks a plan describes alike (24 and 25) each claim "1 answer like this", which the check read as
- * the exam's only such task until the claim named the task: on 11 readings of one plan it kept 175
- * of 192 task claims, and 186 named. Only a label that starts the task's own line or row is named,
- * since readings invent labels ("Questão 1") and a row's other cells hold numbers too (its points),
- * either of which would drop the task with it.
+ * Tasks a plan describes alike would each claim "1 answer like this", which the check reads as the
+ * exam's only such task, so each is named by its label. Only a label that starts the task's own line
+ * or row counts: readings invent labels, and a row's other cells hold numbers too.
  */
 function nameQuotedTask(task: Task): string {
   const label = task.officialIdentifier?.trim();
@@ -71,9 +69,8 @@ function listFormatPassages({
 }
 
 /**
- * A group's label can carry the code of the objective test that asks about it ("(P2)"): the check
- * kept a written task's link to it on 6 of 9 tries with the code and 9 of 9 without. The group's own
- * claims check the code.
+ * Without the part code its label can carry ("(P2)"), because the check rejects links that carry it.
+ * The group's own claims check the code.
  */
 function nameGroup({
   label,
@@ -140,9 +137,8 @@ function listLabelPassages({
 }
 
 /**
- * Subjects named one by one that make up one whole group are claimed as that group: the check kept
- * a task "on conhecimentos específicos do cargo" tied to them 1 time in 3, and 3 in 3 as the group.
- * Each subject's own claim checks that it's in it.
+ * Subjects that make up one whole group are claimed as that group, because the check misses them
+ * named one by one. Each subject's own claim checks that it's in it.
  */
 function toClaimLabels({
   labels,
