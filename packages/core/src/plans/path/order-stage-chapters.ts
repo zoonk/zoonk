@@ -49,9 +49,10 @@ type OrderInput<Item> = {
 };
 
 /**
- * What a lesson comes after: the lessons of the topics it builds on. A chapter never waits for
- * another one on a topic it teaches itself. One the learner has begun doesn't wait for the rest of a
- * topic they have studied either, nor for lessons nobody has written yet unless the topic has none.
+ * What a lesson comes after, in the path's order: the lessons of the topics it builds on. A chapter
+ * never waits for another one on a topic it teaches itself. One the learner has begun doesn't wait
+ * for the rest of a topic they have studied either, nor for lessons nobody has written yet unless
+ * the topic has none.
  */
 function listNeeds<Item extends ChapterLesson>({
   items,
@@ -60,6 +61,8 @@ function listNeeds<Item extends ChapterLesson>({
   studiedSkillIds,
 }: OrderInput<Item>) {
   const bySkill = Map.groupBy(items, (item) => item.skillId);
+  const places = new Map([...bySkill.keys()].map((id, index) => [id, index]));
+  const placeOf = (id: string) => places.get(id) ?? Infinity;
   const chapters = Map.groupBy(items, (item) => chapterKey(item));
 
   const taught = new Map(
@@ -80,19 +83,23 @@ function listNeeds<Item extends ChapterLesson>({
       return [];
     }
 
-    return (prerequisites.get(item.skillId ?? "") ?? []).flatMap((id) => {
-      const lessons = bySkill.get(id) ?? [];
+    const topics = prerequisites.get(item.skillId ?? "") ?? [];
 
-      if (taught.get(chapter)?.has(id)) {
-        return lessons.filter((other) => chapterKey(other) === chapter);
-      }
+    return topics
+      .toSorted((a, b) => placeOf(a) - placeOf(b))
+      .flatMap((id) => {
+        const lessons = bySkill.get(id) ?? [];
 
-      if (!begun.has(chapter)) {
-        return lessons;
-      }
+        if (taught.get(chapter)?.has(id)) {
+          return lessons.filter((other) => chapterKey(other) === chapter);
+        }
 
-      return studiedSkillIds?.has(id) ? [] : lessons.filter((other) => !isRest(other));
-    });
+        if (!begun.has(chapter)) {
+          return lessons;
+        }
+
+        return studiedSkillIds?.has(id) ? [] : lessons.filter((other) => !isRest(other));
+      });
   };
 }
 
