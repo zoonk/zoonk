@@ -2,10 +2,12 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { LibraryChildSkeleton } from "@/components/library/page-skeleton";
 import { MadeToFit } from "@/components/plan/made-to-fit";
 import { PlanScreen } from "@/components/plan/plan-screen";
+import { getCurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getItemPath, getPlanPath } from "@/lib/school-paths";
 import { getPlan } from "@zoonk/core/schools/teaching/get-plan";
+import { getNextClass } from "@zoonk/core/schools/teaching/next-class";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -21,13 +23,23 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Plan({ params }: Props) {
   const [t, { planId: asked }] = await Promise.all([getExtracted(), params]);
   const sessionId = readId(asked) ?? notFound();
-  const answer = await getPlan({ sessionId });
+  const [answer, current] = await Promise.all([getPlan({ sessionId }), getCurrentSchool()]);
 
   if (answer.status === "signedOut") {
     return <SignInGate next={getPlanPath(sessionId)} />;
   }
 
   const { seen, ...page } = readyOrMissing(answer);
+  const { classSubjectId, school } = seen.class;
+
+  const next = seen.isMine
+    ? await getNextClass({
+        classSubjectId,
+        itemId: page.item.id,
+        schoolId: current?.school.id ?? school.id,
+        sessionId,
+      })
+    : null;
 
   return (
     <PlanScreen
@@ -35,7 +47,7 @@ async function Plan({ params }: Props) {
         seen.may.read
           ? { href: "/plans", label: t("Plans to read") }
           : {
-              href: getItemPath({ itemId: page.item.id, subjectId: seen.class.classSubjectId }),
+              href: getItemPath({ itemId: page.item.id, subjectId: classSubjectId }),
               label: page.item.title,
             }
       }
@@ -46,6 +58,7 @@ async function Plan({ params }: Props) {
         </Suspense>
       }
       key={sessionId}
+      next={next}
       page={page}
       schoolClass={seen.class}
       seen={seen}

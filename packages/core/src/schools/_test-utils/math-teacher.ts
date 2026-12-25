@@ -60,5 +60,5 @@ export async function makeMathTeacher() {
     return saved.status === "ready" ? (saved.data.sessionIds[0] ?? "") : "";
   };
 
-  return { classSubjectId, items, plan, planOne, school, signInTeacher };
+  return { classSubjectId, items, plan, planOne, school, signInTeacher, teacher };
 }

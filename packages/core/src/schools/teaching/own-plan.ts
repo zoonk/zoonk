@@ -37,6 +37,8 @@ export const ownClassSchema = z
 export type OwnClass = z.infer<typeof ownClassSchema>;
 
 const placeSchema = z.object({
+  /** Everybody whose changes are in it, by their id at this school. */
+  byIds: z.array(z.string()).default([]),
   /** Null while it's the shared one, word for word. */
   content: ownClassSchema.nullable(),
   /** The shared version it's about, and what the teacher asked for to get here. */
@@ -46,6 +48,7 @@ const placeSchema = z.object({
 
 /** `ClassSession.ownPlan`: the school's own copy. The shared plan never changes for anyone else. */
 const ownPlanSchema = z.object({
+  byIds: placeSchema.shape.byIds,
   content: ownClassSchema.nullable(),
   /** Goes up with each change, so one made from an older page is asked about instead of lost. */
   revision: z.int().min(0),
@@ -55,7 +58,7 @@ const ownPlanSchema = z.object({
 });
 export type OwnPlan = z.infer<typeof ownPlanSchema>;
 
-const NOTHING: OwnPlan = { content: null, revision: 0, said: null, was: [] };
+const NOTHING: OwnPlan = { byIds: [], content: null, revision: 0, said: null, was: [] };
 
 export function readOwnPlan(stored: unknown): OwnPlan {
   return stored === null ? NOTHING : ownPlanSchema.parse(stored);
@@ -63,22 +66,28 @@ export function readOwnPlan(stored: unknown): OwnPlan {
 
 /** The next copy, which remembers the one before it. */
 export function stepOwnPlan({
+  byId,
   content,
   own,
   planId,
   said,
 }: {
+  /** Who changed it. Null for a mistake of ours put right, which leaves it theirs. */
+  byId: string | null;
   content: OwnClass | null;
   own: OwnPlan;
   /** The version it was about until now. */
   planId: string | null;
   said: string | null;
 }): OwnPlan {
+  const { byIds, content: before, said: saidBefore } = own;
+
   return {
+    byIds: content ? [...new Set([...byIds, ...(byId ? [byId] : [])])] : [],
     content,
     revision: own.revision + 1,
     said,
-    was: [...own.was, { content: own.content, planId, said: own.said }].slice(-MOST_BACK),
+    was: [...own.was, { byIds, content: before, planId, said: saidBefore }].slice(-MOST_BACK),
   };
 }
 
@@ -99,6 +108,7 @@ export function stepBack(own: OwnPlan): { own: OwnPlan; planId: string | null } 
   return last
     ? {
         own: {
+          byIds: last.byIds,
           content: last.content,
           revision: own.revision + 1,
           said: last.said,

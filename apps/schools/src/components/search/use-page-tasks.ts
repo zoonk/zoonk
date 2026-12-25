@@ -7,6 +7,7 @@ import {
   CalendarDaysIcon,
   ChartColumnIcon,
   CircleHelpIcon,
+  ClipboardCheckIcon,
   ClockIcon,
   EarIcon,
   FileSpreadsheetIcon,
@@ -66,6 +67,17 @@ function useTeachingPages({
         description:
           "[search-words] What teachers type to find all their lesson plans, coming and taught. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
         message: "lesson plans, class plans, my plans, approve plans, read plans, taught",
+      }),
+    },
+    areas.work === "change" && {
+      href: "/library/tests",
+      icon: ClipboardCheckIcon,
+      id: "own-tests",
+      label: t("Tests"),
+      words: t({
+        description:
+          "[search-words] What teachers type to find the tests they gave before, to give one again. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "tests, my tests, exams, quizzes, old tests, test bank",
       }),
     },
     {

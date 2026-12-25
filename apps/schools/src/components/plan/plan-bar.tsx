@@ -1,6 +1,6 @@
 "use client";
 
-import { getTeachPath } from "@/lib/school-paths";
+import { getNewPlanPath, getTeachPath } from "@/lib/school-paths";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
@@ -36,7 +36,7 @@ function ReaderActions({ actions, words, onDone }: Pick<Props, "actions" | "onDo
   );
 }
 
-type Props = Pick<PlanView, "draft" | "page" | "schoolClass" | "seen"> & {
+type Props = Pick<PlanView, "draft" | "next" | "page" | "schoolClass" | "seen"> & {
   actions: PlanActions;
   /** After what was written is sent. */
   onDone: () => void;
@@ -110,13 +110,42 @@ function hasAction({ actions, draft, page, schoolClass, seen }: Props): boolean 
   return isRead || isSaved || isToSend({ schoolClass, seen }) || isOn;
 }
 
-/** The page's one next step: save it, send it, say it looks good, or start it on its day. */
+/**
+ * The page's one next step: save it, send it, say it looks good, or start it on its day. With none of those
+ * left, whoever planned it takes it to their next class.
+ */
 export function PlanBar(props: Props) {
-  return (
-    hasAction(props) && (
+  const t = useExtracted();
+  const { next, page } = props;
+
+  if (hasAction(props)) {
+    return (
       <BottomBar>
         <BottomBarActions>
           <MainAction {...props} />
+        </BottomBarActions>
+      </BottomBar>
+    );
+  }
+
+  return (
+    next && (
+      <BottomBar>
+        <BottomBarActions>
+          <EnterLink
+            href={getNewPlanPath({
+              gradeKey: next.gradeKey,
+              itemId: page.item.id,
+              subjectId: next.classSubjectId,
+              versionId: next.versionId,
+            })}
+          >
+            {t({
+              description: "[button] Plans a topic for a class. {name} is the class.",
+              message: "Plan it for {name}",
+              values: { name: next.className },
+            })}
+          </EnterLink>
         </BottomBarActions>
       </BottomBar>
     )

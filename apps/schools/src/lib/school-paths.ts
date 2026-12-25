@@ -69,6 +69,9 @@ export function getFamiliesWaitingPath(schoolId: string) {
 /** The courses there are for each grade a school teaches. */
 export const COURSES_PATH = "/library/courses";
 
+/** The tests somebody gave, in any of their classes. */
+export const OWN_TESTS_PATH = "/library/tests";
+
 /** How a class's students sign in. */
 export function getClassKeysPath(classId: string) {
   return `/classes/${classId}/keys` as const;
@@ -275,6 +278,7 @@ export function getNewPlanPath({
   itemId,
   slot,
   subjectId,
+  versionId,
 }: {
   /** The class did it before, so its page offers another activity. */
   again?: boolean;
@@ -283,8 +287,10 @@ export function getNewPlanPath({
   itemId: string;
   slot?: number;
   subjectId: string;
+  /** Starts from how they changed it for another class of theirs. */
+  versionId?: string | null;
 }) {
-  return `/library/${itemId}/plan${toQuery({ again: again ? 1 : null, class: subjectId, day, grade: gradeKey, slot })}` as const;
+  return `/library/${itemId}/plan${toQuery({ again: again ? 1 : null, class: subjectId, day, grade: gradeKey, mine: versionId, slot })}` as const;
 }
 
 /** A class somebody planned. */

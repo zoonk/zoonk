@@ -263,7 +263,9 @@ function listTests({
   show: (given: readonly Given[]) => DayItem[];
 }): DayItem[] {
   const isAway = new Set(mine.awayOn.filter((day) => day < mine.today));
-  const isMissed = ({ givenOn, isOpen }: Given) => !isOpen && isAway.has(givenOn);
+
+  const isMissed = ({ givenOn, isOpen }: Given) =>
+    !isOpen && givenOn !== null && isAway.has(givenOn);
 
   const all = mine.work.filter(({ kind }) => kind === "test");
   const tests = all.filter(({ isDone }) => !isDone);

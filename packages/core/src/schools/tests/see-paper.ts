@@ -5,12 +5,12 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
-import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { showQuestion } from "../work/show-question";
 import { readTest } from "./hold-test";
 import { layoutsSchema, toLayouts } from "./paper-layouts";
 import { getTestNumber, sheetSchema } from "./test-rules";
+import { listWhoTakes } from "./who-takes";
 
 /** One question as one version prints it. */
 export type PrintedQuestion = ReturnType<typeof showQuestion>;
@@ -42,20 +42,15 @@ export const seeTestPaper = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeTestPaper",
   output: paperSchema.nullable(),
-  run: async ({ db, now, school, target }, { assignmentId }) => {
+  run: async ({ db, now, school }, { assignmentId }) => {
     const test = await readTest(db, assignmentId);
 
-    if (!test?.isGiven || test.rules.way !== "paper" || !target.classId) {
+    if (!test?.isGiven || test.rules.way !== "paper") {
       return null;
     }
 
     const { content, row, rules } = test;
-
-    const students = await listClassmates({
-      db,
-      school,
-      where: await readInClassNow({ classId: target.classId, db, now, school }),
-    });
+    const students = await listWhoTakes({ db, now, school, test });
 
     const { crestUrl, name } = foundRow(
       await db.query.schools.findFirst({

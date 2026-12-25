@@ -30,6 +30,19 @@ export function ClassWorkList({
   const t = useExtracted();
   const locale = useAppLocale();
 
+  /** Work is due by a day, and a test is on it. */
+  const sayDue = ({ dueOn, kind }: { dueOn: string; kind: string }) => {
+    const day = showComingDay({ day: dueOn, locale, today });
+
+    return kind === "test"
+      ? day
+      : t({
+          description: "When work is due. {day} is a weekday or a date.",
+          message: "By {day}",
+          values: { day },
+        });
+  };
+
   if (work.length === 0) {
     return <p className="text-muted-foreground text-sm">{t("Nothing given yet")}</p>;
   }
@@ -43,13 +56,7 @@ export function ClassWorkList({
           subjects.length > 1 && subject
             ? readName({ language: locale, languages, name: subject.name })
             : null,
-          dueOn && dueOn >= today
-            ? t({
-                description: "When work is due. {day} is a weekday or a date.",
-                message: "By {day}",
-                values: { day: showComingDay({ day: dueOn, locale, today }) },
-              })
-            : null,
+          dueOn && dueOn >= today ? sayDue({ dueOn, kind }) : null,
         ].filter(Boolean);
 
         return (

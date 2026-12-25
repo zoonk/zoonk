@@ -76,6 +76,7 @@ export const instant = {
         kind: null,
         lesson: null,
         make: null,
+        mine: null,
         name: null,
         place: null,
         plan: null,

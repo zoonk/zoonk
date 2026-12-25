@@ -38,6 +38,15 @@ export async function readOwnItems(schoolId: string): Promise<SearchedItem[]> {
   return answer.status === "ready" ? answer.data.items : [];
 }
 
+export function followsItem(item: LibraryItem, track: TeachingTrack): boolean {
+  return (
+    item.isOffered &&
+    track.curriculum === item.curriculum &&
+    item.gradeKeys.includes(track.gradeKey) &&
+    item.subjectKeys.includes(track.subjectKey)
+  );
+}
+
 /** What a class's curriculum asks of it, in order. */
 export async function listTrackItems(track: TeachingTrack): Promise<ListedItem[]> {
   const { curriculum, gradeKey, schoolId, subjectKey } = track;

@@ -1,4 +1,4 @@
-import { getItemPath } from "@/lib/school-paths";
+import { OWN_TESTS_PATH, getItemPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type NextForClass, type OwnLibraryLesson } from "@zoonk/core/schools/library/get-library";
 import {
@@ -15,7 +15,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { FileTextIcon, FileUpIcon } from "lucide-react";
+import { ClipboardCheckIcon, FileTextIcon, FileUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "./item-code";
 import { OwnLessonList } from "./own-lesson-list";
@@ -50,11 +50,14 @@ function NextRow({ item, track }: NextForClass) {
 /** Before anything is typed: what each class needs next, and what this teacher made. */
 export function LibraryHome({
   canBringFile,
+  givesTests,
   next,
   own,
   teaches,
 }: {
   canBringFile: boolean;
+  /** A substitute plans classes and gives none of them a test. */
+  givesTests: boolean;
   next: readonly NextForClass[];
   own: readonly OwnLibraryLesson[];
   teaches: boolean;
@@ -87,6 +90,16 @@ export function LibraryHome({
                 <ListRowTitle>{t("Lesson plans")}</ListRowTitle>
               </ListRowContent>
             </ListRowLink>
+            {givesTests && (
+              <ListRowLink href={OWN_TESTS_PATH}>
+                <ListRowIcon>
+                  <ClipboardCheckIcon />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle>{t("Tests")}</ListRowTitle>
+                </ListRowContent>
+              </ListRowLink>
+            )}
             {canBringFile && (
               <ListRowLink href="/library/from-file">
                 <ListRowIcon>

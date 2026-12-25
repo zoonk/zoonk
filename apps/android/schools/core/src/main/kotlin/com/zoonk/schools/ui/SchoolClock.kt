@@ -31,7 +31,10 @@ fun showComingDay(
     day: LocalDate,
     today: LocalDate,
     locale: Locale,
-): String = formatDate(day, locale, if (day <= today.plusDays(DAYS_A_NAME_IS_ENOUGH)) DateStyle.Weekday else DateStyle.WeekdayDay, today)
+): String {
+    val isSoon = day <= today.plusDays(DAYS_A_NAME_IS_ENOUGH)
+    return formatDate(day, locale, if (isSoon) DateStyle.Weekday else DateStyle.WeekdayDayNoYear, today)
+}
 
 /** The same, and "Today" for today. */
 @Composable

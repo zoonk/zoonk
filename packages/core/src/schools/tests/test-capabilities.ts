@@ -1,9 +1,11 @@
 import { countLateTest } from "./count-late";
 import { changeTest, draftTest, dropTest } from "./draft-test";
 import { endTest } from "./end-test";
+import { draftFirstTest } from "./first-test-for";
 import { fixKey } from "./fix-key";
-import { giveMoreTime, giveTest } from "./give-test";
+import { changeTestDay, giveMoreTime, giveTest } from "./give-test";
 import { seeTestToTake } from "./own-test";
+import { listOwnTests, seeTestToCopy } from "./own-tests";
 import { rereadSheet, saveSheet } from "./save-sheet";
 import { seeCardTest } from "./see-card-test";
 import { seeTestPaper } from "./see-paper";
@@ -21,7 +23,9 @@ export const TEST_CAPABILITIES = [
   askForQuestion,
   beatTest,
   changeTest,
+  changeTestDay,
   countLateTest,
+  draftFirstTest,
   draftTest,
   dropTest,
   endTest,
@@ -29,6 +33,7 @@ export const TEST_CAPABILITIES = [
   giveMoreTime,
   giveTest,
   handInTest,
+  listOwnTests,
   listTestsByNumber,
   rereadSheet,
   saveSheet,
@@ -38,6 +43,7 @@ export const TEST_CAPABILITIES = [
   seeStudentTest,
   seeTest,
   seeTestPaper,
+  seeTestToCopy,
   shareTest,
   startTest,
   swapSheets,

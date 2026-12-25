@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type CapabilityCase } from "./capability-cases";
+import { BLANK_CLASS, getOwnVersionId } from "./own-work";
 import { type WorldPlace } from "./school-world";
 
 const LEADS = ["coordinator", "principal"] as const;
@@ -13,6 +14,9 @@ const onPlan = {
   canElsewhere: LEADS,
   input: ({ sessionId }: WorldPlace) => ({ sessionId }),
 };
+
+/** Whoever made it, and neither a colleague of the same class nor who leads the school. */
+const MADE_IT = { can: ["mathTeacher"], canElsewhere: [] } as const;
 
 const PLACE = { day: "2026-09-16", slot: 1 };
 
@@ -38,37 +42,7 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   changeClassPlan: {
     ...onPlan,
-    input: ({ sessionId }) => ({
-      content: {
-        hasCheck: true,
-        hasWorksheet: true,
-        minutes: 50,
-        plan: {
-          activity: {
-            answer: "",
-            groupSize: null,
-            groups: "",
-            prepare: null,
-            question: "",
-            safety: null,
-            steps: [],
-            title: "",
-            trouble: "",
-          },
-          ahead: "",
-          behind: "",
-          bring: [],
-          goal: "",
-          mistakes: [],
-          rooms: { projector: [], tablets: [] },
-          steps: [],
-          title: "",
-        },
-      },
-      revision: 0,
-      said: "Shorter",
-      sessionId,
-    }),
+    input: ({ sessionId }) => ({ content: BLANK_CLASS, revision: 0, said: "Shorter", sessionId }),
   },
   changePlanLinks: {
     ...onPlan,
@@ -101,6 +75,11 @@ export const TEACHING_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: PLANS,
     input: ({ schoolId }) => ({ schoolId }),
     shows: ({ ownLessonId }) => ownLessonId,
+  },
+  listOwnVersions: {
+    ...MADE_IT,
+    input: ({ ownItemId }) => ({ itemId: ownItemId }),
+    shows: getOwnVersionId,
   },
   listPlansToRead: {
     can: SEES_CLASSES,

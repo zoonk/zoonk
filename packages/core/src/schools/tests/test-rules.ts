@@ -111,10 +111,13 @@ const BLANKS = 3;
 export function dealSheets({
   enrollmentIds,
   fit,
+  isForAll,
   versions,
 }: {
   enrollmentIds: readonly string[];
   fit: TestRules["fit"];
+  /** The whole class's has a few with no name, for whoever comes that day. */
+  isForAll: boolean;
   versions: readonly string[];
 }): TestSheet[] {
   const letters = versions.filter((letter) => letter !== SHORT_VERSION);
@@ -130,7 +133,7 @@ export function dealSheets({
     };
   });
 
-  const blank = Array.from({ length: BLANKS }, (_, index) => ({
+  const blank = Array.from({ length: isForAll ? BLANKS : 0 }, (_, index) => ({
     enrollmentId: null,
     isLarge: false,
     number: FIRST_BLANK + index,

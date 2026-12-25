@@ -5,6 +5,7 @@ import {
   answerPlanAction,
   changePlanAction,
   movePlanAction,
+  planOwnVersionAction,
   removePlanAction,
   savePlansAction,
   sendPlansAction,
@@ -21,14 +22,47 @@ import { usePlanReasons } from "./use-plan-reasons";
 
 type Doing = "ask" | "print" | "save";
 
-/** Everything the plan's page does. Each change names the plan that was drawn, never the one that's there now. */
-export function usePlanActions({
-  back,
+type Place = { day: string; slot: number };
+
+/** Puts the class on the calendar, as everybody has it or as they changed it for another class of theirs. */
+function getSaving({
   draft,
-  page: { item, newer, shared },
+  page: {
+    item: { id: itemId },
+    own,
+    shared,
+  },
   schoolClass: { classSubjectId },
   seen,
 }: PlanView) {
+  const gradeKey = seen?.gradeKey ?? draft?.gradeKey ?? null;
+  const planId = seen ? seen.planId : (shared?.id ?? null);
+
+  const plan = ({ day, slot }: Place) =>
+    savePlansAction({ classSubjectId, gradeKey, plans: [{ day, itemId, planId, slot }] });
+
+  return {
+    plan,
+    planDraft: ({ day, slot }: Place) =>
+      own?.isUsed
+        ? planOwnVersionAction({
+            classSubjectId,
+            day,
+            gradeKey,
+            itemId,
+            slot,
+            versionId: own.versionId,
+          })
+        : plan({ day, slot }),
+  };
+}
+
+/** Everything the plan's page does. Each change names the plan that was drawn, never the one that's there now. */
+export function usePlanActions(view: PlanView) {
+  const { back, draft, page, schoolClass, seen } = view;
+  const { item, newer } = page;
+  const { classSubjectId } = schoolClass;
+  const { plan, planDraft } = getSaving(view);
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange(usePlanReasons());
@@ -50,14 +84,7 @@ export function usePlanActions({
     return answer;
   };
 
-  const plan = ({ day, slot }: { day: string; slot: number }) =>
-    savePlansAction({
-      classSubjectId,
-      gradeKey: seen?.gradeKey ?? draft?.gradeKey ?? null,
-      plans: [{ day, itemId: item.id, planId: seen ? seen.planId : (shared?.id ?? null), slot }],
-    });
-
-  const saveDraft = () => plan(time ?? { day: "", slot: 1 });
+  const saveDraft = () => planDraft(time ?? { day: "", slot: 1 });
 
   /** Saved first when it's still a draft, and then that's the page to be on, whatever the answer. */
   const askFor = async (said: string) => {

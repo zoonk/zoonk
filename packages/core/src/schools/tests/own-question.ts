@@ -30,10 +30,13 @@ export type OwnQuestion = z.input<typeof ownQuestionSchema>;
 
 /** A question that's only this test's: a teacher wrote it, or a model did and they accepted it. */
 export function toQuestion({
+  byId,
   language,
   own,
   skillId,
 }: {
+  /** The teacher who wrote it. Null for a colleague's, in a copy of their test. */
+  byId: string | null;
   language: string;
   own: z.output<typeof ownQuestionSchema>;
   skillId: string | null;
@@ -70,6 +73,7 @@ export function toQuestion({
 
   return {
     ...storedItemSchema.parse(stored),
+    ...(byId && { byId }),
     citation: null,
     id: newQuestionId(),
     itemId: null,
@@ -79,4 +83,28 @@ export function toQuestion({
     set: null,
     skillId,
   };
+}
+
+/** One a teacher wrote, as they'd type it again. Null for one whose key was wrong and nobody has the right one. */
+export function readOwnQuestion(question: GivenQuestion): OwnQuestion | null {
+  if (question.hasNoKey) {
+    return null;
+  }
+
+  if (question.format === "typed") {
+    return {
+      kind: "written",
+      sample: question.content.sampleAnswer,
+      text: question.content.question,
+    };
+  }
+
+  return question.format === "multipleChoice"
+    ? {
+        kind: "choice",
+        options: question.content.options.map(({ text }) => text),
+        right: question.content.options.findIndex(({ isCorrect }) => isCorrect),
+        text: question.content.question,
+      }
+    : null;
 }

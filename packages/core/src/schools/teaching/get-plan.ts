@@ -15,6 +15,7 @@ import { readLibraryItem } from "../library/teaching-tracks";
 import { type PlanChanges, comparePlans } from "./compare-plans";
 import { type NewerPlan, findNewer } from "./newer-plan";
 import { type ClassContent, toClassContent, toOwnClass } from "./own-plan";
+import { type OwnVersion, readOwnVersions } from "./own-versions";
 import { type PlanClass, type SeenPlan, seeClassToPlan, seePlan } from "./see-plan";
 import { getTeachingLanguage } from "./teaching-days";
 
@@ -26,6 +27,8 @@ export type PlanPage = {
   /** Each time's other plan, by its item. */
   names: Record<string, string>;
   newer: NewerPlan | null;
+  /** How they changed this same class before, for another one of theirs. */
+  own: { className: string; isUsed: boolean; versionId: string } | null;
   /** The same class written in the languages some of its students read at home. */
   otherLanguages: { language: string; planId: string }[];
   shared: SharedPlan | null;
@@ -134,6 +137,7 @@ export async function getPlan({
       names,
       newer: findNewer({ latest, mine, plans, seenPlanId: seen.seenPlanId }),
       otherLanguages: listOtherLanguages({ plans, shared }),
+      own: null,
       seen,
       shared,
       // A class that was taught waits for nothing.
@@ -162,15 +166,42 @@ function listOtherLanguages({
   );
 }
 
+/** The latest version of theirs that fits a class: made from a plan for the same age, in the same language. */
+function findVersion({
+  plans,
+  shared,
+  versionId,
+  versions,
+}: {
+  plans: readonly SharedPlan[];
+  shared: SharedPlan | null;
+  /** The one they chose. */
+  versionId: string | undefined;
+  versions: readonly OwnVersion[];
+}) {
+  const fits = versions.flatMap((version) => {
+    const from = plans.find(({ id }) => id === version.planId);
+
+    return from && from.language === shared?.language && from.stage === shared.stage
+      ? [{ from, version }]
+      : [];
+  });
+
+  return fits.find(({ version }) => version.sessionId === versionId) ?? fits[0] ?? null;
+}
+
 /** A class somebody is about to plan on an item, before anything is saved. */
 export async function getPlanDraft({
   classSubjectId,
   gradeKey,
   itemId,
+  versionId,
 }: {
   classSubjectId: string;
   gradeKey: string | null;
   itemId: string;
+  /** Starts from how they changed it for this other class of theirs. */
+  versionId?: string;
 }): Promise<SchoolAnswer<PlanPage & { class: PlanClass }>> {
   "use cache: private";
 
@@ -180,10 +211,11 @@ export async function getPlanDraft({
     return found;
   }
 
-  const [item, plans, lessons] = await Promise.all([
+  const [item, plans, lessons, versions] = await Promise.all([
     readLibraryItem({ itemId, schoolId: found.data.school.id }),
     listItemPlans(itemId),
     listItemLessons(itemId),
+    readOwnVersions(itemId),
   ]);
 
   if (item.status !== "ready") {
@@ -191,18 +223,24 @@ export async function getPlanDraft({
   }
 
   const schoolClass = found.data;
-  const shared = pickFor({ plans, schoolClass });
+  const latest = pickFor({ plans, schoolClass });
+  const own = findVersion({ plans, shared: latest, versionId, versions });
+  const isUsed = own !== null && own.version.sessionId === versionId;
+  const shared = isUsed ? own.from : latest;
 
   return {
     data: {
       changes: null,
       class: schoolClass,
-      content: shared && toClassContent({ content: shared.content, own: null }),
+      content:
+        shared &&
+        toClassContent({ content: shared.content, own: isUsed ? own.version.content : null }),
       item: item.data,
       lessons,
       names: await nameItems(schoolClass.times.map((time) => time.itemId)),
       newer: null,
       otherLanguages: listOtherLanguages({ plans, shared }),
+      own: own && { className: own.version.className, isUsed, versionId: own.version.sessionId },
       shared,
       wait: await readWait({ isAsked: false, item: item.data, schoolClass, shared }),
     },

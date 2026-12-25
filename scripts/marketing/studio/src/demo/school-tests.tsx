@@ -44,6 +44,7 @@ export function TestResults() {
     <SchoolApp at="/classes">
       <SchoolTestResults
         assignmentId={toId(1)}
+        classes={[]}
         isPrinting={false}
         onPrint={() => null}
         test={{
@@ -53,8 +54,11 @@ export function TestResults() {
           classSubjectId: toId(1),
           day: "2027-03-10",
           exam: null,
+          firstDay: TODAY,
           isFirst: false,
+          isForAll: true,
           isGiven: true,
+          isMine: true,
           languages: [language],
           lists: [],
           mayChange: true,
@@ -62,6 +66,7 @@ export function TestResults() {
           mayShare: true,
           minutes: null,
           missedId: "missed",
+          nextDay: null,
           offersCards: false,
           questions: [
             {
@@ -158,6 +163,7 @@ export function OfficialExams() {
             languages: [language],
             lastDay: TODAY,
             lessons: [],
+            ownTests: [],
             schoolId: toId(1),
             skills: [],
             students: [],

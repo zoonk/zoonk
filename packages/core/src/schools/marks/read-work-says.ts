@@ -13,7 +13,7 @@ import { type ColumnKind, type WorkSays } from "./cell";
 
 export type AskedWork = Pick<
   Assignment,
-  "classSubjectId" | "createdAt" | "dueAt" | "enrollmentIds" | "id" | "kind"
+  "classSubjectId" | "createdAt" | "dueAt" | "enrollmentIds" | "id" | "kind" | "opensAt" | "rules"
 > &
   /** Read only for a test, which is worth what its questions are. */
   Partial<Pick<Assignment, "content">>;
@@ -145,7 +145,9 @@ export async function readWorkSays({
   const isFor = ({ enrollmentIds }: AskedWork, enrollmentId: string) =>
     enrollmentIds.length === 0 || enrollmentIds.includes(enrollmentId);
 
-  const isLate = ({ dueAt }: AskedWork) => dueAt !== null && dueAt < now;
+  // Papers and cards are the teacher's to read, so their day going by says nothing of who handed one in.
+  const isLate = ({ dueAt, kind, rules }: AskedWork) =>
+    dueAt !== null && dueAt < now && (kind !== "test" || readTestRules(rules).way === "screens");
 
   return {
     countHomework: (enrollmentId, given) => {

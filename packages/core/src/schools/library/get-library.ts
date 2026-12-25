@@ -33,7 +33,7 @@ import { readMoreToCome } from "./more-to-come";
 import { listOwnLessons } from "./own-lessons";
 import { listItemPlans, listWrittenItems, pickPlan } from "./shared-items";
 import { listItemTasks } from "./shared-tasks";
-import { listTrackItems, readLibraryItem } from "./teaching-tracks";
+import { followsItem, listTrackItems, readLibraryItem } from "./teaching-tracks";
 
 const DAYS_AHEAD = 21;
 
@@ -128,15 +128,6 @@ export async function getLibraryHome({ schoolId }: { schoolId: string }) {
     },
     status: answer.status,
   };
-}
-
-function followsItem(item: LibraryItem, track: TeachingTrack): boolean {
-  return (
-    item.isOffered &&
-    track.curriculum === item.curriculum &&
-    item.gradeKeys.includes(track.gradeKey) &&
-    item.subjectKeys.includes(track.subjectKey)
-  );
 }
 
 /** The class a teacher came from, or theirs that meets first. */

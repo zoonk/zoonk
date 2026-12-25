@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { foundRow, sql } from "@zoonk/db";
+import { type Assignment, foundRow, sql } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
 import {
@@ -20,6 +20,16 @@ function readContent({ content, isGiven }: { content: unknown; isGiven: boolean 
     : testDraftSchema.parse(content);
 }
 
+/** What a test's own row says, read as a draft while nobody was given it. */
+export function parseTest({
+  content,
+  givenById,
+  rules,
+}: Pick<Assignment, "content" | "givenById" | "rules">) {
+  const isGiven = givenById !== null;
+  return { content: readContent({ content, isGiven }), isGiven, rules: readTestRules(rules) };
+}
+
 export async function readTest(db: ReadsOf<"assignments">, assignmentId: string) {
   const row = foundRow(
     await db.query.assignments.findFirst({
@@ -28,16 +38,7 @@ export async function readTest(db: ReadsOf<"assignments">, assignmentId: string)
     }),
   );
 
-  const isGiven = row.givenById !== null;
-
-  return row.kind === "test"
-    ? {
-        content: readContent({ content: row.content, isGiven }),
-        isGiven,
-        row,
-        rules: readTestRules(row.rules),
-      }
-    : null;
+  return row.kind === "test" ? { ...parseTest(row), row } : null;
 }
 
 export type ReadTest = NonNullable<Awaited<ReturnType<typeof readTest>>>;

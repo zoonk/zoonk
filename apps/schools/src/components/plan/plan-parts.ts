@@ -1,5 +1,6 @@
 import { toMinutes } from "@zoonk/core/schools/day/clock-time";
 import { type PlanPage } from "@zoonk/core/schools/teaching/get-plan";
+import { type NextClass } from "@zoonk/core/schools/teaching/next-class";
 import { type PlanClass, type SeenPlan } from "@zoonk/core/schools/teaching/see-plan";
 
 export type PlanTime = PlanClass["times"][number];
@@ -18,6 +19,8 @@ type PlanDraft = {
 export type PlanView = {
   back: { href: string; label: string };
   draft: PlanDraft | null;
+  /** Another class of theirs that could have it next. */
+  next: NextClass | null;
   page: PlanPage;
   schoolClass: PlanClass;
   seen: SeenPlan | null;

@@ -94,6 +94,7 @@ describe("whose sheet is whose", () => {
     const sheets = dealSheets({
       enrollmentIds: ["ana", "bo", "cy"],
       fit: { cy: { isLarge: true, isShort: true } },
+      isForAll: true,
       versions: ["A", "B", "S"],
     });
 

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { CAPABILITY_CASES, type CapabilityCase } from "../_test-utils/capability-cases";
 import { findOutsider } from "../_test-utils/find-outsider";
+import { addOwnWork } from "../_test-utils/own-work";
 import {
   LIFE_FOR_EVERY_CHILD,
   PERSONAS,
@@ -101,6 +102,16 @@ describe("who can do what in a school", () => {
 
   beforeAll(async () => {
     world = await makeSchoolWorld({ life: LIFE_FOR_EVERY_CHILD });
+
+    const { home, homeElsewhere, practice, sibling, staffId, stranger } = world;
+    const teacherId = staffId("mathTeacher");
+
+    // In every school, as if the same person had been there: an id alone opens nothing.
+    await Promise.all(
+      [home, homeElsewhere, practice, sibling, stranger].map((place) =>
+        addOwnWork(place, { teacherId }),
+      ),
+    );
   });
 
   it("has one name and one case for each capability", () => {

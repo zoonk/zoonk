@@ -69,8 +69,8 @@ export const myWorkSchema = z.object({
       dueAt: z.iso.datetime().nullable(),
       dueOn: z.iso.date().nullable(),
       givenAt: z.iso.datetime(),
-      /** The day the class got it: a test's is the day it opens. */
-      givenOn: z.iso.date(),
+      /** The day the class got it. A test's is the day it's for, and null while it's for any day. */
+      givenOn: z.iso.date().nullable(),
       id: z.string(),
       /** They ended their latest try, or its time ran out, and nobody asked for another. */
       isDone: z.boolean(),
@@ -241,6 +241,9 @@ export const listMyWork = defineSchoolList({
         const isTest = row.kind === "test";
         const testRules = isTest ? readTestRules(row.rules) : null;
 
+        // Its questions may be written long before its day, so when that was says nothing of a test.
+        const givenAt = row.opensAt ?? (isTest ? null : row.createdAt);
+
         // Words about a test are read with its results.
         const seesReply = !isTest || (row.resultsAt !== null && row.resultsAt <= now);
 
@@ -249,7 +252,7 @@ export const listMyWork = defineSchoolList({
           dueAt: row.dueAt?.toISOString() ?? null,
           dueOn: row.dueAt && toSchoolDay(row.dueAt, timeZone),
           givenAt: row.createdAt.toISOString(),
-          givenOn: toSchoolDay(row.opensAt ?? row.createdAt, timeZone),
+          givenOn: givenAt && toSchoolDay(givenAt, timeZone),
           id: row.id,
           // A test goes on with its latest try, whatever the one before got.
           isDone:

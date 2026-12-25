@@ -6,12 +6,11 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { shaped } from "../access/shaped";
 import { AWAY_MEANINGS } from "../attendance/away";
-import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { showShown, shownSchema } from "../marks/plan-sharing";
 import { listCameAfter } from "../marks/settle-test";
-import { findPlace } from "../places/find-place";
 import { fitsCard } from "../room/room-set";
+import { findSchoolPlace } from "../schools/school-place";
 import { listAskedItems } from "../work/class-place";
 import { WAITING_ANSWERS, WORK_STATES, findWorkState, toSchoolDay } from "../work/given-rows";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
@@ -22,7 +21,9 @@ import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
 import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
+import { findTestDays } from "./test-days";
 import { TEST_WAYS, madeFromExamSchema } from "./test-rules";
+import { listWhoTakes } from "./who-takes";
 
 const choiceTallySchema = z.object({
   count: z.int(),
@@ -72,8 +73,14 @@ const testSchema = z.object({
   day: z.iso.date().nullable(),
   /** The official exam it was drafted from. */
   exam: madeFromExamSchema.nullable(),
+  /** The first day it could be: today, or when whoever takes it alone comes. */
+  firstDay: z.iso.date(),
   isFirst: z.boolean(),
+  /** False for one that a few students take alone, such as somebody new. */
+  isForAll: z.boolean(),
   isGiven: z.boolean(),
+  /** Whoever is asking gave it, so it's theirs to give another class. */
+  isMine: z.boolean(),
   languages: z.array(z.string()),
   /** The same results by official lists. When it was made from an exam, that exam's goes first. */
   lists: z.array(skillListSchema),
@@ -83,6 +90,8 @@ const testSchema = z.object({
   mayShare: z.boolean(),
   minutes: z.int().nullable(),
   missedId: z.string().nullable(),
+  /** The next day this subject has class for them. Today isn't: paper is printed ahead. */
+  nextDay: z.iso.date().nullable(),
   offersCards: z.boolean(),
   questions: z.array(questionSchema),
   schoolId: z.string(),
@@ -140,7 +149,7 @@ export const seeTest = defineSchoolRead({
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeTest",
   output: testSchema.nullable(),
-  run: async ({ db, may, now, school, target }, { assignmentId }) => {
+  run: async ({ actor, db, may, now, school, target }, { assignmentId }) => {
     const test = await readTest(db, assignmentId);
     const { classId, classSubjectId } = target;
 
@@ -152,11 +161,7 @@ export const seeTest = defineSchoolRead({
     const { year, ...schoolClass } = row.classSubject.schoolClass;
     const given = await readClassToGive({ classId, db, now, school });
 
-    const students = await listClassmates({
-      db,
-      school,
-      where: inClassNow({ classId, now, timeZone: school.timeZone, year }),
-    });
+    const students = await listWhoTakes({ db, now, school, test });
 
     const works = await db.query.works.findMany({
       extras: WAITING_ANSWERS,
@@ -182,18 +187,21 @@ export const seeTest = defineSchoolRead({
       return isOver ? work : null;
     };
 
+    const isForAll = row.enrollmentIds.length === 0;
     const cameAfter = await listCameAfter({ assignmentId, db, now, school });
     const mayChange = may("change", "work") && year.state === "open";
-    const givenOn = row.opensAt ?? row.createdAt;
 
-    const away = await db.query.attendanceMarks.findMany({
-      columns: { enrollmentId: true },
-      where: {
-        classId,
-        meaning: { in: [...AWAY_MEANINGS] },
-        roll: { day: { eq: getSchoolDay({ now: givenOn, timeZone: school.timeZone }) } },
-      },
-    });
+    // One for any day never says who missed it: when it was written isn't when the class took it.
+    const away = row.opensAt
+      ? await db.query.attendanceMarks.findMany({
+          columns: { enrollmentId: true },
+          where: {
+            classId,
+            meaning: { in: [...AWAY_MEANINGS] },
+            roll: { day: { eq: getSchoolDay({ now: row.opensAt, timeZone: school.timeZone }) } },
+          },
+        })
+      : [];
 
     const { questions, versions } = content;
 
@@ -216,6 +224,7 @@ export const seeTest = defineSchoolRead({
     const isAway = new Set(away.map(({ enrollmentId }) => enrollmentId));
 
     return {
+      ...(await findTestDays({ db, given, row })),
       askedItemIds: isGiven ? [] : await listAskedItems({ classSubjectId, db }),
       classId,
       className: schoolClass.name,
@@ -223,7 +232,9 @@ export const seeTest = defineSchoolRead({
       day: row.opensAt && toSchoolDay(row.opensAt, school.timeZone),
       exam: rules.exam,
       isFirst: rules.isFirst,
+      isForAll,
       isGiven,
+      isMine: row.givenById === actor.personId,
       languages: given.rules.languages,
       lists: findSkillLists({ tallies, test, yearRules: given.rules }),
       mayChange,
@@ -231,8 +242,8 @@ export const seeTest = defineSchoolRead({
       mayShare: may("change", "marks") && !rules.isFirst,
       minutes: rules.minutes,
       missedId: findMostMissed({ questions, tallies })?.questionId ?? null,
-      offersCards:
-        findPlace({ changes: school.settings.place, code: school.place }).answerCards !== false,
+      // Nobody holds up a card alone.
+      offersCards: isForAll && findSchoolPlace(school).answerCards !== false,
       questions: questions.map((question, index) => {
         const { choices = [], of = 0, right = 0 } = tallies[index] ?? {};
 

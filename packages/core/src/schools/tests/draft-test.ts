@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readTestSkill } from "../../library/items/practice-bank";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { findSchoolPlace } from "../schools/school-place";
 import { type GivenQuestion } from "../work/assignment-content";
 import { getYoungestInClass, readClassToGive } from "../work/given-to";
 import { isOldEnough } from "../work/old-enough";
@@ -13,14 +14,15 @@ import { toJson } from "../work/to-json";
 import { holdDraftTest, toDraftContent } from "./hold-test";
 import { ownQuestionSchema, toQuestion } from "./own-question";
 import {
-  MOST_MINUTES,
-  MOST_QUESTIONS,
-  MOST_TRIES,
-  MOST_VERSIONS,
-  TEST_WAYS,
-  type TestRules,
-  madeFromExamSchema,
-} from "./test-rules";
+  askSchema,
+  loadAsks,
+  minutesSchema,
+  testSetupSchema,
+  toGivenQuestions,
+  triesSchema,
+  versionsSchema,
+} from "./test-asks";
+import { MOST_QUESTIONS, TEST_WAYS, type TestRules, madeFromExamSchema } from "./test-rules";
 
 const MAX_TITLE = 120;
 
@@ -47,27 +49,29 @@ function toLevels(copied: Copied): TestRules["levels"] {
 export const draftTest = defineSchoolChange({
   area: "work",
   input: z.strictObject({
+    asks: z.array(askSchema).max(MOST_QUESTIONS),
     classSubjectId: uuidSchema(),
-    /** The official exam it was drafted from, with its clock. */
+    /** The official exam it was drafted from. */
     exam: madeFromExamSchema
       .extend({
         /** By question of the bank, the exam's own code it was picked for. */
         askOf: z.record(z.string(), uuidSchema()),
-        minutes: z.int().min(1).max(MOST_MINUTES),
       })
       .optional(),
     isFirst: z.boolean(),
-    itemIds: z.array(uuidSchema()).max(MOST_QUESTIONS),
+    /** What it starts with. What's left out is as any new test's. */
+    setup: testSetupSchema.partial().optional(),
     title: titleSchema,
   }),
-  load: ({ itemIds }) => copyBankQuestions(itemIds),
+  load: loadAsks,
   name: "draftTest",
   output: z.object({ assignmentId: uuidSchema() }),
   run: async (
-    { db, loaded: copied, now, school, target },
-    { classSubjectId, exam, isFirst, title },
+    { actor, db, loaded, now, school, target },
+    { asks, classSubjectId, exam, isFirst, setup, title },
   ) => {
     const { classId } = target;
+    const { copied } = loaded;
 
     if (!classId) {
       return refuse("notInClass");
@@ -83,10 +87,8 @@ export const draftTest = defineSchoolChange({
 
     const id = randomUUIDv7();
 
-    const questions = copied.map(({ question }) => {
-      const askId = question.itemId ? exam?.askOf[question.itemId] : undefined;
-      return askId ? { ...question, askId } : question;
-    });
+    const questions = toGivenQuestions({ askOf: exam?.askOf, asks, byId: actor.personId, loaded });
+    const isWithoutCards = setup?.way === "cards" && findSchoolPlace(school).answerCards === false;
 
     await db
       .insert(tables.assignments)
@@ -98,7 +100,9 @@ export const draftTest = defineSchoolChange({
         id,
         kind: "test",
         rules: toJson({
-          ...(exam && { exam: madeFromExamSchema.parse(exam), minutes: exam.minutes }),
+          ...setup,
+          ...(isWithoutCards && { way: "paper" }),
+          ...(exam && { exam: madeFromExamSchema.parse(exam) }),
           isFirst,
           levels: toLevels(copied),
         } satisfies Partial<TestRules>),
@@ -126,12 +130,9 @@ const changeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("drop"), questionId: uuidSchema() }),
   z.strictObject({ kind: z.literal("title"), title: titleSchema }),
   z.strictObject({ kind: z.literal("way"), way: z.enum(TEST_WAYS) }),
-  z.strictObject({ kind: z.literal("versions"), versions: z.int().min(1).max(MOST_VERSIONS) }),
-  z.strictObject({ kind: z.literal("tries"), tries: z.int().min(1).max(MOST_TRIES) }),
-  z.strictObject({
-    kind: z.literal("minutes"),
-    minutes: z.int().min(1).max(MOST_MINUTES).nullable(),
-  }),
+  z.strictObject({ kind: z.literal("versions"), versions: versionsSchema }),
+  z.strictObject({ kind: z.literal("tries"), tries: triesSchema }),
+  z.strictObject({ kind: z.literal("minutes"), minutes: minutesSchema }),
   z.strictObject({
     enrollmentId: uuidSchema(),
     isLarge: z.boolean(),
@@ -144,12 +145,15 @@ type Change = z.output<typeof changeSchema>;
 export type TestChange = z.input<typeof changeSchema>;
 
 function changeQuestions({
+  byId,
   change,
   copied,
   language,
   questions,
   skill,
 }: {
+  /** Whoever is changing it. */
+  byId: string;
   change: Change;
   copied: Copied;
   language: string;
@@ -176,6 +180,7 @@ function changeQuestions({
       return [
         ...questions,
         toQuestion({
+          byId,
           language: skill?.language ?? language,
           own: change.question,
           skillId: skill?.id ?? null,
@@ -236,7 +241,10 @@ export const changeTest = defineSchoolChange({
   }),
   name: "changeTest",
   output: z.object({}),
-  run: async ({ db, loaded: { copied, skill }, now, school, target }, { assignmentId, change }) => {
+  run: async (
+    { actor, db, loaded: { copied, skill }, now, school, target },
+    { assignmentId, change },
+  ) => {
     const { content, row, rules } = await holdDraftTest(db, assignmentId);
     const given = await readClassToGive({ classId: target.classId ?? "", db, now, school });
 
@@ -254,7 +262,8 @@ export const changeTest = defineSchoolChange({
 
     const { questions } = content;
     const [language = "en"] = given.rules.languages;
-    const next = changeQuestions({ change, copied, language, questions, skill });
+    const byId = actor.personId;
+    const next = changeQuestions({ byId, change, copied, language, questions, skill });
 
     if (next && next.length > MOST_QUESTIONS) {
       return refuse("tooMany");

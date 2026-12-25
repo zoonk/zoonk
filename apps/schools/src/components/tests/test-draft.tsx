@@ -15,7 +15,7 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "../app/form-sheet";
 import { AddQuestion } from "./add-question";
@@ -106,6 +106,25 @@ function DraftMenu({ assignmentId, title }: { assignmentId: string; title: strin
   );
 }
 
+/**
+ * What its teacher picked, or what's likeliest: paper is printed ahead, for the next time the class meets, and
+ * screens and cards are for today. Hours are only a screen's.
+ */
+function startWhen({
+  picked,
+  test: { firstDay, nextDay, way },
+}: {
+  picked: When | null;
+  test: Pick<TestPage, "firstDay" | "nextDay" | "way">;
+}): When {
+  if (way === "screens") {
+    return { day: picked?.day || firstDay, ends: picked?.ends ?? "", starts: picked?.starts ?? "" };
+  }
+
+  const usual = way === "paper" ? (nextDay ?? "") : firstDay;
+  return { day: picked?.day ?? usual, ends: "", starts: "" };
+}
+
 /** A test being made: its questions on one side, how the class answers it on the other, and one press to give it. */
 export function TestDraft({
   assignmentId,
@@ -120,15 +139,17 @@ export function TestDraft({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange(useTestReasons());
+  const format = useFormatter();
   const showLength = useTestLength();
   const [isAdding, setIsAdding] = useState(false);
-  const [when, setWhen] = useState<When>({ day: test.today, ends: "", starts: "" });
+  const [picked, setPicked] = useState<When | null>(null);
 
   const {
     classId,
     classSubjectId,
     exam,
     isFirst,
+    isForAll,
     languages,
     minutes,
     offersCards,
@@ -139,12 +160,15 @@ export function TestDraft({
   } = test;
 
   const isOnScreens = way === "screens";
-  const isReady = questions.length > 0 && (!isOnScreens || isGoodWhen(when, test.today));
+  const when = startWhen({ picked, test });
+
+  const isReady =
+    questions.length > 0 && isGoodWhen({ hasHours: isOnScreens, today: test.firstDay, when });
 
   const language = questions[0]?.language ?? languages[0] ?? "en";
 
   const give = () =>
-    change(() => giveTestAction({ assignmentId, when: isOnScreens ? toSentWhen(when) : null }), {
+    change(() => giveTestAction({ assignmentId, when: toSentWhen(when) }), {
       onDone: () => {
         globalThis.scrollTo({ top: 0 });
 
@@ -173,23 +197,23 @@ export function TestDraft({
       }
       action={
         <Button onClick={() => setIsAdding(true)} size="lg" variant="outline">
-          <PlusIcon aria-hidden="true" data-icon="inline-start" />
-          {t({
-            description: "[test-question] Puts one more question in a test.",
-            id: "addTestQuestion",
-            message: "Add a question",
-          })}
+          <PlusIcon aria-hidden="true" />
+          <span className="max-sm:sr-only">
+            {t({
+              description: "[test-question] Puts one more question in a test.",
+              id: "addTestQuestion",
+              message: "Add a question",
+            })}
+          </span>
         </Button>
       }
-      subtitle={
-        exam &&
-        [
-          showLength({ of: exam.questions, questions: questions.length }),
-          minutes && t("{minutes, number} min", { minutes }),
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      }
+      subtitle={[
+        !isForAll && format.list(students.map(({ name }) => name.full)),
+        exam && showLength({ of: exam.questions, questions: questions.length }),
+        exam && minutes && t("{minutes, number} min", { minutes }),
+      ]
+        .filter(Boolean)
+        .join(" · ")}
       title={title}
     >
       <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-16">
@@ -202,10 +226,11 @@ export function TestDraft({
           <TestWays
             assignmentId={assignmentId}
             isFirst={isFirst}
+            isForAll={isForAll}
             offersCards={offersCards}
             rules={test}
           />
-          {isOnScreens && <TestWhen onChange={setWhen} today={test.today} when={when} />}
+          <TestWhen hasHours={isOnScreens} onChange={setPicked} today={test.firstDay} when={when} />
           {way !== "cards" && (
             <FitStudents
               assignmentId={assignmentId}

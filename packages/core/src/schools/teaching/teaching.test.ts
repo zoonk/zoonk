@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WEDNESDAY, classAt, makeMathTeacher } from "../_test-utils/math-teacher";
+import { makeOneSchool } from "../_test-utils/one-school";
 import { writeItems, writePlan } from "../_test-utils/written-item";
 import { changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
@@ -10,6 +11,8 @@ import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
 import { getPlan, getPlanDraft } from "./get-plan";
 import { getWeek } from "./get-week";
+import { getNextClass } from "./next-class";
+import { planOwnVersion } from "./own-versions";
 import { getPlanForSkill } from "./plan-for-skill";
 import { getPlanNews } from "./plan-news";
 import { answerPlan, sendPlans } from "./review-plans";
@@ -65,6 +68,30 @@ async function changeWords(
   });
 }
 
+/** Another school where the same teacher has a class that follows the same items, beside a colleague. */
+async function makeOtherSchool({ curriculum, email }: { curriculum: string; email: string }) {
+  const place = { inClass: "7B", subject: "math" } as const;
+
+  const school = await makeOneSchool({
+    classes: [{ grade: "6", name: "7B", students: [["Ivy", "Sato"]], subjects: ["math"] }],
+    name: "Harbor School",
+    staff: [{ email, name: ["Grace", "Lin"], place, role: "teacher" }],
+  });
+
+  const classSubjectId = school.subjectId("7B", "math");
+
+  await school.within((db) =>
+    db
+      .update(tables.classSubjects)
+      .set({ grades: [{ curriculum, grade: "6" }], meets: [classAt(3)] })
+      .where(eq(tables.classSubjects.id, classSubjectId))
+      .returning()
+      .then(foundRow),
+  );
+
+  return { classSubjectId, school };
+}
+
 describe("a teacher's plans", () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: EARLY_MONDAY, toFake: ["Date"] });
@@ -72,6 +99,52 @@ describe("a teacher's plans", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("offers her own version of a class wherever she plans it next, and to nobody else", async () => {
+    const { classSubjectId, items, planOne, school, signInTeacher, teacher } =
+      await makeMathTeacher();
+
+    const { curriculum, first: itemId } = items;
+    const other = await makeOtherSchool({ curriculum, email: teacher.email });
+    const at = { classSubjectId: other.classSubjectId, gradeKey: null, itemId };
+
+    await signInTeacher();
+    const versionId = await planOne();
+    await changeWords(versionId, { goal: "Fold it in three", revision: 0 });
+
+    // Her plan for one class says which other class of hers could have it, at any school.
+    await expect(
+      getNextClass({ classSubjectId, itemId, schoolId: school.schoolId, sessionId: versionId }),
+    ).resolves.toMatchObject({ className: "7B", classSubjectId: other.classSubjectId, versionId });
+
+    const draft = await getPlanDraft(at);
+
+    expect(draft).toMatchObject({ data: { own: { className: "6A", isUsed: false, versionId } } });
+
+    await expect(getPlanDraft({ ...at, versionId })).resolves.toMatchObject({
+      data: { content: { plan: { goal: "Fold it in three" } }, own: { isUsed: true } },
+    });
+
+    const place = { ...at, day: WEDNESDAY, slot: 1, versionId };
+    const saved = await planOwnVersion(place);
+    const [sessionId = ""] = saved.status === "ready" ? saved.data.sessionIds : [];
+
+    await expect(readPlan(sessionId)).resolves.toMatchObject({
+      content: { plan: { goal: "Fold it in three" } },
+      seen: { said: null, undoes: true },
+    });
+
+    // The other school's principal plans for that class too, and finds nothing of the first school.
+    await other.school.signIn();
+
+    await expect(getPlanDraft(at)).resolves.toMatchObject({ data: { own: null } });
+    await expect(planOwnVersion(place)).resolves.toStrictEqual({ status: "notFound" });
+
+    // Nor does the first school's own.
+    await school.signIn();
+
+    await expect(planOwnVersion(place)).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("suggests the week in the curriculum's order, around what's planned and what was missed", async () => {

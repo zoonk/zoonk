@@ -33,8 +33,9 @@ async function Found({ find, school }: Pick<CurrentSchool, "school"> & { find: s
   return <FoundItems gradeNames={getGradeNames({ language, place })} items={items} />;
 }
 
-async function Home({ schoolId }: { schoolId: string }) {
-  return <LibraryHome {...readyOrMissing(await getLibraryHome({ schoolId }))} />;
+async function Home({ areas, school }: CurrentSchool) {
+  const home = readyOrMissing(await getLibraryHome({ schoolId: school.id }));
+  return <LibraryHome {...home} givesTests={areas.work === "change"} />;
 }
 
 /** The licenses of the official words above, after everything else on the page. */
@@ -43,7 +44,7 @@ async function Credits({ schoolId }: { schoolId: string }) {
   return <ListCredits items={next.map(({ item }) => item)} />;
 }
 
-async function Library({ school, searchParams }: Pick<CurrentSchool, "school"> & Search) {
+async function Library({ areas, school, searchParams }: CurrentSchool & Search) {
   const { find: asked } = await searchParams;
   const find = typeof asked === "string" ? asked.trim() : "";
 
@@ -54,7 +55,7 @@ async function Library({ school, searchParams }: Pick<CurrentSchool, "school"> &
       ) : (
         <div className="flex flex-col gap-10">
           <Suspense fallback={<LibraryRowsSkeleton />}>
-            <Home schoolId={school.id} />
+            <Home areas={areas} school={school} />
           </Suspense>
           <Suspense fallback={null}>
             <TrainingRow schoolId={school.id} />
@@ -86,7 +87,7 @@ export default async function LibraryPage({ searchParams }: Search) {
     >
       <Suspense fallback={<LibraryRowsSkeleton />}>
         <SchoolOnly can={({ teaching }) => teaching === "change"} next="/library">
-          {({ school }) => <Library school={school} searchParams={searchParams} />}
+          {(current) => <Library {...current} searchParams={searchParams} />}
         </SchoolOnly>
       </Suspense>
     </SchoolRootPage>
