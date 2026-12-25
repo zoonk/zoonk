@@ -3,6 +3,7 @@ import { toAppSteps } from "../../../../apps/api/src/lib/app-steps.ts";
 import {
   activityStep,
   contentStep,
+  practiceOf,
 } from "../../../../packages/player/src/preview/preview-steps.ts";
 import { activityContentFixtures } from "../../../../packages/testing/src/fixtures/activity-contents.ts";
 import { balanceStep, earthStep, musicStep } from "../../studio/src/store/store-activities.ts";
@@ -79,7 +80,7 @@ export function sample(market: Market) {
   const chem = structuredClone(activityContentFixtures.moleculeBuilder);
   chem.prompt = t.build;
   chem.check.explanation = t.bonds;
-  const diagram = earthStep(examples);
+  const diagram = earthStep(examples, lang);
 
   if (!diagram.image) {
     throw new Error("Missing Earth diagram");
@@ -93,9 +94,13 @@ export function sample(market: Market) {
 
   const scenes = [
     ["balance", t.scale, balanceStep(lang)],
-    ["lesson", examples.music.title, musicStep(examples)],
+    ["lesson", examples.music.title, musicStep(examples, lang)],
     ["earth", examples.earth.title, diagram],
-    ["chem", t.chem, activityStep({ content: chem })],
+    [
+      "chem",
+      t.chem,
+      activityStep({ content: { ...chem, practice: practiceOf(chem.prompt) }, language: lang }),
+    ],
     ["exam", exam.title, check(exam)],
     ["work", work.title, work.step],
     ["chart", chart.title, chart.step],

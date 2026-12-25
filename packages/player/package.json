@@ -21,6 +21,7 @@
     "./mind-maps/mind-map-reader": "./src/mind-maps/mind-map-reader.tsx",
     "./preview/activity-answers": "./src/preview/activity-answers.ts",
     "./preview/checked-adapters": "./src/preview/checked-adapters.ts",
+    "./preview/place-at-turn": "./src/preview/place-at-turn.ts",
     "./preview/player-preview": "./src/preview/player-preview.tsx",
     "./preview/preview-action": "./src/preview/preview-action.tsx",
     "./preview/preview-answers": "./src/preview/preview-answers.ts",

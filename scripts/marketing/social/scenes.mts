@@ -48,8 +48,8 @@ export const SCENES = {
     ground: "peach",
     tall: ({ art, piece, zu }) =>
       art("world", { turn: -4, width: 300, x: 22, y: 134 }) +
-      piece("labels", { turn: 1, width: 330, x: 32, y: 392 }) +
-      zu("think", { turn: 8, width: 158, x: 244, y: 278 }),
+      zu("think", { turn: 8, width: 158, x: 244, y: 278 }) +
+      piece("labels", { turn: 1, width: 330, x: 32, y: 392 }),
     wide: ({ art, piece, zu }) =>
       zu("think", { turn: -4, width: 192, x: 70, y: 154 }) +
       art("world", { turn: 4, width: 262, x: 344, y: 26 }) +

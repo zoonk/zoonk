@@ -13,6 +13,9 @@ export function spreadOnly(key: string) {
   return key === "duelWide" || key === "timed" || key.startsWith("query.");
 }
 
+/** Practices, which keep one column: the drawing over its answers. */
+const oneColumn = new Set(["balance", "earth"]);
+
 const covers = new Set(["intro", "call", "reply", "solution"]);
 
 function frame(name: string, spread: boolean) {
@@ -60,7 +63,7 @@ async function fit(page: Page, name: string, width: number, spread: boolean) {
     const goal = box("goal-field");
     const plan = box("first-set");
     const action = box("bottom-bar");
-    const stage = box("lesson-stage");
+    const stage = box("lesson-stage") ?? box("interactive-step-layout");
     const mock = scene === "mock" ? box("mock-question") : undefined;
     const message = box("message");
     const input = box("input-group");
@@ -113,8 +116,8 @@ async function fit(page: Page, name: string, width: number, spread: boolean) {
   return { blank: null, clip: crop ? { height: crop.height, width, x: 0, y: crop.y } : undefined };
 }
 
-/** Takes out the empty rows above the action bar, which the page needs to stay portrait and single column. */
-async function closeGap(image: Buffer, blank: { height: number; y: number } | null) {
+/** Takes out empty rows above the action bar, which the page needs to stay in one column or draw its picture large. */
+export async function closeGap(image: Buffer, blank: { height: number; y: number } | null) {
   if (!blank || blank.height === 0) {
     return image;
   }
@@ -162,7 +165,7 @@ export async function captureLayouts(page: Page, out: string, key: string) {
     await page.waitForTimeout(320);
     const { blank, clip } = await fit(page, name, width, spread);
 
-    if (spread) {
+    if (spread && !oneColumn.has(name)) {
       const [reading, turn] = await Promise.all([
         page.locator(".question-reading").first().boundingBox(),
         page.locator(".question-turn").first().boundingBox(),

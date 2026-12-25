@@ -532,6 +532,7 @@
     "./library/activities/guide/case-in-words": "./src/library/activities/guide/case-in-words.ts",
     "./library/activities/guide/guide-contract": "./src/library/activities/guide/guide-contract.ts",
     "./library/activities/guide/turn-progress": "./src/library/activities/guide/turn-progress.ts",
+    "./library/activities/guide/words/guide-words": "./src/library/activities/guide/words/guide-words.ts",
     "./library/activities/hints/activity-hint-contract": "./src/library/activities/hints/activity-hint-contract.ts",
     "./library/activities/hints/hint-activity-step": "./src/library/activities/hints/hint-activity-step.ts",
     "./library/activities/map-regions": "./src/library/activities/map-regions.ts",

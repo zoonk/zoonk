@@ -20,7 +20,6 @@ import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
 import { getGuitarHoldLesson, getGuitarLesson } from "./demo-guitar-story";
 import {
   getMapLesson,
-  getPianoLesson,
   getRodsLesson,
   getSketchLesson,
   getSpeechLesson,
@@ -70,7 +69,7 @@ export type DemoStory =
   | { kind: "duel"; duel: DemoDuelStory }
   | {
       kind: "lesson";
-      answered: boolean | "selected";
+      answered: boolean;
       finished: CompletionStory | null;
       lesson: DemoLessonStory;
       tutor: DemoLessonTutor;
@@ -104,10 +103,7 @@ async function getMaterialPlanStory(): Promise<DemoStory> {
 
 async function lessonStory(
   lesson: DemoLessonStory,
-  {
-    answered = false,
-    finished = false,
-  }: { answered?: boolean | "selected"; finished?: boolean } = {},
+  { answered = false, finished = false }: { answered?: boolean; finished?: boolean } = {},
 ): Promise<DemoStory> {
   return {
     answered,
@@ -165,9 +161,8 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-guitar": async () => lessonStory(await getGuitarLesson()),
   "lesson-guitar-hold": async () => lessonStory(await getGuitarHoldLesson()),
   "lesson-light": async () => lessonStory(await getLightLesson()),
-  "lesson-map": async () => lessonStory(await getMapLesson(), { answered: "selected" }),
-  "lesson-piano": async () => lessonStory(await getPianoLesson()),
-  "lesson-rods": async () => lessonStory(await getRodsLesson(), { answered: "selected" }),
+  "lesson-map": async () => lessonStory(await getMapLesson()),
+  "lesson-rods": async () => lessonStory(await getRodsLesson()),
   "lesson-sketch": async () => lessonStory(await getSketchLesson()),
   "lesson-speech": async () => lessonStory(await getSpeechLesson()),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),

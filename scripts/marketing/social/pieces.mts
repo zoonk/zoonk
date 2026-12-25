@@ -3,10 +3,8 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
-import { z } from "zod";
 import { loadCapture } from "../still-capture.mts";
-import { pick } from "../store/capture-demos.mts";
-import { settle } from "../store/capture-scenes.mts";
+import { SQL_HEIGHT, settle } from "../store/capture-scenes.mts";
 
 export type Lang = "en" | "pt";
 
@@ -33,20 +31,6 @@ const store = (scene: string) => `store#${scene}`;
 
 const exam = { en: store(`exam.${MARKET.en}`), pt: store(`exam.${MARKET.pt}`) };
 const retry = { en: store(`retry.${MARKET.en}`), pt: store(`retry.${MARKET.pt}`) };
-
-async function nameTwoLayers(page: Page) {
-  const layers = await page.locator("[data-store-scene]").getAttribute("data-layers");
-
-  for (const label of z.array(z.string()).parse(JSON.parse(layers ?? "[]"))) {
-    await pick(page, label);
-  }
-}
-
-async function writeQuery(page: Page) {
-  await page
-    .locator("[data-slot=activity-code-editor] textarea")
-    .fill("SELECT id, price\nFROM orders\nWHERE price > 50;");
-}
 
 /** Past the call's result, to what to say differently. */
 async function openReview(page: Page) {
@@ -80,13 +64,7 @@ const PIECES = {
     view: { en: store("goal.plan"), pt: store(`goal.${MARKET.pt}`) },
   },
   keys: { show: slots("piano-keyboard"), view: store("lesson") },
-  labels: {
-    act: nameTwoLayers,
-    height: 810,
-    pad: 8,
-    show: "[data-slot=activity-canvas] ul",
-    view: store("earth"),
-  },
+  labels: { pad: 8, show: slots("guide-choices"), view: store("earth") },
   missed: {
     height: 961,
     pad: 14,
@@ -98,13 +76,7 @@ const PIECES = {
   mockQuestion: { pad: 16, show: "[data-slot=mock-question] h2", view: store("mock") },
   notebook: { pad: 16, show: slots("detail-hero"), view: "notebook" },
   options: { height: 961, pad: 8, show: slots("player-choice-scene-options"), view: exam },
-  query: {
-    act: writeQuery,
-    height: 1020,
-    pad: 6,
-    show: slots("activity-code-editor"),
-    view: store("work.en-US"),
-  },
+  query: { height: SQL_HEIGHT, pad: 6, show: slots("guide-code"), view: store("work.en-US") },
   ready: {
     pad: 16,
     show: slots("stops-line", "first-set"),
