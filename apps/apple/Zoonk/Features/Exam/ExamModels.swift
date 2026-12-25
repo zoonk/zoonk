@@ -97,44 +97,25 @@ struct ExamView: Hashable, Decodable, Sendable {
   }
 
   struct Progress: Hashable, Decodable, Sendable {
-    struct Point: Hashable, OmittableAPIContent, Sendable, Identifiable {
-      var finishedAt: Date
-      var number: Int
-      var percent: Int
-      var shape: MockShape?
-
-      var id: Int { number }
-    }
-
     struct Subject: Hashable, Decodable, Sendable, Identifiable {
-      var change: Int?
-      var colorKey: ExamAreaColor
       var name: String
       var percents: [Int]
 
       var id: String { name }
     }
 
-    var improved: [String]
-    var mocks: [Point]
-    var needsWork: [String]
     var subjects: [Subject]
   }
 
   struct Result: Hashable, Decodable, Sendable {
-    var maxScore: Double?
-    var passed: Bool?
-    var scale: String
     var score: Double?
   }
 
   struct RunningMock: Hashable, Decodable, Sendable, Identifiable {
     var answered: Int
-    var deadline: Date?
     var id: String
     var number: Int
     var questions: Int
-    var shape: MockShape?
   }
 
   struct Scoring: Hashable, Decodable, Sendable {
@@ -152,11 +133,9 @@ struct ExamView: Hashable, Decodable, Sendable {
     }
 
     var method: MockView.Scoring
-    var note: String?
     var noticeScale: NoticeScale?
     var rule: MockView.Scoring?
     var scale: Scale?
-    var stated: Bool
     var wrongPenalty: Double
   }
 
@@ -165,13 +144,11 @@ struct ExamView: Hashable, Decodable, Sendable {
   var days: [Day]
   var daysEstimated: Bool
   var daysLeft: Int?
-  var examDocument: ExamDocument
   var examName: String
   var format: [FormatDay]
   var goalId: String
   var map: Map?
   var mocks: [ExamMockSummary]
-  var mocksRequirePlus: Bool
   var namedMonth: Bool
   var noSitting: NoSitting?
   var noticeDay: NoticeDay?

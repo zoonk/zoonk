@@ -15,38 +15,8 @@ enum CourseDestination: Hashable {
 }
 
 struct CourseReference: Hashable {
-  let description: String?
   let id: String
-  let imageURL: URL?
   let title: String
-
-  init(_ course: CourseSummary) {
-    description = course.description
-    id = course.id
-    imageURL = course.imageURL
-    title = course.title
-  }
-
-  init(_ course: Course) {
-    description = course.description
-    id = course.id
-    imageURL = course.imageURL
-    title = course.title
-  }
-
-  init(id: String, title: String) {
-    description = nil
-    self.id = id
-    imageURL = nil
-    self.title = title
-  }
-
-  init(_ result: CatalogCourseSearchResult) {
-    description = result.description
-    id = result.id
-    imageURL = result.imageURL
-    title = result.title
-  }
 }
 
 /// A shared chapter belongs to several courses and has a position in each, so the course comes from
@@ -56,7 +26,6 @@ struct ChapterReference: Hashable {
   let courseTitle: String
   let description: String
   let id: String
-  let imageURL: URL?
   let position: Int?
   let title: String
 
@@ -69,7 +38,6 @@ struct ChapterReference: Hashable {
     courseTitle = source.course.title
     description = source.chapter.description
     id = source.chapter.id
-    imageURL = source.course.imageURL
     position = source.chapter.position
     title = source.chapter.title
   }
@@ -79,22 +47,8 @@ struct ChapterReference: Hashable {
     courseTitle = result.courseTitle
     description = result.description
     id = result.id
-    imageURL = nil
     position = nil
     title = result.title
-  }
-
-  /// The loaded position only applies when the chapter was loaded in that same course.
-  init(_ source: (reference: ChapterReference, chapter: CourseChapter)) {
-    courseID = source.reference.courseID
-    courseTitle = source.reference.courseTitle
-    description = source.chapter.description
-    id = source.chapter.id
-    imageURL = source.reference.imageURL
-    position =
-      source.reference.position
-      ?? (source.chapter.courseID == source.reference.courseID ? source.chapter.position : nil)
-    title = source.chapter.title
   }
 }
 
@@ -103,8 +57,6 @@ struct LessonReference: Hashable {
   let chapter: ChapterReference
   let chapterNumber: Int?
   let id: String
-  let lessonCount: Int
-  let number: Int
   let title: String
 
   var key: CatalogLessonKey {

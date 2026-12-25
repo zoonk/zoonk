@@ -28,9 +28,6 @@ enum WritingWalkScreen: String, Hashable {
   }
 }
 
-/// A graded answer's feedback, one piece at a time: the score with one whole comment, the one change
-/// that helps most, the corrections, then everything as rows that open in place (main's writing
-/// walk). Each host puts its screens in `ResultSteps`.
 @MainActor
 struct WritingWalk {
   let grade: WritingResult
@@ -69,7 +66,6 @@ struct WritingWalk {
     }
   }
 
-  /// A screen in its own list, with the answer's menu.
   func page(_ screen: WritingWalkScreen, lead: AnyView? = nil, allFeedback: String?) -> some View {
     ZoonkList {
       if let lead {
@@ -146,8 +142,6 @@ private struct WritingWalkScreenView: View {
     }
   }
 
-  /// The score, then one comment: what a criterion with full marks earned, or what the step is
-  /// about.
   @ViewBuilder
   private var scoreScreen: some View {
     let comment = grade.guide.steps.lazy.compactMap { step -> WritingGuide.Comment? in
@@ -239,8 +233,6 @@ private struct WritingWalkScreenView: View {
     }
   }
 
-  /// Everything at once, folded: the score, a row per criterion (or per item, where one criterion
-  /// sums them up) that opens in place, then the corrections, the question and the text.
   @ViewBuilder
   private var everythingScreen: some View {
     if grade.hasScore {

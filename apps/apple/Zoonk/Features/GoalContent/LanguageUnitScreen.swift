@@ -39,7 +39,6 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
 
   struct Unit: Decodable, Equatable, Sendable {
     let chapterId: String
-    let description: String?
     let levelRange: String?
     /// The plan's next unit after this one, which a finished unit offers.
     let nextChapterId: String?
@@ -152,7 +151,6 @@ struct LanguageUnitContent: View {
   @State private var practicing = VisitRequest<PracticeEnd>()
   /// Above the split, so folding keeps the lessons the plan leaves out open.
   @State private var showsLeftOut: Bool?
-  @ScaledMetric(relativeTo: .body) private var markSize = 14.0
 
   let unit: LanguageUnit
   /// The plan's current unit: only there does the next lesson stand out, as on main.
@@ -365,12 +363,15 @@ struct LanguageUnitContent: View {
       Button {
         router.open(.pronunciation(goalId: unit.goalId))
       } label: {
-        practiceRow(
-          title: Text(
+        ListRow(
+          Text(
             "Say \(pronunciation.count) words again", tableName: "Plan",
             comment: "Mispronounced words due to be said again today"),
-          detail: Text(pronunciation.words.formatted(.list(type: .and))),
-          systemImage: "mic")
+          description: Text(pronunciation.words.formatted(.list(type: .and)))
+        ) {
+          RowSymbol("mic")
+        }
+        .disclosureChevron()
       }
     }
   }
@@ -407,7 +408,7 @@ struct LanguageUnitContent: View {
             ListRow(
               Text("Grammar tips", tableName: "Plan", comment: "Section of a unit's grammar tips")
             ) {
-              referenceMark("book.pages")
+              RowSymbol("book.pages")
             } trailing: {
               Text(unit.grammarTips.count, format: .number)
             }
@@ -425,7 +426,7 @@ struct LanguageUnitContent: View {
                 "Words in this unit", tableName: "Plan",
                 comment: "Folds a few of the words a unit teaches")
             ) {
-              referenceMark("translate")
+              RowSymbol("translate")
             } trailing: {
               Text(words.count, format: .number)
             }
@@ -440,8 +441,7 @@ struct LanguageUnitContent: View {
             ListRow(
               Text("Unit summary", tableName: "Plan", comment: "Folds a unit's lesson summaries")
             ) {
-              // Main's lucide NotebookText, as on the chapter page.
-              referenceMark("text.book.closed")
+              RowSymbol("text.book.closed")
             }
           }
           .disclosureGroupStyle(.foldUnderLabel)
@@ -453,14 +453,6 @@ struct LanguageUnitContent: View {
             comment: "Section of a chapter with its mind map and summaries, to look back at"))
       }
     }
-  }
-
-  private func referenceMark(_ systemImage: String) -> some View {
-    Image(systemName: systemImage)
-      .resizable()
-      .scaledToFit()
-      .frame(width: markSize, height: markSize)
-      .accessibilityHidden(true)
   }
 
   /// A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
@@ -476,23 +468,6 @@ struct LanguageUnitContent: View {
       localized: "\(sample) and \(more.formatted(.number.locale(.appLanguage))) more",
       table: "Plan",
       comment: "A few of a unit's words, then how many more it teaches")
-  }
-
-  private func practiceRow(title: Text, detail: Text, systemImage: String) -> some View {
-    Label {
-      VStack(alignment: .leading, spacing: 2) {
-        title
-          .foregroundStyle(.primary)
-        detail
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
-          .lineLimit(1)
-      }
-    } icon: {
-      Image(systemName: systemImage)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .disclosureChevron()
   }
 
   private func skillName(_ skill: LanguageUnit.Mistake.Skill) -> Text {

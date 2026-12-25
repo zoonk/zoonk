@@ -349,7 +349,6 @@ struct MindMapRow: View {
   }
 }
 
-/// The row's leading square: the map's thumbnail once it's drawn, otherwise a dashed slot.
 enum MindMapSlotMetrics {
   static let side: CGFloat = 48
 }

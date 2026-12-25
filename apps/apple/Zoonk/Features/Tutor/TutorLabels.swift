@@ -346,7 +346,5 @@ func tutorDayLabel(_ date: Date, now: Date = .now) -> Text {
     return Text("Yesterday", tableName: "Tutor")
   }
 
-  return Text(
-    PlanDate.momentDay(
-      date, style: .dateTime.weekday(.wide).day().month(.wide), now: now, calendar: calendar))
+  return Text(PlanDate.moment(date, .sentence, weekday: true, now: now))
 }

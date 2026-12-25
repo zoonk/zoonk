@@ -14,7 +14,6 @@ struct GoalChapter: Decodable, Equatable, Sendable {
   struct Chapter: Decodable, Equatable, Sendable {
     let chapterId: String
     let position: Int
-    let state: String
     let title: String
   }
 

@@ -4,8 +4,7 @@ import UniformTypeIdentifiers
 
 /// A map the learner asked for, at its one address: while it's read and drawn, the three-part
 /// meter, the picture's square held from the first frame and the outline as soon as it's written;
-/// then the map with Download, Share and As text under it, and the goal box to learn it. A request
-/// that made no map says why in one line and keeps its words in the maker's box.
+/// then the map with Download, Share and As text under it, and the goal box to learn it.
 struct OwnMindMapScreen: View {
   @State var id: String
 
@@ -17,7 +16,6 @@ struct OwnMindMapScreen: View {
 
 private struct OwnMindMapPage: View {
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(OwnMindMapsStore.self) private var store
 
   let id: String
@@ -31,7 +29,6 @@ private struct OwnMindMapPage: View {
   @State private var shareSheet: MindMapShareSheet.Shown?
   @State private var deleting = VisitRequest<Bool>()
   @State private var confirmsDelete = false
-  /// The maker's box on a map that wasn't made, holding the words that asked for it.
   @State private var maker = MindMapMaker()
   /// The goal box under the finished map.
   @State private var goal = SentGoal(words: "")
@@ -177,8 +174,7 @@ private struct OwnMindMapPage: View {
   }
 
   /// A finished map's goal box says "understand" its title, or "learn about" it quoted whole when
-  /// it's a question, which can't follow a verb; a map that failed keeps the words that asked for
-  /// it in the maker's box.
+  /// it's a question, which can't follow a verb.
   private func fill(for map: OwnMindMap) {
     switch map.status {
     case .ready where isQuestion(map.shownTitle):
@@ -261,67 +257,14 @@ private struct OwnMindMapPage: View {
     }
   }
 
-  /// Main's actions under a finished map: on a phone Download takes the first row and the other
-  /// two share the second; where there's room, one row; at the largest text sizes, a row each.
   private func actions(_ map: OwnMindMap) -> some View {
-    Group {
-      if dynamicTypeSize.isAccessibilitySize {
-        VStack(spacing: 8) {
-          download(map)
-          share(map)
-          asText(map)
-        }
-      } else {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 8) {
-            download(map)
-            share(map)
-            asText(map)
-          }
-          .fixedSize()
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-          VStack(spacing: 8) {
-            download(map)
-              .frame(maxWidth: .infinity)
-            HStack(spacing: 8) {
-              share(map)
-                .frame(maxWidth: .infinity)
-              asText(map)
-                .frame(maxWidth: .infinity)
-            }
-          }
-        }
-      }
-    }
-    .buttonStyle(.outline)
-    .controlSize(.large)
-  }
-
-  @ViewBuilder
-  private func download(_ map: OwnMindMap) -> some View {
-    let label = Label {
-      Text(
-        "Download as PNG", tableName: "MindMaps",
-        comment: "A button that downloads a mind map's picture as a PNG file.")
-    } icon: {
-      Image(systemName: "arrow.down.to.line")
-    }
-
-    if let image = picture.original(map.image?.picture?.url) {
-      ShareLink(
-        item: MindMapPNG(image: image, title: map.shownTitle),
-        preview: SharePreview(map.shownTitle, image: Image(uiImage: image))
-      ) {
-        label.frame(maxWidth: .infinity)
-      }
-    } else if map.image != nil {
-      // Held while the picture loads, so the row doesn't move when it's there.
-      Button {
-      } label: {
-        label.frame(maxWidth: .infinity)
-      }
-      .disabled(true)
+    MindMapActions(
+      title: map.shownTitle, image: picture.original(map.image?.picture?.url),
+      hasPicture: map.image != nil
+    ) {
+      share(map)
+    } last: {
+      asText(map)
     }
   }
 
@@ -520,7 +463,6 @@ func inSentence(_ title: String) -> String {
 }
 
 extension OwnMindMap {
-  /// Its title once read; until then the learner's own words.
   /// On its way or ready: a map the page shows, rather than why there's none.
   var makesMap: Bool {
     status == .ready || status.isOnItsWay
@@ -648,6 +590,80 @@ struct MindMapPNG: Transferable {
       return data
     }
     .suggestedFileName { $0.title }
+  }
+}
+
+/// On a phone Download takes the first row and the other two share the second; where there's room,
+/// one row; at the largest text sizes, a row each.
+struct MindMapActions<Share: View, Last: View>: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  let title: String
+  let image: UIImage?
+  let hasPicture: Bool
+  @ViewBuilder let share: Share
+  @ViewBuilder let last: Last
+
+  var body: some View {
+    Group {
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(spacing: 8) {
+          download
+          share
+          last
+        }
+      } else {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 8) {
+            download
+            share
+            last
+          }
+          .fixedSize()
+          .frame(maxWidth: .infinity, alignment: .leading)
+
+          VStack(spacing: 8) {
+            download
+              .frame(maxWidth: .infinity)
+            HStack(spacing: 8) {
+              share
+                .frame(maxWidth: .infinity)
+              last
+                .frame(maxWidth: .infinity)
+            }
+          }
+        }
+      }
+    }
+    .buttonStyle(.outline)
+    .controlSize(.large)
+  }
+
+  @ViewBuilder
+  private var download: some View {
+    let label = Label {
+      Text(
+        "Download as PNG", tableName: "MindMaps",
+        comment: "A button that downloads a mind map's picture as a PNG file.")
+    } icon: {
+      Image(systemName: "arrow.down.to.line")
+    }
+
+    if let image {
+      ShareLink(
+        item: MindMapPNG(image: image, title: title),
+        preview: SharePreview(title, image: Image(uiImage: image))
+      ) {
+        label.frame(maxWidth: .infinity)
+      }
+    } else if hasPicture {
+      // Held while the picture loads, so the row doesn't move when it's there.
+      Button {
+      } label: {
+        label.frame(maxWidth: .infinity)
+      }
+      .disabled(true)
+    }
   }
 }
 

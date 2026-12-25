@@ -156,7 +156,7 @@ private struct LessonPlanDay: View {
 
       Section {
         DisclosureGroup {
-          ForEach(Array(chapterLessons.enumerated()), id: \.element.id) { offset, item in
+          ForEach(chapterLessons) { item in
             let row = Text(item.displayTitle())
               .layoutPart(.label)
 
@@ -167,7 +167,6 @@ private struct LessonPlanDay: View {
                 value: CourseDestination.lesson(
                   LessonReference(
                     chapter: lesson.chapter, chapterNumber: lesson.chapterNumber, id: item.id,
-                    lessonCount: chapterLessons.count, number: offset + 1,
                     title: item.displayTitle()))
               ) {
                 row

@@ -4,9 +4,6 @@ import UIKit
 /// A written question of an exam: read it, write it, read the grade, rewrite. Opening it was its
 /// start (`start`), which admitted the grading, or is writing the question, or was refused.
 struct EssayScreen: View {
-  @Environment(ExamStore.self) private var store
-  @Environment(\.dismiss) private var dismiss
-
   let blockId: String
   var start: WritingStart?
 

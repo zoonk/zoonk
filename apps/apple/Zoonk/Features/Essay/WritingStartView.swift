@@ -75,9 +75,7 @@ struct WritingStartView: View {
             supporting: Text(
               "A new question like the ones on your exam. It opens here when it’s ready.",
               tableName: "Essay")
-          ) {
-            EmptyView()
-          }
+          )
           ProgressView()
         }
       }
@@ -105,9 +103,7 @@ struct WritingStartView: View {
               "About \(studyDuration(minutes: $0))", tableName: "Essay",
               comment: "[duration] How long the writing task is expected to take.")
           }
-        ) {
-          EmptyView()
-        }
+        )
       }
     }
     .bottomBar {
@@ -153,9 +149,7 @@ struct WritingStartView: View {
           supporting: Text(
             "Your exam notice changed, so it’s out of your plan. Nothing was graded.",
             tableName: "Essay")
-        ) {
-          EmptyView()
-        }
+        )
       }
     }
     .bottomBar {
@@ -176,9 +170,7 @@ struct WritingStartView: View {
         PageHeader(
           Text("We couldn’t write your question", tableName: "Essay"),
           supporting: Text("Nothing was lost. Try again in a moment.", tableName: "Essay")
-        ) {
-          EmptyView()
-        }
+        )
       }
     }
     .bottomBar {
@@ -252,9 +244,7 @@ struct WritingRefusedView: View {
             LocalizedStringResource("No more grading today", table: "Essay"),
             supporting: task == nil
               ? Text("You can write your answer tomorrow.", tableName: "Essay") : nil
-          ) {
-            EmptyView()
-          }
+          )
         }
       }
 

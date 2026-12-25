@@ -220,9 +220,6 @@
     "Have a conversation" : {
       "comment" : "Onboarding mission step: a practice call in the language"
     },
-    "Just done" : {
-      "comment" : "A mission the result just completed"
-    },
     "Languages" : {
       "comment" : "[language-subject] Onboarding mission: learning a language"
     },

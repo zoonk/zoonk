@@ -112,11 +112,6 @@ msgctxt "0coplJ"
 msgid "Account unavailable"
 msgstr "Conta indisponível"
 
-#. Accessibility status while the next course page loads.
-msgctxt "0hVy1i"
-msgid "Loading more courses"
-msgstr "Carregando mais cursos"
-
 #. A rhythm's tempo in beats per minute
 msgctxt "0lDYRB"
 msgid "{arg1} bpm"
@@ -600,11 +595,6 @@ msgstr "{count, plural, many {Parou após # segundos. Será que há um loop que 
 msgctxt "8LjmtX"
 msgid "{count, plural, one {{arg1} of {arg2} lesson done} other {{arg1} of {arg2} lessons done}}"
 msgstr "{count, plural, one {{arg1} de {arg2} aula concluída} many {{arg1} de {arg2} aulas concluídas} other {{arg1} de {arg2} aulas concluídas}}"
-
-#. Message when another course page cannot load because the device is offline.
-msgctxt "8PTOkB"
-msgid "Couldn’t load more while offline."
-msgstr "Não foi possível carregar mais cursos sem conexão."
 
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 msgctxt "8RCbuD"
@@ -1454,11 +1444,6 @@ msgstr "Limpar busca"
 msgctxt "O1L5Ru"
 msgid "It’s a record of completion on Zoonk, not academic credit."
 msgstr "É um registro de conclusão no Zoonk e não vale como crédito acadêmico."
-
-#. A mission the result just completed
-msgctxt "O7X9ak"
-msgid "Just done"
-msgstr "Concluída agora"
 
 #. An item once checked, for TalkBack, like "Melting ice, wrong group".
 msgctxt "O9Mbwq"
@@ -3674,11 +3659,6 @@ msgstr "{count, plural, one {# simulado} other {# simulados}}"
 msgctxt "zhiTed"
 msgid "{count, plural, one {# you already know} other {# you already know}}"
 msgstr "{count, plural, one {# que você já conhece} many {# que você já conhece} other {# que você já conhece}}"
-
-#. Message when another course page cannot be loaded.
-msgctxt "zlsvfD"
-msgid "Couldn’t load more courses."
-msgstr "Não foi possível carregar mais cursos."
 
 #. The white belt's color, under it on the belt rack
 #. Each belt's one-word name under its drawing in the row of every belt.

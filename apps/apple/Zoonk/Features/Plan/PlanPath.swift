@@ -36,11 +36,12 @@ struct PlanPendingRedoSection: View {
     if !plan.pendingRedos.isEmpty {
       PageSection {
         ForEach(plan.pendingRedos) { redo in
-          PlanMarkedRow(title: Text(verbatim: redo.lessonTitle)) {
+          ListRow(Text(verbatim: redo.lessonTitle)) {
             Image(systemName: "arrow.counterclockwise")
               .foregroundStyle(Color(.foreground))
               .accessibilityLabel(Text("Redo", tableName: "Tutor"))
           }
+          .accessibilityElement(children: .combine)
         }
       } header: {
         SectionTitle(Text("Lessons to redo", tableName: "Plan"))
@@ -53,15 +54,11 @@ struct PlanPendingRedoSection: View {
 /// chapters, the next two, then the rest behind their count, ending at the goal's flag.
 struct PlanPathRows: View {
   let context: PlanContext
-  /// Off where nothing opens (onboarding's reveal, a shared plan's page): no flag ends the list.
-  var endsAtFlag = true
 
   var body: some View {
     PathStageRows(rows: PathStageRow.list(context.plan.stages), context: context)
 
-    if endsAtFlag {
-      finishRow
-    }
+    finishRow
   }
 
   /// Main's `FinishItem`: where the path ends, which opens nothing; an exam's page is under More.
@@ -463,7 +460,7 @@ struct PathCloserRow: View {
       }
     }
     .accessibilityElement(children: .combine)
-    .accessibilityValue(Text(verbatim: spokenState))
+    .accessibilityValue(Text(verbatim: shown.spoken))
   }
 
   private var name: String {
@@ -473,9 +470,11 @@ struct PathCloserRow: View {
     case .practice: GoalStop.Kind.practice.name
     }
   }
+}
 
-  private var spokenState: String {
-    switch shown {
+extension PathStageEnd.State {
+  var spoken: String {
+    switch self {
     case .done:
       String(localized: ", done", table: "Today", comment: "Said after a finished block's title")
     case .skipped:
@@ -485,9 +484,7 @@ struct PathCloserRow: View {
     case .todo: ""
     }
   }
-}
 
-extension PathStageEnd.State {
   /// Done once every one is, passed over once every one is over and one was skipped.
   static func of(_ closers: [PathStageEnd]) -> Self {
     if closers.allSatisfy({ $0.state == .done }) { return .done }
@@ -530,7 +527,7 @@ struct PlanChapterRow: View {
       }
       .disclosureGroupStyle(.fold)
     } else if let context, let chapterId = chapter.chapterId {
-      PlanRouteLink(route: route(chapterId, context: context)) {
+      PlanRouteLink(route: context.goal.chapterRoute(chapterId)) {
         content
       }
       .currentRow(chapter.state == .current, keepsSeparators: true)
@@ -644,11 +641,6 @@ struct PlanChapterRow: View {
     case .current: return .next
     case .upcoming: return .todo
     }
-  }
-
-  private func route(_ chapterId: String, context: PlanContext) -> AppRoute {
-    context.goal.kind == .language
-      ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
   }
 }
 
@@ -1030,20 +1022,6 @@ func writingLine(far: Bool, lessons: Int?) -> Text? {
 /// Main's `useFarTopicLine`: how many lessons a topic will have, before they're outlined.
 func farTopicLine(lessons: Int?) -> Text? {
   lessons.map { Text(verbatim: planLessonCount($0)) }
-}
-
-/// A path row with a mark: the goal's finish, a lesson to redo.
-struct PlanMarkedRow<Mark: View>: View {
-  let title: Text
-  var titleStyle = TypeStyle.rowTitle
-  @ViewBuilder let mark: Mark
-
-  var body: some View {
-    ListRow(title, titleStyle: titleStyle) {
-      mark
-    }
-    .accessibilityElement(children: .combine)
-  }
 }
 
 /// `module` names what the learner took out as the Plan's list does: an exam's subjects, any other
