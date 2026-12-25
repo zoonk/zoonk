@@ -1,6 +1,7 @@
 import "server-only";
 import { type OpenedCompany } from "@/components/app/company-context";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
+import { isServerNew } from "./is-server-new";
 import { OWN_ZOONK_URL } from "./own-zoonk";
 
 export async function openCompany(params: Promise<{ company: string }>): Promise<OpenedCompany> {
@@ -16,5 +17,9 @@ export async function openCompany(params: Promise<{ company: string }>): Promise
     return { status: "notFound" };
   }
 
-  return { company: { ...mine, current, ownZoonkUrl: OWN_ZOONK_URL }, status: "open" };
+  return {
+    company: { ...mine, current, ownZoonkUrl: OWN_ZOONK_URL },
+    isServerNew: isServerNew(),
+    status: "open",
+  };
 }

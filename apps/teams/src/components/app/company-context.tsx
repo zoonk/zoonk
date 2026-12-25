@@ -12,7 +12,7 @@ export type CurrentCompany = MyCompanies & {
 
 /** `notFound` is one answer for a company that doesn't exist and one they aren't in. */
 export type OpenedCompany =
-  | { company: CurrentCompany; status: "open" }
+  | { company: CurrentCompany; isServerNew: boolean; status: "open" }
   | { status: "notFound" | "signedOut" };
 
 const CompanyContext = createContext<Promise<OpenedCompany> | null>(null);
@@ -27,9 +27,14 @@ export function CompanyProvider({
   return <CompanyContext value={opening}>{children}</CompanyContext>;
 }
 
+/** The answer on its way, for what mustn't wait for it. Null outside a company. */
+export function useCompanyOpening(): Promise<OpenedCompany> | null {
+  return use(CompanyContext);
+}
+
 /** It waits for the answer. Null outside a company. */
 export function useOpenedCompany(): OpenedCompany | null {
-  const opening = use(CompanyContext);
+  const opening = useCompanyOpening();
   return opening && use(opening);
 }
 

@@ -38,6 +38,14 @@ test("a company's page opens in the language somebody picked, or else their brow
 
   await expect(english).toHaveURL(new RegExp(`/es/c/${company}/courses\\?from=mail$`, "u"));
 
+  // Spanish picked in another tab, and a button pressed on a page still in English.
+  const pressedAfterPicking = await worker.request.post(`/c/${company}`, {
+    headers: { "next-action": "0".repeat(42) },
+    maxRedirects: 0,
+  });
+
+  expect(pressedAfterPicking.headers().location).toMatch(new RegExp(`/es/c/${company}$`, "u"));
+
   // English on a Brazilian phone: its pages, and what a button on one of them sends.
   await lead.addCookies([{ name: "ZOONK_LOCALE", url: baseURL ?? "", value: "en" }]);
   await portuguese.goto(`/c/${company}`);

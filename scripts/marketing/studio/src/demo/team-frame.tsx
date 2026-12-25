@@ -77,6 +77,7 @@ function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } 
       ownZoonkUrl: "#",
       waiting: [],
     },
+    isServerNew: false,
     status: "open",
   });
 
