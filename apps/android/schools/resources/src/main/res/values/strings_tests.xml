@@ -8,6 +8,7 @@
     <string name="school_tests_camera">The tests, through this phone’s camera</string>
     <string name="school_tests_camera_off">The camera is off here. Turn it on to read the tests.</string>
     <string name="school_tests_first">Hold the phone over the first test</string>
+    <string name="school_tests_next">Hold the phone over the next test</string>
     <!-- One row of a paper test the camera couldn't be sure of. -->
     <string name="school_tests_which">Question %1$d: which one is it?</string>
     <string name="school_tests_row">The row on the paper</string>

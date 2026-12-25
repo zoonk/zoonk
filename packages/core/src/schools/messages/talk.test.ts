@@ -5,8 +5,10 @@ import { type Account, addSession, asSomeone } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
 import { sayAiChoice } from "../ai/family-no";
+import { seeAnswerFile } from "./answer-files";
 import { answerMessage } from "./answer-message";
 import { listTalks } from "./list-talks";
+import { signAnswerFile } from "./message-files";
 import { listLanguagesToWrite } from "./prepare-message";
 import { seeThread } from "./see-thread";
 import { sendMessage, writeInTalk } from "./send-message";
@@ -32,10 +34,10 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     return asSomeone({ account, request: new Headers(), sessionId }, act);
   }
 
-  const ask = async () => {
+  const ask = async (kind: "file" | "yesNo" = "yesNo") => {
     await as("ida", () =>
       changeSchool(sendMessage, {
-        asks: { kind: "yesNo" },
+        asks: { kind },
         classId: school.classId("6A"),
         personIds: null,
         words: "Can your child come on the trip?",
@@ -136,6 +138,34 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     const [, his] = copies;
 
     expect(JSON.stringify(await see("ida", his?.id ?? ""))).not.toContain("Ana will come.");
+  });
+
+  it("has every page a family sends of a paper, one photo after the other", async () => {
+    await ask("file");
+    const [copy] = await listCopies(ROSA);
+    const deliveryId = copy?.id ?? "";
+    const pages = ["front.webp", "back.pdf"];
+
+    for (const pathname of pages) {
+      const file = { pathname, proof: signAnswerFile({ deliveryId, pathname }) };
+
+      // oxlint-disable-next-line no-await-in-loop -- The second page goes once the first is there.
+      await as("rosa", () =>
+        changeSchool(answerMessage, { choice: null, deliveryId, file, words: null }),
+      );
+    }
+
+    await expect(see("ida", deliveryId)).resolves.toMatchObject({
+      messages: [{ answer: { papers: ["paper-0.webp", "paper-1.pdf"] } }],
+    });
+
+    const opened = await Promise.all(
+      pages.map((_, place) =>
+        as("ida", () => askSchool(seeAnswerFile, { deliveryId, place, which: "paper" })),
+      ),
+    );
+
+    expect(opened).toMatchObject(pages.map((pathname) => ({ data: { pathname } })));
   });
 
   it("names only the children its reader may still hear about", async () => {

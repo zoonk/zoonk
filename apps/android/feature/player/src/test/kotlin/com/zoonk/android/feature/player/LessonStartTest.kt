@@ -254,7 +254,7 @@ class LessonStartTest {
             )
 
             val network = MutableSharedFlow<Unit>()
-            val saves = LessonPlaceSaves(api, AppCache(session, backgroundScope))
+            val saves = LessonPlaceSaves(api::place, AppCache(session, backgroundScope))
             saves.reconnect(drafts, network)
             runCurrent()
             val owner = session.current

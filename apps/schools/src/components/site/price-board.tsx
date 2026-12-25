@@ -265,7 +265,7 @@ export function PriceBoard({
           })}
           href={href}
           lines={[
-            t("Lessons and plans for your curriculum"),
+            t("Lessons and plans for your curriculum, from age 8"),
             t("Worksheets and tests on paper"),
             t("Your own classes"),
           ]}
@@ -299,7 +299,7 @@ export function PriceBoard({
             t("Everything in School"),
             t("Lessons each student does on their own"),
             t("Homework and writing they hand in on a screen"),
-            t("Practice from each student’s own mistakes"),
+            t("Practice on what your students still get wrong"),
           ]}
           name={t({
             description: "The name of the plan that runs a school and teaches every student.",

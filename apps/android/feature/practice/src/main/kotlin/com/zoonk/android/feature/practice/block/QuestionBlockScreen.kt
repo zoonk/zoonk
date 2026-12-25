@@ -26,6 +26,7 @@ import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
 import com.zoonk.android.feature.practice.DrillStage
+import com.zoonk.android.feature.practice.FinishReady
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
@@ -287,7 +288,7 @@ internal fun Runner(
                     question = question,
                     controls = viewModel,
                     words = detail.trueFalseWords,
-                    navigator = navigator,
+                    openLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) },
                     part = part,
                     inlineSet = inlineSet,
                     draft = draft,

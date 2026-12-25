@@ -27,7 +27,7 @@ function NowRead({
   students: TestPile["students"];
 }) {
   const t = useExtracted();
-  const { asked, shown, stranger, unread } = pile;
+  const { asked, read, shown, stranger, unread } = pile;
 
   if (asked && !asked.enrollmentId) {
     return (
@@ -71,7 +71,11 @@ function NowRead({
 
   return (
     isWaiting && (
-      <p className="text-lg font-medium text-balance">{t("Hold the phone over the first test")}</p>
+      <p className="text-lg font-medium text-balance">
+        {read.count > 0
+          ? t("Hold the phone over the next test")
+          : t("Hold the phone over the first test")}
+      </p>
     )
   );
 }

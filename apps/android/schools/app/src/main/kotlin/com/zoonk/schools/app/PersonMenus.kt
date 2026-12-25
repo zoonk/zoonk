@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.glyphScale
@@ -150,12 +151,14 @@ private fun roleName(role: String): Int? =
         else -> null
     }
 
-/** Who is signed in, and the way out, which the next person holding this phone needs in sight. [onHelp] is for an adult's account. */
+/** Who is signed in, and the way out, which the next person holding this phone needs in sight. */
 @Composable
 internal fun AccountMenu(
     person: PersonHere,
-    onHelp: () -> Unit,
     onLogOut: () -> Unit,
+    face: @Composable (Dp) -> Unit = { size -> Face(initialsOf(person.who.name.orEmpty()), size = size) },
+    /** What's a student's own or an adult's, above the way out. Each line closes the menu it's in. */
+    ownItems: @Composable (close: () -> Unit) -> Unit = {},
 ) {
     val name = person.who.name.orEmpty()
     val email = person.who.email
@@ -163,7 +166,7 @@ internal fun AccountMenu(
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { isOpen = true }, modifier = Modifier.semantics { contentDescription = "$label, $name" }) {
-            Face(initialsOf(name), size = 32.dp)
+            face(32.dp)
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }, modifier = Modifier.widthIn(min = 240.dp)) {
             Row(
@@ -171,7 +174,7 @@ internal fun AccountMenu(
                 Arrangement.spacedBy(12.dp),
                 Alignment.CenterVertically,
             ) {
-                Face(initialsOf(name), size = 32.dp * glyphScale())
+                face(32.dp * glyphScale())
                 Column {
                     Text(name, style = MaterialTheme.typography.titleSmall)
                     if (email != null && email != name) {
@@ -180,16 +183,7 @@ internal fun AccountMenu(
                 }
             }
             HorizontalDivider()
-            if (email != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(ZoonkR.string.account_menu_help)) },
-                    onClick = {
-                        isOpen = false
-                        onHelp()
-                    },
-                    leadingIcon = { Icon(painterResource(ZoonkR.drawable.ic_help), contentDescription = null) },
-                )
-            }
+            ownItems { isOpen = false }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.school_log_out)) },
                 onClick = {
@@ -201,3 +195,17 @@ internal fun AccountMenu(
         }
     }
 }
+
+/** Where an adult writes to our team. */
+@Composable
+internal fun HelpItem(
+    close: () -> Unit,
+    onOpen: () -> Unit,
+) = DropdownMenuItem(
+    text = { Text(stringResource(ZoonkR.string.account_menu_help)) },
+    onClick = {
+        close()
+        onOpen()
+    },
+    leadingIcon = { Icon(painterResource(ZoonkR.drawable.ic_help), contentDescription = null) },
+)

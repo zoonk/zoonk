@@ -33,6 +33,14 @@ const familyWordsSchema = z.object({
   no: z.string(),
   open: z.string(),
   report: z.string().includes("{child}"),
+  /** The button for one more page of what they sent. */
+  sendAnother: z.string(),
+  /** The button for a doctor's note, once they said their child is sick. */
+  sendNote: z.string(),
+  /** The button for what the school asked them to send back. */
+  sendPaper: z.string(),
+  /** Over an answer somebody at school has to read first. */
+  sent: z.string(),
   sick: z.string(),
   signed: z.string(),
   /** In place of any other name, where a voice of ours reads it. */

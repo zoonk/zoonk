@@ -15,6 +15,7 @@ import {
   claimFile,
   claimedFileSchema,
   getWorkFileName,
+  holdHandIn,
   holdOpenHandIn,
   readHandInTask,
   readWorkText,
@@ -194,8 +195,12 @@ export const handIn = defineSchoolChange({
       school,
     });
 
-    const work = await holdOpenHandIn({ assignmentId, db, now, student });
+    const work = await holdHandIn({ assignmentId, db, now, student });
     const written = text ?? readWorkText(work);
+
+    if (work.state === "handedIn" && written === readWorkText(work)) {
+      return { after: {}, before: null, output: { isToRead: false, workId: work.id } };
+    }
 
     if (!written.trim() && work.fileUrls.length === 0) {
       return refuse("empty");
@@ -205,6 +210,8 @@ export const handIn = defineSchoolChange({
       data: {
         ...addPaste({ hasPasted, now, work }),
         finishedAt: now,
+        // What was suggested about other words says nothing of these.
+        firstRead: DbNull,
         state: "handedIn",
         words: written ? sealWords([written]) : null,
       },

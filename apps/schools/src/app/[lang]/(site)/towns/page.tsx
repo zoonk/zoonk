@@ -197,7 +197,7 @@ export default async function TownsPage() {
         lead={t({
           description: "Under “The same good class in every school.”",
           message:
-            "Every teacher starts from your official curriculum, with a lesson, an activity, a worksheet and a check for each code.",
+            "Every teacher starts from your official curriculum. For students aged 8 and up, each code has a lesson, an activity, a worksheet and a check.",
         })}
         scene={
           <Scene height={800} phone={560}>

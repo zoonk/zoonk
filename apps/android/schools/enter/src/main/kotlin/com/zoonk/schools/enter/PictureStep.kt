@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
+import com.zoonk.schools.audio.DeviceVoice
 import com.zoonk.schools.ui.StepPage
 import com.zoonk.android.R as ZoonkR
 
@@ -181,9 +182,9 @@ private fun TappedDots(
 }
 
 @Composable
-private fun rememberVoice(): PictureVoice {
+private fun rememberVoice(): DeviceVoice {
     val context = LocalContext.current
-    val voice = remember { PictureVoice(context.applicationContext) }
+    val voice = remember { DeviceVoice(context.applicationContext) }
     DisposableEffect(voice) { onDispose { voice.close() } }
     return voice
 }

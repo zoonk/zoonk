@@ -13,6 +13,8 @@ import {
   ABSENCE_ANSWERS,
   type AbsenceAnswer,
   MAX_WORDS,
+  type MessageAnswer,
+  type MessageAsks,
   listChoices,
   readAnswer,
   readAsks,
@@ -30,10 +32,33 @@ function getAnsweredCase({ absence, asks }: { absence: Absence | null; asks: unk
   return isThere ? null : (absence?.id ?? null);
 }
 
+/** What they said last, with the papers they sent before it. */
+function addPaper({
+  asks,
+  before,
+  paper,
+  said,
+}: {
+  asks: MessageAsks | null;
+  before: MessageAnswer | null;
+  paper: string | null;
+  said: Omit<MessageAnswer, "papers"> | null;
+}): MessageAnswer {
+  const { choice, voice, words } = said ?? { choice: null, voice: null, words: null };
+
+  return {
+    choice: asks?.kind === "file" && paper ? "file" : choice,
+    papers: [...new Set([...(before?.papers ?? []), ...(paper ? [paper] : [])])],
+    voice,
+    words,
+  };
+}
+
 /**
  * What an adult says back, by a tap, in writing, by voice or with a paper. A tap is counted on the message, and
  * words go to whoever wrote it. It's the same from the page, a text or WhatsApp, and saying it twice or
- * changing one's mind keeps the last.
+ * changing one's mind keeps the last. A paper takes nothing's place: a form has a second page, and a doctor's note
+ * comes after "Sick".
  */
 export const answerMessage = defineSchoolChange({
   alsoChanges: ["attendance"],
@@ -52,7 +77,7 @@ export const answerMessage = defineSchoolChange({
     /** What the school does with it: it's looking for their child now, or it knows. */
     next: z.enum(["known", "looking"]),
   }),
-  run: async ({ actor, db, now, school }, { choice, deliveryId, file, voice, words: said }) => {
+  run: async ({ actor, db, now, school }, { choice, deliveryId, file, voice, words }) => {
     await db.$queryRaw`SELECT id FROM message_deliveries WHERE id = ${deliveryId}::uuid FOR UPDATE`;
 
     const delivery = await db.messageDelivery.findUniqueOrThrow({
@@ -62,17 +87,14 @@ export const answerMessage = defineSchoolChange({
 
     const { message } = delivery;
     const asks = readAsks(message.asks);
-    const sealed = said ? seal(said) : null;
+    const sealed = words ? seal(words) : null;
 
-    const files = {
-      file: readStoredFile({ deliveryId, file }),
-      voice: readStoredFile({ deliveryId, file: voice }),
-    };
-
+    const paper = readStoredFile({ deliveryId, file });
+    const heard = readStoredFile({ deliveryId, file: voice });
     const isKnownChoice = choice === null || listChoices(asks).includes(choice);
-    const isEmpty = [choice, sealed, files.file, files.voice].every((part) => part === null);
+    const hasSaid = [choice, sealed, heard].some((part) => part !== null);
 
-    if (!isKnownChoice || isEmpty) {
+    if (!isKnownChoice || !(hasSaid || paper)) {
       return refuse("nothingSaid");
     }
 
@@ -85,8 +107,9 @@ export const answerMessage = defineSchoolChange({
 
     const before = readAnswer(delivery.answer);
     const aboutId = getAnsweredCase(message);
-    const isAnswer = choice !== null || aboutId !== null || Boolean(files.file);
-    const answer = { choice: files.file ? "file" : choice, ...files, words: sealed };
+    const isAnswer = choice !== null || aboutId !== null || paper !== null;
+    const said = hasSaid ? { choice, voice: heard, words: sealed } : before;
+    const answer = addPaper({ asks, before, paper, said });
 
     await db.messageDelivery.update({
       data: {
@@ -103,23 +126,23 @@ export const answerMessage = defineSchoolChange({
           choice: toAbsenceAnswer(choice),
           db,
           deliveryId,
-          file: files.file,
+          file: paper,
           now,
           school,
-          voice: files.voice,
+          voice: heard,
           words: sealed,
         })
       : null;
 
-    if (!aboutId && (sealed || files.voice)) {
+    if (!aboutId && (sealed || heard)) {
       await writeReply({
         adultId: actor.personId,
         db,
         delivery,
         now,
         school,
-        voice: files.voice,
-        words: said ?? "",
+        voice: heard,
+        words: words ?? "",
       });
     }
 

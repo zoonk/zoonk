@@ -3,6 +3,7 @@ package com.zoonk.schools.app
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.attendance.attendanceEntries
 import com.zoonk.schools.classes.ClassesScreen
 import com.zoonk.schools.classes.classesEntries
@@ -15,6 +16,9 @@ import com.zoonk.schools.navigation.PlaceRoot
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.SentMessagePage
 import com.zoonk.schools.room.roomEntries
+import com.zoonk.schools.student.studentEntries
+import com.zoonk.schools.student.subjects.SubjectsScreen
+import com.zoonk.schools.student.today.StudentDay
 import com.zoonk.schools.tests.testsEntries
 import com.zoonk.schools.today.TodayScreen
 import com.zoonk.schools.writing.WriteMenu
@@ -30,7 +34,7 @@ internal fun schoolEntries(
         entry<PlaceRoot> { root ->
             when (root.place) {
                 Place.Today -> {
-                    TodayScreen(app.today, app.attendance, navigator, family)
+                    TodayScreen(app.today, app.attendance, navigator, family) { StudentDay(it, app, navigator) }
                 }
 
                 Place.Classes -> {
@@ -44,8 +48,9 @@ internal fun schoolEntries(
                     }
                 }
 
-                // Not in the bar until it has its page.
-                Place.Subjects -> {}
+                Place.Subjects -> {
+                    SubjectsScreen(app.students, navigator)
+                }
             }
         }
         attendanceEntries(app, navigator)
@@ -53,6 +58,7 @@ internal fun schoolEntries(
         roomEntries(app, navigator)
         testsEntries(app, navigator)
         writingEntries(app, navigator, navigator::openTalk)
+        studentEntries(app, navigator)
         messagesEntries(app, navigator, askedInTalk(app, navigator))
         familyEntries(app, navigator, navigator::openTalk)
     }
@@ -61,6 +67,7 @@ internal fun schoolEntries(
 internal fun placesOf(here: PeopleHere): List<Place> =
     listOfNotNull(
         Place.Today,
+        Place.Subjects.takeIf { here.current?.kind == WhoAmIOutput.Kind.STUDENT },
         Place.Classes.takeIf {
             here.school
                 ?.areas

@@ -29,6 +29,26 @@ function isNewerThan({ questions }: OpenTest, [questionId, { at }]: [string, Uns
   return at > (questions.find((one) => one.questionId === questionId)?.saidAt ?? "");
 }
 
+/** What an earlier page said and couldn't send, unless something newer was said since, here or elsewhere. */
+async function readEarlier(open: OpenTest, said: ReadonlyMap<string, UnsentAnswer>) {
+  const left = await readUnsent(open.workId);
+  return left.filter((one) => !said.has(one[0]) && isNewerThan(open, one));
+}
+
+function addAnswers(
+  answers: ReadonlyMap<string, TestAnswer>,
+  unsent: readonly [string, UnsentAnswer][],
+): Map<string, TestAnswer> {
+  return new Map([
+    ...answers,
+    ...unsent.map(([questionId, { answer }]) => [questionId, answer] as const),
+  ]);
+}
+
+function sayNow(answer: TestAnswer, durationMs: number): UnsentAnswer {
+  return { answer, at: getServerTime(), durationMs, submissionId: crypto.randomUUID() };
+}
+
 /** Which question is on the screen, and for how long. */
 function useQuestionTime() {
   const shownAt = useRef(0);
@@ -104,6 +124,8 @@ export function useTestRun({
   const [questions, setQuestions] = useState(open.questions);
   const [deadline, setDeadline] = useState(() => toDeadline(open.leftMs));
   const [isOver, setIsOver] = useState(false);
+  /** It ended with something they said that never got there, so it isn't all handed in. */
+  const [hasLost, setHasLost] = useState(false);
   const [isUnsent, setIsUnsent] = useState(false);
   /** Their session ended, or another student's began here. What's unsent waits on this device for them. */
   const [isSignedOut, setIsSignedOut] = useState(false);
@@ -121,6 +143,7 @@ export function useTestRun({
     setDeadline(toDeadline(beat.leftMs));
 
     if (beat.isOver) {
+      setHasLost((before) => before || waiting.current.size > 0);
       waiting.current.clear();
       keepUnsent({ unsent: waiting.current, workId });
       setIsUnsent(false);
@@ -144,7 +167,9 @@ export function useTestRun({
         return false;
       }
 
-      if (waiting.current.get(questionId) === said) {
+      const isIn = saved.status === "ready" ? !saved.data.isOver : saved.reason === "otherQuestion";
+
+      if (isIn && waiting.current.get(questionId) === said) {
         waiting.current.delete(questionId);
         keepUnsent({ unsent: waiting.current, workId });
       }
@@ -157,7 +182,7 @@ export function useTestRun({
         }
       } else if (saved.reason !== "otherQuestion") {
         // Nobody can answer it anymore, such as after the school year closed.
-        setIsOver(true);
+        hear({ isOver: true, leftMs: 0, next: null, now: said.at });
       }
     }
 
@@ -182,35 +207,32 @@ export function useTestRun({
     return true;
   };
 
-  const beat = async () => {
+  /** How long the school says is left. Null when nobody's looking or it can't be heard. */
+  const beat = async (): Promise<number | null> => {
     if (isOver || isSignedOut || document.visibilityState === "hidden") {
-      return;
+      return null;
     }
 
     const heard = await changeOwnWork("beatTest", { workId });
 
     if (heard?.status === "ready") {
       hear(heard.data);
-    } else if (heard?.status === "signedOut") {
+      return heard.data.isOver ? null : heard.data.leftMs;
+    }
+
+    if (heard?.status === "signedOut") {
       setIsSignedOut(true);
     }
+
+    return null;
   };
 
-  /** What an earlier page said and couldn't send, unless something newer was said since, here or elsewhere. */
   const takeUp = useEffectEvent(async () => {
-    const left = await readUnsent(workId);
-    const older = left.filter((one) => !waiting.current.has(one[0]) && isNewerThan(open, one));
+    const older = await readEarlier(open, waiting.current);
     older.forEach(([questionId, said]) => waiting.current.set(questionId, said));
 
     if (older.length > 0) {
-      setAnswers(
-        (now) =>
-          new Map([
-            ...now,
-            ...older.map(([questionId, { answer }]) => [questionId, answer] as const),
-          ]),
-      );
-
+      setAnswers((now) => addAnswers(now, older));
       await send();
     }
   });
@@ -243,12 +265,20 @@ export function useTestRun({
     return ended?.status === "ready";
   };
 
+  /** The school gives back time nobody was here for, so it's asked first. It ends it by itself for someone whose line is down. */
+  const endInTime = async () => {
+    if ((await beat()) === 0) {
+      await handIn();
+    }
+  };
+
   return {
     answers,
     deadline,
     /** Sends what's said now. False when the line is down, and it goes by itself once it's back. */
     flush,
     handIn,
+    hasLost,
     isOver,
     isSignedOut,
     isUnsent,
@@ -263,13 +293,7 @@ export function useTestRun({
       isTyped: boolean;
       questionId: string;
     }) => {
-      waiting.current.set(questionId, {
-        answer,
-        at: getServerTime(),
-        durationMs: questionTime.read(),
-        submissionId: crypto.randomUUID(),
-      });
-
+      waiting.current.set(questionId, sayNow(answer, questionTime.read()));
       keepUnsent({ unsent: waiting.current, workId });
       setAnswers((before) => new Map(before).set(questionId, answer));
 
@@ -280,7 +304,6 @@ export function useTestRun({
     },
     /** Another question is on the screen, so its time starts now. */
     startQuestion: questionTime.start,
-    /** The server ends it by itself for someone whose line is down. */
-    timeUp: () => void handIn(),
+    timeUp: () => void endInTime(),
   };
 }

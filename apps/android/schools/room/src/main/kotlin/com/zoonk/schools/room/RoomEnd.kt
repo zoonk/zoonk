@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.data.RoomRun
 import com.zoonk.schools.data.RoomStore
+import com.zoonk.schools.ui.ClassGoalLine
 import com.zoonk.schools.ui.SavedOnPhone
 
 private val COLUMN = 640.dp
@@ -86,6 +88,17 @@ internal fun RoomEnd(
                     }
                 }
             }
+            if (!run.isTest && !isWaiting) RoundForTheWeek(store, run.room.classId)
         }
     }
+}
+
+/** What the round did for the class's week. It comes under everything else, and never with no signal. */
+@Composable
+private fun RoundForTheWeek(
+    store: RoomStore,
+    classId: String,
+) {
+    val share by produceState<Float?>(null, classId) { value = store.goalOf(classId) }
+    share?.let { ClassGoalLine(it) }
 }

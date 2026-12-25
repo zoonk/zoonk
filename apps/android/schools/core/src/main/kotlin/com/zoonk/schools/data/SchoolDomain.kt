@@ -13,6 +13,9 @@ enum class SchoolDomain : CacheDomain {
 
     /** Talks, what's in each and what waits for an answer. */
     Messages,
+
+    /** What a student was given and did: their day, their subjects and what's in them. */
+    OwnWork,
     Students,
     Work,
 }

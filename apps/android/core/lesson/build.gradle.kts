@@ -45,7 +45,14 @@ val playWork =
         .file("../../packages/core/fixtures/play-work.json")
         .asFile
 
+// The lessons the web's reducer tests play, which LessonScenarioTest replays.
+val lessonScenarios =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/player/src/lesson/lesson-scenarios-native-fixtures.json")
+        .asFile
+
 tasks.withType<Test>().configureEach {
+    fixturePath("zoonk.lessonScenarios", lessonScenarios)
     fixturePath("zoonk.listeningFixtures", listeningFixtures)
     fixturePath("zoonk.playSets", playSets)
     fixturePath("zoonk.playWork", playWork)

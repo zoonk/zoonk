@@ -16,13 +16,13 @@ import com.zoonk.schools.api.models.SeeMeetingTimesOutput
 import com.zoonk.schools.api.models.SeeMessageOutput
 import com.zoonk.schools.api.models.SendAnswerFileOutput
 import com.zoonk.schools.data.FakeSessionApi
-import com.zoonk.schools.data.FamilyFile
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.data.FamilyMessagesApi
 import com.zoonk.schools.data.MemoryPeople
 import com.zoonk.schools.data.NewSession
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.who
+import com.zoonk.schools.files.FileToSend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,6 +44,8 @@ private class FakeAnswers : FamilyMessagesApi {
     var next = AnswerMessageOutput.Next.KNOWN
     var failure: ApiException? = null
     var gate = CompletableDeferred(Unit)
+    var isLineUp = true
+    var stored = 0
 
     override suspend fun answer(
         session: AuthenticatedSession,
@@ -81,13 +83,16 @@ private class FakeAnswers : FamilyMessagesApi {
     override suspend fun sendFile(
         session: AuthenticatedSession,
         deliveryId: UUID,
-        file: FamilyFile,
-    ): SendAnswerFileOutput = error("Not asked")
+        file: FileToSend,
+    ): SendAnswerFileOutput {
+        if (!isLineUp) throw ApiException(ApiError.Network)
+        return SendAnswerFileOutput("paper-${stored++}", "webp")
+    }
 
     override suspend fun hear(
         session: AuthenticatedSession,
         deliveryId: UUID,
-        voice: FamilyFile,
+        voice: FileToSend,
     ): HearMyAnswerOutput = error("Not asked")
 
     override suspend fun opened(
@@ -188,6 +193,36 @@ class AnswerViewModelTest {
                 api.answered
                     .last()
                     .first.words,
+            )
+        }
+
+    @Test
+    fun `a page that didn't get through stays to go again, as the one the school may have already`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val model = model()
+            val page = FileToSend("page.jpg", "image/jpeg", byteArrayOf(1))
+            api.isLineUp = false
+            model.sendPaper(UnsentPaper(page))
+            assertEquals(AnswerProblem.FileNotSent, model.problem)
+            assertEquals(listOf(page), model.unsent.map { it.file })
+
+            // Kept by the school this time, but the answer that names it got lost.
+            api.isLineUp = true
+            api.failure = ApiException(ApiError.Network)
+            model.sendAgain()
+            assertEquals(1, model.unsent.size)
+
+            api.failure = null
+            model.sendAgain()
+            assertEquals(emptyList<UnsentPaper>(), model.unsent)
+            assertNull(model.problem)
+            assertEquals(1, api.stored)
+            assertEquals(
+                1,
+                api.answered
+                    .map { it.first.file }
+                    .distinct()
+                    .size,
             )
         }
 }

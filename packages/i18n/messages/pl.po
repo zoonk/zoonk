@@ -137,6 +137,11 @@ msgctxt "0pjBaX"
 msgid "{count, plural, one {Review: you can change # more answer.} other {Review: you can change # more answers.}}"
 msgstr "{count, plural, one {Przegląd: możesz zmienić jeszcze # odpowiedź.} few {Przegląd: możesz zmienić jeszcze # odpowiedzi.} many {Przegląd: możesz zmienić jeszcze # odpowiedzi.} other {Przegląd: możesz zmienić jeszcze # odpowiedzi.}}"
 
+#. No app on this phone opens that kind of file, or it couldn't be had.
+msgctxt "0qKHCz"
+msgid "That file couldn’t be opened"
+msgstr "Nie udało się otworzyć tego pliku"
+
 #. On Today's row of free lessons, beside their cells: how many are left, as in "2 left".
 msgctxt "0sGlTF"
 msgid "{count, plural, one {{arg1} left} other {{arg1} left}}"
@@ -623,6 +628,10 @@ msgstr "**{arg1}** z **{arg2}** poprawnie"
 msgctxt "8e8lRB"
 msgid "Baby"
 msgstr "Maluch"
+
+msgctxt "8eSOVL"
+msgid "10 files is the most"
+msgstr "Najwięcej plików: 10"
 
 #. Read by screen readers on the spinner at the end of the list.
 msgctxt "8tBbDR"
@@ -3093,6 +3102,10 @@ msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
 msgstr "{arg1}, aby wysłać materiały razem z celem."
 
+msgctxt "puhb2F"
+msgid "That file is too big. The most is 4 MB."
+msgstr "Ten plik jest za duży. Limit to 4 MB."
+
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "To imię i nazwisko widnieją na twoich certyfikatach. Tak też zwraca się do ciebie twój kumpel."
@@ -3632,6 +3645,11 @@ msgctxt "yEE1eI"
 msgid "Reading the official documents"
 msgstr "Czytamy oficjalne dokumenty"
 
+#. %1$s is the test's title. Its time had ended when the answer arrived.
+msgctxt "yFCI7-"
+msgid "An answer in {arg1} couldn’t be saved."
+msgstr "Nie udało się zapisać odpowiedzi ({arg1})."
+
 #. [session-progress] Under "3 left today": %1$s of the session's %2$s blocks are done.
 msgctxt "yHbGwD"
 msgid "{count, plural, one {{arg1} of {arg2} done} other {{arg1} of {arg2} done}}"
@@ -3664,6 +3682,10 @@ msgstr "Utwórz konto, żeby mieć profil. Zachowasz swój plan i postępy."
 msgctxt "yjdjVz"
 msgid "This plan isn’t available"
 msgstr "Ten plan jest niedostępny"
+
+msgctxt "ykMfqG"
+msgid "The microphone is off for this app"
+msgstr "Mikrofon jest wyłączony w tej aplikacji"
 
 #. A geometry board, for TalkBack.
 msgctxt "yltWTG"

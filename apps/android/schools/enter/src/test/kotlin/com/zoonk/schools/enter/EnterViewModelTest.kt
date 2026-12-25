@@ -86,13 +86,6 @@ private class HeldCards : WaysIn {
         if (session != null) throw ApiException(ApiError.Unavailable, "REFUSED", 409, refusals.removeFirst())
         return NewSession("mara", SessionKind.School)
     }
-
-    override suspend fun secondStepCode(session: AuthenticatedSession): String = error("Not asked")
-
-    override suspend fun proveSecondStep(
-        session: AuthenticatedSession,
-        code: String,
-    ) = error("Not asked")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

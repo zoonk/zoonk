@@ -29,7 +29,7 @@ class SchoolsClientsTest {
     @Before
     fun start() {
         server.startOnLoopback()
-        api = SchoolsClients(server.url("/v1/"), apiHttpClient(), SecondStep())
+        api = SchoolsClients(server.url("/v1/"), apiHttpClient())
     }
 
     @After

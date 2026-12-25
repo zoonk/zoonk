@@ -15,9 +15,12 @@ import { TalkMenu } from "../safety/talk-menu";
 
 /** What stands where the questions would be: before its time, after it, or once it's handed in. */
 export function TestStop({
+  hasLost = false,
   resultsHref,
   state,
 }: {
+  /** It ended before everything they said got there. */
+  hasLost?: boolean;
   /** Once their teacher shared what everyone got. */
   resultsHref: string | null;
   state: Exclude<TestToTake["state"], "open">;
@@ -31,7 +34,7 @@ export function TestStop({
       title: t({ description: "A student finished their test.", message: "Handed in" }),
     },
     early: { icon: <CalendarDaysIcon aria-hidden="true" />, title: t("This test isn’t open yet") },
-  }[state];
+  }[hasLost ? "closed" : state];
 
   return (
     <TaskFrame
@@ -46,7 +49,12 @@ export function TestStop({
       headerEnd={<TalkMenu />}
     >
       <div className="flex flex-1 flex-col gap-6 pt-4 pb-8">
-        <TaskStopMessage heading="h1" icon={icon} title={title} />
+        <TaskStopMessage
+          description={hasLost ? t("Your last answers couldn’t be saved.") : undefined}
+          heading="h1"
+          icon={icon}
+          title={title}
+        />
       </div>
     </TaskFrame>
   );

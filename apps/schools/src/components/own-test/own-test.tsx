@@ -99,7 +99,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
   }
 
   if (run.isOver) {
-    return <TestStop resultsHref={null} state="done" />;
+    return <TestStop hasLost={run.hasLost} resultsHref={null} state="done" />;
   }
 
   const move = (to: number) => {

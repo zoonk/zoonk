@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t({
       description: "The page on student safety and data in search results.",
       message:
-        "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and AI off until the school turns it on.",
+        "How Zoonk for Schools protects students and their data: no ads, nothing sold, no AI trained on their work, and none for students until the school turns it on.",
     }),
     href: "/safety",
     title: t({
@@ -68,9 +68,9 @@ async function Promises() {
           <Promise icon={ShieldCheckIcon} title={t("Never used to train AI.")}>
             {t("What a student writes, says or gets wrong never teaches a model.")}
           </Promise>
-          <Promise icon={ToggleLeftIcon} title={t("AI is off to start.")}>
+          <Promise icon={ToggleLeftIcon} title={t("For students, AI is off to start.")}>
             {t(
-              "Nothing reads or answers a student until your school turns it on, grade by grade. A family can say no for their child.",
+              "Nothing answers a student or reads their work until your school turns it on. A family can say no for their child.",
             )}
           </Promise>
           <Promise icon={GraduationCapIcon} title={t("A person decides.")}>
@@ -81,7 +81,7 @@ async function Promises() {
           </Promise>
           <Promise icon={FileClockIcon} title={t("Everything on record.")}>
             {t(
-              "Your school sees who opened or changed a student’s record. Nobody can edit that list.",
+              "Your school sees who changed a student’s record, and who opened its private parts, such as health and custody. Nobody can edit that list.",
             )}
           </Promise>
         </ul>
@@ -160,6 +160,17 @@ async function SafetyQuestions() {
           question: t({
             description: "A parent asks what happens when a student is in trouble or in danger.",
             message: "What if a student needs help?",
+          }),
+        },
+        {
+          answer: t({
+            description: "Answers “What if something goes wrong with our records?”",
+            message:
+              "If anyone gets to them who shouldn’t, we tell your school as soon as we know: what happened, whose records, and what we’re doing about it.",
+          }),
+          question: t({
+            description: "A school asks what happens if somebody gets to its students' records.",
+            message: "What if something goes wrong with our records?",
           }),
         },
         {

@@ -143,7 +143,9 @@ fun QuestionCard(
             if (question.choices.size in 1..MOST_HERE) {
                 AnswerButtons(question.choices, chosen = null, question.language, model.busy, model::choose)
             } else {
-                Button(onClick = { onOpenTalk(question.deliveryId) }) { Text(stringResource(R.string.school_family_write_answer)) }
+                Button(onClick = { onOpenTalk(question.deliveryId) }) {
+                    Text(question.answer, style = MaterialTheme.typography.labelLarge.writtenIn(question.language))
+                }
             }
             model.problem?.let { InlineFailure(stringResource(it.words())) }
         }

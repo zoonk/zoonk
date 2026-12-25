@@ -1,6 +1,7 @@
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { libraryLessonCompletionInputSchema } from "../../lesson-player/completion-input-contract";
 import {
   lessonStepCheckInputSchema,
   lessonStepCheckResultSchema,
@@ -215,7 +216,10 @@ export const keepLessonClock = defineSchoolChange({
 export const finishLesson = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
-  input: z.strictObject({ ...inWork, skippedWritingStepIds: z.array(uuidSchema()).optional() }),
+  input: libraryLessonCompletionInputSchema
+    .pick({ skippedWritingStepIds: true, unplayableStepIds: true })
+    .extend(inWork)
+    .strict(),
   isOnPhone: true,
   isOwnWork: true,
   load: async ({ lessonId, version, workId }) => {
@@ -230,9 +234,20 @@ export const finishLesson = defineSchoolChange({
     /** Null when an answer they gave never arrived, so the lesson goes back to it. */
     finished: z.object({ right: z.int(), waiting: z.int(), wrong: z.int() }).nullable(),
   }),
-  run: async ({ db, loaded, now }, { skippedWritingStepIds, workId, ...given }) => {
+  run: async (
+    { db, loaded, now },
+    { skippedWritingStepIds, unplayableStepIds, workId, ...given },
+  ) => {
     const outcome = loaded
-      ? await finishGivenLesson({ db, given, now, screens: loaded, skippedWritingStepIds, workId })
+      ? await finishGivenLesson({
+          db,
+          given,
+          now,
+          screens: loaded,
+          skippedWritingStepIds,
+          unplayableStepIds,
+          workId,
+        })
       : { status: "notFound" as const };
 
     if (outcome.status === "notFound") {

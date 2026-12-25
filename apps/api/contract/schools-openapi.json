@@ -216,13 +216,10 @@
             "name": "which",
             "schema": {
               "type": "string",
-              "enum": [
-                "file",
-                "said",
-                "voice"
-              ]
+              "description": "`said` for their voice, or one of the papers of their answer by its name"
             },
-            "required": true
+            "required": true,
+            "description": "`said` for their voice, or one of the papers of their answer by its name"
           }
         ],
         "responses": {
@@ -11976,26 +11973,20 @@
             "nullable": true,
             "type": "string"
           },
-          "hasFile": {
+          "mayOpenPapers": {
             "type": "boolean"
           },
-          "hasVoice": {
-            "type": "boolean"
-          },
-          "mayOpenFile": {
-            "type": "boolean"
-          },
-          "words": {
-            "nullable": true,
-            "type": "string"
+          "papers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "choice",
-          "hasFile",
-          "hasVoice",
-          "mayOpenFile",
-          "words"
+          "mayOpenPapers",
+          "papers"
         ],
         "additionalProperties": false
       },
@@ -12080,6 +12071,26 @@
       "FinishLessonInput": {
         "type": "object",
         "properties": {
+          "skippedWritingStepIds": {
+            "description": "Typed-answer screens skipped in this run with \"I don't know yet\" or \"Can't write now\", in any lesson. Recorded on completion without grading or an answer verdict; does not skip other screens or future runs",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "unplayableStepIds": {
+            "description": "Screens this app version can't show, such as a step kind or a code language added after it was built, that the learner passed with Continue. They aren't needed for completion and get no grade, answer or mistake",
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
           "workId": {
             "type": "string",
             "format": "uuid",
@@ -12095,14 +12106,6 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991
-          },
-          "skippedWritingStepIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
           }
         },
         "required": [
@@ -19205,6 +19208,9 @@
         "items": {
           "type": "object",
           "properties": {
+            "answer": {
+              "type": "string"
+            },
             "choices": {
               "type": "array",
               "items": {
@@ -19231,6 +19237,7 @@
             }
           },
           "required": [
+            "answer",
             "choices",
             "deliveryId",
             "kind",
@@ -41652,6 +41659,12 @@
                 "nullable": true,
                 "type": "string"
               },
+              "papers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "words": {
                 "nullable": true,
                 "type": "string"
@@ -41659,6 +41672,7 @@
             },
             "required": [
               "choice",
+              "papers",
               "words"
             ],
             "additionalProperties": false
@@ -41750,6 +41764,13 @@
               "open": {
                 "type": "string"
               },
+              "sendPaper": {
+                "nullable": true,
+                "type": "string"
+              },
+              "sent": {
+                "type": "string"
+              },
               "stop": {
                 "type": "string"
               },
@@ -41770,6 +41791,8 @@
               "allChildren",
               "calling",
               "open",
+              "sendPaper",
+              "sent",
               "stop",
               "thanks",
               "waitForCall",

@@ -61,9 +61,6 @@
     <string name="school_enter_other_page">This code opens another page. If it’s yours too, ask the school to join both.</string>
     <string name="school_enter_log_out_and_open">Log out and open it</string>
     <string name="school_enter_not_me">That’s not me</string>
-    <string name="school_enter_confirm_title">Confirm it’s you</string>
-    <!-- %1$s is an email address. -->
-    <string name="school_enter_confirm_sent">Type the code we sent to %1$s.</string>
     <string name="school_enter_confirm_code">Code from the email</string>
     <string name="school_picture_apple">Apple</string>
     <!-- A beach ball, a picture a child taps. -->

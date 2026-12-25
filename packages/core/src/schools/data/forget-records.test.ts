@@ -60,7 +60,7 @@ async function writeLife(
         aboutId: personId,
         createdAt: DAY,
         deliveries: {
-          create: { answer: { choice: "file", file: answerFile, words: seal(word) }, personId },
+          create: { answer: { choice: "file", papers: [answerFile], words: seal(word) }, personId },
         },
         language: "en",
         words: word,
@@ -234,7 +234,11 @@ async function writeFamily(world: SchoolWorld, word: string) {
       data: {
         deliveries: {
           create: [
-            { ...about, answer: { choice: "file", file, words: seal(word) }, personId: adultId },
+            {
+              ...about,
+              answer: { choice: "file", papers: [file], words: seal(word) },
+              personId: adultId,
+            },
             { answer: { choice: "BENTAP", words: null }, childIds: [benId], personId: ofBen.id },
           ],
         },

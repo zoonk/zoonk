@@ -37,9 +37,10 @@ fun QuietDisclosure(
     label: String,
     modifier: Modifier = Modifier,
     leadingChevron: Boolean = false,
+    startsOpen: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    var open by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(startsOpen) }
     val state = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 

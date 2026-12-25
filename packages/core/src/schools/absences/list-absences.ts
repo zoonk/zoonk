@@ -10,6 +10,7 @@ import { getFullName, getInitials } from "../day/shown-name";
 import { showAddress } from "../imports/read-contacts";
 import { mayOpenSickNotes } from "../messages/may-answer";
 import { readAsks } from "../messages/message-asks";
+import { nameAnswerFile } from "../messages/message-files";
 import { findPlace } from "../places/find-place";
 import { type StoryStep, readStory } from "./absence-story";
 import { WITH_PLACES, findPlaceOn } from "./find-place-on";
@@ -36,7 +37,8 @@ const waitingSchema = z.object({
       at: z.iso.datetime(),
       choice: z.enum(["later", "other", "sick", "unknown"]).nullable(),
       deliveryId: z.string().nullable(),
-      hasFile: z.boolean(),
+      /** The name that opens the paper they sent then. */
+      file: z.string().nullable(),
       hasVoice: z.boolean(),
       /** They wrote it that day, and it may be about something else. */
       isUnsure: z.boolean(),
@@ -178,7 +180,7 @@ function listHeard({ nameOf, story }: { nameOf: ReadonlyMap<string, string>; sto
               at: at.toISOString(),
               choice: choice ?? null,
               deliveryId: deliveryId ?? null,
-              hasFile: Boolean(file),
+              file: file ? nameAnswerFile({ pathname: file, place: index, which: "file" }) : null,
               hasVoice: Boolean(voice),
               isUnsure,
               name: nameOf.get(personId ?? "") ?? null,

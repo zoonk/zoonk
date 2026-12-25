@@ -4,19 +4,17 @@ import { prisma } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { z } from "zod";
 import { makeSchool } from "../../schools/e2e/school";
+import { openStudentKeys } from "../../schools/e2e/student";
 import { createBearerLearner } from "./helpers/bearer";
 
 const SESSION = "x-zoonk-school-session";
 const SIGNED_OUT = 401;
 
-const codeSchema = z.object({ data: z.object({ code: z.string() }) });
 const sessionSchema = z.object({ data: z.object({ token: z.string() }) });
 
 const classesSchema = z.object({
   data: z.object({ classes: z.array(z.object({ id: z.string() })) }),
 });
-
-const picturesSchema = z.object({ data: z.object({ pictures: z.array(z.string()) }) });
 
 const whoSchema = z.object({ data: z.object({ kind: z.string(), schools: z.array(z.unknown()) }) });
 
@@ -61,34 +59,23 @@ test("a teacher's phone opens the day, and a student's gets in with the class's 
 
   const classId = listed.classes[0]?.id ?? "";
 
-  const { data: opened } = await ask(teacher, {
-    input: { classId, isNew: false },
-    name: "openClassCode",
-    schema: codeSchema,
-  });
-
   const { data: seen } = await ask(teacher, {
     input: { classId },
     name: "seeClass",
     schema: classSchema,
   });
 
-  const { data: keys } = await ask(teacher, {
-    input: { enrollmentId: seen.students[0]?.enrollmentId, isNew: false },
-    name: "openStudentPictures",
-    schema: picturesSchema,
+  const { code, pictures } = await openStudentKeys({
+    classId,
+    enrollmentId: seen.students[0]?.enrollmentId ?? "",
+    schoolId,
   });
 
   // Nobody is signed in on the child's tablet yet.
   const tablet = await request.newContext({ baseURL });
 
   const { data: session } = await ask(tablet, {
-    input: {
-      classCode: opened.code,
-      given: keys.pictures.join(" "),
-      isSharedDevice: true,
-      number: 1,
-    },
+    input: { classCode: code, given: pictures.join(" "), isSharedDevice: true, number: 1 },
     name: "signInWithPictures",
     schema: sessionSchema,
   });
