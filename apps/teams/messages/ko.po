@@ -77,6 +77,7 @@ msgstr "코스"
 #: src/components/courses/course-languages.tsx
 #: src/components/courses/course-test.tsx
 #: src/components/courses/documents.tsx
+#: src/components/lesson/lesson-to-come.tsx
 #: src/components/required/find-certificate.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
@@ -1416,6 +1417,12 @@ msgctxt "RUjR4B"
 msgid "Less than {price} each"
 msgstr "건당 {price} 미만"
 
+#. Under “148 people” on a company's bill. {price} is for one person for a month, and {days} are days its card had failed, which nobody pays for, such as Feb 7 – Feb 9.
+#: src/components/billing/bill-lines.tsx
+msgctxt "7cQfGO"
+msgid "{price} each, by the day, except {days}"
+msgstr "1인당 {price}, 일할 계산, {days} 제외"
+
 #. Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.
 #: src/components/billing/bill-lines.tsx
 msgctxt "PqFTe8"
@@ -1432,6 +1439,18 @@ msgstr "새 레슨과 연습"
 msgctxt "gr16Jf"
 msgid "{from} – {to}"
 msgstr "{from} ~ {to}"
+
+#. On a list of past bills. {days} are days a company's card had failed, which nobody pays for, such as Feb 7 – Feb 9.
+#: src/components/billing/bill-lines.tsx
+msgctxt "91Xwni"
+msgid "Except {days}"
+msgstr "{days} 제외"
+
+#. On a list of past bills. {fixed} is the price that was agreed, and {price} is what AI added to it.
+#: src/components/billing/bill-lines.tsx
+msgctxt "O4mrJQ"
+msgid "{fixed} agreed, {price} of AI"
+msgstr "약정 금액 {fixed}, AI 사용 {price}"
 
 #. On a list of past bills. {price} is the part of the bill that was for AI.
 #: src/components/billing/bill-lines.tsx
@@ -1541,6 +1560,12 @@ msgctxt "9Jvgsm"
 msgid "The last payment didn’t go through. Update your card by {day}."
 msgstr "지난 결제가 처리되지 않았어요. {day}까지 카드를 변경해 주세요."
 
+#. On a company's bill, once its card failed for a week.
+#: src/components/billing/plan-notice.tsx
+msgctxt "-rQ8gn"
+msgid "The last payment didn’t go through. Update your card to start again. Nobody is charged until then."
+msgstr "지난 결제가 처리되지 않았어요. 다시 시작하려면 카드 정보를 업데이트하세요. 그때까지는 아무 요금도 청구되지 않아요."
+
 #: src/components/billing/plan-notice.tsx
 msgctxt "RZQsiO"
 msgid "Update card"
@@ -1570,6 +1595,12 @@ msgstr "AI 포함, 월 최대 {price}"
 msgctxt "AoZ6rD"
 msgid "Until {day}"
 msgstr "{day}까지"
+
+#. On the bill of a company that pays by card and agreed on a contract with us. {day} is a day, such as January 8, 2027.
+#: src/components/billing/plan-notice.tsx
+msgctxt "ii7q5T"
+msgid "Your contract starts on {day}."
+msgstr "계약은 {day}에 시작돼요."
 
 #: src/components/billing/plan-notice.tsx
 msgctxt "AEFCf3"
@@ -1741,7 +1772,9 @@ msgctxt "Dr7mBZ"
 msgid "{course} is ready"
 msgstr "{course} 코스가 준비됐어요"
 
+#. A button. Has a lesson written that nobody has written yet.
 #: src/components/company/day-one.tsx
+#: src/components/lesson/lesson-to-come.tsx
 msgctxt "1H9PtO"
 msgid "Get it ready"
 msgstr "준비하기"
@@ -2110,7 +2143,7 @@ msgstr "법정 필수 코스이고, 바로 이용할 수 있어요"
 
 #. Under a language: how people at a company learn it.
 #: src/components/courses/chosen-way.tsx
-#: src/components/library/found-chapters.tsx
+#: src/components/library/found-courses.tsx
 msgctxt "HNEL9b"
 msgid "Each person learns it on their own Zoonk"
 msgstr "각자 자신의 Zoonk에서 배워요"
@@ -2148,9 +2181,10 @@ msgstr "코스보다는 체크리스트나 대화로 풀 일일 수도 있어요
 #. Beside a course's name: how many lessons it has.
 #: src/components/courses/chosen-way.tsx
 #: src/components/courses/company-courses.tsx
+#: src/components/courses/draft-lessons.tsx
+#: src/components/given/given-lessons.tsx
 #: src/components/given/my-courses.tsx
-#: src/components/library/chapter-choice.tsx
-#: src/components/library/found-chapters.tsx
+#: src/components/library/course-choice.tsx
 #: src/components/pages/required-page.tsx
 #: src/components/path/path-row-words.tsx
 #: src/components/required/law-library.tsx
@@ -2167,7 +2201,7 @@ msgid "Or"
 msgstr "또는"
 
 #: src/components/courses/chosen-way.tsx
-#: src/components/library/found-chapters.tsx
+#: src/components/library/found-courses.tsx
 msgctxt "VukFG5"
 msgid "Write a course of your own"
 msgstr "우리만의 코스 만들기"
@@ -2287,18 +2321,10 @@ msgctxt "AIYG6w"
 msgid "Whoever took it gets this, not the whole course"
 msgstr "이미 코스를 들은 사람에게는 전체 코스 대신 이 내용만 보여 줘요"
 
-#. Minutes of a training, on a certificate.
-#: src/components/courses/course-draft.tsx
-#: src/components/courses/lesson-rows.tsx
-#: src/components/given/given-course.tsx
-#: src/components/join/invitation-screen.tsx
-#: src/components/library/chapter-choice.tsx
-#: src/components/practice/after-rows.tsx
-#: src/components/required/use-study-time.ts
-#: src/components/send/send-parts.tsx
-msgctxt "Rt7ew6"
-msgid "{minutes} min"
-msgstr "{minutes}분"
+#: src/components/courses/course-chapters.tsx
+msgctxt "IiIBmN"
+msgid "{count, plural, one {Show # more chapter} other {Show # more chapters}}"
+msgstr "{count, plural, other {챕터 #개 더 보기}}"
 
 #: src/components/courses/course-draft.tsx
 msgctxt "WboB2l"
@@ -2646,6 +2672,18 @@ msgstr "테스트 읽어 보기"
 msgctxt "BOsVvE"
 msgid "See what changed"
 msgstr "변경 사항 보기"
+
+#. Minutes of a training, on a certificate.
+#: src/components/courses/draft-lessons.tsx
+#: src/components/courses/lesson-rows.tsx
+#: src/components/given/given-lessons.tsx
+#: src/components/join/invitation-screen.tsx
+#: src/components/practice/after-rows.tsx
+#: src/components/required/use-study-time.ts
+#: src/components/send/send-parts.tsx
+msgctxt "Rt7ew6"
+msgid "{minutes} min"
+msgstr "{minutes}분"
 
 #. A row before a course can be given: opens the conversation it starts with, to read it.
 #: src/components/courses/finish-draft.tsx
@@ -3020,7 +3058,7 @@ msgstr "필수 항목 보기"
 
 #. Adds one of Zoonk's courses to a company's own list.
 #: src/components/courses/way-action.tsx
-#: src/components/library/chapter-choice.tsx
+#: src/components/library/course-choice.tsx
 #: src/components/try/give-it.tsx
 msgctxt "DfglwL"
 msgid "Take it"
@@ -3031,6 +3069,12 @@ msgstr "가져오기"
 msgctxt "zaGnFk"
 msgid "Your first course is free"
 msgstr "첫 코스는 무료예요"
+
+#. Beside the button that gives a long course. Its lessons are written as people get to them. {price} is what all of them cost, such as $61.
+#: src/components/courses/writing-price.tsx
+msgctxt "Yz5gue"
+msgid "About {price} if somebody finishes it"
+msgstr "한 명이 끝까지 완료하면 약 {price}"
 
 #. Beside the button that writes a course. {price} is a price, such as $0.60.
 #: src/components/courses/writing-price.tsx
@@ -3290,6 +3334,12 @@ msgctxt "ePCrRM"
 msgid "It has a date, so it’s done in work time"
 msgstr "기한이 있어서 근무 시간에 진행해요"
 
+#. Under who gets a course: nobody can take it before its first lessons are written, which has just begun.
+#: src/components/give/give-notes.tsx
+msgctxt "HW57jB"
+msgid "Its first lessons are being written. People get it once they’re there."
+msgstr "초반 레슨을 만들고 있어요. 다 만들어지면 구성원에게 배정돼요."
+
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
 msgctxt "yaE-yX"
@@ -3483,6 +3533,12 @@ msgctxt "Ny-eZQ"
 msgid "Something in it has to be decided first. Open the course to see it."
 msgstr "이 코스에 먼저 정해야 할 것이 남아 있어요. 코스를 열어 확인해 주세요."
 
+#. A course was just given whose first lessons are still being written.
+#: src/components/give/use-give-it.ts
+msgctxt "hDWQzc"
+msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
+msgstr "{count, plural, other {준비되면 #명에게 배정돼요}}"
+
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/give/use-give-it.ts
 msgctxt "K5IGQE"
@@ -3512,59 +3568,42 @@ msgctxt "QgPz9_"
 msgid "Your company doesn’t know unless you count it."
 msgstr "인정받기 전에는 기업에서 이 사실을 알 수 없어요."
 
+#. Under a course's title. {day} is when somebody finished it, such as Jan 5.
+#: src/components/given/course-facts.tsx
+msgctxt "kKVgFX"
+msgid "Finished {day}"
+msgstr "{day} 완료"
+
+#. Beside somebody who doesn't need a training for now. {day} is a date.
+#: src/components/given/course-facts.tsx
+#: src/components/required/missing-people.tsx
+msgctxt "b5o-Ug"
+msgid "Excused until {day}"
+msgstr "{day}까지 면제"
+
+#. Under why this person was excused from a course. {name} is the colleague who wrote it.
+#: src/components/given/course-facts.tsx
+msgctxt "JJlbYI"
+msgid "{name} wrote this. An inspector can read it too."
+msgstr "{name}님이 작성했어요. 점검 담당자도 읽을 수 있어요."
+
+#. Under why this person was excused from a course.
+#: src/components/given/course-facts.tsx
+msgctxt "4UEUtQ"
+msgid "An inspector can read this too."
+msgstr "점검 담당자도 이 내용을 읽을 수 있어요."
+
 #. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
 #: src/components/given/day.tsx
 msgctxt "A7P3Er"
 msgid "By {day}"
 msgstr "{day}까지"
 
-#. Under a course's title. {day} is when somebody finished it, such as Jan 5.
-#: src/components/given/given-course.tsx
-msgctxt "kKVgFX"
-msgid "Finished {day}"
-msgstr "{day} 완료"
-
-#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
-#. [completion-status] Somebody did this.
-#. [completion-status] Over the days people finished a training.
-#. [completion-status] Where somebody is in something they were given: they finished it.
-#: src/components/given/given-course.tsx
-#: src/components/given/my-courses.tsx
-#: src/components/practice/call-goals.tsx
-#: src/components/practice/practice-parts.tsx
-#: src/components/required/duties.tsx
-#: src/components/required/records-table.tsx
-#: src/components/results/state-mark.tsx
-#: src/components/today/work-button.tsx
-#: src/lib/proof-pages.ts
-msgctxt "studyItemDone"
-msgid "Done"
-msgstr "완료"
-
-#. A lesson of a course at work that somebody doesn't need: their practice showed they know it.
-#: src/components/given/given-course.tsx
-msgctxt "FFrf5Q"
-msgid "You know this"
-msgstr "이미 아는 내용"
-
-#: src/components/given/given-course.tsx
-msgctxt "nC-1Um"
-msgid "Up next"
-msgstr "다음"
-
-#: src/components/given/given-course.tsx
-msgctxt "2lvsw9"
-msgid "Coming up"
-msgstr "학습 예정"
-
-#. At the end of a lesson's row: somebody is still writing it.
-#. Beside a course on a law that we're still writing.
-#: src/components/given/given-course.tsx
-#: src/components/required/law-check.tsx
-#: src/components/required/law-library.tsx
-msgctxt "dP8fUZ"
-msgid "Soon"
-msgstr "준비 중"
+#. At the end of a course's row: the person doesn't need to take it for now.
+#: src/components/given/day.tsx
+msgctxt "Tv-_2u"
+msgid "Excused"
+msgstr "면제됨"
 
 #. Part of a course at work: somebody has to teach it in person.
 #: src/components/given/given-course.tsx
@@ -3589,6 +3628,44 @@ msgstr "종이 서류에 서명하기"
 msgctxt "CR-gNs"
 msgid "A few more minutes in the lessons"
 msgstr "레슨 몇 분 더 듣기"
+
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#. [completion-status] Somebody did this.
+#. [completion-status] Over the days people finished a training.
+#. [completion-status] Where somebody is in something they were given: they finished it.
+#: src/components/given/given-lessons.tsx
+#: src/components/given/my-courses.tsx
+#: src/components/practice/call-goals.tsx
+#: src/components/practice/practice-parts.tsx
+#: src/components/required/duties.tsx
+#: src/components/required/records-table.tsx
+#: src/components/results/state-mark.tsx
+#: src/components/today/work-button.tsx
+#: src/lib/proof-pages.ts
+msgctxt "studyItemDone"
+msgid "Done"
+msgstr "완료"
+
+#. A lesson of a course at work that somebody doesn't need: their practice showed they know it.
+#: src/components/given/given-lessons.tsx
+msgctxt "FFrf5Q"
+msgid "You know this"
+msgstr "이미 아는 내용"
+
+#: src/components/given/given-lessons.tsx
+msgctxt "nC-1Um"
+msgid "Up next"
+msgstr "다음"
+
+#: src/components/given/given-lessons.tsx
+msgctxt "2lvsw9"
+msgid "Coming up"
+msgstr "학습 예정"
+
+#: src/components/given/given-lessons.tsx
+msgctxt "dVwB3J"
+msgid "{done, number} of {total, number}"
+msgstr "{done, number}/{total, number}"
 
 #. Names a menu about one thing people were given to do, such as a course.
 #: src/components/given/given-menu.tsx
@@ -3624,12 +3701,16 @@ msgid "Everyone who still has it gets the new day."
 msgstr "아직 배정되어 있는 모든 분의 날짜가 새 날짜로 바뀌어요."
 
 #. What a course takes.
-#. What's left of a course.
 #: src/components/given/my-courses.tsx
 #: src/components/today/today-list.tsx
-msgctxt "PjC__9"
-msgid "{count, plural, one {# lesson} other {# lessons}}, {minutes} min"
-msgstr "{count, plural, other {레슨 #개}}, {minutes}분"
+msgctxt "CHzxjj"
+msgid "{count, plural, one {# lesson} other {# lessons}}, {length}"
+msgstr "{count, plural, other {레슨 #개}}, {length}"
+
+#: src/components/given/my-courses.tsx
+msgctxt "BwmLVN"
+msgid "Saved lessons"
+msgstr "저장한 레슨"
 
 #. The box over a list of courses.
 #: src/components/given/my-courses.tsx
@@ -4568,6 +4649,24 @@ msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "여기서 학습한 내용은 그곳에 표시되지 않아요"
 
+#. Somebody asked for a lesson their company gave them, and it can't be written for now.
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "08NTwl"
+msgid "This lesson can’t be written for now. Tell whoever gave you the course."
+msgstr "지금은 이 레슨을 만들 수 없어요. 코스를 배정한 분에게 알려 주세요."
+
+#. Under a lesson's name while it's being written.
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "so_Ba8"
+msgid "Being written now. It opens by itself."
+msgstr "지금 만들고 있어요. 다 되면 자동으로 열려요."
+
+#. Under a lesson's name: nobody has written it yet.
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "wnrcyP"
+msgid "Not written yet"
+msgstr "아직 만들지 않음"
+
 #. Title after answering the questions somebody missed on an earlier day.
 #: src/components/lesson/returns-player.tsx
 msgctxt "i1vxFM"
@@ -4595,11 +4694,40 @@ msgctxt "KPsIMl"
 msgid "Give me another example"
 msgstr "다른 예를 들어 주세요"
 
-#. Title over the chapter that follows this one in the same course.
-#: src/components/library/chapter-choice.tsx
-msgctxt "N65-ll"
-msgid "The next chapter"
-msgstr "다음 챕터"
+#: src/components/library/course-choice.tsx
+msgctxt "Do1Pfd"
+msgid "Chapters"
+msgstr "챕터"
+
+#. Title over the other chapters of a course, to pick one of them.
+#: src/components/library/course-choice.tsx
+msgctxt "U3WOFC"
+msgid "Another chapter"
+msgstr "다른 챕터"
+
+#: src/components/library/course-choice.tsx
+#: src/components/library/found-courses.tsx
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, other {챕터 #개}}"
+
+#. A choice: give people every chapter of a course.
+#: src/components/library/course-choice.tsx
+msgctxt "jmnbDf"
+msgid "The whole course"
+msgstr "코스 전체"
+
+#. A choice: give people one chapter of a course, and not all of it.
+#: src/components/library/course-choice.tsx
+msgctxt "3QIRzM"
+msgid "One chapter"
+msgstr "챕터 하나"
+
+#. What screen readers call the choice between a whole course and a chapter.
+#: src/components/library/course-choice.tsx
+msgctxt "NMC2Vb"
+msgid "How much of it to give"
+msgstr "배정할 범위"
 
 #. Title over some of Zoonk's courses, on the page of a company's courses.
 #: src/components/library/course-shelf.tsx
@@ -5172,6 +5300,12 @@ msgstr "이용을 그만둬도 기록을 계속 보관할 수 있나요?"
 msgctxt "V9onTa"
 msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
 msgstr "팀이 Zoonk에서 배울 때 기업이 볼 수 있는 것은 누가 완료했고 누가 통과했는지예요. 틀린 답과 연습에서 말한 내용은 모두 본인만 볼 수 있어요."
+
+#. In the list of what a company sees about each person: why they don't need to take a course for now.
+#: src/components/pages/privacy-page.tsx
+msgctxt "2QYMoD"
+msgid "Why somebody was excused from a course, which an inspector can read too"
+msgstr "코스를 면제받은 이유(점검 담당자도 읽을 수 있음)"
 
 #. In the list of what a company sees about each person: the courses it gave.
 #: src/components/pages/privacy-page.tsx
@@ -7720,6 +7854,18 @@ msgctxt "VE-eO9"
 msgid "{count, plural, one {# person still has to practice} other {# people still have to practice}}"
 msgstr "{count, plural, other {아직 연습해야 하는 사람이 #명 있어요}}"
 
+#. How many of the people somebody recorded in a class aren't on it.
+#: src/components/required/after-room.tsx
+msgctxt "KyopCE"
+msgid "{count, plural, one {# person left out} other {# people left out}}"
+msgstr "{count, plural, other {#명 제외됨}}"
+
+#. Why some people aren't on a class that was just recorded: it's from before they started taking the same training again. {names} is a list of them.
+#: src/components/required/after-room.tsx
+msgctxt "MBPE1s"
+msgid "Already taking it again: {names}"
+msgstr "이미 다시 받고 있는 구성원: {names}"
+
 #. A training taught in a room was just recorded.
 #: src/components/required/after-room.tsx
 msgctxt "pGCLGL"
@@ -7967,6 +8113,12 @@ msgstr "이름"
 msgctxt "3KoCWv"
 msgid "Taught on"
 msgstr "교육한 날"
+
+#. Somebody corrected the day of a certificate from elsewhere to one after the day it's good until.
+#: src/components/required/correct-record.tsx
+msgctxt "T2fc35"
+msgid "That’s after this certificate ended."
+msgstr "이 인증서의 유효 기간이 끝난 뒤의 날짜예요."
 
 #. Two people corrected the same training record at once.
 #: src/components/required/correct-record.tsx
@@ -8334,6 +8486,13 @@ msgctxt "Xn2IRh"
 msgid "Ready to give"
 msgstr "배정할 준비가 된 코스"
 
+#. Beside a course on a law that we're still writing.
+#: src/components/required/law-check.tsx
+#: src/components/required/law-library.tsx
+msgctxt "dP8fUZ"
+msgid "Soon"
+msgstr "준비 중"
+
 #. On a page of the trainings laws ask of a company, when we know of none for one like it.
 #: src/components/required/law-check.tsx
 msgctxt "lTFKxO"
@@ -8505,11 +8664,11 @@ msgctxt "yPg8s6"
 msgid "Until"
 msgstr "면제 종료일"
 
-#. Label of a field: why somebody hasn't taken a training yet, for an inspector who asks.
+#. Label of a field: why somebody hasn't taken a training yet, for an inspector who asks. {name} is that person.
 #: src/components/required/missing-people.tsx
-msgctxt "17ZEBV"
-msgid "Why, in a few words. An inspector reads it."
-msgstr "사유를 간단히 적어 주세요. 점검관이 읽는 내용이에요."
+msgctxt "o4oCc8"
+msgid "Why, in a few words. {name} and an inspector can read it."
+msgstr "이유를 짧게 적어 주세요. {name}님과 점검 담당자가 읽을 수 있어요."
 
 #. Whoever leads a team tried to excuse themselves from a training.
 #: src/components/required/missing-people.tsx
@@ -8528,12 +8687,6 @@ msgstr "면제 취소"
 msgctxt "fGIsMF"
 msgid "Excuse from this one"
 msgstr "이 교육 면제"
-
-#. Beside somebody who doesn't need a training for now. {day} is a date.
-#: src/components/required/missing-people.tsx
-msgctxt "b5o-Ug"
-msgid "Excused until {day}"
-msgstr "{day}까지 면제"
 
 #. Beside somebody who began a training.
 #. Where somebody is in something they were given: they began it.
@@ -8823,6 +8976,13 @@ msgctxt "uGPA9M"
 msgid "What they were taught, word for word"
 msgstr "교육 내용 원문"
 
+#. Over the exact words of a lesson or a policy. A record says which text somebody was shown by this number.
+#: src/components/required/proof-document.tsx
+#: src/lib/proof-pages.ts
+msgctxt "oex_Q_"
+msgid "Text {number, number}"
+msgstr "지문 {number, number}"
+
 #. Shows the records of every training laws ask a company for.
 #: src/components/required/proof-filters.tsx
 msgctxt "6SvWi2"
@@ -9013,6 +9173,13 @@ msgctxt "ozYG0s"
 msgid "Taught elsewhere, checked by {name}"
 msgstr "외부 교육, 확인: {name}"
 
+#. What a record of training shows, about a document somebody read and signed on a screen, such as a code of conduct.
+#: src/components/required/record-words.ts
+#: src/lib/proof-pages.ts
+msgctxt "kgpdIP"
+msgid "Read and signed here"
+msgstr "여기에서 읽고 서명함"
+
 #. What a record of training shows, about a course finished here.
 #: src/components/required/record-words.ts
 #: src/lib/proof-pages.ts
@@ -9026,11 +9193,17 @@ msgctxt "wCJGB2"
 msgid "{day}, by hand on a screen"
 msgstr "{day}, 화면에 직접 서명"
 
-#. How somebody signed a training: on paper, and its photo is kept.
 #: src/components/required/record-words.ts
-msgctxt "416PA7"
-msgid "{day}, on paper"
-msgstr "{day}, 종이에 서명"
+#: src/lib/proof-pages.ts
+msgctxt "L-bXqo"
+msgid "On paper"
+msgstr "종이에 서명"
+
+#. How somebody signed a training: on paper. Its photo was sent to us later, on {day}.
+#: src/components/required/record-words.ts
+msgctxt "N3chwE"
+msgid "On paper, photo added {day}"
+msgstr "종이에 서명, {day}에 사진 추가"
 
 #. How somebody signed a company's policy: with a tap on a button.
 #: src/components/required/record-words.ts
@@ -9043,6 +9216,12 @@ msgstr "{day}, 버튼으로 서명"
 msgctxt "rLjOoA"
 msgid "{day}, typed name"
 msgstr "{day}, 이름 입력으로 서명"
+
+#. How and when somebody signed a policy, such as “June 1, 2026, with a tap”, and the number of the text they signed, which is further down.
+#: src/components/required/records-table.tsx
+msgctxt "BcuWGY"
+msgid "{signed}, text {number, number}"
+msgstr "{signed}, 본문 {number, number}"
 
 #. Over the days a training is good until.
 #: src/components/required/records-table.tsx
@@ -9057,6 +9236,12 @@ msgstr "유효 기한"
 msgctxt "oW2jG6"
 msgid "Signed"
 msgstr "서명"
+
+#. Over the numbers of the texts people were taught, which are further down.
+#: src/components/required/records-table.tsx
+msgctxt "hgINLF"
+msgid "Texts"
+msgstr "지문"
 
 #. Over how people signed in to take a training, such as Google.
 #: src/components/required/records-table.tsx
@@ -10963,11 +11148,6 @@ msgid "By hand on a screen"
 msgstr "화면에 손으로 서명"
 
 #: src/lib/proof-pages.ts
-msgctxt "L-bXqo"
-msgid "On paper"
-msgstr "종이에 서명"
-
-#: src/lib/proof-pages.ts
 msgctxt "8Fe-L0"
 msgid "With a tap"
 msgstr "탭하여 서명"
@@ -10976,6 +11156,12 @@ msgstr "탭하여 서명"
 msgctxt "jaENrp"
 msgid "With their typed name"
 msgstr "이름을 입력하여 서명"
+
+#. Over the exact words of each policy a company asked its people to sign, such as a code of conduct, after the records of who signed.
+#: src/lib/proof-pages.ts
+msgctxt "BLLHv_"
+msgid "What they were asked to sign, word for word"
+msgstr "서명을 요청한 문구 원문"
 
 #. What a record of training shows: it's from before the company used Zoonk.
 #: src/lib/proof-pages.ts
@@ -10993,6 +11179,12 @@ msgstr "다른 곳에서 받은 교육"
 msgctxt "oQ-Zj-"
 msgid "What it shows"
 msgstr "증명 내용"
+
+#. Before the day the photo of a sheet signed on paper was sent to us.
+#: src/lib/proof-pages.ts
+msgctxt "YyEEKu"
+msgid "Photo added"
+msgstr "사진 추가"
 
 #. Who at the company said a certificate counts.
 #: src/lib/proof-pages.ts
@@ -11048,6 +11240,11 @@ msgstr "운영"
 msgctxt "6PIhkZ"
 msgid "Makes courses, sees nobody’s record"
 msgstr "코스 제작, 다른 사람의 기록은 볼 수 없음"
+
+#: src/lib/sees-words.ts
+msgctxt "IO3iw4"
+msgid "Why you were excused from a course. An inspector can read it too"
+msgstr "코스를 면제받은 사유. 감독관도 볼 수 있어요"
 
 #: src/lib/sees-words.ts
 msgctxt "Tnqh-L"
