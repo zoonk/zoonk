@@ -1,7 +1,8 @@
 import { getAuthor } from "@/lib/authors";
 import { type Post, getPostNote } from "@/lib/posts";
+import { Scene } from "@zoonk/ui/components/poster";
 import { MarkdownLink } from "./markdown-link";
-import { BuddyPiece, CoverPiece, Headline, type Placed, Scene, ScreenPiece } from "./scene";
+import { BuddyPiece, CoverPiece, Headline, type Placed, ScreenPiece } from "./scene";
 import { SocialLink } from "./social-links";
 
 const SCENE = { height: 640, phone: 330, phoneAlone: 250, width: 600 };
