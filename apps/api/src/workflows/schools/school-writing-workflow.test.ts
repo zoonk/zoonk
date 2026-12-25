@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, tables } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { schoolWritingWorkflow } from "./school-writing-workflow";
@@ -55,7 +55,7 @@ describe(schoolWritingWorkflow, () => {
     // The other two were asked for once. What failed is still owed, for a later run.
     expect(asked.filter((id) => id !== rowIds[0])).toHaveLength(2);
 
-    const [owed] = await db.query.schoolDues.findMany({ where: { rowId: rowIds[0] } });
+    const [owed] = await db.query.schoolDues.findMany({ where: { rowId: foundRow(rowIds) } });
 
     expect(owed?.dueAt.getTime()).toBeGreaterThan(Date.now());
   });
