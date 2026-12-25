@@ -1,7 +1,8 @@
 import { prisma } from "@zoonk/db";
 import { DASHBOARD_CLIENT } from "../../../companies/company-caller";
+import { type CompanyAuthor } from "../../../companies/get-company-editor";
+import { AUTHOR, nameAuthors } from "../../../companies/name-authors";
 import { contentFixChangesSchema } from "../../../content-fixes/contract";
-import { toNamedPerson } from "../../_utils/person-name";
 import {
   type ChangeKind,
   type ChangedWords,
@@ -39,7 +40,7 @@ function findApplied({
 }) {
   return prisma.contentFix.findMany({
     include: {
-      proposer: { select: { email: true, image: true, name: true } },
+      proposer: { select: AUTHOR },
       revertedBy: { select: { id: true }, where: { status: "applied" } },
     },
     orderBy: { id: "desc" },
@@ -65,17 +66,23 @@ export async function readApplied(lesson: Parameters<typeof findApplied>[0]) {
 
 export async function readHistory({
   applied,
-  organizationId,
+  editor,
 }: {
   applied: readonly Applied[];
-  organizationId: string;
+  editor: Pick<CompanyAuthor, "organizationId" | "product">;
 }): Promise<LessonChange[]> {
-  const names = await loadReviewNames({
-    changes: applied.flatMap(({ changes }) => changes),
-    organizationId,
-    units: applied,
-    viewer: { seesTeam: true },
-  });
+  const [names, authors] = await Promise.all([
+    loadReviewNames({
+      changes: applied.flatMap(({ changes }) => changes),
+      organizationId: editor.organizationId,
+      units: applied,
+      viewer: { seesTeam: true },
+    }),
+    nameAuthors(
+      editor,
+      applied.map(({ proposer }) => proposer),
+    ),
+  ]);
 
   // What people typed isn't the lesson's words, so deleting it is no version to go back to.
   const shown = applied.filter(({ changes }) => changes.some((change) => change.op !== "forget"));
@@ -97,7 +104,7 @@ export async function readHistory({
             id: byHand ? { batchId: last.batchId } : { fixId: last.id },
             kind: readChangeKind(changes, names),
             lines: readChangedWords(changes, names),
-            proposer: last.proposer && toNamedPerson(last.proposer),
+            proposer: authors.get(last.proposerId) ?? null,
             undone: fixes.every((fix) => fix.revertedBy.length > 0),
             viaTool: !byHand,
           },

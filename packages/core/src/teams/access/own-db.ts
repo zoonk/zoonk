@@ -71,6 +71,8 @@ export type OwnDb = OwnTables &
 type ShownScope = OwnScope & {
   /** No relation leads from the company's tables to a course begun alone, so they come by id. */
   begunIds: readonly string[];
+  /** Whoever was taken out and joined again is on the list twice. What's theirs from before is still theirs. */
+  everPersonIds: readonly string[];
 };
 
 /** Open to everybody, given to them, or begun: whoever started can finish, whatever became of it since. */
@@ -88,7 +90,13 @@ function toTrainings({ begunIds, personId }: Pick<ShownScope, "begunIds" | "pers
  * Each row comes from something of theirs or open to everybody. Whoever writes the company's situations finds
  * every one, to practice it too.
  */
-function shownTo({ begunIds, personId, role }: ShownScope): Record<ShownModel, Where> {
+function shownTo({
+  begunIds,
+  everPersonIds,
+  personId,
+  role,
+}: ShownScope): Record<ShownModel, Where> {
+  const everTheirs = { personId: { in: [...everPersonIds] } };
   const isTheirs = { works: { some: { personId } } };
   const isOpen = { isOpen: true, state: "ready" };
   const training = toTrainings({ begunIds, personId });
@@ -101,8 +109,8 @@ function shownTo({ begunIds, personId, role }: ShownScope): Record<ShownModel, W
     TeamsNote: { fromId: personId },
     TeamsPerson: { id: personId },
     TeamsPoint: { state: { in: ["practiced", "taught"] }, training },
-    TeamsProof: { personId },
-    TeamsShownPractice: { personId },
+    TeamsProof: everTheirs,
+    TeamsShownPractice: everTheirs,
     TeamsSituation:
       role === "learns" ? { OR: [isOpen, isTheirs, { trainings: { some: training } }] } : {},
     TeamsText: { OR: [{ kind: "notice" }, { trainings: { some: training } }] },
@@ -196,17 +204,25 @@ function openChanges(
  */
 export function ownDb(
   tx: TransactionClient,
-  { begunIds = [], ...person }: OwnScope & Partial<ShownScope>,
+  { begunIds = [], everPersonIds = [], ...person }: OwnScope & Partial<ShownScope>,
 ): OwnDb {
-  const scope = { ...person, begunIds };
+  const scope = { ...person, begunIds, everPersonIds: [...everPersonIds, person.personId] };
   const { organizationId, personId, userId } = scope;
   const own = { organizationId, userId };
 
   const theirs = { organizationId, personId };
+  const everTheirs = { organizationId, personId: { in: scope.everPersonIds } };
   const wrote = { fromId: personId, organizationId };
 
   const notes = openTable({ filled: wrote, filter: wrote, model: "TeamsNote", tx });
-  const practices = openTable({ filled: theirs, filter: theirs, model: "TeamsShownPractice", tx });
+
+  const practices = openTable({
+    filled: theirs,
+    filter: everTheirs,
+    model: "TeamsShownPractice",
+    tx,
+  });
+
   const shown = openEveryShown(tx, scope);
 
   const tables: Record<string, object> = {
@@ -239,7 +255,7 @@ export function ownDb(
     teamsShownPractice: {
       ...practices,
       ...shown.teamsShownPractice,
-      ...openChanges(tx, { filter: theirs, model: "TeamsShownPractice" }),
+      ...openChanges(tx, { filter: everTheirs, model: "TeamsShownPractice" }),
     },
   };
 

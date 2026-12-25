@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../teams/access/define-teams-capability";
 import { readToday } from "../teams/people/_utils/read-today";
+import { readStillShared } from "../teams/results/_utils/still-shared";
 import { countStates } from "../teams/results/_utils/work-state";
 import { hardTopicsSchema } from "./hard-topics";
 
@@ -42,6 +43,11 @@ export const seeTeamPractice = defineTeamsRead({
 
     const newest = [...Map.groupBy(topics, ({ groupId }) => groupId).values()];
 
+    const isStillShared = await readStillShared(db, {
+      groupIds: topics.flatMap(({ groupId }) => groupId ?? []),
+      trainingIds: [],
+    });
+
     const findCourse = (title: string) =>
       trainings.find(({ situation }) => situation?.title === title)?.id ?? null;
 
@@ -49,7 +55,7 @@ export const seeTeamPractice = defineTeamsRead({
 
     return {
       hard: newest.flatMap(([latest]) =>
-        latest?.group
+        latest?.group && isStillShared(latest, null)
           ? [
               {
                 group: latest.group.name,
