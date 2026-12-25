@@ -3,19 +3,10 @@ import { type ExampleSet } from "../example-set.ts";
 export const pl: ExampleSet = {
   career: {
     goal: "zostać analitykiem danych",
-    name: "Analityk danych",
-    skipped: "Podstawy SQL",
-    topics: [
-      { lessons: 6, title: "JOIN-y w SQL" },
-      { lessons: 8, title: "Agregacje i GROUP BY" },
-      { lessons: 20, title: "Python do analizy danych" },
-      { lessons: 10, title: "Dashboardy w Power BI" },
-      { lessons: 6, title: "Portfolio i rozmowy techniczne" },
-    ],
+    topics: ["JOIN-y w SQL", "Python do analizy danych"],
   },
   exam: {
     goal: "przygotować się do matury",
-    headline: "Zdać maturę",
     label: "Matura",
     lessons: {
       next: "Ciągi",
@@ -23,22 +14,6 @@ export const pl: ExampleSet = {
       titles: ["Wierzchołek paraboli", "Miejsca zerowe", "Nierówności kwadratowe"],
     },
     more: ["zdać egzamin ósmoklasisty", "zdać IELTS"],
-    topics: [
-      "Funkcja kwadratowa",
-      "Ciągi",
-      '"Lalka" Prusa',
-      "Planimetria",
-      "Genetyka",
-      "Prawdopodobieństwo",
-      "Trygonometria",
-      "Stereometria",
-      "Rozprawka",
-      "Romantyzm",
-      "Logarytmy",
-      "Statystyka",
-      "Pozytywizm",
-      "Funkcja liniowa",
-    ],
   },
   exams:
     "matura, egzamin ósmoklasisty, egzamin zawodowy, egzamin na aplikację albo sprawdzian w szkole",
@@ -57,9 +32,7 @@ export const pl: ExampleSet = {
       "Zasada nieoznaczoności",
       "Splątanie kwantowe",
     ],
-    laterChapters: 7,
     name: "Fizyka kwantowa od zera",
-    subjects: "Fizyka kwantowa, historia sztuki, jak działa giełda",
   },
   writing: {
     goal: "napisać rozprawkę na maturze",

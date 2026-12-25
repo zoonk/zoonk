@@ -3,21 +3,9 @@ import { type ExampleSet } from "../example-set";
 const WRITING_GOAL = "IELTS'te iyi puan almak";
 
 export const tr: ExampleSet = {
-  career: {
-    goal: "veri analisti olmak",
-    name: "Veri analisti",
-    skipped: "SQL temelleri",
-    topics: [
-      { lessons: 6, title: "SQL'de JOIN'ler" },
-      { lessons: 8, title: "Gruplama ve GROUP BY" },
-      { lessons: 20, title: "Veri analizi için Python" },
-      { lessons: 10, title: "Power BI ile panolar" },
-      { lessons: 6, title: "Portfolyo ve teknik mülakatlar" },
-    ],
-  },
+  career: { goal: "veri analisti olmak", topics: ["SQL'de JOIN'ler", "Veri analizi için Python"] },
   exam: {
     goal: "YKS'ye hazırlanmak",
-    headline: "YKS'ye hazırlanmak",
     label: "YKS",
     lessons: {
       next: "Olasılık",
@@ -25,22 +13,6 @@ export const tr: ExampleSet = {
       titles: ["Türev neyi ölçer", "Çarpımın türevi", "Zincir kuralı"],
     },
     more: ["KPSS'ye hazırlanmak", WRITING_GOAL],
-    topics: [
-      "Problemler",
-      "Paragraf",
-      "Basınç",
-      "Üslü sayılar",
-      "Türev",
-      "Kuvvet ve hareket",
-      "Fonksiyonlar",
-      "Dil bilgisi",
-      "Kimyasal tepkimeler",
-      "Hücre",
-      "Osmanlı tarihi",
-      "İklim",
-      "Olasılık",
-      "Sözcükte anlam",
-    ],
   },
   exams: "YKS, LGS, KPSS, ALES veya okul sınavı",
   goals: {
@@ -58,9 +30,7 @@ export const tr: ExampleSet = {
       "Belirsizlik ilkesi",
       "Kuantum dolanıklığı",
     ],
-    laterChapters: 7,
     name: "Sıfırdan kuantum fiziği",
-    subjects: "Kuantum fiziği, sanat tarihi, borsanın nasıl işlediği",
   },
   writing: {
     goal: WRITING_GOAL,
