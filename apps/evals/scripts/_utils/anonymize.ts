@@ -13,8 +13,8 @@ const WORD_START = String.raw`(?<!(?<!\\)\p{Cased}|[\u0300-\u036F])`;
 const WORD_END = String.raw`(?![\p{Cased}\u0300-\u036F])`;
 
 const BETWEEN_NAME_PARTS = /[^\p{L}\p{M}\p{Join_Control}]+/u;
-const MIN_NAME_LETTERS = 2;
-const MIN_LETTERS_IN_ANY_CASE = 3;
+const MIN_NAME_LENGTH = 2;
+const MIN_LENGTH_IN_ANY_CASE = 3;
 
 /** "田中太郎" and "김민호" hold a family and a given name with no space to split them at. */
 const UNSPACED_FULL_NAME = /^[\p{Script=Han}\p{Script=Hangul}]{3,}$/u;
@@ -33,8 +33,8 @@ function getNameForms(name: string): string[] {
   return [name, ...parts, ...unspacedParts];
 }
 
-function countLetters(text: string): number {
-  return text.match(/\p{L}/gu)?.length ?? 0;
+function countNameCharacters(text: string): number {
+  return text.match(/[\p{L}\p{N}_]/gu)?.length ?? 0;
 }
 
 function toPatternSource(characters: string[]): string {
@@ -58,7 +58,7 @@ function toNamePattern(name: string): RegExp {
   }
 
   const source =
-    countLetters(name) < MIN_LETTERS_IN_ANY_CASE
+    countNameCharacters(name) < MIN_LENGTH_IN_ANY_CASE
       ? `${toPatternSource([first.toUpperCase()])}(?i:${toPatternSource(rest)})`
       : `(?i:${toPatternSource([first, ...rest])})`;
 
@@ -79,7 +79,7 @@ export function getNamePatterns({
   ];
 
   return [...new Set(forms)]
-    .filter((form) => countLetters(form) >= MIN_NAME_LETTERS)
+    .filter((form) => countNameCharacters(form) >= MIN_NAME_LENGTH)
     .toSorted((left, right) => right.length - left.length)
     .map((form) => toNamePattern(form));
 }
