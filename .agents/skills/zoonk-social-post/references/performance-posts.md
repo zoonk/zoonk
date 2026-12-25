@@ -28,11 +28,12 @@ Posts by other developers that the owner picked as the target:
 ## Writing one
 
 - **Open with the change and its number** in one plain sentence: what improved, by how much, and how when it fits. The change alone is enough when a list of results follows. Plain verbs do it: "we reduced", "made", "switched from X to Y".
-- **Then a detail or two another developer would ask about:** what caused it, what the number measures, or where it doesn't apply. State each one flatly, and leave the rest out: within 280 characters on X and Threads, a little more only for a list. The device, the runs and the method are in the [card](../../zoonk-video/references/numbers-cards.md)'s footer, not the post.
+- **Say what got better because of it,** in a sentence: the feature this code runs in and what the person using it no longer waits for ("It runs when you ask a question about your notes"). A reader doesn't know what "splitting texts into sections" is for. Follow the code to its callers to find it, and when the number covers one inner step, measure the whole action the feature waits on and use that. When nobody using Zoonk would notice, say what it saves us: a cheaper bill (never its amount), a shorter build.
+- **Then a detail another developer would ask about:** what caused it or how it was fixed. State it flatly, and leave the rest out: within 280 characters on X and Threads, a little more only for a list. The device, the runs and the method are in the [card](../../zoonk-video/references/numbers-cards.md)'s footer, not the post.
 - **Stop at the last fact.** It isn't a story building up to something: a short "Now it takes 5 ms." saved for the end is a punchline; that number belongs in the first line. A lesson, a tip or a line about how it felt is one too.
 - **Use the technical name** when there is one: O(n²), ISR, `React.lazy`, p90, prewarming. Describing a known thing in everyday words ("measure them", "pages nobody came back to") sounds like an ad for it. Explain only what's ours, since readers don't know Zoonk's parts.
 - **Several different results make a list,** `Metric: before → after`, in place of the details. One result at several sizes is the card's chart.
-- **Keep the number honest where it's said:** "up to", the input size, or a last line such as "Ordinary documents were already fast."
+- **Keep the number honest where it's said:** "up to" and the input size do it. A line about the cases that didn't change ("Ordinary documents were already fast") adds nothing.
 - **No link,** to the repository, the pull request or zoonk.com, on any platform.
 
 ## In Portuguese
@@ -41,14 +42,14 @@ Write it again from the facts, the way a Brazilian developer posts. Terms they s
 
 ## One of ours
 
-> We made splitting long texts into sections up to 1,600x faster (7.7 s to 5 ms for 40,000 paragraphs).
+> We made searching long documents up to 900x faster (7.8 s to 8 ms for 40,000 paragraphs).
 >
-> To find a paragraph's section, we joined all the previous ones just to get their length, so it was O(n²). Now we keep a running total.
+> It runs when you ask Zoonk about your notes, so long ones no longer delay the answer.
 >
-> Ordinary documents were already fast.
+> We joined all previous paragraphs just to get their length: O(n²). Now we keep a running total.
 
-> Dividir textos longos em seções ficou até 1.600x mais rápido (de 7,7 s para 5 ms com 40 mil parágrafos).
+> A busca em documentos longos ficou até 900x mais rápida (7,8 s para 8 ms com 40 mil parágrafos).
 >
-> Para saber a seção de cada parágrafo, a gente fazia join dos anteriores só para calcular o tamanho: O(n²). Agora só vai somando.
+> Ela roda quando você pergunta ao Zoonk sobre suas anotações e não atrasa mais a resposta.
 >
-> Com documentos comuns já era rápido.
+> A gente fazia join dos parágrafos anteriores só para saber o tamanho: O(n²). Agora só soma.

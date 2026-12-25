@@ -4,7 +4,7 @@ A numbers card shows one measured result: a before and an after per item, the fe
 
 ## The look
 
-1. **A mono kicker naming what changed** (`Next.js <b>16.4.6 → 16.5.0</b>`), then **the headline, naming what was measured and by how much** in one plain phrase, such as "Production builds, up to 41% faster". Two sentences that build up to the number ("We stopped X. Y became Z.") read as a slogan; how it was done goes in the [post](../../zoonk-social-post/references/performance-posts.md).
+1. **A mono kicker naming what changed** (`Next.js <b>16.4.6 → 16.5.0</b>`), then **the headline, naming what was measured and by how much** in one plain phrase, such as "Production builds, up to 41% faster". Name what a person does or waits for ("Searching long documents"), not the inner step that changed ("Splitting texts into sections"). Two sentences that build up to the number ("We stopped X. Y became Z.") read as a slogan; how it was done goes in the [post](../../zoonk-social-post/references/performance-posts.md).
 2. **One chart:** a pair of thin bars per item on one axis from zero, the before in a quiet grey, the after in the text color, each value at its bar's end and the change at the row's right. The card computes the change from the raw numbers, so give it unrounded medians.
 3. **Up to three numbers beside it** (under it at 4:5): the strongest other results, each with what it measures in plain words. None is fine; the chart then takes the width.
 4. **The method in the footer:** what ran, how many times, on what, in a line or two, so nobody reads it as a general benchmark. The logo sits in the corner.
