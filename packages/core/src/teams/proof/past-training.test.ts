@@ -149,6 +149,10 @@ describe("last year's training", () => {
       get(world, { capability: undoPastTraining, sent: { listId } }),
     ).resolves.toStrictEqual({ removed: 3 });
 
+    await expect(
+      ask(world, { capability: undoPastTraining, sent: { listId } }),
+    ).resolves.toStrictEqual({ reason: "tooLate", status: "refused" });
+
     // Asked of her like of everybody who never took it: this one has no day.
     await expect(
       world.db.teamsWork.findMany({
@@ -211,6 +215,17 @@ describe("last year's training", () => {
       reason: "afterItsEnd",
       status: "refused",
     });
+
+    // One corrected is still one.
+    await expect(get(world, { capability: listPastLists })).resolves.toMatchObject([
+      { id: listId, records: 3 },
+    ]);
+
+    await expect(
+      get(world, { capability: undoPastTraining, sent: { listId } }),
+    ).resolves.toStrictEqual({ removed: 3 });
+
+    await expect(world.db.teamsProof.count({ where: { importId: listId } })).resolves.toBe(0);
   });
 
   it("can’t be put on another company’s training, or added with no day at all", async () => {
