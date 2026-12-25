@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -6,7 +7,6 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOnDay } from "../access/school-day";
 import { type RollSlot, listRollSlots } from "../attendance/roll-slots";
 import { listMeetings } from "../day/class-meets";
-import { toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { getFullName } from "../day/shown-name";
@@ -98,7 +98,7 @@ export const seeSchoolDay = defineSchoolRead({
   output: schoolDaySchema,
   run: async ({ db, now, school: { timeZone } }) => {
     const date = getSchoolDay({ now, timeZone });
-    const today = toDay(date);
+    const today = toIsoDay(date);
 
     const classes = await db.schoolClass.findMany({
       include: {
@@ -151,7 +151,7 @@ export const seeSchoolDay = defineSchoolRead({
     return {
       asOf: now.toISOString(),
       counted: new Set(rolls.map(({ classId }) => classId)).size,
-      days: days.map(({ day, here, of }) => ({ day: toDay(day), here, of })),
+      days: days.map(({ day, here, of }) => ({ day: toIsoDay(day), here, of })),
       today,
       untaken: untaken.toSorted(
         (a, b) =>

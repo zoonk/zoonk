@@ -1,9 +1,9 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
-import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { startTellingHelpers } from "../due/start-due-work";
 import { reportNote, unreportNote } from "../safety/open-asks";
@@ -37,6 +37,7 @@ export const seeNotes = defineSchoolRead({
   area: "notes",
   audiences: ["staff", "family"],
   input: ofPerson,
+  isOnPhone: true,
   name: "seeNotes",
   output: z.object({ kinds: z.array(kindSchema), notes: z.array(noteSchema), today: z.iso.date() }),
   run: async ({ actor, db, may, now, school }, { personId }) => {
@@ -60,14 +61,14 @@ export const seeNotes = defineSchoolRead({
       kinds,
       notes: notes.map(({ familySees, happenedOn, id, kind, words, writtenById }) => ({
         canRemove: mayFix && writtenById === actor.personId,
-        day: toDay(happenedOn),
+        day: toIsoDay(happenedOn),
         familySees,
         id,
         kind: kinds.find(({ key }) => key === kind) ?? { isSerious: false, key: kind, name: null },
         words: words && unseal(words),
         writtenBy: (writtenById && nameOf.get(writtenById)) ?? null,
       })),
-      today: toDay(getSchoolDay({ now, timeZone: school.timeZone })),
+      today: toIsoDay(getSchoolDay({ now, timeZone: school.timeZone })),
     };
   },
   target: ({ personId }) => ({ person: personId }),
@@ -83,6 +84,7 @@ export const saveNote = defineSchoolChange({
     personId: uuidSchema(),
     words: z.string().trim().max(MAX_WORDS),
   }),
+  isOnPhone: true,
   name: "saveNote",
   /** `tells`: whoever the school named hears about it. */
   output: z.object({ id: z.string(), tells: z.boolean() }),
@@ -130,6 +132,7 @@ export const removeNote = defineSchoolChange({
   alsoChanges: ["care"],
   area: "notes",
   input: ofPerson.extend({ noteId: uuidSchema() }),
+  isOnPhone: true,
   name: "removeNote",
   /** False when it was already gone, or isn't theirs. */
   output: z.object({ removed: z.boolean() }),

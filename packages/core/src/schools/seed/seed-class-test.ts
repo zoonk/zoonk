@@ -1,7 +1,7 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { workInSchool } from "../access/work-in-school";
-import { toDay } from "../day/day-date";
 import { toHomeworkKey } from "../marks/mark-columns";
 import { findCurrentTerm } from "../marks/term-days";
 import { FIRST_VERSION } from "../work/assignment-content";
@@ -44,7 +44,7 @@ export async function seedClassTest({
 
   await workInSchool(seededId(key, "school"), async ({ db, school }) => {
     const { rules } = await readYear(db, seededId(key, "year"));
-    const term = findCurrentTerm({ terms: rules.terms, today: toDay(takenAt) });
+    const term = findCurrentTerm({ terms: rules.terms, today: toIsoDay(takenAt) });
 
     await db.assignment.createMany({
       data: {

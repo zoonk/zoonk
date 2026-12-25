@@ -1,20 +1,18 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { z } from "zod";
 import { readSharedLibrary } from "../access/shared-library";
 
-export const textToReadSchema = z.object({
-  author: z.string().nullable(),
-  id: z.string(),
-  language: z.string(),
-  level: z.number(),
-  measure: z.string(),
-  source: z.string().nullable(),
-  text: z.string(),
-  title: z.string(),
-  words: z.number(),
-});
-export type TextToRead = z.output<typeof textToReadSchema>;
+export type TextToRead = {
+  author: string | null;
+  id: string;
+  language: string;
+  level: number;
+  measure: string;
+  source: string | null;
+  text: string;
+  title: string;
+  words: number;
+};
 
 const SHOWN = {
   author: true,

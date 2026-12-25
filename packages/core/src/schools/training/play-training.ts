@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -21,7 +22,6 @@ import { askSchoolNow } from "../access/run-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { shaped } from "../access/shaped";
-import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
 import { answerLessonTry, loadScreen } from "../work/answer-lesson";
@@ -327,7 +327,7 @@ export const finishTraining = defineSchoolChange({
       output: {
         certificate: given && {
           code: given.code,
-          completedOn: toDay(given.completedOn),
+          completedOn: toIsoDay(given.completedOn),
           name: given.publicName ?? "",
           title: course.title,
         },

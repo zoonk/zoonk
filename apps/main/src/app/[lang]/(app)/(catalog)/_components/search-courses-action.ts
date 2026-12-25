@@ -10,7 +10,8 @@ import { z } from "zod";
 
 const MIN_DESCRIPTION_QUERY_LENGTH = 5;
 
-function rankCatalogResults<Result extends { title: string }>({
+/** Courses come ranked, and match titles the catalog lists under another course's. */
+function rankChapters<Result extends { title: string }>({
   query,
   results,
 }: {
@@ -93,10 +94,7 @@ export async function searchCatalogAction(params: Unchecked<{ language: string; 
   const { query } = parsed.data;
   const catalog = await searchCatalog(parsed.data);
 
-  return {
-    chapters: rankCatalogResults({ query, results: catalog.chapters }),
-    courses: rankCatalogResults({ query, results: catalog.courses }),
-  };
+  return { chapters: rankChapters({ query, results: catalog.chapters }), courses: catalog.courses };
 }
 
 export type CatalogSearchResults = Awaited<ReturnType<typeof searchCatalogAction>>;

@@ -1,3 +1,4 @@
+import { wait } from "@/lib/wait";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 
@@ -6,11 +7,6 @@ const MOST_A_SECOND = 6;
 const FEWEST_MS = 1000 / MOST_A_SECOND;
 /** At least as long resting as reading, so an old phone stays cool enough to hold through a class. */
 const REST_SHARE = 1;
-
-const wait = (ms: number) =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 
 /** Null until there's a picture. */
 async function takeFrame(video: HTMLVideoElement): Promise<ImageBitmap | null> {

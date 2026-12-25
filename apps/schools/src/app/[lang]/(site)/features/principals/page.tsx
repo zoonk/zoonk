@@ -1,5 +1,7 @@
+import { ListIdea } from "@/components/site/home-school-ideas";
 import { PersonPosters } from "@/components/site/person-posters";
-import { Cast, Piece } from "@/components/site/pieces";
+import { Piece } from "@/components/site/pieces";
+import { AiScene } from "@/components/site/scenes";
 import { SchoolBox } from "@/components/site/school-box";
 import { SitePage } from "@/components/site/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
@@ -65,42 +67,6 @@ async function AskIdea() {
   );
 }
 
-async function ListIdea() {
-  const t = await getExtracted();
-
-  return (
-    <IdeaField
-      headline={t.rich({
-        description:
-          "A school gives us its list of students in any file. <em> marks the part on its own line.",
-        message: "Bring any list. <em>We’ll read it.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “Bring any list. We’ll read it.”",
-        message:
-          "A spreadsheet, a PDF, or names you paste. We ask only about the doubts, and you can undo it.",
-      })}
-      scene={
-        <Scene height={640} phone={440}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A list that was read: 412 students, and two questions.",
-            })}
-            at={[100, 60, 400, 4]}
-            cut={400}
-            name="list"
-            phone={[50, 20, 290, 4]}
-          />
-          <Cast at={[500, 400, 150, 6]} layer={4} name="zu-think" phone={[14, 330, 96, -6]} />
-        </Scene>
-      }
-      tone="mint"
-    />
-  );
-}
-
 async function RulesIdea() {
   const t = await getExtracted();
 
@@ -154,20 +120,7 @@ async function AiIdea() {
         message:
           "It’s off for students until you turn it on, grade by grade. It never gives a final grade or labels a child.",
       })}
-      scene={
-        <Scene height={820} phone={580}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "What AI may and may never do in the school.",
-            })}
-            at={[110, 60, 380, 4]}
-            cut={660}
-            name="ai"
-            phone={[50, 20, 290, 4]}
-          />
-        </Scene>
-      }
+      scene={<AiScene />}
       tone="sky"
     />
   );
@@ -210,7 +163,7 @@ export default async function PrincipalsPage() {
         <SchoolBox id="school" />
       </SplitHero>
       <AskIdea />
-      <ListIdea />
+      <ListIdea tone="mint" />
       <RulesIdea />
       <AiIdea />
       <PersonPosters except="/features/principals" />

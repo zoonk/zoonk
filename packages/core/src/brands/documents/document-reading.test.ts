@@ -37,7 +37,7 @@ async function read(documentId: string) {
     return null;
   }
 
-  const outcome = await readDocumentAddress({ document, documentId });
+  const outcome = await readDocumentAddress({ document, documentId, runId });
   await finishDocumentReading({ documentId, outcome, runId });
 
   return prisma.brandDocument.findUniqueOrThrow({
@@ -245,11 +245,20 @@ describe("whose pages they are", () => {
     );
   });
 
-  it("reads nothing for a company that stopped paying or took the document out", async () => {
+  it("reads nothing its team keeps once the company stopped paying, nor what it took out", async () => {
     const { organization } = await brandSiteFixture();
     const url = "https://halden.example/help";
-    const data = { organizationId: organization.id, origin: "site" as const, title: "Help", url };
-    const unpaid = await prisma.brandDocument.create({ data });
+
+    const unpaid = await prisma.brandDocument.create({
+      data: {
+        audience: "team",
+        organizationId: organization.id,
+        origin: "site",
+        title: "Help",
+        url,
+      },
+    });
+
     const archived = await documentOf({ url });
 
     await prisma.brandDocument.update({

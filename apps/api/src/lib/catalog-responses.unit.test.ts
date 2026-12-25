@@ -13,6 +13,7 @@ describe(toCatalogCourse, () => {
       imageUrl: null,
       instrument: null,
       language: "en",
+      listsCourses: [],
       organization: { id: crypto.randomUUID(), logo: null, name: "Zoonk", slug: "zoonk" },
       promise: "Read academic articles without losing the point.",
       slug: "academic-reading",

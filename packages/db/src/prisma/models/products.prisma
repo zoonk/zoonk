@@ -13,6 +13,9 @@ model Product {
   /// pages its research read.
   websiteSourceId        String?               @map("website_source_id") @db.Uuid
   websiteSource          Source?               @relation("ProductWebsiteSource", fields: [websiteSourceId], references: [id], onDelete: SetNull)
+  /// The company's website its own address is on. Taking that website out takes the product with it.
+  websiteDocumentId      String?               @map("website_document_id") @db.Uuid
+  websiteDocument        BrandDocument?        @relation(fields: [websiteDocumentId], references: [id], onDelete: SetNull)
   docsSourceId           String?               @map("docs_source_id") @db.Uuid
   docsSource             Source?               @relation("ProductDocsSource", fields: [docsSourceId], references: [id], onDelete: SetNull)
   /// English, one or two neutral sentences.
@@ -42,12 +45,15 @@ model Product {
   courses                Course[]
   goals                  Goal[]
   brandProblems          BrandProblemProduct[]
+  academyCourses         AcademyCourse[]
+  academyWrites          AcademyWrite[]
 
   @@unique([organizationId, normalizedName], name: "organizationName")
   @@unique([organizationId, slug], name: "organizationSlug")
   @@index([normalizedName])
   @@index([aliases], type: Gin)
   @@index([docsSourceId])
+  @@index([websiteDocumentId])
   @@index([releasesSourceId])
   @@index([websiteSourceId])
   @@map("products")

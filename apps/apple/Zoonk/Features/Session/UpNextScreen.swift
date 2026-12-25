@@ -381,6 +381,8 @@ struct UpNextScreen: View {
       }
 
       if let limit {
+        LimitLogIn(limit: limit)
+
         LimitWayOn(limit: limit)
           .buttonStyle(.mainAction)
       } else if let alternative = alternative(to: stop), !isHeld {

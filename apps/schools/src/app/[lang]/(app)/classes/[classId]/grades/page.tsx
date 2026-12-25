@@ -1,15 +1,14 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { WaitingPage } from "@/components/app/waiting-page";
 import { ClassPage } from "@/components/class/class-page";
 import { SubjectTabs } from "@/components/class/subject-tabs";
 import { GradeSheet } from "@/components/marks/grade-sheet";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getGradesPath, getPapersPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getGrades, getSkillsToGrade } from "@zoonk/core/schools/marks/get-marks";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PrinterIcon } from "lucide-react";
@@ -60,7 +59,7 @@ async function Grades({ params, searchParams }: Props) {
 
   return (
     <ClassPage
-      readout={
+      action={
         seen.may.seePapers && (
           <LearnLink
             className={buttonVariants({ size: "lg", variant: "outline" })}
@@ -97,26 +96,9 @@ async function Grades({ params, searchParams }: Props) {
   );
 }
 
-export default async function GradesPage(props: Props) {
-  const t = await getExtracted();
-
+export default function GradesPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage
-          back={{
-            href: "/classes",
-            label: t({
-              description: "The groups of students a school teaches.",
-              message: "Classes",
-            }),
-          }}
-          title={<PendingTitle />}
-        >
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <Suspense fallback={<WaitingPage from="classes" />}>
       <Grades {...props} />
     </Suspense>
   );

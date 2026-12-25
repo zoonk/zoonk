@@ -24,6 +24,12 @@ model Course {
   id                    String               @id @default(dbgenerated("uuidv7()")) @db.Uuid
   familyId              String?              @map("family_id") @db.Uuid
   family                CourseFamily?        @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  /// The course the catalog shows in this one's place, so people find one course per subject: an
+  /// exam's "Língua Inglesa" is listed as "Inglês". It changes what people find, never which course a
+  /// goal or an exam uses: this one's page still opens, and its plans and exams keep it.
+  listedAsId            String?              @map("listed_as_id") @db.Uuid
+  listedAs              Course?              @relation("ListedAs", fields: [listedAsId], references: [id], onDelete: SetNull)
+  listsCourses          Course[]             @relation("ListedAs")
   organizationId        String?              @map("organization_id") @db.Uuid
   organization          Organization?        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   userId                String?              @map("user_id") @db.Uuid
@@ -87,6 +93,7 @@ model Course {
   certificates          Certificate[]
   brandProblems         BrandProblem[]
   brandOpenings         BrandOpening[]
+  academyCourse         AcademyCourse?
 
   @@unique([organizationId, slug], name: "orgSlug")
   @@unique([userId, slug], name: "userSlug")
@@ -97,6 +104,7 @@ model Course {
   @@index([isPublished, language, createdAt, id])
   @@index([userId, format])
   @@index([familyId, language])
+  @@index([listedAsId])
   @@index([productId, language])
   @@index([productReleaseId])
   @@index([curriculumId, gradeKey, subjectKey, language], map: "courses_curriculum_idx", where: raw("curriculum_id IS NOT NULL"))

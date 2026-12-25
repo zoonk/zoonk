@@ -1,5 +1,7 @@
 import { listOwedBrandPages } from "@zoonk/core/brands/pages/resume-page";
-import { settle } from "../../_shared/workflow-report";
+import { settle, settleEach } from "../../_shared/workflow-report";
+import { startLostAcademies } from "../academy/start-academy";
+import { sendOwedMailStep } from "../steps/setup-mail-steps";
 import { startBrandPage } from "./start";
 
 async function listOwedPagesStep() {
@@ -7,11 +9,20 @@ async function listOwedPagesStep() {
   return listOwedBrandPages();
 }
 
-export async function startOwedBrandPages() {
+async function startLostPages() {
   const jobs = await listOwedPagesStep();
 
   await settle(
     "brandPages",
     jobs.map((job) => startBrandPage(job)),
   );
+}
+
+/** Pages whose writing was lost, ones still owed their courses, and ones their company left halfway. */
+export async function startOwedBrandPages() {
+  await settleEach({
+    academies: startLostAcademies(),
+    mails: sendOwedMailStep(),
+    pages: startLostPages(),
+  });
 }

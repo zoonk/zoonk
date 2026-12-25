@@ -26,6 +26,9 @@ class LiveBrandsApi(
         language: String,
     ) = perform { anonymous.getBrand(slug, language) }
 
+    override suspend fun course(course: CourseInLanguage) =
+        perform { anonymous.getBrandCourse(course.brandSlug, course.slug, course.language) }
+
     override suspend fun jobs(brandSlug: String) =
         unlessMissing(emptyList()) { perform { anonymous.listBrandOpenings(brandSlug) }.openings }
 

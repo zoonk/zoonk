@@ -1,5 +1,5 @@
-import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
-import { getWeekday } from "./date-rules";
+import { addIsoDays, daysBetweenIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
+import { MINUTES_PER_HOUR } from "@zoonk/utils/date";
 import { type Localized } from "./place-schema";
 import { ruleFor, rulesFor } from "./rule-for";
 import { type Source } from "./source-schema";
@@ -21,8 +21,6 @@ type CountedMinimum = {
   source: Source | null;
   unit: "days" | "hours" | "minutes" | "sessions";
 };
-
-const MINUTES_IN_AN_HOUR = 60;
 
 function getKind({
   date,
@@ -110,7 +108,7 @@ export function countYear({
   const inADay = { days: 1, hours: minutesADay, minutes: minutesADay, sessions: sessionsADay };
 
   return rulesFor({ grade, rules: rules.minimums, stages }).map(({ amount, source, unit }) => {
-    const parts = unit === "hours" ? MINUTES_IN_AN_HOUR : 1;
+    const parts = unit === "hours" ? MINUTES_PER_HOUR : 1;
     const given = classDays * inADay[unit];
 
     return {

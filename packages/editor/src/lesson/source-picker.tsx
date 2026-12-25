@@ -1,6 +1,7 @@
 "use client";
 
 import { type LessonSourceChoice } from "@zoonk/core/brands/courses/find-lesson-sources";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
   ListRowButton,
@@ -168,7 +169,7 @@ export function SourcePicker({
           ) : (
             <>
               <Input
-                aria-label={t("Search your documents")}
+                aria-label={t("Search your sources")}
                 onChange={(event) => setWords(event.target.value)}
                 placeholder={t("Search…")}
                 type="search"
@@ -178,8 +179,8 @@ export function SourcePicker({
               {found?.length === 0 && (
                 <p className="text-muted-foreground text-sm">
                   {words.trim()
-                    ? t("Nothing in your documents has that name.")
-                    : t("Add a document first, then type its name here.")}
+                    ? t("Nothing in your sources has that name.")
+                    : t("Add a source first, then type its name here.")}
                 </p>
               )}
               {found && found.length > 0 && (
@@ -191,9 +192,9 @@ export function SourcePicker({
         {(picked ?? beside.source) && (
           <DrawerFooter>
             {picked ? (
-              <Button onClick={() => choose(picked, page)} size="lg">
+              <EnterButton onClick={() => choose(picked, page)} size="lg">
                 {t({ description: "Shows the picked source under the screen.", message: "Use it" })}
-              </Button>
+              </EnterButton>
             ) : (
               <Button
                 onClick={() => {

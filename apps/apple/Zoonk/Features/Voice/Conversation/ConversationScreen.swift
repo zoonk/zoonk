@@ -178,7 +178,6 @@ struct ConversationScreen: View {
 
 private struct ConversationLoad: View {
   @Environment(VoiceServices.self) private var voice
-  @Environment(LearnerSummaryStore.self) private var learner
 
   let conversationId: String
   @Binding var intent: CallIntent?
@@ -187,7 +186,7 @@ private struct ConversationLoad: View {
   @Binding var day: DayResult?
   let onSaved: (() -> Void)?
   let onRunningMock: (String) -> Void
-  let replay: (CallSource) -> Void
+  let openNextTask: (CallSource) -> Void
 
   var body: some View {
     let conversation = voice.conversation(id: conversationId)
@@ -216,11 +215,8 @@ private struct ConversationLoad: View {
         RunningMockRedirect(resource: resource, onRunningMock: onRunningMock)
           .taskTitle(ConversationTitle(conversation: value).text)
       } else if value.result != nil {
-        ConversationResultView(
-          conversation: value, activeGoalID: learner.summary.value?.activeGoalID, day: day,
-          replay: replay
-        )
-        .taskTitle(ConversationTitle(conversation: value).text)
+        ConversationResultView(conversation: value, day: day, openNextTask: openNextTask)
+          .taskTitle(ConversationTitle(conversation: value).text)
       } else {
         LiveCallRun(
           conversation: value, isInCall: $isInCall, intent: $intent,

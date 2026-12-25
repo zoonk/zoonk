@@ -25,6 +25,14 @@ function RootBar({ account, identity }: { account: React.ReactNode; identity: Re
   );
 }
 
+/**
+ * Centered on the title's first line. A button is taller than its room here on a phone, so every page's title
+ * starts at one height.
+ */
+function TitleAction({ children }: { children: React.ReactNode }) {
+  return children && <div className="mt-1.5 flex h-8 items-center self-start">{children}</div>;
+}
+
 /** One of the pages the sidebar lists. Its own action ends its title's row. */
 export function PlaceRootPage({
   account,
@@ -47,7 +55,7 @@ export function PlaceRootPage({
           <PageHeaderContent>
             <PageTitle>{title}</PageTitle>
           </PageHeaderContent>
-          {action}
+          <TitleAction>{action}</TitleAction>
         </PageHeader>
         {children}
       </Page>
@@ -57,35 +65,44 @@ export function PlaceRootPage({
 
 /** A page opened from another one, which its way back names. Its actions end the bar. */
 export function PlaceChildPage({
+  action,
   actions,
   back,
   bar,
   children,
+  header,
   readout,
   subtitle,
   title,
   ...page
 }: PageProps & {
+  /** What can be pressed at the end of the title's row, in place of a `readout`. */
+  action?: React.ReactNode;
   actions?: React.ReactNode;
   back: { href: string; label: string };
   /** The page's main action, in a `BottomBar`. */
   bar?: React.ReactNode;
+  /** Draws the page's title itself, such as beside a picture. */
+  header?: React.ReactNode;
   /** The page's one number, at the end of its title's row. */
   readout?: React.ReactNode;
   subtitle?: React.ReactNode;
-  title: React.ReactNode;
+  title?: React.ReactNode;
 }) {
   return (
     <>
       <PageTopBar actions={actions} back={<PlaceBack {...back} />} />
       <Page {...page}>
-        <PageHeader>
-          <PageHeaderContent>
-            <PageTitle>{title}</PageTitle>
-            {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
-          </PageHeaderContent>
-          {readout}
-        </PageHeader>
+        {header ?? (
+          <PageHeader>
+            <PageHeaderContent>
+              <PageTitle>{title}</PageTitle>
+              {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
+            </PageHeaderContent>
+            {readout}
+            <TitleAction>{action}</TitleAction>
+          </PageHeader>
+        )}
         {children}
         {bar}
       </Page>

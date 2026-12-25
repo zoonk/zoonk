@@ -36,6 +36,8 @@ export const whoAmI = defineSchoolTask({
     accountId: z.string().nullable(),
     /** A student's own. Null until they pick one, and for everybody else. */
     buddy: studentBuddySchema.nullable(),
+    /** An adult's account's, where our team answers them. */
+    email: z.string().nullable(),
     kind: z.enum(["adult", "family", "student"]),
     /** An adult's is their account's: their name there, or else their email address. */
     name: z.string().nullable(),
@@ -69,6 +71,7 @@ export const whoAmI = defineSchoolTask({
       data: {
         accountId: account?.id ?? null,
         buddy: named?.buddy ?? null,
+        email: account?.email ?? null,
         kind: mine.kind,
         name: named?.name ?? account?.name ?? null,
         schools,

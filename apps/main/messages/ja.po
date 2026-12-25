@@ -1633,6 +1633,11 @@ msgid "Go to the home page"
 msgstr "ホームに戻る"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "5HkIPP"
+msgid "Admins edit content, approve changes and download the list of people."
+msgstr "管理者はコンテンツを編集し、変更を承認して、利用者の一覧をダウンロードできます。"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "オーナーはチーム、請求、ドメインの管理を含め、すべての操作ができます。"
@@ -1690,9 +1695,19 @@ msgid "Download names and emails?"
 msgstr "名前とメールアドレスをダウンロードしますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "O371c_"
+msgid "Invite an admin?"
+msgstr "管理者を招待しますか？"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
 msgstr "オーナーを招待しますか？"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "HKRG5d"
+msgid "Make {name} an admin?"
+msgstr "{name}さんを管理者にしますか？"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "_TFp_e"
@@ -2379,11 +2394,11 @@ msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
 msgstr "{brand}ではなく、Zoonkが作成しました。"
 
-#. The question on a company's page when it has none in this language. {brand} is its name.
+#. Under a company's courses, over a box where someone writes what they want to do instead.
 #: src/components/brands/brand-profile-page.tsx
-msgctxt "k-5zwH"
-msgid "What do you want to do with {brand}?"
-msgstr "{brand}で何をしたいですか？"
+msgctxt "L-7uUM"
+msgid "Something else in mind?"
+msgstr "ほかにしたいことはありますか？"
 
 #. A link to the company's own learning site. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
@@ -2474,7 +2489,6 @@ msgid "Add a file or link"
 msgstr "ファイルまたはリンクを追加"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/poster-art.tsx
 #: src/components/public/goal-form.tsx
@@ -2483,7 +2497,6 @@ msgid "I want to"
 msgstr "やりたいこと"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"
@@ -4203,6 +4216,16 @@ msgid "Can I type instead of speaking?"
 msgstr "声に出さずに入力してもいいですか？"
 
 #: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.YSpnGs"
+msgid "They’re saved, and each one comes back on another day until you get it right."
+msgstr "保存され、正しく答えられるまで別の日にもう一度出てきます。"
+
+#: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.kpGN1z"
+msgid "What happens to my mistakes after a call?"
+msgstr "会話練習のあと、間違えたところはどうなりますか？"
+
+#: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7MuNVg"
 msgid "English, Spanish, French, Japanese and more. Tell us where you’ll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
 msgstr "英語、スペイン語、フランス語、日本語などに対応しています。どこでその言語を使うか教えてください。ロンドンで家賃について尋ねたり、メキシコシティでタクシーの運転手に道順を伝えたりできます。"
@@ -4688,9 +4711,9 @@ msgid "When does a mistake count as fixed?"
 msgstr "間違えた問題は、いつ克服済みになりますか？"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.AVvwSv"
-msgid "No. It’s saved when you check your answer, and it comes back on its own."
-msgstr "いいえ。答え合わせをすると保存され、別の日に自動で再出題されます。"
+msgctxt "marketing.vddbnd"
+msgid "No. It’s saved when you check your answer or finish a practice call, and it comes back on its own."
+msgstr "いいえ。答え合わせをしたとき、または会話練習を終えたときに保存され、後日また出てきます。"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.v4X0MD"

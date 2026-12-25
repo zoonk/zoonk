@@ -50,7 +50,7 @@
     }
 
     to {
-      --scroll-fade-s: var(--_scroll-fade-size-x);
+      --scroll-fade-s: var(--scroll-fade-s-size, var(--_scroll-fade-size-x));
     }
   }
 
@@ -68,7 +68,8 @@
 /*
  * Fades a sideways scroller's start or end only while there's more to scroll that way. The start
  * fade begins `--scroll-fade-x-inset` in, past a column that stays put while the rest scrolls under
- * it, such as a program's line numbers.
+ * it, such as a program's line numbers. Where that column is as wide as its words, such as a class's
+ * names, `--scroll-fade-s-size: 0px` leaves the start whole.
  */
 @utility scroll-fade-x {
   --_scroll-fade-size-x: var(

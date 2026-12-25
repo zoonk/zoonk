@@ -7,7 +7,7 @@ import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { type ClassDays } from "../day/read-class";
 import { inClassOn, listClassmates } from "./expected-students";
-import { type RollMark, type SeenRoll } from "./merge-marks";
+import { type RollMark, type SeenRoll, pickReason } from "./merge-marks";
 import { readStarts } from "./start-codes";
 
 const MOST_STUDENTS = 200;
@@ -28,6 +28,7 @@ export const seenSchema = z.strictObject({
 });
 type Seen = z.output<typeof seenSchema>;
 
+/** By the name a phone may keep, since attendance waits on one. */
 const unseenSchema = z.object({ enrollmentId: z.string(), name: z.string() });
 
 export const savedSchema = z.object({
@@ -64,10 +65,11 @@ export function toTakenAt({
 }
 
 /**
- * Whom the first save says nothing about: whoever joined the class since the screen was drawn, and whoever turned
- * out to be missing since, when the teacher left them as here without having been told.
+ * What a first save didn't know. It says nothing about whoever joined the class since the screen was drawn, nor about
+ * whoever turned out to be missing since, when the teacher left them as here without having been told. Whoever the
+ * teacher only said was away keeps the reason their family gave.
  */
-async function listUncounted({
+async function readUntold({
   classId,
   db,
   mine,
@@ -87,25 +89,39 @@ async function listUncounted({
   seen: Seen;
   slot: number;
   students: Awaited<ReturnType<typeof listClassmates>>;
-}): Promise<Set<string>> {
+}): Promise<{ reasons: RollMark[]; uncounted: Set<string> }> {
   const { timeZone } = school;
   const personIds = students.map(({ wholeId }) => wholeId);
   const startOf = await readStarts({ classId, day, db, personIds, rules, slot, timeZone });
   const shown = new Set(seen.students);
 
-  const [marked, wasMarked] = [mine, seen.marks].map(
-    (marks) => new Set(marks.map(({ enrollmentId }) => enrollmentId)),
+  const wasMarked = new Set(seen.marks.map(({ enrollmentId }) => enrollmentId));
+  const marked = new Map(mine.map(({ code, enrollmentId }) => [enrollmentId, code]));
+
+  const starts = students.flatMap(({ enrollmentId, wholeId }) => {
+    const { code } = startOf(wholeId);
+    return code && !wasMarked.has(enrollmentId) ? [{ code, enrollmentId }] : [];
+  });
+
+  const leftAsHere = new Set(
+    starts.flatMap(({ enrollmentId }) => (marked.has(enrollmentId) ? [] : [enrollmentId])),
   );
 
-  return new Set(
-    students
-      .filter(
-        ({ enrollmentId: id, wholeId }) =>
-          !shown.has(id) ||
-          (startOf(wholeId).code !== null && !marked?.has(id) && !wasMarked?.has(id)),
-      )
-      .map(({ enrollmentId }) => enrollmentId),
-  );
+  return {
+    reasons: starts.filter(
+      ({ code, enrollmentId }) =>
+        pickReason({
+          codes: rules.attendance.codes,
+          mine: marked.get(enrollmentId) ?? null,
+          theirs: code,
+        }) === code,
+    ),
+    uncounted: new Set(
+      students.flatMap(({ enrollmentId }) =>
+        shown.has(enrollmentId) && !leftAsHere.has(enrollmentId) ? [] : [enrollmentId],
+      ),
+    ),
+  };
 }
 
 /** The roll, held until the change is saved. The first to take it makes it, and everyone after changes that one. */
@@ -162,7 +178,10 @@ export async function readSeen({
   return own && own.revision > seen.revision ? own : seen;
 }
 
-/** Whom the roll is about once this is saved, and who in the class today the teacher hasn't been asked about. */
+/**
+ * Whom the roll is about once this is saved, who in the class today the teacher hasn't been asked about, and the
+ * reasons families gave that their screen didn't show.
+ */
 export async function readExpected({
   isNew,
   isToday,
@@ -170,18 +189,18 @@ export async function readExpected({
   roll: { classId, day, expected: counted, slot },
   seen,
   ...given
-}: Pick<Parameters<typeof listUncounted>[0], "db" | "mine" | "rules" | "school" | "seen"> & {
+}: Pick<Parameters<typeof readUntold>[0], "db" | "mine" | "rules" | "school" | "seen"> & {
   isNew: boolean;
   isToday: boolean;
   roll: AttendanceRoll;
-}): Promise<{ expected: string[]; unseen: z.output<typeof unseenSchema>[] }> {
+}): Promise<{ expected: string[]; reasons: RollMark[]; unseen: z.output<typeof unseenSchema>[] }> {
   const { db, school } = given;
   const students = await listClassmates({ db, school, where: inClassOn({ classId, day }) });
   const shown = new Set(seen.students);
 
-  const uncounted = isNew
-    ? await listUncounted({ ...given, classId, day, mine, seen, slot, students })
-    : new Set<string>();
+  const { reasons, uncounted } = isNew
+    ? await readUntold({ ...given, classId, day, mine, seen, slot, students })
+    : { reasons: [], uncounted: new Set<string>() };
 
   const seenNow = students
     .map(({ enrollmentId }) => enrollmentId)
@@ -191,8 +210,9 @@ export async function readExpected({
 
   return {
     expected,
+    reasons,
     unseen: students
       .filter(({ enrollmentId }) => (isNew || isToday) && !expected.includes(enrollmentId))
-      .map(({ enrollmentId, name }) => ({ enrollmentId, name: name.short })),
+      .map(({ enrollmentId, name }) => ({ enrollmentId, name: name.kept })),
   };
 }

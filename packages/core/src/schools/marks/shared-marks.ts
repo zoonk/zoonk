@@ -13,15 +13,17 @@ import { type PaperFacts, paperFactsSchema } from "./paper-facts";
 import { readShared } from "./read-shared";
 import { isHeldBack } from "./report-card";
 
-const partSchema = z.object({
-  cell: cellSchema,
-  /** The column it's in. */
-  id: z.string(),
-  /** A habit's level is on its own scale in `paper`. */
-  kind: z.enum(COLUMN_KINDS),
-  title: z.string(),
-  weight: z.number(),
-});
+const partSchema = z
+  .object({
+    cell: cellSchema,
+    /** The column it's in. */
+    id: z.string(),
+    /** A habit's level is on its own scale in `paper`. */
+    kind: z.enum(COLUMN_KINDS),
+    title: z.string(),
+    weight: z.number(),
+  })
+  .meta({ id: "SharedPart" });
 
 const subjectSchema = z
   .object({
@@ -155,6 +157,7 @@ export const seeSharedMarks = defineSchoolRead({
     return { ...shared, paper: { ...paper, subjects }, terms: named };
   },
   input: z.strictObject({ personId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeSharedMarks",
   output: sharedSchema.nullable(),
   run: ({ actor, db, now, school }, { personId }) =>

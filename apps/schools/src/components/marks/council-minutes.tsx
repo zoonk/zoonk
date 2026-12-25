@@ -4,9 +4,9 @@ import { type SeenCouncil } from "@zoonk/core/schools/marks/council";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getPassShare, isMarked, toShare } from "@zoonk/core/schools/places/scale-values";
 import { Minutes } from "@zoonk/print/documents/minutes";
-import { getPaper } from "@zoonk/print/paper";
 import { PrintNow } from "@zoonk/print/print-now";
 import { formatIsoDate } from "@zoonk/utils/date-format";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { useMarkText } from "./mark-text";
 
 type Student = SeenCouncil["students"][number];

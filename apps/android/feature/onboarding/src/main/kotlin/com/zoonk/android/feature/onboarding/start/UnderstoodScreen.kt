@@ -63,7 +63,7 @@ import com.zoonk.android.feature.onboarding.setup.targetDateBounds
 import com.zoonk.android.feature.plan.ReadingScriptList
 import com.zoonk.android.feature.plan.Variety
 import com.zoonk.android.feature.plan.VarietySheet
-import com.zoonk.android.feature.subscription.CreateAccountButton
+import com.zoonk.android.feature.subscription.CreateAccountGate
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
@@ -307,10 +307,8 @@ private fun LockedGoalsNote(
             )
         if (onRemedy != null) SubscribeGate(title, onSubscribe = onRemedy, line = line) else GateWords(title, line)
     } else {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            GateWords(stringResource(R.string.onboarding_understood_free_account_title), line = null)
-            onRemedy?.let { CreateAccountButton(it) }
-        }
+        val title = stringResource(R.string.onboarding_understood_free_account_title)
+        if (onRemedy != null) CreateAccountGate(title, onCreateAccount = onRemedy) else GateWords(title, line = null)
     }
 }
 

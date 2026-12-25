@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -43,7 +44,6 @@ export const seeClassSetup = defineSchoolRead({
   area: "classes",
   input: z.strictObject({ classId: uuidSchema() }),
   name: "seeClassSetup",
-  notOnPhone: "setup",
   output: z.object({
     /** Subjects of its grades that it doesn't have. */
     canAdd: z.array(named),
@@ -137,7 +137,7 @@ export const seeClassSetup = defineSchoolRead({
     };
 
     const { rules, ...year } = await readYear(db, row.yearId);
-    const today = day.toISOString().slice(0, 10);
+    const today = toIsoDay(day);
     const order = rules.subjects.map(({ key }) => key);
     const has = new Set(row.subjects.map(({ subjectKey }) => subjectKey));
     const could = new Set(listSubjectKeys({ gradeKeys: row.gradeKeys, rules }));

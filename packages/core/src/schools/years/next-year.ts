@@ -83,7 +83,6 @@ export const seeNextYear = defineSchoolRead({
   area: "classes",
   input: z.strictObject({ yearId: uuidSchema() }),
   name: "seeNextYear",
-  notOnPhone: "setup",
   output: z.object({
     classes: z.array(z.object({ id: z.string(), name: z.string() })),
     from: z.string(),
@@ -191,7 +190,6 @@ export const makeNextYear = defineSchoolChange({
     yearId: uuidSchema(),
   }),
   name: "makeNextYear",
-  notOnPhone: "setup",
   output: z.object({ students: z.number(), yearId: z.string() }),
   run: async ({ db, now, school }, { exceptions, groups, yearId }) => {
     const from = await holdYear(db, yearId);

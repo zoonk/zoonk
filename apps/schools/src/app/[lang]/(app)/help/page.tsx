@@ -1,6 +1,7 @@
 import { HelpForm } from "@/components/app/help-form";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { getZoonkUrl } from "@/components/site/site-links";
 import { getCurrentSchool } from "@/lib/current-school";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { FeedbackFormSkeleton } from "@zoonk/learn/feedback/feedback-form";
@@ -20,14 +21,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** For whoever has an account. A child asks an adult at school, and a family asks the school. */
 async function Help() {
-  const [person, current] = await Promise.all([getSignedInPerson(), getCurrentSchool()]);
+  const [person, current, accountUrl] = await Promise.all([
+    getSignedInPerson(),
+    getCurrentSchool(),
+    getZoonkUrl("/settings/privacy"),
+  ]);
 
   if (!person) {
     return <SignInGate next="/help" />;
   }
 
   return person.kind === "adult" ? (
-    <HelpForm email={person.email} schoolId={current?.school.id ?? null} />
+    <HelpForm accountUrl={accountUrl} email={person.email} schoolId={current?.school.id ?? null} />
   ) : (
     notFound()
   );

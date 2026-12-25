@@ -36,9 +36,11 @@ function show(next: readonly PhoneRoom[]) {
 export function putRoom(phone: PhoneRoom): void {
   show([...rooms.filter(({ run }) => run.id !== phone.run.id), phone]);
 
-  const kept = { room: toKept(phone.room), run: phone.run } satisfies PhoneRoom;
+  const value = { room: toKept(phone.room), run: phone.run } satisfies PhoneRoom;
 
-  void safeAsync(() => keep(`${PREFIX}${phone.run.id}`, kept)).then(({ error }) => {
+  void safeAsync(() =>
+    keep({ isUnsent: hasWaiting(phone), name: `${PREFIX}${phone.run.id}`, value }),
+  ).then(({ error }) => {
     if (error) {
       logWarning("What the class answered is only in this page's memory:", error);
     }
@@ -188,10 +190,7 @@ export function listWaitingRooms(): string[] {
   return rooms.filter((phone) => hasWaiting(phone)).map(({ room }) => room.className);
 }
 
-export function forgetRooms(): void {
-  show([]);
-}
-
+/** `day` is the one it's kept on. */
 type Meeting = { classId: string; classSubjectId: string; day: string };
 
 function getReadyName({ classId, classSubjectId }: Omit<Meeting, "day">): string {
@@ -210,7 +209,7 @@ function toKept(room: RoomToAsk): RoomToAsk {
 }
 
 async function keepRoomReady(room: RoomToAsk): Promise<void> {
-  const { error } = await safeAsync(() => keep(getReadyName(room), toKept(room)));
+  const { error } = await safeAsync(() => keep({ name: getReadyName(room), value: toKept(room) }));
 
   if (error) {
     logWarning("This class can't be asked with no signal:", error);
@@ -228,32 +227,51 @@ async function readReadyRooms(): Promise<RoomToAsk[]> {
   return (data ?? []).map(({ value }) => value as RoomToAsk);
 }
 
-/** The questions this phone has for a class with no signal. */
+/**
+ * The questions this phone has for a class with no signal. What the class says counts for the day it's asked, and
+ * whoever was away when the phone read them may be back.
+ */
 export async function readReadyRoom({
   classId,
   personIds,
+  today,
 }: {
   classId: string;
   personIds: readonly string[];
+  today: string;
 }): Promise<RoomToAsk | null> {
   const ready = await readReadyRooms();
+  const room = ready.find((one) => one.classId === classId && personIds.includes(one.seenBy));
 
-  return ready.find((room) => room.classId === classId && personIds.includes(room.seenBy)) ?? null;
+  if (!room || room.day === today) {
+    return room ?? null;
+  }
+
+  return {
+    ...room,
+    day: today,
+    students: room.students.map((student) => ({ ...student, isAway: false })),
+  };
 }
 
-/** Gets today's classes ready once, so a room with no signal has questions to ask. */
+/** Gets classes ready once a day, so a room with no signal has questions to ask. */
 export async function keepRooms(meetings: readonly Meeting[]): Promise<void> {
   const ready = await readReadyRooms();
 
-  const missing = meetings.filter(
-    ({ classId, classSubjectId, day }) =>
-      !ready.some(
+  const missing = new Map(
+    meetings.flatMap((meeting) =>
+      ready.some(
         (room) =>
-          room.classId === classId && room.classSubjectId === classSubjectId && room.day === day,
-      ),
+          room.classId === meeting.classId &&
+          room.classSubjectId === meeting.classSubjectId &&
+          room.day === meeting.day,
+      )
+        ? []
+        : [[getReadyName(meeting), meeting] as const],
+    ),
   );
 
-  for (const { classId, classSubjectId } of missing) {
+  for (const { classId, classSubjectId } of missing.values()) {
     // oxlint-disable-next-line no-await-in-loop -- Behind everything else on a slow line, one at a time.
     const { data: answer, error } = await safeAsync(async () => {
       const query = new URLSearchParams({ class: classId, subject: classSubjectId });

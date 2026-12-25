@@ -246,7 +246,7 @@ export async function upsertProducts({
 
 /**
  * Courses are updated in place by slug instead of being replaced, so everything that points at a
- * local course keeps its id.
+ * local course keeps its id. The course each is listed as is linked once every course exists.
  */
 export async function upsertCourses({
   catalog,
@@ -262,16 +262,31 @@ export async function upsertCourses({
     table: "course_families",
   });
 
-  return upsertRows({
+  const courseIds = await upsertRows({
     conflict: ["organization_id", "slug"],
     data: {
       ...catalog.courses,
-      rows: catalog.courses.rows.map((row) => ({ ...row, user_id: null })),
+      rows: catalog.courses.rows.map((row) => ({ ...row, listed_as_id: null, user_id: null })),
     },
     destination,
     keep: ["user_id"],
     table: "courses",
   });
+
+  const listings = catalog.courses.rows.flatMap((row) => {
+    const id = row.id && courseIds.get(row.id);
+    const listedAsId = row.listed_as_id && courseIds.get(row.listed_as_id);
+    return id && listedAsId ? [{ id, listedAsId }] : [];
+  });
+
+  await destination.query(
+    `UPDATE courses SET listed_as_id = listing.listed_as_id
+       FROM unnest($1::uuid[], $2::uuid[]) AS listing(id, listed_as_id)
+      WHERE courses.id = listing.id`,
+    [listings.map((row) => row.id), listings.map((row) => row.listedAsId)],
+  );
+
+  return courseIds;
 }
 
 /** Learners' private language lessons share words and sentences, so they're never removed. */

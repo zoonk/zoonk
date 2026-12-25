@@ -26,3 +26,7 @@ export function sendInvitation(body: SentInvitation) {
 export function sendLeaving() {
   return postToApp<{ status: "left" }>({ body: {}, path: "/api/enter/leave" });
 }
+
+export function sendLeavingEverywhere() {
+  return postToApp<{ status: "left" }>({ body: {}, path: "/api/enter/leaveEverywhere" });
+}

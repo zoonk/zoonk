@@ -3,6 +3,7 @@ import { formatDay } from "@/lib/format";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { PaperclipIcon } from "lucide-react";
 import {
   type PeopleWords,
@@ -12,10 +13,6 @@ import {
   periodWords,
   planLabel,
 } from "./contract-words";
-
-function toIsoDay(day: Date): string {
-  return day.toISOString().slice(0, "YYYY-MM-DD".length);
-}
 
 /** "R$ 270,000 a year, R$ 90 a student". A trial has none. */
 function describePrice(contract: ShownContract, { one }: PeopleWords): string | null {

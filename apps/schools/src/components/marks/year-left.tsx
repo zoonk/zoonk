@@ -1,4 +1,5 @@
 import { getAttendancePath, getClassSetupPath, getGradesPath } from "@/lib/school-paths";
+import { WHOLE_YEAR } from "@zoonk/core/schools/diary/whole-year";
 import { type ClassPapers } from "@zoonk/core/schools/marks/get-marks";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -14,8 +15,6 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 
 type Left = NonNullable<ClassPapers["year"]["left"]>["subjects"][number];
-
-const WHOLE_YEAR = "year";
 
 /** What the class's year still waits for, each a tap from where it's done. */
 export function YearLeft({ papers, words }: { papers: ClassPapers; words: Words }) {

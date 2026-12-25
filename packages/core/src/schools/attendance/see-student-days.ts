@@ -1,12 +1,13 @@
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay, openOn } from "../access/school-day";
-import { toDate, toDay } from "../day/day-date";
 import { buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { isAway } from "./away";
 
 const dayStates = z.enum(["ahead", "away", "here", "late", "notTaken"]);
 export type DayState = z.output<typeof dayStates>;
@@ -19,13 +20,11 @@ function getDayState(marks: Mark[]): DayState {
     return "notTaken";
   }
 
-  const isAway = (mark: Mark) => mark?.meaning === "excused" || mark?.meaning === "unexcused";
-
-  if (marks.every((mark) => isAway(mark))) {
+  if (marks.every((mark) => isAway(mark?.meaning))) {
     return "away";
   }
 
-  return marks.some((mark) => isAway(mark) || mark?.meaning === "late") ? "late" : "here";
+  return marks.some((mark) => isAway(mark?.meaning) || mark?.meaning === "late") ? "late" : "here";
 }
 
 /** A student's attendance this term, day by day, from the day they joined the class. */
@@ -33,6 +32,7 @@ export const seeStudentDays = defineSchoolRead({
   area: "attendance",
   audiences: ["staff", "family"],
   input: z.strictObject({ personId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeStudentDays",
   output: z.object({
     days: z.array(z.object({ date: z.iso.date(), state: dayStates })),
@@ -53,7 +53,7 @@ export const seeStudentDays = defineSchoolRead({
 
     const { classId, gradeKey, id: enrollmentId, schoolClass, startsOn } = enrollment;
     const rules = yearRulesSchema.parse(schoolClass.year.rules);
-    const day = toDay(today);
+    const day = toIsoDay(today);
 
     const term = rules.terms.findLast(({ starts }) => starts <= day) ?? rules.terms[0] ?? null;
 
@@ -65,21 +65,21 @@ export const seeStudentDays = defineSchoolRead({
       select: { day: true, marks: { select: { meaning: true }, where: { enrollmentId } } },
       where: {
         classId,
-        day: { gte: toDate(term.starts), lte: toDate(term.ends) },
+        day: { gte: parseIsoDay(term.starts), lte: parseIsoDay(term.ends) },
         expected: { has: enrollmentId },
       },
     });
 
     const marksOn = Map.groupBy(
       rolls.filter(({ marks }) => marks[0]?.meaning !== "notExpected"),
-      (roll) => toDay(roll.day),
+      (roll) => toIsoDay(roll.day),
     );
 
     const calendar = buildCalendar({ grade: gradeKey, rules });
 
     return {
       days: calendar
-        .filter((one) => hasClasses(one) && one.term === term.key && one.date >= toDay(startsOn))
+        .filter((one) => hasClasses(one) && one.term === term.key && one.date >= toIsoDay(startsOn))
         .map(({ date }) => ({
           date,
           state:

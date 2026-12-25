@@ -1633,6 +1633,11 @@ msgid "Go to the home page"
 msgstr "Zur Startseite"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "5HkIPP"
+msgid "Admins edit content, approve changes and download the list of people."
+msgstr "Admins bearbeiten Inhalte, genehmigen Änderungen und laden die Personenliste herunter."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Inhaber können alles erledigen, auch alles rund um Team, Abrechnung und Domain."
@@ -1690,9 +1695,19 @@ msgid "Download names and emails?"
 msgstr "Namen und E-Mail-Adressen herunterladen?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "O371c_"
+msgid "Invite an admin?"
+msgstr "Admin einladen?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
 msgstr "Inhaber einladen?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "HKRG5d"
+msgid "Make {name} an admin?"
+msgstr "{name} zum Admin machen?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "_TFp_e"
@@ -2379,11 +2394,11 @@ msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
 msgstr "Von Zoonk erstellt, nicht von {brand}."
 
-#. The question on a company's page when it has none in this language. {brand} is its name.
+#. Under a company's courses, over a box where someone writes what they want to do instead.
 #: src/components/brands/brand-profile-page.tsx
-msgctxt "k-5zwH"
-msgid "What do you want to do with {brand}?"
-msgstr "Was möchtest du mit {brand} machen?"
+msgctxt "L-7uUM"
+msgid "Something else in mind?"
+msgstr "Hast du etwas anderes im Sinn?"
 
 #. A link to the company's own learning site. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
@@ -2474,7 +2489,6 @@ msgid "Add a file or link"
 msgstr "Datei oder Link"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/poster-art.tsx
 #: src/components/public/goal-form.tsx
@@ -2483,7 +2497,6 @@ msgid "I want to"
 msgstr "Ich möchte"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"
@@ -4203,6 +4216,16 @@ msgid "Can I type instead of speaking?"
 msgstr "Kann ich statt zu sprechen auch schreiben?"
 
 #: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.YSpnGs"
+msgid "They’re saved, and each one comes back on another day until you get it right."
+msgstr "Sie werden gespeichert und kommen an einem anderen Tag wieder, bis du sie richtig machst."
+
+#: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.kpGN1z"
+msgid "What happens to my mistakes after a call?"
+msgstr "Was passiert mit meinen Fehlern nach einem Gespräch?"
+
+#: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7MuNVg"
 msgid "English, Spanish, French, Japanese and more. Tell us where you’ll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
 msgstr "Englisch, Spanisch, Französisch, Japanisch und viele weitere. Sag uns, wo du die Sprache verwenden wirst. Du könntest nach der Miete in London fragen oder einem Taxifahrer in Mexiko-Stadt den Weg beschreiben."
@@ -4688,9 +4711,9 @@ msgid "When does a mistake count as fixed?"
 msgstr "Wann gilt ein Fehler als korrigiert?"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.AVvwSv"
-msgid "No. It’s saved when you check your answer, and it comes back on its own."
-msgstr "Nein. Deine Antwort wird gespeichert, sobald du sie prüfst, und die Frage kommt von selbst wieder."
+msgctxt "marketing.vddbnd"
+msgid "No. It’s saved when you check your answer or finish a practice call, and it comes back on its own."
+msgstr "Nein. Deine Fehler werden gespeichert, wenn du deine Antwort prüfst oder ein Gespräch zum Üben beendest, und kommen von selbst wieder."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.v4X0MD"

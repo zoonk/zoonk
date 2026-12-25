@@ -1,5 +1,5 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -9,7 +9,6 @@ import { getRoleAccess } from "../access/roles";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { seal } from "../access/seal";
-import { toDate, toDay } from "../day/day-date";
 import { heldOn } from "../day/their-subjects";
 import { addSaid, holdTalks, openTalks, putBack } from "./hold-talk";
 import { DAYS_TO_HELP } from "./see-to-talk";
@@ -178,10 +177,12 @@ export const tickTalk = defineSchoolChange({
       return refuse("stepChanged");
     }
 
-    const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+    const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
     await db.concern.updateMany({
-      data: { lookAgainOn: isDone ? toDate(addIsoDays({ day: today, days: DAYS_TO_HELP })) : null },
+      data: {
+        lookAgainOn: isDone ? parseIsoDay(addIsoDays({ day: today, days: DAYS_TO_HELP })) : null,
+      },
       where: { id: { in: pressed.map(({ id }) => id) } },
     });
 
@@ -207,7 +208,7 @@ export const sayItHelped = defineSchoolChange({
 
     const asked = open.filter(
       (one) =>
-        one.nextStep === nextStep && one.lookAgainOn && toDay(one.lookAgainOn) === lookAgainOn,
+        one.nextStep === nextStep && one.lookAgainOn && toIsoDay(one.lookAgainOn) === lookAgainOn,
     );
 
     if (asked.length === 0) {

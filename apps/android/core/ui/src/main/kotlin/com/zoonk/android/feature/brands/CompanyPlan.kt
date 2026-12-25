@@ -34,6 +34,9 @@ sealed interface CompanyPlanStop {
     /** The company closed the job meanwhile. */
     data object Closed : CompanyPlanStop
 
+    /** The company took the course off its page meanwhile. */
+    data object Gone : CompanyPlanStop
+
     /** The company doesn't pay for this, so it takes the learner's own subscription. */
     data object Subscribe : CompanyPlanStop
 
@@ -45,7 +48,7 @@ sealed interface CompanyPlanStop {
 }
 
 /**
- * Starting a plan with a company, from what the learner brought to it or from one of its jobs: [request] asks for it, and
+ * Starting a plan with a company, from what the learner brought to it, one of its courses or one of its jobs: [request] asks for it, and
  * a company that sees who learns with it has the learner agree first, once.
  */
 @OptIn(SavedStateHandleSaveableApi::class)
@@ -117,6 +120,11 @@ class CompanyPlanViewModel(
                 if (agreed) stopped.send(visited, CompanyPlanStop.Failed) else asksConsent = true
             }
 
+            CompanyPlanStart.CourseGone -> {
+                asksConsent = false
+                stopped.send(visited, CompanyPlanStop.Gone)
+            }
+
             CompanyPlanStart.JobClosed -> {
                 asksConsent = false
                 stopped.send(visited, CompanyPlanStop.Closed)
@@ -143,6 +151,8 @@ fun CompanyPlanVisit(
     if (plan.asksConsent) ContinueToBrandSheet(plan, company, app)
 }
 
+val CompanyPlanStop?.needsAccount: Boolean get() = this is CompanyPlanStop.Refused && error.needsAccount
+
 /** The bar's main action: [label] starts the plan, unless one thing has to come first. */
 @Composable
 fun CompanyPlanAction(
@@ -159,7 +169,7 @@ fun CompanyPlanAction(
             }
         }
 
-        stop is CompanyPlanStop.Refused && stop.error.needsAccount -> {
+        stop.needsAccount -> {
             Button(onClick = { navigate(AppRoute.Login) }, modifier = modifier) {
                 Text(stringResource(R.string.onboarding_create_account))
             }
@@ -179,7 +189,8 @@ fun companyPlanNote(stop: CompanyPlanStop?): (@Composable () -> Unit)? =
             { GateWords(title = null, line = stringResource(R.string.brands_job_subscribe)) }
         }
 
-        CompanyPlanStop.Failed -> {
+        // A course that's gone leaves the page with it, so this shows only where the page couldn't be read again.
+        CompanyPlanStop.Failed, CompanyPlanStop.Gone -> {
             { BarError(stringResource(R.string.brands_plan_failed)) }
         }
 

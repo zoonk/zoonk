@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type RoleAccess } from "../access/roles";
-import { toFullName } from "../keys/key-students";
+import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { type SchoolSettings, roleAccessSchema } from "../schools/school-settings";
 import {
   ROLE_REACHES,
@@ -24,8 +24,6 @@ import {
 
 const MAX_NAME = 60;
 const MOST_ROLES = 40;
-
-const PERSON = { calledName: true, familyName: true, givenName: true } as const;
 
 const holderSchema = z.object({
   className: z.string().nullable(),
@@ -51,7 +49,6 @@ export const seeRoles = defineSchoolRead({
   area: "roles",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeRoles",
-  notOnPhone: "setup",
   output: z.object({
     canChange: z.boolean(),
     /** What this reader could give someone, since nobody gives what they don't have. */
@@ -62,9 +59,9 @@ export const seeRoles = defineSchoolRead({
     const held = await db.schoolRole.findMany({
       include: {
         classSubject: { select: { schoolClass: { select: { name: true } } } },
-        person: { select: { ...PERSON, logins: { select: { id: true } } } },
+        person: { select: { ...NAME_PARTS, logins: { select: { id: true } } } },
         schoolClass: { select: { name: true } },
-        student: { select: PERSON },
+        student: { select: NAME_PARTS },
       },
       orderBy: [{ person: { searchName: "asc" } }, { createdAt: "asc" }],
       where: liveRole(now),
@@ -133,7 +130,6 @@ export const saveRole = defineSchoolChange({
     schoolId: uuidSchema(),
   }),
   name: "saveRole",
-  notOnPhone: "setup",
   output: z.object({ role: z.string() }),
   run: async ({ db, may, now, school }, { access, own, role: asked }) => {
     const held = await holdRoles({ db, school });
@@ -187,7 +183,6 @@ export const dropRole = defineSchoolChange({
   area: "roles",
   input: z.strictObject({ role: z.string(), schoolId: uuidSchema() }),
   name: "dropRole",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, may, now, school }, { role }) => {
     const held = await holdRoles({ db, school });

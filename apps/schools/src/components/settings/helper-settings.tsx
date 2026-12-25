@@ -58,6 +58,7 @@ function HelperRow({
         )}
         <Button
           aria-label={t("Remove {name}", { name })}
+          edge="end"
           icon={<XIcon aria-hidden="true" />}
           onClick={onRemove}
           size="icon-bar"

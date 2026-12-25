@@ -58,8 +58,13 @@ dependencies {
     implementation(project(":schools:classes"))
     implementation(project(":schools:core"))
     implementation(project(":schools:enter"))
+    implementation(project(":schools:family"))
+    implementation(project(":schools:messages"))
     implementation(project(":schools:resources"))
+    implementation(project(":schools:room"))
+    implementation(project(":schools:tests"))
     implementation(project(":schools:today"))
+    implementation(project(":schools:writing"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

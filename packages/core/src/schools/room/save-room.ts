@@ -1,11 +1,11 @@
 import "server-only";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { inClassOn } from "../attendance/expected-students";
-import { toDate, toDay } from "../day/day-date";
 import { holdTest } from "../tests/hold-test";
 import { answerQuestions } from "../work/answer-questions";
 import {
@@ -241,6 +241,7 @@ export const saveRoom = defineSchoolChange({
   area: "teaching",
   fromQueue: true,
   input: saveRoomInput,
+  isOnPhone: true,
   load: async ({ sealed }) => openRoomSet(sealed),
   name: "saveRoom",
   output: z.object({ questionIds: z.array(z.string()), saved: z.int() }),
@@ -258,11 +259,11 @@ export const saveRoom = defineSchoolChange({
       return refuse("otherPerson");
     }
 
-    if (day > toDay(getSchoolDay({ now, timeZone: school.timeZone }))) {
+    if (day > toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }))) {
       return refuse("notYet");
     }
 
-    const date = toDate(day);
+    const date = parseIsoDay(day);
 
     const inClass = await db.enrollment.findMany({
       select: { id: true, personId: true },

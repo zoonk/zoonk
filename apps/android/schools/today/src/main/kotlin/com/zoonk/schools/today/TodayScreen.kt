@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -33,10 +34,9 @@ import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.PAGE_WIDTH
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 720.dp
 
 /** Whoever is signed in opens on their own day, and only theirs is asked for. */
 @Composable
@@ -44,6 +44,7 @@ fun TodayScreen(
     store: TodayStore,
     attendance: AttendanceStore,
     navigator: SchoolNavigator,
+    family: FamilyOnToday,
 ) {
     val who = LocalPeopleHere.current.current?.who ?: return
     TabRootScaffold { padding ->
@@ -51,9 +52,9 @@ fun TodayScreen(
         when (who.kind) {
             WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier) { StudentDay(it) }
 
-            WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, who.schools, isOnly = true) }
+            WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, who.schools, family, isOnly = true) }
 
-            WhoAmIOutput.Kind.ADULT -> AdultDay(who, store, attendance, navigator, modifier)
+            WhoAmIOutput.Kind.ADULT -> AdultDay(who, store, attendance, navigator, family, modifier)
 
             // A kind of person newer than this build has no day here to show.
             WhoAmIOutput.Kind.UNKNOWN_DEFAULT_OPEN_API -> NoSchool(modifier)
@@ -68,6 +69,7 @@ private fun AdultDay(
     store: TodayStore,
     attendance: AttendanceStore,
     navigator: SchoolNavigator,
+    family: FamilyOnToday,
     modifier: Modifier,
 ) {
     val onPhone by attendance.onPhone.collectAsStateWithLifecycle(emptyList())
@@ -75,22 +77,23 @@ private fun AdultDay(
     val isOffline = fresh == LoadState.Failed(ApiError.Network)
     val worksHere = who.schools.any { it.roles.isNotEmpty() }
     val hasFamily = who.schools.any { it.isFamily }
+    val howItWent = viewModel { HowItWentViewModel(store) }
     when {
         worksHere && hasFamily -> {
             // Collected out here so both are asked for at once.
-            val family by store.family.collectShown()
+            val children by store.family.collectShown()
             OwnDay(store.teacher, modifier) {
-                TeacherDay(it, onPhone, isOffline, navigator)
-                (family as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, isOnly = false) }
+                TeacherDay(it, onPhone, isOffline, howItWent, navigator)
+                (children as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, family, isOnly = false) }
             }
         }
 
         worksHere -> {
-            OwnDay(store.teacher, modifier) { TeacherDay(it, onPhone, isOffline, navigator) }
+            OwnDay(store.teacher, modifier) { TeacherDay(it, onPhone, isOffline, howItWent, navigator) }
         }
 
         hasFamily -> {
-            OwnDay(store.family, modifier) { FamilyDay(it, who.schools, isOnly = true) }
+            OwnDay(store.family, modifier) { FamilyDay(it, who.schools, family, isOnly = true) }
         }
 
         else -> {

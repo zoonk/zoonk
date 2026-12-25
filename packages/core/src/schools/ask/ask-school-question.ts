@@ -3,7 +3,8 @@ import {
   type SchoolQuestionSchema,
   readSchoolQuestion,
 } from "@zoonk/ai/tasks/schools/read-school-question";
-import { QUESTION_REFUSALS } from "@zoonk/ai/tasks/schools/school-query-words";
+import { type QUESTION_REFUSALS } from "@zoonk/ai/tasks/schools/school-query-words";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -17,9 +18,9 @@ import { isAiToolOn } from "../ai/ai-tools";
 import { askAboutContent } from "../ai/ask-about-content";
 import { hideNames, showSomeNames } from "../messages/hide-names";
 import { listNameWords } from "../messages/names-of-school";
-import { type TaskAnswer, defineSchoolTask } from "../phone/define-school-task";
+import { type TaskAnswer } from "../phone/define-school-task";
 import { readName } from "../places/read-name";
-import { queryAnswerSchema } from "./query-answer";
+import { type QueryAnswer } from "./query-answer";
 import { type QuestionFacts, listKinds, readQuestionFacts } from "./question-facts";
 import { runSchoolQuery } from "./run-school-query";
 import { MAX_TOPIC, type SchoolQuery, schoolQuerySchema } from "./school-query";
@@ -39,16 +40,12 @@ export const answerQueryInput = z.strictObject({
   schoolId: uuidSchema(),
 });
 
-const refusedSchema = z
-  .object({ is: z.literal("refused"), why: z.enum([...QUESTION_REFUSALS, "notHere"]) })
-  .meta({ id: "SchoolQuestionRefused" });
+type Refused = { is: "refused"; why: (typeof QUESTION_REFUSALS)[number] | "notHere" };
 
-const questionAnswerSchema = z.union([queryAnswerSchema, refusedSchema]);
-
-export type QuestionAnswer = z.output<typeof questionAnswerSchema>;
+export type QuestionAnswer = QueryAnswer | Refused;
 export type AnsweredQuestion = TaskAnswer<QuestionAnswer>;
 
-const refused = (why: z.output<typeof refusedSchema>["why"]) =>
+const refused = (why: Refused["why"]) =>
   ({ data: { is: "refused", why }, status: "ready" }) as const;
 
 type Asked = z.output<typeof askQuestionInput>;
@@ -71,7 +68,7 @@ async function askModel({
   );
 
   const weekday = new Intl.DateTimeFormat("en", { timeZone: "UTC", weekday: "long" }).format(
-    new Date(`${today}T00:00:00Z`),
+    parseIsoDay(today),
   );
 
   const hidden = hideNames(said, names);
@@ -200,17 +197,3 @@ export function answerSchoolQuery(
 ): Promise<SchoolAnswer<QuestionAnswer>> {
   return runSchoolQuery(asked);
 }
-
-export const askAboutSchool = defineSchoolTask({
-  input: askQuestionInput,
-  name: "askAboutSchool",
-  output: questionAnswerSchema,
-  run: askSchoolQuestion,
-});
-
-export const answerAboutSchool = defineSchoolTask({
-  input: answerQueryInput,
-  name: "answerAboutSchool",
-  output: questionAnswerSchema,
-  run: answerSchoolQuery,
-});

@@ -13,7 +13,6 @@ export const seeSignInSettings = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSignInSettings",
-  notOnPhone: "setup",
   output: z.object({
     grades: z.array(gradeSchema),
     languages: z.array(z.string()),
@@ -33,7 +32,6 @@ export const changeSignInSettings = defineSchoolChange({
   area: "settings",
   input: z.strictObject({ picturesUpTo: z.string().nullable(), schoolId: uuidSchema() }),
   name: "changeSignInSettings",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { picturesUpTo }) => {
     const { settings } = await holdRoles({ db, school });

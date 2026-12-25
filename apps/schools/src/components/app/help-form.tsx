@@ -8,9 +8,18 @@ import {
 } from "@zoonk/learn/feedback/content-feedback-provider";
 import { FeedbackForm } from "@zoonk/learn/feedback/feedback-form";
 import { useEffect, useMemo, useState } from "react";
+import { AccountRows } from "./account-rows";
 
 /** What someone writes to our team, who answer by email. */
-export function HelpForm({ email, schoolId }: { email: string; schoolId: string | null }) {
+export function HelpForm({
+  accountUrl,
+  email,
+  schoolId,
+}: {
+  accountUrl: string;
+  email: string;
+  schoolId: string | null;
+}) {
   const [draft, setDraft] = useState(helpDraft.read);
 
   useEffect(() => helpDraft.listen(setDraft), []);
@@ -34,7 +43,9 @@ export function HelpForm({ email, schoolId }: { email: string; schoolId: string 
         key={draft}
         onSent={helpDraft.drop}
         topics
-      />
+      >
+        <AccountRows accountUrl={accountUrl} />
+      </FeedbackForm>
     </ContentFeedbackProvider>
   );
 }

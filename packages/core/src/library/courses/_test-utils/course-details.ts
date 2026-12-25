@@ -8,6 +8,7 @@ import {
 export const details = {
   categories: ["health" as const, "science" as const],
   description: "Immunology is how the body tells friend from foe.",
+  foreignLanguage: null,
   landingPage: {
     audience: ["Parents deciding on vaccines"],
     outcomes: ["Explain how a vaccine trains memory cells"],

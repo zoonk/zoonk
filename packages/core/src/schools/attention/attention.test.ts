@@ -1,11 +1,10 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool } from "../_test-utils/term-marks";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
-import { toDate } from "../day/day-date";
 import { addToTalk, bringTalkBack, endTalk, planTalk, sayItHelped, tickTalk } from "./change-talks";
 import { listMySteps } from "./my-steps";
 import { seeToTalk } from "./see-to-talk";
@@ -34,7 +33,7 @@ describe("the students a team talks about in its weekly meeting", () => {
         await db.attendanceRoll.create({
           data: {
             classId: school.classId("6A"),
-            day: toDate(addIsoDays({ day: from, days: week * WEEK })),
+            day: parseIsoDay(addIsoDays({ day: from, days: week * WEEK })),
             expected: [school.enrollmentId(AVA), school.enrollmentId(BEN)],
             marks:
               week < away
@@ -128,7 +127,10 @@ describe("the students a team talks about in its weekly meeting", () => {
   });
 
   it("reconsiders the pattern when a past Monday changes between late and excused", async () => {
-    const where = { enrollmentId: school.enrollmentId(AVA), roll: { day: toDate(FIRST_MONDAY) } };
+    const where = {
+      enrollmentId: school.enrollmentId(AVA),
+      roll: { day: parseIsoDay(FIRST_MONDAY) },
+    };
 
     const correct = (meaning: "excused" | "late") =>
       school.within((db) =>

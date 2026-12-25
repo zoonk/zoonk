@@ -1633,6 +1633,11 @@ msgid "Go to the home page"
 msgstr "Ir para a página inicial"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "5HkIPP"
+msgid "Admins edit content, approve changes and download the list of people."
+msgstr "Administradores editam conteúdo, aprovam mudanças e baixam a lista de pessoas."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Proprietários podem fazer tudo, incluindo gerenciar a equipe, a cobrança e o domínio."
@@ -1690,9 +1695,19 @@ msgid "Download names and emails?"
 msgstr "Baixar nomes e e-mails?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "O371c_"
+msgid "Invite an admin?"
+msgstr "Convidar um administrador?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
 msgstr "Convidar um proprietário?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "HKRG5d"
+msgid "Make {name} an admin?"
+msgstr "Tornar {name} administrador?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "_TFp_e"
@@ -2379,11 +2394,11 @@ msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
 msgstr "Criada pelo Zoonk, não pela {brand}."
 
-#. The question on a company's page when it has none in this language. {brand} is its name.
+#. Under a company's courses, over a box where someone writes what they want to do instead.
 #: src/components/brands/brand-profile-page.tsx
-msgctxt "k-5zwH"
-msgid "What do you want to do with {brand}?"
-msgstr "O que você quer fazer com {brand}?"
+msgctxt "L-7uUM"
+msgid "Something else in mind?"
+msgstr "Tem outra coisa em mente?"
 
 #. A link to the company's own learning site. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
@@ -2474,7 +2489,6 @@ msgid "Add a file or link"
 msgstr "Arquivo ou link"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/poster-art.tsx
 #: src/components/public/goal-form.tsx
@@ -2483,7 +2497,6 @@ msgid "I want to"
 msgstr "Quero"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"
@@ -4203,6 +4216,16 @@ msgid "Can I type instead of speaking?"
 msgstr "Posso digitar em vez de falar?"
 
 #: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.YSpnGs"
+msgid "They’re saved, and each one comes back on another day until you get it right."
+msgstr "Ficam salvos, e cada um volta outro dia até você acertar."
+
+#: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.kpGN1z"
+msgid "What happens to my mistakes after a call?"
+msgstr "O que acontece com meus erros depois de uma conversa?"
+
+#: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7MuNVg"
 msgid "English, Spanish, French, Japanese and more. Tell us where you’ll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
 msgstr "Inglês, espanhol, francês, japonês e muito mais. Conte pra gente onde você vai usar o idioma. Você pode perguntar sobre aluguel em Londres ou dar instruções a um taxista na Cidade do México."
@@ -4688,9 +4711,9 @@ msgid "When does a mistake count as fixed?"
 msgstr "Quando um erro conta como corrigido?"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.AVvwSv"
-msgid "No. It’s saved when you check your answer, and it comes back on its own."
-msgstr "Não. Ela fica salva quando você confere sua resposta e aparece de novo por conta própria."
+msgctxt "marketing.vddbnd"
+msgid "No. It’s saved when you check your answer or finish a practice call, and it comes back on its own."
+msgstr "Não. Fica salvo quando você confere sua resposta ou termina uma conversa de prática, e aparece de novo automaticamente."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.v4X0MD"

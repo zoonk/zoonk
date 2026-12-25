@@ -1,5 +1,5 @@
 import { randomUUIDv7 } from "node:crypto";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -22,10 +22,6 @@ const onPerson = z.strictObject({ personId: uuidSchema() });
 const target = ({ personId }: { personId: string }) => ({ person: personId });
 /** What taking this very change back asks for. */
 const changed = z.object({ changeId: z.string() });
-
-function toDay(iso: string): Date {
-  return new Date(`${iso}T00:00:00Z`);
-}
 
 /** Someone who left and comes back has the class next year's draft had for them. */
 async function planAgain(
@@ -75,7 +71,7 @@ export const moveStudent = defineSchoolChange({
       return refuse("noClass");
     }
 
-    const [first, last] = [toDay(from), toDay(addIsoDays({ day: from, days: -1 }))];
+    const [first, last] = [parseIsoDay(from), parseIsoDay(addIsoDays({ day: from, days: -1 }))];
     const held = await holdPlaces({ day: last, db, kind: "main", personId });
 
     // Their place in next year's draft is another year's, and waits for it.
@@ -142,13 +138,13 @@ export const leaveSchool = defineSchoolChange({
   name: "leaveSchool",
   output: changed,
   run: async ({ db, now }, { lastDay, personId }) => {
-    const places = await holdPlaces({ day: toDay(lastDay), db, personId });
+    const places = await holdPlaces({ day: parseIsoDay(lastDay), db, personId });
 
     if (places.length === 0) {
       return refuse("notHere");
     }
 
-    await endPlaces({ day: toDay(lastDay), db, now, places, why: "left" });
+    await endPlaces({ day: parseIsoDay(lastDay), db, now, places, why: "left" });
     const changeId = randomUUIDv7();
 
     return {
@@ -225,7 +221,7 @@ export const undoEnrollmentChange = defineSchoolChange({
       ended !== undefined &&
       (await db.enrollment.count({
         where: {
-          ...goingPast(db, toDay(ended)),
+          ...goingPast(db, parseIsoDay(ended)),
           id: { notIn: ids },
           kind: "main",
           personId,
@@ -247,7 +243,7 @@ export const undoEnrollmentChange = defineSchoolChange({
 
     for (const { endsOn, id, whyEnded } of before.places) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await restoreEnd(db, { endsOn: endsOn ? toDay(endsOn) : null, id, whyEnded });
+      await restoreEnd(db, { endsOn: endsOn ? parseIsoDay(endsOn) : null, id, whyEnded });
     }
 
     return { after: before, before: after, output: {} };

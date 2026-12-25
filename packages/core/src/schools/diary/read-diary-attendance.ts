@@ -1,8 +1,8 @@
 import "server-only";
+import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { isOpenOnDay } from "../access/school-day";
 import { listRollSlots } from "../attendance/roll-slots";
-import { toDate, toDay } from "../day/day-date";
 import { type ClassDays } from "../day/read-class";
 import { NOT_IN_CLASS, countAttendance } from "../places/attendance";
 import { type DiaryDocument } from "./diary-schema";
@@ -45,21 +45,21 @@ export async function readRolls({
     where: {
       OR: [{ classSubjectId: null }, { classSubjectId: { in: [...classSubjectIds] } }],
       classId,
-      day: { gte: toDate(from), lte: toDate(until) },
+      day: { gte: parseIsoDay(from), lte: parseIsoDay(until) },
     },
   });
 
   return rolls.map(({ day, marks, ...roll }) => ({
     ...roll,
     codeOf: new Map(marks.map(({ code, enrollmentId }) => [enrollmentId, code])),
-    day: toDay(day),
+    day: toIsoDay(day),
   }));
 }
 
 type DiaryRoll = Awaited<ReturnType<typeof readRolls>>[number];
 
 function wasInClass({ stays }: DiaryStudent, day: string): boolean {
-  const date = toDate(day);
+  const date = parseIsoDay(day);
 
   return stays.some((stay) => isOpenOnDay(stay, date));
 }

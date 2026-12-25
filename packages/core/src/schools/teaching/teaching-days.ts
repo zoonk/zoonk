@@ -1,7 +1,6 @@
 import { DEFAULT_LOCALE, getContentLocale } from "@zoonk/utils/locale";
-import { z } from "zod";
-import { type ListedItem, listedItemSchema } from "../library/library-contract";
-import { type ClassTime, type PlannedClass, type TeachingTrack, timeSchema } from "./list-teaching";
+import { type ListedItem } from "../library/library-contract";
+import { type ClassTime, type PlannedClass, type TeachingTrack } from "./list-teaching";
 import { suggestPlans } from "./suggest-plans";
 
 /** The language a school's classes are taught in, as our content names it. */
@@ -9,8 +8,7 @@ export function getTeachingLanguage(languages: readonly string[]): string {
   return getContentLocale(languages[0] ?? "") ?? DEFAULT_LOCALE;
 }
 
-export const suggestionSchema = z.object({ item: listedItemSchema, time: timeSchema });
-export type Suggestion = z.output<typeof suggestionSchema>;
+export type Suggestion = { item: ListedItem; time: ClassTime };
 
 /** What a class would do next: its curriculum's items on the times nobody planned. */
 export function listSuggestions({

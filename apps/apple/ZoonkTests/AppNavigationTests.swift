@@ -168,6 +168,29 @@ final class AppNavigationTests: XCTestCase {
     }
   }
 
+  /// Another goal closes what came before it, but never the page the learner is reading.
+  @MainActor
+  func testAnotherGoalLeavesOnlyThePageOnScreen() {
+    let router = AppRouter()
+    router.open(.exam())
+    router.select(.plan)
+    router.open(.catalog)
+    router.activeGoalChanged()
+
+    XCTAssertTrue(router.path(for: .today).wrappedValue.isEmpty)
+    XCTAssertEqual(router.path(for: .plan).wrappedValue.count, 1, "The page on screen closed")
+
+    router.select(.today)
+    router.select(.plan)
+    XCTAssertTrue(router.path(for: .plan).wrappedValue.isEmpty)
+
+    router.open(.catalog)
+    router.select(.today)
+    router.select(.plan)
+    XCTAssertEqual(
+      router.path(for: .plan).wrappedValue.count, 1, "A page opened since is this goal's to keep")
+  }
+
   /// A page under a full-screen task never disappears, so what it asked for ends with the visit.
   @MainActor
   func testAPagesVisitEndsAsATaskOpensOverIt() async throws {

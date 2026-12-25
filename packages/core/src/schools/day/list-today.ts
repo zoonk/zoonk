@@ -1,3 +1,4 @@
+import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolList } from "../access/define-school-capability";
@@ -6,7 +7,6 @@ import { listItemNames } from "../library/shared-items";
 import { localizedSchema } from "../places/place-schema";
 import { classStateSchema } from "../teaching/class-state";
 import { listFixedTests } from "../tests/list-fixed-tests";
-import { toDate, toDay } from "./day-date";
 import { makeDayMeetings } from "./day-meetings";
 import { listNewcomers } from "./list-newcomers";
 import { listToCheck, toCheckSchema } from "./list-to-check";
@@ -115,42 +115,57 @@ export const listToday = defineSchoolList({
   area: "teaching",
   complete: namePlans,
   from: () => "everySchool",
-  input: z.strictObject({}),
+  input: z.strictObject({
+    /** The next day's classes too, for a phone that may have no signal then. Each says its day. */
+    bringsTomorrow: z.boolean().default(false),
+  }),
+  isOnPhone: true,
   name: "listToday",
   output: todaySchema,
-  run: async ({ now, personIds, reach, schools }) => {
+  run: async ({ now, personIds, reach, schools }, { bringsTomorrow }) => {
     const taught = await listTaughtSubjects({ now, personIds, reach, schools });
 
     const days = new Map(
-      schools.map(({ id, timeZone }) => [id, toDay(getSchoolDay({ now, timeZone }))]),
+      schools.map(({ id, timeZone }) => [id, toIsoDay(getSchoolDay({ now, timeZone }))]),
     );
 
-    const dayOf = (schoolId: string) => days.get(schoolId) ?? toDay(now);
+    const dayOf = (schoolId: string) => days.get(schoolId) ?? toIsoDay(now);
     const { listNext, listOn } = makeDayMeetings(taught);
-    const meetings = listOn(dayOf);
-    const classIds = [...new Set(taught.map(({ subject }) => subject.classId))];
-    const onDays = { in: [...new Set(days.values())].map((day) => toDate(day)) };
+    const ahead = bringsTomorrow ? [0, 1] : [0];
 
-    const rolls =
-      meetings.length === 0
-        ? []
-        : await reach.attendanceRoll.findMany({
-            include: { marks: { select: { meaning: true } } },
-            where: { classId: { in: classIds }, day: onDays },
-          });
+    const meetings = ahead.flatMap((more) =>
+      listOn((schoolId) => addIsoDays({ day: dayOf(schoolId), days: more })),
+    );
+
+    const classIds = [...new Set(taught.map(({ subject }) => subject.classId))];
+
+    const onDays = {
+      in: [...new Set(meetings.map(({ day }) => day))].map((day) => parseIsoDay(day)),
+    };
 
     const next = listNext(dayOf);
 
-    const sessions =
+    // None needs another, so they share a trip.
+    const [rolls, sessions, fixedTests, newcomers, toCheck] = await Promise.all([
+      meetings.length === 0
+        ? []
+        : reach.attendanceRoll.findMany({
+            include: { marks: { select: { meaning: true } } },
+            where: { classId: { in: classIds }, day: onDays },
+          }),
       taught.length === 0
         ? []
-        : await reach.classSession.findMany({
+        : reach.classSession.findMany({
             omit: { board: true, ownPlan: true },
             where: {
               classSubjectId: { in: taught.map(({ subject }) => subject.id) },
-              day: { in: [...onDays.in, ...(next ? [toDate(next.day)] : [])] },
+              day: { in: [...onDays.in, ...(next ? [parseIsoDay(next.day)] : [])] },
             },
-          });
+          }),
+      listFixedTests({ classSubjectIds: taught.map(({ subject }) => subject.id), now, reach }),
+      listNewcomers({ classIds, now, reach, schools }),
+      listToCheck({ now, reach, schools, taught }),
+    ]);
 
     const listSessions = (meeting: {
       classSubjectId: string | null;
@@ -161,7 +176,7 @@ export const listToday = defineSchoolList({
         ({ classSubjectId, day, slot }) =>
           classSubjectId === meeting.classSubjectId &&
           slot === meeting.sessionSlot &&
-          toDay(day) === meeting.day,
+          toIsoDay(day) === meeting.day,
       );
 
     const listPlans = (meeting: Parameters<typeof listSessions>[0]) =>
@@ -173,16 +188,12 @@ export const listToday = defineSchoolList({
 
     return {
       asOf: now.toISOString(),
-      fixedTests: await listFixedTests({
-        classSubjectIds: taught.map(({ subject }) => subject.id),
-        now,
-        reach,
-      }),
+      fixedTests,
       hasClasses: taught.length > 0,
       meetings: meetings.map(({ rollSlot, ...meeting }) => {
         const roll = rolls.find(
           ({ classId, day, slot }) =>
-            classId === meeting.classId && slot === rollSlot && toDay(day) === meeting.day,
+            classId === meeting.classId && slot === rollSlot && toIsoDay(day) === meeting.day,
         );
 
         const over = listSessions(meeting).find(({ state }) => state !== "planned");
@@ -204,10 +215,10 @@ export const listToday = defineSchoolList({
           state: over?.state ?? ("planned" as const),
         };
       }),
-      newcomers: await listNewcomers({ classIds, now, reach, schools }),
+      newcomers,
       next: next && { ...next, plans: listPlans(next) },
       schools: schools.filter(({ id }) => taughtSchools.has(id)),
-      toCheck: await listToCheck({ now, reach, schools, taught }),
+      toCheck,
     };
   },
 });

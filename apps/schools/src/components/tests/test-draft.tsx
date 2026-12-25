@@ -171,7 +171,7 @@ export function TestDraft({
           </EnterButton>
         </BottomBar>
       }
-      readout={
+      action={
         <Button onClick={() => setIsAdding(true)} size="lg" variant="outline">
           <PlusIcon aria-hidden="true" data-icon="inline-start" />
           {t({

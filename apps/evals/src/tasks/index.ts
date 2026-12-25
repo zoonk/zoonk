@@ -6,14 +6,15 @@ import { answerBrandProblemTask } from "./answer-brand-problem/task";
 import { answerFromMaterialTask } from "./answer-from-material/task";
 import { assessPronunciationTask } from "./assess-pronunciation/task";
 import { backgroundPlacementTask } from "./background-placement/task";
+import { brandCoursePictureTask } from "./brand-course-picture/task";
 import { brandFirstStopTask } from "./brand-first-stop/task";
 import { brandPageKindTask } from "./brand-page-kind/task";
 import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
 import { changeSchoolClassTask } from "./change-school-class/task";
 import { changingFactsTask } from "./changing-facts/task";
+import { checkAcademyLinesTask } from "./check-academy-lines/task";
 import { checkBrandAddressTask } from "./check-brand-address/task";
-import { checkBrandExplorerTask } from "./check-brand-explorer/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
 import { checkClipEndingTask } from "./check-clip-ending/task";
 import { checkClipReadingTask } from "./check-clip-reading/task";
@@ -31,6 +32,7 @@ import { courseDetailsTask } from "./course-details/task";
 import { courseIconTask } from "./course-icon/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
+import { describeBrandTask } from "./describe-brand/task";
 import { drawFigureTask } from "./draw-figure/task";
 import { examIdentityDecisionTask } from "./exam-identity-decision/task";
 import { examSpeakingCardTask } from "./exam-speaking-card/task";
@@ -48,6 +50,7 @@ import { findExamDateTask } from "./find-exam-date/task";
 import { findExamDaysTask } from "./find-exam-days/task";
 import { findFileTopicsTask } from "./find-file-topics/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
+import { findOnBrandSiteTask } from "./find-on-brand-site/task";
 import { findPartNumbersTask } from "./find-part-numbers/task";
 import { findProductPagesTask } from "./find-product-pages/task";
 import { findSubjectQuestionsTask } from "./find-subject-questions/task";
@@ -147,6 +150,7 @@ import { teachingChaptersTask } from "./teaching-chapters/task";
 import { topicSkillNamesTask } from "./topic-skill-names/task";
 import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
+import { translateAcademyTask } from "./translate-academy/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
 import { translateSchoolMessageTask } from "./translate-school-message/task";
 import { understandBrandNeedTask } from "./understand-brand-need/task";
@@ -155,9 +159,9 @@ import { unsafePromptTask } from "./unsafe-prompt/task";
 import { uploadVisibilityTask } from "./upload-visibility/task";
 import { wordIpaTask } from "./word-ipa/task";
 import { workFieldTask } from "./work-field/task";
+import { writeAcademyLessonsTask } from "./write-academy-lessons/task";
+import { writeBrandAcademyTask } from "./write-brand-academy/task";
 import { writeBrandCultureTask } from "./write-brand-culture/task";
-import { writeBrandExplorerTask } from "./write-brand-explorer/task";
-import { writeBrandPageTask } from "./write-brand-page/task";
 import { writeClassQuestionsTask } from "./write-class-questions/task";
 import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
@@ -197,23 +201,26 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       understandBrandNeedTask,
       matchBrandProblemsTask,
       answerBrandProblemTask,
+      brandCoursePictureTask,
       brandFirstStopTask,
       writeFirstStopPracticeTask,
       brandSiteKindTask,
+      checkAcademyLinesTask,
       checkBrandAddressTask,
-      checkBrandExplorerTask,
+      describeBrandTask,
       groupBrandTicketsTask,
       matchListColumnsTask,
       readSchoolQuestionTask,
       changeSchoolClassTask,
       findFileTopicsTask,
       findChangedLessonsTask,
+      findOnBrandSiteTask,
       pickCompanyPagesTask,
       rewriteLessonLineTask,
       studentDangerTask,
       writeReportCommentTask,
-      writeBrandExplorerTask,
-      writeBrandPageTask,
+      writeAcademyLessonsTask,
+      writeBrandAcademyTask,
       writeBrandCultureTask,
       writeOpeningPathTask,
       writeTeamPathTask,
@@ -262,6 +269,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       uploadVisibilityTask,
       transcribeMaterialTask,
       sourceChangeNoticeTask,
+      translateAcademyTask,
       translateExamWordsTask,
       citeMaterialTask,
       answerFromMaterialTask,

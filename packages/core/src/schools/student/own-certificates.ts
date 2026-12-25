@@ -1,11 +1,11 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { giveSchoolCertificate } from "../../certificates/give-school-certificate";
 import { loadCatalogCourse } from "../../courses/training-courses";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
-import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
 import { findClassCourse } from "../work/class-course";
@@ -27,6 +27,7 @@ export const takeCertificate = defineSchoolChange({
   area: "learning",
   audiences: ["student"],
   input: z.strictObject({ classSubjectId: uuidSchema(), courseId: uuidSchema() }),
+  isOnPhone: true,
   isOwnWork: true,
   load: ({ courseId }) => loadCatalogCourse(courseId),
   name: "takeCertificate",
@@ -99,7 +100,7 @@ export const takeCertificate = defineSchoolChange({
       before: null,
       output: {
         code,
-        completedOn: toDay(completedOn),
+        completedOn: toIsoDay(completedOn),
         name: getFullName(person),
         personId,
         title: course.title,
@@ -124,6 +125,7 @@ export const seeCertificates = defineSchoolRead({
   area: "learning",
   audiences: ["family", "staff", "student"],
   input: z.strictObject({ personId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeCertificates",
   output: z.object({
     certificates: z.array(certificateSchema),
@@ -141,7 +143,7 @@ export const seeCertificates = defineSchoolRead({
     return {
       certificates: rows.map(({ code, completedOn, language, title }) => ({
         code,
-        completedOn: toDay(completedOn),
+        completedOn: toIsoDay(completedOn),
         language,
         title: title ?? "",
       })),

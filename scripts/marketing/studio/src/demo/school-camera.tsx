@@ -96,8 +96,8 @@ const OWNER = 3;
 const READ = 17;
 
 const LAYOUT = RIGHT.map((right, index) => ({
+  boxHeight: null,
   choices: CHOICES,
-  isNumber: false,
   questionId: toId(index),
   right,
 }));

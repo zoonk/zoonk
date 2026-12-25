@@ -24,6 +24,7 @@ import { BriefcaseIcon, FileSpreadsheetIcon, PlusIcon, UserPlusIcon } from "luci
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { ClassFields, useClassPick } from "./class-fields";
+import { NameFields } from "./name-fields";
 import { usePersonReasons } from "./use-person-reasons";
 
 function AddStudent({
@@ -81,27 +82,10 @@ function AddStudent({
       open={open}
       title={t("Add a student")}
     >
-      <Field>
-        <FieldLabel htmlFor={`${id}-given`}>{t("First name")}</FieldLabel>
-        <Input
-          autoComplete="off"
-          id={`${id}-given`}
-          onChange={(event) => setGivenName(event.target.value)}
-          required
-          value={givenName}
-        />
-      </Field>
-      {school.keepsRecords && (
-        <Field>
-          <FieldLabel htmlFor={`${id}-family`}>{t("Last name")}</FieldLabel>
-          <Input
-            autoComplete="off"
-            id={`${id}-family`}
-            onChange={(event) => setFamilyName(event.target.value)}
-            value={familyName}
-          />
-        </Field>
-      )}
+      <NameFields
+        family={school.keepsRecords ? { onChange: setFamilyName, value: familyName } : null}
+        given={{ onChange: setGivenName, value: givenName }}
+      />
       <ClassFields classes={classes} pick={pick} />
       <Field>
         <FieldLabel htmlFor={`${id}-day`}>{t("Starts")}</FieldLabel>
@@ -136,7 +120,11 @@ export function AddPeople({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button className="ms-auto" icon={<PlusIcon aria-hidden="true" />} variant="outline" />
+            <Button
+              className="sm:ms-auto"
+              icon={<PlusIcon aria-hidden="true" />}
+              variant="outline"
+            />
           }
         >
           {t("Add people")}

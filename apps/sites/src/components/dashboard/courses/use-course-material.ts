@@ -6,8 +6,8 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type Material } from "../docs/send-document";
-import { useAddDocument } from "../docs/use-add-document";
+import { type Material } from "../sources/send-document";
+import { useAddDocument } from "../sources/use-add-document";
 
 type Sent = {
   /** Null for an address that was in the company's docs before. */

@@ -26,11 +26,15 @@ import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.LocalTabRootBar
 import com.zoonk.android.ui.scaffold.TabRootBar
 import com.zoonk.schools.attendance.WhichIsRight
+import com.zoonk.schools.data.FamilyProof
 import com.zoonk.schools.data.SchoolSessionState
 import com.zoonk.schools.enter.EnterScreen
+import com.zoonk.schools.enter.EnterStep
 import com.zoonk.schools.enter.EnterViewModel
 import com.zoonk.schools.enter.SchoolLink
 import com.zoonk.schools.enter.SecondStepSheet
+import com.zoonk.schools.family.LinkedMessageScreen
+import com.zoonk.schools.family.ReportPage
 import com.zoonk.schools.navigation.rememberSchoolNavigator
 import com.zoonk.schools.ui.LocalPeopleHere
 
@@ -46,8 +50,29 @@ fun SchoolsApp(
 ) {
     val state by app.sessions.state.collectAsStateWithLifecycle()
     val signedIn = state as? SchoolSessionState.SignedIn
-    // A card or a family's link opened over somebody's app, which it may end.
+    // The one message a link opened, over whoever's app this is. The link is forgotten as the message closes.
+    var message by rememberSaveable { mutableStateOf<String?>(null) }
+    // Somebody new is coming in over somebody's app, which it may end.
     var isEntering by rememberSaveable { mutableStateOf(false) }
+    var start by remember { mutableStateOf<EnterStep?>(null) }
+    var childToOpen by rememberSaveable { mutableStateOf<String?>(null) }
+    val enter = { step: EnterStep ->
+        start = step
+        isEntering = true
+    }
+    val stopEntering = {
+        start = null
+        isEntering = false
+    }
+
+    LaunchedEffect(link) {
+        if (link == null) return@LaunchedEffect
+        childToOpen = null
+        message = (link as? SchoolLink.Family)?.link
+        stopEntering()
+        if (link is SchoolLink.Card) enter(EnterStep.Card(link.link))
+        onLinkOpened()
+    }
 
     CompositionLocalProvider(
         LocalSnackbarHostState provides rememberWindowSnackbars(app.snackbars),
@@ -56,74 +81,134 @@ fun SchoolsApp(
         LocalPrivatePictures provides remember(signedIn?.person?.session) { PrivatePictures(app.images, signedIn?.person?.session) },
     ) {
         Surface(Modifier.fillMaxSize()) {
+            val opened = message
             when {
-                state == SchoolSessionState.Restoring -> {
+                // A link that just arrived starts afresh, whatever was open.
+                state == SchoolSessionState.Restoring || link != null -> {
                     PageLoading()
                 }
 
-                signedIn == null || isEntering || link != null -> {
+                isEntering || (signedIn == null && opened == null) -> {
                     // Gone once somebody is in: what a child tapped is never there for the next.
                     OnlyFor("enter") {
-                        WayIn(app, link, onLinkOpened = {
-                            isEntering = true
-                            onLinkOpened()
-                        }, onDone = { isEntering = false }, hasAppBehind = signedIn != null)
+                        WayIn(
+                            app,
+                            start,
+                            onDone = {
+                                stopEntering()
+                                message = null
+                            },
+                            onLeave =
+                                if (signedIn == null && opened == null) {
+                                    null
+                                } else {
+                                    {
+                                        stopEntering()
+                                        childToOpen = null
+                                    }
+                                },
+                        )
                     }
                 }
 
-                else -> {
-                    PersonApp(app, signedIn)
+                opened != null -> {
+                    OnlyFor("message") {
+                        LinkedMessageScreen(
+                            app,
+                            opened,
+                            onClose = { message = null },
+                            onSeeMore = { seen, childId ->
+                                childToOpen = childId?.toString()
+                                if (signedIn.isFamilyAt(
+                                        seen.schoolId,
+                                    )
+                                ) {
+                                    message = null
+                                } else {
+                                    enter(EnterStep.Family(FamilyProof.Link(opened)))
+                                }
+                            },
+                            onEnded = {
+                                message = null
+                                enter(EnterStep.Family(FamilyProof.Link(opened)))
+                            },
+                            onNeedsCode = {
+                                message = null
+                                enter(EnterStep.FamilyAddress)
+                            },
+                        )
+                    }
+                }
+
+                signedIn != null -> {
+                    PersonApp(app, signedIn, childToOpen, onChildOpened = { childToOpen = null })
                 }
             }
         }
     }
 }
 
+private fun SchoolSessionState.SignedIn?.isFamilyAt(schoolId: String): Boolean =
+    this
+        ?.person
+        ?.who
+        ?.schools
+        .orEmpty()
+        .any { it.isFamily && it.id == schoolId }
+
 @Composable
 private fun WayIn(
     app: SchoolsContainer,
-    link: SchoolLink?,
-    onLinkOpened: () -> Unit,
+    start: EnterStep?,
     onDone: () -> Unit,
-    hasAppBehind: Boolean,
+    onLeave: (() -> Unit)?,
 ) {
-    val model = viewModel { EnterViewModel(app.waysIn, app.sessions, link, createSavedStateHandle()) }
-    LaunchedEffect(link) {
-        if (link != null) {
-            model.open(link)
-            onLinkOpened()
-        }
-    }
+    val model = viewModel { EnterViewModel(app.waysIn, app.sessions, start, createSavedStateHandle()) }
     LaunchedEffect(model.isIn) {
         if (model.isIn) {
             onDone()
             model.taken()
         }
     }
-    EnterScreen(model, onLeave = if (hasAppBehind) onDone else null)
+    EnterScreen(model, onLeave)
 }
 
 @Composable
 private fun PersonApp(
     app: SchoolsContainer,
     signedIn: SchoolSessionState.SignedIn,
+    childToOpen: String?,
+    onChildOpened: () -> Unit,
 ) {
     val asksSecondStep by app.secondStep.isAsked.collectAsStateWithLifecycle()
     val leaving = rememberLeaving(app, signedIn.person.session)
+    var isHelpOpen by rememberSaveable(signedIn.person.session.localId) { mutableStateOf(false) }
     val bar =
         remember(app, signedIn, leaving) {
             TabRootBar(
                 title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
-                actions = { AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) },
+                actions = { AccountMenu(signedIn.person, onHelp = { isHelpOpen = true }, onLogOut = leaving::sendThenLeave) },
             )
         }
     OnlyFor(signedIn.person.session.localId) {
         val navigator = rememberSchoolNavigator()
+        LaunchedEffect(childToOpen) {
+            if (childToOpen == null) return@LaunchedEffect
+            if (signedIn.person.who.schools
+                    .any { it.isFamily }
+            ) {
+                navigator.open(ReportPage(childToOpen))
+            }
+            onChildOpened()
+        }
         val entries = remember(app, navigator) { schoolEntries(app, navigator) }
         CompositionLocalProvider(LocalTabRootBar provides bar, LocalPeopleHere provides signedIn.here) {
             SchoolShell(navigator, placesOf(signedIn.here), entries)
             WhichIsRight(app.attendance)
         }
+    }
+    signedIn.person.who.email?.takeIf { isHelpOpen }?.let { email ->
+        OnlyFor("help") { HelpSheet(app, email, leaving, onDismiss = { isHelpOpen = false }) }
     }
     SaysWhatWasRefused(app.waiting)
     if (leaving.unsent.isNotEmpty()) NotSentYet(leaving.unsent, onStay = leaving::stay, onLogOut = leaving::leave)

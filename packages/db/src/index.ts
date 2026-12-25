@@ -30,6 +30,7 @@ if (process.env.NODE_ENV !== "production") {
 /** @public */
 export type {
   Absence,
+  AcademyCourseKind,
   AnswerExplanation,
   Assignment,
   Attempt,
@@ -231,10 +232,12 @@ export type { AiCallCreateManyInput } from "./generated/prisma/models/AiCall";
 export type { AttemptWhereInput } from "./generated/prisma/models/Attempt";
 export type {
   BrandDocumentOrderByWithRelationInput,
+  BrandDocumentInclude,
   BrandDocumentWhereInput,
 } from "./generated/prisma/models/BrandDocument";
 export type { BrandPersonWhereInput } from "./generated/prisma/models/BrandPerson";
 export type { CourseWhereInput } from "./generated/prisma/models/Course";
+export type { BrandSiteWhereInput } from "./generated/prisma/models/BrandSite";
 export type { GoalWhereInput } from "./generated/prisma/models/Goal";
 export type { ContactWhereInput } from "./generated/prisma/models/Contact";
 export type { SchoolMessageWhereInput } from "./generated/prisma/models/SchoolMessage";
@@ -260,6 +263,7 @@ export type {
   LessonQuestionWhereInput,
 } from "./generated/prisma/models/LessonQuestion";
 export type { LessonQuestionThreadGetPayload } from "./generated/prisma/models/LessonQuestionThread";
+export type { LanguageConversationWhereInput } from "./generated/prisma/models/LanguageConversation";
 export type { OrganizationWhereInput } from "./generated/prisma/models/Organization";
 export type { ProductWhereInput } from "./generated/prisma/models/Product";
 export type { SourceGetPayload, SourceWhereInput } from "./generated/prisma/models/Source";

@@ -1,8 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { WaitingPage } from "@/components/app/waiting-page";
 import { DiaryChoices } from "@/components/diary/diary-choices";
 import { DiaryPapers } from "@/components/diary/diary-papers";
 import { DiaryPrint } from "@/components/diary/diary-print";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPlanPath, getDiaryPath, getRollPath } from "@/lib/school-paths";
@@ -19,7 +19,7 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { PrintArea } from "@zoonk/print/print-area";
 import { type Metadata } from "next";
@@ -143,26 +143,9 @@ async function Diary({ params, searchParams }: Props) {
   );
 }
 
-export default async function DiaryPage(props: Props) {
-  const t = await getExtracted();
-
+export default function DiaryPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage
-          back={{
-            href: "/classes",
-            label: t({
-              description: "The groups of students a school teaches.",
-              message: "Classes",
-            }),
-          }}
-          title={<PendingTitle />}
-        >
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <Suspense fallback={<WaitingPage from="classes" />}>
       <Diary {...props} />
     </Suspense>
   );

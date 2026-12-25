@@ -1,9 +1,9 @@
 import "server-only";
+import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { type DocumentPage, type PageProblem, readDocumentPage } from "./_utils/document-page";
 import { isAllowed } from "./_utils/robots";
 import { isLinkedPageOf, isPageOf, toAddressKey } from "./_utils/site-addresses";
 import { withoutTranslations } from "./_utils/translations";
-import { MAX_DOCUMENT_PAGES } from "./contract";
 import { type ReadingOutcome } from "./document-reading";
 import { listSitePages } from "./list-site-pages";
 
@@ -40,18 +40,29 @@ export async function readSite({
   address,
   known,
   language,
+  maxPages,
   now = Date.now,
+  ownDomain = null,
   savePages,
 }: {
   address: string;
   known: readonly string[];
   /** The company's own: a page's translations are left out. */
   language: string;
+  maxPages: number;
   now?: () => number;
-  savePages: (pages: DocumentPage[]) => Promise<unknown>;
+  /** Where the site has to stay, when it's the company's own. */
+  ownDomain?: string | null;
+  /** What it saved: nothing once another reading took over, so this one stops. */
+  savePages: (pages: DocumentPage[]) => Promise<readonly string[]>;
 }): Promise<ReadingOutcome> {
   const endsAt = now() + READING_MS;
   const { base, rules, urls } = await listSitePages(address);
+
+  if (ownDomain !== null && toRegistrableDomain(base) !== ownDomain) {
+    return { problem: "notFound", status: "failed" };
+  }
+
   const seen = new Set<string>();
   const asked: string[] = [];
   let waiting: string[] = [];
@@ -82,7 +93,7 @@ export async function readSite({
 
   enqueue([...urls, ...known.filter((url) => isPageOf({ base, url }))]);
 
-  while (waiting.length > 0 && results.read < MAX_DOCUMENT_PAGES && now() < endsAt) {
+  while (waiting.length > 0 && results.read < maxPages && now() < endsAt) {
     const batch = waiting.slice(0, PAGES_AT_ONCE);
     waiting = waiting.slice(PAGES_AT_ONCE);
     asked.push(...batch);
@@ -92,7 +103,12 @@ export async function readSite({
     const pages = reads.flatMap((read) => (read.status === "read" ? read.page : []));
 
     // oxlint-disable-next-line no-await-in-loop -- Saved before the next pages take its memory.
-    await savePages(pages);
+    const saved = await savePages(pages);
+
+    if (pages.length > 0 && saved.length === 0) {
+      break;
+    }
+
     results.read += pages.length;
 
     reads.forEach((read, position) => {

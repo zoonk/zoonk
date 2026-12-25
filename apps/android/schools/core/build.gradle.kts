@@ -9,7 +9,14 @@ android {
 
 dependencies {
     api(project(":schools:api"))
+    // What reads a picture is given it by [PhoneCamera].
+    api(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.compose)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(project(":schools:paper"))
     implementation(project(":schools:resources"))
+    implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.coil.compose)
 

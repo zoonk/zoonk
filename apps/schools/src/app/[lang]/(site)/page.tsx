@@ -86,7 +86,7 @@ export default async function HomePage() {
       <RecordIdea tone="paper" />
       <FamiliesIdea />
       <PrincipalIdea />
-      <ListIdea />
+      <ListIdea flip tone="peach" />
       <HomeCountries />
       <DataIdea />
       <Prices />

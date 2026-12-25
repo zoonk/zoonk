@@ -1,12 +1,13 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readSharedLibrary } from "../access/shared-library";
 import { subjectGradesSchema } from "../classes/class-shape";
 import { classMeetsSchema, listMeetings } from "../day/class-meets";
-import { toDay } from "../day/day-date";
+import { toMinutes } from "../day/clock-time";
 import { type ClassDays } from "../day/read-class";
 import { findCurriculum } from "../places/curricula-for";
 import { readPlannedClass } from "../teaching/plan-place";
@@ -33,14 +34,8 @@ export type AskedTrack = {
 const USUAL_MINUTES = 50;
 /** What a class is written for. A double class, or a timetable somebody got wrong, gets the usual one. */
 const WRITTEN_MINUTES = { from: 40, step: 5, until: 60 } as const;
-const HOUR = 60;
 /** Long enough to see when the unit after this one is needed. */
 const DAYS_SEEN = 12;
-
-function toMinutes(time: string): number {
-  const [hours = "0", minutes = "0"] = time.split(":");
-  return Number(hours) * HOUR + Number(minutes);
-}
 
 /** Everyone gets what's written for the first class that asks, so its length is one many classes have. */
 function getMinutes(meets: unknown): number {
@@ -116,7 +111,7 @@ async function readTracks({
 
   const own = subjectGradesSchema.parse(subject.grades);
   const grades = rules.stages.flatMap((stage) => stage.grades);
-  const today = toDay(getSchoolDay({ now, timeZone: school.timeZone }));
+  const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
   const tracks = gradeKeys.flatMap((gradeKey): AskedTrack[] => {
     const choice = own.find(({ grade }) => grade === gradeKey);
@@ -192,7 +187,7 @@ export async function readAskedItem({
     asked.push(
       ...tracks
         .filter((track) => gradeKey === null || track.gradeKey === gradeKey)
-        .map((track) => ({ neededOn: toDay(day), track })),
+        .map((track) => ({ neededOn: toIsoDay(day), track })),
     );
   }
 

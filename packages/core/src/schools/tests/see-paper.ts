@@ -1,4 +1,5 @@
 import "server-only";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -21,7 +22,8 @@ const paperSchema = z.object({
   minutes: z.int().nullable(),
   /** What its sheets' code says. */
   number: z.int(),
-  place: z.string(),
+  /** What it's printed on, which says where everything on a sheet is. */
+  paper: z.enum(["a4", "letter"]),
   /** The whole questions, by version. */
   printed: z.record(z.string(), z.array(shaped("ShownQuestion"))),
   school: z.object({ crestUrl: z.string().nullable(), name: z.string() }),
@@ -65,7 +67,7 @@ export const seeTestPaper = defineSchoolRead({
       layouts: toLayouts(test),
       minutes: rules.minutes,
       number: getTestNumber(assignmentId),
-      place: school.place,
+      paper: getPaper(school.place),
       printed: Object.fromEntries(
         Object.entries(content.versions).map(([letter, asked]) => [
           letter,

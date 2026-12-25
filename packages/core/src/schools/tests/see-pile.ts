@@ -1,4 +1,5 @@
 import "server-only";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
@@ -14,7 +15,8 @@ const pileSchema = z.object({
   layouts: layoutsSchema,
   /** What its sheets' code says. */
   number: z.int(),
-  place: z.string(),
+  /** What it's printed on, which says where everything on a sheet is. */
+  paper: z.enum(["a4", "letter"]),
   schoolId: z.string(),
   seenBy: z.string(),
   sheets: z.array(
@@ -37,6 +39,7 @@ export const seePile = defineSchoolRead({
   area: "work",
   forChangers: true,
   input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOnPhone: true,
   name: "seePile",
   output: pileSchema.nullable(),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {
@@ -66,7 +69,7 @@ export const seePile = defineSchoolRead({
       isFirst: test.rules.isFirst,
       layouts,
       number: getTestNumber(assignmentId),
-      place: school.place,
+      paper: getPaper(school.place),
       schoolId: school.id,
       seenBy: actor.personId,
       sheets: test.rules.sheets.map(({ enrollmentId: printedFor, number, variant }) => {
@@ -94,6 +97,7 @@ export const listTestsByNumber = defineSchoolList({
   area: "work",
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ number: z.int().min(0), schoolId: uuidSchema() }),
+  isOnPhone: true,
   name: "listTestsByNumber",
   output: z.object({
     found: z

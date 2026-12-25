@@ -1,13 +1,16 @@
 import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import { findRequestAnswer } from "@zoonk/core/brands/problems/get-brand-request";
 import {
-  completeRequest,
-  failRequest,
+  joinMatch,
   linkHelpingProducts,
   readLatestProblem,
+  saveProblem,
+} from "@zoonk/core/brands/problems/save-problem";
+import {
+  completeRequest,
+  failRequest,
   readRequest,
   recordRequestRun,
-  saveProblem,
 } from "@zoonk/core/brands/problems/understand-request";
 import { type GoalUnderstandingStepName } from "@zoonk/core/library/generation/generation-steps";
 import { type WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
@@ -39,6 +42,11 @@ export async function readLatestProblemStep(input: Parameters<typeof readLatestP
 export async function saveProblemStep(input: Parameters<typeof saveProblem>[0]) {
   "use step";
   return saveProblem(input);
+}
+
+export async function joinMatchStep(input: Parameters<typeof joinMatch>[0]) {
+  "use step";
+  return joinMatch(input);
 }
 
 export async function linkHelpingProductsStep(input: Parameters<typeof linkHelpingProducts>[0]) {

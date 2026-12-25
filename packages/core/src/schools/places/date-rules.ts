@@ -1,4 +1,5 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getWeekday, toIsoDay } from "@zoonk/utils/calendar-day";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { z } from "zod";
 
 const monthNumber = z.int().min(1).max(12);
@@ -23,14 +24,8 @@ export const dateRuleSchema = z.union([
 ]);
 export type DateRule = z.infer<typeof dateRuleSchema>;
 
-const DAYS_IN_A_WEEK = 7;
-
-function toIsoDay({ day, month, year }: { day: number; month: number; year: number }): string {
-  return new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10);
-}
-
-export function getWeekday(date: string): number {
-  return new Date(`${date}T00:00:00Z`).getUTCDay();
+function toDay({ day, month, year }: { day: number; month: number; year: number }): string {
+  return toIsoDay(new Date(Date.UTC(year, month - 1, day)));
 }
 
 function findNthWeekday(rule: {
@@ -40,14 +35,14 @@ function findNthWeekday(rule: {
   year: number;
 }): string {
   if (rule.nth === -1) {
-    const last = toIsoDay({ day: 0, month: rule.month + 1, year: rule.year });
-    const back = (getWeekday(last) - rule.weekday + DAYS_IN_A_WEEK) % DAYS_IN_A_WEEK;
+    const last = toDay({ day: 0, month: rule.month + 1, year: rule.year });
+    const back = (getWeekday(last) - rule.weekday + DAYS_PER_WEEK) % DAYS_PER_WEEK;
     return addIsoDays({ day: last, days: -back });
   }
 
-  const first = toIsoDay({ day: 1, month: rule.month, year: rule.year });
-  const ahead = (rule.weekday - getWeekday(first) + DAYS_IN_A_WEEK) % DAYS_IN_A_WEEK;
-  return addIsoDays({ day: first, days: ahead + (rule.nth - 1) * DAYS_IN_A_WEEK });
+  const first = toDay({ day: 1, month: rule.month, year: rule.year });
+  const ahead = (rule.weekday - getWeekday(first) + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+  return addIsoDays({ day: first, days: ahead + (rule.nth - 1) * DAYS_PER_WEEK });
 }
 
 /* oxlint-disable eslint/no-magic-numbers, eslint/id-length -- the published algorithm's own terms: https://en.wikipedia.org/wiki/Date_of_Easter#Anonymous_Gregorian_algorithm */
@@ -61,7 +56,7 @@ function findEaster(year: number): string {
 
   const e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - (c % 4)) % 7;
   const f = d + e - 7 * Math.floor((a + 11 * d + 22 * e) / 451) + 114;
-  return toIsoDay({ day: (f % 31) + 1, month: Math.floor(f / 31), year });
+  return toDay({ day: (f % 31) + 1, month: Math.floor(f / 31), year });
 }
 /* oxlint-enable eslint/no-magic-numbers, eslint/id-length */
 
@@ -79,5 +74,5 @@ export function findDates({ rule, year }: { rule: DateRule; year: number }): str
     return [findNthWeekday({ ...rule, year })];
   }
 
-  return [toIsoDay({ ...rule, year })];
+  return [toDay({ ...rule, year })];
 }

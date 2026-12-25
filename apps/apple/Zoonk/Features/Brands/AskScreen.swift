@@ -196,20 +196,23 @@ struct AskScreen: View {
   private func actions(_ request: BrandRequest) -> some View {
     switch request.status {
     case .helps:
-      Button {
-        change(request)
-      } label: {
-        Text(
-          "Fix something", tableName: "Brands",
-          comment:
-            "The button beside “Build my plan”, for a person to correct what we understood of what they want."
-        )
-      }
-      .buttonStyle(.outline)
-
       if work.outcome?.needsAccount == true {
+        LogInButton()
+          .quietAction()
+
         CreateAccountButton()
       } else {
+        Button {
+          change(request)
+        } label: {
+          Text(
+            "Fix something", tableName: "Brands",
+            comment:
+              "The button beside “Build my plan”, for a person to correct what we understood of what they want."
+          )
+        }
+        .buttonStyle(.outline)
+
         BusyButton(isBusy: work.isRunning) {
           start(agreed: false)
         } label: {
@@ -369,7 +372,7 @@ struct AskScreen: View {
         case .started:
           asksConsent = false
           router.showRoot(of: .today)
-        case .jobClosed, .subscriptionNeeded:
+        case .courseGone, .jobClosed, .subscriptionNeeded:
           return .planFailed
         }
         return nil

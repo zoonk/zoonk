@@ -1,5 +1,6 @@
 import { listRecordFiles, toFileName } from "@/lib/records/list-record-files";
 import { takeRecords } from "@zoonk/core/schools/data/take-records";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { makeZip } from "client-zip";
@@ -34,7 +35,7 @@ export async function GET(
     return new Response(null, { status: 404 });
   }
 
-  const today = new Date().toISOString().slice(0, "YYYY-MM-DD".length);
+  const today = toIsoDay(new Date());
   const { name } = answer.data;
 
   const files = listRecordFiles({ locale, records: answer.data, today });

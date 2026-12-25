@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { z } from "zod";
 import {
@@ -91,7 +92,7 @@ export function openTexts({
     kind: "text",
     lookUp: async ({ address, at, url }) => {
       const query = new URLSearchParams({ To: address });
-      query.set("DateSent>", at.toISOString().slice(0, "YYYY-MM-DD".length));
+      query.set("DateSent>", toIsoDay(at));
       const listed = await ask(`${messages}?${query}`);
       const read = listSchema.safeParse(listed?.body);
       // Each message has an address of its own in it, so it says which one it was.

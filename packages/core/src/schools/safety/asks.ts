@@ -41,6 +41,7 @@ export const seeTalk = defineSchoolRead({
   area: "people",
   audiences: ["student"],
   input: aboutPerson,
+  isOnPhone: true,
   name: "seeTalk",
   output: talkSchema,
   run: async ({ db, now, school }, { personId: own }) => {
@@ -73,6 +74,7 @@ export const askForPerson = defineSchoolChange({
   area: "asks",
   audiences: ["student"],
   input: aboutPerson,
+  isOnPhone: true,
   isOwnWork: true,
   name: "askForPerson",
   output: z.object({ asked: z.literal(true) }),

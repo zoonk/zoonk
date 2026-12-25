@@ -1,4 +1,5 @@
 import "server-only";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -6,7 +7,6 @@ import { type SchoolsDb } from "../access/in-schools";
 import { inClassOn, listClassmates } from "../attendance/expected-students";
 import { roomSchema, subjectGradesSchema } from "../classes/class-shape";
 import { nameCourses } from "../classes/name-courses";
-import { toDate } from "../day/day-date";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { findPlace } from "../places/find-place";
@@ -71,7 +71,6 @@ export const seeRoom = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ classId: uuidSchema(), classSubjectId: uuidSchema().optional() }),
   name: "seeRoom",
-  notOnPhone: "step",
   output: roomViewSchema.nullable(),
   run: async ({ actor, db, now, school }, { classId, classSubjectId: asked }) => {
     const given = await readClassToGive({ classId, db, now, school });
@@ -113,7 +112,7 @@ export const seeRoom = defineSchoolRead({
     }
 
     const { ageOf, rules, schoolClass, today } = given;
-    const day = toDate(today);
+    const day = parseIsoDay(today);
     const classSubjectId = subject.id;
     const students = await listClassmates({ db, school, where: inClassOn({ classId, day }) });
     const away = await listAway({ classId, day, db });

@@ -1,9 +1,9 @@
 import { sql } from "@zoonk/db";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { toDate } from "../day/day-date";
 
 /** What attendance can be split by, as the database says each one's key. */
 const KEYS = {
@@ -42,7 +42,7 @@ async function isTakenByDay(
     select: { id: true },
     where: {
       classSubjectId: null,
-      day: { gte: toDate(from), lte: toDate(to) },
+      day: { gte: parseIsoDay(from), lte: parseIsoDay(to) },
       schoolClass: {
         subjects: { some: { subjectKey: { in: subjectKeys } } },
         ...(classIds.length > 0 && { id: { in: classIds } }),
@@ -75,7 +75,6 @@ export const countAttendanceBy = defineSchoolRead({
     to: z.iso.date(),
   }),
   name: "countAttendanceBy",
-  notOnPhone: "step",
   output: z.object({
     /** It was asked of a subject, and was only taken for the whole day. */
     notBySubject: z.boolean(),
@@ -93,7 +92,7 @@ export const countAttendanceBy = defineSchoolRead({
           JOIN enrollments enrollment ON enrollment.id = due.id
           LEFT JOIN class_subjects subject ON subject.id = roll.class_subject_id
           LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = due.id
-        WHERE roll.day BETWEEN ${toDate(from)}::date AND ${toDate(to)}::date
+        WHERE roll.day BETWEEN ${parseIsoDay(from)}::date AND ${parseIsoDay(to)}::date
           AND (${inClasses.length === 0} OR roll.class_id = ANY (${inClasses}::uuid[]))
           AND (${gradeKeys.length === 0} OR enrollment.grade_key = ANY (${gradeKeys}::text[]))
           AND (${subjectKeys.length === 0} OR subject.subject_key = ANY (${subjectKeys}::text[]))

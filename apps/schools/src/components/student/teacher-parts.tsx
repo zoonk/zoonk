@@ -8,6 +8,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { cn } from "@zoonk/ui/lib/utils";
 import { CircleAlertIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { StudentDays } from "./student-days";
@@ -64,12 +65,22 @@ async function Notes({
   );
 }
 
+export function hasSideColumn({
+  hasFamily,
+  student: { alerts, may },
+}: {
+  hasFamily: boolean;
+  student: SeenStudent;
+}): boolean {
+  return alerts.length > 0 || (hasFamily && may.seeFamily);
+}
+
 /** How a student is doing, each part only for whoever may see it. */
 export function TeacherParts({
   children,
   hasFamily,
   personId,
-  student: { alerts, may, name },
+  student,
 }: {
   /** What the office keeps, under it. */
   children: React.ReactNode;
@@ -78,9 +89,17 @@ export function TeacherParts({
   personId: string;
   student: SeenStudent;
 }) {
+  const { alerts, may, name } = student;
+
   // On a phone what everyone must know comes first, and the family last.
   return (
-    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr] lg:gap-x-16">
+    <div
+      className={cn(
+        "flex flex-col gap-10",
+        hasSideColumn({ hasFamily, student }) &&
+          "lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr] lg:gap-x-16",
+      )}
+    >
       {alerts.length > 0 && (
         <div className="lg:col-start-2">
           <GoodToKnow alerts={alerts} />

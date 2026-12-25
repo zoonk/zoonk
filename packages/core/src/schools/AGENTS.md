@@ -50,7 +50,7 @@ One question judges every change here: can one school's child ever show up anywh
 
 **A school's day** is its own clock's (`getSchoolDay`), and a class meets by the year's cycle (`day/class-meets.ts`), never by a weekday read in code. An attendance nobody confirmed is no row: say "not taken", never "all here".
 
-**A phone app asks for all of this by name** through one route of the API, and its contract is made from this list ([the schools' API](../../../../.agents/guides/schools-api.md)). `notOnPhone` leaves one out and says why. The route then refuses it, so anything whose input only our server may write, such as a stored file's path or a plan a model wrote, is a `step`. What's made of several capabilities, or happens before anybody is signed in, is a task ([define-school-task.ts](phone/define-school-task.ts)), and the web's action or page calls the same function.
+**The phone apps ask by name** through one route of the API ([the schools' API](../../../../.agents/guides/schools-api.md)), which knows only what says `isOnPhone`: mark a capability in the change where both apps start calling it, and take the mark away with the last call. Never mark one whose input only our server may write, such as a stored file's path or a plan a model wrote. What's made of several capabilities, or happens before anybody is signed in, is a task ([define-school-task.ts](phone/define-school-task.ts)), and the web's action or page calls the same function.
 
 **With no person behind it** (a workflow's step, a sweep), `workInSchool(schoolId, …)`.
 

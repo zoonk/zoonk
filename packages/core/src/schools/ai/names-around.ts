@@ -1,5 +1,6 @@
 import "server-only";
 import { type SchoolsDb } from "../access/in-schools";
+import { NAME_PARTS } from "../keys/key-students";
 import { type WordsOf } from "../messages/find-phones";
 import { hideNames, listNamesIn, showSomeNames, toNameWords } from "../messages/hide-names";
 
@@ -13,8 +14,6 @@ export type NamesAround = {
 };
 
 type Named = { calledName: string | null; familyName: string | null; givenName: string };
-
-const NAMED = { calledName: true, familyName: true, givenName: true } as const;
 
 /**
  * Someone's whole name, and each first name beside a last one: "Carl Yoon" is a person where "Carl" alone, like
@@ -44,7 +43,7 @@ export async function listNamesAround(db: SchoolsDb, enrollmentId: string): Prom
   });
 
   const near = await db.schoolPerson.findMany({
-    select: NAMED,
+    select: NAME_PARTS,
     where: {
       OR: [
         { id: personId },
@@ -55,7 +54,10 @@ export async function listNamesAround(db: SchoolsDb, enrollmentId: string): Prom
     },
   });
 
-  const staff = await db.schoolPerson.findMany({ select: NAMED, where: { roles: { some: {} } } });
+  const staff = await db.schoolPerson.findMany({
+    select: NAME_PARTS,
+    where: { roles: { some: {} } },
+  });
 
   return {
     near: [

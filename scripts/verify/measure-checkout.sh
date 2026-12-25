@@ -15,26 +15,29 @@ pnpm exec playwright install --with-deps chromium
 env -u CI pnpm db:setup
 mkdir -p "$out"
 
-apps=("$app")
-if [[ "$app" == schools ]]; then
-  apps+=(api)
-fi
+# A company's page and a school's sign in through the API.
+services=("$app")
+if [ "$app" = sites ] || [ "$app" = schools ]; then services=(api "$app"); fi
 
 # In CI, Turbo holds a task's output until it ends, and a server never ends.
 TURBO_LOG_ORDER=stream ZOONK_QUERY_LOG="$out/queries.jsonl" \
-  setsid pnpm start "${apps[@]}" > "$out/start.log" 2>&1 &
+  setsid pnpm start "${services[@]}" > "$out/start.log" 2>&1 &
 server=$!
 # pnpm start outlives a TERM, and its services stop by themselves once it's gone.
 trap 'kill -KILL -- -"$server" 2> /dev/null || true; wait "$server" || true' EXIT
 
-url=$(node -e "import('./scripts/dev/config.mts').then((config) => console.log(config.getServiceUrl({ currentDirectory: process.cwd(), serviceName: process.argv[1] })))" "$app")
+# Sites has no address until it runs: its port changes, and it opens at the seeded company.
+app_url() {
+  node -e "import('./scripts/dev/service-port.mts').then(({ getAppUrl }) => console.log(getAppUrl({ app: process.argv[1], checkout: process.cwd() })))" "$app" 2> /dev/null || true
+}
+
 # shellcheck disable=SC2206 # PATHS is a list.
 paths=($PATHS)
 deadline=$((SECONDS + 1200))
 
 # Next prints that it's ready before its port answers. The API has no page at /, so this waits on
 # the first page to measure, which answers even when it redirects a signed-out visitor.
-until curl --silent --fail --max-time 10 --output /dev/null "$url${paths[0]}"; do
+until url=$(app_url) && [ -n "$url" ] && curl --silent --fail --max-time 10 --output /dev/null "$url${paths[0]}"; do
   if ! kill -0 "$server" 2> /dev/null || [ "$SECONDS" -gt "$deadline" ]; then
     cat "$out/start.log"
     exit 1

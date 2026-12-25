@@ -1,9 +1,9 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { claimPlanDays } from "../../contracts/claim-plan-days";
 import { readHeldPlans } from "../../contracts/find-plans";
-import { toDay, toMoments } from "../../contracts/shorten-contract";
+import { toMoments } from "../../contracts/shorten-contract";
 import { countStudentsNow } from "../people/count-students";
 import { findSigner } from "../staff/give-school-plan";
 
@@ -126,12 +126,12 @@ export async function startTrial({
       data: {
         contactEmail: person.email,
         contactName: person.name || person.email,
-        endsOn: toDay(endsOn),
+        endsOn: parseIsoDay(endsOn),
         givenAt: new Date(),
         organizationId: schoolId,
         people: students,
         product: "schools",
-        startsOn: toDay(startsOn),
+        startsOn: parseIsoDay(startsOn),
         state: "agreed",
         subscriptionId,
       },

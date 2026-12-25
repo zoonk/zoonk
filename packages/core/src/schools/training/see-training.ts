@@ -1,11 +1,11 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toStudiedMinutes } from "../../progress/studied-minutes";
 import { defineSchoolList, defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
-import { toDay } from "../day/day-date";
 import { getFullName } from "../day/shown-name";
 import { listPersonIds } from "../people/person-ids";
 import { showLessonTry, toLessonRun } from "../work/start-lesson";
@@ -15,7 +15,7 @@ import { getTrainingSeed, readOpenTraining } from "./training-try";
 const DAYS_COUNTED = 365;
 
 /** `code` opens it on zoonk.com, for whoever it belongs to and for anyone who checks it. */
-export const trainingCertificateSchema = z
+const trainingCertificateSchema = z
   .object({
     code: z.string(),
     completedOn: z.iso.date(),
@@ -37,7 +37,7 @@ type CertificateRow = {
 
 function toCertificate({ code, completedOn, details, key, title }: CertificateRow) {
   const { minutes } = minutesSchema.parse(details);
-  return { code, completedOn: toDay(completedOn), courseId: key, minutes, title: title ?? "" };
+  return { code, completedOn: toIsoDay(completedOn), courseId: key, minutes, title: title ?? "" };
 }
 
 /** What someone did of their own training: which lessons, for how long, and what they finished. */
@@ -223,7 +223,6 @@ export const seeTrainingStart = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ runId: uuidSchema(), schoolId: uuidSchema() }),
   name: "seeTrainingStart",
-  notOnPhone: "step",
   output: z.date().nullable(),
   run: async ({ actor, db }, { runId }) => {
     const row = await db.trainingLesson.findUnique({

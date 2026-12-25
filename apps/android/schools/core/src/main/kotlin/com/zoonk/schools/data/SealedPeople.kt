@@ -28,4 +28,6 @@ class SealedPeople(
     override suspend fun read(): PeopleHere = file.read()
 
     override suspend fun write(here: PeopleHere) = file.update { here }
+
+    override suspend fun delete() = file.delete()
 }

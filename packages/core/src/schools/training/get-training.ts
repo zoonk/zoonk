@@ -1,6 +1,5 @@
 import "server-only";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { z } from "zod";
+import { type z } from "zod";
 import {
   type TrainingCourse,
   listTrainingCourses,
@@ -10,38 +9,23 @@ import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions"
 import { toStudiedMinutes } from "../../progress/studied-minutes";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { defineSchoolTask } from "../phone/define-school-task";
-import {
-  listTrainingHours,
-  seeTraining,
-  seeTrainingLesson,
-  trainingCertificateSchema,
-} from "./see-training";
+import { listTrainingHours, seeTraining, seeTrainingLesson } from "./see-training";
 
 type Mine = z.output<typeof seeTraining.output>;
 
-const courseToTakeSchema = z
-  .object({
-    done: z.int(),
-    id: uuidSchema(),
-    isBegun: z.boolean(),
-    lessons: z.int(),
-    /** Really spent, by our clock. */
-    minutes: z.int(),
-    /** The one that's open, else the first that isn't done. */
-    nextLessonId: uuidSchema(),
-    title: z.string(),
-  })
-  .meta({ id: "SchoolTrainingCourse" });
+export type CourseToTake = {
+  done: number;
+  id: string;
+  isBegun: boolean;
+  lessons: number;
+  /** Really spent, by our clock. */
+  minutes: number;
+  /** The one that's open, else the first that isn't done. */
+  nextLessonId: string;
+  title: string;
+};
 
-export type CourseToTake = z.output<typeof courseToTakeSchema>;
-
-const trainingSchema = z.object({
-  certificates: z.array(trainingCertificateSchema),
-  courses: z.array(courseToTakeSchema),
-});
-
-export type Training = z.output<typeof trainingSchema>;
+export type Training = { certificates: Mine["certificates"]; courses: CourseToTake[] };
 
 function toCourse(course: TrainingCourse, { lessons }: Mine): CourseToTake[] {
   const own = new Map(lessons.map((row) => [row.lessonId, row]));
@@ -165,26 +149,6 @@ export type TrainingLessonPage = Extract<
   Awaited<ReturnType<typeof getTrainingLesson>>,
   { status: "ready" }
 >["data"];
-
-export const openTraining = defineSchoolTask({
-  input: z.strictObject({ language: z.string(), schoolId: uuidSchema() }),
-  name: "openTraining",
-  output: trainingSchema,
-  run: getTraining,
-});
-
-export const openTrainingLesson = defineSchoolTask({
-  input: z.strictObject({ courseId: uuidSchema(), lessonId: uuidSchema(), schoolId: uuidSchema() }),
-  name: "openTrainingLesson",
-  output: seeTrainingLesson.output.shape.played.unwrap().extend({
-    courseId: uuidSchema(),
-    learnerId: uuidSchema(),
-    /** The next one they haven't done. */
-    next: z.object({ id: uuidSchema(), title: z.string() }).nullable(),
-    version: z.int(),
-  }),
-  run: getTrainingLesson,
-});
 
 /** The next one they haven't done, after this one first. */
 function findNext({

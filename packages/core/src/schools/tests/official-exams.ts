@@ -15,7 +15,7 @@ import { MOST_QUESTIONS } from "./test-rules";
 
 type Room = NonNullable<z.output<typeof seeToGive.output>>;
 
-export const examToGiveSchema = z
+const examToGiveSchema = z
   .object({
     key: z.string(),
     /** For as many questions as there are, at the real one's pace. */
@@ -29,7 +29,7 @@ export const examToGiveSchema = z
   })
   .meta({ id: "ExamToGive" });
 
-type ExamToGive = z.output<typeof examToGiveSchema>;
+export type ExamToGive = z.output<typeof examToGiveSchema>;
 
 /** An exam's questions for one class, picked by the exam's own numbers. */
 export type ExamDraft = ExamToGive & {

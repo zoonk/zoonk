@@ -31,7 +31,7 @@ export async function keepDay(): Promise<KeptDay | null> {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The app's own route answers with this shape.
     const day = (await response.json()) as KeptDay | null;
 
-    await (day ? keep(NAME, day) : forget(NAME));
+    await (day ? keep({ name: NAME, value: day }) : forget(NAME));
     return day;
   });
 

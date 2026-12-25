@@ -1,11 +1,12 @@
 "use client";
 
+import { toClock, toMinutes } from "@zoonk/core/schools/day/clock-time";
 import { type PlanPage } from "@zoonk/core/schools/teaching/get-plan";
 import { type PlanClass } from "@zoonk/core/schools/teaching/see-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ClassPlan, type ClassPlanWords } from "@zoonk/print/documents/class-plan";
-import { getPaper } from "@zoonk/print/paper";
 import { formatClockTime } from "@zoonk/utils/date-format";
+import { getPaper } from "@zoonk/utils/paper-size";
 import { useExtracted } from "next-intl";
 import { SheetPages } from "./sheet-pages";
 import { findRoomChange } from "./step-list";
@@ -35,14 +36,6 @@ function usePlanWords(): ClassPlanWords {
   };
 }
 
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-function toClock(minutes: number): string {
-  return `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
-}
-
 /** When each step starts, from when the class does. */
 export function listStarts({
   starts,
@@ -55,10 +48,8 @@ export function listStarts({
     return steps.map(() => null);
   }
 
-  const [hours = 0, minutes = 0] = starts.split(":").map(Number);
-
   return steps.map((_, index) =>
-    toClock(steps.slice(0, index).reduce((sum, step) => sum + step.minutes, hours * 60 + minutes)),
+    toClock(steps.slice(0, index).reduce((sum, step) => sum + step.minutes, toMinutes(starts))),
   );
 }
 

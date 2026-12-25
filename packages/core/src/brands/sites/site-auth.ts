@@ -1,7 +1,8 @@
 import "server-only";
 import { readSiteToken } from "@zoonk/auth/site-login";
 import { prisma } from "@zoonk/db";
-import { findLiveSite } from "./get-site";
+import { findTeamSite } from "./get-site";
+import { isPrivateSite } from "./private-site";
 import { SITE_COOKIE } from "./request";
 
 export function siteToken(request: Headers) {
@@ -19,8 +20,14 @@ export function siteToken(request: Headers) {
     ?.slice(SITE_COOKIE.length + 1);
 }
 
-export async function siteIdentity({ host, request }: { host: string; request: Headers }) {
-  const resolved = await findLiveSite(host, request);
+type SiteRequest = { host: string; request: Headers };
+
+/**
+ * Who is logged in at a company's address, on its team or not. Only the claim asks this, since it's
+ * how whoever runs the website takes a page that isn't live from someone else.
+ */
+export async function siteAccount({ host, request }: SiteRequest) {
+  const resolved = await findTeamSite(host, request);
 
   if (!resolved) {
     return null;
@@ -28,11 +35,12 @@ export async function siteIdentity({ host, request }: { host: string; request: H
 
   const { client, custom, hostname, organizationId } = resolved;
   const site = { custom, hostname, organizationId };
+  const about = { isPrivate: isPrivateSite(resolved), site, subscribed: resolved.subscribed };
 
   if (client) {
     const token = siteToken(request);
     const access = token ? await readSiteToken({ site: client, token }) : null;
-    return access ? { ...access, site, subscribed: resolved.subscribed } : null;
+    return access ? { ...access, ...about } : null;
   }
 
   const { auth } = await import("@zoonk/auth");
@@ -43,18 +51,32 @@ export async function siteIdentity({ host, request }: { host: string; request: H
     query: { disableCookieCache: true, disableRefresh: true },
   });
 
-  if (!account || account.user.banned) {
-    return null;
+  return account && !account.user.banned ? { ...account, ...about } : null;
+}
+
+type SiteAccount = NonNullable<Awaited<ReturnType<typeof siteAccount>>>;
+
+/** The same for everything else: before a company goes live, its address is nobody's but its team's. */
+export async function siteIdentity(request: SiteRequest) {
+  const account = await siteAccount(request);
+
+  if (!account?.isPrivate) {
+    return account;
   }
 
-  return { ...account, site, subscribed: resolved.subscribed };
+  const { organizationId } = account.site;
+  return (await isMember({ organizationId, userId: account.user.id })) ? account : null;
+}
+
+async function isMember(organizationUser: { organizationId: string; userId: string }) {
+  return (await prisma.member.count({ where: organizationUser })) > 0;
 }
 
 export async function hasSiteConsent({
   site,
   user,
   subscribed,
-}: NonNullable<Awaited<ReturnType<typeof siteIdentity>>>) {
+}: Pick<SiteAccount, "site" | "subscribed" | "user">) {
   if (!subscribed || user.isAnonymous) {
     return true;
   }

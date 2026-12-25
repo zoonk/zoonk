@@ -24,13 +24,11 @@ import { ANYONE_SIGNED_IN, SECURITY_SCHEMES, getSecurity } from "./security";
 import { SCHOOL_SHAPES } from "./shapes";
 import { ANSWERED, tidyTypes } from "./tidy-types";
 
-/** How an adult signs in, which is every Zoonk app's. */
+/** How an adult signs in: with a code by email, as in every Zoonk app. */
 const ADULT_SIGN_IN = {
   "/email-sign-in-codes": sessionPaths["/email-sign-in-codes"],
-  "/sessions/apple": sessionPaths["/sessions/apple"],
   "/sessions/current": sessionPaths["/sessions/current"],
   "/sessions/email-code": sessionPaths["/sessions/email-code"],
-  "/sessions/google": sessionPaths["/sessions/google"],
 } satisfies ZodOpenApiPathsObject;
 
 const refusalSchema = errorSchema

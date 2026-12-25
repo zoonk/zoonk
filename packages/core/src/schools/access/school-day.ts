@@ -1,14 +1,12 @@
 import { type Enrollment } from "@zoonk/db";
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 
 /** How long a year that's over and not closed keeps its students: its last marks, and the holidays. */
 const DAYS_TO_FINISH = 90;
 
-const toDate = (day: string) => new Date(`${day}T00:00:00Z`);
-
 /** Today by the school's own clock, as a date column holds it. */
 export function getSchoolDay({ now, timeZone }: { now: Date; timeZone: string }): Date {
-  return toDate(getIsoDay({ now, timeZone }));
+  return parseIsoDay(getIsoDay({ now, timeZone }));
 }
 
 /** Why an enrollment ended when it's only the year that did, so nobody left. */
@@ -37,7 +35,7 @@ export function notLeftOn(day: Date) {
 
 /** The last day of the oldest year there's still time to finish. */
 export function getOldestToFinish(day: string): Date {
-  return toDate(addIsoDays({ day, days: -DAYS_TO_FINISH }));
+  return parseIsoDay(addIsoDays({ day, days: -DAYS_TO_FINISH }));
 }
 
 /**
@@ -55,7 +53,7 @@ export function openOn({
   return {
     OR: schools.map(({ id, timeZone }) => {
       const today = getIsoDay({ now, timeZone });
-      const day = toDate(today);
+      const day = parseIsoDay(today);
       const lastToFinish = getOldestToFinish(today);
 
       return {

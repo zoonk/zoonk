@@ -1,5 +1,6 @@
 import { PersonPosters } from "@/components/site/person-posters";
 import { Piece } from "@/components/site/pieces";
+import { ReportScene } from "@/components/site/scenes";
 import { SchoolBox } from "@/components/site/school-box";
 import { SitePage } from "@/components/site/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
@@ -80,20 +81,7 @@ async function ReportIdea() {
         message:
           "What each teacher wrote, in the language they read, with the official report card one tap away.",
       })}
-      scene={
-        <Scene height={590} phone={410}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A child’s report in Spanish.",
-            })}
-            at={[110, 60, 380, 4]}
-            cut={440}
-            name="report"
-            phone={[50, 20, 290, 4]}
-          />
-        </Scene>
-      }
+      scene={<ReportScene />}
       tone="peach"
     />
   );

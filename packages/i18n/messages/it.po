@@ -448,6 +448,10 @@ msgctxt "6GuMBB"
 msgid "Matches the expected output"
 msgstr "Corrisponde al risultato atteso"
 
+msgctxt "6KmiUZ"
+msgid "The camera is off here. Turn it on to read the tests."
+msgstr "La fotocamera qui è disattivata. Attivala per leggere le verifiche."
+
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
 msgctxt "6L_Man"
@@ -916,6 +920,10 @@ msgctxt "ECoGWK"
 msgid "Move left"
 msgstr "Sposta a sinistra"
 
+msgctxt "EUwnuq"
+msgid "This part didn’t load"
+msgstr "Caricamento di questa parte non riuscito"
+
 #. A mock exam of both tests
 #. The option that takes both tests of an exam of two tests.
 msgctxt "EYTPjh"
@@ -1188,6 +1196,11 @@ msgstr "Gestisci su App Store"
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "La fotocamera qui è disattivata. Attivala o usa il codice della tua classe."
+
+#. %1$s is a class.
+msgctxt "Jx2x0r"
+msgid "A test from {arg1} wasn’t saved. Read it again."
+msgstr "Una verifica di {arg1} non è stata salvata. Leggila di nuovo."
 
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
@@ -1686,6 +1699,10 @@ msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, one {Prima prepariamo {arg1} lezione, quindi ci vogliono alcuni minuti.} many {Prima prepariamo {arg1} lezioni, quindi ci vogliono alcuni minuti.} other {Prima prepariamo {arg1} lezioni, quindi ci vogliono alcuni minuti.}}"
 
+msgctxt "S1k3-6"
+msgid "The camera is off here. Turn it on to read the cards."
+msgstr "La fotocamera qui è disattivata. Attivala per leggere i cartellini."
+
 #. Removes the selected atom
 msgctxt "S5rysV"
 msgid "Remove the selected atom"
@@ -1776,10 +1793,6 @@ msgstr "{count, plural, one {±# punto} other {±# punti}}"
 msgctxt "TIfRr6"
 msgid "A timeline from {arg1} to {arg2}. {arg3}."
 msgstr "Una linea del tempo da {arg1} a {arg2}. {arg3}."
-
-msgctxt "TZV7DL"
-msgid "This link doesn’t open anything anymore. Ask the school."
-msgstr "Questo link non apre più nulla. Chieda alla scuola."
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -2232,6 +2245,10 @@ msgstr "Giro {arg1} di {arg2}"
 msgctxt "_x2Xcl"
 msgid "{arg1} to −{arg2}"
 msgstr "{arg1} a −{arg2}"
+
+msgctxt "_yJcrq"
+msgid "That didn’t play. Try again."
+msgstr "Non è partito. Riprova."
 
 #. Uses email OTP when Apple deletion reauthorization is unavailable
 msgctxt "a-ndEm"
@@ -3172,6 +3189,11 @@ msgstr "{arg1}, manca nel tuo risultato"
 msgctxt "sMeiIL"
 msgid "Start from this chapter"
 msgstr "Inizia da questo capitolo"
+
+#. How far one table got in a race. %2$s is a share, such as 40%.
+msgctxt "sRE4RD"
+msgid "Table {arg1}: {arg2}"
+msgstr "Tavolo {arg1}: {arg2}"
 
 #. Describes how often essay practice comes in the learner's plan.
 msgctxt "sY5rHa"

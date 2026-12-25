@@ -130,6 +130,11 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
         question: t("Can I type instead of speaking?"),
       },
       {
+        answer: t("They’re saved, and each one comes back on another day until you get it right."),
+        id: "mistakes",
+        question: t("What happens to my mistakes after a call?"),
+      },
+      {
         answer: t(
           "English, Spanish, French, Japanese and more. Tell us where you’ll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City.",
         ),

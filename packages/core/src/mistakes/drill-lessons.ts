@@ -1,10 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { type MistakeRule } from "../language/patterns/pattern-contract";
-import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readLessonMapSentences } from "../library/lessons/lesson-map";
-import { SECOND_TAKE_KEY_WHERE } from "../library/second-takes/second-take-identity";
 import { getMistakeOwner, loadMistakeOwners } from "./_utils/mistake-owners";
+import { teachingLessonsFor } from "./_utils/teaching-lessons";
 import { type DrillLesson, type DrillView, type MistakeDrill } from "./mistake-drills";
 import { type MistakeReplay } from "./mistake-replay";
 
@@ -22,10 +21,7 @@ export async function findTeachingLessonIds({
     prisma.lessonSkill.findMany({
       orderBy: { createdAt: "asc" },
       select: { lesson: { select: { organizationId: true } }, lessonId: true, skillId: true },
-      where: {
-        lesson: { ...libraryRowsVisibleTo(userId), NOT: SECOND_TAKE_KEY_WHERE, stage: null },
-        skillId: { in: skillIds },
-      },
+      where: { lesson: teachingLessonsFor(userId), skillId: { in: skillIds } },
     }),
     loadMistakeOwners({ mistakeIds: mistakes.map(({ id }) => id), userId }),
   ]);

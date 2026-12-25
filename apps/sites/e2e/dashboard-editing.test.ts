@@ -75,38 +75,124 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/settings/page`);
 
-  const question = page.getByRole("textbox", { name: "Your page’s question" });
+  const line = page.getByRole("textbox", { name: "Line under your name" });
   const example = page.getByRole("textbox", { name: "Example answer" });
   const publish = page.getByRole("button", { name: "Publish" });
 
-  await question.fill("Which bill is late?");
+  await line.fill("Which bill is late?");
   await example.fill("chase a late bill");
 
-  await prisma.brandPage.update({
-    data: { question: "Who owes you money?" },
-    where: { id: words.id },
-  });
+  await prisma.brandPage.update({ data: { line: "Who owes you money?" }, where: { id: words.id } });
 
   const letGo = await holdActions(page, (route) => route.continue());
   await publish.click();
 
-  await expect(question).toBeDisabled();
+  await expect(line).toBeDisabled();
   await expect(example).toBeDisabled();
 
   letGo();
 
   await expect(page.getByText("changed this to “Who owes you money?”")).toBeVisible();
-  await expect(question).toHaveValue("Which bill is late?");
+  await expect(line).toHaveValue("Which bill is late?");
 
   await expect
     .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
-    .toMatchObject({ example: "chase a late bill", question: "Who owes you money?" });
+    .toMatchObject({ example: "chase a late bill", line: "Who owes you money?" });
 
   await publish.click();
 
   await expect
     .poll(() => prisma.brandPage.findUniqueOrThrow({ where: { id: words.id } }))
-    .toMatchObject({ question: "Which bill is late?" });
+    .toMatchObject({ line: "Which bill is late?" });
+});
+
+test("puts a course first by dragging and hides another, with the keyboard alone, before any plan", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookie, host, organization, product } = await ownCompany();
+  const organizationId = organization.id;
+  await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+  const shelf = await prisma.academyShelf.create({ data: { organizationId, position: 0 } });
+  const titles = ["Ask for a deposit", "Say no kindly", "Close the month"];
+
+  await Promise.all(
+    titles.map((title, position) =>
+      prisma.course.create({
+        data: {
+          academyCourse: {
+            create: {
+              kind: "idea",
+              language: "en",
+              line: `${title}, in one line.`,
+              plan: [{ does: null, title: "Start" }],
+              position,
+              productId: product.id,
+              shelfId: shelf.id,
+            },
+          },
+          language: "en",
+          normalizedTitle: title,
+          organizationId,
+          outlineStatus: "pending",
+          slug: `course-${position}`,
+          title,
+        },
+      }),
+    ),
+  );
+
+  const origin = await visitSite({ cookie, host });
+  await page.goto(`${origin}/dashboard/courses`);
+
+  const rows = page.getByRole("list", { name: "Courses" }).getByRole("listitem");
+  const said = page.locator("[data-slot=toast-title]");
+
+  await expect(rows).toHaveCount(titles.length);
+
+  const grip = page.getByRole("button", { name: "Move “Close the month”" });
+
+  await expect(grip).toHaveAttribute("aria-roledescription", "sortable");
+
+  await grip.focus();
+  await page.keyboard.press("Space");
+
+  await expect(page.getByText("Close the month is over position 3")).toBeAttached();
+
+  // A key sent within milliseconds of the pickup is dropped. One more at the top changes nothing.
+  await expect(async () => {
+    await page.keyboard.press("ArrowUp");
+
+    await expect(page.getByText("Close the month is over position 1")).toBeAttached({
+      timeout: 500,
+    });
+  }).toPass();
+
+  await page.keyboard.press("Space");
+
+  await expect(said.first()).toHaveText("New order saved");
+  await expect(rows.first()).toContainText("Close the month");
+
+  await page.getByRole("button", { name: "Change “Say no kindly”" }).focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitem", { name: "Hide" }).focus();
+  await page.keyboard.press("Enter");
+
+  await expect(rows).toHaveCount(titles.length - 1);
+
+  await expect
+    .poll(() =>
+      prisma.academyCourse.findMany({
+        orderBy: { position: "asc" },
+        select: { course: { select: { title: true } }, hiddenAt: true },
+        where: { shelfId: shelf.id },
+      }),
+    )
+    .toMatchObject([
+      { course: { title: "Close the month" }, hiddenAt: null },
+      { course: { title: "Ask for a deposit" }, hiddenAt: null },
+      { course: { title: "Say no kindly" }, hiddenAt: expect.any(Date) },
+    ]);
 });
 
 test("never puts a late AI answer over what someone typed meanwhile", async ({

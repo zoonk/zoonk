@@ -15,6 +15,7 @@ export const seeStudentLearning = defineSchoolRead({
   area: "learning",
   complete: async (seen) => ({ ...seen, subjects: await nameCourses(seen.subjects) }),
   input: ofPerson,
+  isOnPhone: true,
   name: "seeStudentLearning",
   output: z.object({
     languages: z.array(z.string()),
@@ -65,6 +66,7 @@ export const seeStudentLearning = defineSchoolRead({
 export const seeStudentFamily = defineSchoolRead({
   area: "contacts",
   input: ofPerson,
+  isOnPhone: true,
   name: "seeStudentFamily",
   output: z.array(
     z.object({

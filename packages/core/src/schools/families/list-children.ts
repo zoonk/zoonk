@@ -1,12 +1,13 @@
 import "server-only";
-import { type Enrollment } from "@zoonk/db";
+import { type Absence, type Enrollment } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
+import { readStory } from "../absences/absence-story";
 import { WITH_MESSAGES, isStillNews } from "../absences/who-heard";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, isOpenOnDay, openOn } from "../access/school-day";
 import { readLooks } from "../attendance/read-seen";
-import { toDay } from "../day/day-date";
 import { getFullName, getInitials } from "../day/shown-name";
 import { answerChoiceSchema } from "../messages/answer-choice";
 import { composeMessage } from "../messages/compose-message";
@@ -40,6 +41,13 @@ const childSchema = z.object({
   initials: z.string(),
   languages: z.array(z.string()),
   name: z.string(),
+  /**
+   * The days from today on that their family said they won't come, one for each time it was said. `canTakeBack` is
+   * false once a class counted them as away today and no other day is left.
+   */
+  saidAway: z.array(
+    z.object({ canTakeBack: z.boolean(), endsOn: z.iso.date(), startsOn: z.iso.date() }),
+  ),
   schoolId: z.string(),
   /**
    * Whether they're at school today, from what the class said. `unknown` until somebody took attendance, or
@@ -69,6 +77,26 @@ function readToday(said: readonly Said[]) {
   }
 
   return { at, state: last.meaning === "late" ? ("late" as const) : ("here" as const) };
+}
+
+/** What a family said, in the spans it said it in. */
+function readSaidAway({
+  days,
+  isCounted,
+  today,
+}: {
+  days: readonly Pick<Absence, "day" | "story">[];
+  /** A class has already said they're away today. */
+  isCounted: boolean;
+  today: string;
+}): FamilyChild["saidAway"] {
+  const spans = Map.groupBy(days, ({ story }) => readStory(story).at(0)?.at.getTime());
+
+  return [...spans.values()].map((span) => {
+    const inOrder = span.map(({ day }) => toIsoDay(day)).toSorted();
+    const [startsOn = today, endsOn = startsOn] = [inOrder.at(0), inOrder.at(-1)];
+    return { canTakeBack: !isCounted || endsOn > today, endsOn, startsOn };
+  });
 }
 
 type Place = Pick<Enrollment, "endsOn" | "personId" | "startsOn">;
@@ -108,6 +136,7 @@ export const listChildren = defineSchoolList({
   },
   from: () => "everySchool",
   input: z.strictObject({}),
+  isOnPhone: true,
   name: "listChildren",
   output: z.array(childSchema),
   run: async ({ now, reach, schools }) => {
@@ -148,8 +177,8 @@ export const listChildren = defineSchoolList({
       if (school) {
         const rules = yearRulesSchema.parse(schoolClass.year.rules);
         const date = getSchoolDay({ now, timeZone: school.timeZone });
-        const today = toDay(date);
-        const last = toDay(new Date(date.getTime() + AHEAD_DAYS * MS_PER_DAY));
+        const today = toIsoDay(date);
+        const last = toIsoDay(new Date(date.getTime() + AHEAD_DAYS * MS_PER_DAY));
 
         const own = places.filter(({ personId }) => personId === person.id);
         const ids = own.map((place) => place.id);
@@ -166,6 +195,17 @@ export const listChildren = defineSchoolList({
             classId: { in: own.map((place) => place.classId) },
             day: date,
             expected: { hasSome: ids },
+          },
+        });
+
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        const saidAway = await reach.absence.findMany({
+          orderBy: { day: "asc" },
+          select: { day: true, story: true },
+          where: {
+            day: { gte: date },
+            personId: person.mergedIntoId ?? person.id,
+            state: "announced",
           },
         });
 
@@ -191,12 +231,23 @@ export const listChildren = defineSchoolList({
               (one.enrollmentIds.length === 0 || one.enrollmentIds.includes(id)),
           )
           .map(({ dueAt, kind, lessonId, title }) => ({
-            day: toDay(getSchoolDay({ now: dueAt ?? now, timeZone: school.timeZone })),
+            day: toIsoDay(getSchoolDay({ now: dueAt ?? now, timeZone: school.timeZone })),
             kind: kind === "test" ? ("test" as const) : ("work" as const),
             lessonId,
             name: null,
             title,
           }));
+
+        const seen =
+          isOff && rolls.length === 0
+            ? { at: null, state: "noClasses" as const }
+            : readToday(
+                rolls.map(({ marks, slot, takenAt }) => ({
+                  meaning: marks[0]?.meaning ?? "present",
+                  slot,
+                  takenAt,
+                })),
+              );
 
         children.push({
           className: schoolClass.name,
@@ -207,19 +258,9 @@ export const listChildren = defineSchoolList({
           initials: getInitials(person),
           languages: rules.languages,
           name: person.calledName ?? person.givenName,
+          saidAway: readSaidAway({ days: saidAway, isCounted: seen.state === "away", today }),
           schoolId,
-          today: {
-            day: today,
-            ...(isOff && rolls.length === 0
-              ? { at: null, state: "noClasses" as const }
-              : readToday(
-                  rolls.map(({ marks, slot, takenAt }) => ({
-                    meaning: marks[0]?.meaning ?? "present",
-                    slot,
-                    takenAt,
-                  })),
-                )),
-          },
+          today: { day: today, ...seen },
         });
       }
     }
@@ -245,6 +286,7 @@ export const listQuestions = defineSchoolList({
   audiences: ["family"],
   from: () => "everySchool",
   input: z.strictObject({}),
+  isOnPhone: true,
   name: "listQuestions",
   output: z.array(questionSchema),
   run: async ({ now, personIds, reach, schools }) => {

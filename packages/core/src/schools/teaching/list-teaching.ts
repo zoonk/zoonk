@@ -1,5 +1,5 @@
 import "server-only";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getWeekday, toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -11,11 +11,9 @@ import { roomThingSchema } from "../classes/class-shape";
 import { findFollowed } from "../classes/find-followed";
 import { nameCoursesOf } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
-import { toDay } from "../day/day-date";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { type TaughtSubject, listTaughtSubjects } from "../day/taught-subjects";
-import { getWeekday } from "../places/date-rules";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
@@ -37,7 +35,7 @@ const rangeSchema = z.discriminatedUnion("kind", [
 ]);
 export type TeachingRange = z.output<typeof rangeSchema>;
 
-export const timeSchema = z
+const timeSchema = z
   .object({
     day: z.iso.date(),
     ends: z.string().nullable(),
@@ -49,7 +47,7 @@ export const timeSchema = z
   .meta({ id: "ClassTime" });
 export type ClassTime = z.output<typeof timeSchema>;
 
-export const plannedSchema = z
+const plannedSchema = z
   .object({
     day: z.iso.date(),
     hasNote: z.boolean(),
@@ -65,7 +63,7 @@ export const plannedSchema = z
   .meta({ id: "PlannedClass" });
 export type PlannedClass = z.output<typeof plannedSchema>;
 
-export const trackSchema = z
+const trackSchema = z
   .object({
     /** How old the grade's students are. */
     age: z.int().nullable(),
@@ -91,7 +89,7 @@ export const trackSchema = z
   .meta({ id: "TeachingTrack" });
 export type TeachingTrack = z.output<typeof trackSchema>;
 
-export const teachingSchema = z.object({
+const teachingSchema = z.object({
   /** The days asked for that a school could have class, with why there's none on some. */
   days: z.array(z.object({ date: z.iso.date(), holiday: localizedSchema.nullable() })),
   /** The first and last day asked for. The times start today when that's sooner. */
@@ -160,7 +158,7 @@ function isOver({
   timeZone: string;
 }): boolean {
   return ends === null
-    ? day < toDay(getSchoolDay({ now, timeZone }))
+    ? day < toIsoDay(getSchoolDay({ now, timeZone }))
     : toInstant({ day, time: ends, timeZone }) <= now;
 }
 
@@ -185,7 +183,7 @@ async function readSessions({
 
   return rows.map(({ note, review, ...row }) => ({
     ...row,
-    day: toDay(row.day),
+    day: toIsoDay(row.day),
     hasNote: note !== null,
     review: readReview(review)?.state ?? null,
   }));
@@ -206,13 +204,12 @@ export const listTeaching = defineSchoolList({
     schoolId: uuidSchema().optional(),
   }),
   name: "listTeaching",
-  notOnPhone: "step",
   output: teachingSchema,
   run: async ({ now, personIds, reach, schools }, { classId, range: asked }) => {
     const taught = await listTaughtSubjects({ classId, now, personIds, reach, schools });
     const sessions = await readSessions({ reach, taught });
     const calendarOf = makeCalendars();
-    const todayAt = (timeZone: string) => toDay(getSchoolDay({ now, timeZone }));
+    const todayAt = (timeZone: string) => toIsoDay(getSchoolDay({ now, timeZone }));
     const rulesOf = new Map(taught.map(({ rules, school }) => [school.id, rules]));
 
     const [first] = schools;

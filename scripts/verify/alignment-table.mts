@@ -51,8 +51,12 @@ type Piece = { name: string; relations: Relation[]; web?: WebPiece };
 
 const SELECT_ROW_CHEVRON = "svg.lucide-chevrons-up-down";
 
+/** The glyph of an icon button that ends a row, whatever it draws ("…", a pencil), never its spinner. */
+const END_ICON_BUTTON =
+  "[data-size^=icon]:last-child:not([data-slot=list-row-leading] *, [data-slot=list-row-content] *, [data-slot=list-row-trailing] *) svg:not([data-slot=busy-spinner] *)";
+
 const LIST_PARTS = {
-  end: `svg.lucide-chevron-right, [data-slot=row-play] svg.lucide-play, svg.lucide-bookmark, ${SELECT_ROW_CHEVRON}, [data-slot=fold-chevron], [data-slot=radio-group-item], [data-slot=checkbox], [role=switch]`,
+  end: `${END_ICON_BUTTON}, svg.lucide-chevron-right, [data-slot=row-play] svg.lucide-play, [data-slot=row-outside] svg.lucide-external-link, svg.lucide-bookmark, ${SELECT_ROW_CHEVRON}, [data-slot=fold-chevron], [data-slot=radio-group-item], [data-slot=checkbox], [role=switch]`,
   label: "[data-slot=list-row-title]",
   lead: "[data-slot=list-row-lead]",
   mark: "[data-slot=list-row-leading], [data-slot=list-row-icon]",

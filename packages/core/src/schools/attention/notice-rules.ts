@@ -1,5 +1,5 @@
+import { getWeekday } from "@zoonk/utils/calendar-day";
 import { type AttendanceStanding } from "../places/attendance";
-import { getWeekday } from "../places/date-rules";
 import { type Scale } from "../places/place-schema";
 import { type MarkedScale, getPassMark, isMarked, passes, toShare } from "../places/scale-values";
 

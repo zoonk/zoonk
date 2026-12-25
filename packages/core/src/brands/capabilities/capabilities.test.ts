@@ -112,6 +112,7 @@ const NOTHING = () => ({});
 const REQUESTS: Record<string, (own: Scene) => Record<string, unknown>> = {
   check_changes: renameCourse,
   describe_changes: NOTHING,
+  get_academy: NOTHING,
   get_bill: NOTHING,
   get_changes: ({ batchId }) => ({ batchId }),
   get_chapter_map: ({ otherChapterId }) => ({ chapterId: otherChapterId }),
@@ -124,12 +125,12 @@ const REQUESTS: Record<string, (own: Scene) => Record<string, unknown>> = {
   get_problem: ({ problem }) => ({ problemId: problem.id }),
   list_changes: NOTHING,
   list_courses: NOTHING,
-  list_documents: NOTHING,
   list_lesson_questions: ({ lessonId }) => ({ lessonId }),
   list_openings: NOTHING,
   list_people: NOTHING,
   list_problems: NOTHING,
   list_products: NOTHING,
+  list_sources: NOTHING,
   prepare_monthly_limit: () => ({ limitCents: 7500 }),
   prepare_page_address: () => ({ name: "learn-with-us" }),
   prepare_page_language: () => ({ language: "es" }),
@@ -590,7 +591,7 @@ describe("what only the company's team sees", () => {
       "list_courses",
       "get_lesson",
       "list_lesson_questions",
-      "list_documents",
+      "list_sources",
       "list_people",
       "get_person",
       "list_changes",
@@ -701,10 +702,58 @@ describe("what only the company's team sees", () => {
     });
 
     await asMember(own);
-    const answer = await readData("list_documents");
+    const answer = await readData("list_sources");
 
     expect(collectJsonStrings(answer)).toContain("handbook.pdf");
     expect(pathsTo(answer, stored)).toStrictEqual([]);
+  });
+
+  it("says what a website of theirs offers, and holds back what one they never showed is theirs does", async () => {
+    const own = await scene();
+
+    const { domain } = await prisma.organization.findUniqueOrThrow({
+      where: { id: own.organizationId },
+    });
+
+    const findings = {
+      products: [
+        {
+          customersKnow: null,
+          key: "cards",
+          lines: { en: "Paper cards." },
+          name: "Tidewater Cards",
+          sourceId: randomUUID(),
+          website: "https://shop.example",
+        },
+      ],
+      revision: "first",
+    };
+
+    await prisma.brandDocument.createMany({
+      data: [`https://shop.${domain}`, "https://velocino.example"].map((url) => ({
+        findings,
+        organizationId: own.organizationId,
+        origin: "site" as const,
+        title: url,
+        url,
+      })),
+    });
+
+    await asMember(own);
+
+    await expect(readData("list_sources")).resolves.toMatchObject({
+      sources: expect.arrayContaining([
+        expect.objectContaining({
+          found: {
+            products: [{ key: "cards", lines: { en: "Paper cards." }, name: "Tidewater Cards" }],
+            revision: "first",
+          },
+          isOwn: true,
+          url: `https://shop.${domain}`,
+        }),
+        expect.objectContaining({ found: null, isOwn: false, url: "https://velocino.example" }),
+      ]),
+    });
   });
 
   it("is an owner's to allow, and to stop at once", async () => {

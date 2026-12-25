@@ -42,4 +42,10 @@
     <string name="school_child_late">Came in late</string>
     <string name="school_child_no_classes">No classes today</string>
     <string name="school_child_unknown">Not known yet</string>
+    <string name="school_today_how_it_went">How did it go?</string>
+    <string name="school_today_had_class">We had class</string>
+    <!-- The class happened and there's more of its topic to teach. -->
+    <string name="school_today_not_finished">We didn’t finish</string>
+    <string name="school_today_no_class">No class today</string>
+    <string name="school_today_for_next">For next class</string>
 </resources>

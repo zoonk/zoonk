@@ -180,8 +180,6 @@ const nextConfig: NextConfig = {
     // Report cards and class diaries are printed by a browser of our own.
     "/internal/school-diaries": PAPER_FILES,
     "/internal/school-papers": PAPER_FILES,
-    // A teacher's own file is read here, a page at a time. A route's brackets would be a glob's.
-    "/v1/schools/*": PDF_RENDER_FILES,
   },
   partialPrefetching: true,
   reactCompiler: true,

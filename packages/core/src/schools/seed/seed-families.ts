@@ -1,10 +1,9 @@
 import "server-only";
 import { type SchoolMessageCreateManyInput } from "@zoonk/db";
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { startCase } from "../absences/hold-absence";
 import { workInSchool } from "../access/work-in-school";
-import { toDate } from "../day/day-date";
 import { cutIntoTimes } from "../meetings/meeting-times";
 import { toJson } from "../work/to-json";
 import {
@@ -68,7 +67,7 @@ export async function seedFamilies({
 
     await db.absence.createMany({
       data: {
-        day: toDate(today),
+        day: parseIsoDay(today),
         id: absenceId,
         personId: personId(away),
         ...startCase([{ at: ago(1), personId: personId(teacher), step: "away" }]),
@@ -177,7 +176,7 @@ export async function seedFamilies({
     const classId = seededClassId(key, className);
     const rollId = seededId(key, "roll", "absence");
 
-    const taken = await db.attendanceRoll.count({ where: { classId, day: toDate(today) } });
+    const taken = await db.attendanceRoll.count({ where: { classId, day: parseIsoDay(today) } });
 
     if (taken === 0) {
       const enrolled = await db.enrollment.findMany({ select: { id: true }, where: { classId } });
@@ -185,7 +184,7 @@ export async function seedFamilies({
       await db.attendanceRoll.createMany({
         data: {
           classId,
-          day: toDate(today),
+          day: parseIsoDay(today),
           expected: enrolled.map(({ id }) => id),
           id: rollId,
           takenAt: ago(1),

@@ -72,15 +72,15 @@ export function DescribePage() {
           size="lg"
           type="submit"
         >
-          {t("Make my page")}
+          {t("Continue")}
         </EnterButton>
       </ComposerBox>
       <ToolNotices box={box} />
       {failure && (
         <ChangeSaveError>
           {failure === "limited"
-            ? t("We’ve made all the pages we can today. Try again tomorrow.")
-            : t("We couldn’t make your page. Try again.")}
+            ? t("That’s all we can read today. Try again tomorrow.")
+            : t("That didn’t go through. Try again.")}
         </ChangeSaveError>
       )}
     </div>

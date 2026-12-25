@@ -50,7 +50,12 @@ include(
     ":schools:classes",
     ":schools:core",
     ":schools:enter",
+    ":schools:family",
+    ":schools:messages",
     ":schools:paper",
     ":schools:resources",
+    ":schools:room",
+    ":schools:tests",
     ":schools:today",
+    ":schools:writing",
 )

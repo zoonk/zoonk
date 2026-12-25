@@ -116,6 +116,7 @@ export const seeMessage = defineSchoolRead({
   area: "messages",
   audiences: ["family"],
   input: z.strictObject({ deliveryId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeMessage",
   output: seenMessageSchema,
   run: async ({ actor, db, now, school }, { deliveryId }) => {

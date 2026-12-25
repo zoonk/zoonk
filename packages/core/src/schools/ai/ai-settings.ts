@@ -59,7 +59,6 @@ export const seeAiSettings = defineSchoolRead({
   area: "settings",
   input: inSchool,
   name: "seeAiSettings",
-  notOnPhone: "setup",
   output: settingsSchema,
   run: async ({ db, may, school }) => {
     const { languages, stages } = await readStages({ db, school });
@@ -117,7 +116,6 @@ export const changeAiSettings = defineSchoolChange({
   area: "settings",
   input: inSchool.extend({ change: changeSchema }),
   name: "changeAiSettings",
-  notOnPhone: "setup",
   output: z.object({ saved: z.literal(true) }),
   run: async ({ db, school }, { change }) => {
     const [row] = await db.$queryRaw<{ settings: unknown }[]>`

@@ -20,7 +20,16 @@ import { AttendanceFace } from "./attendance-face";
 import { FoundStudents } from "./found-students";
 import { HereReadout } from "./here-readout";
 import { RollActions } from "./roll-actions";
-import { type RollCode, type RollMarks, countHere, findCode } from "./roll-marks";
+import {
+  NO_TAPS,
+  type RollCode,
+  type RollMarks,
+  type RollTaps,
+  countHere,
+  findCode,
+  putTaps,
+  tapTo,
+} from "./roll-marks";
 import { SavedOnPhone } from "./saved-on-phone";
 import { useRollCards } from "./use-roll-cards";
 
@@ -28,6 +37,10 @@ const LazyRollCamera = dynamic(() => import("./roll-camera"));
 
 function toMap(marks: readonly { code: string; enrollmentId: string }[]): RollMarks {
   return new Map(marks.map(({ code, enrollmentId }) => [enrollmentId, code]));
+}
+
+function toList(marks: RollMarks) {
+  return [...marks].map(([enrollmentId, code]) => ({ code, enrollmentId }));
 }
 
 /** What this phone last said about the class, or what the page was drawn with. */
@@ -63,6 +76,17 @@ function useRollBase(roll: Roll) {
     seen: { marks, revision, students: shown },
     waiting: null,
   };
+}
+
+/** Under a tap the school hears what the screen said then, so it can ask when somebody said otherwise since. */
+function toSeen({
+  base: { marks, seen, waiting },
+  taps,
+}: {
+  base: ReturnType<typeof useRollBase>;
+  taps: RollTaps;
+}) {
+  return waiting ? seen : { ...seen, marks: toList(putTaps({ as: "was", marks, taps })) };
 }
 
 function useSlotName({ every, languages }: Pick<Roll, "every" | "languages">) {
@@ -122,17 +146,19 @@ export function AttendanceScreen({
   const t = useExtracted();
   const nameOfSlot = useSlotName(roll);
   const base = useRollBase(roll);
-  const [edits, setEdits] = useState<RollMarks | null>(null);
+  const [taps, setTaps] = useState(NO_TAPS);
   const [pickedId, setPickedId] = useState<string | null>(null);
 
   const { canChange, className, codes, day, isOpen, languages, slot, slots, students } = roll;
 
   const mayTake = isOpen && canChange;
   const cards = useRollCards(roll);
-  const marks = cards.mark(edits ?? base.marks);
+  const marks = cards.mark(putTaps({ as: "now", marks: base.marks, taps }));
   const codeOf = (id: string) => codes.find(({ key }) => key === marks.get(id)) ?? null;
   const picked = students.find(({ enrollmentId }) => enrollmentId === pickedId);
   const here = countHere({ codes, marks, of: students.length });
+
+  const change = (next: RollMarks) => setTaps(tapTo({ marks: base.marks, next, taps }));
 
   const mark = (id: string, code: RollCode | null) => {
     const next = new Map(marks);
@@ -143,7 +169,7 @@ export function AttendanceScreen({
       next.delete(id);
     }
 
-    setEdits(next);
+    change(next);
     setPickedId(code && id);
   };
 
@@ -154,7 +180,7 @@ export function AttendanceScreen({
 
   /** The faces then say who's missing, to be put right with a tap before "Done". */
   const keepCards = () => {
-    setEdits(marks);
+    change(marks);
     cards.close();
   };
 
@@ -172,15 +198,15 @@ export function AttendanceScreen({
         classId: roll.classId,
         classSubjectId: slot.classSubjectId,
         day,
-        marks: [...marks].map(([enrollmentId, code]) => ({ code, enrollmentId })),
-        seen: base.seen,
+        marks: toList(marks),
+        seen: toSeen({ base, taps }),
         slot: slot.slot,
         takenAt: new Date().toISOString(),
       },
       key: crypto.randomUUID(),
       languages,
       names: Object.fromEntries(
-        students.map(({ enrollmentId, name }) => [enrollmentId, name.short]),
+        students.map(({ enrollmentId, name }) => [enrollmentId, name.kept]),
       ),
       of: students.length,
       theirs: null,
@@ -192,7 +218,7 @@ export function AttendanceScreen({
       });
     });
 
-    setEdits(null);
+    setTaps(NO_TAPS);
     setPickedId(null);
     onDone();
   };

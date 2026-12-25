@@ -8,6 +8,8 @@ import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { getResults } from "@zoonk/core/schools/results/get-results";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -49,14 +51,24 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
     return <TrainingHours schoolId={schoolId} />;
   }
 
-  const results = readyOrMissing(
-    await getResults({ measure: readMeasure(search), schoolId, termKey: readTerm(search) }),
-  );
+  const language = await getAppLocale();
+
+  const [answer, words] = await Promise.all([
+    getResults({ measure: readMeasure(search), schoolId, termKey: readTerm(search) }),
+    getSchoolWords({ language, schoolId }),
+  ]);
+
+  const results = readyOrMissing(answer);
 
   return (
     <div className="flex flex-col gap-12">
       {results ? (
-        <ResultsView results={results} schoolId={schoolId} />
+        <ResultsView
+          marks={words?.marks ?? ""}
+          results={results}
+          schoolId={schoolId}
+          termLabel={words?.term ?? ""}
+        />
       ) : (
         <p className="text-muted-foreground text-sm">{t("Nothing to show yet")}</p>
       )}

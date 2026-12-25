@@ -60,7 +60,6 @@ export const seeOwnResults = defineSchoolRead({
     termKey: z.string().nullable(),
   }),
   name: "seeOwnResults",
-  notOnPhone: "step",
   output: z.object({ parts: z.array(partSchema), termKey: z.string().nullable() }),
   run: async ({ db, now, school }, { classSubjectId, measure, termKey }) => {
     const year = await readResultsYear({ db, now, school });

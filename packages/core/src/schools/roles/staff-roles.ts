@@ -4,7 +4,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
-import { toFullName } from "../keys/key-students";
+import { NAME_PARTS, toFullName } from "../keys/key-students";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { inClassFrom } from "../people/enroll";
 import { type RoleReach, TOWN_ROLE, getSchoolRole, listSchoolRoles } from "./role-list";
@@ -115,7 +115,6 @@ export const giveRole = defineSchoolChange({
   area: "roles",
   input: giveRoleInput,
   name: "giveRole",
-  notOnPhone: "setup",
   output: z.object({ personId: z.string(), roleId: z.string() }),
   run: (given, asked) => giveRoleTo(given, asked),
   target: ({ schoolId }) => ({ school: schoolId }),
@@ -127,13 +126,12 @@ export const endRole = defineSchoolChange({
   area: "roles",
   input: z.strictObject({ roleId: uuidSchema(), schoolId: uuidSchema() }),
   name: "endRole",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now, school }, { roleId }) => {
     const held = await holdRoles({ db, school });
 
     const role = await db.schoolRole.findFirst({
-      include: { person: { select: { calledName: true, familyName: true, givenName: true } } },
+      include: { person: { select: NAME_PARTS } },
       where: { ...liveRole(now), id: roleId },
     });
 

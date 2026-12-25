@@ -1,10 +1,9 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ListSkeleton } from "@/components/student-app/list-skeleton";
+import { WaitingPage } from "@/components/app/waiting-page";
 import { CheckWork } from "@/components/work/check-work";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getCheckPath, getGivenPath } from "@/lib/school-paths";
 import { getAssignment, getToCheck } from "@zoonk/core/schools/work/get-class-work";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -42,17 +41,9 @@ async function Check({ params, searchParams }: Props) {
   return <CheckWork back={{ href: getGivenPath(assignmentId), label: title }} toCheck={queue} />;
 }
 
-export default async function CheckPage(props: Props) {
-  const t = await getExtracted();
-
+export default function CheckPage(props: Props) {
   return (
-    <Suspense
-      fallback={
-        <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={<PendingTitle />}>
-          <ListSkeleton />
-        </PlaceChildPage>
-      }
-    >
+    <Suspense fallback={<WaitingPage from="today" />}>
       <Check {...props} />
     </Suspense>
   );

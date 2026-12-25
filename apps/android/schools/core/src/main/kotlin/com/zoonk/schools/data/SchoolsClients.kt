@@ -3,6 +3,7 @@ package com.zoonk.schools.data
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.performed
 import com.zoonk.schools.api.SchoolsServices
 import kotlinx.serialization.json.JsonElement
@@ -67,6 +68,7 @@ class SchoolsClients(
 }
 
 private const val HELD = "HELD"
+private const val TOO_MANY_TRIES = "TOO_MANY_TRIES"
 
 private class HeldForOffice : IOException()
 
@@ -88,8 +90,16 @@ val NOTHING_SENT: JsonElement = JsonObject(emptyMap())
 val ApiException.reason: String?
     get() = ((details as? JsonObject)?.get("reason") as? JsonPrimitive)?.contentOrNull
 
+/** Whose name a refusal is about, such as who is signed in here. */
+val ApiException.nameInRefusal: String?
+    get() = ((details as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull
+
+/** The same word, of a change that failed. Too many tries has a code of its own. */
+val MutationResult.Failed.refusal: String?
+    get() = if (code == TOO_MANY_TRIES) "tooMany" else ((details as? JsonObject)?.get("reason") as? JsonPrimitive)?.contentOrNull
+
 /** Too many wrong tries for one day. */
-val ApiException.isTooManyTries: Boolean get() = code == "TOO_MANY_TRIES"
+val ApiException.isTooManyTries: Boolean get() = code == TOO_MANY_TRIES
 
 /** The person proves it's them first, and the same request goes again. */
 val ApiException.needsSecondStep: Boolean get() = code == "SECOND_STEP_NEEDED"

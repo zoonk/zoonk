@@ -1,0 +1,182 @@
+[
+  {
+    "name": "watch_pull_request",
+    "description": "Watch an open PR for this thread, linking it if needed. T3 wakes you on failed checks, passed required checks, new comments or reviews, conflicts, and once on merge or close unless you did it via CLI. Handle old comments first; only new ones wake you. After this call, end your turn. The watch stays on: do not call this again on a wake. A wake is not a merge decision. Check readiness yourself.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "environmentId": { "type": "string" },
+        "host": { "type": "string" },
+        "number": { "minimum": 1, "type": "integer" },
+        "repository": { "type": "string" },
+        "threadId": { "type": "string" },
+        "until": {
+          "description": "How long this thread stays working. Omit to keep the current value; a new watch starts at \"checks\". \"checks\": until checks finish, for a PR you hand to the user. \"merged\": until it merges, closes or is unwatched, when you act on it yourself, such as merging after approval.",
+          "enum": ["checks", "merged"],
+          "type": "string"
+        },
+        "url": { "type": "string" }
+      }
+    }
+  },
+  {
+    "name": "unwatch_pull_request",
+    "description": "Stop watching a PR for this thread. It stays linked.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "number": { "minimum": 1, "type": "integer" },
+        "repository": { "type": "string" },
+        "url": { "type": "string" }
+      }
+    }
+  },
+  {
+    "name": "pull_request_create",
+    "description": "Push this thread's branch, or `head` when you work in another worktree, then open its PR and link it, or return its open PR.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "base": { "type": "string" },
+        "body": { "type": "string" },
+        "draft": { "type": "boolean" },
+        "environmentId": { "type": "string" },
+        "head": { "type": "string" },
+        "labels": { "items": { "type": "string" }, "maxItems": 25, "minItems": 1, "type": "array" },
+        "private": {
+          "description": "Visible to writers only; the branch never reaches origin. Fails on a host without private PRs.",
+          "type": "boolean"
+        },
+        "stack": { "description": "false: don't join the base PR's stack.", "type": "boolean" },
+        "title": { "type": "string" }
+      },
+      "required": ["title", "body"]
+    }
+  },
+  {
+    "name": "pull_request_update",
+    "description": "Edit a PR's title, body, labels, or reviewers, close or reopen it, or set ready (false: back to draft).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": { "type": "string" },
+        "number": { "description": "Default: branch PR.", "minimum": 1, "type": "integer" },
+        "ready": { "type": "boolean" },
+        "repository": { "type": "string" },
+        "state": { "enum": ["open", "closed"], "type": "string" },
+        "title": { "type": "string" }
+      }
+    }
+  },
+  {
+    "name": "pull_request_read",
+    "description": "PR state and check counts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "include": {
+          "description": "threads: unresolved. artifacts: GitHub metadata.",
+          "items": {
+            "enum": ["body", "checks", "threads", "comments", "diff", "artifacts"],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "number": { "description": "Default: branch PR.", "minimum": 1, "type": "integer" },
+        "repository": { "type": "string" }
+      }
+    }
+  },
+  {
+    "name": "link_pull_request",
+    "description": "Link a PR to this thread. T3 shows its status. For several PRs, use `link_pull_requests`.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "number": { "minimum": 1, "type": "integer" },
+        "repository": { "type": "string" },
+        "url": { "type": "string" }
+      }
+    }
+  },
+  {
+    "name": "create_issue",
+    "description": "File an issue in a project's tracker.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "body": { "maxLength": 65536, "type": "string" },
+        "labels": { "items": { "type": "string" }, "maxItems": 50, "type": "array" },
+        "title": { "type": "string" }
+      },
+      "required": ["title"]
+    }
+  },
+  {
+    "name": "t3_thread_launch",
+    "description": "Top-level thread. Task in `message`. Inherits project, model, modes (cannot exceed yours). Follow: `t3_thread_read`/`t3_thread_wait`. Cite `link`.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "description": "First prompt. Omit it and `attachments` for idle.",
+          "type": "string"
+        },
+        "title": { "type": "string" },
+        "workspaceStrategy": {
+          "type": "object",
+          "properties": {
+            "baseRef": { "type": "string" },
+            "startFromOrigin": { "type": "boolean" },
+            "type": { "enum": ["root", "existing_worktree", "worktree"], "type": "string" }
+          },
+          "required": ["type"]
+        }
+      },
+      "required": ["title"]
+    }
+  },
+  {
+    "name": "t3_thread_search",
+    "description": "Search active threads by title, branch, PR, project, then message text. Skips subagent threads. `projectId`: one project, else yours, else all outside a thread. Not exhaustive.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "limit": { "type": "integer" }, "query": { "type": "string" } },
+      "required": ["query"]
+    }
+  },
+  {
+    "name": "t3_background_wait",
+    "description": "Keep thread Working for background shells/Monitors (not subagents, dev servers). `waiting=false` clears.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "needsUserAction": { "type": "boolean" },
+        "taskIds": {
+          "items": { "type": "string" },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array"
+        },
+        "waiting": { "type": "boolean" }
+      },
+      "required": ["taskIds"]
+    }
+  },
+  {
+    "name": "send_to_user",
+    "description": "Show the user a Markdown message in this thread, exactly as written, before your turn ends. Use it for content the user must read in full mid-turn, such as a draft, a code block, or what a question you are about to ask refers to. Don't repeat it in your reply.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "description": "Markdown, shown verbatim.",
+          "maxLength": 4000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["message"]
+    }
+  }
+]

@@ -1,6 +1,6 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { YEAR_ENDED } from "../access/school-day";
-import { toDay } from "../day/day-date";
 import { getMainGrade } from "../day/read-class";
 import { type ShownName, nameClassmates, sortClassmates } from "../day/shown-name";
 import { type Scale } from "../places/place-schema";
@@ -131,7 +131,7 @@ export async function readMarkBook(asked: BookAsked) {
     subjects,
     termOf,
     timeZone: asked.school.timeZone,
-    today: toDay(rows.toDayHere(asked.now)),
+    today: toIsoDay(rows.toDayHere(asked.now)),
     /** What the work of a column says of one of its students, whatever a person wrote over it. */
     workOf: ({ columnId, enrollmentId }: Contribution): WorkSays | null => {
       const assignment = columns.find(({ id }) => id === columnId)?.assignment;

@@ -2,37 +2,32 @@ import "server-only";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { schoolAreasSchema } from "../access/areas-schema";
+import { type SchoolAreas } from "../access/areas-schema";
 import { askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { defineSchoolTask } from "../phone/define-school-task";
-import { wordsSchema } from "../places/place-words-schema";
+import { type Words } from "../places/place-words-schema";
 import { readName } from "../places/read-name";
 import { getSchoolWords } from "../schools/get-school-words";
 import { getMyClassAreas } from "../schools/my-schools";
 import { listClassNames } from "./list-class-names";
 
-const searchClassSchema = z.object({
-  areas: schoolAreasSchema,
+export type SearchClass = {
+  areas: SchoolAreas;
   /** Whether they have the whole class, not one of its subjects. */
-  hasAll: z.boolean(),
-  id: z.string(),
-  name: z.string(),
+  hasAll: boolean;
+  id: string;
+  name: string;
   /** The subjects they have there. */
-  subjects: z.array(z.object({ id: z.string(), name: z.string() })),
-});
+  subjects: { id: string; name: string }[];
+};
 
-export type SearchClass = z.output<typeof searchClassSchema>;
-
-const searchStartSchema = z.object({
+export type SearchStart = {
   /** Whether a question about the school may be asked here. */
-  asks: z.boolean(),
-  classes: z.array(searchClassSchema),
+  asks: boolean;
+  classes: SearchClass[];
   /** What the school's place calls its grades, terms and papers. */
-  words: wordsSchema.nullable(),
-});
-
-export type SearchStart = z.output<typeof searchStartSchema>;
+  words: Words | null;
+};
 
 export const openSearchInput = z.strictObject({
   language: z.enum(SUPPORTED_LOCALES),
@@ -80,10 +75,3 @@ export async function readSearchStart({
     status: answer.status,
   };
 }
-
-export const openSearch = defineSchoolTask({
-  input: openSearchInput,
-  name: "openSearch",
-  output: searchStartSchema,
-  run: readSearchStart,
-});

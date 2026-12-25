@@ -1,10 +1,10 @@
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { oweNextUnit } from "../content/owe-content";
 import { findPinnedPlan } from "../teaching/pin-plan";
-import { toDate } from "./day-date";
 
 const MAX_WORDS = 1000;
 const MOST_IN_A_DAY = 20;
@@ -22,10 +22,11 @@ export const sayHowItWent = defineSchoolChange({
     slot: z.int().min(1).max(MOST_IN_A_DAY),
     state: z.enum(["skipped", "taught"]),
   }),
+  isOnPhone: true,
   name: "sayHowItWent",
   output: z.object({ id: z.string() }),
   run: async ({ db, now, school }, { classSubjectId, day, isFinished, note, slot, state }) => {
-    const date = toDate(day);
+    const date = parseIsoDay(day);
 
     if (date > getSchoolDay({ now, timeZone: school.timeZone })) {
       return refuse("notYet");

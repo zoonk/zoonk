@@ -18,6 +18,8 @@ Re-test the rules written for the older one and drop what it no longer needs. Re
 
 A rule that reads well isn't evidence: run agents on the old and new text and compare what they make and what it cost them.
 
+`pnpm agents:eval` does this for the mistakes agents repeat most: it runs them on tasks that used to fail, with this checkout's instructions, hooks and commands, and scores what they did ([agent evals](../../scripts/agents/evals/README.md)). Run its baseline and your change on the cases yours could touch, and add a case for the mistake you're fixing. For anything it doesn't cover:
+
 1. Start the baseline agents before any edit, and leave the files they read alone until they finish, since children that share the lead's checkout read its files.
 2. Give every round the same brief with no hint of the hypothesis, read-only on the repository and writing only to a run folder outside it. Repeat a task to see the variance, and treat a difference smaller than it as no result.
 3. Include tasks beyond the case that prompted the change, so the rule isn't fitted to it. To test removing a rule, include the failure it was written for: tasks that pass either way can't show the removal is safe.

@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { text } from "node:stream/consumers";
 import { prisma } from "@zoonk/db";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { startCase } from "../src/schools/absences/hold-absence";
 import { workInSchool } from "../src/schools/access/work-in-school";
-import { toDate } from "../src/schools/day/day-date";
 import { type DeliveryTry } from "../src/schools/messages/delivery-tries";
 import { type MessageAsks } from "../src/schools/messages/message-asks";
 import { listFamilies, writeMessage } from "../src/schools/messages/write-message";
@@ -38,7 +37,7 @@ async function write({
   const now = new Date();
 
   return workInSchool(schoolId, async ({ db, school }) => {
-    const today = toDate(getIsoDay({ now, timeZone: school.timeZone }));
+    const today = parseIsoDay(getIsoDay({ now, timeZone: school.timeZone }));
 
     const absence =
       asks?.kind === "absence"

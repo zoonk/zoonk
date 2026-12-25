@@ -5,6 +5,7 @@ import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { shaped } from "../access/shaped";
+import { AWAY_MEANINGS } from "../attendance/away";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { showShown, shownSchema } from "../marks/plan-sharing";
@@ -22,8 +23,6 @@ import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
 import { findMostMissed, scoreStudent, tallyQuestion, tallySkills, weighFirst } from "./tally-test";
 import { TEST_WAYS, madeFromExamSchema } from "./test-rules";
-
-const AWAY = ["excused", "unexcused"] as const;
 
 const choiceTallySchema = z.object({
   count: z.int(),
@@ -190,7 +189,7 @@ export const seeTest = defineSchoolRead({
       select: { enrollmentId: true },
       where: {
         classId,
-        meaning: { in: [...AWAY] },
+        meaning: { in: [...AWAY_MEANINGS] },
         roll: { day: getSchoolDay({ now: givenOn, timeZone: school.timeZone }) },
       },
     });

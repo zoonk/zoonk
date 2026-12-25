@@ -4,7 +4,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useLimitText } from "../../_components/comes-back-words";
 import { useLiveLimit } from "../../_components/help-limit-notice";
 import { ChangeSaveError } from "../../_components/save-error";
-import { SignUpMainLink } from "../../_components/subscribe-gate";
+import { LogInLink, SignUpLinks, SignUpMainLink } from "../../_components/subscribe-gate";
 import { useHeldSlot } from "../../_utils/use-held-slot";
 import { type GoalError } from "../goal-errors";
 import { OnboardingActions } from "../onboarding-frame";
@@ -49,7 +49,12 @@ export function GoalErrorAlert({
   return (
     <div className="flex flex-col gap-4 [&:not([data-held]):empty]:hidden" ref={slot}>
       <GoalErrorMessage error={error} />
-      {error?.needsAccount && <SignUpMainLink href={signUpHref} />}
+      {error?.needsAccount && (
+        <div className="flex flex-col gap-2">
+          <SignUpMainLink href={signUpHref} />
+          <LogInLink href={signUpHref} />
+        </div>
+      )}
     </div>
   );
 }
@@ -69,7 +74,7 @@ export function GoalActions({
 }) {
   return (
     <OnboardingActions note={error?.needsAccount ? undefined : note}>
-      {error?.needsAccount ? <SignUpMainLink href={signUpHref} /> : children}
+      {error?.needsAccount ? <SignUpLinks href={signUpHref} /> : children}
     </OnboardingActions>
   );
 }

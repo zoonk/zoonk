@@ -5,14 +5,8 @@ import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page"
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { Button } from "@zoonk/ui/components/button";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { PagePreview } from "../page-preview";
 import { useDraft } from "../use-draft";
@@ -21,10 +15,15 @@ import { ColorField } from "./color-field";
 import { LogoField } from "./logo-field";
 import { PageLanguages } from "./page-languages";
 
-type Words = { color: string | null; example: string; name: string; question: string };
+type PageWords = { color: string | null; example: string; line: string | null; name: string };
 
-function clean({ color, example, name, question }: Words): Words {
-  return { color, example: example.trim(), name: name.trim(), question: question.trim() };
+/** The page's own words, and the name of each group of courses by the group's id. */
+type Words = PageWords & Record<string, string | null>;
+
+function clean(words: Words): Record<string, string | null> {
+  return Object.fromEntries(
+    Object.entries(words).map(([field, value]) => [field, value?.trim() ?? null] as const),
+  );
 }
 
 /** The company's page in small beside what makes it, which changes it as the person types. */
@@ -33,28 +32,37 @@ export function PageForm({
   company,
   languages,
   page,
-}: Pick<EditableBrandPage, "company" | "languages"> & {
+  shelves,
+  title,
+}: Pick<EditableBrandPage, "company" | "languages" | "shelves"> & {
   /** Its name, logo and color are an admin's. */
   canManage: boolean;
   page: NonNullable<EditableBrandPage["page"]>;
+  /** What the page is called, which its company's name makes. */
+  title: string;
 }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
+
+  // The page names its groups once it has two.
+  const named = shelves.filter((shelf) => shelf.title !== null && shelves.length > 1);
 
   const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({
     clean,
     saved: {
       color: company.color,
       example: page.example,
+      line: page.line,
       name: company.name,
-      question: page.question,
+      ...Object.fromEntries(named.map((shelf) => [shelf.id, shelf.title])),
     },
   });
 
   const isChanged = Object.keys(set).length > 0;
-  const isComplete = [words.example, words.name, words.question].every((word) => word.trim());
+  // One the page never had stays empty until it's written; nothing with words can lose them.
+  const isComplete = Object.keys(set).every((field) => field === "color" || set[field]);
 
-  const toTheirs = (field: keyof Words, saved: string) =>
+  const toTheirs = (field: string, saved: string | null) =>
     isTheirs(field) && { onTake: () => takeTheirs(field), words: saved };
 
   return (
@@ -96,19 +104,22 @@ export function PageForm({
           )}
           <PageLanguages
             current={page.language}
-            languages={languages}
-            path="/dashboard/settings/page"
+            pages={languages.map((language) => ({
+              href: `/dashboard/settings/page?language=${language}`,
+              language,
+            }))}
           />
           <TextField
+            isLong
             label={t({
               description:
-                "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
-              message: "Your page’s question",
+                "The line under a company's name on its page, which says what it offers and what people do with it.",
+              message: "Line under your name",
             })}
-            maxLength={PAGE_LIMITS.question}
-            onChange={(question) => edit({ question })}
-            theirs={toTheirs("question", page.question)}
-            value={words.question}
+            maxLength={PAGE_LIMITS.line}
+            onChange={(line) => edit({ line })}
+            theirs={toTheirs("line", page.line)}
+            value={words.line ?? ""}
           />
           <TextField
             label={t("Example answer")}
@@ -117,18 +128,29 @@ export function PageForm({
             theirs={toTheirs("example", page.example)}
             value={words.example}
           />
+          {named.length > 0 && (
+            <div className="flex flex-col gap-4">
+              <PageSectionTitle>
+                {t({
+                  description:
+                    "Over the names of the groups of courses on a company's page, one for each kind of customer.",
+                  message: "Groups of courses",
+                })}
+              </PageSectionTitle>
+              {named.map((shelf, index) => (
+                <TextField
+                  key={shelf.id}
+                  label={t("Group {number}", { number: String(index + 1) })}
+                  maxLength={PAGE_LIMITS.label}
+                  onChange={(name) => edit({ [shelf.id]: name })}
+                  theirs={toTheirs(shelf.id, shelf.title)}
+                  value={words[shelf.id] ?? ""}
+                />
+              ))}
+            </div>
+          )}
         </fieldset>
-        {page.explorer && (
-          <ListGroup>
-            <ListRowLink href={`/dashboard/settings/page/piece?language=${page.language}`}>
-              <ListRowContent>
-                <ListRowTitle>{t("Something to play with")}</ListRowTitle>
-                <ListRowDescription>{page.explorer.title}</ListRowDescription>
-              </ListRowContent>
-            </ListRowLink>
-          </ListGroup>
-        )}
-        <Button
+        <EnterButton
           busy={publishing}
           className="self-start"
           disabled={!isChanged || !isComplete}
@@ -136,10 +158,18 @@ export function PageForm({
           type="submit"
         >
           {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
-        </Button>
+        </EnterButton>
       </form>
       <div className="bg-muted hidden rounded-2xl p-8 lg:block">
-        <PagePreview {...words} logo={company.logo} />
+        <PagePreview
+          color={words.color}
+          example={words.example}
+          line={words.line}
+          logo={company.logo}
+          name={words.name}
+          shelves={shelves.map((shelf) => ({ ...shelf, title: words[shelf.id] ?? shelf.title }))}
+          title={title.replace(company.name, words.name)}
+        />
       </div>
     </div>
   );

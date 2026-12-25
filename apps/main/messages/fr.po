@@ -1633,6 +1633,11 @@ msgid "Go to the home page"
 msgstr "Aller à l’accueil"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "5HkIPP"
+msgid "Admins edit content, approve changes and download the list of people."
+msgstr "Les administrateurs peuvent modifier le contenu, approuver les changements et télécharger la liste des personnes."
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "0Sx8ME"
 msgid "Owners can do everything, including the team, billing and the domain."
 msgstr "Les propriétaires peuvent tout faire, y compris gérer l’équipe, la facturation et le domaine."
@@ -1690,9 +1695,19 @@ msgid "Download names and emails?"
 msgstr "Télécharger les noms et les adresses e-mail ?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "O371c_"
+msgid "Invite an admin?"
+msgstr "Inviter un administrateur ?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "JS051V"
 msgid "Invite an owner?"
 msgstr "Inviter un propriétaire ?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "HKRG5d"
+msgid "Make {name} an admin?"
+msgstr "Faire de {name} un administrateur ?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "_TFp_e"
@@ -2379,11 +2394,11 @@ msgctxt "W6aCkZ"
 msgid "Made by Zoonk, not by {brand}."
 msgstr "Créé par Zoonk, pas par {brand}."
 
-#. The question on a company's page when it has none in this language. {brand} is its name.
+#. Under a company's courses, over a box where someone writes what they want to do instead.
 #: src/components/brands/brand-profile-page.tsx
-msgctxt "k-5zwH"
-msgid "What do you want to do with {brand}?"
-msgstr "Que veux-tu faire avec {brand} ?"
+msgctxt "L-7uUM"
+msgid "Something else in mind?"
+msgstr "Tu pensais à autre chose ?"
 
 #. A link to the company's own learning site. {brand} is its name.
 #: src/components/brands/brand-profile-page.tsx
@@ -2474,7 +2489,6 @@ msgid "Add a file or link"
 msgstr "Fichier ou lien"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/poster-art.tsx
 #: src/components/public/goal-form.tsx
@@ -2483,7 +2497,6 @@ msgid "I want to"
 msgstr "Je veux"
 
 #: src/components/brands/company-box.tsx
-#: src/components/brands/company-scene.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"
@@ -4203,6 +4216,16 @@ msgid "Can I type instead of speaking?"
 msgstr "Puis-je écrire au lieu de parler ?"
 
 #: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.YSpnGs"
+msgid "They’re saved, and each one comes back on another day until you get it right."
+msgstr "Elles sont enregistrées, et chacune revient un autre jour jusqu’à ce que tu trouves la bonne réponse."
+
+#: src/components/marketing/pages/conversation-practice.tsx
+msgctxt "marketing.kpGN1z"
+msgid "What happens to my mistakes after a call?"
+msgstr "Qu’est-ce qui arrive à mes erreurs après un appel ?"
+
+#: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7MuNVg"
 msgid "English, Spanish, French, Japanese and more. Tell us where you’ll use the language. You could ask about rent in London or give a taxi driver directions in Mexico City."
 msgstr "Anglais, espagnol, français, japonais et plus encore. Dis-nous où tu utiliseras la langue. Tu pourrais demander le prix d’un loyer à Londres ou indiquer son chemin à un chauffeur de taxi à Mexico."
@@ -4688,9 +4711,9 @@ msgid "When does a mistake count as fixed?"
 msgstr "Quand une erreur est-elle considérée comme corrigée ?"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.AVvwSv"
-msgid "No. It’s saved when you check your answer, and it comes back on its own."
-msgstr "Non. Elle est enregistrée quand tu vérifies ta réponse, puis revient toute seule."
+msgctxt "marketing.vddbnd"
+msgid "No. It’s saved when you check your answer or finish a practice call, and it comes back on its own."
+msgstr "Non. Elle est enregistrée quand tu vérifies ta réponse ou que tu termines une séance de conversation, et elle revient toute seule."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.v4X0MD"

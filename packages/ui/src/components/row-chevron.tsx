@@ -1,4 +1,4 @@
-import { ChevronRightIcon, PlayIcon, PlusIcon } from "lucide-react";
+import { ChevronRightIcon, ExternalLinkIcon, PlayIcon, PlusIcon } from "lucide-react";
 import { BusyIcon } from "./button";
 
 /**
@@ -22,6 +22,18 @@ export function RowPlus() {
   return (
     <BusyIcon className="text-muted-foreground edge ms-(--edge-pull) -me-(--edge-pull) size-4 shrink-0 self-center [--glyph-blank-end:4] [--glyph-blank:4]">
       <PlusIcon aria-hidden="true" className="size-full" />
+    </BusyIcon>
+  );
+}
+
+/** The mark that ends a row opening another site or a file, in the chevron's slot with its ink on the same edge. */
+export function RowOutside() {
+  return (
+    <BusyIcon
+      className="edge ms-(--edge-pull) -me-(--edge-pull) size-4 shrink-0 self-center [--glyph-blank-end:3] [--glyph-blank:3]"
+      data-slot="row-outside"
+    >
+      <ExternalLinkIcon aria-hidden="true" className="text-faint size-full" />
     </BusyIcon>
   );
 }

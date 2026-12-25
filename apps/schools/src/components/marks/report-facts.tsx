@@ -6,6 +6,7 @@ import { pickScale } from "@zoonk/core/schools/marks/kind-scale";
 import {
   ListGroup,
   ListRow,
+  ListRowChevronSpace,
   ListRowContent,
   ListRowIcon,
   ListRowLink,
@@ -87,13 +88,14 @@ export function ReportFacts({ reports, student }: { reports: ClassReports; stude
     return null;
   }
 
+  const rows = student.facts.map((fact) => ({ ...toRow(fact), id: fact.id }));
+  const hasLinks = rows.some(({ href }) => href);
+
   return (
     <PageSection>
       <PageSectionTitle>{t("What they did")}</PageSectionTitle>
       <ListGroup>
-        {student.facts.map((fact) => {
-          const { end, href, icon: Icon, title } = toRow(fact);
-
+        {rows.map(({ end, href, icon: Icon, id, title }) => {
           const inside = (
             <>
               <ListRowIcon>
@@ -107,12 +109,13 @@ export function ReportFacts({ reports, student }: { reports: ClassReports; stude
           );
 
           return href ? (
-            <ListRowLink href={href} key={fact.id}>
+            <ListRowLink href={href} key={id}>
               {inside}
             </ListRowLink>
           ) : (
-            <ListRow className="items-center" key={fact.id}>
+            <ListRow className="items-center" key={id}>
               {inside}
+              {hasLinks && <ListRowChevronSpace />}
             </ListRow>
           );
         })}

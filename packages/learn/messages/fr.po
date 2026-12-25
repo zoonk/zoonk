@@ -275,6 +275,12 @@ msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "Créer un compte gratuit"
 
+#: src/_components/create-account-link.tsx
+#: src/_components/subscribe-gate.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Se connecter"
+
 #. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
@@ -703,7 +709,6 @@ msgstr "Dans ton plan"
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
@@ -1729,6 +1734,12 @@ msgstr "{score} %"
 msgctxt "FxEDDu"
 msgid "Band {score}"
 msgstr "Score {score}"
+
+#: src/_utils/use-share-link.ts
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "zU_q1N"
+msgid "Link copied"
+msgstr "Lien copié"
 
 #. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
@@ -3748,7 +3759,6 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {Dans # jour} other {Dans # jours}}"
 
 #: src/exam/exam-hero.tsx
-#: src/onboarding/entry/guest-goal-gate.tsx
 #: src/session/session-shell.tsx
 #: src/shell/learn-bar.tsx
 #: src/shell/learn-navigation.tsx
@@ -5918,21 +5928,6 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "Révision"
 
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/speaking-mock-result.tsx
-#: src/language/exam-speaking/exam-speaking-result.tsx
-#: src/language/exam-speaking/speaking-practice-screen.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "PmDjV5"
-msgid "Your calls"
-msgstr "Tes appels"
-
-#: src/language/conversation/conversation-result.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Rappeler"
-
 #: src/language/conversation/dropped-call-screen.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
@@ -5947,6 +5942,11 @@ msgstr "Rappelle ou termine l’appel pour recevoir un retour sur ce que tu as d
 msgctxt "vxEY29"
 msgid "Leave call"
 msgstr "Quitter l’appel"
+
+#: src/language/conversation/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Rappeler"
 
 #: src/language/conversation/minute-chips.tsx
 msgctxt "0NsJN4"
@@ -6007,11 +6007,6 @@ msgstr "Pas de score pour cet examen blanc"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "Essaie un autre examen blanc quand tu veux."
-
-#: src/language/conversation/speaking-mock-result.tsx
-msgctxt "Vyzuj3"
-msgid "Try another mock"
-msgstr "Essayer un autre examen blanc"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6390,6 +6385,12 @@ msgstr "Appeler maintenant"
 msgctxt "XUZ7Mj"
 msgid "Earlier units"
 msgstr "Unités précédentes"
+
+#: src/language/exam-speaking/speaking-practice-screen.tsx
+#: src/language/exam-speaking/your-calls.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Tes appels"
 
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "KnmTNR"
@@ -7299,12 +7300,6 @@ msgstr "Créer des cartes mentales est décompté de tes leçons gratuites."
 msgctxt "Q3GPLT"
 msgid "Create all"
 msgstr "Tout créer"
-
-#: src/mind-maps/own-map-controls.tsx
-#: src/plan/use-share-plan.ts
-msgctxt "zU_q1N"
-msgid "Link copied"
-msgstr "Lien copié"
 
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "Uc2GWH"
@@ -9264,15 +9259,16 @@ msgid "We can’t teach {instrument} yet"
 msgstr "{instrument} : pas encore de cours"
 
 #: src/onboarding/entry/guest-goal-gate.tsx
-msgctxt "lMKRgM"
-msgid "Create a free account to start another goal"
-msgstr "Crée un compte gratuit pour commencer un autre objectif"
+#: src/onboarding/understood/understood-screen.tsx
+msgctxt "XR04oI"
+msgid "More goals at once come with a free account"
+msgstr "Plus d’objectifs à la fois avec un compte gratuit"
 
-#. Creating an account keeps the plan and progress the learner made as a guest.
+#. The plan and progress a guest made come with them, whether they create an account or log in to one.
 #: src/onboarding/entry/guest-goal-gate.tsx
 msgctxt "LCl_qZ"
 msgid "Without an account, you can follow one goal. Your plan and progress come with you."
-msgstr "Sans compte, tu peux suivre un seul objectif. Si tu crées un compte, tu gardes ton plan et tes progrès."
+msgstr "Sans compte, tu peux suivre un seul objectif. Tu gardes ton plan et tes progrès."
 
 #: src/onboarding/entry/material-goal.ts
 msgctxt "6dvkek"
@@ -9429,9 +9425,9 @@ msgid "No more quick explanations today"
 msgstr "Tu as atteint ta limite d’explications rapides pour aujourd’hui"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2aNqX-"
-msgid "Without an account, you study one goal. Create a free account to start another."
-msgstr "Sans compte, tu peux travailler sur un seul objectif. Crée un compte gratuit pour en commencer un autre."
+msgctxt "goalErrors.VsBcXM"
+msgid "Without an account, you study one goal."
+msgstr "Sans compte, tu peux travailler sur un seul objectif."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.9i5-dN"
@@ -10224,11 +10220,6 @@ msgstr "Plus d’objectifs à la fois avec un abonnement"
 msgctxt "TwH3p9"
 msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
 msgstr "{count, plural, one {Mets un autre objectif en pause pour commencer celui-ci.} other {Mets un autre objectif en pause pour commencer l’un de ceux-ci.}}"
-
-#: src/onboarding/understood/understood-screen.tsx
-msgctxt "XR04oI"
-msgid "More goals at once come with a free account"
-msgstr "Plus d’objectifs à la fois avec un compte gratuit"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "An59dM"
@@ -13054,6 +13045,7 @@ msgctxt "Dsi9ji"
 msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
 msgstr "Tes réponses sont évaluées par niveau. L’estimation du Score n’est pas encore disponible pour ce test."
 
+#. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
 #: src/syllabus/syllabus-section.tsx
 msgctxt "fhwTpA"

@@ -9,6 +9,7 @@ export const pickBuddy = defineSchoolChange({
   area: "learning",
   audiences: ["student"],
   input: z.strictObject({ buddy: studentBuddySchema, personId: uuidSchema() }),
+  isOnPhone: true,
   isOwnWork: true,
   name: "pickBuddy",
   output: z.object({ buddy: studentBuddySchema }),

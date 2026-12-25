@@ -1,3 +1,4 @@
+import { isAway } from "@zoonk/core/schools/attendance/away";
 import { type StudentRecord } from "@zoonk/core/schools/data/read-students";
 import { PRIVATE_TABLES } from "@zoonk/core/schools/data/record-tables";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -70,7 +71,7 @@ function toWork(year: Year, { locale, words }: Writer): string {
 
 function toYear(year: Year, writer: Writer): string {
   const { locale, words } = writer;
-  const away = year.days.filter(({ meaning }) => meaning === "excused" || meaning === "unexcused");
+  const away = year.days.filter(({ meaning }) => isAway(meaning));
 
   const attendance = [
     year.rolls > 0 && `<p>${escapeHtml(words.attended(year.rolls, away.length))}</p>`,

@@ -30,7 +30,7 @@ export function keepUnsent({
 
   const write = async () => {
     const { error } = await safeAsync(() =>
-      unsent.size > 0 ? keep(name, [...unsent]) : forget(name),
+      unsent.size > 0 ? keep({ isUnsent: true, name, value: [...unsent] }) : forget(name),
     );
 
     if (error) {

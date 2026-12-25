@@ -6,7 +6,7 @@ import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
-import { SCHOOL_AREAS, type SchoolArea } from "../access/areas";
+import { AREA_NAMES } from "../access/areas";
 import { setUpNewSchool } from "../access/in-schools";
 import { getSchoolTag } from "../access/school-tags";
 import { getSchoolCaller } from "../access/who";
@@ -248,13 +248,9 @@ export async function openSchool(sent: OpenSchoolInput): Promise<OpenSchoolAnswe
   });
 
   if (answer.status === "opened") {
-    const areas = Object.keys(SCHOOL_AREAS).filter(
-      (area): area is SchoolArea => area in SCHOOL_AREAS,
-    );
-
     revalidateCacheTags([
       getUserSessionCacheTag(userId),
-      ...areas.map((area) => getSchoolTag({ area, schoolId: id })),
+      ...AREA_NAMES.map((area) => getSchoolTag({ area, schoolId: id })),
     ]);
   }
 

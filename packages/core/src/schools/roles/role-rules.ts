@@ -1,5 +1,5 @@
 import "server-only";
-import { SCHOOL_AREAS, type SchoolAction, type SchoolArea } from "../access/areas";
+import { AREA_NAMES, type SchoolAction, type SchoolArea } from "../access/areas";
 import { refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type RoleAccess, getRoleAccess } from "../access/roles";
@@ -7,14 +7,12 @@ import { type SchoolFacts } from "../access/school-facts";
 import { readSchoolSettings } from "../schools/school-settings";
 import { type RoleSchool, TOWN_ROLE, getSchoolRole, givesMoreThanOwn } from "./role-list";
 
-const AREAS = Object.keys(SCHOOL_AREAS).filter((area): area is SchoolArea => area in SCHOOL_AREAS);
-
 export type May = (action: SchoolAction, area: SchoolArea) => boolean;
 
 /** All that this person may do in the school, whichever of their roles gives it. */
 export function getOwnAccess(may: May): RoleAccess {
   return Object.fromEntries(
-    AREAS.flatMap((area): [SchoolArea, SchoolAction][] => {
+    AREA_NAMES.flatMap((area): [SchoolArea, SchoolAction][] => {
       if (may("change", area)) {
         return [[area, "change"]];
       }

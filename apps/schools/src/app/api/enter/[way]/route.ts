@@ -1,4 +1,4 @@
-import { endSession } from "@/lib/enter/end-session";
+import { endSession, endSessionsEverywhere } from "@/lib/enter/end-session";
 import { enterFamily } from "@/lib/enter/enter-family";
 import { enterWithCard, enterWithNumber } from "@/lib/enter/enter-student";
 import { joinInvited } from "@/lib/enter/join-invited";
@@ -9,6 +9,7 @@ const WAYS = new Map<string, (sent: unknown) => Promise<{ status: string }>>([
   ["family", enterFamily],
   ["join", joinInvited],
   ["leave", endSession],
+  ["leaveEverywhere", endSessionsEverywhere],
   ["number", enterWithNumber],
 ]);
 

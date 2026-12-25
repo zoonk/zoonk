@@ -1,4 +1,4 @@
-import { AuthMain } from "@/components/auth-frame";
+import { AuthPageFrame } from "@/components/auth-page-frame";
 import { getAuthPageLocale } from "@/i18n/page-locale";
 import {
   HeldPressScript,
@@ -43,7 +43,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/auth/[local
       </head>
       <body className="bg-background font-sans antialiased">
         <NextIntlClientProvider>
-          <AuthMain>{children}</AuthMain>
+          <AuthPageFrame>{children}</AuthPageFrame>
           <Toaster />
           <HeldPressCommit />
           <AuthAnalytics />

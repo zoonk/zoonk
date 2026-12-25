@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -11,7 +12,6 @@ export const seeSchoolData = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolData",
-  notOnPhone: "records",
   output: z.object({
     /** What can't be deleted yet, the first to end first. Null for whoever can't hold any. */
     holds: z
@@ -52,7 +52,7 @@ export const seeSchoolData = defineSchoolRead({
           askedBy,
           id,
           name: person && toFullName(person),
-          until: until.toISOString().slice(0, "YYYY-MM-DD".length),
+          until: toIsoDay(until),
         })) ?? null,
       keeps: KEPT.map((kind) => ({
         kind,

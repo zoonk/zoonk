@@ -8,10 +8,10 @@ import { seeClass } from "./see-class";
 import { seeStudentFamily, seeStudentLearning } from "./see-student";
 
 /** A teacher's day also shows who took attendance, who joined a class and what waits to be read. */
-export async function getToday() {
+export async function getToday({ bringsTomorrow = false }: { bringsTomorrow?: boolean } = {}) {
   "use cache: private";
 
-  const answer = await askSchool(listToday, {});
+  const answer = await askSchool(listToday, { bringsTomorrow });
 
   if (answer.status !== "ready") {
     return answer;
