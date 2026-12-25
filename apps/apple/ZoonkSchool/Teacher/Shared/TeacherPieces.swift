@@ -25,26 +25,6 @@ struct CloseButton: View {
   }
 }
 
-/// Where a part of a page would be, when only that part couldn't be read.
-struct PartNotRead: View {
-  let read: any CachedResource
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text("This part didn’t load", tableName: "Teacher")
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-      Button {
-        Task { await read.refresh() }
-      } label: {
-        Text("Try again", tableName: "Teacher")
-      }
-      .buttonStyle(.outline)
-      .controlSize(.small)
-    }
-  }
-}
-
 /// Any day from the first of `days` to the last, `yyyy-MM-dd`, in the system's own calendar.
 struct PickDaySheet: View {
   @Environment(\.dismiss) private var dismiss

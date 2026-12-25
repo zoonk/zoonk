@@ -50,7 +50,7 @@ struct MessagesScreen: View {
         }
         .lonePage()
         .barTitleAfterHero(title)
-      case .failed: PageDidNotLoad(resource: store.talks).barTitleAfterHero(title)
+      case .failed: PageNotRead(store.talks).barTitleAfterHero(title)
       case .idle, .loading: PageLoading().barTitleAfterHero(title)
       }
     }

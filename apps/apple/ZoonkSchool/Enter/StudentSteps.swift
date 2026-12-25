@@ -76,15 +76,7 @@ struct NumberStep: View {
         }
       }
     } else if flow.classesFailed {
-      PageLoadFailure {
-        Label {
-          Text("This page didn’t load", tableName: "Enter")
-        } icon: {
-          Image(systemName: "wifi.slash")
-        }
-      } retry: {
-        flow.loadClasses()
-      }
+      PageNotRead(error: .unavailable) { flow.loadClasses() }
     } else {
       PageLoading()
     }

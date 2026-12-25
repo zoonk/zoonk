@@ -27,9 +27,9 @@ private struct ReportScreen: View {
         if let report = known.report {
           ReportRows(report: report, title: title, child: child)
         } else {
-          NotHere()
+          PageNotFound()
         }
-      case .failed: PageDidNotLoad(resource: details)
+      case .failed: PageNotRead(details)
       case .empty, .idle, .loading: PageLoading()
       }
     }

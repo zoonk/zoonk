@@ -67,17 +67,9 @@ struct DayPage<Value: Equatable & Sendable, Lead: View, Content: View>: View {
       switch day.state {
       case .loaded(let value):
         PlacePage(.today, lead: { lead(value) }) { content(value) }
-      case .failed:
-        PageLoadFailure {
-          Label {
-            Text("This page didn’t load", tableName: "Today")
-          } icon: {
-            Image(systemName: "wifi.slash")
-          }
-        } retry: {
-          await day.refresh()
-        }
-        .barTitleAfterHero(String(localized: SchoolPlace.today.title))
+      case .failed(let error):
+        PageNotRead(error: error) { await day.refresh() }
+          .barTitleAfterHero(String(localized: SchoolPlace.today.title))
       case .idle, .loading, .empty:
         PageLoading()
           .barTitleAfterHero(String(localized: SchoolPlace.today.title))

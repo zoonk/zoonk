@@ -38,7 +38,7 @@ private struct DetailsScreen: View {
           WhatWeKnow(family: known.family, childID: child.id, change: knowing)
           AIChoiceRow(choice: known.ai, child: child, change: choosing)
         }
-      case .failed: PageDidNotLoad(resource: details)
+      case .failed: PageNotRead(details)
       case .empty, .idle, .loading: PageLoading()
       }
     }

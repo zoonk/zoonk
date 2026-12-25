@@ -30,8 +30,8 @@ private struct TalkScreen: View {
           talk: talk, deliveryID: deliveryID, isJustSent: isJustSent,
           title: talk.other?.name
             ?? sessions.current?.who.schools.first { $0.id == talk.schoolId }?.name ?? "")
-      case .failed(.notFound), .empty: NotHere()
-      case .failed: PageDidNotLoad(resource: read)
+      case .failed(.notFound), .empty: PageNotFound()
+      case .failed: PageNotRead(read)
       case .idle, .loading: PageLoading()
       }
     }
@@ -137,7 +137,7 @@ private struct AskedInTalk: View {
         QuestionView(message: message, messages: messages, flow: flow) {
           router.open(ReportPage(childID: $0))
         }
-      case .failed: DidNotLoad(resource: read)
+      case .failed: PartNotRead(read: read)
       case .empty, .idle, .loading:
         ProgressView().frame(maxWidth: .infinity, minHeight: 160)
       }
