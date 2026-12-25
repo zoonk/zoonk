@@ -1,14 +1,14 @@
 import "server-only";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { seeWhoLearnsAlone } from "@zoonk/core/teams/cover/who-learns-alone";
-import { seeLibraryChapter } from "@zoonk/core/teams/library/see-library-chapter";
+import { seeLibraryCourse } from "@zoonk/core/teams/library/see-library-course";
 
 export async function getWhoLearnsAlone(company: string) {
   "use cache: private";
   return askTeams(seeWhoLearnsAlone, { company, input: {} });
 }
 
-export async function getLibraryChapter({
+export async function getLibraryCourse({
   chapterId,
   company,
 }: {
@@ -16,5 +16,5 @@ export async function getLibraryChapter({
   company: string;
 }) {
   "use cache: private";
-  return askTeams(seeLibraryChapter, { company, input: { chapterId } });
+  return askTeams(seeLibraryCourse, { company, input: { chapterId } });
 }

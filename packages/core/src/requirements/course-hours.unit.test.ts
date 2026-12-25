@@ -23,8 +23,8 @@ describe("a law’s hours and our course", () => {
   });
 
   it("follows the hours a company sets itself, and leaves to a person what only one can teach", () => {
-    expect(way("br-machines", { country: "BR" })).toBe("here");
     expect(way("br-food", { country: "BR" })).toBe("here");
+    expect(way("br-machines", { country: "BR" })).toBe("inPerson");
     expect(way("br-forklifts", { country: "BR" })).toBe("inPerson");
   });
 

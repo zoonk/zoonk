@@ -1,5 +1,6 @@
 import { LazyGivenLesson } from "@/components/lesson/lazy-given-lesson";
-import { getGivenLesson } from "@/lib/my-learning";
+import { LessonToCome } from "@/components/lesson/lesson-to-come";
+import { getGivenCourse, getGivenLesson } from "@/lib/my-learning";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
@@ -14,12 +15,43 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Lesson") };
 }
 
+/** Theirs, and one nobody wrote yet. Any other isn't there. */
+async function ToCome({
+  company,
+  givenId,
+  lessonId,
+}: {
+  company: string;
+  givenId: string;
+  lessonId: string;
+}) {
+  const course = await getGivenCourse({ company, givenId });
+
+  const lesson =
+    course.status === "ready" ? course.data.lessons.find(({ id }) => id === lessonId) : null;
+
+  if (course.status !== "ready" || !lesson || lesson.isWritten) {
+    notFound();
+  }
+
+  return (
+    <LessonToCome
+      company={company}
+      courseTitle={course.data.title}
+      givenId={givenId}
+      isGoing={lesson.isGoing}
+      lessonId={lessonId}
+      title={lesson.title}
+    />
+  );
+}
+
 async function Lesson({ params }: Pick<Props, "params">) {
   const { company, given: givenId, lesson: lessonId } = await params;
   const seen = await getGivenLesson({ company, givenId, lessonId });
 
   if (seen.status !== "ready") {
-    notFound();
+    return <ToCome company={company} givenId={givenId} lessonId={lessonId} />;
   }
 
   return (

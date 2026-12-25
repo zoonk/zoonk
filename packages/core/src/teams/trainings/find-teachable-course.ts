@@ -7,6 +7,7 @@ import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 type CourseAsk = { chapterIds?: readonly string[]; courseId: string };
 
 export type TeachableLesson = {
+  chapterId: string;
   isTest: boolean;
   isWritten: boolean;
   minutes: number;
@@ -15,7 +16,11 @@ export type TeachableLesson = {
 };
 
 export type TeachableCourse = {
+  /** The ones it was given, in their order. */
+  chapters: { id: string; title: string }[];
   id: string;
+  /** One of Zoonk's courses on any subject, whose lessons are written as people get to them. */
+  isCatalog: boolean;
   isOwn: boolean;
   language: string;
   lessons: TeachableLesson[];
@@ -32,6 +37,7 @@ function findCourses(
         include: {
           chapter: {
             select: {
+              id: true,
               lessons: {
                 orderBy: { position: "asc" },
                 select: {
@@ -46,11 +52,13 @@ function findCourses(
                   },
                 },
               },
+              title: true,
             },
           },
         },
         orderBy: [{ level: "asc" }, { position: "asc" }],
       },
+      organization: { select: { slug: true } },
     },
     where: {
       OR: [
@@ -81,23 +89,52 @@ function toTeachable(
     return null;
   }
 
+  const chapters = picked.flatMap((placed) => placed?.chapter ?? []);
+
+  const lessons = chapters
+    .flatMap(({ id: chapterId, lessons: placed }) =>
+      placed.map(({ lesson }) => ({ chapterId, lesson })),
+    )
+    // Two chapters may share a lesson, which people take once.
+    .filter(
+      ({ lesson }, index, all) => all.findIndex((one) => one.lesson.id === lesson.id) === index,
+    );
+
   return {
+    chapters: chapters
+      .filter(({ id }) => lessons.some(({ chapterId }) => chapterId === id))
+      .map(({ id, title }) => ({ id, title })),
     id: course.id,
+    isCatalog: course.organization?.slug === AI_ORG_SLUG,
     isOwn: course.organizationId === organizationId,
     language: course.language,
-    lessons: picked.flatMap((placed) =>
-      (placed?.chapter.lessons ?? []).map(
-        ({ lesson: { contentStatus, estimatedMinutes, id, identityKey, title } }) => ({
-          id,
-          isTest: isCourseTestKey(identityKey),
-          isWritten: contentStatus === "completed",
-          minutes: estimatedMinutes,
-          title,
-        }),
-      ),
+    lessons: lessons.map(
+      ({ chapterId, lesson: { contentStatus, estimatedMinutes, id, identityKey, title } }) => ({
+        chapterId,
+        id,
+        isTest: isCourseTestKey(identityKey),
+        isWritten: contentStatus === "completed",
+        minutes: estimatedMinutes,
+        title,
+      }),
     ),
     title: course.title,
   };
+}
+
+/** Enough that whoever does a few in a row never waits for one, and few enough to lose if they stop. */
+export const LESSONS_AHEAD = 5;
+
+/**
+ * A long course would keep everybody out until its last lesson is written, so it opens with its first chapter,
+ * or a few lessons when that's a short one.
+ */
+export function listFirstLessons({
+  chapters: [first],
+  lessons,
+}: Pick<TeachableCourse, "chapters" | "lessons">): TeachableLesson[] {
+  const inFirst = lessons.filter(({ chapterId }) => chapterId === first?.id).length;
+  return lessons.slice(0, Math.max(inFirst, LESSONS_AHEAD));
 }
 
 export async function findTeachableCourses(

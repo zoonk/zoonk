@@ -1,29 +1,28 @@
 import { ByDay, useDayWords } from "@/components/given/day";
-import { getLessonPath, getNextPath, getPracticePath } from "@/lib/learn-paths";
+import { getNextPath, getPracticePath } from "@/lib/learn-paths";
 import { getFinishPath } from "@/lib/required-paths";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import { type WorkNeed } from "@zoonk/core/teams/work/work-facts";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
-  ListRow,
   ListRowContent,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
+import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { ClockIcon, FileSignatureIcon, type LucideIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { CountIt } from "./count-it";
+import { findNext, isBegun } from "./find-next";
+import { LessonMark, LessonRow, LessonsByChapter } from "./given-lessons";
 
 type SeenCourse = z.output<typeof seeCourse.output>;
-type Lesson = SeenCourse["lessons"][number];
 type InCompany = { company: string };
 
 export function CourseFacts({
@@ -35,6 +34,7 @@ export function CourseFacts({
 }: Pick<SeenCourse, "doneOn" | "dueOn" | "givenBy" | "lessons" | "today">) {
   const t = useExtracted();
   const words = useDayWords(today);
+  const toLength = useFormatDuration();
   const minutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 
   return (
@@ -57,87 +57,8 @@ export function CourseFacts({
       ) : (
         <ByDay day={dueOn} today={today} />
       )}
-      {lessons.length > 0 && <span>{t("{minutes} min", { minutes: String(minutes) })}</span>}
+      {lessons.length > 0 && <span>{toLength(minutes)}</span>}
     </>
-  );
-}
-
-function LessonMark({
-  isDone,
-  isKnown = false,
-  isNext,
-}: {
-  isDone: boolean;
-  isKnown?: boolean;
-  isNext: boolean;
-}) {
-  const t = useExtracted();
-
-  if (isDone) {
-    return (
-      <StatusMark
-        label={t({
-          description:
-            "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
-          id: "studyItemDone",
-          message: "Done",
-        })}
-        status="done"
-      />
-    );
-  }
-
-  if (isKnown) {
-    return (
-      <StatusMark
-        label={t({
-          description:
-            "A lesson of a course at work that somebody doesn't need: their practice showed they know it.",
-          message: "You know this",
-        })}
-        status="skipped"
-      />
-    );
-  }
-
-  return isNext ? (
-    <StatusMark label={t("Up next")} status="next" />
-  ) : (
-    <StatusMark label={t("Coming up")} status="todo" />
-  );
-}
-
-function LessonRow({
-  givenId,
-  company,
-  isNext,
-  lesson: { id, isDone, isKnown, isWritten, minutes, title },
-}: InCompany & { givenId: string; isNext: boolean; lesson: Lesson }) {
-  const t = useExtracted();
-
-  const row = (
-    <>
-      <ListRowLeading>
-        <LessonMark isDone={isDone} isKnown={isKnown} isNext={isNext} />
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing>
-        {isWritten
-          ? t("{minutes} min", { minutes: String(minutes) })
-          : t({
-              description: "At the end of a lesson's row: somebody is still writing it.",
-              message: "Soon",
-            })}
-      </ListRowTrailing>
-    </>
-  );
-
-  return isWritten ? (
-    <ListRowLink href={getLessonPath({ company, givenId, lessonId: id })}>{row}</ListRowLink>
-  ) : (
-    <ListRow>{row}</ListRow>
   );
 }
 
@@ -224,37 +145,46 @@ function PracticeRow({
   );
 }
 
-/** What they go on with: one their practice showed they know is only there to open. */
-function findNext(lessons: readonly Lesson[]) {
-  return lessons.find(({ isDone, isKnown }) => !isDone && !isKnown);
-}
-
-function isBegun(lessons: readonly Lesson[]): boolean {
-  return lessons.some(({ isDone, isStarted }) => isDone || isStarted);
-}
-
 export function GivenCourse({ company, ...course }: InCompany & SeenCourse) {
-  const { canCountAlone, givenId, lessons, practice, title, waitsFor } = course;
+  const { canCountAlone, chapters, givenId, lessons, practice, title, waitsFor } = course;
   const next = findNext(lessons);
   // It opens the course, until somebody goes on with the lessons first.
   const isPracticeNext = practice !== null && !practice.isDone && (!next || !isBegun(lessons));
+  const nextId = isPracticeNext ? undefined : next?.id;
+  const isLong = chapters.length > 1;
+  // One that left the course since is still theirs to finish.
+  const listed = isLong ? lessons.filter(({ chapterId }) => chapterId === null) : lessons;
+
+  const asked = <AskedRows company={company} givenId={givenId} waitsFor={waitsFor} />;
 
   return (
     <>
       {canCountAlone && <CountIt company={company} givenId={givenId} title={title} />}
-      <ListGroup>
+      <ListGroup className="empty:hidden">
         {practice && <PracticeRow company={company} isNext={isPracticeNext} practice={practice} />}
-        {lessons.map((lesson) => (
+        {listed.map((lesson) => (
           <LessonRow
             company={company}
             givenId={givenId}
-            isNext={!isPracticeNext && lesson.id === next?.id}
+            isNext={lesson.id === nextId}
             key={lesson.id}
             lesson={lesson}
           />
         ))}
-        <AskedRows company={company} givenId={givenId} waitsFor={waitsFor} />
+        {!isLong && asked}
       </ListGroup>
+      {isLong && (
+        <>
+          <LessonsByChapter
+            chapters={chapters}
+            company={company}
+            givenId={givenId}
+            lessons={lessons}
+            nextId={nextId}
+          />
+          <ListGroup className="empty:hidden">{asked}</ListGroup>
+        </>
+      )}
     </>
   );
 }
@@ -274,7 +204,7 @@ export function CourseBar({
     company,
     givenId,
     isStarted,
-    lessonId: next?.isWritten ? next.id : null,
+    lessonId: next?.id ?? null,
     practice: waitsFor.includes("practice") ? (practice?.situationId ?? null) : null,
   });
 

@@ -10,6 +10,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { CircleAlertIcon, type LucideIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { type Writing } from "./is-on-its-way";
 
 export function PartMark({
   children,
@@ -21,7 +22,7 @@ export function PartMark({
   isRead: boolean;
   /** Only somebody who reads it can say whether it's right. */
   isUnsure?: boolean;
-  writing?: "failed" | "notStarted" | "writing" | "written";
+  writing?: Writing;
 }) {
   const t = useExtracted();
 

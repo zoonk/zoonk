@@ -7,7 +7,7 @@ import { type HistoryFields, defineTeamsChange } from "../access/define-teams-ca
 import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { getEdition } from "../trainings/get-edition";
-import { findGivingProblem } from "../trainings/whats-left";
+import { findGivingProblem, isCatalogCourse } from "../trainings/whats-left";
 import {
   type GivenThing,
   everyMonthsSchema,
@@ -47,7 +47,11 @@ export async function readThing(
 
     const isDocument = training.editions.length === 0 && training.policyHash && !training.cardId;
 
-    if (!isDocument && !(await getEdition({ language: null, organizationId, trainingId }, tx))) {
+    if (
+      !isDocument &&
+      !(await getEdition({ language: null, organizationId, trainingId }, tx)) &&
+      !(await isCatalogCourse(tx, { organizationId, trainingId }))
+    ) {
       return refuse("notReady");
     }
 

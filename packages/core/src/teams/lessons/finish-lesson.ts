@@ -22,6 +22,7 @@ import { toJson } from "./_utils/to-json";
 import { type GivenLesson, type OpenedLesson, isLeft, isStrict } from "./given";
 import { inRound, openForChange } from "./play-lesson";
 import { holdOpenedPart } from "./start-course";
+import { askAhead, dropGone } from "./write-ahead";
 
 const PASS_EVERYTHING = 100;
 
@@ -161,6 +162,8 @@ export const finishLesson = defineOwnChange({
       });
     }
 
+    await dropGone(db, opened);
+
     const answer = work
       ? await finishWork(tx, {
           facts: passed === null || isRepeat ? {} : { check: { passed } },
@@ -169,6 +172,14 @@ export const finishLesson = defineOwnChange({
           workId: work.id,
         })
       : null;
+
+    await askAhead(tx, {
+      after: lesson.id,
+      course: opened,
+      now,
+      organizationId,
+      userId: actor.userId,
+    });
 
     const next = findNext(lessons, lesson);
     const keepGoing = await whereNext(asking, { answer, next, now, opened, passed });

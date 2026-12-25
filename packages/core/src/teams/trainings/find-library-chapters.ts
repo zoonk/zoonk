@@ -1,5 +1,5 @@
 import "server-only";
-import { getListedCourseWhere, prisma } from "@zoonk/db";
+import { type TransactionClient, getListedCourseWhere, prisma } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { toTerms } from "../../library/sources/material-pages";
@@ -82,6 +82,41 @@ function toChapter({
         },
       ]
     : [];
+}
+
+export async function listGivableChapterIds(
+  db: Pick<TransactionClient, "courseChapter">,
+  courseId: string,
+): Promise<string[]> {
+  const placed = await db.courseChapter.findMany({
+    orderBy: [{ level: "asc" }, { position: "asc" }],
+    select: { chapterId: true },
+    where: { chapter: GIVEN, courseId },
+  });
+
+  return placed.map(({ chapterId }) => chapterId);
+}
+
+/** Of what can be given of each. */
+export async function measureLibraryCourses(
+  courseIds: readonly string[],
+): Promise<Map<string, { chapters: number; lessons: number }>> {
+  const placed = await prisma.courseChapter.findMany({
+    select: { chapter: { select: { _count: { select: { lessons: true } } } }, courseId: true },
+    where: { chapter: GIVEN, courseId: { in: [...courseIds] } },
+  });
+
+  const byCourse = Map.groupBy(placed, ({ courseId }) => courseId);
+
+  return new Map(
+    [...byCourse].map(([courseId, chapters]) => [
+      courseId,
+      {
+        chapters: chapters.length,
+        lessons: chapters.reduce((sum, { chapter }) => sum + chapter._count.lessons, 0),
+      },
+    ]),
+  );
 }
 
 const FROM_A_COURSE = 2;

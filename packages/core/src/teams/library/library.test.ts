@@ -10,7 +10,7 @@ import { changeWhoLearnsAlone, seeWhoLearnsAlone } from "../cover/who-learns-alo
 import { takeLibraryCourse } from "../trainings/take-library-course";
 import { findKeepGoing } from "./find-keep-going";
 import { searchLibrary } from "./search-library";
-import { seeLibraryChapter } from "./see-library-chapter";
+import { seeLibraryCourse } from "./see-library-course";
 
 async function payingWorld() {
   const world = await makeTeamsWorld({ isPaid: false });
@@ -35,7 +35,7 @@ describe("zoonk's courses, for a company", () => {
     vi.unstubAllEnvs();
   });
 
-  it("are found by what's typed, public ones alone, and open with the chapter after", async () => {
+  it("are found by what's typed, public ones alone, and open whole", async () => {
     const [world, other] = await Promise.all([payingWorld(), payingWorld()]);
     const subject = `Zymurgy${randomUUID().slice(0, 8)}`;
 
@@ -52,21 +52,26 @@ describe("zoonk's courses, for a company", () => {
 
     const found = await get(world, { capability: searchLibrary, sent: { words: subject } });
 
-    expect(found.map(({ id }) => id).toSorted()).toStrictEqual(ours.chapterIds.toSorted());
+    expect(found).toMatchObject([
+      { chapter: `${subject} basics`, chapters: 2, id: ours.courseId, lessons: 3 },
+    ]);
 
     const see = (chapterId?: string) =>
-      ask(world, { capability: seeLibraryChapter, sent: { chapterId } });
+      ask(world, { capability: seeLibraryCourse, sent: { chapterId } });
 
-    await expect(see(ours.chapterIds[0])).resolves.toMatchObject({
+    await expect(see(ours.chapterIds[1])).resolves.toMatchObject({
       data: {
-        chapter: {
-          id: ours.chapterIds[0],
-          lessons: [
-            { isWritten: false, title: "Yeast" },
-            { isWritten: false, title: "Malt" },
-          ],
-        },
-        next: { id: ours.chapterIds[1] },
+        chapters: [
+          {
+            id: ours.chapterIds[0],
+            lessons: [
+              { isWritten: false, title: "Yeast" },
+              { isWritten: false, title: "Malt" },
+            ],
+          },
+          { id: ours.chapterIds[1], lessons: [{ title: "Hops" }] },
+        ],
+        course: { id: ours.courseId },
       },
       status: "ready",
     });

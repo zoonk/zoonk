@@ -48,7 +48,7 @@ export async function findWhoIsGone(
 }
 
 /**
- * What somebody answered and practiced goes 30 days after they left. What the company knows of them stays:
+ * What somebody answered, saved and practiced goes 30 days after they left. What the company knows of them stays:
  * their finished works, and each proof for as long as a law asks for it.
  */
 export async function forgetWhoLeft(
@@ -59,10 +59,11 @@ export async function forgetWhoLeft(
   const { gone } = await findWhoIsGone(db, now);
   const userIds = gone.flatMap(({ userId }) => userId ?? []);
 
-  const [parts, runs] = await Promise.all([
+  const [parts, saved, runs] = await Promise.all([
     db.teamsOwnPart.deleteMany({ where: { userId: { in: userIds } } }),
+    db.teamsSavedLesson.deleteMany({ where: { userId: { in: userIds } } }),
     db.practiceRun.deleteMany({ where: { userId: { in: userIds } } }),
   ]);
 
-  return parts.count + runs.count;
+  return parts.count + saved.count + runs.count;
 }

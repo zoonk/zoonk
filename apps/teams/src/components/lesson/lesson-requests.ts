@@ -52,7 +52,7 @@ function post<Data>({
   input: object;
   /** Sent as the page goes, so it has to outlive it. */
   isLeaving?: boolean;
-  path: "answers" | "clocks" | "finishes" | "helped" | "opens" | "places" | "returns";
+  path: "answers" | "clocks" | "finishes" | "helped" | "opens" | "places" | "returns" | "saves";
 }) {
   return postToApp<TeamsAnswer<Data>>({
     body: { company, input },
@@ -86,11 +86,14 @@ export function createLessonAdapters({
   at,
   lastStepId,
   onEnd,
+  saved,
 }: {
   at: LessonAt;
   /** Its last screen: where somebody who ends the lesson is, even when no place of theirs got through. */
   lastStepId: string | undefined;
   onEnd: (finished: FinishedLesson) => void;
+  /** Kept for later, as the page read it. */
+  saved: boolean;
 }): LessonPlayerAdapters {
   const { company, givenId, lessonId, round, version } = at;
   const inGiven = { givenId, lessonId, version };
@@ -135,6 +138,17 @@ export function createLessonAdapters({
       onEnd(finished);
       return { completion: toCompletion(finished), status: "completed" };
     },
+    saveLesson: async (input) => {
+      const sent = await post<{ saved: boolean }>({
+        company,
+        input: { ...input, givenId },
+        path: "saves",
+      });
+
+      return sent?.status === "ready"
+        ? { lessonId, onboardingMissions: null, saved: sent.data.saved }
+        : null;
+    },
     startLesson: async () => {
       const sent = await post<{ run: OwnRun | null }>({ company, input: inGiven, path: "opens" });
 
@@ -154,7 +168,7 @@ export function createLessonAdapters({
         reason: "started",
         replay: run?.replay ?? false,
         runId: givenId,
-        saved: false,
+        saved,
         startedAt: run?.startedAt ?? new Date().toISOString(),
       };
     },

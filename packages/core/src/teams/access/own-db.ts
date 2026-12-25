@@ -252,6 +252,7 @@ export function ownDb(
       ...shown.teamsPerson,
       ...openChanges(tx, { filter: { id: personId, organizationId }, model: "TeamsPerson" }),
     },
+    teamsSavedLesson: openOwn(tx, { ...own, model: "TeamsSavedLesson" }),
     teamsShownPractice: {
       ...practices,
       ...shown.teamsShownPractice,

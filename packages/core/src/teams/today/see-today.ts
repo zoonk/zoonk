@@ -24,6 +24,8 @@ const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "traini
 
 const itemSchema = z.object({
   atTime: z.string().nullable(),
+  /** Of a course with several, the one they're in, which `lessons` and `minutes` are about. */
+  chapter: z.string().nullable(),
   dueOn: z.date().nullable(),
   givenBy: z.string().nullable(),
   id: uuidSchema(),
@@ -46,6 +48,7 @@ export type TodayItem = z.output<typeof itemSchema>;
 const OPENED: ReadonlySet<string> = new Set(["learn", "practice"]);
 
 const NO_COURSE = {
+  chapter: null,
   isRequired: false,
   lessons: null,
   minutes: null,
@@ -61,13 +64,23 @@ function toLength(
     return { ...NO_COURSE, minutes: kind === "situation" ? PRACTICE_MINUTES : null };
   }
 
-  const left = listLeft(course);
+  const [next] = listLeft(course);
+
+  const chapter =
+    course.chapters.length > 1 ? course.chapters.find(({ id }) => id === next?.chapterId) : null;
+
+  const lessons = chapter
+    ? course.lessons.filter(({ chapterId }) => chapterId === chapter.id)
+    : course.lessons;
+
+  const left = listLeft({ lessons });
 
   return {
+    chapter: chapter?.title ?? null,
     isRequired: course.training.cardId !== null,
-    lessons: { done: course.lessons.length - left.length, total: course.lessons.length },
+    lessons: { done: lessons.length - left.length, total: lessons.length },
     minutes: countMinutes(left),
-    nextLessonId: left[0]?.id ?? null,
+    nextLessonId: next?.id ?? null,
     waitsFor: needs[0] ?? null,
   };
 }

@@ -34,8 +34,8 @@ async function Courses({ params }: Pick<Props, "params">) {
     notFound();
   }
 
-  const { given, open } = seen.data;
-  const isEmpty = given.length + open.length === 0;
+  const { given, open, saved } = seen.data;
+  const isEmpty = given.length + open.length + saved.length === 0;
   const writes = role !== "learns";
 
   return (

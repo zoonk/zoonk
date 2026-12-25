@@ -16,6 +16,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -26,19 +27,23 @@ import { LanguageButton, TickButton } from "./work-button";
 
 type OnToday = { company: string; item: TodayItem; today: Date };
 
-function ItemLeft({ item: { lessons, minutes } }: Pick<OnToday, "item">) {
+function ItemLeft({ item: { chapter, lessons, minutes } }: Pick<OnToday, "item">) {
   const t = useExtracted();
+  const toLength = useFormatDuration();
   const left = lessons ? lessons.total - lessons.done : 0;
 
   if (left > 0 && minutes) {
     return (
-      <span>
-        {t({
-          description: "What's left of a course.",
-          message: "{count, plural, one {# lesson} other {# lessons}}, {minutes} min",
-          values: { count: left, minutes: String(minutes) },
-        })}
-      </span>
+      <>
+        {chapter && <span>{chapter}</span>}
+        <span>
+          {t({
+            description: "What a course takes.",
+            message: "{count, plural, one {# lesson} other {# lessons}}, {length}",
+            values: { count: left, length: toLength(minutes) },
+          })}
+        </span>
+      </>
     );
   }
 

@@ -4,8 +4,9 @@ import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { changeDay, changeTheirDay } from "@zoonk/core/teams/giving/change-day";
 import { seeGiving } from "@zoonk/core/teams/giving/see-giving";
 import { stopGiving, takeBack } from "@zoonk/core/teams/giving/stop-giving";
+import { askForLesson } from "@zoonk/core/teams/lessons/write-ahead";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { type Input, NOT_FOUND, changeFor } from "./change-for";
+import { type Input, NOT_FOUND, changeFor, changeOwnFor } from "./change-for";
 
 export async function seeGivingAction(
   company: Unchecked<string>,
@@ -44,4 +45,12 @@ export async function changeTheirDayAction(
   input: Unchecked<Input<typeof changeTheirDay>>,
 ) {
   return changeFor(changeTheirDay, company, input);
+}
+
+/** On the company's bill, at the press of whoever got to it. */
+export async function askForLessonAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof askForLesson>>,
+) {
+  return changeOwnFor(askForLesson, company, input);
 }

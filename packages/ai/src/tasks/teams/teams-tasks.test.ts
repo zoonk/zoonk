@@ -174,6 +174,7 @@ describe(placeDocumentPoints, () => {
   it.each([
     ["Refunds close at 5 pm, and at 9:30 pm on Fridays.", "Fecham às 17h, e às 21h30 na sexta."],
     ["Sign before 19:00.", "Sign before 7 p.m."],
+    ["No máximo 02 visitantes.", "Entram 2 visitantes."],
     ["Above $2,000, a lead has to agree.", "Au-delà de 2 000 $, un responsable valide."],
     ["Above ¥15,000, a lead has to agree.", "1.5万円を超える場合はリーダーが承認します。"],
     ["We insure up to 28 million euros.", "보험 한도는 2,800만 유로입니다."],
