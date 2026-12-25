@@ -11,6 +11,7 @@ import { useExtracted } from "next-intl";
 import { CourseChapters } from "./course-chapters";
 import { type SeenEdition } from "./course-draft";
 import { PartMark } from "./course-part";
+import { isOnItsWay } from "./is-on-its-way";
 
 /**
  * Nobody can say yes to a lesson they didn't read, so until then each shows whether somebody did.
@@ -65,6 +66,7 @@ function DraftChapters({
       chapters={chapters.map(({ id, title }, index) => {
         const its = lessons.filter(({ chapterId }) => chapterId === id);
         const failed = its.some(({ writing }) => writing === "failed");
+        const going = its.some((lesson) => isOnItsWay(lesson)) ? "writing" : "written";
 
         return {
           children: its.map((lesson, place) => (
@@ -79,7 +81,7 @@ function DraftChapters({
           id,
           isOpen: failed,
           mark: (
-            <PartMark isRead={false} writing={failed ? "failed" : "written"}>
+            <PartMark isRead={false} writing={failed ? "failed" : going}>
               <span className="text-muted-foreground font-mono text-xs">{index + 1}</span>
             </PartMark>
           ),
