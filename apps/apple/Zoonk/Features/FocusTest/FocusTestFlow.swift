@@ -192,7 +192,7 @@ struct FocusTestFlow: View {
     let held = submission?.belongs(to: asked) == true ? submission : nil
 
     return PlacementQuestionScreen(
-      subject: sitting.subject?.shown ?? subject, number: sitting.answered + 1,
+      subject: sitting.subject?.name ?? subject, number: sitting.answered + 1,
       total: sitting.questions, question: asked.question, labels: asked.labels,
       isSaving: isAnswering, failures: held == nil ? 0 : max(1, questionFailures),
       heldAnswer: held?.answer,

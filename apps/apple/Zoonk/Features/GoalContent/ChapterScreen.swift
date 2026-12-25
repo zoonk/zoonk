@@ -236,8 +236,6 @@ private struct ChapterContent: View {
 }
 
 private struct ChapterReferenceSection: View {
-  @ScaledMetric(relativeTo: .body) private var markSize = 14.0
-
   let goalId: String
   let chapter: GoalChapter
   /// Nil when the chapter gets no map.
@@ -292,12 +290,7 @@ private struct ChapterReferenceSection: View {
           "Chapter summary", tableName: "Plan",
           comment: "Folds a chapter's topics and summaries")
       ) {
-        // Main's lucide NotebookText.
-        Image(systemName: "text.book.closed")
-          .resizable()
-          .scaledToFit()
-          .frame(width: markSize, height: markSize)
-          .accessibilityHidden(true)
+        RowSymbol("text.book.closed")
       }
     }
   }

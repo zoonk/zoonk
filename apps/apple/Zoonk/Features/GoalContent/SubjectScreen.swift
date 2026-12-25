@@ -156,7 +156,7 @@ private struct SubjectContent: View {
         .keyboardShortcut(.defaultAction)
       } else if let chapterId = nextChapterId {
         Button {
-          router.open(chapterRoute(chapterId))
+          router.open(goal.chapterRoute(chapterId))
         } label: {
           if subject.lessonsDone > 0 {
             Text("Continue", tableName: "Plan", comment: "Opens the subject's next chapter")
@@ -211,8 +211,6 @@ private struct SubjectContent: View {
 
     return subject.chapters.first { $0.state != .done && $0.chapterId != nil }?.chapterId
   }
-
-  private var isExam: Bool { goal.kind == .exam }
 
   private var sharedExams: [GoalSyllabus.SharedExam] { syllabus.sharedExams(of: subject) }
 
@@ -299,8 +297,6 @@ private struct SubjectContent: View {
     }
   }
 
-  /// Main's `SubjectMore`: what else the subject holds, one row each: its mind maps, and what the
-  /// exam asks of it, whose topics open in a sheet.
   @ViewBuilder
   private var moreSection: some View {
     let mindMaps = learner.summary.value?.places.mindMaps == true
@@ -366,7 +362,6 @@ private struct SubjectContent: View {
     }
   }
 
-  /// Main's `SubjectChapters`: the chapters done under one line, then the next few.
   @ViewBuilder
   private var chaptersSection: some View {
     let chapters = subject.chapters
@@ -439,17 +434,11 @@ private struct SubjectContent: View {
     }
   }
 
-  /// Main's `SubjectMatrix`: the notice's skills matrix the subject's topics are paired with, its
-  /// first items, then all of them.
   @ViewBuilder
   private var matrixSection: some View {
     if !subject.matrix.isEmpty {
       SubjectMatrix(matrix: subject.matrix, showsAll: $showsAllMatrix, open: $openMatrix)
     }
-  }
-
-  private func chapterRoute(_ chapterId: String) -> AppRoute {
-    goal.kind == .language ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
   }
 }
 
@@ -466,10 +455,7 @@ private struct SubjectChapterRow: View {
   var body: some View {
     Group {
       if let chapterId = chapter.chapterId {
-        RowLink(
-          value: goal.kind == .language
-            ? AppRoute.languageUnit(chapterId: chapterId) : AppRoute.chapter(chapterId: chapterId)
-        ) {
+        RowLink(value: goal.chapterRoute(chapterId)) {
           content
         }
       } else if let showFar, let far = FarTopic(chapter) {
@@ -510,8 +496,6 @@ private struct SubjectChapterRow: View {
     }
   }
 
-  /// Main's `ChapterRowMark`: being written (a spinner), next, how far into it (a ring), done or
-  /// skipped.
   @ViewBuilder private var mark: some View {
     if chapter.state == .current {
       StatusMark(status: .next)
@@ -643,13 +627,10 @@ private struct FarTopicSheets: ViewModifier {
   }
 }
 
-/// Main's `SubjectReadouts`: how far into the subject as the headline ("36%"), what it rests on at the line's end ("11 of 15 right"), and the
-/// bar under both. An exam subject out of the plan keeps its preparation, since the exam still
-/// tests it; any other subject out of it has nothing to show.
+/// An exam subject out of the plan keeps its preparation, since the exam still tests it; any
+/// other subject out of it has nothing to show.
 private struct SubjectReadouts: View {
   let subject: SyllabusSubject
-
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     if subject.preparation != nil || subject.notPlannedReason == nil {
@@ -768,7 +749,6 @@ private struct SubjectDetails: View {
   }
 }
 
-/// Main's `DoneChapters`: the chapters done fold under one line that counts them.
 private struct SubjectDoneChapters: View {
   let goal: LearnerGoal
   let chapters: [SyllabusSubject.Chapter]
@@ -814,9 +794,6 @@ private struct SubjectDoneChapters: View {
   }
 }
 
-/// Main's topics sheet behind "What the exam asks": the subject's topics under the notice's
-/// headings, each item with the sub-items the notice numbers under it ("1", "1.1"), folding open
-/// those and its chapters.
 private struct SubjectTopicsSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppRouter.self) private var router
@@ -871,7 +848,6 @@ private struct SubjectTopicsSheet: View {
     .zoonkSheet()
   }
 
-  /// Main's `splitByHeading`: each run of topics under one of the notice's headings, in its order.
   private var headingRuns: [(heading: String?, topics: [SyllabusSubject.Topic])] {
     subject.topics.reduce(into: []) { runs, topic in
       if let last = runs.indices.last, runs[last].heading == topic.heading {
@@ -909,19 +885,16 @@ extension TopicGroup where Topic == SyllabusSubject.Topic {
     return (items.count { $0.status == "studied" || $0.status == "known" }, items.count)
   }
 
-  /// "Asked a lot" when any of its topics is.
   fileprivate var isFrequent: Bool {
     items.contains { $0.frequency == .high }
   }
 
-  /// Its topics' chapters, each once.
   fileprivate var chapters: [SyllabusSubject.Chapter] {
     var seen = Set<String>()
     return items.flatMap(\.chapters).filter { seen.insert($0.chapterId ?? $0.title).inserted }
   }
 }
 
-/// Main's `TopicMarkState`: how far a topic, or an item with its sub-items, is studied.
 private enum TopicMarkState: Equatable {
   case studied
   case known
@@ -986,8 +959,6 @@ private enum TopicMarkState: Equatable {
   var isMuted: Bool { self == .notPlanned }
 }
 
-/// Main's `TopicMark`: a check once studied or known, a ring filling while in progress, a quiet
-/// dot to study, and a minus outside the plan.
 private struct TopicMark: View {
   let mark: TopicMarkState?
 
@@ -1017,7 +988,6 @@ private struct TopicMark: View {
   }
 }
 
-/// Main's `TopicNumber`: the notice's item number, quiet and mono, before the topic's words.
 private func numberedTopic(_ number: String?, _ text: String, legibility: LegibilityWeight?)
   -> Text
 {
@@ -1032,15 +1002,12 @@ private func numberedTopic(_ number: String?, _ text: String, legibility: Legibi
   return Text(label + AttributedString(" " + text))
 }
 
-/// Main's `TopicNote`: why a topic is skipped or outside the plan.
 private func topicNote(_ topic: SyllabusSubject.Topic) -> Text? {
   let reason = topic.status == "known" ? "known" : topic.notPlannedReason
   // Only an exam's subjects list topics.
   return reason.map { planOutsideReason($0, module: false) }
 }
 
-/// Main's `TopicGroupRow`: an item with its mark, its studied count and "Asked a lot" when it sets
-/// some apart, folding open its sub-items, then its chapters.
 private struct TopicGroupRow: View {
   @Environment(\.legibilityWeight) private var legibility
 
@@ -1107,9 +1074,7 @@ private struct TopicGroupRow: View {
   private func chapterRow(_ chapter: SyllabusSubject.Chapter) -> some View {
     if let chapterId = chapter.chapterId {
       Button {
-        onOpen(
-          goal.kind == .language
-            ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId))
+        onOpen(goal.chapterRoute(chapterId))
       } label: {
         chapterLine(chapter)
           .disclosureChevron()
@@ -1145,7 +1110,6 @@ private struct TopicGroupRow: View {
   }
 }
 
-/// Main's `ChildTopic`: a sub-item under its item's words, deeper ones further in.
 private struct ChildTopicRow: View {
   @Environment(\.legibilityWeight) private var legibility
   @ScaledMetric(relativeTo: .body) private var indent = 20.0
@@ -1169,8 +1133,6 @@ private struct ChildTopicRow: View {
   }
 }
 
-/// Main's `NotPlannedCallout`: a notice card saying why the subject isn't in the plan, with the way
-/// back main offers for each reason.
 private struct SubjectNotPlannedNotice: View {
   @Environment(PlanStore.self) private var plans
 
@@ -1284,8 +1246,6 @@ private struct TopicFrequencySource: View {
   }
 }
 
-/// Main's `SubjectMatrix`: what the exam's questions ask, as the notice's skills matrix words it,
-/// each item folding open its skills.
 private struct SubjectMatrix: View {
   @Environment(\.legibilityWeight) private var legibility
   @ScaledMetric(relativeTo: .body) private var indent = 20.0

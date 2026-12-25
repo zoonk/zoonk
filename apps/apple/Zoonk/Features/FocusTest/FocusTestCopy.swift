@@ -28,7 +28,6 @@ enum FocusTestCopy {
 
   static let start = LocalizedStringResource("Start the test", table: "FocusTest")
 
-  /// Leaves the test with the answers it has, for its result.
   /// The test's actions, from its own table wherever they show, Today included, so each language
   /// words them one way.
   static let continueLabel = LocalizedStringResource(
@@ -49,7 +48,6 @@ enum FocusTestCopy {
     "Take the Focus test", table: "FocusTest",
     comment: "Opens the Focus test for a learner whose time doesn't cover the exam")
 
-  /// The test's one line on the plan: what tapping its row gives, or where an open sitting is.
   /// Main's row end: the next question of a sitting under way, or that its result opens.
   static func rowEnd(_ summary: FocusTestSummary) -> String? {
     switch summary.state {

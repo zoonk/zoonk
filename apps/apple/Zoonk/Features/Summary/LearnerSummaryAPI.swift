@@ -77,6 +77,10 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   /// The company whose plan it is; nil for a goal of the learner's own.
   var company: GoalCompany? = nil
 
+  func chapterRoute(_ chapterId: String) -> AppRoute {
+    kind == .language ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
+  }
+
   func opens(for courseID: String) -> Bool {
     status == .active && kind != .explain
       && (startCourseIDs?.contains(courseID) ?? (self.courseID == courseID))

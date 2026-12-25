@@ -557,7 +557,7 @@ private struct MistakeEntryView: View {
 
   private var entryDate: String {
     let date = mistake.status == .fixed ? (mistake.fixedAt ?? mistake.createdAt) : mistake.createdAt
-    return PlanDate.momentDay(date)
+    return PlanDate.moment(date)
   }
 }
 
