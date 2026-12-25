@@ -399,6 +399,7 @@
     "AllowanceLimit.tier",
     "CompletedLanguageConversation.challenge",
     "ContentWriting.status",
+    "ExamMockProgress.mocks.purpose",
     "Generation.kind",
     "GoalCreateResponse.generations.kind",
     "GoalMindMapGenerations.unstarted.reason",

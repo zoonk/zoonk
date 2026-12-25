@@ -26,7 +26,6 @@
   "CourseResult.subject",
   "ExamMap.subjects.frequency",
   "ExamMap.subjects.topics.frequency",
-  "ExamMockProgress.mocks.purpose",
   "ExamMockSummary.purpose",
   "ExamMoment.checklist",
   "ExamMoment.stage",
