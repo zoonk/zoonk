@@ -87,16 +87,9 @@ import com.zoonk.android.ui.theme.zoonk
 import kotlinx.coroutines.flow.drop
 
 /*
- * Main's field (`Input`, `Textarea` under a `Label`): the label above the field, never floating inside
- * it, a 1dp `input` line with `rounded-lg` corners, 44dp tall on one line; focused, the line in ink
- * with main's soft ink ring outside it: Material's outlined colors already draw the line in `outline`
- * (`input`) and in `primary` (ink) while focused. An invalid field draws main's `destructive` mark with its
- * soft 3dp ring, while its message keeps Material's `error` (`destructive-text`) words. Built as Material builds its own outlined field, from
- * `BasicTextField` and Material's decoration and container, so IME, autofill, selection, supporting
- * text and TalkBack behave as Material's; the label is part of the field, so TalkBack reads it as the
- * field's label and a tap on it focuses the field. Material's own fields are reported by the
- * `MaterialTextField` lint check outside this file. [maxLength] caps the words as `fitTo` does and, near the cap,
- * shows how many characters are left inside the field's box, at its end ([CharactersLeftBeside]).
+ * Built from `BasicTextField` and Material's decoration and container, as Material builds its own outlined field, so IME,
+ * autofill, selection and TalkBack behave as Material's. The label sits above the field but stays part of it, so TalkBack
+ * reads it as the field's label and a tap on it focuses the field.
  */
 
 @Composable

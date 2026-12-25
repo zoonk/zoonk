@@ -77,17 +77,9 @@ import com.zoonk.android.ui.components.windowHeight
 import com.zoonk.android.ui.theme.ZoonkMotion
 
 /**
- * Main's `BottomBar`: the one home of a screen's main action, pinned to the bottom, over a hairline only while the page goes on under it ([BarEdge]). It
- * keeps its margin ([columnMargin], the page's by default) at the sides of its buttons and over and under them
- * alike, one number on purpose so a button alone in its corner sits even, clear of the system bars and the keyboard, with its lines 8dp apart and its buttons [ButtonSize.Large]; [columnWidth] keeps them
- * under a page's column, which a page whose column starts at its pane's edge or keeps another side margin says
- * with [columnAtStart] and [columnMargin], so the buttons end where the column does. A [note] (an error, a status) is the bar's top:
- * the hairline moves above it, the bar's surface behind it and its words in the buttons' column, as far from the hairline as the
- * buttons are from it; on a wide layout it ends on the bar's end edge, over the main action ([LocalBarNoteAtEnd]). It draws over the page rather than pushing the bar's buttons up, so they never move; [noteRoom] tells the page
- * how tall it is, for its scrolling content to end clear of it. A note taller than the room between the page's content ([barNoteViewport]) and the bar goes into the
- * page's scroll instead ([BarNoteInPage]), where it can be read whole. Its slot stays in place as a polite live region, so a new note
- * is read out. The window's snackbars show above it. Across an unfolded book's fold,
- * or a spread's split on a wide window ([screenSplit]), it sits on the page after it, off the fold.
+ * A [note] draws over the page, so the buttons never move: [noteRoom] tells the page how much to keep clear at its content's end,
+ * and takes a note too tall for the room above the bar into the page's scroll ([BarNoteInPage]). [columnMargin] is one number on
+ * every side of the buttons on purpose, so a button alone in its corner sits even.
  */
 @Composable
 fun BottomBar(
@@ -224,7 +216,6 @@ class BarEdge {
     }
 }
 
-/** The [BarEdge] of the screen, or of the pane, around a page and its [BottomBar]. */
 val LocalBarEdge = staticCompositionLocalOf<BarEdge?> { null }
 
 /**
@@ -332,7 +323,6 @@ fun BarBandFoot(content: @Composable () -> Unit) {
 
 private val BAND_FOOT_GAP = 12.dp
 
-/** What a [BottomBarBand] put in its screen's bar. */
 @Immutable
 internal data class SlottedBand(
     val tone: FeedbackTone?,
@@ -457,7 +447,6 @@ fun BarNoteInPage(
     Box(modifier.fillMaxWidth().bringIntoViewRequester(requester).semantics { liveRegion = LiveRegionMode.Polite }) { note() }
 }
 
-/** [BarNoteInPage] as a lazy page's last item. */
 fun LazyListScope.barNoteInPage(
     room: BarNoteRoom,
     modifier: Modifier = Modifier,
@@ -519,11 +508,9 @@ private const val BAR_NOTE_KEY = "bar-note"
  */
 val LocalBarNoteAtEnd = compositionLocalOf { false }
 
-/** How a [BottomBar] note's lines align: on the bar's end edge where the note sits there ([LocalBarNoteAtEnd]). */
 @Composable
 fun barNoteTextAlign(): TextAlign = if (LocalBarNoteAtEnd.current) TextAlign.End else TextAlign.Start
 
-/** Where a [BottomBar] note's parts sit across its width: on the bar's end edge where the note sits there ([LocalBarNoteAtEnd]). */
 @Composable
 fun barNoteAlignment(): Alignment.Horizontal = if (LocalBarNoteAtEnd.current) Alignment.End else Alignment.Start
 
@@ -538,7 +525,6 @@ private val TONE_LINE = 3.dp
 /** What the bar's band may take of the window's height, so the bar is never more than half a phone with its buttons. */
 private const val BAND_SHARE = 0.4f
 
-/** Main's gap between a bar's buttons. */
 val BAR_GAP = 8.dp
 
 /** A [BottomBar] note for what its last tap couldn't do, such as a failed save: read out as the note's slot appears. */
