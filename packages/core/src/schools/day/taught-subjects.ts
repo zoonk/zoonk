@@ -26,7 +26,7 @@ function mayChange({
  * Someone there for the whole class teaches the subjects nobody else is named for. A substitute takes them
  * all, since whoever they stand in for is still named.
  */
-function isTaughtBy({
+export function isTaughtBy({
   classRoles,
   isMe,
   isSolo,

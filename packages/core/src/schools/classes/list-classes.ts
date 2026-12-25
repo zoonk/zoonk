@@ -9,6 +9,7 @@ import { getSchoolDay } from "../access/school-day";
 import { inAnyClassNow } from "../attendance/expected-students";
 import { curriculumCountSchema } from "../curricula/curriculum-count";
 import { type ListedFramework, getSharedCurricula } from "../curricula/shared-curricula";
+import { isTaughtBy } from "../day/taught-subjects";
 import { findCurriculum } from "../places/curricula-for";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
@@ -186,7 +187,7 @@ export const listClasses = defineSchoolList({
     }
 
     const mine = { ...liveRole(now), personId: { in: [...personIds] } };
-    const isMe = (personId: string) => personIds.includes(personId);
+    const isMe = ({ personId }: { personId: string }) => personIds.includes(personId);
 
     const isInNow = matching.enrollments(inAnyClassNow({ now, timeZone, year }));
 
@@ -199,10 +200,13 @@ export const listClasses = defineSchoolList({
       orderBy: { name: "asc" },
       where: { yearId: year.id },
       with: {
-        roles: { columns: { id: true }, where: { ...mine, reach: "schoolClass" } },
+        roles: {
+          columns: { personId: true, role: true },
+          where: { ...mine, reach: "schoolClass" },
+        },
         subjects: {
           columns: { grades: true, id: true, subjectKey: true },
-          with: { roles: { columns: { personId: true }, where: liveRole(now) } },
+          with: { roles: { columns: { personId: true, role: true }, where: liveRole(now) } },
         },
       },
     });
@@ -232,11 +236,12 @@ export const listClasses = defineSchoolList({
             return curriculum ? [{ curriculum, grade }] : [];
           }),
           id: subject.id,
-          // A class's own teacher has every subject that names nobody else.
-          isMine:
-            school.kind === "solo" ||
-            subject.roles.some(({ personId }) => isMe(personId)) ||
-            (roles.length > 0 && subject.roles.length === 0),
+          isMine: isTaughtBy({
+            classRoles: roles,
+            isMe,
+            isSolo: school.kind === "solo",
+            subjectRoles: subject.roles,
+          }),
           items: 0,
           key: subject.subjectKey,
         };
