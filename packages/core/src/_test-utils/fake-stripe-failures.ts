@@ -21,6 +21,14 @@ function findCustomer(rows: Rows, asked: unknown): string | null {
 
 export const STRIPE_DOWN = "Stripe is down";
 
+/** A list is read page by page, so what's refused is asked for its pages too. */
+function refuse() {
+  const refused = Promise.reject(new Error(STRIPE_DOWN));
+  // Whoever asks for the pages waits for those alone.
+  refused.catch(() => null);
+  return Object.assign(refused, { autoPagingToArray: () => refused });
+}
+
 /** Calls that go unanswered, by whose they are. */
 export function makeFailures(rows: Rows) {
   /** How many more calls about a customer nobody answers. */
@@ -37,7 +45,7 @@ export function makeFailures(rows: Rows) {
 
           if (left > 0) {
             failures.set(customer, left - 1);
-            return Promise.reject(new Error(STRIPE_DOWN));
+            return refuse();
           }
 
           return call?.(first, ...others);

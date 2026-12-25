@@ -14,6 +14,7 @@ import {
   makeRefunds,
   makeRows,
   ofCustomer,
+  page,
 } from "./fake-stripe-rows";
 import type Stripe from "stripe";
 
@@ -144,11 +145,12 @@ export function createFakeStripe() {
           status: "canceled",
         });
       },
-      list: async ({ customer, status }: { customer: string; status: string }) => ({
-        data: ofCustomer(rows.subscriptions, customer).filter(
-          (row) => status === "all" || row.status === status,
+      list: ({ customer, status }: { customer: string; status: string }) =>
+        page(
+          ofCustomer(rows.subscriptions, customer).filter(
+            (row) => status === "all" || row.status === status,
+          ),
         ),
-      }),
       retrieve: async (id: string, options?: { expand?: string[] }) => {
         const found = get(rows.subscriptions, id);
 

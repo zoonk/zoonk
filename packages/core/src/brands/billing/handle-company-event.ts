@@ -199,10 +199,14 @@ async function syncOne(subscriptionId: string): Promise<void> {
   }
 }
 
+const SUBSCRIPTIONS_READ = 1000;
+
 /** Theirs that still run or have a month to bill, and the newest one, the oldest first. */
 async function listOwn(customer: string): Promise<Stripe.Subscription[]> {
-  const [{ data }, unbilled] = await Promise.all([
-    stripeClient.subscriptions.list({ customer, status: "all" }),
+  const [all, unbilled] = await Promise.all([
+    stripeClient.subscriptions
+      .list({ customer, status: "all" })
+      .autoPagingToArray({ limit: SUBSCRIPTIONS_READ }),
     db.query.subscriptions.findMany({
       columns: { stripeSubscriptionId: true },
       where: { brandPeriods: { billedAt: { isNull: true } }, stripeCustomerId: customer },
@@ -211,7 +215,7 @@ async function listOwn(customer: string): Promise<Stripe.Subscription[]> {
 
   const waiting = new Set(unbilled.map(({ stripeSubscriptionId }) => stripeSubscriptionId));
 
-  const own = data
+  const own = all
     .filter((subscription) => readCompanyId(subscription) !== null)
     .toSorted((a, b) => a.created - b.created || a.id.localeCompare(b.id));
 
