@@ -1,6 +1,7 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { type TransactionClient } from "@zoonk/db";
 import { openContractMonths } from "../../brands/billing/_utils/period";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { ensureRate } from "../../companies/money/month-money";
@@ -10,13 +11,20 @@ import { type GiveContractResult, giveContract } from "../../contracts/give-cont
 import { writeZoonkHistory } from "../access/history";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
-import { fixTeamsCurrency } from "../money/_utils/teams-bill-settings";
+import { fixTeamsCurrency, listTeamsBillSettings } from "../money/_utils/teams-bill-settings";
 import { letWaitingIn } from "../people/let-waiting-in";
 import { findTeamsSigner } from "./teams-customers-db";
 
 const NO_AI = "Say if the AI they use is on their bill, or in the price up to an amount.";
 
 const NO_RATE = "We couldn't read today's exchange rate. Try again in a few minutes.";
+
+const CLOSED = "This company is closed. Its owner opens it again first.";
+
+async function isClosed(tx: TransactionClient, organizationId: string): Promise<boolean> {
+  const [company] = await listTeamsBillSettings(tx, [organizationId]);
+  return company?.closedAt !== null;
+}
 
 function findProblem(sent: unknown, signer: { country: string; currency: string | null }) {
   const { data } = contractInputSchema.safeParse(sent);
@@ -91,6 +99,8 @@ export async function giveTeamsPlan({
     },
     organizationId,
     product: "teams",
+    // Nobody could get in, and each day would be on its bill.
+    refuse: async (tx) => ((await isClosed(tx, organizationId)) ? CLOSED : null),
     sent,
   });
 

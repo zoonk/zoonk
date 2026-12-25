@@ -4,8 +4,13 @@ import { type CardLine, listBills, listCardLines, listExpected, listReceived } f
 import { type PlanModel } from "./plan-model";
 import { type PlanWorld } from "./plan-world";
 
-const nameLine = ({ cents, from, kind = "", to }: Omit<CardLine, "kind"> & { kind?: string }) =>
-  `${from} – ${to} ${kind}: ${cents}`;
+const nameLine = ({
+  cents,
+  from,
+  kind = "",
+  method,
+  to,
+}: Omit<CardLine, "kind"> & { kind?: string }) => `${from} – ${to} ${kind}: ${cents} on ${method}`;
 
 /** Once every plan is over: the card's invoices, the bills and the payments are one, and nothing is left to count. */
 export async function expectAllAsked({

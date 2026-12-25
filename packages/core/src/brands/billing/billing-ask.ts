@@ -17,7 +17,7 @@ const pressSchema = z.strictObject({
 /** The same, on the bill of a company of Teams. */
 const teamsPressSchema = z.discriminatedUnion("ask", [
   z.strictObject({
-    ask: z.enum(["cancelTeamsPlan", "endTeamsCard", "openTeamsPortal", "resumeTeamsPlan"]),
+    ask: z.enum(["cancelTeamsPlan", "openTeamsPortal", "resumeTeamsPlan"]),
     organizationId: uuidSchema(),
   }),
   z.strictObject({

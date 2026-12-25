@@ -17,7 +17,6 @@ const TIMEOUT_MS: Record<BillingAsk["ask"], number> = {
   cancel: 20_000,
   cancelTeamsPlan: 20_000,
   confirmCheckout: 20_000,
-  endTeamsCard: 20_000,
   hasUnsavedCheckout: 5000,
   listInvoices: 10_000,
   openPortal: 20_000,

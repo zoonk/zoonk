@@ -5,7 +5,6 @@ import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-cur
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
-import { cancelNow } from "../../brands/billing/_utils/ask-stripe-once";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
 import { type BillingPressAnswer } from "../../brands/billing/billing-ask";
@@ -111,7 +110,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
   }
 
   // Paid in another tab, before Stripe's event reached us: a second checkout would make a second plan.
-  const hasSettled = await settleUnsavedCheckout(organizationId, latest);
+  await settleUnsavedCheckout(organizationId, latest);
 
   const [card, live] = await Promise.all([
     findCardPlan(organizationId),
@@ -120,7 +119,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
 
   // A contract is a plan too, and our team is who ends one. A card that ended today is on until midnight, and
   // another one starts tomorrow.
-  if (hasSettled || live?.provider === "zoonk" || (live && card)) {
+  if (live?.provider === "zoonk" || (live && card)) {
     return SUBSCRIBED;
   }
 
@@ -198,19 +197,6 @@ export async function cancelTeamsPlan(organizationId: string): Promise<BillingPr
     cancel_at_period_end: true,
   });
 
-  await syncCompanySubscription(plan.stripeSubscriptionId);
-  return { status: "done" };
-}
-
-/** Today, because the company is closing. Its last bill is for the days so far. */
-export async function endTeamsCard(organizationId: string): Promise<BillingPressAnswer> {
-  const plan = await findCardPlan(organizationId);
-
-  if (!plan?.stripeSubscriptionId) {
-    return GONE;
-  }
-
-  await cancelNow(plan.stripeSubscriptionId);
   await syncCompanySubscription(plan.stripeSubscriptionId);
   return { status: "done" };
 }

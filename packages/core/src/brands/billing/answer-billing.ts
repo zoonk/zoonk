@@ -1,7 +1,6 @@
 import "server-only";
 import {
   cancelTeamsPlan,
-  endTeamsCard,
   openTeamsCheckout,
   openTeamsPortal,
   resumeTeamsPlan,
@@ -30,8 +29,6 @@ export async function answerBilling(
       return endSubscription(organizationId);
     case "cancelTeamsPlan":
       return cancelTeamsPlan(organizationId);
-    case "endTeamsCard":
-      return endTeamsCard(organizationId);
     case "openTeamsCheckout":
       return openTeamsCheckout(asked);
     case "openTeamsPortal":

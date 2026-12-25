@@ -171,18 +171,21 @@ function listCardMonths(
     return [];
   }
 
-  const from = known ?? startedAt ?? periodStart;
   const starts: Date[] = [];
 
   for (let month = 0; addMonths(anchor, month) < periodStart; month += 1) {
     starts.push(addMonths(anchor, month));
   }
 
-  const missed = starts.filter((startsAt) => startsAt >= from);
-  const ends = [...missed.slice(1), periodStart];
+  const missed = starts.map((startsAt, index) => ({
+    endsAt: starts[index + 1] ?? periodStart,
+    startsAt,
+  }));
 
   return [
-    ...missed.map((startsAt, index) => ({ endsAt: ends[index] ?? periodStart, startsAt })),
+    ...missed.filter(({ endsAt, startsAt }) =>
+      known ? startsAt >= known : endsAt > (startedAt ?? periodStart),
+    ),
     { endsAt: periodEnd, startsAt: periodStart },
   ];
 }
@@ -193,16 +196,32 @@ function listCardMonths(
  */
 export async function openCardMonths(
   tx: TransactionClient,
-  { anchor, card, personCents: agreed }: { anchor: Date; card: Card; personCents?: number },
+  {
+    anchor,
+    card,
+    currency,
+    personCents: agreed,
+  }: {
+    anchor: Date;
+    card: Card;
+    /** The card's own: a contract can have fixed another one for the company since its page was opened. */
+    currency: string;
+    personCents?: number;
+  },
 ): Promise<void> {
   const { id: subscriptionId, referenceId: organizationId, stopsOn } = card;
-  const { currency, timeZone } = await readBillTerms(tx, organizationId);
+  const { timeZone } = await readBillTerms(tx, organizationId);
 
   const newest = await tx.query.brandPeriods.findFirst({
     columns: { endsAt: true, startsAt: true },
     orderBy: { startsAt: "desc" },
     where: { subscriptionId },
   });
+
+  // It gave nobody anything before its days were over.
+  if (!newest && card.isOver) {
+    return;
+  }
 
   const missing = listCardMonths(card, { anchor, known: newest?.endsAt ?? null })
     .filter(({ startsAt }) => !newest || startsAt > newest.startsAt)

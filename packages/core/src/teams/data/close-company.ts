@@ -1,9 +1,12 @@
 import "server-only";
 import { foundRow, matching, tables } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
+import { reportFailure } from "@zoonk/utils/logger";
 import { z } from "zod";
-import { pressBilling } from "../../brands/billing/ask-billing";
+import { askBilling } from "../../brands/billing/ask-billing";
 import { findCard } from "../../contracts/card";
-import { isAhead, isRunning } from "../../contracts/contract";
+import { isAhead } from "../../contracts/contract";
+import { lockPlanDays } from "../../contracts/held-plans";
 import { readContracts } from "../../contracts/read-contracts";
 import { readPlans } from "../../contracts/read-plans";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -28,31 +31,34 @@ export const seeClosing = defineTeamsRead({
   tool: false,
 });
 
-/** Everything can still be read and taken, and nothing new starts. `closeCompany` ends a card's plan first. */
+/**
+ * Everything can still be read and taken, and nothing new starts. It ends every plan by card at this moment, and
+ * `openAgain` erases nothing: what a card had is over, whatever Stripe hears and when.
+ */
 const markClosed = defineTeamsChange({
   input: z.strictObject({}),
   name: "markClosed",
   needs: "owns",
   output: z.object({}),
   reach: "company",
-  run: async ({ actor, db: client, now, tx }) => {
-    const { organizationId } = actor;
+  run: async ({ actor: { organizationId }, db: client, now, tx }) => {
+    // One our team is giving it now is seen here, or sees that it closed.
+    await lockPlanDays(tx, { headId: organizationId, product: "teams" });
 
-    const plans = await readPlans({
+    const contracts = await readContracts({
       db: tx,
       now,
       organizationIds: [organizationId],
       product: "teams",
     });
 
-    // A card that ended has the rest of today, and one that didn't would go on asking for money.
-    if (plans.contracts.some((one) => isRunning(one)) || findCard(plans.cards)?.endedAt === null) {
+    if (contracts.some((contract) => isAhead(contract))) {
       return refuse("contract");
     }
 
     await client
       .update(tables.teamsCompanies)
-      .set({ closedAt: now })
+      .set({ closedAt: now, lastClosedAt: now })
       .where(matching.teamsCompanies({ closedAt: { isNull: true } }));
 
     return { after: null, before: null, output: {} };
@@ -66,14 +72,21 @@ export const openAgain = defineTeamsChange({
   needs: "owns",
   output: z.object({}),
   reach: "company",
-  run: async ({ db: client }) => {
-    await client.update(tables.teamsCompanies).set({ closedAt: null });
+  run: async ({ db: client, now }) => {
+    await client
+      .update(tables.teamsCompanies)
+      .set({ closedAt: null, lastOpenedAt: now })
+      .where(matching.teamsCompanies({ closedAt: { isNotNull: true } }));
+
     return { after: null, before: null, output: {} };
   },
   tool: false,
 });
 
-/** The card's plan ends today, and its last bill is for the days so far. */
+/**
+ * The card's plan ends now, and its last bill is for the days so far. Stripe hears at once, or from our hourly job when
+ * it doesn't answer: it's closed already.
+ */
 export async function closeCompany(company: string): Promise<TeamsAnswer<object>> {
   const answer = await runTeamsCapability({ capability: authorizePayer, company, sent: {} });
 
@@ -81,15 +94,19 @@ export async function closeCompany(company: string): Promise<TeamsAnswer<object>
     return answer;
   }
 
-  const { organizationId } = authorizePayer.output.parse(answer.data);
-  const organizationIds = [organizationId];
-  const contracts = await readContracts({ now: new Date(), organizationIds, product: "teams" });
+  const closed = await changeTeams(markClosed, { company, input: {} });
 
-  // Before the card, so nobody loses it to a company that stays open. One that starts later would open a bill.
-  if (contracts.some((contract) => isAhead(contract))) {
-    return { reason: "contract", status: "refused" };
+  if (closed.status === "ready") {
+    const { organizationId } = authorizePayer.output.parse(answer.data);
+    const { error } = await safeAsync(() => askBilling({ ask: "reconcile", organizationId }));
+
+    if (error) {
+      reportFailure("A company closed and its card hasn't ended in Stripe yet", {
+        error,
+        key: organizationId,
+      });
+    }
   }
 
-  await pressBilling({ ask: "endTeamsCard", organizationId });
-  return changeTeams(markClosed, { company, input: {} });
+  return closed;
 }

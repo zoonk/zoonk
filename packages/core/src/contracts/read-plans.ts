@@ -1,13 +1,13 @@
 import "server-only";
 import { type ContractProduct, type TransactionClient, db } from "@zoonk/db";
 import { PAUSES } from "../companies/money/card-pause";
-import { CARD_COLUMNS, type Card, type StoredCard, describeCards, isOpen } from "./card";
+import { CARD_COLUMNS, type Card, describeCards, isOpen } from "./card";
 import { type Contract, isRunning } from "./contract";
 import { CONTRACT_PLANS } from "./contract-terms";
-import { readContracts, readTimeZones } from "./read-contracts";
+import { readCalendars, readContracts } from "./read-contracts";
 
 export type Plans = {
-  /** The oldest first. Of two at once, that's the one that stays. */
+  /** The first that worked comes first. Of two at once, that's the one that stays. */
   cards: Card[];
   /** The newest first. */
   contracts: Contract[];
@@ -20,14 +20,11 @@ export type Plans = {
  */
 export async function readPlans({
   db: client = db,
-  heard,
   now,
   organizationIds,
   product,
 }: {
   db?: TransactionClient;
-  /** A card Stripe just told us of, which isn't saved yet. */
-  heard?: StoredCard;
   now: Date;
   organizationIds: readonly string[];
   product: ContractProduct;
@@ -36,12 +33,11 @@ export async function readPlans({
     return { cards: [], contracts: [] };
   }
 
-  const [cards, contracts, zones] = await Promise.all([
+  const [cards, contracts, calendarOf] = await Promise.all([
     client.query.subscriptions.findMany({
       columns: CARD_COLUMNS,
-      orderBy: { id: "asc" },
       where: {
-        // Not a plan until its first payment goes through.
+        // Not a plan until its first payment goes through, and one that never did has no day.
         OR: [
           { status: { isNull: true } },
           { status: { notIn: ["incomplete", "incomplete_expired"] } },
@@ -53,11 +49,10 @@ export async function readPlans({
       with: { brandPeriods: PAUSES },
     }),
     readContracts({ db: client, now, organizationIds, product }),
-    readTimeZones(client, { organizationIds, product }),
+    readCalendars(client, { organizationIds, product }),
   ]);
 
-  const all = heard ? [...cards, heard] : cards;
-  return { cards: describeCards(all, { contracts, now, timeZoneOf: zones }), contracts };
+  return { cards: describeCards(cards, { calendarOf, contracts, now }), contracts };
 }
 
 export type PlanNow =

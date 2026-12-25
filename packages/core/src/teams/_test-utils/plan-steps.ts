@@ -2,8 +2,9 @@ import { safeAsync } from "@zoonk/utils/error";
 import { expect } from "vitest";
 import { after } from "./model-calendar";
 import { listExpected, mayEndOn } from "./model-money";
+import { type ModelContract } from "./model-plans";
 import { type PlanCase, type Way } from "./plan-cases";
-import { type ModelContract, type PlanModel } from "./plan-model";
+import { type PlanModel } from "./plan-model";
 import { type PlanWorld } from "./plan-world";
 
 /** Half a month more than it's paid by, so its last payment is for less than the others. */
@@ -115,6 +116,24 @@ export async function keepCard({ model, world }: Turn): Promise<void> {
   }
 }
 
+/** Refused while a contract runs or waits, which is our team's to end. */
+async function close({ model, world }: Turn): Promise<void> {
+  const { status } = await world.close();
+  const isAllowed = !model.getRunning() && !model.getNext();
+
+  expect(status).toBe(isAllowed ? "ready" : "refused");
+
+  if (isAllowed) {
+    model.close();
+  }
+}
+
+async function open({ model, world }: Turn): Promise<void> {
+  await expect(world.open()).resolves.toMatchObject({ status: "ready" });
+
+  model.open();
+}
+
 export async function endPlan(
   { model, world }: Turn,
   { contract, lastDay }: { contract: ModelContract; lastDay: string },
@@ -131,4 +150,19 @@ export async function endPlan(
   } else if (isAllowed) {
     contract.endedOn = lastDay;
   }
+}
+
+/** Closed for good, or opened again, and somebody can pay on a page left open in between. */
+export async function closeAndOpen(turn: Turn, change: string): Promise<void> {
+  await close(turn);
+
+  if (change === "close") {
+    return;
+  }
+
+  if (change !== "close and open again") {
+    await payByCard(turn);
+  }
+
+  await open(turn);
 }

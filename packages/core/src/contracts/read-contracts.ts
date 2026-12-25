@@ -3,16 +3,37 @@ import { type ContractProduct, type Filter, type TransactionClient, db, desc } f
 import { listTeamsBillSettings } from "../teams/money/_utils/teams-bill-settings";
 import { type Contract, describeContracts } from "./contract";
 
-const DEFAULT_ZONE = "UTC";
+/** What a customer's days follow: the calendar they're counted on, and the last time it closed. */
+export type Calendar = {
+  closing: { closedAt: Date; openedAt: Date | null } | null;
+  timeZone: string;
+};
 
-/** The calendar each customer's days are counted on. */
-export async function readTimeZones(
+const OPEN: Calendar = { closing: null, timeZone: "UTC" };
+
+/** A company of Teams that was deleted, or that nothing of ours knows, has no day of anything. */
+const GONE: Calendar = { closing: { closedAt: new Date(0), openedAt: null }, timeZone: "UTC" };
+
+export async function readCalendars(
   client: TransactionClient,
   { organizationIds, product }: { organizationIds: readonly string[]; product: ContractProduct },
-): Promise<(organizationId: string | null) => string> {
-  const companies = product === "teams" ? await listTeamsBillSettings(client, organizationIds) : [];
-  const zones = new Map(companies.map((one) => [one.organizationId, one.timeZone]));
-  return (id) => (id && zones.get(id)) || DEFAULT_ZONE;
+): Promise<(organizationId: string | null) => Calendar> {
+  if (product !== "teams") {
+    return () => OPEN;
+  }
+
+  const companies = await listTeamsBillSettings(client, organizationIds);
+
+  const calendars = new Map(
+    companies.map(
+      ({ lastClosedAt: closedAt, lastOpenedAt: openedAt, organizationId, timeZone }) => [
+        organizationId,
+        { closing: closedAt && { closedAt, openedAt }, timeZone },
+      ],
+    ),
+  );
+
+  return (id) => (id && calendars.get(id)) || GONE;
 }
 
 type Asked = { db?: TransactionClient; now: Date; product: ContractProduct };
@@ -32,8 +53,8 @@ async function readWhere(
   }
 
   const organizationIds = [...new Set(rows.flatMap((row) => row.organizationId ?? []))];
-  const timeZoneOf = await readTimeZones(client, { organizationIds, product });
-  return describeContracts(rows, { now, timeZoneOf });
+  const calendarOf = await readCalendars(client, { organizationIds, product });
+  return describeContracts(rows, { now, timeZoneOf: (id) => calendarOf(id).timeZone });
 }
 
 /**

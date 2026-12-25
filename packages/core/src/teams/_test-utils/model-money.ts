@@ -8,7 +8,8 @@ import {
   listMonths,
   total,
 } from "./model-calendar";
-import { type ModelCard, type ModelContract, type PlanModel } from "./plan-model";
+import { type ModelCard, type ModelContract } from "./model-plans";
+import { type PlanModel } from "./plan-model";
 
 export type Row = {
   cents: number;
@@ -22,7 +23,14 @@ export type Row = {
 
 type SoFar = { cents: number; contract: string; dueOn: string; readyOn: string };
 /** `to` is the first day of the month after it, as Stripe writes a period. */
-export type CardLine = { cents: number; from: string; kind: string; to: string };
+export type CardLine = {
+  cents: number;
+  from: string;
+  kind: string;
+  /** The card it was bought with, which alone pays for it. */
+  method: string;
+  to: string;
+};
 type Bill = { cents: number; from: string; to: string };
 
 const CARD_PRICE = 500;
@@ -180,10 +188,10 @@ function listCardMonths(model: PlanModel, card: ModelCard) {
 /** Each line of the card's invoices, for the month it was used in, once all of them went out. */
 export function listCardLines(model: PlanModel): CardLine[] {
   return model.cards
-    .flatMap((card) => listCardMonths(model, card))
-    .flatMap(({ ai, month, people }) => [
-      { cents: people, from: month.from, kind: "people", to: after(month.to, 1) },
-      { cents: ai, from: month.from, kind: "ai", to: after(month.to, 1) },
+    .flatMap((card) => listCardMonths(model, card).map((one) => ({ ...one, method: card.method })))
+    .flatMap(({ ai, method, month, people }) => [
+      { cents: people, from: month.from, kind: "people", method, to: after(month.to, 1) },
+      { cents: ai, from: month.from, kind: "ai", method, to: after(month.to, 1) },
     ])
     .filter(({ cents }) => cents > 0);
 }

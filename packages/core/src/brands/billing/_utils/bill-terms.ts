@@ -1,6 +1,6 @@
 import "server-only";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { type AiCeiling, readAiCeilings } from "../../../teams/money/_utils/ai-ceiling";
 import { listTeamsBillSettings } from "../../../teams/money/_utils/teams-bill-settings";
@@ -38,10 +38,15 @@ function toBrandTerms(limitMicros: bigint | null): BillTerms {
   };
 }
 
-function toTeamsTerms(
-  company: Awaited<ReturnType<typeof listTeamsBillSettings>>[number],
-  ceiling: AiCeiling | null,
-): BillTerms {
+type Settings = Pick<
+  Awaited<ReturnType<typeof listTeamsBillSettings>>[number],
+  "aiLimitMicros" | "country" | "currency" | "timeZone"
+>;
+
+/** What's left of a deleted company is the bills it had. It has no day of any plan, so nothing new is counted in these. */
+const DELETED: Settings = { aiLimitMicros: 0n, country: "US", currency: null, timeZone: "UTC" };
+
+function toTeamsTerms(company: Settings, ceiling: AiCeiling | null): BillTerms {
   const { aiLimitMicros, country, currency, timeZone } = company;
 
   return {
@@ -62,7 +67,11 @@ export async function listBillTerms(
 ): Promise<Map<string, BillTerms>> {
   const ids = [...organizationIds];
 
-  const [sites, teams] = await Promise.all([
+  const [organizations, sites, teams] = await Promise.all([
+    db.query.organizations.findMany({
+      columns: { id: true, kind: true },
+      where: { id: { in: [...ids] } },
+    }),
     db.query.brandSites.findMany({
       columns: { monthlyLimitMicros: true, organizationId: true },
       where: { organizationId: { in: [...ids] } },
@@ -81,8 +90,14 @@ export async function listBillTerms(
     }),
   );
 
+  // No plan takes its terms from a guess: what each one is says whose they are.
   return new Map(
-    ids.map((id) => [id, ofTeams.get(id) ?? toBrandTerms(limits.get(id) ?? null)] as const),
+    organizations.map(({ id, kind }) => [
+      id,
+      kind === "teams"
+        ? (ofTeams.get(id) ?? toTeamsTerms(DELETED, null))
+        : toBrandTerms(limits.get(id) ?? null),
+    ]),
   );
 }
 
@@ -92,5 +107,5 @@ export async function readBillTerms(
   organizationId: string,
 ): Promise<BillTerms> {
   const terms = await listBillTerms(db, [organizationId]);
-  return terms.get(organizationId) ?? toBrandTerms(null);
+  return foundRow(terms.get(organizationId));
 }

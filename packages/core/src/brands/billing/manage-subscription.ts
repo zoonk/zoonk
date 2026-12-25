@@ -118,6 +118,8 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
   // Read once, and before our own plan: one paid at any moment from here is seen in one of the two,
   // or answers the same key, so nobody gets a second page to pay on.
   const latest = await readLastCheckout(organizationId);
+  // Paid already, and nobody told us. One that a contract left no day for is canceled there, and stops nobody after it.
+  await settleUnsavedCheckout(organizationId, latest);
   const live = await findLiveSubscription(organizationId);
 
   if (live) {
@@ -132,9 +134,7 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
     return { problem: "unavailable", status: "refused" };
   }
 
-  return (await settleUnsavedCheckout(organizationId, latest))
-    ? { problem: "alreadySubscribed", status: "refused" }
-    : openCheckout(person, latest);
+  return openCheckout(person, latest);
 }
 
 /** Turns the plan back on for a company that canceled and whose paid month still runs. */

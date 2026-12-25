@@ -3,9 +3,11 @@ import { expect } from "vitest";
 import { PAY_EVERY_MONTHS } from "../../contracts/contract-terms";
 import { after } from "./model-calendar";
 import { listExpected, mayEndOn } from "./model-money";
-import { type ModelContract, type PlanModel } from "./plan-model";
-import { CARD_CENTS, CONTRACT_CENTS, type PlanWorld } from "./plan-world";
+import { type ModelContract } from "./model-plans";
+import { type PlanModel } from "./plan-model";
+import { CARD_CENTS, type PlanWorld } from "./plan-world";
 import { type Random } from "./random-numbers";
+import { CONTRACT_CENTS } from "./sent-contract";
 
 const MICROS_PER_CENT = 10_000;
 const CENTS_IN_HUNDRED = 10_000;
@@ -141,14 +143,28 @@ const payFailedCard: Action = async ({ model, world }) => {
   return "pay the month that failed";
 };
 
-const endCard: Action = async ({ model, world }) => {
-  if (!model.card || model.card.isEnded) {
-    return null;
+/** For good, or until it opens again, and somebody can pay on a page left open in between. */
+const closeCompany: Action = async ({ model, random, world }) => {
+  const { status } = await world.close();
+  const isAllowed = !model.getRunning() && !model.getNext();
+
+  expect(status).toBe(isAllowed ? "ready" : "refused");
+
+  if (!isAllowed) {
+    return "close: refused";
   }
 
-  await world.endCard();
-  model.endToday();
-  return "end the card";
+  model.close();
+  const isPaid = random.pick([true, false]);
+
+  if (isPaid) {
+    await world.payByCard();
+    model.payByCard();
+  }
+
+  await world.open();
+  model.open();
+  return isPaid ? "close, pay, and open again" : "close and open again";
 };
 
 const stopTrying: Action = async ({ model, world }) => {
@@ -194,6 +210,10 @@ const spend: Action = async ({ model, random, rate, world }) => {
 };
 
 const changePeople: Action = async ({ model, random, world }) => {
+  if (model.hasClosedToday()) {
+    return null;
+  }
+
   const name = random.pick(["Jo", "Kai", "Lu"]);
 
   if (model.isThere(name)) {
@@ -225,7 +245,7 @@ export const ACTIONS: [Action, ...Action[]] = [
   keepCard,
   declineCard,
   payFailedCard,
-  endCard,
+  closeCompany,
   stopTrying,
   receive,
   receive,

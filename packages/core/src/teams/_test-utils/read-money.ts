@@ -34,9 +34,18 @@ export async function readAsked({
   });
 
   return {
-    card: fake.rows.items.map(({ amount, metadata, period }) => {
+    card: fake.rows.items.map(({ amount, invoice, metadata, period }) => {
       const { end, start } = periodSchema.parse(period);
-      return { cents: Number(amount), from: toDay(start), kind: metadata.charge, to: toDay(end) };
+      const bill = fake.rows.invoices.find(({ id }) => id === invoice);
+
+      return {
+        cents: Number(amount),
+        from: toDay(start),
+        kind: metadata.charge,
+        // Which card is asked for it.
+        method: String(bill?.default_payment_method),
+        to: toDay(end),
+      };
     }),
     payments: contracts
       .flatMap(({ id, payments }) =>

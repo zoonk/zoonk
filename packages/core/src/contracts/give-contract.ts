@@ -9,14 +9,13 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
+import { type Signer, checkPlans } from "./check-plans";
 import { PRODUCT_CONTRACTS } from "./contract";
 import {
   CONTRACT_PLANS,
@@ -26,13 +25,7 @@ import {
 } from "./contract-terms";
 import { lockPlanDays, readHeldPlans } from "./held-plans";
 import { listInstallments } from "./payment-days";
-import {
-  type HeldPlan,
-  type PlanFamily,
-  findChanged,
-  findFirstStart,
-  leavesOthers,
-} from "./plan-changes";
+import { type HeldPlan, findChanged } from "./plan-changes";
 
 export type GiveContractResult =
   | StaffSessionRefusal
@@ -46,50 +39,8 @@ export type GiveContractResult =
   | { contractId: string; status: "given" }
   | { status: "notFound" };
 
-type Signer = PlanFamily & { timeZone: string };
-type NewPlan = Parameters<typeof findChanged>[0]["asked"];
-
 function toDay(day: string): Date {
   return new Date(`${day}T00:00:00Z`);
-}
-
-function checkPlans({
-  asked,
-  endsCards,
-  family,
-  plans,
-  product,
-  stops,
-}: {
-  asked: NewPlan;
-  endsCards: boolean;
-  family: Signer;
-  plans: readonly HeldPlan[];
-  product: ContractProduct;
-  stops: readonly string[];
-}) {
-  if (!PRODUCT_CONTRACTS[product].startsInPast) {
-    const today = getDateInTimeZone({ date: new Date(), timeZone: family.timeZone });
-    const first = findFirstStart(plans, today);
-
-    if (asked.startsOn < first) {
-      return { message: `Start it on ${toIsoDay(first)} or later.`, status: "invalid" as const };
-    }
-  }
-
-  const changed = Object.values(findChanged({ asked, family, plans })).flat();
-
-  if (!endsCards && changed.some(({ isCard }) => isCard)) {
-    return { plans: changed, status: "paidByCard" as const };
-  }
-
-  if (changed.some((plan) => leavesOthers({ asked, family, plan }))) {
-    return { plans: changed, status: "coversOthers" as const };
-  }
-
-  return changed.some(({ id }) => !stops.includes(id))
-    ? { plans: changed, status: "hasPlan" as const }
-    : null;
 }
 
 function toPrice({ ai, price }: ContractTerms) {
@@ -228,6 +179,7 @@ export async function giveContract({
   onGiven,
   organizationId,
   product,
+  refuse,
   sent,
 }: {
   approval?: PasskeyAssertion;
@@ -236,6 +188,8 @@ export async function giveContract({
   onGiven?: (tx: TransactionClient) => Promise<void>;
   organizationId: string;
   product: ContractProduct;
+  /** Why it can have no contract at all now, for our team. */
+  refuse?: (tx: TransactionClient) => Promise<string | null>;
   sent: unknown;
 }): Promise<GiveContractResult> {
   const staff = await getStaffSessionUser();
@@ -293,8 +247,20 @@ export async function giveContract({
   const readPlans = (client: TransactionClient) =>
     readHeldPlans({ db: client, family: signer, now: new Date(), product });
 
-  const check = async (tx: TransactionClient) =>
-    checkPlans({ asked, endsCards, family: signer, plans: await readPlans(tx), product, stops });
+  const check = async (tx: TransactionClient) => {
+    const why = await refuse?.(tx);
+
+    return why
+      ? { message: why, status: "invalid" as const }
+      : checkPlans({
+          asked,
+          endsCards,
+          family: signer,
+          plans: await readPlans(tx),
+          product,
+          stops,
+        });
+  };
 
   // Asked before the passkey too, so nobody signs what's about to be refused.
   const early = await check(db);

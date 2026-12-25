@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { answerBilling } from "../../brands/billing/answer-billing";
+import { billingAskSchema } from "../../brands/billing/billing-ask";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { listPlanCases, listSomePlanCases, namePlanCase } from "../_test-utils/plan-cases";
 import { expectPlanCase } from "../_test-utils/walk-every-plan";
@@ -7,6 +9,10 @@ const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
+}));
+
+vi.mock("../../follow-ups/ask-api", () => ({
+  askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
 }));
 
 vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));

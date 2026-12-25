@@ -560,7 +560,7 @@ describe("a company's invoices", () => {
     await expect(getBillPeriod(organization.id)).resolves.toMatchObject({ closedAt: null });
   });
 
-  it("gives back what's paid once we canceled a plan beside a contract", async () => {
+  it("cancels and gives back a plan beside a contract once the bank confirms its payment", async () => {
     const { customer, organizationId } = await contractedBrand();
 
     const { id, latest_invoice: invoice } = fake.addSubscription({
@@ -573,15 +573,17 @@ describe("a company's invoices", () => {
     fake.set("invoices", String(invoice), { payments: { data: [] }, status: "open" });
     await handleCompanyEvent(companyEvent("invoice", id));
 
-    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+    expect(fake.rows.subscriptions).toMatchObject([{ status: "incomplete" }]);
     expect(fake.rows.refunds).toStrictEqual([]);
 
     fake.set("invoices", String(invoice), { payments: { data: [paidNow()] }, status: "paid" });
+    fake.set("subscriptions", id, { status: "active" });
     await handleCompanyEvent(companyEvent("invoice", id));
     fake.forgetKeys();
     await handleCompanyEvent(companyEvent("invoice", id));
 
     expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
   });
 
   it("keeps a cancellation when an older look at Stripe is saved after it", async () => {

@@ -1,4 +1,5 @@
 import { db, eq, tables } from "@zoonk/db";
+import { expect } from "vitest";
 import { FIRST_DAY, findChangeDay, findNextStart } from "./case-days";
 import { checkNow } from "./check-plan";
 import { expectAllAsked } from "./expect-all-asked";
@@ -13,6 +14,7 @@ import {
   type Turn,
   agree,
   cancelCard,
+  closeAndOpen,
   endPlan,
   keepCard,
   payByCard,
@@ -211,6 +213,8 @@ async function makeChange(turn: Turn): Promise<void> {
     await payByCard(turn);
   } else if (it.change === "cancel the card") {
     await cancelCard(turn);
+  } else if (typeof it.change === "string" && it.change.startsWith("close")) {
+    await closeAndOpen(turn, it.change);
   } else if (it.change === "keep the card") {
     await keepCard(turn);
   } else if (it.change === "take back the next" && next) {
@@ -251,7 +255,7 @@ function findLastDay({ isSilent, it, model }: Turn): string {
 
 /** Everything is over the day after, whatever Stripe heard, and then it answers and sends its last invoice. */
 async function finish(turn: Turn): Promise<void> {
-  const { model } = turn;
+  const { model, world } = turn;
   const { today } = model;
   const next = model.getNext();
   const running = model.getRunning();
@@ -275,6 +279,9 @@ async function finish(turn: Turn): Promise<void> {
   }
 
   await expectAllAsked(turn);
+
+  // Whatever happened to every card before, its owner can always add another.
+  await expect(world.canPay()).resolves.toBe(!model.isClosed);
 }
 
 async function walk(turn: Turn): Promise<void> {
@@ -308,8 +315,12 @@ async function walk(turn: Turn): Promise<void> {
   startSilence(turn, true);
   await makeChange(turn);
   turn.isChanged = true;
-  await world.join("Kai", day);
-  model.come("Kai");
+
+  if (!model.hasClosedToday()) {
+    await world.join("Kai", day);
+    model.come("Kai");
+  }
+
   await spend(turn, FEW_CENTS);
   await check(turn);
 

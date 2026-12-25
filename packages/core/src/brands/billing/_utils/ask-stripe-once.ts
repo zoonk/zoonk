@@ -25,6 +25,14 @@ export function cancelNow(subscriptionId: string): Promise<void> {
   );
 }
 
+/** Nobody can pay on it anymore. */
+export function expireCheckout(sessionId: string): Promise<void> {
+  return unlessDone(
+    () => stripeClient.checkout.sessions.expire(sessionId),
+    async () => (await stripeClient.checkout.sessions.retrieve(sessionId)).status !== "open",
+  );
+}
+
 /** From here Stripe charges it by itself. */
 export function sendInvoice(invoiceId: string): Promise<void> {
   return unlessDone(

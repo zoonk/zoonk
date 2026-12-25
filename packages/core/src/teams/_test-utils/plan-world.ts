@@ -2,11 +2,9 @@ import { randomUUID } from "node:crypto";
 import { type ContractPayment, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
-import { safeAsync } from "@zoonk/utils/error";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
-import { STRIPE_DOWN } from "../../_test-utils/fake-stripe-failures";
 import { chargeHold } from "../../brands/billing/charges";
 import {
   handleCompanyEvent,
@@ -14,85 +12,25 @@ import {
   syncCompanySubscription,
 } from "../../brands/billing/handle-company-event";
 import { recordContractPayment } from "../../contracts/change-contract";
-import {
-  type ContractFacts,
-  type ContractInput,
-  type PAY_EVERY_MONTHS,
-} from "../../contracts/contract-terms";
 import { hasLivePlan } from "../has-live-plan";
 import { holdForCompany } from "../money/hold-for-company";
-import { cancelTeamsPlan, endTeamsCard, resumeTeamsPlan } from "../money/teams-checkout";
+import { cancelTeamsPlan, resumeTeamsPlan } from "../money/teams-checkout";
 import { endTeamsPlan, giveTeamsPlan } from "../staff/give-teams-plan";
+import { makeOwner } from "./act-as-owner";
+import { forgetFirstDay } from "./forget-first-day";
 import { setMoney } from "./paying-team";
 import { readAsked, readLedger } from "./read-money";
-import { makeReads } from "./read-pages";
+import { type Agreed, toSent } from "./sent-contract";
 import { makeCompany } from "./teams-world";
+import { unlessDown } from "./unless-down";
 
 const MORNING = 10;
 const NIGHT = 21;
 export const CARD_CENTS = 500;
-export const CONTRACT_CENTS = 400;
 
 const CURRENCIES: Partial<Record<string, string>> = { BR: "brl", DE: "eur" };
 
-export type PayEvery = (typeof PAY_EVERY_MONTHS)[number] | null;
-
-type Agreed = {
-  /** In cents each month, before more is owed. Null when all of it is on their bill. */
-  aiInside?: number | null;
-  every?: PayEvery;
-  from: string;
-  price?: number | null;
-  to: string;
-  unit?: "everyone" | "personMonth";
-};
-
 const toDay = (day: string) => new Date(`${day}T00:00:00Z`);
-
-const NO_FACTS: ContractFacts = {
-  contactEmail: null,
-  contactName: null,
-  contactPhone: null,
-  contactRole: null,
-  fileName: null,
-  fileUrl: null,
-  notes: null,
-  orderNumber: null,
-};
-
-function toSent({
-  agreed: { aiInside = null, every = 1, from, price = CONTRACT_CENTS, to, unit = "personMonth" },
-  currency,
-  stops,
-}: {
-  agreed: Agreed;
-  currency: string;
-  stops: string[];
-}): ContractInput {
-  return {
-    coveredIds: [],
-    facts: NO_FACTS,
-    requestId: null,
-    stops,
-    terms: {
-      ai: price === null ? null : { inside: aiInside !== null, upTo: aiInside },
-      endsOn: to,
-      people: 2,
-      plan: "teams",
-      price:
-        price === null
-          ? null
-          : {
-              amount: price,
-              currency: currency.toUpperCase(),
-              payEveryMonths: every,
-              payHow: "bankTransfer",
-              unit,
-            },
-      startsOn: from,
-    },
-  };
-}
 
 async function chargeAi(organizationId: string, micros: number) {
   await db.transaction(async (tx) => {
@@ -148,25 +86,6 @@ async function join(
     .where(eq(tables.teamsPeople.id, personId));
 
   await database.insert(tables.teamsStays).values({ fromDay: toDay(day), personId });
-}
-
-/** Nothing but Stripe not answering may stop what our events and our job do. */
-async function unlessDown<Result>(run: () => Promise<Result>) {
-  const answer = await safeAsync(run);
-
-  if (answer.error && answer.error.message !== STRIPE_DOWN) {
-    throw answer.error;
-  }
-
-  return answer;
-}
-
-/** As a card has from before we kept it. */
-async function forgetFirstDay(organizationId: string): Promise<void> {
-  await db
-    .update(tables.subscriptions)
-    .set({ startedAt: null })
-    .where(eq(tables.subscriptions.referenceId, organizationId));
 }
 
 /**
@@ -260,7 +179,7 @@ export async function makePlanWorld({
   }
 
   /** Stripe's side of it, before anybody tells us. */
-  function buyCard(startsAt = new Date()): string {
+  function buyCard(startsAt = new Date(Date.now() + listCards().length * MS_PER_SECOND)): string {
     if (listAlive().length === 0) {
       card.isDeclined = false;
     }
@@ -273,11 +192,13 @@ export async function makePlanWorld({
       metadata: { kind: "company", organizationId, personCents: String(CARD_CENTS) },
     });
 
+    fake.addPaidCheckout({ customer, subscription: id });
+
     return id;
   }
 
   return {
-    ...makeReads(owner.id, address),
+    ...makeOwner({ company: address, organizationId, ownerId: owner.id }),
     agree,
     at,
     cancelCard: () => cancelTeamsPlan(organizationId),
@@ -286,7 +207,6 @@ export async function makePlanWorld({
     declineCard: async () => {
       card.isDeclined = true;
     },
-    endCard: () => endTeamsCard(organizationId),
     endContract: (name: string, lastDay: string) =>
       endTeamsPlan({
         contractId: foundRow(given.get(name)) ?? "",
@@ -301,7 +221,8 @@ export async function makePlanWorld({
     forgetFirstDay: () => forgetFirstDay(organizationId),
     /** Every event of its cards comes now, and each of them twice. */
     hearAgain: async () => {
-      for (const id of [...listCards(), ...listCards()]) {
+      // The newest first, which is the wrong order.
+      for (const id of [...listCards().toReversed(), ...listCards().toReversed()]) {
         // oxlint-disable-next-line no-await-in-loop -- One after the other is what's checked.
         await handleCompanyEvent(companyEvent("subscription", id));
       }

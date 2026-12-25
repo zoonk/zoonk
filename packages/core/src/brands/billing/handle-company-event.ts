@@ -4,8 +4,8 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { inTurn } from "../../_utils/in-turn";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { hasNoDay } from "../../contracts/card";
 import { getTeamsTag } from "../../teams/access/run-teams-capability";
 import { TEAMS_PLAN } from "../../teams/money/_utils/teams-plan";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
@@ -21,6 +21,7 @@ import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
 import { billContractPeriods } from "./bill-contract-period";
 import { billPeriod } from "./bill-period";
+import { expireCheckouts } from "./expire-checkouts";
 import { checkUnpaid, noteInvoice } from "./note-unpaid";
 import {
   type SavedSubscription,
@@ -40,39 +41,61 @@ async function findRenewalDraft(subscription: Stripe.Subscription): Promise<Stri
     : null;
 }
 
-type CompanySubscription = { organizationId: string; subscription: Stripe.Subscription };
-
-async function billEndedPeriods({
-  organizationId,
-  subscription,
-}: CompanySubscription): Promise<void> {
-  const [period, ...later] = await listPeriodsToBill(organizationId);
-  const customerId = getStripeId(subscription.customer);
-
-  if (!period || !customerId) {
-    return;
-  }
-
-  const draft = subscription.ended_at === null ? await findRenewalDraft(subscription) : null;
-  const bill = { cardId: getStripeId(subscription.default_payment_method), customerId, draft };
-
-  await billPeriod({ ...bill, period });
-  await Promise.all(later.map((next) => billPeriod({ ...bill, period: next })));
+/** The plan a month is of, as Stripe has it: its card, and its renewal's draft while it goes on. */
+async function readPayer(subscription: Stripe.Subscription) {
+  return {
+    cardId: getStripeId(subscription.default_payment_method),
+    customerId: foundRow(getStripeId(subscription.customer)),
+    draft: subscription.ended_at === null ? await findRenewalDraft(subscription) : null,
+  };
 }
 
 /**
- * A card that another plan took the days of is over here whatever Stripe says, and we owe Stripe to cancel it. Every
- * event and the hourly run ask, until it answers. One that never opened anything gives back what it cost, whenever that
+ * Each ended month goes to the card of its own plan, whichever news woke us: a company can have changed cards the day
+ * before.
+ */
+async function billEndedPeriods(organizationId: string): Promise<void> {
+  const periods = await listPeriodsToBill(organizationId);
+  const plans = Map.groupBy(periods, ({ subscriptionId }) => subscriptionId);
+
+  const rows = await db.query.subscriptions.findMany({
+    columns: { id: true, stripeSubscriptionId: true },
+    where: { id: { in: [...plans.keys()] } },
+  });
+
+  await inTurn(rows, async ({ id, stripeSubscriptionId }) => {
+    const payer = await readPayer(
+      await stripeClient.subscriptions.retrieve(foundRow(stripeSubscriptionId)),
+    );
+
+    const [first, ...later] = plans.get(id) ?? [];
+
+    if (first) {
+      await billPeriod({ ...payer, period: first });
+      await Promise.all(later.map((period) => billPeriod({ ...payer, period })));
+    }
+  });
+}
+
+/** The money first: a run that dies here finds the plan still going, and gives nothing back twice. */
+async function giveBack(subscription: Stripe.Subscription): Promise<void> {
+  await refundMonth({ subscription });
+
+  if (subscription.ended_at === null) {
+    await cancelNow(subscription.id);
+  }
+}
+
+/**
+ * A card whose days another plan took, or closing did, is over here whatever Stripe says, and we owe Stripe to cancel
+ * it. Every event and the hourly run ask, until it answers. One that never opened anything gives back what it cost, whenever that
  * was paid and whether it still runs. True when it canceled one now.
  */
-async function endTaken({ card, isKept, subscription }: SavedSubscription): Promise<boolean> {
+async function endTaken({ card, isUnused, subscription }: SavedSubscription): Promise<boolean> {
   if (!card?.isOver || !card.isTaken) {
     return false;
   }
 
-  const isUnused = !isKept || hasNoDay(card);
-
-  // The money first: a run that dies here finds the plan still going, and gives nothing back twice.
   if (isUnused) {
     await refundMonth({ subscription });
   }
@@ -108,23 +131,29 @@ async function syncOne(subscriptionId: string): Promise<void> {
     return;
   }
 
+  if (found.organizationId === null) {
+    await giveBack(found.subscription);
+
+    reportFailure("Somebody paid for a company we can't place, so it was canceled and given back", {
+      tags: { "stripe.subscription": subscriptionId },
+    });
+
+    return;
+  }
+
   const lostAt = await findLostAt(found.organizationId);
 
   // What a card that never had a day cost goes back whether or not they still have their page.
   const changed =
     (await endTaken(found)) || (lostAt !== null && (await endPlan(found.subscription)));
 
-  if (!found.isKept) {
-    return;
-  }
-
   const saved = changed ? await saveCompanySubscription(subscriptionId) : found;
 
-  if (!saved) {
+  if (!saved?.organizationId) {
     return;
   }
 
-  await billEndedPeriods(saved);
+  await billEndedPeriods(saved.organizationId);
   const customerId = getStripeId(saved.subscription.customer);
 
   if (customerId) {
@@ -294,6 +323,7 @@ async function syncWithStripe(organizationId: string): Promise<void> {
 
   if (company?.stripeCustomerId) {
     const customer = company.stripeCustomerId;
+    await expireCheckouts({ customer, organizationId });
     await syncAll(customer);
     await checkUnpaid({ customer, organizationId });
   }

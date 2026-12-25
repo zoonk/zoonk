@@ -2,10 +2,19 @@ import { randomUUID } from "node:crypto";
 import { addMonths, monthsBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { makeFailures } from "./fake-stripe-failures";
+import {
+  type Options,
+  type Row,
+  change,
+  get,
+  makeCheckouts,
+  makeInsert,
+  makeRefunds,
+  makeRows,
+  ofCustomer,
+  withLines,
+} from "./fake-stripe-rows";
 import type Stripe from "stripe";
-
-type Row = Record<string, unknown> & { id: string; metadata: Record<string, string> };
-type Options = { idempotencyKey?: string };
 
 /** Stripe counts each month from the first one, on its own clock: January 31, February 28, March 31. */
 const monthAfter = (start: number, months: number) =>
@@ -44,47 +53,21 @@ function toCancelAt(
   return withMonth === false || cancelAt === "" ? { cancel_at: null } : {};
 }
 
-function sumRefunds(refunds: readonly Row[], paymentIntent: string): number {
-  return refunds
-    .filter((refund) => refund.payment_intent === paymentIntent)
-    .reduce((sum, refund) => sum + Number(refund.amount), 0);
-}
-
 function page<T>(data: T[]) {
   return Object.assign(Promise.resolve({ data }), { autoPagingToArray: async () => data });
 }
 
-function get(list: Row[], id: string): Row {
-  const row = list.find((entry) => entry.id === id);
-
-  if (!row) {
-    throw new Error(`Stripe has no ${id}`);
-  }
-
-  return structuredClone(row);
-}
-
-function change(list: Row[], id: string, data: Record<string, unknown>): Row {
-  Object.assign(list.find((entry) => entry.id === id) ?? {}, data);
-  return get(list, id);
-}
-
-const withLines = (invoice: Row, items: readonly Row[]) => ({
-  ...invoice,
-  lines: { data: items.filter((item) => item.invoice === invoice.id) },
-});
-
-const ofCustomer = (list: Row[], customer?: string) =>
-  structuredClone(list.filter((row) => !customer || row.customer === customer));
-
 const prices = { list: async () => ({ data: [COMPANY_PRICE] }) };
+
+const SECONDS_APART = 5;
 
 /** What Stripe does by itself when a month ends or the day somebody chose comes. */
 function findTurn(
   { cancel_at: cancelAt, ended_at: endedAt }: Row,
   monthEnd: number,
 ): "cancel" | "renew" | null {
-  const now = Date.now() / MS_PER_SECOND;
+  // Two bought at one press of a test are a second apart, and their months turn together.
+  const now = Date.now() / MS_PER_SECOND + SECONDS_APART;
 
   if (typeof endedAt === "number") {
     return null;
@@ -108,67 +91,32 @@ const billingPortal = {
   },
 };
 
-function makeRows() {
+function newSubscription({
+  customer,
+  invoice,
+  method,
+  organizationId,
+  start,
+}: {
+  customer: string;
+  invoice: string;
+  method: string;
+  organizationId: string;
+  start: number;
+}) {
   return {
-    checkouts: [] as Row[],
-    customers: [] as Row[],
-    invoices: [] as Row[],
-    items: [] as Row[],
-    refunds: [] as Row[],
-    subscriptions: [] as Row[],
-  };
-}
-
-function makeInsert() {
-  const answers = new Map<string, Row>();
-
-  function insert(list: Row[], row: Record<string, unknown>, options?: Options): Row {
-    const known = options?.idempotencyKey && answers.get(options.idempotencyKey);
-
-    if (known) {
-      return known;
-    }
-
-    const saved = { created: Date.now() / 1000, metadata: {}, ...row, id: `fake_${randomUUID()}` };
-    list.push(saved);
-
-    if (options?.idempotencyKey) {
-      answers.set(options.idempotencyKey, saved);
-    }
-
-    return saved;
-  }
-
-  return { forgetKeys: () => answers.clear(), insert };
-}
-
-function makeCheckouts(checkouts: Row[], insert: ReturnType<typeof makeInsert>["insert"]) {
-  return {
-    sessions: {
-      create: async (input: Record<string, unknown>, options?: Options) =>
-        insert(
-          checkouts,
-          { ...input, status: "open", url: `https://checkout.stripe.test/${randomUUID()}` },
-          options,
-        ),
-      list: async ({ customer }: { customer: string }) => ({
-        data: ofCustomer(checkouts, customer).toReversed().slice(0, 1),
-      }),
-    },
-  };
-}
-
-function makeRefunds(refunds: Row[], insert: ReturnType<typeof makeInsert>["insert"]) {
-  return {
-    paymentIntents: {
-      retrieve: async (id: string) => ({
-        latest_charge: { amount_refunded: sumRefunds(refunds, id) },
-      }),
-    },
-    refunds: {
-      create: async (input: Record<string, unknown>, options?: Options) =>
-        insert(refunds, input, options),
-    },
+    billing_cycle_anchor: start,
+    cancel_at: null,
+    cancel_at_period_end: false,
+    canceled_at: null,
+    customer,
+    default_payment_method: method,
+    ended_at: null,
+    items: { data: [{ current_period_end: monthAfter(start, 1), current_period_start: start }] },
+    latest_invoice: invoice,
+    metadata: { kind: "company", organizationId },
+    start_date: start,
+    status: "active",
   };
 }
 
@@ -227,7 +175,13 @@ export function createFakeStripe() {
           (row) => status === "all" || row.status === status,
         ),
       }),
-      retrieve: async (id: string) => get(rows.subscriptions, id),
+      retrieve: async (id: string, options?: { expand?: string[] }) => {
+        const found = get(rows.subscriptions, id);
+
+        return options?.expand?.includes("latest_invoice")
+          ? { ...found, latest_invoice: get(rows.invoices, String(found.latest_invoice)) }
+          : found;
+      },
       update: async (id: string, data: Record<string, unknown>) => {
         const { ended_at: endedAt, metadata } = get(rows.subscriptions, id);
 
@@ -246,19 +200,23 @@ export function createFakeStripe() {
 
   const { fail, failing } = makeFailures(rows);
 
-  function addInvoice(customer: string, billingReason: string) {
-    return insert(rows.invoices, {
+  const addInvoice = (customer: string, billingReason: string) =>
+    insert(rows.invoices, {
       billing_reason: billingReason,
       customer,
       payments: { data: [paidNow()] },
       status: "draft",
     });
-  }
 
   /** The month turns: a new period and the renewal's draft, as Stripe leaves them for an hour. */
   function renew(id: string) {
     const start = periodEnds.get(id) ?? 0;
-    const { customer, start_date: first } = get(rows.subscriptions, id);
+
+    const {
+      customer,
+      default_payment_method: method,
+      start_date: first,
+    } = get(rows.subscriptions, id);
 
     const months =
       monthsBetween(new Date(Number(first) * MS_PER_SECOND), new Date(start * MS_PER_SECOND)) + 1;
@@ -266,6 +224,7 @@ export function createFakeStripe() {
     const end = monthAfter(Number(first), months);
     const owner = typeof customer === "string" ? customer : "";
     const invoice = addInvoice(owner, "subscription_cycle");
+    change(rows.invoices, invoice.id, { default_payment_method: method });
     periodEnds.set(id, end);
 
     change(rows.subscriptions, id, {
@@ -291,6 +250,9 @@ export function createFakeStripe() {
   }
 
   return {
+    /** One on a page that was open since before anything here changed, and that nobody expired in time. */
+    addPaidCheckout: ({ customer, subscription }: { customer: string; subscription: string }) =>
+      insert(rows.checkouts, { customer, status: "complete", subscription }),
     addSubscription({
       customer,
       organizationId,
@@ -301,28 +263,27 @@ export function createFakeStripe() {
       startsAt: Date;
     }) {
       const start = Math.floor(startsAt.getTime() / 1000);
+      const { id: invoice } = addInvoice(customer, "subscription_create");
+      change(rows.invoices, invoice, { status: "paid", status_transitions: { paid_at: start } });
 
-      const subscription = insert(rows.subscriptions, {
-        billing_cycle_anchor: start,
-        cancel_at: null,
-        cancel_at_period_end: false,
-        canceled_at: null,
-        customer,
-        ended_at: null,
-        items: {
-          data: [{ current_period_end: monthAfter(start, 1), current_period_start: start }],
-        },
-        latest_invoice: addInvoice(customer, "subscription_create").id,
-        metadata: { kind: "company", organizationId },
-        start_date: start,
-        status: "active",
-      });
+      const subscription = insert(
+        rows.subscriptions,
+        newSubscription({
+          customer,
+          invoice,
+          // Each is bought with a card of its own.
+          method: `pm_${rows.subscriptions.length + 1}`,
+          organizationId,
+          start,
+        }),
+      );
 
       periodEnds.set(subscription.id, monthAfter(start, 1));
       return subscription;
     },
     client: {
       ...client,
+      checkout: { sessions: failing(client.checkout.sessions) },
       invoices: failing(client.invoices),
       subscriptions: failing(client.subscriptions),
     },

@@ -16,6 +16,8 @@ export function listTeamsBillSettings(db: TransactionClient, organizationIds: re
       country: true,
       currency: true,
       helpOn: true,
+      lastClosedAt: true,
+      lastOpenedAt: true,
       organizationId: true,
       timeZone: true,
     },

@@ -3,6 +3,7 @@ import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Pause, isPausedAt } from "../companies/money/card-pause";
 import { type Contract } from "./contract";
+import { type Calendar } from "./read-contracts";
 
 export const CARD_COLUMNS = {
   cancelAt: true,
@@ -25,11 +26,13 @@ export type StoredCard = Pick<Subscription, keyof typeof CARD_COLUMNS> & {
 
 /** A plan paid by card, at one moment. Days are the customer's own, as a contract's. */
 export type Card = StoredCard & {
-  /** Its days are over. One that's over here and not in Stripe still has to be canceled. */
+  /** Its days are over, or the company closed. One that's over here and not in Stripe still has to be canceled. */
   isOver: boolean;
-  /** Another plan took its days, before it ended by itself. */
+  /** The moment it ends, or ended, by itself or because the company closed. */
+  endsAt: Date | null;
+  /** Another plan took its days, or the company closed, before it ended by itself. */
   isTaken: boolean;
-  /** Its last day by itself, whatever contract comes: the one Stripe ended it on, or its owner canceled it for. */
+  /** Its last day whatever contract comes: the one Stripe ended it on, its owner canceled it for or the company closed. */
   lastDay: Date | null;
   /** Null for one from before we kept it, which began before any contract. */
   startsOn: Date | null;
@@ -81,11 +84,24 @@ function findFirstDay({ startedAt }: StoredCard, earlier: readonly Card[], toDay
 
 /** Two at once: the first one stays, and the other never has a day. */
 function isSecond({ startedAt }: StoredCard, earlier: readonly Card[], toDay: ToDay): boolean {
-  return earlier.some((card) => {
-    const end = getEnd(card);
-    const isOverByThen = startedAt && card.stopsOn && card.stopsOn < toDay(startedAt);
-    return !isOverByThen && (end === null || (startedAt !== null && end > startedAt));
+  return earlier.some(({ endsAt, stopsOn }) => {
+    const isOverByThen = startedAt && stopsOn && stopsOn < toDay(startedAt);
+    return !isOverByThen && (endsAt === null || (startedAt !== null && endsAt > startedAt));
   });
+}
+
+function findEarliest(...days: readonly (Date | null)[]): Date | null {
+  const known = days.filter((day) => day !== null);
+  return known.length > 0 ? earliest(...known) : null;
+}
+
+type Closing = NonNullable<Calendar["closing"]>;
+
+/** Paid after the company closed and before it opened again, as on a page left open. */
+function isShut(startedAt: Date, { closedAt, openedAt }: Closing): boolean {
+  return (
+    startedAt >= closedAt && (openedAt === null || openedAt < closedAt || startedAt < openedAt)
+  );
 }
 
 /**
@@ -116,51 +132,67 @@ function findTaken(startsOn: Date | null, contracts: readonly Days[]): Date | nu
 function describeCard(
   card: StoredCard,
   {
+    closing,
     contracts,
     earlier,
     now,
     toDay,
-  }: { contracts: readonly Days[]; earlier: readonly Card[]; now: Date; toDay: ToDay },
+  }: {
+    closing: Closing | null;
+    contracts: readonly Days[];
+    earlier: readonly Card[];
+    now: Date;
+    toDay: ToDay;
+  },
 ): Card {
   const { startedAt } = card;
   const bought = startedAt && toDay(startedAt);
-  const lastDay = findLastDay(card, toDay);
+  const ownDay = findLastDay(card, toDay);
 
-  const taken = isSecond(card, earlier, toDay)
-    ? addDays(bought ?? toDay(now), -1)
-    : findTaken(bought, contracts);
+  const hasNone =
+    isSecond(card, earlier, toDay) || (closing && startedAt && isShut(startedAt, closing));
 
-  const ends = [lastDay, taken].filter((day) => day !== null);
-  const stopsOn = ends.length > 0 ? earliest(...ends) : null;
+  // Closing ends every plan at that moment, and opening again erases nothing.
+  const closedAt =
+    closing && (!startedAt || startedAt < closing.closedAt) ? closing.closedAt : null;
+
+  const lastDay = findEarliest(ownDay, closedAt && toDay(closedAt));
+  const taken = hasNone ? addDays(bought ?? toDay(now), -1) : findTaken(bought, contracts);
+  const stopsOn = findEarliest(lastDay, taken);
 
   return {
     ...card,
-    isOver: stopsOn !== null && stopsOn < toDay(now),
-    isTaken: taken !== null && (lastDay === null || taken < lastDay),
+    endsAt: findEarliest(getEnd(card), closedAt),
+    isOver: (stopsOn !== null && stopsOn < toDay(now)) || (closedAt !== null && closedAt <= now),
+    isTaken: stopsOn !== null && (ownDay === null || stopsOn < ownDay),
     lastDay,
     startsOn: findFirstDay(card, earlier, toDay),
     stopsOn,
   };
 }
 
-/** Give it every card and contract of theirs, the oldest card first and contracts as `describeContracts` returns them. */
+/** Give it every card and contract of theirs, contracts as `describeContracts` returns them. */
 export function describeCards(
   cards: readonly StoredCard[],
   {
+    calendarOf,
     contracts,
     now,
-    timeZoneOf,
   }: {
+    calendarOf: (organizationId: string | null) => Calendar;
     contracts: readonly Contract[];
     now: Date;
-    timeZoneOf: (organizationId: string | null) => string;
   },
 ): Card[] {
   const described: Card[] = [];
 
-  for (const card of cards) {
+  const inTurn = cards.toSorted(
+    (a, b) => Number(a.startedAt) - Number(b.startedAt) || a.id.localeCompare(b.id),
+  );
+
+  for (const card of inTurn) {
     const { referenceId } = card;
-    const timeZone = timeZoneOf(referenceId);
+    const { closing, timeZone } = calendarOf(referenceId);
 
     const own = contracts.flatMap(({ organizationId, state, ...contract }) =>
       organizationId === referenceId && state === "agreed" && contract.startsOn
@@ -170,6 +202,7 @@ export function describeCards(
 
     described.push(
       describeCard(card, {
+        closing,
         contracts: own,
         earlier: described.filter((one) => one.referenceId === referenceId),
         now,
@@ -181,7 +214,7 @@ export function describeCards(
   return described;
 }
 
-/** Paid while another plan had its days. */
+/** Paid while another plan had its days, or the company was closed. */
 export function hasNoDay({ startsOn, stopsOn }: Pick<Card, "startsOn" | "stopsOn">): boolean {
   return startsOn !== null && stopsOn !== null && stopsOn < startsOn;
 }

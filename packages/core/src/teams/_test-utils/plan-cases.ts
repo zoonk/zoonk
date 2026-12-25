@@ -1,5 +1,5 @@
 import { PAY_EVERY_MONTHS } from "../../contracts/contract-terms";
-import { type PayEvery } from "./plan-world";
+import { type PayEvery } from "./sent-contract";
 
 /** Each way our team can agree on a price, and one to try it for nothing. */
 export type Way =
@@ -45,6 +45,9 @@ const STRIPES = [
 type Change =
   | "buy a card"
   | "cancel the card"
+  | "close"
+  | "close and open again"
+  | "close, pay on an old page and open again"
   | "keep the card"
   | "nothing"
   | "take back the next"
@@ -77,6 +80,11 @@ function listChanges({ next, now }: Pick<PlanCase, "next" | "now">): Change[] {
     ...(isCard(now)
       ? ([now === "canceled card" ? "keep the card" : "cancel the card"] as const)
       : []),
+    // Refused while a contract runs or waits.
+    "close",
+    ...(isContract || next
+      ? []
+      : (["close and open again", "close, pay on an old page and open again"] as const)),
     ...(isContract ? LAST_DAYS.map((endOn) => ({ endOn })) : []),
   ];
 }
@@ -91,7 +99,12 @@ export function listPlanCases(): PlanCase[] {
         const whens =
           now === "none" ? [WHENS[0]] : [...WHENS, ...(now === "card" ? [RENEWAL] : [])];
 
-        const stripes = isCard(now) || change === "buy a card" ? STRIPES : [STRIPES[0]];
+        const isAsked =
+          isCard(now) ||
+          change === "buy a card" ||
+          change === "close, pay on an old page and open again";
+
+        const stripes = isAsked ? STRIPES : [STRIPES[0]];
 
         return whens.flatMap((when) =>
           stripes.flatMap((stripe) =>
@@ -135,6 +148,30 @@ const STEP = 701;
 
 /** What reviews found, whose way of going wrong is gone: they're always walked. */
 const FOUND: PlanCase[] = [
+  {
+    change: "close, pay on an old page and open again",
+    job: "on time",
+    next: null,
+    now: "canceled card",
+    stripe: "answers",
+    when: "on its last day",
+  },
+  {
+    change: "buy a card",
+    job: "just before midnight",
+    next: null,
+    now: "canceled card",
+    stripe: "tells us after midnight, twice",
+    when: "on its last day",
+  },
+  {
+    change: "close and open again",
+    job: "a day late",
+    next: null,
+    now: "card",
+    stripe: "answers",
+    when: "in the middle",
+  },
   {
     change: { agreeFrom: "tomorrow" },
     job: "just after midnight",

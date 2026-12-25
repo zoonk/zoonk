@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { answerBilling } from "../../brands/billing/answer-billing";
+import { billingAskSchema } from "../../brands/billing/billing-ask";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { type PlanWorld } from "../_test-utils/plan-world";
 import { type Way, card, checkWay, end, give, refuseToGive, spend } from "../_test-utils/walk-plan";
@@ -7,6 +9,10 @@ const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
+}));
+
+vi.mock("../../follow-ups/ask-api", () => ({
+  askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
 }));
 
 vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn() }));
@@ -44,11 +50,11 @@ const WAYS: Way[] = [
   },
   {
     card: [1000, 321],
-    name: "pays by card and ends it in its second month",
+    name: "pays by card and Stripe ends it in its second month",
     open: [["2027-01-01", "2027-02-09"]],
     steps: [
       ["2027-01-01", card],
-      ["2027-02-09", ({ endCard }) => endCard()],
+      ["2027-02-09", ({ stopTrying }) => stopTrying()],
     ],
     until: "2027-04-05",
   },
@@ -59,7 +65,7 @@ const WAYS: Way[] = [
     open: [["2027-01-01", "2027-02-10"]],
     steps: [
       ["2027-01-01", card],
-      ["2027-01-10", ({ endCard }) => endCard()],
+      ["2027-01-10", ({ stopTrying }) => stopTrying()],
       ["2027-01-10", card],
       ["2027-01-15", ({ cancelCard }) => cancelCard()],
     ],
