@@ -1,6 +1,7 @@
 import { type Goal, type User, db, eq, foundRow, tables } from "@zoonk/db";
 import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setAiPrice } from "../_test-utils/company-learner";
 import { mockAccountSession } from "../_test-utils/mock-session";
@@ -245,14 +246,21 @@ describe("who has Plus, in every place that asks", () => {
     });
   });
 
-  it("not whoever's company stopped paying", async () => {
+  it("not whoever's company stopped paying, from the day after its last one", async () => {
     const learner = await makeLearner();
     const { subscription } = await coveredLearner({ user: learner.user });
 
-    await db
-      .update(tables.subscriptions)
-      .set({ endedAt: new Date(), status: "canceled" })
-      .where(eq(tables.subscriptions.id, subscription.id));
+    const endOn = (endedAt: Date) =>
+      db
+        .update(tables.subscriptions)
+        .set({ endedAt, status: "canceled" })
+        .where(eq(tables.subscriptions.id, subscription.id));
+
+    await endOn(new Date());
+
+    await expect(readPlaces(learner)).resolves.toStrictEqual(everywhere(() => true));
+
+    await endOn(new Date(Date.now() - 2 * MS_PER_DAY));
 
     await expect(readPlaces(learner)).resolves.toStrictEqual(everywhere(() => false));
   });
