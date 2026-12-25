@@ -23,17 +23,11 @@ final class BaseMapStore {
   }
 
   func map(_ id: String) -> Resource<BaseMapGeometry> {
-    if let resource = maps[id] {
-      return resource
+    maps.kept(id) {
+      cache.resource(audience: .everyone, maxAge: Self.maxAge) { [api] _ in
+        try await api.getBaseMap(id: id)
+      }
     }
-
-    let resource: Resource<BaseMapGeometry> = cache.resource(
-      audience: .everyone, maxAge: Self.maxAge
-    ) { [api] _ in
-      try await api.getBaseMap(id: id)
-    }
-    maps[id] = resource
-    return resource
   }
 
   func load(_ ids: Set<String>) async {

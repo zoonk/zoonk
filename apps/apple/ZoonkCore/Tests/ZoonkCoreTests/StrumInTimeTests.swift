@@ -18,12 +18,6 @@ struct StrumInTimeTests {
     func setTarget(_ target: ListenTarget?) { listener.setTarget(target) }
   }
 
-  private final class Silent: PlaySpeaker {
-    func click(at times: [Double]) {}
-    func play(_ notes: [PlayNote]) {}
-    func stop() {}
-  }
-
   /// Two strums to a beat, then a rest: the least time a chord has to be judged in.
   private func strums(asking pitchClasses: [Int]) throws -> PlayScore {
     try score("guitar") { score in
@@ -48,7 +42,7 @@ struct StrumInTimeTests {
     let chord = try Sound("guitar-c-chord-48khz")
     let score = try strums(asking: pitchClasses)
     let ear = Ear(sampleRate: chord.sampleRate)
-    let speaker = Silent()
+    let speaker = Speaker()
     var clock = 0.0
     let session = PlaySession(
       score: score, work: PlayWork(score), speaker: speaker, now: { clock })

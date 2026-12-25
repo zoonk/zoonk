@@ -44,7 +44,6 @@ filter:
     - answerPronunciationReview
     - answerTestOut
     - askMaterialQuestion
-    - cancelStripeSubscription
     - changeChapterLessons
     - checkLanguageConversationObjectives
     - claimCourseCertificate
@@ -198,7 +197,6 @@ filter:
     - getMockQuestionThread
     - getMockWriting
     - getOnboarding
-    - getOnboardingMissions
     - getOnboardingResume
     - getOwnMindMap
     - getPlanChangedSince
@@ -236,7 +234,6 @@ filter:
     - listCurrentUserMistakes
     - listFollowedBrands
     - listGoalMindMaps
-    - listGoals
     - listMocks
     - listOwnMindMaps
     - listPronunciationReviews
@@ -260,7 +257,6 @@ filter:
     - reportExamResult
     - requestCurrentUserStepExampleLine
     - requestSpeechClip
-    - resumeStripeSubscription
     - retryMindMap
     - reviseGoalUnderstanding
     - runCode

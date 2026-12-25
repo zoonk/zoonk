@@ -59,24 +59,19 @@ final class PlanStore {
   }
 
   func plan(goalId: String) -> Resource<PlanRead> {
-    if let plan = plans[goalId] {
-      return plan
-    }
+    plans.kept(goalId) {
+      cache.resource(
+        audience: .signedIn,
+        domains: [.goals, .learnerModel, .userProgress, .userSubscription],
+        maxAge: Self.planCheckAge
+      ) { [weak self] session in
+        guard let session, let self else {
+          return nil
+        }
 
-    let plan: Resource<PlanRead> = cache.resource(
-      audience: .signedIn,
-      domains: [.goals, .learnerModel, .userProgress, .userSubscription],
-      maxAge: Self.planCheckAge
-    ) { [weak self] session in
-      guard let session, let self else {
-        return nil
+        return try await readPlan(goalId: goalId, token: session.bearerToken)
       }
-
-      return try await readPlan(goalId: goalId, token: session.bearerToken)
     }
-
-    plans[goalId] = plan
-    return plan
   }
 
   func stageDisclosure(goalId: String, stage: Int) -> StageDisclosure {
@@ -337,22 +332,15 @@ final class PlanStore {
     domains: Set<DataDomain> = [.goals, .learnerModel, .userProgress],
     fetch: @escaping @Sendable (any PlanAPIClient, String) async throws -> Value?
   ) -> Resource<Value> {
-    if let resource = resources[key] {
-      return resource
-    }
+    resources.kept(key) {
+      cache.resource(audience: .signedIn, domains: domains) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let resource: Resource<Value> = cache.resource(audience: .signedIn, domains: domains) {
-      session in
-      guard let session else {
-        return nil
+        return try await fetch(api, session.bearerToken)
       }
-
-      return try await fetch(api, session.bearerToken)
     }
-
-    resources[key] = resource
-    return resource
   }
 
   /// Only when it changed since the one shown was read: the server re-plans on every read. A new day

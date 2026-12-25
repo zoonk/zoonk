@@ -230,11 +230,6 @@ public struct LessonStepPicture: Codable, Hashable, Sendable {
   public let alt: String
   /// Only a picture the question is about holds its answers back while it's drawn.
   public let required: Bool
-
-  public init(alt: String, required: Bool) {
-    self.alt = alt
-    self.required = required
-  }
 }
 
 extension LessonStep {
@@ -252,7 +247,6 @@ extension LessonStep {
     LessonStep(id: id, position: position, skillId: skillId, content: .unsupported)
   }
 
-  /// The same explanation with nothing to explore.
   public var withoutExplore: LessonStep {
     guard case .explanation(var explanation) = content else { return self }
     explanation.explore = nil
@@ -280,7 +274,7 @@ extension LessonStep {
   }
 }
 
-public enum LessonStepKind: String, Hashable, Sendable {
+public enum LessonStepKind: String, Codable, Hashable, Sendable {
   case activity, alphabet, check, explanation, fillBlank, hook, listening
   case matchColumns, multipleChoice, reading, reply, spokenAnswer, summary, translation, typedAnswer
   case unsupported, vocabulary, workedExample
@@ -836,46 +830,4 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
   public let translationOptions: [TranslationOption]
   public let vocabularyOptions: [Word]
   public let matchColumnsRightItems: [String]
-
-  private enum CodingKeys: String, CodingKey {
-    case content, fillBlankOptions, id, kind, matchColumnsRightItems, readingPromptWords, sentence
-    case sentenceWordOptions, translationOptions, vocabularyOptions, word, wordBankOptions
-  }
-
-  public init(from decoder: any Decoder) throws {
-    let container = try decoder.container(keyedBy: CodingKeys.self)
-    id = try container.decode(String.self, forKey: .id)
-    let kindName = try container.decode(String.self, forKey: .kind)
-
-    guard let kind = LessonStepKind(rawValue: kindName) else { throw UnsupportedAPIEnum() }
-
-    self.kind = kind
-    content = try container.decode(Content.self, forKey: .content)
-    sentence = try container.decodeIfPresent(Sentence.self, forKey: .sentence)
-    word = try container.decodeIfPresent(Word.self, forKey: .word)
-    wordBankOptions = try container.decode([WordOption].self, forKey: .wordBankOptions)
-    sentenceWordOptions = try container.decode([WordOption].self, forKey: .sentenceWordOptions)
-    readingPromptWords = try container.decode(
-      [ReadingPromptWord].self, forKey: .readingPromptWords)
-    fillBlankOptions = try container.decode([WordOption].self, forKey: .fillBlankOptions)
-    translationOptions = try container.decode([TranslationOption].self, forKey: .translationOptions)
-    vocabularyOptions = try container.decode([Word].self, forKey: .vocabularyOptions)
-    matchColumnsRightItems = try container.decode([String].self, forKey: .matchColumnsRightItems)
-  }
-
-  public func encode(to encoder: any Encoder) throws {
-    var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(id, forKey: .id)
-    try container.encode(kind.rawValue, forKey: .kind)
-    try container.encode(content, forKey: .content)
-    try container.encode(sentence, forKey: .sentence)
-    try container.encode(word, forKey: .word)
-    try container.encode(wordBankOptions, forKey: .wordBankOptions)
-    try container.encode(sentenceWordOptions, forKey: .sentenceWordOptions)
-    try container.encode(readingPromptWords, forKey: .readingPromptWords)
-    try container.encode(fillBlankOptions, forKey: .fillBlankOptions)
-    try container.encode(translationOptions, forKey: .translationOptions)
-    try container.encode(vocabularyOptions, forKey: .vocabularyOptions)
-    try container.encode(matchColumnsRightItems, forKey: .matchColumnsRightItems)
-  }
 }

@@ -45,29 +45,3 @@ public protocol AccountAPIClient {
   /// Advisory: saving the profile can still find it taken.
   func isUsernameAvailable(_ username: String) async throws -> Bool
 }
-
-extension AccountAPIClient {
-  public func deleteAccount(token: String) async throws -> AccountDeletionResponse {
-    try await deleteAccount(token: token, appleCredentials: nil, emailCredentials: nil)
-  }
-
-  public func deleteAccount(
-    token: String,
-    appleCredentials: AppleSignInCredentials
-  ) async throws -> AccountDeletionResponse {
-    try await deleteAccount(
-      token: token,
-      appleCredentials: appleCredentials,
-      emailCredentials: nil)
-  }
-
-  public func deleteAccount(
-    token: String,
-    emailCredentials: EmailReauthenticationCredentials
-  ) async throws -> AccountDeletionResponse {
-    try await deleteAccount(
-      token: token,
-      appleCredentials: nil,
-      emailCredentials: emailCredentials)
-  }
-}

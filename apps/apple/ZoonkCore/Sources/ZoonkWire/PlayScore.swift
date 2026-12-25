@@ -150,7 +150,6 @@ public enum PlayDrawing: Codable, Hashable, Sendable {
   }
 }
 
-/// Where the hands go for one step.
 public enum PlayPosition: Codable, Hashable, Sendable {
   public struct StringPress: Codable, Hashable, Sendable {
     /// Nil for an open string.

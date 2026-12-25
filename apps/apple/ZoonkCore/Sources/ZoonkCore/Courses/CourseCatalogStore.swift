@@ -32,20 +32,17 @@ public final class CourseCatalogStore {
   }
 
   public func courses(category: CourseCategory?) -> Resource<CourseCatalogPage> {
-    if let resource = pages[category] {
-      return resource
-    }
-
     let query = CourseCatalogQuery(category: category, language: language)
-    let resource: Resource<CourseCatalogPage> = cache.resource(
-      audience: .everyone,
-      maxAge: Self.catalogMaxAge,
-      isEmpty: \.courses.isEmpty
-    ) { [api] _ in
-      try await api.listCourses(query: query)
+
+    return pages.kept(category) {
+      cache.resource(
+        audience: .everyone,
+        maxAge: Self.catalogMaxAge,
+        isEmpty: \.courses.isEmpty
+      ) { [api] _ in
+        try await api.listCourses(query: query)
+      }
     }
-    pages[category] = resource
-    return resource
   }
 
   public func loadMoreCourses(category: CourseCategory?) async {
@@ -86,70 +83,54 @@ public final class CourseCatalogStore {
   }
 
   public func course(id: String) -> Resource<CourseDetail> {
-    if let resource = courseDetails[id] {
-      return resource
-    }
+    courseDetails.kept(id) {
+      cache.resource(
+        audience: .everyone,
+        maxAge: Self.catalogMaxAge
+      ) { [api] _ in
+        async let loadingCourse = api.getCourse(id: id)
+        async let loadingChapters = api.listCourseChapters(courseID: id)
+        // The course first, so a missing course reads as not found whatever its chapters say.
+        let (course, chapters) = try await (loadingCourse, loadingChapters)
 
-    let resource: Resource<CourseDetail> = cache.resource(
-      audience: .everyone,
-      maxAge: Self.catalogMaxAge
-    ) { [api] _ in
-      async let loadingCourse = api.getCourse(id: id)
-      async let loadingChapters = api.listCourseChapters(courseID: id)
-      // The course first, so a missing course reads as not found whatever its chapters say.
-      let (course, chapters) = try await (loadingCourse, loadingChapters)
-
-      return CourseDetail(course: course, chapters: chapters)
+        return CourseDetail(course: course, chapters: chapters)
+      }
     }
-    courseDetails[id] = resource
-    return resource
   }
 
   public func lessonStarted(id: String) -> Resource<Bool> {
-    if let resource = progress[id] { return resource }
-
-    let resource: Resource<Bool> = cache.resource(
-      audience: .signedIn, domains: [.lessonProgress(id)], maxAge: .zero
-    ) { [api] session in
-      guard let session else { return nil }
-      return try await api.lessonStarted(lessonID: id, token: session.bearerToken)
+    progress.kept(id) {
+      cache.resource(
+        audience: .signedIn, domains: [.lessonProgress(id)], maxAge: .zero
+      ) { [api] session in
+        guard let session else { return nil }
+        return try await api.lessonStarted(lessonID: id, token: session.bearerToken)
+      }
     }
-    progress[id] = resource
-    return resource
   }
 
   public func lesson(_ key: CatalogLessonKey) -> Resource<CatalogLesson> {
-    if let resource = lessons[key] {
-      return resource
+    lessons.kept(key) {
+      cache.resource(audience: .everyone, maxAge: Self.catalogMaxAge) { [api] _ in
+        try await api.getLesson(key)
+      }
     }
-
-    let resource: Resource<CatalogLesson> = cache.resource(
-      audience: .everyone, maxAge: Self.catalogMaxAge
-    ) { [api] _ in
-      try await api.getLesson(key)
-    }
-    lessons[key] = resource
-    return resource
   }
 
   public func chapter(_ key: CatalogChapterKey) -> Resource<ChapterDetail> {
-    if let resource = chapters[key] {
-      return resource
-    }
-
-    let resource: Resource<ChapterDetail> = cache.resource(
-      audience: .everyone,
-      maxAge: Self.catalogMaxAge
-    ) { [api, weak self] _ in
-      do {
-        return try await loadChapterDetail(api: api, key: key)
-      } catch APIError.notFound {
-        await self?.courseDetails[key.courseID]?.refresh()
-        throw APIError.notFound
+    chapters.kept(key) {
+      cache.resource(
+        audience: .everyone,
+        maxAge: Self.catalogMaxAge
+      ) { [api, weak self] _ in
+        do {
+          return try await loadChapterDetail(api: api, key: key)
+        } catch APIError.notFound {
+          await self?.courseDetails[key.courseID]?.refresh()
+          throw APIError.notFound
+        }
       }
     }
-    chapters[key] = resource
-    return resource
   }
 
   /// Nil for blank text.
@@ -158,18 +139,13 @@ public final class CourseCatalogStore {
       return nil
     }
 
-    if let resource = searches[text] {
-      return resource
-    }
-
     let query = CatalogSearchQuery(language: language, query: text)
-    let resource: Resource<CatalogSearchResults> = cache.resource(
-      audience: .everyone, isEmpty: \.isEmpty
-    ) { [api] _ in
-      try await api.searchCatalog(query: query)
+
+    return searches.kept(text) {
+      cache.resource(audience: .everyone, isEmpty: \.isEmpty) { [api] _ in
+        try await api.searchCatalog(query: query)
+      }
     }
-    searches[text] = resource
-    return resource
   }
 
   private func merge(

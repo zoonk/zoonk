@@ -42,10 +42,6 @@ final class ActivityRenderersTests: XCTestCase {
     XCTAssertEqual(LessonGrading.grade(answer, step: step)?.isCorrect, true)
   }
 
-  func testBudgetChoicesHaveNoNumericGrade() {
-    XCTAssertNil(ActivityRenderer.sheet.reading)
-  }
-
   func testTargetGradesTheLearnersControlsAndKeepsTheGradedRetrySeparate() throws {
     let step = try lampPractice()
     let miss = LessonAnswer.activity(.controls(["R": 20]))

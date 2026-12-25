@@ -293,18 +293,10 @@ private actor CourseCatalogAPIStub: CourseCatalogAPIClient {
 }
 
 private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
-  private struct CourseRequest {
-    let continuation: TestContinuation<CourseCatalogPage>
-  }
-
-  private struct SearchRequest {
-    let continuation: TestContinuation<CatalogSearchResults>
-  }
-
   private let requestDidStart: @Sendable (Int) -> Void
   private let searchDidStart: @Sendable (Int) -> Void
-  private var requests: [CourseRequest?] = []
-  private var searchRequests: [SearchRequest?] = []
+  private var requests: [TestContinuation<CourseCatalogPage>?] = []
+  private var searchRequests: [TestContinuation<CatalogSearchResults>?] = []
 
   var courseRequestCount: Int {
     requests.count
@@ -319,12 +311,12 @@ private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
   }
 
   func resolveCourseRequest(at index: Int, with page: CourseCatalogPage) {
-    requests[index]?.continuation.resume(returning: page)
+    requests[index]?.resume(returning: page)
     requests[index] = nil
   }
 
   func resolveSearchRequest(at index: Int, with results: CatalogSearchResults) {
-    searchRequests[index]?.continuation.resume(returning: results)
+    searchRequests[index]?.resume(returning: results)
     searchRequests[index] = nil
   }
 
@@ -334,7 +326,7 @@ private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
 
   func listCourses(query: CourseCatalogQuery) async throws -> CourseCatalogPage {
     try await withTestContinuation { continuation in
-      requests.append(CourseRequest(continuation: continuation))
+      requests.append(continuation)
       requestDidStart(requests.count)
     }
   }
@@ -365,7 +357,7 @@ private actor SuspendedCourseCatalogAPI: CourseCatalogAPIClient {
 
   func searchCatalog(query: CatalogSearchQuery) async throws -> CatalogSearchResults {
     try await withTestContinuation { continuation in
-      searchRequests.append(SearchRequest(continuation: continuation))
+      searchRequests.append(continuation)
       searchDidStart(searchRequests.count)
     }
   }

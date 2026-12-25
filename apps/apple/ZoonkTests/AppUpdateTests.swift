@@ -8,20 +8,20 @@ import XCTest
 
 @MainActor
 final class AppUpdateTests: XCTestCase {
-  func testShowsOnTheOpeningAfterTheAPIStopsSupportingTheVersion() async {
+  func testShowsOnTheOpeningAfterTheAPIStopsSupportingTheVersion() async throws {
     let defaults = ownDefaults()
     let window = AppRouter()
     let update = appUpdate(defaults)
     XCTAssertFalse(update.isDue(opening: window))
 
     update.heard(isRequired: true)
-    await until { update.isNeeded }
+    try await waitForTestCondition { update.isNeeded }
 
     XCTAssertTrue(appUpdate(defaults).isDue(opening: window))
     XCTAssertFalse(appUpdate(defaults, version: "2.15.0").isDue(opening: window))
   }
 
-  func testNeverShowsWithoutAnUpdateTheDeviceCanInstall() async {
+  func testNeverShowsWithoutAnUpdateTheDeviceCanInstall() async throws {
     let defaults = ownDefaults()
     let asked = Mutex(0)
     let update = AppUpdate(version: "2.14.0", defaults: defaults) { _ in
@@ -30,7 +30,7 @@ final class AppUpdateTests: XCTestCase {
     }
 
     update.heard(isRequired: true)
-    await until { asked.withLock { $0 } == 1 }
+    try await waitForTestCondition { asked.withLock { $0 } == 1 }
     update.heard(isRequired: true)
     await settle()
 
@@ -38,23 +38,23 @@ final class AppUpdateTests: XCTestCase {
     XCTAssertEqual(asked.withLock { $0 }, 1)
   }
 
-  func testAnAnswerWithoutTheHeaderClearsIt() async {
+  func testAnAnswerWithoutTheHeaderClearsIt() async throws {
     let defaults = ownDefaults()
     let update = appUpdate(defaults)
     update.heard(isRequired: true)
-    await until { update.isNeeded }
+    try await waitForTestCondition { update.isNeeded }
 
     update.heard(isRequired: false)
-    await until { !update.isNeeded }
+    try await waitForTestCondition { !update.isNeeded }
 
     XCTAssertFalse(appUpdate(defaults).isNeeded)
   }
 
-  func testNothingOpenInAnyWindowIsCovered() async {
+  func testNothingOpenInAnyWindowIsCovered() async throws {
     let update = appUpdate(ownDefaults())
     let window = AppRouter()
     update.heard(isRequired: true)
-    await until { update.isNeeded }
+    try await waitForTestCondition { update.isNeeded }
     XCTAssertTrue(update.isDue(opening: window))
 
     let lesson = AppRouter()
@@ -98,7 +98,7 @@ final class AppUpdateTests: XCTestCase {
     let clients = APIClientFactory(baseURL: base, transport: server, client: client)
 
     _ = try? await clients.makeClient().getGeneration(path: .init(generationId: "1"))
-    await until { update.isNeeded }
+    try await waitForTestCondition { update.isNeeded }
     XCTAssertEqual(server.names.withLock { $0 }, ["ios/2.14.0"])
 
     let sent = Mutex<[String?]>([])
@@ -117,7 +117,7 @@ final class AppUpdateTests: XCTestCase {
     XCTAssertTrue(update.isNeeded, "Only the API's own answers count")
 
     try await load("https://api.zoonk.test/v1/files/picture.webp")
-    await until { !update.isNeeded }
+    try await waitForTestCondition { !update.isNeeded }
     XCTAssertEqual(sent.withLock { $0 }, [nil, "ios/2.14.0"])
   }
 
@@ -136,13 +136,6 @@ final class AppUpdateTests: XCTestCase {
 
   private func settle() async {
     for _ in 0..<50 { await Task.yield() }
-  }
-
-  private func until(
-    _ isDone: () -> Bool, file: StaticString = #filePath, line: UInt = #line
-  ) async {
-    for _ in 0..<2000 where !isDone() { try? await Task.sleep(for: .milliseconds(1)) }
-    XCTAssertTrue(isDone(), file: file, line: line)
   }
 }
 

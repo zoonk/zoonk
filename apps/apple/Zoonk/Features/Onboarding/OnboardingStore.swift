@@ -84,22 +84,15 @@ final class OnboardingStore {
   /// A goal typed and not confirmed yet. Its room for goals changes when the learner's goals or
   /// plan do, and with the account a guest signs up for. Reading it starts nothing.
   func draft(id: String) -> Resource<OnboardingDraft> {
-    if let resource = drafts[id] {
-      return resource
-    }
+    drafts.kept(id) {
+      cache.resource(audience: .signedIn, domains: [.goals, .userSubscription]) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let resource: Resource<OnboardingDraft> = cache.resource(
-      audience: .signedIn, domains: [.goals, .userSubscription]
-    ) { [api] session in
-      guard let session else {
-        return nil
+        return try await api.understanding(id: id, token: session.bearerToken)
       }
-
-      return try await api.understanding(id: id, token: session.bearerToken)
     }
-
-    drafts[id] = resource
-    return resource
   }
 
   func readAgain(id: String) async throws {
@@ -273,23 +266,17 @@ final class OnboardingStore {
   func onboarding(goalID: String, tailor: Bool = false) -> Resource<GoalOnboarding> {
     let key = tailor ? "\(goalID)?tailor" : goalID
 
-    if let resource = onboardings[key] {
-      return resource
-    }
-
     // Read again each time setup opens: Settings › About you and the Memory switch change which
     // questions it asks, and this flow's own answers carry the new value in their response.
-    let resource: Resource<GoalOnboarding> = cache.resource(audience: .signedIn, maxAge: .zero) {
-      [api] session in
-      guard let session else {
-        return nil
+    return onboardings.kept(key) {
+      cache.resource(audience: .signedIn, maxAge: .zero) { [api] session in
+        guard let session else {
+          return nil
+        }
+
+        return try await api.onboarding(goalID: goalID, tailor: tailor, token: session.bearerToken)
       }
-
-      return try await api.onboarding(goalID: goalID, tailor: tailor, token: session.bearerToken)
     }
-
-    onboardings[key] = resource
-    return resource
   }
 
   /// Main's `useFirstLesson` poll: reads the goal now and every few seconds until `isDone` says so.
@@ -340,22 +327,17 @@ final class OnboardingStore {
   /// What the reveal opens on: the goal's first set, or that its lessons are being chosen. Reading
   /// it writes nothing.
   func revealNext(goalID: String) -> Resource<GoalNext> {
-    if let resource = revealNexts[goalID] {
-      return resource
-    }
+    revealNexts.kept(goalID) {
+      cache.resource(
+        audience: .signedIn, domains: [.goals, .learnerModel, .userProgress]
+      ) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let resource: Resource<GoalNext> = cache.resource(
-      audience: .signedIn, domains: [.goals, .learnerModel, .userProgress]
-    ) { [api] session in
-      guard let session else {
-        return nil
+        return try await api.goalNext(goalID: goalID, token: session.bearerToken)
       }
-
-      return try await api.goalNext(goalID: goalID, token: session.bearerToken)
     }
-
-    revealNexts[goalID] = resource
-    return resource
   }
 
   /// The reveal's action: until it's saved, resume and Today bring the learner back to the plan.
@@ -491,17 +473,11 @@ final class OnboardingStore {
   }
 
   func planLink(id: String) -> Resource<Components.Schemas.PlanLink> {
-    if let resource = planLinks[id] {
-      return resource
+    planLinks.kept(id) {
+      cache.resource(audience: .viewer) { [api] session in
+        try await api.planLink(id: id, token: session?.bearerToken)
+      }
     }
-
-    let resource: Resource<Components.Schemas.PlanLink> = cache.resource(audience: .viewer) {
-      [api] session in
-      try await api.planLink(id: id, token: session?.bearerToken)
-    }
-
-    planLinks[id] = resource
-    return resource
   }
 
   func startFromPlanLink(id: String, title: String?) async throws -> (goalID: String, isNew: Bool) {

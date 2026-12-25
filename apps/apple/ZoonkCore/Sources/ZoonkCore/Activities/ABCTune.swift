@@ -64,6 +64,11 @@ public struct ABCTune: Hashable, Sendable {
   }
 
   public struct Element: Hashable, Sendable {
+    public struct Tuplet: Hashable, Sendable {
+      public let number: Int
+      public let count: Int
+    }
+
     /// The notes struck together (one for a single note), or none for a rest.
     public var pitches: [Pitch]
     /// The length as drawn, in whole notes.
@@ -75,27 +80,13 @@ public struct ABCTune: Hashable, Sendable {
     public var breaksBeam = false
     public var chordSymbol: String?
     /// The number over a tuplet, on its first note, with how many notes it spans.
-    public var tuplet: (number: Int, count: Int)?
+    public var tuplet: Tuplet?
 
     public var isRest: Bool { pitches.isEmpty }
 
     public var isTied: Bool { pitches.contains(where: \.isTied) }
 
     public var continuesTie: Bool { !pitches.isEmpty && pitches.allSatisfy(\.continuesTie) }
-
-    public static func == (lhs: Element, rhs: Element) -> Bool {
-      lhs.pitches == rhs.pitches && lhs.written == rhs.written && lhs.sounding == rhs.sounding
-        && lhs.isInvisible == rhs.isInvisible && lhs.breaksBeam == rhs.breaksBeam
-        && lhs.chordSymbol == rhs.chordSymbol && lhs.tuplet?.number == rhs.tuplet?.number
-        && lhs.tuplet?.count == rhs.tuplet?.count
-    }
-
-    public func hash(into hasher: inout Hasher) {
-      hasher.combine(pitches)
-      hasher.combine(written)
-      hasher.combine(sounding)
-      hasher.combine(chordSymbol)
-    }
   }
 
   public enum BarLine: Hashable, Sendable {
@@ -135,7 +126,7 @@ extension ABCTune {
 
   /// Tempos to practice at: slower steps rounded to 5, then the melody's own tempo.
   public static func practiceTempos(_ tempo: Int) -> [Int] {
-    let slower = [0.6, 0.8].map { Int(Rhythm.jsRound(Double(tempo) * $0 / 5)) * 5 }
+    let slower = [0.6, 0.8].map { Int(ChartsMath.jsRound(Double(tempo) * $0 / 5)) * 5 }
     return Array(Set(slower + [tempo])).sorted()
   }
 
@@ -763,13 +754,13 @@ private struct ABCReader {
     }
 
     var sounding = written
-    var tupletMark: (number: Int, count: Int)?
+    var tupletMark: ABCTune.Element.Tuplet?
 
     if let current = tuplet {
       sounding *= current.factor
 
       if current.left == current.count {
-        tupletMark = (current.number, current.count)
+        tupletMark = .init(number: current.number, count: current.count)
       }
 
       tuplet =

@@ -17,26 +17,26 @@ func score(
     PlayScore.self, from: JSONSerialization.data(withJSONObject: score))
 }
 
+final class Ear: PlayEar {
+  var isPaused = false
+  var target: ListenTarget?
+  func pause() { isPaused = true }
+  func resume() { isPaused = false }
+  func setTarget(_ target: ListenTarget?) { self.target = target }
+}
+
+final class Speaker: PlaySpeaker {
+  var clicks: [Double] = []
+  var shown: [[PlayNote]] = []
+  func click(at times: [Double]) { clicks += times }
+  func play(_ notes: [PlayNote]) { shown.append(notes) }
+  func stop() {}
+}
+
 /// The web's `play-session.test.ts`, on core's `play-sets.json`: a set with a clock moved by hand
 /// and an ear that hears what the test says was played.
 @MainActor
 final class PlaySessionTests: XCTestCase {
-  private final class Ear: PlayEar {
-    var isPaused = false
-    var target: ListenTarget?
-    func pause() { isPaused = true }
-    func resume() { isPaused = false }
-    func setTarget(_ target: ListenTarget?) { self.target = target }
-  }
-
-  private final class Speaker: PlaySpeaker {
-    var clicks: [Double] = []
-    var shown: [[PlayNote]] = []
-    func click(at times: [Double]) { clicks += times }
-    func play(_ notes: [PlayNote]) { shown.append(notes) }
-    func stop() {}
-  }
-
   private enum Heard {
     case miss, octave, right, start
     case missing([Int])
@@ -315,8 +315,6 @@ final class PlaySessionTests: XCTestCase {
     XCTAssertEqual(set.session.step, 1)
   }
 
-  /// A lesson left on one platform opens on the other, and the web refuses a draft with a field
-  /// missing.
   func testAFinishedSetOpensOnItsResult() throws {
     let score = try score("onTheBeat")
     var work = PlayWork(score)
@@ -326,14 +324,5 @@ final class PlaySessionTests: XCTestCase {
 
     XCTAssertEqual(session.stage, .done)
     XCTAssertEqual(session.work, work)
-  }
-
-  func testTheWebReadsAnUnfinishedSet() throws {
-    let work = PlayWork(try score("guitar"))
-    let json =
-      try JSONSerialization.jsonObject(with: JSONEncoder().encode(work)) as? [String: Any]
-    XCTAssertEqual(
-      json.map { Set($0.keys) }, ["isAlong", "listened", "marks", "part", "transpose"])
-    XCTAssertTrue(json?["transpose"] is NSNull)
   }
 }

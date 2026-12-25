@@ -190,6 +190,15 @@ struct StubGoogleAuthentication: GoogleAuthenticating {
   func signOut() {}
 }
 
+extension CurrentAccount {
+  static let testFixture = CurrentAccount(
+    account: AccountAccess(
+      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
+    user: AccountUser(
+      email: "learner@zoonk.test", id: "test-user", image: nil, name: "Learner",
+      username: "learner"))
+}
+
 extension SessionStore {
   static func preview(account: CurrentAccount? = nil) -> SessionStore {
     SessionStore.restored(

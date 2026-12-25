@@ -4,7 +4,7 @@ import NaturalLanguage
 public enum AnswerDiff {
   public typealias Part = VerdictDiff.Part
 
-  private struct Token {
+  struct Token {
     let key: String
     let text: String
   }
@@ -220,7 +220,7 @@ public enum AnswerDiff {
     }
   }
 
-  private static func walk(_ said: [Token], _ right: [Token]) -> [Part] {
+  static func walk(_ said: [Token], _ right: [Token]) -> [Part] {
     var lengths = Array(
       repeating: Array(repeating: 0, count: right.count + 1), count: said.count + 1)
 

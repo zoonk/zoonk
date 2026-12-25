@@ -73,13 +73,12 @@ final class LessonChartGeometryTests: XCTestCase {
   }
 
   private func chart(
-    values: [Double], axisStart: Double? = nil, style: String = "bar", categories: [String]? = nil,
-    unit: String? = nil
+    values: [Double], axisStart: Double? = nil, style: String = "bar"
   ) throws -> LessonChart {
     let json: [String: Any?] = [
       "chart": style, "title": "Title", "categoryLabel": "Group", "valueLabel": "Value",
-      "unit": unit, "axisStart": axisStart, "source": nil,
-      "categories": categories ?? values.indices.map { "Category \($0)" },
+      "unit": nil, "axisStart": axisStart, "source": nil,
+      "categories": values.indices.map { "Category \($0)" },
       "series": [["name": "Series", "values": values]],
     ]
 

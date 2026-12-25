@@ -7,21 +7,10 @@ public struct ActivityBaseMap: Codable, Hashable, Sendable {
     public let id: String
     public let x: Double
     public let y: Double
-
-    public init(id: String, x: Double, y: Double) {
-      self.id = id
-      self.x = x
-      self.y = y
-    }
   }
 
   public let baseMapId: String
   public let places: [Place]
-
-  public init(baseMapId: String, places: [Place]) {
-    self.baseMapId = baseMapId
-    self.places = places
-  }
 }
 
 /// A base map's drawing (`GET /base-maps/{baseMapId}`): shapes in the drawing's own units (`width`

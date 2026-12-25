@@ -1,7 +1,6 @@
 import Foundation
 
-/// Mirrors core's `gradeStepAnswer`, so feedback is instant. When the server's verdict differs,
-/// it replaces this one (`LessonPlayerState.confirm`).
+/// Mirrors core's `gradeStepAnswer`, so feedback is instant.
 public struct LocalGrade: Codable, Hashable, Sendable {
   public var unscored: Bool?
   public let isCorrect: Bool

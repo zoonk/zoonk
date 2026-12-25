@@ -22,13 +22,9 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var offersSolution = false
   public internal(set) var minTolerance: ActivityCheck.Tolerance?
-  /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var roundedAnswer: ActivityRoundedAnswer?
-  /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var baseMap: ActivityBaseMap?
-  /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var codeLanguage: CodeLanguageDescriptor?
-  /// Set only for `play`, and sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var score: PlayScore?
 
   private enum CodingKeys: String, CodingKey {
@@ -72,9 +68,7 @@ public struct ActivityExploreContent: Codable, Hashable, Sendable {
   public let payload: JSONValue
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var baseMap: ActivityBaseMap?
-  /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var codeLanguage: CodeLanguageDescriptor?
-  /// Set only for `play`, and sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var score: PlayScore?
 
   private enum CodingKeys: String, CodingKey {

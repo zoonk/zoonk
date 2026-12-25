@@ -16,17 +16,11 @@ final class CountryCatalogStore {
 
   /// `language` is the goal's, so a pick's lesson language is the one its lessons use.
   func countries(language: String) -> Resource<[CountryChoice]> {
-    if let catalog = catalogs[language] {
-      return catalog
+    catalogs.kept(language) {
+      cache.resource(audience: .everyone, maxAge: .seconds(86_400)) { [clients] _ in
+        try await Self.fetch(language: language, clients: clients)
+      }
     }
-
-    let catalog = cache.resource(audience: .everyone, maxAge: .seconds(86_400)) {
-      [clients] _ in
-      try await Self.fetch(language: language, clients: clients)
-    }
-
-    catalogs[language] = catalog
-    return catalog
   }
 
   private nonisolated static func fetch(language: String, clients: APIClientFactory) async throws

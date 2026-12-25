@@ -27,7 +27,7 @@ struct PatternTesterCanvas: View {
 
   /// A formula of only spaces is empty; a regex of spaces is a pattern, as on web.
   private var isEmpty: Bool {
-    pattern.trimmingCharacters(in: ActivityExpression.whitespace).isEmpty
+    pattern.trimmingCharacters(in: ProgramOutput.javaScriptSpace).isEmpty
   }
 
   var body: some View {
