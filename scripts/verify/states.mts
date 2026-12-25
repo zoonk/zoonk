@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { type Browser, type Locator, type Page } from "@playwright/test";
+import { safeAsync } from "../../packages/utils/src/error.ts";
 import { type Finding } from "./checks.mts";
 import { pressKeys } from "./keys.mts";
 import { type Target, slug } from "./measure.mts";
@@ -75,7 +76,7 @@ async function walk(
     ? openingAlbum(page, { folder: `${press.folder}-opened`, seen: press.seen, size: press.size })
     : null;
 
-  const { findings, step, steps } = walkSteps(page, { guard, presses, reload, url });
+  const { findings, finishes, step, steps } = walkSteps(page, { guard, presses, reload, url });
 
   const trail: string[] = [];
   const kinPressed = new Set<string>();
@@ -169,7 +170,14 @@ async function walk(
 
       for (const nested of choices) {
         // oxlint-disable-next-line no-await-in-loop -- The walk acts on its one page, one choice at a time, and measures what each moved.
-        await act(nested);
+        const finished = await act(nested);
+
+        // oxlint-disable-next-line no-await-in-loop -- As above.
+        if (!finished && !(await overlayOpen(page))) {
+          // Judging what broke off loads the page again, which closes what holds the next choice.
+          // oxlint-disable-next-line no-await-in-loop -- As above.
+          await safeAsync(async () => openOverlay(action));
+        }
       }
     }
 
@@ -200,10 +208,14 @@ async function walk(
     trail.pop();
   }
 
-  async function openRow(menu: Action, row: Action) {
-    await click(marked(menu.id));
+  async function openOverlay(action: Action) {
+    await click(marked(action.id));
     await settle(page, STEP_SETTLE_MS);
-    await page.evaluate(markActions, OVERLAY.replaceAll(":visible", ""));
+    return page.evaluate(markActions, OVERLAY.replaceAll(":visible", ""));
+  }
+
+  async function openRow(menu: Action, row: Action) {
+    await openOverlay(menu);
     coverage.actionsTried += 1;
     await open(row, marked(row.id));
   }
@@ -261,23 +273,9 @@ async function walk(
 
   async function attempt(action: Action, run: () => Promise<void>) {
     const depth = trail.length;
-    const waiting = presses?.waiting() ?? 0;
-
-    await run().catch(async (error: unknown) => {
-      trail.length = depth;
-
-      findings.push({
-        check: "Walk: action incomplete",
-        level: "warn",
-        message: `${action.label}: ${error instanceof Error ? error.message : String(error)}`,
-      });
-
-      // A press that can't be undone, such as one that disabled its control, is still judged.
-      for (let left = (presses?.waiting() ?? 0) - waiting; left > 0; left -= 1) {
-        // oxlint-disable-next-line no-await-in-loop -- Each press is judged on the walk's one page, the last one first.
-        await presses?.undone(null);
-      }
-    });
+    const finished = await finishes(action, run);
+    trail.length = depth;
+    return finished;
   }
 
   async function act(action: Action) {
@@ -289,7 +287,7 @@ async function walk(
     if (!(await element.isVisible().catch(() => false))) {
       coverage.actionsSkipped += 1;
       presses?.hold(action, "missed");
-      return;
+      return true;
     }
 
     coverage.actionsTried += 1;
@@ -311,7 +309,7 @@ async function walk(
       search: field,
     }[action.kind];
 
-    await attempt(action, async () => run(action, element));
+    return attempt(action, async () => run(action, element));
   }
 
   await presses?.reachDemoStep();
