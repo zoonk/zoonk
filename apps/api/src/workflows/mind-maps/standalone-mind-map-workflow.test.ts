@@ -6,9 +6,9 @@ import { readMindMapRequest } from "@zoonk/ai/tasks/mind-maps/mind-map-request";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getStartMock } from "../_test-utils/start-mock";
-import { imageProvenance } from "../images/_test-utils/image-results";
 import { mockImageUploads, serveStoredPictures } from "../images/_test-utils/mock-picture-models";
 import { answerChecks, drawnPicture } from "./_test-utils/map-checks";
 import { mindMapRequestWorkflow } from "./mind-map-request-workflow";
@@ -29,28 +29,21 @@ const structure = {
 };
 
 function check(passed: boolean) {
-  return {
-    data: {
-      missing: [],
-      passed,
-      problems: passed ? [] : ["words that aren't in the map's text: 'Magam'"],
-      transcript: [],
-      unknown: passed ? [] : ["magam"],
-    },
-    provenance: imageProvenance,
-  };
+  return taskResult({
+    missing: [],
+    passed,
+    problems: passed ? [] : ["words that aren't in the map's text: 'Magam'"],
+    transcript: [],
+    unknown: passed ? [] : ["magam"],
+  });
 }
 
 async function topicRequest(title: string) {
   const user = await userFixture();
 
-  vi.mocked(readMindMapRequest).mockResolvedValue({
-    data: { listable: true, scope: "topic", scopeLine: "For school", searchTerms: [], title },
-    provenance: imageProvenance,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(readMindMapRequest).mockResolvedValue(
+    taskResult({ listable: true, scope: "topic", scopeLine: "For school", searchTerms: [], title }),
+  );
 
   return db
     .insert(tables.learnerMindMaps)
@@ -88,13 +81,7 @@ describe(mindMapRequestWorkflow, () => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
 
-    vi.mocked(generateMindMapStructure).mockResolvedValue({
-      data: structure,
-      provenance: imageProvenance,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(generateMindMapStructure).mockResolvedValue(taskResult(structure));
 
     vi.mocked(generateMindMapImage).mockResolvedValue(drawnPicture);
     vi.mocked(checkMindMapImage).mockResolvedValue(check(true));

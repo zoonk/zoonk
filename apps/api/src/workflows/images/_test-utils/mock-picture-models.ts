@@ -29,7 +29,7 @@ export function mockPictureModels(): void {
 
   vi.mocked(generateLessonImage).mockResolvedValue(drawnImage());
 
-  vi.mocked(checkLessonImage).mockResolvedValue(taskResult(passedCheck.data));
+  vi.mocked(checkLessonImage).mockResolvedValue(passedCheck);
 
   mockImageUploads();
 

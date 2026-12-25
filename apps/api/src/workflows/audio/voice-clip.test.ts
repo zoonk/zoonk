@@ -65,20 +65,28 @@ function endings(...heard: ("none" | "sound" | "speech")[]) {
 
 function listens(...soundsNative: boolean[]) {
   for (const native of soundsNative) {
-    vi.mocked(checkWordPronunciation).mockResolvedValueOnce({
-      data: { heard: "naːmə", pronunciation: native ? "native" : "english", soundsNative: native },
-    } as never);
+    vi.mocked(checkWordPronunciation).mockResolvedValueOnce(
+      taskResult({
+        heard: "naːmə",
+        pronunciation: native ? "native" : "english",
+        soundsNative: native,
+      }),
+    );
   }
 }
 
 function endingsByDefault(added: "none" | "sound" | "speech") {
-  vi.mocked(checkClipEnding).mockResolvedValue({ data: { added, heard: "vivo in" } } as never);
+  vi.mocked(checkClipEnding).mockResolvedValue(taskResult({ added, heard: "vivo in" }));
 }
 
 function listensByDefault(native: boolean) {
-  vi.mocked(checkWordPronunciation).mockResolvedValue({
-    data: { heard: "naːmə", pronunciation: native ? "native" : "english", soundsNative: native },
-  } as never);
+  vi.mocked(checkWordPronunciation).mockResolvedValue(
+    taskResult({
+      heard: "naːmə",
+      pronunciation: native ? "native" : "english",
+      soundsNative: native,
+    }),
+  );
 }
 
 function voicedModels() {
@@ -109,9 +117,7 @@ describe(voiceClip, () => {
 
     vi.mocked(voiceClipWithModel).mockImplementation(async ({ model }) => voiced(model));
 
-    vi.mocked(writeWordIpa).mockResolvedValue({
-      data: { englishIpa: "neɪm", ipa: "ˈnaːmə" },
-    } as never);
+    vi.mocked(writeWordIpa).mockResolvedValue(taskResult({ englishIpa: "neɪm", ipa: "ˈnaːmə" }));
 
     endingsByDefault("none");
     listensByDefault(true);
@@ -126,8 +132,8 @@ describe(voiceClip, () => {
     };
 
     vi.mocked(checkClipReading)
-      .mockResolvedValueOnce({ data: { heard: "liːd", reading: "otherSounds" } } as never)
-      .mockResolvedValueOnce({ data: { heard: "lɛd", reading: "right" } } as never);
+      .mockResolvedValueOnce(taskResult({ heard: "liːd", reading: "otherSounds" }))
+      .mockResolvedValueOnce(taskResult({ heard: "lɛd", reading: "right" }));
 
     const result = await voiceClip({ ...openPhrase, language: "en", reading, text: "lead" });
 
@@ -138,9 +144,9 @@ describe(voiceClip, () => {
   });
 
   it("leaves the reading unvoiced when every clip says another meaning", async () => {
-    vi.mocked(checkClipReading).mockResolvedValue({
-      data: { heard: "ʌpˈdeɪt", reading: "otherSounds" },
-    } as never);
+    vi.mocked(checkClipReading).mockResolvedValue(
+      taskResult({ heard: "ʌpˈdeɪt", reading: "otherSounds" }),
+    );
 
     await expect(
       voiceClip({ ...openPhrase, language: "en", reading: updateReading, text: "update" }),

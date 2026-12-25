@@ -8,6 +8,7 @@ import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FatalError, sleep } from "workflow";
 import { getRun } from "workflow/api";
@@ -32,32 +33,29 @@ const structure = {
   title: "Cells",
 };
 
-const passedMapCheck = {
-  data: { missing: [], passed: true, problems: [], transcript: [], unknown: [] },
-  provenance: imageProvenance,
-};
+const passedMapCheck = taskResult({
+  missing: [],
+  passed: true,
+  problems: [],
+  transcript: [],
+  unknown: [],
+});
 
-const failedMapCheck = {
-  data: {
-    missing: [],
-    passed: false,
-    problems: ["words that aren't in the map's text: 'Celss', 'Nucelus', 'Membrnae'"],
-    transcript: ["Celss", "Nucelus", "Membrnae"],
-    unknown: ["celss", "nucelus", "membrnae"],
-  },
-  provenance: imageProvenance,
-};
+const failedMapCheck = taskResult({
+  missing: [],
+  passed: false,
+  problems: ["words that aren't in the map's text: 'Celss', 'Nucelus', 'Membrnae'"],
+  transcript: ["Celss", "Nucelus", "Membrnae"],
+  unknown: ["celss", "nucelus", "membrnae"],
+});
 
-const slipMapCheck = {
-  data: {
-    missing: ["nucleus"],
-    passed: true,
-    problems: ["words that aren't in the map's text: 'Nucelus'"],
-    transcript: ["Cells", "Nucelus", "Membrane"],
-    unknown: ["nucelus"],
-  },
-  provenance: imageProvenance,
-};
+const slipMapCheck = taskResult({
+  missing: ["nucleus"],
+  passed: true,
+  problems: ["words that aren't in the map's text: 'Nucelus'"],
+  transcript: ["Cells", "Nucelus", "Membrane"],
+  unknown: ["nucelus"],
+});
 
 function readMap(chapterId: string) {
   return db.query.chapterMindMaps.findFirst({ where: { chapterId } }).then(foundRow);
@@ -80,13 +78,7 @@ async function claimedChapter() {
 
 describe(chapterMindMapWorkflow, () => {
   beforeEach(() => {
-    vi.mocked(generateMindMapStructure).mockResolvedValue({
-      data: structure,
-      provenance: imageProvenance,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(generateMindMapStructure).mockResolvedValue(taskResult(structure));
 
     vi.mocked(generateMindMapImage).mockResolvedValue(drawnPicture);
     vi.mocked(checkMindMapImage).mockResolvedValue(passedMapCheck);

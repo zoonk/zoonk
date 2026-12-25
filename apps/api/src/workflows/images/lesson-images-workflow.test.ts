@@ -10,6 +10,7 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
+import { taskResult } from "@zoonk/testing/task-result";
 import { buildImageReuseKey } from "@zoonk/utils/identity-key";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -74,7 +75,11 @@ async function linkPicture(stepId?: string) {
     .where(eq(tables.steps.id, stepId ?? ""));
 }
 
-const rejectedCheck = { data: { ...passedCheck.data, passed: false, problems: ["wrong object"] } };
+const rejectedCheck = taskResult({
+  ...passedCheck.data,
+  passed: false,
+  problems: ["wrong object"],
+});
 
 function lessonPictures(lessonId: string) {
   return db.query.steps.findMany({
@@ -105,8 +110,8 @@ describe(lessonImagesWorkflow, () => {
       isRejected(scene) &&
       vi.mocked(checkLessonImage).mock.calls.filter(([params]) => isRejected(params.scene))
         .length === 1
-        ? (rejectedCheck as never)
-        : (passedCheck as never),
+        ? rejectedCheck
+        : passedCheck,
     );
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
@@ -149,7 +154,7 @@ describe(lessonImagesWorkflow, () => {
   it("takes a picture out of use when its one redraw fails its check too", async () => {
     const lesson = await libraryLessonFixture();
     await markedScreens({ lessonId: lesson.id, prompts: [`kidney ${randomUUID()}`] });
-    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck as never);
+    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck);
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
       failed: 0,
@@ -175,7 +180,7 @@ describe(lessonImagesWorkflow, () => {
     vi.mocked(checkLessonImage).mockImplementation(async () => {
       const row = foundRow(await db.query.steps.findFirst({ where: { id: step.id } }));
       linkedAtEachCheck.push(row.mediaAssetId);
-      return (linkedAtEachCheck.length === 1 ? rejectedCheck : passedCheck) as never;
+      return linkedAtEachCheck.length === 1 ? rejectedCheck : passedCheck;
     });
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
@@ -207,7 +212,7 @@ describe(lessonImagesWorkflow, () => {
 
     await expect(lessonPictures(lesson.id)).resolves.toStrictEqual([{ mediaAssetId: null }]);
 
-    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck as never);
+    vi.mocked(checkLessonImage).mockResolvedValue(passedCheck);
     await lessonImagesWorkflow({ lessonId: lesson.id });
 
     expect(generateLessonImage).toHaveBeenCalledOnce();
@@ -220,7 +225,7 @@ describe(lessonImagesWorkflow, () => {
   it("leaves a numbered question without its picture when the redraw fails too, and draws it no more", async () => {
     const lesson = await libraryLessonFixture();
     const step = await numberedScreen({ lessonId: lesson.id });
-    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck as never);
+    vi.mocked(checkLessonImage).mockResolvedValue(rejectedCheck);
 
     await lessonImagesWorkflow({ lessonId: lesson.id });
 
@@ -360,9 +365,9 @@ describe(lessonImagesWorkflow, () => {
       lessonId: lesson.id,
     });
 
-    vi.mocked(readPictureChoices).mockResolvedValueOnce({
-      data: { feature: "Two pointed arches", pick: "unclear" },
-    } as never);
+    vi.mocked(readPictureChoices).mockResolvedValueOnce(
+      taskResult({ feature: "Two pointed arches", pick: "unclear" }),
+    );
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
       failed: 3,
@@ -481,7 +486,7 @@ describe(lessonImagesWorkflow, () => {
     vi.mocked(generateImageScene).mockImplementation(({ request }) =>
       request === failingPrompt
         ? Promise.reject(new Error("Provider unavailable"))
-        : Promise.resolve({ data: sceneFor(request) } as never),
+        : Promise.resolve(taskResult(sceneFor(request))),
     );
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
@@ -496,7 +501,7 @@ describe(lessonImagesWorkflow, () => {
     expect(drawn?.mediaAssetId).toStrictEqual(expect.any(String));
 
     vi.mocked(generateImageScene).mockImplementation(({ request }) =>
-      Promise.resolve({ data: sceneFor(request) } as never),
+      Promise.resolve(taskResult(sceneFor(request))),
     );
 
     vi.mocked(generateLessonImage).mockClear();

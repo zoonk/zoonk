@@ -7,6 +7,7 @@ import {
   courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { drawnImage, imageProvenance } from "../images/_test-utils/image-results";
 import { courseDetailsWorkflow, courseIconWorkflow } from "./course-details-workflow";
@@ -48,15 +49,9 @@ describe(courseDetailsWorkflow, () => {
   beforeEach(() => {
     vi.mocked(uploadImage).mockResolvedValue({ data: ICON_URL, error: null });
 
-    vi.mocked(generateCourseDetails).mockResolvedValue({
-      data: details,
-      provenance: {
-        ...imageProvenance,
-        model: "openai/gpt-6-luna",
-        promptVersion: "details-test",
-        runId: "test-details-run",
-      },
-    } as never);
+    vi.mocked(generateCourseDetails).mockResolvedValue(
+      taskResult(details, { runId: "test-details-run" }) as never,
+    );
 
     vi.mocked(generateCourseIcon).mockResolvedValue(drawnImage());
   });
