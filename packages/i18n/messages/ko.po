@@ -11,10 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "설명: {arg1}"
 
-msgctxt "-FQPSA"
-msgid "Diamond glasses"
-msgstr "다이아몬드 안경"
-
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -47,10 +43,6 @@ msgstr "수능 준비하기"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "잘 아는 과목은 기초를 건너뛰어요. 나머지 과목은 간단한 테스트로 어디서 시작할지 정해요."
-
-msgctxt "-v070s"
-msgid "Cat-eye glasses"
-msgstr "캣아이 안경"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -192,10 +184,6 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "틀린 단계"
 
-msgctxt "26cOD4"
-msgid "Aviator glasses"
-msgstr "보잉 안경"
-
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "말하기 연습 대화(Plus보다 적은 횟수)"
@@ -211,10 +199,6 @@ msgstr "더 많은 말하기 연습 대화"
 msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "챕터로 가기"
-
-msgctxt "2bwvfr"
-msgid "Heart glasses"
-msgstr "하트 안경"
 
 #. After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number.
 msgctxt "2meBAa"
@@ -949,10 +933,6 @@ msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, other {{arg1}회 승리}}"
 
-msgctxt "GCD-go"
-msgid "Retro glasses"
-msgstr "복고풍 안경"
-
 #. VoiceOver: a filled square of a grid, its row and column values, then its value
 #. A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple".
 msgctxt "GMeyNC"
@@ -1097,14 +1077,6 @@ msgstr "공식 안내서 올리기"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1}의 기초부터 시작해요."
-
-msgctxt "IzOtG5"
-msgid "Flip-up glasses"
-msgstr "올림 안경"
-
-msgctxt "JBPL-w"
-msgid "Star glasses"
-msgstr "별 모양 안경"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1449,10 +1421,6 @@ msgstr "더 이용 가능: **내일**"
 msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "지금까지 한 내용은 모두 남아 있어요."
-
-msgctxt "OXejof"
-msgid "Round glasses"
-msgstr "동그란 안경"
 
 #. For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons.
 msgctxt "ObW7Wg"
@@ -2865,10 +2833,6 @@ msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "레슨을 만들고 있어요"
 
-msgctxt "m57uBA"
-msgid "A monocle"
-msgstr "외알안경"
-
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
 msgstr "마인드맵을 저장하지 못했어요. 다시 시도해 보세요."
@@ -3007,10 +2971,6 @@ msgstr "목표와 함께 자료를 보내려면 {arg1}을(를) 눌러 주세요.
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "인증서에 이 이름이 표시돼요. 짝꿍도 이 이름으로 불러요."
-
-msgctxt "qAXAfY"
-msgid "Hexagon glasses"
-msgstr "육각형 안경"
 
 #. Read by TalkBack after the Buddy tab's name, for the ring of today's missions around the buddy's face: how many of today's missions are done. %1$s is the number done, %2$s the number of today's missions. The noun counts all of today's missions (%2$s), so it stays plural, as in "1 of 3 missions done today".
 msgctxt "qCrLet"
@@ -3483,10 +3443,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "구매 복원"
 
-msgctxt "xv6_Ce"
-msgid "Half-moon glasses"
-msgstr "반달 안경"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3496,10 +3452,6 @@ msgstr "정답: {arg1}"
 msgctxt "xz5njP"
 msgid "{count, plural, one {These #} other {These #}}"
 msgstr "{count, plural, other {과목 #개}}"
-
-msgctxt "y-cFex"
-msgid "Shutter glasses"
-msgstr "셔터 셰이드"
 
 #. Asked when the learner goes back or closes the screen during a call.
 msgctxt "y12lGQ"

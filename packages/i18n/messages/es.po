@@ -11,10 +11,6 @@ msgctxt "-8iIYU"
 msgid "Reasoning: {arg1}"
 msgstr "Razonamiento: {arg1}"
 
-msgctxt "-FQPSA"
-msgid "Diamond glasses"
-msgstr "Lentes de diamante"
-
 #. Reports a save that keeps failing
 msgctxt "-MRAvz"
 msgid "Report"
@@ -47,10 +43,6 @@ msgstr "estudiar para el EXANI-II"
 msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Tu plan se salta lo básico de esas materias. Una prueba rápida determina tu nivel en las demás."
-
-msgctxt "-v070s"
-msgid "Cat-eye glasses"
-msgstr "Lentes de ojo de gato"
 
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
@@ -192,10 +184,6 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "El paso incorrecto"
 
-msgctxt "26cOD4"
-msgid "Aviator glasses"
-msgstr "Lentes de aviador"
-
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "Llamadas para practicar la expresión oral, aunque menos que con Plus"
@@ -211,10 +199,6 @@ msgstr "Más llamadas para practicar la expresión oral"
 msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "Ir al capítulo"
-
-msgctxt "2bwvfr"
-msgid "Heart glasses"
-msgstr "Lentes de corazón"
 
 #. After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number.
 msgctxt "2meBAa"
@@ -949,10 +933,6 @@ msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
 msgstr "{count, plural, one {Se necesita {arg1} victoria} many {Se necesitan {arg1} victorias} other {Se necesitan {arg1} victorias}}"
 
-msgctxt "GCD-go"
-msgid "Retro glasses"
-msgstr "Lentes retro"
-
 #. VoiceOver: a filled square of a grid, its row and column values, then its value
 #. A filled square of the grid, for TalkBack: its number, its row's and its column's values, then what's in it, like "Square 2, P and p: Pp, Purple".
 msgctxt "GMeyNC"
@@ -1097,14 +1077,6 @@ msgstr "Subir la guía oficial"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1} empiezan desde lo básico."
-
-msgctxt "IzOtG5"
-msgid "Flip-up glasses"
-msgstr "Lentes abatibles"
-
-msgctxt "JBPL-w"
-msgid "Star glasses"
-msgstr "Lentes de estrella"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1449,10 +1421,6 @@ msgstr "más **mañana**"
 msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "No se perdió nada de lo que hiciste."
-
-msgctxt "OXejof"
-msgid "Round glasses"
-msgstr "Lentes redondos"
 
 #. For TalkBack once checked, after a source's text: the passages the learner marked by mistake, separated by semicolons.
 msgctxt "ObW7Wg"
@@ -2865,10 +2833,6 @@ msgctxt "m1MxQW"
 msgid "Lessons on the way"
 msgstr "Lecciones en camino"
 
-msgctxt "m57uBA"
-msgid "A monocle"
-msgstr "Un monóculo"
-
 msgctxt "mRR9-l"
 msgid "The mind map didn’t save. Try again."
 msgstr "No se guardó el mapa mental. Inténtalo de nuevo."
@@ -3007,10 +2971,6 @@ msgstr "{arg1} para enviar tu material junto con tu objetivo."
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "Este nombre aparece en tus certificados y tu compa te llama así."
-
-msgctxt "qAXAfY"
-msgid "Hexagon glasses"
-msgstr "Lentes hexagonales"
 
 #. Read by TalkBack after the Buddy tab's name, for the ring of today's missions around the buddy's face: how many of today's missions are done. %1$s is the number done, %2$s the number of today's missions. The noun counts all of today's missions (%2$s), so it stays plural, as in "1 of 3 missions done today".
 msgctxt "qCrLet"
@@ -3483,10 +3443,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Restaurar compras"
 
-msgctxt "xv6_Ce"
-msgid "Half-moon glasses"
-msgstr "Lentes de media luna"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3496,10 +3452,6 @@ msgstr "Respuesta correcta: {arg1}"
 msgctxt "xz5njP"
 msgid "{count, plural, one {These #} other {These #}}"
 msgstr "{count, plural, one {Estas # materias} other {Estas # materias}}"
-
-msgctxt "y-cFex"
-msgid "Shutter glasses"
-msgstr "Lentes de persiana"
 
 #. Asked when the learner goes back or closes the screen during a call.
 msgctxt "y12lGQ"
