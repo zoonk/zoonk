@@ -13,6 +13,12 @@ const CACHE_IMAGE_DAYS = 30;
 
 const isE2E = process.env.E2E_TESTING === "true";
 
+/**
+ * CI throws the build its E2E suites run on away, so nothing reads its cache. Its source maps only
+ * name the line of a page that fails to prerender, which a local `build:e2e` still does.
+ */
+const isThrowawayBuild = isE2E && Boolean(process.env.CI);
+
 const e2eAliases: Record<string, string> = isE2E
   ? {
       "@zoonk/ai/tasks/language/assess-pronunciation":
@@ -84,6 +90,7 @@ export function createLearnerNextConfig({
   const nextConfig = {
     cacheComponents: true,
     distDir: isE2E ? ".next-e2e" : ".next",
+    enablePrerenderSourceMaps: !isThrowawayBuild,
     env: { API_ON_OWN_ORIGIN: String(apiOnOwnOrigin), ZOONK_APP: app },
     experimental: {
       agentFeedback: true,
@@ -93,8 +100,9 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
-      turbopackFileSystemCacheForBuild: !(isE2E && process.env.CI),
+      turbopackFileSystemCacheForBuild: !isThrowawayBuild,
       turbopackRustReactCompiler: true,
+      turbopackSourceMaps: !isThrowawayBuild,
       typedEnv: true,
       ...localNextBuildExperimental(),
     },
