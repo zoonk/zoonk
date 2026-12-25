@@ -13,7 +13,7 @@ import { shortenContract } from "./shorten-contract";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
 
-/** Ends a plan before its last day. Today is the earliest, since what was used was used. */
+/** Ends a plan on its last day or before. Today is the earliest, since what was used was used. */
 export async function endContract({
   approval,
   contractId,
@@ -106,7 +106,10 @@ export async function changeContractFacts({
   return { status: count === 1 ? "done" : "notFound" };
 }
 
-/** The day a payment came and who said so. `paidOn` null takes it back. It opens and closes nothing. */
+/**
+ * The day a payment came and who said so. `paidOn` null takes it back. It opens and closes nothing. One whose
+ * amount isn't known yet can't have come.
+ */
 export async function recordContractPayment({
   paidOn,
   paymentId,
@@ -130,17 +133,22 @@ export async function recordContractPayment({
     .set({ paidOn: paidOn ? parseIsoDay(paidOn) : null, saidById: paidOn ? staff.userId : null })
     .where(
       matching.contractPayments({
+        amount: { isNotNull: true },
         id: paymentId,
         paidOn: paidOn ? { isNull: true } : { isNotNull: true },
       }),
     );
 
-  const exists = await db.$count(
-    tables.contractPayments,
-    eq(tables.contractPayments.id, paymentId),
-  );
+  const payment = await db.query.contractPayments.findFirst({
+    columns: { paidOn: true },
+    where: { id: paymentId },
+  });
 
-  return { status: exists === 1 ? "done" : "notFound" };
+  if (!payment) {
+    return { status: "notFound" };
+  }
+
+  return { status: Boolean(payment.paidOn) === Boolean(paidOn) ? "done" : "invalid" };
 }
 
 /** The invoice for one payment, which the customer can take. */

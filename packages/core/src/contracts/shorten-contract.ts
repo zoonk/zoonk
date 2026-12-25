@@ -22,8 +22,9 @@ export function toMoments({
 }
 
 /**
- * Makes a plan's last day an earlier one, or says it already was. One that hadn't started never does.
- * Payments due after it that nobody made are gone, and what was already owed stays.
+ * Its new last day, or with `why` the agreed one when our team says it ends there. One that hadn't started never
+ * does. Payments due after it that nobody made are gone, and what was already owed stays. False when it can't
+ * end then.
  */
 export async function shortenContract({
   lastDay,
@@ -62,7 +63,15 @@ export async function shortenContract({
           endsOn: parseIsoDay(endsOn),
         })
         .where(
-          matching.organizationContracts({ endsOn: { gt: parseIsoDay(endsOn) }, id: contract.id }),
+          matching.organizationContracts({
+            OR: [
+              { endsOn: { gt: parseIsoDay(endsOn) } },
+              ...(why
+                ? [{ endedWhy: { isNull: true as const }, endsOn: { eq: parseIsoDay(endsOn) } }]
+                : []),
+            ],
+            id: contract.id,
+          }),
         )
     ).rowCount ?? 0;
 

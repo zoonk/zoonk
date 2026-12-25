@@ -66,7 +66,10 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
     db.query.organizationContracts.findMany({
       where: { product: "schools", state: { ne: "declined" } },
       with: {
-        payments: { columns: { dueOn: true, paidOn: true }, where: { paidOn: { isNull: true } } },
+        payments: {
+          columns: { amount: true, dueOn: true, paidOn: true },
+          where: { paidOn: { isNull: true } },
+        },
         subscription: { columns: { plan: true } },
       },
     }),
