@@ -87,7 +87,7 @@ export function fitTyped(scale: Scale | null, typed: TypedMark): TypedMark {
 }
 
 /** As the history shows it: 7.5, the level's own words, or a dash for one that doesn't count. */
-export function sayTyped(scale: Scale | null, typed: TypedMark): number | string {
+function sayTyped(scale: Scale | null, typed: TypedMark): number | string {
   if (typed.is !== "mark") {
     return typed.is === "excused" ? "–" : "";
   }
