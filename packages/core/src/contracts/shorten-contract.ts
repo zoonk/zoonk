@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
-import { addIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
+import { addIsoDays, getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { endPayments } from "./contract-payments";
 
@@ -31,6 +31,7 @@ export function toMoments({
  * first, this one goes on. False when it can't end then.
  */
 export async function shortenContract({
+  goesOn = false,
   lastDay,
   staffId,
   subscriptionId,
@@ -38,6 +39,8 @@ export async function shortenContract({
   tx,
   why,
 }: {
+  /** Its contracts run past the last day that was agreed, so one that did can end later than that. */
+  goesOn?: boolean;
   lastDay: string;
   staffId: string;
   subscriptionId: string;
@@ -53,6 +56,7 @@ export async function shortenContract({
   const startsOn = contract.startsOn ? toIsoDay(contract.startsOn) : lastDay;
   const neverStarts = addIsoDays({ day: startsOn, days: -1 });
   const endsOn = lastDay < neverStarts ? neverStarts : lastDay;
+  const today = getIsoDay({ now: new Date(), timeZone });
 
   // Takes the contract's row, as billing does, so no month adds to a payment that's on its way out.
   const { count } = await tx.organizationContract.updateMany({
@@ -65,6 +69,8 @@ export async function shortenContract({
     where: {
       OR: [
         { endsOn: { gt: toDay(endsOn) } },
+        ...(why ? [{ endedWhy: null, endsOn: toDay(endsOn) }] : []),
+        ...(why && goesOn ? [{ endedWhy: null, endsOn: { lt: toDay(today) } }] : []),
       ],
       id: contract.id,
     },

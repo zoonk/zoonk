@@ -14,15 +14,18 @@ import { shortenContract, toDay } from "./shorten-contract";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
 
+/** `goesOn` is for a product whose contracts run until our team ends them, which one past its last day still does. */
 export async function endContract({
   approval,
   contractId,
+  goesOn,
   lastDay,
   timeZone,
   why,
 }: {
   approval?: PasskeyAssertion;
   contractId: string;
+  goesOn?: boolean;
   lastDay: string;
   timeZone: string;
   why: string;
@@ -59,6 +62,7 @@ export async function endContract({
 
   const isShorter = await prisma.$transaction((tx) =>
     shortenContract({
+      goesOn,
       lastDay,
       staffId: gate.userId,
       subscriptionId,
