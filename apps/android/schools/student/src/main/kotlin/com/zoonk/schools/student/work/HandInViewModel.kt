@@ -156,12 +156,13 @@ internal class HandInViewModel(
         picked.forEach { one ->
             viewModelScope.launch {
                 uploads.withLock {
-                    when (val read = one.read()) {
-                        is ReadToSend.Ready -> send(asked, read.file)
-                        ReadToSend.TooBig -> trouble.send(asked, HandInTrouble.TooBig)
-                        ReadToSend.Unreadable -> trouble.send(asked, HandInTrouble.OtherKind)
+                    one.use { read ->
+                        when (read) {
+                            is ReadToSend.Ready -> send(asked, read.file)
+                            ReadToSend.TooBig -> trouble.send(asked, HandInTrouble.TooBig)
+                            ReadToSend.Unreadable -> trouble.send(asked, HandInTrouble.OtherKind)
+                        }
                     }
-                    one.forget()
                     uploading--
                 }
             }

@@ -4336,22 +4336,6 @@ msgctxt "gcuDcH"
 msgid "Sent"
 msgstr "送信済み"
 
-#: src/components/family/message-view.tsx
-#: src/components/work/use-work-files.ts
-msgctxt "0BCBlo"
-msgid "That file didn’t get through. Try again."
-msgstr "ファイルを送れませんでした。もう一度お試しください。"
-
-#: src/components/family/message-view.tsx
-msgctxt "uypbSr"
-msgid "Send another"
-msgstr "ほかにも送る"
-
-#: src/components/family/message-view.tsx
-msgctxt "JNVu1o"
-msgid "Send a photo or a file"
-msgstr "写真かファイルを送る"
-
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
@@ -4397,6 +4381,40 @@ msgstr "録音を止める"
 msgctxt "qxkbKY"
 msgid "Answer by voice"
 msgstr "声で答える"
+
+#: src/components/family/send-papers.tsx
+#: src/components/work/use-work-files.ts
+msgctxt "Q2NYBJ"
+msgid "That file is too big. The most is {size, number} MB."
+msgstr "ファイルが大きすぎます。{size, number}MBまでです。"
+
+#: src/components/family/send-papers.tsx
+#: src/components/library/teacher-file.tsx
+msgctxt "s6rd8Z"
+msgid "We couldn’t read that file. Try again, or try a PDF."
+msgstr "ファイルを読み取れませんでした。もう一度試すか、PDFをお使いください。"
+
+#: src/components/family/send-papers.tsx
+#: src/components/work/use-work-files.ts
+msgctxt "0BCBlo"
+msgid "That file didn’t get through. Try again."
+msgstr "ファイルを送れませんでした。もう一度お試しください。"
+
+#. [button] A family who said their child is sick sends a photo of the doctor's note.
+#: src/components/family/send-papers.tsx
+msgctxt "oWMvnd"
+msgid "Send a doctor’s note"
+msgstr "診断書を送る"
+
+#: src/components/family/send-papers.tsx
+msgctxt "JNVu1o"
+msgid "Send a photo or a file"
+msgstr "写真かファイルを送る"
+
+#: src/components/family/send-papers.tsx
+msgctxt "uypbSr"
+msgid "Send another"
+msgstr "ほかにも送る"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
@@ -6237,11 +6255,6 @@ msgid "Writing task on the way"
 msgstr "書く課題を作成中"
 
 #: src/components/library/teacher-file.tsx
-msgctxt "s6rd8Z"
-msgid "We couldn’t read that file. Try again, or try a PDF."
-msgstr "ファイルを読み取れませんでした。もう一度試すか、PDFをお使いください。"
-
-#: src/components/library/teacher-file.tsx
 msgctxt "5lSLSJ"
 msgid "We didn’t find any words in that file."
 msgstr "このファイルに文字が見つかりませんでした。"
@@ -7102,11 +7115,6 @@ msgstr "この家庭には今、メッセージを受け取る人がいません
 msgctxt "RAa0ul"
 msgid "Write to {name}"
 msgstr "{name}さんにメッセージを書く"
-
-#: src/components/messages/their-file.tsx
-msgctxt "devF_B"
-msgid "Their file"
-msgstr "届いたファイル"
 
 #. Students who aren't at school today, as people to write to.
 #: src/components/messages/who-for.tsx
@@ -12419,6 +12427,21 @@ msgctxt "lcPmos"
 msgid "To see again"
 msgstr "もう一度見る"
 
+#: src/components/work/use-file-name.ts
+msgctxt "ZubWN6"
+msgid "File {number, number}"
+msgstr "ファイル{number, number}"
+
+#: src/components/work/use-file-name.ts
+msgctxt "ybD1gn"
+msgid "Photo {number, number}"
+msgstr "写真{number, number}"
+
+#: src/components/work/use-file-name.ts
+msgctxt "9KXk-_"
+msgid "Recording {number, number}"
+msgstr "録音{number, number}"
+
 #: src/components/work/use-give-work.ts
 msgctxt "qc-zSv"
 msgid "Someone you picked isn’t in the class anymore"
@@ -12430,11 +12453,6 @@ msgid "Someone has opened it already"
 msgstr "もう開いた生徒がいます"
 
 #: src/components/work/use-work-files.ts
-msgctxt "Q2NYBJ"
-msgid "That file is too big. The most is {size, number} MB."
-msgstr "ファイルが大きすぎます。{size, number}MBまでです。"
-
-#: src/components/work/use-work-files.ts
 msgctxt "bcoH_X"
 msgid "{count, number} files is the most"
 msgstr "ファイルは{count, number}こまでです"
@@ -12443,21 +12461,6 @@ msgstr "ファイルは{count, number}こまでです"
 msgctxt "O1jBCQ"
 msgid "That kind of file can’t be handed in"
 msgstr "このファイルは出せません"
-
-#: src/components/work/work-files.tsx
-msgctxt "ZubWN6"
-msgid "File {number, number}"
-msgstr "ファイル{number, number}"
-
-#: src/components/work/work-files.tsx
-msgctxt "ybD1gn"
-msgid "Photo {number, number}"
-msgstr "写真{number, number}"
-
-#: src/components/work/work-files.tsx
-msgctxt "9KXk-_"
-msgid "Recording {number, number}"
-msgstr "録音{number, number}"
 
 #. [button] A student wrote on paper and takes a photo of the page.
 #: src/components/writing/add-page.tsx

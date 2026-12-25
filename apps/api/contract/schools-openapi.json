@@ -216,13 +216,10 @@
             "name": "which",
             "schema": {
               "type": "string",
-              "enum": [
-                "file",
-                "said",
-                "voice"
-              ]
+              "description": "`said` for their voice, or one of the papers of their answer by its name"
             },
-            "required": true
+            "required": true,
+            "description": "`said` for their voice, or one of the papers of their answer by its name"
           }
         ],
         "responses": {
@@ -11976,26 +11973,20 @@
             "nullable": true,
             "type": "string"
           },
-          "hasFile": {
+          "mayOpenPapers": {
             "type": "boolean"
           },
-          "hasVoice": {
-            "type": "boolean"
-          },
-          "mayOpenFile": {
-            "type": "boolean"
-          },
-          "words": {
-            "nullable": true,
-            "type": "string"
+          "papers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "choice",
-          "hasFile",
-          "hasVoice",
-          "mayOpenFile",
-          "words"
+          "mayOpenPapers",
+          "papers"
         ],
         "additionalProperties": false
       },
@@ -41652,6 +41643,11 @@
                 "nullable": true,
                 "type": "string"
               },
+              "paperCount": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
               "words": {
                 "nullable": true,
                 "type": "string"
@@ -41659,6 +41655,7 @@
             },
             "required": [
               "choice",
+              "paperCount",
               "words"
             ],
             "additionalProperties": false

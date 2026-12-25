@@ -4336,22 +4336,6 @@ msgctxt "gcuDcH"
 msgid "Sent"
 msgstr "보냄"
 
-#: src/components/family/message-view.tsx
-#: src/components/work/use-work-files.ts
-msgctxt "0BCBlo"
-msgid "That file didn’t get through. Try again."
-msgstr "파일을 보내지 못했습니다. 다시 시도해 주세요."
-
-#: src/components/family/message-view.tsx
-msgctxt "uypbSr"
-msgid "Send another"
-msgstr "더 보내기"
-
-#: src/components/family/message-view.tsx
-msgctxt "JNVu1o"
-msgid "Send a photo or a file"
-msgstr "사진이나 파일 보내기"
-
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
@@ -4397,6 +4381,40 @@ msgstr "녹음 멈추기"
 msgctxt "qxkbKY"
 msgid "Answer by voice"
 msgstr "음성으로 답하기"
+
+#: src/components/family/send-papers.tsx
+#: src/components/work/use-work-files.ts
+msgctxt "Q2NYBJ"
+msgid "That file is too big. The most is {size, number} MB."
+msgstr "파일이 너무 커요. {size, number}MB까지 돼요."
+
+#: src/components/family/send-papers.tsx
+#: src/components/library/teacher-file.tsx
+msgctxt "s6rd8Z"
+msgid "We couldn’t read that file. Try again, or try a PDF."
+msgstr "파일을 읽지 못했어요. 다시 시도하거나 PDF를 써 보세요."
+
+#: src/components/family/send-papers.tsx
+#: src/components/work/use-work-files.ts
+msgctxt "0BCBlo"
+msgid "That file didn’t get through. Try again."
+msgstr "파일을 보내지 못했습니다. 다시 시도해 주세요."
+
+#. [button] A family who said their child is sick sends a photo of the doctor's note.
+#: src/components/family/send-papers.tsx
+msgctxt "oWMvnd"
+msgid "Send a doctor’s note"
+msgstr "진단서 보내기"
+
+#: src/components/family/send-papers.tsx
+msgctxt "JNVu1o"
+msgid "Send a photo or a file"
+msgstr "사진이나 파일 보내기"
+
+#: src/components/family/send-papers.tsx
+msgctxt "uypbSr"
+msgid "Send another"
+msgstr "더 보내기"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
@@ -6237,11 +6255,6 @@ msgid "Writing task on the way"
 msgstr "글쓰기 과제를 만드는 중"
 
 #: src/components/library/teacher-file.tsx
-msgctxt "s6rd8Z"
-msgid "We couldn’t read that file. Try again, or try a PDF."
-msgstr "파일을 읽지 못했어요. 다시 시도하거나 PDF를 써 보세요."
-
-#: src/components/library/teacher-file.tsx
 msgctxt "5lSLSJ"
 msgid "We didn’t find any words in that file."
 msgstr "파일에서 글자를 찾지 못했어요."
@@ -7102,11 +7115,6 @@ msgstr "이 가정에서는 지금 메시지를 받는 사람이 없어요. 행�
 msgctxt "RAa0ul"
 msgid "Write to {name}"
 msgstr "{name}님에게 메시지 쓰기"
-
-#: src/components/messages/their-file.tsx
-msgctxt "devF_B"
-msgid "Their file"
-msgstr "받은 파일"
 
 #. Students who aren't at school today, as people to write to.
 #: src/components/messages/who-for.tsx
@@ -12419,6 +12427,21 @@ msgctxt "lcPmos"
 msgid "To see again"
 msgstr "다시 볼 것"
 
+#: src/components/work/use-file-name.ts
+msgctxt "ZubWN6"
+msgid "File {number, number}"
+msgstr "파일 {number, number}"
+
+#: src/components/work/use-file-name.ts
+msgctxt "ybD1gn"
+msgid "Photo {number, number}"
+msgstr "사진 {number, number}"
+
+#: src/components/work/use-file-name.ts
+msgctxt "9KXk-_"
+msgid "Recording {number, number}"
+msgstr "녹음 {number, number}"
+
 #: src/components/work/use-give-work.ts
 msgctxt "qc-zSv"
 msgid "Someone you picked isn’t in the class anymore"
@@ -12430,11 +12453,6 @@ msgid "Someone has opened it already"
 msgstr "이미 연 학생이 있어요"
 
 #: src/components/work/use-work-files.ts
-msgctxt "Q2NYBJ"
-msgid "That file is too big. The most is {size, number} MB."
-msgstr "파일이 너무 커요. {size, number}MB까지 돼요."
-
-#: src/components/work/use-work-files.ts
 msgctxt "bcoH_X"
 msgid "{count, number} files is the most"
 msgstr "파일은 {count, number}개까지 돼요"
@@ -12443,21 +12461,6 @@ msgstr "파일은 {count, number}개까지 돼요"
 msgctxt "O1jBCQ"
 msgid "That kind of file can’t be handed in"
 msgstr "이런 파일은 제출할 수 없어요"
-
-#: src/components/work/work-files.tsx
-msgctxt "ZubWN6"
-msgid "File {number, number}"
-msgstr "파일 {number, number}"
-
-#: src/components/work/work-files.tsx
-msgctxt "ybD1gn"
-msgid "Photo {number, number}"
-msgstr "사진 {number, number}"
-
-#: src/components/work/work-files.tsx
-msgctxt "9KXk-_"
-msgid "Recording {number, number}"
-msgstr "녹음 {number, number}"
 
 #. [button] A student wrote on paper and takes a photo of the page.
 #: src/components/writing/add-page.tsx

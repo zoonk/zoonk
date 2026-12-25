@@ -25,7 +25,7 @@ export async function listMessageFiles({
 }): Promise<string[]> {
   const named = deliveries.flatMap(({ answer }) => {
     const said = readAnswer(answer);
-    return [said?.file, said?.voice].filter((path) => typeof path === "string");
+    return said ? [...said.papers, ...(said.voice ? [said.voice] : [])] : [];
   });
 
   const deliveryIds = new Set(deliveries.map(({ id }) => id));

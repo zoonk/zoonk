@@ -43,11 +43,12 @@ import com.zoonk.schools.api.models.AnswerChoice
 import com.zoonk.schools.api.models.DeliveryState
 import com.zoonk.schools.api.models.SeeSentMessageOutput
 import com.zoonk.schools.api.models.SeeSentMessageOutputFamiliesInner
-import com.zoonk.schools.data.WritingStore
+import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.SentMessagePage
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.TheirFiles
 import com.zoonk.schools.ui.audienceName
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
@@ -56,11 +57,11 @@ import com.zoonk.android.R as ZoonkR
 @Composable
 internal fun SentMessageScreen(
     page: SentMessagePage,
-    store: WritingStore,
+    app: SchoolsContainer,
     onTalk: (deliveryId: String) -> Unit,
     onBack: () -> Unit,
 ) {
-    val resource = remember(page) { store.sent(page.deliveryId) }
+    val resource = remember(page) { app.writing.sent(page.deliveryId) }
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
     ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { sent ->
@@ -73,7 +74,7 @@ internal fun SentMessageScreen(
                         Counts(sent)
                     }
                 }
-                families(sent, onTalk)
+                families(app, sent, onTalk)
             }
         }
     }
@@ -134,6 +135,7 @@ private fun AnswerCount(
 
 /** Whom it didn't get to comes first: somebody has to tell them another way. */
 private fun LazyListScope.families(
+    app: SchoolsContainer,
     sent: SeeSentMessageOutput,
     onTalk: (deliveryId: String) -> Unit,
 ) {
@@ -162,28 +164,31 @@ private fun LazyListScope.families(
     itemsIndexed(reached, key = { _, family -> family.deliveryId }, contentType = { _, _ -> "family" }) { index, family ->
         Column(Modifier.bleed(16.dp)) {
             if (index > 0) ListDivider()
-            Family(family, sent.choices, onOpen = if (family.hasWritten) ({ onTalk(family.deliveryId) }) else null)
+            Family(app, family, sent.choices, onOpen = if (family.hasWritten) ({ onTalk(family.deliveryId) }) else null)
         }
     }
 }
 
 @Composable
 private fun Family(
+    app: SchoolsContainer,
     family: SeeSentMessageOutputFamiliesInner,
     choices: List<AnswerChoice>,
     onOpen: (() -> Unit)?,
 ) {
     val picked = choices.firstOrNull { it.key == family.answer?.choice }?.label
     val read = stringResource(R.string.school_messages_read)
+    val papers = family.answer?.papers.orEmpty()
     ListRow(
         headline = { Text(formatList(family.children, currentLocale())) },
         onClick = onOpen,
         leading = { Face(family.initials) },
         leadingIsGlyph = false,
         supporting = { Text(family.name) },
+        footer = if (papers.isEmpty()) null else ({ TheirFiles(app, family.deliveryId, papers) }),
         meta =
             when {
-                family.answer?.hasFile == true -> ({ Text(stringResource(R.string.school_writing_sent_file)) })
+                papers.isNotEmpty() -> null
                 picked != null -> ({ Text(picked) })
                 family.isOpened -> ({ DoneMark(Modifier.semantics { contentDescription = read }) })
                 else -> null

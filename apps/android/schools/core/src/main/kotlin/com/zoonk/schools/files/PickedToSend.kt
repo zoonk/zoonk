@@ -5,7 +5,11 @@ import android.net.Uri
 import com.zoonk.android.feature.onboarding.picked
 import com.zoonk.android.feature.onboarding.shrunkPhoto
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -19,7 +23,9 @@ class FileToSend(
     val name: String,
     val type: String,
     val bytes: ByteArray,
-)
+) {
+    internal fun part(): MultipartBody.Part = MultipartBody.Part.createFormData("file", name, bytes.toRequestBody(type.toMediaTypeOrNull()))
+}
 
 sealed interface ReadToSend {
     data class Ready(
@@ -40,8 +46,19 @@ class PickedToSend(
     val uri: Uri,
     val isTaken: Boolean = false,
 ) {
+    /**
+     * Reads it for [send] and lets it go, whatever became of it: a photo of a child's page never stays on a phone that goes from
+     * hand to hand.
+     */
+    suspend fun use(send: suspend (ReadToSend) -> Unit) =
+        try {
+            send(read())
+        } finally {
+            if (isTaken) withContext(NonCancellable + Dispatchers.IO) { resolver.delete(uri, null, null) }
+        }
+
     /** A photo comes back upright and small enough to send. */
-    suspend fun read(): ReadToSend =
+    internal suspend fun read(): ReadToSend =
         withContext(Dispatchers.IO) {
             try {
                 val picked = resolver.picked(uri)
@@ -57,11 +74,6 @@ class PickedToSend(
                 ReadToSend.Unreadable
             }
         }
-
-    /** A photo of a child's page never stays on a phone that goes from hand to hand. Call it once it's sent, or let go. */
-    suspend fun forget() {
-        if (isTaken) withContext(Dispatchers.IO) { resolver.delete(uri, null, null) }
-    }
 }
 
 /** Null for more than [most], without holding more than that. Some apps don't say how big a file is. */

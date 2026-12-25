@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import { MessageView } from "../family/message-view";
 import { useMessage } from "../family/use-message";
 import { KeptNote } from "./kept-note";
-import { TheirFile } from "./their-file";
+import { TheirFiles } from "./their-file";
 import { useLanguageName } from "./use-language-name";
 
 const MAX_WORDS = 2000;
@@ -67,6 +67,11 @@ function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
   const when = showSchoolMoment({ at, locale, timeZone });
   const align = isMine ? "end" : "start";
   const picked = choices.find(({ key }) => key === answer?.choice)?.label;
+  // What came back is on the other side of what was asked.
+  const answered = {
+    align: isMine ? "start" : "end",
+    variant: isMine ? "muted" : "default",
+  } as const;
 
   return (
     <Message align={align}>
@@ -90,14 +95,19 @@ function Said({ said, timeZone }: { said: SaidMessage; timeZone: string }) {
             src={getAnswerFilePath(deliveryId, "said")}
           />
         )}
-        {(picked ?? answer?.hasFile) && (
-          <Bubble align={isMine ? "start" : "end"} variant={isMine ? "muted" : "default"}>
+        {picked && (
+          <Bubble {...answered}>
+            <BubbleContent className="text-base">{picked}</BubbleContent>
+          </Bubble>
+        )}
+        {answer && answer.papers.length > 0 && (
+          <Bubble {...answered}>
             <BubbleContent className="text-base">
-              {picked ?? (
-                <TheirFile
-                  href={answer?.mayOpenFile ? getAnswerFilePath(deliveryId, "file") : null}
-                />
-              )}
+              <TheirFiles
+                deliveryId={deliveryId}
+                mayOpen={answer.mayOpenPapers}
+                papers={answer.papers}
+              />
             </BubbleContent>
           </Bubble>
         )}

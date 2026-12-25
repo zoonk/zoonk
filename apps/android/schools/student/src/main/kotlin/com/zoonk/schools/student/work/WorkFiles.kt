@@ -33,7 +33,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -83,8 +82,8 @@ import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.files.AddFile
 import com.zoonk.schools.files.FilePicker
 import com.zoonk.schools.files.rememberFilePicker
+import com.zoonk.schools.files.rememberOpeningFile
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
 
 /** A tile is a page of paper. */
@@ -125,7 +124,7 @@ internal fun WorkFiles(
                         HandedInFile(
                             file,
                             index + 1,
-                            app.ownWork.fileUrl(workId, file.name),
+                            app.workFileUrl(workId, file.name),
                             app,
                             tile,
                             model::remove.takeIf { model.isOpen },
@@ -378,21 +377,15 @@ private fun DocumentTile(
     label: String,
     app: SchoolsContainer,
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var isOpening by remember { mutableStateOf(false) }
-    val open: () -> Unit = {
-        isOpening = true
-        scope.launch {
-            if (!app.openedFiles.open(context, url)) app.snackbars.show(R.string.school_file_not_opened)
-            isOpening = false
-        }
-    }
+    val file = rememberOpeningFile(app, url)
     Box(
-        Modifier.fillMaxSize().clickable(enabled = !isOpening, role = Role.Button, onClick = open).semantics { contentDescription = label },
+        Modifier
+            .fillMaxSize()
+            .clickable(enabled = !file.isOpening, role = Role.Button, onClick = file::open)
+            .semantics { contentDescription = label },
         Alignment.Center,
     ) {
-        if (isOpening) {
+        if (file.isOpening) {
             CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
         } else {
             MarkIcon(ZoonkR.drawable.ic_description, tint = MaterialTheme.colorScheme.onSurfaceVariant)

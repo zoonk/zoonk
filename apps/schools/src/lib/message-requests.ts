@@ -8,6 +8,7 @@ import { type seeMessage } from "@zoonk/core/schools/messages/see-message";
 import { type StoredAnswerFile } from "@zoonk/core/schools/messages/store-answer-file";
 import { safeAsync } from "@zoonk/utils/error";
 import { type z } from "zod";
+import { fitFile } from "./fit-file";
 
 type Capability =
   | typeof answerMessage
@@ -67,11 +68,14 @@ function toForm({ deliveryId, link }: MessageAddress, file: File): FormData {
   return form;
 }
 
-export function sendAnswerFile(address: MessageAddress, file: File) {
-  return send<StoredAnswerFile | { status: "invalid" | "notFound" }>(
-    "/api/message-files/new",
-    toForm(address, file),
-  );
+type Stored = StoredAnswerFile | { status: "invalid" | "notFound" };
+
+export async function sendAnswerFile(address: MessageAddress, file: File): Promise<Stored | null> {
+  const fitted = await fitFile(file);
+
+  return fitted
+    ? send<Stored>("/api/message-files/new", toForm(address, fitted))
+    : { status: "tooBig" };
 }
 
 export function hearSpoken(address: MessageAddress, file: File) {

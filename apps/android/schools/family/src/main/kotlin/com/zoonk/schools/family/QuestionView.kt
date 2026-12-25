@@ -54,6 +54,8 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnswerChoice
 import com.zoonk.schools.api.models.SeeMessageOutput
 import com.zoonk.schools.data.FamilyMessages
+import com.zoonk.schools.files.AddFile
+import com.zoonk.schools.files.rememberFilePicker
 import com.zoonk.schools.ui.showSchoolMoment
 import com.zoonk.schools.ui.writtenIn
 import java.util.UUID
@@ -61,6 +63,7 @@ import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
 
 private const val MAX_WORDS = 2000
+private const val SICK = "sick"
 private const val MOST_LINES = 8
 
 /** What only says that something is there to read. */
@@ -112,6 +115,8 @@ internal fun AnswerProblem.words(): Int =
     when (this) {
         AnswerProblem.NotSent -> R.string.school_messages_failed
         AnswerProblem.FileNotSent -> R.string.school_family_file_not_sent
+        AnswerProblem.FileTooBig -> R.string.school_work_too_big
+        AnswerProblem.FileUnreadable -> ZoonkR.string.onboarding_attach_unsupported
         AnswerProblem.TimeTaken -> R.string.school_family_meet_taken
         AnswerProblem.MicrophoneOff -> ZoonkR.string.audio_microphone_off_title
     }
@@ -243,6 +248,10 @@ private fun Answers(
     if (message.choices.isNotEmpty()) {
         AnswerButtons(message.choices, message.answer?.choice, message.writtenIn, model.busy, model::choose)
     }
+    if (message.kind == SeeMessageOutput.Kind.FILE) SendPapers(message, model, R.string.school_family_send_file, isMain = true)
+    if (message.kind == SeeMessageOutput.Kind.ABSENCE && message.answer?.choice == SICK) {
+        SendPapers(message, model, R.string.school_family_send_note, isMain = false)
+    }
     if (message.kind == SeeMessageOutput.Kind.MEETING) MeetingTimes(messages, UUID.fromString(message.id), model)
     if (message.kind in TAKES_WORDS) SayMore(message, model)
 }
@@ -276,6 +285,33 @@ internal fun AnswerButtons(
                     leadingIcon = if (isChosen) ({ ButtonIcon(ZoonkR.drawable.ic_check) }) else null,
                 ) { words() }
             }
+        }
+    }
+}
+
+/** Every page of what the school asked for, or of a doctor's note, by this phone's camera, photos or files. */
+@Composable
+private fun SendPapers(
+    message: SeeMessageOutput,
+    model: AnswerViewModel,
+    label: Int,
+    /** What the message is for, and not something that may come with an answer. */
+    isMain: Boolean,
+) {
+    val picker = rememberFilePicker(model::sendPapers)
+    val hasSent = (message.answer?.paperCount ?: 0) > 0
+    val isSending = model.busy == AnswerViewModel.FILE
+    val modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+    val words: @Composable () -> Unit = {
+        Text(stringResource(if (hasSent) R.string.school_family_send_another else label), style = MaterialTheme.typography.titleMedium)
+    }
+    val camera: @Composable () -> Unit = { ButtonIcon(ZoonkR.drawable.ic_photo_camera) }
+    val isFree = model.busy == null || isSending
+    AddFile(picker, Modifier.fillMaxWidth(), takesFiles = true) { open ->
+        if (isMain && !hasSent) {
+            Button(open, modifier, isFree, busy = isSending, focusableWhenDisabled = true, leadingIcon = camera) { words() }
+        } else {
+            OutlinedButton(open, modifier, isFree, busy = isSending, focusableWhenDisabled = true, leadingIcon = camera) { words() }
         }
     }
 }

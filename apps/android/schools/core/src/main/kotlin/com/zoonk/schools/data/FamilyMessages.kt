@@ -21,21 +21,9 @@ import com.zoonk.schools.api.models.SendAnswerFileInput
 import com.zoonk.schools.api.models.SendAnswerFileOutput
 import com.zoonk.schools.api.models.StopMessagesInput
 import com.zoonk.schools.api.models.VoiceMessageRequest
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
+import com.zoonk.schools.files.FileToSend
 import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
-
-/** A photo, a paper or their own voice, already small enough to send. */
-class FamilyFile(
-    val name: String,
-    val mimeType: String?,
-    val bytes: ByteArray,
-) {
-    internal fun part(): MultipartBody.Part =
-        MultipartBody.Part.createFormData("file", name, bytes.toRequestBody(mimeType?.toMediaTypeOrNull()))
-}
 
 /** What a school asks a family, and how they answer it. Each throws `ApiException`. */
 interface FamilyMessagesApi {
@@ -71,14 +59,14 @@ interface FamilyMessagesApi {
     suspend fun sendFile(
         session: AuthenticatedSession,
         deliveryId: UUID,
-        file: FamilyFile,
+        file: FileToSend,
     ): SendAnswerFileOutput
 
     /** What they said, as words and as the answer it sounded like. */
     suspend fun hear(
         session: AuthenticatedSession,
         deliveryId: UUID,
-        voice: FamilyFile,
+        voice: FileToSend,
     ): HearMyAnswerOutput
 
     /** Somebody has it in front of them, which the school sees. */
@@ -140,13 +128,13 @@ class LiveFamilyMessagesApi(
     override suspend fun sendFile(
         session: AuthenticatedSession,
         deliveryId: UUID,
-        file: FamilyFile,
+        file: FileToSend,
     ): SendAnswerFileOutput = api.ask(session) { tasks.sendAnswerFile(file.part(), SendAnswerFileInput(deliveryId)) }.data
 
     override suspend fun hear(
         session: AuthenticatedSession,
         deliveryId: UUID,
-        voice: FamilyFile,
+        voice: FileToSend,
     ): HearMyAnswerOutput = api.ask(session) { tasks.hearMyAnswer(voice.part(), HearMyAnswerInput(deliveryId)) }.data
 
     override suspend fun opened(
@@ -205,12 +193,12 @@ class FamilyMessages(
 
     suspend fun sendFile(
         deliveryId: UUID,
-        file: FamilyFile,
+        file: FileToSend,
     ): MutationResult<SendAnswerFileOutput> = cache.request { api.sendFile(it, deliveryId, file) }
 
     suspend fun hear(
         deliveryId: UUID,
-        voice: FamilyFile,
+        voice: FileToSend,
     ): MutationResult<HearMyAnswerOutput> = cache.request { api.hear(it, deliveryId, voice) }
 
     suspend fun voice(deliveryId: UUID): MutationResult<ByteArray> = cache.request(shows = null) { api.voice(it, deliveryId) }

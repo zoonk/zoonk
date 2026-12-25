@@ -23,10 +23,10 @@ import {
   type startPractice,
 } from "@zoonk/core/schools/work/practice";
 import { type PhotoWords } from "@zoonk/core/schools/writing/read-photo";
-import { shrinkPhoto } from "@zoonk/learner-web/lib/goals/shrink-photo";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
 import { type z } from "zod";
+import { fitFile } from "../fit-file";
 
 type Changes = {
   answerPractice: typeof answerPractice;
@@ -73,9 +73,15 @@ export async function sendWorkFile({
   enrollmentId?: string;
   file: File;
 }): Promise<Stored | null> {
+  const fitted = await fitFile(file);
+
+  if (!fitted) {
+    return { status: "tooBig" };
+  }
+
   const body = new FormData();
   body.set("assignment", assignmentId);
-  body.set("file", await shrinkPhoto(file));
+  body.set("file", fitted);
 
   if (enrollmentId) {
     body.set("enrollment", enrollmentId);

@@ -106,11 +106,11 @@
     <string name="school_work_record">Record your voice</string>
     <string name="school_work_stop">Stop recording</string>
     <string name="school_microphone_off">The microphone is off for this app</string>
-    <!-- For screen readers: something handed in, by its number. -->
+    <!-- Something a student handed in or a family sent, by its number. -->
     <string name="school_work_photo">Photo %1$d</string>
     <!-- For screen readers: something handed in, by its number. -->
     <string name="school_work_recording">Recording %1$d</string>
-    <!-- For screen readers: something handed in, by its number. -->
+    <!-- Something a student handed in or a family sent, by its number. -->
     <string name="school_work_file">File %1$d</string>
     <string name="school_work_remove">Remove %1$s</string>
     <!-- No app on this phone opens that kind of file, or it couldn't be had. -->

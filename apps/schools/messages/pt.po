@@ -4336,22 +4336,6 @@ msgctxt "gcuDcH"
 msgid "Sent"
 msgstr "Enviada"
 
-#: src/components/family/message-view.tsx
-#: src/components/work/use-work-files.ts
-msgctxt "0BCBlo"
-msgid "That file didn’t get through. Try again."
-msgstr "O arquivo não foi enviado. Tente de novo."
-
-#: src/components/family/message-view.tsx
-msgctxt "uypbSr"
-msgid "Send another"
-msgstr "Enviar mais"
-
-#: src/components/family/message-view.tsx
-msgctxt "JNVu1o"
-msgid "Send a photo or a file"
-msgstr "Enviar foto ou arquivo"
-
 #: src/components/family/question-card.tsx
 msgctxt "pboIor"
 msgid "Answer the school"
@@ -4397,6 +4381,40 @@ msgstr "Parar gravação"
 msgctxt "qxkbKY"
 msgid "Answer by voice"
 msgstr "Responder por voz"
+
+#: src/components/family/send-papers.tsx
+#: src/components/work/use-work-files.ts
+msgctxt "Q2NYBJ"
+msgid "That file is too big. The most is {size, number} MB."
+msgstr "Esse arquivo é grande demais. O limite é {size, number} MB."
+
+#: src/components/family/send-papers.tsx
+#: src/components/library/teacher-file.tsx
+msgctxt "s6rd8Z"
+msgid "We couldn’t read that file. Try again, or try a PDF."
+msgstr "Não conseguimos ler esse arquivo. Tente de novo ou envie um PDF."
+
+#: src/components/family/send-papers.tsx
+#: src/components/work/use-work-files.ts
+msgctxt "0BCBlo"
+msgid "That file didn’t get through. Try again."
+msgstr "O arquivo não foi enviado. Tente de novo."
+
+#. [button] A family who said their child is sick sends a photo of the doctor's note.
+#: src/components/family/send-papers.tsx
+msgctxt "oWMvnd"
+msgid "Send a doctor’s note"
+msgstr "Enviar atestado médico"
+
+#: src/components/family/send-papers.tsx
+msgctxt "JNVu1o"
+msgid "Send a photo or a file"
+msgstr "Enviar foto ou arquivo"
+
+#: src/components/family/send-papers.tsx
+msgctxt "uypbSr"
+msgid "Send another"
+msgstr "Enviar mais"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
@@ -6237,11 +6255,6 @@ msgid "Writing task on the way"
 msgstr "Produção de texto a caminho"
 
 #: src/components/library/teacher-file.tsx
-msgctxt "s6rd8Z"
-msgid "We couldn’t read that file. Try again, or try a PDF."
-msgstr "Não conseguimos ler esse arquivo. Tente de novo ou envie um PDF."
-
-#: src/components/library/teacher-file.tsx
 msgctxt "5lSLSJ"
 msgid "We didn’t find any words in that file."
 msgstr "Não encontramos nenhuma palavra nesse arquivo."
@@ -7102,11 +7115,6 @@ msgstr "Ninguém desta família recebe mensagens no momento. A secretaria pode m
 msgctxt "RAa0ul"
 msgid "Write to {name}"
 msgstr "Escrever para {name}"
-
-#: src/components/messages/their-file.tsx
-msgctxt "devF_B"
-msgid "Their file"
-msgstr "Arquivo"
 
 #. Students who aren't at school today, as people to write to.
 #: src/components/messages/who-for.tsx
@@ -12419,6 +12427,21 @@ msgctxt "lcPmos"
 msgid "To see again"
 msgstr "Para ver de novo"
 
+#: src/components/work/use-file-name.ts
+msgctxt "ZubWN6"
+msgid "File {number, number}"
+msgstr "Arquivo {number, number}"
+
+#: src/components/work/use-file-name.ts
+msgctxt "ybD1gn"
+msgid "Photo {number, number}"
+msgstr "Foto {number, number}"
+
+#: src/components/work/use-file-name.ts
+msgctxt "9KXk-_"
+msgid "Recording {number, number}"
+msgstr "Gravação {number, number}"
+
 #: src/components/work/use-give-work.ts
 msgctxt "qc-zSv"
 msgid "Someone you picked isn’t in the class anymore"
@@ -12430,11 +12453,6 @@ msgid "Someone has opened it already"
 msgstr "Alguém já abriu"
 
 #: src/components/work/use-work-files.ts
-msgctxt "Q2NYBJ"
-msgid "That file is too big. The most is {size, number} MB."
-msgstr "Esse arquivo é grande demais. O limite é {size, number} MB."
-
-#: src/components/work/use-work-files.ts
 msgctxt "bcoH_X"
 msgid "{count, number} files is the most"
 msgstr "O máximo é {count, number} arquivos"
@@ -12443,21 +12461,6 @@ msgstr "O máximo é {count, number} arquivos"
 msgctxt "O1jBCQ"
 msgid "That kind of file can’t be handed in"
 msgstr "Esse tipo de arquivo não pode ser enviado"
-
-#: src/components/work/work-files.tsx
-msgctxt "ZubWN6"
-msgid "File {number, number}"
-msgstr "Arquivo {number, number}"
-
-#: src/components/work/work-files.tsx
-msgctxt "ybD1gn"
-msgid "Photo {number, number}"
-msgstr "Foto {number, number}"
-
-#: src/components/work/work-files.tsx
-msgctxt "9KXk-_"
-msgid "Recording {number, number}"
-msgstr "Gravação {number, number}"
 
 #. [button] A student wrote on paper and takes a photo of the page.
 #: src/components/writing/add-page.tsx

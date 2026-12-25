@@ -33,6 +33,7 @@ import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.feedback.FeedbackSender
 import com.zoonk.android.feature.maps.BaseMapStore
 import com.zoonk.android.feature.maps.LiveBaseMapApi
+import com.zoonk.android.feature.onboarding.cameraFolder
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.ClassesStore
@@ -136,6 +137,7 @@ class SchoolsContainer(
                 voices.forget(it)
                 openedFiles.forget(it)
                 scope.launch { forgetCopies(it.accountId) }
+                scope.launch(Dispatchers.IO) { cameraFolder(context).deleteRecursively() }
             },
         )
     val cache = AppCache(sessions, scope)
@@ -163,8 +165,29 @@ class SchoolsContainer(
     val students = StudentStore(api, cache)
     private val maps = BaseMapStore(cache, LiveBaseMapApi(ApiClients(apiRoot, api.http)))
     val lessons = GivenLessonStore(LiveGivenLessonApi(api, maps), cache)
-    val ownWork = OwnWorkStore(LiveOwnWorkApi(api), cache, api.baseUrl)
+    val ownWork = OwnWorkStore(LiveOwnWorkApi(api), cache)
     val openedFiles = OpenedFiles(context, api.http, images::isPrivate, sessions)
+
+    /** What a student handed in. */
+    fun workFileUrl(
+        workId: String,
+        name: String,
+    ): String = fileUrl("work-files", workId, name)
+
+    /** A photo or a paper a family sent back with an answer. */
+    fun messageFileUrl(
+        deliveryId: String,
+        name: String,
+    ): String = fileUrl("message-files", deliveryId, name)
+
+    private fun fileUrl(vararg path: String): String =
+        api.baseUrl
+            .newBuilder()
+            .addPathSegment("schools")
+            .apply { path.forEach(::addPathSegment) }
+            .build()
+            .toString()
+
     val readings = ReadingStore(LiveReadingApi(api), cache)
     val practices = PracticeStore(LivePracticeApi(api, maps), cache)
     val todayChoices = TodayChoices(drafts)

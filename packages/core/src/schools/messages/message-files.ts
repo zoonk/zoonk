@@ -29,6 +29,22 @@ export function signAnswerFile({
   return digestSecret(`answer-file:${deliveryId}:${pathname}`);
 }
 
+/**
+ * What one is opened by: a `paper` by its place in an answer, and a `file` by its place in the story of an absence.
+ * The ending says what kind it is, and which app on a phone shows it.
+ */
+export function nameAnswerFile({
+  pathname,
+  place,
+  which,
+}: {
+  pathname: string;
+  place: number;
+  which: "file" | "paper";
+}): string {
+  return `${which}-${place}.${pathname.split(".").at(-1)}`;
+}
+
 export function readStoredFile({
   deliveryId,
   file,

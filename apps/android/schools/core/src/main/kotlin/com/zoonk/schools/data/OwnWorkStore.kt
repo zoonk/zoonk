@@ -19,10 +19,6 @@ import com.zoonk.schools.api.models.SendWorkFileOutput
 import com.zoonk.schools.api.models.TakeBackHandInInput
 import com.zoonk.schools.api.models.WorkFile
 import com.zoonk.schools.files.FileToSend
-import okhttp3.HttpUrl
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.UUID
 
 /** What a student's page about one thing they were given shows. */
@@ -118,10 +114,8 @@ class LiveOwnWorkApi(
         session: AuthenticatedSession,
         assignmentId: String,
         file: FileToSend,
-    ): SendWorkFileOutput {
-        val part = MultipartBody.Part.createFormData("file", file.name, file.bytes.toRequestBody(file.type.toMediaTypeOrNull()))
-        return api.askSlowly(session) { tasks.sendWorkFile(part, SendWorkFileInput(UUID.fromString(assignmentId))) }.data
-    }
+    ): SendWorkFileOutput =
+        api.askSlowly(session) { tasks.sendWorkFile(file.part(), SendWorkFileInput(UUID.fromString(assignmentId))) }.data
 
     override suspend fun remove(
         session: AuthenticatedSession,
@@ -158,21 +152,7 @@ class LiveOwnWorkApi(
 class OwnWorkStore(
     private val api: OwnWorkApi,
     private val cache: AppCache,
-    private val apiBaseUrl: HttpUrl,
 ) {
-    /** Where a file they handed in is, for whoever may read their work now. */
-    fun fileUrl(
-        workId: String,
-        name: String,
-    ): String =
-        apiBaseUrl
-            .newBuilder()
-            .addPathSegments("schools/work-files")
-            .addPathSegment(workId)
-            .addPathSegment(name)
-            .build()
-            .toString()
-
     private val works =
         cache.keyed<String, OwnWork>(Audience.SignedIn, setOf(SchoolDomain.OwnWork)) { session, assignmentId ->
             api.work(session!!, assignmentId) ?: notThere()

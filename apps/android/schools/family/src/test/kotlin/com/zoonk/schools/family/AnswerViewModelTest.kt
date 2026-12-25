@@ -16,13 +16,13 @@ import com.zoonk.schools.api.models.SeeMeetingTimesOutput
 import com.zoonk.schools.api.models.SeeMessageOutput
 import com.zoonk.schools.api.models.SendAnswerFileOutput
 import com.zoonk.schools.data.FakeSessionApi
-import com.zoonk.schools.data.FamilyFile
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.data.FamilyMessagesApi
 import com.zoonk.schools.data.MemoryPeople
 import com.zoonk.schools.data.NewSession
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.who
+import com.zoonk.schools.files.FileToSend
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -81,13 +81,13 @@ private class FakeAnswers : FamilyMessagesApi {
     override suspend fun sendFile(
         session: AuthenticatedSession,
         deliveryId: UUID,
-        file: FamilyFile,
+        file: FileToSend,
     ): SendAnswerFileOutput = error("Not asked")
 
     override suspend fun hear(
         session: AuthenticatedSession,
         deliveryId: UUID,
-        voice: FamilyFile,
+        voice: FileToSend,
     ): HearMyAnswerOutput = error("Not asked")
 
     override suspend fun opened(

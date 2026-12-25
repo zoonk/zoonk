@@ -11,9 +11,7 @@ import com.zoonk.schools.api.models.SeeReadAloudInput
 import com.zoonk.schools.api.models.SeeReadAloudOutput
 import com.zoonk.schools.api.models.SendPieceOfVoiceInput
 import com.zoonk.schools.api.models.StartReadingInput
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
+import com.zoonk.schools.files.FileToSend
 import java.util.UUID
 
 /** One beginning of a reading, which everything sent for it names. */
@@ -70,7 +68,7 @@ class LiveReadingApi(
         number: Int,
         voice: ByteArray,
     ): Int {
-        val part = MultipartBody.Part.createFormData("file", "piece.wav", voice.toRequestBody("audio/wav".toMediaType()))
+        val part = FileToSend("piece.wav", "audio/wav", voice).part()
         val sent = SendPieceOfVoiceInput(attemptId = reading.attemptId, number = number.toLong(), workId = reading.workId)
         return api
             .askSlowly(session) { tasks.sendPieceOfVoice(part, sent) }

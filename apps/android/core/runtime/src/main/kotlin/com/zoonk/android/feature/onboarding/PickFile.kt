@@ -11,6 +11,9 @@ import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
+/** Where the photos this app's camera button takes wait until they're sent. */
+fun cameraFolder(context: Context) = File(context.cacheDir, "camera")
+
 /** A photo's own file in the cache, named as a camera names one, which the app's file provider lends the camera. */
 fun cameraFile(context: Context): Uri {
     // A file name, never shown as a date: the ISO time's digits, as "20261209_193015".
@@ -21,7 +24,7 @@ fun cameraFile(context: Context): Uri {
             .toString()
             .filter(Char::isDigit)
     val taken = "${digits.take(8)}_${digits.drop(8).padEnd(6, '0')}"
-    val file = File(context.cacheDir, "camera/${UUID.randomUUID()}/IMG_$taken.jpg").apply { parentFile?.mkdirs() }
+    val file = File(cameraFolder(context), "${UUID.randomUUID()}/IMG_$taken.jpg").apply { parentFile?.mkdirs() }
     return sharedFile(context, file)
 }
 

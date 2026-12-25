@@ -1,28 +1,20 @@
 "use client";
 
-import {
-  type MessageAddress,
-  askMessage,
-  fetchVoice,
-  sendAnswerFile,
-} from "@/lib/message-requests";
+import { type MessageAddress, askMessage, fetchVoice } from "@/lib/message-requests";
 import { showSchoolMoment } from "@/lib/school-clock";
 import { getReportPath } from "@/lib/school-paths";
 import { type answerMessage } from "@zoonk/core/schools/messages/answer-message";
 import { type StoredFile } from "@zoonk/core/schools/messages/message-files";
 import { type SeenMessage } from "@zoonk/core/schools/messages/see-message";
-import { WORK_DOCUMENTS } from "@zoonk/core/schools/work/work-file-names";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { PageTitle } from "@zoonk/ui/components/page-top";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { getTextDirection } from "@zoonk/utils/text-direction";
-import { CameraIcon, LanguagesIcon, PhoneIncomingIcon } from "lucide-react";
+import { LanguagesIcon, PhoneIncomingIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { useLanguageName } from "../messages/use-language-name";
@@ -31,6 +23,7 @@ import { MeetingTimes } from "./meeting-times";
 import { ReadAloudButton } from "./read-aloud-button";
 import { ReportLines } from "./report-lines";
 import { type Said, SayMore } from "./say-more";
+import { SendPapers } from "./send-papers";
 
 /** What only says that something is there to read. */
 const OPENS_THEIR_PAGE = new Set<SeenMessage["kind"]>(["report", "year"]);
@@ -121,53 +114,6 @@ function AfterAnswer({ isAlarm, message }: { isAlarm: boolean; message: SeenMess
   );
 }
 
-function SendPaper({
-  address,
-  isDone,
-  onSent,
-}: {
-  address: MessageAddress;
-  isDone: boolean;
-  onSent: (file: StoredFile) => void;
-}) {
-  const t = useExtracted();
-  const [isSending, startSending] = useTransition();
-
-  const pick = (file: File | undefined) =>
-    file &&
-    startSending(async () => {
-      const { data: stored } = await safeAsync(() => sendAnswerFile(address, file));
-
-      if (stored?.status === "ready") {
-        onSent(stored.file);
-      } else {
-        showErrorToast(t("That file didn’t get through. Try again."));
-      }
-    });
-
-  return (
-    <label
-      className={cn(
-        buttonVariants({ size: "lg", variant: isDone ? "outline" : "default" }),
-        "has-focus-visible:ring-ring/50 min-h-15 w-full cursor-pointer text-lg has-focus-visible:ring-[3px]",
-      )}
-    >
-      {isSending ? <Spinner aria-hidden="true" /> : <CameraIcon aria-hidden="true" />}
-      {isDone ? t("Send another") : t("Send a photo or a file")}
-      <input
-        accept={`${WORK_DOCUMENTS},image/*`}
-        className="sr-only"
-        disabled={isSending}
-        onChange={({ target }) => {
-          pick(target.files?.[0]);
-          target.value = "";
-        }}
-        type="file"
-      />
-    </label>
-  );
-}
-
 /** All of it is on the child's own page, past the code for whoever came by a link. */
 function OpenTheirPage({ message, onOpen }: { message: SeenMessage; onOpen?: () => void }) {
   const { language, ours, reportOf } = message;
@@ -221,21 +167,24 @@ export function MessageView({
   const sent = showSchoolMoment({ at: message.sentAt, locale, timeZone: message.timeZone });
   const isOver = !message.mayAnswer || (kind === "absence" && state === "closed");
 
-  const send = (said: Said & { file?: StoredFile | null }) => {
+  const save = async (said: Said & { file?: StoredFile }) => {
+    const { data: answer } = await safeAsync(() =>
+      askMessage<typeof answerMessage>("answerMessage", address, said, crypto.randomUUID()),
+    );
+
+    // One that ended while the page was open says so there.
+    if (answer?.status === "ready" || answer?.status === "linkEnded") {
+      await safeAsync(onAnswered);
+    } else {
+      showErrorToast(t("That didn’t get through. Try again."));
+    }
+  };
+
+  const send = (said: Said) => {
     setBusy(said.choice ?? "words");
 
     startAnswer(async () => {
-      const { data: answer } = await safeAsync(() =>
-        askMessage<typeof answerMessage>("answerMessage", address, said, crypto.randomUUID()),
-      );
-
-      // One that ended while the page was open says so there.
-      if (answer?.status === "ready" || answer?.status === "linkEnded") {
-        await safeAsync(onAnswered);
-      } else {
-        showErrorToast(t("That didn’t get through. Try again."));
-      }
-
+      await save(said);
       setBusy(null);
     });
   };
@@ -289,13 +238,11 @@ export function MessageView({
               onChoose={(choice) => send({ choice, voice: null, words: null })}
             />
           )}
-          {kind === "file" && (
-            <SendPaper
-              address={{ ...address, deliveryId: message.id }}
-              isDone={chosen === "file"}
-              onSent={(file) => send({ choice: null, file, voice: null, words: null })}
-            />
-          )}
+          <SendPapers
+            address={{ ...address, deliveryId: message.id }}
+            message={message}
+            onSent={save}
+          />
           {kind === "meeting" && <MeetingTimes address={address} />}
           {TAKES_WORDS.has(kind) && (
             <SayMore

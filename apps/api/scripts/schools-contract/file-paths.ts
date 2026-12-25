@@ -23,7 +23,15 @@ export const schoolFilePaths: ZodOpenApiPathsObject = {
     get: {
       operationId: "openMessageFile",
       requestParams: {
-        path: z.object({ deliveryId: uuidSchema(), which: z.enum(["file", "said", "voice"]) }),
+        path: z.object({
+          deliveryId: uuidSchema(),
+          which: z
+            .string()
+            .meta({
+              description:
+                "`said` for their voice, or one of the papers of their answer by its name",
+            }),
+        }),
       },
       responses: { "200": fileResponse("application/octet-stream", "The file"), ...fileErrors },
       summary: "Open what a family sent back",

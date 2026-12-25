@@ -17,7 +17,9 @@ import { getPastDay, pickLanguage, readMessageFor } from "./read-message";
 
 const seenMessageSchema = z.object({
   /** What they said already. */
-  answer: z.object({ choice: z.string().nullable(), words: z.string().nullable() }).nullable(),
+  answer: z
+    .object({ choice: z.string().nullable(), paperCount: z.int(), words: z.string().nullable() })
+    .nullable(),
   /** Who at school said they're calling them. Null while nobody did, so nobody waits for a call that isn't coming. */
   calledBy: z.string().nullable(),
   choices: z.array(answerChoiceSchema),
@@ -172,6 +174,7 @@ export const seeMessage = defineSchoolRead({
     return {
       answer: answer && {
         choice: answer.choice,
+        paperCount: answer.papers.length,
         words: answer.words ? unseal(answer.words) : null,
       },
       calledBy: state === "alarm" ? await nameCaller(db, readStory(absence?.story ?? [])) : null,

@@ -12,6 +12,8 @@
     <string name="school_family_file_not_sent">That file didn’t get through. Try again.</string>
     <string name="school_family_send_file">Send a photo or a file</string>
     <string name="school_family_send_another">Send another</string>
+    <!-- [button] A family who said their child is sick sends a photo of the doctor's note. -->
+    <string name="school_family_send_note">Send a doctor’s note</string>
     <string name="school_family_voice">Answer by voice</string>
     <string name="school_family_voice_stop">Stop recording</string>
     <string name="school_family_write_answer">Answer the school</string>
