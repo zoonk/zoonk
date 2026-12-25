@@ -60,19 +60,3 @@ extension Milestone {
     self.init(id: milestone.id, key: milestone.key, kind: milestone.kind.rawValue)
   }
 }
-
-func beltName(_ color: String) -> String? {
-  switch color {
-  case "white": String(localized: "White belt", table: "Session", comment: "A belt")
-  case "yellow": String(localized: "Yellow belt", table: "Session", comment: "A belt")
-  case "orange": String(localized: "Orange belt", table: "Session", comment: "A belt")
-  case "green": String(localized: "Green belt", table: "Session", comment: "A belt")
-  case "blue": String(localized: "Blue belt", table: "Session", comment: "A belt")
-  case "purple": String(localized: "Purple belt", table: "Session", comment: "A belt")
-  case "brown": String(localized: "Brown belt", table: "Session", comment: "A belt")
-  case "red": String(localized: "Red belt", table: "Session", comment: "A belt")
-  case "gray": String(localized: "Gray belt", table: "Session", comment: "A belt")
-  case "black": String(localized: "Black belt", table: "Session", comment: "A belt")
-  default: nil
-  }
-}

@@ -4,13 +4,10 @@ import SwiftUI
 /// block joins them only as that stop. Each screen gives it its own room.
 struct UpNextLine: View {
   let next: StudyNext
-  /// Nil for what comes next.
-  var stopKey: String?
   var state = StopsLine.NextState.ready
-  var arrives = false
 
   var body: some View {
-    let key = stopKey ?? next.nextKey
+    let key = next.nextKey
     let inBlock = Set(next.block.stops.map(\.key))
     let stops = next.stops.filter { $0.key == key || inBlock.contains($0.key) }
     let stop = stops.first { $0.key == key }
@@ -23,8 +20,7 @@ struct UpNextLine: View {
       label: Text(
         "\(counted.count(where: \.isOver)) of \(counted.count) done",
         tableName: "Session",
-        comment: "[session-progress] How far the learner is in a few lessons and their practice"),
-      arrives: arrives
+        comment: "[session-progress] How far the learner is in a few lessons and their practice")
     )
     .accessibilityValue(
       Text(verbatim: stop?.displayTitle != kind ? kind ?? "" : ""))

@@ -557,7 +557,7 @@ private struct StoryChapterScreen: View {
         "Chapter finished", table: "Session",
         comment: "A story screen's title: the task finished a chapter.")
     ) {
-      ChapterLine(lessons: nil)
+      ChapterLine()
     } readouts: {
       Text(chapter.title)
         .typeStyle(.reading)
@@ -567,27 +567,10 @@ private struct StoryChapterScreen: View {
   }
 }
 
-/// A finished chapter: its lessons as a line of checks that ends in a flag. Without a count the
-/// line alone leads to the flag, so no lesson is drawn that wasn't counted.
 private struct ChapterLine: View {
-  let lessons: Int?
-
   var body: some View {
-    let checks = min(lessons ?? 0, 6)
-
     HStack(spacing: 0) {
-      ForEach(0..<checks, id: \.self) { _ in
-        Image(systemName: "checkmark")
-          .font(.system(size: 12, weight: .bold))
-          .foregroundStyle(Color(.systemBackground))
-          .frame(width: 28, height: 28)
-          .background(.success, in: .circle)
-        track
-      }
-
-      if checks == 0 {
-        track
-      }
+      track
 
       Image(systemName: "flag.fill")
         .font(.system(size: 30, weight: .semibold))
@@ -595,9 +578,7 @@ private struct ChapterLine: View {
         .frame(width: 40, height: 40)
         .settles(from: 0.5)
 
-      if checks == 0 {
-        Color.clear.frame(height: 2)
-      }
+      Color.clear.frame(height: 2)
     }
     .frame(maxWidth: 320)
     .padding(.horizontal, 8)
