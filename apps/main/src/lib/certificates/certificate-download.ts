@@ -1,3 +1,5 @@
+import { toGraphemes } from "@zoonk/utils/graphemes";
+
 /** Characters that file systems refuse in a name, and control characters. */
 const UNSAFE_FILE_CHARACTERS = /[\p{Cc}"*/:<>?\\|]/gu;
 const NON_ASCII = /[^ -~]/gu;
@@ -6,14 +8,13 @@ const COMBINING_MARKS = /\p{M}/gu;
 const MAX_NAME_BYTES = 240;
 const HEX_RADIX = 16;
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const utf8 = new TextEncoder();
 
 function truncateToBytes(text: string): string {
   let kept = "";
   let bytes = 0;
 
-  for (const { segment } of graphemes.segment(text)) {
+  for (const segment of toGraphemes(text)) {
     bytes += utf8.encode(segment).length;
 
     if (bytes > MAX_NAME_BYTES) {

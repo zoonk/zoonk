@@ -1,3 +1,4 @@
+import { toGraphemes } from "@zoonk/utils/graphemes";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { getOpenGraphPieces } from "./word-break";
 
@@ -16,11 +17,9 @@ const FULL_EM = 1;
 
 const WIDE_SCRIPT = /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}＀-￯]/u;
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
 /** Wide scripts take a full em; `narrow` is what any other letter takes. */
 export function countEms({ narrow, text }: { narrow: number; text: string }): number {
-  return Array.from(graphemes.segment(text), ({ segment }) => segment).reduce(
+  return toGraphemes(text).reduce(
     (sum, char) => sum + (WIDE_SCRIPT.test(char) ? FULL_EM : narrow),
     0,
   );

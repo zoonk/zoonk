@@ -1,3 +1,4 @@
+import { toGraphemes } from "@zoonk/utils/graphemes";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { isRoundedAnswer } from "@zoonk/utils/rounded-answer";
 import { removeAccents } from "@zoonk/utils/string";
@@ -11,7 +12,6 @@ const LOOSE_CONNECTORS = /(?<=^|\s)['-]+(?=\s|$)/gu;
 const WHITESPACE = /\s+/gu;
 const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/u;
 const DIGIT = /\d/u;
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 /** Below this length a one-letter change is usually a different word ("cat" and "car"). */
 const MIN_LENGTH_FOR_ONE_TYPO = 4;
@@ -67,11 +67,6 @@ function getAllowedTypos(length: number): number {
 
 function getCell(rows: number[][], row: number, column: number): number {
   return rows[row]?.[column] ?? Number.POSITIVE_INFINITY;
-}
-
-/** Letters as a reader sees them, so an accented letter or emoji counts as one. */
-function toGraphemes(text: string): string[] {
-  return Array.from(graphemes.segment(text), (segment) => segment.segment);
 }
 
 /** Optimal string alignment distance: a swap of two neighboring letters counts once. */

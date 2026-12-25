@@ -1,6 +1,6 @@
-export type ChangedPart = { changed: boolean; text: string };
+import { toGraphemes } from "@zoonk/utils/graphemes";
 
-const characters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+export type ChangedPart = { changed: boolean; text: string };
 
 function isSpace(token: string): boolean {
   return /^\s+$/u.test(token);
@@ -8,7 +8,7 @@ function isSpace(token: string): boolean {
 
 function splitTokens({ byCharacter, text }: { byCharacter: boolean; text: string }): string[] {
   if (byCharacter) {
-    return Array.from(characters.segment(text), ({ segment }) => segment);
+    return toGraphemes(text);
   }
 
   return text.match(/\s+|\S+/gu) ?? [];

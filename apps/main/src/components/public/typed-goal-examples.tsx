@@ -1,5 +1,6 @@
 "use client";
 
+import { toGraphemes } from "@zoonk/utils/graphemes";
 import { type RefObject, useEffect, useRef } from "react";
 
 const TYPE_MS = 45;
@@ -33,11 +34,7 @@ function useTypedExamples({
       return;
     }
 
-    const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
-    const letters = examples.map((example) =>
-      Array.from(graphemes.segment(example), ({ segment }) => segment),
-    );
+    const letters = examples.map((example) => toGraphemes(example));
 
     const still = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
