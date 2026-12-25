@@ -1,4 +1,5 @@
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { screen } from "./plan-screen";
 
 export const LESSON_SPECS = {
   "en-particle-in-a-box-advanced": {
@@ -7,8 +8,7 @@ export const LESSON_SPECS = {
       "Solve the time-independent Schrödinger equation for an infinite 1D well, show how the boundary conditions force discrete energies E_n = n²h²/(8mL²), and use them to predict real spectra.",
     estimatedMinutes: 5,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Show vials of CdSe quantum dots made of the same material but different sizes: the 2 nm dots glow blue and the 6 nm dots glow red. Ask the learner to guess, without scoring, why size alone would set the color of emitted light.",
         kind: "hook",
@@ -16,9 +16,8 @@ export const LESSON_SPECS = {
         visual:
           "A row of glowing vials from blue to red, each labeled with its dot diameter from about 2 nm to 6 nm.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Set up the model: V(x) = 0 for 0 < x < L and V = ∞ outside, so ψ = 0 outside the box. Continuity of ψ then gives the boundary conditions ψ(0) = 0 and ψ(L) = 0, just like a guitar string pinned at both ends.",
         kind: "explanation",
@@ -26,27 +25,20 @@ export const LESSON_SPECS = {
         visual:
           "Potential diagram: a flat floor from 0 to L with infinitely tall walls, with ψ = 0 marked outside and pinned points at x = 0 and x = L.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Inside the box the equation becomes −(ħ²/2m)ψ'' = Eψ, which is ψ'' = −k²ψ with k = √(2mE)/ħ. Its general solution is ψ(x) = A sin kx + B cos kx, the same oscillation as a vibrating string.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "The learner applies ψ(0) = 0 to ψ = A sin kx + B cos kx and chooses which term survives. Include the tempting wrong answer 'the cos term survives because cos is maximal at 0', and give feedback that cos 0 = 1 forces B = 0.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Work through ψ(L) = 0: A sin kL = 0, and A ≠ 0 (otherwise there is no particle), so kL = nπ. Exclude n = 0 because ψ would vanish, and exclude negative n because they give the same state up to a sign. Substitute k_n = nπ/L into E = ħ²k²/2m to get E_n = n²π²ħ²/(2mL²) = n²h²/(8mL²).",
         kind: "workedExample",
@@ -54,18 +46,14 @@ export const LESSON_SPECS = {
         visual:
           "A step-by-step derivation column with the key condition sin kL = 0 highlighted and the allowed k_n shown as evenly spaced points on a k axis.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Ask why the lowest state is n = 1 rather than n = 0. Include the tempting wrong answer 'n = 0 is the ground state with zero energy', and explain that n = 0 gives ψ ≡ 0, so the particle can never be at rest and has a zero-point energy E_1 > 0.",
         kind: "check",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Normalizing ∫|ψ|²dx = 1 over the box gives A = √(2/L), so ψ_n(x) = √(2/L) sin(nπx/L). These are standing waves: ψ_n fits n half-wavelengths into L and has n − 1 interior nodes, and the level spacing grows as E_n ∝ n².",
         kind: "explanation",
@@ -73,8 +61,8 @@ export const LESSON_SPECS = {
         visual:
           "Energy ladder with levels at 1, 4, 9 and 16 times E_1, with ψ_1 to ψ_4 drawn on each rung and their nodes marked.",
         visualKind: "picture",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "formulaModel",
         brief:
           "The learner moves a slider for n from 1 to 6 and watches ψ_n(x) and |ψ_n|² redraw, with E_n/E_1 displayed. Then ask how many nodes ψ_4 has (3) and what E_3/E_1 is (9, not 3).",
@@ -83,27 +71,20 @@ export const LESSON_SPECS = {
         visual:
           "Graph of ψ_n(x) and |ψ_n(x)|² on 0 to L with an n slider and a live readout of E_n/E_1.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Treat an electron in a box with L = 1.0 nm: E_1 = h²/(8m_eL²) ≈ 6.0 × 10⁻²⁰ J ≈ 0.38 eV, and E_2 = 4E_1 ≈ 1.50 eV. The 2 → 1 photon has ΔE = 3E_1 ≈ 1.13 eV, so λ = hc/ΔE ≈ 1100 nm, in the near infrared.",
         kind: "workedExample",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "The learner calculates E_1 for the same electron in a box half as wide, with L = 0.5 nm, and picks the answer ≈ 1.5 eV. Include the tempting wrong answer ≈ 0.75 eV, which assumes E ∝ 1/L instead of 1/L².",
         kind: "check",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Return to the quantum dots and model the confinement energy as a particle in a box, E ∝ 1/L². The learner predicts by what factor the confinement contribution grows from a 6 nm dot to a 3 nm dot (a factor of 4) and explains why smaller dots emit bluer light.",
         kind: "application",
@@ -111,7 +92,7 @@ export const LESSON_SPECS = {
         visual:
           "Side-by-side energy ladders for a 6 nm and a 3 nm box drawn to scale, with the emitted photon arrows colored red and blue.",
         visualKind: "picture",
-      },
+      }),
     ],
     skills: [
       {
@@ -155,8 +136,7 @@ export const LESSON_SPECS = {
       "Learn to work out how much a price or salary went up or down in percent, and why a 50% drop needs a 100% rise to recover.",
     estimatedMinutes: 5,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Pose a quick guess that doesn't count: a $100 sneaker drops 50% in a sale, then its price rises 50%. Is it back to $100? Options: yes, more than $100, less than $100. Don't reveal the answer yet; say we'll find out.",
         kind: "hook",
@@ -164,9 +144,8 @@ export const LESSON_SPECS = {
         visual:
           "A price tag reading $100, an arrow down labeled -50%, then an arrow up labeled +50% ending at a tag with a question mark.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Start concrete: a movie ticket went from $20 to $25. The change is new minus old: $25 - $20 = $5. Explain that $5 alone doesn't tell us if that's a big jump, because $5 on a $20 ticket feels bigger than $5 on a $500 TV.",
         kind: "explanation",
@@ -174,9 +153,8 @@ export const LESSON_SPECS = {
         visual:
           "Two bars side by side: a $20 bar and a $25 bar, with the extra $5 piece highlighted on top.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Introduce percent change: compare the change to the ORIGINAL price, like asking 'how many cents of change per dollar we started with?' Show the recipe piece by piece: change ÷ original × 100. Stress that 'original' means the starting value, before the change.",
         kind: "explanation",
@@ -184,27 +162,20 @@ export const LESSON_SPECS = {
         visual:
           "The formula 'percent change = (new − old) ÷ old × 100' with each piece labeled: 'the change', 'the starting value', 'turn into percent'.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Work the ticket example step by step: change = 25 - 20 = 5; divide by original 20: 5 ÷ 20 = 0.25; times 100 = 25%. So the price went up 25%.",
         kind: "workedExample",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Learner calculates: a salary rose from $2,000 to $2,300 a month. What's the percent increase? Correct: 15%. Include the tempting wrong answer 13% (dividing $300 by the new salary $2,300).",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Show a decrease: a jacket goes from $80 to $60. Change = 60 - 80 = -20; -20 ÷ 80 = -0.25; × 100 = -25%. A minus sign means the price went down 25%. Point out we still divide by the starting price, $80.",
         kind: "workedExample",
@@ -212,18 +183,14 @@ export const LESSON_SPECS = {
         visual:
           "A bar for $80 with the top $20 section shaded and crossed out, leaving $60, labeled '20 out of 80 = 25% off'.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Learner calculates: a video game drops from $50 to $40. What's the percent change? Correct: a 20% decrease. Include the tempting wrong answer 25% (dividing $10 by the new price $40).",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Return to the hook: $100 drops 50% to $50. A 50% rise from $50 is only $25, giving $75, not $100. To get back, the price must rise $50 on a base of $50: 50 ÷ 50 = 100%. The starting value changed, so the same dollar amount is a bigger percent.",
         kind: "explanation",
@@ -231,25 +198,21 @@ export const LESSON_SPECS = {
         visual:
           "Before-and-after: left, $100 bar with half removed (−50% of 100); right, $50 bar doubled back to $100 (+100% of 50).",
         visualKind: "picture",
-      },
-      {
+      }),
+      screen({
         activityTemplate: "guessReveal",
         brief:
           "A stock falls 20%, from $100 to $80. Learner commits to an estimate of the percent rise needed to get back to $100, then sees the real answer: $20 ÷ $80 = 25%. Many will guess 20%; show how far off they were and why.",
         kind: "activity",
         skills: [0, 1],
-        visual: null,
         visualKind: "template",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Your monthly pay of $3,000 is cut 10% during a slow season, then raised 10% later. Learner calculates each step ($3,000 → $2,700 → $2,970), finds they're still $30 short, and works out the percent rise actually needed from $2,700 to get back to $3,000 (about 11.1%).",
         kind: "application",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -279,8 +242,7 @@ export const LESSON_SPECS = {
       "Mostra por que a atração pelo núcleo não concentra o elétron ali e como isso permite que os átomos permaneçam estáveis.",
     estimatedMinutes: 3,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "O núcleo atrai o elétron. Peça um palpite, sem valer ponto: por que o elétron não termina espremido no núcleo?",
         kind: "hook",
@@ -288,9 +250,8 @@ export const LESSON_SPECS = {
         visual:
           "Núcleo no centro e elétron representado por uma região ao redor, com uma seta indicando a atração.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Troque a imagem de uma bolinha dando voltas pela de uma região onde o elétron pode ser encontrado. Essa região é chamada de nuvem eletrônica; ela não é uma trilha nem uma nuvem de matéria comum.",
         kind: "explanation",
@@ -298,9 +259,8 @@ export const LESSON_SPECS = {
         visual:
           "Lado a lado: órbita de bolinha riscada e região difusa ao redor do núcleo identificada como nuvem eletrônica.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Explique que a atração puxa o elétron para perto, mas concentrar sua nuvem num espaço minúsculo exige mais energia. Compare com apertar algo que resiste a ficar confinado, sem sugerir que exista uma mola dentro do átomo.",
         kind: "explanation",
@@ -308,18 +268,14 @@ export const LESSON_SPECS = {
         visual:
           "A mesma nuvem em dois tamanhos: espalhada ao redor do núcleo e muito comprimida junto a ele, com indicação de que comprimir exige energia.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Pergunte por que a atração do núcleo não basta para deixar o elétron espremido nele. Inclua a resposta tentadora, mas errada, de que o elétron escapa porque gira rápido como um planeta.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Mostre que o arranjo mais estável combina a atração pelo núcleo com o custo de confinar demais o elétron. Mesmo no estado de menor energia, a nuvem ocupa uma região ao redor do núcleo.",
         kind: "explanation",
@@ -327,25 +283,19 @@ export const LESSON_SPECS = {
         visual:
           "Núcleo cercado por uma nuvem de tamanho definido, contrastada com um ponto minúsculo no centro marcado como concentração excessiva.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Peça ao aprendiz que identifique o erro na frase: «O elétron não cai porque o núcleo o empurra para longe». Inclua como alternativa correta que o núcleo atrai o elétron, mas concentrá-lo demais exige energia.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Numa simulação, comprima a nuvem do elétron ao redor do núcleo. Pergunte o que acontece com a energia necessária para confiná-lo.",
         kind: "application",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -368,44 +318,33 @@ export const LESSON_SPECS = {
       "Mostra as três partes que toda célula tem e o papel de cada uma, para entender o que há dentro dela.",
     estimatedMinutes: 3,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Peça um palpite, sem valer ponto: por dentro do contorno, uma célula é vazia? Opções: vazia, cheia de ar, cheia de um gel; a resposta é o gel.",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "A membrana é o contorno da célula: separa o dentro do fora e controla o que entra e o que sai. Compare com o portão de um condomínio que deixa passar só quem pode.",
         kind: "explanation",
         skills: [0],
         visual: "Uma célula com a membrana em destaque no contorno.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "O material genético guarda as instruções que a célula usa para funcionar e se dividir. Compare com o caderno de receitas de uma cozinha.",
         kind: "explanation",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Pergunte qual parte decide se uma substância entra na célula. Inclua a resposta tentadora, mas errada, de que é o material genético, por guardar as instruções.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "O citoplasma preenche todo o espaço entre a membrana e o material genético: um gel feito quase todo de água, onde acontece boa parte do trabalho da célula, como tirar energia do açúcar.",
         kind: "explanation",
@@ -413,25 +352,19 @@ export const LESSON_SPECS = {
         visual:
           "Uma célula com a membrana, o citoplasma preenchendo o interior e o material genético, as três partes rotuladas.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Descreva uma célula que perdeu quase todo o citoplasma e pergunte o que deixa de acontecer nela. Inclua a resposta tentadora, mas errada, de que ela só perde o formato.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Em Porto Velho, Iara prepara um esquema didático de célula. Ela desenha a membrana no contorno e um fio de material genético no interior, mas deixa vazio todo o espaço entre eles. Pergunte o que Iara precisa acrescentar, onde deve desenhar e por que isso completa o esquema. Inclua a resposta tentadora, mas errada, de desenhar uma segunda membrana por dentro.",
         kind: "application",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
@@ -453,17 +386,13 @@ export const LESSON_SPECS = {
       "Use a relação entre grandezas para calcular prazos quando mudam a quantidade de trabalho e a capacidade de produção.",
     estimatedMinutes: 5,
     screens: [
-      {
-        activityTemplate: null,
+      screen({
         brief:
           "Uma gráfica recebe um pedido maior e contrata mais gente para ajudar. O prazo vai aumentar ou diminuir? Peça um palpite sem avaliar a resposta.",
         kind: "hook",
         skills: [],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Compare os dois casos: para o mesmo pedido, mais trabalhadores significam menos tempo, uma relação inversa; com a mesma equipe, mais trabalho significa mais tempo, uma relação direta. Destaque que é preciso dizer o que permanece fixo.",
         kind: "explanation",
@@ -471,79 +400,55 @@ export const LESSON_SPECS = {
         visual:
           "Dois pares de cenas da gráfica: pedido fixo com equipes de tamanhos diferentes; equipe fixa com pedidos de tamanhos diferentes.",
         visualKind: "picture",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Peça que o aluno classifique dois casos novos: um carro que roda mais quilômetros com o mesmo consumo gasta mais combustível (direta); uma piscina enchida por mais torneiras iguais fica cheia em menos tempo (inversa). Inclua a opção tentadora de que as duas relações são diretas.",
         kind: "check",
         skills: [0],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Apresente a regra de três simples como um cálculo com duas grandezas e uma condição fixa. Para um mesmo muro, se a equipe dobra, o tempo cai pela metade; a relação é inversa.",
         kind: "explanation",
         skills: [1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Resolva passo a passo: 4 trabalhadores terminam um muro em 6 dias; 8 trabalhadores, no mesmo ritmo, levam quantos dias? Mantenha fixa a obra, monte 6 × 4/8 e obtenha 3 dias.",
         kind: "workedExample",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Peça que calcule: 2 impressoras fazem 80 etiquetas em 2 horas; quanto tempo levam para fazer 200 etiquetas, mantendo as mesmas impressoras? A relação é direta e a resposta é 5 horas; inclua 0,8 hora como erro tentador de inverter a razão.",
         kind: "check",
         skills: [0, 1],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Agora duas grandezas mudam: a quantidade de etiquetas e o número de impressoras. Para achar o novo tempo, multiplique o tempo inicial pela razão entre as quantidades de etiquetas e pela razão inversa entre os números de impressoras.",
         kind: "explanation",
         skills: [2],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Resolva passo a passo: 3 impressoras fazem 240 etiquetas em 4 horas; quanto tempo 5 impressoras levam para fazer 600? Mostre o efeito direto das etiquetas e o inverso das impressoras: 4 × (600/240) × (3/5) = 6 horas.",
         kind: "workedExample",
         skills: [0, 2],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Peça que calcule: 2 máquinas fazem 120 peças em 3 horas; quanto tempo 4 máquinas levam para fazer 320 peças? A resposta é 4 horas; inclua 16 horas como erro tentador de tratar o número de máquinas como diretamente proporcional ao tempo.",
         kind: "check",
         skills: [0, 2],
-        visual: null,
-        visualKind: "none",
-      },
-      {
-        activityTemplate: null,
+      }),
+      screen({
         brief:
           "Uma padaria assa 120 pães em 3 horas usando 2 fornos iguais. Peça que o aluno calcule quanto tempo levará para assar 300 pães com 3 fornos, no mesmo ritmo: 5 horas.",
         kind: "application",
         skills: [0, 1, 2],
-        visual: null,
-        visualKind: "none",
-      },
+      }),
     ],
     skills: [
       {
