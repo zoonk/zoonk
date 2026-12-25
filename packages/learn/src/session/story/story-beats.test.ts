@@ -136,6 +136,8 @@ describe(getEarnedBeats, () => {
       "certificate",
       "chapter",
     ]);
+
+    expect(beats[0]).toMatchObject({ brainPower: 3501, color: "yellow", level: 3 });
   });
 
   it("gives missions no screen when the result finished none", () => {
