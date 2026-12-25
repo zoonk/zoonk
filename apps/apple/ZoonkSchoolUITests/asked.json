@@ -233,7 +233,7 @@
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "title": "سجّلنا غياب Leo عن المدرسة اليوم.",
             "words": "ماذا حدث؟",
-            "answer": null
+            "answer": "الرد"
           },
           {
             "choices": [],
@@ -243,7 +243,7 @@
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "title": "متى يمكنكم التحدث مع Theo Park عن Leo؟",
             "words": "",
-            "answer": null
+            "answer": "Answer"
           },
           {
             "choices": [],
@@ -253,7 +253,7 @@
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "title": "متى يمكنكم التحدث مع Grace Lin عن Ava؟",
             "words": "",
-            "answer": null
+            "answer": "Answer"
           },
           {
             "choices": [{ "key": "signed", "label": "أوافق وأوقّع" }],
@@ -263,7 +263,7 @@
             "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
             "title": "بخصوص Ava",
             "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة.",
-            "answer": null
+            "answer": "الرد"
           }
         ]
       }

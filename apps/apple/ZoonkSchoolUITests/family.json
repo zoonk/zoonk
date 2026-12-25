@@ -393,7 +393,7 @@
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "title": "About Ava",
             "words": "Please send a photo of the signed trip paper.",
-            "answer": null
+            "answer": "Answer"
           }
         ]
       }
@@ -563,7 +563,7 @@
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "title": "About Ava",
             "words": "Please send a photo of the signed trip paper.",
-            "answer": null
+            "answer": "Answer"
           },
           {
             "choices": [
@@ -576,7 +576,7 @@
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
             "title": "About Ava",
             "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
-            "answer": null
+            "answer": "Answer"
           }
         ]
       }
