@@ -1,18 +1,18 @@
 import "server-only";
 import { UNPAID_STATUSES } from "@zoonk/auth/stripe/stop-web-plus";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserSubscriptionCacheTag } from "../../cache/tags";
 
 /** Store settlement can lag its purchase. Prefer an active website row over an unpaid one. */
 export async function findWebSubscription(userId: string) {
-  const subscriptions = await prisma.subscription.findMany({
+  const subscriptions = await db.query.subscriptions.findMany({
     orderBy: { id: "desc" },
     where: {
       provider: "stripe",
       referenceId: userId,
       status: { in: ["active", ...UNPAID_STATUSES] },
-      stripeSubscriptionId: { not: null },
+      stripeSubscriptionId: { isNotNull: true },
     },
   });
 

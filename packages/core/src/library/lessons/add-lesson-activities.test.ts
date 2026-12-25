@@ -7,7 +7,7 @@ import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonActivities } from "@zoonk/ai/tasks/lesson-writer/lesson-activities";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -178,9 +178,9 @@ async function publishLesson() {
 
   await completeLessonContent({ lessonId: lesson.id, workflowRunId });
 
-  const steps = await prisma.step.findMany({
+  const steps = await db.query.steps.findMany({
     orderBy: { position: "asc" },
-    where: { lessonId: lesson.id, retiredAt: null, staged: false },
+    where: { lessonId: lesson.id, retiredAt: { isNull: true }, staged: false },
   });
 
   return { lesson, skill, steps };
@@ -299,15 +299,18 @@ describe(advanceLessonActivitiesDraft, () => {
     });
 
     await expect(
-      prisma.step.findFirstOrThrow({
-        select: { sources: { select: { contentHash: true, sourceId: true } } },
-        where: { ...CURRENT_STEPS, kind: "activity", lessonId: lesson.id, position: PRACTICE },
-      }),
+      db.query.steps
+        .findFirst({
+          columns: {},
+          where: { ...CURRENT_STEPS, kind: "activity", lessonId: lesson.id, position: PRACTICE },
+          with: { sources: { columns: { contentHash: true, sourceId: true } } },
+        })
+        .then(foundRow),
     ).resolves.toStrictEqual({ sources: [{ contentHash: sourceHash, sourceId }] });
 
-    const notice = await prisma.$transaction(async (tx) => {
+    const notice = await db.transaction(async (tx) => {
       const contentHash = "updated-table-hash";
-      await tx.source.update({ data: { contentHash }, where: { id: sourceId } });
+      await tx.update(tables.sources).set({ contentHash }).where(eq(tables.sources.id, sourceId));
 
       return createSourceChangeNotice({
         data: {
@@ -328,7 +331,10 @@ describe(advanceLessonActivitiesDraft, () => {
     });
 
     await expect(
-      prisma.contentReviewFlag.count({ where: { lessonId: lesson.id, noticeId: notice.id } }),
+      db.$count(
+        tables.contentReviewFlags,
+        matching.contentReviewFlags({ lessonId: lesson.id, noticeId: notice.id }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -373,7 +379,7 @@ describe(advanceLessonActivitiesDraft, () => {
     });
 
     await expect(
-      prisma.lessonQualityDecision.findMany({
+      db.query.lessonQualityDecisions.findMany({
         where: { lessonId: lesson.id, phase: "practiceLoss" },
       }),
     ).resolves.toMatchObject([
@@ -417,10 +423,10 @@ describe(advanceLessonActivitiesDraft, () => {
 
       if (state.stage === "review") {
         // oxlint-disable-next-line no-await-in-loop -- The lesson changes mid-draft, once.
-        await prisma.step.update({
-          data: { content: { text: "Changed while it was drafted." } },
-          where: { id: steps[0]?.id },
-        });
+        await db
+          .update(tables.steps)
+          .set({ content: { text: "Changed while it was drafted." } })
+          .where(eq(tables.steps.id, steps[0]!.id));
       }
     }
 
@@ -432,7 +438,7 @@ describe(advanceLessonActivitiesDraft, () => {
     });
 
     await expect(
-      prisma.lessonActivityDraft.count({ where: { lessonId: lesson.id } }),
+      db.$count(tables.lessonActivityDrafts, eq(tables.lessonActivityDrafts.lessonId, lesson.id)),
     ).resolves.toBe(0);
   });
 });

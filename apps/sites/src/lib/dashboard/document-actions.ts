@@ -10,7 +10,7 @@ import {
 import {
   readDocumentAgain,
   skipUnreadPages,
-} from "@zoonk/core/brands/documents/list-brand-documents";
+} from "@zoonk/core/brands/documents/read-document-again";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";

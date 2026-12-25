@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import {
   getAllowanceCacheTag,
@@ -37,13 +37,10 @@ export async function findMissingConsent({
 
   const [subscription, person, organization] = await Promise.all([
     findBrandSubscription({ organizationId }),
-    prisma.brandPerson.findUnique({
-      where: { organizationUser: { organizationId, userId: session.user.id } },
-    }),
-    prisma.organization.findUniqueOrThrow({
-      select: { slug: true },
-      where: { id: organizationId },
-    }),
+    db.query.brandPeople.findFirst({ where: { organizationId, userId: session.user.id } }),
+    db.query.organizations
+      .findFirst({ columns: { slug: true }, where: { id: organizationId } })
+      .then(foundRow),
   ]);
 
   if (!subscription || person?.consentedAt) {
@@ -73,7 +70,7 @@ async function makeCurrent({
 }): Promise<void> {
   const userId = session.user.id;
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await setActiveGoal(tx, { activeGoalId: goalId, organizationId, userId });
 
     if (!session.site) {

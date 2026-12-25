@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -62,6 +62,8 @@ describe(findEarlyOutlineChapter, () => {
       findEarlyOutlineChapter({ courseId: course.id, level: "beginner", nextPosition: 0 }),
     ).resolves.toBeNull();
 
-    await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.courseChapters, eq(tables.courseChapters.courseId, course.id)),
+    ).resolves.toBe(0);
   });
 });

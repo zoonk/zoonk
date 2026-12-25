@@ -7,7 +7,7 @@ import {
   WRITING_CHARACTERS_PER_LINE,
   WRITING_MAX_CHARACTERS_PER_LINE,
 } from "@zoonk/core/exams/essays/writing-lines";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -34,15 +34,17 @@ const SHORT_DRAFT = {
 };
 
 function fillWritingAllowance({ localDate, userId }: { localDate: Date; userId: string }) {
-  return prisma.writingAdmission.createMany({
-    data: Array.from({ length: DAILY_EXTRA_WRITES }, () => ({
-      extra: true,
-      id: randomUUID(),
-      itemIds: [],
-      localDate,
-      userId,
-    })),
-  });
+  return db
+    .insert(tables.writingAdmissions)
+    .values(
+      Array.from({ length: DAILY_EXTRA_WRITES }, () => ({
+        extra: true,
+        id: randomUUID(),
+        itemIds: [],
+        localDate,
+        userId,
+      })),
+    );
 }
 
 async function createEssayBlock(userId: string) {
@@ -152,10 +154,6 @@ test.describe("Essays API", () => {
     baseURL = process.env.E2E_BASE_URL ?? "";
   });
 
-  test.afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   test("requires a session to start writing or submit a draft", async () => {
     const anonymous = await request.newContext({ baseURL });
     const path = `/v1/essays/${randomUUID()}`;
@@ -255,10 +253,10 @@ test.describe("Essays API", () => {
       const yesterday = new Date(today.getTime() - MS_PER_DAY);
 
       await Promise.all([
-        prisma.writingAdmission.update({
-          data: { localDate: yesterday },
-          where: { id: admissionId },
-        }),
+        db
+          .update(tables.writingAdmissions)
+          .set({ localDate: yesterday })
+          .where(eq(tables.writingAdmissions.id, admissionId)),
         fillWritingAllowance({ localDate: today, userId: learner.userId }),
       ]);
 
@@ -282,7 +280,9 @@ test.describe("Essays API", () => {
 
       await expect(submit()).resolves.toStrictEqual(saved);
 
-      const attempts = await prisma.attempt.findMany({ where: { itemId, userId: learner.userId } });
+      const attempts = await db.query.attempts.findMany({
+        where: { itemId, userId: learner.userId },
+      });
 
       expect(attempts).toHaveLength(1);
       expect(attempts[0]?.id).toBe(saved.attemptId);
@@ -318,11 +318,11 @@ test.describe("Essays API", () => {
       });
 
       await expect(
-        prisma.writingAdmission.findUnique({ where: { id: admissionId } }),
+        db.query.writingAdmissions.findFirst({ where: { id: admissionId } }),
       ).resolves.toMatchObject({ extra: true, itemIds: [itemId], localDate: yesterday });
 
       await expect(
-        prisma.writingAdmission.count({ where: { userId: learner.userId } }),
+        db.$count(tables.writingAdmissions, eq(tables.writingAdmissions.userId, learner.userId)),
       ).resolves.toBe(DAILY_EXTRA_WRITES + 1);
     } finally {
       await Promise.all([learner.api.dispose(), other.api.dispose()]);
@@ -338,9 +338,9 @@ test.describe("Essays API", () => {
 
       await Promise.all([
         fillWritingAllowance({ localDate: today, userId }),
-        prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-        }),
+        db
+          .insert(tables.subscriptions)
+          .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" }),
       ]);
 
       const refusal = await readBody({
@@ -383,19 +383,21 @@ test.describe("Essays API", () => {
         status: "limitReached",
       });
 
-      await expect(prisma.mockExam.count({ where: { goalId } })).resolves.toBe(0);
+      await expect(db.$count(tables.mockExams, eq(tables.mockExams.goalId, goalId))).resolves.toBe(
+        0,
+      );
 
       await expect(
-        prisma.studySessionBlock.findUnique({ where: { id: blockId } }),
+        db.query.studySessionBlocks.findFirst({ where: { id: blockId } }),
       ).resolves.toMatchObject({
         payload: { itemIds: [], writing: { admissionId: null } },
         startedAt: null,
         status: "active",
       });
 
-      await expect(prisma.writingAdmission.count({ where: { userId } })).resolves.toBe(
-        DAILY_EXTRA_WRITES,
-      );
+      await expect(
+        db.$count(tables.writingAdmissions, eq(tables.writingAdmissions.userId, userId)),
+      ).resolves.toBe(DAILY_EXTRA_WRITES);
     } finally {
       await api.dispose();
     }

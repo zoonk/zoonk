@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { applyAnswerToLearnerSkill } from "../../learner/_utils/update-learner-skill";
 import { gradeLessonAnswers } from "../../learner/answer-rating";
 import { loadExamWritingSkillIdsForLearner } from "../../learner/writing-skills";
@@ -23,9 +23,10 @@ export async function loadLessonAttempts({
 
   const boards = new Set(steps.filter((step) => step.isMatch).map((step) => step.id));
 
-  const attempts = await prisma.attempt.findMany({
-    orderBy: { answeredAt: "asc" },
-    select: {
+  const since = sittings[0]?.startedAt;
+
+  const attempts = await db.query.attempts.findMany({
+    columns: {
       answer: true,
       answeredAt: true,
       id: true,
@@ -35,10 +36,11 @@ export async function loadLessonAttempts({
       skillId: true,
       stepId: true,
     },
+    orderBy: { answeredAt: "asc" },
     where: {
       ...NOT_MISTAKE_PRACTICE,
-      answeredAt: { gte: sittings[0]?.startedAt },
-      stepId: { in: answerable },
+      ...(since && { answeredAt: { gte: since } }),
+      stepId: { in: [...answerable] },
       userId,
     },
   });

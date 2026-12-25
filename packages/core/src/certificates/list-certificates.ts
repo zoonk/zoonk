@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import {
   getCertificatesCacheTag,
@@ -32,10 +32,10 @@ export async function listCurrentUserCertificates(): Promise<CertificateListResu
     getUserSessionCacheTag(userId),
   );
 
-  const rows = await prisma.certificate.findMany({
-    include: CERTIFICATE_FACTS_INCLUDE,
+  const rows = await db.query.certificates.findMany({
+    ...CERTIFICATE_FACTS_INCLUDE,
     // The rows one claim writes share a creation time; their time-ordered ids keep them apart.
-    orderBy: [{ completedOn: "desc" }, { id: "desc" }],
+    orderBy: (row) => [desc(row.completedOn), desc(row.id)],
     where: { userId },
   });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { isSinglePick } from "../../learner/_utils/choice-items";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
 import { type QuestionBank } from "../../library/items/question-bank";
@@ -19,7 +19,7 @@ async function listRecordingSets({
   bank,
   examBlueprintId,
   skillIds,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   bank: QuestionBank;
@@ -31,7 +31,7 @@ async function listRecordingSets({
   const sets = await listItemSetsForSkills({ bank, examBlueprintId, skillIds, tx, userId });
   const recordings = sets.filter((set) => set.kind === "audio");
 
-  const rows = await tx.item.findMany({
+  const rows = await tx.query.items.findMany({
     where: { id: { in: recordings.flatMap((set) => set.items.map((item) => item.id)) } },
   });
 
@@ -69,7 +69,8 @@ export async function loadBossRecordingItems({
 }
 
 export function countBlockRecordings(itemIds: readonly string[]): Promise<number> {
-  return prisma.itemSet.count({
-    where: { items: { some: { id: { in: [...itemIds] } } }, kind: "audio" },
-  });
+  return db.$count(
+    tables.itemSets,
+    matching.itemSets({ items: { id: { in: [...itemIds] } }, kind: "audio" }),
+  );
 }

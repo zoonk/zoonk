@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -24,9 +24,9 @@ async function applicantFixture({
   await Promise.all([
     goalFixture({ brandOpeningId, organizationId, userId: user.id }),
     goalFixture({ brandOpeningId, organizationId, userId: user.id }),
-    prisma.brandPerson.create({
-      data: { consentedAt: consented ? new Date() : null, organizationId, userId: user.id },
-    }),
+    db
+      .insert(tables.brandPeople)
+      .values({ consentedAt: consented ? new Date() : null, organizationId, userId: user.id }),
   ]);
 
   return user;
@@ -35,22 +35,24 @@ async function applicantFixture({
 async function hiringWorld(world: World) {
   const { organizationId } = world;
 
-  const { id: openingId } = await prisma.brandOpening.findFirstOrThrow({
-    where: { organizationId },
-  });
+  const { id: openingId } = foundRow(
+    await db.query.brandOpenings.findFirst({ where: { organizationId } }),
+  );
 
   const [agreed] = await Promise.all([
     applicantFixture({ consented: true, openingId, organizationId }),
     applicantFixture({ consented: false, openingId, organizationId }),
-    prisma.brandOpening.create({
-      data: {
+    db
+      .insert(tables.brandOpenings)
+      .values({
         applyUrl: "https://jobs.example/buyer",
         organizationId,
         slug: "a-buyer",
         status: "closed",
         title: "A buyer",
-      },
-    }),
+      })
+      .returning()
+      .then(foundRow),
   ]);
 
   return { agreed, openingId, organizationId };
@@ -74,7 +76,9 @@ describe("A company's own jobs", () => {
       preparing: 1,
     });
 
-    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+    await db
+      .delete(tables.subscriptions)
+      .where(eq(tables.subscriptions.referenceId, organizationId));
 
     await expect(getCompanyJob({ jobId: openingId, organizationId })).resolves.toMatchObject({
       people: [],

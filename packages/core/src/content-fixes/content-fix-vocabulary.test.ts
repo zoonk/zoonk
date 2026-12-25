@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
   languageLessonFixture,
@@ -72,13 +72,13 @@ async function whileLessonHeld<Result>(lessonId: string, run: () => Promise<Resu
   const released = Promise.withResolvers<null>();
   const taken = Promise.withResolvers<null>();
 
-  const holding = prisma.$transaction(
+  const holding = db.transaction(
     async (tx) => {
-      await tx.$queryRaw`SELECT id FROM library_lessons WHERE id = ${lessonId}::uuid FOR UPDATE`;
+      await tx.execute(sql`SELECT id FROM library_lessons WHERE id = ${lessonId}::uuid FOR UPDATE`);
       taken.resolve(null);
       await released.promise;
     },
-    { timeout: 15_000 },
+    { timeoutMs: 15_000 },
   );
 
   await taken.promise;
@@ -148,7 +148,7 @@ describe("word and sentence fixes", () => {
     mockClipVoice();
     await voiceContentFix({ fixId: fix.id });
 
-    const voiced = await prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } });
+    const voiced = foundRow(await db.query.contentFixes.findFirst({ where: { id: fix.id } }));
 
     expect(voiced).toMatchObject({
       media: [
@@ -166,7 +166,9 @@ describe("word and sentence fixes", () => {
       fix: { status: "applied" },
     });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       audioRunId: SPEECH_PROVENANCE.runId,
       audioUrl: expect.stringContaining("blob.test"),
       word: "rental",
@@ -178,7 +180,7 @@ describe("word and sentence fixes", () => {
 
     await updateLessonsShowing({ id: word.id, kind: "word" });
 
-    const fixedLesson = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const fixedLesson = foundRow(await db.query.lessons.findFirst({ where: { id: lesson.id } }));
 
     expect(fixedLesson.updatedAt.getTime()).toBeGreaterThan(lesson.updatedAt.getTime());
   });
@@ -198,7 +200,7 @@ describe("word and sentence fixes", () => {
     await recordFixMedia({ fixId: fix.id, key: need.key, result: "failed" });
 
     await expect(
-      prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } }),
+      db.query.contentFixes.findFirst({ where: { id: fix.id } }).then(foundRow),
     ).resolves.toMatchObject({ media: [{ result: "failed" }], mediaOwedAt: expect.any(Date) });
 
     await signInApprover();
@@ -267,10 +269,10 @@ describe("word and sentence fixes", () => {
     const secondClip = { ...first, text: "lease" };
     const second = { ...secondClip, key: clipMediaKey(secondClip) };
 
-    await prisma.contentFix.update({
-      data: { media: [first, second].map((need) => ({ need, result: null })) },
-      where: { id: fix.id },
-    });
+    await db
+      .update(tables.contentFixes)
+      .set({ media: [first, second].map((need) => ({ need, result: null })) })
+      .where(eq(tables.contentFixes.id, fix.id));
 
     mockClipVoice();
 
@@ -299,7 +301,7 @@ describe("word and sentence fixes", () => {
       recordFixClip({ fixId: fix.id, need: second }),
     ]);
 
-    const stored = await prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } });
+    const stored = foundRow(await db.query.contentFixes.findFirst({ where: { id: fix.id } }));
     const media = readContentFixMedia(stored.media);
 
     expect(media).toMatchObject([
@@ -325,7 +327,7 @@ describe("word and sentence fixes", () => {
       audioUrl: "https://blob.test/original-rent.mp3",
     };
 
-    await prisma.word.update({ data: original, where: { id: word.id } });
+    await db.update(tables.words).set(original).where(eq(tables.words.id, word.id));
 
     const { fix } = await proposeVoiceAndApprove({
       changes: [{ id: word.id, model: "Word", revoice: true }],
@@ -347,9 +349,9 @@ describe("word and sentence fixes", () => {
       fix: { status: "applied" },
     });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject(
-      original,
-    );
+    await expect(
+      db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
+    ).resolves.toMatchObject(original);
   });
 
   it("goes stale when the clip changed after a re-recording was proposed", async () => {
@@ -364,10 +366,10 @@ describe("word and sentence fixes", () => {
     mockClipVoice();
     await voiceContentFix({ fixId: fix.id });
 
-    await prisma.word.update({
-      data: { audioUrl: "https://blob.test/newer-rent.mp3" },
-      where: { id: word.id },
-    });
+    await db
+      .update(tables.words)
+      .set({ audioUrl: "https://blob.test/newer-rent.mp3" })
+      .where(eq(tables.words.id, word.id));
 
     const { key } = await signInApprover();
 
@@ -375,9 +377,9 @@ describe("word and sentence fixes", () => {
       fix: { status: "stale" },
     });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: "https://blob.test/newer-rent.mp3",
-    });
+    await expect(
+      db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
+    ).resolves.toMatchObject({ audioUrl: "https://blob.test/newer-rent.mp3" });
   });
 
   it("puts the original text and its clip back when a text fix is reverted", async () => {
@@ -391,7 +393,7 @@ describe("word and sentence fixes", () => {
       audioUrl: "https://blob.test/original-rent.mp3",
     };
 
-    await prisma.word.update({ data: original, where: { id: word.id } });
+    await db.update(tables.words).set(original).where(eq(tables.words.id, word.id));
 
     const { fix } = await proposeVoiceAndApprove({
       changes: [{ id: word.id, model: "Word", set: { word: "rental" } }],
@@ -414,10 +416,9 @@ describe("word and sentence fixes", () => {
       fix: { status: "applied" },
     });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      ...original,
-      word: word.word,
-    });
+    await expect(
+      db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
+    ).resolves.toMatchObject({ ...original, word: word.word });
   });
 
   it("goes stale when the clip changed after a text fix was proposed", async () => {
@@ -432,10 +433,10 @@ describe("word and sentence fixes", () => {
     mockClipVoice();
     await voiceContentFix({ fixId: fix.id });
 
-    await prisma.word.update({
-      data: { audioUrl: "https://blob.test/newer-rent.mp3" },
-      where: { id: word.id },
-    });
+    await db
+      .update(tables.words)
+      .set({ audioUrl: "https://blob.test/newer-rent.mp3" })
+      .where(eq(tables.words.id, word.id));
 
     const { key } = await signInApprover();
 
@@ -443,10 +444,9 @@ describe("word and sentence fixes", () => {
       fix: { status: "stale" },
     });
 
-    await expect(prisma.word.findUniqueOrThrow({ where: { id: word.id } })).resolves.toMatchObject({
-      audioUrl: "https://blob.test/newer-rent.mp3",
-      word: word.word,
-    });
+    await expect(
+      db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
+    ).resolves.toMatchObject({ audioUrl: "https://blob.test/newer-rent.mp3", word: word.word });
   });
 
   it("keeps a sentence's clip when its new text says what the clip says, and its revert keeps it too", async () => {
@@ -459,7 +459,7 @@ describe("word and sentence fixes", () => {
     };
 
     const { sentence } = await languageLessonFixture({ sentenceText: "The rent is 12 dollars" });
-    await prisma.sentence.update({ data: clip, where: { id: sentence.id } });
+    await db.update(tables.sentences).set(clip).where(eq(tables.sentences.id, sentence.id));
 
     await signInProposer();
 
@@ -485,7 +485,7 @@ describe("word and sentence fixes", () => {
     });
 
     await expect(
-      prisma.sentence.findUniqueOrThrow({ where: { id: sentence.id } }),
+      db.query.sentences.findFirst({ where: { id: sentence.id } }).then(foundRow),
     ).resolves.toMatchObject({ ...clip, sentence: "The rent is twelve dollars" });
 
     await signInProposer();
@@ -504,7 +504,7 @@ describe("word and sentence fixes", () => {
     });
 
     await expect(
-      prisma.sentence.findUniqueOrThrow({ where: { id: sentence.id } }),
+      db.query.sentences.findFirst({ where: { id: sentence.id } }).then(foundRow),
     ).resolves.toMatchObject({ ...clip, sentence: "The rent is 12 dollars" });
   });
 
@@ -531,10 +531,10 @@ describe("word and sentence fixes", () => {
     expect(result).toMatchObject({ status: "invalid" });
     expect(result).toHaveProperty("message", expect.stringContaining("has no clip to keep"));
 
-    await prisma.sentence.update({
-      data: { audioUrl: "https://blob.test/rent.mp3", romanization: sentence.sentence },
-      where: { id: sentence.id },
-    });
+    await db
+      .update(tables.sentences)
+      .set({ audioUrl: "https://blob.test/rent.mp3", romanization: sentence.sentence })
+      .where(eq(tables.sentences.id, sentence.id));
 
     const unchanged = await proposeContentFix({
       fixes: [
@@ -643,13 +643,15 @@ describe("word and sentence fixes", () => {
 
     const [otherWord, otherSentence] = await Promise.all([
       wordFixture({ organizationId: word.organizationId, targetLanguage: "en", word: "deposit" }),
-      prisma.sentence.create({
-        data: {
+      db
+        .insert(tables.sentences)
+        .values({
           organizationId: sentence.organizationId,
           sentence: "Is the deposit refundable?",
           targetLanguage: "en",
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ]);
 
     await signInProposer();
@@ -683,7 +685,7 @@ describe("word and sentence fixes", () => {
       languageLessonFixture({ sentenceText: `Is ${text} cheap?` }),
     ]);
 
-    await prisma.word.update({ data: { romanization: text }, where: { id: word.id } });
+    await db.update(tables.words).set({ romanization: text }).where(eq(tables.words.id, word.id));
     await signInProposer();
 
     await expect(
@@ -731,7 +733,9 @@ describe("word and sentence fixes", () => {
       languageLessonFixture({ sentenceText: `Is ${text} cheap?` }),
     ]);
 
-    await prisma.step.deleteMany({ where: { kind: "reading", lessonId: listening.lesson.id } });
+    await db
+      .delete(tables.steps)
+      .where(matching.steps({ kind: "reading", lessonId: listening.lesson.id }));
 
     const word = await wordFixture({
       organizationId: reading.word.organizationId,
@@ -790,7 +794,9 @@ describe("word and sentence fixes", () => {
     await updateLessonsShowing({ id: word.id, kind: "word" });
 
     const [fixedLesson, otherLesson] = await Promise.all(
-      [lesson.id, other.lesson.id].map((id) => prisma.lesson.findUniqueOrThrow({ where: { id } })),
+      [lesson.id, other.lesson.id].map((id) =>
+        db.query.lessons.findFirst({ where: { id } }).then(foundRow),
+      ),
     );
 
     expect(fixedLesson?.updatedAt.getTime()).toBeGreaterThan(lesson.updatedAt.getTime());
@@ -807,14 +813,14 @@ describe("word and sentence fixes", () => {
     ]);
 
     await Promise.all([
-      prisma.lessonSentence.updateMany({
-        data: { distractors: [shown] },
-        where: { lessonId: reading.lesson.id },
-      }),
-      prisma.lessonWord.updateMany({
-        data: { distractors: [shown] },
-        where: { lessonId: vocabulary.lesson.id },
-      }),
+      db
+        .update(tables.lessonSentences)
+        .set({ distractors: [shown] })
+        .where(eq(tables.lessonSentences.lessonId, reading.lesson.id)),
+      db
+        .update(tables.lessonWords)
+        .set({ distractors: [shown] })
+        .where(eq(tables.lessonWords.lessonId, vocabulary.lesson.id)),
     ]);
 
     const word = await wordFixture({
@@ -872,9 +878,9 @@ describe("word and sentence fixes", () => {
       reason: "Clarify the rental period.",
     });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: later.id } })).resolves.toMatchObject(
-      { content: { thread: [first, { ...you, text }, last] } },
-    );
+    await expect(
+      db.query.steps.findFirst({ where: { id: later.id } }).then(foundRow),
+    ).resolves.toMatchObject({ content: { thread: [first, { ...you, text }, last] } });
 
     await signInProposer();
 
@@ -892,9 +898,9 @@ describe("word and sentence fixes", () => {
     const { key } = await signInApprover();
     await approve({ fixId: fix.id, key });
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: later.id } })).resolves.toMatchObject(
-      { content: { thread: [first, { ...you, text, translation }, last] } },
-    );
+    await expect(
+      db.query.steps.findFirst({ where: { id: later.id } }).then(foundRow),
+    ).resolves.toMatchObject({ content: { thread: [first, { ...you, text, translation }, last] } });
   });
 
   it("copies a sentence fix to spoken screens and owes word orders again, and its revert puts both back", async () => {
@@ -903,11 +909,14 @@ describe("word and sentence fixes", () => {
     const fixedText = "How much is the monthly rent?";
 
     await Promise.all([
-      prisma.lessonSentence.update({
-        data: { ordersOwedAt: null, otherSentenceOrders: ["the rent How much is?"] },
-        where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-      }),
-      prisma.lesson.update({ data: { sentenceOrdersAttempts: 3 }, where: { id: lesson.id } }),
+      db
+        .update(tables.lessonSentences)
+        .set({ ordersOwedAt: null, otherSentenceOrders: ["the rent How much is?"] })
+        .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id })),
+      db
+        .update(tables.lessons)
+        .set({ sentenceOrdersAttempts: 3 })
+        .where(eq(tables.lessons.id, lesson.id)),
     ]);
 
     const { decision, fix } = await proposeVoiceAndApprove({
@@ -926,11 +935,11 @@ describe("word and sentence fixes", () => {
 
     const readFixed = () =>
       Promise.all([
-        prisma.step.findUniqueOrThrow({ where: { id: spoken.id } }),
-        prisma.lessonSentence.findUniqueOrThrow({
-          where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-        }),
-        prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+        db.query.steps.findFirst({ where: { id: spoken.id } }).then(foundRow),
+        db.query.lessonSentences
+          .findFirst({ where: { lessonId: lesson.id, sentenceId: sentence.id } })
+          .then(foundRow),
+        db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
       ]);
 
     const [step, link, fixedLesson] = await readFixed();
@@ -939,7 +948,7 @@ describe("word and sentence fixes", () => {
     expect(link).toMatchObject({ ordersOwedAt: expect.any(Date), otherSentenceOrders: [] });
     expect(fixedLesson.sentenceOrdersAttempts).toBe(0);
 
-    const approver = await prisma.contentFix.findUniqueOrThrow({ where: { id: fix.id } });
+    const approver = foundRow(await db.query.contentFixes.findFirst({ where: { id: fix.id } }));
 
     await expect(listOwed(approver.deciderId ?? "")).resolves.toStrictEqual([
       { input: { lessonId: lesson.id }, key: lesson.id, kind: "writeSentenceOrders" },
@@ -950,10 +959,10 @@ describe("word and sentence fixes", () => {
       },
     ]);
 
-    await prisma.lessonSentence.update({
-      data: { ordersOwedAt: null, otherSentenceOrders: ["monthly rent How much is the?"] },
-      where: { lessonId_sentenceId: { lessonId: lesson.id, sentenceId: sentence.id } },
-    });
+    await db
+      .update(tables.lessonSentences)
+      .set({ ordersOwedAt: null, otherSentenceOrders: ["monthly rent How much is the?"] })
+      .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
 
     await signInProposer();
     const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
@@ -1048,13 +1057,13 @@ describe("word and sentence fixes", () => {
     }
 
     await expect(
-      prisma.lessonWord.findUniqueOrThrow({
-        where: { lessonId_wordId: { lessonId: lesson.id, wordId: word.id } },
-      }),
+      db.query.lessonWords
+        .findFirst({ where: { lessonId: lesson.id, wordId: word.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ distractors: ["deposit", "bill", "fee"], translation: "o aluguel" });
 
     await expect(
-      prisma.step.findUniqueOrThrow({ where: { id: spoken.id } }),
+      db.query.steps.findFirst({ where: { id: spoken.id } }).then(foundRow),
     ).resolves.toMatchObject({ content: { translation: "Quanto custa o aluguel?" } });
   });
 });

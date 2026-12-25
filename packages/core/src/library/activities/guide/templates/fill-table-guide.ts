@@ -41,7 +41,7 @@ function sheet(
         row.map((slot, column) =>
           askedCell({
             id: slot.id ?? `${index}:${column}`,
-            isAsked: slot.id !== null && slot.id === asked,
+            isAsked: slot.id === asked,
             text: slot.id ? (known[slot.id] ?? null) : slot.text,
           }),
         ),

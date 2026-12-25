@@ -2,21 +2,21 @@ import "server-only";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { type RateTrendRow, toRateTrendPoints } from "@/data/stats/_utils/rate-trend";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type SQL, db, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 /**
  * Better Auth overwrites the billing-period start on renewals, but Stripe rows use UUIDv7 and keep
  * their creation time. Legacy manual UUIDs fall back to their stored billing-period start.
  */
-function getInferredPaidAccessStartSql(): Sql {
+function getInferredPaidAccessStartSql(): SQL {
   return sql`COALESCE(
     uuid_extract_timestamp(subscriptions.id),
     subscriptions.period_start
   )`;
 }
 
-function getActivePaidSubscriptionAtSql(pointInTime: Sql): Sql {
+function getActivePaidSubscriptionAtSql(pointInTime: SQL): SQL {
   const paidAccessStartSql = getInferredPaidAccessStartSql();
 
   return sql`
@@ -54,7 +54,7 @@ function getPaidShareBucketSeriesSql({
   period: HistoryPeriod;
   start: Date;
   timeZone: string;
-}): Sql {
+}): SQL {
   const unit = BUCKET_UNIT[period];
   const step = sql`${`1 ${unit}`}::interval`;
 
@@ -84,7 +84,7 @@ export async function getPaidShare(
 
   const activePaidSubscriptionSql = getActivePaidSubscriptionAtSql(sql`buckets.bucket_end`);
 
-  const results = await prisma.$queryRaw<RateTrendRow[]>`
+  const { rows: results } = await db.execute<RateTrendRow>(sql`
       WITH buckets AS (
         ${bucketSeriesSql}
       )
@@ -106,7 +106,7 @@ export async function getPaidShare(
         ) AS denominator
       FROM buckets
       ORDER BY buckets.bucket_start ASC
-    `;
+    `);
 
   const trend = toRateTrendPoints(results);
   const last = results.at(-1);

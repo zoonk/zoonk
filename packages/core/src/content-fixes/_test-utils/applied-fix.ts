@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type ContentFixUnit, prisma } from "@zoonk/db";
+import { type ContentFixUnit, db, foundRow, tables } from "@zoonk/db";
 import { type Json } from "../_utils/resolved-change";
 
 /** A fix approval already applied, for code that reacts to what fixes changed. */
@@ -16,8 +16,9 @@ export function appliedFixFixture({
   unit?: ContentFixUnit;
   unitId: string;
 }) {
-  return prisma.contentFix.create({
-    data: {
+  return db
+    .insert(tables.contentFixes)
+    .values({
       batchId: randomUUID(),
       changes,
       decidedAt,
@@ -29,6 +30,7 @@ export function appliedFixFixture({
       status: "applied",
       unit,
       unitId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

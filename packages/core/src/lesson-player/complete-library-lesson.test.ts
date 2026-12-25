@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type Filter, asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import {
   activityContentFixtures,
   writtenPracticeFixtures,
@@ -211,9 +211,9 @@ describe(completeLibraryLesson, () => {
     };
 
     const memory = () =>
-      prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: skill.id, userId: user.id } },
-      });
+      db.query.learnerSkills
+        .findFirst({ where: { skillId: skill.id, userId: user.id } })
+        .then(foundRow);
 
     await expect(signal()).resolves.toMatchObject({ stuck: true });
 
@@ -262,10 +262,10 @@ describe(completeLibraryLesson, () => {
 
     await expect(signal()).resolves.toMatchObject({ dueSecondTake: false, stage: "replay" });
 
-    await prisma.lesson.update({
-      data: { summary: { ideas: [{ text: "We can map where an electron is likely to be." }] } },
-      where: { id: lesson.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ summary: { ideas: [{ text: "We can map where an electron is likely to be." }] } })
+      .where(eq(tables.lessons.id, lesson.id));
 
     const lessonId = await ensureSecondTake({ skillId: skill.id, userId: user.id });
 
@@ -280,7 +280,10 @@ describe(completeLibraryLesson, () => {
       skillId: skill.id,
     });
 
-    await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lessonId } });
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.id, lessonId));
 
     const secondTakeAt = new Date(first.getTime() + 10 * MS_PER_DAY);
     vi.setSystemTime(new Date(secondTakeAt.getTime() - 60_000));
@@ -294,16 +297,18 @@ describe(completeLibraryLesson, () => {
     });
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { stepId: check.id, userId: user.id } }),
+      db.query.attempts.findFirst({ where: { stepId: check.id, userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ evidence: "guided" });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      db.query.learningEvents.findFirst({ where: { id: runId } }).then(foundRow),
     ).resolves.toMatchObject({ kind: "review" });
 
-    const daily = await prisma.dailyProgress.findFirstOrThrow({
-      where: { date: toUTCMidnight(secondTakeAt), userId: user.id },
-    });
+    const daily = foundRow(
+      await db.query.dailyProgress.findFirst({
+        where: { date: { eq: toUTCMidnight(secondTakeAt) }, userId: user.id },
+      }),
+    );
 
     expect(daily.lessonsCompleted).toBe(1);
     expect(daily.timeSpentSeconds).toBeGreaterThan(0);
@@ -361,7 +366,7 @@ describe(completeLibraryLesson, () => {
     });
 
     await expect(
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+      db.query.learningEvents.findFirst({ where: { id: runId } }).then(foundRow),
     ).resolves.toMatchObject({ endedAt: secondTakeAt, kind: "review" });
 
     await expect(signal()).resolves.toMatchObject({
@@ -381,13 +386,13 @@ describe(completeLibraryLesson, () => {
 
     const check = stepOfKind(setup.steps, "check");
 
-    await prisma.learnerSkill.create({
-      data: {
+    await db
+      .insert(tables.learnerSkills)
+      .values({
         helpedAt: new Date(Date.now() - MS_PER_DAY),
         skillId: prior.id,
         userId: setup.user.id,
-      },
-    });
+      });
 
     const runId = await startRun(setup.lesson.id);
 
@@ -409,9 +414,9 @@ describe(completeLibraryLesson, () => {
       answer({ runId: replay, stepId: check.id, value: { kind: "check", optionId: "likely" } }),
     ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
 
-    const attempts = await prisma.attempt.findMany({
-      orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
-      select: { evidence: true },
+    const attempts = await db.query.attempts.findMany({
+      columns: { evidence: true },
+      orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
       where: { stepId: check.id, userId: setup.user.id },
     });
 
@@ -444,11 +449,13 @@ describe(completeLibraryLesson, () => {
       value: { kind: "check", optionId: "likely" },
     });
 
-    await expect(prisma.goal.findUnique({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(db.query.goals.findFirst({ where: { id: goal.id } })).resolves.toMatchObject({
       livingPlanWindow: { closed: { result: "easy", streak: 2 }, total: 0 },
     });
 
-    await expect(prisma.learningEvent.findUnique({ where: { id: runId } })).resolves.toMatchObject({
+    await expect(
+      db.query.learningEvents.findFirst({ where: { id: runId } }),
+    ).resolves.toMatchObject({
       contentIds: { placementOffer: { goalId: goal.id, kind: "quick" } },
     });
 
@@ -477,7 +484,11 @@ describe(completeLibraryLesson, () => {
       steps: ["explanation", "typedAnswer", "typedAnswer", "summary"],
     });
 
-    await prisma.lesson.update({ data: { targetLanguage: "en" }, where: { id: setup.lesson.id } });
+    await db
+      .update(tables.lessons)
+      .set({ targetLanguage: "en" })
+      .where(eq(tables.lessons.id, setup.lesson.id));
+
     const runId = await startRun(setup.lesson.id);
 
     const skippedWritingStepIds = setup.steps
@@ -493,8 +504,13 @@ describe(completeLibraryLesson, () => {
       status: "completed",
     });
 
-    await expect(prisma.attempt.count({ where: { userId: setup.user.id } })).resolves.toBe(0);
-    await expect(prisma.mistake.count({ where: { userId: setup.user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.attempts, eq(tables.attempts.userId, setup.user.id)),
+    ).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.mistakes, eq(tables.mistakes.userId, setup.user.id)),
+    ).resolves.toBe(0);
 
     const nextRunId = await startRun(setup.lesson.id);
 
@@ -507,7 +523,12 @@ describe(completeLibraryLesson, () => {
     "finishes skipped writing from the opened version when no answer preceded a lesson rewrite (target: %s)",
     async (targetLanguage) => {
       const setup = await setupPlayableLesson({ steps: ["typedAnswer", "typedAnswer", "summary"] });
-      await prisma.lesson.update({ data: { targetLanguage }, where: { id: setup.lesson.id } });
+
+      await db
+        .update(tables.lessons)
+        .set({ targetLanguage })
+        .where(eq(tables.lessons.id, setup.lesson.id));
+
       const runId = await startRun(setup.lesson.id);
 
       await publishLessonVersion({
@@ -568,7 +589,11 @@ describe(completeLibraryLesson, () => {
       status: "completed",
     });
 
-    await prisma.learningEvent.update({ data: { goalId: goal.id }, where: { id: runId } });
+    await db
+      .update(tables.learningEvents)
+      .set({ goalId: goal.id })
+      .where(eq(tables.learningEvents.id, runId));
+
     const newer = await goalFixture({ openingLessonId: lesson.id, userId: user.id });
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
@@ -645,7 +670,7 @@ describe(completeLibraryLesson, () => {
     await expect(finish()).resolves.toMatchObject(expected);
     await expect(finish()).resolves.toMatchObject(expected);
 
-    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+    const run = foundRow(await db.query.learningEvents.findFirst({ where: { id: runId } }));
 
     expect(run.contentIds).toMatchObject({
       storyFacts: {
@@ -695,7 +720,7 @@ describe(completeLibraryLesson, () => {
 
     await complete({ lessonId: lesson.id, runId });
 
-    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+    const run = await db.query.learningEvents.findFirst({ where: { id: runId } }).then(foundRow);
 
     expect(run).toMatchObject({
       contentIds: { storyFacts: { opening: { correct: 1, total: 1 } } },
@@ -723,8 +748,8 @@ describe(completeLibraryLesson, () => {
     });
 
     const [run, day] = await Promise.all([
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      db.query.learningEvents.findFirst({ where: { id: runId } }).then(foundRow),
+      db.query.dailyProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
     ]);
 
     expect(run).toMatchObject({
@@ -839,8 +864,8 @@ describe(completeLibraryLesson, () => {
     expect(third).toStrictEqual(first);
 
     const [progress, day] = await Promise.all([
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } }),
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      db.query.userProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
+      db.query.dailyProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
     ]);
 
     expect(Number(progress.totalBrainPower)).toBe(BOTH_RIGHT);
@@ -869,8 +894,8 @@ describe(completeLibraryLesson, () => {
     });
 
     const [run, day] = await Promise.all([
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: replayRunId } }),
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: user.id } }),
+      db.query.learningEvents.findFirst({ where: { id: replayRunId } }).then(foundRow),
+      db.query.dailyProgress.findFirst({ where: { userId: user.id } }).then(foundRow),
     ]);
 
     expect(run.kind).toBe("review");
@@ -970,13 +995,13 @@ describe(completeLibraryLesson, () => {
     const lessonId = lesson.id;
     const runId = await startRun(lessonId);
     const stepId = stepOfKind(steps, "activity").id;
-    const where = { userId: user.id };
+    const where = { userId: user.id } satisfies Filter<"attempts">;
 
     const evidence = () =>
       Promise.all([
-        prisma.attempt.findMany({ where }),
-        prisma.mistake.findMany({ where }),
-        prisma.learnerSkill.findMany({ where }),
+        db.query.attempts.findMany({ where }),
+        db.query.mistakes.findMany({ where }),
+        db.query.learnerSkills.findMany({ where }),
       ]);
 
     const retry = {
@@ -1099,7 +1124,9 @@ describe(completeLibraryLesson, () => {
       ],
     });
 
-    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
+    ).resolves.toBe(0);
 
     await answer({
       runId,
@@ -1113,8 +1140,8 @@ describe(completeLibraryLesson, () => {
     });
 
     await expect(
-      prisma.learnerSkill.findFirst({ where: { skillId: skill.id, userId: user.id } }),
-    ).resolves.toBeNull();
+      db.query.learnerSkills.findFirst({ where: { skillId: skill.id, userId: user.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it.each(["formulaModel", "sqlPlayground", "codeRunner"] as const)(
@@ -1173,7 +1200,9 @@ describe(completeLibraryLesson, () => {
         status: "completed",
       });
 
-      await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(0);
+      await expect(
+        db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
+      ).resolves.toBe(0);
     },
   );
 
@@ -1203,8 +1232,8 @@ describe(completeLibraryLesson, () => {
     });
 
     await expect(
-      prisma.learnerSkill.findFirst({ where: { skillId: planSkill.id, userId: setup.user.id } }),
-    ).resolves.toBeNull();
+      db.query.learnerSkills.findFirst({ where: { skillId: planSkill.id, userId: setup.user.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it("reviews the plan's skill its lesson is held for once, from every screen", async () => {
@@ -1236,12 +1265,12 @@ describe(completeLibraryLesson, () => {
     });
 
     const [planMemory, ownMemory] = await Promise.all([
-      prisma.learnerSkill.findFirstOrThrow({
-        where: { skillId: planSkill.id, userId: setup.user.id },
-      }),
-      prisma.learnerSkill.findFirstOrThrow({
-        where: { skillId: setup.skill.id, userId: setup.user.id },
-      }),
+      db.query.learnerSkills
+        .findFirst({ where: { skillId: planSkill.id, userId: setup.user.id } })
+        .then(foundRow),
+      db.query.learnerSkills
+        .findFirst({ where: { skillId: setup.skill.id, userId: setup.user.id } })
+        .then(foundRow),
     ]);
 
     expect(ownMemory.reps).toBe(8);
@@ -1271,7 +1300,9 @@ describe(completeLibraryLesson, () => {
     await complete({ lessonId: setup.lesson.id, runId });
 
     await expect(
-      prisma.learnerSkill.findFirst({ where: { skillId: setup.skill.id, userId: setup.user.id } }),
+      db.query.learnerSkills.findFirst({
+        where: { skillId: setup.skill.id, userId: setup.user.id },
+      }),
     ).resolves.toMatchObject({ reps: 2 });
   });
 
@@ -1291,7 +1322,7 @@ describe(completeLibraryLesson, () => {
     await finishStaticLesson(setup.lesson.id);
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: setAside.id } }),
+      db.query.planItems.findFirst({ where: { id: setAside.id } }).then(foundRow),
     ).resolves.toMatchObject({ completedAt: expect.any(Date), status: "done" });
   });
 
@@ -1318,9 +1349,11 @@ describe(completeLibraryLesson, () => {
       await finishStaticLesson(setup.lesson.id);
 
       const [asked, owed] = await Promise.all([
-        prisma.plan.findUniqueOrThrow({ select: { lessonsAskedAt: true }, where: { id: plan.id } }),
-        prisma.followUp.findMany({
-          select: { input: true },
+        db.query.plans
+          .findFirst({ columns: { lessonsAskedAt: true }, where: { id: plan.id } })
+          .then(foundRow),
+        db.query.followUps.findMany({
+          columns: { input: true },
           where: { kind: "prepareGoalLessons", userId: setup.user.id },
         }),
       ]);
@@ -1368,11 +1401,13 @@ describe(completeLibraryLesson, () => {
       });
 
       const [goals, profile] = await Promise.all([
-        prisma.goal.findMany({
-          select: { id: true, status: true },
+        db.query.goals.findMany({
+          columns: { id: true, status: true },
           where: { id: { in: [explanation.id, study.id, othersExplanation.id] } },
         }),
-        prisma.userLearningProfile.findUniqueOrThrow({ where: { userId: setup.user.id } }),
+        db.query.userLearningProfiles
+          .findFirst({ where: { userId: setup.user.id } })
+          .then(foundRow),
       ]);
 
       expect(goals).toStrictEqual(
@@ -1397,7 +1432,7 @@ describe(completeLibraryLesson, () => {
       value: { kind: "check", optionId: "likely" },
     });
 
-    const opened = await prisma.step.findMany({
+    const opened = await db.query.steps.findMany({
       orderBy: { position: "asc" },
       where: { lessonId: setup.lesson.id },
     });

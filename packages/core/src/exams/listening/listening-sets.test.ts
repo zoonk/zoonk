@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { writeListeningSet } from "@zoonk/ai/tasks/listening/write-listening-set";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -66,26 +66,29 @@ async function partSet({
     mockOnly,
   });
 
-  const item = await prisma.item.create({
-    data: {
-      content: {
-        context: null,
-        isTrue: true,
-        misconception: null,
-        reason: "Said.",
-        statement: "x",
-      },
-      format: "trueFalse",
-      language: exam.language,
-      mockOnly,
-      model: "test",
-      promptVersion: "test",
-      runId: randomUUID(),
-      setId: set.id,
-      setPosition: 0,
-      skillId: skill.id,
-    },
-  });
+  const item = foundRow(
+    await db
+      .insert(tables.items)
+      .values({
+        content: {
+          context: null,
+          isTrue: true,
+          misconception: null,
+          reason: "Said.",
+          statement: "x",
+        },
+        format: "trueFalse",
+        language: exam.language,
+        mockOnly,
+        model: "test",
+        promptVersion: "test",
+        runId: randomUUID(),
+        setId: set.id,
+        setPosition: 0,
+        skillId: skill.id,
+      })
+      .returning(),
+  );
 
   return { item, set };
 }
@@ -126,15 +129,15 @@ describe(loadListeningExam, () => {
       userId: user.id,
     });
 
-    await prisma.examBlueprint.update({
-      data: {
+    await db
+      .update(tables.examBlueprints)
+      .set({
         structure: {
           ...(blueprint.structure as object),
           testedLanguage: { citation: { passage, sourceId: "s" }, language: "en" },
         },
-      },
-      where: { id: blueprint.id },
-    });
+      })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
 
     await expect(loadListeningExam(noTarget.id)).resolves.toMatchObject({
       blueprintId: blueprint.id,
@@ -186,19 +189,29 @@ describe(pickListeningSets, () => {
       throw new Error("Expected three recordings");
     }
 
-    const sitting = await prisma.mockExam.create({
-      data: { conditions: {}, sectionStartedAt: new Date(), status: "finished", userId: user.id },
-    });
+    const sitting = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({
+          conditions: {},
+          sectionStartedAt: new Date(),
+          status: "finished",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
-    await prisma.mockItemUse.createMany({
-      data: [newer, older].map(({ item }, index) => ({
-        itemId: item.id,
-        mockExamId: sitting.id,
-        section: 0,
-        spentAt: new Date(Date.UTC(2020, 0, 2 - index)),
-        userId: user.id,
-      })),
-    });
+    await db
+      .insert(tables.mockItemUses)
+      .values(
+        [newer, older].map(({ item }, index) => ({
+          itemId: item.id,
+          mockExamId: sitting.id,
+          section: 0,
+          spentAt: new Date(Date.UTC(2020, 0, 2 - index)),
+          userId: user.id,
+        })),
+      );
 
     const picks = await pickListeningSets({
       examBlueprintId: exam.blueprintId,

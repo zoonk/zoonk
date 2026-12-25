@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type LearnerScope, getLearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
 import { findOwnSources } from "../sources/own-sources";
@@ -43,8 +43,8 @@ export async function getResearchAccess({
   }
 
   const [goal, readableIds] = await Promise.all([
-    prisma.goal.findFirst({
-      select: { id: true, researchRunId: true },
+    db.query.goals.findFirst({
+      columns: { id: true, researchRunId: true },
       where: { ...goalsOf(learner), id: goalId },
     }),
     findOwnUploadIds({ ...learner, sourceIds }),

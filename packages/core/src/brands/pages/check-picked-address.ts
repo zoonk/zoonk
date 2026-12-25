@@ -1,6 +1,6 @@
 import "server-only";
 import { checkBrandAddress } from "@zoonk/ai/tasks/brands/check-brand-address";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { countOnceToday } from "../_utils/daily-count";
 import { withTeamLocked } from "../team/lock-team";
 import { type AddressOwner, checkAddress, findNamesInside } from "./address";
@@ -15,7 +15,7 @@ const MAX_DAILY_VERDICTS = 20;
  * for. `limited` once the company asked about too many names today.
  */
 export async function checkPickedAddress({ owner, slug }: { owner: AddressOwner; slug: string }) {
-  const status = await checkAddress({ owner, slug, tx: prisma });
+  const status = await checkAddress({ owner, slug, tx: db });
 
   if (status !== "unchecked") {
     return status;
@@ -43,6 +43,6 @@ export async function checkPickedAddress({ owner, slug }: { owner: AddressOwner;
     others: others.map((other) => `${other.name} (${other.domain ?? "no website"})`),
   });
 
-  await saveVerdict({ organizationId, slug, tx: prisma, verdict: data.verdict });
+  await saveVerdict({ organizationId, slug, tx: db, verdict: data.verdict });
   return toAddressStatus(data.verdict);
 }

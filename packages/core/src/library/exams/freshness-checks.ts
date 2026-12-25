@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type TransactionClient, db, eq, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { owesSourceNotice } from "../sources/unnoticed-changes";
 import { type FreshnessTarget } from "./check-freshness";
@@ -15,7 +15,7 @@ const MAX_DUE_TARGETS = 200;
  * lock and then update it deadlock.
  */
 export async function scheduleFreshnessChecks({
-  db = prisma,
+  db: client = db,
   now = new Date(),
   targets,
 }: {
@@ -33,19 +33,21 @@ export async function scheduleFreshnessChecks({
 
   await Promise.all([
     examIds.length > 0
-      ? db.examBlueprint.updateMany({
-          data: { nextCheckAt: now },
-          where: { id: { in: examIds }, nextCheckAt: null },
-        })
+      ? client
+          .update(tables.examBlueprints)
+          .set({ nextCheckAt: now })
+          .where(
+            matching.examBlueprints({ id: { in: [...examIds] }, nextCheckAt: { isNull: true } }),
+          )
       : null,
     sourceIds.length > 0
-      ? db.$executeRaw`
-          UPDATE sources SET next_check_at = ${now}, updated_at = CURRENT_TIMESTAMP
+      ? client.execute(sql`
+          UPDATE sources SET next_check_at = ${sql.param(now, tables.sources.nextCheckAt)}, updated_at = CURRENT_TIMESTAMP
           WHERE id IN (
             SELECT id FROM sources
-            WHERE id = ANY(${sourceIds}::uuid[]) AND next_check_at IS NULL AND replaced_by_id IS NULL
+            WHERE id = ANY(${sql.param(sourceIds)}::uuid[]) AND next_check_at IS NULL AND replaced_by_id IS NULL
             ORDER BY id FOR NO KEY UPDATE
-          )`
+          )`)
       : null,
   ]);
 }
@@ -64,11 +66,14 @@ export async function stopFreshnessChecks({
   }
 
   await (target.kind === "exam"
-    ? prisma.examBlueprint.updateMany({
-        data: { nextCheckAt: null },
-        where: { id: target.examBlueprintId },
-      })
-    : prisma.source.updateMany({ data: { nextCheckAt: null }, where: { id: target.sourceId } }));
+    ? db
+        .update(tables.examBlueprints)
+        .set({ nextCheckAt: null })
+        .where(eq(tables.examBlueprints.id, target.examBlueprintId))
+    : db
+        .update(tables.sources)
+        .set({ nextCheckAt: null })
+        .where(eq(tables.sources.id, target.sourceId)));
 
   return access;
 }
@@ -78,25 +83,25 @@ export async function listDueFreshnessTargets({ now = new Date() }: { now?: Date
   FreshnessTarget[]
 > {
   const nextSweep = new Date(now.getTime() + SWEEP_INTERVAL_MS);
-  const due = { nextCheckAt: { lt: nextSweep } };
+  const due = { nextCheckAt: { lt: nextSweep } } satisfies Filter<"examBlueprints">;
 
   const owesNotice = {
     ...owesSourceNotice,
-    nextCheckAt: { not: null },
+    nextCheckAt: { isNotNull: true },
     unnoticedChangedAt: { lt: nextSweep },
-  };
+  } satisfies Filter<"sources">;
 
   const [exams, sources] = await Promise.all([
-    prisma.examBlueprint.findMany({
+    db.query.examBlueprints.findMany({
+      columns: { id: true },
+      limit: MAX_DUE_TARGETS,
       orderBy: { nextCheckAt: "desc" },
-      select: { id: true },
-      take: MAX_DUE_TARGETS,
       where: due,
     }),
-    prisma.source.findMany({
+    db.query.sources.findMany({
+      columns: { id: true },
+      limit: MAX_DUE_TARGETS,
       orderBy: { nextCheckAt: "desc" },
-      select: { id: true },
-      take: MAX_DUE_TARGETS,
       where: { OR: [due, owesNotice] },
     }),
   ]);

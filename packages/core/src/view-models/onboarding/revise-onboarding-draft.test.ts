@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -218,7 +218,7 @@ describe(revisePathOnboardingDraft, () => {
       }),
     ).rejects.toSatisfy(isInputRangeError);
 
-    const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const stored = foundRow(await db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }));
 
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
   });
@@ -245,7 +245,7 @@ describe(revisePathOnboardingDraft, () => {
 
     expect(refusals).toMatchObject([[earliest], [earliest]]);
 
-    const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const stored = foundRow(await db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }));
 
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
 
@@ -331,7 +331,7 @@ describe(revisePathOnboardingDraft, () => {
 
     expect(result.status).toBe("invalid");
 
-    const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const stored = foundRow(await db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }));
 
     expect(stored.updatedAt).toStrictEqual(draft.updatedAt);
   });

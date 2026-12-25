@@ -1,5 +1,5 @@
 import { type APIRequestContext } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated } from "@zoonk/e2e/hydration";
@@ -228,11 +228,10 @@ async function openChapterFromMission({ page, userId }: { page: Page; userId: st
 
   await Promise.all([
     learningProfileFixture({ activeGoalId: goal.id, userId }),
-    prisma.onboardingMissions.upsert({
-      create: { userId },
-      update: { resolvedAt: null },
-      where: { userId },
-    }),
+    db
+      .insert(tables.onboardingMissions)
+      .values({ userId })
+      .onConflictDoUpdate({ set: { resolvedAt: null }, target: tables.onboardingMissions.userId }),
   ]);
 
   await page.goto("/today");
@@ -297,7 +296,7 @@ test.describe("A chapter's test", () => {
     await expect(page.getByText("Not saved yet")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Finish" })).toBeDisabled();
 
-    await expect(prisma.testOut.findUnique({ where: { id } })).resolves.toMatchObject({
+    await expect(db.query.testOuts.findFirst({ where: { id } })).resolves.toMatchObject({
       finishedAt: null,
     });
 
@@ -385,9 +384,10 @@ test.describe("A chapter's test", () => {
     await expect(wayOn).toHaveAttribute("href", `/content/chapters/${chapterId}`);
 
     await expect(
-      prisma.planItem.count({
-        where: { kind: "lesson", plan: { goalId: goal.id }, status: "testedOut" },
-      }),
+      db.$count(
+        tables.planItems,
+        matching.planItems({ kind: "lesson", plan: { goalId: goal.id }, status: "testedOut" }),
+      ),
     ).resolves.toBe(1);
 
     await page.keyboard.press("Enter");

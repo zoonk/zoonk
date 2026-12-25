@@ -1,19 +1,21 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, matching, sql, tables } from "@zoonk/db";
 import { type BrandActor } from "../_utils/brand-actor";
 import { type BrandActionRefusal } from "../approvals/define-brand-action";
 import { holdsRole, readBrandRole } from "./roles";
 
 /** Changes to a company that depend on what it has now run one at a time. */
 export async function lockTeam(tx: TransactionClient, organizationId: string): Promise<void> {
-  await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(
+    sql`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`,
+  );
 }
 
 export function withTeamLocked<Result>(
   organizationId: string,
   run: (tx: TransactionClient) => Promise<Result>,
 ): Promise<Result> {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockTeam(tx, organizationId);
     return run(tx);
   });
@@ -24,11 +26,9 @@ export async function isStillOwner(
   tx: TransactionClient,
   { organizationId, userId }: Pick<BrandActor, "organizationId" | "userId">,
 ): Promise<boolean> {
-  const member = await tx.member.findUnique({
-    where: { organizationUser: { organizationId, userId } },
-  });
+  const member = await tx.query.members.findFirst({ where: { organizationId, userId } });
 
-  const role = member && readBrandRole(member.role);
+  const role = member ? readBrandRole(member.role) : null;
   return role !== null && holdsRole(role, "owner");
 }
 
@@ -56,7 +56,7 @@ export async function withdrawInvitationsFrom({
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  await tx.invitation.deleteMany({
-    where: { inviterId: userId, organizationId, status: "pending" },
-  });
+  await tx
+    .delete(tables.invitations)
+    .where(matching.invitations({ inviterId: userId, organizationId, status: "pending" }));
 }

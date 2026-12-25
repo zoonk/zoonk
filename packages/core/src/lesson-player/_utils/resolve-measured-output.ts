@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import "server-only";
 import { sameInput } from "../../library/activities/programs/program-input";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
@@ -69,8 +69,8 @@ export async function resolveMeasuredOutput({
     return null;
   }
 
-  const run = await prisma.codeRun.findFirst({
-    where: { finishedAt: { not: null }, id: answer.answer.runId, language, userId },
+  const run = await db.query.codeRuns.findFirst({
+    where: { finishedAt: { isNotNull: true }, id: answer.answer.runId, language, userId },
   });
 
   // Only a run on the activity's own input printed the output it asks for.

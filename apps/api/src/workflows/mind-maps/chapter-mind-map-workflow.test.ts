@@ -3,7 +3,7 @@ import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { uploadImage } from "@zoonk/core/images/upload-image";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -71,7 +71,7 @@ function answerChecks(chapterId: string, answers: (Error | MapCheck)[]): (string
   const shown: (string | null)[] = [];
 
   vi.mocked(checkMindMapImage).mockImplementation(async () => {
-    const row = await prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId } });
+    const row = foundRow(await db.query.chapterMindMaps.findFirst({ where: { chapterId } }));
     const answer = answers[shown.length];
 
     shown.push(row.imageUrl);
@@ -101,9 +101,9 @@ async function claimedChapter() {
 
   await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 });
 
-  await prisma.chapterMindMap.create({
-    data: { chapterId: chapter.id, language: "en", status: "running" },
-  });
+  await db
+    .insert(tables.chapterMindMaps)
+    .values({ chapterId: chapter.id, language: "en", status: "running" });
 
   return chapter;
 }
@@ -134,10 +134,10 @@ describe(chapterMindMapWorkflow, () => {
   it("sweeps owed shared redraws through the learner map's same run token", async () => {
     const chapter = await claimedChapter();
 
-    await prisma.chapterMindMap.update({
-      data: { redrawOwedAt: new Date(), status: "completed", structure },
-      where: { chapterId: chapter.id },
-    });
+    await db
+      .update(tables.chapterMindMaps)
+      .set({ redrawOwedAt: new Date(), status: "completed", structure })
+      .where(eq(tables.chapterMindMaps.chapterId, chapter.id));
 
     await startOwedMindMapRedraws();
 
@@ -153,10 +153,10 @@ describe(chapterMindMapWorkflow, () => {
     async (fails) => {
       const chapter = await claimedChapter();
 
-      await prisma.chapterMindMap.update({
-        data: { redrawOwedAt: new Date(), status: "completed", structure },
-        where: { chapterId: chapter.id },
-      });
+      await db
+        .update(tables.chapterMindMaps)
+        .set({ redrawOwedAt: new Date(), status: "completed", structure })
+        .where(eq(tables.chapterMindMaps.chapterId, chapter.id));
 
       if (fails) {
         vi.mocked(generateMindMapImage).mockRejectedValueOnce(new Error("draw failed"));
@@ -174,7 +174,7 @@ describe(chapterMindMapWorkflow, () => {
       );
 
       await expect(
-        prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+        db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
       ).resolves.toMatchObject({
         redrawAttempts: 1,
         redrawOwedAt: null,
@@ -188,16 +188,16 @@ describe(chapterMindMapWorkflow, () => {
     const chapter = await claimedChapter();
     const ownerStatuses = ["running", "failed"];
 
-    await prisma.chapterMindMap.update({
-      data: {
+    await db
+      .update(tables.chapterMindMaps)
+      .set({
         redrawOwedAt: new Date(),
         runId: "owner-run",
         status: "running",
         structure,
         updatedAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
-      },
-      where: { chapterId: chapter.id },
-    });
+      })
+      .where(eq(tables.chapterMindMaps.chapterId, chapter.id));
 
     vi.mocked(getRun).mockImplementation(
       () =>
@@ -214,7 +214,7 @@ describe(chapterMindMapWorkflow, () => {
     expect({
       afterEnd,
       drawsWhileLive,
-      row: await prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      row: foundRow(await db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } })),
       whileLive,
     }).toMatchObject({
       afterEnd: { hasImage: true },
@@ -230,10 +230,10 @@ describe(chapterMindMapWorkflow, () => {
 
     await chapterLessonFixture({ chapterId: chapter.id, lessonId: unwritten.id, position: 1 });
 
-    await prisma.chapterMindMap.update({
-      data: { updatedAt: new Date(Date.now() - 9 * 60 * 1000) },
-      where: { chapterId: chapter.id },
-    });
+    await db
+      .update(tables.chapterMindMaps)
+      .set({ updatedAt: new Date(Date.now() - 9 * 60 * 1000) })
+      .where(eq(tables.chapterMindMaps.chapterId, chapter.id));
 
     getStartMock().mockResolvedValue({ runId: "lesson-run" } as never);
 
@@ -248,17 +248,17 @@ describe(chapterMindMapWorkflow, () => {
     );
 
     vi.mocked(sleep).mockImplementation(async () => {
-      const held = await prisma.chapterMindMap.findUniqueOrThrow({
-        where: { chapterId: chapter.id },
-      });
+      const held = foundRow(
+        await db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }),
+      );
 
       expect(held).toMatchObject({ runId: "test-run-id", status: "running" });
       expect(Date.now() - held.updatedAt.getTime()).toBeLessThan(60 * 1000);
 
-      await prisma.lesson.update({
-        data: { contentStatus: "completed" },
-        where: { id: unwritten.id },
-      });
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, unwritten.id));
     });
 
     await expect(
@@ -313,7 +313,7 @@ describe(chapterMindMapWorkflow, () => {
     expect(generateMindMapStructure).not.toHaveBeenCalled();
 
     await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "failed" });
   });
 
@@ -342,7 +342,10 @@ describe(chapterMindMapWorkflow, () => {
     );
 
     vi.mocked(sleep).mockImplementation(async () => {
-      await prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: owned.id } });
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, owned.id));
     });
 
     await expect(
@@ -371,7 +374,7 @@ describe(chapterMindMapWorkflow, () => {
 
     vi.mocked(checkMindMapImage).mockImplementation(async ({ image }) => {
       await expect(
-        prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+        db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
       ).resolves.toMatchObject({ imageUrl: expect.any(String), status: "completed" });
 
       expect(image.data.byteLength).toBeGreaterThan(0);
@@ -387,7 +390,7 @@ describe(chapterMindMapWorkflow, () => {
     expect(generateMindMapImage).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({
       imageModel: imageProvenance.model,
       runId: "test-run-id",
@@ -409,7 +412,10 @@ describe(chapterMindMapWorkflow, () => {
     });
 
     const [first, duringSecondCheck] = shown;
-    const map = await prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } });
+
+    const map = foundRow(
+      await db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }),
+    );
 
     expect(duringSecondCheck).toBe(first);
     expect(map.imageUrl).not.toBe(first);
@@ -426,7 +432,9 @@ describe(chapterMindMapWorkflow, () => {
       corrections: slipMapCheck.data.problems,
     });
 
-    const map = await prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } });
+    const map = foundRow(
+      await db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }),
+    );
 
     expect(map.imageUrl).not.toBe(shown[0]);
     expect(map).toMatchObject({ imageCheckedAt: expect.any(Date), status: "completed" });
@@ -447,7 +455,7 @@ describe(chapterMindMapWorkflow, () => {
     expect(generateMindMapImage).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({
       imageCheckedAt: expect.any(Date),
       imageUrl: shown[0],
@@ -468,7 +476,7 @@ describe(chapterMindMapWorkflow, () => {
     });
 
     await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({
       imageCheckedAt: expect.any(Date),
       imageUrl: shown[0],
@@ -487,7 +495,7 @@ describe(chapterMindMapWorkflow, () => {
     expect(generateMindMapImage).toHaveBeenCalledTimes(2);
 
     await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({
       imageUrl: null,
       status: "completed",
@@ -505,7 +513,7 @@ describe(chapterMindMapWorkflow, () => {
     );
 
     await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "failed", structure });
   });
 
@@ -523,7 +531,7 @@ describe(chapterMindMapWorkflow, () => {
     expect(generateMindMapImage).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({ imageUrl: null, status: "failed" });
   });
 
@@ -536,7 +544,7 @@ describe(chapterMindMapWorkflow, () => {
     );
 
     await expect(
-      prisma.chapterMindMap.findUniqueOrThrow({ where: { chapterId: chapter.id } }),
+      db.query.chapterMindMaps.findFirst({ where: { chapterId: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({ imageUrl: expect.any(String), status: "completed" });
   });
 });

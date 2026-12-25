@@ -1,5 +1,5 @@
 import "server-only";
-import { type MemoryCategory, type TransactionClient } from "@zoonk/db";
+import { type Filter, type MemoryCategory, type TransactionClient, asc, desc } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isMemoryEnabled } from "./_utils/memory-access";
 import { currentFactsWhere } from "./_utils/memory-fact-view";
@@ -15,10 +15,10 @@ const FACT_REST_DAYS = 14;
 function callFactsWhere({ now, userId }: { now: Date; userId: string }) {
   return {
     ...currentFactsWhere({ now, userId }),
-    category: { in: CALL_FACT_CATEGORIES },
-    origin: "said" as const,
+    category: { in: [...CALL_FACT_CATEGORIES] },
+    origin: "said",
     sensitive: false,
-  };
+  } satisfies Filter<"memoryFacts">;
 }
 
 function findLastPracticeCall({
@@ -28,11 +28,13 @@ function findLastPracticeCall({
   transaction: TransactionClient;
   userId: string;
 }) {
-  return transaction.languageConversation.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { memoryFactId: true },
-    where: { kind: "practice", userId },
-  });
+  return transaction.query.languageConversations
+    .findFirst({
+      columns: { memoryFactId: true },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+      where: { kind: "practice", userId },
+    })
+    .then((row) => row ?? null);
 }
 
 function findRestedFact({
@@ -46,12 +48,13 @@ function findRestedFact({
 }) {
   const restedSince = new Date(now.getTime() - FACT_REST_DAYS * MS_PER_DAY);
 
-  return transaction.memoryFact.findFirst({
-    orderBy: [{ expiresAt: { nulls: "last", sort: "asc" } }, { createdAt: "desc" }, { id: "desc" }],
-    select: { id: true },
+  // Postgres puts a fact with no end date last.
+  return transaction.query.memoryFacts.findFirst({
+    columns: { id: true },
+    orderBy: (row) => [asc(row.expiresAt), desc(row.createdAt), desc(row.id)],
     where: {
       ...callFactsWhere({ now, userId }),
-      conversations: { none: { createdAt: { gte: restedSince } } },
+      NOT: { conversations: { createdAt: { gte: restedSince } } },
     },
   });
 }
@@ -102,12 +105,9 @@ export async function readCallNote({
 }): Promise<string | undefined> {
   const [enabled, fact] = await Promise.all([
     isMemoryEnabled(userId, transaction),
-    transaction.memoryFact.findFirst({
-      select: { statement: true },
-      where: {
-        ...callFactsWhere({ now, userId }),
-        conversations: { some: { id: conversationId } },
-      },
+    transaction.query.memoryFacts.findFirst({
+      columns: { statement: true },
+      where: { ...callFactsWhere({ now, userId }), conversations: { id: conversationId } },
     }),
   ]);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { type ContentKind } from "../../library/_utils/made-here";
@@ -7,42 +7,42 @@ import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { IS_PRIVATE } from "../sites/private-site";
 
 /** Not live yet, or put away when its page changed hands. */
-const UNOPENED_COMPANY = { OR: [{ kind: "hidden" as const }, { brandSite: IS_PRIVATE }] };
+const UNOPENED_COMPANY = {
+  OR: [{ kind: "hidden" }, { brandSite: IS_PRIVATE }],
+} satisfies Filter<"organizations">;
 
 /**
  * A course an academy has before anyone can open it. One we wrote about a company's product carries
  * its name too, and people keep studying it whatever the company does with its page.
  */
 const UNOPENED_COURSE = {
-  OR: [{ academyCourse: { isNot: null } }, { model: COMPANY_WRITER }, { productId: null }],
+  OR: [{ academyCourse: true }, { model: COMPANY_WRITER }, { productId: { isNull: true } }],
   isPublished: false,
   organization: UNOPENED_COMPANY,
-};
+} satisfies Filter<"courses">;
 
 type Rows = { ids: string[]; kind: ContentKind };
 
 function findRows({ ids, kind }: Rows) {
   const id = { in: ids };
-  const select = { id: true } as const;
+  const select = { columns: { id: true } } as const;
 
   switch (kind) {
     case "chapter":
-      return prisma.chapter.findMany({ select, where: { homeCourse: UNOPENED_COURSE, id } });
+      return db.query.chapters.findMany({ ...select, where: { homeCourse: UNOPENED_COURSE, id } });
     case "course":
-      return prisma.course.findMany({ select, where: { ...UNOPENED_COURSE, id } });
+      return db.query.courses.findMany({ ...select, where: { ...UNOPENED_COURSE, id } });
     case "lesson":
-      return prisma.lesson.findMany({
-        select,
+      return db.query.lessons.findMany({
+        ...select,
         where: { homeChapter: { homeCourse: UNOPENED_COURSE }, id },
       });
     case "source":
       // Its website is there for anyone to read; its files aren't.
-      return prisma.source.findMany({
-        select,
+      return db.query.sources.findMany({
+        ...select,
         where: {
-          brandDocuments: {
-            some: { document: { organization: UNOPENED_COMPANY, origin: "upload" } },
-          },
+          brandDocuments: { document: { organization: UNOPENED_COMPANY, origin: "upload" } },
           id,
         },
       });

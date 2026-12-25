@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { asc, db, desc } from "@zoonk/db";
 
 const MAX_PENDING_DELETIONS = 200;
 
@@ -8,9 +8,9 @@ export async function listPendingAccountDeletions() {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  return prisma.accountDeletion.findMany({
-    orderBy: [{ deletedAt: "desc" }, { id: "asc" }],
-    take: MAX_PENDING_DELETIONS,
-    where: { analyticsRemovedAt: null },
+  return db.query.accountDeletions.findMany({
+    limit: MAX_PENDING_DELETIONS,
+    orderBy: (row) => [desc(row.deletedAt), asc(row.id)],
+    where: { analyticsRemovedAt: { isNull: true } },
   });
 }

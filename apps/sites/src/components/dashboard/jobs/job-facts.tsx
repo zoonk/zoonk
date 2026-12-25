@@ -29,7 +29,7 @@ export function JobFacts({ address, job }: { address: string; job: CompanyJobDet
       ),
     },
     { name: t("Apply at"), value: <OutsideLink href={job.applyUrl} /> },
-  ].filter((fact) => typeof fact === "object" && fact !== null);
+  ].filter((fact) => typeof fact === "object");
 
   return <FactList facts={facts} />;
 }

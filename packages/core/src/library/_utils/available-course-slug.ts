@@ -14,9 +14,9 @@ export async function getAvailableCourseSlug(
 ): Promise<string> {
   const base = getCourseSlugForTitle({ language, title }) || "course";
 
-  const taken = await tx.course.findMany({
-    select: { slug: true },
-    where: { ...home, slug: { startsWith: base } },
+  const taken = await tx.query.courses.findMany({
+    columns: { slug: true },
+    where: { ...home, slug: { like: `${base}%` } },
   });
 
   return pickAvailableSlug({ base, taken: taken.map((course) => course.slug) });

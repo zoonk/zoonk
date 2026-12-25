@@ -1,6 +1,6 @@
 import { loadSkillDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { drawGeneratedItems } from "@zoonk/core/library/items/item-visuals";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -38,7 +38,7 @@ describe(storePlacementBatchStep, () => {
       usedSituations: [],
     }));
 
-    const tables = await loadSkillDataTables(skills.map((skill) => skill.id));
+    const dataTables = await loadSkillDataTables(skills.map((skill) => skill.id));
 
     const question = generatedMultipleChoice({
       options: [
@@ -70,7 +70,9 @@ describe(storePlacementBatchStep, () => {
       }),
     });
 
-    const quick = drawGeneratedItems({ items: [question], tables }).map((item) => keyChecked(item));
+    const quick = drawGeneratedItems({ items: [question], tables: dataTables }).map((item) =>
+      keyChecked(item),
+    );
 
     expect(quick).toHaveLength(1);
 
@@ -88,8 +90,8 @@ describe(storePlacementBatchStep, () => {
     });
 
     await expect(
-      prisma.item.findMany({
-        select: { content: true, sourceId: true },
+      db.query.items.findMany({
+        columns: { content: true, sourceId: true },
         where: { format: "multipleChoice", skillId: questionSkill.id },
       }),
     ).resolves.toStrictEqual([

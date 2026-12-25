@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { bearer } from "better-auth/plugins";
 import { describe, expect, it } from "vitest";
@@ -27,8 +27,11 @@ describe("access records", () => {
         headers: new Headers({ "x-forwarded-for": ipAddress }),
       });
 
-      const session = await prisma.session.findUniqueOrThrow({ where: { token: result.token! } });
-      const records = await prisma.accessRecord.findMany({ where: { userId: result.user.id } });
+      const session = foundRow(
+        await db.query.sessions.findFirst({ where: { token: result.token! } }),
+      );
+
+      const records = await db.query.accessRecords.findMany({ where: { userId: result.user.id } });
 
       expect(records).toStrictEqual([
         { createdAt: session.createdAt, id: session.id, ipAddress, userId: result.user.id },
@@ -36,12 +39,14 @@ describe("access records", () => {
 
       await auth.api.signOut({ headers: new Headers({ authorization: `Bearer ${result.token}` }) });
 
-      await expect(prisma.session.findUnique({ where: { id: session.id } })).resolves.toBeNull();
+      await expect(
+        db.query.sessions.findFirst({ where: { id: session.id } }),
+      ).resolves.toBeUndefined();
 
-      await prisma.user.delete({ where: { id: result.user.id } });
+      await db.delete(tables.users).where(eq(tables.users.id, result.user.id));
 
       await expect(
-        prisma.accessRecord.findMany({ where: { userId: result.user.id } }),
+        db.query.accessRecords.findMany({ where: { userId: result.user.id } }),
       ).resolves.toStrictEqual(records);
     },
   );

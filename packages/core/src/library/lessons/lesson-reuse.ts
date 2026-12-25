@@ -1,24 +1,24 @@
 import "server-only";
 import { type CallReuse } from "@zoonk/ai/provider-options";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getContentReuse } from "../curriculum/curriculum-scope";
 import { lessonGoalsFilter } from "../sources/goal-material";
 
 type GoalFilter = ReturnType<typeof lessonGoalsFilter>;
 
 async function hasSeveralLearners(goals: GoalFilter): Promise<boolean> {
-  const first = await prisma.goal.findFirst({ select: { userId: true }, where: goals });
+  const first = await db.query.goals.findFirst({ columns: { userId: true }, where: goals });
 
   if (!first) {
     return false;
   }
 
-  const other = await prisma.goal.findFirst({
-    select: { id: true },
-    where: { ...goals, userId: { not: first.userId } },
+  const other = await db.query.goals.findFirst({
+    columns: { id: true },
+    where: { ...goals, userId: { ne: first.userId } },
   });
 
-  return other !== null;
+  return other !== undefined;
 }
 
 export async function loadLessonReuse({
@@ -28,14 +28,10 @@ export async function loadLessonReuse({
   forExam?: boolean;
   lessonId: string;
 }): Promise<CallReuse> {
-  const lesson = await prisma.lesson.findUnique({
-    select: {
-      homeChapter: { select: { homeCourseId: true } },
-      homeChapterId: true,
-      ownerId: true,
-      targetLanguage: true,
-    },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { homeChapterId: true, ownerId: true, targetLanguage: true },
     where: { id: lessonId },
+    with: { homeChapter: { columns: { homeCourseId: true } } },
   });
 
   if (!lesson) {
@@ -59,7 +55,7 @@ export async function loadLessonReuse({
   });
 
   const [examGoal, several] = await Promise.all([
-    prisma.goal.findFirst({ select: { id: true }, where: { ...goals, kind: "exam" } }),
+    db.query.goals.findFirst({ columns: { id: true }, where: { ...goals, kind: "exam" } }),
     hasSeveralLearners(goals),
   ]);
 

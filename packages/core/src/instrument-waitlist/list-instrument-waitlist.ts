@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getInstrumentWaitlistCacheTag } from "../cache/tags";
 import { getSession } from "../users/get-session";
@@ -17,8 +17,8 @@ export async function listInstrumentWaitlist(): Promise<InstrumentWaitlistEntryV
 
   cacheTag(getInstrumentWaitlistCacheTag(session.user.id));
 
-  const entries = await prisma.instrumentWaitlistEntry.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const entries = await db.query.instrumentWaitlistEntries.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { userId: session.user.id },
   });
 

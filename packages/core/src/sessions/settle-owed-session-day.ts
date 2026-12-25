@@ -1,5 +1,12 @@
 import "server-only";
-import { type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type StudySessionBlock,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { type FollowUp } from "../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { getActivityDay } from "../learner/_utils/activity-day";
@@ -16,13 +23,10 @@ async function keepFinishedDay(
   tx: TransactionClient,
   { blockId, timeZone }: { blockId: string; timeZone: string },
 ): Promise<void> {
-  const block = await tx.studySessionBlock.findUnique({
-    select: {
-      completedAt: true,
-      session: { select: { goal: { select: { timezone: true } } } },
-      status: true,
-    },
+  const block = await tx.query.studySessionBlocks.findFirst({
+    columns: { completedAt: true, status: true },
     where: { id: blockId },
+    with: { session: { columns: {}, with: { goal: { columns: { timezone: true } } } } },
   });
 
   if (block?.status === "completed" && block.completedAt) {
@@ -32,7 +36,13 @@ async function keepFinishedDay(
       timeZone,
     });
 
-    await tx.studySessionBlock.update({ data: { finishedOn }, where: { id: blockId } });
+    foundRow(
+      await tx
+        .update(tables.studySessionBlocks)
+        .set({ finishedOn })
+        .where(eq(tables.studySessionBlocks.id, blockId))
+        .returning({ id: tables.studySessionBlocks.id }),
+    );
   }
 }
 
@@ -78,11 +88,12 @@ async function awardSavedBlockMilestones({
 export async function settleOwedSessionDay(owed: OwedDay & { userId: string }): Promise<void> {
   const { blockId, sessionId, userId } = owed;
 
-  const session = await prisma.studySession.findFirst({
-    select: {
-      blocks: { select: { id: true, payload: true, status: true }, where: { id: blockId } },
-    },
+  const session = await db.query.studySessions.findFirst({
+    columns: {},
     where: { id: sessionId, userId },
+    with: {
+      blocks: { columns: { id: true, payload: true, status: true }, where: { id: blockId } },
+    },
   });
 
   const block = session?.blocks[0];

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -22,8 +22,9 @@ function daysAgo(days: number) {
 }
 
 function readRedos(goalId: string) {
-  return prisma.plan
-    .findUniqueOrThrow({ where: { goalId } })
+  return db.query.plans
+    .findFirst({ where: { goalId } })
+    .then(foundRow)
     .then((plan) => parsePlanSettings(plan.settings).lessonRedos);
 }
 
@@ -33,26 +34,26 @@ async function secondBlockFixture() {
 
   const fixture = await pathGoalFixture();
 
-  await prisma.planItem.updateMany({
-    data: { completedAt: daysAgo(12), status: "done" },
-    where: { id: { in: fixture.items.slice(0, 4).map((item) => item.id) } },
-  });
+  await db
+    .update(tables.planItems)
+    .set({ completedAt: daysAgo(12), status: "done" })
+    .where(matching.planItems({ id: { in: fixture.items.slice(0, 4).map((item) => item.id) } }));
 
   return { ...fixture, rows: fixture.chapters.flatMap((chapter) => chapter.rows) };
 }
 
 async function askToRedo({ lessonId, planId }: { lessonId: string; planId: string }) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
 
-  await prisma.plan.update({
-    data: {
+  await db
+    .update(tables.plans)
+    .set({
       settings: {
         ...parsePlanSettings(plan.settings),
         lessonRedos: [{ from: "2026-09-30", id: REDO_ID, lessonId, minutes: 4, status: "pending" }],
       },
-    },
-    where: { id: planId },
-  });
+    })
+    .where(eq(tables.plans.id, planId));
 }
 
 describe("a lesson the learner asked to redo", () => {
@@ -78,9 +79,11 @@ describe("a lesson the learner asked to redo", () => {
 
     const { opening, stop } = await startedStop({ goalId: goal.id, stopKey: REDO_KEY });
 
-    const block = await prisma.studySessionBlock.findFirstOrThrow({
-      where: { lessonId: again.id, session: { goalId: goal.id } },
-    });
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({
+        where: { lessonId: again.id, session: { goalId: goal.id } },
+      }),
+    );
 
     expect(opening).toMatchObject({ kind: "lesson", lessonId: again.id });
     expect(stop).toMatchObject({ key: REDO_KEY, status: "active" });
@@ -111,10 +114,10 @@ describe("a lesson the learner asked to redo", () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ returning: null });
 
-    await prisma.plan.update({
-      data: { settings: { ...parsePlanSettings(plan.settings), lessonRedos: [] } },
-      where: { id: plan.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ settings: { ...parsePlanSettings(plan.settings), lessonRedos: [] } })
+      .where(eq(tables.plans.id, plan.id));
 
     await expect(startStop(start)).resolves.toMatchObject({
       next: { nextKey: `lesson:${pick(lessons, 3).id}` },
@@ -142,7 +145,7 @@ describe("a skill the learner keeps missing after going back to its lesson", () 
   it("gets a lesson that teaches it another way: asked for when a block ends, then offered once", async () => {
     const { goal, lessons, rows, skills, user } = await secondBlockFixture();
     const skill = pick(skills, 0);
-    const items = await prisma.item.findMany({ where: { skillId: skill.id } });
+    const items = await db.query.items.findMany({ where: { skillId: skill.id } });
 
     await learningEventFixture({
       contentIds: { lessonId: pick(lessons, 0).id },
@@ -182,7 +185,7 @@ describe("a skill the learner keeps missing after going back to its lesson", () 
     await skippedStop({ goalId: goal.id, stopKey: `practice:lesson:${pick(lessons, 3).id}` });
 
     await expect(
-      prisma.followUp.findMany({ where: { kind: "writeSecondTake", userId: user.id } }),
+      db.query.followUps.findMany({ where: { kind: "writeSecondTake", userId: user.id } }),
     ).resolves.toMatchObject([{ input: { skillId: skill.id, userId: user.id } }]);
 
     const retake = await playableLessonFixture({
@@ -205,9 +208,11 @@ describe("a skill the learner keeps missing after going back to its lesson", () 
 
     await startedStop({ goalId: goal.id, stopKey: key });
 
-    const block = await prisma.studySessionBlock.findFirstOrThrow({
-      where: { lessonId: retake.lesson.id, session: { goalId: goal.id } },
-    });
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({
+        where: { lessonId: retake.lesson.id, session: { goalId: goal.id } },
+      }),
+    );
 
     expect(readBlockPayload(block)).toMatchObject({
       returning: "anotherWay",

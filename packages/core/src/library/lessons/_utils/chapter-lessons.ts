@@ -1,7 +1,7 @@
 import "server-only";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import { type StepKind, prisma } from "@zoonk/db";
+import { type StepKind, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { libraryRowsFor } from "../../_utils/library-visibility";
 import { type PrivateTo } from "../../private-to";
@@ -95,24 +95,21 @@ export async function loadChapterLessons({
     return [];
   }
 
-  const placements = await prisma.chapterLesson.findMany({
-    include: {
+  const placements = await db.query.chapterLessons.findMany({
+    orderBy: { position: "asc" },
+    where: { chapterId, lesson: libraryRowsFor(readers) },
+    with: {
       lesson: {
-        select: {
-          canDo: true,
-          spec: true,
+        columns: { canDo: true, spec: true, summary: true, title: true },
+        with: {
           steps: {
+            columns: { content: true, kind: true },
             orderBy: { position: "asc" },
-            select: { content: true, kind: true },
             where: CURRENT_STEPS,
           },
-          summary: true,
-          title: true,
         },
       },
     },
-    orderBy: { position: "asc" },
-    where: { chapterId, lesson: libraryRowsFor(readers) },
   });
 
   const ownPosition = placements.find((placement) => placement.lessonId === lessonId)?.position;

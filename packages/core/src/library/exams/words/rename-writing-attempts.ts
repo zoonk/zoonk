@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type PartNames, renameWritingNames } from "./rename-stored-names";
 
@@ -19,15 +19,15 @@ export async function renameWritingAttempts(
   }: { examBlueprintId: string; language: string; names: PartNames },
 ): Promise<void> {
   // Grading writes the answer while holding its learner, so the learners lock before the rename.
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT id FROM users WHERE id IN (
       SELECT user_id FROM goals
       WHERE exam_blueprint_id=${examBlueprintId}::uuid AND lower(split_part(replace(language,'_','-'),'-',1))=${language})
-    ORDER BY id FOR NO KEY UPDATE`;
+    ORDER BY id FOR NO KEY UPDATE`);
 
   // An answer belongs to the goal of the study session or mock it was given in: a learner can have
   // goals for the same exam in two languages, and only this language's names change.
-  const attempts = await tx.$queryRaw<{ id: string; answer: unknown }[]>`
+  const { rows: attempts } = await tx.execute<{ id: string; answer: unknown }>(sql`
     SELECT a.id, a.answer FROM attempts a
     LEFT JOIN study_sessions session ON session.id = a.study_session_id
     LEFT JOIN mock_exams mock ON mock.id = a.mock_exam_id
@@ -36,17 +36,19 @@ export async function renameWritingAttempts(
       AND lower(split_part(replace(goal.language,'_','-'),'-',1))=${language}
       AND a.answer ->> 'examBlueprintId' = ${examBlueprintId}
       AND jsonb_typeof(a.answer -> 'writing') = 'object'
-    ORDER BY a.id FOR UPDATE OF a`;
+    ORDER BY a.id FOR UPDATE OF a`);
 
   for (const attempt of attempts) {
     const answer = renameWritingNames(attempt.answer, names);
 
     if (!isDeepStrictEqual(answer, attempt.answer)) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await tx.attempt.update({
-        data: { answer: storedJson.parse(answer) },
-        where: { id: attempt.id },
-      });
+      await tx
+        .update(tables.attempts)
+        .set({ answer: storedJson.parse(answer) })
+        .where(eq(tables.attempts.id, attempt.id))
+        .returning({ id: tables.attempts.id })
+        .then(foundRow);
     }
   }
 }

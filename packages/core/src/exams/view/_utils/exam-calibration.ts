@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { handedInSql } from "../../mocks/_utils/handed-in-mock";
 import { type MockResult } from "../../mocks/mock-contract";
 
@@ -19,7 +19,9 @@ export async function loadExamCalibration({
   goalId: string;
   transaction: TransactionClient;
 }): Promise<Omit<NonNullable<MockResult["calibration"]>, "advice"> | null> {
-  const [totals] = await transaction.$queryRaw<CalibrationTotals[]>`
+  const {
+    rows: [totals],
+  } = await transaction.execute<CalibrationTotals>(sql`
     SELECT count(*)::int AS count,
       sum((result #>> '{calibration,blankingGain}')::numeric)::float8 AS "blankingGain",
       sum((result #>> '{calibration,sure,answered}')::numeric)::float8 AS "sureAnswered",
@@ -33,7 +35,7 @@ export async function loadExamCalibration({
       AND jsonb_typeof(result #> '{calibration,sure,right}') = 'number'
       AND jsonb_typeof(result #> '{calibration,unsure,answered}') = 'number'
       AND jsonb_typeof(result #> '{calibration,unsure,right}') = 'number'
-  `;
+  `);
 
   if (!totals || totals.count === 0) {
     return null;

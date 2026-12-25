@@ -1,5 +1,5 @@
 import "server-only";
-import { type Attempt, type StudySessionBlock, prisma } from "@zoonk/db";
+import { type Attempt, type StudySessionBlock, db, desc } from "@zoonk/db";
 import { getSessionAttemptTarget } from "../checkpoints/_utils/checkpoint-answer-evidence";
 import { isBlockDuelDecided } from "../checkpoints/_utils/checkpoint-outcome";
 import { loadCheckpointReinforcement } from "../checkpoints/_utils/checkpoint-reinforcement";
@@ -68,7 +68,7 @@ function getStoredCheckpointAnswer({
   previous,
 }: {
   block: StudySessionBlock;
-  previous: Attempt | null;
+  previous: Attempt | undefined;
 }) {
   if (block.kind !== "checkpoint" || !previous) {
     return null;
@@ -164,9 +164,9 @@ async function loadStudyItem({
 
   const practiceIds = block.kind === "practice" ? payload.itemIds : [];
 
-  const row = await prisma.item.findUnique({
-    include: { ...ITEM_IMAGE_INCLUDE, ...ITEM_SET_INCLUDE },
+  const row = await db.query.items.findFirst({
     where: { ...itemsReadableBy(userId), id: itemId },
+    with: { ...ITEM_IMAGE_INCLUDE.with, ...ITEM_SET_INCLUDE.with },
   });
 
   const item = row ? parseSessionItem(row) : null;
@@ -175,9 +175,9 @@ async function loadStudyItem({
     return item;
   }
 
-  const members = await prisma.item.findMany({
-    select: { id: true, setId: true },
-    where: { id: { in: practiceIds }, setId: item.set.id },
+  const members = await db.query.items.findMany({
+    columns: { id: true, setId: true },
+    where: { id: { in: [...practiceIds] }, setId: item.set.id },
   });
 
   return { ...item, set: practiceSetView({ itemId, members, practiceIds, set: item.set }) };
@@ -213,8 +213,8 @@ export async function answerStudyQuestion({
 
   const [item, previous] = await Promise.all([
     loadStudyItem({ block, input, payload, userId }),
-    prisma.attempt.findFirst({
-      orderBy: [{ answeredAt: "desc" }, { id: "desc" }],
+    db.query.attempts.findFirst({
+      orderBy: (row) => [desc(row.answeredAt), desc(row.id)],
       where: {
         fromLesson: false,
         ...getSessionAttemptTarget(payload, input.itemId),

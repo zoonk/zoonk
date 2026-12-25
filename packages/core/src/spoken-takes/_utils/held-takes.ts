@@ -1,6 +1,13 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { type SpokenTakeSurface, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type SpokenTakeSurface,
+  type TransactionClient,
+  db,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { type JsonObject } from "@zoonk/utils/json";
 import { normalizeContentType } from "@zoonk/utils/upload";
@@ -84,11 +91,11 @@ export type HeldTake = {
  * again after it counted.
  */
 export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held" | "unavailable"> {
-  const count = await prisma.$transaction(async (tx) => {
+  const count = await db.transaction(async (tx) => {
     await lockLearner(tx, { userId: take.userId });
 
-    const counted = await tx.attempt.findFirst({
-      select: { id: true },
+    const counted = await tx.query.attempts.findFirst({
+      columns: { id: true },
       where: { id: take.id, userId: take.userId },
     });
 
@@ -137,28 +144,31 @@ export async function holdSpokenTake(take: HeldTake): Promise<"counted" | "held"
 async function insertHeldTake(tx: TransactionClient, take: HeldTake): Promise<number> {
   const serialized = JSON.stringify(take.context);
 
-  const { count } = await tx.spokenTake.createMany({
-    data: {
-      audioSha256: take.recording.audioSha256,
-      context: storedContextSchema.parse(JSON.parse(serialized)),
-      createdAt: take.saidAt,
-      focusWord: take.focusWord ?? null,
-      id: take.id,
-      language: take.language,
-      lessonId: take.lessonId ?? null,
-      mediaType: take.recording.mediaType,
-      practiceBlockId: take.practiceBlockId ?? null,
-      questionId: take.questionId,
-      roundId: take.roundId ?? null,
-      surface: take.surface,
-      targetText: take.targetText,
-      transcript: take.transcript,
-      userId: take.userId,
-      userLanguage: take.userLanguage,
-      words: take.words.map((word) => ({ ...word })),
-    },
-    skipDuplicates: true,
-  });
+  const count =
+    (
+      await tx
+        .insert(tables.spokenTakes)
+        .values({
+          audioSha256: take.recording.audioSha256,
+          context: storedContextSchema.parse(JSON.parse(serialized)),
+          createdAt: take.saidAt,
+          focusWord: take.focusWord ?? null,
+          id: take.id,
+          language: take.language,
+          lessonId: take.lessonId ?? null,
+          mediaType: take.recording.mediaType,
+          practiceBlockId: take.practiceBlockId ?? null,
+          questionId: take.questionId,
+          roundId: take.roundId ?? null,
+          surface: take.surface,
+          targetText: take.targetText,
+          transcript: take.transcript,
+          userId: take.userId,
+          userLanguage: take.userLanguage,
+          words: take.words.map((word) => ({ ...word })),
+        })
+        .onConflictDoNothing()
+    ).rowCount ?? 0;
 
   return count;
 }
@@ -169,17 +179,27 @@ export async function claimHeldTake(
   takeId: string,
   { keepForSettlement = false, userId }: { keepForSettlement?: boolean; userId?: string } = {},
 ): Promise<boolean> {
-  const where = { disputedAt: null, id: takeId, userId };
+  const where = {
+    disputedAt: { isNull: true },
+    id: takeId,
+    ...(userId && { userId }),
+  } satisfies Filter<"spokenTakes">;
 
   if (keepForSettlement) {
-    return Boolean(await tx.spokenTake.findFirst({ select: { id: true }, where }));
+    return Boolean(await tx.query.spokenTakes.findFirst({ columns: { id: true }, where }));
   }
 
-  const { count } = await tx.spokenTake.deleteMany({ where });
+  const count =
+    (await tx.delete(tables.spokenTakes).where(matching.spokenTakes(where))).rowCount ?? 0;
+
   return count > 0;
 }
 
 /** A held take that can't count, such as one whose screen another answer already closed. */
 export async function dropHeldTake(takeId: string, userId?: string): Promise<void> {
-  await prisma.spokenTake.deleteMany({ where: { disputedAt: null, id: takeId, userId } });
+  await db
+    .delete(tables.spokenTakes)
+    .where(
+      matching.spokenTakes({ disputedAt: { isNull: true }, id: takeId, ...(userId && { userId }) }),
+    );
 }

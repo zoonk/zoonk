@@ -1,4 +1,4 @@
-import { type Item, prisma } from "@zoonk/db";
+import { type Item, db, eq, jsonAt, tables } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { toOriginId } from "../../../content-fixes/_utils/origin-id";
 import { toJson } from "../../../content-fixes/_utils/resolved-change";
@@ -18,13 +18,16 @@ type SentQuestion = SentDraft["questions"][number];
 async function readAdded(organizationId: string, keys: readonly string[]) {
   const fixes =
     keys.length > 0
-      ? await prisma.contentFix.findMany({
+      ? await db.query.contentFixes.findMany({
+          columns: { changes: true },
           orderBy: { id: "asc" },
-          select: { changes: true },
           where: {
             OR: keys.flatMap((key) => [
               { unitId: key },
-              { changes: { array_contains: [{ op: "create", row: { originId: key } }] } },
+              {
+                RAW: (row) =>
+                  jsonAt(row.changes).contains([{ op: "create", row: { originId: key } }]),
+              },
             ]),
             organizationId,
             status: "applied",
@@ -69,14 +72,17 @@ export async function readPracticed({
 
   const items =
     named.length > 0
-      ? await prisma.item.findMany({
-          include: {
-            answerExplanations: { orderBy: { id: "asc" }, where: { model: COMPANY_WRITER } },
-          },
+      ? await db.query.items.findMany({
           where: {
             ...practicedWith({ organizationId, skillIds }),
-            OR: [{ id: { in: named }, originId: null }, { originId: { in: named } }],
-            retiredAt: null,
+            OR: [
+              { id: { in: [...named] }, originId: { isNull: true } },
+              { originId: { in: [...named] } },
+            ],
+            retiredAt: { isNull: true },
+          },
+          with: {
+            answerExplanations: { orderBy: { id: "asc" }, where: { model: COMPANY_WRITER } },
           },
         })
       : [];
@@ -95,7 +101,7 @@ export async function readPracticed({
 type Practice = Awaited<ReturnType<typeof readPracticed>>;
 
 async function isTaken(id: string): Promise<boolean> {
-  return (await prisma.item.count({ where: { id } })) > 0;
+  return (await db.$count(tables.items, eq(tables.items.id, id))) > 0;
 }
 
 async function toNewQuestion({

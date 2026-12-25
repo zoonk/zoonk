@@ -6,7 +6,7 @@ import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-go
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -71,20 +71,23 @@ describe("a learner's owed rebuild", () => {
     await editLevel(goal.id);
     const mistake = await mistakeFixture({ cause: null, userId: user.id });
 
-    await prisma.followUp.create({
-      data: {
+    await db
+      .insert(tables.followUps)
+      .values({
         input: { cause: CAUSE, mistakeId: mistake.id },
         key: mistake.id,
         kind: "classifyMistakeCause",
         userId: user.id,
-      },
-    });
+      });
 
     await dispatch(user.id);
     const rebuild = await goalRun(goal.id);
 
     await expect(rebuild.returnValue).rejects.toThrow();
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
+
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      1,
+    );
 
     const calls = vi.mocked(classifyGoalSpecificity).mock.calls.length;
     await dispatch(user.id);
@@ -92,11 +95,11 @@ describe("a learner's owed rebuild", () => {
     expect(classifyGoalSpecificity).toHaveBeenCalledTimes(calls);
 
     await expect(
-      prisma.followUp.findFirstOrThrow({ where: { userId: user.id } }),
+      db.query.followUps.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ failedAt: expect.any(Date) });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ buildFailedAt: expect.any(Date) });
   });
 
@@ -117,11 +120,15 @@ describe("a learner's owed rebuild", () => {
       const rebuild = await goalRun(goal.id);
 
       await expect(rebuild.returnValue).resolves.toMatchObject({ status: "built" });
-      await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+      await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+        0,
+      );
+
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ).resolves.toMatchObject({ openingLessonId: lesson.id, primaryCourseId: course.id });
 
       expect(generateWholeSkillGraph).toHaveBeenCalledWith(
@@ -142,7 +149,10 @@ describe("a learner's owed rebuild", () => {
 
       await expect(failed.returnValue).rejects.toThrow();
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: false } });
-      await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
+
+      await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+        1,
+      );
 
       vi.mocked(classifyGoalSpecificity).mockResolvedValue(
         taskResult({ generalGoal: "Foundations", personalDetails: [], privateCourse: false }),
@@ -154,7 +164,9 @@ describe("a learner's owed rebuild", () => {
       await expect(retried.returnValue).resolves.toMatchObject({ status: "built" });
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
-      await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+      await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+        0,
+      );
 
       expect(generateWholeSkillGraph).toHaveBeenCalledWith(
         expect.objectContaining({ ownLevel: "basic" }),
@@ -168,15 +180,15 @@ describe("a learner's owed rebuild", () => {
     async () => {
       const { goal, user } = await savedGoal();
 
-      await prisma.goal.update({
-        data: {
+      await db
+        .update(tables.goals)
+        .set({
           details: { ...(goal.details as object), countryDependent: true },
           planRevealedAt: new Date(),
-        },
-        where: { id: goal.id },
-      });
+        })
+        .where(eq(tables.goals.id, goal.id));
 
-      const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+      const before = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
       await updatePathGoal({ goalId: goal.id, input: { contentCountry: "PT" } });
 
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
@@ -193,7 +205,7 @@ describe("a learner's owed rebuild", () => {
       });
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+        db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
       ).resolves.toMatchObject({ buildFailedAt: null, graph: before.graph });
 
       vi.mocked(classifyGoalSpecificity).mockResolvedValue(
@@ -205,7 +217,10 @@ describe("a learner's owed rebuild", () => {
 
       await expect(retried.returnValue).resolves.toMatchObject({ status: "built" });
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
-      await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+      await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+        0,
+      );
     },
   );
 
@@ -216,7 +231,10 @@ describe("a learner's owed rebuild", () => {
       const { goal, skill, user } = await savedGoal();
 
       await Promise.all([
-        prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } }),
+        db
+          .update(tables.goals)
+          .set({ planRevealedAt: new Date() })
+          .where(eq(tables.goals.id, goal.id)),
         itemFixture({ skillId: skill.id }),
         ...["applying for a permit", "filing a report", "starting a class"].map((activity) =>
           itemFixture({
@@ -231,7 +249,7 @@ describe("a learner's owed rebuild", () => {
         ),
       ]);
 
-      const before = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+      const before = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
 
       expect(before.placementPreparedAt).toBeNull();
 
@@ -242,7 +260,7 @@ describe("a learner's owed rebuild", () => {
 
       await vi.waitFor(async () => {
         await expect(
-          prisma.plan.findUniqueOrThrow({ where: { id: before.id } }),
+          db.query.plans.findFirst({ where: { id: before.id } }).then(foundRow),
         ).resolves.toMatchObject({ placementPreparedAt: expect.any(Date) });
       }, WAIT);
 
@@ -251,10 +269,13 @@ describe("a learner's owed rebuild", () => {
 
       await expect(second.returnValue).resolves.toMatchObject({ status: "ready" });
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
-      await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+      await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+        0,
+      );
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: before.id } }),
+        db.query.plans.findFirst({ where: { id: before.id } }).then(foundRow),
       ).resolves.toMatchObject({ graph: before.graph, placementPreparedAt: expect.any(Date) });
 
       expect(generateWholeSkillGraph).not.toHaveBeenCalled();
@@ -288,7 +309,7 @@ describe("a learner's owed rebuild", () => {
       await dispatch(user.id);
 
       await vi.waitFor(async () => {
-        const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+        const current = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
         expect(current.generationRunId).not.toBe(first.runId);
       }, WAIT);
@@ -299,7 +320,10 @@ describe("a learner's owed rebuild", () => {
       await held.returnValue;
       await Promise.all([wakeUntilEnded(first), wakeUntilEnded(second)]);
 
-      await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+      await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+        0,
+      );
+
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
       expect(generateWholeSkillGraph).toHaveBeenCalledExactlyOnceWith(
@@ -314,10 +338,10 @@ describe("a learner's owed rebuild", () => {
     async () => {
       const { goal, planGraph, user } = await savedGoal();
 
-      await prisma.plan.update({
-        data: { generatedAt: null, graph: {} },
-        where: { goalId: goal.id },
-      });
+      await db
+        .update(tables.plans)
+        .set({ generatedAt: null, graph: {} })
+        .where(eq(tables.plans.goalId, goal.id));
 
       const firstId = await startOnce(
         heldInitialCurriculum,
@@ -351,9 +375,9 @@ describe("a learner's owed rebuild", () => {
         await expect(rebuild.returnValue).rejects.toThrow();
 
         await expect(
-          prisma.followUp.findFirstOrThrow({
-            where: { key: goal.id, kind: "rebuildGoalCurriculum" },
-          }),
+          db.query.followUps
+            .findFirst({ where: { key: goal.id, kind: "rebuildGoalCurriculum" } })
+            .then(foundRow),
         ).resolves.toMatchObject({ failedAt: expect.any(Date) });
       } finally {
         await first.wakeUp({ correlationIds: [hold] });
@@ -376,14 +400,17 @@ describe("a learner's owed rebuild", () => {
 
       await planFixture({ goalId: goal.id });
 
-      const followUp = await prisma.followUp.create({
-        data: {
-          input: { goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          userId: user.id,
-        },
-      });
+      const followUp = foundRow(
+        await db
+          .insert(tables.followUps)
+          .values({
+            input: { goalId: goal.id },
+            key: goal.id,
+            kind: "rebuildGoalCurriculum",
+            userId: user.id,
+          })
+          .returning(),
+      );
 
       const initialId = await startOnce(
         heldInitialCurriculum,
@@ -403,10 +430,13 @@ describe("a learner's owed rebuild", () => {
 
         await expect(stopStalledRun(rebuild.runId)).resolves.toMatchObject({ stalled: true });
         await expect(rebuild.status).resolves.toBe("cancelled");
-        await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
 
         await expect(
-          prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+          db.$count(tables.followUps, eq(tables.followUps.userId, user.id)),
+        ).resolves.toBe(1);
+
+        await expect(
+          db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
         ).resolves.toMatchObject({ buildFailedAt: expect.any(Date) });
 
         await initial.wakeUp({ correlationIds: [initialWait] });
@@ -427,11 +457,11 @@ describe("a learner's owed rebuild", () => {
         expect(generateWholeSkillGraph).not.toHaveBeenCalled();
 
         await expect(
-          prisma.followUp.findUniqueOrThrow({ where: { id: followUp.id } }),
+          db.query.followUps.findFirst({ where: { id: followUp.id } }).then(foundRow),
         ).resolves.toMatchObject({ failedAt: expect.any(Date), revision: followUp.revision });
 
         await expect(
-          prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+          db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
         ).resolves.toMatchObject({ generationRunId: rebuild.runId });
       } finally {
         if ((await initial.status) === "running") {

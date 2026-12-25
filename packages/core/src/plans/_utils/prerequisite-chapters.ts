@@ -1,11 +1,15 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { type NamedSkill, loadKnownSkillIds } from "./prerequisite-chain";
 
 type ChapterGapSkills = { id: string; skills: NamedSkill[]; title: string };
 
-const SKILL_SELECT = { select: { id: true, mergedIntoId: true, name: true } } as const;
+const SKILLS = {
+  columns: {},
+  orderBy: { createdAt: "asc" },
+  with: { skill: { columns: { id: true, mergedIntoId: true, name: true } } },
+} as const;
 
 type SkillRow = { id: string; mergedIntoId: string | null; name: string };
 
@@ -26,22 +30,18 @@ export async function loadChapterGapSkills({
 }): Promise<Map<string, ChapterGapSkills>> {
   const visible = libraryRowsVisibleTo(userId);
 
-  const chapters = await prisma.chapter.findMany({
-    select: {
-      goalSkills: { orderBy: { createdAt: "asc" }, select: { skill: SKILL_SELECT } },
-      id: true,
-      lessons: {
-        orderBy: { position: "asc" },
-        select: {
-          lesson: {
-            select: { skills: { orderBy: { createdAt: "asc" }, select: { skill: SKILL_SELECT } } },
-          },
-        },
-        where: { lesson: visible },
-      },
-      title: true,
-    },
+  const chapters = await db.query.chapters.findMany({
+    columns: { id: true, title: true },
     where: { id: { in: [...chapterIds] }, ...visible },
+    with: {
+      goalSkills: SKILLS,
+      lessons: {
+        columns: {},
+        orderBy: { position: "asc" },
+        where: { lesson: visible },
+        with: { lesson: { columns: {}, with: { skills: SKILLS } } },
+      },
+    },
   });
 
   const excluded = new Set(excludedIds);

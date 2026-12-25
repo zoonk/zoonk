@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import {
   goalFixture,
   planFixture,
@@ -59,8 +59,9 @@ describe(examNoticePlansWorkflow, () => {
 
     const [plan, shared] = await Promise.all([
       planFixture({ goalId: goal.id, graph }),
-      prisma.examSkillGraph.create({
-        data: {
+      db
+        .insert(tables.examSkillGraphs)
+        .values({
           examBlueprintId: blueprint.id,
           generatedAt: new Date(),
           graph,
@@ -68,8 +69,9 @@ describe(examNoticePlansWorkflow, () => {
           model: "test",
           promptVersion: "test",
           runId: "test",
-        },
-      }),
+        })
+        .returning()
+        .then(foundRow),
     ]);
 
     await examNoticePlansWorkflow({ examBlueprintId: blueprint.id });
@@ -84,9 +86,9 @@ describe(examNoticePlansWorkflow, () => {
     expect.soft(itemReads.rows).toBe(0);
 
     const [updated, reused, changes] = await Promise.all([
-      prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      prisma.examSkillGraph.findUniqueOrThrow({ where: { id: shared.id } }),
-      prisma.planChange.findMany({ where: { kind: "noticeChanged", planId: plan.id } }),
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+      db.query.examSkillGraphs.findFirst({ where: { id: shared.id } }).then(foundRow),
+      db.query.planChanges.findMany({ where: { kind: "noticeChanged", planId: plan.id } }),
     ]);
 
     const skills = [{ skillId: required.id, topics: ["Budgets"] }];
@@ -100,14 +102,14 @@ describe(examNoticePlansWorkflow, () => {
 
     const extraSkills = [extra];
 
-    await prisma.examSkillGraph.update({
-      data: { graph: { extraSkills, skills: [finance] } },
-      where: { id: shared.id },
-    });
+    await db
+      .update(tables.examSkillGraphs)
+      .set({ graph: { extraSkills, skills: [finance] } })
+      .where(eq(tables.examSkillGraphs.id, shared.id));
 
     await examNoticePlansWorkflow({ examBlueprintId: blueprint.id });
 
-    const offered = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const offered = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(offered.graph).toMatchObject({ extraSkills, skills });
   });

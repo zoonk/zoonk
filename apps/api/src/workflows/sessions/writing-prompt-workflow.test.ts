@@ -4,7 +4,7 @@ import { trackSystemEvent } from "@zoonk/core/analytics/server";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS } from "@zoonk/core/entitlements/limits";
 import { admitWritingPromptWork } from "@zoonk/core/library/items/_utils/writing-prompt-spend";
 import { loadWritingSupply } from "@zoonk/core/library/items/writing-prompt-pool";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -61,7 +61,7 @@ async function setup() {
     workflowRunId: crypto.randomUUID(),
   });
 
-  await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+  await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
   const goal = await goalFixture({ examBlueprintId: blueprint.id, kind: "exam", userId: user.id });
 
   return { blueprint, input: { count: 1, goalId: goal.id, taskKey: "policy", userId: user.id } };
@@ -157,7 +157,7 @@ describe(writingPromptWorkflow, () => {
       expect(writeWritingPrompt).toHaveBeenCalledOnce();
 
       await expect(
-        prisma.guestSpendDay.findFirst({ where: { day: new Date("2040-11-20") } }),
+        db.query.guestSpendDays.findFirst({ where: { day: { eq: new Date("2040-11-20") } } }),
       ).resolves.toMatchObject({ spentMicros: 10_000 });
 
       await expect(ensureWritingPrompts(input)).resolves.toStrictEqual({ status: "ready" });
@@ -201,7 +201,10 @@ describe(writingPromptWorkflow, () => {
 
     expect(getStartMock()).not.toHaveBeenCalled();
     expect(writeWritingPrompt).not.toHaveBeenCalled();
-    await expect(prisma.writingAdmission.count({ where: { userId } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.writingAdmissions, eq(tables.writingAdmissions.userId, userId)),
+    ).resolves.toBe(0);
   });
 
   it.each([false, true])(
@@ -244,9 +247,9 @@ describe(writingPromptWorkflow, () => {
 
       try {
         if (refused) {
-          await prisma.guestSpendDay.create({
-            data: { day, spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS },
-          });
+          await db
+            .insert(tables.guestSpendDays)
+            .values({ day, spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS });
         }
 
         mockPromptWriter();
@@ -276,9 +279,9 @@ describe(writingPromptWorkflow, () => {
         expect(new Set(vi.mocked(createHook).mock.calls.map(([arg]) => arg?.token)).size).toBe(1);
         expect(writeWritingPrompt).toHaveBeenCalledOnce();
 
-        await expect(prisma.item.count({ where: { examBlueprintId: blueprint.id } })).resolves.toBe(
-          1,
-        );
+        await expect(
+          db.$count(tables.items, eq(tables.items.examBlueprintId, blueprint.id)),
+        ).resolves.toBe(1);
 
         expect(
           workflowWriteMock.mock.calls
@@ -394,13 +397,13 @@ describe(writingPromptWorkflow, () => {
 
       await expect(reserve()).resolves.toStrictEqual(admitted);
 
-      await expect(prisma.guestSpendDay.findUnique({ where: { day } })).resolves.toMatchObject({
-        spentMicros: 10_000,
-      });
+      await expect(
+        db.query.guestSpendDays.findFirst({ where: { day: { eq: day } } }),
+      ).resolves.toMatchObject({ spentMicros: 10_000 });
 
       await expect(
-        prisma.guestSpendDay.findUnique({ where: { day: new Date("2040-11-22") } }),
-      ).resolves.toBeNull();
+        db.query.guestSpendDays.findFirst({ where: { day: { eq: new Date("2040-11-22") } } }),
+      ).resolves.toBeUndefined();
     } finally {
       vi.useRealTimers();
     }
@@ -419,6 +422,8 @@ describe(writingPromptWorkflow, () => {
       properties: { content_kind: "essay", model: null, task: "write-writing-prompt" },
     });
 
-    await expect(prisma.item.count({ where: { examBlueprintId: blueprint.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.items, eq(tables.items.examBlueprintId, blueprint.id)),
+    ).resolves.toBe(0);
   });
 });

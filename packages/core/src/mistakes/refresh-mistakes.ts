@@ -1,6 +1,13 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type Attempt, type Mistake, type StepKind, type TransactionClient } from "@zoonk/db";
+import {
+  type Attempt,
+  type Filter,
+  type Mistake,
+  type StepKind,
+  type TransactionClient,
+  jsonAt,
+} from "@zoonk/db";
 import { type ChoiceItem, gradeChoiceAnswer } from "../learner/_utils/choice-items";
 import { type ChoiceAnswer } from "../learner/contract";
 import { gradeLessonAnswer } from "../lesson-player/_utils/grade-lesson-answer";
@@ -252,26 +259,21 @@ export async function refreshFixedMistakes(
     return;
   }
 
+  const copies: Filter<"mistakes">[] = [
+    ...stepIds.map((id): Filter<"mistakes"> => ({
+      RAW: (row) => jsonAt(row.snapshot, ["replay", "lesson", "step", "id"]).eq(id),
+    })),
+    ...itemIds.map((id): Filter<"mistakes"> => ({
+      RAW: (row) => jsonAt(row.snapshot, ["replay", "item", "id"]).eq(id),
+    })),
+    { itemId: { in: itemIds }, stepId: { isNull: true } },
+  ];
+
   // oxlint-disable-next-line zoonk/visible-mistakes -- A content repair updates every saved copy, including one a mock still hides.
-  const mistakes = await tx.mistake.findMany({
-    select: {
-      attempt: { select: { answer: true } },
-      id: true,
-      itemId: true,
-      snapshot: true,
-      stepId: true,
-      userId: true,
-    },
-    where: {
-      OR: [
-        ...stepIds.map((id) => ({
-          snapshot: { equals: id, path: ["replay", "lesson", "step", "id"] },
-        })),
-        ...itemIds.map((id) => ({ snapshot: { equals: id, path: ["replay", "item", "id"] } })),
-        ...(itemIds.length > 0 ? [{ itemId: { in: itemIds }, stepId: null }] : []),
-      ],
-      status: "open",
-    },
+  const mistakes = await tx.query.mistakes.findMany({
+    columns: { id: true, itemId: true, snapshot: true, stepId: true, userId: true },
+    where: { OR: copies, status: "open" },
+    with: { attempt: { columns: { answer: true } } },
   });
 
   const refreshed = await Promise.all(

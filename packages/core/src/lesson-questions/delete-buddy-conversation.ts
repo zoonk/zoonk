@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getBuddyConversationsCacheTag, getGoalsCacheTag } from "../cache/tags";
@@ -29,14 +30,14 @@ export async function deleteBuddyConversation({
   const { userId } = access;
 
   const result = await writeLearnerChange<DeleteOutcome>({ userId }, async (transaction) => {
-    const thread = await transaction.lessonQuestionThread.findFirst({
-      select: { id: true },
+    const thread = await transaction.query.lessonQuestionThreads.findFirst({
+      columns: { id: true },
       where: { goalId, id: conversationId, kind: "plan", userId },
     });
 
     if (!thread) {
-      const removed = await transaction.tutorQuestionActivity.findFirst({
-        select: { questionId: true },
+      const removed = await transaction.query.tutorQuestionActivities.findFirst({
+        columns: { questionId: true },
         where: { conversationId, goalId, userId },
       });
 
@@ -45,8 +46,8 @@ export async function deleteBuddyConversation({
 
     await lockLessonQuestionThread({ threadId: thread.id, transaction });
 
-    const answering = await transaction.lessonQuestion.findFirst({
-      select: { id: true },
+    const answering = await transaction.query.lessonQuestions.findFirst({
+      columns: { id: true },
       where: { ...blockingQuestionWhere({ now: new Date() }), threadId: thread.id },
     });
 
@@ -54,7 +55,13 @@ export async function deleteBuddyConversation({
       return unchanged({ status: "conflict" });
     }
 
-    await transaction.lessonQuestionThread.delete({ where: { id: thread.id } });
+    foundRow(
+      await transaction
+        .delete(tables.lessonQuestionThreads)
+        .where(eq(tables.lessonQuestionThreads.id, thread.id))
+        .returning({ id: tables.lessonQuestionThreads.id }),
+    );
+
     return { status: "deleted" };
   });
 

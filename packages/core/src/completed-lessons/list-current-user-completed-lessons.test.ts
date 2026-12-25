@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type LearningEvent, prisma } from "@zoonk/db";
+import { type LearningEvent, db, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -150,9 +150,9 @@ describe(listCurrentUserCompletedLessons, () => {
         lessonId: lesson.id,
         userId: user.id,
       }),
-      prisma.learnerLanguage.create({
-        data: { language: "sr", readingScript: "Latn", userId: user.id },
-      }),
+      db
+        .insert(tables.learnerLanguages)
+        .values({ language: "sr", readingScript: "Latn", userId: user.id }),
     ]);
 
     mockSession(user.id);

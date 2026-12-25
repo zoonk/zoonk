@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { plannedSkills } from "./goals";
 import { skillFixture } from "./skills";
 
@@ -6,9 +6,10 @@ import { skillFixture } from "./skills";
 export async function builtPlanFixture({ goalId }: { goalId: string }) {
   const graph = { skills: plannedSkills([await skillFixture()]) };
 
-  return prisma.plan.upsert({
-    create: { goalId, graph, inputsKey: "stages:fixture" },
-    update: { graph },
-    where: { goalId },
-  });
+  return db
+    .insert(tables.plans)
+    .values({ goalId, graph, inputsKey: "stages:fixture" })
+    .onConflictDoUpdate({ set: { graph }, target: tables.plans.goalId })
+    .returning()
+    .then(foundRow);
 }

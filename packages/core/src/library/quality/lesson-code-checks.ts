@@ -319,12 +319,12 @@ export function checkWrittenLesson({
 
 function withDrawnSources({
   converted,
-  tables,
+  tables: dataTables,
 }: {
   converted: ConvertedScreen;
   tables: Parameters<typeof listDrawnSources>[0];
 }): ConvertedScreen {
-  return converted.ok && tables.length > 0
-    ? { ...converted, sources: listDrawnSources(tables) }
+  return converted.ok && dataTables.length > 0
+    ? { ...converted, sources: listDrawnSources(dataTables) }
     : converted;
 }

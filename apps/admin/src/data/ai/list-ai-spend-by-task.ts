@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { getAiSpendSince } from "./_utils/ai-spend-since";
 
 type TaskSpendRow = {
@@ -20,7 +20,7 @@ export async function listAiSpendByTask(days: number) {
 
   const since = await getAiSpendSince(days);
 
-  const rows = await prisma.$queryRaw<TaskSpendRow[]>`
+  const { rows } = await db.execute<TaskSpendRow>(sql`
     SELECT
       task,
       COUNT(*) AS calls,
@@ -34,7 +34,7 @@ export async function listAiSpendByTask(days: number) {
     WHERE created_at >= ${since}
     GROUP BY task
     ORDER BY SUM(cost_usd) DESC NULLS LAST
-  `;
+  `);
 
   return rows.map((row) => ({
     cacheReadTokens: Number(row.cache_read_tokens),

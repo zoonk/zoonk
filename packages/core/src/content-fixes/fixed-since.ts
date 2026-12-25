@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type Json } from "./_utils/resolved-change";
 
@@ -45,10 +45,10 @@ export async function findRowsFixedSince({
     return [];
   }
 
-  const fixes = await prisma.contentFix.findMany({
-    select: { changes: true },
+  const fixes = await db.query.contentFixes.findMany({
+    columns: { changes: true },
     where: {
-      OR: rows.map((row) => ({ changes: { array_contains: [row] } })),
+      OR: rows.map((row) => ({ RAW: (fix) => jsonAt(fix.changes).contains([row]) })),
       decidedAt: { gte: new Date(startedAt.getTime() - FETCHED_BEFORE_START_MS) },
       status: "applied",
     },

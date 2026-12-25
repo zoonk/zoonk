@@ -1,5 +1,5 @@
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import {
@@ -143,11 +143,18 @@ async function todayPractice({
     Promise.all(
       items.map((item) => itemFixture({ content: item.content, format: item.format, skillId })),
     ),
-    prisma.planItem.update({ data: { status: "done" }, where: { id: fixture.planItems[0]?.id } }),
-    prisma.goal.update({
-      data: { details: { level: "none", purpose: "deep" } },
-      where: { id: fixture.goal.id },
-    }),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, foundRow(fixture.planItems[0]).id))
+      .returning()
+      .then(foundRow),
+    db
+      .update(tables.goals)
+      .set({ details: { level: "none", purpose: "deep" } })
+      .where(eq(tables.goals.id, fixture.goal.id))
+      .returning()
+      .then(foundRow),
     dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
   ]);
 
@@ -245,8 +252,8 @@ describe("exam answer formats in practice", () => {
       oneMissed.status === "ready" ? oneMissed.feedback.explanation : null,
     );
 
-    const attempts = await prisma.attempt.findMany({
-      where: { itemId: { in: itemIds }, userId: user.id },
+    const attempts = await db.query.attempts.findMany({
+      where: { itemId: { in: [...itemIds] }, userId: user.id },
     });
 
     expect(attempts.map((attempt) => attempt.answer)).toStrictEqual(
@@ -339,7 +346,9 @@ describe("exam answer formats in practice", () => {
     expect(gradeTypedAnswer).not.toHaveBeenCalled();
 
     await expect(
-      prisma.mistake.findFirstOrThrow({ where: { itemId: itemIds[0], userId: user.id } }),
+      db.query.mistakes
+        .findFirst({ where: { itemId: foundRow(itemIds[0]), userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ cause: "gap" });
   });
 

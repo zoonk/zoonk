@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -64,7 +64,12 @@ async function mathReviewDay() {
 
   const [item] = await Promise.all([
     mathItemFixture(skillId),
-    prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, foundRow(planItems[0]).id))
+      .returning()
+      .then(foundRow),
     dueSkillFixture({ skillId, userId: user.id }),
   ]);
 
@@ -154,9 +159,9 @@ describe("math problems in sessions", () => {
       status: "ready",
     });
 
-    const attempt = await prisma.attempt.findFirstOrThrow({
-      where: { itemId: item.id, userId: user.id },
-    });
+    const attempt = foundRow(
+      await db.query.attempts.findFirst({ where: { itemId: item.id, userId: user.id } }),
+    );
 
     expect(attempt.evidence).toBe("independent");
     expect(attempt.answer).toStrictEqual({ number: paid, values: { discount, price } });
@@ -229,9 +234,9 @@ describe("math problems in sessions", () => {
       status: "ready",
     });
 
-    const mistake = await prisma.mistake.findFirstOrThrow({
-      where: { itemId: item.id, userId: user.id },
-    });
+    const mistake = foundRow(
+      await db.query.mistakes.findFirst({ where: { itemId: item.id, userId: user.id } }),
+    );
 
     expect(mistake.snapshot).toMatchObject({
       answer: formatMathAnswer({ language: "en", unit: "R$", value: saved }),
@@ -248,11 +253,14 @@ describe("math problems in sessions", () => {
     const [first, second, third] = fixture.planItems;
 
     await Promise.all([
-      prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
-      prisma.planItem.updateMany({
-        data: { status: "done" },
-        where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-      }),
+      db
+        .update(tables.planItems)
+        .set({ position: 5, stage: 2 })
+        .where(eq(tables.planItems.id, foundRow(third).id)),
+      db
+        .update(tables.planItems)
+        .set({ status: "done" })
+        .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } })),
       ...fixture.skills
         .slice(0, 2)
         .flatMap((skill) => [0, 1, 2].map(() => mathItemFixture(skill.id))),

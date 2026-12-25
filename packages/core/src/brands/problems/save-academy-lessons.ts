@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getChapterCacheTags } from "../../library/chapters/chapter-cache-tags";
@@ -10,7 +10,8 @@ import {
   placeChapterLessonsInTransaction,
 } from "../../library/lessons/place-chapter-lessons";
 import { ACADEMY_CHAPTER_PREFIX } from "./answer-chapter";
-import { type AnswerCourse, type planAnswerChapter } from "./answer-course";
+import { type AnswerCourse } from "./answer-course";
+import { type planAnswerChapter } from "./write-answer-course";
 
 /**
  * Internal workflow bridge. Places the lessons a course's page promises, each its own: none is
@@ -41,17 +42,22 @@ export async function saveAcademyLessons({
     throw new Error("A course's page promises more lessons than were saved.");
   }
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockChapterLessons(tx, chapterId);
 
-    const { count } = await tx.chapter.updateMany({
-      data: { outlineStatus: "completed", tools: parseChapterTools(chapter.tools) },
-      where: {
-        id: chapterId,
-        outlineRunId: workflowRunId,
-        outlineStatus: { in: ["running", "completed"] },
-      },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.chapters)
+          .set({ outlineStatus: "completed", tools: parseChapterTools(chapter.tools) })
+          .where(
+            matching.chapters({
+              id: chapterId,
+              outlineRunId: workflowRunId,
+              outlineStatus: { in: ["running", "completed"] },
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       throw new Error("Another run is writing this course.");
