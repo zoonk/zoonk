@@ -127,11 +127,7 @@ class TakeDispute(
     suspend fun sendRecording(takes: SpokenTakes) {
         val ask = (step as? DisputeStep.Disputed)?.recording
         if (ask != RecordingAsk.Offered && ask != RecordingAsk.Failed) return
-        val take = recording
-        if (take == null) {
-            step = DisputeStep.Disputed(RecordingAsk.Absent)
-            return
-        }
+        val take = recording ?: return
         step = DisputeStep.Disputed(RecordingAsk.Sending)
         val sent = withContext(NonCancellable) { takes.sendRecording(takeId, take) }
         val kept = (sent as? MutationResult.Done)?.value
@@ -145,9 +141,6 @@ class TakeDispute(
                 },
             )
     }
-
-    /** Whether the graded bytes are still held: only until the server kept them, or said it won't. */
-    val holdsRecording: Boolean get() = recording != null
 }
 
 /** Where TalkBack and the keyboard go once the control the learner pressed in the bar gives way. */

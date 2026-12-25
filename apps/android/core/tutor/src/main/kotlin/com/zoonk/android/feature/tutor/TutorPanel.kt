@@ -258,7 +258,7 @@ internal fun PageAccountPrompt(routes: TutorRoutes) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Button(onClick = routes.createAccount) { Text(stringResource(R.string.limit_create_account)) }
+            Button(onClick = routes.login) { Text(stringResource(R.string.limit_create_account)) }
         }
     }
 }
@@ -368,8 +368,7 @@ fun TutorConversation(
     }
     val routes =
         TutorRoutes(
-            createAccount = { open(AppRoute.Login) },
-            signIn = { open(AppRoute.Login) },
+            login = { open(AppRoute.Login) },
             subscribe = { open(AppRoute.Subscription) },
             open = open,
         )

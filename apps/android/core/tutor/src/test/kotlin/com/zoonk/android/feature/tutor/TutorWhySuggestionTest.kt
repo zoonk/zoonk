@@ -69,19 +69,10 @@ class TutorWhySuggestionTest {
     private fun show(asksWhy: Boolean) {
         val session = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
         val cache = AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main))
-        val store =
-            TutorStore(
-                api,
-                cache,
-                session,
-                { MutationResult.Done(Unit) },
-                { _, _ -> MutationResult.Done(Unit) },
-                { _, _ -> MutationResult.Done(Unit) },
-                { true },
-            ) { _, _, _ -> MutationResult.Obsolete }
+        val store = tutorStore(api, cache, session)
         val vm =
             TutorViewModel(TutorScope.Step("lesson", "step", stepNumber = 2), store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
-        val routes = TutorRoutes(createAccount = {}, signIn = {}, subscribe = {}, open = {})
+        val routes = TutorRoutes(login = {}, subscribe = {}, open = {})
 
         compose.setContent {
             ZoonkTheme {

@@ -63,11 +63,8 @@ import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.rowMarkSize
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.OnboardingMission
@@ -271,7 +268,6 @@ fun OnboardingMissionsRow(
 ) {
     val title = stringResource(R.string.today_missions_row)
     val current = missions.current ?: return
-    val locale = currentLocale()
     ListRow(
         headline = { Text(title) },
         modifier = modifier,
@@ -287,17 +283,7 @@ fun OnboardingMissionsRow(
             missions.next?.let { next ->
                 { Text(stringResource(R.string.missions_next, onboardingStepName(next.step.value, buddyName))) }
             },
-        meta = {
-            Text(
-                stringResource(
-                    R.string.missions_done_of,
-                    formatNumber(current.done.toDouble(), locale),
-                    formatNumber(current.total.toDouble(), locale),
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.zoonkType.data.withTabularFigures(),
-            )
-        },
+        meta = { DoneOfTotal(current.done.toInt(), current.total.toInt()) },
     )
 }
 
@@ -395,7 +381,6 @@ private fun MissionHeader(
     busy: Boolean,
     onToggle: () -> Unit,
 ) {
-    val locale = currentLocale()
     val done = mission.state == OnboardingMission.State.DONE
     val skipped = mission.state == OnboardingMission.State.SKIPPED
     Column(
@@ -418,15 +403,7 @@ private fun MissionHeader(
                 }
 
                 else -> {
-                    Text(
-                        stringResource(
-                            R.string.missions_done_of,
-                            formatNumber(mission.done.toDouble(), locale),
-                            formatNumber(mission.total.toDouble(), locale),
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.zoonkType.data.withTabularFigures(),
-                    )
+                    DoneOfTotal(mission.done.toInt(), mission.total.toInt())
                 }
             }
             if (!expanded) {

@@ -92,8 +92,6 @@ private fun GoalLimitNotice(
     onSubscribe: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (!reason.isPlusLimit) return
-
     if (reason is GoalLimitReason.MonthlyGoals) {
         // Its day coming while it shows changes only its line; what's under the notice doesn't move for that.
         val lifted = limitLifted(reason.limit)

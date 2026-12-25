@@ -65,17 +65,46 @@ private fun MissionRow(
     onOpen: (MissionOpens) -> Unit,
 ) {
     val opens = mission.opens?.takeUnless { mission.done }
+    val waiting = !busy && opens is MissionOpens.Stop && !startsEnabled
+    val doneLabel = stringResource(R.string.today_step_done)
 
-    MissionListRow(
-        name = missionName(mission, buddyName),
-        done = mission.done,
-        mark = { MissionMark(mission.kind, mission.done, buddy) },
-        openLabel = missionOpenLabel(mission, buddyName),
-        onOpen = opens?.let { { onOpen(it) } },
-        busy = busy,
-        waiting = !busy && opens is MissionOpens.Stop && !startsEnabled,
-        openFailed = openFailed,
-    )
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .then(
+                    if (opens != null) {
+                        Modifier.busyClickable(
+                            busy,
+                            enabled = !waiting,
+                            focusableWhenDisabled = waiting,
+                            onClickLabel = missionOpenLabel(mission, buddyName),
+                            onClick = { onOpen(opens) },
+                        )
+                    } else {
+                        Modifier
+                    },
+                ).semantics { if (mission.done) stateDescription = doneLabel }
+                .heightIn(min = 48.dp)
+                .padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(rowMarkSize()), contentAlignment = Alignment.Center) {
+            MissionMark(mission.kind, mission.done, buddy)
+        }
+
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = missionName(mission, buddyName),
+                color = if (mission.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleSmall,
+            )
+            if (openFailed) StepOpenFailed()
+        }
+
+        if (opens != null) BusyContent(busy) { ListRowChevron() }
+    }
 }
 
 /** A mission's mark: done, the Trickster, the buddy's face, or its kind. */
@@ -90,55 +119,5 @@ fun MissionMark(
         kind == StudyMission.Kind.CHALLENGE -> Trickster(Modifier.size(rowMarkSize()))
         kind == StudyMission.Kind.ASK_BUDDY -> Buddy(buddy, Modifier.size(rowMarkSize()), crop = BuddyCrop.Face)
         else -> KindMark(kind.learnKind)
-    }
-}
-
-@Composable
-private fun MissionListRow(
-    name: String,
-    done: Boolean,
-    mark: @Composable () -> Unit,
-    openLabel: String?,
-    onOpen: (() -> Unit)?,
-    busy: Boolean,
-    waiting: Boolean,
-    openFailed: Boolean,
-) {
-    val doneLabel = stringResource(R.string.today_step_done)
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .then(
-                    if (onOpen != null) {
-                        Modifier.busyClickable(
-                            busy,
-                            enabled = !waiting,
-                            focusableWhenDisabled = waiting,
-                            onClickLabel = openLabel,
-                            onClick = onOpen,
-                        )
-                    } else {
-                        Modifier
-                    },
-                ).semantics { if (done) stateDescription = doneLabel }
-                .heightIn(min = 48.dp)
-                .padding(vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.width(rowMarkSize()), contentAlignment = Alignment.Center) { mark() }
-
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = name,
-                color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleSmall,
-            )
-            if (openFailed) StepOpenFailed()
-        }
-
-        if (onOpen != null) BusyContent(busy) { ListRowChevron() }
     }
 }

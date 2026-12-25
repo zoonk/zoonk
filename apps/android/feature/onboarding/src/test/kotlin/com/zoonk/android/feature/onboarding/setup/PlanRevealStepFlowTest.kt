@@ -141,7 +141,6 @@ class PlanRevealStepFlowTest {
                         plans,
                         stops,
                         rememberReveal(onboarding, doors, navigator),
-                        navigator,
                         goal,
                         BuddyLook(),
                         frame = { _, bar, _, content ->

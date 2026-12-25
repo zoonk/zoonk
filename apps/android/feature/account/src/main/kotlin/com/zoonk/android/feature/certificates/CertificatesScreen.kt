@@ -29,6 +29,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.hasContent
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.subscription.SubscribeGateSheet
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -133,7 +134,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.certificates(
                 if (certificate.locked) gated = true else navigator.open(AppRoute.Certificate(certificate.code))
             }
         }
-        if (gated) CertificateGateSheet(onSubscribe = { navigator.open(AppRoute.Subscription) }, onDismiss = { gated = false })
+        if (gated) {
+            SubscribeGateSheet(
+                stringResource(R.string.certificates_gate_title),
+                onSubscribe = { navigator.open(AppRoute.Subscription) },
+                onDismiss = { gated = false },
+            )
+        }
     }
 }
 

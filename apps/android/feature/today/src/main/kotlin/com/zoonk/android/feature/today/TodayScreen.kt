@@ -652,8 +652,8 @@ private fun Preparing(
     if (onboarding != null && left != null) {
         if (left == OnboardingLeft.Reveal) {
             TabPlanReveal(
-                app,
-                navigator,
+                app.plans,
+                app.goalStops,
                 reveal,
                 onboarding.goal,
                 buddy,

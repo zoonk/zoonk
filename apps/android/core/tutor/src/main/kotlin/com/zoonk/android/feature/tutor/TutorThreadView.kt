@@ -16,9 +16,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,6 +61,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
@@ -94,8 +92,7 @@ private val TutorTurn.hasToolOffer: Boolean
     get() = toolOffer != null && toolOffer !is TutorToolOffer.TutorToolOfferUnknownValue
 
 class TutorRoutes(
-    val createAccount: () -> Unit,
-    val signIn: () -> Unit,
+    val login: () -> Unit,
     val subscribe: () -> Unit,
     val open: (AppRoute) -> Unit,
 )
@@ -168,7 +165,7 @@ internal fun TutorThreadView(
                 item(
                     key = "failed",
                     contentType = "failed",
-                ) { LoadFailure(read, vm, routes, Modifier.fillMaxWidth()) }
+                ) { LoadFailure(read, vm, Modifier.fillMaxWidth()) }
             }
 
             loaded == null -> {
@@ -223,7 +220,7 @@ internal fun TutorThreadView(
                 LimitNotice(
                     limit = limit,
                     subject = LimitSubject.Messages,
-                    onCreateAccount = routes.createAccount,
+                    onCreateAccount = routes.login,
                     onSubscribe = routes.subscribe,
                     modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                 )
@@ -273,7 +270,6 @@ private fun threadArrangement(
 private fun LoadFailure(
     thread: LoadState.Failed,
     vm: TutorViewModel,
-    routes: TutorRoutes,
     modifier: Modifier = Modifier,
 ) {
     val coroutines = rememberCoroutineScope()
@@ -283,8 +279,6 @@ private fun LoadFailure(
         Text(failureMessage(failure), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         if (failure == TutorFailure.Failed) {
             LoadFailureRetry(onRetry = { coroutines.launch { vm.thread.refresh() } }, inBar = false)
-        } else {
-            FailureAction(failure, routes, onRetry = { coroutines.launch { vm.thread.refresh() } })
         }
     }
 }
@@ -630,9 +624,8 @@ private fun CheckAgain(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(onClick = onClick, enabled = enabled) {
-        Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-        Text(stringResource(R.string.tutor_check_again), Modifier.padding(start = ButtonDefaults.IconSpacing))
+    OutlinedButton(onClick = onClick, enabled = enabled, leadingIcon = { ButtonIcon(R.drawable.ic_refresh) }) {
+        Text(stringResource(R.string.tutor_check_again))
     }
 }
 
@@ -647,7 +640,7 @@ internal fun FailureAction(
 ) {
     when {
         failure == TutorFailure.SignedOut -> {
-            OutlinedButton(onClick = routes.signIn, modifier = modifier) { Text(stringResource(R.string.tutor_sign_in)) }
+            OutlinedButton(onClick = routes.login, modifier = modifier) { Text(stringResource(R.string.tutor_sign_in)) }
         }
 
         failure == TutorFailure.PlusRequired -> {
@@ -657,9 +650,13 @@ internal fun FailureAction(
         failure?.refusal != null || failure == TutorFailure.Gone -> {}
 
         else -> {
-            OutlinedButton(onClick = onRetry, modifier = modifier, enabled = enabled) {
-                Icon(painterResource(R.drawable.ic_refresh), contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-                Text(stringResource(R.string.tutor_try_again), Modifier.padding(start = ButtonDefaults.IconSpacing))
+            OutlinedButton(
+                onClick = onRetry,
+                modifier = modifier,
+                enabled = enabled,
+                leadingIcon = { ButtonIcon(R.drawable.ic_refresh) },
+            ) {
+                Text(stringResource(R.string.tutor_try_again))
             }
         }
     }
@@ -693,7 +690,7 @@ internal fun AccountPrompt(
             stringResource(if (signedOut) R.string.tutor_error_session else R.string.tutor_guest_title),
             style = MaterialTheme.typography.titleMedium,
         )
-        Button(onClick = if (signedOut) routes.signIn else routes.createAccount) {
+        Button(onClick = routes.login) {
             Text(stringResource(if (signedOut) R.string.tutor_sign_in else R.string.limit_create_account))
         }
     }

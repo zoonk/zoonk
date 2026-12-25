@@ -63,7 +63,7 @@ internal fun ColumnScope.PlanRevealStep(
         }
 
         plan != null && show -> {
-            val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, navigator, onTailor)
+            val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, onTailor)
             SetupContent(aside = { RevealPathPane(shown) }) {
                 RevealContent(shown, pathInline = !LocalWaitBeside.current, goalName = goal.displayName)
                 PageActions(note = shown.barNote()) { RevealBar(shown) }

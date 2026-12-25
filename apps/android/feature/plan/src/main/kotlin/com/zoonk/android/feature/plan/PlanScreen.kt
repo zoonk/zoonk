@@ -298,8 +298,8 @@ private fun PlanInSetup(
         return
     }
     TabPlanReveal(
-        app,
-        navigator,
+        app.plans,
+        app.goalStops,
         reveal,
         revealed.goal,
         summary.buddy.look(),

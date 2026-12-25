@@ -202,7 +202,7 @@ fun LessonWaitingScreen(
                 }
 
                 LessonWriting.Writing, LessonWriting.Ready -> {
-                    if (moment != WaitMoment.Stopped) LessonWritingProgress(shown, viewModel::retry, note = null)
+                    if (moment != WaitMoment.Stopped) GenerationWait(GenerationKind.Lesson, shown, viewModel::retry)
                 }
 
                 LessonWriting.SetAside, is LessonWriting.Refused -> {

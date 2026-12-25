@@ -266,7 +266,7 @@ private fun CourseWeightsNote(
             stringResource(R.string.goalcontent_course_weights_heavier, weights.course, weights.institution, parts, publisher)
         }
 
-    SectionNote(annotate(text, publisher to LinkTarget(source.url)), modifier)
+    SectionNote(linked(text, publisher, source.url), modifier)
 }
 
 /** Main's container width for the question count's own column, 42rem. */

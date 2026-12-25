@@ -688,9 +688,10 @@ private fun TopicFrequencySource(
         // The note pads itself for a page; the sheet already has.
         Column(Modifier.bleed(PAGE_PADDING).padding(top = 8.dp)) {
             SectionNote(
-                annotate(
+                linked(
                     stringResource(R.string.goalcontent_frequency_source, source.basis, publisher),
-                    publisher to LinkTarget(source.url),
+                    publisher,
+                    source.url,
                 ),
             )
         }

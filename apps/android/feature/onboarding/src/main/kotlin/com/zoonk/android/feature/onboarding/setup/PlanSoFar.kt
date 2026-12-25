@@ -24,12 +24,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.language.parseCefrScore
 import com.zoonk.android.feature.onboarding.levelTitle
 import com.zoonk.android.feature.onboarding.levelWords
 import com.zoonk.android.feature.onboarding.start.UnderstoodRows
 import com.zoonk.android.feature.onboarding.start.facts
 import com.zoonk.android.feature.onboarding.start.text
+import com.zoonk.android.feature.plan.CEFR_LEVELS
 import com.zoonk.android.feature.plan.levelRangeFacts
 import com.zoonk.android.feature.plan.levelTestName
 import com.zoonk.android.ui.components.SectionHeader
@@ -135,7 +135,7 @@ private fun setupLevel(details: Map<String, JsonElement>): String? {
     val level = details.text("level")
     val own = OWN_LEVELS[level]?.let { stringResource(it) }
     return when {
-        level != null && parseCefrScore(level) != null -> level
+        level != null && level.trim().uppercase().removeSuffix("+") in CEFR_LEVELS -> level
         own != null && details.answered("level") -> own
         else -> details.text("levelNote")?.takeIf(String::isNotBlank) ?: own
     }

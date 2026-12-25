@@ -173,8 +173,7 @@ fun BuddyPage(
 
     val routes =
         TutorRoutes(
-            createAccount = { navigator.open(AppRoute.Login) },
-            signIn = { navigator.open(AppRoute.Login) },
+            login = { navigator.open(AppRoute.Login) },
             subscribe = { navigator.open(AppRoute.Subscription) },
             open = navigator::open,
         )
