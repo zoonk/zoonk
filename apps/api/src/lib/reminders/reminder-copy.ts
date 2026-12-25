@@ -5,9 +5,9 @@ export type ReminderText = { body: string; title: string };
 
 type NextStop = ReminderMessage["next"];
 
-/** The variant the message's rotation picks, so the wording changes from day to day. */
-function pick<Variant>(variants: readonly [Variant, ...Variant[]], index: number): Variant {
-  return variants[index % variants.length] ?? variants[0];
+/** Takes turns by day, so the wording changes from one day to the next. */
+function pick<Variant>(variants: readonly [Variant, ...Variant[]], day: number): Variant {
+  return variants[day % variants.length] ?? variants[0];
 }
 
 export async function loadReminderWords(locale: string) {
@@ -96,10 +96,10 @@ function nameNext({ next, words }: { next: NextStop; words: ReminderWords }): st
 }
 
 function writeBody({ message, words }: { message: ReminderMessage; words: ReminderWords }) {
-  const { bodyVariant, daysToExam, goalTitle: goal, situation } = message;
+  const { day, daysToExam, goalTitle: goal, situation } = message;
 
   if (situation === "continue") {
-    return pick(words.continued.bodies, bodyVariant)(goal);
+    return pick(words.continued.bodies, day)(goal);
   }
 
   return situation === "exam" && daysToExam !== null
@@ -122,6 +122,6 @@ export function writeReminderText({
 
   return {
     body: writeBody({ message, words }),
-    title: pick(titles, message.titleVariant)(nameNext({ next: message.next, words })),
+    title: pick(titles, message.day)(nameNext({ next: message.next, words })),
   };
 }
