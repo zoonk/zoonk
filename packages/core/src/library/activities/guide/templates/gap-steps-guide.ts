@@ -224,23 +224,26 @@ function outcome(isRight: boolean): GuidePartState {
   return isRight ? "done" : "wrong";
 }
 
-/** Which examples a pattern let in when it was published, and whether it should. */
+/** Which examples a pattern let in when it was published, as the program would say it. */
 function samples({ shouldMatch, shouldNotMatch }: Regex, accepted: readonly boolean[]): GuideBlock {
   return {
     facts: [...shouldMatch, ...shouldNotMatch].map((sample, index) => ({
       label: `\`${sample}\``,
-      state: outcome(accepted[index] === index < shouldMatch.length),
+      state: "plain",
       value: accepted[index] ? FITS : MISSES,
     })),
     kind: "facts",
   };
 }
 
-/** What a formula gives for each example, and whether it should. */
+/** What a formula gives for each example, and whether it should, once a piece is in. */
 function results(
   { examples, tolerance }: Formula,
-  pattern: string,
-  format: GuideInput<"patternTester">["format"],
+  {
+    format,
+    isAnswered,
+    pattern,
+  }: { format: GuideInput<"patternTester">["format"]; isAnswered: boolean; pattern: string },
 ): GuideBlock {
   const tested = testFormulaExamples(pattern, {
     examples: examples.map(({ inputs, output }) => ({
@@ -261,7 +264,12 @@ function results(
         ...inputs.map(({ name, value: input }) =>
           cell(`${index}:${name}`, format(input), "plain", true),
         ),
-        cell(`${index}:result`, value === null ? null : format(value), outcome(passes), true),
+        cell(
+          `${index}:result`,
+          value === null ? null : format(value),
+          isAnswered ? outcome(passes) : "plain",
+          true,
+        ),
       ];
     }),
   );
@@ -290,8 +298,13 @@ function formulaTurns(fields: Formula, { format, order }: PatternInput) {
   const { example, steps = [] } = fields;
 
   const draw: Draw<string> = (code, before) => {
-    const formula = code.filled === null ? before : fillGap(code.text, [code.filled]);
-    return [codeBlock("text", null, code), ...(formula ? [results(fields, formula, format)] : [])];
+    const isAnswered = code.filled !== null;
+    const pattern = code.filled === null ? before : fillGap(code.text, [code.filled]);
+
+    return [
+      codeBlock("text", null, code),
+      ...(pattern ? [results(fields, { format, isAnswered, pattern })] : []),
+    ];
   };
 
   const before = [example?.code, ...steps.map(({ answer, code }) => fillGap(code, answer))];
@@ -323,7 +336,7 @@ export const patternTesterGuide: GuideBuilder<"patternTester"> = ({ content, wor
     turns: [
       ...turns,
       {
-        ...freeTool(fields.free ?? words.free, [tool({ explores: true })]),
+        ...freeTool(words.free),
         tell: "explanation" in content.check ? content.check.explanation : null,
       },
     ],

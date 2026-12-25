@@ -33,6 +33,7 @@ export type GuideWords = {
   valueAt: (place: string) => string;
   whereTo: string;
   whichAtom: string;
+  whichIsRight: string;
   whichLine: string;
   whichNote: string;
   whichWay: string;

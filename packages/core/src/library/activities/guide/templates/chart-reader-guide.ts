@@ -50,6 +50,7 @@ export const chartReaderGuide: GuideBuilder<"chartReader"> = ({
             offer(point, different, { order }).map((offered) => ({
               id: offered.id,
               isCorrect: offered === point,
+              line: offered === point ? null : words.thatIs(offered.id),
               scene: offered === point ? measured(index + 1) : null,
               text: format(offered.y, yUnit),
             })),

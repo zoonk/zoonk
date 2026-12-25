@@ -60430,11 +60430,6 @@
                         ],
                         "additionalProperties": false
                       },
-                      "free": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Aim for 240 characters or fewer."
-                      },
                       "steps": {
                         "minItems": 1,
                         "type": "array",
@@ -60638,11 +60633,6 @@
                           "code"
                         ],
                         "additionalProperties": false
-                      },
-                      "free": {
-                        "type": "string",
-                        "minLength": 1,
-                        "description": "Aim for 240 characters or fewer."
                       },
                       "steps": {
                         "minItems": 1,
@@ -66195,11 +66185,6 @@
                                 ],
                                 "additionalProperties": false
                               },
-                              "free": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Aim for 240 characters or fewer."
-                              },
                               "steps": {
                                 "minItems": 1,
                                 "type": "array",
@@ -66403,11 +66388,6 @@
                                   "code"
                                 ],
                                 "additionalProperties": false
-                              },
-                              "free": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "Aim for 240 characters or fewer."
                               },
                               "steps": {
                                 "minItems": 1,
@@ -73968,11 +73948,6 @@
                                     ],
                                     "additionalProperties": false
                                   },
-                                  "free": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "description": "Aim for 240 characters or fewer."
-                                  },
                                   "steps": {
                                     "minItems": 1,
                                     "type": "array",
@@ -74176,11 +74151,6 @@
                                       "code"
                                     ],
                                     "additionalProperties": false
-                                  },
-                                  "free": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "description": "Aim for 240 characters or fewer."
                                   },
                                   "steps": {
                                     "minItems": 1,

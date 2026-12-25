@@ -108,7 +108,6 @@ export const lockerCodes = {
   },
   fields: {
     example: { code: String.raw`\d` },
-    free: "Now try to accept codes with three digits.",
     mode: "regex",
     shouldMatch: ["B07", "K42"],
     shouldNotMatch: ["07B", "BB7", "B071"],
@@ -149,7 +148,6 @@ export const taxiFare = {
       { inputs: [{ name: "km", value: 5 }], output: 14 },
       { inputs: [{ name: "km", value: 10 }], output: 24 },
     ],
-    free: "Now try a taxi that charges 3 per km.",
     mode: "formula",
     steps: [
       {

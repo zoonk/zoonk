@@ -109,7 +109,7 @@ function runTurns(content: Content, fields: Run, words: GuideInput<"board">["wor
         tell: words.nowAtMost(low),
       },
       finish(content, at(days, second)),
-      freeTool(words.free, at(0, { limit: high })),
+      freeTool(words.free, [tool({ answer: inputs({ day: 0, limit: high }), explores: true })]),
     ],
   };
 }

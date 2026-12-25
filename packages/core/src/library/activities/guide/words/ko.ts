@@ -34,6 +34,7 @@ export const ko: GuideWords = {
   valueAt: (place) => `${place}에서 그래프 값은 얼마일까요?`,
   whereTo: "어디로 갈까요?",
   whichAtom: "다음 원자는 무엇일까요?",
+  whichIsRight: "어느 것이 맞을까요?",
   whichLine: "어떤 선이 움직일까요?",
   whichNote: "어떤 음이 바뀔까요?",
   whichWay: "어느 쪽으로 움직일까요?",

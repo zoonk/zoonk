@@ -1,5 +1,5 @@
 import { mapRegions, regionName } from "../../map-regions";
-import { type GuideBuilder, finish, look, tap, tool } from "../guide-turns";
+import { type GuideBuilder, finish, look, row, rows, tap, tool } from "../guide-turns";
 
 export const mapExplorerGuide: GuideBuilder<"mapExplorer"> = ({ content, language, words }) => {
   const { check, fields, prompt } = content;
@@ -12,7 +12,13 @@ export const mapExplorerGuide: GuideBuilder<"mapExplorer"> = ({ content, languag
         ...places.map(({ id }) =>
           look(`place:${id}`, null, [tool({ work: { selectedId: id, visited: [id] } })]),
         ),
-        finish(content, [tool({ work: { visited: places.map(({ id }) => id) } })]),
+        finish(content, [
+          tool({ work: { visited: places.map(({ id }) => id) } }),
+          rows(
+            "number",
+            places.map(({ id, label, reveals }) => row(id, label, "plain", { note: reveals })),
+          ),
+        ]),
       ],
     };
   }
