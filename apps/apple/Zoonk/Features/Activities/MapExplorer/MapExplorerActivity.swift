@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let mapExplorer = ActivityRenderer(
-    template: RegionFields.template, panel: false,
+    template: RegionFields.template, panel: { $0.target == nil },
     grade: { content, answer in
       (try? content.fields(as: RegionFields.self))?.matches(answer) == true
     },
@@ -43,7 +43,7 @@ extension ActivityRenderer {
                 }
               return ([checkReferences] + fields.places.map(\.label)).joined(separator: " ")
             }())
-        }.activityPanel()
+        }
       }
     })
 }

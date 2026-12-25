@@ -2208,7 +2208,6 @@ msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "公式要項に含まれていない"
 
-#. [numbered-label] A map place's number, then its name
 #. [numbered-label] VoiceOver: a numbered place on a map
 #. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
 #. [numbered-label] A numbered place on the map, like "1. Broad Street pump".

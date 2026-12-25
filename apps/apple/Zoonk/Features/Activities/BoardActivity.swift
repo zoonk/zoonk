@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let board = ActivityRenderer(
-    template: BoardFields.template, panel: false,
+    template: BoardFields.template, panel: { _ in false },
     advanceTitle: BoardCanvas.advanceTitle,
     resultTitle: { (fields: BoardFields, _) in
       guard case .run(let fields) = fields else { return nil }

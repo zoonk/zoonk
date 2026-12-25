@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let shortWriting = ActivityRenderer(
     template: ShortWritingFields.template, answersOnCanvas: true,
-    panel: false,
+    panel: { _ in false },
     resultTitle: { _, _ in
       String(
         localized: "Result", table: "Activities",

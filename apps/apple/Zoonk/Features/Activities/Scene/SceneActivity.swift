@@ -6,10 +6,12 @@ private typealias Drawing = Components.Schemas.SceneDrawing
 private typealias Outcome = Components.Schemas.SceneOutcome
 
 extension ActivityRenderer {
-  static let scene = ActivityRenderer(template: "scene", panel: false) {
-    (context: ActivityCanvasContext, fields: Fields) in
-    SceneActivity(context: context, fields: fields)
-  }
+  static let scene = ActivityRenderer(
+    template: "scene", panel: { _ in false },
+    canvas: {
+      (context: ActivityCanvasContext, fields: Fields) in
+      SceneActivity(context: context, fields: fields)
+    })
 }
 
 private struct Submission: Codable {

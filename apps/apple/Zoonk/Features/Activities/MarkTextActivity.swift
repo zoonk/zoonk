@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let markText = ActivityRenderer(
-    template: MarkTextFields.template, panel: false,
+    template: MarkTextFields.template, panel: { _ in false },
     expected: { .selection($0.targets) },
     explain: { (checked: ActivityChecked, fields: MarkTextFields) in
       AnyView(MarkTextResults(fields: fields, marked: checked.answer?.ids ?? []))

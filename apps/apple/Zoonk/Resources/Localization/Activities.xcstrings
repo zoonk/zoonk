@@ -332,7 +332,7 @@
       }
     },
     "%lld. %@" : {
-      "comment" : "[numbered-label] A map place's number, then its name\n[numbered-label] VoiceOver: a numbered place on a map\n[numbered-label] VoiceOver: a step's place in the learner's order, then the step",
+      "comment" : "[numbered-label] VoiceOver: a numbered place on a map\n[numbered-label] VoiceOver: a step's place in the learner's order, then the step",
       "localizations" : {
         "en" : {
           "stringUnit" : {

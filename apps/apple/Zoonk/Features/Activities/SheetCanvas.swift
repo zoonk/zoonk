@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let sheet = ActivityRenderer(
-    template: SheetFields.template, answersOnCanvas: true, panel: false,
+    template: SheetFields.template, answersOnCanvas: true, panel: { _ in false },
     resultTitle: { _, _ in
       String(
         localized: "You’ve allocated the full amount.", table: "Activities",

@@ -108,7 +108,7 @@ struct ActivityRenderer: Sendable {
     badge: ActivityBadge.Rule? = nil,
     showsCheckFirst: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
     answersOnCanvas: Bool = false,
-    panel: Bool = true,
+    panel: @escaping @Sendable (Fields) -> Bool = { _ in true },
     advanceTitle: LocalizedStringResource? = nil,
     personalHints: Bool = false,
     continuesAfterCheck: Bool = false,
@@ -188,7 +188,7 @@ struct ActivityRenderer: Sendable {
         ActivityDataNote(data: context.data)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      return panel ? AnyView(body.activityPanel()) : AnyView(body)
+      return panel(fields) ? AnyView(body.activityPanel()) : AnyView(body)
     }
   }
 }
