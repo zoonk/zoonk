@@ -233,6 +233,32 @@ describe(findExamWordingProblems, () => {
     ]);
   });
 
+  it("allows a number written with another thousands separator, never another number", () => {
+    const text = "Redação: de 200 a 1600 pontos.";
+
+    const problemsOf = (language: string, line: string, translation: string) =>
+      findExamWordingProblems({ language, lines: [{ kind: "rule", text: line, translation }] });
+
+    expect([
+      problemsOf("en", text, "Essay: from 200 to 1,600 points."),
+      problemsOf("fr", text, "Rédaction : de 200 à 1\u202F600 points."),
+      problemsOf("en", "De 200 a 1.600 pontos.", "From 200 to 1,600 points."),
+      problemsOf("en", "De 200 a 1.600 pontos.", "From 200 to 1600 points."),
+      problemsOf("de", "Peso 2,5 de 1000.", "Gewicht 2,5 von 1.000."),
+      problemsOf("en", "Часть 2: 100 баллов.", "Part 2: 100 points."),
+    ]).toStrictEqual([[], [], [], [], [], []]);
+
+    expect([
+      problemsOf("en", text, "Essay: from 200 to 1,650 points."),
+      problemsOf("en", text, "Essay: from 200 to 16,000 points."),
+      problemsOf("en", "Peso 0,125.", "Weight 125."),
+    ]).toStrictEqual([
+      ["Line 1 loses a number", "Line 1 adds a number"],
+      ["Line 1 loses a number", "Line 1 adds a number"],
+      ["Line 1 loses a number"],
+    ]);
+  });
+
   it("keeps the tested language's official word beside its translation on a certificate", () => {
     const certificate = [
       { kind: "award", text: "Сдано", translation: 'Pass ("Сдано")' },
