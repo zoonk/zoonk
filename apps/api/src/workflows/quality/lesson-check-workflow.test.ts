@@ -7,20 +7,22 @@ import {
   MAX_LESSON_DRAFTS,
   parseHeldBackDrafts,
 } from "@zoonk/core/library/generation/held-back-drafts";
-import { completeLessonContent } from "@zoonk/core/library/generation/lesson-generation-state";
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
-import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { settlePublishedDraft } from "../../../../../packages/core/src/_test-utils/settle-published-draft";
-import { writeLessonContent } from "../../../../../packages/core/src/_test-utils/write-lesson-content";
-import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
-import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
+import {
+  FIX,
+  fixedDraft,
+  publishRecordedLesson,
+  recordedDraft,
+  wrongReview,
+} from "../_test-utils/fixed-lesson";
+import { taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
@@ -37,32 +39,6 @@ vi.mock("./steps/lesson-check-steps", async (importOriginal) => ({
   ...(await importOriginal<typeof CheckSteps>()),
   citePublishedLessonStep: vi.fn(),
 }));
-
-type RecordedDraft = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
-
-const [recordedSpec] = recordedOutput<{ lessons: object[] }>("lesson-spec").lessons;
-const recordedDraft = recordedOutput<RecordedDraft>("lesson-draft");
-
-const wrong = taskResult({
-  issues: [
-    {
-      fix: "Say that vaccines train the immune system without causing the disease.",
-      problem: "Screen 3 says the vaccine gives a mild case of the disease.",
-      screen: 2,
-    },
-  ],
-});
-
-const FIX = "A vaccine never gives you the disease.";
-
-const fixedDraft: RecordedDraft = {
-  ...recordedDraft,
-  screens: recordedDraft.screens.map((screen, index) =>
-    index === 2 && screen.kind === "explanation"
-      ? { ...screen, text: `${screen.text} ${FIX}` }
-      : screen,
-  ),
-};
 
 async function learnersGetTheFix(lessonId: string): Promise<boolean> {
   const played = await getPlayableLibraryLesson({ lessonId });
@@ -115,39 +91,13 @@ function recordWhatLearnersGetWhileSettling({
 }
 
 async function publishedLesson() {
-  const workflowRunId = randomUUID();
-
-  const [chapter, user] = await Promise.all([
-    libraryChapterFixture({ title: "How vaccines train the immune system" }),
-    userFixture(),
-  ]);
-
-  const lesson = await recordedLessonFixture({
-    contentRunId: workflowRunId,
-    contentStatus: "running",
-    homeChapterId: chapter.id,
-    level: "overview",
-    spec: recordedSpec,
-    specStatus: "completed",
-  });
-
+  const user = await userFixture();
+  const { lesson, plan: check } = await publishRecordedLesson();
   const goal = await goalFixture({ userId: user.id });
   const plan = await planFixture({ goalId: goal.id });
+  const item = await planItemFixture({ lessonId: lesson.id, planId: plan.id });
 
-  const [item] = await Promise.all([
-    planItemFixture({ lessonId: lesson.id, planId: plan.id }),
-    chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id }),
-  ]);
-
-  const written = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-  if (written.status !== "published") {
-    throw new Error(`The test lesson wasn't published: ${written.status}`);
-  }
-
-  await completeLessonContent({ lessonId: lesson.id, workflowRunId });
-
-  const input: LessonCheckInput = { forExam: true, lessonId: lesson.id, plan: written.check };
+  const input: LessonCheckInput = { forExam: true, lessonId: lesson.id, plan: check };
   mockSession(user.id);
 
   return { input, item, lesson };
@@ -180,7 +130,7 @@ describe(lessonCheckWorkflow, () => {
 
   it("keeps a declined live version without rechecking, staging or starting marks and pictures", async () => {
     const { input, lesson } = await publishedLesson();
-    vi.mocked(checkLessonQuality).mockResolvedValue(wrong);
+    vi.mocked(checkLessonQuality).mockResolvedValue(wrongReview);
 
     vi.mocked(fixLessonDraft).mockImplementation(async ({ lesson: candidate }) =>
       taskResult({ changedScreens: [], lesson: structuredClone(candidate) }),
@@ -199,7 +149,7 @@ describe(lessonCheckWorkflow, () => {
     const { input, lesson } = await publishedLesson();
 
     vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(wrong)
+      .mockResolvedValueOnce(wrongReview)
       .mockResolvedValue(taskResult({ issues: [] }));
 
     vi.mocked(fixLessonDraft).mockResolvedValue(
@@ -252,7 +202,7 @@ describe(lessonCheckWorkflow, () => {
     const { input, lesson } = await publishedLesson();
 
     vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(wrong)
+      .mockResolvedValueOnce(wrongReview)
       .mockResolvedValue(taskResult({ issues: [] }));
 
     vi.mocked(fixLessonDraft).mockResolvedValue(
@@ -287,7 +237,7 @@ describe(lessonCheckWorkflow, () => {
     const { input, lesson } = await publishedLesson();
 
     vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(wrong)
+      .mockResolvedValueOnce(wrongReview)
       .mockResolvedValue(taskResult({ issues: [] }));
 
     vi.mocked(fixLessonDraft).mockResolvedValue(
@@ -331,7 +281,7 @@ describe(lessonCheckWorkflow, () => {
     const { input } = await publishedLesson();
 
     vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(wrong)
+      .mockResolvedValueOnce(wrongReview)
       .mockResolvedValue(taskResult({ issues: [] }));
 
     vi.mocked(fixLessonDraft).mockResolvedValue(
@@ -353,7 +303,7 @@ describe(lessonCheckWorkflow, () => {
 
   it("drafts a version no fix put right afresh, and takes a wrong one out of play with what held each draft back when no draft passes", async () => {
     const { input, item, lesson } = await publishedLesson();
-    vi.mocked(checkLessonQuality).mockResolvedValue(wrong);
+    vi.mocked(checkLessonQuality).mockResolvedValue(wrongReview);
 
     vi.mocked(fixLessonDraft).mockImplementation(async () =>
       taskResult({ changedScreens: [2], lesson: fixedDraft }),
