@@ -414,12 +414,9 @@ let contractReaders: [String: ContractReader] = [
   },
 ]
 
-/// Shared, since making one opens two network sessions, which took each read 40 ms.
-@MainActor private let explanationSession = SessionStore.preview(account: .planTestAccount)
-
 @MainActor
 private func explanation(_ clients: APIClientFactory) async throws -> Explanation? {
-  let cache = AppCache(session: explanationSession)
+  let cache = AppCache(session: .preview(account: .planTestAccount))
   let resource = ExplainStore(clients: clients, cache: cache).explanation(goalID: "1")
   await resource.load()
   if case .failed(let error) = resource.state { throw error }

@@ -169,21 +169,14 @@ final class UnknownValueTests: XCTestCase {
       }
 
       // Over half the answers repeat: every field under one row shares the answer without that row.
-      var results: [Data: Result<String, any Error>] = [:]
+      var results: [Data: String] = [:]
 
       func result(_ site: Contract.Site, _ change: Contract.Change?) async throws -> String {
         let json = try made(site, change)
-        if let result = results[json] { return try result.get() }
-        let result: Result<String, any Error>
-
-        do {
-          result = .success(described(try await read(json).got))
-        } catch {
-          result = .failure(error)
-        }
-
+        if let result = results[json] { return result }
+        let result = described(try await read(json).got)
         results[json] = result
-        return try result.get()
+        return result
       }
 
       for site in contract.sites(in: answer.schema, named: operation) {
