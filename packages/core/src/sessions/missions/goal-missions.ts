@@ -121,14 +121,7 @@ async function loadOutsideCandidates({
     practiceMistakesCandidate({ goal, now, readMistakes }),
   ]);
 
-  const language = await languageCandidates({
-    goal,
-    items: items.map((item) => ({ ...item, titleSnapshot: item.title })),
-    now,
-    tier,
-    usage,
-    userId,
-  });
+  const language = await languageCandidates({ goal, items, now, tier, usage, userId });
 
   const canAsk = hasMissionAllowance({
     counts: tier === "guest" ? null : getUsageCounts(usage, "tutorMessage"),

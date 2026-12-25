@@ -1,7 +1,7 @@
 import { type ItemFormat } from "@zoonk/db";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import {
-  type BankItem as ChoiceBankItem,
+  type BankItem,
   type ChoiceItem,
   getChoiceCorrectAnswer,
   gradeChoiceAnswer,
@@ -67,8 +67,6 @@ export function getPracticeItemFilter({ typed }: { typed: boolean }) {
 export type SessionItem = (ChoiceItem | MatchItem | MathItem | OrderItem | TypedItem) & {
   set?: ItemSetView | null;
 };
-
-type BankItem = ChoiceBankItem;
 
 /** Reads a bank item as a question a session can ask, or null for other formats. */
 function parseSessionItemContent(item: BankItem): SessionItem | null {
