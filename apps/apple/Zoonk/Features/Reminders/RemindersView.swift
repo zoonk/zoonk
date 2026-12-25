@@ -262,7 +262,7 @@ private struct ReminderTimeReadout: View {
       }
 
       Text(verbatim: [everyDay, zone].compactMap(\.self).joinedFacts())
-        .typeStyle(.meta)
+        .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
     }
   }
