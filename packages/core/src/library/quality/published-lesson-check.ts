@@ -2,6 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { asRetrievalCheck } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
   type CheckedVersion,
@@ -40,7 +41,8 @@ import { wasFlagged } from "./lesson-review-problems";
 
 export type PublishedLessonOutcome =
   | { status: "passed" | "replaced" }
-  | { savedAt: number; status: "republished"; version: number }
+  /** `lesson` is what this call staged, to cite; absent when an earlier call staged the fix. */
+  | { lesson?: WrittenLesson; savedAt: number; status: "republished"; version: number }
   | { draft: HeldBackDraft & { repairBase: string }; status: "heldBack" };
 
 /** A step run again after staging its fix answers with that fix instead of writing another. */
