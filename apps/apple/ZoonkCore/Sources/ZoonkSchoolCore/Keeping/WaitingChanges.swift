@@ -152,23 +152,27 @@ public final class WaitingChanges {
     kept.forget(name(of: change))
   }
 
-  /// Reads what an earlier run of the app left, once.
+  /// Reads what an earlier run of the app left, once. What the device can't open yet stays on the disk
+  /// and is read by the next round.
   public func load() async {
+    guard !isLoaded else { return }
     if loading == nil { loading = Task { await readAll() } }
     await loading?.value
   }
 
   private func readAll() async {
+    defer { loading = nil }
     var left: [any WaitingChange] = []
 
-    for kind in kinds.values {
-      // What can't be read stays on the disk for the next opening.
-      left += (try? await read(kind)) ?? []
+    do {
+      for kind in kinds.values { left += try await read(kind) }
+      allRefused += try await kept.read(RefusedChange.self, prefix: Self.refusedPrefix)
+      // What was said since stands.
+      all = (left.filter { latest($0) == nil } + all).sorted { $0.saidAt < $1.saidAt }
+      isLoaded = true
+    } catch {
+      // It isn't lost.
     }
-
-    all = left.sorted { $0.saidAt < $1.saidAt }
-    allRefused = (try? await kept.read(RefusedChange.self, prefix: Self.refusedPrefix)) ?? []
-    isLoaded = true
   }
 
   private func read<Kind: WaitingKind>(_ kind: Kind) async throws -> [any WaitingChange] {
@@ -233,18 +237,18 @@ public final class WaitingChanges {
   private func sendEach() async {
     defer { sending = nil }
     await load()
+    if hasSomethingToSend { whenWaiting(true) }
     var tried: Set<UUID> = []
 
     // Read again each time: what was drawn from the list may have been said again since.
     while let next = all.first(where: { !tried.contains($0.key) && canGo($0) }),
-    if hasSomethingToSend { whenWaiting(true) }
       let kind = kinds[next.kind]
     {
       tried.insert(next.key)
       guard await send(next, of: kind) else { break }
     }
 
-    whenWaiting(hasSomethingToSend)
+    whenWaiting(!isLoaded || hasSomethingToSend)
   }
 
   private func canGo(_ one: any WaitingChange) -> Bool {

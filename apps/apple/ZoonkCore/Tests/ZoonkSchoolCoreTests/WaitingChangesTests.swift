@@ -210,14 +210,57 @@ struct WaitingChangesTests {
 
   @Test func theAppIsWokenOnlyWhileSomethingWaits() async throws {
     let app = try await open("grace")
-    var heard: [Bool] = []
-    app.waiting.whenWaiting = { heard.append($0) }
+    var heard: [(isWaiting: Bool, tries: Int)] = []
+    app.waiting.whenWaiting = { [school] in heard.append((isWaiting: $0, tries: school.tries)) }
     school.failure = APIError.network
     app.take("3A")
     await app.waiting.sendAll()
+    // Asked for before the first request too, since the system may stop the app during it.
+    #expect(heard.first?.isWaiting == true)
+    #expect(heard.first?.tries == 0)
+    #expect(heard.last?.isWaiting == true)
+
     school.failure = nil
     await app.waiting.sendAll()
-    #expect(heard == [true, false])
+    #expect(heard.last?.isWaiting == false)
+  }
+
+  /// After a restart nothing on the device opens until its first unlock.
+  @Test func whatCouldntBeReadAtFirstIsSentOnceItCan() async throws {
+    let first = try await open("grace")
+    school.failure = APIError.network
+    first.take("3A", "Ana")
+    await first.settle()
+
+    await files.lock(true)
+    school.failure = nil
+    let again = await reopen()
+    var isWoken = false
+    again.waiting.whenWaiting = { isWoken = $0 }
+    await again.waiting.sendAll()
+    #expect(school.saved.isEmpty)
+    #expect(isWoken)
+
+    await files.lock(false)
+    await again.waiting.sendAll()
+    #expect(school.saved.map(\.away) == [["Ana"]])
+    #expect(!isWoken)
+  }
+
+  /// The system gives an app that was just left a moment, and stops one that doesn't let go.
+  @Test func whoeverCantWaitAnyLongerIsLetGoWhileTheRoundGoesOn() async throws {
+    let app = try await open("grace")
+    school.isHeld = true
+    app.take("3A", "Ana")
+    let asked = Task { await app.waiting.sendAll() }
+    while school.tries == 0 { await Task.yield() }
+    asked.cancel()
+    await asked.value
+    #expect(school.saved.isEmpty)
+
+    school.isHeld = false
+    await app.waiting.sendAll()
+    #expect(school.saved.map(\.away) == [["Ana"]])
   }
 
   private func open(_ token: String) async throws -> OpenApp {
@@ -352,11 +395,18 @@ private final class School: WaitingKind {
 }
 
 actor MemoryFiles: KeptFiles {
+  private struct Locked: Error {}
+
   private var files: [String: Data] = [:]
+  private var isLocked = false
 
   var names: Set<String> { Set(files.keys) }
 
-  func readAll(prefix: String) -> [String: Data] { files.filter { $0.key.hasPrefix(prefix) } }
+  func lock(_ isLocked: Bool) { self.isLocked = isLocked }
+  func readAll(prefix: String) throws -> [String: Data] {
+    if isLocked { throw Locked() }
+    return files.filter { $0.key.hasPrefix(prefix) }
+  }
   func write(_ content: Data, as name: String) { files[name] = content }
   func delete(_ name: String) { files[name] = nil }
 }

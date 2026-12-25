@@ -77,6 +77,8 @@ final class SchoolDependencies {
     // What was only read here goes however its person left, one whose time ran out while the app was
     // closed too.
     let forgetCopies = { [kept, unowned sessions] in
+      // Everybody would look gone.
+      guard !sessions.isUnread else { return }
       kept.forgetCopies(exceptOf: Set(sessions.here.people.map(\.ownerID)))
     }
     sessions.whenLeft { _ in forgetCopies() }
@@ -128,6 +130,7 @@ final class SchoolDependencies {
   /// The device forgets what was sent before the system stops the app, or the next opening sends it
   /// again.
   func sendBeforeStopping() async {
+    sessions.readAgain()
     await waiting.sendAll()
     await kept.settle()
   }

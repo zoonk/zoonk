@@ -62,14 +62,16 @@ private struct SchoolWindow: View {
     .onChange(of: sessions.authenticatedSession, initial: true) { _, session in
       dependencies.cache.followSession()
       // The way in that ended a session goes on with whoever comes next, such as a student's card.
-      if session != nil { arrived() } else if flow == nil, message == nil { show(newFlow()) }
+      if session != nil { arrived() } else { offerWayIn() }
     }
+    .onChange(of: sessions.isUnread) { offerWayIn() }
     .onChange(of: flow?.hasJoined) { if flow?.hasJoined == true { arrived() } }
     .onChange(of: scenePhase, initial: true) {
       switch scenePhase {
       case .active:
         dependencies.kept.forgetExpired()
         Task { await sessions.askAgain() }
+        Task { await dependencies.student.lessons.load() }
       case .background: Task { await dependencies.finishSending() }
       default: break
       }
@@ -78,7 +80,6 @@ private struct SchoolWindow: View {
       if scenePhase == .active { await dependencies.sendWhileOpen() }
     }
     .task(id: sessions.authenticatedSession) { await dependencies.today.restore() }
-    .task { await dependencies.student.lessons.load() }
     .onReconnect { Task { await dependencies.reconnect() } }
     .task(id: scenePhase) { if scenePhase == .active { await dependencies.clock.run() } }
     .onOpenURL(perform: open)
@@ -98,6 +99,11 @@ private struct SchoolWindow: View {
     }
   }
 
+  /// Nobody is in, once that's known.
+  private func offerWayIn() {
+    if sessions.current == nil, !sessions.isUnread, flow == nil, message == nil { show(newFlow()) }
+  }
+
   /// Somebody is in. A message under the way in did its part.
   private func arrived() {
     if flow != nil { message = nil }
@@ -106,7 +112,7 @@ private struct SchoolWindow: View {
 
   private func closeMessage() {
     message = nil
-    if sessions.current == nil { show(newFlow()) }
+    offerWayIn()
   }
 
   /// A card's square read by the phone's own camera, or a message the school sent. Either starts
