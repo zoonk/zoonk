@@ -58,13 +58,10 @@ object MusicNotes {
 
     fun midiToNote(midi: Int): String = "${sharpNames[Math.floorMod(midi, OCTAVE)]}${Math.floorDiv(midi, OCTAVE) - 1}"
 
-    /** Notes written without an octave sit in [defaultOctave]. Cb and B# cross the octave line: Cb4 sits just below C4. */
-    fun noteToMidi(
-        note: String,
-        defaultOctave: Int = DEFAULT_OCTAVE,
-    ): Int? {
+    /** Notes written without an octave sit in [DEFAULT_OCTAVE]. Cb and B# cross the octave line: Cb4 sits just below C4. */
+    fun noteToMidi(note: String): Int? {
         if (pitchClass(note) == null) return null
-        val octave = note.last().digitToIntOrNull() ?: defaultOctave
+        val octave = note.last().digitToIntOrNull() ?: DEFAULT_OCTAVE
         return (octave + 1) * OCTAVE + CHROMATIC_LETTERS.indexOf(note[0]) + accidentalShift(note)
     }
 

@@ -442,6 +442,110 @@ private fun SamplingSimulation(
 private fun RandomSimulationExplain(checked: ActivityChecked) {
     val fields = ((checked.content as RandomSimulationContent).value.fields as? SamplingMode)?.value ?: return
     val locale = currentLocale()
+    val sizes = fields.sampleSizes.map { it.toInt() }
+    val isShare = fields.population is ProportionPopulation
+    val formatSize = { size: Int -> formatAmount(size.toDouble(), locale) }
+    val smallest = sizes.firstOrNull() ?: 1
+    val size = sizes.getOrNull(sizeIndex) ?: smallest
+    val runs = fields.runs.toInt()
+    val population = fields.population
+    val domain = samplingDomain(population, smallest)
+    val truth = truthOf(population)
+    val seedFor = { forSize: Int -> hashSeed("$seedText:$forSize") + runIndex }
+    val results = remember(seedFor(size)) { simulateSamples(population, runs, seedFor(size), size) }
+    val baseline = remember(seedFor(smallest)) { simulateSamples(population, runs, seedFor(smallest), smallest) }
+    val openingSeed = remember { seedFor(size) }
+    val revealed = revealCount(seedFor(size), runs, instant = seedFor(size) == openingSeed)
+    val shown = results.take(revealed)
+    val done = shown.size == results.size
+    val (from, to) = middleRange(results)
+    val margin = (to - from) / 2
+    val digits = valueDigits(margin, population)
+    val isShare = population is ProportionPopulation
+    val formatResult = { value: Double ->
+        if (isShare) {
+            formatAmount(value * PERCENT, locale, "%", maximumFractionDigits = digits)
+        } else {
+            formatAmount(value, locale, fields.unit, maximumFractionDigits = digits)
+        }
+    }
+    val formatSize = { value: Int -> formatAmount(value.toDouble(), locale) }
+    val comparison = if (size == smallest) null else histogram(baseline, domain)
+    val maxCount = (histogram(results, domain).map { it.count } + comparison.orEmpty().map { it.count } + 1).max()
+    val marginShown = marginText(margin, isShare, fields.unit)
+    val summary =
+        stringResource(
+            R.string.activities_math_sampling_summary,
+            formatAmount(fields.runs.toDouble(), locale),
+            formatSize(size),
+            fields.populationLabel,
+            formatResult(truth),
+            formatResult(from),
+            formatResult(to),
+        )
+
+    ActivityCanvas(description = summary) {
+        ActivityCanvasHeader(
+            readout = {
+                ActivityReadout(
+                    marginShown,
+                    Modifier.clearAndSetSemantics {},
+                    color = if (done) MaterialTheme.zoonk.vizAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            Text(
+                stringResource(R.string.activities_math_sampling_within, formatAmount(MIDDLE_PERCENT, locale, "%")),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            ActivityCanvasLabel(fields.populationLabel)
+        }
+        SamplingChart(
+            bins = histogram(shown, domain),
+            comparison = comparison,
+            domain = domain,
+            maxCount = maxCount,
+            range = from to to,
+            rangeLabel = stringResource(R.string.activities_math_sampling_range, formatResult(from), formatResult(to)),
+            truth = truth,
+            truthLabel = stringResource(R.string.activities_math_sampling_truth, formatResult(truth)),
+            format = formatResult,
+        )
+        if (comparison != null) SizeLegend(formatSize(smallest), formatSize(size))
+        ActivitySlider(
+            label = fields.sizeLabel ?: stringResource(R.string.activities_math_sampling_size),
+            range = SnapRange(0.0, (sizes.size - 1).toDouble(), 1.0),
+            value = sizeIndex.toDouble(),
+            valueLabel = formatSize(size),
+            valueText = stringResource(R.string.activities_math_sampling_slider_value, formatSize(size), marginShown),
+            onValueChange = { sizeIndex = it.toInt() },
+            disabled = props.isLocked,
+        ) { SizeStops(sizes.map(formatSize), sizeIndex) }
+        RunRow(enabled = done, onRunAgain = { runIndex += 1 }) {
+            Text(
+                if (done) {
+                    stringResource(R.string.activities_math_sampling_done, formatAmount(fields.runs.toDouble(), locale), formatSize(size))
+                } else {
+                    stringResource(
+                        R.string.activities_math_sampling_running,
+                        formatAmount(shown.size.toDouble(), locale),
+                        formatAmount(fields.runs.toDouble(), locale),
+                    )
+                },
+                it.semantics { if (done) liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+            )
+        }
+    }
+}
+
+/** The margin the math expects at each sample size, beside the ones the runs gave. */
+@Composable
+private fun RandomSimulationExplain(checked: ActivityChecked) {
+    val fields = ((checked.content as RandomSimulationContent).value.fields as? SamplingMode)?.value ?: return
+    val locale = currentLocale()
     ExpectedSpread(
         fields,
         fields.sampleSizes.map { it.toInt() },
@@ -676,6 +780,196 @@ private fun ExpectedSpread(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = style,
             )
+        }
+    }
+}
+
+@Composable
+private fun marginText(
+    margin: Double,
+    isShare: Boolean,
+    unit: String?,
+): String {
+    val locale = currentLocale()
+    if (!isShare) return stringResource(R.string.activities_math_sampling_margin, formatAmount(margin, locale, unit))
+    val points = (margin * PERCENT * TENTHS).roundToInt() / TENTHS.toDouble()
+    val formatted = formatAmount(points, locale)
+    val quantity =
+        pluralQuantity(points, locale)
+            ?: return stringResource(R.string.activities_math_sampling_margin_points_decimal, formatted)
+    return pluralStringResource(R.plurals.activities_math_sampling_margin_points, quantity, formatted)
+}
+
+@Composable
+private fun SamplingChart(
+    bins: List<HistogramBin>,
+    comparison: List<HistogramBin>?,
+    domain: ClosedFloatingPointRange<Double>,
+    maxCount: Int,
+    range: Pair<Double, Double>,
+    rangeLabel: String,
+    truth: Double,
+    truthLabel: String,
+    format: (Double) -> String,
+) {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val tickStyle = MaterialTheme.typography.labelSmall.withTabularFigures()
+    val markStyle = tickStyle.copy(fontWeight = FontWeight.SemiBold)
+    val labelHeight = measurer.measure("0", markStyle).size.height
+    val gap = with(density) { LABEL_GAP.toPx() }
+    val top = labelHeight + gap * 2
+    val axis = top + with(density) { SAMPLING_AREA.toPx() }
+    val bracket = axis + labelHeight + gap * 2 + with(density) { BRACKET_TICK.toPx() }
+    val height = bracket + gap + labelHeight + with(density) { CHART_BOTTOM.toPx() }
+    val ink = MaterialTheme.colorScheme.onSurface
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val axisColor = MaterialTheme.zoonk.vizGrid
+    val accent = MaterialTheme.zoonk.vizAccent
+
+    BoxWithConstraints(Modifier.fillMaxWidth().height(with(density) { height.toDp() }).clearAndSetSemantics {}) {
+        val side = with(density) { CHART_SIDE.toPx() }
+        val x = LinearScale(domain, side to constraints.maxWidth - side)
+        val y = LinearScale(0.0..maxCount.toDouble(), axis to top)
+
+        Canvas(Modifier.matchParentSize()) {
+            val barGap = BAR_SPACE.toPx()
+            val drawBars = { list: List<HistogramBin>, color: Color ->
+                list.filter { it.count > 0 }.forEach { bin ->
+                    val width = maxOf(x.toPixel(bin.to) - x.toPixel(bin.from) - barGap, 1f)
+                    val barTop = y.toPixel(bin.count.toDouble())
+                    drawRoundRect(
+                        color,
+                        Offset(x.toPixel(bin.from) + barGap / 2, barTop),
+                        Size(width, axis - barTop),
+                        CornerRadius(minOf(BAR_RADIUS.toPx(), width / 2)),
+                    )
+                }
+            }
+            comparison?.let { drawBars(it, muted.copy(alpha = MISS_ALPHA)) }
+            drawBars(bins, accent)
+
+            val truthX = x.toPixel(truth)
+            val dash = TRUTH_DASH.toPx()
+            drawLine(
+                ink,
+                Offset(truthX, axis),
+                Offset(truthX, top),
+                LINE_WIDTH.toPx(),
+                pathEffect =
+                    PathEffect.dashPathEffect(
+                        floatArrayOf(
+                            dash,
+                            dash * 3 / 4,
+                        ),
+                    ),
+            )
+            val truthText = measurer.measureLine(truthLabel, markStyle.copy(color = ink), size.width)
+            drawText(
+                truthText,
+                topLeft =
+                    Offset(
+                        (truthX - truthText.size.width / 2).coerceIn(0f, size.width - truthText.size.width),
+                        top - gap - truthText.size.height,
+                    ),
+            )
+
+            drawLine(axisColor, Offset(x.range.first, axis), Offset(x.range.second, axis), LINE_WIDTH.toPx())
+            val (from, to) = x.toPixel(range.first) to x.toPixel(range.second)
+            val middle = (from + to) / 2
+            niceTicks(domain, AXIS_TICKS).filter { abs(x.toPixel(it) - middle) >= LABEL_CLEARANCE.toPx() }.forEach { tick ->
+                val label = measurer.measureLine(format(tick), tickStyle.copy(color = muted), size.width)
+                drawText(label, topLeft = Offset(x.toPixel(tick) - label.size.width / 2, axis + gap))
+            }
+            val tick = BRACKET_TICK.toPx()
+            val bracketPath =
+                Path().apply {
+                    moveTo(from, bracket - tick)
+                    lineTo(from, bracket)
+                    lineTo(to, bracket)
+                    lineTo(to, bracket - tick)
+                }
+            drawPath(bracketPath, accent, style = Stroke(LINE_WIDTH.toPx()))
+            val rangeText = measurer.measureLine(rangeLabel, markStyle.copy(color = accent), size.width)
+            drawText(
+                rangeText,
+                topLeft =
+                    Offset(
+                        (middle - rangeText.size.width / 2).coerceIn(0f, size.width - rangeText.size.width),
+                        bracket + gap,
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SizeLegend(
+    smallest: String,
+    current: String,
+) {
+    val style = MaterialTheme.typography.labelSmall.withTabularFigures()
+    FlowRow(
+        Modifier.clearAndSetSemantics {
+        },
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        LegendItem(
+            smallest,
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = MISS_ALPHA),
+            MaterialTheme.colorScheme.onSurfaceVariant,
+            style,
+        )
+        LegendItem(current, MaterialTheme.zoonk.vizAccent, MaterialTheme.colorScheme.onSurface, style.copy(fontWeight = FontWeight.Medium))
+    }
+}
+
+@Composable
+private fun LegendItem(
+    label: String,
+    swatch: Color,
+    color: Color,
+    style: TextStyle,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(Modifier.size(10.dp), shape = RoundedCornerShape(2.dp), color = swatch) {}
+        Text(label, color = color, style = style)
+    }
+}
+
+@Composable
+private fun SizeStops(
+    labels: List<String>,
+    index: Int,
+) {
+    val style = MaterialTheme.typography.labelSmall.withTabularFigures()
+    Layout(
+        content = {
+            labels.forEachIndexed { position, label ->
+                Text(
+                    label,
+                    color = if (position == index) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = if (position == index) style.copy(fontWeight = FontWeight.Medium) else style,
+                    maxLines = 1,
+                )
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0)) }
+        val width = constraints.maxWidth
+        val last = maxOf(placeables.size - 1, 1)
+        layout(width, placeables.maxOfOrNull { it.height } ?: 0) {
+            placeables.forEachIndexed { position, placeable ->
+                val x =
+                    when (position) {
+                        0 -> 0
+                        placeables.size - 1 -> width - placeable.width
+                        else -> width * position / last - placeable.width / 2
+                    }
+                placeable.placeRelative(x, 0)
+            }
         }
     }
 }

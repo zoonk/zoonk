@@ -36,7 +36,6 @@ class MusicNotesTest {
 
         assertEquals(names, names.mapValues { MusicNotes.midiToNote(it.key) })
         assertEquals(midis, midis.mapValues { MusicNotes.noteToMidi(it.key) })
-        assertEquals(72, MusicNotes.noteToMidi("C", defaultOctave = 5))
     }
 
     @Test

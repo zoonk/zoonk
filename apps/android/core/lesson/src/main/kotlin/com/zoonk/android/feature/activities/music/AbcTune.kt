@@ -193,7 +193,6 @@ private class AbcReader {
     private var unitLength: Double? = null
     private var keyAccidentals = mapOf<Char, Int>()
     private val barAccidentals = mutableMapOf<Int, Int>()
-    private var pendingEnding: Int? = null
     private var breaksBeam = false
     private var chordSymbol: String? = null
     private var tuplet: TupletState? = null
@@ -567,7 +566,6 @@ private class AbcReader {
         bar = bar.copy(startsRepeat = written.endsWith(':'))
 
         if (ending != null) {
-            pendingEnding = ending
             bar = bar.copy(ending = ending)
         }
 
@@ -587,10 +585,9 @@ private class AbcReader {
         }
 
         // A first ending runs on until its repeat; any other ending is one bar long.
-        val continuesEnding = pendingEnding.takeIf { it == 1 && !endsRepeat && line == AbcTune.BarLine.Single }
+        val continuesEnding = bar.ending.takeIf { it == 1 && !endsRepeat && line == AbcTune.BarLine.Single }
         elements.clear()
         bar = AbcTune.Bar(ending = continuesEnding)
-        pendingEnding = continuesEnding
         barAccidentals.clear()
         breaksBeam = true
     }
@@ -603,7 +600,6 @@ private class AbcReader {
         val next = characters.getOrNull(start + 1) ?: ' '
 
         next.digitToIntOrNull()?.let { ending ->
-            pendingEnding = ending
             bar = bar.copy(ending = ending)
             return start + 2
         }

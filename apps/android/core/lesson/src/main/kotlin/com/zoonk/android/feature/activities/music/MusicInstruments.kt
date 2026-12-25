@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +29,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -42,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -111,10 +109,9 @@ internal fun MusicSoundButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+        leadingIcon = { ButtonIcon(R.drawable.ic_volume_up) },
     ) {
-        Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-        Text(text, Modifier.padding(start = ButtonDefaults.IconSpacing))
+        Text(text)
     }
 }
 
