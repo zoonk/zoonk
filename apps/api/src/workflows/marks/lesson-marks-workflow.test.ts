@@ -8,7 +8,7 @@ import { prisma } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getWorkflowMetadata } from "workflow";
-import { drawnIcon } from "./_test-utils/icon-results";
+import { drawnIcon, iconNeed, randomWord } from "./_test-utils/icon-results";
 import { lessonMarksWorkflow } from "./lesson-marks-workflow";
 
 const ideas = [
@@ -16,29 +16,21 @@ const ideas = [
   { label: "Reading it", text: "The darker the cloud, the likelier the electron is there." },
 ];
 
-function randomWord() {
-  return `zq${randomUUID().replaceAll(/[\d-]/gu, "").slice(0, 8)}`;
-}
-
 /** Words no other test's icon has, so the library search finds nothing to reuse. */
 function uniqueName() {
   return `${randomWord()} ${randomWord()}`;
-}
-
-function need(name: string) {
-  return { description: `A drawing of a ${name}`, name, searchWords: [] };
 }
 
 function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
   vi.mocked(tagLesson).mockImplementation(async ({ screens }) => ({
     data: {
       ideas: [
-        { about: "What the electron does", icon: need(cloud) },
-        { about: "How to read the cloud", icon: need(nucleus) },
+        { about: "What the electron does", icon: iconNeed(cloud) },
+        { about: "How to read the cloud", icon: iconNeed(nucleus) },
       ],
       screens: screens.map(() => ({
         example: null,
-        icon: need(cloud),
+        icon: iconNeed(cloud),
         ideaIndex: 0,
         underline: null,
       })),
