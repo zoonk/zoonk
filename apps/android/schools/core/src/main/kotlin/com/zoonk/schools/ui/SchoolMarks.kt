@@ -40,12 +40,15 @@ fun SchoolCrest(
     Box(named) { CompanyMark(BrandMark(school.name, school.crestUrl, school.color), modifier, companyMarkSize(size)) }
 }
 
+@Composable
+fun faceSize(): Dp = 32.dp * glyphScale()
+
 /** A person as their initials, which keep to their circle at any text size. Their name is always beside it, so TalkBack hears nothing. */
 @Composable
 fun Face(
     initials: String,
     modifier: Modifier = Modifier,
-    size: Dp = 32.dp * glyphScale(),
+    size: Dp = faceSize(),
     color: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {

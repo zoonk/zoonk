@@ -30,6 +30,7 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.languageName
@@ -49,6 +50,7 @@ import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.TheirFiles
+import com.zoonk.schools.ui.faceSize
 import com.zoonk.schools.ui.audienceName
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
@@ -179,13 +181,15 @@ private fun Family(
     val picked = choices.firstOrNull { it.key == family.answer?.choice }?.label
     val read = stringResource(R.string.school_messages_read)
     val papers = family.answer?.papers.orEmpty()
+    // A row's footer starts after a symbol, and a face is wider.
+    val wordsStart = faceSize() - rowMarkSize()
     ListRow(
         headline = { Text(formatList(family.children, currentLocale())) },
         onClick = onOpen,
         leading = { Face(family.initials) },
         leadingIsGlyph = false,
         supporting = { Text(family.name) },
-        footer = if (papers.isEmpty()) null else ({ TheirFiles(app, family.deliveryId, papers) }),
+        footer = if (papers.isEmpty()) null else ({ TheirFiles(app, family.deliveryId, papers, Modifier.padding(start = wordsStart)) }),
         meta =
             when {
                 papers.isNotEmpty() -> null
