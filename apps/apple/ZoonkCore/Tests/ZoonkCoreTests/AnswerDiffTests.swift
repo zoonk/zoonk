@@ -24,6 +24,22 @@ final class AnswerDiffTests: XCTestCase {
       [same("“Quando "), wrong("chove"), right("chovia"), same(", o ônibus chegou.”")])
   }
 
+  func testAMissingMarkThatStandsAloneIsShownAsAdded() {
+    XCTAssertEqual(
+      AnswerDiff.diff(
+        answer: "Bonjour je m'appele Marie et toi",
+        correct: "Bonjour ! Je m'appelle Marie, et toi ?"),
+      [
+        same("Bonjour "), right("!"), same(" Je "), wrong("m'appele"), right("m'appelle"),
+        same(" Marie, et toi "), right("?"),
+      ])
+
+    XCTAssertEqual(
+      AnswerDiff.diff(
+        answer: "Bonjour m'appelle Marie", correct: "Bonjour ! Je m'appelle Marie"),
+      [same("Bonjour "), right("! Je"), same(" m'appelle Marie")])
+  }
+
   func testAWordLeftOutAndAWordAdded() {
     XCTAssertEqual(
       AnswerDiff.diff(answer: "Eu quero muito pão", correct: "Eu não quero pão"),

@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.plan
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.TitledSheet
 
 /** What a language plan gives the most time to: speaking with people, or every skill evenly. */
@@ -89,6 +88,6 @@ fun LanguageFocusSheet(
             pending = pending,
             busyValue = picked,
         )
-        if (failed) Text(stringResource(R.string.onboarding_save_failed), color = MaterialTheme.colorScheme.error)
+        if (failed) InlineFailure(stringResource(R.string.onboarding_save_failed))
     }
 }

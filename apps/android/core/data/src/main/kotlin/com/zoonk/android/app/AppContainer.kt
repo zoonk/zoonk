@@ -141,7 +141,6 @@ import com.zoonk.android.feature.profile.ProfileQuestionsStore
 import com.zoonk.android.feature.profile.SayingsStore
 import com.zoonk.android.feature.pronunciation.LivePronunciationApi
 import com.zoonk.android.feature.pronunciation.PronunciationStore
-import com.zoonk.android.feature.questions.ListeningPlays
 import com.zoonk.android.feature.rating.RatingRequests
 import com.zoonk.android.feature.recap.RecapStore
 import com.zoonk.android.feature.reminders.FirebasePush
@@ -419,8 +418,8 @@ class AppContainer private constructor(
 
     val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api, baseMaps), cache, timeZone)
     val mistakes = MistakesStore(LiveMistakesApi(api, baseMaps), cache, timeZone)
-    val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api, baseMaps), cache, sessions, timeZone)
-    val completedLessons = CompletedLessonsStore(LiveCompletedLessonsApi(api), cache, sessions)
+    val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api, baseMaps), cache, timeZone)
+    val completedLessons = CompletedLessonsStore(LiveCompletedLessonsApi(api), cache)
     val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api, missionMoments), cache, completedLessons)
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
@@ -429,7 +428,7 @@ class AppContainer private constructor(
     val essays = EssayStore(LiveEssayApi(api), cache, drafts, timeZone)
 
     val buddy = BuddyStore(api, cache, timeZone, learnerSummary.summary, scope, isForeground)
-    val collection = CollectionStore(LiveCollectionApi(api), cache, sessions, learningProfile::setBuddyGlasses)
+    val collection = CollectionStore(LiveCollectionApi(api), cache, learningProfile::setBuddyGlasses)
 
     /** Who the shell shows screens to, which its gates read. */
     val learnerAccess: StateFlow<LearnerAccess> =
@@ -447,7 +446,7 @@ class AppContainer private constructor(
     }
 
     val catalog = CatalogStore(LiveCatalogApi(api), cache)
-    val readyLessons = ReadyLessonStore(LiveReadyLessonApi(api), cache, sessions)
+    val readyLessons = ReadyLessonStore(LiveReadyLessonApi(api), cache)
     val countries = CountryStore(LiveCountryApi(api), cache)
     val codeLanguages = CodeLanguageStore(LiveCodeLanguageApi(api), cache, scope)
     val stats = StatsStore(LiveStatsApi(api), cache)
@@ -456,7 +455,6 @@ class AppContainer private constructor(
     val mocks = MockStore(LiveMockApi(api), cache)
     val mockStarter = MockStarter(LiveMockStartApi(api), cache, mocks)
     val mockRuns = MockRunStore(LiveMockRunApi(api, baseMaps, File(context.cacheDir, "mock-exports")), cache, drafts, timeZone)
-    val listeningPlays = ListeningPlays(drafts, scope)
 
     init {
         scope.launch {

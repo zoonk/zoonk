@@ -547,6 +547,7 @@ internal fun GoalAtRestPage(
             padding = padding,
             icon = R.drawable.ic_flag,
             sentence = stringResource(R.string.today_finished_goal, goal.displayName),
+            banner = banner,
         ) { main -> Button(onClick = newGoal, modifier = main) { Text(stringResource(R.string.gate_start_goal)) } }
         return
     }

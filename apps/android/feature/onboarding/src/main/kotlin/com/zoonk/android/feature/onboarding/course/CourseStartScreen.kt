@@ -100,12 +100,19 @@ fun CourseStartScreen(
         return
     }
     if (session is SessionState.SignedIn && summary.value == null) {
-        when (summary) {
-            is LoadState.Failed -> LoadFailedMessage(onRetry = { retryScope.launch { app.learnerSummary.summary.refresh() } })
-            LoadState.Loading, LoadState.Idle -> PageLoading()
-            else -> Unit
+        if (summary !is LoadState.Empty) {
+            PageScaffold(onBack = navigator::back) { padding ->
+                if (summary is LoadState.Failed) {
+                    LoadFailedMessage(
+                        onRetry = { retryScope.launch { app.learnerSummary.summary.refresh() } },
+                        modifier = Modifier.padding(padding),
+                    )
+                } else {
+                    PageLoading(Modifier.padding(padding))
+                }
+            }
+            return
         }
-        if (summary !is LoadState.Empty) return
     }
     CourseStartScreen(
         route = route,

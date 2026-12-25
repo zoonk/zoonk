@@ -427,7 +427,10 @@ private fun UnitMistakes(mistakes: List<LanguageUnitMistakesInner>) {
     Column {
         mistakes.forEachIndexed { index, mistake ->
             if (index > 0) HorizontalDivider()
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.padding(top = if (index > 0) 12.dp else 0.dp, bottom = if (index < mistakes.lastIndex) 12.dp else 0.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(
                     skillLabel(mistake.skill),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

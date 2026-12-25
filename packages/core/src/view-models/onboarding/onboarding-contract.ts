@@ -207,7 +207,7 @@ export type OnboardingView = {
     suggested: SuggestedCountry[];
   };
   profile: ProfileQuestionsView;
-  /** "passed" and "today" bring the `targetDate` screen back even when answered; "noSitting" until the learner answers it. */
+  /** "noSitting" until the learner answers it. A date that passed or is today brings `targetDate` back too, with no problem named: released apps hide "Another date" when one is. */
   dateProblem: OnboardingDateProblem | null;
   /** Steps ahead whose answer decides which goal or questions follow: the learner stays on them until it's saved. */
   decidesWhatFollows: OnboardingStep[];

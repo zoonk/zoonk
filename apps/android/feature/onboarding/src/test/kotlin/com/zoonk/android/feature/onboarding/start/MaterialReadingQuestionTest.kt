@@ -73,14 +73,20 @@ class MaterialReadingQuestionTest {
         }
 
     @Test
-    fun leavingTheQuestionsPutsBackAQuestionStillWaiting() = leavingPutsBackAQuestionStillWaiting { it.backToEntry("") }
+    fun goingBackToTheGoalBoxPutsAQuestionStillWaitingInIt() =
+        check { api, vm ->
+            vm.leaveQuestions()
+            advanceTimeBy(READ_CHECK.inWholeMilliseconds * 3)
+
+            assertEquals("What is the mitotic spindle?", vm.words.text.toString())
+            assertEquals("", vm.question.text.toString())
+            assertEquals(listOf("What is the mitotic spindle?"), api.asked)
+        }
 
     @Test
-    fun leavingTheScreenPutsBackAQuestionStillWaiting() = leavingPutsBackAQuestionStillWaiting { it.visit.end() }
-
-    private fun leavingPutsBackAQuestionStillWaiting(leave: (StartGoalViewModel) -> Unit) =
+    fun leavingTheScreenPutsBackAQuestionStillWaiting() =
         check { api, vm ->
-            leave(vm)
+            vm.visit.end()
             api.askFailure = ApiException(ApiError.Unavailable)
             advanceTimeBy(READ_CHECK.inWholeMilliseconds * 3)
 

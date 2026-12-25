@@ -6676,34 +6676,9 @@ msgid "Saved"
 msgstr "Kaydedilenler"
 
 #: src/listening/listening-player.tsx
-msgctxt "jKT4no"
-msgid "Listen again as often as you like."
-msgstr "İstediğin kadar tekrar dinleyebilirsin."
-
-#: src/listening/listening-player.tsx
-msgctxt "R9wLlc"
-msgid "The recording stopped before the end, so you can play it once more from the start."
-msgstr "Kayıt bitmeden durdu. Baştan bir kez daha dinleyebilirsin."
-
-#: src/listening/listening-player.tsx
-msgctxt "xszPTB"
-msgid "You’ve used every play. Answer from what you heard."
-msgstr "Tüm dinleme haklarını kullandın. Duyduklarına göre cevapla."
-
-#: src/listening/listening-player.tsx
-msgctxt "U8nTz3"
-msgid "You can listen one more time."
-msgstr "Bir kez daha dinleyebilirsin."
-
-#: src/listening/listening-player.tsx
-msgctxt "GPsm_J"
-msgid "You hear it once, like in the exam. Read the questions first."
-msgstr "Sınavdaki gibi yalnızca bir kez dinleyebilirsin. Önce soruları oku."
-
-#: src/listening/listening-player.tsx
-msgctxt "ORdNHa"
-msgid "You hear it twice, like in the exam. Read the questions first."
-msgstr "Sınavdaki gibi iki kez dinleyebilirsin. Önce soruları oku."
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} / {total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
@@ -6715,11 +6690,6 @@ msgstr "Tekrar oynat"
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Kaydı oynat"
-
-#: src/listening/listening-player.tsx
-msgctxt "JbOjXc"
-msgid "Playing"
-msgstr "Oynatılıyor"
 
 #: src/listening/listening-player.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -6734,9 +6704,9 @@ msgid "Pause"
 msgstr "Duraklat"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} / {total}"
+msgctxt "JbOjXc"
+msgid "Playing"
+msgstr "Oynatılıyor"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
@@ -6744,19 +6714,14 @@ msgid "The recording didn’t load. Check your connection and try again."
 msgstr "Ses kaydı yüklenemedi. Bağlantını kontrol edip tekrar dene."
 
 #: src/listening/listening-player.tsx
-msgctxt "Qq4qMa"
-msgid "Playing. It doesn’t pause, like in the exam."
-msgstr "Oynatılıyor. Sınavdaki gibi duraklatılamaz."
+msgctxt "s3l7hx"
+msgid "You can’t play it again. A mock exam follows the real exam’s rules."
+msgstr "Tekrar dinleyemezsin. Deneme sınavı gerçek sınavın kurallarına göre yapılır."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Kayıt metni"
-
-#: src/listening/listening-stimulus.tsx
-msgctxt "IKiWjm"
-msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
-msgstr "{count, plural, =0 {Bu kayıtla ilgili sorular (#)} one {Bu kayıtla ilgili sorular (#)} other {Bu kayıtla ilgili sorular (#)}}"
 
 #: src/live-call/call-control.tsx
 msgctxt "9PtnbA"

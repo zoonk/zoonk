@@ -1,13 +1,12 @@
 package com.zoonk.android.feature.plan
 
 import android.content.res.Resources
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.SavingChoiceList
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.languageName
@@ -67,6 +66,6 @@ fun LanguageAimSheet(
             onDismiss = onDismiss,
             onPick = onPick,
         )
-        if (failed) Text(stringResource(R.string.onboarding_save_failed), color = MaterialTheme.colorScheme.error)
+        if (failed) InlineFailure(stringResource(R.string.onboarding_save_failed))
     }
 }

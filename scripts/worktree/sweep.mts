@@ -139,6 +139,25 @@ function removeOldEvidence({
   }
 }
 
+function sweepReviewFolders({
+  isBusy,
+  ...options
+}: {
+  dryRun: boolean;
+  isBusy: (directory: string) => boolean;
+  now: number;
+  report: (line: string) => void;
+}): void {
+  const folders = readEntries(reviewDirectory)
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => path.join(reviewDirectory, name))
+    .filter((directory) => !isBusy(directory));
+
+  for (const folder of folders) {
+    removeOldEvidence({ ...options, folder });
+  }
+}
+
 function removeUnusedCacheEntries({
   baseDirectory,
   now,
@@ -175,12 +194,6 @@ function removeUnusedCacheEntries({
       }
     }
   }
-}
-
-function listReviewFolders(): string[] {
-  return readEntries(reviewDirectory)
-    .filter((entry) => entry.isDirectory())
-    .map(({ name }) => path.join(reviewDirectory, name));
 }
 
 /**
@@ -234,10 +247,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     }
   }
 
-  for (const folder of listReviewFolders().filter((directory) => !isBusy(directory))) {
-    removeOldEvidence({ dryRun, folder, now, report });
-  }
-
+  sweepReviewFolders({ dryRun, isBusy, now, report });
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
 
   for (const cache of SHARED_CACHES) {
