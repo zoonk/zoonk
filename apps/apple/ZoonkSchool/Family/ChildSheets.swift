@@ -1,15 +1,29 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// "She won't come tomorrow", said before anybody has to ask.
+/// What the school did with the days a family just said, for the page they said them on.
+@MainActor
+@Observable
+final class TellingAway {
+  var said: SaidAway?
+}
+
+/// "She won't come tomorrow" or "she comes later", said before anybody has to ask.
 struct SayAwayPage: SchoolPage {
   let childID: String
   let name: String
   /// The school's own day.
   let today: String
+  let telling: TellingAway
+
+  static let comingLater = Text(
+    "Coming later", tableName: "Family", comment: "A family said their child comes later.")
 
   var failureScreen: FailureScreen { .children }
   var screen: some View { SayAwaySheet(page: self) }
+
+  static func == (one: Self, other: Self) -> Bool { one.telling === other.telling }
+  func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(telling)) }
 }
 
 private struct SayAwaySheet: View {
@@ -23,7 +37,10 @@ private struct SayAwaySheet: View {
   @State private var reason = AwayReason.sick
   @State private var days: AwayDays
   @State private var words = ""
-  @State private var telling = OneChange()
+  @State private var change = OneChange()
+
+  /// Somebody comes later to one day.
+  private var isLater: Bool { reason == .later }
 
   init(page: SayAwayPage) {
     self.page = page
@@ -33,10 +50,11 @@ private struct SayAwaySheet: View {
   var body: some View {
     FormSheet(
       title: Text(verbatim: page.name), action: Text("Tell the school", tableName: "Family"),
-      isBusy: telling.running != nil, problem: problem, send: tell
+      isBusy: change.running != nil, problem: problem, send: tell
     ) {
       FlowLayout(spacing: 8) {
         chip(.sick, Text("Sick", tableName: "Family", comment: "Why a child won't be at school."))
+        chip(.later, SayAwayPage.comingLater)
         chip(
           .other,
           Text("Something else", tableName: "Family", comment: "Why a child won't be at school."))
@@ -53,20 +71,24 @@ private struct SayAwaySheet: View {
           }, in: days.startsWithin,
           displayedComponents: .date
         ) {
-          Text("Starts", tableName: "Family", comment: "The day a child's absence starts.")
+          isLater
+            ? Text("Day", tableName: "Family", comment: "The day a child comes in late to school.")
+            : Text("Starts", tableName: "Family", comment: "The day a child's absence starts.")
         }
 
-        Divider()
+        if !isLater {
+          Divider()
 
-        DatePicker(
-          selection: Binding {
-            days.ends
-          } set: {
-            days.end(on: $0)
-          }, in: days.endsWithin,
-          displayedComponents: .date
-        ) {
-          Text("Ends", tableName: "Family", comment: "The day a child's absence ends.")
+          DatePicker(
+            selection: Binding {
+              days.ends
+            } set: {
+              days.end(on: $0)
+            }, in: days.endsWithin,
+            displayedComponents: .date
+          ) {
+            Text("Ends", tableName: "Family", comment: "The day a child's absence ends.")
+          }
         }
       }
       .typeStyle(.rowTitle)
@@ -76,15 +98,17 @@ private struct SayAwaySheet: View {
       LineField(
         text: $words, title: Text("Say more", tableName: "Family"), limit: Self.mostWords)
     }
-    .onDisappear { telling.leave() }
+    .onDisappear { change.leave() }
   }
 
   private var problem: LocalizedStringResource? {
-    telling.problem.map {
+    change.problem.map {
       switch $0.reason {
       case "alreadyAsked":
         LocalizedStringResource(
           "The school asked you about this day. Answer their message.", table: "Family")
+      case "alreadyKnown":
+        LocalizedStringResource("The school already knows about that day.", table: "Family")
       case "noClasses":
         LocalizedStringResource("There’s no school on those days.", table: "Family")
       default: .notSaved
@@ -102,14 +126,15 @@ private struct SayAwaySheet: View {
 
   private func tell() {
     let (reason, starts, ends) = (
-      reason, PlanDate.isoDate(days.starts), PlanDate.isoDate(days.ends)
+      reason, PlanDate.isoDate(days.starts), PlanDate.isoDate(isLater ? days.starts : days.ends)
     )
     let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
 
-    telling.run("away", [reason.rawValue, starts, ends, words]) { key in
+    change.run("away", [reason.rawValue, starts, ends, words]) { key in
       await dependencies.family.sayAway(
         page.childID, reason: reason, starts: starts, ends: ends, words: words, key: key)
-    } then: { _ in
+    } then: { said in
+      page.telling.said = said
       dismiss()
     }
   }

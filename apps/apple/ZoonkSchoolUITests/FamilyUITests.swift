@@ -21,7 +21,7 @@ struct FamilyUITests {
     try start("family")
     defer { app.terminate() }
     try openAva()
-    try press("Won’t be at school")
+    try press("Away or late")
     try press("Tell the school")
     try find("The school knows")
     // The wrong day was told, which is easy: the form starts on today.
@@ -95,13 +95,13 @@ struct FamilyUITests {
     try start("family", with: [lost], later: "2026-12-25T12:00:00Z")
     defer { app.terminate() }
     try openAva()
-    try find("Won’t be at school")
+    try find("Away or late")
     XCUIDevice.shared.press(.home)
     _ = app.wait(for: .runningBackground, timeout: 10)
     app.activate()
 
     try find("This page didn’t load")
-    #expect(!text("Won’t be at school").exists)
+    #expect(!text("Away or late").exists)
     app.navigationBars.buttons.firstMatch.tap()
     try find("Today")
     try find("This page didn’t load")

@@ -9,6 +9,8 @@ typealias SharedReport = ZoonkSchoolsAPI.Components.Schemas.OpenReportOutput
 typealias SeenFamily = ZoonkSchoolsAPI.Components.Schemas.SeeFamilyOutput
 typealias AIChoice = ZoonkSchoolsAPI.Components.Schemas.SeeAiChoiceOutput
 typealias AwayReason = ZoonkSchoolsAPI.Components.Schemas.AnnounceAbsenceInput.ReasonPayload
+/// Whether the school knows now, or a class has the child today and somebody there reads it first.
+typealias SaidAway = ZoonkSchoolsAPI.Components.Schemas.AnnounceAbsenceOutput.NextPayload
 typealias FamilyLanguage =
   ZoonkSchoolsAPI.Components.Schemas.ChooseLanguageInput.LanguagePayload
 
@@ -120,15 +122,14 @@ final class FamilyStore {
   /// The day says it too, and a message that asked about it may be answered.
   func sayAway(
     _ childID: String, reason: AwayReason, starts: String, ends: String, words: String, key: UUID
-  ) async -> Answer<Bool> {
+  ) async -> Answer<SaidAway> {
     await change(key, also: [.messages, .today]) {
-      _ = try await $0.announceAbsence(
+      try await $0.announceAbsence(
         headers: .init(idempotencyKey: $1),
         body: .json(
           .init(
             endsOn: ends, personId: childID, reason: reason, startsOn: starts, words: words))
-      ).ok
-      return true
+      ).ok.body.json.data.next
     }
   }
 
