@@ -8,7 +8,6 @@ struct CheckpointScreen: View {
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
   @Environment(SettingsStore.self) private var settings
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.dismiss) private var dismiss
   @State private var load: PracticeLoad<CheckpointLoad> = .loading
   @State private var call = CallRead.none

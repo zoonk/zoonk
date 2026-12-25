@@ -44,10 +44,6 @@ enum FocusTestCopy {
     comment:
       "Button that ends the Focus test with the answers given so far and shows its result.")
 
-  static let takeTest = LocalizedStringResource(
-    "Take the Focus test", table: "FocusTest",
-    comment: "Opens the Focus test for a learner whose time doesn't cover the exam")
-
   /// Main's row end: the next question of a sitting under way, or that its result opens.
   static func rowEnd(_ summary: FocusTestSummary) -> String? {
     switch summary.state {

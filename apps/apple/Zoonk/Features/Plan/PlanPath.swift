@@ -803,26 +803,6 @@ private struct CourseWeightsText: View {
   }
 }
 
-/// Main's `PlanChoiceLine`: which option of an exam's choice the plan follows, with Change as a
-/// link at its end.
-struct PlanChoiceLine: View {
-  let line: String
-  let change: () -> Void
-
-  var body: some View {
-    SentenceWithAction(
-      AttributedString(line),
-      action: String(
-        localized: "Change", table: "Plan",
-        comment: "Opens the plan's settings to change what the line before it says"),
-      separator: "\u{00A0}· ", perform: change
-    )
-    .typeStyle(.body)
-    .foregroundStyle(.mutedForeground)
-    .listRowSeparator(.hidden)
-  }
-}
-
 /// Phones list the study places nowhere else, so the Plan's "More" leads to the lessons done and
 /// saved and to the chapters' mind maps, drawn as its other places are.
 struct PlanStudyPlaceRows: View {

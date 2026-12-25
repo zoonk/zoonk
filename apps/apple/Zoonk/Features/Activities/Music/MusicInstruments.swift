@@ -268,8 +268,6 @@ struct PianoKeyboard: View {
 }
 
 private struct PianoKeyStyle: ButtonStyle {
-  @Environment(\.isEnabled) private var isEnabled
-
   let isBlack: Bool
   let shape: UnevenRoundedRectangle
   let drawnWidth: CGFloat?

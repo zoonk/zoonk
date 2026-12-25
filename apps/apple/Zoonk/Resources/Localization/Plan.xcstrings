@@ -1039,17 +1039,6 @@
     "Cancel" : {
       "comment" : "Cancels a change\nKeeps the goal's country as it is"
     },
-    "Change" : {
-      "comment" : "Opens the plan's settings to change what the line before it says",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Change"
-          }
-        }
-      }
-    },
     "Change my plan" : {},
     "Change your plan?" : {
       "comment" : "Title of a plan change that makes several changes at once"
