@@ -1,5 +1,5 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { mockProgressDay } from "../../_test-utils/progress-day";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
@@ -51,10 +51,6 @@ describe("the language an ENEM learner takes, in their plan's areas", () => {
     vi.setSystemTime(NOW);
 
     mockProgressDay(NOW, TIME_ZONE);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("is part of the languages area, never an area of its own", async () => {

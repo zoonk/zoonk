@@ -5,7 +5,7 @@ import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { toGetResult } from "../../_test-utils/blob-uploads";
 import {
   LEARNER_LOCK,
@@ -50,10 +50,6 @@ async function setup() {
 }
 
 describe("source writes", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it.each([false, true])(
     "links material sent with a new goal in the goal's own write, even when another goal reads it (attached: %s)",
     async (attached) => {

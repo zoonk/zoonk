@@ -3,14 +3,12 @@ import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as refresh from "../../plans/refresh-goal-path";
 import { holdBackLessonDraft } from "./hold-back-lesson";
 import { canRedraftLesson, getLessonGenerationState } from "./lesson-generation-state";
 
 describe(holdBackLessonDraft, () => {
-  afterEach(() => vi.restoreAllMocks());
-
   it("replays a held-back draft while it is pending its next attempt", async () => {
     const workflowRunId = randomUUID();
 

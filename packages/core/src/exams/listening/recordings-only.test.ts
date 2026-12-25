@@ -5,7 +5,7 @@ import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningExamFixture, listeningSetFixture } from "@zoonk/testing/fixtures/listening";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { mistakeShowing, pickInMistake } from "../../_test-utils/shown-choice";
 import { startChallenge } from "../../checkpoints/start-challenge";
@@ -213,10 +213,6 @@ describe("an exam's listening skills outside practice", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("gets no review capsule of text questions, while the Reading skills keep theirs", async () => {

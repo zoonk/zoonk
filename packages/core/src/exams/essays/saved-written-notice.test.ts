@@ -2,7 +2,7 @@ import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getWritingSkillIds } from "../../learner/writing-skills";
@@ -170,8 +170,6 @@ describe("written preparation for the saved CGU notice", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it.each(LEARNER_STATES)(
     "keeps the exam and practice readable with choice=$choice and reread=$reread",

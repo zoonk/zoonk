@@ -7,7 +7,7 @@ import {
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import {
   approvalFor,
@@ -35,10 +35,6 @@ async function privateSourceFixture(ownerId: string) {
 }
 
 describe(getResearchAccess, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("lets a learner research their own goal with their uploads", async () => {
     const user = await userFixture();
 
@@ -91,10 +87,6 @@ describe(getResearchAccess, () => {
 });
 
 describe(approveFreshnessCommand, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("lets only staff who approve it with their passkey check an exam now", async () => {
     const learner = await userFixture();
     const blueprint = await examBlueprintFixture();

@@ -1,6 +1,6 @@
 import { count, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
@@ -68,10 +68,6 @@ describe("mock exams", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("runs without feedback and grades once handed in", async () => {
@@ -234,10 +230,6 @@ describe(finishMock, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("leaves early: unanswered questions count as blank, not timed out, and stay out of the notebook", async () => {

@@ -6,7 +6,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
 import { subjectLabels } from "../_utils/subject-labels";
@@ -103,10 +103,6 @@ describe("exam screen history", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("lists the goal's latest finished mocks newest first, and adds up calibration across every one", async () => {
@@ -426,10 +422,6 @@ describe("progress across mocks", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("keeps scored areas and their topics together under the plan's name without merging different scores", () => {

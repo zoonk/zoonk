@@ -10,7 +10,7 @@ import {
   buildSkillIdentityKey,
   scopeIdentityKey,
 } from "@zoonk/utils/identity-key";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { LIBRARY_OWNER } from "../_utils/content-organization";
 import {
   getCandidateIds,
@@ -36,10 +36,6 @@ function lessonRequest(overrides: { title: string; skills: { id: string; name: s
 }
 
 describe(resolveLibraryIdentity, () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
   it("reuses an exact identity match without calling a model", async () => {
     const skill = await skillFixture();
 
@@ -293,10 +289,6 @@ function searchedTitles(): string[][] {
 }
 
 describe(resolveLibraryIdentities, () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
   it("writes the terms of every request still unmatched in one call and answers in order", async () => {
     const [owner, word] = await Promise.all([userFixture(), Promise.resolve(uniqueWord())]);
     const exactName = `Round a price ${uniqueWord()}`;

@@ -8,7 +8,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockUploadedFile } from "../../_test-utils/blob-uploads";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
@@ -81,7 +81,6 @@ function uploadNotice({ text, userId }: { text: string; userId: string }) {
 
 describe(registerSourceUpload, () => {
   beforeEach(() => {
-    mockSession(null);
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", PRIVATE_STORE.storeId);
 
     vi.mocked(issueSignedToken).mockResolvedValue({
@@ -89,10 +88,6 @@ describe(registerSourceUpload, () => {
       delegationToken: "delegation-token",
       validUntil: Date.now(),
     });
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("requires a signed-in learner", async () => {

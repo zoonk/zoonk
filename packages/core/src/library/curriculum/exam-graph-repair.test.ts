@@ -115,7 +115,6 @@ async function loadGraph(examBlueprintId: string) {
 
 describe(saveReconciledExamGraph, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });

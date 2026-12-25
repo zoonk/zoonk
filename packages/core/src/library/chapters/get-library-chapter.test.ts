@@ -6,16 +6,12 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag } from "next/cache";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getCourseCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { getLibraryChapter } from "./get-library-chapter";
 
 describe(getLibraryChapter, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("returns the chapter's lessons in order with their home course", async () => {
     const course = await courseFixture();
 

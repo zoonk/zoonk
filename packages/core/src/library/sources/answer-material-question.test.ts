@@ -4,8 +4,7 @@ import { db, eq, matching, tables } from "@zoonk/db";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { headers } from "next/headers";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { answerMaterialQuestion } from "./answer-material-question";
@@ -50,11 +49,6 @@ async function learnerWithSlides() {
 }
 
 describe(answerMaterialQuestion, () => {
-  beforeEach(() => {
-    mockSession(null);
-    vi.mocked(headers).mockResolvedValue(new Headers());
-  });
-
   it("waits to claim an assist while any asked-about source is being read", async () => {
     const { slides, user } = await learnerWithSlides();
 

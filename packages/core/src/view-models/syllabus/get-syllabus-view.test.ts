@@ -741,15 +741,9 @@ describe(getPathSyllabusView, () => {
     ]);
   });
 
-  it("keeps the goal's preparation within its subjects' when each has only a few answers", async ({
-    onTestFinished,
-  }) => {
+  it("keeps the goal's preparation within its subjects' when each has only a few answers", async () => {
     // Both independent reads compare the same instant; recall decays between real clock samples.
     vi.useFakeTimers({ toFake: ["Date"] });
-
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
 
     const { goal, skills, user } = await signedInExamLearner({ topics: false });
     const studied = [skills.orthography, skills.cohesion, skills.principles];

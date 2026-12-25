@@ -3,7 +3,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { mockProgressDay } from "../../_test-utils/progress-day";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
@@ -126,10 +126,6 @@ describe("skill extensions", () => {
     vi.setSystemTime(NOW);
 
     mockProgressDay(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("asks for the next chapter of a skill whose stand-in is due soon, in its course and band", async () => {

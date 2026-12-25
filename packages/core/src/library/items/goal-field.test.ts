@@ -3,7 +3,7 @@ import { type WorkFieldResult, classifyWorkField } from "@zoonk/ai/tasks/items/w
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { resolveGoalField } from "./goal-field";
 
 function mockField(field: WorkFieldResult["field"]) {
@@ -36,10 +36,6 @@ async function readDetails(goalId: string) {
 }
 
 describe(resolveGoalField, () => {
-  beforeEach(() => {
-    vi.mocked(classifyWorkField).mockReset();
-  });
-
   it("sorts a work goal's role into a field once and keeps it on the goal", async () => {
     const goal = await goalWith({ purpose: "work", role: "Enfermeira de UTI", tasks: "Escalas" });
     mockField("nursing");

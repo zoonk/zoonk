@@ -11,7 +11,7 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { recordLearnerAnswer } from "../../learner/_test-utils/record-answer";
@@ -139,8 +139,6 @@ function useModelFixtures(skillId: string) {
 }
 
 describe("CGU written exam preparation", () => {
-  afterEach(() => vi.useRealTimers());
-
   it("keeps the next 30-line answer at its share of the exam after a five-second draft", async () => {
     const { goal, writing } = await setup();
     useModelFixtures(writing.id);

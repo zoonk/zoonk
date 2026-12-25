@@ -8,7 +8,7 @@ import {
   unnoticedSourceChangeFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { assert, beforeEach, describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { daysAgo } from "../../_test-utils/days-ago";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
@@ -86,10 +86,6 @@ async function lawWithDependents() {
 }
 
 describe("flags on a changed source", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("flags the lessons citing the source and the questions written from it before the change", async () => {
     const { citing, drill, later, law, other } = await lawWithDependents();
 

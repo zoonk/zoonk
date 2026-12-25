@@ -1,6 +1,6 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent } from "@zoonk/testing/fixtures/skills";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { pick } from "./_test-utils/practice-sitting";
 import { runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
@@ -40,10 +40,6 @@ describe("the order a mock shows each question's options in", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("is the mock's own, never the stored one, and a tap is graded where it showed the option", async () => {

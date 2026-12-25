@@ -9,7 +9,7 @@ import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-conte
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { buildImageReuseKey } from "@zoonk/utils/identity-key";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { getScreenPictures } from "../../lesson-player/_utils/screen-pictures";
@@ -81,8 +81,6 @@ describe(checkImageAsset, () => {
   let readStoredFile: ReturnType<typeof serveStoredFile>;
 
   beforeEach(async () => {
-    vi.resetAllMocks();
-
     readStoredFile = serveStoredFile({
       data: new Uint8Array(await drawTestImage()),
       mediaType: "image/webp",
@@ -139,7 +137,6 @@ describe(checkImageAsset, () => {
 
 describe(planImageAssetAgain, () => {
   it("plans the scene again from the alt it was drawn for and the check's findings, keeping its labels", async () => {
-    vi.resetAllMocks();
     const labels = [{ target: "the cut", text: "corte" }];
 
     const asset = await mediaAssetFixture({
@@ -165,7 +162,6 @@ describe(planImageAssetAgain, () => {
 
 describe(redrawImageAsset, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     storeBlobUploads();
   });
 
@@ -228,7 +224,6 @@ describe(replaceImageAsset, () => {
   });
 
   it("no longer answers a request for the scene it was planned away from", async () => {
-    vi.resetAllMocks();
     storeBlobUploads();
     const original = testScene({ focalObject: `a ${randomUUID()} skin section` });
     const prompt = describeImageScene(original);

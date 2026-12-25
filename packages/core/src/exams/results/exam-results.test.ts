@@ -3,7 +3,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
@@ -94,10 +94,6 @@ function accepts(scale: string, score: number): boolean {
 describe("how did it go", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("shows a shorter mock's objective range without combining it with writing", async () => {

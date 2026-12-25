@@ -274,8 +274,6 @@ describe(createItems, () => {
     expect(sceneSpy).not.toHaveBeenCalled();
     expect(drawSpy).not.toHaveBeenCalled();
     expect(put).not.toHaveBeenCalled();
-
-    vi.unstubAllEnvs();
   });
 
   it("repairs what code can before storing: Markdown learners would see and an option written twice", async () => {

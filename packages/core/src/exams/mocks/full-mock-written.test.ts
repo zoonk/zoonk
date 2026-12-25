@@ -243,7 +243,6 @@ describe("written mock sittings", () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     vi.mocked(gradeWritingEvidence).mockReset();
 
     calibration.current = null;

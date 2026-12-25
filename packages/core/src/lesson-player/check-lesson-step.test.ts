@@ -204,39 +204,33 @@ describe(checkLessonStep, () => {
     await check({ answer, runId: run.id, stepId });
     vi.useFakeTimers({ now: new Date(Date.now() + 3_600_000), toFake: ["Date"] });
 
-    try {
-      const next = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    const next = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
 
-      await expect(
-        check({ answer: { kind: "check", optionId: "size" }, runId: next.id, stepId }),
-      ).resolves.toMatchObject({
-        result: { isCorrect: false, savedMistake: false },
-        status: "checked",
-      });
+    await expect(
+      check({ answer: { kind: "check", optionId: "size" }, runId: next.id, stepId }),
+    ).resolves.toMatchObject({
+      result: { isCorrect: false, savedMistake: false },
+      status: "checked",
+    });
 
-      await expect(
-        db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
-      ).resolves.toBe(1);
+    await expect(
+      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
+    ).resolves.toBe(1);
 
-      await expect(db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id))).resolves.toBe(
-        0,
-      );
+    await expect(db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id))).resolves.toBe(0);
 
-      await db
-        .update(tables.learningEvents)
-        .set({ endedAt: new Date() })
-        .where(eq(tables.learningEvents.id, next.id));
+    await db
+      .update(tables.learningEvents)
+      .set({ endedAt: new Date() })
+      .where(eq(tables.learningEvents.id, next.id));
 
-      vi.setSystemTime(new Date(Date.now() + 3_600_000));
-      const fresh = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-      await check({ answer, runId: fresh.id, stepId });
+    vi.setSystemTime(new Date(Date.now() + 3_600_000));
+    const fresh = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    await check({ answer, runId: fresh.id, stepId });
 
-      await expect(
-        db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
-      ).resolves.toBe(2);
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(
+      db.$count(tables.attempts, matching.attempts({ stepId, userId: user.id })),
+    ).resolves.toBe(2);
   });
 
   it.each(["likely", "path"])(
@@ -975,76 +969,70 @@ describe(checkLessonStep, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-09-01T23:59:50Z"));
 
-    try {
-      const { lesson, run, skill, user } = await setupRun({
-        steps: ["typedAnswer", "typedAnswer"],
-      });
+    const { lesson, run, skill, user } = await setupRun({ steps: ["typedAnswer", "typedAnswer"] });
 
-      const [first, second] = await db.query.steps.findMany({
-        orderBy: { position: "asc" },
-        where: { lessonId: lesson.id },
-      });
+    const [first, second] = await db.query.steps.findMany({
+      orderBy: { position: "asc" },
+      where: { lessonId: lesson.id },
+    });
 
-      const entered = Promise.withResolvers<null>();
-      const release = Promise.withResolvers<null>();
+    const entered = Promise.withResolvers<null>();
+    const release = Promise.withResolvers<null>();
 
-      vi.mocked(gradeTypedAnswer)
-        .mockImplementationOnce(async () => {
-          entered.resolve(null);
-          await release.promise;
-          return typedGrade({ feedback: "Only half of it.", isCorrect: false, score: 0.4 });
-        })
-        .mockResolvedValueOnce(
-          typedGrade({ feedback: "Both ideas are there.", isCorrect: true, score: 1 }),
-        );
+    vi.mocked(gradeTypedAnswer)
+      .mockImplementationOnce(async () => {
+        entered.resolve(null);
+        await release.promise;
+        return typedGrade({ feedback: "Only half of it.", isCorrect: false, score: 0.4 });
+      })
+      .mockResolvedValueOnce(
+        typedGrade({ feedback: "Both ideas are there.", isCorrect: true, score: 1 }),
+      );
 
-      const beforeMidnight = check({
-        answer: { kind: "typedAnswer", text: "It's where the electron is" },
+    const beforeMidnight = check({
+      answer: { kind: "typedAnswer", text: "It's where the electron is" },
+      runId: run.id,
+      stepId: first?.id ?? "",
+    });
+
+    await entered.promise;
+
+    vi.setSystemTime(new Date("2026-09-02T00:00:05Z"));
+
+    await expect(
+      check({
+        answer: { kind: "typedAnswer", text: "We only know where it probably is" },
         runId: run.id,
-        stepId: first?.id ?? "",
-      });
+        stepId: second?.id ?? "",
+      }),
+    ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
 
-      await entered.promise;
+    release.resolve(null);
 
-      vi.setSystemTime(new Date("2026-09-02T00:00:05Z"));
+    await expect(beforeMidnight).resolves.toMatchObject({
+      result: { isCorrect: false },
+      status: "checked",
+    });
 
-      await expect(
-        check({
-          answer: { kind: "typedAnswer", text: "We only know where it probably is" },
-          runId: run.id,
-          stepId: second?.id ?? "",
-        }),
-      ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
+    await expect(
+      db.query.attempts.findMany({
+        columns: { answeredAt: true, localDate: true },
+        orderBy: { answeredAt: "asc" },
+        where: { userId: user.id },
+      }),
+    ).resolves.toStrictEqual([
+      { answeredAt: new Date("2026-09-01T23:59:50Z"), localDate: new Date("2026-09-01") },
+      { answeredAt: new Date("2026-09-02T00:00:05Z"), localDate: new Date("2026-09-02") },
+    ]);
 
-      release.resolve(null);
-
-      await expect(beforeMidnight).resolves.toMatchObject({
-        result: { isCorrect: false },
-        status: "checked",
-      });
-
-      await expect(
-        db.query.attempts.findMany({
-          columns: { answeredAt: true, localDate: true },
-          orderBy: { answeredAt: "asc" },
-          where: { userId: user.id },
-        }),
-      ).resolves.toStrictEqual([
-        { answeredAt: new Date("2026-09-01T23:59:50Z"), localDate: new Date("2026-09-01") },
-        { answeredAt: new Date("2026-09-02T00:00:05Z"), localDate: new Date("2026-09-02") },
-      ]);
-
-      await expect(
-        db.query.learnerSkills
-          .findFirst({
-            columns: { lastReviewedAt: true },
-            where: { skillId: skill.id, userId: user.id },
-          })
-          .then(foundRow),
-      ).resolves.toStrictEqual({ lastReviewedAt: new Date("2026-09-02T00:00:05Z") });
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(
+      db.query.learnerSkills
+        .findFirst({
+          columns: { lastReviewedAt: true },
+          where: { skillId: skill.id, userId: user.id },
+        })
+        .then(foundRow),
+    ).resolves.toStrictEqual({ lastReviewedAt: new Date("2026-09-02T00:00:05Z") });
   });
 
   it("saves a language answer with its evidence or neither, so one sent again saves both", async () => {
@@ -1473,32 +1461,27 @@ describe(checkLessonStep, () => {
       typedGrade({ feedback: "Close.", isCorrect: false, score: 0.5 }),
     );
 
-    try {
-      await useIsolatedBudgetDay();
+    await useIsolatedBudgetDay();
 
-      await db
-        .insert(tables.guestSpendDays)
-        .values({
-          day: getUsagePeriodStarts(new Date()).day,
-          spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-        });
-
-      const outcome = await check({
-        answer: { kind: "typedAnswer", text: "Because it's probably around there" },
-        runId: run.id,
-        stepId: stepOfKind(steps, "typedAnswer").id,
+    await db
+      .insert(tables.guestSpendDays)
+      .values({
+        day: getUsagePeriodStarts(new Date()).day,
+        spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
       });
 
-      expect(outcome).toMatchObject({ result: { checked: false }, status: "checked" });
-      expect(gradeTypedAnswer).not.toHaveBeenCalled();
+    const outcome = await check({
+      answer: { kind: "typedAnswer", text: "Because it's probably around there" },
+      runId: run.id,
+      stepId: stepOfKind(steps, "typedAnswer").id,
+    });
 
-      await expect(
-        db.$count(tables.modelGrades, eq(tables.modelGrades.userId, user.id)),
-      ).resolves.toBe(0);
-    } finally {
-      vi.useRealTimers();
-      vi.mocked(gradeTypedAnswer).mockReset();
-    }
+    expect(outcome).toMatchObject({ result: { checked: false }, status: "checked" });
+    expect(gradeTypedAnswer).not.toHaveBeenCalled();
+
+    await expect(
+      db.$count(tables.modelGrades, eq(tables.modelGrades.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("needs a session and a real step", async () => {

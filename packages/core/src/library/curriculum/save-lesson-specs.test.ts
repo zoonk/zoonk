@@ -70,7 +70,6 @@ async function chapterWithLessons() {
 
 describe(saveLessonSpecs, () => {
   beforeEach(() => {
-    vi.resetAllMocks();
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
   });
@@ -91,35 +90,30 @@ describe(saveLessonSpecs, () => {
     vi.stubGlobal("fetch", fetch);
     const flush = runDeferredWork();
 
-    try {
-      await saveLessonSpecs({
-        homeChapterId: chapter.id,
-        lessonId: first.id,
-        provenance,
-        scope,
-        specs: [temperatureSpec()],
-        workflowRunId,
-      });
+    await saveLessonSpecs({
+      homeChapterId: chapter.id,
+      lessonId: first.id,
+      provenance,
+      scope,
+      specs: [temperatureSpec()],
+      workflowRunId,
+    });
 
-      await flush();
+    await flush();
 
-      expect(fetch).toHaveBeenCalledWith(
-        expect.any(URL),
-        expect.objectContaining({
-          body: expect.stringContaining(`course-curriculum:${courses[0]!.id}`),
-        }),
-      );
+    expect(fetch).toHaveBeenCalledWith(
+      expect.any(URL),
+      expect.objectContaining({
+        body: expect.stringContaining(`course-curriculum:${courses[0]!.id}`),
+      }),
+    );
 
-      expect(fetch).toHaveBeenCalledWith(
-        expect.any(URL),
-        expect.objectContaining({
-          body: expect.stringContaining(`course-curriculum:${courses[1]!.id}`),
-        }),
-      );
-    } finally {
-      vi.unstubAllEnvs();
-      vi.unstubAllGlobals();
-    }
+    expect(fetch).toHaveBeenCalledWith(
+      expect.any(URL),
+      expect.objectContaining({
+        body: expect.stringContaining(`course-curriculum:${courses[1]!.id}`),
+      }),
+    );
   });
 
   it("stores the spec for the run that holds the claim and places split parts right after the lesson", async () => {

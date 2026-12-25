@@ -1,7 +1,7 @@
 import { db, eq, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import * as logger from "@zoonk/utils/logger";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { markLessonsAsked } from "../../lookahead/_utils/lessons-asked";
@@ -37,11 +37,6 @@ describe(replanGoalsWaitingOnSkills, () => {
     vi.setSystemTime(WAITING_START);
     mockSearchTerms([uniqueWord()]);
     mockDecision(null);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("reports a goal whose plan changed while it re-planned, for later, and re-plans the others", async () => {
