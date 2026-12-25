@@ -1,4 +1,5 @@
 import "server-only";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineBrandAction } from "../approvals/define-brand-action";
@@ -19,7 +20,13 @@ export const removeMember = defineBrandAction({
         return member;
       }
 
-      await tx.member.delete({ where: { id: memberId } });
+      foundRow(
+        await tx
+          .delete(tables.members)
+          .where(eq(tables.members.id, memberId))
+          .returning({ id: tables.members.id }),
+      );
+
       await endTeamStudy(tx, { organizationId, userIds: [member.userId] });
       await endConnections(tx, { organizationId, userId: member.userId });
       await withdrawInvitationsFrom({ organizationId, tx, userId: member.userId });

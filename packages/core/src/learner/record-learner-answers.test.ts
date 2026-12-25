@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -99,10 +99,10 @@ function paper({ items }: Shared, userId: string): LearnerAnswer[] {
 
 async function readOutcome({ items, skills }: Shared, userId: string) {
   const [attempts, memories, mistakes, owed] = await Promise.all([
-    prisma.attempt.findMany({ orderBy: { answeredAt: "asc" }, where: { userId } }),
-    prisma.learnerSkill.findMany({ where: { userId } }),
-    prisma.mistake.findMany({ where: { userId } }),
-    prisma.followUp.findMany({ select: { kind: true }, where: { userId } }),
+    db.query.attempts.findMany({ orderBy: { answeredAt: "asc" }, where: { userId } }),
+    db.query.learnerSkills.findMany({ where: { userId } }),
+    db.query.mistakes.findMany({ where: { userId } }),
+    db.query.followUps.findMany({ columns: { kind: true }, where: { userId } }),
   ]);
 
   const itemOf = (id: string | null) => items.findIndex((item) => item.id === id);

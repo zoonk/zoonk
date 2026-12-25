@@ -1,6 +1,6 @@
 import { del, list } from "@vercel/blob";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
@@ -19,7 +19,7 @@ async function learnerInLesson({ count = 1, guest = false } = {}) {
   const [user, { lesson, steps }] = await Promise.all([userFixture(), spokenLesson(count)]);
 
   if (guest) {
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
   }
 
   mockSession(user.id);
@@ -62,10 +62,10 @@ describe("held take lifecycle", () => {
     const takeId = grade.attemptId;
     await disputeSpokenTake({ takeId });
 
-    await prisma.spokenTake.update({
-      data: { disputedAt: new Date(Date.now() - 91 * MS_PER_DAY) },
-      where: { id: takeId },
-    });
+    await db
+      .update(tables.spokenTakes)
+      .set({ disputedAt: new Date(Date.now() - 91 * MS_PER_DAY) })
+      .where(eq(tables.spokenTakes.id, takeId));
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).resolves.toStrictEqual({
       status: "notFound",
@@ -87,10 +87,10 @@ describe("held take lifecycle", () => {
 
     const takeId = grade.attemptId;
 
-    await prisma.user.update({
-      data: { createdAt: new Date(Date.now() - 31 * MS_PER_DAY) },
-      where: { id: user.id },
-    });
+    await db
+      .update(tables.users)
+      .set({ createdAt: new Date(Date.now() - 31 * MS_PER_DAY) })
+      .where(eq(tables.users.id, user.id));
 
     const audioFolder = `audio/${user.id}/`;
     const recordingPath = `${audioFolder}${takeId}.webm`;
@@ -127,7 +127,7 @@ describe("held take lifecycle", () => {
 
     const [sweep] = await Promise.allSettled([deleteInactiveGuests()]);
 
-    await expect(prisma.spokenTake.findUnique({ where: { id: takeId } })).resolves.toMatchObject({
+    await expect(db.query.spokenTakes.findFirst({ where: { id: takeId } })).resolves.toMatchObject({
       recordingPath,
       recordingUrl,
       userId: account.id,

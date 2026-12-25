@@ -3,7 +3,7 @@ import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -108,7 +108,7 @@ describe("lesson content redrafts", () => {
     expect(writeSteps()).toStrictEqual(["started", "started", "completed"]);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "completed", heldBackDrafts: [], setAsideAt: null });
   });
 
@@ -127,14 +127,14 @@ describe("lesson content redrafts", () => {
     ]);
 
     const [stored, planItem] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUnique({ where: { id: item.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
+      db.query.planItems.findFirst({ where: { id: item.id } }),
     ]);
 
     expect(stored.contentStatus).toBe("failed");
     expect(stored.setAsideAt).toBeInstanceOf(Date);
     expect(stored.heldBackDrafts).toHaveLength(3);
-    expect(planItem).toBeNull();
+    expect(planItem).toBeUndefined();
 
     expect(getStreamedEvents().at(-1)).toMatchObject({ status: "error", step: "workflowError" });
   });
@@ -153,13 +153,13 @@ describe("lesson content redrafts", () => {
     expect(fixLessonDraft).toHaveBeenCalledOnce();
 
     const [stored, planItem] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUnique({ where: { id: item.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
+      db.query.planItems.findFirst({ where: { id: item.id } }),
     ]);
 
     expect(stored.setAsideAt).toBeInstanceOf(Date);
     expect(stored.heldBackDrafts).toHaveLength(1);
-    expect(planItem).toBeNull();
+    expect(planItem).toBeUndefined();
   });
 
   it("finishes the drafts an earlier run left: a lesson held back once gets two more", async () => {
@@ -189,7 +189,7 @@ describe("lesson content redrafts", () => {
     ).rejects.toThrow("Provider failed");
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "failed", setAsideAt: expect.any(Date) });
   });
 
@@ -208,7 +208,7 @@ describe("lesson content redrafts", () => {
     expect(writeLessonDraft).not.toHaveBeenCalled();
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "failed", heldBackDrafts: expect.any(Array) });
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import {
@@ -227,10 +227,10 @@ describe(finishGoalPlacement, () => {
 
     const blueprint = await examBlueprintFixture({ ownerId: user.id });
 
-    await prisma.goal.update({
-      data: { examBlueprintId: blueprint.id, kind: "exam" },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ examBlueprintId: blueprint.id, kind: "exam" })
+      .where(eq(tables.goals.id, goal.id));
 
     const organelles = items.filter((item) => item.skillId === skills[2]?.id).slice(0, 2);
 
@@ -253,9 +253,9 @@ describe(finishGoalPlacement, () => {
       skills[2]?.id,
     ]);
 
-    const planItems = await prisma.planItem.findMany({
-      select: { skillId: true, status: true },
-      where: { plan: { goalId: goal.id }, skillId: { not: null } },
+    const planItems = await db.query.planItems.findMany({
+      columns: { skillId: true, status: true },
+      where: { plan: { goalId: goal.id }, skillId: { isNotNull: true } },
     });
 
     const statusOf = (index: number) =>
@@ -283,14 +283,14 @@ describe(finishGoalPlacement, () => {
     const blueprint = await examBlueprintFixture({ ownerId: user.id });
 
     await Promise.all([
-      prisma.goal.update({
-        data: { examBlueprintId: blueprint.id, kind: "exam" },
-        where: { id: goal.id },
-      }),
-      prisma.item.updateMany({
-        data: { examBlueprintId: blueprint.id },
-        where: { id: { in: items.map((item) => item.id) } },
-      }),
+      db
+        .update(tables.goals)
+        .set({ examBlueprintId: blueprint.id, kind: "exam" })
+        .where(eq(tables.goals.id, goal.id)),
+      db
+        .update(tables.items)
+        .set({ examBlueprintId: blueprint.id })
+        .where(matching.items({ id: { in: items.map((item) => item.id) } })),
     ]);
 
     const bank = await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
@@ -344,14 +344,14 @@ describe(finishGoalPlacement, () => {
     const blueprint = await examBlueprintFixture({ ownerId: user.id });
 
     await Promise.all([
-      prisma.goal.update({
-        data: { examBlueprintId: blueprint.id, kind: "exam" },
-        where: { id: goal.id },
-      }),
-      prisma.item.updateMany({
-        data: { examBlueprintId: blueprint.id },
-        where: { id: { in: items.map((item) => item.id) } },
-      }),
+      db
+        .update(tables.goals)
+        .set({ examBlueprintId: blueprint.id, kind: "exam" })
+        .where(eq(tables.goals.id, goal.id)),
+      db
+        .update(tables.items)
+        .set({ examBlueprintId: blueprint.id })
+        .where(matching.items({ id: { in: items.map((item) => item.id) } })),
     ]);
 
     let placement = await askPlacement(goal.id);
@@ -380,11 +380,14 @@ describe(finishGoalPlacement, () => {
   it("starts every area at its beginning from scratch and changes nothing", async () => {
     const { goal, plan, planItems, skills, user } = await setup();
 
-    await prisma.lesson.deleteMany({
-      where: { id: { in: planItems.flatMap((item) => item.lessonId ?? []) } },
-    });
+    await db
+      .delete(tables.lessons)
+      .where(matching.lessons({ id: { in: planItems.flatMap((item) => item.lessonId ?? []) } }));
 
-    await prisma.planItem.updateMany({ data: { chapterId: null }, where: { planId: plan.id } });
+    await db
+      .update(tables.planItems)
+      .set({ chapterId: null })
+      .where(eq(tables.planItems.planId, plan.id));
 
     const result = await finishGoalPlacement({ goalId: goal.id, input: { fromScratch: true } });
 
@@ -404,6 +407,8 @@ describe(finishGoalPlacement, () => {
       testedOutPlanItemIds: [],
     });
 
-    await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learnerSkills, eq(tables.learnerSkills.userId, user.id)),
+    ).resolves.toBe(0);
   });
 });

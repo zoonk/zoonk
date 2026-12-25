@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sum, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { getCompletionEnergyContext } from "./completion-energy";
@@ -6,7 +6,7 @@ import { type ActivityRow, creditActivity } from "./credit-activity";
 import { startLearningEvent } from "./record-learning-event";
 
 function credit(userId: string, rows: [ActivityRow, ...ActivityRow[]]) {
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const lock = await getCompletionEnergyContext({ timeZone: "UTC", transaction: tx, userId });
     return creditActivity(tx, { lock, rows, timeZone: "UTC", userId });
   });
@@ -14,23 +14,29 @@ function credit(userId: string, rows: [ActivityRow, ...ActivityRow[]]) {
 
 async function expectTotalsMatchLedger(userId: string) {
   const [progress, days, ledger] = await Promise.all([
-    prisma.userProgress.findUniqueOrThrow({ where: { userId } }),
-    prisma.dailyProgress.findMany({ where: { userId } }),
-    prisma.learningEvent.aggregate({
-      _sum: { brainPower: true, correctAnswers: true, incorrectAnswers: true, seconds: true },
-      where: { userId },
-    }),
+    db.query.userProgress.findFirst({ where: { userId } }).then(foundRow),
+    db.query.dailyProgress.findMany({ where: { userId } }),
+    db
+      .select({
+        brainPower: sum(tables.learningEvents.brainPower).mapWith(Number),
+        correctAnswers: sum(tables.learningEvents.correctAnswers).mapWith(Number),
+        incorrectAnswers: sum(tables.learningEvents.incorrectAnswers).mapWith(Number),
+        seconds: sum(tables.learningEvents.seconds).mapWith(Number),
+      })
+      .from(tables.learningEvents)
+      .where(eq(tables.learningEvents.userId, userId))
+      .then(foundRow),
   ]);
 
-  expect(Number(progress.totalBrainPower)).toBe(ledger._sum.brainPower);
+  expect(Number(progress.totalBrainPower)).toBe(ledger.brainPower);
 
   expect(days).toMatchObject([
     {
-      brainPowerEarned: ledger._sum.brainPower,
-      correctAnswers: ledger._sum.correctAnswers,
-      incorrectAnswers: ledger._sum.incorrectAnswers,
+      brainPowerEarned: ledger.brainPower,
+      correctAnswers: ledger.correctAnswers,
+      incorrectAnswers: ledger.incorrectAnswers,
       lessonsCompleted: 1,
-      timeSpentSeconds: ledger._sum.seconds,
+      timeSpentSeconds: ledger.seconds,
     },
   ]);
 }
@@ -39,7 +45,7 @@ describe(creditActivity, () => {
   it("adds to the total and the day exactly what the ledger rows it wrote hold", async () => {
     const user = await userFixture();
 
-    const lesson = await prisma.$transaction((tx) =>
+    const lesson = await db.transaction((tx) =>
       startLearningEvent(tx, {
         contentIds: {},
         kind: "lesson",

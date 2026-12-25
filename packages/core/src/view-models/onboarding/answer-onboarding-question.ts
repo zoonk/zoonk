@@ -1,4 +1,4 @@
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db, matching, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import "server-only";
 import { after } from "next/server";
@@ -136,10 +136,15 @@ function isPathAnswer({ goal, input }: { goal: Goal; input: OnboardingAnswerInpu
 
 /** Keeps the first time; ends the build's wait for the plan's questions. */
 async function putQuestionsOff(goal: Goal): Promise<void> {
-  const { count } = await prisma.goal.updateMany({
-    data: { questionsLaterAt: new Date() },
-    where: { id: goal.id, questionsLaterAt: null, userId: goal.userId },
-  });
+  const count =
+    (
+      await db
+        .update(tables.goals)
+        .set({ questionsLaterAt: new Date() })
+        .where(
+          matching.goals({ id: goal.id, questionsLaterAt: { isNull: true }, userId: goal.userId }),
+        )
+    ).rowCount ?? 0;
 
   if (count > 0) {
     revalidateCacheTags([getGoalsCacheTag(goal.userId)]);

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getSavedLessonsCacheTag, getUserProgressCacheTag } from "../cache/tags";
 import {
@@ -66,9 +66,8 @@ export async function listCurrentUserCompletedLessons(
   });
 
   const [rows, groups, savedLessonIds] = await Promise.all([
-    prisma.$queryRaw<
-      (Omit<CompletedLesson, "available" | "group" | "saved"> & { skillIds: string[] })[]
-    >`
+    db
+      .execute<Omit<CompletedLesson, "available" | "group" | "saved"> & { skillIds: string[] }>(sql`
       SELECT
         latest.lesson_id AS "lessonId",
         latest.title,
@@ -97,7 +96,8 @@ export async function listCurrentUserCompletedLessons(
         ORDER BY run.lesson_id, run.ended_at DESC
       ) latest
       LEFT JOIN library_chapters chapter ON chapter.id = latest.home_chapter_id
-      ORDER BY latest.ended_at DESC, latest.lesson_id`,
+      ORDER BY latest.ended_at DESC, latest.lesson_id`)
+      .then((result) => result.rows),
     goal ? loadSkillSubjects(goal) : null,
     readSavedLessonIds(userId, session.site?.organizationId),
   ]);
@@ -123,8 +123,8 @@ export async function listCurrentUserCompletedLessons(
   const startable =
     page.length === 0
       ? []
-      : await prisma.lesson.findMany({
-          select: { id: true },
+      : await db.query.lessons.findMany({
+          columns: { id: true },
           where: { ...startableLessonWhere(userId), id: { in: page.map((row) => row.lessonId) } },
         });
 

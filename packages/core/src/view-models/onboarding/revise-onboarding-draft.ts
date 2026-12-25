@@ -1,6 +1,6 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { type OnboardingDraft, db, jsonAt, matching, tables } from "@zoonk/db";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -64,7 +64,7 @@ async function applyEdit({
 
   // Save against the version read so concurrent fixes cannot undo each other.
   const saved = await writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.onboardingDraft.findFirst({ where: { id: draft.id, userId } });
+    const current = await tx.query.onboardingDrafts.findFirst({ where: { id: draft.id, userId } });
 
     if (
       !current ||
@@ -78,27 +78,32 @@ async function applyEdit({
       return unchanged(false);
     }
 
-    const { count } = await tx.onboardingDraft.updateMany({
-      data: { understanding: revised },
-      where: {
-        NOT: { understanding: { equals: revised } },
-        id: draft.id,
-        status: "understood",
-        updatedAt: draft.updatedAt,
-        userId,
-      },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.onboardingDrafts)
+          .set({ understanding: revised })
+          .where(
+            matching.onboardingDrafts({
+              NOT: { RAW: (row) => jsonAt(row.understanding).eq(revised) },
+              id: draft.id,
+              status: "understood",
+              updatedAt: { eq: draft.updatedAt },
+              userId,
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count > 0) {
       return true;
     }
 
-    const same = await tx.onboardingDraft.findFirst({
+    const same = await tx.query.onboardingDrafts.findFirst({
       where: {
+        RAW: (row) => jsonAt(row.understanding).eq(revised),
         id: draft.id,
         status: "understood",
-        understanding: { equals: revised },
-        updatedAt: draft.updatedAt,
+        updatedAt: { eq: draft.updatedAt },
         userId,
       },
     });
@@ -106,7 +111,7 @@ async function applyEdit({
     return unchanged(Boolean(same));
   });
 
-  const current = await prisma.onboardingDraft.findFirst({ where: { id: draft.id, userId } });
+  const current = await db.query.onboardingDrafts.findFirst({ where: { id: draft.id, userId } });
 
   if (!current) {
     return { status: "notFound" };

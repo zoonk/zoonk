@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, desc, jsonAt } from "@zoonk/db";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
 import { FOCUS_TEST_SOURCE } from "../../../plans/plan-change-sources";
 import { type FocusTestRecord } from "../focus-test-state";
@@ -30,11 +30,11 @@ export async function loadFocusOwnership({
     return { canSuggest: true, choiceId: null, handPicked: false };
   }
 
-  const latest = await tx.planChange.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, payload: true },
+  const latest = await tx.query.planChanges.findFirst({
+    columns: { id: true, payload: true },
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: {
-      payload: { array_contains: [{ kind: "focusAreas" }], path: ["operations"] },
+      RAW: (row) => jsonAt(row.payload, ["operations"]).contains([{ kind: "focusAreas" }]),
       planId,
       status: "applied",
     },
@@ -88,9 +88,9 @@ export async function loadFocusProposalFacts({
     ownership ?? (await loadFocusOwnership({ focusAreas, planId: id, record, tx }));
 
   const changes = proposes
-    ? await tx.planChange.findMany({
-        select: { id: true, payload: true, status: true },
-        where: { payload: { equals: FOCUS_TEST_SOURCE, path: ["source"] }, planId: id },
+    ? await tx.query.planChanges.findMany({
+        columns: { id: true, payload: true, status: true },
+        where: { RAW: (row) => jsonAt(row.payload, ["source"]).eq(FOCUS_TEST_SOURCE), planId: id },
       })
     : [];
 

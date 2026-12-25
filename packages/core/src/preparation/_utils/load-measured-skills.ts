@@ -1,5 +1,5 @@
 import "server-only";
-import { type Plan, prisma } from "@zoonk/db";
+import { type Plan, db } from "@zoonk/db";
 import { getTopicAreaId } from "../../learner/_utils/goal-plan-projection";
 import {
   type GoalPlanItem,
@@ -39,7 +39,7 @@ export async function loadMeasuredSkills({
 }) {
   const rowRead =
     savedPlan === undefined
-      ? prisma.plan.findUnique({ select: { graph: true, settings: true }, where: { goalId } })
+      ? db.query.plans.findFirst({ columns: { graph: true, settings: true }, where: { goalId } })
       : Promise.resolve(savedPlan);
 
   const [plan, row, survivorOf] = await Promise.all([
@@ -48,7 +48,7 @@ export async function loadMeasuredSkills({
     rowRead.then((loaded) =>
       readSurvivorOf(
         parsePlanGraph(loaded?.graph).skills.map((skill) => skill.skillId),
-        savedPlan === undefined ? prisma : "shared",
+        savedPlan === undefined ? db : "shared",
       ),
     ),
   ]);

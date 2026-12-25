@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -34,7 +34,7 @@ describe(submitFeedback, () => {
     });
 
     await expect(
-      prisma.feedback.findUniqueOrThrow({ where: { id: feedback.id } }),
+      db.query.feedback.findFirst({ where: { id: feedback.id } }).then(foundRow),
     ).resolves.toMatchObject({
       context: {
         contentId,
@@ -69,7 +69,7 @@ describe(submitFeedback, () => {
 
   it("stores a guest's save report without an email and emails it without a reply address", async () => {
     const user = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
     mockGuestSession(user.id);
 
     const feedback = await submitFeedback(
@@ -80,7 +80,7 @@ describe(submitFeedback, () => {
     );
 
     await expect(
-      prisma.feedback.findUniqueOrThrow({ where: { id: feedback.id } }),
+      db.query.feedback.findFirst({ where: { id: feedback.id } }).then(foundRow),
     ).resolves.toMatchObject({
       context: { platform: "web", reportType: "saveFailure", screen: "answers-save-error" },
       email: null,
@@ -116,13 +116,21 @@ describe(submitFeedback, () => {
     );
 
     await expect(
-      prisma.feedback.findUniqueOrThrow({ where: { id: feedback.id } }),
+      db.query.feedback.findFirst({ where: { id: feedback.id } }).then(foundRow),
     ).resolves.toMatchObject({ context: { reportType: "saveFailure" }, email: null, userId: null });
   });
 
   it("discards a guest's generated account email and emails without a reply address", async () => {
     const user = await userFixture();
-    const guest = await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+
+    const guest = foundRow(
+      await db
+        .update(tables.users)
+        .set({ isAnonymous: true })
+        .where(eq(tables.users.id, user.id))
+        .returning(),
+    );
+
     mockAccountSession({ isAnonymous: true, user: guest });
 
     const feedback = await submitFeedback({
@@ -131,7 +139,7 @@ describe(submitFeedback, () => {
     });
 
     await expect(
-      prisma.feedback.findUniqueOrThrow({ where: { id: feedback.id } }),
+      db.query.feedback.findFirst({ where: { id: feedback.id } }).then(foundRow),
     ).resolves.toMatchObject({ email: null, userId: guest.id });
 
     expect(sendEmail).toHaveBeenCalledExactlyOnceWith({
@@ -143,7 +151,15 @@ describe(submitFeedback, () => {
 
   it("keeps a different reply email supplied by a guest", async () => {
     const user = await userFixture();
-    const guest = await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+
+    const guest = foundRow(
+      await db
+        .update(tables.users)
+        .set({ isAnonymous: true })
+        .where(eq(tables.users.id, user.id))
+        .returning(),
+    );
+
     mockAccountSession({ isAnonymous: true, user: guest });
 
     const feedback = await submitFeedback({
@@ -152,7 +168,7 @@ describe(submitFeedback, () => {
     });
 
     await expect(
-      prisma.feedback.findUniqueOrThrow({ where: { id: feedback.id } }),
+      db.query.feedback.findFirst({ where: { id: feedback.id } }).then(foundRow),
     ).resolves.toMatchObject({ email: "guest@zoonk.test", userId: guest.id });
 
     expect(sendEmail).toHaveBeenCalledExactlyOnceWith({
@@ -208,7 +224,7 @@ describe(submitFeedback, () => {
     });
 
     await expect(
-      prisma.feedback.findUnique({ where: { id: feedback.id } }),
-    ).resolves.not.toBeNull();
+      db.query.feedback.findFirst({ where: { id: feedback.id } }),
+    ).resolves.toBeDefined();
   });
 });

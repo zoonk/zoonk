@@ -1,5 +1,5 @@
 import "server-only";
-import { type Milestone, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type Milestone, type StudySessionBlock, type TransactionClient, tables } from "@zoonk/db";
 import { type CheckpointOutcome } from "../../checkpoints/_utils/checkpoint-outcome";
 import { countChallengeWins, findChallengeWin } from "../../milestones/_utils/challenge-wins";
 import { getTrapHunterBadge } from "../../milestones/milestone-rules";
@@ -11,10 +11,11 @@ async function recordDuelWin(
   tx: TransactionClient,
   { earnedAt, planItemId, userId }: { earnedAt: Date; planItemId: string; userId: string },
 ) {
-  const [badge] = await tx.milestone.createManyAndReturn({
-    data: [{ ...getTrapHunterBadge(planItemId), earnedAt, userId }],
-    skipDuplicates: true,
-  });
+  const [badge] = await tx
+    .insert(tables.milestones)
+    .values([{ ...getTrapHunterBadge(planItemId), earnedAt, userId }])
+    .onConflictDoNothing()
+    .returning();
 
   const receipt = badge ?? (await findChallengeWin({ planItemId, userId }, tx));
 

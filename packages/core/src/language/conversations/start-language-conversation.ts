@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import "server-only";
 import { hasActiveSubscription } from "../../auth/subscription";
 import { type AllowanceLimit } from "../../entitlements/contract";
@@ -251,7 +251,7 @@ export async function openLanguageCheckpointCall(
     return { status: "notFound" };
   }
 
-  const completed = await prisma.languageConversation.findFirst({
+  const completed = await db.query.languageConversations.findFirst({
     where: { status: "completed", studyBlockId: blockId, userId: session.user.id },
   });
 

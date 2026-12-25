@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -35,9 +35,9 @@ describe(placeChaptersAfter, () => {
       ],
     });
 
-    const placements = await prisma.courseChapter.findMany({
+    const placements = await db.query.courseChapters.findMany({
+      columns: { chapterId: true },
       orderBy: { position: "asc" },
-      select: { chapterId: true },
       where: { courseId: course.id },
     });
 

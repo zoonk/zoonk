@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
@@ -192,8 +192,9 @@ describe("a fight's answers", () => {
       userId: user.id,
     });
 
-    await prisma.studySessionBlock.update({
-      data: {
+    await db
+      .update(tables.studySessionBlocks)
+      .set({
         finishedOn: SESSION_TODAY,
         payload: {
           ...readBlockPayload(block),
@@ -205,9 +206,8 @@ describe("a fight's answers", () => {
           itemIds: items.map(({ id }) => id),
         },
         status: "completed",
-      },
-      where: { id: block.id },
-    });
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     const reloaded = await getCheckpoint(block.id);
     const review = reloaded.status === "ready" ? reloaded.checkpoint.result?.answers : [];

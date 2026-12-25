@@ -1,7 +1,7 @@
 import { defineRule } from "@oxlint/plugins";
 
 const DATABASE = "@zoonk/db";
-const CLIENT_EXPORTS = new Set(["prisma", "sql"]);
+const CLIENT_EXPORTS = new Set(["db", "sql", "tables"]);
 
 function moduleName(node) {
   return node.type === "Identifier" ? node.name : node.value;
@@ -59,7 +59,7 @@ export default defineRule({
   },
   meta: {
     docs: {
-      description: "Apps reach the database through core capabilities, never the Prisma client.",
+      description: "Apps reach the database through core capabilities, never the database client.",
     },
     messages: {
       database:

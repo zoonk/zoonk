@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
@@ -109,7 +109,7 @@ describe(getOnboardingResume, () => {
       status: "ready",
     });
 
-    const seen = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const seen = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({
       resume: { kind: "today" },
@@ -121,9 +121,9 @@ describe(getOnboardingResume, () => {
       status: "ready",
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      planRevealedAt: seen.planRevealedAt,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ planRevealedAt: seen.planRevealedAt });
   });
 
   it("leaves a draft set aside for a newer goal, and continues one typed after it", async () => {
@@ -137,7 +137,7 @@ describe(getOnboardingResume, () => {
       status: "ready",
     });
 
-    await prisma.goal.update({ data: { createdAt: past() }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ createdAt: past() }).where(eq(tables.goals.id, goal.id));
     const newer = await onboardingDraftFixture({ prompt: "learn Spanish", userId: user.id });
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({
@@ -157,14 +157,14 @@ describe(getOnboardingResume, () => {
 
     const current = await onboardingDraftFixture({ prompt: "pass the SAT", userId: user.id });
 
-    await prisma.onboardingDraft.update({
-      data: {
+    await db
+      .update(tables.onboardingDrafts)
+      .set({
         status: "understood",
         understanding: current.understanding ?? {},
         updatedAt: new Date(Date.now() + 1000),
-      },
-      where: { id: replaced.id },
-    });
+      })
+      .where(eq(tables.onboardingDrafts.id, replaced.id));
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({
       resume: { draftId: current.id, kind: "draft", prompt: "pass the SAT" },

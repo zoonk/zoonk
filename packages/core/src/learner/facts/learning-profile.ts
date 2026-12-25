@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import { currentGoal, isListedGoal } from "../../goals/_utils/current-goal";
@@ -12,10 +12,12 @@ export async function readLearningProfile(userId: string) {
 
   cacheTag(getLearningProfileCacheTag(userId));
 
-  const [session, profile] = await Promise.all([
+  const [session, saved] = await Promise.all([
     getLearnerSession(),
-    prisma.userLearningProfile.findUnique({ where: { userId } }),
+    db.query.userLearningProfiles.findFirst({ where: { userId } }),
   ]);
+
+  const profile = saved ?? null;
 
   // Where they live is for zoonk.com: a company's site never answers it.
   return profile && session?.site ? { ...profile, homeCountry: null } : profile;
@@ -31,9 +33,9 @@ export async function readSelection(session: GoalSession) {
     return profile?.activeGoalId ?? null;
   }
 
-  const person = await prisma.brandPerson.findUnique({
-    select: { currentGoalId: true },
-    where: { organizationUser: { organizationId: session.site.organizationId, userId } },
+  const person = await db.query.brandPeople.findFirst({
+    columns: { currentGoalId: true },
+    where: { organizationId: session.site.organizationId, userId },
   });
 
   return person?.currentGoalId ?? null;
@@ -45,9 +47,9 @@ export async function readLearnerGoals(session: GoalSession) {
   const userId = session.user.id;
   cacheTag(getGoalsCacheTag(userId));
 
-  return prisma.goal.findMany({
+  return db.query.goals.findMany({
     orderBy: { createdAt: "asc" },
-    where: { organizationId: session.site?.organizationId, userId },
+    where: { ...(session.site && { organizationId: session.site.organizationId }), userId },
   });
 }
 

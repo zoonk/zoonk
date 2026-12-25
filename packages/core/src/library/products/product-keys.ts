@@ -1,3 +1,4 @@
+import { type Filter } from "@zoonk/db";
 import { removeAccents } from "@zoonk/utils/string";
 
 const SEPARATORS = /[^\p{L}\p{M}\p{N}]+/gu;
@@ -74,7 +75,9 @@ export function namesAnyProduct({
 
 /** A product is named by its own name's key or one of its aliases. */
 export function whereProductNamed(nameKey: string) {
-  return { OR: [{ normalizedName: nameKey }, { aliases: { has: nameKey } }] };
+  return {
+    OR: [{ normalizedName: nameKey }, { aliases: { arrayContains: [nameKey] } }],
+  } satisfies Filter<"products">;
 }
 
 /** "v16" and "16" are the same version. */

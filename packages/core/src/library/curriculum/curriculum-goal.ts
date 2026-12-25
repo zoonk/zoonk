@@ -1,16 +1,17 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { toLearnerBlueprint } from "../exams/words/learner-exam";
 import { GOAL_PRODUCT_SELECT } from "../products/goal-product";
 
 /** The goal whose curriculum will be saved, with the exam's names in the goal's language. */
 export async function loadCurriculumGoal(goalId: string) {
-  const goal = await prisma.goal.findUnique({
-    include: {
+  const goal = await db.query.goals.findFirst({
+    where: { id: goalId },
+    with: {
       examBlueprint: true,
-      plan: { select: { graph: true } },
+      plan: { columns: { graph: true } },
       primaryCourse: {
-        select: {
+        columns: {
           audience: true,
           country: true,
           id: true,
@@ -21,7 +22,7 @@ export async function loadCurriculumGoal(goalId: string) {
         },
       },
       sourceCourse: {
-        select: {
+        columns: {
           format: true,
           id: true,
           organizationId: true,
@@ -30,10 +31,9 @@ export async function loadCurriculumGoal(goalId: string) {
           visibility: true,
         },
       },
-      ...GOAL_PRODUCT_SELECT,
-      user: { select: { isAnonymous: true } },
+      ...GOAL_PRODUCT_SELECT.with,
+      user: { columns: { isAnonymous: true } },
     },
-    where: { id: goalId },
   });
 
   if (!goal) {

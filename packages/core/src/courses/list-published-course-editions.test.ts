@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { cacheTag } from "next/cache";
@@ -10,7 +10,7 @@ describe(listPublishedCourseEditions, () => {
   it("lists every published edition in the course's family, itself included, and expires with any course in it", async () => {
     const [org, family] = await Promise.all([
       organizationFixture({ kind: "brand" }),
-      prisma.courseFamily.create({ data: {} }),
+      db.insert(tables.courseFamilies).values({}).returning().then(foundRow),
     ]);
 
     const courses = await Promise.all([

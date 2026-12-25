@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { examTestGoalFixture } from "../_test-utils/exam-test-goal";
@@ -32,8 +32,8 @@ describe("starting a skipped Focus test alongside a plan-input writer", () => {
     expect(results.filter((result) => result.status === "rejected")).toStrictEqual([]);
     await expect(started).resolves.toMatchObject({ status: "ready" });
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      placementPreparedAt: null,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ placementPreparedAt: null });
   });
 });

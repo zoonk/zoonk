@@ -1,4 +1,4 @@
-import { type StudySessionBlock, prisma } from "@zoonk/db";
+import { type StudySessionBlock, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import "server-only";
@@ -74,7 +74,7 @@ export async function startStudyBlock({
       : undefined;
 
   const attempt = await safeAsync(() =>
-    prisma.$transaction(async (tx) => {
+    db.transaction(async (tx) => {
       const result = await startBlockInTransaction({
         blockId,
         expectedLessonId,

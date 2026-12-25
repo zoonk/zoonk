@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,15 +18,18 @@ async function setup({
   const { organization } = await brandSiteFixture();
   const organizationId = organization.id;
 
-  const website = await prisma.brandDocument.create({
-    data: {
-      organizationId,
-      origin: "site",
-      state: "ready",
-      title: domain,
-      url: `https://shop.${domain}`,
-    },
-  });
+  const website = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({
+        organizationId,
+        origin: "site",
+        state: "ready",
+        title: domain,
+        url: `https://shop.${domain}`,
+      })
+      .returning(),
+  );
 
   const { user } = await brandMemberFixture({ organizationId, role });
   await signInAs(user);
@@ -80,8 +83,8 @@ describe("showing another website is the company's", () => {
     await expect(owns(world)).resolves.toBe(true);
 
     await expect(
-      prisma.followUp.findMany({
-        select: { input: true },
+      db.query.followUps.findMany({
+        columns: { input: true },
         where: { kind: "readBrandDocument", userId: world.user.id },
       }),
     ).resolves.toStrictEqual([{ input: { documentId: world.documentId } }]);
@@ -99,14 +102,17 @@ describe("showing another website is the company's", () => {
     const id = begun.status === "sent" ? begun.id : "";
     const token = lastCode();
 
-    const other = await prisma.brandDocument.create({
-      data: {
-        organizationId: world.organizationId,
-        origin: "site",
-        title: "other",
-        url: `https://other.${world.domain}`,
-      },
-    });
+    const other = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({
+          organizationId: world.organizationId,
+          origin: "site",
+          title: "other",
+          url: `https://other.${world.domain}`,
+        })
+        .returning(),
+    );
 
     await expect(
       finishWebsiteProof({ ...input, documentId: other.id, id, token }),

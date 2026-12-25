@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { layOutPlanFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -62,10 +62,9 @@ describe(addAreaPracticeBlock, () => {
     expect(started.block).toMatchObject({ kind: "practice", status: "active" });
 
     await expect(
-      prisma.studySession.findUniqueOrThrow({
-        include: { blocks: true },
-        where: { id: started.sessionId },
-      }),
+      db.query.studySessions
+        .findFirst({ where: { id: started.sessionId }, with: { blocks: true } })
+        .then(foundRow),
     ).resolves.toMatchObject({
       blocks: [{ id: started.block.id, startedAt: SESSION_NOW, status: "active" }],
       goalId: goal.id,
@@ -104,9 +103,9 @@ describe(addAreaPracticeBlock, () => {
     });
 
     const blockId = first.status === "ready" ? first.block.id : "";
-    const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+    const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
     const { itemIds } = readBlockPayload(block);
-    const items = await prisma.item.findMany({ where: { id: { in: itemIds } } });
+    const items = await db.query.items.findMany({ where: { id: { in: [...itemIds] } } });
     const areaSkillIds = new Set([skills[2]?.id, skills[3]?.id]);
 
     expect(items).toHaveLength(QUESTION_CAP);
@@ -121,10 +120,10 @@ describe(addAreaPracticeBlock, () => {
   it("keeps a skill taught again in the selected chapter", async () => {
     const { chapters, goal, planItems, skills } = await setup({ itemsPerSkill: 1 });
 
-    await prisma.planItem.updateMany({
-      data: { skillId: skills[0]?.id },
-      where: { id: { in: planItems.slice(2).map((item) => item.id) } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ skillId: skills[0]?.id })
+      .where(matching.planItems({ id: { in: planItems.slice(2).map((item) => item.id) } }));
 
     await expect(
       addAreaPracticeBlock({
@@ -158,7 +157,10 @@ describe(addAreaPracticeBlock, () => {
     }
 
     const ref = { blockId: opened.block.id, sessionId: opened.sessionId };
-    const saved = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: ref.blockId } });
+
+    const saved = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: ref.blockId } }),
+    );
 
     expect(readBlockPayload(saved).itemIds).toStrictEqual([first?.id, second?.id]);
     expect(readBlockPayload(saved).skillIds).toStrictEqual([first?.skillId, second?.skillId]);
@@ -180,8 +182,8 @@ describe(addAreaPracticeBlock, () => {
 
     await playBlock({ ...ref, right: false });
 
-    const attempts = await prisma.attempt.findMany({
-      select: { itemId: true, skillId: true },
+    const attempts = await db.query.attempts.findMany({
+      columns: { itemId: true, skillId: true },
       where: { studySessionId: ref.sessionId },
     });
 
@@ -192,16 +194,18 @@ describe(addAreaPracticeBlock, () => {
     );
 
     await expect(
-      prisma.mistake.findFirstOrThrow({ where: { itemId: first?.id, userId: user.id } }),
+      db.query.mistakes
+        .findFirst({ where: { itemId: foundRow(first).id, userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({
       skillId: first?.skillId,
       snapshot: { set: { ...passage, count: 2, position: 0 } },
     });
 
     await expect(
-      prisma.learnerSkill.findFirstOrThrow({
-        where: { skillId: outside?.skillId, userId: user.id },
-      }),
+      db.query.learnerSkills
+        .findFirst({ where: { skillId: foundRow(outside).skillId, userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ reps: 2 });
 
     await expect(
@@ -222,7 +226,7 @@ describe(addAreaPracticeBlock, () => {
       ),
     );
 
-    const blocks = await prisma.studySessionBlock.findMany({
+    const blocks = await db.query.studySessionBlocks.findMany({
       where: {
         id: {
           in: [first, second].flatMap((result) =>
@@ -245,7 +249,7 @@ describe(addAreaPracticeBlock, () => {
 
     const firstSkills = new Set([skills[0]?.id, skills[1]?.id]);
 
-    const firstItems = await prisma.item.findMany({
+    const firstItems = await db.query.items.findMany({
       where: { id: { in: firstBlock ? readBlockPayload(firstBlock).itemIds : [] } },
     });
 
@@ -259,7 +263,10 @@ describe(addAreaPracticeBlock, () => {
 
     await Promise.all([
       libraryStepFixture({ lessonId: first }),
-      prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: first } }),
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, first)),
     ]);
 
     mockSession(user.id);
@@ -278,7 +285,12 @@ describe(addAreaPracticeBlock, () => {
   it("says when an area has nothing left to practice or learn", async () => {
     const user = await userFixture();
     const { chapters, goal, plan } = await learnerGoalFixture({ rounds: [1], userId: user.id });
-    await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
+
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.planId, plan.id));
+
     mockSession(user.id);
 
     await expect(

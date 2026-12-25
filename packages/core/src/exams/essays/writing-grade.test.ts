@@ -4,7 +4,7 @@ import {
   getWritingGrader,
   gradeWritingEvidence,
 } from "@zoonk/ai/tasks/grading/grade-essay";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -873,15 +873,15 @@ describe(recordEssayGrade, () => {
 
     const admissionId = randomUUID();
 
-    await prisma.writingAdmission.create({
-      data: {
+    await db
+      .insert(tables.writingAdmissions)
+      .values({
         extra: false,
         id: admissionId,
         itemIds: [item.id],
         localDate: session.localDate,
         userId: owner.id,
-      },
-    });
+      });
 
     const block = await studySessionBlockFixture({
       kind: "produce",

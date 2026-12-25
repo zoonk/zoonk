@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
@@ -78,7 +78,9 @@ describe("a company's page as its team edits it", () => {
       company: { logo: `https://pictures.example/brands/${organizationId}/logo.webp` },
     });
 
-    await prisma.subscription.deleteMany({ where: { referenceId: organizationId } });
+    await db
+      .delete(tables.subscriptions)
+      .where(eq(tables.subscriptions.referenceId, organizationId));
 
     await expect(changeBrandLogo({ image: null, organizationId })).resolves.toStrictEqual({
       status: "saved",
@@ -130,7 +132,10 @@ describe("a company's page as its team edits it", () => {
 
     await change({ archive: true, id: product.id, model: "Product" });
 
-    await prisma.brandSite.update({ data: { languages: ["en", "fr"] }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["en", "fr"] })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     await expect(
       publishBrandPage({
@@ -147,7 +152,7 @@ describe("a company's page as its team edits it", () => {
     await change({ id: page.id, model: "BrandPage", set: { productLines: lines } });
 
     await expect(
-      prisma.brandPage.findUniqueOrThrow({ where: { id: page.id } }),
+      db.query.brandPages.findFirst({ where: { id: page.id } }).then(foundRow),
     ).resolves.toMatchObject({
       productLines: [...lines, { line: "Sends an invoice in a minute.", productId: product.id }],
     });
@@ -185,10 +190,10 @@ describe("a company's page as its team edits it", () => {
     const { first, second } = academy.shelves;
     const was = { [first.id]: "Freelancers", [second.id]: "Accountants" };
 
-    await prisma.academyShelfTitle.updateMany({
-      data: { title: "Bookkeepers" },
-      where: { shelfId: second.id },
-    });
+    await db
+      .update(tables.academyShelfTitles)
+      .set({ title: "Bookkeepers" })
+      .where(eq(tables.academyShelfTitles.shelfId, second.id));
 
     await expect(
       publishBrandPage({
@@ -201,7 +206,7 @@ describe("a company's page as its team edits it", () => {
       }),
     ).resolves.toMatchObject({ kept: [second.id], status: "published" });
 
-    const titles = await prisma.academyShelfTitle.findMany({
+    const titles = await db.query.academyShelfTitles.findMany({
       orderBy: { shelf: { position: "asc" } },
       where: { shelf: { organizationId } },
     });

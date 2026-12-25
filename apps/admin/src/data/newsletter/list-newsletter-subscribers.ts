@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { type Filter, asc, db, desc, matching, tables } from "@zoonk/db";
 import { type NewsletterSource } from "@zoonk/db/enums";
 import { escapeLike } from "@zoonk/db/utils";
 
@@ -11,14 +11,16 @@ function getActiveSubscriberWhere({ language, search, source }: NewsletterFilter
   const email = search?.trim().toLowerCase();
 
   return {
-    ...(email && { email: { contains: escapeLike(email) } }),
+    ...(email && { email: { like: `%${escapeLike(email)}%` } }),
     ...(language && { locale: language }),
     ...(source && { source }),
-    unsubscribedAt: null,
-  };
+    unsubscribedAt: { isNull: true },
+  } satisfies Filter<"newsletterSubscribers">;
 }
 
-const SUBSCRIBER_FIELDS = { email: true, id: true, locale: true, source: true, subscribedAt: true };
+const SUBSCRIBER_FIELDS = {
+  columns: { email: true, id: true, locale: true, source: true, subscribedAt: true },
+} as const;
 
 async function cachedListNewsletterSubscribers(
   limit: number,
@@ -33,14 +35,14 @@ async function cachedListNewsletterSubscribers(
   const where = getActiveSubscriberWhere({ language, search, source });
 
   const [subscribers, total] = await Promise.all([
-    prisma.newsletterSubscriber.findMany({
-      orderBy: [{ subscribedAt: "desc" }, { id: "asc" }],
-      select: SUBSCRIBER_FIELDS,
-      skip: offset,
-      take: limit,
+    db.query.newsletterSubscribers.findMany({
+      ...SUBSCRIBER_FIELDS,
+      limit,
+      offset,
+      orderBy: (row) => [desc(row.subscribedAt), asc(row.id)],
       where,
     }),
-    prisma.newsletterSubscriber.count({ where }),
+    db.$count(tables.newsletterSubscribers, matching.newsletterSubscribers(where)),
   ]);
 
   return { subscribers, total };
@@ -76,10 +78,10 @@ export async function* readNewsletterSubscribersForExport(filters: NewsletterFil
 
   while (true) {
     // oxlint-disable-next-line no-await-in-loop -- each batch starts after the last one's id
-    const batch = await prisma.newsletterSubscriber.findMany({
+    const batch = await db.query.newsletterSubscribers.findMany({
+      ...SUBSCRIBER_FIELDS,
+      limit: EXPORT_BATCH_SIZE,
       orderBy: { id: "asc" },
-      select: SUBSCRIBER_FIELDS,
-      take: EXPORT_BATCH_SIZE,
       where: { ...getActiveSubscriberWhere(filters), ...(afterId && { id: { gt: afterId } }) },
     });
 

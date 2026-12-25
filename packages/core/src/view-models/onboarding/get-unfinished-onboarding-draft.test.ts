@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
@@ -83,11 +83,17 @@ describe(getUnfinishedOnboardingDraft, () => {
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
 
     const account = await signedInGuest();
-    const toAccount = { data: { userId: account.id }, where: { userId: user.id } };
-    await prisma.goal.updateMany(toAccount);
-    await prisma.onboardingDraft.updateMany(toAccount);
+    const toAccount = { userId: account.id };
+    await db.update(tables.goals).set(toAccount).where(eq(tables.goals.userId, user.id));
 
-    await expect(prisma.onboardingDraft.count({ where: { id: draft.id } })).resolves.toBe(1);
+    await db
+      .update(tables.onboardingDrafts)
+      .set(toAccount)
+      .where(eq(tables.onboardingDrafts.userId, user.id));
+
+    await expect(
+      db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.id, draft.id)),
+    ).resolves.toBe(1);
 
     await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });
@@ -104,7 +110,12 @@ describe(getUnfinishedOnboardingDraft, () => {
   it("offers the card the learner just typed, even after an earlier read", async () => {
     const user = await signedInGuest();
     const older = await onboardingDraftFixture({ prompt: "learn Spanish", userId: user.id });
-    await prisma.onboardingDraft.update({ data: { createdAt: past() }, where: { id: older.id } });
+
+    await db
+      .update(tables.onboardingDrafts)
+      .set({ createdAt: past() })
+      .where(eq(tables.onboardingDrafts.id, older.id));
+
     const read = readLikeNextDev();
 
     await expect(read()).resolves.toMatchObject({ draftId: older.id });

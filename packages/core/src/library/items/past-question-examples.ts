@@ -1,6 +1,6 @@
 import "server-only";
 import { OPTION_LETTERS } from "@zoonk/ai/tasks/items/item-schemas";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, jsonAt } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getPublicItemFilter } from "./item-field";
 
@@ -41,15 +41,15 @@ export async function listPastQuestionExamples({
 }): Promise<string[]> {
   const quoted = {
     ...(publicOnly ? getPublicItemFilter() : {}),
-    content: { equals: true, path: ["quoted"] },
+    RAW: (row) => jsonAt(row.content, ["quoted"]).eq(true),
     examBlueprintId,
-  };
+  } satisfies Filter<"items">;
 
-  const read = { orderBy: { id: "asc" }, select: { content: true }, take: MAX_EXAMPLES } as const;
+  const read = { columns: { content: true }, limit: MAX_EXAMPLES, orderBy: { id: "asc" } } as const;
 
   const [own, other] = await Promise.all([
-    prisma.item.findMany({ ...read, where: { ...quoted, skillId: { in: [...skillIds] } } }),
-    prisma.item.findMany({ ...read, where: quoted }),
+    db.query.items.findMany({ ...read, where: { ...quoted, skillId: { in: [...skillIds] } } }),
+    db.query.items.findMany({ ...read, where: quoted }),
   ]);
 
   const texts = [...own, ...other].flatMap((row) => toExampleText(row.content) ?? []);

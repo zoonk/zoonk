@@ -5,7 +5,7 @@ import { findMistakePattern } from "@zoonk/ai/tasks/language/mistake-pattern";
 import { gateMemoryFact } from "@zoonk/ai/tasks/memory/memory-gate";
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { mockConditionsSchema } from "@zoonk/core/exams/mocks/mock-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -66,14 +66,14 @@ async function owedCause() {
   const user = await userFixture();
   const mistake = await mistakeFixture({ cause: null, userId: user.id });
 
-  await prisma.followUp.create({
-    data: {
+  await db
+    .insert(tables.followUps)
+    .values({
       input: { cause: CAUSE, mistakeId: mistake.id },
       key: mistake.id,
       kind: "classifyMistakeCause",
       userId: user.id,
-    },
-  });
+    });
 
   return { mistakeId: mistake.id, userId: user.id };
 }
@@ -114,9 +114,11 @@ async function addMistakes({
 }
 
 function owePatternCheck(userId: string) {
-  return prisma.followUp.create({
-    data: { input: { language: "en" }, key: "en", kind: "findMistakePattern", userId },
-  });
+  return db
+    .insert(tables.followUps)
+    .values({ input: { language: "en" }, key: "en", kind: "findMistakePattern", userId })
+    .returning()
+    .then(foundRow);
 }
 
 async function findRunBehind({ holderId, since }: { holderId: string; since: Date }) {
@@ -144,11 +146,14 @@ function startsBackgroundTask(
 }
 
 function readCause(mistakeId: string) {
-  return prisma.mistake.findUniqueOrThrow({ where: { id: mistakeId } }).then((row) => row.cause);
+  return db.query.mistakes
+    .findFirst({ where: { id: mistakeId } })
+    .then(foundRow)
+    .then((row) => row.cause);
 }
 
 function countOwed(userId: string) {
-  return prisma.followUp.count({ where: { userId } });
+  return db.$count(tables.followUps, eq(tables.followUps.userId, userId));
 }
 
 function startFollowUps(userId: string) {
@@ -177,12 +182,13 @@ async function owedReplenishment() {
   );
 
   await Promise.all([
-    prisma.goal.update({
-      data: { ...pair, details: { levelTest: { usedConfirmations: ["existing-reading-0"] } } },
-      where: { id: goal.id },
-    }),
-    prisma.languageLevelTest.create({
-      data: {
+    db
+      .update(tables.goals)
+      .set({ ...pair, details: { levelTest: { usedConfirmations: ["existing-reading-0"] } } })
+      .where(eq(tables.goals.id, goal.id)),
+    db
+      .insert(tables.languageLevelTests)
+      .values({
         ...pair,
         content: {
           confirmations,
@@ -191,16 +197,15 @@ async function owedReplenishment() {
         model: "fixture",
         promptVersion: "fixture",
         runId: "fixture",
-      },
-    }),
-    prisma.followUp.create({
-      data: {
+      }),
+    db
+      .insert(tables.followUps)
+      .values({
         input: { goalId: goal.id, level, pair },
         key: `${goal.id}:${level}`,
         kind: "replenishLevelTestChecks",
         userId: user.id,
-      },
-    }),
+      }),
   ]);
 
   return { confirmations, level, pair, user };
@@ -244,7 +249,7 @@ describe(followUpsWorkflow, () => {
 
     await vi.waitFor(async () => {
       await expect(
-        prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } }),
+        db.query.languageLevelTests.findFirst({ where: { ...pair } }).then(foundRow),
       ).resolves.toMatchObject({
         content: {
           confirmations: expect.arrayContaining([
@@ -275,14 +280,14 @@ describe(followUpsWorkflow, () => {
       new FatalError("No model answered"),
     );
 
-    await prisma.followUp.create({
-      data: {
+    await db
+      .insert(tables.followUps)
+      .values({
         input: { factId: fact.id, statement: fact.statement },
         key: `${fact.id}:wording`,
         kind: "checkFactSensitivity",
         userId: user.id,
-      },
-    });
+      });
 
     await runFollowUps(user.id);
 
@@ -290,7 +295,7 @@ describe(followUpsWorkflow, () => {
 
     await vi.waitFor(async () => {
       await expect(
-        prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+        db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
       ).resolves.toMatchObject({ sensitive: true });
     }, WAIT);
   });
@@ -299,14 +304,14 @@ describe(followUpsWorkflow, () => {
     const { mistakeId, userId } = await owedCause();
     const fact = await memoryFactFixture({ statement: "Has diabetes", userId });
 
-    await prisma.followUp.create({
-      data: {
+    await db
+      .insert(tables.followUps)
+      .values({
         input: { factId: fact.id, statement: fact.statement },
         key: `${fact.id}:wording`,
         kind: "checkFactSensitivity",
         userId,
-      },
-    });
+      });
 
     await runFollowUps(userId);
 
@@ -316,7 +321,7 @@ describe(followUpsWorkflow, () => {
       await expect(readCause(mistakeId)).resolves.toBe("trap");
 
       await expect(
-        prisma.memoryFact.findUniqueOrThrow({ where: { id: fact.id } }),
+        db.query.memoryFacts.findFirst({ where: { id: fact.id } }).then(foundRow),
       ).resolves.toMatchObject({ sensitive: true });
     }, WAIT);
   });
@@ -355,46 +360,49 @@ describe(followUpsWorkflow, () => {
     const reading = { essays: [], itemIds: [], minutes: 30, name: "Lectura", questions: 0 };
     const speaking = { ...reading, kind: "speaking", minutes: 20, name: "Expresión oral" };
 
-    const mock = await prisma.mockExam.create({
-      data: {
-        conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
-          sections: [
-            { ...reading, routing: null },
-            { ...speaking, routing: null },
-          ],
-          shape: null,
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
-          wrongPenalty: 0,
-        },
-        goalId: goal.id,
-        sectionStartedAt: new Date(),
-        startedAt: new Date(),
-        userId: user.id,
-      },
-    });
+    const mock = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({
+          conditions: {
+            day: null,
+            examQuestions: null,
+            fullLength: true,
+            partialCredit: "allOrNothing",
+            purpose: "practice",
+            reused: 0,
+            scoring: "raw",
+            sections: [
+              { ...reading, routing: null },
+              { ...speaking, routing: null },
+            ],
+            shape: null,
+            startTime: null,
+            timeZone: null,
+            timedOutSections: [],
+            wrongPenalty: 0,
+          },
+          goalId: goal.id,
+          sectionStartedAt: new Date(),
+          startedAt: new Date(),
+          userId: user.id,
+        })
+        .returning(),
+    );
 
-    await prisma.followUp.create({
-      data: {
+    await db
+      .insert(tables.followUps)
+      .values({
         input: { mockId: mock.id },
         key: mock.id,
         kind: "writeSpeakingPaper",
         userId: user.id,
-      },
-    });
+      });
 
     await runFollowUps(user.id);
 
     await vi.waitFor(async () => {
-      const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } });
+      const sitting = foundRow(await db.query.mockExams.findFirst({ where: { id: mock.id } }));
       const [, paper] = mockConditionsSchema.parse(sitting.conditions).sections;
 
       expect(paper?.speakingSectionId).toStrictEqual(expect.any(String));
@@ -436,21 +444,21 @@ describe(followUpsWorkflow, () => {
       status: "completed",
     });
 
-    await prisma.followUp.create({
-      data: {
+    await db
+      .insert(tables.followUps)
+      .values({
         input: { blockId: block.id, sessionId: session.id, timeZone: "UTC" },
         key: block.id,
         kind: "settleSessionDay",
         userId: user.id,
-      },
-    });
+      });
 
     await Promise.all([runFollowUps(user.id), runFollowUps(user.id)]);
 
     await expect(countOwed(user.id)).resolves.toBe(0);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ).resolves.toMatchObject({ payload: { story: { beats: expect.any(Array) } } });
   });
 
@@ -472,8 +480,8 @@ describe(followUpsWorkflow, () => {
 
     // A run gives up its token once it ends its rows, and a start decided after that rightly starts
     // a new run, so the row stays locked until every ask is answered.
-    const runIds = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM follow_ups WHERE user_id = ${userId}::uuid FOR UPDATE`;
+    const runIds = await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT id FROM follow_ups WHERE user_id = ${userId}::uuid FOR UPDATE`);
       return Promise.all([startFollowUps(userId), startFollowUps(userId)]);
     });
 
@@ -495,8 +503,9 @@ describe(followUpsWorkflow, () => {
 
     // The learner's next write owes the same work again and asks for a run, as `oweFollowUps` does.
     vi.mocked(classifyMistakeCause).mockImplementationOnce(async () => {
-      await prisma.followUp.createMany({
-        data: [
+      await db
+        .insert(tables.followUps)
+        .values([
           {
             input: { cause: CAUSE, mistakeId },
             key: mistakeId,
@@ -509,14 +518,13 @@ describe(followUpsWorkflow, () => {
             kind: "classifyMistakeCause",
             userId,
           },
-        ],
-        skipDuplicates: true,
-      });
+        ])
+        .onConflictDoNothing();
 
-      await prisma.followUp.updateMany({
-        data: { revision: { increment: 1 } },
-        where: { key: mistakeId, userId },
-      });
+      await db
+        .update(tables.followUps)
+        .set({ revision: sql`${tables.followUps.revision} + ${1}` })
+        .where(matching.followUps({ key: mistakeId, userId }));
 
       await startFollowUps(userId);
       return classified();

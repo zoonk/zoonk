@@ -6,7 +6,7 @@ import {
   type NativeAppleCredentials,
   reauthorizeAppleForAccountDeletion,
 } from "@zoonk/auth/native-apple";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { headers } from "next/headers";
@@ -61,7 +61,9 @@ async function getAccountDeletionAuthorization({
     };
   }
 
-  const appleAccount = await prisma.account.findFirst({ where: { providerId: "apple", userId } });
+  const appleAccount = await db.query.accounts.findFirst({
+    where: { providerId: "apple", userId },
+  });
 
   if (!appleAccount || !appleCredentials) {
     return { headers: requestHeaders };
@@ -103,7 +105,7 @@ async function throwAfterTemporarySessionCleanup({
   sessionToken: string;
 }): Promise<never> {
   try {
-    await prisma.session.deleteMany({ where: { token: sessionToken } });
+    await db.delete(tables.sessions).where(eq(tables.sessions.token, sessionToken));
   } catch (cleanupError) {
     throw new Error("Account deletion reauthentication session cleanup failed", {
       cause: cleanupError,
@@ -115,7 +117,9 @@ async function throwAfterTemporarySessionCleanup({
 
 /** Retain the deleted account's analytics id for manual removal; logging failure must not fail account deletion. */
 async function logAccountDeletion(userId: string) {
-  const { error } = await safeAsync(() => prisma.accountDeletion.create({ data: { userId } }));
+  const { error } = await safeAsync(() =>
+    db.insert(tables.accountDeletions).values({ userId }).returning().then(foundRow),
+  );
 
   if (error) {
     reportFailure("Couldn't log the account deletion; remove its analytics by hand", {

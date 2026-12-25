@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
@@ -19,9 +19,9 @@ describe("naming a written part learners already study under its paper's name", 
       structure: SHARED_PAPER.structure,
     });
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId, language: "en", wordedAt: new Date(), words: PAPER_WORDS },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId, language: "en", wordedAt: new Date(), words: PAPER_WORDS });
 
     const { id: userId } = await userFixture();
     const goal = await goalFixture({ examBlueprintId, kind: "exam", language: "en", userId });
@@ -40,34 +40,39 @@ describe("naming a written part learners already study under its paper's name", 
 
     const session = await studySessionFixture({ goalId: goal.id, userId });
 
-    const answer = await prisma.attempt.create({
-      data: {
-        answer: {
-          examBlueprintId,
-          itemId: crypto.randomUUID(),
-          writing: { part: "Exam Paper", subject: "Algebra" },
-        },
-        durationMs: 1000,
-        fromLesson: false,
-        hour: 9,
-        isCorrect: true,
-        localDate: new Date("2026-12-01"),
-        studySessionId: session.id,
-        userId,
-        weekday: 1,
-      },
-    });
+    const answer = foundRow(
+      await db
+        .insert(tables.attempts)
+        .values({
+          answer: {
+            examBlueprintId,
+            itemId: crypto.randomUUID(),
+            writing: { part: "Exam Paper", subject: "Algebra" },
+          },
+          durationMs: 1000,
+          fromLesson: false,
+          hour: 9,
+          isCorrect: true,
+          localDate: new Date("2026-12-01"),
+          studySessionId: session.id,
+          userId,
+          weekday: 1,
+        })
+        .returning(),
+    );
 
     const mockOf = (conditions: object) =>
-      prisma.mockExam.create({
-        data: {
+      db
+        .insert(tables.mockExams)
+        .values({
           conditions,
           examBlueprintId,
           goalId: goal.id,
           sectionStartedAt: new Date(),
           userId,
-        },
-      });
+        })
+        .returning()
+        .then(foundRow);
 
     const [both, written] = await Promise.all([
       mockOf({
@@ -84,30 +89,30 @@ describe("naming a written part learners already study under its paper's name", 
       words: { [WRITTEN_PART]: OWN_NAME },
     });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       graph: { skills: [{ area: "Algebra" }, { area: OWN_NAME }] },
       settings: { skippedAreas: [OWN_NAME] },
     });
 
-    await expect(prisma.planItem.findUnique({ where: { id: lesson.id } })).resolves.toMatchObject({
-      facts: { subject: { area: OWN_NAME, extra: false } },
-    });
+    await expect(db.query.planItems.findFirst({ where: { id: lesson.id } })).resolves.toMatchObject(
+      { facts: { subject: { area: OWN_NAME, extra: false } } },
+    );
 
-    await expect(prisma.followUp.count({ where: { userId } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, userId))).resolves.toBe(0);
 
-    await expect(prisma.attempt.findUnique({ where: { id: answer.id } })).resolves.toMatchObject({
+    await expect(db.query.attempts.findFirst({ where: { id: answer.id } })).resolves.toMatchObject({
       answer: { writing: { part: OWN_NAME, subject: "Algebra" } },
     });
 
-    await expect(prisma.mockExam.findUnique({ where: { id: both.id } })).resolves.toMatchObject({
+    await expect(db.query.mockExams.findFirst({ where: { id: both.id } })).resolves.toMatchObject({
       conditions: {
         sections: [{ name: "Exam Paper" }],
         writtenParts: [{ name: OWN_NAME, scoringName: "Exam Paper" }],
       },
     });
 
-    await expect(prisma.mockExam.findUnique({ where: { id: written.id } })).resolves.toMatchObject({
-      conditions: { sections: [{ name: OWN_NAME }] },
-    });
+    await expect(
+      db.query.mockExams.findFirst({ where: { id: written.id } }),
+    ).resolves.toMatchObject({ conditions: { sections: [{ name: OWN_NAME }] } });
   });
 });

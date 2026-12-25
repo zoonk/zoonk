@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { createLearner } from "./_test-utils/learner-data";
 import { linkGuestAccount } from "./link-guest-account";
@@ -20,95 +20,114 @@ describe("guest private course linking", () => {
     };
 
     const [accountCourse, guestCourse, freeCourse] = await Promise.all([
-      prisma.course.create({ data: { ...courseData, userId: accountId } }),
-      prisma.course.create({ data: { ...courseData, userId: guestId } }),
-      prisma.course.create({
-        data: { ...courseData, slug: "acme-approval-workflow-3", userId: guestId },
-      }),
-      prisma.course.create({
-        data: { ...courseData, slug: "acme-approval-workflow-2", userId: accountId },
-      }),
+      db
+        .insert(tables.courses)
+        .values({ ...courseData, userId: accountId })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.courses)
+        .values({ ...courseData, userId: guestId })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.courses)
+        .values({ ...courseData, slug: "acme-approval-workflow-3", userId: guestId })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.courses)
+        .values({ ...courseData, slug: "acme-approval-workflow-2", userId: accountId })
+        .returning()
+        .then(foundRow),
     ]);
 
-    const chapter = await prisma.chapter.create({
-      data: {
-        description: "One internal approval process",
-        homeCourseId: guestCourse.id,
-        identityKey: `guest-course-${randomUUID()}`,
-        language: "en",
-        level: "beginner",
-        model: "test",
-        normalizedTitle: "approval",
-        ownerId: guestId,
-        promptVersion: "test",
-        runId: "test",
-        slug: "approval",
-        title: "Approval",
-        visibility: "private",
-      },
-    });
+    const chapter = foundRow(
+      await db
+        .insert(tables.chapters)
+        .values({
+          description: "One internal approval process",
+          homeCourseId: guestCourse.id,
+          identityKey: `guest-course-${randomUUID()}`,
+          language: "en",
+          level: "beginner",
+          model: "test",
+          normalizedTitle: "approval",
+          ownerId: guestId,
+          promptVersion: "test",
+          runId: "test",
+          slug: "approval",
+          title: "Approval",
+          visibility: "private",
+        })
+        .returning(),
+    );
 
-    const goal = await prisma.goal.create({
-      data: {
-        displayName: "Internal approvals",
-        kind: "learn",
-        language: "en",
-        primaryCourseId: guestCourse.id,
-        prompt: "Learn our approval process",
-        subjectIsDiscipline: false,
-        title: "Internal approvals",
-        userId: guestId,
-      },
-    });
+    const goal = foundRow(
+      await db
+        .insert(tables.goals)
+        .values({
+          displayName: "Internal approvals",
+          kind: "learn",
+          language: "en",
+          primaryCourseId: guestCourse.id,
+          prompt: "Learn our approval process",
+          subjectIsDiscipline: false,
+          title: "Internal approvals",
+          userId: guestId,
+        })
+        .returning(),
+    );
 
-    const plan = await prisma.plan.create({
-      data: {
-        goalId: goal.id,
-        graph: { courseId: guestCourse.id },
-        items: {
-          create: {
-            chapterId: chapter.id,
-            kind: "checkpoint",
-            position: 0,
-            titleSnapshot: "Approval",
-          },
-        },
-      },
-      include: { items: true },
-    });
+    const plan = await db
+      .insert(tables.plans)
+      .values({ goalId: goal.id, graph: { courseId: guestCourse.id } })
+      .returning()
+      .then(foundRow);
+
+    const planItem = await db
+      .insert(tables.planItems)
+      .values({
+        chapterId: chapter.id,
+        kind: "checkpoint",
+        planId: plan.id,
+        position: 0,
+        titleSnapshot: "Approval",
+      })
+      .returning()
+      .then(foundRow);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: guestCourse.id } }),
+      db.query.courses.findFirst({ where: { id: guestCourse.id } }).then(foundRow),
     ).resolves.toMatchObject({ slug: "acme-approval-workflow-4", userId: accountId });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: accountCourse.id } }),
+      db.query.courses.findFirst({ where: { id: accountCourse.id } }).then(foundRow),
     ).resolves.toMatchObject({ slug: courseData.slug, userId: accountId });
 
     await expect(
-      prisma.course.findUniqueOrThrow({ where: { id: freeCourse.id } }),
+      db.query.courses.findFirst({ where: { id: freeCourse.id } }).then(foundRow),
     ).resolves.toMatchObject({ slug: "acme-approval-workflow-3", userId: accountId });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      primaryCourseId: guestCourse.id,
-      userId: accountId,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ primaryCourseId: guestCourse.id, userId: accountId });
 
     await expect(
-      prisma.chapter.findUniqueOrThrow({ where: { id: chapter.id } }),
+      db.query.chapters.findFirst({ where: { id: chapter.id } }).then(foundRow),
     ).resolves.toMatchObject({ homeCourseId: guestCourse.id, ownerId: accountId });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ include: { items: true }, where: { id: plan.id } }),
+      db.query.plans.findFirst({ where: { id: plan.id }, with: { items: true } }).then(foundRow),
     ).resolves.toMatchObject({
       graph: plan.graph,
-      items: [expect.objectContaining({ chapterId: chapter.id, id: plan.items[0]?.id })],
+      items: [expect.objectContaining({ chapterId: chapter.id, id: planItem.id })],
     });
 
-    await expect(prisma.course.count({ where: { userId: accountId } })).resolves.toBe(4);
-    await expect(prisma.user.findUnique({ where: { id: guestId } })).resolves.toBeNull();
+    await expect(db.$count(tables.courses, eq(tables.courses.userId, accountId))).resolves.toBe(4);
+    await expect(db.query.users.findFirst({ where: { id: guestId } })).resolves.toBeUndefined();
   });
 
   it("serializes concurrent guest transfers into the same course home", async () => {
@@ -127,9 +146,9 @@ describe("guest private course linking", () => {
     };
 
     await Promise.all([
-      prisma.course.create({ data: { ...data, userId: accountId } }),
-      prisma.course.create({ data: { ...data, userId: firstGuestId } }),
-      prisma.course.create({ data: { ...data, userId: secondGuestId } }),
+      db.insert(tables.courses).values({ ...data, userId: accountId }),
+      db.insert(tables.courses).values({ ...data, userId: firstGuestId }),
+      db.insert(tables.courses).values({ ...data, userId: secondGuestId }),
     ]);
 
     await Promise.all([
@@ -137,7 +156,7 @@ describe("guest private course linking", () => {
       linkGuestAccount({ account: { id: accountId }, guestUserId: secondGuestId }),
     ]);
 
-    const courses = await prisma.course.findMany({
+    const courses = await db.query.courses.findMany({
       orderBy: { slug: "asc" },
       where: { userId: accountId },
     });
@@ -149,7 +168,7 @@ describe("guest private course linking", () => {
     ]);
 
     await expect(
-      prisma.user.count({ where: { id: { in: [firstGuestId, secondGuestId] } } }),
+      db.$count(tables.users, matching.users({ id: { in: [firstGuestId, secondGuestId] } })),
     ).resolves.toBe(0);
   });
 });

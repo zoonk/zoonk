@@ -14,9 +14,11 @@ export function hasWords(text: string | null): text is string {
   );
 }
 
-export const sourceReadStatusFields = { hasReadableText: true, readState: true } as const;
+export const sourceReadStatusFields = {
+  columns: { hasReadableText: true, readState: true },
+} as const;
 
-type SourceReading = Pick<Source, keyof typeof sourceReadStatusFields>;
+type SourceReading = Pick<Source, keyof (typeof sourceReadStatusFields)["columns"]>;
 
 export function getSourceReadStatus({
   hasReadableText,

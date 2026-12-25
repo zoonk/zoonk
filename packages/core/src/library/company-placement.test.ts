@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { companyCourseFixture } from "@zoonk/testing/fixtures/brands";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
@@ -69,10 +69,10 @@ async function lessonToWrite({ chapterId, skillId }: { chapterId: string; skillI
     title: "Due dates that work",
   });
 
-  await prisma.lesson.update({
-    data: { contentRunId: "writing", contentStatus: "running" },
-    where: { id: lesson.id },
-  });
+  await db
+    .update(tables.lessons)
+    .set({ contentRunId: "writing", contentStatus: "running" })
+    .where(eq(tables.lessons.id, lesson.id));
 
   return lesson;
 }
@@ -127,9 +127,9 @@ describe("a company's content", () => {
         const lesson = await lessonToWrite({ chapterId: chapter.id, skillId: skill.id });
         await save({ lessonId: lesson.id, screens: [checkScreen(skill.id)] });
 
-        const item = await prisma.item.findFirstOrThrow({
-          where: { steps: { some: { lessonId: lesson.id } } },
-        });
+        const item = foundRow(
+          await db.query.items.findFirst({ where: { steps: { lessonId: lesson.id } } }),
+        );
 
         return {
           item: [item.organizationId, item.teamOnly],
@@ -177,7 +177,11 @@ describe("a company's content", () => {
 
     const [lesson] = await Promise.all([
       libraryLessonFixture({ organizationId, visibility: "private" }),
-      prisma.member.create({ data: { organizationId, userId: member.id } }),
+      db
+        .insert(tables.members)
+        .values({ organizationId, userId: member.id })
+        .returning()
+        .then(foundRow),
     ]);
 
     mockSession(customer.id);
@@ -188,7 +192,7 @@ describe("a company's content", () => {
 
     await expect(canViewLibraryRow(lesson, "lesson")).resolves.toBe(true);
 
-    await prisma.member.deleteMany({ where: { userId: member.id } });
+    await db.delete(tables.members).where(eq(tables.members.userId, member.id));
 
     await expect(canViewLibraryRow(lesson, "lesson")).resolves.toBe(false);
   });
@@ -204,9 +208,9 @@ describe("a company's content", () => {
       }),
     ]);
 
-    const rows = await prisma.lesson.findMany({
-      select: { id: true, organizationId: true },
-      where: { skills: { some: { skillId: skill.id } } },
+    const rows = await db.query.lessons.findMany({
+      columns: { id: true, organizationId: true },
+      where: { skills: { skillId: skill.id } },
     });
 
     expect(new Map(rows.map((row) => [row.organizationId, row.id]))).toStrictEqual(

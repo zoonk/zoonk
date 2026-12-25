@@ -1,8 +1,9 @@
 import "server-only";
+import { matchingAny } from "@/data/_utils/matching-any";
 import { trackedAnalyticsUserWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { readAnswerStatus } from "@zoonk/core/lesson-questions/answer-status";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, desc, matching, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { lessonQuestionReviewInclude } from "./_utils/lesson-question-review-include";
 
@@ -16,22 +17,20 @@ async function cachedListLessonQuestions(
   await requireAdminRouteAccess();
 
   const where = {
-    AND: [
-      getLessonQuestionSearchWhere({ search }),
-      includeExcluded ? {} : { thread: { user: trackedAnalyticsUserWhere } },
-    ],
-  };
+    ...getLessonQuestionSearchWhere({ search }),
+    ...(includeExcluded ? {} : { thread: { user: trackedAnalyticsUserWhere } }),
+  } satisfies Filter<"lessonQuestions">;
 
   const [questions, total] = await Promise.all([
-    prisma.lessonQuestion.findMany({
-      include: lessonQuestionReviewInclude,
-      omit: { contextSnapshot: true },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: offset,
-      take: limit,
+    db.query.lessonQuestions.findMany({
+      ...lessonQuestionReviewInclude,
+      columns: { contextSnapshot: false },
+      limit,
+      offset,
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where,
     }),
-    prisma.lessonQuestion.count({ where }),
+    db.$count(tables.lessonQuestions, matchingAny(matching.lessonQuestions, where)),
   ]);
 
   const now = new Date();
@@ -61,10 +60,10 @@ export async function listLessonQuestions({
 
 function getLessonQuestionSearchWhere({ search }: { search?: string }) {
   if (!search) {
-    return {};
+    return {} satisfies Filter<"lessonQuestions">;
   }
 
-  const containsSearch = { contains: escapeLike(search), mode: "insensitive" as const };
+  const containsSearch = { ilike: `%${escapeLike(search)}%` };
 
   return {
     OR: [
@@ -83,7 +82,7 @@ function getLessonQuestionSearchWhere({ search }: { search?: string }) {
         },
       },
     ],
-  };
+  } satisfies Filter<"lessonQuestions">;
 }
 
 export type ListedLessonQuestion = Awaited<

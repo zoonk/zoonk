@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -142,7 +142,10 @@ describe(getPathOnboarding, () => {
 
     expect(setup).toMatchObject({ canTailor: true, steps: expect.arrayContaining(["level"]) });
 
-    await prisma.goal.update({ data: { openingStartedAt: new Date() }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ openingStartedAt: new Date() })
+      .where(eq(tables.goals.id, goal.id));
 
     await expect(readSetup()).resolves.toStrictEqual({ canTailor: true, steps: ["plan"] });
     await expect(readSetup(true)).resolves.toStrictEqual(setup);

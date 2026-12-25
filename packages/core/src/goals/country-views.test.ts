@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -36,10 +36,10 @@ describe("country views", () => {
       ],
     });
 
-    await prisma.followUp.updateMany({
-      data: { failedAt: new Date() },
-      where: { key: goal.id, userId: user.id },
-    });
+    await db
+      .update(tables.followUps)
+      .set({ failedAt: new Date() })
+      .where(matching.followUps({ key: goal.id, userId: user.id }));
 
     await expect(listCurrentUserGoalPaths()).resolves.toMatchObject({
       goals: [{ rebuild: "failed" }],

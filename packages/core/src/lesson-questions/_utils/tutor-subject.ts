@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type LessonQuestionThread, prisma } from "@zoonk/db";
+import { type Filter, type Goal, type LessonQuestionThread, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { HANDED_IN } from "../../exams/mocks/_utils/handed-in-mock";
 import { type LearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
@@ -34,7 +34,7 @@ type SubjectAccess = { status: "notFound" } | { status: "ready"; subject: TutorS
 
 const NOT_FOUND = { status: "notFound" } as const;
 
-function toAccess(subject: TutorSubject | null): SubjectAccess {
+function toAccess(subject: TutorSubject | null | undefined): SubjectAccess {
   return subject ? { status: "ready", subject } : NOT_FOUND;
 }
 
@@ -59,8 +59,8 @@ async function findChapterSubject({
   chapterId: string;
   learner: LearnerScope;
 }) {
-  const chapter = await prisma.chapter.findFirst({
-    select: { id: true, language: true, targetLanguage: true },
+  const chapter = await db.query.chapters.findFirst({
+    columns: { id: true, language: true, targetLanguage: true },
     where: { ...libraryRowsVisibleTo(learner.userId), id: chapterId },
   });
 
@@ -85,7 +85,7 @@ async function findPlanSubject({
     return NOT_FOUND;
   }
 
-  const goal = await prisma.goal.findFirst({ where: { id: goalId, ...goalsOf(learner) } });
+  const goal = await db.query.goals.findFirst({ where: { id: goalId, ...goalsOf(learner) } });
   return toAccess(goal && { conversationId, goal, kind: "plan", language: goal.language });
 }
 
@@ -101,7 +101,7 @@ async function findSyllabusSubject({
   const { getPathSyllabusView } = await import("../../view-models/syllabus/get-syllabus-view");
 
   const [goal, syllabus] = await Promise.all([
-    prisma.goal.findFirst({ where: { id: goalId, ...goalsOf(learner) } }),
+    db.query.goals.findFirst({ where: { id: goalId, ...goalsOf(learner) } }),
     getPathSyllabusView({ goalId }),
   ]);
 
@@ -118,8 +118,8 @@ async function findSyllabusSubject({
 }
 
 async function isOnRunningCheckpoint({ itemId, userId }: { itemId: string; userId: string }) {
-  const blocks = await prisma.studySessionBlock.findMany({
-    select: { payload: true },
+  const blocks = await db.query.studySessionBlocks.findMany({
+    columns: { payload: true },
     // A plan's mock handed in keeps its block open until it settles, but nothing is being sat.
     where: {
       NOT: { mockExam: { status: "handedIn" } },
@@ -137,8 +137,8 @@ async function findItemSubject({ itemId, userId }: { itemId: string; userId: str
   const { findRunningMockId } = await import("../../exams/mocks/_utils/running-mock");
 
   const [item, runningMockId, onRunningCheckpoint] = await Promise.all([
-    prisma.item.findFirst({
-      select: { id: true, language: true },
+    db.query.items.findFirst({
+      columns: { id: true, language: true },
       where: { ...itemsReadableBy(userId), id: itemId, skill: libraryRowsVisibleTo(userId) },
     }),
     findRunningMockId({ match: { itemId }, userId }),
@@ -161,19 +161,18 @@ async function findMockSubject({
   where: { blockId: string } | { id: string };
 }) {
   // Anytime mocks have no block and use their own id at the mock route.
-  const opened = "blockId" in where ? { OR: [where, { blockId: null, id: where.blockId }] } : where;
+  const opened = (
+    "blockId" in where ? { OR: [where, { blockId: { isNull: true }, id: where.blockId }] } : where
+  ) satisfies Filter<"mockExams">;
 
-  const mock = await prisma.mockExam.findFirst({
-    include: {
-      examBlueprint: { select: { language: true } },
-      goal: { select: { language: true } },
-    },
+  const mock = await db.query.mockExams.findFirst({
     where: {
       ...opened,
       ...(organizationId && { goal: { organizationId } }),
       status: HANDED_IN,
       userId,
     },
+    with: { examBlueprint: { columns: { language: true } }, goal: { columns: { language: true } } },
   });
 
   const language = mock?.goal?.language ?? mock?.examBlueprint?.language;

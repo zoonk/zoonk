@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
 /**
@@ -13,14 +13,21 @@ export async function countOnceToday(
   { burst, key, limit }: { burst?: { limit: number; ms: number }; key: string; limit: number },
 ): Promise<boolean> {
   const now = Date.now();
-  const where = { identifier: key };
+  const where = { identifier: key } satisfies Filter<"verifications">;
 
   const [day, recent] = await Promise.all([
-    tx.verification.count({ where: { ...where, expiresAt: { gt: new Date(now) } } }),
+    tx.$count(
+      tables.verifications,
+      matching.verifications({ ...where, expiresAt: { gt: new Date(now) } }),
+    ),
     burst
-      ? tx.verification.count({
-          where: { ...where, expiresAt: { gt: new Date(now + MS_PER_DAY - burst.ms) } },
-        })
+      ? tx.$count(
+          tables.verifications,
+          matching.verifications({
+            ...where,
+            expiresAt: { gt: new Date(now + MS_PER_DAY - burst.ms) },
+          }),
+        )
       : 0,
   ]);
 
@@ -28,9 +35,9 @@ export async function countOnceToday(
     return false;
   }
 
-  await tx.verification.create({
-    data: { expiresAt: new Date(now + MS_PER_DAY), identifier: key, value: randomUUID() },
-  });
+  await tx
+    .insert(tables.verifications)
+    .values({ expiresAt: new Date(now + MS_PER_DAY), identifier: key, value: randomUUID() });
 
   return true;
 }

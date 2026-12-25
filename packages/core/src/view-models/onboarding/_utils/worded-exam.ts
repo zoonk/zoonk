@@ -1,4 +1,4 @@
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { type ExamBlueprint, db } from "@zoonk/db";
 import { type EditionExamDay, getExamEditionDays } from "../../../exams/_utils/exam-edition-days";
 import { countSittingDays } from "../../../exams/_utils/exam-sitting-days";
 import { examEditionSchema } from "../../../library/exams/blueprint-contract";
@@ -16,8 +16,8 @@ async function withSources(
   days: EditionExamDay[],
   say: CaptionReader,
 ): Promise<OnboardingExamDate[]> {
-  const sources = await prisma.source.findMany({
-    select: { id: true, title: true, url: true },
+  const sources = await db.query.sources.findMany({
+    columns: { id: true, title: true, url: true },
     where: { id: { in: days.map((day) => day.citation.sourceId) }, visibility: "public" },
   });
 
@@ -129,8 +129,8 @@ export async function readWordedExam({
   blueprintId: string;
   lookup: ExamLookup;
 }): Promise<StoredExam | null> {
-  const official = await prisma.examBlueprint.findUnique({
-    select: { edition: true, id: true, language: true, structure: true },
+  const official = await db.query.examBlueprints.findFirst({
+    columns: { edition: true, id: true, language: true, structure: true },
     where: { id: blueprintId },
   });
 

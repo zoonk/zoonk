@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, type Request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
@@ -46,10 +46,10 @@ async function openOnboardingStep(userId: string, step: "buddy") {
   const goal = await createMappedGoal(userId);
   const answered = [...ANSWERED.filter((question) => question !== step), "placement"];
 
-  await prisma.goal.update({
-    data: { details: { answered, subject: "algebra" } },
-    where: { id: goal.id },
-  });
+  await db
+    .update(tables.goals)
+    .set({ details: { answered, subject: "algebra" } })
+    .where(eq(tables.goals.id, goal.id));
 
   return goal;
 }
@@ -87,7 +87,7 @@ test.describe("Presses made before the page hydrates", () => {
 
     await expect
       .poll(() =>
-        prisma.feedback.findMany({ select: { context: true, message: true }, where: { email } }),
+        db.query.feedback.findMany({ columns: { context: true, message: true }, where: { email } }),
       )
       .toMatchObject([{ context: { topic: "problem" }, message: sent }]);
 
@@ -128,8 +128,8 @@ test.describe("Presses made before the page hydrates", () => {
 
     await expect
       .poll(() =>
-        prisma.userLearningProfile.findUnique({
-          select: { shareUsageData: true },
+        db.query.userLearningProfiles.findFirst({
+          columns: { shareUsageData: true },
           where: { userId: noProgressUser.id },
         }),
       )
@@ -199,8 +199,8 @@ test.describe("Presses made before the page hydrates", () => {
 
     await expect
       .poll(() =>
-        prisma.userLearningProfile.findUnique({
-          select: { buddyName: true },
+        db.query.userLearningProfiles.findFirst({
+          columns: { buddyName: true },
           where: { userId: noProgressUser.id },
         }),
       )
@@ -274,8 +274,8 @@ test.describe("Presses made before the page hydrates", () => {
 
     await expect
       .poll(() =>
-        prisma.userLearningProfile.findUnique({
-          select: { buddyKind: true },
+        db.query.userLearningProfiles.findFirst({
+          columns: { buddyKind: true },
           where: { userId: noProgressUser.id },
         }),
       )
@@ -349,18 +349,21 @@ test.describe("Presses made before the page hydrates", () => {
     noProgressUser,
     userWithoutProgress: page,
   }) => {
-    const saved = await prisma.subscription.create({
-      data: {
-        periodEnd: new Date(Date.now() + 86_400_000),
-        periodStart: new Date(),
-        plan: "plus",
-        provider: "stripe",
-        referenceId: noProgressUser.id,
-        status: "active",
-        stripeCustomerId: `cus_test_e2e_${randomUUID()}`,
-        stripeSubscriptionId: `sub_test_e2e_${randomUUID()}`,
-      },
-    });
+    const saved = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({
+          periodEnd: new Date(Date.now() + 86_400_000),
+          periodStart: new Date(),
+          plan: "plus",
+          provider: "stripe",
+          referenceId: noProgressUser.id,
+          status: "active",
+          stripeCustomerId: `cus_test_e2e_${randomUUID()}`,
+          stripeSubscriptionId: `sub_test_e2e_${randomUUID()}`,
+        })
+        .returning(),
+    );
 
     const path = "/subscription";
     const cancellations = count(page, isActionOn(path));
@@ -386,7 +389,7 @@ test.describe("Presses made before the page hydrates", () => {
     expect(cancellations).toHaveLength(0);
 
     await expect(
-      prisma.subscription.findUnique({ where: { id: saved.id } }),
+      db.query.subscriptions.findFirst({ where: { id: saved.id } }),
     ).resolves.toMatchObject({ cancelAtPeriodEnd: false, status: "active" });
   });
 

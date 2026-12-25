@@ -1,6 +1,6 @@
 import "server-only";
 import { type BrandScope } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { headers } from "next/headers";
 import { readBearerToken } from "../../auth/bearer-token";
@@ -87,7 +87,7 @@ async function getToolCaller(
     return { needs: scope, status: "forbidden" };
   }
 
-  const user = await prisma.user.findUnique({ where: { id: tool.userId } });
+  const user = await db.query.users.findFirst({ where: { id: tool.userId } });
 
   return isActive(user)
     ? { clientId: tool.clientId, organizationId: company, userId: tool.userId }
@@ -95,7 +95,7 @@ async function getToolCaller(
 }
 
 export function isActive(
-  user: { banned: boolean | null; isAnonymous: boolean | null } | null,
+  user: { banned: boolean | null; isAnonymous: boolean | null } | null | undefined,
 ): boolean {
   return Boolean(user && !user.banned && !user.isAnonymous);
 }
@@ -105,9 +105,10 @@ async function getPersonCaller(organizationId?: string): Promise<BrandRefusal | 
 
   const session =
     request &&
-    (await prisma.session.findUnique({
-      select: { expiresAt: true, impersonatedBy: true, user: true, userId: true },
+    (await db.query.sessions.findFirst({
+      columns: { expiresAt: true, impersonatedBy: true, userId: true },
       where: { id: request.sessionId },
+      with: { user: true },
     }));
 
   return session &&
@@ -126,19 +127,21 @@ async function toActor(caller: BrandRefusal | Caller, role: BrandRole): Promise<
     return caller;
   }
 
-  const member = await prisma.member.findFirst({
-    select: {
-      organization: { select: { brandSite: { select: { toolsSeeTeam: true } }, slug: true } },
-      organizationId: true,
-      role: true,
-    },
+  const member = await db.query.members.findFirst({
+    columns: { organizationId: true, role: true },
     where: {
       organization: {
-        brandSite: { claimedAt: { not: null }, removedAt: null },
-        slug: { not: AI_ORG_SLUG },
+        brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } },
+        slug: { ne: AI_ORG_SLUG },
       },
       organizationId: caller.organizationId,
       userId: caller.userId,
+    },
+    with: {
+      organization: {
+        columns: { slug: true },
+        with: { brandSite: { columns: { toolsSeeTeam: true } } },
+      },
     },
   });
 
@@ -185,8 +188,8 @@ export async function getBrandActor({
  * without them.
  */
 export async function getOwnerActor(organizationId: string): Promise<ActorResult> {
-  const owner = await prisma.member.findFirst({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  const owner = await db.query.members.findFirst({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { organizationId, role: "owner" },
   });
 

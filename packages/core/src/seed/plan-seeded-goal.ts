@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type PlanItem, prisma } from "@zoonk/db";
+import { type Goal, type PlanItem, db, eq, foundRow, tables } from "@zoonk/db";
 import { parsePlanChangePayload, toPlanChangePayload } from "../plans/_utils/plan-change-payload";
 import { loadPlanContext } from "../plans/_utils/plan-context";
 import { loadGoalPlannerLessons } from "../plans/_utils/planner-lessons";
@@ -30,7 +30,12 @@ async function writeLessonSkills({
 
       return skillId === item.skillId
         ? Promise.resolve(item)
-        : prisma.planItem.update({ data: { skillId }, where: { id: item.id } });
+        : db
+            .update(tables.planItems)
+            .set({ skillId })
+            .where(eq(tables.planItems.id, item.id))
+            .returning()
+            .then(foundRow);
     }),
   );
 }
@@ -93,40 +98,44 @@ async function addTestedOutStandIns({
 
   const lastPosition = Math.max(...items.map((item) => item.position));
 
-  const created = await prisma.planItem.createManyAndReturn({
-    data: skills.map((skill, index) => ({
-      completedAt: testOut.completedAt,
-      kind: "lesson" as const,
-      lessons: standIns.get(skill.skillId) ?? null,
-      planId: plan.id,
-      position: lastPosition + 1 + index,
-      skillId: skill.skillId,
-      status: "testedOut" as const,
-      titleSnapshot: skill.name,
-    })),
-  });
+  const created = await db
+    .insert(tables.planItems)
+    .values(
+      skills.map((skill, index) => ({
+        completedAt: testOut.completedAt,
+        kind: "lesson" as const,
+        lessons: standIns.get(skill.skillId) ?? null,
+        planId: plan.id,
+        position: lastPosition + 1 + index,
+        skillId: skill.skillId,
+        status: "testedOut" as const,
+        titleSnapshot: skill.name,
+      })),
+    )
+    .returning();
 
-  const changes = await prisma.planChange.findMany({
+  const changes = await db.query.planChanges.findMany({
     where: { kind: "testedOut", planId: plan.id },
   });
 
   await Promise.all(
     changes.map((change) =>
-      prisma.planChange.update({
-        data: {
+      db
+        .update(tables.planChanges)
+        .set({
           payload: listStandInsOnChange({ items, payload: change.payload, standIns: created }),
-        },
-        where: { id: change.id },
-      }),
+        })
+        .where(eq(tables.planChanges.id, change.id))
+        .returning()
+        .then(foundRow),
     ),
   );
 }
 
 async function prepareHistory(goal: Goal): Promise<void> {
-  const plan = await prisma.plan.findUniqueOrThrow({
-    include: { items: true },
-    where: { goalId: goal.id },
-  });
+  const plan = foundRow(
+    await db.query.plans.findFirst({ where: { goalId: goal.id }, with: { items: true } }),
+  );
 
   const seeded = { graph: parsePlanGraph(plan.graph), id: plan.id, items: plan.items };
 
@@ -137,13 +146,13 @@ async function prepareHistory(goal: Goal): Promise<void> {
 }
 
 export async function pathSeededGoal({ goalId, now }: { goalId: string; now: Date }) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   await prepareHistory(goal);
   await saveSeededPath({ goalId, now });
 }
 
 export async function saveSeededPath({ goalId, now }: { goalId: string; now: Date }) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   const context = await loadPlanContext({ goal, now });
 
   if (!context) {

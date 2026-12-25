@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { readExamPicks } from "../../../exams/choices/exam-choices";
 import { loadClaimEvents } from "../../../learner/_utils/load-skill-claims";
 import {
@@ -27,15 +27,17 @@ import { loadNotice } from "./syllabus-notice";
 import { getSkillSubjects } from "./syllabus-subjects";
 
 const itemSelect = {
-  chapterId: true,
-  facts: true,
-  id: true,
-  kind: true,
-  lessonId: true,
-  lessons: true,
-  skillId: true,
-  status: true,
-  titleSnapshot: true,
+  columns: {
+    chapterId: true,
+    facts: true,
+    id: true,
+    kind: true,
+    lessonId: true,
+    lessons: true,
+    skillId: true,
+    status: true,
+    titleSnapshot: true,
+  },
 } as const;
 
 /** Copies only these fields: saved items carry more, and every reader of the cached input decodes all of it. */
@@ -104,18 +106,17 @@ async function readSyllabusPlan(
     return fromSavedPlan(goal, savedPlan, path);
   }
 
-  const plan = await prisma.plan.findUnique({
-    select: {
-      goal: { select: { primaryCourseId: true } },
-      graph: true,
-      items: {
-        orderBy: { position: "asc" },
-        select: itemSelect,
-        where: { kind: { in: [...LEARN_KINDS] }, status: { not: "skipped" } },
-      },
-      settings: true,
-    },
+  const plan = await db.query.plans.findFirst({
+    columns: { graph: true, settings: true },
     where: { goalId: goal.id },
+    with: {
+      goal: { columns: { primaryCourseId: true } },
+      items: {
+        ...itemSelect,
+        orderBy: { position: "asc" },
+        where: { kind: { in: [...LEARN_KINDS] }, status: { ne: "skipped" } },
+      },
+    },
   });
 
   return plan && { ...plan, items: plan.items.map(toSyllabusItem) };
@@ -170,7 +171,7 @@ export async function loadSyllabusInput(
 
   const graph = parsePlanGraph(plan.graph);
   const graphSkillIds = new Set(graph.skills.map((skill) => skill.skillId));
-  const from: LibrarySource = savedPlan === undefined ? prisma : "shared";
+  const from: LibrarySource = savedPlan === undefined ? db : "shared";
   const picks = readExamPicks(plan.settings);
 
   const [
@@ -239,7 +240,7 @@ export async function loadSkillSubjects(
   goal: Pick<Goal, "examBlueprintId" | "id" | "kind" | "language">,
 ): Promise<Map<string, string>> {
   const [plan, notice] = await Promise.all([
-    prisma.plan.findUnique({ select: { graph: true }, where: { goalId: goal.id } }),
+    db.query.plans.findFirst({ columns: { graph: true }, where: { goalId: goal.id } }),
     loadNotice(goal),
   ]);
 

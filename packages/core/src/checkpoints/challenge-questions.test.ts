@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,11 +16,14 @@ async function thinChallengeSetup({ done = true }: { done?: boolean } = {}) {
   const [first, second, third] = fixture.planItems;
 
   await Promise.all([
-    prisma.planItem.update({ data: { position: 5, stage: 2 }, where: { id: third?.id } }),
-    prisma.planItem.updateMany({
-      data: { status: done ? "done" : "todo" },
-      where: { id: { in: [first?.id ?? "", second?.id ?? ""] } },
-    }),
+    db
+      .update(tables.planItems)
+      .set({ position: 5, stage: 2 })
+      .where(eq(tables.planItems.id, foundRow(third).id)),
+    db
+      .update(tables.planItems)
+      .set({ status: done ? "done" : "todo" })
+      .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } })),
   ]);
 
   const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
@@ -108,7 +111,7 @@ describe(requestChallengeQuestions, () => {
     expect(new Set(keys).size).toBe(1);
 
     await expect(
-      prisma.usageRecord.findMany({ select: { targetId: true }, where: { userId: user.id } }),
+      db.query.usageRecords.findMany({ columns: { targetId: true }, where: { userId: user.id } }),
     ).resolves.toStrictEqual([{ targetId: boss.id }]);
   });
 });

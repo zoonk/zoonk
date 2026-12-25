@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import {
   getGoalsCacheTag,
@@ -30,5 +30,7 @@ async function readGoal(userId: string, goalId: string, organizationId?: string)
     getUserProgressCacheTag(userId),
   );
 
-  return prisma.goal.findFirst({ where: { id: goalId, organizationId, userId } });
+  return db.query.goals
+    .findFirst({ where: { id: goalId, ...(organizationId && { organizationId }), userId } })
+    .then((row) => row ?? null);
 }

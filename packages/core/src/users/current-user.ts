@@ -3,7 +3,7 @@ import { auth } from "@zoonk/auth";
 import { findAvailableUsername } from "@zoonk/auth/available-username";
 import { type ProfileUpdate } from "@zoonk/auth/profile-update";
 import { normalizeUsername } from "@zoonk/auth/username-rules";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -11,8 +11,8 @@ import { getUserSessionCacheTag } from "../cache/tags";
 import { getSession } from "./get-session";
 
 async function findCurrentUser(userId: string) {
-  return prisma.user.findUnique({
-    select: {
+  const user = await db.query.users.findFirst({
+    columns: {
       analyticsDisabled: true,
       createdAt: true,
       email: true,
@@ -25,6 +25,8 @@ async function findCurrentUser(userId: string) {
     },
     where: { id: userId },
   });
+
+  return user ?? null;
 }
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof findCurrentUser>>>;

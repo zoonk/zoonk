@@ -1,4 +1,4 @@
-import { type BrandSite } from "@zoonk/db";
+import { type BrandSite, type Filter } from "@zoonk/db";
 
 const LIVE: BrandSite["state"] = "ready";
 
@@ -14,7 +14,12 @@ export function isPrivateSite({
 }
 
 /** The same, as a condition on `BrandSite`. */
-export const IS_PRIVATE = { claimedAt: { not: null }, state: { not: LIVE } };
+export const IS_PRIVATE = {
+  claimedAt: { isNotNull: true },
+  state: { ne: LIVE },
+} satisfies Filter<"brandSites">;
 
 /** The opposite, as a condition on `BrandSite` for a read that also finds pages nobody claimed. */
-export const NOT_PRIVATE = { OR: [{ claimedAt: null }, { state: LIVE }] };
+export const NOT_PRIVATE = {
+  OR: [{ claimedAt: { isNull: true } }, { state: LIVE }],
+} satisfies Filter<"brandSites">;

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db, desc, foundRow } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { isSamePage } from "../../library/products/site-addresses";
@@ -43,20 +43,20 @@ export async function getAcademyMaterial(): Promise<
 
   const [listed, site, rows, products, questions, hasRoom] = await Promise.all([
     listBrandDocuments(),
-    prisma.brandSite.findUniqueOrThrow({ where: { organizationId } }),
-    prisma.brandDocument.findMany({
-      select: { findings: true, id: true, isMain: true },
-      where: { archivedAt: null, organizationId },
+    db.query.brandSites.findFirst({ where: { organizationId } }).then(foundRow),
+    db.query.brandDocuments.findMany({
+      columns: { findings: true, id: true, isMain: true },
+      where: { archivedAt: { isNull: true }, organizationId },
     }),
-    prisma.product.findMany({
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true, name: true, websiteDocumentId: true },
-      where: { archivedAt: null, organizationId },
+    db.query.products.findMany({
+      columns: { id: true, name: true, websiteDocumentId: true },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: { archivedAt: { isNull: true }, organizationId },
     }),
-    prisma.brandProblem.findMany({
-      orderBy: [{ ticketCount: "desc" }, { id: "asc" }],
-      select: { id: true, title: true },
-      take: MAX_QUESTIONS,
+    db.query.brandProblems.findMany({
+      columns: { id: true, title: true },
+      limit: MAX_QUESTIONS,
+      orderBy: (row) => [desc(row.ticketCount), asc(row.id)],
       where: { organizationId, ticketCount: { gt: 0 } },
     }),
     hasSetupRoom(organizationId),

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -21,13 +21,18 @@ describe(lessonActivitiesLaneWorkflow, () => {
         ),
       ]);
 
-      const job = await prisma.staffJob.create({
-        data: {
-          items: { create: lessons.map((lesson, position) => ({ position, targetId: lesson.id })) },
-          key: randomUUID(),
-          proposerId: proposer.id,
-        },
-      });
+      const job = foundRow(
+        await db
+          .insert(tables.staffJobs)
+          .values({ key: randomUUID(), proposerId: proposer.id })
+          .returning(),
+      );
+
+      await db
+        .insert(tables.staffJobItems)
+        .values(
+          lessons.map((lesson, position) => ({ jobId: job.id, position, targetId: lesson.id })),
+        );
 
       const startLane = (lane: number) =>
         startOnce(
@@ -39,7 +44,7 @@ describe(lessonActivitiesLaneWorkflow, () => {
       const runs = await Promise.all([startLane(0), startLane(1)]);
       await Promise.all(runs.map((runId) => getRun(runId).returnValue));
 
-      const items = await prisma.staffJobItem.findMany({ where: { jobId: job.id } });
+      const items = await db.query.staffJobItems.findMany({ where: { jobId: job.id } });
 
       expect(items).toHaveLength(4);
 
@@ -52,7 +57,7 @@ describe(lessonActivitiesLaneWorkflow, () => {
       ).toBe(true);
 
       await expect(
-        prisma.staffJob.findUniqueOrThrow({ where: { id: job.id } }),
+        db.query.staffJobs.findFirst({ where: { id: job.id } }).then(foundRow),
       ).resolves.toMatchObject({ endedAt: expect.any(Date) });
     },
   );

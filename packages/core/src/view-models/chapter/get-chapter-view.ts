@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { loadGoalMap } from "../_utils/goal-map";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
@@ -8,9 +8,9 @@ import { findChapterArea } from "./_utils/chapter-area";
 import { releaseChapterLocation } from "./_utils/release-chapter";
 
 async function loadStudiedSkills({ skillIds, userId }: { skillIds: string[]; userId: string }) {
-  const rows = await prisma.learnerSkill.findMany({
-    select: { skillId: true },
-    where: { reps: { gt: 0 }, skillId: { in: skillIds }, userId },
+  const rows = await db.query.learnerSkills.findMany({
+    columns: { skillId: true },
+    where: { reps: { gt: 0 }, skillId: { in: [...skillIds] }, userId },
   });
 
   return new Set(rows.map((row) => row.skillId));

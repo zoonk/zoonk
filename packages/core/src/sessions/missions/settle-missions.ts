@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
@@ -108,13 +108,15 @@ export async function settleMissions({
   source?: MissionCompletionSource;
 }) {
   const outcome = await safeAsync(() =>
-    prisma.$transaction(async (tx): Promise<MissionSettlement> => {
+    db.transaction(async (tx): Promise<MissionSettlement> => {
       await markLearnerChanged(tx, { userId });
 
-      const session = await tx.studySession.findFirstOrThrow({
-        include: STUDY_SESSION_INCLUDE,
-        where: { id: sessionId, userId },
-      });
+      const session = foundRow(
+        await tx.query.studySessions.findFirst({
+          ...STUDY_SESSION_INCLUDE,
+          where: { id: sessionId, userId },
+        }),
+      );
 
       const goal =
         timeZone && session.goal ? { ...session.goal, timezone: timeZone } : session.goal;
@@ -150,21 +152,24 @@ export async function settleMissions({
         ) ?? [];
 
       if (document && (newlyDone.length > 0 || claimed.length > 0)) {
-        await tx.studySession.update({
-          data: {
-            missions: {
-              ...document,
-              picks: document.picks.map((pick) => {
-                const done = newlyDone.includes(pick) ? { done: pick.total } : {};
+        foundRow(
+          await tx
+            .update(tables.studySessions)
+            .set({
+              missions: {
+                ...document,
+                picks: document.picks.map((pick) => {
+                  const done = newlyDone.includes(pick) ? { done: pick.total } : {};
 
-                return claimed.includes(pick)
-                  ? { ...pick, ...done, completedBy: source }
-                  : { ...pick, ...done };
-              }),
-            },
-          },
-          where: { id: session.id },
-        });
+                  return claimed.includes(pick)
+                    ? { ...pick, ...done, completedBy: source }
+                    : { ...pick, ...done };
+                }),
+              },
+            })
+            .where(eq(tables.studySessions.id, session.id))
+            .returning({ id: tables.studySessions.id }),
+        );
       }
 
       const settled = {

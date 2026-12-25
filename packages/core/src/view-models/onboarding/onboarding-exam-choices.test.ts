@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -69,16 +69,15 @@ async function loadOnboarding(goalId: string) {
 }
 
 async function publicStructure(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({
-    include: { examBlueprint: true },
-    where: { id: goalId },
-  });
+  const goal = foundRow(
+    await db.query.goals.findFirst({ where: { id: goalId }, with: { examBlueprint: true } }),
+  );
 
   return goal.examBlueprint?.structure;
 }
 
 async function loadChoices(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
   return parsePlanSettings(plan.settings).examChoices;
 }
 
@@ -86,10 +85,10 @@ describe("onboarding an exam with a choice", () => {
   it("replaces a subject the notice no longer names before showing which subjects to prepare", async () => {
     const { goal, plan } = await setup();
 
-    await prisma.plan.update({
-      data: { settings: { examSubjects: ["Física"] } },
-      where: { id: plan.id },
-    });
+    await db
+      .update(tables.plans)
+      .set({ settings: { examSubjects: ["Física"] } })
+      .where(eq(tables.plans.id, plan.id));
 
     const before = await loadOnboarding(goal.id);
 
@@ -156,9 +155,9 @@ describe("onboarding an exam with a choice", () => {
       { group: FOREIGN, subjects: [SPANISH] },
     ]);
 
-    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-      inputVersion: plan.inputVersion + 1,
-    });
+    await expect(
+      db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+    ).resolves.toMatchObject({ inputVersion: plan.inputVersion + 1 });
 
     const onboarding = await loadOnboarding(goal.id);
 

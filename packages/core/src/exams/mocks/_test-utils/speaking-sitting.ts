@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type MockExam, prisma } from "@zoonk/db";
+import { type MockExam, db, eq, foundRow, tables } from "@zoonk/db";
 import { anotherLiveConversation } from "../../../language/conversations/_test-utils/live-call-fixture";
 import { examSpeakingScenarioSchema } from "../../../language/conversations/conversation-contract";
 import {
@@ -79,16 +79,18 @@ export function speakingSittingFixture({
   status?: MockExam["status"];
   userId: string;
 }) {
-  return prisma.mockExam.create({
-    data: {
+  return db
+    .insert(tables.mockExams)
+    .values({
       conditions: sittingConditions({ itemIds, sectionId }),
       finishedAt: status === "finished" ? new Date() : null,
       sectionIndex: 1,
       sectionStartedAt,
       status,
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /** A DELE B2 task (`t1` to `t3`) of the paper `sectionId`, graded, or still to call with `status: "ready"`. */
@@ -106,8 +108,9 @@ export async function examTaskCallFixture({
   const call = await anotherLiveConversation({ kind: "examSpeaking", userId });
   const scenario = examSpeakingScenarioSchema.parse(call.scenario);
 
-  return prisma.languageConversation.update({
-    data: {
+  return db
+    .update(tables.languageConversations)
+    .set({
       scenario: { ...scenario, examTask: { ...scenario.examTask, task } },
       sectionId,
       status,
@@ -117,7 +120,8 @@ export async function examTaskCallFixture({
         objectivesMet: ["Tarea 1"],
         spokenSeconds: 120,
       }),
-    },
-    where: { id: call.id },
-  });
+    })
+    .where(eq(tables.languageConversations.id, call.id))
+    .returning()
+    .then(foundRow);
 }

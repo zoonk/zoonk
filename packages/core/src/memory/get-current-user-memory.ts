@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearningProfileCacheTag, getMemoryCacheTag } from "../cache/tags";
 import { readLearningProfile } from "../learner/facts/learning-profile";
@@ -25,8 +25,8 @@ export async function getCurrentUserMemory(): Promise<MemoryView | null> {
 
   const [profile, facts] = await Promise.all([
     readLearningProfile(userId),
-    prisma.memoryFact.findMany({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    db.query.memoryFacts.findMany({
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: currentFactsWhere({ now, userId }),
     }),
   ]);

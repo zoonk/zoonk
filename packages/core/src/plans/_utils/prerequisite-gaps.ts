@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { type QuestionBank } from "../../library/items/question-bank";
 import { parsePlanGraph } from "../path/plan-state";
@@ -41,9 +41,10 @@ async function loadPlanFootprint({
   goalId: string;
   goalSkills: readonly NamedSkill[];
 }): Promise<PlanFootprint> {
-  const plan = await prisma.plan.findUnique({
-    select: { graph: true, items: { select: { lessonId: true } } },
+  const plan = await db.query.plans.findFirst({
+    columns: { graph: true },
     where: { goalId },
+    with: { items: { columns: { lessonId: true } } },
   });
 
   const graphSkillIds = parsePlanGraph(plan?.graph).skills.map((skill) => skill.skillId);

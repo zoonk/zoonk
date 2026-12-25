@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -26,11 +27,13 @@ export async function updateMemorySettings(
       return unchanged(false);
     }
 
-    await tx.userLearningProfile.upsert({
-      create: { memoryEnabled: input.enabled, userId },
-      update: { memoryEnabled: input.enabled },
-      where: { userId },
-    });
+    await tx
+      .insert(tables.userLearningProfiles)
+      .values({ memoryEnabled: input.enabled, userId })
+      .onConflictDoUpdate({
+        set: { memoryEnabled: input.enabled },
+        target: tables.userLearningProfiles.userId,
+      });
 
     if (!input.enabled) {
       await forgetExampleLines({ client: tx, userId });

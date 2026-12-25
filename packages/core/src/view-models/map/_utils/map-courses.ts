@@ -1,5 +1,5 @@
 import "server-only";
-import { type GoalKind, prisma } from "@zoonk/db";
+import { type GoalKind, db } from "@zoonk/db";
 import { type PlanCourseView } from "../../../plans/plan-course-contract";
 import { type StudyNextView } from "../map-contract";
 
@@ -13,15 +13,10 @@ export async function loadMapCourses({
   courseIds: readonly string[];
   userId: string;
 }): Promise<MapCourse[]> {
-  const rows = await prisma.course.findMany({
-    select: {
-      id: true,
-      organization: { select: { slug: true } },
-      slug: true,
-      title: true,
-      visibility: true,
-    },
+  const rows = await db.query.courses.findMany({
+    columns: { id: true, slug: true, title: true, visibility: true },
     where: { OR: [{ visibility: "public" }, { userId }], id: { in: [...courseIds] } },
+    with: { organization: { columns: { slug: true } } },
   });
 
   return courseIds.flatMap((courseId) => {

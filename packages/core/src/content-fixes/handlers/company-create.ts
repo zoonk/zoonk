@@ -1,4 +1,4 @@
-import { type Sql, type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope, isForTeam } from "../_utils/fix-scope";
 import {
@@ -54,7 +54,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   planRoots?: (row: Row) => PlanRoots;
   row: z.ZodType<Row>;
   rules: string;
-  table: Sql;
+  table: string;
   toFields: (row: Row) => Fields;
   undo: (db: TransactionClient, id: string, scope: FixScope) => Promise<Resolution<unknown>>;
   /** What people read of it that others can change, so undoing it never takes their words along. */
@@ -67,7 +67,11 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   ) => Promise<unknown>;
 }) {
   async function isTaken(db: TransactionClient, id: string): Promise<boolean> {
-    const rows = await db.$queryRaw<unknown[]>`SELECT id FROM ${spec.table} WHERE id = ${id}::uuid`;
+    const rows = (
+      await db.execute<{ id: string }>(
+        sql`SELECT id FROM ${sql.identifier(spec.table)} WHERE id = ${id}::uuid`,
+      )
+    ).rows;
 
     return rows.length > 0;
   }

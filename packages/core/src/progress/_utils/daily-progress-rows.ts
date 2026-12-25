@@ -1,5 +1,5 @@
 import "server-only";
-import { type DailyProgress, prisma } from "@zoonk/db";
+import { type DailyProgress, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
 
@@ -11,7 +11,7 @@ export async function readLifetimeDailyProgress(userId: string) {
   "use cache: private";
   cacheTag(getUserProgressCacheTag(userId));
 
-  return prisma.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId } });
+  return db.query.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId } });
 }
 
 /** Both learner-local date bounds are inclusive. */

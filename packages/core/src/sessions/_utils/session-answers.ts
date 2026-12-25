@@ -1,11 +1,5 @@
 import "server-only";
-import {
-  type Attempt,
-  type StudySessionBlock,
-  type TransactionClient,
-  prisma,
-  sql,
-} from "@zoonk/db";
+import { type Attempt, type StudySessionBlock, type TransactionClient, db, sql } from "@zoonk/db";
 import {
   countsOwnAnswersOnly,
   restoreCheckpointAnswers,
@@ -59,7 +53,7 @@ function getDueItemIds(blocks: readonly StudySessionBlock[]): Set<string> {
 
 /** Includes lesson answers in order, classified as due, new, or previously answered correctly for Brain Power. */
 export async function loadSessionAnswers({
-  db = prisma,
+  db: client = db,
   blocks,
   sessionId,
   userId,
@@ -69,7 +63,8 @@ export async function loadSessionAnswers({
   sessionId: string;
   userId: string;
 }): Promise<SessionAnswer[]> {
-  const rows = await db.$queryRaw<SessionAnswerRow[]>`
+  const rows = (
+    await client.execute<SessionAnswerRow>(sql`
     SELECT ${ANSWER_COLUMNS}, COALESCE(answer ->> 'earnedGlasses' = 'flipUp', false) AS "earnedFlipUp",
            NOT from_lesson AS "isBlockAnswer", answer -> 'writingTask' AS "writingTask",
            CASE WHEN ${SAVED_WRITING_ITEM} IS NOT NULL
@@ -77,7 +72,8 @@ export async function loadSessionAnswers({
     FROM attempts
     WHERE study_session_id = ${sessionId}::uuid AND user_id = ${userId}::uuid
     ORDER BY answered_at ASC
-  `;
+  `)
+  ).rows;
 
   const dueItemIds = getDueItemIds(blocks);
 
@@ -96,12 +92,14 @@ export async function loadSessionAnswers({
   const history =
     itemIds.length === 0 && stepIds.length === 0
       ? []
-      : await db.$queryRaw<AnswerRow[]>`
+      : (
+          await client.execute<AnswerRow>(sql`
           SELECT ${ANSWER_COLUMNS} FROM attempts
           WHERE user_id = ${userId}::uuid AND is_correct
-            AND (item_id = ANY(${itemIds}::uuid[]) OR step_id = ANY(${stepIds}::uuid[])
-            ${writingIds.length > 0 ? sql`OR ${SAVED_WRITING_ITEM} = ANY(${writingIds}::text[])` : sql``})
-        `;
+            AND (item_id = ANY(${sql.param(itemIds)}::uuid[]) OR step_id = ANY(${sql.param(stepIds)}::uuid[])
+            ${writingIds.length > 0 ? sql`OR ${SAVED_WRITING_ITEM} = ANY(${sql.param(writingIds)}::text[])` : sql``})
+        `)
+        ).rows;
 
   return classifyAnswers({ answers, dueItemIds, history });
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -71,7 +71,7 @@ describe("onboarding writes", () => {
 
       const holder = holdLearnerLock({
         beforeCommit: (tx) =>
-          tx.$queryRaw`SELECT id FROM onboarding_drafts WHERE id = ${draft.id}::uuid FOR UPDATE`,
+          tx.execute(sql`SELECT id FROM onboarding_drafts WHERE id = ${draft.id}::uuid FOR UPDATE`),
         userId: user.id,
       });
 
@@ -100,7 +100,9 @@ describe("onboarding writes", () => {
     try {
       await waitForBlockedStatement(pid, LEARNER_LOCK);
 
-      await expect(prisma.onboardingDraft.count({ where: { userId: user.id } })).resolves.toBe(0);
+      await expect(
+        db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.userId, user.id)),
+      ).resolves.toBe(0);
     } finally {
       holder.release();
       await Promise.all([holder.done, start]);
@@ -134,7 +136,7 @@ describe("onboarding writes", () => {
     await expect(edits).resolves.toMatchObject([{ status: "revised" }, { status: "revised" }]);
 
     await expect(
-      prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
+      db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }).then(foundRow),
     ).resolves.toMatchObject({
       understanding: { goals: [{ draft: { displayName: "Physics", title: "Physics at work" } }] },
     });
@@ -151,10 +153,12 @@ describe("onboarding writes", () => {
 
     const holder = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.onboardingDraft.update({
-          data: { status: "understood", understanding: { status: "unsafe" } },
-          where: { id: draft.id },
-        }),
+        tx
+          .update(tables.onboardingDrafts)
+          .set({ status: "understood", understanding: { status: "unsafe" } })
+          .where(eq(tables.onboardingDrafts.id, draft.id))
+          .returning()
+          .then(foundRow),
       userId: user.id,
     });
 

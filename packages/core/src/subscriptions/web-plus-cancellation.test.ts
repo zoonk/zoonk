@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,8 +43,9 @@ async function subscribedLearner(subscription: Stripe.Subscription) {
   const user = await userFixture();
   vi.mocked(getSession, { partial: true }).mockResolvedValue({ user });
 
-  await prisma.subscription.create({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       cancelAt: subscription.cancel_at ? new Date(subscription.cancel_at * 1000) : null,
       cancelAtPeriodEnd: subscription.cancel_at_period_end,
       periodEnd: new Date(subscription.items.data[0]!.current_period_end * 1000),
@@ -53,8 +54,7 @@ async function subscribedLearner(subscription: Stripe.Subscription) {
       referenceId: user.id,
       status: subscription.status,
       stripeSubscriptionId: subscription.id,
-    },
-  });
+    });
 
   stripe.retrieve.mockResolvedValue(subscription);
   stripe.cancel.mockResolvedValue({ ...subscription, status: "canceled" });
@@ -73,8 +73,9 @@ async function subscribedLearner(subscription: Stripe.Subscription) {
 }
 
 async function addNewerStorePlus(userId: string) {
-  await prisma.subscription.create({
-    data: {
+  await db
+    .insert(tables.subscriptions)
+    .values({
       periodEnd: new Date(Date.now() + 86_400_000),
       plan: "plus",
       provider: "apple",
@@ -82,8 +83,7 @@ async function addNewerStorePlus(userId: string) {
       referenceId: userId,
       status: "active",
       userId,
-    },
-  });
+    });
 }
 
 describe("website Plus cancellation", () => {
@@ -111,7 +111,7 @@ describe("website Plus cancellation", () => {
     expect(stripe.cancel).not.toHaveBeenCalled();
 
     await expect(
-      prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+      db.query.subscriptions.findFirst({ where: { referenceId: user.id } }),
     ).resolves.toMatchObject({ cancelAt: endsAt, cancelAtPeriodEnd: true, status: "active" });
   });
 
@@ -133,7 +133,7 @@ describe("website Plus cancellation", () => {
     expect(stripe.update).not.toHaveBeenCalled();
 
     await expect(
-      prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+      db.query.subscriptions.findFirst({ where: { referenceId: user.id } }),
     ).resolves.toMatchObject({ status: "canceled" });
   });
 
@@ -149,7 +149,7 @@ describe("website Plus cancellation", () => {
     });
 
     await expect(
-      prisma.subscription.findFirst({ where: { provider: "apple", userId: user.id } }),
+      db.query.subscriptions.findFirst({ where: { provider: "apple", userId: user.id } }),
     ).resolves.toMatchObject({ cancelAtPeriodEnd: false, status: "active" });
   });
 
@@ -167,7 +167,7 @@ describe("website Plus cancellation", () => {
     expect(stripe.update).toHaveBeenCalledExactlyOnceWith(subscription.id, { cancel_at: "" });
 
     await expect(
-      prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+      db.query.subscriptions.findFirst({ where: { referenceId: user.id } }),
     ).resolves.toMatchObject({ cancelAt: null, cancelAtPeriodEnd: false, status: "active" });
   });
 
@@ -249,7 +249,7 @@ describe("website Plus cancellation", () => {
       await expect(action()).resolves.toStrictEqual({ status: "unavailable" });
 
       await expect(
-        prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+        db.query.subscriptions.findFirst({ where: { referenceId: user.id } }),
       ).resolves.toMatchObject({
         cancelAt: liveEnding ? periodEnd : null,
         cancelAtPeriodEnd: liveEnding,
@@ -350,7 +350,7 @@ describe("website Plus cancellation", () => {
     await expect(cancelWebPlus()).rejects.toThrow("Stripe unavailable");
 
     await expect(
-      prisma.subscription.findFirst({ where: { referenceId: user.id } }),
+      db.query.subscriptions.findFirst({ where: { referenceId: user.id } }),
     ).resolves.toMatchObject({ cancelAtPeriodEnd: false });
   });
 });

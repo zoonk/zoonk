@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -57,9 +57,9 @@ describe("course placement after completion", () => {
     await refreshGoalPath({ goalId });
 
     const items = () =>
-      prisma.planItem.findMany({
+      db.query.planItems.findMany({
+        columns: { id: true, stage: true, status: true },
         orderBy: { position: "asc" },
-        select: { id: true, stage: true, status: true },
         where: { planId: plan.id },
       });
 
@@ -114,9 +114,9 @@ describe("course placement after completion", () => {
     await finish();
 
     const skillId = skills[0]!.id;
-    const where = { kind: "lesson" as const, planId: plan.id, skillId };
+    const where = { kind: "lesson", planId: plan.id, skillId } satisfies Filter<"planItems">;
 
-    await expect(prisma.planItem.findFirstOrThrow({ where })).resolves.toMatchObject({
+    await expect(db.query.planItems.findFirst({ where }).then(foundRow)).resolves.toMatchObject({
       status: "testedOut",
     });
 
@@ -137,7 +137,7 @@ describe("course placement after completion", () => {
       sessionId: session.id,
     });
 
-    await expect(prisma.planItem.findFirstOrThrow({ where })).resolves.toMatchObject({
+    await expect(db.query.planItems.findFirst({ where }).then(foundRow)).resolves.toMatchObject({
       status: "todo",
     });
 
@@ -156,10 +156,10 @@ describe("course placement after completion", () => {
     const { finish, planItems, skills } = await setup();
     const finer = await skillFixture();
 
-    await prisma.lessonSkill.updateMany({
-      data: { skillId: finer.id },
-      where: { lessonId: planItems[0]!.lessonId!, skillId: skills[0]!.id },
-    });
+    await db
+      .update(tables.lessonSkills)
+      .set({ skillId: finer.id })
+      .where(matching.lessonSkills({ lessonId: planItems[0]!.lessonId!, skillId: skills[0]!.id }));
 
     const finished = await finish();
 
@@ -177,13 +177,13 @@ describe("course placement after completion", () => {
   it("separates completed lessons from this start when finishing and reopening the result", async () => {
     const { finish, goalId, planItems, user } = await setup([2, 5]);
 
-    await prisma.planItem.update({
-      data: { chapterId: planItems[0]!.chapterId },
-      where: { id: planItems[2]!.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ chapterId: planItems[0]!.chapterId })
+      .where(eq(tables.planItems.id, planItems[2]!.id));
 
     const study = (index: number) =>
-      prisma.$transaction((tx) =>
+      db.transaction((tx) =>
         completeLessonPlanItems(tx, {
           lessonId: planItems[index]!.lessonId!,
           now: new Date(),
@@ -194,10 +194,10 @@ describe("course placement after completion", () => {
 
     await study(0);
 
-    await prisma.planItem.update({
-      data: { completedAt: new Date(), status: "testedOut" },
-      where: { id: planItems[1]!.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: new Date(), status: "testedOut" })
+      .where(eq(tables.planItems.id, planItems[1]!.id));
 
     const result = (done: number, skipped: number) => ({
       course: { done, lessons: 7, skipped },
@@ -258,10 +258,10 @@ describe("course placement after completion", () => {
     await finish();
     const skillId = skills[0]!.id;
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { planId: plan.id, skillId: { not: skillId } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: new Date(), status: "done" })
+      .where(matching.planItems({ planId: plan.id, skillId: { ne: skillId } }));
 
     // The stage's fight was won, so only the lesson decides the credit.
     await planItemFixture({
@@ -273,10 +273,9 @@ describe("course placement after completion", () => {
     });
 
     const units = async () => {
-      const saved = await prisma.plan.findUniqueOrThrow({
-        select: UNIT_PLAN_SELECT,
-        where: { id: plan.id },
-      });
+      const saved = foundRow(
+        await db.query.plans.findFirst({ ...UNIT_PLAN_SELECT, where: { id: plan.id } }),
+      );
 
       return loadCertificateUnits({ goal, plan: saved });
     };
@@ -300,14 +299,14 @@ describe("course placement after completion", () => {
     });
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { itemId: item.id, userId: user.id } }),
+      db.query.attempts.findFirst({ where: { itemId: item.id, userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ isCorrect: true });
 
     const afterAnswer = await units();
 
     expect(afterAnswer.units.some((unit) => !unit.finished)).toBe(true);
 
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       completeLessonPlanItems(tx, {
         lessonId: planItems[0]!.lessonId!,
         now: new Date(),

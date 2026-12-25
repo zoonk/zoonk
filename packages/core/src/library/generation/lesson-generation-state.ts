@@ -1,5 +1,5 @@
 import "server-only";
-import { type Lesson, type TransactionClient, prisma } from "@zoonk/db";
+import { type Lesson, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
@@ -36,14 +36,14 @@ function toLessonGenerationState(lesson: StateRow): LessonGenerationState {
 
 export async function getLessonGenerationStates(
   lessonIds: readonly string[],
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<Map<string, LessonGenerationState>> {
   if (lessonIds.length === 0) {
     return new Map();
   }
 
-  const lessons = await client.lesson.findMany({
-    select: {
+  const lessons = await client.query.lessons.findMany({
+    columns: {
       contentRunId: true,
       contentStatus: true,
       heldBackDrafts: true,
@@ -65,7 +65,7 @@ export function canRedraftLesson(state: LessonGenerationState | null | undefined
 
 export async function getLessonGenerationState(
   lessonId: string,
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<LessonGenerationState | null> {
   const states = await getLessonGenerationStates([lessonId], client);
   return states.get(lessonId) ?? null;
@@ -82,22 +82,23 @@ export async function isLessonSavedByRun({
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const saved = await prisma.lesson.count({
-    where: {
+  const saved = await db.$count(
+    tables.lessons,
+    matching.lessons({
       contentRunId: workflowRunId,
       contentStatus: { in: ["running", "completed"] },
       id: lessonId,
-      steps: { some: CURRENT_STEPS },
-    },
-  });
+      steps: CURRENT_STEPS,
+    }),
+  );
 
   return saved > 0;
 }
 
 /** The run that holds the lesson's plan claim, so a claim whose run has died can be released. */
 export async function readLessonSpecRunId(lessonId: string): Promise<string | null> {
-  const lesson = await prisma.lesson.findUnique({
-    select: { specRunId: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { specRunId: true },
     where: { id: lessonId },
   });
 
@@ -111,9 +112,10 @@ export async function isLessonSpecSavedByRun({
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const saved = await prisma.lesson.count({
-    where: { id: lessonId, specRunId: workflowRunId, specStatus: "completed" },
-  });
+  const saved = await db.$count(
+    tables.lessons,
+    matching.lessons({ id: lessonId, specRunId: workflowRunId, specStatus: "completed" }),
+  );
 
   return saved > 0;
 }
@@ -126,18 +128,20 @@ export async function completeLessonContent({
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const { count } = await prisma.lesson.updateMany({
-    data: { contentStatus: "completed" },
-    where: { contentRunId: workflowRunId, contentStatus: "running", id: lessonId },
-  });
+  const { rowCount } = await db
+    .update(tables.lessons)
+    .set({ contentStatus: "completed" })
+    .where(
+      matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
+    );
 
-  if (count > 0) {
+  if (rowCount) {
     revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
     return true;
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    select: { contentRunId: true, contentStatus: true },
+  const lesson = await db.query.lessons.findFirst({
+    columns: { contentRunId: true, contentStatus: true },
     where: { id: lessonId },
   });
 
@@ -153,24 +157,26 @@ export async function releaseStaleLessonClaims({
   setAside?: boolean;
   staleRunId: string;
 }): Promise<boolean> {
-  const { released, tags: usageTags } = await prisma.$transaction(async (tx) => {
+  const { released, tags: usageTags } = await db.transaction(async (tx) => {
     const [content, spec] = await Promise.all([
-      tx.lesson.updateMany({
-        data: { contentStatus: "failed", ...(setAside && { setAsideAt: new Date() }) },
-        where: {
-          contentRunId: staleRunId,
-          contentStatus: { in: ["pending", "running"] },
-          id: lessonId,
-        },
-      }),
-      tx.lesson.updateMany({
-        data: { specStatus: "failed" },
-        where: { id: lessonId, specRunId: staleRunId, specStatus: "running" },
-      }),
+      tx
+        .update(tables.lessons)
+        .set({ contentStatus: "failed", ...(setAside && { setAsideAt: new Date() }) })
+        .where(
+          matching.lessons({
+            contentRunId: staleRunId,
+            contentStatus: { in: ["pending", "running"] },
+            id: lessonId,
+          }),
+        ),
+      tx
+        .update(tables.lessons)
+        .set({ specStatus: "failed" })
+        .where(matching.lessons({ id: lessonId, specRunId: staleRunId, specStatus: "running" })),
     ]);
 
-    const tags = content.count && setAside ? await releaseUnplayedLessons(tx, lessonId) : [];
-    return { released: content.count + spec.count > 0, tags };
+    const tags = content.rowCount && setAside ? await releaseUnplayedLessons(tx, lessonId) : [];
+    return { released: Boolean(content.rowCount || spec.rowCount), tags };
   });
 
   if (released) {

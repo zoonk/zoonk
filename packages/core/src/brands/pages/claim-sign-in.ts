@@ -1,6 +1,6 @@
 import "server-only";
 import { signInProvenEmail } from "@zoonk/auth/proven-email-session";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { headers } from "next/headers";
 import { lockNames } from "./address";
 import { codeOf, newNonce } from "./claim-code";
@@ -60,11 +60,15 @@ export async function mailVisitorCode({
 }) {
   const code = { identifier: codeIdentifier({ email, organizationId }), value: newNonce() };
 
-  const row = await prisma.$transaction(async (tx) => {
+  const row = await db.transaction(async (tx) => {
     await lockNames(tx);
 
     return (await countMailedCode(tx, { asker: "visitor", domain }))
-      ? tx.verification.create({ data: { ...code, expiresAt: codeExpiry() } })
+      ? tx
+          .insert(tables.verifications)
+          .values({ ...code, expiresAt: codeExpiry() })
+          .returning()
+          .then(foundRow)
       : null;
   });
 
@@ -77,18 +81,20 @@ export async function mailVisitorCode({
 }
 
 function findCode(tx: TransactionClient, id: string) {
-  return tx.verification.findFirst({ where: { id, identifier: { startsWith: CODE_PREFIX } } });
+  return tx.query.verifications
+    .findFirst({ where: { id, identifier: { like: `${CODE_PREFIX}%` } } })
+    .then((row) => row ?? null);
 }
 
 /** The address a code went to, for whoever holds its id: only the browser that asked for it. */
 export async function getClaimCodeEmail(id: string): Promise<string | null> {
-  const row = await findCode(prisma, id);
+  const row = await findCode(db, id);
   return row && readIdentifier(row.identifier).email;
 }
 
 /** Mails the same code again while it can still be used, or a new one in its place. */
 export async function resendClaimCode(id: string): Promise<"gone" | "limited" | "sent"> {
-  const asked = await findCode(prisma, id);
+  const asked = await findCode(db, id);
 
   if (!asked) {
     return "gone";
@@ -101,7 +107,7 @@ export async function resendClaimCode(id: string): Promise<"gone" | "limited" | 
     return "gone";
   }
 
-  const sent = await prisma.$transaction(async (tx) => {
+  const sent = await db.transaction(async (tx) => {
     await lockNames(tx);
     const row = await findCode(tx, id);
 
@@ -116,10 +122,13 @@ export async function resendClaimCode(id: string): Promise<"gone" | "limited" | 
     const works = row.value !== SPENT && row.expiresAt > new Date();
     const value = works ? row.value : newNonce();
 
-    const { count } = await tx.verification.updateMany({
-      data: { expiresAt: codeExpiry(), value },
-      where: { id, value: row.value },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.verifications)
+          .set({ expiresAt: codeExpiry(), value })
+          .where(matching.verifications({ id, value: row.value }))
+      ).rowCount ?? 0;
 
     return count > 0 ? { ...row, value } : ("gone" as const);
   });
@@ -152,12 +161,12 @@ export async function enterClaimCode({
   code: string;
   id: string;
 }): Promise<"expired" | "refused" | "signedIn"> {
-  const row = await prisma.verification.findFirst({
+  const row = await db.query.verifications.findFirst({
     where: {
       expiresAt: { gt: new Date() },
       id,
-      identifier: { startsWith: CODE_PREFIX },
-      value: { not: SPENT },
+      identifier: { like: `${CODE_PREFIX}%` },
+      value: { ne: SPENT },
     },
   });
 
@@ -175,13 +184,13 @@ export async function enterClaimCode({
   const sessionId =
     (await findCurrentSession(request)) ?? (await signInProvenEmail({ email, headers: request }));
 
-  await prisma.verification.create({
-    data: {
+  await db
+    .insert(tables.verifications)
+    .values({
       expiresAt: codeExpiry(),
       identifier: proofIdentifier({ organizationId, sessionId }),
       value: email,
-    },
-  });
+    });
 
   return "signedIn";
 }
@@ -196,7 +205,7 @@ export async function findProof(organizationId: string) {
 
   const { sessionId } = claimant;
 
-  const row = await prisma.verification.findFirst({
+  const row = await db.query.verifications.findFirst({
     orderBy: { createdAt: "desc" },
     where: {
       expiresAt: { gt: new Date() },
@@ -214,10 +223,9 @@ export async function getClaimAccount(organizationId: string) {
   const claimant = await readClaimant(organizationId);
 
   return claimant.status === "account"
-    ? prisma.user.findUniqueOrThrow({
-        select: { email: true, name: true },
-        where: { id: claimant.userId },
-      })
+    ? db.query.users
+        .findFirst({ columns: { email: true, name: true }, where: { id: claimant.userId } })
+        .then(foundRow)
     : null;
 }
 
