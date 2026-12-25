@@ -673,11 +673,11 @@ msgctxt "RpdJZF"
 msgid "For your security, log in again, then delete your account."
 msgstr "Melde dich zu deiner Sicherheit noch einmal an und lösch dann dein Konto."
 
-#. In the box that deletes an account, when we couldn't check how the person pays, if they do.
+#. In the box that deletes an account, when we couldn't check how the person pays for Zoonk, if they do. Deleting the account doesn't stop a subscription bought in one of those stores.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
-msgctxt "1UbFqG"
-msgid "If you pay for Zoonk through the App Store or Google Play, cancel it there. Deleting your account doesn’t cancel it."
-msgstr "Wenn du Zoonk über den App Store oder Google Play bezahlst, kündige dein Abo dort. Durch das Löschen deines Kontos wird dein Abo nicht gekündigt."
+msgctxt "oap2P3"
+msgid "Paying through the App Store or Google Play? Cancel there too."
+msgstr "Zahlst du über den App Store oder Google Play? Kündige dein Abo auch dort."
 
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
@@ -1575,9 +1575,9 @@ msgid "We couldn’t send a code. Try again."
 msgstr "Wir konnten keinen Code senden. Versuch es noch einmal."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "Warte eine Minute und forder dann einen neuen Code an."
+msgctxt "approve.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Warte eine Minute und versuch es dann noch einmal."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -6713,6 +6713,11 @@ msgstr "Noch einmal senden"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "Abbrechen"
+
+#: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Warte eine Minute und versuch es dann noch einmal."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"

@@ -673,11 +673,11 @@ msgctxt "RpdJZF"
 msgid "For your security, log in again, then delete your account."
 msgstr "Güvenliğin için tekrar giriş yap, ardından hesabını sil."
 
-#. In the box that deletes an account, when we couldn't check how the person pays, if they do.
+#. In the box that deletes an account, when we couldn't check how the person pays for Zoonk, if they do. Deleting the account doesn't stop a subscription bought in one of those stores.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
-msgctxt "1UbFqG"
-msgid "If you pay for Zoonk through the App Store or Google Play, cancel it there. Deleting your account doesn’t cancel it."
-msgstr "Zoonk için App Store veya Google Play üzerinden ödeme yapıyorsan aboneliğini oradan iptal et. Hesabını silmek aboneliğini iptal etmez."
+msgctxt "oap2P3"
+msgid "Paying through the App Store or Google Play? Cancel there too."
+msgstr "App Store veya Google Play üzerinden mi ödeme yapıyorsun? Aboneliğini oradan da iptal et."
 
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
@@ -1575,9 +1575,9 @@ msgid "We couldn’t send a code. Try again."
 msgstr "Kod gönderemedik. Tekrar dene."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "Bir dakika bekle, sonra yeni bir kod iste."
+msgctxt "approve.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Bir dakika bekleyip tekrar dene."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -6713,6 +6713,11 @@ msgstr "Tekrar gönder"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "İptal et"
+
+#: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Bir dakika bekleyip tekrar dene."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"

@@ -148,7 +148,6 @@ function CreatePasskey({
   title: Title;
 }) {
   const t = useExtracted("passkeys");
-  const words = useCodeWords();
   const [problem, setProblem] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -171,7 +170,11 @@ function CreatePasskey({
         if (sent === "sent") {
           onCodeSent();
         } else {
-          setProblem(words.sending[sent ?? "failed"]);
+          setProblem(
+            sent === "rateLimited"
+              ? t("Wait a minute, then try again.")
+              : t("We couldn’t send a code. Try again."),
+          );
         }
       } else {
         setProblem(t("That didn’t work. Try again."));

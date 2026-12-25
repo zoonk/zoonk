@@ -25,9 +25,8 @@ export async function StoreCancelNotice() {
     <p>
       {t({
         description:
-          "In the box that deletes an account, when we couldn't check how the person pays, if they do.",
-        message:
-          "If you pay for Zoonk through the App Store or Google Play, cancel it there. Deleting your account doesn’t cancel it.",
+          "In the box that deletes an account, when we couldn't check how the person pays for Zoonk, if they do. Deleting the account doesn't stop a subscription bought in one of those stores.",
+        message: "Paying through the App Store or Google Play? Cancel there too.",
       })}
     </p>
   );
