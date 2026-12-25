@@ -12,8 +12,12 @@ import { EARLIER_LOGIN_STATE_COOKIE, getLoginStateCookieName } from "./ott-state
 
 const AUTH_SUCCESS_REDIRECT = "/";
 
+/**
+ * A date, since Next drops `Max-Age=0` when it adds the session's cookies, and the cookie stays
+ * (https://github.com/vercel/edge-runtime/issues/1155).
+ */
 function getExpiredCookie(name: string): string {
-  return `${name}=; Max-Age=0; Path=/; SameSite=Lax`;
+  return `${name}=; Expires=${new Date(0).toUTCString()}; Path=/; SameSite=Lax`;
 }
 
 function getSafeNextPath(request: NextRequest): string | null {

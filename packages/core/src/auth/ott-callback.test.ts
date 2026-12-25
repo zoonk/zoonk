@@ -21,17 +21,17 @@ const OTHER_TAB_STATE = "other-tab-state";
 const BROWSER_USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
 
+/** The browser opened both logins, so a name they shared would keep only the last. */
+const BROWSER_COOKIES = new Map(
+  [STATE, OTHER_TAB_STATE].map((value) => {
+    const name = getLoginStateCookieName(value);
+    return [name, { name, value }];
+  }),
+);
+
 function callbackRequest(path: string): NextRequest {
   return {
-    cookies: {
-      get: (name: string) => {
-        const value = [STATE, OTHER_TAB_STATE].find(
-          (state) => getLoginStateCookieName(state) === name,
-        );
-
-        return value && { name, value };
-      },
-    },
+    cookies: BROWSER_COOKIES,
     headers: new Headers({ "accept-language": "pt-BR" }),
     nextUrl: new URL(path, "http://localhost:3000"),
   } as unknown as NextRequest;
