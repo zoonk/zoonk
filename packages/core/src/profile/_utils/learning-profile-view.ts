@@ -1,4 +1,4 @@
-import { type BuddyGlasses, type UserLearningProfile, prisma } from "@zoonk/db";
+import { type BuddyGlasses, type UserLearningProfile, db } from "@zoonk/db";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import {
   type RecentCountries,
@@ -51,7 +51,7 @@ export async function findLearningProfileView({
   site = null,
   userId,
 }: {
-  knownProfile?: UserLearningProfile | null | Promise<UserLearningProfile | null>;
+  knownProfile?: UserLearningProfile | null | Promise<UserLearningProfile | null | undefined>;
   language?: string;
   readRecentCountries?: typeof loadRecentCountries;
   site?: { activeGoalId: string | null; organizationId: string } | null;
@@ -59,7 +59,7 @@ export async function findLearningProfileView({
 }): Promise<LearningProfileView> {
   const [profile, availableGlasses, recent] = await Promise.all([
     knownProfile === undefined
-      ? prisma.userLearningProfile.findUnique({ where: { userId } })
+      ? db.query.userLearningProfiles.findFirst({ where: { userId } })
       : knownProfile,
     listAvailableGlasses(userId),
     readRecentCountries(userId, site?.organizationId),
@@ -68,7 +68,7 @@ export async function findLearningProfileView({
   const view = toLearningProfileView({
     availableGlasses,
     language,
-    profile: site && profile ? { ...profile, homeCountry: null } : profile,
+    profile: site && profile ? { ...profile, homeCountry: null } : (profile ?? null),
     recent,
   });
 

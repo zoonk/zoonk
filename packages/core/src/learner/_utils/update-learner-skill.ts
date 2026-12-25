@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { type GradedAnswer } from "../answer-rating";
 import { reviewSkillMemory } from "../fsrs-scheduler";
 
@@ -15,7 +15,7 @@ type SkillAnswer = {
 /** Maps merged skills to their survivor and unmerged skills to themselves. */
 export async function loadSkillSurvivors(
   skillIds: readonly string[],
-  transaction: TransactionClient = prisma,
+  transaction: TransactionClient = db,
 ): Promise<(skillId: string) => string> {
   const survivors = await loadSkillSurvivorMap(skillIds, transaction);
   return (skillId) => survivors.get(skillId) ?? skillId;
@@ -23,15 +23,15 @@ export async function loadSkillSurvivors(
 
 export async function loadSkillSurvivorMap(
   skillIds: readonly string[],
-  transaction: TransactionClient = prisma,
+  transaction: TransactionClient = db,
 ): Promise<Map<string, string>> {
   if (skillIds.length === 0) {
     return new Map();
   }
 
-  const merged = await transaction.skill.findMany({
-    select: { id: true, mergedIntoId: true },
-    where: { id: { in: [...skillIds] }, mergedIntoId: { not: null } },
+  const merged = await transaction.query.skills.findMany({
+    columns: { id: true, mergedIntoId: true },
+    where: { id: { in: [...skillIds] }, mergedIntoId: { isNotNull: true } },
   });
 
   return new Map(merged.map((skill) => [skill.id, skill.mergedIntoId ?? skill.id]));
@@ -42,18 +42,18 @@ export async function applyAnswerToLearnerSkill(
   { answer, learning, reviewedAt, skillId, timeZone, userId }: SkillAnswer,
   transaction: TransactionClient,
 ): Promise<void> {
-  await transaction.learnerSkill.createMany({ data: [{ skillId, userId }], skipDuplicates: true });
+  await transaction.insert(tables.learnerSkills).values({ skillId, userId }).onConflictDoNothing();
 
-  const memory = await transaction.learnerSkill.findUniqueOrThrow({
-    where: { userSkill: { skillId, userId } },
-  });
+  const memory = await transaction.query.learnerSkills
+    .findFirst({ where: { skillId, userId } })
+    .then(foundRow);
 
-  const { count } = await transaction.learnerSkill.updateMany({
-    data: reviewSkillMemory({ answer, learning, memory, reviewedAt, timeZone }),
-    where: { id: memory.id, reps: memory.reps },
-  });
+  const { rowCount } = await transaction
+    .update(tables.learnerSkills)
+    .set(reviewSkillMemory({ answer, learning, memory, reviewedAt, timeZone }))
+    .where(matching.learnerSkills({ id: memory.id, reps: memory.reps }));
 
-  if (count !== 1) {
+  if (rowCount !== 1) {
     throw new Error(`Learner skill ${skillId} changed while this learner's answer was recorded.`);
   }
 }

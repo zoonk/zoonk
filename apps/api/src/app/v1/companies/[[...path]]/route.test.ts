@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
@@ -32,9 +32,9 @@ async function connected() {
   const site = await brandSiteFixture();
   const organizationId = site.organization.id;
 
-  await prisma.subscription.create({
-    data: { plan: "company", referenceId: organizationId, status: "active" },
-  });
+  await db
+    .insert(tables.subscriptions)
+    .values({ plan: "company", referenceId: organizationId, status: "active" });
 
   const { accessToken: token } = await connectedToolFixture({ organizationId, user: site.owner });
   return { site, slug: site.organization.slug, token };

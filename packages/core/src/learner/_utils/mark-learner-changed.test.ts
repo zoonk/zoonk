@@ -1,7 +1,7 @@
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -14,35 +14,23 @@ async function plan(userId: string) {
   return planFixture({ goalId: goal.id });
 }
 
-function queryText(args: unknown): string {
-  if (typeof args === "object" && args !== null && "sql" in args && typeof args.sql === "string") {
-    return args.sql;
-  }
-
-  if (Array.isArray(args)) {
-    return args.every((part) => typeof part === "string") ? args.join("") : queryText(args[0]);
-  }
-
-  throw new Error("Expected a raw SQL query at the Prisma observation boundary");
-}
-
-function observeStatements() {
+/** Runs a write in a transaction and returns the raw statements it sent, in order. */
+async function recordStatements(write: (tx: TransactionClient) => Promise<unknown>) {
   const statements: string[] = [];
 
-  const client = prisma.$extends({
-    query: {
-      $executeRaw({ args, query }) {
-        statements.push(queryText(args));
-        return query(args);
-      },
-      $queryRaw({ args, query }) {
-        statements.push(queryText(args));
-        return query(args);
-      },
-    },
+  await db.transaction(async (tx) => {
+    const execute = tx.execute.bind(tx);
+
+    vi.spyOn(tx, "execute").mockImplementation(((query: Parameters<typeof execute>[0]) => {
+      const statement = execute(query);
+      statements.push(statement.getQuery().sql);
+      return statement;
+    }) as typeof execute);
+
+    await write(tx);
   });
 
-  return { client, statements };
+  return statements;
 }
 
 describe(markLearnerChanged, () => {
@@ -50,10 +38,10 @@ describe(markLearnerChanged, () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
     const plans = await Promise.all([plan(owner.id), plan(owner.id), plan(other.id)]);
 
-    await prisma.$transaction((tx) => markLearnerChanged(tx, { userId: owner.id }));
+    await db.transaction((tx) => markLearnerChanged(tx, { userId: owner.id }));
 
     await expect(
-      prisma.plan.findMany({
+      db.query.plans.findMany({
         orderBy: { id: "asc" },
         where: { id: { in: plans.map((row) => row.id) } },
       }),
@@ -63,11 +51,12 @@ describe(markLearnerChanged, () => {
         .map(() => ({ inputVersion: 0, version: 1 })),
     );
 
-    await prisma.$transaction((tx) =>
-      markLearnerChanged(tx, { planInputs: true, userId: owner.id }),
-    );
+    await db.transaction((tx) => markLearnerChanged(tx, { planInputs: true, userId: owner.id }));
 
-    const rows = await prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } });
+    const rows = await db.query.plans.findMany({
+      where: { id: { in: plans.map((row) => row.id) } },
+    });
+
     const versions = new Map(rows.map((row) => [row.id, row.inputVersion]));
 
     expect(plans.map((row) => versions.get(row.id))).toStrictEqual([1, 1, 0]);
@@ -79,23 +68,22 @@ describe(markLearnerChanged, () => {
     const goal = await goalFixture({ userId: user.id });
     const marker = { goalIds: [goal.id], planInputs: true, userId: user.id };
     const [created, sibling] = await Promise.all([planFixture({ goalId: goal.id }), plan(user.id)]);
-    await prisma.$transaction((tx) => markLearnerChanged(tx, marker));
+    await db.transaction((tx) => markLearnerChanged(tx, marker));
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: created.id } }),
+      db.query.plans.findFirst({ where: { id: created.id } }).then(foundRow),
     ).resolves.toMatchObject({ inputVersion: created.inputVersion + 1 });
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: sibling.id } }),
+      db.query.plans.findFirst({ where: { id: sibling.id } }).then(foundRow),
     ).resolves.toMatchObject({ inputVersion: sibling.inputVersion });
   });
 
   it("locks requested owned plans before the learner without invalidating planning inputs", async () => {
     const user = await userFixture();
     const plans = await Promise.all([plan(user.id), plan(user.id)]);
-    const { client, statements } = observeStatements();
 
-    await client.$transaction((tx) =>
+    const statements = await recordStatements((tx) =>
       markLearnerChanged(tx, {
         lockPlanIds: [plans[1]!.id, plans[0]!.id, plans[1]!.id],
         userId: user.id,
@@ -107,7 +95,7 @@ describe(markLearnerChanged, () => {
     expect(statements.some((query) => query.includes("input_version"))).toBe(false);
 
     await expect(
-      prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } }),
+      db.query.plans.findMany({ where: { id: { in: plans.map((row) => row.id) } } }),
     ).resolves.toMatchObject(plans.map(() => ({ inputVersion: 0, version: 1 })));
   });
 
@@ -115,7 +103,7 @@ describe(markLearnerChanged, () => {
     const user = await userFixture();
     const held = holdLearnerLock({ userId: user.id });
     const pid = await held.pid;
-    const second = prisma.$transaction((tx) => markLearnerChanged(tx, { userId: user.id }));
+    const second = db.transaction((tx) => markLearnerChanged(tx, { userId: user.id }));
 
     try {
       await waitForBlockedStatement(pid, LEARNER_LOCK);
@@ -130,9 +118,8 @@ describe(markLearnerChanged, () => {
   it("marks plan inputs with one plans update, its locks taken before the learner's", async () => {
     const user = await userFixture();
     const plans = await Promise.all([plan(user.id), plan(user.id)]);
-    const { client, statements } = observeStatements();
 
-    await client.$transaction((tx) =>
+    const statements = await recordStatements((tx) =>
       markLearnerChanged(tx, { planInputs: true, userId: user.id }),
     );
 
@@ -148,7 +135,9 @@ describe(markLearnerChanged, () => {
     expect(locks.length).toBeGreaterThan(0);
     expect(locks.every((index) => index < learnerLock)).toBe(true);
 
-    const rows = await prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } });
+    const rows = await db.query.plans.findMany({
+      where: { id: { in: plans.map((row) => row.id) } },
+    });
 
     expect(rows.every((row) => row.inputVersion === 1 && row.version === 1)).toBe(true);
   });
@@ -163,8 +152,8 @@ describe(markPlansChanged, () => {
     const continueFirst = Promise.withResolvers<null>();
     const secondPID = Promise.withResolvers<number>();
 
-    const firstWriter = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM plans WHERE id = ${firstPlan.id}::uuid FOR UPDATE`;
+    const firstWriter = db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT id FROM plans WHERE id = ${firstPlan.id}::uuid FOR UPDATE`);
       locked.resolve(null);
       await continueFirst.promise;
       return markLearnerChanged(tx, { planInputs: true, userId: firstUser.id });
@@ -172,8 +161,10 @@ describe(markPlansChanged, () => {
 
     await locked.promise;
 
-    const secondWriter = prisma.$transaction(async (tx) => {
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid()::int AS pid`;
+    const secondWriter = db.transaction(async (tx) => {
+      const {
+        rows: [backend],
+      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid()::int AS pid`);
 
       if (!backend) {
         throw new Error("Expected transaction backend");
@@ -181,7 +172,11 @@ describe(markPlansChanged, () => {
 
       secondPID.resolve(backend.pid);
       await markPlansChanged(tx, { planIds: [secondPlan.id, firstPlan.id, firstPlan.id] });
-      await tx.plan.update({ data: { version: { increment: 1 } }, where: { id: firstPlan.id } });
+
+      await tx
+        .update(tables.plans)
+        .set({ version: sql`${tables.plans.version} + 1` })
+        .where(eq(tables.plans.id, firstPlan.id));
     });
 
     const pid = await secondPID.promise;
@@ -189,9 +184,11 @@ describe(markPlansChanged, () => {
     try {
       await expect
         .poll(async () => {
-          const [backend] = await prisma.$queryRaw<{ waiting: boolean }[]>`
+          const {
+            rows: [backend],
+          } = await db.execute<{ waiting: boolean }>(sql`
           SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = ${pid}
-        `;
+        `);
 
           return backend?.waiting;
         })
@@ -203,7 +200,7 @@ describe(markPlansChanged, () => {
     await Promise.all([firstWriter, secondWriter]);
 
     await expect(
-      prisma.plan.findMany({
+      db.query.plans.findMany({
         orderBy: { id: "asc" },
         where: { id: { in: [firstPlan.id, secondPlan.id] } },
       }),
@@ -221,15 +218,15 @@ describe(markPlansChanged, () => {
     const planIds = [one.id, two.id, three.id];
 
     await Promise.all([
-      prisma.$transaction((tx) => markPlansChanged(tx, { planIds })),
-      prisma.$transaction((tx) => markPlansChanged(tx, { planIds: planIds.toReversed() })),
-      prisma.$transaction((tx) => markLearnerChanged(tx, { planInputs: true, userId: first.id })),
-      prisma.$transaction((tx) => markLearnerChanged(tx, { planInputs: true, userId: second.id })),
+      db.transaction((tx) => markPlansChanged(tx, { planIds })),
+      db.transaction((tx) => markPlansChanged(tx, { planIds: planIds.toReversed() })),
+      db.transaction((tx) => markLearnerChanged(tx, { planInputs: true, userId: first.id })),
+      db.transaction((tx) => markLearnerChanged(tx, { planInputs: true, userId: second.id })),
     ]);
 
-    await expect(prisma.plan.findMany({ where: { id: { in: planIds } } })).resolves.toMatchObject(
-      planIds.map(() => ({ inputVersion: 3 })),
-    );
+    await expect(
+      db.query.plans.findMany({ where: { id: { in: [...planIds] } } }),
+    ).resolves.toMatchObject(planIds.map(() => ({ inputVersion: 3 })));
   });
 
   it("rolls every plan mark back together", async () => {
@@ -237,14 +234,14 @@ describe(markPlansChanged, () => {
     const plans = await Promise.all([plan(first.id), plan(second.id)]);
 
     await expect(
-      prisma.$transaction(async (tx) => {
+      db.transaction(async (tx) => {
         await markPlansChanged(tx, { planIds: plans.map((item) => item.id) });
         throw new Error("Roll back shared write");
       }),
     ).rejects.toThrow("Roll back shared write");
 
     await expect(
-      prisma.plan.findMany({ where: { id: { in: plans.map((row) => row.id) } } }),
+      db.query.plans.findMany({ where: { id: { in: plans.map((row) => row.id) } } }),
     ).resolves.toMatchObject(plans.map(() => ({ inputVersion: 0 })));
   });
 
@@ -255,7 +252,7 @@ describe(markPlansChanged, () => {
       userFixture(),
     ]);
 
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
 
     const [one, two, three, other] = await Promise.all([
       plan(first.id),
@@ -265,12 +262,10 @@ describe(markPlansChanged, () => {
     ]);
 
     await expect(
-      prisma.$transaction((tx) =>
-        markPlansChanged(tx, { planIds: [one.id, one.id, two.id, three.id] }),
-      ),
+      db.transaction((tx) => markPlansChanged(tx, { planIds: [one.id, one.id, two.id, three.id] })),
     ).resolves.toBeUndefined();
 
-    const rows = await prisma.plan.findMany({
+    const rows = await db.query.plans.findMany({
       where: { id: { in: [one.id, two.id, three.id, other.id] } },
     });
 
@@ -278,6 +273,6 @@ describe(markPlansChanged, () => {
 
     expect([one, two, three, other].map((row) => versions.get(row.id))).toStrictEqual([1, 1, 1, 0]);
 
-    await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [] }));
+    await db.transaction((tx) => markPlansChanged(tx, { planIds: [] }));
   });
 });

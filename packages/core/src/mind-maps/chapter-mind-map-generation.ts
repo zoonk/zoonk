@@ -1,6 +1,6 @@
 import "server-only";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { getPrivateReaderId, toPrivateTo } from "../library/private-to";
 import { loadMindMapSource } from "./_utils/load-mind-map-source";
 import {
@@ -28,10 +28,12 @@ export type {
 } from "./_utils/map-drawing";
 
 async function findMindMap(chapterId: string) {
-  return prisma.chapterMindMap.findUnique({
-    include: { chapter: { select: { organizationId: true, ownerId: true, visibility: true } } },
-    where: { chapterId },
-  });
+  return db.query.chapterMindMaps
+    .findFirst({
+      where: { chapterId },
+      with: { chapter: { columns: { organizationId: true, ownerId: true, visibility: true } } },
+    })
+    .then((row) => row ?? null);
 }
 
 /** Workflow bridge, not authorization: records the owner before it starts any lessons. */
@@ -92,17 +94,17 @@ export async function writeChapterMindMapStructure({
     chapter: source,
   });
 
-  const saved = await prisma.chapterMindMap.updateMany({
-    data: {
+  const saved = await db
+    .update(tables.chapterMindMaps)
+    .set({
       language: source.language,
       model: provenance.model,
       promptVersion: provenance.promptVersion,
       structure: data,
-    },
-    where: { chapterId, runId: analytics.runId, status: "running" },
-  });
+    })
+    .where(matching.chapterMindMaps({ chapterId, runId: analytics.runId, status: "running" }));
 
-  return saved.count === 1;
+  return (saved.rowCount ?? 0) === 1;
 }
 
 function chapterRows(chapterId: string): DrawingRows {
@@ -125,8 +127,14 @@ function chapterRows(chapterId: string): DrawingRows {
       };
     },
     label: `Chapter ${chapterId}`,
-    update: ({ data, where }) =>
-      prisma.chapterMindMap.updateMany({ data, where: { ...where, chapterId } }),
+    update: async ({ data, where }) => {
+      const updated = await db
+        .update(tables.chapterMindMaps)
+        .set(data)
+        .where(matching.chapterMindMaps({ ...where, chapterId }));
+
+      return updated.rowCount ?? 0;
+    },
   };
 }
 
@@ -216,15 +224,15 @@ export async function failChapterMindMap({
   chapterId: string;
   runId: string;
 }): Promise<void> {
-  await prisma.chapterMindMap.updateMany({
-    data: { redrawOwedAt: null, status: "completed" },
-    where: { chapterId, redrawOwedAt: { not: null }, runId },
-  });
+  await db
+    .update(tables.chapterMindMaps)
+    .set({ redrawOwedAt: null, status: "completed" })
+    .where(matching.chapterMindMaps({ chapterId, redrawOwedAt: { isNotNull: true }, runId }));
 
-  await prisma.chapterMindMap.updateMany({
-    data: { status: "failed" },
-    where: { chapterId, runId, status: "running" },
-  });
+  await db
+    .update(tables.chapterMindMaps)
+    .set({ status: "failed" })
+    .where(matching.chapterMindMaps({ chapterId, runId, status: "running" }));
 }
 
 export async function finishChapterMindMapRedraw({
@@ -234,18 +242,18 @@ export async function finishChapterMindMapRedraw({
   chapterId: string;
   runId: string;
 }): Promise<void> {
-  await prisma.chapterMindMap.updateMany({
-    data: { redrawOwedAt: null, status: "completed" },
-    where: { chapterId, runId },
-  });
+  await db
+    .update(tables.chapterMindMaps)
+    .set({ redrawOwedAt: null, status: "completed" })
+    .where(matching.chapterMindMaps({ chapterId, runId }));
 }
 
 /** Includes maps a live run still redraws, which a start under the map's run token joins. */
 export async function listOwedMindMapRedraws(): Promise<string[]> {
-  const rows = await prisma.chapterMindMap.findMany({
+  const rows = await db.query.chapterMindMaps.findMany({
+    limit: 100,
     orderBy: { redrawOwedAt: "asc" },
-    take: 100,
-    where: { redrawOwedAt: { not: null } },
+    where: { redrawOwedAt: { isNotNull: true } },
   });
 
   return rows.map((row) => row.chapterId);

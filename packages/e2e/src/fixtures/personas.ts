@@ -1,6 +1,6 @@
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
-import { type SeedPersonaName } from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { db, foundRow } from "@zoonk/db";
+import { type SeedPersonaName } from "@zoonk/db/seed/learners/seed-personas";
 import { uniqueTag } from "../unique-tag";
 import { seedPersonaCopy } from "./seed";
 import { type E2EUser } from "./users";
@@ -40,7 +40,7 @@ export async function createE2EPersona(
 
   const [storageState, goal] = await Promise.all([
     signIn({ baseURL, email }),
-    prisma.goal.findUniqueOrThrow({ select: { timezone: true }, where: { id: goalId } }),
+    db.query.goals.findFirst({ columns: { timezone: true }, where: { id: goalId } }).then(foundRow),
   ]);
 
   return {

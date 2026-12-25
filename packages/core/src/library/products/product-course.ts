@@ -1,5 +1,5 @@
 import "server-only";
-import { type ContentAudience, type Course, prisma } from "@zoonk/db";
+import { type ContentAudience, type Course, db, foundRow, sameAs, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../_utils/available-course-slug";
@@ -7,12 +7,14 @@ import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows
 import { pickCurrentRelease } from "./current-release";
 
 function loadProduct(productId: string) {
-  return prisma.product.findUniqueOrThrow({
-    include: {
-      releases: { select: { id: true, name: true, releasedAt: true, releasedMonthOnly: true } },
-    },
-    where: { id: productId },
-  });
+  return db.query.products
+    .findFirst({
+      where: { id: productId },
+      with: {
+        releases: { columns: { id: true, name: true, releasedAt: true, releasedMonthOnly: true } },
+      },
+    })
+    .then(foundRow);
 }
 
 type CourseProduct = Awaited<ReturnType<typeof loadProduct>>;
@@ -70,36 +72,46 @@ export async function findOrCreateProductCourse({
   const { organizationId } = product;
   const { key, releaseId, title } = toCourseKind({ now, pinnedReleaseId, product });
 
-  return prisma.$transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
 
-    const existing = await tx.course.findFirst({
+    const existing = await tx.query.courses.findFirst({
       orderBy: { createdAt: "asc" },
-      where: { ...key, audience, language, organizationId, productId, userId: null },
+      where: {
+        ...key,
+        audience: sameAs(audience),
+        language,
+        organizationId,
+        productId,
+        userId: { isNull: true },
+      },
     });
 
     if (existing) {
       return { course: existing, created: false };
     }
 
-    const course = await tx.course.create({
-      data: {
-        ...toProvenanceData(provenance),
-        audience,
-        format: "core",
-        isPinned: key.isPinned,
-        isPublished: false,
-        language,
-        normalizedTitle: normalizeString(title),
-        organizationId,
-        outlineStatus: "pending",
-        productId,
-        productReleaseId: releaseId,
-        slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
-        title,
-        visibility: "public",
-      },
-    });
+    const course = foundRow(
+      await tx
+        .insert(tables.courses)
+        .values({
+          ...toProvenanceData(provenance),
+          audience,
+          format: "core",
+          isPinned: key.isPinned,
+          isPublished: false,
+          language,
+          normalizedTitle: normalizeString(title),
+          organizationId,
+          outlineStatus: "pending",
+          productId,
+          productReleaseId: releaseId,
+          slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
+          title,
+          visibility: "public",
+        })
+        .returning(),
+    );
 
     return { course, created: true };
   });

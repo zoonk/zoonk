@@ -1,4 +1,3 @@
-import { prisma } from "@zoonk/db";
 import { prepareE2EData } from "@zoonk/e2e/e2e-data";
 
 /**
@@ -7,5 +6,4 @@ import { prepareE2EData } from "@zoonk/e2e/e2e-data";
  */
 export default async function globalSetup(): Promise<void> {
   await prepareE2EData();
-  await prisma.$disconnect();
 }

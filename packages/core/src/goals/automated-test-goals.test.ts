@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +25,7 @@ async function laidOutGoal({
   words: string;
 }) {
   const owner = await userFixture();
-  await prisma.user.update({ data: { analyticsDisabled }, where: { id: owner.id } });
+  await db.update(tables.users).set({ analyticsDisabled }).where(eq(tables.users.id, owner.id));
 
   const library = await planLibraryFixture({ skills: [{ lessons: 2 }] });
 
@@ -50,7 +50,7 @@ async function guestCreatesExample({
   words: string;
 }) {
   const guest = await userFixture();
-  await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+  await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
   mockGuestSession(guest.id);
 
   vi.mocked(headers).mockResolvedValue(
@@ -62,8 +62,8 @@ async function guestCreatesExample({
     timeZone: "UTC",
   });
 
-  const goalId = created.status === "created" ? created.goals[0]?.id : undefined;
-  return prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goalId = created.status === "created" ? foundRow(created.goals).id : "";
+  return db.query.goals.findFirst({ where: { id: goalId } }).then(foundRow);
 }
 
 describe("goals from a Firebase Test Lab robot", () => {
@@ -86,9 +86,9 @@ describe("goals from a Firebase Test Lab robot", () => {
 
     await copyLinkedPlan(goal.id);
 
-    await expect(prisma.planItem.count({ where: { plan: { goalId: goal.id } } })).resolves.toBe(
-      await prisma.planItem.count({ where: { planId: plan.id } }),
-    );
+    await expect(
+      db.$count(tables.planItems, matching.planItems({ plan: { goalId: goal.id } })),
+    ).resolves.toBe(await db.$count(tables.planItems, eq(tables.planItems.planId, plan.id)));
   });
 
   it("builds a learner's goal as always, even when a plan for the same words is there to copy", async () => {

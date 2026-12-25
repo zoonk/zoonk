@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { isJsonObject } from "@zoonk/utils/json";
+import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { readSavedLessonMap } from "../../library/lessons/lesson-map";
 import { type FieldChange } from "./fix-handler";
@@ -9,6 +10,18 @@ export function clearedDescription(fields: readonly { after: unknown; field: str
   return fields.some(({ after, field }) => field === "description" && after === null)
     ? { description: null }
     : {};
+}
+
+export function textData(fields: readonly { after: unknown; field: string }[]) {
+  const { description, summary, title } = Object.fromEntries(
+    fields.map(({ after, field }) => [field, after] as const),
+  );
+
+  return {
+    ...(typeof title === "string" ? { normalizedTitle: normalizeString(title), title } : {}),
+    ...(typeof description === "string" ? { description } : {}),
+    ...(isJsonObject(summary) ? { summary } : {}),
+  };
 }
 
 export function extraData(fields: readonly FieldChange[]) {

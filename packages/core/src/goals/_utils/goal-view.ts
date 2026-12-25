@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, type UserLearningProfile, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, type UserLearningProfile, db } from "@zoonk/db";
 import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { inReadingScript } from "@zoonk/utils/reading-script";
@@ -23,8 +23,8 @@ type PlanRow = { goalId: string; id: string };
 type PlanLessons = ReadonlyMap<string, Awaited<ReturnType<typeof loadPlanLessons>>>;
 
 function loadPlanLessons(planIds: readonly string[]) {
-  return prisma.planItem.findMany({
-    select: { lessons: true, planId: true, status: true },
+  return db.query.planItems.findMany({
+    columns: { lessons: true, planId: true, status: true },
     where: { kind: { in: [...LEARN_KINDS] }, planId: { in: [...planIds] } },
   });
 }
@@ -141,8 +141,8 @@ export async function loadGoalViews({
   readRecentCountries?: typeof loadRecentCountries;
   readScripts?: typeof loadReadingScripts;
 }): Promise<GoalView[]> {
-  const plans = await prisma.plan.findMany({
-    select: { goalId: true, id: true },
+  const plans = await db.query.plans.findMany({
+    columns: { goalId: true, id: true },
     where: { goalId: { in: goals.map((goal) => goal.id) } },
   });
 
@@ -171,17 +171,18 @@ export async function loadGoalViews({
 export async function findActiveGoalId(
   userId: string,
   knownProfile?: Pick<UserLearningProfile, "activeGoalId"> | null,
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
   organizationId?: string | null,
 ): Promise<string | null> {
   if (organizationId) {
-    const current = await db.brandPerson.findUnique({
-      select: {
+    const current = await client.query.brandPeople.findFirst({
+      columns: {},
+      where: { organizationId, userId },
+      with: {
         currentGoal: {
-          select: { id: true, kind: true, organizationId: true, status: true, userId: true },
+          columns: { id: true, kind: true, organizationId: true, status: true, userId: true },
         },
       },
-      where: { organizationUser: { organizationId, userId } },
     });
 
     const selected = current?.currentGoal;
@@ -192,15 +193,15 @@ export async function findActiveGoalId(
 
     return selected && isListedGoal(selected)
       ? selected.id
-      : fallbackGoalId(db, userId, organizationId);
+      : fallbackGoalId(client, userId, organizationId);
   }
 
   if (knownProfile !== undefined && !knownProfile?.activeGoalId) {
-    return fallbackGoalId(db, userId);
+    return fallbackGoalId(client, userId);
   }
 
-  const selected = await db.goal.findFirst({
-    select: { id: true, kind: true, status: true, userId: true },
+  const selected = await client.query.goals.findFirst({
+    columns: { id: true, kind: true, status: true, userId: true },
     where: knownProfile?.activeGoalId
       ? { id: knownProfile.activeGoalId, userId }
       : { activeProfile: { userId } },
@@ -210,5 +211,5 @@ export async function findActiveGoalId(
     return null;
   }
 
-  return selected && isListedGoal(selected) ? selected.id : fallbackGoalId(db, userId);
+  return selected && isListedGoal(selected) ? selected.id : fallbackGoalId(client, userId);
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
@@ -60,9 +60,9 @@ function finish({ lesson, runId }: Awaited<ReturnType<typeof owedReviewsFixture>
 }
 
 async function readMemories({ skillIds, user }: Awaited<ReturnType<typeof owedReviewsFixture>>) {
-  return prisma.learnerSkill.findMany({
+  return db.query.learnerSkills.findMany({
     orderBy: { skillId: "asc" },
-    where: { skillId: { in: skillIds }, userId: user.id },
+    where: { skillId: { in: [...skillIds] }, userId: user.id },
   });
 }
 
@@ -93,9 +93,9 @@ describe("atomic plan-skill reviews on lesson completion", () => {
       fault.mockRestore();
     }
 
-    const interrupted = await prisma.learningEvent.findUniqueOrThrow({
-      where: { id: setup.runId },
-    });
+    const interrupted = foundRow(
+      await db.query.learningEvents.findFirst({ where: { id: setup.runId } }),
+    );
 
     const interruptedMemories = await readMemories(setup);
 
@@ -110,9 +110,9 @@ describe("atomic plan-skill reviews on lesson completion", () => {
     expect(interruptedMemories).toHaveLength(0);
 
     const [run, progress, day] = await Promise.all([
-      prisma.learningEvent.findUniqueOrThrow({ where: { id: setup.runId } }),
-      prisma.userProgress.findUniqueOrThrow({ where: { userId: setup.user.id } }),
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: setup.user.id } }),
+      db.query.learningEvents.findFirst({ where: { id: setup.runId } }).then(foundRow),
+      db.query.userProgress.findFirst({ where: { userId: setup.user.id } }).then(foundRow),
+      db.query.dailyProgress.findFirst({ where: { userId: setup.user.id } }).then(foundRow),
     ]);
 
     expect(run.endedAt).not.toBeNull();

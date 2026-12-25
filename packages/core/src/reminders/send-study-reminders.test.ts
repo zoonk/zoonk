@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import {
   goalFixture,
   planFixture,
@@ -59,27 +59,30 @@ async function learnerWithReminder({
   const { user } = fixture;
 
   const pushSession = pushToken
-    ? await prisma.session.create({
-        data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id },
-      })
+    ? foundRow(
+        await db
+          .insert(tables.sessions)
+          .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: user.id })
+          .returning(),
+      )
     : null;
 
-  await prisma.studyReminder.create({
-    data: {
+  await db
+    .insert(tables.studyReminders)
+    .values({
       emailOn: true,
       enabledAt: new Date(AT_SEVEN_TEN.getTime() - 24 * 60 * MS_PER_MINUTE),
       locale: "pt",
       ...(pushToken && {
         pushLabel: "Phone",
         pushOn: true,
-        pushPlatform: "android" as const,
+        pushPlatform: "android",
         pushSessionId: pushSession?.id,
         pushToken,
       }),
       time,
       userId: user.id,
-    },
-  });
+    });
 
   return { ...fixture, pushSession };
 }
@@ -88,7 +91,10 @@ describe("claiming a study reminder", () => {
   it.each(["2026-10-07", "2026-10-08"])("skips reminders around the %s exam", async (date) => {
     const { goal, user } = await learnerWithReminder({ exam: true });
 
-    await prisma.goal.update({ data: { targetDate: new Date(date) }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ targetDate: new Date(date) })
+      .where(eq(tables.goals.id, goal.id));
 
     await expect(claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id })).resolves.toStrictEqual(
       { status: "skipped" },
@@ -116,7 +122,7 @@ describe("claiming a study reminder", () => {
     );
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+      db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ processedOn: TODAY });
   });
 
@@ -170,10 +176,10 @@ describe("claiming a study reminder", () => {
     ]);
 
     await Promise.all([
-      prisma.plan.update({
-        data: { settings: { weekdayMinutes: [0, 0, 0, 0, 0, 0, 0] } },
-        where: { goalId: everyDay.goal.id },
-      }),
+      db
+        .update(tables.plans)
+        .set({ settings: { weekdayMinutes: [0, 0, 0, 0, 0, 0, 0] } })
+        .where(eq(tables.plans.goalId, everyDay.goal.id)),
       dailyProgressFixtureMany([
         { date: TODAY, lessonsCompleted: 1, userId: studied.user.id },
         { date: YESTERDAY, lessonsCompleted: 1, userId: studiedYesterday.user.id },
@@ -191,7 +197,11 @@ describe("claiming a study reminder", () => {
 
   it("skips a day with nothing to start, such as a finished goal's", async () => {
     const { plan, user } = await learnerWithReminder();
-    await prisma.planItem.updateMany({ data: { status: "done" }, where: { planId: plan.id } });
+
+    await db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.planId, plan.id));
 
     await expect(claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id })).resolves.toMatchObject(
       { status: "skipped" },
@@ -218,7 +228,7 @@ describe("claiming a study reminder", () => {
     );
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+      db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
     ).resolves.toMatchObject({ processedOn: null });
   });
 });
@@ -232,10 +242,10 @@ describe("finding due study reminders", () => {
       learnerWithReminder({ timezone: "Mars/Olympus_Mons" }),
     ]);
 
-    await prisma.studyReminder.update({
-      data: { processedOn: TODAY },
-      where: { userId: processed.user.id },
-    });
+    await db
+      .update(tables.studyReminders)
+      .set({ processedOn: TODAY })
+      .where(eq(tables.studyReminders.userId, processed.user.id));
 
     const listed = await listDueStudyReminders(AT_SEVEN_TEN);
 
@@ -251,7 +261,11 @@ describe("reading a study reminder's delivery", () => {
     "never lists, claims or delivers push with a %s session",
     async (state) => {
       const { pushSession, user } = await learnerWithReminder({ pushToken: `fid-${randomUUID()}` });
-      await prisma.studyReminder.update({ data: { emailOn: false }, where: { userId: user.id } });
+
+      await db
+        .update(tables.studyReminders)
+        .set({ emailOn: false })
+        .where(eq(tables.studyReminders.userId, user.id));
 
       expect(pushSession).not.toBeNull();
 
@@ -265,17 +279,17 @@ describe("reading a study reminder's delivery", () => {
       ).resolves.toMatchObject({ channel: "push" });
 
       if (state === "deleted") {
-        await prisma.session.delete({ where: { id: pushSession!.id } });
+        await db.delete(tables.sessions).where(eq(tables.sessions.id, pushSession!.id));
       } else if (state === "expired") {
-        await prisma.session.update({
-          data: { expiresAt: AT_SEVEN_TEN },
-          where: { id: pushSession!.id },
-        });
+        await db
+          .update(tables.sessions)
+          .set({ expiresAt: AT_SEVEN_TEN })
+          .where(eq(tables.sessions.id, pushSession!.id));
       } else {
-        await prisma.studyReminder.update({
-          data: { pushSessionId: null },
-          where: { userId: user.id },
-        });
+        await db
+          .update(tables.studyReminders)
+          .set({ pushSessionId: null })
+          .where(eq(tables.studyReminders.userId, user.id));
       }
 
       await expect(listDueStudyReminders(AT_SEVEN_TEN)).resolves.not.toContain(user.id);
@@ -293,7 +307,10 @@ describe("reading a study reminder's delivery", () => {
         }),
       ).resolves.toBeNull();
 
-      await prisma.studyReminder.update({ data: { emailOn: true }, where: { userId: user.id } });
+      await db
+        .update(tables.studyReminders)
+        .set({ emailOn: true })
+        .where(eq(tables.studyReminders.userId, user.id));
 
       await expect(listDueStudyReminders(AT_SEVEN_TEN)).resolves.toContain(user.id);
 
@@ -370,9 +387,9 @@ describe("reading a study reminder's delivery", () => {
       }
     } else {
       await Promise.all([
-        prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-        }),
+        db
+          .insert(tables.subscriptions)
+          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
         studiedLessonsFixture({ completedAt: PATH_NOW, count: 15, goalId: goal.id }),
       ]);
     }

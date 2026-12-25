@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type AnalyticsEvent } from "../../analytics/events";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { type LanguageUnit, isUnitFinished, loadLanguageUnits } from "./language-units";
@@ -15,11 +15,11 @@ async function loadWonCallUnitIds({
   exceptId?: string;
   userId: string;
 }): Promise<Set<string>> {
-  const calls = await prisma.languageConversation.findMany({
-    select: { chapterId: true },
+  const calls = await db.query.languageConversations.findMany({
+    columns: { chapterId: true },
     where: {
       chapterId: { in: [...chapterIds] },
-      id: exceptId ? { not: exceptId } : undefined,
+      ...(exceptId && { id: { ne: exceptId } }),
       status: "completed",
       unitEvidence: true,
       userId,
@@ -136,8 +136,8 @@ export async function trackCallCanDos({
     return;
   }
 
-  const goal = await prisma.goal.findFirst({
-    select: { id: true, primaryCourseId: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { id: true, primaryCourseId: true },
     where: { id: goalId, kind: "language", userId },
   });
 

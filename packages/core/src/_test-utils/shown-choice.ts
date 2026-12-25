@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { type MockShowing, showMockChoice } from "../exams/mocks/_utils/mock-items";
 import { mockConditionsSchema } from "../exams/mocks/mock-contract";
 import { showLevelTestOptions } from "../language/level-test/_utils/level-test-shown-order";
@@ -57,7 +57,7 @@ export async function pickItemInBlock({
   itemId: string;
   right?: boolean;
 }): Promise<{ selectedIndex: number }> {
-  const item = await prisma.item.findUniqueOrThrow({ where: { id: itemId } });
+  const item = foundRow(await db.query.items.findFirst({ where: { id: itemId } }));
   return pickInBlock({ blockId, item, right });
 }
 
@@ -85,8 +85,10 @@ export async function pickItemInMock({
   right?: boolean;
 }): Promise<{ selectedIndex: number }> {
   const [item, sitting] = await Promise.all([
-    prisma.item.findUniqueOrThrow({ where: { id: itemId } }),
-    prisma.mockExam.findFirstOrThrow({ where: { OR: [{ id: mockId }, { blockId: mockId }] } }),
+    db.query.items.findFirst({ where: { id: itemId } }).then(foundRow),
+    db.query.mockExams
+      .findFirst({ where: { OR: [{ id: mockId }, { blockId: mockId }] } })
+      .then(foundRow),
   ]);
 
   const conditions = mockConditionsSchema.parse(sitting.conditions);
@@ -96,7 +98,7 @@ export async function pickItemInMock({
 type MistakeShowingInput = { mistakeId: string };
 
 async function showMistakeChoice({ mistakeId }: MistakeShowingInput) {
-  const mistake = await prisma.mistake.findUniqueOrThrow({ where: { id: mistakeId } });
+  const mistake = foundRow(await db.query.mistakes.findFirst({ where: { id: mistakeId } }));
   const replay = await loadMistakeReplay({ mistake, userId: mistake.userId });
 
   if (replay?.kind !== "item" || replay.item.format !== "multipleChoice") {
@@ -108,7 +110,7 @@ async function showMistakeChoice({ mistakeId }: MistakeShowingInput) {
 
 /** The `showing` a practice run gets for this mistake now, which its item answer sends back. */
 export async function mistakeShowing(mistakeId: string): Promise<string> {
-  const mistake = await prisma.mistake.findUniqueOrThrow({ where: { id: mistakeId } });
+  const mistake = foundRow(await db.query.mistakes.findFirst({ where: { id: mistakeId } }));
   const replay = await loadMistakeReplay({ mistake, userId: mistake.userId });
   return getMistakeShowing(mistake, replay ?? undefined);
 }
@@ -138,7 +140,10 @@ export async function pickInPlacement({
   itemId: string;
   right?: boolean;
 }): Promise<{ selectedIndex: number }> {
-  const item = parseMultipleChoice(await prisma.item.findUniqueOrThrow({ where: { id: itemId } }));
+  const item = parseMultipleChoice(
+    foundRow(await db.query.items.findFirst({ where: { id: itemId } })),
+  );
+
   return pickIn(showChoiceInBlock({ blockId: getPlacementBlockId(item), item }), right);
 }
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type MockExam, prisma } from "@zoonk/db";
+import { type MockExam, db, desc, matching, tables } from "@zoonk/db";
 import { MOCK_PROGRESS_SIZE } from "../../view/_utils/mock-progress";
 import { type ExamMockSummary } from "../../view/exam-view-contract";
 import { getMockMeasure } from "../mock-analysis";
@@ -12,7 +12,7 @@ import {
 } from "../mock-contract";
 import { HANDED_IN } from "./handed-in-mock";
 
-export const FINISHED_MOCK_SELECT = {
+export const FINISHED_MOCK_COLUMNS = {
   blockId: true,
   conditions: true,
   finishedAt: true,
@@ -20,7 +20,7 @@ export const FINISHED_MOCK_SELECT = {
   result: true,
 } as const;
 
-type FinishedMockRow = Pick<MockExam, keyof typeof FINISHED_MOCK_SELECT>;
+type FinishedMockRow = Pick<MockExam, keyof typeof FINISHED_MOCK_COLUMNS>;
 
 export type FinishedMock = {
   blockId: string | null;
@@ -87,20 +87,23 @@ export function toMockSummary(mock: FinishedMock): ExamMockSummary {
 /** The goal's latest finished mocks, newest first: as many as its progress counts. */
 export async function findRecentMocks(goalId: string): Promise<FinishedMock[]> {
   /** A concurrent completion must not attach its number to the previous mock's result. */
-  const [rows, finished] = await prisma.$transaction(
+  const [rows, finished] = await db.transaction(
     async (transaction) => {
-      const latest = await transaction.mockExam.findMany({
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: FINISHED_MOCK_SELECT,
-        take: MOCK_PROGRESS_SIZE,
+      const latest = await transaction.query.mockExams.findMany({
+        columns: FINISHED_MOCK_COLUMNS,
+        limit: MOCK_PROGRESS_SIZE,
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { goalId, status: HANDED_IN },
       });
 
-      const total = await transaction.mockExam.count({ where: { goalId, status: HANDED_IN } });
+      const total = await transaction.$count(
+        tables.mockExams,
+        matching.mockExams({ goalId, status: HANDED_IN }),
+      );
 
       return [latest, total] as const;
     },
-    { isolationLevel: "RepeatableRead" },
+    { isolationLevel: "repeatable read" },
   );
 
   return rows.flatMap((row, index) => readFinishedMock({ number: finished - index, row }) ?? []);

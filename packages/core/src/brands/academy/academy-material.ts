@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db, sql } from "@zoonk/db";
 import { DOCUMENT_USES } from "../documents/contract";
 import { type AskedProblem, askedProblems } from "../problems/_utils/asked-problems";
 import { readOwnWebsites } from "../websites/read-own-websites";
@@ -16,19 +16,29 @@ type Published = { name: string; pages: { sourceId: string; text: string }[] };
 
 /** Files and folders the company added for its customers. A website is one only once it's proved. */
 async function readDocuments(organizationId: string): Promise<Published[]> {
-  const documents = await prisma.brandDocument.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: {
-      sources: {
-        orderBy: [{ createdAt: "asc" }, { sourceId: "asc" }],
-        select: { source: { select: { extractedText: true, id: true } } },
-        where: {
-          source: { extractedText: { not: null }, replacedById: null, visibility: "public" },
-        },
-      },
-      title: true,
+  const documents = await db.query.brandDocuments.findMany({
+    columns: { title: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: {
+      ...DOCUMENT_USES.product,
+      archivedAt: { isNull: true },
+      organizationId,
+      origin: { ne: "site" },
     },
-    where: { ...DOCUMENT_USES.product, archivedAt: null, organizationId, origin: { not: "site" } },
+    with: {
+      sources: {
+        columns: {},
+        orderBy: (row) => [asc(row.createdAt), asc(row.sourceId)],
+        where: {
+          source: {
+            extractedText: { isNotNull: true },
+            replacedById: { isNull: true },
+            visibility: "public",
+          },
+        },
+        with: { source: { columns: { extractedText: true, id: true } } },
+      },
+    },
   });
 
   return documents.map(({ sources, title }) => ({
@@ -44,12 +54,14 @@ async function readDocuments(organizationId: string): Promise<Published[]> {
  * dashboard for its team to answer, or anyone could choose what a company's page teaches.
  */
 function readQuestions(organizationId: string) {
-  return prisma.$queryRaw<Pick<AskedProblem, "id" | "title">[]>`
+  return db
+    .execute<Pick<AskedProblem, "id" | "title">>(sql`
     SELECT id, title FROM (${askedProblems(organizationId)}) asked
     WHERE tickets > 0
     ORDER BY tickets DESC, id
     LIMIT ${MAX_QUESTIONS}
-  `;
+  `)
+    .then(({ rows }) => rows);
 }
 
 /**

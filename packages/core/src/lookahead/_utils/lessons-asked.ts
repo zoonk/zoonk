@@ -1,14 +1,19 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, matching, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 
 const LESSONS_ASK_LIFETIME_MINUTES = 15;
 
 /** Saves when the plan's lessons were asked for; null without a plan. */
 export async function markLessonsAsked(
-  db: Pick<TransactionClient, "plan">,
+  db: TransactionClient,
   { goalId, now }: { goalId: string; now: Date },
 ): Promise<number | null> {
-  const { count } = await db.plan.updateMany({ data: { lessonsAskedAt: now }, where: { goalId } });
+  const { rowCount } = await db
+    .update(tables.plans)
+    .set({ lessonsAskedAt: now })
+    .where(eq(tables.plans.goalId, goalId));
+
+  const count = rowCount ?? 0;
 
   return count > 0 ? now.getTime() : null;
 }
@@ -19,18 +24,27 @@ export async function markLessonsAsked(
  * more is replaced. Null without a plan.
  */
 export async function reuseLessonsAsk(
-  db: Pick<TransactionClient, "plan">,
+  db: TransactionClient,
   { goalId, now }: { goalId: string; now: Date },
 ): Promise<number | null> {
-  await db.plan.updateMany({
-    data: { lessonsAskedAt: now },
-    where: {
-      OR: [{ lessonsAskedAt: null }, { lessonsAskedAt: { lte: getOutlineStaleBefore(now) } }],
-      goalId,
-    },
+  await db
+    .update(tables.plans)
+    .set({ lessonsAskedAt: now })
+    .where(
+      matching.plans({
+        OR: [
+          { lessonsAskedAt: { isNull: true } },
+          { lessonsAskedAt: { lte: getOutlineStaleBefore(now) } },
+        ],
+        goalId,
+      }),
+    );
+
+  const plan = await db.query.plans.findFirst({
+    columns: { lessonsAskedAt: true },
+    where: { goalId },
   });
 
-  const plan = await db.plan.findUnique({ select: { lessonsAskedAt: true }, where: { goalId } });
   return plan?.lessonsAskedAt?.getTime() ?? null;
 }
 

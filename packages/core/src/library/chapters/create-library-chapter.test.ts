@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -67,7 +67,10 @@ describe(createLibraryChapter, () => {
     expect(results.filter((result) => result.created)).toHaveLength(1);
 
     await expect(
-      prisma.chapter.count({ where: { identityKey: input.identityKey, language: "pt" } }),
+      db.$count(
+        tables.chapters,
+        matching.chapters({ identityKey: input.identityKey, language: "pt" }),
+      ),
     ).resolves.toBe(1);
   });
 
@@ -98,7 +101,9 @@ describe(createLibraryChapter, () => {
       ),
     ).rejects.toThrow("same visibility");
 
-    await expect(prisma.chapter.count({ where: { homeCourseId: course.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.chapters, eq(tables.chapters.homeCourseId, course.id)),
+    ).resolves.toBe(0);
   });
 });
 
@@ -122,7 +127,10 @@ describe(attachChapterToCourse, () => {
     });
 
     expect(moved).toMatchObject({ area: "Math", level: "intermediate", position: 2 });
-    await expect(prisma.courseChapter.count({ where: { courseId: course.id } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.courseChapters, eq(tables.courseChapters.courseId, course.id)),
+    ).resolves.toBe(1);
 
     expect(revalidateTag).toHaveBeenCalledWith(getCourseCurriculumCacheTag(course.id), {
       expire: 0,
@@ -162,7 +170,7 @@ describe(attachChapterToCourse, () => {
     ).rejects.toThrow("Private content");
 
     await expect(
-      prisma.courseChapter.count({ where: { chapterId: privateChapter.id } }),
+      db.$count(tables.courseChapters, eq(tables.courseChapters.chapterId, privateChapter.id)),
     ).resolves.toBe(0);
 
     await expect(

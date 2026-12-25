@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { testEventContext, testStartRow, trackTestEvents } from "../../analytics/test-events";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
@@ -54,7 +54,7 @@ export async function startLanguageLevelTest({ goalId }: { goalId: string }) {
   }
 
   const selected = await writeLearnerChange({ userId }, async (db) => {
-    const current = await db.goal.findUniqueOrThrow({ where: { id: goalId, userId } });
+    const current = foundRow(await db.query.goals.findFirst({ where: { id: goalId, userId } }));
     const { attempt } = readLevelTestAttempts(current);
 
     if (attempt?.attemptId && !attempt.result) {
@@ -87,18 +87,21 @@ export async function startLanguageLevelTest({ goalId }: { goalId: string }) {
 
     const details = levelTestDetailsWithProgress(current, progress);
 
-    await db.goal.update({
-      data: {
-        details: {
-          ...details,
-          levelTest: {
-            ...details.levelTest,
-            ...(attempt?.result && { completedAttempt: attempt }),
+    foundRow(
+      await db
+        .update(tables.goals)
+        .set({
+          details: {
+            ...details,
+            levelTest: {
+              ...details.levelTest,
+              ...(attempt?.result && { completedAttempt: attempt }),
+            },
           },
-        },
-      },
-      where: { id: goalId },
-    });
+        })
+        .where(eq(tables.goals.id, goalId))
+        .returning({ id: tables.goals.id }),
+    );
 
     await oweLevelTestPreparation({ db, goalId, pair: { language, targetLanguage }, userId });
 

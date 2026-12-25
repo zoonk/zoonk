@@ -3,7 +3,7 @@ import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { uploadImage } from "@zoonk/core/images/upload-image";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -72,9 +72,9 @@ describe(redrawRemovedPicturesWorkflow, () => {
     expect(generateLessonImage).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.step.findMany({
+      db.query.steps.findMany({
+        columns: { mediaAssetId: true, pictureRedraws: true, pictureRemovedAt: true },
         orderBy: { position: "asc" },
-        select: { mediaAssetId: true, pictureRedraws: true, pictureRemovedAt: true },
         where: { lessonId: lesson.id },
       }),
     ).resolves.toStrictEqual([
@@ -95,10 +95,12 @@ describe(redrawRemovedPicturesWorkflow, () => {
     });
 
     await expect(
-      prisma.step.findUniqueOrThrow({
-        select: { mediaAssetId: true, pictureRedraws: true, pictureRemovedAt: true },
-        where: { id: step.id },
-      }),
+      db.query.steps
+        .findFirst({
+          columns: { mediaAssetId: true, pictureRedraws: true, pictureRemovedAt: true },
+          where: { id: step.id },
+        })
+        .then(foundRow),
     ).resolves.toStrictEqual({
       mediaAssetId: null,
       pictureRedraws: 1,

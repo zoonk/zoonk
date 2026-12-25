@@ -1,4 +1,12 @@
-import { type Goal, type StudySession, type StudySessionBlock, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type StudySession,
+  type StudySessionBlock,
+  db,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
@@ -13,9 +21,11 @@ export async function studySessionFixture(
 ) {
   const { missions = { picks: [], version: 1 }, ...data } = attrs;
 
-  return prisma.studySession.create({
-    data: { localDate: toUTCMidnight(new Date()), missions, ...data },
-  });
+  return db
+    .insert(tables.studySessions)
+    .values({ localDate: toUTCMidnight(new Date()), missions, ...data })
+    .returning()
+    .then(foundRow);
 }
 
 /** A completed block keeps the day it was finished on in its goal's zone, as core saves it. */
@@ -33,10 +43,13 @@ async function getFinishedOn({
     return finishedOn ?? null;
   }
 
-  const session = await prisma.studySession.findUniqueOrThrow({
-    select: { goal: { select: { timezone: true } } },
-    where: { id: sessionId },
-  });
+  const session = foundRow(
+    await db.query.studySessions.findFirst({
+      columns: {},
+      where: { id: sessionId },
+      with: { goal: { columns: { timezone: true } } },
+    }),
+  );
 
   const zone = session.goal?.timezone;
   const timeZone = zone && isValidTimeZone(zone) ? zone : "UTC";
@@ -52,23 +65,26 @@ export async function studySessionBlockFixture(
   attrs: FixtureAttrs<StudySessionBlock, "payload"> & Pick<StudySessionBlock, "sessionId">,
 ) {
   const [position, finishedOn] = await Promise.all([
-    attrs.position ?? prisma.studySessionBlock.count({ where: { sessionId: attrs.sessionId } }),
+    attrs.position ??
+      db.$count(
+        tables.studySessionBlocks,
+        eq(tables.studySessionBlocks.sessionId, attrs.sessionId),
+      ),
     getFinishedOn(attrs),
   ]);
 
   const { payload = {} } = attrs;
 
   const madeNow =
-    typeof payload === "object" &&
-    payload !== null &&
-    !Array.isArray(payload) &&
-    !("shufflesOptions" in payload)
+    typeof payload === "object" && !Array.isArray(payload) && !("shufflesOptions" in payload)
       ? { separatesMatches: true, sortsOptions: true, ...payload, shufflesOptions: true }
       : payload;
 
-  return prisma.studySessionBlock.create({
-    data: { kind: "learn", ...attrs, finishedOn, payload: madeNow, position },
-  });
+  return db
+    .insert(tables.studySessionBlocks)
+    .values({ kind: "learn", ...attrs, finishedOn, payload: madeNow, position })
+    .returning()
+    .then(foundRow);
 }
 
 /** Leaves the plan for `layOutPlanFixture` to lay out. */

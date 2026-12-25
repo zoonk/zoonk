@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, asc, db } from "@zoonk/db";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import {
   type LessonSkillRow,
@@ -20,7 +20,7 @@ export type LibrarySource = "shared" | TransactionClient;
 async function loadItemSkillRows({
   chapterIds,
   lessonIds,
-  tx = prisma,
+  tx = db,
 }: {
   chapterIds: readonly string[];
   lessonIds: readonly string[];
@@ -31,28 +31,30 @@ async function loadItemSkillRows({
     () =>
       lessonIds.length === 0
         ? []
-        : tx.lessonSkill.findMany({
-            orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-            select: { lesson: { select: { homeChapterId: true } }, lessonId: true, skillId: true },
+        : tx.query.lessonSkills.findMany({
+            columns: { lessonId: true, skillId: true },
+            orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
             where: { lessonId: { in: [...lessonIds] } },
+            with: { lesson: { columns: { homeChapterId: true } } },
           }),
     () =>
       chapterIds.length === 0
         ? []
-        : tx.chapterLesson.findMany({
+        : tx.query.chapterLessons.findMany({
+            columns: { chapterId: true },
             orderBy: { position: "asc" },
-            select: {
-              chapterId: true,
+            where: { chapterId: { in: [...chapterIds] } },
+            with: {
               lesson: {
-                select: {
+                columns: {},
+                with: {
                   skills: {
-                    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
-                    select: { skillId: true },
+                    columns: { skillId: true },
+                    orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
                   },
                 },
               },
             },
-            where: { chapterId: { in: [...chapterIds] } },
           }),
   );
 
@@ -88,9 +90,9 @@ async function readSharedItemSkillRows({
     getLessonHomeChapterRows(toIdKey(lessonIds)),
     chapterIds.length === 0
       ? []
-      : prisma.chapterLesson.findMany({
+      : db.query.chapterLessons.findMany({
+          columns: { chapterId: true, lessonId: true },
           orderBy: { position: "asc" },
-          select: { chapterId: true, lessonId: true },
           where: { chapterId: { in: [...chapterIds] } },
         }),
   ]);
@@ -133,8 +135,8 @@ export async function readSurvivorOf(
 export function readChapterTitles(chapterIds: readonly string[], from: LibrarySource) {
   return from === "shared"
     ? getChapterTitleRows(toIdKey(chapterIds))
-    : from.chapter.findMany({
-        select: { id: true, title: true },
+    : from.query.chapters.findMany({
+        columns: { id: true, title: true },
         where: { id: { in: [...chapterIds] } },
       });
 }
@@ -142,8 +144,8 @@ export function readChapterTitles(chapterIds: readonly string[], from: LibrarySo
 function readSkillEdges(skillIds: readonly string[], from: LibrarySource) {
   return from === "shared"
     ? getSkillPrerequisiteRows(toIdKey(skillIds))
-    : from.skillPrerequisite.findMany({
-        select: { prerequisiteId: true, skillId: true },
+    : from.query.skillPrerequisites.findMany({
+        columns: { prerequisiteId: true, skillId: true },
         where: { prerequisiteId: { in: [...skillIds] }, skillId: { in: [...skillIds] } },
       });
 }
@@ -151,8 +153,8 @@ function readSkillEdges(skillIds: readonly string[], from: LibrarySource) {
 export function readSkillLevels(skillIds: readonly string[], from: LibrarySource) {
   return from === "shared"
     ? getSkillLevelRows(toIdKey(skillIds))
-    : from.skill.findMany({
-        select: { cefrLevel: true, id: true, level: true },
+    : from.query.skills.findMany({
+        columns: { cefrLevel: true, id: true, level: true },
         where: { id: { in: [...skillIds] } },
       });
 }

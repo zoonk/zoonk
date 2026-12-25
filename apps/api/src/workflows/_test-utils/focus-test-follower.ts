@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -26,6 +26,6 @@ export async function followWithOutdatedSummary(examBlueprintId: string) {
 }
 
 export async function readFollowerDetails(goalId: string) {
-  const { details } = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const { details } = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   return details;
 }

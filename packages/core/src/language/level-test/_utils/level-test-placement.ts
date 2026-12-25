@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { awardCourseCertificates } from "../../../certificates/_utils/award-course-certificate";
 import { awardLanguageLevelCertificates } from "../../../certificates/_utils/award-language-certificates";
@@ -20,12 +20,15 @@ export async function skipConfirmedLanguageLessons({
     return [];
   }
 
-  const items = await tx.planItem.findMany({
-    select: {
-      id: true,
-      lesson: { select: { skills: { select: { skill: { select: { cefrLevel: true } } } } } },
-    },
+  const items = await tx.query.planItems.findMany({
+    columns: { id: true },
     where: { kind: "lesson", plan: { goalId }, status: "todo" },
+    with: {
+      lesson: {
+        columns: {},
+        with: { skills: { columns: {}, with: { skill: { columns: { cefrLevel: true } } } } },
+      },
+    },
   });
 
   const ids = items.flatMap(({ id, lesson }) => {
@@ -43,11 +46,15 @@ export async function skipConfirmedLanguageLessons({
     return [];
   }
 
-  const finished = await tx.planItem.updateManyAndReturn({
-    data: { completedAt: now, status: "testedOut" },
-    select: { id: true, kind: true, planId: true },
-    where: { id: { in: ids }, status: "todo" },
-  });
+  const finished = await tx
+    .update(tables.planItems)
+    .set({ completedAt: now, status: "testedOut" })
+    .where(matching.planItems({ id: { in: [...ids] }, status: "todo" }))
+    .returning({
+      id: tables.planItems.id,
+      kind: tables.planItems.kind,
+      planId: tables.planItems.planId,
+    });
 
   await awardLanguageLevelCertificates(tx, { finished });
   await awardCourseCertificates(tx, { finished });

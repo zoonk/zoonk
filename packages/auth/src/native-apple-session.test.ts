@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { getNumber } from "@zoonk/utils/json";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { enforceNativeAppleSignInRateLimit } from "./native-apple-session";
@@ -37,7 +37,10 @@ describe(enforceNativeAppleSignInRateLimit, () => {
   const rateLimitKeys = new Set<string>();
 
   afterEach(async () => {
-    await prisma.rateLimit.deleteMany({ where: { key: { in: [...rateLimitKeys] } } });
+    await db
+      .delete(tables.rateLimits)
+      .where(matching.rateLimits({ key: { in: [...rateLimitKeys] } }));
+
     rateLimitKeys.clear();
   });
 

@@ -1,5 +1,13 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type LearningEvent,
+  type TransactionClient,
+  db,
+  foundRow,
+  jsonAt,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
@@ -31,13 +39,13 @@ export async function pendingTestOutPlans({
 }) {
   const shared =
     sharedItemIds.length > 0
-      ? await tx.plan.findMany({
-          select: {
-            goal: { select: { timezone: true } },
-            goalId: true,
-            items: { select: { id: true }, where: { id: { in: sharedItemIds } } },
+      ? await tx.query.plans.findMany({
+          columns: { goalId: true },
+          where: { items: { id: { in: [...sharedItemIds] } } },
+          with: {
+            goal: { columns: { timezone: true } },
+            items: { columns: { id: true }, where: { id: { in: [...sharedItemIds] } } },
           },
-          where: { items: { some: { id: { in: sharedItemIds } } } },
         })
       : [];
 
@@ -68,8 +76,9 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
     changeId: string | null,
     outcome?: { lessonsSkipped: number; planVersion: number },
   ) => {
-    const { count } = await tx.learningEvent.updateMany({
-      data: {
+    const { rowCount } = await tx
+      .update(tables.learningEvents)
+      .set({
         contentIds: {
           ...content,
           ...(remaining.length > 0 && { pendingPlans: remaining }),
@@ -80,9 +89,15 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
               planVersion: String(outcome.planVersion),
             }),
         },
-      },
-      where: { contentIds: { equals: plans, path: ["pendingPlans"] }, id: event.id },
-    });
+      })
+      .where(
+        matching.learningEvents({
+          RAW: (row) => jsonAt(row.contentIds, ["pendingPlans"]).eq(plans),
+          id: event.id,
+        }),
+      );
+
+    const count = rowCount ?? 0;
 
     if (count === 0) {
       throw settled;
@@ -92,7 +107,7 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
   const { error } = await safeAsync(async () => {
     if (plan.itemIds.length === 0) {
       await refreshGoalPath({ goalId: plan.goalId });
-      await save(prisma, null);
+      await save(db, null);
       return;
     }
 
@@ -106,7 +121,7 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
     });
 
     if (!announced) {
-      await save(prisma, null);
+      await save(db, null);
     }
   });
 
@@ -115,7 +130,7 @@ export async function finishTestOutPlans(event: LearningEvent): Promise<Learning
   }
 
   return finishTestOutPlans(
-    await prisma.learningEvent.findUniqueOrThrow({ where: { id: event.id } }),
+    foundRow(await db.query.learningEvents.findFirst({ where: { id: event.id } })),
   );
 }
 

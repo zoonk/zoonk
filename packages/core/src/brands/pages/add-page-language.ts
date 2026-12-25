@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { defineApprovedAction } from "../approvals/define-brand-action";
@@ -15,16 +15,13 @@ export const addPageLanguage = defineApprovedAction({
   passkey: "fromTools",
   async read({ organizationId }, { language }) {
     const [site, page] = await Promise.all([
-      prisma.brandSite.findUnique({ select: { languages: true }, where: { organizationId } }),
-      prisma.brandPage.findUnique({
-        select: { id: true },
-        where: { organizationLanguage: { language, organizationId } },
-      }),
+      db.query.brandSites.findFirst({ columns: { languages: true }, where: { organizationId } }),
+      db.query.brandPages.findFirst({ columns: { id: true }, where: { language, organizationId } }),
     ]);
 
     return page && site?.languages.includes(language)
       ? { problem: "languageAdded", status: "refused" }
-      : { details: { isWritten: page !== null, language }, status: "ready" };
+      : { details: { isWritten: page !== undefined, language }, status: "ready" };
   },
   returnPath: DASHBOARD_PATHS.languages,
   role: "admin",

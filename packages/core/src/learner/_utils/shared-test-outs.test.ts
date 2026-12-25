@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -105,7 +105,9 @@ async function setup() {
 
 function expectItems(items: readonly { id: string }[], stored: object) {
   return expect(
-    Promise.all(items.map((item) => prisma.planItem.findUniqueOrThrow({ where: { id: item.id } }))),
+    Promise.all(
+      items.map((item) => db.query.planItems.findFirst({ where: { id: item.id } }).then(foundRow)),
+    ),
   ).resolves.toMatchObject(items.map(() => stored));
 }
 
@@ -125,10 +127,10 @@ describe("test-outs across goals", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: fixture.block.id } }).then(foundRow),
     ).resolves.toStrictEqual(fixture.block);
 
-    const beforeRetry = await prisma.plan.findMany({
+    const beforeRetry = await db.query.plans.findMany({
       orderBy: { id: "asc" },
       where: { id: { in: [fixture.other.id, fixture.paused.id] } },
     });
@@ -136,7 +138,7 @@ describe("test-outs across goals", () => {
     await fixture.testOut();
 
     await expect(
-      prisma.plan.findMany({
+      db.query.plans.findMany({
         orderBy: { id: "asc" },
         where: { id: { in: [fixture.other.id, fixture.paused.id] } },
       }),
@@ -157,23 +159,30 @@ describe("test-outs across goals", () => {
     }
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: fixture.other.id } }),
+      db.query.plans.findFirst({ where: { id: fixture.other.id } }).then(foundRow),
     ).resolves.toMatchObject({ inputVersion: fixture.other.inputVersion + 1 });
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: fixture.shared.id } }),
+      db.query.planItems.findFirst({ where: { id: fixture.shared.id } }).then(foundRow),
     ).resolves.toMatchObject({ completedAt: NOW, status: "testedOut" });
 
     await expect(
-      prisma.followUp.count({ where: { kind: "settleSessionDay", userId: fixture.user.id } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "settleSessionDay", userId: fixture.user.id }),
+      ),
     ).resolves.toBe(0);
   });
 
   it("leaves an archived goal's lessons and saved day unchanged", async () => {
     const fixture = await setup();
-    await prisma.goal.update({ data: { status: "archived" }, where: { id: fixture.other.goalId } });
 
-    const before = await prisma.planItem.findMany({
+    await db
+      .update(tables.goals)
+      .set({ status: "archived" })
+      .where(eq(tables.goals.id, fixture.other.goalId));
+
+    const before = await db.query.planItems.findMany({
       orderBy: { id: "asc" },
       where: { planId: fixture.other.id },
     });
@@ -181,15 +190,18 @@ describe("test-outs across goals", () => {
     await fixture.testOut();
 
     await expect(
-      prisma.planItem.findMany({ orderBy: { id: "asc" }, where: { planId: fixture.other.id } }),
+      db.query.planItems.findMany({ orderBy: { id: "asc" }, where: { planId: fixture.other.id } }),
     ).resolves.toStrictEqual(before);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: fixture.block.id } }).then(foundRow),
     ).resolves.toStrictEqual(fixture.block);
 
     await expect(
-      prisma.planChange.count({ where: { kind: "testedOut", planId: fixture.other.id } }),
+      db.$count(
+        tables.planChanges,
+        matching.planChanges({ kind: "testedOut", planId: fixture.other.id }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -204,15 +216,18 @@ describe("test-outs across goals", () => {
     ).rejects.toThrow("Abort assessment");
 
     await expect(
-      prisma.planItem.findUniqueOrThrow({ where: { id: fixture.shared.id } }),
+      db.query.planItems.findFirst({ where: { id: fixture.shared.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "todo" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: fixture.block.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "active" });
 
     await expect(
-      prisma.followUp.count({ where: { kind: "settleSessionDay", userId: fixture.user.id } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "settleSessionDay", userId: fixture.user.id }),
+      ),
     ).resolves.toBe(0);
   });
 });

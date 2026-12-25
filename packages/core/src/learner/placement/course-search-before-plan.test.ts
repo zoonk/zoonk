@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -19,7 +19,7 @@ describe("a course start before lessons are laid out", () => {
     });
 
     mockSession(user.id);
-    await prisma.planItem.deleteMany({ where: { planId: plan.id } });
+    await db.delete(tables.planItems).where(eq(tables.planItems.planId, plan.id));
 
     const sitting = await coursePlacementSitting(
       goal.id,
@@ -42,9 +42,9 @@ describe("a course start before lessons are laid out", () => {
     await refreshGoalPath({ goalId: goal.id });
 
     const statuses = () =>
-      prisma.planItem.findMany({
+      db.query.planItems.findMany({
+        columns: { skillId: true, status: true },
         orderBy: { position: "asc" },
-        select: { skillId: true, status: true },
         where: { kind: "lesson", planId: plan.id },
       });
 

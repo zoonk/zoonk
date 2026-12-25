@@ -1,5 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { type Organization, type Product, type ProductRelease, prisma } from "@zoonk/db";
+import {
+  type Organization,
+  type Product,
+  type ProductRelease,
+  db,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 import { organizationFixture } from "./orgs";
 
@@ -21,8 +28,9 @@ export async function productFixture(
 ) {
   const key = randomUUID();
 
-  return prisma.product.create({
-    data: {
+  return db
+    .insert(tables.products)
+    .values({
       description: "A test product people learn to use.",
       name: "Test Product",
       normalizedName: `testproduct${key.replaceAll("-", "")}`,
@@ -30,8 +38,9 @@ export async function productFixture(
       website: `https://product-${key}.test/`,
       ...fixtureProvenance(),
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 export async function productReleaseFixture(
@@ -39,13 +48,15 @@ export async function productReleaseFixture(
 ) {
   const key = randomUUID();
 
-  return prisma.productRelease.create({
-    data: {
+  return db
+    .insert(tables.productReleases)
+    .values({
       name: "Test Product 1",
       normalizedName: `testproduct1${key.replaceAll("-", "")}`,
       slug: `test-product-1-${key}`,
       ...fixtureProvenance(),
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

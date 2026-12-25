@@ -110,7 +110,7 @@ jobs:
           # Prepare the base before HEAD's database exists so base never copies HEAD's newer schema.
           env -u CI pnpm pr:prove base "${base_args[@]}"
 
-      - name: Prepare HEAD database and Prisma client
+      - name: Prepare HEAD database
         run: env -u CI pnpm db:setup
 
       - name: Run pnpm pr:prove

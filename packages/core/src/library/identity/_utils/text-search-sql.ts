@@ -1,5 +1,5 @@
 import "server-only";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type SQL, db, sql } from "@zoonk/db";
 import { type SearchTerm, parseSearchTerms, toTermTsQuery, toTsQuery } from "../text-search-query";
 
 export const MAX_IDENTITY_CANDIDATES = 5;
@@ -8,9 +8,9 @@ export const MAX_MATCHES_PER_TERM = 100;
 
 export type TextSearch = { language: string; query: string; terms: readonly SearchTerm[] };
 
-type SearchDocument = { language: Sql; parts: Sql };
+type SearchDocument = { language: SQL; parts: SQL };
 
-export type IndexedDocument = SearchDocument & { table: Sql; alias: Sql; indexed?: Sql };
+export type IndexedDocument = SearchDocument & { table: SQL; alias: SQL; indexed?: SQL };
 
 export function toTextSearch({
   language,
@@ -25,15 +25,15 @@ export function toTextSearch({
   return query ? { language, query, terms: parsed } : null;
 }
 
-export function toSearchVector({ language, parts }: SearchDocument): Sql {
+export function toSearchVector({ language, parts }: SearchDocument): SQL {
   return sql`library_search_vector(${language}, ${parts})`;
 }
 
-function toSearchQuery({ language, query }: { language: string; query: string }): Sql {
+function toSearchQuery({ language, query }: { language: string; query: string }): SQL {
   return sql`to_tsquery(library_search_config(${language}), ${query})`;
 }
 
-export function toVectorSearchSql({ search, vector }: { search: TextSearch; vector: Sql }) {
+export function toVectorSearchSql({ search, vector }: { search: TextSearch; vector: SQL }) {
   const query = toSearchQuery(search);
   return { matches: sql`${vector} @@ ${query}`, rank: sql`ts_rank(${vector}, ${query})` };
 }
@@ -54,8 +54,8 @@ export function toIndexedMatchesSql({
   query,
 }: {
   document: IndexedDocument;
-  query: Sql;
-}): Sql {
+  query: SQL;
+}): SQL {
   const match = sql`${toSearchVector(document)} @@ ${query}`;
   const conditions = document.indexed ? sql`${document.indexed} AND ${match}` : match;
 
@@ -71,13 +71,13 @@ export function toTermMatchesSql({
 }: {
   language: string;
   queries: readonly string[];
-  select: (query: Sql) => Sql;
-}): Sql {
+  select: (query: SQL) => SQL;
+}): SQL {
   return sql`
     SELECT matched.id, matched.matches
     FROM (
       SELECT to_tsquery(library_search_config(${language}), term) AS query
-      FROM unnest(${queries}::text[]) AS term
+      FROM unnest(${sql.param(queries)}::text[]) AS term
     ) terms
     CROSS JOIN LATERAL (
       SELECT found.id, count(*) OVER () AS matches
@@ -95,7 +95,7 @@ export async function findRankedIds({
   search,
 }: {
   document: IndexedDocument;
-  filters: Sql;
+  filters: SQL;
   search: TextSearch;
 }): Promise<string[]> {
   const { alias, table } = document;
@@ -109,11 +109,11 @@ export async function findRankedIds({
 
   const { rank } = toTextSearchSql({ document, search });
 
-  const rows = await prisma.$queryRaw<{ id: string }[]>`
+  const { rows } = await db.execute<{ id: string }>(sql`
     SELECT ${alias}.id FROM ${table} ${alias}
     WHERE ${alias}.id IN (SELECT id FROM (${matches}) term_matches)
     ORDER BY ${rank} DESC, ${alias}.id
-    LIMIT ${MAX_IDENTITY_CANDIDATES}`;
+    LIMIT ${MAX_IDENTITY_CANDIDATES}`);
 
   return rows.map((row) => row.id);
 }

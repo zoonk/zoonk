@@ -51,13 +51,13 @@ export async function SourceCitations({ sourceId }: { sourceId: string }) {
 
       <AdminSection
         description={
-          source._count.items > MAX_SOURCE_CITATION_ROWS
+          source.totals.items > MAX_SOURCE_CITATION_ROWS
             ? `Showing the latest ${MAX_SOURCE_CITATION_ROWS}.`
             : undefined
         }
         title={
-          source._count.items > 0
-            ? `Cited by ${formatCount(source._count.items, "practice question")}`
+          source.totals.items > 0
+            ? `Cited by ${formatCount(source.totals.items, "practice question")}`
             : "Practice questions"
         }
       >

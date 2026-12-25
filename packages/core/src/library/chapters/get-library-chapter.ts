@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import {
@@ -15,15 +15,15 @@ async function getCachedLibraryChapter(chapterId: string) {
   cacheLife("catalog");
   cacheTag(getLibraryChapterCacheTag(chapterId));
 
-  const chapter = await prisma.chapter.findUnique({
-    include: {
-      homeCourse: { select: { id: true, language: true, slug: true, title: true } },
+  const chapter = await db.query.chapters.findFirst({
+    where: { id: chapterId },
+    with: {
+      homeCourse: { columns: { id: true, language: true, slug: true, title: true } },
       lessons: {
-        include: { lesson: { omit: { spec: true, summary: true } } },
         orderBy: { position: "asc" },
+        with: { lesson: { columns: { spec: false, summary: false } } },
       },
     },
-    where: { id: chapterId },
   });
 
   if (chapter?.homeCourse) {

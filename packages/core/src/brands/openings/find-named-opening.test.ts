@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { findNamedOpening } from "./find-named-opening";
@@ -19,21 +19,23 @@ async function company({
 }) {
   const { organization, site } = await brandSiteFixture({ name });
 
-  await prisma.organization.update({
-    data: { domain: domain ?? `${toLabel(name)}.com` },
-    where: { id: organization.id },
-  });
+  await db
+    .update(tables.organizations)
+    .set({ domain: domain ?? `${toLabel(name)}.com` })
+    .where(eq(tables.organizations.id, organization.id));
 
-  await prisma.brandOpening.createMany({
-    data: Object.entries(titles).map(([slug, title]) => ({
-      applyUrl: "https://halden.example/apply",
-      asks: { en: ["Answer riders"] },
-      organizationId: organization.id,
-      slug,
-      status: slug === "closed" ? ("closed" as const) : ("open" as const),
-      title,
-    })),
-  });
+  await db
+    .insert(tables.brandOpenings)
+    .values(
+      Object.entries(titles).map(([slug, title]) => ({
+        applyUrl: "https://halden.example/apply",
+        asks: { en: ["Answer riders"] },
+        organizationId: organization.id,
+        slug,
+        status: slug === "closed" ? ("closed" as const) : ("open" as const),
+        title,
+      })),
+    );
 
   return { name: organization.name, site };
 }
@@ -93,7 +95,10 @@ describe(findNamedOpening, () => {
       company({ domain: `${toLabel(shared)}.dev`, name: shared, titles }),
     ]);
 
-    await prisma.brandSite.update({ data: { claimedAt: null }, where: { id: site.id } });
+    await db
+      .update(tables.brandSites)
+      .set({ claimedAt: null })
+      .where(eq(tables.brandSites.id, site.id));
 
     await expect(find(shared, "support engineer")).resolves.toBeNull();
     await expect(find(hidden, "support engineer")).resolves.toBeNull();

@@ -5,7 +5,7 @@ import { type RateTrendRow, toRateTrendPoints } from "@/data/stats/_utils/rate-t
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { type HistoryPeriod } from "@zoonk/utils/date-ranges";
 
 /** Reads the learning ledger, so the trend survives lessons being deleted. */
@@ -26,7 +26,7 @@ export async function getCompletionRateTrend(
     timeZone,
   });
 
-  const results = await prisma.$queryRaw<RateTrendRow[]>`
+  const { rows: results } = await db.execute<RateTrendRow>(sql`
       SELECT
         ${dateBucketSql} AS date,
         COUNT(*) FILTER (WHERE learning_events.ended_at IS NOT NULL) AS numerator,
@@ -40,7 +40,7 @@ export async function getCompletionRateTrend(
         AND learning_events.started_at <= ${range.end}
       GROUP BY 1
       ORDER BY 1 ASC
-    `;
+    `);
 
   return toRateTrendPoints(results);
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -201,7 +201,7 @@ describe("written preparation for the saved CGU notice", () => {
       }
 
       const [plan, syllabus, options, preparation] = await Promise.all([
-        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+        db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
         getPathSyllabusView({ goalId: goal.id }),
         getMockOptions({ goalId: goal.id }),
         loadGoalPreparation({ goalId: goal.id }),
@@ -330,9 +330,9 @@ describe("written preparation for the saved CGU notice", () => {
         choice ? { input: { taskKey: long.key }, status: "needsPrompt" } : { status: "notFound" },
       );
 
-      await prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      });
+      await db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" });
 
       await expect(
         startAnytimeMock({ goalId: goal.id, input: { shape: WRITTEN } }),

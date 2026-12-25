@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -36,10 +36,10 @@ async function setup() {
   const mistake = await mistakeFixture({ stepId: step.id, userId: user.id });
   const replay = await loadMistakeReplay({ mistake, userId: user.id });
 
-  await prisma.mistake.update({
-    data: { snapshot: { answer: "Wrong", question: playableStepContent.check.question, replay } },
-    where: { id: mistake.id },
-  });
+  await db
+    .update(tables.mistakes)
+    .set({ snapshot: { answer: "Wrong", question: playableStepContent.check.question, replay } })
+    .where(eq(tables.mistakes.id, mistake.id));
 
   return { lesson, mistake, step, user };
 }
@@ -47,7 +47,11 @@ async function setup() {
 describe("Original notebook questions", () => {
   it("shows the tutor a notebook question's options in the order its practice shows them", async () => {
     const { lesson, step, mistake } = await setup();
-    await prisma.mistake.update({ data: { missedAt: YESTERDAY }, where: { id: mistake.id } });
+
+    await db
+      .update(tables.mistakes)
+      .set({ missedAt: YESTERDAY })
+      .where(eq(tables.mistakes.id, mistake.id));
 
     const practice = await getMistakePractice({ includeAllFormats: true, timeZone: "UTC" });
     const practiced = practice.status === "ready" ? practice.practice[0]?.lesson?.step : null;
@@ -64,7 +68,7 @@ describe("Original notebook questions", () => {
 
     const saved =
       created.status === "created"
-        ? await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: created.question.id } })
+        ? foundRow(await db.query.lessonQuestions.findFirst({ where: { id: created.question.id } }))
         : null;
 
     expect(shown).not.toStrictEqual(playableStepContent.check.options.map(({ id }) => id));
@@ -76,7 +80,7 @@ describe("Original notebook questions", () => {
 
   it("keeps tutor context and history on the original notebook question after its step is deleted", async () => {
     const { lesson, step, mistake } = await setup();
-    await prisma.step.delete({ where: { id: step.id } });
+    await db.delete(tables.steps).where(eq(tables.steps.id, step.id));
 
     const created = await createLessonQuestion({
       input: {
@@ -93,9 +97,9 @@ describe("Original notebook questions", () => {
       throw new Error("Expected the notebook tutor question");
     }
 
-    const saved = await prisma.lessonQuestion.findUniqueOrThrow({
-      where: { id: created.question.id },
-    });
+    const saved = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: created.question.id } }),
+    );
 
     expect(saved.libraryStepId).toBeNull();
 
@@ -153,10 +157,10 @@ describe("Original notebook questions", () => {
       claimLessonQuestionAnswer({ questionId: current.question.id }),
     ).resolves.toMatchObject({ claim: { priorTurns: [] }, status: "ready" });
 
-    await prisma.lessonQuestion.update({
-      data: { answer: "Current lesson explanation", status: "completed" },
-      where: { id: current.question.id },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ answer: "Current lesson explanation", status: "completed" })
+      .where(eq(tables.lessonQuestions.id, current.question.id));
 
     await expect(
       claimLessonQuestionAnswer({ questionId: notebook.question.id }),
@@ -170,8 +174,9 @@ describe("Original notebook questions", () => {
   it("does not reuse a live question's shared explanation for a notebook original", async () => {
     const { lesson, step, mistake } = await setup();
 
-    await prisma.tutorSharedAnswer.create({
-      data: {
+    await db
+      .insert(tables.tutorSharedAnswers)
+      .values({
         answer: "Explanation for the rewritten question",
         generatedAt: new Date(),
         model: "test",
@@ -180,8 +185,7 @@ describe("Original notebook questions", () => {
         runId: crypto.randomUUID(),
         stepId: step.id,
         suggestion: "simpler",
-      },
-    });
+      });
 
     const created = await createLessonQuestion({
       input: {
@@ -267,15 +271,15 @@ describe("Original notebook questions", () => {
 
     const replay = await loadMistakeReplay({ mistake, userId: user.id });
 
-    await prisma.mistake.update({
-      data: { snapshot: { answer: "Wrong", question: "Original question", replay } },
-      where: { id: mistake.id },
-    });
+    await db
+      .update(tables.mistakes)
+      .set({ snapshot: { answer: "Wrong", question: "Original question", replay } })
+      .where(eq(tables.mistakes.id, mistake.id));
 
-    await prisma.item.update({
-      data: { content: choiceItemContent("Replacement question") },
-      where: { id: item.id },
-    });
+    await db
+      .update(tables.items)
+      .set({ content: choiceItemContent("Replacement question") })
+      .where(eq(tables.items.id, item.id));
 
     await expect(
       buildItemContextSnapshot({

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type Goal, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logWarning } from "@zoonk/utils/logger";
@@ -27,17 +27,20 @@ async function declinePlacement(goal: Goal) {
   const declined = await writeLearnerChange(
     { planInputs: true, userId: goal.userId },
     async (tx) => {
-      const current = await tx.goal.findUnique({ where: { id: goal.id } });
+      const current = await tx.query.goals.findFirst({ where: { id: goal.id } });
       const details = isJsonObject(current?.details) ? current.details : {};
 
       if (!current || details.placementDeclined === true) {
         return unchanged(null);
       }
 
-      await tx.goal.update({
-        data: { details: { ...details, placementDeclined: true } },
-        where: { id: goal.id },
-      });
+      foundRow(
+        await tx
+          .update(tables.goals)
+          .set({ details: { ...details, placementDeclined: true } })
+          .where(eq(tables.goals.id, goal.id))
+          .returning({ id: tables.goals.id }),
+      );
 
       return current;
     },

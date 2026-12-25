@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readExamPicks } from "../../../exams/choices/exam-choices";
@@ -87,9 +87,9 @@ export async function saveAnswerInputs({
   const result = await writeLearnerChange<OnboardingAnswerWrite>(
     { goalIds: [goal.id], planInputs: true, userId: goal.userId },
     async (tx) => {
-      const current = await tx.goal.findFirst({
-        include: { plan: true },
+      const current = await tx.query.goals.findFirst({
         where: { id: goal.id, userId: goal.userId },
+        with: { plan: true },
       });
 
       if (!current) {
@@ -177,10 +177,13 @@ export async function saveAnswerInputs({
         current.plan && !isDeepStrictEqual(applied.state.settings, state.settings);
 
       if (current.plan && settingsChanged) {
-        await tx.plan.update({
-          data: { settings: applied.state.settings },
-          where: { id: current.plan.id },
-        });
+        foundRow(
+          await tx
+            .update(tables.plans)
+            .set({ settings: applied.state.settings })
+            .where(eq(tables.plans.id, current.plan.id))
+            .returning({ id: tables.plans.id }),
+        );
       }
 
       if (!goalChanged && !settingsChanged) {

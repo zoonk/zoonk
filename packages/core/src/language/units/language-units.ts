@@ -1,5 +1,5 @@
 import "server-only";
-import { type CourseLevel, type PlanItem, prisma } from "@zoonk/db";
+import { type CourseLevel, type PlanItem, db } from "@zoonk/db";
 
 type LanguageUnitLesson = {
   completedAt: Date | null;
@@ -35,9 +35,9 @@ export async function loadLanguageUnits(goal: {
   id: string;
   frozenChapterId?: string;
 }): Promise<LanguageUnit[]> {
-  const items = await prisma.planItem.findMany({
+  const items = await db.query.planItems.findMany({
+    columns: { chapterId: true, completedAt: true, lessonId: true, status: true },
     orderBy: { position: "asc" },
-    select: { chapterId: true, completedAt: true, lessonId: true, status: true },
     where: { plan: { goalId: goal.id } },
   });
 
@@ -48,14 +48,14 @@ export async function loadLanguageUnits(goal: {
     ]),
   ];
 
-  const chapters = await prisma.chapter.findMany({
-    include: {
+  const chapters = await db.query.chapters.findMany({
+    where: { id: { in: [...chapterIds] } },
+    with: {
       lessons: {
-        include: { lesson: { select: { id: true, title: true } } },
         orderBy: { position: "asc" },
+        with: { lesson: { columns: { id: true, title: true } } },
       },
     },
-    where: { id: { in: chapterIds } },
   });
 
   const done = getDoneLessons(items);

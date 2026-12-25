@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { pullLessonForFix } from "../quality/pull-lesson-for-fix";
@@ -40,10 +40,10 @@ export async function pullLessonsForRegeneration({
     return gate;
   }
 
-  const lessons = await prisma.lesson.findMany({
+  const lessons = await db.query.lessons.findMany({
+    columns: { id: true },
+    limit: MAX_LESSONS_PER_REGENERATION,
     orderBy: { updatedAt: "asc" },
-    select: { id: true },
-    take: MAX_LESSONS_PER_REGENERATION,
     where: getLessonRegenerationWhere(filter),
   });
 

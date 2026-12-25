@@ -1,5 +1,5 @@
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -111,7 +111,7 @@ describe(writeAlphabetLesson, () => {
     expect(written.clips).toStrictEqual(["아", "어", "가", "나"]);
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ where: { lessonId: written.lessonId } }),
+      db.query.lessonQualityDecisions.findMany({ where: { lessonId: written.lessonId } }),
     ).resolves.toMatchObject([
       {
         blocking: [],
@@ -122,7 +122,7 @@ describe(writeAlphabetLesson, () => {
     ]);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: written.lessonId } }),
+      db.query.lessons.findFirst({ where: { id: written.lessonId } }).then(foundRow),
     ).resolves.toMatchObject({ contentRunId: workflowRunId, contentStatus: "running" });
 
     await expect(
@@ -134,10 +134,12 @@ describe(writeAlphabetLesson, () => {
       }),
     ).resolves.toBe(true);
 
-    const lesson = await prisma.lesson.findUniqueOrThrow({
-      include: { steps: { orderBy: { position: "asc" } } },
-      where: { id: written.lessonId },
-    });
+    const lesson = foundRow(
+      await db.query.lessons.findFirst({
+        where: { id: written.lessonId },
+        with: { steps: { orderBy: { position: "asc" } } },
+      }),
+    );
 
     expect(lesson).toMatchObject({
       canDo: HANGUL.canDo,
@@ -195,12 +197,17 @@ describe(writeAlphabetLesson, () => {
       publishAlphabetLesson({ ...publish, workflowRunId: crypto.randomUUID() }),
     ).resolves.toBe(false);
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      0,
+    );
+
     await expect(publishAlphabetLesson({ ...publish, workflowRunId })).resolves.toBe(true);
 
     await expect(publishAlphabetLesson({ ...publish, workflowRunId })).resolves.toBe(false);
 
-    await expect(prisma.followUp.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
+    await expect(
+      db.query.followUps.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([
       {
         input: { lessonId: written.lessonId, version: 1 },
         key: `${written.lessonId}:1`,
@@ -224,11 +231,11 @@ describe(writeAlphabetLesson, () => {
     const lessonId = "lessonId" in held ? held.lessonId : "";
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ include: { steps: true }, where: { id: lessonId } }),
+      db.query.lessons.findFirst({ where: { id: lessonId }, with: { steps: true } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "failed", steps: [] });
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ where: { lessonId } }),
+      db.query.lessonQualityDecisions.findMany({ where: { lessonId } }),
     ).resolves.toMatchObject([
       { blocking: [expect.objectContaining({ code: "emptyAlphabet" })], outcome: "needsFix" },
     ]);
@@ -252,9 +259,11 @@ describe(writeAlphabetLesson, () => {
       }),
     ).rejects.toThrow("Provider down");
 
-    const lesson = await prisma.lesson.findUniqueOrThrow({
-      where: { languageIdentity: { identityKey: "alphabet:ja-Jpan", language: learnerLanguage } },
-    });
+    const lesson = foundRow(
+      await db.query.lessons.findFirst({
+        where: { identityKey: "alphabet:ja-Jpan", language: learnerLanguage },
+      }),
+    );
 
     expect(lesson.contentStatus).toBe("failed");
 

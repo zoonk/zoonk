@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { after } from "next/server";
 import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -59,10 +59,10 @@ export async function findSayIt({
 
   if (
     !sayIt.attemptId &&
-    (await prisma.attempt.findFirst({
+    (await db.query.attempts.findFirst({
       where: {
         fromLesson: false,
-        itemId: { in: sayIt.replacesItemIds },
+        itemId: { in: [...sayIt.replacesItemIds] },
         studySessionId: session.id,
         userId,
       },

@@ -24,7 +24,7 @@ async function toCourseWeights({
   language,
 }: {
   blueprint: Pick<ExamBlueprint, "id" | "language">;
-  details: Goal["details"] | undefined;
+  details: unknown;
   language: string;
 }): Promise<SyllabusView["courseWeights"]> {
   const weights = readCourseWeights(details);

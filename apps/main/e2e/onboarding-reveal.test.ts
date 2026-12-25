@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { pressArrived } from "./arrived-action";
 import { expect, test } from "./fixtures";
@@ -26,10 +26,10 @@ test.describe("Placement and the plan", () => {
   }) => {
     const goal = await createMappedGoal(noProgressUser.id);
 
-    await prisma.goal.update({
-      data: { audience: "practitioner", planRevealedAt: new Date(), subjectIsDiscipline: true },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ audience: "practitioner", planRevealedAt: new Date(), subjectIsDiscipline: true })
+      .where(eq(tables.goals.id, goal.id));
 
     await page.goto("/plan");
     await page.getByRole("button", { name: "Adjust plan" }).click();
@@ -59,15 +59,14 @@ test.describe("Placement and the plan", () => {
     const done = ["askBuddy", "explain", "mindMap", "saveLesson", "upload"];
 
     await Promise.all([
-      prisma.goal.update({
-        data: { audience: "practitioner", planRevealedAt: new Date(), subjectIsDiscipline: true },
-        where: { id: goal.id },
-      }),
-      prisma.onboardingMissions.upsert({
-        create: { done, userId: noProgressUser.id },
-        update: { done },
-        where: { userId: noProgressUser.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ audience: "practitioner", planRevealedAt: new Date(), subjectIsDiscipline: true })
+        .where(eq(tables.goals.id, goal.id)),
+      db
+        .insert(tables.onboardingMissions)
+        .values({ done, userId: noProgressUser.id })
+        .onConflictDoUpdate({ set: { done }, target: tables.onboardingMissions.userId }),
     ]);
 
     await page.goto("/plan");
@@ -139,8 +138,11 @@ test.describe("Placement and the plan", () => {
     await expect(page).toHaveURL(/\/today$/u);
 
     const [attempts, saved] = await Promise.all([
-      prisma.attempt.count({ where: { itemId: { not: null }, userId: noProgressUser.id } }),
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      db.$count(
+        tables.attempts,
+        matching.attempts({ itemId: { isNotNull: true }, userId: noProgressUser.id }),
+      ),
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
     ]);
 
     expect(attempts).toBeGreaterThanOrEqual(2);
@@ -175,7 +177,7 @@ test.describe("Placement and the plan", () => {
 
     await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect(saved.planRevealedAt).not.toBeNull();
 
@@ -249,9 +251,9 @@ test.describe("Placement and the plan", () => {
     await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
     expect(marks).toBe(1);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      planRevealedAt: expect.any(Date),
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ planRevealedAt: expect.any(Date) });
   });
 });
 
@@ -263,14 +265,17 @@ test("an exam plan waits on the reveal while its notice is read, then for the le
   const goal = await createMappedGoal(noProgressUser.id, { exam: true });
 
   await Promise.all([
-    prisma.goal.update({
-      data: {
+    db
+      .update(tables.goals)
+      .set({
         details: { answered: [...ANSWERED, "placement", "target"], subject: "algebra" },
         generationRunId: goal.id,
-      },
-      where: { id: goal.id },
-    }),
-    prisma.plan.update({ data: { noticeWaitUntil: inMinutes(30) }, where: { goalId: goal.id } }),
+      })
+      .where(eq(tables.goals.id, goal.id)),
+    db
+      .update(tables.plans)
+      .set({ noticeWaitUntil: inMinutes(30) })
+      .where(eq(tables.plans.goalId, goal.id)),
   ]);
 
   await followRun({ events: [{ status: "completed", step: "createPlan" }], page, runId: goal.id });
@@ -301,7 +306,10 @@ test("an exam plan waits on the reveal while its notice is read, then for the le
 
   await expect(reading).toBeVisible();
 
-  await prisma.plan.update({ data: { noticeWaitUntil: null }, where: { goalId: goal.id } });
+  await db
+    .update(tables.plans)
+    .set({ noticeWaitUntil: null })
+    .where(eq(tables.plans.goalId, goal.id));
 
   await pressArrived(page.getByRole("button", { exact: true, name: "See plan" }));
 

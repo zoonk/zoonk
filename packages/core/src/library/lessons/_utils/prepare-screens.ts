@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, asc, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { isAnswerableStep } from "../../../lesson-player/lesson-run";
 import { getLessonScreenSkillId } from "./lesson-screen-skill";
@@ -32,19 +32,21 @@ export async function lockPreparedScreens(
   tx: TransactionClient,
   { lessonId, screens }: { lessonId: string; screens: LessonScreenToSave[] },
 ): Promise<LessonScreenToSave[]> {
-  await tx.$queryRaw`SELECT id FROM library_lessons WHERE id = ${lessonId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(
+    sql`SELECT id FROM library_lessons WHERE id = ${lessonId}::uuid FOR NO KEY UPDATE`,
+  );
 
   const skillIds = screens.flatMap((screen) =>
     screen.skillId && isUuid(screen.skillId) ? [screen.skillId] : [],
   );
 
-  const skills = await tx.$queryRaw<{ id: string; mergedIntoId: string | null }[]>`
+  const { rows: skills } = await tx.execute<{ id: string; mergedIntoId: string | null }>(sql`
     SELECT id, merged_into_id AS "mergedIntoId" FROM skills
-    WHERE id = ANY(${skillIds}::uuid[]) ORDER BY id FOR KEY SHARE
-  `;
+    WHERE id = ANY(${sql.param(skillIds)}::uuid[]) ORDER BY id FOR KEY SHARE
+  `);
 
-  const links = await tx.lessonSkill.findMany({
-    orderBy: [{ createdAt: "asc" }, { skillId: "asc" }],
+  const links = await tx.query.lessonSkills.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
     where: { lessonId },
   });
 

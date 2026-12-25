@@ -3,7 +3,7 @@ import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -98,7 +98,7 @@ describe("lesson draft durability", () => {
     await expect(run.returnValue).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentRunId: run.runId, contentStatus: "completed" });
 
     expect(writeLessonDraft).toHaveBeenCalledOnce();
@@ -269,7 +269,7 @@ describe("a learner's start beside a plan's", () => {
     expect(writeLessonDraft).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentRunId: learner, contentStatus: "completed" });
   }, 60_000);
 });

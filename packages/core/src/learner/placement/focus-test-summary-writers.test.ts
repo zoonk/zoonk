@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -48,7 +48,7 @@ const WRITTEN_PORTUGUES: ExamStructure["mock"] = {
 };
 
 async function readSummary(goalId: string) {
-  return readFocusTestRecord(await prisma.goal.findUniqueOrThrow({ where: { id: goalId } }))
+  return readFocusTestRecord(foundRow(await db.query.goals.findFirst({ where: { id: goalId } })))
     ?.summary;
 }
 
@@ -68,7 +68,10 @@ async function editAreas(goalId: string, kind: "restoreAreas" | "skipAreas", are
 }
 
 async function optionalBlueprint(blueprintId: string, options: string[]) {
-  const blueprint = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprintId } });
+  const blueprint = foundRow(
+    await db.query.examBlueprints.findFirst({ where: { id: blueprintId } }),
+  );
+
   const structure = examStructureSchema.parse(blueprint.structure);
 
   return {
@@ -98,15 +101,16 @@ async function laterOptionNotice({
   const optional = await optionalBlueprint(blueprintId, ["Português"]);
   const [first] = optional.structure.subjects;
 
-  await prisma.goal.update({
-    data: { details: { ...PLAN_SHOWN.details, ...details }, examBlueprintId: null },
-    where: { id: goal.id },
-  });
+  await db
+    .update(tables.goals)
+    .set({ details: { ...PLAN_SHOWN.details, ...details }, examBlueprintId: null })
+    .where(eq(tables.goals.id, goal.id));
 
   await startFocusTestSummary(goal.id);
 
-  await prisma.examBlueprint.update({
-    data: {
+  await db
+    .update(tables.examBlueprints)
+    .set({
       structure: {
         ...optional.structure,
         ...(mock && { mock }),
@@ -115,9 +119,8 @@ async function laterOptionNotice({
           ...(first ? [{ ...first, choiceGroup: "Option", name: "Espanhol" }] : []),
         ],
       },
-    },
-    where: { id: blueprintId },
-  });
+    })
+    .where(eq(tables.examBlueprints.id, blueprintId));
 
   return blueprintId;
 }
@@ -246,7 +249,11 @@ describe("the saved Focus test summary", () => {
 
   it("counts a subject edit that waited while the first summary was written", async () => {
     const { goal, user } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
-    await prisma.goal.update({ data: { details: PLAN_SHOWN.details }, where: { id: goal.id } });
+
+    await db
+      .update(tables.goals)
+      .set({ details: PLAN_SHOWN.details })
+      .where(eq(tables.goals.id, goal.id));
 
     const held = holdLearnerLock({ userId: user.id });
     const pid = await held.pid;
@@ -328,14 +335,17 @@ describe("the saved Focus test summary", () => {
   it("weighs subjects by the past questions research finds after the test began", async () => {
     const { goal } = await shortPlanExamGoalFixture({ goal: PLAN_SHOWN });
     const blueprintId = goal.examBlueprintId ?? "";
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprintId } });
 
-    await prisma.examBlueprint.update({
-      data: {
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprintId } }),
+    );
+
+    await db
+      .update(tables.examBlueprints)
+      .set({
         structure: { ...examStructureSchema.parse(blueprint.structure), pastQuestions: null },
-      },
-      where: { id: blueprintId },
-    });
+      })
+      .where(eq(tables.examBlueprints.id, blueprintId));
 
     await expect(answerDontKnow(goal.id)).resolves.toMatchObject({ status: "ready" });
 

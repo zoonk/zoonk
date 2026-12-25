@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DEVICE_CODE_GRANT_TYPE } from "@better-auth/oauth-provider";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { CLI_CLIENT_ID, STAFF_READ_SCOPE } from "../cli-login-contract";
 import { auth } from "../testing";
 
@@ -22,15 +22,18 @@ async function signIn(user: CliUser): Promise<Headers> {
 
 /** Another public client allowed the device grant, so its tokens are real but not the CLI's. */
 export async function otherCliClientFixture(): Promise<string> {
-  const client = await prisma.oauthClient.create({
-    data: {
-      clientId: `other-cli-${randomUUID()}`,
-      grantTypes: [DEVICE_CODE_GRANT_TYPE, "refresh_token"],
-      redirectUris: [],
-      scopes: [STAFF_READ_SCOPE, "offline_access"],
-      tokenEndpointAuthMethod: "none",
-    },
-  });
+  const client = foundRow(
+    await db
+      .insert(tables.oauthClients)
+      .values({
+        clientId: `other-cli-${randomUUID()}`,
+        grantTypes: [DEVICE_CODE_GRANT_TYPE, "refresh_token"],
+        redirectUris: [],
+        scopes: [STAFF_READ_SCOPE, "offline_access"],
+        tokenEndpointAuthMethod: "none",
+      })
+      .returning(),
+  );
 
   return client.clientId;
 }
@@ -94,10 +97,10 @@ export async function cliTokenFixture({
   const tokens = await redeemCliLogin({ clientId, deviceCode: claimed.deviceCode });
 
   if (state === "expired") {
-    await prisma.oauthAccessToken.updateMany({
-      data: { expiresAt: new Date(Date.now() - 1000) },
-      where: { clientId, userId: user.id },
-    });
+    await db
+      .update(tables.oauthAccessTokens)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(matching.oauthAccessTokens({ clientId, userId: user.id }));
   }
 
   if (state === "revoked") {

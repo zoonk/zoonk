@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -22,7 +22,7 @@ describe(claimLibraryGeneration, () => {
 
     expect(results.toSorted()).toStrictEqual(["claimed", "running"]);
 
-    const stored = await prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } });
+    const stored = foundRow(await db.query.lessons.findFirst({ where: { id: lesson.id } }));
     const winner = results[0] === "claimed" ? firstRun : secondRun;
 
     expect(stored).toMatchObject({ contentRunId: winner, contentStatus: "running" });
@@ -58,9 +58,9 @@ describe(claimLibraryGeneration, () => {
       }),
     ).resolves.toBe("claimed");
 
-    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
-      retiredAt: expect.any(Date),
-    });
+    await expect(
+      db.query.steps.findFirst({ where: { id: step.id } }).then(foundRow),
+    ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
   });
 
   it("takes a pulled lesson's questions out of the bank when a new run claims its content", async () => {
@@ -83,7 +83,10 @@ describe(claimLibraryGeneration, () => {
     });
 
     await expect(
-      prisma.item.findMany({ select: { id: true }, where: { retiredAt: null, skillId: skill.id } }),
+      db.query.items.findMany({
+        columns: { id: true },
+        where: { retiredAt: { isNull: true }, skillId: skill.id },
+      }),
     ).resolves.toStrictEqual([{ id: bank.id }]);
   });
 
@@ -126,7 +129,7 @@ describe(finishLibraryGeneration, () => {
     ).resolves.toBe(true);
 
     await expect(
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentRunId: workflowRunId, contentStatus: "completed" });
   });
 

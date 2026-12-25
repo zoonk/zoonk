@@ -1,5 +1,5 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient, matching, tables } from "@zoonk/db";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type FixScope } from "../../_utils/fix-scope";
 import { type FixContext } from "../fix-handler";
@@ -24,14 +24,14 @@ export async function readAnswerRows(
   db: TransactionClient,
   screenIds: readonly string[],
 ): Promise<AnswerRow[]> {
-  const where = { stepId: { in: [...screenIds] } };
+  const where = { stepId: { in: [...screenIds] } } satisfies Filter<"answerExplanations">;
 
   const [explanations, buddy] = await Promise.all([
-    db.answerExplanation.findMany({
+    db.query.answerExplanations.findMany({
       orderBy: { id: "asc" },
       where: { ...where, model: COMPANY_WRITER },
     }),
-    db.tutorSharedAnswer.findMany({ orderBy: { id: "asc" }, where }),
+    db.query.tutorSharedAnswers.findMany({ orderBy: { id: "asc" }, where }),
   ]);
 
   return [
@@ -127,24 +127,30 @@ export async function writeSaidAnswers(
     said.map(async ({ after, asked, screenId: stepId }) => {
       if (asked.kind === "buddy") {
         const { suggestion } = asked;
-        await tx.tutorSharedAnswer.deleteMany({ where: { stepId, suggestion } });
+
+        await tx
+          .delete(tables.tutorSharedAnswers)
+          .where(matching.tutorSharedAnswers({ stepId, suggestion }));
 
         if (after !== null) {
-          await tx.tutorSharedAnswer.create({
-            data: { ...provenance, answer: after, question: suggestion, stepId, suggestion },
-          });
+          await tx
+            .insert(tables.tutorSharedAnswers)
+            .values({ ...provenance, answer: after, question: suggestion, stepId, suggestion });
         }
 
         return;
       }
 
       const normalizedAnswer = normalizeTypedAnswer(asked.words);
-      await tx.answerExplanation.deleteMany({ where: { normalizedAnswer, stepId } });
+
+      await tx
+        .delete(tables.answerExplanations)
+        .where(matching.answerExplanations({ normalizedAnswer, stepId }));
 
       if (after !== null) {
-        await tx.answerExplanation.create({
-          data: { ...provenance, explanation: after, language, normalizedAnswer, stepId },
-        });
+        await tx
+          .insert(tables.answerExplanations)
+          .values({ ...provenance, explanation: after, language, normalizedAnswer, stepId });
       }
     }),
   );

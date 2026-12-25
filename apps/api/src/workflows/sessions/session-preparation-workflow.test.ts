@@ -1,5 +1,5 @@
 import { generateExampleLines } from "@zoonk/ai/tasks/variants/example-lines";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { markPlanInputsChanged } from "@zoonk/db/learner-writes";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
@@ -72,11 +72,14 @@ describe("session preparation records admission for its children", () => {
     ]);
 
     await Promise.all([
-      prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } }),
-      prisma.goal.update({
-        data: { details: { placementDeclined: true, purpose: "work", role: "ICU nurse" } },
-        where: { id: goal.id },
-      }),
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, lesson.id)),
+      db
+        .update(tables.goals)
+        .set({ details: { placementDeclined: true, purpose: "work", role: "ICU nurse" } })
+        .where(eq(tables.goals.id, goal.id)),
       ...written.map((later, index) =>
         planItemFixture({ lessonId: later.id, planId: plan.id, position: index + 1 }),
       ),
@@ -127,8 +130,9 @@ describe("session preparation records admission for its children", () => {
       const [placeholder] = await Promise.all([
         planItemFixture({ planId: plan.id, position: 1, skillId: skill.id }),
         planItemFixture({ lessonId: later.id, planId: plan.id, position: 3 }),
-        prisma.plan.update({
-          data: {
+        db
+          .update(tables.plans)
+          .set({
             graph: {
               skills: [
                 {
@@ -142,11 +146,25 @@ describe("session preparation records admission for its children", () => {
                 },
               ],
             },
-          },
-          where: { id: plan.id },
-        }),
-        guest ? prisma.planItem.delete({ where: { id: item.id } }) : null,
-        guest ? prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } }) : null,
+          })
+          .where(eq(tables.plans.id, plan.id))
+          .returning()
+          .then(foundRow),
+        guest
+          ? db
+              .delete(tables.planItems)
+              .where(eq(tables.planItems.id, item.id))
+              .returning()
+              .then(foundRow)
+          : null,
+        guest
+          ? db
+              .update(tables.users)
+              .set({ isAnonymous: true })
+              .where(eq(tables.users.id, user.id))
+              .returning()
+              .then(foundRow)
+          : null,
       ]);
 
       vi.mocked(start).mockImplementation((workflow: unknown) =>
@@ -173,7 +191,10 @@ describe("session preparation records admission for its children", () => {
       async function landOutline() {
         if (lands) {
           await Promise.all([
-            prisma.planItem.update({ data: { lessonId: first.id }, where: { id: placeholder.id } }),
+            db
+              .update(tables.planItems)
+              .set({ lessonId: first.id })
+              .where(eq(tables.planItems.id, placeholder.id)),
             planItemFixture({
               lessonId: second.id,
               planId: plan.id,
@@ -182,7 +203,7 @@ describe("session preparation records admission for its children", () => {
             }),
           ]);
         } else {
-          await prisma.planItem.delete({ where: { id: placeholder.id } });
+          await db.delete(tables.planItems).where(eq(tables.planItems.id, placeholder.id));
         }
 
         return { bandsWritten: 1, chapterIds: [], status: "written" };
@@ -228,8 +249,8 @@ describe("session preparation records admission for its children", () => {
       );
 
       await expect(
-        prisma.usageRecord.findMany({
-          select: { targetId: true },
+        db.query.usageRecords.findMany({
+          columns: { targetId: true },
           where: { kind: "lessonStart", userId: user.id },
         }),
       ).resolves.toStrictEqual(guest ? [{ targetId: first.id }] : []);
@@ -247,10 +268,20 @@ describe("session preparation records admission for its children", () => {
 
       const [tomorrow] = await Promise.all([
         libraryLessonFixture(),
-        prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } }),
+        db
+          .update(tables.users)
+          .set({ isAnonymous: true })
+          .where(eq(tables.users.id, user.id))
+          .returning()
+          .then(foundRow),
         usageRecordsFixture({ count: used, userId: user.id }),
         readyToday
-          ? prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } })
+          ? db
+              .update(tables.lessons)
+              .set({ contentStatus: "completed" })
+              .where(eq(tables.lessons.id, lesson.id))
+              .returning()
+              .then(foundRow)
           : null,
       ]);
 
@@ -268,7 +299,10 @@ describe("session preparation records admission for its children", () => {
       expect(started.map(([, args]) => args)).toMatchObject(expected[writes]);
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "lessonStart", userId: user.id } }),
+        db.$count(
+          tables.usageRecords,
+          matching.usageRecords({ kind: "lessonStart", userId: user.id }),
+        ),
       ).resolves.toBe(used + expected[writes].length);
     },
   );
@@ -284,7 +318,12 @@ describe("session preparation records admission for its children", () => {
         },
         lessonId: lesson.id,
       }),
-      prisma.lesson.update({ data: { contentStatus: "completed" }, where: { id: lesson.id } }),
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, lesson.id))
+        .returning()
+        .then(foundRow),
       memoryFactFixture({ category: "routine", statement: "Cooks dinner", userId: user.id }),
     ]);
 
@@ -312,9 +351,9 @@ describe("session preparation records admission for its children", () => {
     );
 
     await expect(
-      prisma.stepExampleLine.findUniqueOrThrow({
-        where: { userStep: { stepId: step.id, userId: user.id } },
-      }),
+      db.query.stepExampleLines
+        .findFirst({ where: { stepId: step.id, userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ text: "While the pasta water boils, you keep chopping." });
   });
 
@@ -348,7 +387,7 @@ describe("session preparation records admission for its children", () => {
 
     expect(buildPath).not.toHaveBeenCalled();
 
-    await expect(prisma.lesson.findUnique({ where: { id: lesson.id } })).resolves.toMatchObject({
+    await expect(db.query.lessons.findFirst({ where: { id: lesson.id } })).resolves.toMatchObject({
       contentStatus: "pending",
     });
   });
@@ -362,7 +401,7 @@ describe("session preparation records admission for its children", () => {
     const load = plannerLessons.loadGoalPlannerLessons;
 
     const markWhileReading = async (input: Parameters<typeof load>[0]) => {
-      await prisma.$transaction((tx) => markPlanInputsChanged(tx, { userIds: [user.id] }));
+      await db.transaction((tx) => markPlanInputsChanged(tx, { userIds: [user.id] }));
       return load(input);
     };
 

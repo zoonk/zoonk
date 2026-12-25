@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import "server-only";
 import { toListeningExam } from "../../../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../../../exams/listening/listening-skills";
@@ -35,7 +35,7 @@ export async function loadPlanBuild({
   goalId,
   knownAreas,
   ownLevel,
-  tx = prisma,
+  tx = db,
 }: {
   /** When a Focus test started, which owes the questions a plan build skipped. */
   askedAt?: Date | null;
@@ -49,24 +49,21 @@ export async function loadPlanBuild({
   ownLevel: OwnLevel | null;
   tx?: TransactionClient;
 }): Promise<PlanBuild> {
-  const plan = await tx.plan.findUnique({
-    select: {
+  const plan = await tx.query.plans.findFirst({
+    columns: {
       buildFailedAt: true,
       createdAt: true,
       generatedAt: true,
-      goal: {
-        select: {
-          examBlueprint: true,
-          examBlueprintId: true,
-          kind: true,
-          language: true,
-          targetLanguage: true,
-        },
-      },
       graph: true,
       placementPreparedAt: true,
     },
     where: { goalId },
+    with: {
+      goal: {
+        columns: { examBlueprintId: true, kind: true, language: true, targetLanguage: true },
+        with: { examBlueprint: true },
+      },
+    },
   });
 
   if (!plan) {

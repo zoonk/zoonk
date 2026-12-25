@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getLearnerModelCacheTag } from "../../../cache/tags";
@@ -91,16 +91,16 @@ function endedPlacement(goal: { details: unknown }): boolean {
 /** Test-outs and their announcement complete the setup task atomically, so retries announce skipped work once. */
 export async function applyPlacementToNewPlan(goalId: string): Promise<void> {
   const task = { goalId, task: "placement" as const };
-  const plan = await prisma.plan.findUnique({ include: { goal: true }, where: { goalId } });
+  const plan = await db.query.plans.findFirst({ where: { goalId }, with: { goal: true } });
 
   if (!plan || !endedPlacement(plan.goal)) {
     await endPlanSetupTask(task);
     return;
   }
 
-  const earlier = await prisma.planItem.findMany({
-    select: { id: true },
-    where: { completedAt: plan.createdAt, planId: plan.id, status: "testedOut" },
+  const earlier = await db.query.planItems.findMany({
+    columns: { id: true },
+    where: { completedAt: { eq: plan.createdAt }, planId: plan.id, status: "testedOut" },
   });
 
   const { changeId } = await applyPlacement({

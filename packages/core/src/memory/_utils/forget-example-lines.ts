@@ -1,12 +1,12 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, tables } from "@zoonk/db";
 
 export async function forgetExampleLines({
-  client = prisma,
+  client = db,
   userId,
 }: {
   client?: TransactionClient;
   userId: string;
 }): Promise<void> {
-  await client.stepExampleLine.deleteMany({ where: { userId } });
+  await client.delete(tables.stepExampleLines).where(eq(tables.stepExampleLines.userId, userId));
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { type SQL, db, foundRow, sql } from "@zoonk/db";
 import {
   type PromptOutcome,
   type PromptOutcomeRow,
@@ -30,7 +30,7 @@ function promptPageSql({
   limit: number;
   offset: number;
   outcome?: PromptOutcome;
-  where: Sql;
+  where: SQL;
 }) {
   if (!outcome) {
     return sql`
@@ -62,13 +62,17 @@ async function cachedListPrompts(
   const where = sql`u.analytics_disabled = FALSE AND ${promptSearchSql(search)}`;
   const outcomeFilter = outcome ? sql`outcome = ${outcome}` : sql`TRUE`;
 
-  const [rows, [count]] = await Promise.all([
-    prisma.$queryRaw<PromptOutcomeRow[]>(promptPageSql({ limit, offset, outcome, where })),
-    prisma.$queryRaw<[{ total: bigint }]>`
+  const [rows, count] = await Promise.all([
+    db
+      .execute<PromptOutcomeRow>(promptPageSql({ limit, offset, outcome, where }))
+      .then((result) => result.rows),
+    db
+      .execute<{ total: bigint }>(sql`
         SELECT COUNT(*) AS total
         FROM (${promptOutcomesSql({ where })}) prompts
         WHERE ${outcomeFilter}
-      `,
+      `)
+      .then((result) => foundRow(result.rows)),
   ]);
 
   return { prompts: await loadPrompts(rows), total: Number(count.total) };

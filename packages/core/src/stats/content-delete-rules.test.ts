@@ -1,12 +1,7 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { feedbackFixture } from "@zoonk/testing/fixtures/feedback";
-import {
-  goalFixture,
-  planChangeFixture,
-  planFixture,
-  planItemFixture,
-} from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
   learnerSkillFixture,
@@ -29,6 +24,7 @@ import {
   mediaAssetFixture,
 } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture, milestoneFixture } from "@zoonk/testing/fixtures/memory";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import {
   itemFixture,
   skillFixture,
@@ -126,29 +122,29 @@ async function createLearnerRows({ library, userId }: { library: Library; userId
 }
 
 async function deleteLibraryContent(library: Library) {
-  await prisma.course.delete({ where: { id: library.course.id } });
-  await prisma.chapter.delete({ where: { id: library.chapter.id } });
-  await prisma.lesson.delete({ where: { id: library.lesson.id } });
-  await prisma.item.delete({ where: { id: library.item.id } });
-  await prisma.examBlueprint.delete({ where: { id: library.blueprint.id } });
-  await prisma.source.delete({ where: { id: library.source.id } });
+  await db.delete(tables.courses).where(eq(tables.courses.id, library.course.id));
+  await db.delete(tables.chapters).where(eq(tables.chapters.id, library.chapter.id));
+  await db.delete(tables.lessons).where(eq(tables.lessons.id, library.lesson.id));
+  await db.delete(tables.items).where(eq(tables.items.id, library.item.id));
+  await db.delete(tables.examBlueprints).where(eq(tables.examBlueprints.id, library.blueprint.id));
+  await db.delete(tables.sources).where(eq(tables.sources.id, library.source.id));
 }
 
 function countLearnerRows(userId: string) {
   return Promise.all([
-    prisma.goal.count({ where: { userId } }),
-    prisma.plan.count({ where: { goal: { userId } } }),
-    prisma.planItem.count({ where: { plan: { goal: { userId } } } }),
-    prisma.planChange.count({ where: { plan: { goal: { userId } } } }),
-    prisma.learnerSkill.count({ where: { userId } }),
-    prisma.attempt.count({ where: { userId } }),
-    prisma.mistake.count({ where: { userId } }),
-    prisma.studySession.count({ where: { userId } }),
-    prisma.studySessionBlock.count({ where: { session: { userId } } }),
-    prisma.memoryFact.count({ where: { userId } }),
-    prisma.milestone.count({ where: { userId } }),
-    prisma.learningEvent.count({ where: { userId } }),
-    prisma.userLearningProfile.count({ where: { userId } }),
+    db.$count(tables.goals, eq(tables.goals.userId, userId)),
+    db.$count(tables.plans, matching.plans({ goal: { userId } })),
+    db.$count(tables.planItems, matching.planItems({ plan: { goal: { userId } } })),
+    db.$count(tables.planChanges, matching.planChanges({ plan: { goal: { userId } } })),
+    db.$count(tables.learnerSkills, eq(tables.learnerSkills.userId, userId)),
+    db.$count(tables.attempts, eq(tables.attempts.userId, userId)),
+    db.$count(tables.mistakes, eq(tables.mistakes.userId, userId)),
+    db.$count(tables.studySessions, eq(tables.studySessions.userId, userId)),
+    db.$count(tables.studySessionBlocks, matching.studySessionBlocks({ session: { userId } })),
+    db.$count(tables.memoryFacts, eq(tables.memoryFacts.userId, userId)),
+    db.$count(tables.milestones, eq(tables.milestones.userId, userId)),
+    db.$count(tables.learningEvents, eq(tables.learningEvents.userId, userId)),
+    db.$count(tables.userLearningProfiles, eq(tables.userLearningProfiles.userId, userId)),
   ]);
 }
 
@@ -164,11 +160,13 @@ describe("learner rows and Library content", () => {
     );
 
     const [attempt, mistake, planItem, block, updatedGoal] = await Promise.all([
-      prisma.attempt.findFirstOrThrow({ where: { userId: user.id } }),
-      prisma.mistake.findFirstOrThrow({ where: { userId: user.id } }),
-      prisma.planItem.findFirstOrThrow({ where: { plan: { goalId: goal.id } } }),
-      prisma.studySessionBlock.findFirstOrThrow({ where: { session: { goalId: goal.id } } }),
-      prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+      db.query.attempts.findFirst({ where: { userId: user.id } }).then(foundRow),
+      db.query.mistakes.findFirst({ where: { userId: user.id } }).then(foundRow),
+      db.query.planItems.findFirst({ where: { plan: { goalId: goal.id } } }).then(foundRow),
+      db.query.studySessionBlocks
+        .findFirst({ where: { session: { goalId: goal.id } } })
+        .then(foundRow),
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
     ]);
 
     expect(attempt).toMatchObject({ itemId: null, skillId: library.skill.id, stepId: null });
@@ -182,7 +180,9 @@ describe("learner rows and Library content", () => {
     const [user, skill] = await Promise.all([userFixture(), skillFixture()]);
     await learnerSkillFixture({ skillId: skill.id, userId: user.id });
 
-    await expect(prisma.skill.delete({ where: { id: skill.id } })).rejects.toThrow();
+    await expect(
+      db.delete(tables.skills).where(eq(tables.skills.id, skill.id)).returning().then(foundRow),
+    ).rejects.toThrow();
   });
 
   it("go away with the learner, while feedback messages stay without the user link", async () => {
@@ -194,23 +194,23 @@ describe("learner rows and Library content", () => {
       libraryChapterFixture({ ownerId: user.id, visibility: "private" }),
     ]);
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
     await expect(countLearnerRows(user.id)).resolves.toStrictEqual(
       Array.from({ length: 13 }, () => 0),
     );
 
-    await expect(prisma.feedback.findUnique({ where: { id: message.id } })).resolves.toMatchObject({
-      userId: null,
-    });
+    await expect(db.query.feedback.findFirst({ where: { id: message.id } })).resolves.toMatchObject(
+      { userId: null },
+    );
 
     await expect(
-      prisma.chapter.findUnique({ where: { id: privateChapter.id } }),
-    ).resolves.toBeNull();
+      db.query.chapters.findFirst({ where: { id: privateChapter.id } }),
+    ).resolves.toBeUndefined();
 
     await expect(
-      prisma.lesson.findUnique({ where: { id: library.lesson.id } }),
-    ).resolves.not.toBeNull();
+      db.query.lessons.findFirst({ where: { id: library.lesson.id } }),
+    ).resolves.toBeDefined();
   });
 
   it("go away with the learner together with the private skills they studied", async () => {
@@ -222,9 +222,14 @@ describe("learner rows and Library content", () => {
       attemptFixture({ skillId: privateSkill.id, userId: user.id }),
     ]);
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
-    await expect(prisma.skill.findUnique({ where: { id: privateSkill.id } })).resolves.toBeNull();
-    await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);
+    await expect(
+      db.query.skills.findFirst({ where: { id: privateSkill.id } }),
+    ).resolves.toBeUndefined();
+
+    await expect(
+      db.$count(tables.learnerSkills, eq(tables.learnerSkills.userId, user.id)),
+    ).resolves.toBe(0);
   });
 });

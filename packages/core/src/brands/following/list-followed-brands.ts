@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { getFollowedBrandsCacheTag } from "../../cache/tags";
@@ -38,7 +38,7 @@ export async function listFollowedBrands({
   cacheTag(getFollowedBrandsCacheTag(userId));
 
   const [people, brands, now] = await Promise.all([
-    prisma.brandPerson.findMany({ where: { userId } }),
+    db.query.brandPeople.findMany({ where: { userId } }),
     listPublicBrands({ language }),
     getRequestInstant(),
   ]);

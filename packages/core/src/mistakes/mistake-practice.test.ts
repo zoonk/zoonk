@@ -1,5 +1,5 @@
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
@@ -182,7 +182,7 @@ describe(getMistakePractice, () => {
       libraryLessonFixture({ summary: { ideas: [{ text: "Series resistors add up." }] } }),
     ]);
 
-    await prisma.lessonSkill.deleteMany({ where: { skillId: skill.id } });
+    await db.delete(tables.lessonSkills).where(eq(tables.lessonSkills.skillId, skill.id));
     await lessonSkillFixture({ lessonId: hidden.id, skillId: skill.id });
     await lessonSkillFixture({ lessonId: shared.id, skillId: skill.id });
 
@@ -332,7 +332,7 @@ describe(getMistakePractice, () => {
     };
 
     const missed = await answerMistakePractice({ input: wrongTap, mistakeId: mistake.id });
-    const moved = await prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } });
+    const moved = foundRow(await db.query.mistakes.findFirst({ where: { id: mistake.id } }));
 
     expect(missed).toMatchObject({
       feedback: { correctAnswer: rightBefore, isCorrect: false },
@@ -413,7 +413,7 @@ describe(answerMistakePractice, () => {
     });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
     ).resolves.toMatchObject({ cause: "gap", fixedAt: null, status: "open" });
 
     expect(classifyMistakeCause).not.toHaveBeenCalled();
@@ -465,9 +465,9 @@ describe(answerMistakePractice, () => {
       }),
     ).resolves.toStrictEqual({ status: "invalidItem" });
 
-    await expect(prisma.attempt.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
-      { cause: null, evidence: "replay", isCorrect: true },
-    ]);
+    await expect(db.query.attempts.findMany({ where: { userId: user.id } })).resolves.toMatchObject(
+      [{ cause: null, evidence: "replay", isCorrect: true }],
+    );
   });
 
   it("gives concurrent same-day submissions their own verdicts and credit only once", async () => {
@@ -520,10 +520,12 @@ describe(answerMistakePractice, () => {
     expect(new Set(feedback.map((entry) => entry.answerId)).size).toBe(3);
 
     const [attempts, skillStates, runs, saved] = await Promise.all([
-      prisma.attempt.findMany({ where: { userId: user.id } }),
-      prisma.learnerSkill.findMany({ where: { skillId: skill.id, userId: user.id } }),
-      prisma.learningEvent.findMany({ where: { lessonKind: "mistakePractice", userId: user.id } }),
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      db.query.attempts.findMany({ where: { userId: user.id } }),
+      db.query.learnerSkills.findMany({ where: { skillId: skill.id, userId: user.id } }),
+      db.query.learningEvents.findMany({
+        where: { lessonKind: "mistakePractice", userId: user.id },
+      }),
+      db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
     ]);
 
     expect(attempts.filter(({ evidence }) => evidence === "replay")).toHaveLength(1);
@@ -568,7 +570,7 @@ describe(answerMistakePractice, () => {
     await rehearse(1);
     await rehearse(2);
 
-    const attempts = await prisma.attempt.findMany({
+    const attempts = await db.query.attempts.findMany({
       orderBy: { answeredAt: "asc" },
       where: { userId: user.id },
     });
@@ -633,7 +635,7 @@ describe(answerMistakePractice, () => {
     });
 
     await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
+      db.query.mistakes.findFirst({ where: { id: mistake.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "open" });
   });
 
@@ -815,7 +817,9 @@ describe(answerMistakePractice, () => {
     expect(result).toMatchObject({ feedback: { isCorrect: false, trap: null }, status: "ready" });
 
     await expect(
-      prisma.attempt.findFirstOrThrow({ where: { itemId: unmatched.id, userId: user.id } }),
+      db.query.attempts
+        .findFirst({ where: { itemId: unmatched.id, userId: user.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ isCorrect: false });
   });
 

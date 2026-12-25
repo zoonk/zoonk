@@ -1,3 +1,4 @@
+import { type Filter } from "@zoonk/db";
 import "server-only";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
 
@@ -19,5 +20,5 @@ export async function getLearnerScope(): Promise<LearnerScope | null> {
 
 /** The goals that exist for the learner where they're asking. */
 export function goalsOf({ organizationId, userId }: LearnerScope) {
-  return { organizationId, userId };
+  return { ...(organizationId && { organizationId }), userId } satisfies Filter<"goals">;
 }

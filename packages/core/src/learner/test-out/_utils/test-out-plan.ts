@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import "server-only";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import {
@@ -91,7 +91,7 @@ export async function loadTestOutPlan(
   known: KnownFacts = {},
 ): Promise<TestOutPlan> {
   const [plan, listening, writtenSkillIds] = await readDatabaseFacts(
-    known.tx ?? prisma,
+    known.tx ?? db,
     () => known.plan ?? loadTestOutItems(goalId, known.source, known.tx),
     () => loadTestOutListening(goalId, known),
     () =>

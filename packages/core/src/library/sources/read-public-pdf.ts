@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, type TransactionClient, prisma } from "@zoonk/db";
+import { type Source, type TransactionClient, db, sql } from "@zoonk/db";
 import { type PageReading, withPageReadings } from "./_utils/page-readings";
 import { type FetchedDocument } from "./fetch-document";
 import { type ParsedDocument, getMaxTextLength, hashPreviousReading } from "./parse-document";
@@ -32,12 +32,12 @@ export async function readPublicText({
     return { extractedText, readState: null };
   }
 
-  const stored = await prisma.source.findFirst({
-    select: { extractedText: true, readState: true },
+  const stored = await db.query.sources.findFirst({
+    columns: { extractedText: true, readState: true },
     where: {
       contentHash,
       mimeType: PDF_CONTENT_TYPE,
-      organizationId: null,
+      organizationId: { isNull: true },
       readState: readScan ? "read" : { in: ["read", "failed"] },
       visibility: "public",
     },
@@ -114,21 +114,21 @@ export async function keepExamReading({
   sourceId: string;
   tx: TransactionClient;
 }) {
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE exam_blueprints
     SET edition = jsonb_set(edition, '{sourceHash}', to_jsonb(${contentHash}::text))
     WHERE source_id = ${sourceId}::uuid AND edition->>'sourceHash' = ${previousHash}
-  `;
+  `);
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE exam_blueprints
     SET edition = jsonb_set(edition, '{setAside,sourceHash}', to_jsonb(${contentHash}::text))
     WHERE source_id = ${sourceId}::uuid AND edition #>> '{setAside,sourceHash}' = ${previousHash}
-  `;
+  `);
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE exam_blueprints
     SET edition = jsonb_set(edition, ARRAY['annexHashes', ${sourceId}::text], to_jsonb(${contentHash}::text))
     WHERE edition #>> ARRAY['annexHashes', ${sourceId}::text] = ${previousHash}
-  `;
+  `);
 }

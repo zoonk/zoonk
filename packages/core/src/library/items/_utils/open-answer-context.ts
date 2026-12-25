@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getLessonCountry } from "../../content-country";
 import { stepsPlayableBy } from "../../lessons/lesson-versions";
 import { parseStepContent } from "../../steps/contract/step-contract";
@@ -22,9 +22,9 @@ export type OpenAnswerContext = {
 };
 
 async function getItemContext(itemId: string): Promise<OpenAnswerContext | null> {
-  const item = await prisma.item.findUnique({
-    include: { skill: { select: { country: true, targetLanguage: true, visibility: true } } },
+  const item = await db.query.items.findFirst({
     where: { id: itemId },
+    with: { skill: { columns: { country: true, targetLanguage: true, visibility: true } } },
   });
 
   if (!item) {
@@ -54,19 +54,17 @@ async function getStepContext({
   stepId: string;
   userId: string;
 }): Promise<OpenAnswerContext | null> {
-  const step = await prisma.step.findFirst({
-    include: {
+  const step = await db.query.steps.findFirst({
+    where: { id: stepId, kind: "typedAnswer", ...stepsPlayableBy(userId) },
+    with: {
       lesson: {
-        select: {
-          homeChapter: { select: { homeCourse: { select: { country: true } } } },
-          language: true,
-          targetLanguage: true,
-          visibility: true,
+        columns: { language: true, targetLanguage: true, visibility: true },
+        with: {
+          homeChapter: { columns: {}, with: { homeCourse: { columns: { country: true } } } },
         },
       },
-      skill: { select: { country: true } },
+      skill: { columns: { country: true } },
     },
-    where: { id: stepId, kind: "typedAnswer", ...stepsPlayableBy(userId) },
   });
 
   if (!step) {

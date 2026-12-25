@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { type User, prisma } from "@zoonk/db";
+import { type Filter, type User, asc, db, desc, matching, max, sql, sum, tables } from "@zoonk/db";
 
 export type BrainPowerLeader = {
   brainPower: number;
@@ -28,21 +28,21 @@ async function cachedListBrainPowerLeaders(
 
   const [brainPowerByUser, total] = await Promise.all([
     listBrainPowerByUser({ ...days, limit, offset }),
-    prisma.user.count({ where: { dailyProgress: { some: getBrainPowerProgressWhere(days) } } }),
+    db.$count(tables.users, matching.users({ dailyProgress: getBrainPowerProgressWhere(days) })),
   ]);
 
   const userIds = brainPowerByUser.map((row) => row.userId);
 
   const [users, lastActivityDays] = await Promise.all([
-    prisma.user.findMany({ where: { id: { in: userIds } } }),
-    prisma.dailyProgress.groupBy({
-      _max: { date: true },
-      by: ["userId"],
-      where: { lessonsCompleted: { gt: 0 }, userId: { in: userIds } },
-    }),
+    db.query.users.findMany({ where: { id: { in: [...userIds] } } }),
+    db
+      .select({ lastDate: max(tables.dailyProgress.date), userId: tables.dailyProgress.userId })
+      .from(tables.dailyProgress)
+      .where(matching.dailyProgress({ lessonsCompleted: { gt: 0 }, userId: { in: userIds } }))
+      .groupBy(tables.dailyProgress.userId),
   ]);
 
-  const lastActivityDates = new Map(lastActivityDays.map((row) => [row.userId, row._max.date]));
+  const lastActivityDates = new Map(lastActivityDays.map((row) => [row.userId, row.lastDate]));
 
   const leaders = mergeBrainPowerWithUsers({ brainPowerByUser, lastActivityDates, offset, users });
 
@@ -78,23 +78,33 @@ function listBrainPowerByUser({
   offset: number;
   startDate: Date;
 }) {
-  return prisma.dailyProgress.groupBy({
-    _sum: { brainPowerEarned: true, lessonsCompleted: true, timeSpentSeconds: true },
-    by: ["userId"],
-    having: { brainPowerEarned: { _sum: { gt: 0 } } },
-    orderBy: [{ _sum: { brainPowerEarned: "desc" } }, { userId: "asc" }],
-    skip: offset,
-    take: limit,
-    // Every day in the period, so activities and time on a day without Brain Power still count.
-    where: { date: { gte: startDate, lte: endDate } },
-  });
+  return (
+    db
+      .select({
+        brainPowerEarned: sum(tables.dailyProgress.brainPowerEarned).mapWith(Number),
+        lessonsCompleted: sum(tables.dailyProgress.lessonsCompleted).mapWith(Number),
+        timeSpentSeconds: sum(tables.dailyProgress.timeSpentSeconds).mapWith(Number),
+        userId: tables.dailyProgress.userId,
+      })
+      .from(tables.dailyProgress)
+      // Every day in the period, so activities and time on a day without Brain Power still count.
+      .where(matching.dailyProgress({ date: { gte: startDate, lte: endDate } }))
+      .groupBy(tables.dailyProgress.userId)
+      .having(sql`${sum(tables.dailyProgress.brainPowerEarned)} > 0`)
+      .orderBy(desc(sum(tables.dailyProgress.brainPowerEarned)), asc(tables.dailyProgress.userId))
+      .limit(limit)
+      .offset(offset)
+  );
 }
 
 function getBrainPowerProgressWhere({ endDate, startDate }: { endDate: Date; startDate: Date }) {
-  return { brainPowerEarned: { gt: 0 }, date: { gte: startDate, lte: endDate } };
+  return {
+    brainPowerEarned: { gt: 0 },
+    date: { gte: startDate, lte: endDate },
+  } satisfies Filter<"dailyProgress">;
 }
 
-/** Prisma can rank the grouped totals but can't include each user in the same group query. */
+/** The grouped query ranks totals; the users come from their own read. */
 function mergeBrainPowerWithUsers({
   brainPowerByUser,
   lastActivityDates,
@@ -118,11 +128,11 @@ function mergeBrainPowerWithUsers({
 
     return [
       {
-        activitiesCompleted: row._sum.lessonsCompleted ?? 0,
-        brainPower: row._sum.brainPowerEarned ?? 0,
+        activitiesCompleted: row.lessonsCompleted ?? 0,
+        brainPower: row.brainPowerEarned ?? 0,
         lastActivityDate: lastActivityDates.get(row.userId) ?? null,
         rank: offset + index + 1,
-        timeSpentSeconds: row._sum.timeSpentSeconds ?? 0,
+        timeSpentSeconds: row.timeSpentSeconds ?? 0,
         user,
       },
     ];

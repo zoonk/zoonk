@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 
 const RECENT_SKILL_ANSWERS = 10;
 
@@ -22,9 +22,9 @@ export async function loadRecentSkillAnswers({
     return new Map();
   }
 
-  const rows = await transaction.$queryRaw<{ isCorrect: boolean; skillId: string }[]>`
+  const { rows } = await transaction.execute<{ isCorrect: boolean; skillId: string }>(sql`
     SELECT skill.id AS "skillId", recent.is_correct AS "isCorrect"
-    FROM unnest(${ids}::uuid[]) AS skill(id)
+    FROM unnest(${sql.param(ids)}::uuid[]) AS skill(id)
     CROSS JOIN LATERAL (
       SELECT is_correct, answered_at, id FROM attempts
       WHERE user_id = ${userId}::uuid AND skill_id = skill.id
@@ -33,7 +33,7 @@ export async function loadRecentSkillAnswers({
       LIMIT ${RECENT_SKILL_ANSWERS}
     ) AS recent
     ORDER BY skill.id, recent.answered_at DESC, recent.id DESC
-  `;
+  `);
 
   return rows.reduce<RecentSkillAnswers>(
     (recent, row) => recent.set(row.skillId, [...(recent.get(row.skillId) ?? []), row.isCorrect]),
@@ -68,9 +68,7 @@ export async function loadSkillHistory({
   userId: string;
 }) {
   const [before, recent] = await Promise.all([
-    skillId
-      ? transaction.learnerSkill.findUnique({ where: { userSkill: { skillId, userId } } })
-      : null,
+    skillId ? transaction.query.learnerSkills.findFirst({ where: { skillId, userId } }) : null,
     loadRecentSkillAnswers({ skillIds: skillId ? [skillId] : [], transaction, userId }),
   ]);
 

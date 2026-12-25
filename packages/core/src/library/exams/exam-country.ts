@@ -1,5 +1,12 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, type TransactionClient } from "@zoonk/db";
+import {
+  type ExamBlueprint,
+  type Goal,
+  type TransactionClient,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -39,8 +46,8 @@ export async function findCountryExamId(
     return null;
   }
 
-  const blueprint = await tx.examBlueprint.findUnique({
-    select: { country: true, ownerId: true },
+  const blueprint = await tx.query.examBlueprints.findFirst({
+    columns: { country: true, ownerId: true },
     where: { id: examBlueprintId },
   });
 
@@ -62,10 +69,12 @@ export async function oweExamCountryResearch(
     return;
   }
 
-  const after = await tx.goal.findUniqueOrThrow({
-    include: { examBlueprint: { select: { country: true, ownerId: true } } },
-    where: { id: before.id },
-  });
+  const after = foundRow(
+    await tx.query.goals.findFirst({
+      where: { id: before.id },
+      with: { examBlueprint: { columns: { country: true, ownerId: true } } },
+    }),
+  );
 
   const details = isJsonObject(before.details) ? before.details : {};
   const waited = isExamCountryOwed({ details, kind: before.kind });
@@ -81,7 +90,14 @@ export async function oweExamCountryResearch(
   }
 
   if (blueprint) {
-    await tx.goal.update({ data: { examBlueprintId: null }, where: { id: after.id } });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({ examBlueprintId: null })
+        .where(eq(tables.goals.id, after.id))
+        .returning({ id: tables.goals.id }),
+    );
+
     await refreshTestSummary({ goalId: after.id, tx });
   }
 

@@ -1,16 +1,10 @@
 import "server-only";
-import { type GoalUnderstanding } from "@zoonk/ai/tasks/goals/understand-goal";
-import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
+import { type OnboardingDraft, type TransactionClient, db, jsonAt, sameAs } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
 import { readGoalPurpose } from "@zoonk/utils/goal-purpose";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
-import { after } from "next/server";
-import { type AnalyticsPlatform } from "../../../analytics/shared-properties";
-import { trackLearnerEvents } from "../../../analytics/track-learner-event";
-import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
-import { getOnboardingDraftsCacheTag } from "../../../cache/tags";
 import { countActiveGoalsLeft } from "../../../entitlements/_utils/active-goals-left";
 import { readEntitlementViewer } from "../../../entitlements/_utils/entitlement-viewer";
 import { assignSittings } from "../../../exams/_utils/exam-sittings";
@@ -21,18 +15,14 @@ import {
 } from "../../../goals/_utils/country-suggestions";
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
 import { readClarifications } from "../../../goals/goal-clarifications";
-import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { withPlannableDate } from "../../../plans/target-date-range";
 import { type GoalUnderstandingView, type OnboardingDraftView } from "../onboarding-contract";
 import { goalUnderstandingViewSchema } from "../onboarding-view-schemas";
-import { getClassifiedKind } from "./classified-kind";
 import { readDraftSources } from "./draft-material";
 import { readDraftOpening } from "./draft-opening";
-import { type FoundExam } from "./exam-facts";
-import { getMaterialIntent } from "./material-intent";
-import { getLearnerToday, getUnderstoodAim, toUnderstandingView } from "./understanding-view";
+import { getUnderstoodAim } from "./understanding-view";
 
 /** The learner's own draft; another learner's, or at zoonk.com one from a company's site, is missing. */
 export async function findOwnedDraft({
@@ -48,20 +38,22 @@ export async function findOwnedDraft({
     return null;
   }
 
-  return prisma.onboardingDraft.findFirst({ where: { id: draftId, organizationId, userId } });
+  return db.query.onboardingDrafts
+    .findFirst({ where: { id: draftId, organizationId: sameAs(organizationId), userId } })
+    .then((row) => row ?? null);
 }
 
 /** Excludes archived goals even when they retain details.onboardingId. */
 export async function findDraftGoalId(
   draft: Pick<OnboardingDraft, "id" | "userId">,
-  client: TransactionClient = prisma,
+  client: TransactionClient = db,
 ) {
-  const goal = await client.goal.findFirst({
+  const goal = await client.query.goals.findFirst({
+    columns: { id: true },
     orderBy: { createdAt: "asc" },
-    select: { id: true },
     where: {
-      details: { equals: draft.id, path: ["onboardingId"] },
-      status: { not: "archived" },
+      RAW: (row) => jsonAt(row.details, ["onboardingId"]).eq(draft.id),
+      status: { ne: "archived" },
       userId: draft.userId,
     },
   });
@@ -168,10 +160,10 @@ async function withDraftCountries({
   }
 
   const [profile, recent, blueprints] = await Promise.all([
-    prisma.userLearningProfile.findUnique({ where: { userId } }),
+    db.query.userLearningProfiles.findFirst({ where: { userId } }),
     readRecentCountries(userId),
-    prisma.examBlueprint.findMany({
-      select: { country: true, id: true },
+    db.query.examBlueprints.findMany({
+      columns: { country: true, id: true },
       where: {
         id: { in: understanding.goals.flatMap((goal) => goal.draft.examBlueprintId ?? []) },
       },
@@ -270,82 +262,4 @@ export async function loadDraftView(
   readRecentCountries?: typeof loadRecentCountries,
 ): Promise<OnboardingDraftView> {
   return toDraftView({ draft, goalId: await findDraftGoalId(draft), readRecentCountries });
-}
-
-/** Persists the card using the draft's learner-local today and carries its identity into each goal. */
-export async function completeDraft({
-  draft,
-  exams,
-  understanding,
-  platform,
-}: {
-  draft: Pick<
-    OnboardingDraft,
-    "id" | "language" | "materialIntent" | "prompt" | "sourceIds" | "timeZone" | "userId"
-  >;
-  exams: readonly (FoundExam | null)[];
-  understanding: GoalUnderstanding;
-  platform?: AnalyticsPlatform | null;
-}): Promise<OnboardingDraft> {
-  const profile = await prisma.userLearningProfile.findUnique({ where: { userId: draft.userId } });
-
-  const view = await toUnderstandingView({
-    context: {
-      goal: draft.prompt,
-      homeCountry: profile?.homeCountry ?? null,
-      language: draft.language,
-      onboardingId: draft.id,
-      today: getLearnerToday(draft.timeZone),
-    },
-    exams,
-    understanding,
-  });
-
-  // Inferred with the reading it comes from, never before: until then the column is only a choice.
-  const materialIntent = getMaterialIntent({
-    chosen: draft.materialIntent,
-    sourceIds: draft.sourceIds,
-    understanding,
-  });
-
-  const saved = await writeLearnerChange({ userId: draft.userId }, async (tx) => {
-    const { count } = await tx.onboardingDraft.updateMany({
-      data: { materialIntent, status: "understood", understanding: view },
-      where: {
-        NOT: { materialIntent, status: "understood", understanding: { equals: view } },
-        id: draft.id,
-        userId: draft.userId,
-      },
-    });
-
-    const current = await tx.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
-    const outcome = { changed: count > 0, draft: current };
-    return count === 0 ? unchanged(outcome) : outcome;
-  });
-
-  if (saved.changed) {
-    revalidateCacheTags([getOnboardingDraftsCacheTag(draft.userId)]);
-    const at = Date.now();
-
-    after(() =>
-      trackLearnerEvents({
-        events: [
-          {
-            name: "Goal Classified",
-            properties: {
-              at,
-              duration_ms: Math.max(0, at - saved.draft.createdAt.getTime()),
-              onboarding_id: draft.id,
-              result: getClassifiedKind(view),
-            },
-          },
-        ],
-        locale: draft.language,
-        platform,
-        userId: draft.userId,
-      }),
-    );
-  }
-
-  return saved.draft;
 }
