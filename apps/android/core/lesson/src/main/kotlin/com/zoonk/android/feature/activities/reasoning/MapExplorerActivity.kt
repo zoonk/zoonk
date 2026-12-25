@@ -284,7 +284,8 @@ private fun MapView(
                     isTraversalGroup = true
                 },
         ) {
-            MapDrawing(map, layout, Modifier.matchParentSize())
+            val labels = mapLabelLayout(map, layout, references, question)
+            MapDrawing(map, layout, strayRegions(map.drawing, labels.spots), Modifier.matchParentSize())
             Layout(
                 content = {
                     layout.pins.forEach { pin ->
@@ -303,7 +304,7 @@ private fun MapView(
                     }
                 }
             }
-            MapLabels(map, layout, references, question, Modifier.matchParentSize())
+            MapLabels(labels, Modifier.matchParentSize())
         }
     }
 }
@@ -312,6 +313,7 @@ private fun MapView(
 private fun MapDrawing(
     map: BaseMap,
     layout: MapLayout,
+    stray: Set<String>,
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -325,7 +327,7 @@ private fun MapDrawing(
         drawBaseMap(
             map,
             fit,
-            fill = { tones.getValue(it.tone) },
+            fill = { region -> tones.getValue(region.tone).takeUnless { region.id in stray } },
             borderColor = guide,
             insetColor = guide,
             sea = sea,
