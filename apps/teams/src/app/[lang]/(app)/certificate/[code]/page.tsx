@@ -1,6 +1,7 @@
 import { CertificateView } from "@/components/required/certificate-view";
 import { FindCertificate } from "@/components/required/find-certificate";
 import { StepPage } from "@/components/steps/step-page";
+import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
 import { readCertificate } from "@zoonk/core/teams/proof/read-certificate";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -21,7 +22,7 @@ async function Certificate({ params }: Pick<Props, "params">) {
   return certificate ? (
     <CertificateView certificate={certificate} />
   ) : (
-    <FindCertificate key={code} typed={decodeURIComponent(code)} />
+    <FindCertificate key={code} typed={decodeRouteParam(code)} />
   );
 }
 
