@@ -35,6 +35,7 @@
       "body": {
         "data": {
           "catchUp": null,
+          "events": [],
           "due": [
             {
               "dueOn": "2026-12-31",

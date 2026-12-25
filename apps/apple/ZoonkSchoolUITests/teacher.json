@@ -91,6 +91,7 @@
               "color": "#1d4ed8",
               "crestUrl": null,
               "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "letsStudentsIn": true,
               "name": "Riverbend School",
               "timeZone": "America/Los_Angeles"
             }

@@ -71,6 +71,7 @@
       "body": {
         "data": {
           "catchUp": null,
+          "events": [],
           "due": [
             {
               "dueOn": null,
@@ -796,6 +797,7 @@
       "body": {
         "data": {
           "catchUp": null,
+          "events": [],
           "due": [
             {
               "dueOn": null,
@@ -2143,6 +2145,7 @@
       "body": {
         "data": {
           "catchUp": null,
+          "events": [],
           "due": [
             {
               "dueOn": null,
@@ -2510,6 +2513,7 @@
       "body": {
         "data": {
           "catchUp": null,
+          "events": [],
           "due": [
             {
               "dueOn": "2026-12-28",

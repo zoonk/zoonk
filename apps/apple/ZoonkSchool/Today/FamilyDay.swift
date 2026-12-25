@@ -41,6 +41,7 @@ struct FamilyDay: View {
 
   private func symbol(of kind: FamilyChild.ComingPayloadPayload.KindPayload) -> String {
     switch kind {
+    case .event: "calendar"
     case .test: "checklist"
     case .work: "book"
     case .closed, .unrecognized: "calendar.badge.minus"
