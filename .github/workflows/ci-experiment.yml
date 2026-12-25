@@ -166,3 +166,41 @@ jobs:
             CIRCLE_NODE_TOTAL=$total node ../../scripts/run-test-env.mts e2e --quiet-on-success next build --experimental-build-mode=generate > /tmp/g.txt 2>&1 || tail -5 /tmp/g.txt
             echo "== $((total-1)) workers: $(echo "$(date +%s.%N) - $start" | bc)s $(grep -oE 'using [0-9]+ workers \(2153/2153\) in .*' /tmp/g.txt | tail -1)"
           done
+
+  sites:
+    if: contains(github.event.head_commit.message, 'sites workers')
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: [1, 2, 3, 4]
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+      E2E_API_URL: http://localhost:4000
+      E2E_TESTING: "true"
+      MAIN_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_DOMAIN: localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
+      - parallel:
+          - name: Set up the workspace
+            uses: ./.github/actions/setup-workspace
+          - name: Setup Playwright headless shell
+            uses: ./.github/actions/setup-playwright-browser
+      - uses: ./.github/actions/wait-for-postgres
+      - name: Which processor
+        run: lscpu | grep -E "Model name|^CPU\(s\)"
+      - name: Build Sites and the API
+        run: |
+          pnpm --filter @zoonk/db db:setup:e2e
+          pnpm turbo run build:e2e --filter sites --filter api --env-mode=loose --log-order=stream --log-prefix=none
+      - name: Check company sites
+        env:
+          WORKERS: ${{ matrix.workers }}
+        run: node scripts/e2e/live-call-services.mts --sites --prebuilt --workers="$WORKERS" --fully-parallel --retries=0 --global-timeout=900000
