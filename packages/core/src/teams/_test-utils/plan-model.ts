@@ -199,6 +199,7 @@ export class PlanModel {
     if (card) {
       card.isEnded = true;
       card.isClosed = true;
+      card.closedBy = this.getStripeDay();
       this.endCard(this.isPaused() ? today : after(today, 1));
       this.card = null;
     }
@@ -334,11 +335,12 @@ export class PlanModel {
    */
   hear(): void {
     for (const card of this.cards) {
-      const { end, from, isCanceled, knownFrom } = card;
+      const { closedBy, end, from, isCanceled, knownFrom } = card;
       const isOver = card.isClosed || (end !== null && end <= this.today);
 
       if (knownFrom !== null || !isOver) {
-        const last = findMonth(from, isOver && end ? before(end) : this.getStripeDay()).from;
+        const lastDay = isOver && end ? before(end) : this.getStripeDay();
+        const last = findMonth(from, closedBy && closedBy < lastDay ? closedBy : lastDay).from;
         const known = knownFrom ?? from;
 
         if (isCanceled && this.isEndedInStripe(card)) {

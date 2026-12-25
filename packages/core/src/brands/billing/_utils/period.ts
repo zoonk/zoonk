@@ -209,7 +209,7 @@ export async function openCardMonths(
     personCents?: number;
   },
 ): Promise<void> {
-  const { id: subscriptionId, referenceId: organizationId, stopsOn } = card;
+  const { endsAt: cardEndsAt, id: subscriptionId, referenceId: organizationId, stopsOn } = card;
   const { timeZone } = await readBillTerms(tx, organizationId);
 
   const newest = await tx.query.brandPeriods.findFirst({
@@ -227,7 +227,9 @@ export async function openCardMonths(
     .filter(({ startsAt }) => !newest || startsAt > newest.startsAt)
     .filter(
       ({ startsAt }) => !stopsOn || getDateInTimeZone({ date: startsAt, timeZone }) <= stopsOn,
-    );
+    )
+    // One that Stripe began before it heard that the company had closed.
+    .filter(({ startsAt }) => !cardEndsAt || startsAt < cardEndsAt);
 
   if (missing.length === 0) {
     return;

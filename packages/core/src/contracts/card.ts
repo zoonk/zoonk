@@ -45,6 +45,11 @@ type ToDay = (moment: Date) => Date;
 
 const JUST_BEFORE_MS = 1;
 
+function findEarliest(...days: readonly (Date | null)[]): Date | null {
+  const known = days.filter((day) => day !== null);
+  return known.length > 0 ? earliest(...known) : null;
+}
+
 /** The moment Stripe ends it, or ended it. */
 function getEnd({
   cancelAt,
@@ -57,15 +62,16 @@ function getEnd({
 
 /**
  * A day is one plan's, whole, so the day it ends on is still its own, until midnight. One that a failed payment had
- * closed when it ended gave nobody anything since, so its last day is the one before it closed.
+ * paused when Stripe ended it, or when the company closed, gave nobody anything since, so its last day is the one
+ * before that.
  */
-function findLastDay(card: StoredCard, toDay: ToDay): Date | null {
-  const { brandPeriods, endedAt } = card;
-  const end = getEnd(card);
-  const closed = endedAt && brandPeriods.find((month) => isPausedAt(month, endedAt));
+function findLastDay(card: StoredCard, closedAt: Date | null, toDay: ToDay): Date | null {
+  const end = findEarliest(getEnd(card), closedAt);
+  const over = findEarliest(card.endedAt, closedAt);
+  const paused = over && card.brandPeriods.find((month) => isPausedAt(month, over));
 
-  if (closed?.pausedAt) {
-    return addDays(toDay(closed.pausedAt), -1);
+  if (paused?.pausedAt) {
+    return addDays(toDay(paused.pausedAt), -1);
   }
 
   return end && toDay(new Date(end.getTime() - JUST_BEFORE_MS));
@@ -88,11 +94,6 @@ function isSecond({ startedAt }: StoredCard, earlier: readonly Card[], toDay: To
     const isOverByThen = startedAt && stopsOn && stopsOn < toDay(startedAt);
     return !isOverByThen && (endsAt === null || (startedAt !== null && endsAt > startedAt));
   });
-}
-
-function findEarliest(...days: readonly (Date | null)[]): Date | null {
-  const known = days.filter((day) => day !== null);
-  return known.length > 0 ? earliest(...known) : null;
 }
 
 /** Paid after the company closed and before it opened again, as on a page left open. */
@@ -142,7 +143,7 @@ function describeCard(
 ): Card {
   const { startedAt } = card;
   const bought = startedAt && toDay(startedAt);
-  const ownDay = findLastDay(card, toDay);
+  const ownDay = findLastDay(card, null, toDay);
 
   const hasNone =
     isSecond(card, earlier, toDay) ||
@@ -152,7 +153,7 @@ function describeCard(
   const closing = closings.find((one) => !startedAt || startedAt < one.closedAt);
   const closedAt = closing?.closedAt ?? null;
 
-  const lastDay = findEarliest(ownDay, closedAt && toDay(closedAt));
+  const lastDay = findLastDay(card, closedAt, toDay);
   const taken = hasNone ? addDays(bought ?? toDay(now), -1) : findTaken(bought, contracts);
   const stopsOn = findEarliest(lastDay, taken);
 

@@ -24,6 +24,7 @@ import {
   toContract,
 } from "./plan-steps";
 import { makePlanWorld } from "./plan-world";
+import { answer, answerPress, holdNews, startSilence } from "./stripe-silence";
 
 const PEOPLE = ["Ada", "Jo"];
 
@@ -39,7 +40,6 @@ const DAYS_SILENT = 20;
 const DAYS_AFTER = 2;
 const DAYS_AFTER_FAILING = 9;
 const LAST_MONTH_DAYS = 34;
-const PRESSES = new Set<PlanCase["change"]>(["buy a card", "cancel the card", "keep the card"]);
 
 const check = (turn: Turn) => checkNow({ ...turn, isWhole: true });
 
@@ -72,22 +72,6 @@ async function runHour(turn: Turn, { hasJob }: { hasJob: boolean }): Promise<voi
   await check(turn);
 }
 
-/** All day long. A press still gets its answer, and what else happened comes after midnight. */
-function holdNews(turn: Turn): void {
-  const { it, world } = turn;
-
-  if (it.stripe === "tells us after midnight, twice" && !turn.hasFailed) {
-    turn.hasFailed = true;
-    turn.isSilent = true;
-    world.fake.fail(world.customer, Number.POSITIVE_INFINITY);
-  }
-}
-
-function answer(turn: Turn): void {
-  turn.isSilent = false;
-  turn.world.fake.fail(turn.world.customer, 0);
-}
-
 async function tellNews(turn: Turn): Promise<void> {
   const { it, model, world } = turn;
 
@@ -98,24 +82,6 @@ async function tellNews(turn: Turn): Promise<void> {
     model.hear();
     await check(turn);
   }
-}
-
-/** What Stripe misses is what was pressed, or else that a contract took a card's place. */
-function startSilence(turn: Turn, isPressed = false): void {
-  const { it, model, world } = turn;
-  const { change, stripe } = it;
-  const next = model.getNext();
-  const starts = model.contracts.some((one) => !one.isTakenBack && one.from === model.today);
-  const isAsked = PRESSES.has(change) || !next;
-  const isFailing = stripe === "fails once" || stripe === "fails all along";
-
-  if (!isFailing || turn.hasFailed || !(isPressed ? isAsked : starts)) {
-    return;
-  }
-
-  turn.hasFailed = true;
-  turn.isSilent = stripe === "fails all along";
-  world.fake.fail(world.customer, turn.isSilent ? Number.POSITIVE_INFINITY : 1);
 }
 
 /** Each day something changes: at midnight before our job, and after it. When it's late, that's a day later. */
@@ -314,12 +280,7 @@ async function walk(turn: Turn): Promise<void> {
     holdNews(turn);
   }
 
-  if (turn.isSilent && PRESSES.has(it.change)) {
-    answer(turn);
-  }
-
-  startSilence(turn, true);
-  await makeChange(turn);
+  await answerPress(turn, () => makeChange(turn));
   turn.isChanged = true;
 
   if (!model.hasClosedToday()) {

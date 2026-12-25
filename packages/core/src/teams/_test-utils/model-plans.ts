@@ -32,6 +32,8 @@ export type ModelCard = {
   /** The day it was bought. */
   from: string;
   isCanceled: boolean;
+  /** The last day whose hour came when the company closed, so no month begins after it. Null while it's open. */
+  closedBy: string | null;
   /** The company closed while it was on, so it gives nothing since. */
   isClosed: boolean;
   /** In Stripe, and we heard, so nobody can change it anymore. */
@@ -47,6 +49,7 @@ export type ModelCard = {
 
 export const newCard = (from: string, method: string): ModelCard => ({
   aiUsed: new Map(),
+  closedBy: null,
   end: null,
   failedOn: null,
   failsNext: false,
