@@ -85,12 +85,8 @@ export function markAppEntry(section?: string): void {
   const kept = new Set(navigation.entries().map((item) => item.key));
   const marks = Object.fromEntries(Object.entries(getMarks()).filter(([key]) => kept.has(key)));
   const path = getPathname(entry.url);
-  const current = getAppMark(entry) ?? {};
 
-  tabStorage.set(
-    APP_ENTRIES_KEY,
-    JSON.stringify({ ...marks, [entry.key]: { ...current, path, section } }),
-  );
+  tabStorage.set(APP_ENTRIES_KEY, JSON.stringify({ ...marks, [entry.key]: { path, section } }));
 }
 
 /** Returns whether it went back; otherwise the link navigates. */
@@ -107,12 +103,14 @@ export function goBackTo(href: string): boolean {
   return true;
 }
 
+/** A click that stays in this tab. */
+export function isPlainClick(event: MouseEvent): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
 /** A plain click returns through history when the page behind is the link's own, as it was left. */
 export function goBackOnClick(event: MouseEvent<HTMLAnchorElement>): void {
-  const isPlainClick =
-    event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-
-  if (!event.defaultPrevented && isPlainClick && goBackTo(event.currentTarget.href)) {
+  if (!event.defaultPrevented && isPlainClick(event) && goBackTo(event.currentTarget.href)) {
     event.preventDefault();
   }
 }
@@ -126,15 +124,12 @@ function findAppEntryBehind(navigation: Navigation | null): NavigationHistoryEnt
   return entries.findLast((candidate) => isOtherAppPage({ entry: candidate, here, section }));
 }
 
-/** Returns to the app page outside this section, optionally requiring the link's own address. */
-export function goBackToApp(href?: string): boolean {
+/** Returns to the app page outside this section. */
+export function goBackToApp(): boolean {
   const navigation = getNavigation();
   const entry = findAppEntryBehind(navigation);
 
-  if (
-    !(navigation && entry?.url) ||
-    (href && getPathAndSearch(entry.url) !== getPathAndSearch(href))
-  ) {
+  if (!(navigation && entry?.url)) {
     return false;
   }
 

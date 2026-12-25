@@ -21,18 +21,10 @@ import {
 import { SheetHeader } from "../_components/sheet-header";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
-import { type GoalCompany, GoalCompanyName, GoalCountryName, GoalMark } from "./goal-mark";
+import { GoalCompanyName, GoalCountryName, GoalMark } from "./goal-mark";
 import { type GoalRoom } from "./goal-room";
+import { type SlotGoal } from "./goal-slots";
 import { type MakeRoom } from "./make-room";
-
-type PausableGoal = {
-  company: GoalCompany | null;
-  displayName: string;
-  id: string;
-  languageFlag: string | null;
-  targetLanguage: string | null;
-  targetRegion: string | null;
-};
 
 function PausableGoalRow({
   goal,
@@ -40,7 +32,7 @@ function PausableGoalRow({
   onPause,
   pausing,
 }: {
-  goal: PausableGoal;
+  goal: SlotGoal;
   isStarting: boolean;
   onPause: () => void;
   pausing: boolean;
@@ -107,7 +99,7 @@ export function MakeRoomSheet({
   isStarting,
   room,
 }: {
-  goals: PausableGoal[];
+  goals: SlotGoal[];
   goalRoom: GoalRoom | null;
   isStarting: boolean;
   room: MakeRoom;
