@@ -462,12 +462,10 @@ internal fun ColumnScope.DateStep(
 ) {
     val examDay = exam?.days?.firstOrNull()?.toJavaLocalDate()
     val today = LocalDate.now(goalZone(timeZone))
-    // A saved date that passed gives way to the exam's own next days; without them its field says why it's asked again.
-    val kept = initialDate?.takeIf { it > today }
     val choices = exam?.choices.orEmpty().map { it.toJavaLocalDate() }
-    val keptChoice = kept?.takeIf { it in choices }
+    val keptChoice = initialDate?.takeIf { it in choices }
     var otherDate by rememberSaveable {
-        mutableStateOf(examDay == null || (kept != null && kept != examDay && keptChoice == null))
+        mutableStateOf(examDay == null || (initialDate != null && initialDate != examDay && keptChoice == null))
     }
     val answer = { date: LocalDate? ->
         onAnswer(
