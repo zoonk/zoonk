@@ -35,6 +35,7 @@ type ProposedResult = Extract<GoalTutorPlanChangeResult, { status: "proposed" }>
 export type GoalTutorPlanChangeStandIn =
   | "unchanged"
   | Extract<GoalTutorPlanChangeResult, { status: "deepening" | "unchanged" }>
+  | { entries: ProposedResult["entries"]; status: "notUnderstood" }
   | {
       cautions?: ProposedResult["cautions"];
       changes?: string;
