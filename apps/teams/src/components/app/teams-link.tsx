@@ -15,7 +15,7 @@ export function TeamsLink({
   prefetch = true,
   ...props
 }: LearnLinkComponentProps) {
-  const isMyTurn = usePrefetchTurn(props.href);
+  const isMyTurn = usePrefetchTurn(props.href, { isHere: props["aria-current"] === "page" });
 
   return (
     <Link

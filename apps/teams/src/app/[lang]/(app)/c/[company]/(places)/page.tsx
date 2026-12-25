@@ -58,7 +58,7 @@ async function Today({ params }: Pick<Props, "params">) {
   await readDay(params);
 
   return (
-    <PrefetchTurns isServerNew={isServerNew()}>
+    <PrefetchTurns goesFirst isServerNew={isServerNew()}>
       <WhatToDo params={params} />
     </PrefetchTurns>
   );
