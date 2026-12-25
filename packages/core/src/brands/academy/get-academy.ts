@@ -236,7 +236,6 @@ export async function getAcademyCourse({
   return course
     ? {
         ...course,
-        /** Its address in each language it's written in. */
         slugs: Object.fromEntries(versions.map((version) => [version.language, version.slug])),
       }
     : null;

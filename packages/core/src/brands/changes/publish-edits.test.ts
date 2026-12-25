@@ -8,7 +8,6 @@ import { publishEdits } from "./publish-edits";
 
 vi.mock("../pages/start-pages", () => ({ startPages: vi.fn() }));
 
-/** What two people sent from the same page, one after the other. */
 function publish(organizationId: string, edit: object) {
   return publishEdits({ edits: [edit], organizationId });
 }

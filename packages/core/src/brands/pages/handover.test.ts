@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { customerFixture } from "../../_test-utils/brand-tool";
 import { companyAcademy } from "../../_test-utils/company-academy";
-import { setAiPrice } from "../../_test-utils/company-learner";
+import { actorOf, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
@@ -58,16 +58,6 @@ vi.mock("../../staff/staff-write-approval", () => ({
 }));
 
 let fake: ReturnType<typeof createFakeStripe>;
-
-const actorOf = (organization: Organization, user: User) =>
-  ({
-    clientId: "dashboard",
-    organizationId: organization.id,
-    role: "owner",
-    seesTeam: true,
-    slug: organization.slug,
-    userId: user.id,
-  }) as const;
 
 /** `owner` opens a checkout, as from the dashboard, and gives the customer it's for. */
 async function openCheckout(organization: Organization, owner: User): Promise<string> {

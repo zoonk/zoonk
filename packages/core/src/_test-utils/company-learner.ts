@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type Organization, type User, prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -13,6 +13,17 @@ const DAYS_LEFT = 20;
 
 export function setAiPrice(price: number | null = TEST_AI_PRICE): void {
   vi.stubEnv("BRAND_AI_PRICE", price === null ? "" : String(price));
+}
+
+export function actorOf(organization: Pick<Organization, "id" | "slug">, user: Pick<User, "id">) {
+  return {
+    clientId: "dashboard",
+    organizationId: organization.id,
+    role: "owner",
+    seesTeam: true,
+    slug: organization.slug,
+    userId: user.id,
+  } as const;
 }
 
 /** A company with a page, a running month and, when given, a limit in dollars. */

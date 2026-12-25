@@ -83,7 +83,6 @@ export async function takeTeamWordsOff(
   }
 }
 
-/** Nobody started it. */
 const UNSTARTED = { goals: { none: {} }, outlineStatus: "pending", starts: { none: {} } } as const;
 
 const TOUCHED = { OR: [TEAM_WORDS, { NOT: UNSTARTED }] };

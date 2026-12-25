@@ -4,43 +4,13 @@ import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { createdItems } from "./created-items";
 import { createdPart } from "./created-parts";
-import { type ReviewItem, type ReviewPart } from "./review-item";
+import { FIELD_PARTS, type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
 import { archivedProducts, foundLines } from "./review-websites";
 import { changesLine, readScreen } from "./screen-lines";
 
-const PARTS: ReadonlySet<string> = new Set<ReviewPart>([
-  "applicantsKnow",
-  "applyUrl",
-  "audience",
-  "canDo",
-  "chapter",
-  "color",
-  "course",
-  "customersKnow",
-  "description",
-  "example",
-  "explorer",
-  "highlight",
-  "language",
-  "lesson",
-  "line",
-  "name",
-  "origin",
-  "place",
-  "problem",
-  "product",
-  "question",
-  "shelf",
-  "source",
-  "status",
-  "suggestion",
-  "team",
-  "title",
-  "topic",
-  "website",
-]);
+const PARTS: ReadonlySet<string> = new Set(FIELD_PARTS);
 
 function isPart(field: string): field is ReviewPart {
   return PARTS.has(field);
@@ -170,7 +140,6 @@ function besideItem(change: StoredChange, names: ReviewNames): ReviewItem[] {
   ];
 }
 
-/** The new order of a list, by the names in it. */
 function orderItems(
   change: Extract<StoredChange, { op: keyof typeof LISTS }>,
   names: ReviewNames,

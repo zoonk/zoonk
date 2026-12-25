@@ -5,6 +5,7 @@ import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixture
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import {
+  actorOf,
   companyLearner,
   companyLesson,
   payingCompany,
@@ -29,17 +30,8 @@ type Company = Awaited<ReturnType<typeof payingCompany>>;
 /** The plan alone fills this limit. */
 const FULL = 49;
 
-function changeLimit({ organization, organizationId, owner }: Company, limitCents: number | null) {
-  const actor = {
-    clientId: "dashboard",
-    organizationId,
-    role: "owner",
-    seesTeam: true,
-    slug: organization.slug,
-    userId: owner.id,
-  } as const;
-
-  return setMonthlyLimit.bind({ limitCents })?.run(actor);
+function changeLimit({ organization, owner }: Company, limitCents: number | null) {
+  return setMonthlyLimit.bind({ limitCents })?.run(actorOf(organization, owner));
 }
 
 async function flaggedLesson(organizationId: string | null) {
