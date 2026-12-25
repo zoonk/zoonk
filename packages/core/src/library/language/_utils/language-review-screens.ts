@@ -174,22 +174,15 @@ function isTileSentence(step: LanguageStepToSave): boolean {
  * its problems by.
  */
 export function listLanguageReviewScreens(params: ReviewScreensParams): LanguageReviewScreen[] {
-  return listScreenSteps(params).map(({ sentence, step, word }) => {
-    if (word) {
-      return toWordScreen({ kind: step.kind, word });
-    }
-
-    if (sentence && isTileSentence(step)) {
-      return toSentenceScreen({
-        content: step.content,
-        kind: step.kind,
-        language: params.targetLanguage,
-        sentence,
-      });
-    }
-
-    return toContentScreen(step);
-  });
+  return listStoredLanguageReviewScreens(
+    params.targetLanguage,
+    listScreenSteps(params).map(({ sentence, step, word }) => ({
+      content: step.content,
+      kind: step.kind,
+      sentence: sentence ?? null,
+      word: word ?? null,
+    })),
+  );
 }
 
 export function listStoredLanguageReviewScreens(

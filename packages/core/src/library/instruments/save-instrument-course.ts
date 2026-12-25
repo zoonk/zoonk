@@ -6,7 +6,6 @@ import { getAvailableCourseSlug } from "../_utils/available-course-slug";
 import { toProvenanceData } from "../_utils/library-rows";
 import { toStepData } from "../lessons/_utils/step-data";
 import { startLessonVersion } from "../lessons/lesson-versions";
-import { STEP_CONTRACT_VERSION } from "../steps/contract/step-contract";
 import { instrumentIdentityKey } from "./contract";
 import {
   type InstrumentChapter,
@@ -258,10 +257,8 @@ async function saveSteps(
       lesson.steps.map(({ content, kind, picture }, position) => ({
         ...toStepData({
           content,
-          contractVersion: STEP_CONTRACT_VERSION,
           kind,
           mediaAssetId: picture && pictureIds.get(picture.url),
-          position,
           provenance: provenanceOf({ instrument, version: lesson.version }),
           skillId: skillIds.get(lesson.key),
         }),

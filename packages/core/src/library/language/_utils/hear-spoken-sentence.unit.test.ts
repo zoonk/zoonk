@@ -252,59 +252,50 @@ describe(hearSpokenSentence, () => {
     },
   );
 
-  it.each(["thorough"] as const)(
-    "hears no speech when both transcribers hear no words, whatever the judge says (%s)",
-    async (check) => {
-      transcribers({ first: "", second: "" });
-      verdict("obrigado", true);
+  it("hears no speech when both transcribers hear no words, whatever the judge says", async () => {
+    transcribers({ first: "", second: "" });
+    verdict("obrigado", true);
 
-      const result = await hearSpokenSentence({
-        ...recording,
-        check,
-        expected: "obrigado",
-        language: "pt",
-      });
+    const result = await hearSpokenSentence({
+      ...recording,
+      check: "thorough",
+      expected: "obrigado",
+      language: "pt",
+    });
 
-      expect(result.transcript).toBe("");
-      expect(result.match).toMatchObject({ isCorrect: false, normalizedHeard: "" });
-    },
-  );
+    expect(result.transcript).toBe("");
+    expect(result.match).toMatchObject({ isCorrect: false, normalizedHeard: "" });
+  });
 
-  it.each(["thorough"] as const)(
-    "lets the judge grade a short word only the no-speech check heard (%s)",
-    async (check) => {
-      transcribers({ first: "", second: "mam" });
-      verdict("vin", true);
+  it("lets the judge grade a short word only the no-speech check heard", async () => {
+    transcribers({ first: "", second: "mam" });
+    verdict("vin", true);
 
-      const result = await hearSpokenSentence({
-        ...recording,
-        check,
-        expected: "vin",
-        language: "fr",
-      });
+    const result = await hearSpokenSentence({
+      ...recording,
+      check: "thorough",
+      expected: "vin",
+      language: "fr",
+    });
 
-      expectJudgedWith(expect.not.objectContaining({ transcriberHeard: expect.anything() }));
+    expectJudgedWith(expect.not.objectContaining({ transcriberHeard: expect.anything() }));
 
-      expect(result.match.isCorrect).toBe(true);
-    },
-  );
+    expect(result.match.isCorrect).toBe(true);
+  });
 
-  it.each(["thorough"] as const)(
-    "hears no speech when the transcriber writes a stray word the no-speech check doesn't hear (%s)",
-    async (check) => {
-      transcribers({ first: "Uno.", second: "" });
-      verdict("Abito a Milano.", true);
+  it("hears no speech when the transcriber writes a stray word the no-speech check doesn't hear", async () => {
+    transcribers({ first: "Uno.", second: "" });
+    verdict("Abito a Milano.", true);
 
-      const result = await hearSpokenSentence({
-        ...recording,
-        check,
-        expected: "Abito a Milano.",
-        language: "it",
-      });
+    const result = await hearSpokenSentence({
+      ...recording,
+      check: "thorough",
+      expected: "Abito a Milano.",
+      language: "it",
+    });
 
-      expect(result.match).toMatchObject({ isCorrect: false, normalizedHeard: "" });
-    },
-  );
+    expect(result.match).toMatchObject({ isCorrect: false, normalizedHeard: "" });
+  });
 
   it.each([
     ["fast", "", new Error("unavailable"), "vin"],
@@ -335,23 +326,20 @@ describe(hearSpokenSentence, () => {
     expect(assessPronunciation).not.toHaveBeenCalled();
   });
 
-  it.each(["thorough"] as const)(
-    "hears no speech in a sound too short for a sentence the transcriber heard nothing of (%s)",
-    async (check) => {
-      transcribers({ first: "", second: "啊。" });
-      verdict("Abito a Milano.", true);
+  it("hears no speech in a sound too short for a sentence the transcriber heard nothing of", async () => {
+    transcribers({ first: "", second: "啊。" });
+    verdict("Abito a Milano.", true);
 
-      const result = await hearSpokenSentence({
-        ...recording,
-        check,
-        expected: "Abito a Milano.",
-        language: "it",
-      });
+    const result = await hearSpokenSentence({
+      ...recording,
+      check: "thorough",
+      expected: "Abito a Milano.",
+      language: "it",
+    });
 
-      expect(result.match).toMatchObject({ isCorrect: false, normalizedHeard: "" });
-      expect(assessPronunciation).not.toHaveBeenCalled();
-    },
-  );
+    expect(result.match).toMatchObject({ isCorrect: false, normalizedHeard: "" });
+    expect(assessPronunciation).not.toHaveBeenCalled();
+  });
 
   it("clears a flagged word Azure's recognizer heard in its place and keeps one it heard otherwise", async () => {
     const expected = "Dalla finestra si vede la strada.";
@@ -379,27 +367,24 @@ describe(hearSpokenSentence, () => {
     expect(result.match).toMatchObject({ isCorrect: false, score: 5 / 6 });
   });
 
-  it.each(["thorough"] as const)(
-    "accepts a sentence Azure's recognizer heard whole without asking the judge (%s)",
-    async (check) => {
-      transcribe("Bill had put down his book.");
-      recognizerHears("Bill hunt put down his book.");
+  it("accepts a sentence Azure's recognizer heard whole without asking the judge", async () => {
+    transcribe("Bill had put down his book.");
+    recognizerHears("Bill hunt put down his book.");
 
-      const result = await hearSpokenSentence({
-        ...recording,
-        check,
-        expected: "Bill hunt put down his book",
-        language: "en",
-      });
+    const result = await hearSpokenSentence({
+      ...recording,
+      check: "thorough",
+      expected: "Bill hunt put down his book",
+      language: "en",
+    });
 
-      expect(result).toMatchObject({
-        match: { isCorrect: true, score: 1 },
-        transcript: "Bill hunt put down his book.",
-      });
+    expect(result).toMatchObject({
+      match: { isCorrect: true, score: 1 },
+      transcript: "Bill hunt put down his book.",
+    });
 
-      expect(assessPronunciation).not.toHaveBeenCalled();
-    },
-  );
+    expect(assessPronunciation).not.toHaveBeenCalled();
+  });
 
   it("lets the judge grade a surname's reading even when Azure's recognizer spelled it right", async () => {
     const expected = "我姓单";

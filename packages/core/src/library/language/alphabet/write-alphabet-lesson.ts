@@ -18,7 +18,6 @@ import { toStepData } from "../../lessons/_utils/step-data";
 import { createLibraryLesson } from "../../lessons/create-library-lesson";
 import { startLessonVersion } from "../../lessons/lesson-versions";
 import { recordLessonQualityDecision } from "../../quality/lesson-quality-decision";
-import { STEP_CONTRACT_VERSION } from "../../steps/contract/step-contract";
 import { getAlphabetIdentityKey } from "./alphabet-identity";
 import { ALPHABET_LESSON_MINUTES } from "./alphabet-lesson-check";
 import { type AlphabetStepToSave, buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
@@ -56,7 +55,6 @@ export function listAlphabetClips({
   return [...texts].filter((text) => text && !voiced.has(text));
 }
 
-/** Plans read a lesson's title, so callers lock its plan sources first. */
 export async function saveAlphabetVersion(
   tx: TransactionClient,
   {
@@ -83,13 +81,7 @@ export async function saveAlphabetVersion(
 
   await tx.step.createMany({
     data: steps.map((step, position) => ({
-      ...toStepData({
-        content: step.content,
-        contractVersion: STEP_CONTRACT_VERSION,
-        kind: step.kind,
-        position,
-        provenance: step.provenance,
-      }),
+      ...toStepData({ content: step.content, kind: step.kind, provenance: step.provenance }),
       lessonId,
       position,
       version,
@@ -151,10 +143,6 @@ export async function publishAlphabetLesson({
 
   const { error } = await safeAsync(() =>
     prisma.$transaction(async (tx) => {
-      if (!(await tx.lesson.findFirst({ select: { id: true }, where: claim }))) {
-        throw new AlphabetClaimLostError();
-      }
-
       const claimed = await tx.lesson.updateMany({
         data: { contentStatus: "completed", setAsideAt: null, ...toProvenanceData(provenance) },
         where: claim,
