@@ -97,11 +97,23 @@ struct GuidePlay {
     return shown ? .guess(isRight: false) : .correct
   }
 
+  /// The answer the app gave, when it was one to press or type.
+  var given: (text: String, isCode: Bool)? {
+    switch turn.move {
+    case .pick(let pick):
+      pick.options.first(where: \.isCorrect).map { ($0.text, pick.isCode) }
+    case .type(let typed):
+      (ActivityNumberFormat.format(typed.accepts.value, unit: typed.unit), false)
+    case .build, .look, .set, .tap, .tool: nil
+    }
+  }
+
   @MainActor
   private func announce(_ progress: TurnProgress, shown: Bool) {
     var said = AttributedString(
       [
         String(localized: Self.verdict(progress, shown: shown).title),
+        shown ? given.map { $0.isCode ? $0.text : LessonRichText.spoken($0.text) } : nil,
         progress.line.map { LessonRichText.spoken($0) },
       ].compactMap(\.self).joinedSentences())
     said.accessibilitySpeechAnnouncementPriority = .high

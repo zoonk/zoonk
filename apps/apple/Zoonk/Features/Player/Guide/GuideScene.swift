@@ -316,6 +316,13 @@ extension GuidePartState {
     }
   }
 
+  /// What VoiceOver adds to the part that was looked for, which shows as a color.
+  static var found: Text {
+    Text(
+      "Correct", tableName: "Player",
+      comment: "[word-status] VoiceOver: a checked word in its right place")
+  }
+
   /// What VoiceOver adds to a part whose state shows as a color.
   var verdict: Text {
     self == .wrong ? Text("Incorrect", tableName: "Player") : Text(verbatim: "")
@@ -370,11 +377,15 @@ private struct GuideRowsView: View {
       .nudged(taps.isNudged)
       .accessibilityValue(state.verdict)
     } else {
+      // The one found this turn. A row core sends as settled was there from the start.
+      let isFound = taps.found.contains(row.id)
+
       face
-        .guideFrame(state: state)
+        .foregroundStyle(isFound ? Color.vizAccentText : Color(.foreground))
+        .guideFrame(state: state, fill: isFound ? .vizAccentSoft : .clear)
         .opacity(state == .dim ? 0.5 : 1)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(state.verdict)
+        .accessibilityValue(isFound ? GuidePartState.found : state.verdict)
         .guideLit(row.state == .now)
     }
   }
@@ -414,7 +425,9 @@ private struct GuideRowsView: View {
 extension View {
   /// The box a part of a drawing sits in, its line in what the part's state says. One that can be
   /// pressed has the strongest line on the screen.
-  fileprivate func guideFrame(state: GuidePartState, isPressable: Bool = false) -> some View {
+  fileprivate func guideFrame(
+    state: GuidePartState, fill: Color = .clear, isPressable: Bool = false
+  ) -> some View {
     let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
     let line: Color =
       switch state {
@@ -424,7 +437,7 @@ extension View {
       }
 
     return
-      background(state == .wrong ? Color.destructive.opacity(0.09) : .clear, in: shape)
+      background(state == .wrong ? Color.destructive.opacity(0.09) : fill, in: shape)
       .background(.card, in: shape)
       .overlay {
         shape.strokeBorder(line, lineWidth: isPressable || line != .border ? 1.5 : 1)
