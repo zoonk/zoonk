@@ -12,7 +12,7 @@ const STRAY_PERIOD = /\.(?!\d)/gu;
 const LOOSE_CONNECTORS = /(?<=^|\s)['-]+(?=\s|$)/gu;
 const WHITESPACE = /\s+/gu;
 const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/u;
-const DIGIT = /\d/u;
+const ONLY_WORDS = /^[\p{L}\p{M}\s'.-]*$/u;
 
 const SYMBOL_SPELLINGS: readonly (readonly [RegExp, string])[] = [
   [/<=|[≦⩽]/gu, "≤"],
@@ -193,7 +193,7 @@ function isPlainSlip(answer: string, accepted: string): boolean {
 
 /** Numbers and symbols never count as slips: "1985" and "1986" are different answers. */
 function isOnlyWords(text: string): boolean {
-  return !DIGIT.test(text) && !text.match(SYMBOLS);
+  return ONLY_WORDS.test(text);
 }
 
 /** A slip that can't be mistaken for another term, so code can accept it: at most one per answer. */

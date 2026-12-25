@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getGeminiLiveVoice } from "./gemini-live-model";
 
+function languageOf(targetLanguage: string, targetRegion: string | null = null) {
+  return getGeminiLiveVoice({ targetLanguage, targetRegion }).language;
+}
+
 describe(getGeminiLiveVoice, () => {
   it("speaks the variety the lessons teach until the learner or the exam names a country", () => {
-    const languageOf = (targetLanguage: string, targetRegion: string | null = null) =>
-      getGeminiLiveVoice({ targetLanguage, targetRegion }).language;
-
     expect([
       languageOf("es"),
       languageOf("es", "MX"),

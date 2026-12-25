@@ -76,6 +76,15 @@ async function asking({
   };
 }
 
+async function planThread(owner: { goalId: string; userId: string }) {
+  return foundRow(
+    await db
+      .insert(tables.lessonQuestionThreads)
+      .values({ ...owner, kind: "plan" })
+      .returning(),
+  );
+}
+
 async function extraLesson({
   skillId,
   title,
@@ -364,12 +373,7 @@ describe("deepening the topic in a lesson thread", () => {
   it("reports the other requests when a matching topic takes the proposal", async () => {
     const { goal, user } = await setup();
 
-    const thread = foundRow(
-      await db
-        .insert(tables.lessonQuestionThreads)
-        .values({ goalId: goal.id, kind: "plan", userId: user.id })
-        .returning(),
-    );
+    const thread = await planThread({ goalId: goal.id, userId: user.id });
 
     mockPlanWords([
       {
@@ -405,12 +409,7 @@ describe("deepening the topic in a lesson thread", () => {
   it("says no card is open to change, and still proposes the rest", async () => {
     const { goal, user } = await setup();
 
-    const thread = foundRow(
-      await db
-        .insert(tables.lessonQuestionThreads)
-        .values({ goalId: goal.id, kind: "plan", userId: user.id })
-        .returning(),
-    );
+    const thread = await planThread({ goalId: goal.id, userId: user.id });
 
     vi.mocked(interpretPlanEdit).mockClear();
 
@@ -446,12 +445,7 @@ describe("deepening the topic in a lesson thread", () => {
       .set({ contentStatus: "pending" })
       .where(eq(tables.lessons.id, anchor.id));
 
-    const thread = foundRow(
-      await db
-        .insert(tables.lessonQuestionThreads)
-        .values({ goalId: goal.id, kind: "plan", userId: user.id })
-        .returning(),
-    );
+    const thread = await planThread({ goalId: goal.id, userId: user.id });
 
     mockPlanWords([
       { kind: "addTopics", topics: [{ area: DEVELOPMENT, description: TITLE, name: TITLE }] },

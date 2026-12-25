@@ -129,6 +129,10 @@ describe(readExamWordTranslations, () => {
   });
 });
 
+function problemsOf(language: string, text: string, translation: string) {
+  return findExamWordingProblems({ language, lines: [{ kind: "rule", text, translation }] });
+}
+
 describe(findExamWordingProblems, () => {
   const german = [
     { kind: "section", text: "Leseverstehen", translation: "Leseverstehen" },
@@ -235,9 +239,6 @@ describe(findExamWordingProblems, () => {
 
   it("allows a number written with another thousands separator, never another number", () => {
     const text = "Redação: de 200 a 1600 pontos.";
-
-    const problemsOf = (language: string, line: string, translation: string) =>
-      findExamWordingProblems({ language, lines: [{ kind: "rule", text: line, translation }] });
 
     expect([
       problemsOf("en", text, "Essay: from 200 to 1,600 points."),

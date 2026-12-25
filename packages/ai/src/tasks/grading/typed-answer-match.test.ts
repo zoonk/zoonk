@@ -40,9 +40,11 @@ describe(matchTypedAnswer, () => {
     expect(
       matchTypedAnswer({ acceptedAnswers: ["0.5"], answer: "0,50", language: "en" }).kind,
     ).toBe("exact");
+
     expect(matchTypedAnswer({ acceptedAnswers: ["0.5"], answer: ".5", language: "en" }).kind).toBe(
       "exact",
     );
+
     expect(matchTypedAnswer({ acceptedAnswers: ["12"], answer: "13", language: "en" }).kind).toBe(
       "none",
     );
@@ -52,12 +54,15 @@ describe(matchTypedAnswer, () => {
     expect(matchTypedAnswer({ acceptedAnswers: ["−3"], answer: "-3", language: "en" }).kind).toBe(
       "exact",
     );
+
     expect(matchTypedAnswer({ acceptedAnswers: ["-3"], answer: "−3", language: "en" }).kind).toBe(
       "exact",
     );
+
     expect(matchTypedAnswer({ acceptedAnswers: ["−3"], answer: "3", language: "en" }).kind).toBe(
       "none",
     );
+
     expect(matchTypedAnswer({ acceptedAnswers: ["3"], answer: "−3", language: "en" }).kind).toBe(
       "none",
     );
@@ -236,6 +241,7 @@ describe(matchTypedAnswer, () => {
     expect(
       matchTypedAnswer({ acceptedAnswers: ["yes"], answer: " ?! ", language: "en" }).kind,
     ).toBe("none");
+
     expect(matchTypedAnswer({ acceptedAnswers: [], answer: "anything", language: "en" }).kind).toBe(
       "none",
     );

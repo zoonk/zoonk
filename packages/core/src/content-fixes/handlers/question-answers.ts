@@ -106,9 +106,7 @@ export async function moveCompanyAnswers(
     where: { itemId: from.id, model: COMPANY_WRITER },
   });
 
-  const changed = new Map(
-    answers.map(({ after, answer }) => [toTypedAnswerKey(answer), after]),
-  );
+  const changed = new Map(answers.map(({ after, answer }) => [toTypedAnswerKey(answer), after]));
 
   const kept = written.filter((row) => !changed.has(row.normalizedAnswer));
 

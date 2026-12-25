@@ -28,6 +28,10 @@ const SKILLS = [
   { description: "Find a text's main idea.", level: "intermediate" as const, name: "Main idea" },
 ];
 
+function readSetting(prompt: string) {
+  return prompt.slice(prompt.indexOf("LANGUAGE:"), prompt.indexOf("EXAM:"));
+}
+
 describe(writeItemSet, () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -70,9 +74,6 @@ describe(writeItemSet, () => {
       ...params,
       skills: SKILLS.map((skill) => ({ ...skill, usedSituations: ["A late bus."] })),
     });
-
-    const readSetting = (prompt: string) =>
-      prompt.slice(prompt.indexOf("LANGUAGE:"), prompt.indexOf("EXAM:"));
 
     expect(readSetting(second.userPrompt)).not.toBe(readSetting(first.userPrompt));
   });
