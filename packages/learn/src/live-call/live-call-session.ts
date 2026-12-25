@@ -211,9 +211,9 @@ export function createLiveCallSession({
         run(state.wire.lastReply(text));
       }
     },
-    reply: (text: string) => {
+    reply: (cue: string, typed: string) => {
       if (state.wire) {
-        run(state.wire.reply(text));
+        run(lines?.replyTo(typed, cue) ?? state.wire.reply(cue));
       }
     },
     say: (text: string): boolean => send(state.wire?.say(text)),

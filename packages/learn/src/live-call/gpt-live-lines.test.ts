@@ -171,6 +171,20 @@ describe("a GPT-Live call whose lines our server hears", () => {
     ]);
   });
 
+  it("hears a typed line as they typed it, not as the character is told of it", () => {
+    const types: Step = {
+      at: 3000,
+      run: (wire) => wire.replyTo("Friday?", 'They typed: "Friday?"'),
+    };
+
+    const steps = [person(1000, " It's free"), character(1700, " Free..."), types];
+
+    expect(play(steps, 3000).slice(-2)).toStrictEqual([
+      '3000 sent commentary: They typed: "Friday?"',
+      '3000 line: Friday?, behind "Free..."',
+    ]);
+  });
+
   it("counts somebody who answers what the character said as a line of its own", () => {
     const steps = [
       person(1000, " Friday?"),

@@ -30,6 +30,8 @@ export type LiveCallLines = LiveCallWire & {
    * gone on, since it answered an earlier line, unless it's the last thing the character says.
    */
   goOn: (text: string, options: { isLast: boolean }) => string | null;
+  /** A line they typed, and how the character is told of it. */
+  replyTo: (typed: string, cue: string) => WireStep;
   /** How the character takes what comes next, without a word about it. */
   tell: (text: string) => string | null;
 };
@@ -154,10 +156,11 @@ export function createGptLiveLines(): LiveCallLines {
       return wire.instruct(text);
     },
     read: (message, at) => follow(wire.read(message, at), at),
-    reply: (text) => {
-      const over = { answered: takeAnswer(), goesOn: false, text, type: "lineOver" } as const;
-      const { events, replies } = wire.reply(text);
-      lineBefore = { at: clock, id: "typed", text };
+    replyTo: (typed, cue) => {
+      const { events, replies } = wire.reply(cue);
+      const said = { answered: takeAnswer(), goesOn: false, text: typed };
+      const over = { ...said, type: "lineOver" } as const;
+      lineBefore = { at: clock, id: "typed", text: typed };
       answersAt = null;
       return { events: [...events, over], replies };
     },
