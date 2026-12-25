@@ -50,6 +50,9 @@ internal inline fun <reified T> ReportWork(
     }
 }
 
+internal inline fun <reified T> workSaver(): Saver<T, String> =
+    Saver(save = { Json.encodeToString(it) }, restore = { Json.decodeFromString<T>(it) })
+
 @Composable
 internal inline fun <reified T> rememberWork(
     name: String,

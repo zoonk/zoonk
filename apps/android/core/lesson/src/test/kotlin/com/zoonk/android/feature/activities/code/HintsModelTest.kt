@@ -135,13 +135,13 @@ class HintsModelTest {
             model.ask(work)
             runCurrent()
             answer(hint("The value is written into the code."))
-            assertTrue(model.showsPrevious)
+            assertEquals("The value is written into the code.", model.hint?.text)
 
             model.change(null, edited = false)
-            assertTrue(model.showsPrevious)
+            assertEquals("The value is written into the code.", model.hint?.text)
 
             model.change(HintTarget.Line, 1)
-            assertFalse(model.showsPrevious)
+            assertNull(model.hint)
 
             model.ask(work)
             runCurrent()

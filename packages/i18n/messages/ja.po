@@ -1936,10 +1936,6 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "セキュリティのため、{arg1}に送信したコードを入力してください。"
 
-msgctxt "W76ufh"
-msgid "Other options"
-msgstr "ほかの選択肢"
-
 #. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
 msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"

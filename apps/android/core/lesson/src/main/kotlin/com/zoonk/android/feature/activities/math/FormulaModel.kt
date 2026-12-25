@@ -114,14 +114,11 @@ internal fun sampleFormula(
     formula: String,
     variable: ModelVariable,
     fixed: ModelValues,
-    samples: Int = DEFAULT_SAMPLES,
-): PlotPoints {
-    val count = max(samples, 1)
-    return (0..count).mapNotNull { index ->
-        val x = variable.min + (variable.max - variable.min) * index / count
+): PlotPoints =
+    (0..DEFAULT_SAMPLES).mapNotNull { index ->
+        val x = variable.min + (variable.max - variable.min) * index / DEFAULT_SAMPLES
         ActivityExpression.evaluate(formula, fixed + (variable.name to x))?.let { x to it }
     }
-}
 
 /** Every on/off mix of the what-ifs, so the y axis holds them all and stays put while they toggle. */
 internal fun eventCombinations(names: List<String>): List<ModelValues> =

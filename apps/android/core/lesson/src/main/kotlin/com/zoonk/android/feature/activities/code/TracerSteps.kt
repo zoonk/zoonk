@@ -68,14 +68,12 @@ internal fun upcomingPause(
     step: Int,
 ): IndexedValue<Pause>? = blockingPause(pauses, predictions, step) ?: pauses.withIndex().firstOrNull { it.value.step == step + 1L }
 
-/** The upcoming pause while it has no prediction, which holds the learner at [step]. */
 internal fun blockingPause(
     pauses: List<Pause>,
     predictions: Map<String, String>,
     step: Int,
 ): IndexedValue<Pause>? = pauses.withIndex().firstOrNull { it.value.step == step + 1L && it.index.toString() !in predictions }
 
-/** Main's `tracerAnswer`: an answer once every pause has a prediction. */
 internal fun tracerAnswer(
     pauses: List<Pause>,
     predictions: Map<String, String>,
@@ -84,7 +82,6 @@ internal fun tracerAnswer(
     return if (keys.all { it in predictions }) assignmentAnswer(keys.associateWith { predictions.getValue(it) }) else null
 }
 
-/** An input line at a step: read at an earlier one, read by this step's line, or still ahead. */
 enum class InputLineState { Read, ReadNow, Unread }
 
 /** Each of [lineCount] input lines at [step], from [readByStep] (how many the program has read after each step). */

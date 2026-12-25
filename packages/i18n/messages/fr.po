@@ -1936,10 +1936,6 @@ msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "Pour ta sécurité, saisis le code que nous avons envoyé à {arg1}."
 
-msgctxt "W76ufh"
-msgid "Other options"
-msgstr "Autres options"
-
 #. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
 msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"

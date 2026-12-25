@@ -33,7 +33,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -314,13 +313,6 @@ internal fun CodeEditor(
         }
     }
 }
-
-/** Saves drafts keyed by [key]'s text, like edited lines by number, for `rememberSaveable`. */
-internal fun <K> draftsSaver(key: (String) -> K) =
-    Saver<Map<K, String>, ArrayList<String>>(
-        save = { drafts -> drafts.flatMapTo(ArrayList()) { (k, text) -> listOf(k.toString(), text) } },
-        restore = { saved -> saved.chunked(2).associate { (k, text) -> key(k) to text } },
-    )
 
 /** Main's `CodeSnippet`: [before] goes in front of the selection and [after] behind it. */
 data class CodeSnippet(

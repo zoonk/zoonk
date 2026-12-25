@@ -83,8 +83,7 @@ private fun StepSolverActivity(props: ActivityProps) {
         )
     }
     val current = currentStepIndex(solver, picks)
-    val help = LocalPracticeHelp.current
-    LaunchedEffect(current, picks) { help?.progress?.invoke(current, !picks[steps.getOrNull(current)?.id].isNullOrEmpty()) }
+    PracticeProgress(current, !picks[steps.getOrNull(current)?.id].isNullOrEmpty())
     val maxValue = steps.maxOf { abs(it.value) }
     val numeric = content.check as? NumericCheckValue
     val target = numeric?.let { it.value.output ?: steps.last().id }

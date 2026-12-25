@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -70,6 +69,7 @@ import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.rememberWork
+import com.zoonk.android.feature.activities.workSaver
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.format.currentLocale
@@ -127,8 +127,8 @@ private fun BlockBalance(
         fields.objects.find { it.symbol == fields.variable }?.let { BalanceObject(it.label, it.symbol) }
             ?: BalanceObject(fields.variable, fields.variable)
     val unit = fields.objects.find { it.symbol != fields.variable }?.let { BalanceObject(it.label, it.symbol) } ?: BalanceObject("1", "1")
-    var current by rememberWork("current", stateSaver = BalanceSaver) { mutableStateOf(start) }
-    var history by rememberWork("history", stateSaver = HistorySaver) { mutableStateOf(emptyList<BalanceState>()) }
+    var current by rememberWork("current", stateSaver = workSaver<BalanceState>()) { mutableStateOf(start) }
+    var history by rememberWork("history", stateSaver = workSaver<List<BalanceState>>()) { mutableStateOf(emptyList()) }
     var wrongMoves by rememberWork("wrongMoves") { mutableIntStateOf(0) }
     val tilt = tiltDegrees(current, solution)
     val text = { state: BalanceState -> panText(state.left, unknown.symbol, format) to panText(state.right, unknown.symbol, format) }
@@ -573,25 +573,12 @@ private fun viewTop(frame: BalanceState): Float {
     return PIVOT_Y - PLATE_LIFT - PLATE_HEIGHT - tallest - MAX_TILT_LIFT - TOP_MARGIN
 }
 
-private val BalanceSaver =
-    listSaver<BalanceState, Double>(
-        save = { listOf(it.left.units, it.left.x, it.right.units, it.right.x) },
-        restore = { BalanceState(Pan(it[0], it[1]), Pan(it[2], it[3])) },
-    )
-
-private val HistorySaver =
-    listSaver<List<BalanceState>, Double>(
-        save = { states -> states.flatMap { listOf(it.left.units, it.left.x, it.right.units, it.right.x) } },
-        restore = { values -> values.chunked(PAN_VALUES).map { BalanceState(Pan(it[0], it[1]), Pan(it[2], it[3])) } },
-    )
-
 private val bagPath by lazy {
     PathParser()
         .parsePathString("M13 2 H21 L19.5 8 C26 10 33 16 33 26 C33 37 26 43 17 43 C8 43 1 37 1 26 C1 16 8 10 14.5 8 Z")
         .toPath()
 }
 
-private const val PAN_VALUES = 4
 private const val TILT_MS = 500
 private const val HALF_TURN = 180
 private const val VIEW_WIDTH = 350f

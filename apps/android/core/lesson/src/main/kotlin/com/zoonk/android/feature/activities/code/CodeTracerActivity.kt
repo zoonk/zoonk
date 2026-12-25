@@ -115,10 +115,7 @@ private fun CodeTracerActivity(props: ActivityProps) {
     val opening = if (props.isChecked) fields.trace.size - 1 else start
     var step by rememberWork("step", valid = { it in fields.trace.indices }) { mutableIntStateOf(opening) }
     var furthest by rememberWork("furthest", valid = { it in fields.trace.indices }) { mutableIntStateOf(opening) }
-    var predictions by rememberWork(
-        "predictions",
-        stateSaver = draftsSaver { it },
-    ) { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
+    var predictions by rememberWork("predictions") { mutableStateOf(props.answer.assignmentPairs.orEmpty()) }
     val expectedPairs = props.expected.assignmentPairs
     val lastStep = fields.trace.size - 1
     val asksNothing = props.isChecked || props.isExploring
@@ -198,7 +195,6 @@ private fun CodeTracerActivity(props: ActivityProps) {
     }
 }
 
-/** Main's `TracerVariables`: each watched value, with what it was when this step changed it. */
 @Composable
 private fun TracerVariables(values: List<WatchedValue>) {
     val colors = MaterialTheme.colorScheme
@@ -454,7 +450,6 @@ private fun TutorActivityCodeTracerFields.isRightOption(
     return if (rightId == null) text.jsTrim() == tracedText(asked.value) else optionId == rightId
 }
 
-/** Each prediction made, with what the learner said and what the run gave. */
 private fun predictionResults(
     fields: TutorActivityCodeTracerFields,
     predictions: Map<String, String>,
@@ -475,7 +470,6 @@ private fun predictionResults(
         )
     }
 
-/** Main's `TracerPredictionLog`: each revealed prediction against what the run did. */
 @Composable
 private fun PredictionLog(results: List<PauseResult>) {
     if (results.isEmpty()) return

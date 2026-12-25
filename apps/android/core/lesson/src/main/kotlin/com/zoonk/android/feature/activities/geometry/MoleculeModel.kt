@@ -108,7 +108,6 @@ internal object Molecule {
         second: String,
     ): Int = build.bonds.firstOrNull { it.joins(first, second) }?.order ?: 0
 
-    /** One more bond between two atoms, back to none after a triple. */
     fun nextBondOrder(
         build: MoleculeBuild,
         first: String,

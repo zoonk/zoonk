@@ -49,7 +49,7 @@ class InstrumentListeningDeviceTest {
                 val behind = MusicClock.now() - heard.openedAt - heard.reading.seconds
                 Log.i("InstrumentListening", "Heard ${heard.reading.seconds} s, $behind s behind")
 
-                assertEquals(InstrumentListening.Status.Listening, listening.status)
+                assertTrue(listening.isListening)
                 assertEquals(0, ended)
                 assertTrue("${heard.reading.seconds} s", heard.reading.seconds > 2)
                 assertTrue("$behind s behind", behind in 0.0..0.5)

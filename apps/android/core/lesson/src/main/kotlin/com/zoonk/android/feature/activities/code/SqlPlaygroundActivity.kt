@@ -392,7 +392,6 @@ private fun QueryFailure(failure: QueryRun) {
     }
 }
 
-/** Main's `SqlTableViewer`: a table to query, open at first when it's short. */
 @Composable
 private fun SqlTableViewer(table: SqlTable) {
     val colors = MaterialTheme.colorScheme
@@ -640,7 +639,6 @@ private fun SqlResult(
     }
 }
 
-/** Main's `SqlPlaygroundExplain`: the rows the query had to return, the mistakes that miss them and a query that works. */
 @Composable
 private fun SqlPlaygroundExplain(checked: ActivityChecked) {
     val expected = (checked.expected.interaction as? ActivityExpectedAnswer.ActivityExpectedRowsValue)?.value ?: return

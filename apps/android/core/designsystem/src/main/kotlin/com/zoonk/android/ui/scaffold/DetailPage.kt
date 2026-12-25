@@ -23,12 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * Main's `DetailLayout`: one column from the window's start margin, capped at a readable measure
- * (wider windows give it room, never wider margins), with [mainBar] pinned under the column and [aside] beside it behind a hairline where
- * there's room, with [asideBar] pinned under it. Where there isn't, [content] is told so and shows
- * what the aside and its bar hold its own way, as main does under `lg`. A [BottomBar] under both panes
- * passes its [noteRoom], so each pane's scrolling content ends clear of the note drawn over them, and the column holds a note too
- * tall to draw over it; a [noteRoom] made with [listState] scrolls the column to it.
+ * [content] is told whether the aside is beside it: where it isn't, [content] shows what [aside] and [asideBar] hold its own way.
+ * A [noteRoom] made with [listState] scrolls the column to a note too tall to draw over it.
  */
 @Composable
 fun DetailPage(
@@ -87,5 +83,4 @@ fun DetailPage(
     }
 }
 
-/** A page's main action fills the row on a phone and on a book's page, as main's does under `md` ([isMediumLayout]), and keeps its own width beyond. */
 val DETAIL_PAGE_WIDTH = 720.dp

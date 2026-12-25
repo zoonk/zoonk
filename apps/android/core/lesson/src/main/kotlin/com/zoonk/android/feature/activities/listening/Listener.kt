@@ -16,19 +16,17 @@ sealed interface ListenTarget {
 internal fun ListenTarget?.keepsStrumOf(before: ListenTarget?): Boolean =
     this is ListenTarget.Chord && inTime && before is ListenTarget.Chord
 
-/** [at] and heardAt count seconds of microphone input, so they don't drift with another clock. */
+/** [at] counts seconds of microphone input, so it doesn't drift with another clock. */
 sealed interface ListenerEvent {
     val at: Double
 
     data class Chord(
         override val at: Double,
-        val heardAt: Double,
         val check: ChordCheck,
     ) : ListenerEvent
 
     data class Note(
         override val at: Double,
-        val heardAt: Double,
         val note: HeardNote,
     ) : ListenerEvent
 
@@ -119,7 +117,7 @@ class Listener(
         val isStart = onsets.read(latest(Frame.ONSET_WINDOW), level.isPlaying)
 
         if (isPaused) {
-            readNote(now)?.let { events += it }
+            readNote()?.let { events += it }
             return
         }
 
@@ -133,18 +131,18 @@ class Listener(
             events += ListenerEvent.Start(at)
         }
 
-        readNote(now)?.let { events += it }
+        readNote()?.let { events += it }
         readChord(now, at.takeIf { isStart && isStrum })?.let { events += it }
     }
 
-    private fun readNote(now: Double): ListenerEvent? {
+    private fun readNote(): ListenerEvent? {
         val isReading = heard / Frame.HOP % PitchLimit.HOPS_PER_READING == 0L
         val current = target
         if (!isReading || current is ListenTarget.Chord) return null
 
         val pitch = if (level.isPlaying) pitches.read(latest(Frame.PITCH_WINDOW)) else null
         val asked = (current as? ListenTarget.Note)?.midi.takeUnless { isPaused }
-        return notes.read(asked, level.db, pitch)?.let { ListenerEvent.Note(at = lastStart, heardAt = now, note = it) }
+        return notes.read(asked, level.db, pitch)?.let { ListenerEvent.Note(at = lastStart, note = it) }
     }
 
     private fun readChord(
@@ -153,6 +151,6 @@ class Listener(
     ): ListenerEvent? {
         val asked = target as? ListenTarget.Chord ?: return null
         val chord = if (startedAt == null) chords.hop(now) else chords.attack(asked, startedAt, now)
-        return chord?.let { ListenerEvent.Chord(at = it.at, heardAt = now, check = it.check) }
+        return chord?.let { ListenerEvent.Chord(at = it.at, check = it.check) }
     }
 }

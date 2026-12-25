@@ -28,7 +28,6 @@ internal class LineSlide(
     val at: (Double) -> Vec,
 )
 
-/** Main's `ChartDomain`: the chart's span, from its bottom left [min] to its top right [max]. */
 internal data class ChartDomain(
     val min: Vec,
     val max: Vec,
@@ -141,7 +140,6 @@ internal object LineCrossingModel {
         range: SnapRange,
     ) = clamp(offset(direction, amount), range.min, range.max)
 
-    /** The part of a line inside the chart, from its left end. */
     fun segment(
         line: Line,
         domain: ChartDomain,

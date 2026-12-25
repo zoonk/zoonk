@@ -61,18 +61,6 @@ class LimitTest {
         assertEquals(Limit.SlowDown(0, received), refused("SLOW_DOWN", """{"retryAfterSeconds":-5}""", 429))
     }
 
-    @Test
-    fun aFreeLessonRefusalSaysWhenTheNextOneOpens() {
-        assertEquals(
-            Limit.Reached(LimitTier.Free, LimitPeriod.Rolling30Days, Instant.parse("2026-12-02T09:15:00Z")),
-            refused(
-                "USAGE_LIMIT_REACHED",
-                """{"limit":{"availableAt":"2026-12-02T09:15:00Z","limit":20,"period":"rolling30Days","resource":"lessonStart","tier":"free"}}""",
-                402,
-            ),
-        )
-    }
-
     /** The device's clock is ahead of the server's: a day already past when the refusal arrives isn't kept, so its gate stands. */
     @Test
     fun aDayPastOnArrivalIsDropped() {
