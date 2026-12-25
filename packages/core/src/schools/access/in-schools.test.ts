@@ -83,13 +83,16 @@ describe("a school's records", () => {
       expect(seen.related.map(({ id }) => id)).toStrictEqual([home.classId]);
     });
 
-    it("names its school in the trip that opens it, so a page doesn't wait for one more", async () => {
+    it("opens, names its school and asks in one trip, in that order", async () => {
       const { overlaps } = await observeDatabaseQueries(() =>
         inSchools({ read: [world.home.schoolId] }, (client) => client.$count(tables.schoolPeople)),
       );
 
       expect(overlaps).toStrictEqual([
         expect.stringMatching(/^begin .+\nOVERLAPS\n\s*SELECT set_config\('app\.school_ids'/su),
+        expect.stringMatching(
+          /^\s*SELECT set_config\('app\.school_ids'.+\nOVERLAPS\nselect count/su,
+        ),
       ]);
     });
 
@@ -205,6 +208,14 @@ describe("a school's records", () => {
           client.update(tables.schoolPeople).set({ calledName: "X" }),
         ),
       ).rejects.toMatchObject(saying(/read-only transaction/u));
+    });
+
+    it("reads nothing when its schools couldn't be named", async () => {
+      const read = inSchools({ read: ["everyone"] }, (client) =>
+        client.$count(tables.schoolPeople),
+      );
+
+      await expect(read).rejects.toMatchObject(saying(/invalid input syntax for type uuid/u));
     });
 
     it("opens no lesson, skill or account from inside", async () => {

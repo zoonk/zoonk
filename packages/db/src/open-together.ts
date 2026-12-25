@@ -17,8 +17,9 @@ const dialect = new PgDialect();
 const openings = new AsyncLocalStorage<Opening>();
 
 /**
- * Sends the next transaction's `BEGIN` and its settings in one trip, and doesn't wait for the `COMMIT` of one
- * that only read. A page opens a dozen of these, and most of their time was those trips.
+ * Sends the next transaction's `BEGIN` and its settings in one trip. One that only reads waits for neither
+ * them nor its `COMMIT`: its first query leaves right behind them. A page opens a dozen of these, and most of
+ * their time was those trips.
  */
 export function openTogether<T>(
   { isReadOnly, settings }: { isReadOnly: boolean; settings: SQL },
@@ -32,7 +33,7 @@ export function openTogether<T>(
 type Run = (...args: unknown[]) => Promise<unknown>;
 
 /** Drizzle sends its options and our time limit with a `begin`, and a `commit` alone. */
-function says(query: unknown, word: "begin" | "commit"): boolean {
+function says(query: unknown, word: "begin" | "commit" | "rollback"): boolean {
   return Boolean(
     query &&
     typeof query === "object" &&
@@ -55,6 +56,8 @@ export function addOpenTogether(pool: Pool): void {
     };
 
     let isReading = false;
+    /** How a read's transaction opened, which each of its queries answers for. */
+    let opened: Promise<unknown> | null = null;
 
     const query: Run = async (...args) => {
       const [asked] = args;
@@ -63,11 +66,21 @@ export function addOpenTogether(pool: Pool): void {
         const opening = openings.getStore();
         const isNamed = opening !== undefined && !opening.isSent;
         isReading = isNamed && opening.isReadOnly;
+        opened = null;
 
         if (isNamed) {
           opening.isSent = true;
-          const [begun] = await Promise.all([send(...args), send(opening.settings)]);
-          return begun;
+          const begun = Promise.all([send(...args), send(opening.settings)]);
+
+          if (!isReading) {
+            const [answer] = await begun;
+            return answer;
+          }
+
+          opened = begun;
+          // oxlint-disable-next-line zoonk/no-silent-catch -- Its first query fails with the same error.
+          begun.catch(() => null);
+          return { command: "BEGIN", fields: [], rowCount: null, rows: [] };
         }
       }
 
@@ -76,6 +89,12 @@ export function addOpenTogether(pool: Pool): void {
         // oxlint-disable-next-line zoonk/no-silent-catch -- Nothing was written, and a lost connection fails its next query.
         send(...args).catch(() => null);
         return { command: "COMMIT", fields: [], rowCount: null, rows: [] };
+      }
+
+      if (opened && !says(asked, "rollback")) {
+        // Whatever kept the schools from being named is the error, not that its transaction was over.
+        const [, answer] = await Promise.all([opened, send(...args)]);
+        return answer;
       }
 
       return send(...args);
