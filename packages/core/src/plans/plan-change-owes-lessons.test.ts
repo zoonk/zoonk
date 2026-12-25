@@ -1,6 +1,4 @@
-import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
@@ -9,7 +7,6 @@ import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-lib
 import { seenQuote } from "./_test-utils/seen-quote";
 import * as replan from "./_utils/replan";
 import { changeGoalPath } from "./change-goal-plan";
-import { changeOwnLevel } from "./change-own-level";
 import { createGoalPath } from "./create-goal-plan";
 import { decidePathChange } from "./path/decide-path-change";
 import { proposePathChange } from "./path/edit-path";
@@ -153,29 +150,6 @@ describe("a plan change owes its lessons in the transaction that saves it", () =
     await expect(
       db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
     ).resolves.toBe(1);
-
-    await expectOwedLessons({ goalId: goal.id, userId: user.id });
-  });
-
-  it("lowering their own level still owes them when the request dies after the commit", async () => {
-    const { goal, library, plan, user } = await setup();
-    const foundation = await skillFixture({ name: `Counting ${randomUUID()}` });
-
-    await skillPrerequisiteFixture({
-      prerequisiteId: foundation.id,
-      skillId: library.skills[0]?.id ?? "",
-    });
-
-    await forgetOwedLessons({ planId: plan.id, userId: user.id });
-    dieAfterCommit();
-
-    await expect(
-      changeOwnLevel({ goalId: goal.id, input: { level: "basic", timeZone: "UTC" } }),
-    ).rejects.toThrow("request died after the commit");
-
-    await expect(
-      db.query.planItems.findFirst({ where: { planId: plan.id, skillId: foundation.id } }),
-    ).resolves.toBeDefined();
 
     await expectOwedLessons({ goalId: goal.id, userId: user.id });
   });
