@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { type ExamBlueprint, prisma } from "@zoonk/db";
 import { planChangeFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
@@ -8,6 +8,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { noticeSubjects } from "../library/curriculum/prune-notice-skills";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { examDay, examEdition } from "./_test-utils/exam-edition";
 import { followNoticeReading, noticeWaitFixture } from "./_test-utils/notice-landing";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { readPlanScreen } from "./_test-utils/read-plan-screen";
@@ -28,21 +29,6 @@ const citation = { passage: "", sourceId: "notice" };
 
 const WAIT_RAN_OUT_MS = 10 * 60 * 1000;
 
-function examBlueprint({ days, year }: { days: string[]; year: number }) {
-  return examBlueprintFixture({
-    edition: {
-      check: null,
-      citations: [],
-      dates: days.map((date) => ({ citation, date, kind: "exam", label: "Exam", startTime: null })),
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
-      year,
-    },
-  });
-}
-
 async function plannedExam({
   days,
   graph,
@@ -56,7 +42,7 @@ async function plannedExam({
 }) {
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
-    examBlueprint({ days, year }),
+    examBlueprintFixture({ edition: examEdition({ days, year }) }),
     planLibraryFixture({ skills: [{ lessons: 1 }, { lessons: 1 }] }),
   ]);
 
@@ -75,15 +61,11 @@ async function plannedExam({
   return { blueprint, goal, library, user };
 }
 
-function toDate(date: string) {
-  return { citation, date, kind: "exam", label: "Exam", startTime: null };
-}
-
 /** An exam on the organizer's days, planned before anyone knew them. */
 async function plannedOfficialExam() {
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
-    examBlueprint({ days: [], year: 2020 }),
+    examBlueprintFixture({ edition: examEdition({ days: [] }) }),
     planLibraryFixture({ skills: [{ lessons: 1 }, { lessons: 1 }] }),
   ]);
 
@@ -105,29 +87,63 @@ function setEdition({
   blueprintId,
   days,
   expectedFrom,
+  year,
 }: {
   blueprintId: string;
   days: string[];
-  expectedFrom: string[];
+  expectedFrom?: string[];
+  year?: number;
+}) {
+  const expected = expectedFrom && {
+    checkedAt: NOW.toISOString(),
+    dates: expectedFrom.map((date) => examDay(date)),
+  };
+
+  return prisma.examBlueprint.update({
+    data: { edition: examEdition({ days, ...(expected && { expectedFrom: expected }), year }) },
+    where: { id: blueprintId },
+  });
+}
+
+type NoticeSubject = { name: string; questions?: number; topics: string[]; weight?: number | null };
+
+function setSubjects({
+  blueprintId,
+  subjects,
+}: {
+  blueprintId: string;
+  subjects: NoticeSubject[];
 }) {
   return prisma.examBlueprint.update({
     data: {
-      edition: {
-        check: null,
-        citations: [],
-        dates: days.map((date) => toDate(date)),
-        expectedFrom: {
-          checkedAt: NOW.toISOString(),
-          dates: expectedFrom.map((date) => toDate(date)),
-        },
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: 2020,
+      structure: {
+        formats: [],
+        mock: null,
+        rules: [],
+        subjects: subjects.map((subject) => ({ citation, questions: 1, weight: 1, ...subject })),
       },
     },
     where: { id: blueprintId },
+  });
+}
+
+function saveSharedGraph({
+  blueprint,
+  graph,
+}: {
+  blueprint: Pick<ExamBlueprint, "id" | "language">;
+  graph: PlanGraph;
+}) {
+  return prisma.examSkillGraph.create({
+    data: {
+      examBlueprintId: blueprint.id,
+      generatedAt: new Date(),
+      graph,
+      language: blueprint.language,
+      model: "test",
+      promptVersion: "test",
+      runId: "test",
+    },
   });
 }
 
@@ -239,21 +255,7 @@ describe(proposeNoticeChange, () => {
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-11-01");
 
-    await prisma.examBlueprint.update({
-      data: {
-        edition: {
-          check: null,
-          citations: [],
-          dates: [{ citation, date: "2019-11-10", kind: "exam", label: "Exam", startTime: null }],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
-          year: 2019,
-        },
-      },
-      where: { id: blueprint.id },
-    });
+    await setEdition({ blueprintId: blueprint.id, days: ["2019-11-10"], year: 2019 });
 
     await createGoalPath({ goalId: goal.id, graph: library.graph });
 
@@ -325,21 +327,7 @@ describe(proposeNoticeChange, () => {
       year: 2019,
     });
 
-    await prisma.examBlueprint.update({
-      data: {
-        edition: {
-          check: null,
-          citations: [],
-          dates: [{ citation, date: "2020-11-15", kind: "exam", label: "Exam", startTime: null }],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
-          year: 2020,
-        },
-      },
-      where: { id: blueprint.id },
-    });
+    await setEdition({ blueprintId: blueprint.id, days: ["2020-11-15"] });
 
     await followNoticeReading({ goalId: goal.id, graph: library.graph });
 
@@ -354,21 +342,7 @@ describe(proposeNoticeChange, () => {
       year: 2019,
     });
 
-    await prisma.examBlueprint.update({
-      data: {
-        edition: {
-          check: null,
-          citations: [],
-          dates: [{ citation, date: "2020-11-15", kind: "exam", label: "Exam", startTime: null }],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
-          year: 2020,
-        },
-      },
-      where: { id: blueprint.id },
-    });
+    await setEdition({ blueprintId: blueprint.id, days: ["2020-11-15"] });
 
     await noticeWaitFixture({ goalId: goal.id });
 
@@ -412,21 +386,7 @@ describe(proposeNoticeChange, () => {
 
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-01");
 
-    await prisma.examBlueprint.update({
-      data: {
-        edition: {
-          check: null,
-          citations: [],
-          dates: [{ citation, date: "2020-11-08", kind: "exam", label: "Exam", startTime: null }],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
-          year: 2020,
-        },
-      },
-      where: { id: blueprint.id },
-    });
+    await setEdition({ blueprintId: blueprint.id, days: ["2020-11-08"] });
 
     await followNoticeReading({ goalId: goal.id, graph: library.graph });
 
@@ -448,7 +408,7 @@ describe(proposeNoticeChange, () => {
   it("never asks again about a notice day the learner was offered and kept their month over", async () => {
     const [user, blueprint, library] = await Promise.all([
       userFixture(),
-      examBlueprint({ days: ["2020-11-08"], year: 2020 }),
+      examBlueprintFixture({ edition: examEdition({ days: ["2020-11-08"] }) }),
       planLibraryFixture({ skills: [{ lessons: 1 }, { lessons: 1 }] }),
     ]);
 
@@ -471,21 +431,7 @@ describe(proposeNoticeChange, () => {
     await expect(findProposals(goal.id)).resolves.toHaveLength(0);
     await expect(readTargetDate(goal.id)).resolves.toBe("2020-12-01");
 
-    await prisma.examBlueprint.update({
-      data: {
-        edition: {
-          check: null,
-          citations: [],
-          dates: [{ citation, date: "2020-11-15", kind: "exam", label: "Exam", startTime: null }],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
-          year: 2020,
-        },
-      },
-      where: { id: blueprint.id },
-    });
+    await setEdition({ blueprintId: blueprint.id, days: ["2020-11-15"] });
 
     await expect(proposeNoticeChange({ goalId: goal.id })).resolves.toBe("proposed");
   });
@@ -499,21 +445,7 @@ describe(proposeNoticeChange, () => {
 
     await proposeNoticeChange({ goalId: goal.id });
 
-    await prisma.examBlueprint.update({
-      data: {
-        edition: {
-          check: null,
-          citations: [],
-          dates: [{ citation, date: "2020-11-15", kind: "exam", label: "Exam", startTime: null }],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
-          year: 2020,
-        },
-      },
-      where: { id: blueprint.id },
-    });
+    await setEdition({ blueprintId: blueprint.id, days: ["2020-11-15"] });
 
     await proposeNoticeChange({ goalId: goal.id });
 
@@ -645,18 +577,9 @@ describe(proposeNoticeChange, () => {
       ],
     };
 
-    await prisma.examBlueprint.update({
-      data: {
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
-          subjects: [
-            { citation, name: "Finance", questions: 1, topics: ["Budget laws"], weight: 1 },
-          ],
-        },
-      },
-      where: { id: blueprint.id },
+    await setSubjects({
+      blueprintId: blueprint.id,
+      subjects: [{ name: "Finance", topics: ["Budget laws"] }],
     });
 
     await createGoalPath({ goalId: goal.id, graph });
@@ -708,24 +631,9 @@ describe(proposeNoticeChange, () => {
       topics: [],
     };
 
-    await prisma.examBlueprint.update({
-      data: {
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
-          subjects: [
-            {
-              citation,
-              name: "Finance",
-              questions: 1,
-              topics: ["Budget laws", "Taxes"],
-              weight: 1,
-            },
-          ],
-        },
-      },
-      where: { id: blueprint.id },
+    await setSubjects({
+      blueprintId: blueprint.id,
+      subjects: [{ name: "Finance", topics: ["Budget laws", "Taxes"] }],
     });
 
     await createGoalPath({
@@ -749,17 +657,7 @@ describe(proposeNoticeChange, () => {
     });
 
     // A later fix to the same exam changed the shared graph after this repair read it.
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { ...library.graph, skills: [budgets] },
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
-    });
+    await saveSharedGraph({ blueprint, graph: { ...library.graph, skills: [budgets] } });
 
     const { structure } = await prisma.examBlueprint.findUniqueOrThrow({
       where: { id: blueprint.id },
@@ -807,24 +705,9 @@ describe(proposeNoticeChange, () => {
     const strategy = await skillFixture({ name: "Pace an exam" });
     const extra = { ...budgets, area: "Exam strategy", name: strategy.name, skillId: strategy.id };
 
-    await prisma.examBlueprint.update({
-      data: {
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
-          subjects: [
-            {
-              citation,
-              name: "Finance",
-              questions: 1,
-              topics: ["Budget laws", "Taxes"],
-              weight: 1,
-            },
-          ],
-        },
-      },
-      where: { id: blueprint.id },
+    await setSubjects({
+      blueprintId: blueprint.id,
+      subjects: [{ name: "Finance", topics: ["Budget laws", "Taxes"] }],
     });
 
     await createGoalPath({
@@ -839,16 +722,9 @@ describe(proposeNoticeChange, () => {
     });
 
     // The shared graph as a later fix left it, after the repair's workflow started.
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { ...library.graph, extraSkills: [extra], skills: [budgets] },
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
+    await saveSharedGraph({
+      blueprint,
+      graph: { ...library.graph, extraSkills: [extra], skills: [budgets] },
     });
 
     // Budgets was removed by an older fix and put back by the later one, so it stays.
@@ -890,24 +766,9 @@ describe(proposeNoticeChange, () => {
       topics: ["Budget laws"],
     };
 
-    await prisma.examBlueprint.update({
-      data: {
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
-          subjects: [
-            {
-              citation,
-              name: "Finance",
-              questions: 1,
-              topics: ["Budget laws", "Taxes"],
-              weight: 1,
-            },
-          ],
-        },
-      },
-      where: { id: blueprint.id },
+    await setSubjects({
+      blueprintId: blueprint.id,
+      subjects: [{ name: "Finance", topics: ["Budget laws", "Taxes"] }],
     });
 
     const taxesPlaced = { ...taxes, area: "Finance", topics: ["Taxes"] };
@@ -919,16 +780,9 @@ describe(proposeNoticeChange, () => {
 
     const name = "Follow a budget law through its stages";
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { ...library.graph, skills: [{ ...placed, name }, taxesPlaced] },
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
+    await saveSharedGraph({
+      blueprint,
+      graph: { ...library.graph, skills: [{ ...placed, name }, taxesPlaced] },
     });
 
     await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
@@ -968,36 +822,19 @@ describe(proposeNoticeChange, () => {
       topics: [],
     };
 
-    await prisma.examBlueprint.update({
-      data: {
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
-          subjects: [
-            { citation, name: "Finance", questions: 10, topics: ["Budget laws"], weight: null },
-            { citation, name: "English", questions: 30, topics: [], weight: null },
-          ],
-        },
-      },
-      where: { id: blueprint.id },
+    await setSubjects({
+      blueprintId: blueprint.id,
+      subjects: [
+        { name: "Finance", questions: 10, topics: ["Budget laws"], weight: null },
+        { name: "English", questions: 30, topics: [], weight: null },
+      ],
     });
 
     const finance = { ...budgets, area: "Finance", topics: ["Budget laws"] };
 
     await createGoalPath({ goalId: goal.id, graph: { ...library.graph, skills: [finance] } });
 
-    await prisma.examSkillGraph.create({
-      data: {
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: { ...library.graph, skills: [finance, english] },
-        language: blueprint.language,
-        model: "test",
-        promptVersion: "test",
-        runId: "test",
-      },
-    });
+    await saveSharedGraph({ blueprint, graph: { ...library.graph, skills: [finance, english] } });
 
     await repairNoticePlan({ blueprintId: blueprint.id, goalId: goal.id, movesExamDays: false });
 
@@ -1016,16 +853,9 @@ describe(proposeNoticeChange, () => {
       year: 2020,
     });
 
-    await prisma.examBlueprint.update({
-      data: {
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
-          subjects: [{ citation, name: "Finance", questions: 1, topics: ["Taxes"], weight: 1 }],
-        },
-      },
-      where: { id: blueprint.id },
+    await setSubjects({
+      blueprintId: blueprint.id,
+      subjects: [{ name: "Finance", topics: ["Taxes"] }],
     });
 
     const repair = () =>
@@ -1068,16 +898,9 @@ describe(proposeNoticeChange, () => {
       year: 2020,
     });
 
-    await prisma.examBlueprint.update({
-      data: {
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
-          subjects: [{ citation, name: "Finance", questions: 1, topics: ["Budgets"], weight: 1 }],
-        },
-      },
-      where: { id: blueprint.id },
+    await setSubjects({
+      blueprintId: blueprint.id,
+      subjects: [{ name: "Finance", topics: ["Budgets"] }],
     });
 
     const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });

@@ -10,6 +10,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { loadNoticeDay } from "../exams/_utils/notice-day";
 import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { announceTestedOutItems } from "./announce-tested-out-items";
 import { createGoalPath } from "./create-goal-plan";
@@ -101,26 +102,7 @@ async function placedGoal() {
 async function examInAnotherMonth() {
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
-    examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [
-          {
-            citation: { passage: "", sourceId: "notice" },
-            date: "2020-11-08",
-            kind: "exam",
-            label: "Exam",
-            startTime: null,
-          },
-        ],
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: 2020,
-      },
-    }),
+    examBlueprintFixture({ edition: examEdition({ days: ["2020-11-08"] }) }),
     planLibraryFixture({ skills: [{ lessons: 1 }, { lessons: 1 }] }),
   ]);
 

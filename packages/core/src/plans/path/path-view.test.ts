@@ -14,6 +14,7 @@ import {
   settleItems,
 } from "../../stops/_test-utils/path-goal";
 import { readNext } from "../../stops/_test-utils/play-stop";
+import { examEdition } from "../_test-utils/exam-edition";
 import { unplannedGoalFixture } from "../_test-utils/plan-library";
 import { getGoalPath } from "../get-goal-plan";
 import { planPathFieldsSchema } from "../plan-path-view-contract";
@@ -21,27 +22,15 @@ import { refreshGoalPath } from "../refresh-goal-path";
 
 describe(getGoalPath, () => {
   it("waits until the final day of a confirmed sitting has passed", async () => {
-    const citation = { passage: "", sourceId: "notice" };
-
     const [user, blueprint] = await Promise.all([
       userFixture(),
       examBlueprintFixture({
-        edition: {
-          check: null,
-          citations: [],
-          dates: ["2030-10-27", "2030-11-03"].map((date, index) => ({
-            citation,
-            date,
-            kind: "exam",
-            label: `Day ${index + 1}`,
-            startTime: null,
-          })),
-          noticeUrl: null,
+        edition: examEdition({
+          days: ["2030-10-27", "2030-11-03"],
           questionCount: 90,
-          sourceHash: null,
           timeZone: "UTC",
           year: 2030,
-        },
+        }),
       }),
     ]);
 

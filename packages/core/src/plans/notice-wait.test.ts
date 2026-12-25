@@ -5,6 +5,7 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
@@ -12,8 +13,6 @@ import { claimNoticeLanding, endNoticeWait } from "./notice-wait";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 const TODAY = "2020-09-28";
-
-const citation = { passage: "", sourceId: "notice" };
 
 function setNow(now: Date) {
   vi.setSystemTime(now);
@@ -25,35 +24,10 @@ function setNow(now: Date) {
   });
 }
 
-async function builtExam({
-  days,
-  waitsForNotice = false,
-  year,
-}: {
-  days: string[];
-  waitsForNotice?: boolean;
-  year: number;
-}) {
+async function builtExam() {
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
-    examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: days.map((date) => ({
-          citation,
-          date,
-          kind: "exam",
-          label: "Exam",
-          startTime: null,
-        })),
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year,
-      },
-    }),
+    examBlueprintFixture({ edition: examEdition({ days: ["2020-11-08"] }) }),
     planLibraryFixture({ skills: [{ lessons: 1 }] }),
   ]);
 
@@ -66,7 +40,7 @@ async function builtExam({
   });
 
   mockSession(user.id);
-  await createGoalPath({ goalId: goal.id, graph: library.graph, waitsForNotice });
+  await createGoalPath({ goalId: goal.id, graph: library.graph, waitsForNotice: true });
 
   return goal;
 }
@@ -92,7 +66,7 @@ describe("an exam plan waiting for its notice", () => {
   });
 
   it("reads the notice from the plan's first read while the wait runs, then follows the usual structure until it lands", async () => {
-    const goal = await builtExam({ days: ["2020-11-08"], waitsForNotice: true, year: 2020 });
+    const goal = await builtExam();
 
     await expect(readPlan(goal.id)).resolves.toMatchObject({ notice: "reading", ready: true });
 

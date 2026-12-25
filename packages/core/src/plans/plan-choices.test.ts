@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { reportExamResult } from "../exams/results/report-exam-result";
 import { TOPICS, enemBiologyGoal, isoDay, setClock } from "./_test-utils/enem-biology";
+import { examEdition } from "./_test-utils/exam-edition";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
@@ -196,20 +197,10 @@ describe("after an exam", () => {
 
   it("proposes the next sitting's date once the learner says how it went", async () => {
     const examDay = isoDay(30);
-    const citation = { passage: "", sourceId: "notice" };
 
     const { goal, plan } = await setup({
       days: 30,
-      edition: {
-        check: null,
-        citations: [],
-        dates: [{ citation, date: examDay, kind: "exam", label: "Prova", startTime: null }],
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: 2026,
-      },
+      edition: examEdition({ days: [examDay], year: 2026 }),
     });
 
     await change(goal.id, [{ fullCourse: true, kind: "setFullCourse" }]);

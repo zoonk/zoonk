@@ -7,12 +7,14 @@ import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-lib
 import { EXAM_FIXTURE_DATE } from "./_test-utils/read-plan-screen";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { changeGoalPath } from "./change-goal-plan";
+import { decidePathChange } from "./path/decide-path-change";
 import { addDays } from "./path/plan-date";
+import { parsePlanSettings } from "./path/plan-state";
 
 describe("exam strategy", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("keeps the learner's chosen strategy when the exam date changes", async () => {
+  it("forgets the learner's chosen strategy on undo and keeps it when the exam date changes", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(EXAM_FIXTURE_DATE);
 
@@ -69,6 +71,25 @@ describe("exam strategy", () => {
       error: "extraUnavailable",
       status: "invalid",
     });
+
+    const added = await edit(operations);
+    const change = added.status === "applied" ? added.change : null;
+
+    await expect(countExtraItems()).resolves.toBe(5);
+
+    await expect(
+      decidePathChange({
+        changeId: change?.id ?? "",
+        decision: { status: "undone" },
+        goalId: goal.id,
+      }),
+    ).resolves.toMatchObject({ change: { status: "undone" }, status: "updated" });
+
+    await expect(countExtraItems()).resolves.toBe(0);
+
+    const undone = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+
+    expect(parsePlanSettings(undone.settings).extras ?? []).toStrictEqual([]);
 
     await expect(edit(operations)).resolves.toMatchObject({ status: "applied" });
     await expect(countExtraItems()).resolves.toBe(5);

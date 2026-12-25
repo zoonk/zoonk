@@ -77,7 +77,7 @@ type Shape = {
   topics: string[];
 };
 
-async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {}) {
+async function setup(shape: Shape) {
   const user = await userFixture();
 
   const [blueprint, library] = await Promise.all([
@@ -98,7 +98,7 @@ async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {
 
   const [missed, frequent, ordinary, studied] = library.skills as [Skill, Skill, Skill, Skill];
 
-  const { goal, plan } = await unplannedGoalFixture({
+  const { goal } = await unplannedGoalFixture({
     createdAt: TODAY,
 
     details: { placementDeclined: true },
@@ -173,10 +173,6 @@ async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {
 
   await markSkillsKnown({ knownAt: day(-1), skillIds: known, timeZone: "UTC", userId: user.id });
 
-  if (!testOut) {
-    return { frequent, goal, itemsOf, missed, ordinary, plan, studied, user };
-  }
-
   await markPlanItemsTestedOut({
     goalId: goal.id,
     items: placed.items,
@@ -186,7 +182,7 @@ async function setup(shape: Shape, { testOut = true }: { testOut?: boolean } = {
     timeZone: "UTC",
   });
 
-  return { frequent, goal, itemsOf, missed, ordinary, plan, studied, user };
+  return { frequent, goal, itemsOf, ordinary, user };
 }
 
 async function startPractice(goalId: string) {

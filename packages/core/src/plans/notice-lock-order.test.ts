@@ -1,13 +1,15 @@
 import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { LEARNER_LOCK, holdPlanLock, waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { recordGoalGeneration } from "../goals/record-goal-generation";
 import { markPlanWrite } from "./_utils/mark-plan-write";
 import { claimNoticeLanding, getNoticeWaitEnd } from "./notice-wait";
 
 const NOW = new Date("2026-10-15T12:00:00Z");
 const LANDING_MS = 300_000;
+const PLAN_LOCK = /FOR UPDATE OF plan/u;
 
 async function setup() {
   const user = await userFixture();
@@ -16,47 +18,30 @@ async function setup() {
   return { goal, plan, user };
 }
 
-async function waitForBlockedBy(holderPid: number) {
-  await vi.waitFor(async () => {
-    const [waiting] = await prisma.$queryRaw<{ blocked: boolean }[]>`
-      SELECT EXISTS (
-        SELECT 1 FROM pg_stat_activity
-        WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
-      ) AS blocked
-    `;
-
-    expect(waiting?.blocked).toBe(true);
-  });
-}
-
 describe("notice writes that keep plan inputs, with the planner", () => {
-  it.each([1])("completes both writes when the planner holds the plan first (run %i)", async () => {
+  it("completes both writes when the planner holds the plan first", async () => {
     const { goal, plan } = await setup();
-    const held = Promise.withResolvers<number>();
-    const release = Promise.withResolvers<null>();
 
-    const planning = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM plans WHERE id = ${plan.id}::uuid FOR UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-      held.resolve(backend?.pid ?? 0);
-      await release.promise;
+    const planning = holdPlanLock({
+      beforeCommit: async (tx) => {
+        await markPlanWrite(tx, plan);
 
-      await markPlanWrite(tx, plan);
-
-      return tx.plan.update({
-        data: { runId: "concurrent-plan-write", version: { increment: 1 } },
-        where: { id: plan.id },
-      });
+        await tx.plan.update({
+          data: { runId: "concurrent-plan-write", version: { increment: 1 } },
+          where: { id: plan.id },
+        });
+      },
+      planId: plan.id,
     });
 
-    const holderPid = await held.promise;
+    const holderPid = await planning.pid;
     const notice = claimNoticeLanding({ goalId: goal.id, now: NOW });
-    const settled = Promise.allSettled([planning, notice]);
+    const settled = Promise.allSettled([planning.done, notice]);
 
     try {
-      await waitForBlockedBy(holderPid);
+      await waitForBlockedStatement(holderPid, PLAN_LOCK);
     } finally {
-      release.resolve(null);
+      planning.release();
       await settled;
     }
 
@@ -78,121 +63,110 @@ describe("notice writes that keep plan inputs, with the planner", () => {
     });
   });
 
-  it.each([1])(
-    "completes both writes when the notice reaches the learner lock first (run %i)",
-    async () => {
-      const { goal, plan, user } = await setup();
-      const held = Promise.withResolvers<number>();
-      const release = Promise.withResolvers<null>();
-
-      const holder = prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`;
-        const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-        held.resolve(backend?.pid ?? 0);
-        await release.promise;
-      });
-
-      const holderPid = await held.promise;
-      const notice = claimNoticeLanding({ goalId: goal.id, now: NOW });
-
-      try {
-        await waitForBlockedBy(holderPid);
-
-        const planning = prisma.$transaction(async (tx) => {
-          await markPlanWrite(tx, plan);
-
-          return tx.plan.update({
-            data: { runId: "concurrent-plan-write", version: { increment: 1 } },
-            where: { id: plan.id },
-          });
-        });
-
-        const settled = Promise.allSettled([planning, notice]);
-        release.resolve(null);
-        const outcomes = await settled;
-
-        expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
-      } finally {
-        release.resolve(null);
-        await holder;
-        await notice;
-      }
-
-      await expect(
-        prisma.plan.findUniqueOrThrow({ where: { id: plan.id } }),
-      ).resolves.toMatchObject({
-        inputVersion: plan.inputVersion + 1,
-        noticeWaitUntil: new Date(NOW.getTime() + LANDING_MS),
-        runId: "concurrent-plan-write",
-        version: plan.version + 1,
-      });
-    },
-  );
-
-  it("leaves a replacement plan untouched when a notice loses its original plan lock", async () => {
-    const { goal, plan } = await setup();
+  it("completes both writes when the notice reaches the learner lock first", async () => {
+    const { goal, plan, user } = await setup();
     const held = Promise.withResolvers<number>();
-    const replace = Promise.withResolvers<null>();
+    const release = Promise.withResolvers<null>();
 
     const holder = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM plans WHERE id = ${plan.id}::uuid FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`;
       const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
       held.resolve(backend?.pid ?? 0);
-      await replace.promise;
-      await tx.plan.delete({ where: { id: plan.id } });
-      return tx.plan.create({ data: { goalId: goal.id } });
+      await release.promise;
     });
 
     const holderPid = await held.promise;
     const notice = claimNoticeLanding({ goalId: goal.id, now: NOW });
-    const settled = Promise.allSettled([holder, notice]);
 
     try {
-      await waitForBlockedBy(holderPid);
+      await waitForBlockedStatement(holderPid, LEARNER_LOCK);
+
+      const planning = prisma.$transaction(async (tx) => {
+        await markPlanWrite(tx, plan);
+
+        return tx.plan.update({
+          data: { runId: "concurrent-plan-write", version: { increment: 1 } },
+          where: { id: plan.id },
+        });
+      });
+
+      const settled = Promise.allSettled([planning, notice]);
+      release.resolve(null);
+      const outcomes = await settled;
+
+      expect(outcomes.filter((outcome) => outcome.status === "rejected")).toStrictEqual([]);
     } finally {
-      replace.resolve(null);
+      release.resolve(null);
+      await holder;
+      await notice;
+    }
+
+    await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
+      inputVersion: plan.inputVersion + 1,
+      noticeWaitUntil: new Date(NOW.getTime() + LANDING_MS),
+      runId: "concurrent-plan-write",
+      version: plan.version + 1,
+    });
+  });
+
+  it("leaves a replacement plan untouched when a notice loses its original plan lock", async () => {
+    const { goal, plan } = await setup();
+
+    const holder = holdPlanLock({
+      beforeCommit: async (tx) => {
+        await tx.plan.delete({ where: { id: plan.id } });
+        await tx.plan.create({ data: { goalId: goal.id } });
+      },
+      planId: plan.id,
+    });
+
+    const holderPid = await holder.pid;
+    const notice = claimNoticeLanding({ goalId: goal.id, now: NOW });
+    const settled = Promise.allSettled([holder.done, notice]);
+
+    try {
+      await waitForBlockedStatement(holderPid, PLAN_LOCK);
+    } finally {
+      holder.release();
       await settled;
     }
 
-    const replacement = await holder;
+    await holder.done;
     await notice;
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: replacement.id } }),
+      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
     ).resolves.toMatchObject({ inputVersion: 0, noticeWaitUntil: null });
   });
 
   it("records a run without clearing a replacement plan's newer failure", async () => {
     const { goal, plan } = await setup();
-    const held = Promise.withResolvers<number>();
-    const replace = Promise.withResolvers<null>();
 
-    const holder = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM plans WHERE id = ${plan.id}::uuid FOR UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-      held.resolve(backend?.pid ?? 0);
-      await replace.promise;
-      await tx.plan.delete({ where: { id: plan.id } });
-      return tx.plan.create({ data: { buildFailedAt: NOW, goalId: goal.id } });
+    const holder = holdPlanLock({
+      beforeCommit: async (tx) => {
+        await tx.plan.delete({ where: { id: plan.id } });
+        await tx.plan.create({ data: { buildFailedAt: NOW, goalId: goal.id } });
+      },
+      planId: plan.id,
     });
 
-    const holderPid = await held.promise;
+    const holderPid = await holder.pid;
     const generationId = crypto.randomUUID();
     const writing = recordGoalGeneration({ generationId, goalId: goal.id });
-    const settled = Promise.allSettled([holder, writing]);
+    const settled = Promise.allSettled([holder.done, writing]);
 
     try {
-      await waitForBlockedBy(holderPid);
+      await waitForBlockedStatement(holderPid, PLAN_LOCK);
     } finally {
-      replace.resolve(null);
+      holder.release();
       await settled;
     }
 
-    const replacement = await holder;
+    await holder.done;
     await writing;
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: replacement.id } }),
+      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
     ).resolves.toMatchObject({ buildFailedAt: NOW, inputVersion: 0 });
 
     await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({

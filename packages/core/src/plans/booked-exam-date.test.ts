@@ -3,27 +3,16 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
-const citation = { passage: "", sourceId: "notice" };
 
 async function plannedExam(examDay: "booked" | "official") {
   const [user, blueprint, library] = await Promise.all([
     userFixture(),
-    examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [{ citation, date: "2020-11-15", kind: "exam", label: "Exam", startTime: null }],
-        noticeUrl: null,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: 2020,
-      },
-    }),
+    examBlueprintFixture({ edition: examEdition({ days: ["2020-11-15"] }) }),
     planLibraryFixture({ skills: [{ lessons: 1 }] }),
   ]);
 

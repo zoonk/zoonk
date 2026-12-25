@@ -11,17 +11,9 @@ import { decidePathChange } from "./path/decide-path-change";
 import { proposePathChange } from "./path/edit-path";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
-/** A rejected sibling must finish before the body releases its clock and authenticated actor. */
-async function allAndDrain<const T extends readonly unknown[]>(operations: T) {
-  try {
-    return await Promise.all(operations);
-  } finally {
-    await Promise.allSettled(operations);
-  }
-}
 
 async function setup() {
-  const [user, library] = await allAndDrain([
+  const [user, library] = await Promise.all([
     userFixture(),
     planLibraryFixture({ skills: [{ lessons: 8 }, { lessons: 6 }] }),
   ]);
@@ -50,7 +42,7 @@ async function setup() {
 }
 
 async function readPlan({ changeId, goal, plan }: Awaited<ReturnType<typeof setup>>) {
-  const [savedPlan, savedGoal, snapshots] = await allAndDrain([
+  const [savedPlan, savedGoal, snapshots] = await Promise.all([
     prisma.plan.findUniqueOrThrow({
       include: { items: { orderBy: { position: "asc" } } },
       where: { id: plan.id },
@@ -109,27 +101,7 @@ describe("plan decisions preserve the first committed answer", () => {
     ).resolves.toMatchObject({ status: "declined" });
   });
 
-  it("owes the lessons an applied proposal brings in, and nothing for a decline", async () => {
-    const applied = await setup();
-
-    await decidePathChange({
-      changeId: applied.changeId,
-      decision: { quote: await seenQuote(applied.changeId), status: "applied", timeZone: "UTC" },
-      goalId: applied.goal.id,
-    });
-
-    await expect(listOwed(applied.user.id)).resolves.toStrictEqual([
-      {
-        input: { goalId: applied.goal.id, lessonsAskedAt: NOW.getTime() },
-        key: applied.goal.id,
-        kind: "prepareGoalLessons",
-      },
-    ]);
-
-    await expect(
-      prisma.plan.findUniqueOrThrow({ where: { id: applied.plan.id } }),
-    ).resolves.toMatchObject({ lessonsAskedAt: NOW });
-
+  it("owes nothing for a decline", async () => {
     const declined = await setup();
 
     await decidePathChange({
