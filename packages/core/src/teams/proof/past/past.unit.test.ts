@@ -143,4 +143,38 @@ describe(planPast, () => {
       { people: 1, suggestedId: null, title: "Forklift license" },
     ]);
   });
+
+  it("finds a Japanese or Korean name and title, with their spaces or without", () => {
+    const people = [
+      { email: null, id: "taro", name: "山田太郎", number: null },
+      { email: null, id: "minsu", name: "김민수", number: null },
+      { email: null, id: "sasaki", name: "佐々木", number: null },
+    ];
+
+    const places = [
+      { id: "respect", words: ["職場のハラスメント防止", "직장 내 괴롭힘 예방"] },
+      { id: "fire", words: ["消防訓練", "화재 대피"] },
+    ];
+
+    const { doubts, found, kinds } = planPast({
+      lines: [
+        line("山田 太郎", { training: "ハラスメント 防止研修" }),
+        line("김 민수", { row: 1, training: "괴롭힘 예방 교육" }),
+        line("佐々木", { row: 2, training: "消防 訓練" }),
+      ],
+      people,
+      places,
+    });
+
+    expect(found.map(({ personId }) => personId)).toStrictEqual(["taro", "minsu"]);
+    expect(doubts).toMatchObject([{ person: { id: "sasaki" } }]);
+
+    expect(new Map(kinds.map(({ suggestedId, title }) => [title, suggestedId]))).toStrictEqual(
+      new Map([
+        ["ハラスメント 防止研修", "respect"],
+        ["괴롭힘 예방 교육", "respect"],
+        ["消防 訓練", "fire"],
+      ]),
+    );
+  });
 });

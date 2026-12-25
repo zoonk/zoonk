@@ -432,4 +432,17 @@ describe("what a list would do", () => {
 
     expect(plan).toMatchObject({ added: [], changed: [] });
   });
+
+  it("adds nobody twice whose Japanese or Korean name the list writes with a space", async () => {
+    const plan = planList({
+      known: [
+        known({ email: "taro@a.example", id: "taro", name: "山田太郎" }),
+        known({ id: "minsu", name: "김민수" }),
+      ],
+      listed: await readList("Name,Email\n山田 太郎,taro@a.example\n김 민수,"),
+    });
+
+    expect(plan).toMatchObject({ added: [{ name: "김 민수" }], changed: [], same: 1 });
+    expect(plan.doubts).toMatchObject([{ knownId: "minsu" }]);
+  });
 });

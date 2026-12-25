@@ -1,4 +1,6 @@
+import { toPairs } from "../../../library/sources/title-match";
 import { normalizeHeader } from "../../joining/list/column-words";
+import { isUnspaced, isWholeName, normalizeName } from "../../joining/list/person-name";
 import { type PastLine } from "./read-past";
 
 export type PastPerson = { email: string | null; id: string; name: string; number: string | null };
@@ -32,10 +34,17 @@ function toKey({ training }: PastLine): string {
   return training ? normalizeHeader(training) || WHOLE_LIST : WHOLE_LIST;
 }
 
+/** A Japanese or Korean title has short words or none, so its characters are compared in pairs. */
 function toWords(text: string): string[] {
   return normalizeHeader(text)
     .split(" ")
-    .filter((word) => word.length >= MIN_WORD);
+    .flatMap((word) => {
+      if (isUnspaced(word)) {
+        return toPairs(word);
+      }
+
+      return word.length >= MIN_WORD ? [word] : [];
+    });
 }
 
 function suggest(title: string | null, places: readonly PastPlace[]): string | null {
@@ -71,7 +80,7 @@ function isShortOf(short: string, whole: string): boolean {
 type Match = { doubt?: PastPerson; person?: PastPerson };
 
 function getLastName(name: string): string {
-  return normalizeHeader(name).split(" ").at(-1) ?? "";
+  return normalizeName(name).split(" ").at(-1) ?? "";
 }
 
 /**
@@ -91,16 +100,16 @@ function match(
     return { person: byId };
   }
 
-  const name = normalizeHeader(line.name);
-  const named = namesakes.filter((person) => normalizeHeader(person.name) === name);
+  const name = normalizeName(line.name);
+  const named = namesakes.filter((person) => normalizeName(person.name) === name);
   const [only] = named;
 
-  if (only && named.length === 1 && name.includes(" ")) {
+  if (only && named.length === 1 && isWholeName(line.name)) {
     return { person: only };
   }
 
   const near = namesakes.filter((person) => {
-    const other = normalizeHeader(person.name);
+    const other = normalizeName(person.name);
     return other === name || isShortOf(name, other);
   });
 
@@ -108,7 +117,7 @@ function match(
 }
 
 function toDoubtId(line: PastLine, person: PastPerson): string {
-  return `${normalizeHeader(line.name)}:${person.id}`;
+  return `${normalizeName(line.name)}:${person.id}`;
 }
 
 function namesOf(lines: readonly PastLine[]): string[] {

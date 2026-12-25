@@ -3,6 +3,7 @@ import { inTurn } from "../../../_utils/in-turn";
 import { matching } from "../../access/matching";
 import { type SystemDb } from "../../access/system-db";
 import { normalizeHeader } from "../list/column-words";
+import { normalizeName } from "../list/person-name";
 import { type Member } from "./list-contract";
 
 type InTeams = { id: string; teams: readonly string[] };
@@ -42,12 +43,12 @@ async function findLeads(db: SystemDb, written: readonly string[]) {
     where: { approvedAt: { isNotNull: true }, leftOn: { isNull: true } },
   });
 
-  const byName = Map.groupBy(people, ({ name }) => normalizeHeader(name));
+  const byName = Map.groupBy(people, ({ name }) => normalizeName(name));
   const byEmail = new Map(people.flatMap(({ email, id }) => (email ? [[email, id] as const] : [])));
 
   return new Map(
     written.flatMap((text) => {
-      const named = byName.get(normalizeHeader(text)) ?? [];
+      const named = byName.get(normalizeName(text)) ?? [];
       const id = byEmail.get(text.toLowerCase()) ?? (named.length === 1 ? named[0]?.id : undefined);
       return id ? [[text, id] as const] : [];
     }),

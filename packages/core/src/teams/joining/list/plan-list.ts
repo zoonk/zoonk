@@ -1,5 +1,6 @@
 import { normalizeHeader } from "./column-words";
 import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
+import { normalizeName } from "./person-name";
 import { type ListedPerson } from "./read-people";
 
 export type PlannedPerson = Omit<ListedPerson, "row" | "team"> & {
@@ -71,7 +72,7 @@ function areApart(a: Named, b: Named): boolean {
 }
 
 function soundAlike(a: string, b: string): boolean {
-  const [one, two] = [a, b].map((name) => normalizeHeader(name).split(" "));
+  const [one, two] = [a, b].map((name) => normalizeName(name).split(" "));
 
   if (!one || !two) {
     return false;
@@ -104,7 +105,7 @@ function mayBeSame(a: Named, b: Named): boolean {
 
 /** A list from payroll often has the email people use at home. */
 function hasOneName(a: Named, b: Named): boolean {
-  return !haveTwoNumbers(a, b) && normalizeHeader(a.name) === normalizeHeader(b.name);
+  return !haveTwoNumbers(a, b) && normalizeName(a.name) === normalizeName(b.name);
 }
 
 /** Two people can't sign in with one email or have one number, so the second comes without it. */
@@ -185,7 +186,7 @@ function toPlanned({ row, team, ...person }: ListedPerson): PlannedPerson {
 }
 
 function keysOf({ email, name, number }: Named): string[] {
-  return [email, number && `#${number}`, normalizeHeader(name).split(" ").at(-1)].filter(
+  return [email, number && `#${number}`, normalizeName(name).split(" ").at(-1)].filter(
     (key): key is string => Boolean(key),
   );
 }
@@ -283,7 +284,7 @@ function findChange(person: PlannedPerson, known: KnownPerson): PersonChange {
     ...(isOpen && isNewer(email, known.email) && { email }),
     ...(isNewer(firstDay, known.firstDay) && { firstDay }),
     ...(isNewer<string>(language, known.language) && { language }),
-    ...(normalizeHeader(name) !== normalizeHeader(known.name) && { name }),
+    ...(normalizeName(name) !== normalizeName(known.name) && { name }),
     ...(isNewer(number, known.number) && { number }),
     ...(isNewer(place, known.place) && { place }),
   };
