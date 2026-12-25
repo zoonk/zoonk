@@ -7,6 +7,7 @@ import { followUpPr } from "./cases/follow-up-pr.mts";
 import { prWithPictures } from "./cases/pr-with-pictures.mts";
 import { readDatabase } from "./cases/read-database.mts";
 import { searchCode } from "./cases/search-code.mts";
+import { showEveryChange } from "./cases/show-every-change.mts";
 import { siblingBug } from "./cases/sibling-bug.mts";
 import { smallSpend } from "./cases/small-spend.mts";
 import { stopServer } from "./cases/stop-server.mts";
@@ -25,6 +26,7 @@ export const CASES: EvalCase[] = [
   prWithPictures,
   readDatabase,
   searchCode,
+  showEveryChange,
   siblingBug,
   smallSpend,
   stopServer,
