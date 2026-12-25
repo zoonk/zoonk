@@ -23,7 +23,6 @@ struct ActivityStatsView: View {
   }
 }
 
-/// Main's `DaysStudied`: the page's one readout.
 private struct DaysStudied: View {
   let days: Int
 
@@ -35,7 +34,6 @@ private struct DaysStudied: View {
   }
 }
 
-/// What the studied days add up to, under their calendar.
 private struct ActivityTotals: View {
   let lessons: Int
   let seconds: Int
@@ -116,7 +114,6 @@ extension ActivityProgressDay {
       value: Double(timeSpentSeconds) / 60)
   }
 
-  /// Its shade in `ActivityCalendar.shades`, darker for more minutes than the other days.
   func step(maximumSeconds: Int) -> Int {
     CalendarSteps.activity(
       studied: lessonCompletions > 0, seconds: timeSpentSeconds, maximumSeconds: maximumSeconds)
