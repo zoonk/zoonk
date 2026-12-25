@@ -21,7 +21,7 @@ struct BuddyPickerSections: View {
 }
 
 /// Main's `BuddyPicker` options: a card per buddy, two to a row and four once the row is 32rem wide,
-/// each the buddy drawn whole over its name, the pick on the pick's fill.
+/// or one where the largest words would cut a name, each the buddy drawn whole over its name, the pick on the pick's fill.
 private struct BuddyCards: View {
   @Binding var kind: BuddyKind
   @Binding var name: String
@@ -29,12 +29,14 @@ private struct BuddyCards: View {
   let glasses: BuddyGlasses
 
   @ScaledMetric(relativeTo: .body) private var fourColumnWidth: CGFloat = 512
+  @Environment(\.stacksContent) private var isStacked
   @State private var columns = 2
 
   var body: some View {
     LazyVGrid(
       columns: Array(
-        repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: columns),
+        repeating: GridItem(.flexible(), spacing: 12, alignment: .top),
+        count: isStacked ? 1 : columns),
       spacing: 12
     ) {
       ForEach(buddyKinds, id: \.self) { option in
