@@ -3223,6 +3223,27 @@
                           "items": {
                             "type": "object",
                             "properties": {
+                              "chapters": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "title"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
                               "courseId": {
                                 "type": "string",
                                 "format": "uuid",
@@ -3234,6 +3255,9 @@
                                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                               },
                               "isBehind": {
+                                "type": "boolean"
+                              },
+                              "isCatalog": {
                                 "type": "boolean"
                               },
                               "isGoing": {
@@ -3253,6 +3277,11 @@
                                 "items": {
                                   "type": "object",
                                   "properties": {
+                                    "chapterId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
                                     "id": {
                                       "type": "string",
                                       "format": "uuid",
@@ -3275,6 +3304,7 @@
                                     "writing": {
                                       "type": "string",
                                       "enum": [
+                                        "asTheyGo",
                                         "failed",
                                         "notStarted",
                                         "written",
@@ -3283,6 +3313,7 @@
                                     }
                                   },
                                   "required": [
+                                    "chapterId",
                                     "id",
                                     "isRead",
                                     "isUnsure",
@@ -3324,9 +3355,11 @@
                               }
                             },
                             "required": [
+                              "chapters",
                               "courseId",
                               "id",
                               "isBehind",
+                              "isCatalog",
                               "isGoing",
                               "isReady",
                               "isWhole",
@@ -3761,6 +3794,7 @@
                                 "writing": {
                                   "type": "string",
                                   "enum": [
+                                    "asTheyGo",
                                     "failed",
                                     "notStarted",
                                     "written",

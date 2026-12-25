@@ -97,6 +97,7 @@ export function GivenCourses() {
           isRequired: false,
           minutes: 0,
         }))}
+        saved={[]}
         today={new Date(TODAY)}
       />
       <CertificatesRow company={ADDRESS} />

@@ -82,7 +82,7 @@ export const askForLesson = defineOwnChange({
  * next, which a full limit doesn't stop. Any other lesson waits for room, and none is written without a plan. Of
  * people who get there together, the first one asks.
  */
-export async function askForLessons(
+async function askForLessons(
   tx: TransactionClient,
   {
     isNext,
