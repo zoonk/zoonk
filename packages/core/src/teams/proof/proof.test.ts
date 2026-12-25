@@ -7,6 +7,7 @@ import { sheetOf } from "../_test-utils/files-of";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { endStay } from "../people/stays";
 import { recordTaught } from "../required/record-taught";
+import { listRenewalLots, renew } from "../today/company-day";
 import { correctProof } from "./correct-proof";
 import {
   listInspectorLinks,
@@ -283,6 +284,34 @@ describe("a proof", () => {
 
     await expect(readCertificate("0000-0000-0000")).resolves.toBeNull();
   });
+});
+
+describe("the next round of a law's course", () => {
+  it.each([36, null])(
+    "comes when its certificate ends, though the company gave it every %s months",
+    async (everyMonths) => {
+      vi.useFakeTimers({ now: new Date("2026-04-08T15:00:00.000Z"), toFake: ["Date"] });
+      onTestFinished(() => void vi.useRealTimers());
+
+      const { proofOf, trainingId, world } = await makeTrained("carla");
+      const { organizationId, people } = world;
+      const personIds = [people.carla.id];
+      await world.db.teamsAssignment.updateMany({ data: { everyMonths }, where: { trainingId } });
+
+      await expect(proofOf("carla")).resolves.toMatchObject({ validUntil: new Date("2028-04-07") });
+
+      const now = new Date("2028-03-10T15:00:00.000Z");
+      vi.setSystemTime(now);
+
+      await expect(listRenewalLots({ now, organizationId })).resolves.not.toStrictEqual([]);
+
+      await renew({ now, organizationId, personIds });
+
+      await expect(
+        world.db.teamsWork.findMany({ where: { doneOn: null, trainingId } }),
+      ).resolves.toMatchObject([{ dueOn: new Date("2028-04-07"), personId: people.carla.id }]);
+    },
+  );
 });
 
 describe("an inspector's link", () => {

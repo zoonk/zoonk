@@ -79,8 +79,9 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
 export async function listRenewalLots({ now, organizationId }: OneCompany): Promise<string[][]> {
   const db = systemDb(prisma, organizationId);
 
-  const [again, isLate, people] = await Promise.all([
+  const [again, ends, isLate, people] = await Promise.all([
     db.teamsAssignment.count({ where: { everyMonths: { not: null }, stoppedAt: null } }),
+    db.teamsProof.count({ where: { validUntil: { not: null } } }),
     hasLateLanguage(db, now),
     db.teamsPerson.findMany({
       orderBy: { id: "asc" },
@@ -89,7 +90,7 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
     }),
   ]);
 
-  if (again === 0 && !isLate) {
+  if (again + ends === 0 && !isLate) {
     return [];
   }
 
