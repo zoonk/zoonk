@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.plan
 
-import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.ComposeTestRule
@@ -15,6 +14,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -54,13 +54,8 @@ class PlanArchiveWindowTest {
     private enum class Change { NoGoal, NextGoal, SwitchBeforeSave, SwitchAfterSave }
 
     private fun archiveBetweenWindows(change: Change) {
+        registerTestActivity<PlanArchiveTestActivity>()
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = PlanArchiveTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val held = CompletableDeferred<Unit>()
         val api = FakePlanApi().apply { statusGate = held }

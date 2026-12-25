@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.settings
 
-import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.ComposeTestRule
@@ -24,6 +23,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.ProfileAnswerInput
@@ -62,13 +62,8 @@ class ProfileQuestionWindowTest {
     fun aSavedAnswerGoesBackOnceEvenIfTheRecreatedScreensReadFails() = savedBetweenWindows(true)
 
     private fun savedBetweenWindows(failRead: Boolean) {
+        registerTestActivity<ProfileQuestionTestActivity>()
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = ProfileQuestionTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val save = CompletableDeferred<Unit>()
         val refresh = CompletableDeferred<Unit>()

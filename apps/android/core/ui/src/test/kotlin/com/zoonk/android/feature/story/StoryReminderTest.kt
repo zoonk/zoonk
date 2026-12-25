@@ -3,7 +3,6 @@ package com.zoonk.android.feature.story
 import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,6 +25,7 @@ import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.today.StudiedDay
 import com.zoonk.android.feature.today.StudiedWeek
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -57,12 +57,7 @@ class StoryReminderTest {
 
     @Before
     fun allowNotifications() {
-        shadowOf(app.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = ReminderStoryActivity::class.java.name
-                packageName = app.packageName
-            },
-        )
+        registerTestActivity<ReminderStoryActivity>()
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         notifications.setNotificationsEnabled(true)
     }

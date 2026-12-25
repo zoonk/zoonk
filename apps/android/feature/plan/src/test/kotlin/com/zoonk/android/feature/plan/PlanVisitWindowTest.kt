@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.plan
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -30,6 +29,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.Plan
@@ -42,7 +42,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
@@ -111,13 +110,8 @@ class PlanVisitWindowTest {
         plans: FakePlanApi,
         plan: Plan,
     ) {
+        registerTestActivity<PlanVisitTestActivity>()
         val application = RuntimeEnvironment.getApplication()
-        shadowOf(application.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = PlanVisitTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
         val cache =
             AppCache(
                 FakeSession(AuthenticatedSession("ana", "token-a", "local-a")),

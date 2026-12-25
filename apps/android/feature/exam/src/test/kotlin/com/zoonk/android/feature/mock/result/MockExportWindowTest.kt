@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.mock.result
 
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.content.pm.ProviderInfo
 import android.net.Uri
 import android.os.Bundle
@@ -32,6 +31,7 @@ import com.zoonk.android.feature.mock.runner.RUN_BLOCK
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.CompletableDeferred
@@ -142,15 +142,9 @@ class MockExportWindowTest {
 
     /** A finished mock's result with Export pressed, its answer ([exported], or a failure) held until the returned call completes. */
     private fun export(exported: File?): CompletableDeferred<Unit> {
-        val packages = shadowOf(application.packageManager)
-        packages.addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = MockExportTestActivity::class.java.name
-                packageName = application.packageName
-            },
-        )
+        registerTestActivity<MockExportTestActivity>()
         // As the app's manifest declares it, with the app's own shared folders.
-        packages.addOrUpdateProvider(
+        shadowOf(application.packageManager).addOrUpdateProvider(
             ProviderInfo().apply {
                 name = FileProvider::class.java.name
                 packageName = application.packageName

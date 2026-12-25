@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.story
 
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,6 +22,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.ui.testing.appString
+import com.zoonk.android.ui.testing.registerTestActivity
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -35,8 +35,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.IOException
@@ -130,13 +128,7 @@ class StoryGlassesVisitTest {
         saved: Boolean,
         leaves: Boolean,
     ) {
-        val app = RuntimeEnvironment.getApplication()
-        shadowOf(app.packageManager).addOrUpdateActivity(
-            ActivityInfo().apply {
-                name = GlassesVisitActivity::class.java.name
-                packageName = app.packageName
-            },
-        )
+        registerTestActivity<GlassesVisitActivity>()
         val appScope = CoroutineScope(Dispatchers.Main.immediate)
         val gate = CompletableDeferred<Boolean>()
         var calls = 0
