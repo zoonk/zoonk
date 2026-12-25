@@ -2,10 +2,15 @@ import { prisma } from "@zoonk/db";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
 import {
+  holdTransaction,
+  waitForBlocked,
+} from "../../../../auth/src/guests/_test-utils/blocked-sessions";
+import {
   createExistingAccount,
   signInAsGuest,
   signInWithPassword,
 } from "../../../../auth/src/guests/_test-utils/guest-auth";
+import { LEARNER_LOCK, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { tapInLevelTest } from "../../_test-utils/shown-choice";
 import * as levelState from "./_utils/level-test-state";
@@ -83,24 +88,6 @@ async function createAnsweredTest(targetLanguage = "fr") {
   return { account, goal, guest };
 }
 
-async function waitForBlocked(pid: number) {
-  return vi.waitFor(
-    async () => {
-      const [waiting] = await prisma.$queryRaw<{ pid: number }[]>`
-        SELECT pid FROM pg_stat_activity
-        WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-      `;
-
-      if (!waiting) {
-        throw new Error(`Expected a writer blocked by database session ${pid}.`);
-      }
-
-      return waiting.pid;
-    },
-    { interval: 10, timeout: 4000 },
-  );
-}
-
 async function finishWhileLinking({
   account,
   goal,
@@ -108,8 +95,6 @@ async function finishWhileLinking({
 }: Awaited<ReturnType<typeof createAnsweredTest>>) {
   const seen = Promise.withResolvers<null>();
   const permit = Promise.withResolvers<null>();
-  const ready = Promise.withResolvers<number>();
-  const release = Promise.withResolvers<null>();
   const loadContext = levelState.loadLevelTestContext;
 
   const observed = vi.spyOn(levelState, "loadLevelTestContext").mockImplementation(async (id) => {
@@ -122,20 +107,11 @@ async function finishWhileLinking({
   const finished = Promise.allSettled([finishLanguageLevelTest(goal.id)]);
   await seen.promise;
 
-  const held = prisma.$transaction(
-    async (transaction) => {
-      await transaction.$queryRaw`
+  const { blocker, held, release } = await holdTransaction(
+    (transaction) =>
+      transaction.$queryRaw`
         SELECT id FROM user_progress WHERE user_id = ${account.userId}::uuid FOR UPDATE
-      `;
-
-      const [session] = await transaction.$queryRaw<
-        { pid: number }[]
-      >`SELECT pg_backend_pid() AS pid`;
-
-      ready.resolve(session?.pid ?? 0);
-      await release.promise;
-    },
-    { timeout: 12_000 },
+      `,
   );
 
   const linking = Promise.allSettled([
@@ -143,25 +119,12 @@ async function finishWhileLinking({
   ]);
 
   try {
-    const linkPid = await waitForBlocked(await ready.promise);
+    await waitForBlocked({ blocker, count: 1 });
     permit.resolve(null);
-
-    await vi.waitFor(
-      async () => {
-        const waiting = await prisma.$queryRaw<{ pid: number }[]>`
-          SELECT pid FROM pg_stat_activity
-          WHERE datname = current_database()
-            AND ${linkPid} = ANY(pg_blocking_pids(pid))
-            AND query LIKE '%FROM users WHERE id = %FOR NO KEY UPDATE%'
-        `;
-
-        expect(waiting).toHaveLength(1);
-      },
-      { interval: 10, timeout: 4000 },
-    );
+    await waitForBlockedStatement(blocker, LEARNER_LOCK);
   } finally {
     permit.resolve(null);
-    release.resolve(null);
+    release();
     await held;
     observed.mockRestore();
   }

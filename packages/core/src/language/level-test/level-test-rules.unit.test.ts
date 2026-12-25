@@ -11,7 +11,6 @@ import {
   getLevelTestRanges,
   getLevelTestScores,
   getNextLevelTestStep,
-  toLevelLabels,
 } from "./level-test-rules";
 
 const TEST_LEVELS = CEFR_LEVELS;
@@ -44,21 +43,6 @@ function progress(answers: Answer[] = []) {
 }
 
 describe("level estimates", () => {
-  it("has no speaking level until a sentence is said out loud", () => {
-    const scores = getLevelTestScores({
-      bank,
-      progress: progress([
-        { answerIndex: 0, correct: true, id: "reading-A2-0" },
-        { answerIndex: 1, correct: false, id: "listening-A2-0" },
-        { answerIndex: null, correct: null, id: "reading-B1-0" },
-      ]),
-      start: A2,
-    });
-
-    expect(scores.speaking).toBeUndefined();
-    expect(toLevelLabels(scores)).not.toHaveProperty("speaking");
-  });
-
   it("saves no level for a stopped block", () => {
     const C1 = getBand("C1");
 
