@@ -3,12 +3,6 @@ import { landmarks } from "@zoonk/core/library/activities/distribution-controls"
 import { exactFractionDigitsFor } from "@zoonk/utils/localized-number";
 import { type NumericDomain, niceTicks } from "@zoonk/utils/plot-scale";
 
-export {
-  distributionDomain,
-  handleStep,
-  snapDomain,
-} from "@zoonk/core/library/activities/distribution-controls";
-
 type Fields = ActivityContentFor<"distributionExplorer">["fields"];
 export type Distribution = Fields["distribution"];
 export type Interval = Fields["handles"];

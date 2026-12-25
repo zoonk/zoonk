@@ -6,7 +6,7 @@ import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-can
 import { ActivityFormulaChart } from "../_components/activity-formula-chart";
 import { ActivityOutputReadouts } from "../_components/activity-output-readouts";
 import { computeActivityValue } from "../_utils/compute-activity-value";
-import { type ModelValues, practiceTarget } from "../_utils/formula-model";
+import { type ModelValues, practiceTarget, startingValues } from "../_utils/formula-model";
 import { tickLabels } from "../_utils/plot-ticks";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ActivityModelSliders } from "./activity-model-sliders";
@@ -276,7 +276,7 @@ function FormulaModelBoard({
 
       {controls.length > 0 && (
         <ActivityModelSliders
-          baseline={view.readoutBaseline?.values}
+          baseline={view.baseline?.kind === "whatIf" ? undefined : startingValues(fields.variables)}
           plot={
             fields.shapes
               ? undefined

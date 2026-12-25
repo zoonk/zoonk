@@ -7,7 +7,6 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { useAnswerAttempts } from "@zoonk/learn/_utils/use-answer-attempts";
-import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
@@ -17,33 +16,9 @@ import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type PlayableLibraryStep } from "../../lesson/lesson-player-types";
 import { LessonStepActions, PracticeActionBar } from "../../lesson/lesson-step-actions";
 import { practiceReady } from "../_utils/practice-controls";
-import { OpenPractice } from "../speak/speak-panes";
+import { HintLadder, OpenPractice } from "../speak/speak-panes";
 import { SketchCanvas } from "./sketch-activity";
 import { SketchPhotoAction } from "./sketch-photo-action";
-
-function SketchHints({
-  content,
-  hint,
-  next,
-}: {
-  content: ActivityContentFor<"sketch">;
-  hint: number;
-  next: () => void;
-}) {
-  const t = useExtracted();
-  const hints = content.practice?.hints ?? [];
-
-  return (
-    <>
-      {hint < hints.length && (
-        <Button variant="ghost" onClick={next}>
-          {t("Hint")}
-        </Button>
-      )}
-      {hint > 0 && <LessonBody>{hints[hint - 1]?.text ?? ""}</LessonBody>}
-    </>
-  );
-}
 
 function canSubmit(content: ActivityContentFor<"sketch">, answer: ActivityAnswer | null) {
   return Boolean(answer && practiceReady(content, answer));
@@ -149,7 +124,11 @@ export function ReopenSketch({
                   {content.check.kind === "explore" ? content.check.explanation : ""}
                 </LessonBody>
               ) : (
-                <SketchHints content={content} hint={hint} next={() => setHint(hint + 1)} />
+                <HintLadder
+                  hint={hint}
+                  hints={content.practice?.hints ?? []}
+                  next={() => setHint(hint + 1)}
+                />
               )}
             </>
           )}

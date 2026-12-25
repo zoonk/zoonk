@@ -2,6 +2,7 @@ import { crossing, shiftLine } from "@zoonk/core/library/activities/templates/li
 import { clamp } from "@zoonk/utils/clamp";
 import { niceTicks } from "@zoonk/utils/plot-scale";
 import { type SnapRange, snapToStep } from "../_utils/snap-value";
+import { shiftOffset } from "./line-crossing-shift";
 
 export type Line = { intercept: number; slope: number };
 
@@ -165,11 +166,7 @@ export function restoredOffset({
   direction: Direction;
   range: SnapRange;
 }): number {
-  return clamp(
-    direction === "right" || direction === "up" ? amount : -amount,
-    range.min,
-    range.max,
-  );
+  return clamp(shiftOffset({ amount, direction }), range.min, range.max);
 }
 
 export function changeDirection(before: number, after: number): "down" | "same" | "up" {

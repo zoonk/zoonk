@@ -1,5 +1,8 @@
+import {
+  distributionDomain,
+  handleStep,
+} from "@zoonk/core/library/activities/distribution-controls";
 import { describe, expect, it } from "vitest";
-import { distributionDomain, handleStep } from "./distribution";
 
 const iq = { kind: "normal", mean: 100, sd: 15 } as const;
 

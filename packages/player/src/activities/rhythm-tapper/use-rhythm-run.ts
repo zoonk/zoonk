@@ -5,7 +5,7 @@ import {
   rhythmStepMs,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useEffect, useRef, useState } from "react";
-import { scheduleClick, silenceClicks, startActivityAudio } from "../_utils/activity-audio";
+import { scheduleClick, startActivityAudio, stopRun } from "../_utils/activity-audio";
 import { heardAtMs } from "./rhythm-clock";
 
 type RhythmFields = { pattern: string; rounds: number; stepsPerBeat: number; tempo: number };
@@ -84,18 +84,6 @@ function scheduleRun({
   };
 }
 
-function stopSession(session: { current: Session | null }): Session | null {
-  const current = session.current;
-  session.current = null;
-
-  if (current) {
-    cancelAnimationFrame(current.frame);
-    silenceClicks(current.clicks);
-  }
-
-  return current;
-}
-
 export function useRhythmRun({
   fields,
   onFinish,
@@ -105,7 +93,6 @@ export function useRhythmRun({
 }) {
   const [phase, setPhase] = useState<RunPhase>("idle");
   const [position, setPosition] = useState<RunPosition | null>(null);
-  const [taps, setTaps] = useState<number[]>([]);
   const session = useRef<Session | null>(null);
   const starts = useRef(0);
   const tapsRef = useRef<number[]>([]);
@@ -121,9 +108,8 @@ export function useRhythmRun({
     () => () => {
       starts.current += 1;
 
-      if (stopSession(session)) {
+      if (stopRun(session)) {
         tapsRef.current = [];
-        setTaps([]);
         setPosition(null);
         setPhase("idle");
       }
@@ -170,7 +156,7 @@ export function useRhythmRun({
   }
 
   async function start(kind: RunKind) {
-    stopSession(session);
+    stopRun(session);
     starts.current += 1;
     const started = starts.current;
     const context = await startActivityAudio();
@@ -183,7 +169,6 @@ export function useRhythmRun({
     const run = scheduleRun({ context, fields, kind, start: startTime });
 
     tapsRef.current = [];
-    setTaps([]);
     setPhase(kind === "tap" ? "countIn" : "listening");
 
     session.current = {
@@ -211,17 +196,7 @@ export function useRhythmRun({
     }
 
     tapsRef.current = [...tapsRef.current, tapMs];
-    setTaps(tapsRef.current);
   }
 
-  function reset() {
-    starts.current += 1;
-    stopSession(session);
-    tapsRef.current = [];
-    setTaps([]);
-    setPosition(null);
-    setPhase("idle");
-  }
-
-  return { phase, position, reset, start, tap, taps };
+  return { phase, position, start, tap };
 }
