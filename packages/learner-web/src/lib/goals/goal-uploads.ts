@@ -9,8 +9,7 @@ import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contra
 import {
   CSV_CONTENT_TYPE,
   MAX_SKETCH_PHOTO_BYTES,
-  MAX_SOURCE_UPLOAD_BYTES,
-  isSourceUploadContentType,
+  isReadableUpload,
 } from "@zoonk/core/library/sources/source-limits";
 import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
 import { received } from "@zoonk/learn/_components/help-limit-notice";
@@ -268,7 +267,7 @@ export async function attachGoalFile({
     return { bound: "size", status: "overBound", title: file.name };
   }
 
-  if (file.size > MAX_SOURCE_UPLOAD_BYTES || (file.type && !isSourceUploadContentType(file.type))) {
+  if (!isReadableUpload(file)) {
     return { status: "unsupported" };
   }
 

@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { findTeachableCourse } from "./find-teachable-course";
+import { EDITIONS_IN_ORDER } from "./in-order";
 import { readLessonTexts } from "./points/lesson-text";
 
 /** Far above a company's course of ten short lessons, and well inside what a writer reads. */
@@ -27,7 +28,7 @@ export async function readTestedLessons({
   }
 
   const training = await systemDb(prisma, organizationId).teamsTraining.findFirst({
-    include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1 } },
+    include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
     where: { editions: { some: { courseId } } },
   });
 

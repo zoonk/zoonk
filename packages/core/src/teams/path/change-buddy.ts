@@ -1,9 +1,9 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
-import { toIsoDay } from "../required/_utils/today";
 
 export const changeBuddy = defineTeamsChange({
   input: z.strictObject({

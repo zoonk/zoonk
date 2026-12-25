@@ -7,6 +7,7 @@ import {
   type TeachableLesson,
   findTeachableCourse,
 } from "../trainings/find-teachable-course";
+import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { lockTraining } from "../trainings/lock-training";
 import { type PointCourse } from "../trainings/points/read-points";
 import {
@@ -30,7 +31,7 @@ export async function findLanguagePair(
   { courseId, organizationId, trainingId }: PointCourse,
 ): Promise<LanguagePair | null> {
   const training = await systemDb(db, organizationId).teamsTraining.findFirst({
-    include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } },
+    include: { editions: EDITIONS_IN_ORDER },
     where: { id: trainingId },
   });
 

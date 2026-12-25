@@ -7,6 +7,7 @@ import { systemDb } from "../access/system-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
 import { byName } from "./_utils/by-name";
+import { findToChange } from "./_utils/find-to-change";
 import { readToday } from "./_utils/read-today";
 import { bringBack, endStay } from "./stays";
 import { type TakenOut, giveBack, readHeld, readTakenOut } from "./what-they-held";
@@ -24,15 +25,7 @@ export const takeOutPerson = defineTeamsChange({
   output: z.object({ personId: uuidSchema() }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { day, personId }) => {
-    const person = await db.teamsPerson.findFirst({ where: { id: personId, leftOn: null } });
-
-    if (!person) {
-      return notThere();
-    }
-
-    if (person.role === "owns" && actor.role !== "owns") {
-      return refuse("ownersOnly");
-    }
+    const person = await findToChange(db, { actor, personId });
 
     const { today } = await readToday(db, now);
     const saidLate = day && new Date(day) < today ? new Date(day) : undefined;

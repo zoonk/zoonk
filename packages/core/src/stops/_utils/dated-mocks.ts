@@ -1,6 +1,7 @@
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
-import { addDays, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
+import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { type MockTurn, type PlanSettings, type PlanState } from "../../plans/path/plan-state";
 import { findPlus } from "../../plus/find-plus";
 import { NO_MOCK_DAYS } from "./due-long-task";

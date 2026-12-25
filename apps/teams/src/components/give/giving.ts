@@ -1,6 +1,6 @@
-import { toIsoDay } from "@/lib/days";
 import { type give } from "@zoonk/core/teams/giving/give";
 import { type listGiveable } from "@zoonk/core/teams/giving/list-giveable";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type z } from "zod";
 

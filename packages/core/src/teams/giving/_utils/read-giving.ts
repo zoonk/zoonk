@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { type PeopleDb } from "../../access/company-db";
-import { type TeamsActor } from "../../access/teams-actor";
+import { type TeamsActor, holdsNeed } from "../../access/teams-actor";
 import { notThere, refuse } from "../../access/teams-answer";
 import { isInAMonth } from "../../path/_utils/in-a-month";
 import { byName } from "../../people/_utils/by-name";
@@ -35,14 +35,14 @@ export async function findNamed(
  * change, for one person too.
  */
 function checkGiving(
-  { role }: Pick<TeamsActor, "role">,
+  actor: Pick<TeamsActor, "leads" | "role">,
   { forEveryone, isInMonth }: { forEveryone: boolean; isInMonth: boolean },
 ): void {
   if (isInMonth) {
     refuse("partOfMonth");
   }
 
-  if (forEveryone && role !== "runs" && role !== "owns") {
+  if (forEveryone && !holdsNeed(actor, "runs")) {
     refuse("everyoneIsTheirs");
   }
 }

@@ -1,18 +1,24 @@
-import { isJsonObject } from "@zoonk/utils/json";
+import { companyPriceMessages } from "@zoonk/company-prices/messages";
+import { learnMessages } from "@zoonk/learn/messages";
+import { playerMessages } from "@zoonk/player/messages";
+import { readCatalog } from "@zoonk/utils/message-catalog";
+import { mergeMessages } from "./i18n/merge-messages";
 
-type LearnerWebMessages = Record<string, unknown>;
-type LearnerWebMessagesModule = { default: LearnerWebMessages };
-
-function isLearnerWebMessagesModule(value: unknown): value is LearnerWebMessagesModule {
-  return isJsonObject(value) && isJsonObject(value.default);
+async function learnerWebMessages(locale: string) {
+  return readCatalog(
+    await import(`../messages/${locale}.po`),
+    `learner web messages for "${locale}"`,
+  );
 }
 
-export async function learnerWebMessages(locale: string): Promise<LearnerWebMessages> {
-  const translations: unknown = await import(`../messages/${locale}.po`);
+/** What every app that shows a learner's screens says, before its own words. */
+export async function learnerAppMessages(locale: string) {
+  const catalogs = await Promise.all([
+    playerMessages(locale),
+    learnMessages(locale),
+    learnerWebMessages(locale),
+    companyPriceMessages(locale),
+  ]);
 
-  if (!isLearnerWebMessagesModule(translations)) {
-    throw new Error(`Could not load learner web messages for locale "${locale}".`);
-  }
-
-  return translations.default;
+  return mergeMessages(...catalogs);
 }

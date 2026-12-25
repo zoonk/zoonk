@@ -1,5 +1,6 @@
 import { formatDayRange } from "@/lib/format";
 import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import {
   type HistoryPeriod,
@@ -43,7 +44,7 @@ function parseCustomDate(value: string | string[] | undefined): Date | undefined
 
   const date = new Date(`${scalarValue}T00:00:00.000Z`);
 
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== scalarValue) {
+  if (Number.isNaN(date.getTime()) || toIsoDay(date) !== scalarValue) {
     return undefined;
   }
 
@@ -182,8 +183,8 @@ function getOffsetQueryEntries(statsPeriod: StatsPeriod): [string, string][] {
 export function buildCustomPeriodQuery({ end, start }: { end: Date; start: Date }): string {
   return new URLSearchParams([
     ["period", "custom"],
-    ["start", start.toISOString().slice(0, 10)],
-    ["end", end.toISOString().slice(0, 10)],
+    ["start", toIsoDay(start)],
+    ["end", toIsoDay(end)],
   ]).toString();
 }
 

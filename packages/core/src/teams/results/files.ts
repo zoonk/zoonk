@@ -1,11 +1,11 @@
 import "server-only";
 import { type TeamsWork } from "@zoonk/db";
+import { addMonths } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { byName } from "../people/_utils/by-name";
-import { addMonths } from "../work/_utils/days";
 import { toState, workStateSchema } from "./_utils/work-state";
 
 const monthSchema = z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u);

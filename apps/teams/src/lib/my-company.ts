@@ -1,7 +1,7 @@
 import "server-only";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { notFound, unauthorized } from "next/navigation";
-import { type PlaceId, getPlaces, hasSettings } from "./places";
+import { type PlaceId, getPlaces, runsCompany } from "./places";
 
 type CompanyParams = Promise<{ company: string }>;
 
@@ -25,7 +25,7 @@ export async function getMyPlace({ params, place }: { params: CompanyParams; pla
   }
 
   const isListed =
-    getPlaces(company).includes(place) || (place === "settings" && hasSettings(company));
+    getPlaces(company).includes(place) || (place === "settings" && runsCompany(company));
 
   return isListed ? company : notFound();
 }

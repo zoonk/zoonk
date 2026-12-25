@@ -1,7 +1,7 @@
 import { type TeamsProof } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { toIsoDay } from "../../required/_utils/today";
 import { signatureSchema } from "../../work/work-facts";
 import { getProofFile } from "./proof-file";
 
@@ -35,10 +35,6 @@ export const proofRecordSchema = z.object({
 
 export type ProofRecord = z.output<typeof proofRecordSchema>;
 
-function toDay(day: Date | null): string | null {
-  return day && toIsoDay(day);
-}
-
 function readSigned({ signature }: Pick<TeamsProof, "signature">): ProofRecord["signed"] {
   const read = signatureSchema.safeParse(signature).data;
 
@@ -62,8 +58,11 @@ export function toProofRecord(proof: TeamsProof): ProofRecord {
     number: proof.personNumber,
     passed: result && result === "passed",
     signed: readSigned(proof),
-    startedOn: toDay(proof.startedOn),
-    taught: taughtBy || taughtOn ? { at: taughtAt, by: taughtBy, on: toDay(taughtOn) } : null,
-    validUntil: toDay(proof.validUntil),
+    startedOn: proof.startedOn && toIsoDay(proof.startedOn),
+    taught:
+      taughtBy || taughtOn
+        ? { at: taughtAt, by: taughtBy, on: taughtOn && toIsoDay(taughtOn) }
+        : null,
+    validUntil: proof.validUntil && toIsoDay(proof.validUntil),
   };
 }

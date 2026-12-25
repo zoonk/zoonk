@@ -4,12 +4,12 @@ import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight"
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { ShareCardFigure } from "@/lib/metadata/share-card-art";
 import { shareCardFonts } from "@/lib/metadata/share-card-fonts";
-import { SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
 import { keepEm, splitMarkedTitle } from "@/lib/metadata/share-card-title";
 import { SHARE_CARD_TONES } from "@/lib/metadata/share-card-tones";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { countEms } from "@zoonk/learner-web/lib/open-graph/text-size";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
+import { SHARE_CARD_SIZE } from "@zoonk/utils/share-card";
 import { getExtracted } from "next-intl/server";
 import { ImageResponse } from "next/og";
 

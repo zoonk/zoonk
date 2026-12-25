@@ -1,10 +1,9 @@
 import "server-only";
 import { z } from "zod";
-import { MICROS_PER_CENT, toCents } from "../../brands/billing/_utils/bill-amounts";
+import { toCents, toMicros } from "../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
-import { noteBill } from "../../brands/billing/_utils/note-bill";
-import { openPeriod } from "../../brands/billing/_utils/period";
+import { noteNewLimit } from "../../brands/billing/_utils/note-new-limit";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
 import { finishWhoWaited } from "../trainings/finish-who-waited";
@@ -61,22 +60,11 @@ export const setAiLimit = defineTeamsChange({
     }
 
     await db.teamsCompany.updateMany({
-      data: {
-        aiLimitMicros: limitCents === null ? null : BigInt(limitCents) * BigInt(MICROS_PER_CENT),
-      },
+      data: { aiLimitMicros: limitCents === null ? null : toMicros(limitCents) },
       where: {},
     });
 
-    const period = await openPeriod(tx, { now, organizationId });
-
-    // A new limit is a new line to cross, so the owners hear about it again.
-    if (period) {
-      await tx.brandBillNotice.deleteMany({
-        where: { kind: { in: ["limitNear", "limitReached"] }, periodId: period.id },
-      });
-
-      await noteBill(tx, { period, terms: await readBillTerms(tx, organizationId) });
-    }
+    await noteNewLimit(tx, { now, organizationId });
 
     return { after: { limitCents }, before: { limitCents: before }, output: { limitCents } };
   },

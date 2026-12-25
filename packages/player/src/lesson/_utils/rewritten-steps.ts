@@ -1,3 +1,4 @@
+import { omitKeys } from "@zoonk/utils/records";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import {
   type LessonPlayerAnswer,
@@ -5,7 +6,6 @@ import {
   type PlayableLibraryStep,
   type SpokenAnswerHeard,
 } from "../lesson-player-types";
-import { omitKeys } from "./records";
 
 /**
  * The texts the screens wrote again, whole, and each word of them. Words are only for the lesson's

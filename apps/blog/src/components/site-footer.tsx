@@ -1,12 +1,10 @@
 import { subscribeToNewsletterAction } from "@/lib/newsletter-action";
 import { SITE_LINKS } from "@/lib/site-links";
 import { EmailSignupForm } from "@zoonk/ui/components/email-signup-form";
+import { SiteLegal } from "@zoonk/ui/components/site-foot";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { SITE_URL } from "@zoonk/utils/url";
 import { SocialLinks } from "./social-links";
-
-/** Read once when the server starts, so rendering never depends on the clock. */
-const COPYRIGHT = `© ${new Date().getFullYear()} Zoonk`;
 
 const FOOTER_LINKS = [
   ...SITE_LINKS,
@@ -40,16 +38,13 @@ export function SiteFooter({ newsletter }: { newsletter: boolean }) {
 
         <SocialLinks />
 
-        <div className="st-legal">
-          <p>{COPYRIGHT}</p>
-          <nav aria-label="Footer">
-            {FOOTER_LINKS.map((link) => (
-              <a href={link.href} key={link.href}>
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        </div>
+        <SiteLegal label="Footer">
+          {FOOTER_LINKS.map((link) => (
+            <a href={link.href} key={link.href}>
+              {link.label}
+            </a>
+          ))}
+        </SiteLegal>
       </footer>
     </div>
   );

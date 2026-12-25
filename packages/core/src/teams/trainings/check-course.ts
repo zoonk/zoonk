@@ -1,9 +1,9 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
-import { notThere, refuse } from "../access/teams-answer";
+import { refuse } from "../access/teams-answer";
 import { findPayer, requestCheck } from "../writing/request-writing";
-import { lockTraining } from "./lock-training";
+import { lockKeptCourse } from "./lock-training";
 
 /** For a course nobody could look at since its rules or its lessons changed. */
 export const checkCourse = defineTeamsChange({
@@ -13,12 +13,7 @@ export const checkCourse = defineTeamsChange({
   output: z.object({}),
   reach: "company",
   run: async ({ actor: { organizationId, userId }, now, tx }, { trainingId }) => {
-    const training = await lockTraining(tx, { organizationId, trainingId });
-    const [edition] = training?.editions ?? [];
-
-    if (!training || !edition || training.state === "retired") {
-      return notThere();
-    }
+    const { edition } = await lockKeptCourse(tx, { organizationId, trainingId });
 
     const payer = await findPayer(tx, { now, organizationId, trainingId });
     const { courseId } = edition;

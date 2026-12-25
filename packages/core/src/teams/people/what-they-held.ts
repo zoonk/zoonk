@@ -1,10 +1,11 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SystemDb, systemDb } from "../access/system-db";
-import { getCompanyDay, toIsoDay } from "../required/_utils/today";
+import { getCompanyDay } from "../required/_utils/today";
 
 const HANDED = ["answererId", "keeperId", "otherAnswererId"] as const;
 const ROLES = ["learns", "writes", "runs", "owns"] as const;
@@ -45,10 +46,6 @@ function toCourses(
   return trainings.flatMap((training) =>
     HANDED.flatMap((as) => (training[as] === personId ? [{ as, id: training.id }] : [])),
   );
-}
-
-function toDay(date: Date | null | undefined): string | null {
-  return date ? toIsoDay(date) : null;
 }
 
 function idsOf(rows: readonly { id: string }[]) {
@@ -113,7 +110,10 @@ export async function readHeld(
       ]);
 
       return {
-        buddyOf: buddyOf.map(({ buddyUntil, id }) => ({ id, until: toDay(buddyUntil) })),
+        buddyOf: buddyOf.map(({ buddyUntil, id }) => ({
+          id,
+          until: buddyUntil && toIsoDay(buddyUntil),
+        })),
         checks: checked.map(({ checkerId, id }) => ({ id, to: checkerId })),
         courses: mine.map(({ as, id }) => ({
           as,
@@ -127,14 +127,14 @@ export async function readHeld(
             ...ledUntilToday(groupId),
           ].filter((id) => id !== personId),
         })),
-        leavesOn: toDay(person?.leavesOn),
+        leavesOn: person?.leavesOn ? toIsoDay(person.leavesOn) : null,
         links: links.map(({ id }) => id),
         notes: told.map(({ id, toId }) => ({ id, to: toId })),
         stoppedAt: now.toISOString(),
         works: works.map(({ dueOn, excusedUntil, ...work }) => ({
           ...work,
-          dueOn: toDay(dueOn),
-          excusedUntil: toDay(excusedUntil),
+          dueOn: dueOn && toIsoDay(dueOn),
+          excusedUntil: excusedUntil && toIsoDay(excusedUntil),
         })),
       };
     },

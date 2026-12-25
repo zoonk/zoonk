@@ -17,8 +17,8 @@ import {
   ContributionCalendarViewport,
   ContributionCalendarWeek,
 } from "@zoonk/ui/components/contribution-calendar";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import {
-  getContributionCalendarDateKey,
   getContributionCalendarDateRange,
   getContributionCalendarDates,
   getContributionCalendarMonthDate,
@@ -88,13 +88,13 @@ export async function UserActivity({ userId }: { userId: string }) {
   });
 
   const rows = await listUserActivity(userId, range.startDate);
-  const byDay = new Map(rows.map((row) => [getContributionCalendarDateKey(row.date), row]));
+  const byDay = new Map(rows.map((row) => [toIsoDay(row.date), row]));
   const longest = Math.max(0, ...rows.map((row) => row.timeSpentSeconds));
 
   const days = getContributionCalendarDates(range).map((date, index) => ({
     date,
     index,
-    row: byDay.get(getContributionCalendarDateKey(date)),
+    row: byDay.get(toIsoDay(date)),
   }));
 
   const details = days.map(({ date, row }): ChartPointDetail => [

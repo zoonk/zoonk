@@ -1,10 +1,5 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-
-const ISO_DAY_LENGTH = "YYYY-MM-DD".length;
-
-function toIsoDay(date: Date): string {
-  return date.toISOString().slice(0, ISO_DAY_LENGTH);
-}
 
 /**
  * Keeps the persisted UTC date-only value. The year shows only for an earlier year than the newest

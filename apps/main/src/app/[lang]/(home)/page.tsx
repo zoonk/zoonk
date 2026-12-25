@@ -26,6 +26,7 @@ import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
+import { SiteFrame } from "@zoonk/ui/components/site-frame";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -75,7 +76,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
+    <SiteFrame>
       <JsonLd items={HOME_JSON_LD} />
       <PublicViewTracker page="home" />
       <VisitorSummarySeed />
@@ -132,6 +133,6 @@ export default async function HomePage() {
       />
 
       <PublicStartBar />
-    </div>
+    </SiteFrame>
   );
 }

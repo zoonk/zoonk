@@ -17,6 +17,7 @@ import {
   ContributionCalendarWeek,
 } from "@zoonk/ui/components/contribution-calendar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import {
   getContributionCalendarKeyboardStartDate,
   getContributionCalendarMonthDate,
@@ -80,7 +81,7 @@ export async function StatsCalendar({
   const locale = await getAppLocale();
 
   const formatMonth = (month: Date) => {
-    const isoDate = month.toISOString().slice(0, "YYYY-MM-DD".length);
+    const isoDate = toIsoDay(month);
     return formatIsoDate({ isoDate, locale, role: "rowMonth", today: isoDate });
   };
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
@@ -71,7 +72,7 @@ function toUserPrompt({
   "hints" | "knownWebsite" | "officialDomains" | "unreachable"
 >): string {
   return [
-    `TODAY: ${new Date().toISOString().slice(0, 10)}`,
+    `TODAY: ${toIsoDay(new Date())}`,
     `PRODUCT:\n${JSON.stringify(hints, null, 2)}`,
     `OFFICIAL_DOMAINS: ${officialDomains.join(", ") || "none"}`,
     knownWebsite && `KNOWN_WEBSITE: ${knownWebsite}`,

@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
@@ -12,7 +13,6 @@ import { comeBack } from "../people/away";
 import { endLastDays } from "../people/end-last-days";
 import { forgetWhoLeft } from "../people/forget-who-left";
 import { forgetProofs } from "../proof/forget-proofs";
-import { daysBetween } from "../work/_utils/days";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
@@ -140,7 +140,7 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
     const theirDay = getDateInTimeZone({ date: now, timeZone: person.timeZone ?? timeZone });
 
     return dueOn && REMIND_DAYS.has(daysBetween(theirDay, dueOn))
-      ? [{ about: dueOn.toISOString().slice(0, "2026-01-15".length), personId: person.id }]
+      ? [{ about: toIsoDay(dueOn), personId: person.id }]
       : [];
   });
 
@@ -200,7 +200,7 @@ export async function oweLeadNotes({
 
   await prisma.$transaction((tx) =>
     oweMessages(tx, {
-      about: monday.toISOString().slice(0, "2026-01-15".length),
+      about: toIsoDay(monday),
       kind: "leadWeek",
       notBefore: now,
       personIds: leads.map(({ personId }) => personId),

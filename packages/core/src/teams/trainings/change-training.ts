@@ -1,4 +1,5 @@
-import { type TransactionClient } from "@zoonk/db";
+import { addMonths } from "@zoonk/utils/calendar-day";
+import { toUTCMidnight } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -8,24 +9,15 @@ import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
-import { lockTraining } from "./lock-training";
+import { lockKeptTraining, lockTraining } from "./lock-training";
 import { putAway } from "./put-away";
 import { findNotYet, findWhatsLeft } from "./whats-left";
 
 const MAX_TITLE = 80;
 const KEEPER_MONTHS = 6;
 
-type Held = { organizationId: string; trainingId: string };
-
 export function getKeeperDay(from: Date): Date {
-  return new Date(
-    Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + KEEPER_MONTHS, from.getUTCDate()),
-  );
-}
-
-async function holdTraining(tx: TransactionClient, given: Held) {
-  const training = await lockTraining(tx, given);
-  return training && training.state !== "retired" ? training : notThere();
+  return addMonths(toUTCMidnight(from), KEEPER_MONTHS);
 }
 
 /**
@@ -41,7 +33,7 @@ export const approveTraining = defineTeamsChange({
   run: async ({ actor, db, now, tx }, { trainingId }) => {
     const { organizationId } = actor;
 
-    const { askKeeperOn, editions, keeperId, state } = await holdTraining(tx, {
+    const { askKeeperOn, editions, keeperId, state } = await lockKeptTraining(tx, {
       organizationId: actor.organizationId,
       trainingId,
     });
@@ -92,7 +84,7 @@ export const markLessonRead = defineTeamsChange({
   run: async ({ actor, db, tx }, { lessonId, trainingId }) => {
     const { organizationId } = actor;
 
-    const { editions, situationId } = await holdTraining(tx, {
+    const { editions, situationId } = await lockKeptTraining(tx, {
       organizationId: actor.organizationId,
       trainingId,
     });
@@ -151,7 +143,7 @@ export const changeTraining = defineTeamsChange({
   output: z.object({ trainingId: uuidSchema() }),
   reach: "company",
   run: async ({ actor, db, tx }, { trainingId, ...change }) => {
-    const { isOpen, keeperId, title } = await holdTraining(tx, {
+    const { isOpen, keeperId, title } = await lockKeptTraining(tx, {
       organizationId: actor.organizationId,
       trainingId,
     });

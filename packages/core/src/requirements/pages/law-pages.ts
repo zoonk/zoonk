@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type LawText, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { sha256 } from "@zoonk/utils/sha256";
 import { summarizeTextChange } from "../../library/sources/text-change";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { type LawCard } from "../requirement-contract";
@@ -16,10 +16,6 @@ const OPEN_BY_HAND_EVERY_DAYS = 90;
 
 /** A page that shrinks to less than this of what it said didn't change: something stands in its place. */
 const LEAST_SHARE = 0.1;
-
-function hashText(words: string): string {
-  return createHash("sha256").update(words).digest("hex");
-}
 
 type CitedPage = { cards: readonly LawCard[]; name: string; readOn: string; url: string };
 
@@ -57,7 +53,7 @@ export async function listDueLawPages({ now }: { now: Date }): Promise<string[]>
 
 function toRead(kept: LawText | null, { now, words }: { now: Date; words: string }) {
   const read = { failures: 0, readAt: now };
-  const textHash = hashText(words);
+  const textHash = sha256(words);
 
   if (!kept?.textHash) {
     return { ...read, textHash, words };
@@ -185,7 +181,7 @@ export async function listLawChanges({ now }: { now: Date }) {
     return {
       cards: page.cards.map(({ id, name }) => ({ id, name: name.en })),
       changedAt: text.changedAt,
-      hash: changedWords && hashText(changedWords),
+      hash: changedWords && sha256(changedWords),
       lines: changedWords
         ? (summarizeTextChange({ current: changedWords, previous: words })?.split("\n") ?? [])
         : null,
@@ -216,7 +212,7 @@ export async function settleLawChange({
   const text = await prisma.lawText.findUnique({ where: { url } });
   const { changedWords = null } = text ?? {};
 
-  if (!text || (changedWords && hashText(changedWords)) !== hash) {
+  if (!text || (changedWords && sha256(changedWords)) !== hash) {
     return { status: "changedAgain" as const };
   }
 

@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { proposeLessonRewrites } from "../changes/propose-lesson-rewrites";
 import { type ChangedPage, settleChangedPage } from "./changed-pages";
 import { type LessonRewrite } from "./find-lessons-to-rewrite";
@@ -17,7 +17,7 @@ function toVersion(pages: readonly CheckedPage[]): string {
     revision,
   ]);
 
-  return createHash("sha256").update(JSON.stringify(changed)).digest("hex");
+  return sha256(JSON.stringify(changed));
 }
 
 /**

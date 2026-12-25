@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguageName } from "@/components/given/given-title";
 import { useChange } from "@/components/use-change";
 import { addLanguageAction } from "@/lib/actions/training-actions";
 import {
@@ -12,7 +13,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { LanguageFlag } from "@zoonk/ui/components/language-flag";
@@ -36,7 +36,7 @@ function NewLanguage({
   onPick: () => void;
   price: string;
 }) {
-  const locale = useAppLocale();
+  const nameOf = useLanguageName();
 
   return (
     <ListRowButton chevron={false} disabled={busy} onClick={onPick}>
@@ -44,9 +44,7 @@ function NewLanguage({
         <LanguageFlag className="w-4" language={language} />
       </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle>
-          {new Intl.DisplayNames(locale, { type: "language" }).of(language)}
-        </ListRowTitle>
+        <ListRowTitle>{nameOf(language)}</ListRowTitle>
         <ListRowDescription>{price}</ListRowDescription>
       </ListRowContent>
     </ListRowButton>

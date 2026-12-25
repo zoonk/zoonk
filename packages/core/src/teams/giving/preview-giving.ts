@@ -37,7 +37,7 @@ export const listTargets = defineTeamsRead({
   reach: "people",
   run: async ({ actor, db }) => {
     const works = reachedWhere({ kind: "everyone" });
-    const mayGiveToAll = actor.role === "runs" || actor.role === "owns";
+    const mayGiveToAll = holdsNeed(actor, "runs");
 
     const [groups, everyone] = await Promise.all([
       db.teamsGroup.findMany({

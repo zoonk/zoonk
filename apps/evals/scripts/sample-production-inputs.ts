@@ -1,9 +1,9 @@
 import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { getLocalDatabaseUrl } from "@zoonk/db/local-database";
+import { sha256 } from "@zoonk/utils/sha256";
 import z from "zod";
 
 const DEFAULT_OUTPUT = "datasets/production-inputs.json";
@@ -101,10 +101,7 @@ function anonymize({ namePatterns, text }: { namePatterns: RegExp[]; text: strin
 }
 
 function toDatasetId(prefix: string, id: string | null): string {
-  return `${prefix}-${createHash("sha256")
-    .update(id ?? "")
-    .digest("hex")
-    .slice(0, ID_LENGTH)}`;
+  return `${prefix}-${sha256(id ?? "").slice(0, ID_LENGTH)}`;
 }
 
 function anonymizeRow({

@@ -1,12 +1,12 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
 import { endStays, openStays } from "../../people/stays";
 import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
-import { toDay } from "./known-people";
 import { type Made, type Member } from "./list-contract";
 import { setLeads } from "./list-teams";
 
@@ -87,7 +87,7 @@ async function splitWhoCame(
 
   const back = await db.teamsPerson.createManyAndReturn({
     data: came.map((person) => {
-      const { firstDay = toDay(person.firstDay), ...before } =
+      const { firstDay = person.firstDay && toIsoDay(person.firstDay), ...before } =
         lot.find(({ id }) => id === person.id)?.before ?? {};
 
       return {

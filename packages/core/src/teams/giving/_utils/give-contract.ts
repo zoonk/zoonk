@@ -4,22 +4,25 @@ import { z } from "zod";
 import { GIVE_LOT } from "../../work/give-lot";
 
 const MAX_WORDS = 300;
-const MAX_GROUPS = 200;
+export const MAX_GROUPS = 200;
 const MAX_MONTHS = 60;
 const MAX_DAYS = 365;
 
 const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
 
-export const givenThingSchema = z.discriminatedUnion("kind", [
+export const THINGS_BY_ID = [
   z.strictObject({ kind: z.literal("training"), trainingId: uuidSchema() }),
   z.strictObject({ kind: z.literal("situation"), situationId: uuidSchema() }),
   z.strictObject({ kind: z.literal("language"), language: z.enum(SUPPORTED_LOCALES) }),
-  z.strictObject({
-    checkerId: uuidSchema().optional(),
-    kind: z.literal("task"),
-    words: wordsSchema,
-  }),
-  z.strictObject({ kind: z.literal("meeting"), words: wordsSchema }),
+] as const;
+
+export const taskSchema = z.strictObject({ kind: z.literal("task"), words: wordsSchema });
+export const meetingSchema = z.strictObject({ kind: z.literal("meeting"), words: wordsSchema });
+
+export const givenThingSchema = z.discriminatedUnion("kind", [
+  ...THINGS_BY_ID,
+  taskSchema.extend({ checkerId: uuidSchema().optional() }),
+  meetingSchema,
 ]);
 
 export type GivenThing = z.output<typeof givenThingSchema>;

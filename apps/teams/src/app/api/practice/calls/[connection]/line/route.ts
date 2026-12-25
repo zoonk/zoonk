@@ -1,13 +1,14 @@
 import { type heardLineSchema } from "@/lib/practice-call-contract";
-import { answerCall, readCallBody, refuseCall } from "@/lib/practice-call-request";
+import { answerCall, refuseCall } from "@/lib/practice-call-request";
 import { hearCallLine, heardCallLineInput } from "@zoonk/core/practice/call/hear-call-line";
+import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
 import { type z } from "zod";
 
 export async function POST(
   request: Request,
   { params }: RouteContext<"/api/practice/calls/[connection]/line">,
 ): Promise<Response> {
-  const body = await readCallBody(request, heardCallLineInput.omit({ connectionId: true }));
+  const body = await readPostedBody(request, heardCallLineInput.omit({ connectionId: true }));
 
   if (body instanceof Response) {
     return body;

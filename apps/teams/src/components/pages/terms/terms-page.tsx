@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { LegalArticle } from "@zoonk/ui/components/legal-article";
+import { SiteFrame } from "@zoonk/ui/components/site-frame";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type MDXModule } from "mdx/types";
 import { type Metadata } from "next";
@@ -40,7 +41,7 @@ export async function TermsPage() {
   const { default: Terms } = await (TRANSLATIONS[locale] ?? IN_ENGLISH)();
 
   return (
-    <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
+    <SiteFrame>
       <SiteHeader current="/terms" tone="paper" />
       <main className="flex-1" lang={TRANSLATIONS[locale] ? undefined : "en"}>
         <LegalArticle>
@@ -48,6 +49,6 @@ export async function TermsPage() {
         </LegalArticle>
       </main>
       <SiteFooter path="/terms" />
-    </div>
+    </SiteFrame>
   );
 }

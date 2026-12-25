@@ -11,6 +11,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
@@ -164,8 +165,7 @@ export function ScreenPicture({
               accept={IMAGE_CONTENT_TYPES.join(",")}
               disabled={sending}
               onChange={(event) => {
-                const [file] = event.target.files ?? [];
-                event.target.value = "";
+                const [file] = takeFiles(event.target);
 
                 if (file) {
                   send(file);

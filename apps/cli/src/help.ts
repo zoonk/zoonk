@@ -88,8 +88,9 @@ Our lessons on what laws ask (their text never goes in the repository)
                                            order and which are written
   staff law-lessons check <file|folder>    Every problem of the lessons in <law>/<language>.json files,
                                            in plain words, without a server. Exits 1 when there's one.
-  staff law-lessons send <file|folder>     Check them, then propose one batch for each file, for a staff
-                                           person to approve. Lessons already written are left out.
+  staff law-lessons send <file|folder>     Check them, then propose one batch for each place and language
+                                           ("br" in Portuguese), for a staff person to approve. Lessons
+                                           already written are left out.
       --again                              Send those too, in place of what they say now
 
 Content fixes (proposed here, approved by a staff person in Admin with a passkey)

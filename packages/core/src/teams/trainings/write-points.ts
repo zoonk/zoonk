@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -11,9 +12,8 @@ import { findPayer, requestWriting } from "../writing/request-writing";
 import { openWaitingLessons } from "../writing/waiting-lessons";
 import { listGoing, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
-import { isGiven, lockTraining } from "./lock-training";
+import { isGiven, lockKeptCourse, lockTraining } from "./lock-training";
 import { findClosestLesson } from "./points/closest-lesson";
-import { hashText } from "./points/point-pages";
 import { SHOWN, findPoints, pointIdsSchema } from "./settle-points";
 
 const MAX_WORDS = 400;
@@ -80,12 +80,7 @@ async function writeWithPoints(
   { points: asked, trainingId }: { points: readonly TeamsPoint[]; trainingId: string },
 ): Promise<Written> {
   const { organizationId, personId, userId } = actor;
-  const training = await lockTraining(tx, { organizationId, trainingId });
-  const [edition] = training?.editions ?? [];
-
-  if (!training || training.state === "retired" || !edition) {
-    return notThere();
-  }
+  const { edition, training } = await lockKeptCourse(tx, { organizationId, trainingId });
 
   const { courseId } = edition;
   const going = listGoing(readBrief(training.brief), courseId);
@@ -239,7 +234,7 @@ export const changeInWords = defineTeamsChange({
         data: {
           key: `${SAID}${randomUUID()}`,
           lessonId,
-          textHash: hashText(words),
+          textHash: sha256(words),
           trainingId,
           words,
         },

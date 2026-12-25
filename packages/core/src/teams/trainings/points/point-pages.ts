@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { loadCompanySources } from "../../../brands/problems/_utils/company-sources";
 import { findAnsweringCompany } from "../../../brands/problems/company-pages";
 import { type MaterialPage, toMaterialPages } from "../../../library/sources/material-pages";
@@ -14,10 +14,6 @@ export type PointPage = Pick<MaterialPage, "page" | "text" | "title"> & {
   sourceId: string | null;
   textHash: string;
 };
-
-export function hashText(text: string): string {
-  return createHash("sha256").update(text).digest("hex");
-}
 
 function toBatches(pages: readonly PointPage[]): PointPage[][] {
   const batches: PointPage[][] = [];
@@ -62,7 +58,7 @@ async function readTypedPage({
           page: null,
           sourceId: null,
           text: words,
-          textHash: hashText(words),
+          textHash: sha256(words),
           title: "What the company typed",
         },
       ]
@@ -92,7 +88,7 @@ export async function listPointBatches({
       page,
       sourceId,
       text,
-      textHash: hashText(text),
+      textHash: sha256(text),
       title,
     })),
   ];

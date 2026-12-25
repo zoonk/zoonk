@@ -8,6 +8,7 @@ import { notThere } from "../access/teams-answer";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { isGoing, isUnchecked, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
+import { EDITIONS_IN_ORDER, POINTS_IN_ORDER } from "./in-order";
 import { countWhoTookIt } from "./lock-training";
 import { toWriting, writingSchema } from "./training-parts";
 
@@ -49,11 +50,11 @@ export const seeCourseChanges = defineTeamsRead({
 
     const [training, points] = await Promise.all([
       db.teamsTraining.findFirst({
-        include: { editions: { orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1 } },
+        include: { editions: { ...EDITIONS_IN_ORDER, take: 1 } },
         where: { id: trainingId },
       }),
       db.teamsPoint.findMany({
-        orderBy: [{ sourceId: "asc" }, { page: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+        orderBy: POINTS_IN_ORDER,
         where: { OR: [{ earlierWords: { not: null } }, { state: "open" }], trainingId },
       }),
     ]);

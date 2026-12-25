@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
@@ -11,7 +12,6 @@ import { checkPlan } from "../giving/give";
 import { oweMessage } from "../messages/owe-message";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
-import { toIsoDay } from "../required/_utils/today";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
 import { checkThings } from "./_utils/check-things";

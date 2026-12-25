@@ -1,6 +1,7 @@
 import { type MemoryFactText } from "@zoonk/ai/tasks/memory/memory-facts";
 import { localizeObject, localizeText } from "@zoonk/db/prisma/seed/_utils/localize";
 import { listSeedPersonas } from "@zoonk/db/prisma/seed/learners/seed-personas";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 
 /**
  * Evals read the seed learners on one fixed Monday, so their dates (Ana's exam, Marcos's move)
@@ -66,7 +67,7 @@ function toGoal({ goal, language }: { goal: SeedGoal; language: SeedLanguage }):
     areas: getAreas({ goal, language }),
     kind: goal.kind,
     prompt: localizeText(goal.prompt, language),
-    targetDate: goal.targetDate?.toISOString().slice(0, SEED_LEARNERS_TODAY.length) ?? null,
+    targetDate: goal.targetDate ? toIsoDay(goal.targetDate) : null,
     title: localizeText(goal.title, language),
   };
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { GOAL_PURPOSES } from "@zoonk/utils/goal-purpose";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
@@ -163,7 +164,7 @@ function listComingDays(today: string): string {
 
   return Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
     const day = new Date(start + (index + 1) * MS_PER_DAY);
-    return `${WEEKDAY.format(day)} ${day.toISOString().slice(0, 10)}`;
+    return `${WEEKDAY.format(day)} ${toIsoDay(day)}`;
   }).join(", ");
 }
 

@@ -2,6 +2,7 @@ import { RequirementView, canGive, getGiveFrom } from "@/components/required/req
 import { RequirementMenu } from "@/components/required/requirement-menu";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
+import { runsCompany } from "@/lib/places";
 import { getRequiredPath } from "@/lib/required-paths";
 import { getRequirement } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
@@ -32,7 +33,7 @@ async function Requirement({ params }: Pick<Props, "params">) {
 
   const { address, role } = mine;
   const required = await getRequirement(address, training);
-  const runs = role === "runs" || role === "owns";
+  const runs = runsCompany({ role });
   const { cardId, isOwnCourse, taught } = required;
 
   const lessons =

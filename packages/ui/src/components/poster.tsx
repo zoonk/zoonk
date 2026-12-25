@@ -1,6 +1,7 @@
 import { Field, Headline, type HeadlineSize, type Tone } from "@zoonk/ui/components/poster-field";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
+import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { type ReactNode } from "react";
 
 /** The width every screen is captured at. */
@@ -81,7 +82,27 @@ function loadsAtOnce({ eager, placed }: { eager?: boolean; placed: Placed }) {
 }
 
 type ShotFile = { height: number; src: string; width: number };
-export type Shots = { dark: ShotFile; light: ShotFile };
+type Shots = { dark: ShotFile; light: ShotFile };
+
+/** A site's `pieces.json`, which `marketing:stills` and `marketing:site-stills` write. A tool has no words in it. */
+export type Pieces = {
+  screens: Readonly<Record<string, Partial<Record<string, Shots>>>>;
+  tools?: Readonly<Record<string, Shots>>;
+};
+
+/** English until the visitor's language has a picture. */
+export function findShots(
+  { screens, tools }: Pieces,
+  { locale, name }: { locale: string; name: string },
+): Shots {
+  const shots = tools?.[name] ?? screens[name]?.[locale] ?? screens[name]?.[DEFAULT_LOCALE];
+
+  if (!shots) {
+    throw new Error(`No picture of ${name}: capture the site's stills`);
+  }
+
+  return shots;
+}
 
 /**
  * A real product screen as a card on the field, dark on a dark device. `alt` says what the screen

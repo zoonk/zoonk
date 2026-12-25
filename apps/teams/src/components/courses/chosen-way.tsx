@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguageName } from "@/components/given/given-title";
 import { type Sorted } from "@zoonk/core/teams/trainings/sort-need";
 import {
   ListGroup,
@@ -45,6 +46,7 @@ type ChosenProps = Omit<React.ComponentProps<typeof WayAction>, "way"> & {
 function useWayWords({ fileNames, sorted }: Pick<ChosenProps, "fileNames" | "sorted">) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const nameOf = useLanguageName();
 
   return function toWords(way: Way): { description: string | null; title: string } {
     switch (way) {
@@ -62,9 +64,7 @@ function useWayWords({ fileNames, sorted }: Pick<ChosenProps, "fileNames" | "sor
             description: "Under a language: how people at a company learn it.",
             message: "Each person learns it on their own Zoonk",
           }),
-          title: sorted.language
-            ? (new Intl.DisplayNames(locale, { type: "language" }).of(sorted.language) ?? "")
-            : "",
+          title: sorted.language ? nameOf(sorted.language) : "",
         };
       case "conversation":
         return {

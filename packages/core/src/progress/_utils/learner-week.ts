@@ -1,10 +1,11 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { type z } from "zod";
 import { getUserProgressCacheTag } from "../../cache/tags";
-import { addDays, fromIsoDate, getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
+import { fromIsoDate, getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
 import { type weekSchema } from "../../view-models/today/today-contract";
 import { loadStudiedDays } from "./studied-days";
 

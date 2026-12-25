@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
+import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createCertificateCode } from "../../certificates/_utils/certificate-code";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -20,9 +21,8 @@ import { getEdition } from "../trainings/get-edition";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
 import { listOurLessons } from "../try/our-lessons";
-import { addDays, addMonths } from "../work/_utils/days";
 import { startWork } from "../work/finish-work";
-import { getCompanyDay, toIsoDay } from "./_utils/today";
+import { getCompanyDay } from "./_utils/today";
 import { changeLawCourse } from "./change-law-course";
 import { excusePerson } from "./excuse";
 import { seeLawChange, tellLawChange } from "./law-changes";

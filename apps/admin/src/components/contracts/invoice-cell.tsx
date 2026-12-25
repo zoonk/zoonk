@@ -2,6 +2,7 @@
 
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
 import { PaperclipIcon } from "lucide-react";
 import { useTransition } from "react";
@@ -32,7 +33,7 @@ export function InvoiceCell({
       className="text-muted-foreground -ms-2.5 md:mt-2.25"
       disabled={sending}
       onChange={(event) => {
-        const [file] = event.target.files ?? [];
+        const [file] = takeFiles(event.target);
 
         if (!file) {
           return;
@@ -41,7 +42,6 @@ export function InvoiceCell({
         const form = new FormData();
         form.set("file", file);
         form.set("paymentId", paymentId);
-        event.target.value = "";
 
         startSending(async () => {
           const { data } = await safeAsync(() => attachInvoiceAction(form));

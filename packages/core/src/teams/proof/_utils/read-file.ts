@@ -1,6 +1,7 @@
 import "server-only";
 import { type TeamsTraining } from "@zoonk/db";
 import { type TeamsWhere } from "@zoonk/db/teams-models";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LawCard } from "../../../requirements/requirement-contract";
@@ -9,7 +10,7 @@ import { type PeopleDb } from "../../access/company-db";
 import { readCoverage } from "../../required/_utils/coverage";
 import { listTickers } from "../../required/_utils/duties";
 import { readWhatsLeft } from "../../required/_utils/read-whats-left";
-import { getCompanyDay, toIsoDay } from "../../required/_utils/today";
+import { getCompanyDay } from "../../required/_utils/today";
 import { WHATS_LEFT } from "../../required/_utils/whats-left";
 import { readCompanyPart } from "../../required/company-part";
 import { proofRecordSchema, toProofRecord } from "./proof-record";

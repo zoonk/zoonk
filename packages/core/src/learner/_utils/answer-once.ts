@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import {
   type Attempt,
   type TransactionClient,
@@ -7,6 +6,7 @@ import {
   prisma,
 } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type AnalyticsPlatform } from "../../analytics/shared-properties";
 import {
   type LearnerAnswer,
@@ -30,10 +30,7 @@ export function getAnswerAttemptId({
   questionId: string;
   userId: string;
 }): string {
-  const hex = createHash("sha256")
-    .update(`${userId}:${questionId}:${key}`)
-    .digest("hex")
-    .slice(0, UUID_HASH_DIGITS);
+  const hex = sha256(`${userId}:${questionId}:${key}`).slice(0, UUID_HASH_DIGITS);
 
   return hex.replace(UUID_GROUPS, "$<first>-$<second>-8$<third>-8$<fourth>-$<fifth>");
 }

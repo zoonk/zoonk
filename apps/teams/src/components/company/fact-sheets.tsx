@@ -9,11 +9,11 @@ import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { getCountryName } from "@zoonk/utils/countries";
 import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FactSheet } from "./fact-sheet";
-import { getCountryName } from "./fact-words";
 import { useWorkWords } from "./work-words";
 
 export type FactId = "color" | "languages" | "name" | "place" | "size" | "work";
@@ -88,7 +88,7 @@ function PlaceSheet({ facts, onSave, ...sheet }: SheetProps) {
           type="button"
           variant="outline"
         >
-          {getCountryName({ country, locale })}
+          {getCountryName({ country, userLanguage: locale })}
         </Button>
       </Field>
       {regions.length > 0 && (

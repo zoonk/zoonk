@@ -1,9 +1,12 @@
 import { MessageCircleIcon } from "lucide-react";
 import { type MarkedToken, type Token, type Tokens, marked } from "marked";
+import { type Route } from "next";
 import { type ComponentType, type ReactNode } from "react";
-import { type DocGroup, FIRST_DOC, getDocPath } from "../lib/site-docs";
+import { type DocGroup, FIRST_DOC, getDocMap, getDocPath } from "../lib/site-docs";
 import { FoldChevron } from "./collapsible";
+import { LoadDocs } from "./load-docs";
 import { DocCopy } from "./site-docs-copy";
+import { SiteFrame } from "./site-frame";
 
 /** What our Markdown is made of. Anything else fails the build. */
 const DRAWN = [
@@ -198,7 +201,7 @@ function DocTokens({ link, tokens }: InDocs & { tokens: readonly Token[] }) {
   });
 }
 
-export function DocArticle({ link, markdown }: InDocs & { markdown: string }) {
+function DocArticle({ link, markdown }: InDocs & { markdown: string }) {
   return (
     <article className="st-docs" lang="en">
       <DocTokens link={link} tokens={marked.lexer(markdown)} />
@@ -241,7 +244,7 @@ function DocNavLinks({ current, link, map }: NavProps) {
   );
 }
 
-export function DocNav({ current, link, map }: NavProps) {
+function DocNav({ current, link, map }: NavProps) {
   return (
     <nav aria-label={GUIDE_NAME} className="st-docs-nav" lang="en">
       <DocNavLinks link={link} current={current} map={map} />
@@ -249,7 +252,7 @@ export function DocNav({ current, link, map }: NavProps) {
   );
 }
 
-export function DocNavBar({ current, link, map }: NavProps) {
+function DocNavBar({ current, link, map }: NavProps) {
   const name = map.flatMap(({ pages }) => pages).find(({ slug }) => slug === current)?.name;
 
   return (
@@ -274,5 +277,42 @@ export function DocNavBar({ current, link, map }: NavProps) {
         </div>
       </nav>
     </div>
+  );
+}
+
+/** `index` is the first page's Markdown, whose lists of links are the menu. `paths` are every page's, for `LoadDocs`. */
+export function DocPage({
+  current,
+  footer,
+  header,
+  index,
+  link,
+  markdown,
+  paths,
+  slugs,
+}: InDocs & {
+  current: string;
+  footer: ReactNode;
+  header: ReactNode;
+  index: string;
+  markdown: string;
+  paths: readonly Route[];
+  slugs: readonly string[];
+}) {
+  const map = getDocMap(slugs, index);
+
+  return (
+    <SiteFrame>
+      {header}
+      <DocNavBar current={current} link={link} map={map} />
+      <div className="st-wrap st-docs-page flex-1">
+        <DocNav current={current} link={link} map={map} />
+        <main>
+          <DocArticle link={link} markdown={markdown} />
+        </main>
+      </div>
+      {footer}
+      <LoadDocs paths={paths} />
+    </SiteFrame>
   );
 }

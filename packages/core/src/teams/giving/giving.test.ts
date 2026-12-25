@@ -1,3 +1,4 @@
+import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { startPaying } from "../_test-utils/paying-team";
@@ -5,9 +6,7 @@ import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/te
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
 import { readToday } from "../people/_utils/read-today";
-import { toIsoDay } from "../required/_utils/today";
 import { retireTraining } from "../trainings/change-training";
-import { addDays } from "../work/_utils/days";
 import { changeDay, changeTheirDay } from "./change-day";
 import { give } from "./give";
 import { seeGiving } from "./see-giving";

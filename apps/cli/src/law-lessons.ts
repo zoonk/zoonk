@@ -121,24 +121,35 @@ async function readVersion(row: Row, send: Send): Promise<unknown> {
   return version;
 }
 
-async function sendCourse(
-  { card, language, lessons }: Course,
+/** A place's courses in one language are read and approved together: "br" of "br-food". */
+function groupByPlace(courses: readonly Course[]): Course[][] {
+  const groups = Map.groupBy(courses, ({ card, language }) => `${card.split("-")[0]} ${language}`);
+  return [...groups.values()];
+}
+
+async function sendCourses(
+  courses: readonly Course[],
   { again, rows, send }: { again: boolean; rows: readonly Row[]; send: Send },
 ) {
-  const found = lessons.map(({ identityKey, ...screens }) => {
-    const row = rows.find((one) => one.identityKey === identityKey && one.language === language);
+  const cards = courses.map(({ card }) => card);
+  const language = courses[0]?.language ?? "";
 
-    if (!row) {
-      throw new CliError(`No lesson is called ${String(identityKey)} in ${language}.`);
-    }
+  const found = courses
+    .flatMap(({ lessons }) => lessons)
+    .map(({ identityKey, ...screens }) => {
+      const row = rows.find((one) => one.identityKey === identityKey && one.language === language);
 
-    return { row, screens };
-  });
+      if (!row) {
+        throw new CliError(`No lesson is called ${String(identityKey)} in ${language}.`);
+      }
+
+      return { row, screens };
+    });
 
   const waiting = found.filter(({ row }) => again || !row.isWritten);
 
   if (waiting.length === 0) {
-    return { card, language, lessons: 0, reviewUrl: null };
+    return { cards, language, lessons: 0, reviewUrl: null };
   }
 
   const fixes = await Promise.all(
@@ -155,12 +166,12 @@ async function sendCourse(
   );
 
   const { reviewUrl } = await send({
-    body: { fixes, reason: `Our lessons on ${card}, in ${language}` },
+    body: { fixes, reason: `Our lessons on what laws ask, in ${language}: ${cards.join(", ")}` },
     method: "POST",
     path: "/staff/content-fixes",
   });
 
-  return { card, language, lessons: fixes.length, reviewUrl };
+  return { cards, language, lessons: fixes.length, reviewUrl };
 }
 
 export async function runLawLessons({
@@ -187,11 +198,11 @@ export async function runLawLessons({
   }
 
   const rows = await readRows(send);
-  const batches: Awaited<ReturnType<typeof sendCourse>>[] = [];
+  const batches: Awaited<ReturnType<typeof sendCourses>>[] = [];
 
-  for (const course of toCourses(packed)) {
-    // oxlint-disable-next-line no-await-in-loop -- One batch at a time, so a refused one says which course it is.
-    batches.push(await sendCourse(course, { again: command.again, rows, send }));
+  for (const courses of groupByPlace(toCourses(packed))) {
+    // oxlint-disable-next-line no-await-in-loop -- One batch at a time, so a refused one says whose it is.
+    batches.push(await sendCourses(courses, { again: command.again, rows, send }));
   }
 
   return { batches };

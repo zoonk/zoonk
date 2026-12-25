@@ -1,4 +1,5 @@
 import { DbNull, type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { addMonths, earliest, latest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { createCertificateCode } from "../../certificates/_utils/certificate-code";
@@ -8,9 +9,8 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
-import { getCompanyDay, toIsoDay } from "../required/_utils/today";
+import { getCompanyDay } from "../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
-import { addMonths, earliest, latest } from "../work/_utils/days";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople, lockProof } from "../work/_utils/lock-people";
 import { findLastDay, readOpenWorks } from "../work/_utils/open-works";

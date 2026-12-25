@@ -7,7 +7,7 @@ import { OpenedPerson } from "@/components/results/opened-person";
 import { Person, PersonFacts } from "@/components/results/person";
 import { getPerson, getPlace } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
-import { hasSettings } from "@/lib/places";
+import { runsCompany } from "@/lib/places";
 import { getGroups } from "@/lib/reads";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
@@ -41,7 +41,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
   const { address } = mine;
   const { hasMonth, id, isAway, name, today } = seen.data;
 
-  const [place, teams] = hasSettings(mine)
+  const [place, teams] = runsCompany(mine)
     ? await Promise.all([getPlace({ company: address, personId: id }), getGroups(address)])
     : [null, []];
 
@@ -77,7 +77,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
       }
     >
       {hasMonth && <FirstMonthRow company={address} personId={id} />}
-      <Person company={address} runs={hasSettings(mine)} {...seen.data} />
+      <Person company={address} runs={runsCompany(mine)} {...seen.data} />
       <OpenedPerson company={address} personId={id} />
     </PlaceChildPage>
   );

@@ -1,5 +1,6 @@
 import "server-only";
 import { type TeamsCompany, type TeamsWork, type TransactionClient } from "@zoonk/db";
+import { latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
@@ -8,7 +9,6 @@ import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
 import { isAwayOn } from "../people/_utils/is-away";
-import { latest } from "./_utils/days";
 import { lockPeople } from "./_utils/lock-people";
 import {
   type MovedWork,

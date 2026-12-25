@@ -1,11 +1,12 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 
 const TOKEN_BYTES = 32;
 
 /** A link carries the token and the database only its digest, so nobody who reads one can open the other. */
 export function digestToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
+  return sha256(token);
 }
 
 export function newToken(): string {

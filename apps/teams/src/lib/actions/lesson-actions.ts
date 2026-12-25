@@ -1,18 +1,18 @@
 "use server";
 
-import { type PublishAnswer, toPublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
+import { deleteExplanations } from "@zoonk/core/brands/changes/delete-explanations";
+import { toPublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import {
-  publishBrandChanges,
   publishPreparedChanges,
   undoBrandChanges,
 } from "@zoonk/core/brands/changes/publish-brand-changes";
+import { refreshWhenNew } from "@zoonk/core/brands/changes/refresh-when-new";
 import { addLessonPicture } from "@zoonk/core/brands/courses/add-lesson-picture";
 import { findLessonSources } from "@zoonk/core/brands/courses/find-lesson-sources";
 import { type LessonDraft } from "@zoonk/core/brands/courses/lesson-draft-contract";
 import { type PreviewAnswer, checkPreviewAnswer } from "@zoonk/core/brands/courses/lesson-preview";
 import { publishLesson } from "@zoonk/core/brands/courses/publish-lesson";
 import { type LineAsk, suggestLine } from "@zoonk/core/brands/courses/suggest-line";
-import { showChange } from "@zoonk/core/cache/show-change";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { openUploadAction } from "./document-actions";
@@ -21,14 +21,6 @@ import { openUploadAction } from "./document-actions";
  * What the shared editor asks, bound to one company by the page that draws it. Core reads whose lesson it is and
  * who sends it again, so an id somebody changed answers like one that doesn't exist.
  */
-
-function refreshWhenNew(answer: PublishAnswer): PublishAnswer {
-  if (answer.status === "published" || answer.status === "changed") {
-    showChange();
-  }
-
-  return answer;
-}
 
 export async function publishLessonAction(
   organizationId: Unchecked<string>,
@@ -57,19 +49,12 @@ export async function undoChangeAction(
     : ({ status: "invalid" } as const);
 }
 
-/** What our AI explained for answers people typed goes for good, so it isn't part of a lesson's draft. */
 export async function deleteExplanationsAction(
   organizationId: Unchecked<string>,
   placeId: Unchecked<string>,
 ) {
-  const change = { forget: true, id: placeId, model: "AnswerExplanation" };
-
   return isUuid(organizationId)
-    ? refreshWhenNew(
-        toPublishAnswer(
-          await publishBrandChanges({ input: { fixes: [{ changes: [change] }] }, organizationId }),
-        ),
-      )
+    ? refreshWhenNew(await deleteExplanations({ organizationId, placeId }))
     : ({ status: "invalid" } as const);
 }
 

@@ -7,7 +7,7 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { getCountryName } from "../_utils/language-context";
+import { toPromptCountry } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import systemPrompt from "./suggest-profile-tools.prompt.md";
 
@@ -61,7 +61,7 @@ function buildUserPrompt({
 }: SuggestProfileToolsInput): string {
   return [
     `APP_LANGUAGE: ${getPromptLanguageName({ language })}`,
-    `COUNTRY: ${country ? getCountryName(country) : "unknown"}`,
+    `COUNTRY: ${country ? toPromptCountry(country) : "unknown"}`,
     `WORK_STATUS: ${workStatus ?? "unknown"}`,
     formatUntrustedInput({
       GOALS: formatList(goals),

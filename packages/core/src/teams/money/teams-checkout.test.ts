@@ -29,15 +29,7 @@ describe(openTeamsCheckout, () => {
   beforeEach(async () => {
     await setMoney();
     fake = createFakeStripe();
-
-    stripe.client = {
-      ...fake.client,
-      prices: {
-        list: async () => ({
-          data: [{ id: "free", recurring: { interval: "month" }, unit_amount: 0 }],
-        }),
-      },
-    };
+    stripe.client = fake.client;
   });
 
   it("charges a company in Brazil in reais, by card, at the price it was shown, once for two tabs", async () => {

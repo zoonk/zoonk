@@ -4,6 +4,7 @@ import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
+import { SitePrice, SitePriceLines } from "@zoonk/ui/components/site-prices";
 import { formatPrice } from "@zoonk/utils/currency";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -80,26 +81,16 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
 
   return (
     <div className="st-card st-plan">
-      <p className="st-price teams-price" data-long={amount.length > SHORT_PRICE || undefined}>
-        <span className="st-price-amount">
-          <b>{amount}</b>
-        </span>
-        <span className="st-price-per">
-          {t({
-            description: "Beside a price in large type, such as $5.",
-            message: "a month for each person, plus new lessons and practice",
-          })}
-        </span>
-      </p>
-      <dl className="st-plan-lines">
-        {lines.map((line) => (
-          <div key={line.name}>
-            <dt>{line.name}</dt>
-            <dd>{line.price}</dd>
-            {line.note && <dd className="st-plan-note">{line.note}</dd>}
-          </div>
-        ))}
-      </dl>
+      <SitePrice
+        isLong={amount.length > SHORT_PRICE}
+        per={t({
+          description: "Beside a price in large type, such as $5.",
+          message: "a month for each person, plus new lessons and practice",
+        })}
+      >
+        <b>{amount}</b>
+      </SitePrice>
+      <SitePriceLines lines={lines} />
       <a className="st-button" href={getStartHref({ locale })}>
         {t({
           description: "The button on the prices card. It starts before any account or card.",

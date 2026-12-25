@@ -2,6 +2,8 @@ import "server-only";
 import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
+import { getPageAlternates } from "@zoonk/utils/page-alternates";
+import { SHARE_CARD_SIZE } from "@zoonk/utils/share-card";
 import { type Metadata } from "next";
 import { getSiteLanguages } from "./site";
 
@@ -36,39 +38,34 @@ export async function getPublicPageMetadata({
   }
 
   const locale = await getAppLocale();
-  const languages = getSiteLanguages(site).filter((language) => !paths || paths[language]);
-  const [main = locale] = languages;
 
-  const at = (language: string) =>
-    `https://${site.canonicalHost}${getPathname({ href: paths?.[language] ?? path, locale: language })}`;
+  const alternates = getPageAlternates({
+    at: (language) =>
+      `https://${site.canonicalHost}${getPathname({ href: paths?.[language] ?? path, locale: language })}`,
+    locale,
+    locales: getSiteLanguages(site).filter((language) => !paths || paths[language]),
+  });
 
   return {
-    alternates: {
-      canonical: at(locale),
-      languages: {
-        ...Object.fromEntries(languages.map((language) => [language, at(language)])),
-        "x-default": at(main),
-      },
-    },
+    alternates,
     description,
     openGraph: {
       description,
       images: [
         {
+          ...SHARE_CARD_SIZE,
           alt: site.name,
-          height: 630,
           url: getPathname({
             forcePrefix: true,
             href: { pathname: "/share-card", query: course ? { course } : {} },
             locale,
           }),
-          width: 1200,
         },
       ],
       siteName: site.name,
       title,
       type: "website",
-      url: at(locale),
+      url: alternates.canonical,
     },
     title: shown,
     twitter: { card: "summary_large_image" },
