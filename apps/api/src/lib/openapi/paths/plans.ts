@@ -114,19 +114,16 @@ export const planPaths = {
   "/goals/{goalId}/plan/own-level": {
     post: {
       description:
-        "Changes the learner's own level (nothing yet, basic, intermediate or advanced) from the plan. Past work is never undone: known skills and passed test-outs stay. A lower level adds the foundations the plan left out, right before the skills they prepare for, as a change with an undo. A higher level skips nothing: it returns test-outs for the chapters the new level covers. Placement starts from the new level. An `audience` sets whom the lessons are written for, as the learner's own choice: a new one writes the lessons ahead again while the current ones stay playable, and finished lessons stay done. The server prepares the next lessons; ask for nothing after it.",
+        "Sets whom the goal's lessons are written for, as the learner's own choice: a new `audience` writes the lessons ahead again while the current ones stay playable, and finished lessons stay done. The server prepares the next lessons; ask for nothing after it.",
       operationId: "updateOwnLevel",
       requestBody: jsonBody(ownLevelChangeInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
         ...authenticatedResourceErrors,
-        "200": jsonResponse(
-          ownLevelChangeSchema,
-          "The new level, with the foundations added or the test-outs offered, and the audience switch it made",
-        ),
+        "200": jsonResponse(ownLevelChangeSchema, "The audience switch it made"),
         "409": planChangedWhileSavingResponse,
       },
-      summary: "Change your own level or whom your lessons are written for",
+      summary: "Change whom your lessons are written for",
     },
   },
   "/plan-links/{planId}": {

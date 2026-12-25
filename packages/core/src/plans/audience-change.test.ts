@@ -158,6 +158,24 @@ describe("audience changes", () => {
     },
   );
 
+  it("changes only the learner's own goals", async () => {
+    const { goal } = await setup();
+    const input = { audience: "practitioner", timeZone: TIME_ZONE } as const;
+
+    const other = await userFixture();
+    mockSession(other.id);
+
+    await expect(changeOwnLevel({ goalId: goal.id, input })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    mockSession(null);
+
+    await expect(changeOwnLevel({ goalId: goal.id, input })).resolves.toStrictEqual({
+      status: "unauthorized",
+    });
+  });
+
   it("choosing the audience the lessons are already written for only records the choice", async () => {
     const { goal, user } = await setup();
 

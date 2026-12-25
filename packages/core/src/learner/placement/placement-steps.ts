@@ -17,7 +17,7 @@ export type AreaStart = PlacementStart & { area: string | null };
 export type OwnLevel = "advanced" | "basic" | "intermediate" | "none";
 
 /** Position fraction; zero means the first skill. */
-export const START_POSITIONS: Readonly<Record<OwnLevel, number>> = {
+const START_POSITIONS: Readonly<Record<OwnLevel, number>> = {
   advanced: 0.75,
   basic: 0.25,
   intermediate: 0.5,

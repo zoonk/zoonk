@@ -17857,7 +17857,7 @@
     },
     "/goals/{goalId}/plan/own-level": {
       "post": {
-        "description": "Changes the learner's own level (nothing yet, basic, intermediate or advanced) from the plan. Past work is never undone: known skills and passed test-outs stay. A lower level adds the foundations the plan left out, right before the skills they prepare for, as a change with an undo. A higher level skips nothing: it returns test-outs for the chapters the new level covers. Placement starts from the new level. An `audience` sets whom the lessons are written for, as the learner's own choice: a new one writes the lessons ahead again while the current ones stay playable, and finished lessons stay done. The server prepares the next lessons; ask for nothing after it.",
+        "description": "Sets whom the goal's lessons are written for, as the learner's own choice: a new `audience` writes the lessons ahead again while the current ones stay playable, and finished lessons stay done. The server prepares the next lessons; ask for nothing after it.",
         "operationId": "updateOwnLevel",
         "security": [
           {
@@ -17867,7 +17867,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Change your own level or whom your lessons are written for",
+        "summary": "Change whom your lessons are written for",
         "tags": [
           "Plans"
         ],
@@ -17897,7 +17897,7 @@
         },
         "responses": {
           "200": {
-            "description": "The new level, with the foundations added or the test-outs offered, and the audience switch it made",
+            "description": "The audience switch it made",
             "content": {
               "application/json": {
                 "schema": {
@@ -34740,6 +34740,8 @@
             ]
           },
           "level": {
+            "deprecated": true,
+            "description": "Changes nothing: apps built from v2.13.0 know it.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OwnLevel"
@@ -95186,7 +95188,7 @@
         "properties": {
           "audienceChange": {
             "nullable": true,
-            "description": "The audience switch the request made, already applied (its effect's `audience` says from whom to whom): the lessons ahead are written again while the current ones stay playable. Null when the request sent no audience or the lessons already suit it",
+            "description": "The audience switch the request made, already applied (its effect's `audience` says from whom to whom): the lessons ahead are written again while the current ones stay playable. Null when the lessons already suit it",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PlanChange"
@@ -95195,7 +95197,8 @@
           },
           "change": {
             "nullable": true,
-            "description": "Lower levels: the foundations added before the skills they prepare for, with an undo; null when the plan already starts from them",
+            "deprecated": true,
+            "description": "Always null: apps built from v2.13.0 read it.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PlanChange"
@@ -95208,11 +95211,13 @@
               "higher",
               "lower",
               "same"
-            ]
+            ],
+            "deprecated": true,
+            "description": "Always `same`: apps built from v2.13.0 read it."
           },
           "level": {
             "nullable": true,
-            "description": "The learner's level after the request; null when it set only the audience and the learner never said their level",
+            "description": "The level the learner said they have; null when they never said it",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OwnLevel"
@@ -95247,7 +95252,8 @@
               ],
               "additionalProperties": false
             },
-            "description": "Higher levels: chapters the new level covers, to test out of (GET /goals/{goalId}/chapters/{chapterId}/test-out); nothing is skipped until a test-out is passed"
+            "deprecated": true,
+            "description": "Always empty: apps built from v2.13.0 read it."
           }
         },
         "required": [

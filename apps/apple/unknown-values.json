@@ -95,7 +95,6 @@
   "OnboardingStep.blockedBy",
   "OnboardingStep.key",
   "OnboardingStepOpens",
-  "OwnLevelChange.direction",
   "PathCloser.kind",
   "PathCloser.state",
   "PathGoalChapter.chapter.level",
