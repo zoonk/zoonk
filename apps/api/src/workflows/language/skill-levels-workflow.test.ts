@@ -25,14 +25,6 @@ function mockLevels({ skipped = [] }: { skipped?: string[] } = {}) {
 function readSkills(ids: readonly string[]) {
   return prisma.skill.findMany({
     orderBy: { id: "asc" },
-    select: { cefrAttempts: true, cefrLevel: true, id: true },
-    where: { id: { in: [...ids] } },
-  });
-}
-
-function readTags(ids: readonly string[]) {
-  return prisma.skill.findMany({
-    orderBy: { id: "asc" },
     select: { cefrAttempts: true, cefrLevel: true, id: true, mainMode: true },
     where: { id: { in: [...ids] } },
   });
@@ -95,13 +87,13 @@ describe(skillLevelsWorkflow, () => {
 
     await expect(readSkills(skillIds)).resolves.toStrictEqual(
       [
-        { cefrAttempts: 1, cefrLevel: "A2", id: rent.id },
-        { cefrAttempts: 1, cefrLevel: "B2", id: meeting.id },
-        { cefrAttempts: 1, cefrLevel: null, id: skipped.id },
-        { cefrAttempts: 1, cefrLevel: "A2", id: spanish.id },
-        { cefrAttempts: 0, cefrLevel: "A1", id: tagged.id },
-        { cefrAttempts: 0, cefrLevel: null, id: privateSkill.id },
-        { cefrAttempts: 0, cefrLevel: null, id: unbanded.id },
+        { cefrAttempts: 1, cefrLevel: "A2", id: rent.id, mainMode: "spokenInteraction" },
+        { cefrAttempts: 1, cefrLevel: "B2", id: meeting.id, mainMode: "spokenInteraction" },
+        { cefrAttempts: 1, cefrLevel: null, id: skipped.id, mainMode: null },
+        { cefrAttempts: 1, cefrLevel: "A2", id: spanish.id, mainMode: "spokenInteraction" },
+        { cefrAttempts: 0, cefrLevel: "A1", id: tagged.id, mainMode: "reading" },
+        { cefrAttempts: 0, cefrLevel: null, id: privateSkill.id, mainMode: null },
+        { cefrAttempts: 0, cefrLevel: null, id: unbanded.id, mainMode: null },
       ].toSorted((a, b) => a.id.localeCompare(b.id)),
     );
 
@@ -226,7 +218,7 @@ describe(skillLevelsWorkflow, () => {
 
     await expect(skillLevelsWorkflow({ skillIds, wait: "later" })).resolves.toBe(3);
 
-    await expect(readTags(skillIds)).resolves.toStrictEqual(
+    await expect(readSkills(skillIds)).resolves.toStrictEqual(
       [
         { cefrAttempts: 1, cefrLevel: "A1", id: levelOnly.id, mainMode: "spokenInteraction" },
         { cefrAttempts: 1, cefrLevel: "A2", id: modeOnly.id, mainMode: "writing" },
@@ -249,7 +241,7 @@ describe(skillLevelsWorkflow, () => {
 
     await expect(skillLevelsWorkflow({ skillIds: [skill.id], wait: "later" })).resolves.toBe(1);
 
-    await expect(readTags([skill.id])).resolves.toMatchObject([
+    await expect(readSkills([skill.id])).resolves.toMatchObject([
       { cefrLevel: "A1", mainMode: null },
     ]);
 
@@ -257,7 +249,7 @@ describe(skillLevelsWorkflow, () => {
 
     await expect(skillLevelsWorkflow({ skillIds: [skill.id], wait: "later" })).resolves.toBe(1);
 
-    await expect(readTags([skill.id])).resolves.toMatchObject([
+    await expect(readSkills([skill.id])).resolves.toMatchObject([
       { cefrAttempts: 2, cefrLevel: "A1", mainMode: "spokenInteraction" },
     ]);
   });

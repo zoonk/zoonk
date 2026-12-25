@@ -33,7 +33,7 @@ export async function sentenceOrdersWorkflow({
   }
 
   const silent = await saveLessonTileWordsStep({ lessonId });
-  await voiceSilentRows({ ...(analytics ? { analytics } : {}), items: silent });
+  await voiceSilentRows({ analytics, items: silent });
 
   return writeSentenceOrdersStep({ analytics, candidates: generated.candidates, lessonId, wait });
 }

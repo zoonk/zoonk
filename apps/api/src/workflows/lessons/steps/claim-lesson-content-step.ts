@@ -10,9 +10,7 @@ import {
 } from "@zoonk/core/lookahead/speculative-lessons";
 import { settleRunActivity } from "../../_shared/run-activity";
 
-export type LessonContentClaim =
-  | { status: "claimed" | "completed" | "missing" | "setAside" }
-  | { runId: string; status: "running" };
+type LessonContentClaim = { status: "claimed" | "completed" | "missing" | "running" | "setAside" };
 
 async function claim({ lessonId, workflowRunId }: { lessonId: string; workflowRunId: string }) {
   return claimLibraryGeneration({ id: lessonId, target: "lessonContent", workflowRunId });
@@ -57,21 +55,14 @@ export async function claimLessonContentStep({
   const ownerId = await readOwner(input.lessonId);
 
   if (ownerId && (await settleRunActivity(ownerId)) !== "ended") {
-    return { runId: ownerId, status: "running" };
+    return { status: "running" };
   }
 
   if (ownerId) {
     await releaseStaleLessonClaims({ lessonId: input.lessonId, staleRunId: ownerId });
   }
 
-  const second = await claim(input);
-
-  if (second !== "running") {
-    return { status: second };
-  }
-
-  // Another run claimed it between the release and this claim: follow that one.
-  return { runId: (await readOwner(input.lessonId)) ?? "", status: "running" };
+  return { status: await claim(input) };
 }
 
 export async function admitLessonContentStep(input: {

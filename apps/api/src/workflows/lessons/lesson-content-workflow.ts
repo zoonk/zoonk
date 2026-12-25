@@ -60,6 +60,8 @@ export type LessonContentInput = {
   wait?: CallWait;
 };
 
+type LessonRun = { input: LessonContentInput; workflowRunId: string };
+
 const LESSON_TASK = "lesson-content";
 
 const WAIT_INTERVAL = "5s";
@@ -94,13 +96,7 @@ async function waitForOwner(lessonId: string) {
   return finish({ lessonId, status: status === "ready" ? "ready" : "busy" });
 }
 
-async function planLessonSpec({
-  input,
-  workflowRunId,
-}: {
-  input: LessonContentInput;
-  workflowRunId: string;
-}): Promise<LessonSpecOutcome> {
+async function planLessonSpec({ input, workflowRunId }: LessonRun): Promise<LessonSpecOutcome> {
   const planned = await deliverCourseContent(planLessonSpecStep({ ...input, workflowRunId }));
 
   if (planned.status !== "planned") {
@@ -116,13 +112,7 @@ async function planLessonSpec({
   return deliverCourseContent(saveLessonSpecStep({ judged, planned }));
 }
 
-function planWhenFree({
-  input,
-  workflowRunId,
-}: {
-  input: LessonContentInput;
-  workflowRunId: string;
-}): Promise<LessonSpecOutcome> {
+function planWhenFree({ input, workflowRunId }: LessonRun): Promise<LessonSpecOutcome> {
   return repeatUntil({
     done: (outcome) => outcome !== "waiting",
     run: () => planLessonSpec({ input, workflowRunId }),
@@ -188,13 +178,7 @@ async function writeLesson(input: WriteInput): Promise<LessonWriteOutcome> {
   return stage.status === "languageDrafted" ? reviewLanguageDraft({ input, stage }) : stage;
 }
 
-async function redraft({
-  input,
-  workflowRunId,
-}: {
-  input: LessonContentInput;
-  workflowRunId: string;
-}): Promise<LessonWriteOutcome> {
+async function redraft({ input, workflowRunId }: LessonRun): Promise<LessonWriteOutcome> {
   const claim = await claimLessonContentStep({ lessonId: input.lessonId, workflowRunId });
 
   if (claim.status !== "claimed") {
@@ -204,13 +188,7 @@ async function redraft({
   return writeLesson({ ...input, workflowRunId });
 }
 
-function writeUntilPublished({
-  input,
-  workflowRunId,
-}: {
-  input: LessonContentInput;
-  workflowRunId: string;
-}): Promise<LessonWriteOutcome> {
+function writeUntilPublished({ input, workflowRunId }: LessonRun): Promise<LessonWriteOutcome> {
   return repeatUntil<LessonWriteOutcome>({
     done: (outcome) => outcome.status !== "heldBack" || !outcome.redraft,
     run: (previous) =>
@@ -219,13 +197,7 @@ function writeUntilPublished({
   });
 }
 
-async function planAndWrite({
-  input,
-  workflowRunId,
-}: {
-  input: LessonContentInput;
-  workflowRunId: string;
-}): Promise<LessonWriteOutcome> {
+async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<LessonWriteOutcome> {
   const claim = { lessonId: input.lessonId, setAside: input.remedial, workflowRunId };
 
   const failed = { analytics: input.analytics, contentKind: "lesson", task: LESSON_TASK } as const;
@@ -313,13 +285,7 @@ export async function lessonContentWorkflow(
   return payLesson(asked, (input) => writeAndPublish({ input, workflowRunId }));
 }
 
-async function writeAndPublish({
-  input,
-  workflowRunId,
-}: {
-  input: LessonContentInput;
-  workflowRunId: string;
-}): Promise<LessonContentResult> {
+async function writeAndPublish({ input, workflowRunId }: LessonRun): Promise<LessonContentResult> {
   const { lessonId } = input;
   const outcome = await planAndWrite({ input, workflowRunId });
 

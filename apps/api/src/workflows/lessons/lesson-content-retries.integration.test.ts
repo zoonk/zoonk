@@ -11,6 +11,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { startOnce } from "../_shared/run-token";
+import { heldBackDraft } from "../_test-utils/held-back-draft";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
 import { getLessonContentHookToken } from "./lesson-content-result";
@@ -56,42 +57,41 @@ type Spec = Awaited<ReturnType<typeof generateLessonSpec>>["data"];
 const recorded = recordedOutput<Draft>("lesson-draft");
 const recordedSpec = recordedOutput<Spec>("lesson-spec");
 
-const heldBack: Draft = {
-  ...recorded,
-  screens: recorded.screens.map((screen, index) =>
-    index === 2 && screen.kind === "explanation"
-      ? { ...screen, text: `It's worth noting that ${screen.text}` }
-      : screen,
-  ),
-};
+async function unwrittenLesson() {
+  const [chapter, owner] = await Promise.all([libraryChapterFixture(), userFixture()]);
+
+  const lesson = await recordedLessonFixture({
+    homeChapterId: chapter.id,
+    ownerId: owner.id,
+    spec: recordedSpec.lessons[0],
+    specStatus: "completed",
+    visibility: "private",
+  });
+
+  await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
+  return lesson;
+}
+
+function mockMarks() {
+  vi.mocked(tagLesson).mockResolvedValue({
+    data: {
+      ideas: recorded.summary.ideas.map(() => ({ about: null, icon: null })),
+      screens: recorded.screens.map(() => ({
+        example: null,
+        icon: null,
+        ideaIndex: 0,
+        underline: null,
+      })),
+    },
+  } as never);
+}
 
 describe("lesson draft durability", () => {
   it("opens the lesson once its marks are saved and its pictures have failed", async () => {
     vi.mocked(writeLessonDraft).mockReset().mockResolvedValue(taskResult(recorded));
 
-    vi.mocked(tagLesson).mockResolvedValue({
-      data: {
-        ideas: recorded.summary.ideas.map(() => ({ about: null, icon: null })),
-        screens: recorded.screens.map(() => ({
-          example: null,
-          icon: null,
-          ideaIndex: 0,
-          underline: null,
-        })),
-      },
-    } as never);
-
-    const [chapter, owner] = await Promise.all([libraryChapterFixture(), userFixture()]);
-
-    const lesson = await recordedLessonFixture({
-      homeChapterId: chapter.id,
-      ownerId: owner.id,
-      spec: recordedSpec.lessons[0],
-      specStatus: "completed",
-      visibility: "private",
-    });
-
-    await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
+    mockMarks();
+    const lesson = await unwrittenLesson();
 
     const run = await start(lessonContentWorkflow, [{ lessonId: lesson.id }]);
 
@@ -106,7 +106,7 @@ describe("lesson draft durability", () => {
   }, 60_000);
 
   it("retries only the fix that failed, retaining the draft", async () => {
-    vi.mocked(writeLessonDraft).mockReset().mockResolvedValue(taskResult(heldBack));
+    vi.mocked(writeLessonDraft).mockReset().mockResolvedValue(taskResult(heldBackDraft));
     vi.mocked(fixLessonDraft).mockReset().mockRejectedValue(new Error("Fix unavailable"));
 
     const [chapter, owner] = await Promise.all([libraryChapterFixture(), userFixture()]);
@@ -177,21 +177,6 @@ describe("lesson draft durability", () => {
   });
 });
 
-async function unwrittenLesson() {
-  const [chapter, owner] = await Promise.all([libraryChapterFixture(), userFixture()]);
-
-  const lesson = await recordedLessonFixture({
-    homeChapterId: chapter.id,
-    ownerId: owner.id,
-    spec: recordedSpec.lessons[0],
-    specStatus: "completed",
-    visibility: "private",
-  });
-
-  await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id });
-  return lesson;
-}
-
 function holdDraft() {
   const release = Promise.withResolvers<null>();
 
@@ -202,17 +187,7 @@ function holdDraft() {
       return taskResult(recorded);
     });
 
-  vi.mocked(tagLesson).mockResolvedValue({
-    data: {
-      ideas: recorded.summary.ideas.map(() => ({ about: null, icon: null })),
-      screens: recorded.screens.map(() => ({
-        example: null,
-        icon: null,
-        ideaIndex: 0,
-        underline: null,
-      })),
-    },
-  } as never);
+  mockMarks();
 
   return () => release.resolve(null);
 }
