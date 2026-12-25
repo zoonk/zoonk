@@ -107,6 +107,19 @@ const WAYS: Way[] = [
     until: "07-01 23:35",
   },
   {
+    // 30 of May's 31 days. On June 1 the pause is older than what Stripe keeps.
+    asked: [1000, 968, 1000],
+    name: "is paused for a few minutes around the first midnight of a long month",
+    steps: [
+      ["05-01 23:30", "renew"],
+      ["05-01 23:48", "pause"],
+      ["05-02 00:06", "resume"],
+      ["05-02 00:18", "look"],
+      ["06-01 23:30", "renew"],
+    ],
+    until: "07-01 23:35",
+  },
+  {
     // Ten days of April, then four from the 15th, the 18th included since it closed that morning.
     asked: [333, 133],
     name: "starts another month, and its company closes days later",

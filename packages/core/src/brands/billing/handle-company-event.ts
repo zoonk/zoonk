@@ -16,12 +16,12 @@ import { lockBill } from "./_utils/lock-bill";
 import { openContractMonths } from "./_utils/period";
 import { listPeriodsToBill } from "./_utils/periods-to-bill";
 import { refundMonth } from "./_utils/refund-month";
-import { hearPauses, isAboutPause, settlePauses } from "./_utils/settle-pauses";
 import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
 import { billContractPeriods } from "./bill-contract-period";
 import { billPeriod } from "./bill-period";
 import { expireCheckouts } from "./expire-checkouts";
+import { hearPauses } from "./hear-pauses";
 import { checkUnpaid, noteInvoice } from "./note-unpaid";
 import {
   type SavedSubscription,
@@ -107,12 +107,7 @@ async function billEndedPeriods(organizationId: string): Promise<void> {
     const subscription = await stripeClient.subscriptions.retrieve(foundRow(stripeSubscriptionId));
 
     if (product === "teams") {
-      await settlePauses({
-        organizationId,
-        since: first.startsAt,
-        subscription,
-        subscriptionId: id,
-      });
+      await hearPauses(subscription.id);
     }
 
     const payer = await readPayer(subscription);
@@ -323,10 +318,6 @@ export async function handleCompanyEvent(event: Stripe.Event): Promise<void> {
 
   if (id) {
     await syncCompanySubscription(id);
-
-    if (isAboutPause(event)) {
-      await hearPauses(id);
-    }
   }
 
   // The last bill of a plan that ended is on an invoice that names no plan.

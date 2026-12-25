@@ -1,6 +1,7 @@
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { settle } from "../_shared/workflow-report";
 import {
+  hearPausesStep,
   listBilledCompaniesStep,
   reconcileCompanyBillStep,
   saveExchangeRatesStep,
@@ -21,6 +22,8 @@ export async function companyBillsWorkflow() {
 
   // A bank that doesn't answer leaves yesterday's rate, which is enough to open a month.
   await settle("exchangeRates", [saveExchangeRatesStep()]);
+  // Each bill asks for its own card's again, so one that fails here only comes an hour later.
+  await settle("stripePauses", [hearPausesStep()]);
   const companies = await listBilledCompaniesStep();
 
   await settle(

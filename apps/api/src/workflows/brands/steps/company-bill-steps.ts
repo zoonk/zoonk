@@ -10,6 +10,13 @@ export async function saveExchangeRatesStep(): Promise<void> {
   await saveExchangeRates();
 }
 
+export async function hearPausesStep(): Promise<void> {
+  "use step";
+
+  const { hearPauses } = await import("@zoonk/core/brands/billing/hear-pauses");
+  await hearPauses();
+}
+
 export async function listBilledCompaniesStep(): Promise<string[]> {
   "use step";
 

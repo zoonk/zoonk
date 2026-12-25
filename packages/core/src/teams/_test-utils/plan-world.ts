@@ -10,6 +10,7 @@ import {
   reconcileCompanyBill,
   syncCompanySubscription,
 } from "../../brands/billing/handle-company-event";
+import { hearPauses } from "../../brands/billing/hear-pauses";
 import { recordContractPayment } from "../../contracts/change-contract";
 import { hasLivePlan } from "../has-live-plan";
 import { cancelTeamsPlan, resumeTeamsPlan } from "../money/teams-checkout";
@@ -93,6 +94,12 @@ const makeStripeSide = ({
   },
 });
 
+/** What our hourly job does: every company's pauses, and then its bill, whatever came of the first. */
+async function runJob(organizationId: string) {
+  await unlessDown(() => hearPauses());
+  return unlessDown(() => reconcileCompanyBill(organizationId));
+}
+
 /**
  * One company, its card and its contracts, moved through days that a test names. Everything is ours but Stripe and
  * the staff's passkey, which the test file mocks. Each of its days starts at ten in the morning where it is.
@@ -162,7 +169,7 @@ export async function makePlanWorld({
     // Our job reports a company that failed, and asks again the next hour.
     await unlessDown(turnClock);
 
-    await Promise.all([1, 2].map(() => unlessDown(() => reconcileCompanyBill(organizationId))));
+    await Promise.all([1, 2].map(() => runJob(organizationId)));
   }
 
   async function agree(name: string, agreed: Agreed) {
@@ -280,7 +287,7 @@ export async function makePlanWorld({
 
       return recordContractPayment({ paidOn, paymentId: payment?.id ?? randomUUID() });
     },
-    runJob: () => unlessDown(() => reconcileCompanyBill(organizationId)),
+    runJob: () => runJob(organizationId),
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
   };
 }
