@@ -48,6 +48,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.iconButtonEdge
@@ -297,8 +298,8 @@ private fun FarTopicHeader(
             )
             when (open.shown) {
                 FarTopicShown.Unavailable -> Unit
-                is FarTopicShown.Ready -> FarTopicText(stringResource(R.string.navigation_lessons))
-                else -> farTopicLine(open.topic.lessons?.toInt())?.let { FarTopicText(it) }
+                is FarTopicShown.Ready -> MutedText(stringResource(R.string.navigation_lessons))
+                else -> farTopicLine(open.topic.lessons?.toInt())?.let { MutedText(it) }
             }
         }
         CloseButton(
@@ -395,7 +396,7 @@ private fun FarTopicRequest(
                     )
                 }
             }
-            FarTopicText(stringResource(message), Modifier.weight(1f))
+            MutedText(stringResource(message), Modifier.weight(1f))
         }
     }
 
@@ -436,12 +437,4 @@ private fun FarTopicRequest(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
-}
-
-@Composable
-private fun FarTopicText(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }

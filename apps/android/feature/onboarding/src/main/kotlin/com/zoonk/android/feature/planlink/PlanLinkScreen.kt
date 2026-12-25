@@ -55,6 +55,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.ReadingText
@@ -297,24 +298,11 @@ private fun StartForm(
             )
         }
         if (limit != null) {
-            Note(goalLimitMessage(limit), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            MutedText(goalLimitMessage(limit), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         } else {
-            Note(stringResource(if (signedIn) R.string.planlink_make_it_yours else R.string.planlink_signed_out))
+            MutedText(stringResource(if (signedIn) R.string.planlink_make_it_yours else R.string.planlink_signed_out))
         }
     }
-}
-
-@Composable
-private fun Note(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text,
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
 }
 
 @Composable

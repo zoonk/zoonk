@@ -9,7 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.collapse
@@ -99,11 +98,3 @@ internal fun MoreChaptersRow(
 }
 
 internal val SHEET_MARGIN = 24.dp
-
-@Composable
-internal fun MetaLine(
-    text: String,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-) {
-    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = color)
-}

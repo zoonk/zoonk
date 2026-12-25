@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
@@ -142,7 +143,7 @@ internal fun PreparationDetails(
     PreparationParts(standing, preparation)
     NextSteps(preparation, progress.stillNeeded, links)
     QuietDisclosure(stringResource(R.string.plan_how_calculated)) {
-        MetaLine(measureNote(preparation, forExam))
+        MutedText(measureNote(preparation, forExam))
     }
 }
 
@@ -168,7 +169,7 @@ private fun EstimatedScoreBlock(
         if (waits && mocks.taken > 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 KindDot(LearnKind.Mock)
-                MetaLine(stringResource(R.string.plan_estimate_waits))
+                MutedText(stringResource(R.string.plan_estimate_waits))
             }
         }
         return
@@ -176,7 +177,7 @@ private fun EstimatedScoreBlock(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PreparationLabel(stringResource(R.string.plan_estimated_score))
         Readout(scoreRange(score.low, score.high, score.scale))
-        MetaLine(estimateSource(score, mocks))
+        MutedText(estimateSource(score, mocks))
     }
 }
 

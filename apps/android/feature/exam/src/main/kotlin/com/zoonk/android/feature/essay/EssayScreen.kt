@@ -105,6 +105,7 @@ import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
@@ -1092,12 +1093,7 @@ internal fun answersAction(
 
 @Composable
 private fun UnsentNote() {
-    Text(
-        stringResource(R.string.essay_graded_earlier_version),
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    MutedText(stringResource(R.string.essay_graded_earlier_version), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 @Composable

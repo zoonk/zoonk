@@ -19,6 +19,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LinearScale
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -35,7 +36,7 @@ import kotlinx.datetime.toJavaLocalDate
  */
 @Composable
 internal fun ScoreChart(score: CurrentUserScoreResponseScore) {
-    if (score.dataPoints.size < 2) return StatsLine(stringResource(R.string.stats_trend_after_two_weeks))
+    if (score.dataPoints.size < 2) return MutedText(stringResource(R.string.stats_trend_after_two_weeks))
 
     val locale = currentLocale()
     val weeks = score.dataPoints.map { formatDate(it.date.toJavaLocalDate(), locale, DateStyle.Day) }

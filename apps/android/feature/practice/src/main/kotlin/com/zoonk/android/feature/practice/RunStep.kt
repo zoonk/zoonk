@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -105,6 +104,7 @@ import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.LocalTaskBarKeys
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.PickKeys
 import com.zoonk.android.ui.components.RevealPage
 import com.zoonk.android.ui.components.TaskActionBar
@@ -548,7 +548,9 @@ internal fun AnswerActions(
         if (phase == RunPhase.AnswerFailed) {
             SaveErrorText(run.saveFailures, onRetry = controls::retry.takeIf { controls.canRetry }, onReport = onReportSaveFailure)
         }
-        if (answeredElsewhere) AlreadyAnsweredText()
+        if (answeredElsewhere) {
+            MutedText(stringResource(R.string.practice_already_answered), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
         TaskActions(ask = ask.takeIf { !answeredElsewhere }) { width ->
             val canLeaveBlank = netScored && question.format != QuestionFormat.TrueFalse
             val offer = notSureOffer(question.drill, canLeaveBlank || question.format == QuestionFormat.Typed || question.key != null)
@@ -592,16 +594,6 @@ internal fun AnswerActions(
             }
         }
     }
-}
-
-@Composable
-private fun AlreadyAnsweredText() {
-    Text(
-        stringResource(R.string.practice_already_answered),
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
-    )
 }
 
 @Composable

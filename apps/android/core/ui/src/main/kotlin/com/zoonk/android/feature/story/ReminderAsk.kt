@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -41,6 +40,7 @@ import com.zoonk.android.feature.reminders.reminderTime
 import com.zoonk.android.feature.reminders.reminderZone
 import com.zoonk.android.feature.today.daysThisWeek
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageReadout
@@ -159,8 +159,20 @@ internal fun rememberReminderAsk(
                 busy = model.busy,
                 note =
                     when {
-                        model.blocked -> ({ BlockedNote() })
+                        model.blocked -> (
+                            {
+                                MutedText(
+                                    stringResource(R.string.reminders_notifications_off),
+                                    Modifier.semantics {
+                                        liveRegion =
+                                            LiveRegionMode.Polite
+                                    },
+                                )
+                            }
+                        )
+
                         model.failed -> ({ SuggestionSaveError() })
+
                         else -> null
                     },
                 onAccept = {
@@ -172,16 +184,6 @@ internal fun rememberReminderAsk(
                     }
                 },
             ),
-    )
-}
-
-@Composable
-private fun BlockedNote() {
-    Text(
-        stringResource(R.string.reminders_notifications_off),
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium,
     )
 }
 

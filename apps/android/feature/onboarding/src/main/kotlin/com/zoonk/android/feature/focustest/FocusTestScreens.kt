@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,6 +24,7 @@ import com.zoonk.android.feature.placementtest.firstLessonCard
 import com.zoonk.android.feature.placementtest.testCard
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.api.models.FocusTest
 
 /**
@@ -40,16 +40,8 @@ internal fun TestHeader(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Eyebrow(stringResource(R.string.focustest_title))
         OnboardingHeading(title)
-        description?.let { Note(it, if (announced) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier) }
+        description?.let { MutedText(it, if (announced) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier) }
     }
-}
-
-@Composable
-internal fun Note(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
 /**

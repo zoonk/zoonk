@@ -11,7 +11,6 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +31,7 @@ import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
@@ -266,33 +266,24 @@ private fun PreviewOutcome(
     ) {
         when (check) {
             Check.Loading -> {
-                Note(stringResource(R.string.plan_checking_changes))
+                MutedText(stringResource(R.string.plan_checking_changes))
             }
 
             Check.Failed -> {
-                Note(stringResource(R.string.plan_check_failed))
+                MutedText(stringResource(R.string.plan_check_failed))
                 OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.load_failed_try_again)) }
             }
 
             is Check.Ready -> {
                 val preview = check.preview
                 if (preview.unchanged) {
-                    Note(stringResource(R.string.plan_stays_as_it_is))
+                    MutedText(stringResource(R.string.plan_stays_as_it_is))
                 } else {
                     PlanEffectDiff(preview.effect)
                 }
             }
         }
     }
-}
-
-@Composable
-private fun Note(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 private sealed interface Check {
