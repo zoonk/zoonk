@@ -1,6 +1,4 @@
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { gfm } from "micromark-extension-gfm";
+import { parseBody } from "./parse-body.mts";
 // oxlint-disable-next-line import/consistent-type-specifier-style -- `mdast` is types only: Node's type stripping keeps an import of inline type specifiers, which then fails to load.
 import type { Nodes } from "mdast";
 
@@ -76,10 +74,7 @@ function text(node: Nodes): string {
 }
 
 function hasFilledSection(body: string): boolean {
-  const nodes = fromMarkdown(body, {
-    extensions: [gfm()],
-    mdastExtensions: [gfmFromMarkdown()],
-  }).children;
+  const nodes = parseBody(body).children;
 
   const start = nodes.findIndex(
     (node) => node.type === "heading" && text(node).trim().toLowerCase() === SECTION,
