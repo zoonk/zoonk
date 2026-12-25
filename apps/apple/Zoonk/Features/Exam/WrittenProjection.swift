@@ -172,11 +172,11 @@ enum PlanScore {
         .fractionLength(0))
       let start = (low / 100).formatted(style)
       let end = (high / 100).formatted(style)
-      return start == end ? start : String(localized: "\(start)–\(end)", table: "Plan")
+      return rangeText(start, end)
     }
     let start = ActivityNumberFormat.format(low, digits: 2, grouping: false)
     let end = ActivityNumberFormat.format(high, digits: 2, grouping: false)
-    let range = start == end ? start : String(localized: "\(start)–\(end)", table: "Plan")
+    let range = rangeText(start, end)
     return scale == "toefl" ? String(localized: "Band \(range)", table: "Plan") : range
   }
 }

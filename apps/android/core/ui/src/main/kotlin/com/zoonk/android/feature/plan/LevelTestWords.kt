@@ -5,18 +5,13 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
 
 /** "B1–B2": the levels a skill's answers place it between, never one level it can't promise. */
 @Composable
 fun levelRange(range: LanguageLevelTestResultResultRangesValue): String =
-    if (range.low.value ==
-        range.high.value
-    ) {
-        range.low.value
-    } else {
-        stringResource(R.string.placementtest_level_range, range.low.value, range.high.value)
-    }
+    rangeText(range.low.value, range.high.value)
 
 /** "Level" alone is the game's level, so the test says whose level it finds. */
 @Composable

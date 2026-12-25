@@ -39,6 +39,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.formatProgressShare
+import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.EstimatedScore
@@ -199,20 +200,14 @@ internal fun scoreRange(
         }
 
         EstimatedScore.Scale.TOEFL -> {
-            stringResource(R.string.plan_score_band, joined(low, high))
+            stringResource(R.string.plan_score_band, rangeText(low, high))
         }
 
         else -> {
-            joined(low, high)
+            rangeText(low, high)
         }
     }
 }
-
-@Composable
-private fun joined(
-    low: String,
-    high: String,
-): String = if (low == high) low else stringResource(R.string.plan_score_range, low, high)
 
 /** A part with nothing to show yet has no row. */
 @Composable
