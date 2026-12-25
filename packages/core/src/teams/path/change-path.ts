@@ -7,7 +7,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
-import { checkThings } from "./_utils/check-things";
+import { checkThings, checkWho } from "./_utils/check-things";
 import { readRows } from "./_utils/month-rows";
 import {
   bringUpToDate,
@@ -231,6 +231,7 @@ export const changePath = defineTeamsChange({
       const held = rows.find(({ id }) => id === change.rowId)?.thing;
 
       if (held?.kind !== change.thing.kind || namedIn(held) !== namedIn(change.thing)) {
+        await checkWho(db, [change.thing]);
         await checkThings({ db, organizationId, tx }, [change.thing]);
       }
     }

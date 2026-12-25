@@ -4,6 +4,8 @@ import { type SystemDb } from "../access/system-db";
 import { sheetOf } from "./files-of";
 import { type Persona } from "./teams-world";
 
+const OUTSIDE: ReadonlySet<string> = new Set(["former", "waiting"] satisfies Persona[]);
+
 type Given = {
   db: SystemDb;
   hasPolicy: boolean;
@@ -119,14 +121,17 @@ export async function addRequired(given: Given) {
   const questions = await db
     .insert(tables.teamsNotes)
     .values(
-      Object.values(people).map(({ id }) => ({
-        fromId: people.carla.id,
-        kind: "question",
-        showsName: false,
-        toId: id,
-        trainingId: refunds.trainingId,
-        words: "What if it broke on the way?",
-      })),
+      // Nobody asks somebody who isn't there.
+      Object.entries(people)
+        .filter(([persona]) => !OUTSIDE.has(persona))
+        .map(([, { id }]) => ({
+          fromId: people.carla.id,
+          kind: "question",
+          showsName: false,
+          toId: id,
+          trainingId: refunds.trainingId,
+          words: "What if it broke on the way?",
+        })),
     )
     .returning();
 

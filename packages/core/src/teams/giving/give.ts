@@ -78,10 +78,10 @@ export async function readThing(
   }
 
   if (thing.kind === "task" && thing.checkerId) {
-    const checker = await db.names.findFirst({ where: { id: thing.checkerId } });
+    const { checkerId, words } = thing;
 
-    return checker
-      ? { row: { checkerId: checker.id, words: thing.words }, title: thing.words }
+    return (await db.workThere([checkerId]))
+      ? { row: { checkerId, words }, title: words }
       : notThere();
   }
 

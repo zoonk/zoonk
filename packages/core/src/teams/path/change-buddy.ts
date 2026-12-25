@@ -25,7 +25,7 @@ export const changeBuddy = defineTeamsChange({
       readToday(db, now),
     ]);
 
-    if (!person || (buddy && !named)) {
+    if (!person || (buddy && !(await db.workThere([buddy.id])))) {
       return notThere();
     }
 
