@@ -159,20 +159,18 @@ export async function openContractMonths(
     ),
   );
 
-  if (missing.length > 0) {
-    await tx
-      .insert(tables.brandPeriods)
-      .values(
-        missing.map((month, index) => ({
-          ...month,
-          currency,
-          organizationId,
-          personCents: prices[index],
-          usdRate,
-        })),
-      )
-      .onConflictDoNothing();
-  }
+  await tx
+    .insert(tables.brandPeriods)
+    .values(
+      missing.map((month, index) => ({
+        ...month,
+        currency,
+        organizationId,
+        personCents: prices[index],
+        usdRate,
+      })),
+    )
+    .onConflictDoNothing();
 }
 
 /**
