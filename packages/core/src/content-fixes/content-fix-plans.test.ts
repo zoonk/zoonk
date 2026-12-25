@@ -4,8 +4,8 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
-import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
+  applyFix,
   approve,
   proposeFix,
   proposedFix,
@@ -98,11 +98,7 @@ describe("Lesson setPlan", () => {
     expect(fix.effects).toStrictEqual([{ kind: "planChanged", lessonId: lesson.id }]);
     await expect(readLesson(lesson.id)).resolves.toMatchObject({ spec: lesson.spec });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    const { key } = await applyFix(fix.id);
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({
       estimatedMinutes: 2,
@@ -131,11 +127,7 @@ describe("Lesson setPlan", () => {
 
     await signInProposer();
     const fix = await proposeFix(fixPlan(lesson.id, { ...legacy, description: "Ética pública." }));
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({
       spec: { ...legacy, description: "Ética pública." },
@@ -171,11 +163,7 @@ describe("Lesson setPlan", () => {
     });
 
     const fix = await proposeFix(fixPlan(setAside.id, corrected));
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(readLesson(setAside.id)).resolves.toMatchObject({
       contentStatus: "failed",
@@ -238,11 +226,7 @@ describe("Lesson setPlan", () => {
 
     expect(fix.effects).toContainEqual({ kind: "lessonVersion", lessonId: lesson.id });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    const { key } = await applyFix(fix.id);
 
     await expect(readLesson(lesson.id)).resolves.toMatchObject({
       estimatedMinutes: 3,

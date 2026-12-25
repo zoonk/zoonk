@@ -9,6 +9,7 @@ import { excuseFixedAnswer } from "../lesson-player/_utils/fixed-screens";
 import { restoreRunAnswers } from "../lesson-player/_utils/restore-run-answers";
 import { type PlayableLibraryLesson } from "../lesson-player/playable-lesson";
 import {
+  applyFix,
   approve,
   proposeFix,
   proposedFix,
@@ -40,11 +41,7 @@ describe("screen option collections", () => {
       reason: "Wrong distractor.",
     });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     const row = foundRow(await db.query.steps.findFirst({ where: { id: check.id } }));
 
@@ -199,11 +196,7 @@ describe("option pictures", () => {
       stepId: check.id,
     });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.$count(tables.stepOptionPictures, eq(tables.stepOptionPictures.stepId, check.id)),

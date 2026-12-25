@@ -13,6 +13,7 @@ import {
   type passkeyFixture,
   signApproval,
 } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import {
   type ContentFixDecision,
   approveContentFixes,
@@ -182,4 +183,23 @@ export async function approve({
     assertion: signApproval({ challenge: options.options.challenge, key }),
     fixId,
   });
+}
+
+/** Someone who may approve signs in and approves the fix, which must apply. */
+export async function applyFix(fixId: string) {
+  const { key } = await signInStaffWithPasskey();
+  const decision = await approve({ fixId, key });
+
+  if (!("fix" in decision) || decision.fix?.status !== "applied") {
+    throw new Error(`Expected an applied fix, got ${JSON.stringify(decision)}`);
+  }
+
+  return { key };
+}
+
+/** Proposes the changes and has them applied. */
+export async function applyChanges(changes: object[], reason = "Correct the stored content.") {
+  await signInProposer();
+  const fix = await proposeFix({ changes, reason });
+  return { fix, ...(await applyFix(fix.id)) };
 }

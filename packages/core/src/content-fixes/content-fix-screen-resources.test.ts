@@ -15,6 +15,7 @@ import {
   testScene,
 } from "../library/media/_test-utils/image-mocks";
 import {
+  applyFix,
   approve,
   intro,
   proposeFix,
@@ -100,11 +101,7 @@ describe("resources reviewed with a screen list", () => {
 
       const asset = await recordPicture(fix.id, need);
 
-      const { key } = await signInStaffWithPasskey();
-
-      await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-        fix: { status: "applied" },
-      });
+      await applyFix(fix.id);
 
       await expect(
         db.query.steps.findMany({
@@ -186,11 +183,7 @@ describe("resources reviewed with a screen list", () => {
 
     const asset = await recordPicture(fix.id, need);
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.steps.findMany({
@@ -303,11 +296,7 @@ describe("resources reviewed with a screen list", () => {
 
     const asset = await recordPicture(fix.id, need);
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     const redrawn = foundRow(
       await db.query.steps.findFirst({
@@ -449,11 +438,7 @@ describe("resources reviewed with a screen list", () => {
 
     await signInProposer();
     const reviewed = await proposeFix(input);
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: reviewed.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(reviewed.id);
 
     const row = foundRow(
       await db.query.lessonSentences.findFirst({
@@ -513,11 +498,7 @@ describe("resources reviewed with a screen list", () => {
 
     const fix = await proposeFix({ changes: [change], reason: "Show the count." });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.$count(
@@ -577,11 +558,7 @@ describe("resources reviewed with a screen list", () => {
       const result = await storeFixPicture({ drawn, fixId: fix.id, need, scene });
       await recordFixMedia({ fixId: fix.id, key: need.key, result });
 
-      const { key } = await signInStaffWithPasskey();
-
-      await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-        fix: { status: "applied" },
-      });
+      const { key } = await applyFix(fix.id);
 
       const linked = () =>
         db.query.steps.findFirst({
@@ -680,11 +657,7 @@ describe("resources reviewed with a screen list", () => {
         .map((need) => recordFixClip({ fixId: fix.id, need })),
     );
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.steps.findFirst({ where: { kind: "alphabet", lessonId: lesson.id, version: 2 } }),

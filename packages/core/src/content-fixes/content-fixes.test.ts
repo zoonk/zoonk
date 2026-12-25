@@ -25,6 +25,7 @@ import { listRemovedPictures } from "../library/media/removed-pictures";
 import { getSession } from "../users/get-session";
 import {
   PROPOSE_SCOPES,
+  applyFix,
   approve,
   approveFix,
   fixedQuestion,
@@ -400,11 +401,7 @@ describe(approveContentFixes, () => {
       reason: "Correct the title.",
     });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),

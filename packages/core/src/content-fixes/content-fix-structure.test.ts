@@ -18,6 +18,8 @@ import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import * as editionFamily from "../courses/_utils/course-edition-family";
 import { linkResolvedCourseEdition } from "../library/curriculum/link-resolved-course-edition";
 import {
+  applyChanges,
+  applyFix,
   approve,
   proposeFix,
   proposedFix,
@@ -25,18 +27,6 @@ import {
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
-
-async function apply(changes: object[]) {
-  await signInProposer();
-  const fix = await proposeFix({ changes, reason: "Correct the shared curriculum." });
-  const { key } = await signInStaffWithPasskey();
-
-  await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-    fix: { status: "applied" },
-  });
-
-  return fix;
-}
 
 function checkBatch(changes: object[]) {
   return proposeContentFix(
@@ -89,7 +79,10 @@ describe("staff curriculum collections", () => {
       courseFixture({ isPublished: true, language: "pt" }),
     ]);
 
-    const fix = await apply([{ id: source.id, linkEdition: edition.id, model: "Course" }]);
+    const { fix } = await applyChanges([
+      { id: source.id, linkEdition: edition.id, model: "Course" },
+    ]);
+
     const linked = foundRow(await db.query.courses.findFirst({ where: { id: source.id } }));
 
     expect(linked.familyId).toBeTruthy();
@@ -104,11 +97,7 @@ describe("staff curriculum collections", () => {
       await revertFix({ fixId: fix.id, reason: "These courses cover different topics." }),
     );
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(inverse.id);
 
     await expect(
       db.$count(
@@ -185,7 +174,10 @@ describe("staff curriculum collections", () => {
     const second = await libraryLessonFixture({ homeChapterId: chapter.id });
     await chapterLessonFixture({ chapterId: chapter.id, lessonId: first.id, position: 0 });
     await chapterLessonFixture({ chapterId: chapter.id, lessonId: second.id, position: 1 });
-    const fix = await apply([{ id: chapter.id, model: "Chapter", setLessons: [second.id] }]);
+
+    const { fix } = await applyChanges([
+      { id: chapter.id, model: "Chapter", setLessons: [second.id] },
+    ]);
 
     await expect(
       db.query.chapterLessons.findMany({ where: { chapterId: chapter.id } }),
@@ -201,11 +193,7 @@ describe("staff curriculum collections", () => {
       await revertFix({ fixId: fix.id, reason: "Restore the original curriculum." }),
     );
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(inverse.id);
 
     await expect(
       db.query.chapterLessons.findMany({
@@ -234,7 +222,7 @@ describe("staff curriculum collections", () => {
       position: 1,
     });
 
-    await apply([
+    await applyChanges([
       {
         id: course.id,
         model: "Course",
@@ -262,8 +250,8 @@ describe("staff curriculum collections", () => {
     const first = await skillFixture();
     const second = await skillFixture();
     const kept = await lessonSkillFixture({ lessonId: lesson.id, skillId: first.id });
-    await apply([{ id: chapter.id, model: "Chapter", setSkills: [first.id, second.id] }]);
-    await apply([{ id: lesson.id, model: "Lesson", setSkills: [first.id, second.id] }]);
+    await applyChanges([{ id: chapter.id, model: "Chapter", setSkills: [first.id, second.id] }]);
+    await applyChanges([{ id: lesson.id, model: "Lesson", setSkills: [first.id, second.id] }]);
 
     await expect(
       db.query.lessonSkills
@@ -275,7 +263,7 @@ describe("staff curriculum collections", () => {
   it("refuses a newly cyclic edge while allowing removal from an existing cycle", async () => {
     const first = await skillFixture();
     const second = await skillFixture();
-    await apply([{ id: first.id, model: "Skill", setPrerequisites: [second.id] }]);
+    await applyChanges([{ id: first.id, model: "Skill", setPrerequisites: [second.id] }]);
     await signInProposer();
 
     await expect(
@@ -289,7 +277,7 @@ describe("staff curriculum collections", () => {
       .insert(tables.skillPrerequisites)
       .values({ prerequisiteId: first.id, skillId: second.id });
 
-    await apply([{ id: first.id, model: "Skill", setPrerequisites: [] }]);
+    await applyChanges([{ id: first.id, model: "Skill", setPrerequisites: [] }]);
   });
 
   it("refuses empty, duplicate, dangling, private, cross-language and merged children", async () => {
@@ -345,7 +333,7 @@ describe("shared plan graphs", () => {
 
     const fixed = { ...graph, skills: graph.skills.map((entry) => ({ ...entry, lessons: 2 })) };
 
-    const fix = await apply([
+    const { fix } = await applyChanges([
       { id: row.id, model: "LanguageSkillGraph", setGraph: { graph: fixed } },
     ]);
 
@@ -381,11 +369,7 @@ describe("shared plan graphs", () => {
 
     const inverse = proposedFix(await revertFix({ fixId: fix.id, reason: "Restore graph." }));
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(inverse.id);
   });
 
   it("refuses a second edition in the same content language", async () => {
@@ -451,7 +435,7 @@ describe("shared plan graphs", () => {
     ).resolves.toMatchObject({ familyId: family.id });
 
     const retained = await candidate(source.id, anchor);
-    await apply([{ id: anchor.id, model: "Course", unlinkEdition: edition.id }]);
+    await applyChanges([{ id: anchor.id, model: "Course", unlinkEdition: edition.id }]);
     await linkResolvedCourseEdition({ courseId: edition.id });
 
     await expect(

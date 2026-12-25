@@ -3,9 +3,8 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { describe, expect, it, vi } from "vitest";
-import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
-import { approve, proposeFix, question, signInProposer } from "./_test-utils/content-fix-steps";
+import { applyFix, proposeFix, question, signInProposer } from "./_test-utils/content-fix-steps";
 import {
   failFixMedia,
   listPendingFixMedia,
@@ -93,12 +92,6 @@ async function prepareMarks(fixId: string) {
   return need;
 }
 
-async function approveFix(fixId: string) {
-  const { key } = await signInStaffWithPasskey();
-
-  await expect(approve({ fixId, key })).resolves.toMatchObject({ fix: { status: "applied" } });
-}
-
 function explanationMarks(lessonId: string) {
   return db.query.steps
     .findFirst({
@@ -131,7 +124,7 @@ describe("marks on screens a fix rewrites", () => {
       screens: [{ kind: "explanation", text: after }],
     });
 
-    await approveFix(fix.id);
+    await applyFix(fix.id);
 
     await expect(explanationMarks(marked.lesson.id)).resolves.toStrictEqual({
       marks: { ...savedMarks, example, iconNeed: null },
@@ -169,7 +162,7 @@ describe("marks on screens a fix rewrites", () => {
 
     markedAs({ example: "`2 + 2` gives 4.", underline: null });
     await prepareMarks(fix.id);
-    await approveFix(fix.id);
+    await applyFix(fix.id);
 
     await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({ marks: savedMarks });
   });
@@ -187,7 +180,7 @@ describe("marks on screens a fix rewrites", () => {
     }
 
     await failFixMedia({ fixId: fix.id, need });
-    await approveFix(fix.id);
+    await applyFix(fix.id);
 
     await expect(explanationMarks(marked.lesson.id)).resolves.toStrictEqual({
       marks: { ...savedMarks, example: null, iconNeed: null },
@@ -228,7 +221,7 @@ describe("marks on screens a fix rewrites", () => {
 
     expect(need.key).toBe(`marks:${reading.id}`);
 
-    await approveFix(fix.id);
+    await applyFix(fix.id);
 
     await expect(explanationMarks(lesson.id)).resolves.toStrictEqual({
       marks: { ...savedMarks, example },

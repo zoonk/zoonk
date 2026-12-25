@@ -15,6 +15,7 @@ import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { SPEECH_PROVENANCE, mockClipVoice, voicedClip } from "../audio/_test-utils/clip-voice";
 import { randomSerbianKey } from "../library/language/_test-utils/random-serbian-key";
 import {
+  applyFix,
   approve,
   optionsFor,
   proposeFix,
@@ -249,11 +250,7 @@ describe("word and sentence fixes", () => {
     mockClipVoice();
     await voiceContentFix({ fixId: fix.id });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
   });
 
   it("keeps approval gated until both clips are ready and leaves a completed clip alone on retry", async () => {
@@ -335,11 +332,7 @@ describe("word and sentence fixes", () => {
 
     expect(revert).toMatchObject({ mediaOwed: false });
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: revert.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(revert.id);
 
     await expect(
       db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
@@ -393,11 +386,7 @@ describe("word and sentence fixes", () => {
     expect(revert).toMatchObject({ mediaOwed: false });
     expect(revert.effects).not.toContainEqual(expect.objectContaining({ kind: "voiceOwed" }));
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: revert.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(revert.id);
 
     await expect(
       db.query.words.findFirst({ where: { id: word.id } }).then(foundRow),
@@ -453,11 +442,7 @@ describe("word and sentence fixes", () => {
     expect(fix).toMatchObject({ media: [], mediaOwed: false });
     expect(fix.effects).not.toContainEqual(expect.objectContaining({ kind: "voiceOwed" }));
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(fix.id);
 
     await expect(
       db.query.sentences.findFirst({ where: { id: sentence.id } }).then(foundRow),
@@ -938,11 +923,7 @@ describe("word and sentence fixes", () => {
     await signInProposer();
     const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
 
-    const { key } = await signInStaffWithPasskey();
-
-    await expect(approve({ fixId: revert.id, key })).resolves.toMatchObject({
-      fix: { status: "applied" },
-    });
+    await applyFix(revert.id);
 
     const [revertedStep, revertedLink] = await readFixed();
 

@@ -20,16 +20,8 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { assert, describe, expect, it } from "vitest";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { loadGoalPlannerLessons } from "../plans/_utils/planner-lessons";
-import { approve, proposeFix, revertFix, signInProposer } from "./_test-utils/content-fix-steps";
+import { applyChanges, approve, revertFix, signInProposer } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
-
-async function apply(changes: object[]) {
-  await signInProposer();
-  const fix = await proposeFix({ changes, reason: "Probe." });
-  const { key } = await signInStaffWithPasskey();
-  const decided = await approve({ fixId: fix.id, key });
-  return { decided, fix };
-}
 
 describe("content fix regressions", () => {
   it("requires at least one course chapter", async () => {
@@ -141,7 +133,7 @@ describe("content fix regressions", () => {
       skills: graph.skills.map((entry) => ({ ...entry, lessons: 2 })),
     };
 
-    const { decided, fix } = await apply([
+    const { fix } = await applyChanges([
       { id: row.id, model: "ExamSkillGraph", setGraph: { graph: fixed } },
     ]);
 
@@ -155,13 +147,11 @@ describe("content fix regressions", () => {
     const inverse = await revertFix({ fixId: fix.id, reason: "Restore graph." });
 
     expect({
-      decided: "fix" in decided ? decided.fix?.status : decided.status,
       inverse: inverse.status,
       lessons: (stored.graph as typeof graph).skills[0]?.lessons,
       primaryCourseKept: stored.primaryCourseId === course.id,
       updatedAtMoved: stored.updatedAt.getTime() > row.updatedAt.getTime(),
     }).toStrictEqual({
-      decided: "applied",
       inverse: "proposed",
       lessons: 2,
       primaryCourseKept: true,

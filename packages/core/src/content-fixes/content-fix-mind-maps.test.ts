@@ -21,8 +21,8 @@ import {
   showStandaloneMindMap,
 } from "../mind-maps/standalone-map-generation";
 import {
+  applyChanges,
   approve,
-  proposeFix,
   proposedFix,
   revertFix,
   signInProposer,
@@ -47,14 +47,6 @@ const provenance = {
 
 function drawnMap({ ownerId }: { ownerId?: string } = {}) {
   return drawnMindMapFixture({ imageModel: "openai/gpt-image-2.5-flare", ownerId });
-}
-
-async function applyFix(changes: object[]) {
-  await signInProposer();
-  const fix = await proposeFix({ changes, reason: "Correct the topic map." });
-  const approver = await signInStaffWithPasskey();
-  const decided = await approve({ fixId: fix.id, key: approver.key });
-  return { decided: "fix" in decided ? decided.fix?.status : decided.status, fix };
 }
 
 function runsAlive(...live: string[]) {
@@ -103,7 +95,7 @@ describe("topic mind map fixes", () => {
 
     const title = `Photosynthesis in plants ${randomUUID().slice(0, 8)}`;
 
-    const { decided, fix } = await applyFix([
+    const { fix } = await applyChanges([
       { id: map.id, model: "MindMap", set: { structure: corrected, title } },
     ]);
 
@@ -137,7 +129,6 @@ describe("topic mind map fixes", () => {
 
     expect({
       claims: claims.filter(Boolean).length,
-      decided,
       effects: fix.effects,
       owed: owed.filter((id) => id === map.id).length,
       owedAfter: owedAfter.includes(map.id),
@@ -160,7 +151,6 @@ describe("topic mind map fixes", () => {
       started,
     }).toStrictEqual({
       claims: 1,
-      decided: "applied",
       effects: [{ kind: "mindMapRedrawOwed", mindMapId: map.id }],
       owed: 1,
       owedAfter: false,
@@ -211,7 +201,7 @@ describe("topic mind map fixes", () => {
       }),
     ).resolves.toMatchObject({ status: "invalid" });
 
-    const { decided, fix } = await applyFix([
+    const { fix } = await applyChanges([
       { id: map.id, model: "MindMap", set: { title: `${map.title} basics` } },
     ]);
 
@@ -224,13 +214,13 @@ describe("topic mind map fixes", () => {
       title: `${map.title} basics`,
     });
 
-    expect({ decided, effects: fix.effects }).toStrictEqual({ decided: "applied", effects: [] });
+    expect(fix.effects).toStrictEqual([]);
   });
 
   it("puts the old outline and its checked picture back when an outline fix is reverted, owing no redraw", async () => {
     const map = await drawnMap();
 
-    const { fix } = await applyFix([
+    const { fix } = await applyChanges([
       { id: map.id, model: "MindMap", set: { structure: corrected } },
     ]);
 
