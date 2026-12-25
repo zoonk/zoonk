@@ -276,10 +276,21 @@ public enum AnswerDiff {
         return .same(words(.same))
       }
 
-      let right = Edges(words(.right))
+      let right = split(words(.right))
       return .changed(
-        lead: right.lead, wrong: Edges(words(.wrong)).core, right: right.core, trail: right.trail)
+        lead: right.lead, wrong: split(words(.wrong)).core, right: right.core, trail: right.trail)
     }
+  }
+
+  /// The punctuation at a run's ends belongs to its first and last words, so a mark that stands
+  /// alone, as French writes " !", stays in the run.
+  private static func split(_ run: String) -> (lead: String, core: String, trail: String) {
+    let words = run.split(whereSeparator: \.isWhitespace).map(String.init)
+    let lead = words.first.map { Edges($0).lead } ?? ""
+    let trail = words.last.map { Edges($0).trail } ?? ""
+    let core = run.unicodeScalars.dropFirst(lead.unicodeScalars.count)
+      .dropLast(trail.unicodeScalars.count)
+    return (lead, String(String.UnicodeScalarView(core)), trail)
   }
 
   private static func spaceOut(_ stretches: [Stretch]) -> [Part] {

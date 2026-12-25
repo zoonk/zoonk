@@ -39,6 +39,31 @@ describe(diffAnswer, () => {
     ]);
   });
 
+  it("shows a missing mark that stands alone as added", () => {
+    expect(
+      diffAnswer({
+        answer: "Bonjour je m'appele Marie et toi",
+        correct: "Bonjour ! Je m'appelle Marie, et toi ?",
+      }),
+    ).toStrictEqual([
+      { kind: "same", text: "Bonjour " },
+      { kind: "right", text: "!" },
+      { kind: "same", text: " Je " },
+      { kind: "wrong", text: "m'appele" },
+      { kind: "right", text: "m'appelle" },
+      { kind: "same", text: " Marie, et toi " },
+      { kind: "right", text: "?" },
+    ]);
+
+    expect(
+      diffAnswer({ answer: "Bonjour m'appelle Marie", correct: "Bonjour ! Je m'appelle Marie" }),
+    ).toStrictEqual([
+      { kind: "same", text: "Bonjour " },
+      { kind: "right", text: "! Je" },
+      { kind: "same", text: " m'appelle Marie" },
+    ]);
+  });
+
   it("shows a word the learner left out and one they added", () => {
     expect(diffAnswer({ answer: "Eu quero muito pão", correct: "Eu não quero pão" })).toStrictEqual(
       [

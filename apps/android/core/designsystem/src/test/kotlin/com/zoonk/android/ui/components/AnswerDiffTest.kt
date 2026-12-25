@@ -17,6 +17,27 @@ class AnswerDiffTest {
     }
 
     @Test
+    fun showsAMissingMarkThatStandsAloneAsAdded() {
+        assertEquals(
+            listOf(
+                part(Same, "Bonjour "),
+                part(Right, "!"),
+                part(Same, " Je "),
+                part(Wrong, "m'appele"),
+                part(Same, " "),
+                part(Right, "m'appelle"),
+                part(Same, " Marie, et toi "),
+                part(Right, "?"),
+            ),
+            diffAnswer("Bonjour je m'appele Marie et toi", "Bonjour ! Je m'appelle Marie, et toi ?"),
+        )
+        assertEquals(
+            listOf(part(Same, "Bonjour "), part(Right, "! Je"), part(Same, " m'appelle Marie")),
+            diffAnswer("Bonjour m'appelle Marie", "Bonjour ! Je m'appelle Marie"),
+        )
+    }
+
+    @Test
     fun showsAWordTheLearnerLeftOutAndOneTheyAdded() {
         assertEquals(
             listOf(part(Same, "Eu "), part(Right, "não"), part(Same, " quero "), part(Wrong, "muito"), part(Same, " pão")),
