@@ -23,6 +23,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -181,11 +183,19 @@ private fun Signer(
     // It stays in memory while it's hidden, and out of the way of a finger and of TalkBack.
     if (shown == null || !isShown) return
 
-    // Main's: whole where there's room, and four fifths of it on a phone.
     val pixels = LocalWindowInfo.current.containerSize.width
     val window = with(LocalDensity.current) { pixels.toDp() }
-    val width = if (window < WIDE) 224.dp else 280.dp
-    Box(modifier.padding(end = 8.dp, bottom = 96.dp).size(width, width * 1.4f)) {
+    Box(
+        modifier
+            .padding(end = 8.dp, bottom = 96.dp)
+            .graphicsLayer {
+                // Main's `scale-80`: it's laid out whole, and a phone shows it smaller.
+                val shown = if (window < WIDE) 0.8f else 1f
+                scaleX = shown
+                scaleY = shown
+                transformOrigin = TransformOrigin(1f, 1f)
+            }.size(280.dp, 392.dp),
+    ) {
         // Behind it, since its own page covers this as soon as there is one.
         if (shown.state == Translator.State.Loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
         AndroidView(factory = { shown.view.also { (it.parent as? ViewGroup)?.removeView(it) } }, modifier = Modifier.fillMaxSize())
