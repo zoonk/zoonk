@@ -6,7 +6,9 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOnDay } from "../access/school-day";
+import { EXPECTED, IS_AWAY, WAS_DUE } from "../attendance/days-away";
 import { type RollSlot, listRollSlots } from "../attendance/roll-slots";
+import { byClassName } from "../classes/class-order";
 import { nameTeachersToday } from "../classes/name-teachers";
 import { listMeetings } from "../day/class-meets";
 import { getMainGrade, makeCalendars } from "../day/read-class";
@@ -49,12 +51,9 @@ function countDays({ db, today }: { db: SchoolsDb; today: Date }): Promise<Schoo
       SELECT DISTINCT day FROM attendance_rolls WHERE day <= ${today}::date ORDER BY day DESC LIMIT ${DAYS_SHOWN}
     ), students AS (
       SELECT roll.day, enrollment.person_id,
-        bool_and(mark.meaning IS NOT NULL AND mark.meaning IN ('excused', 'unexcused')) AS is_away
-      FROM attendance_rolls roll
-        CROSS JOIN LATERAL unnest(roll.expected) AS due(id)
-        JOIN enrollments enrollment ON enrollment.id = due.id
-        LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = due.id
-      WHERE roll.day IN (SELECT day FROM shown) AND mark.meaning IS DISTINCT FROM 'notExpected'
+        ${IS_AWAY} AS is_away
+      FROM ${EXPECTED}
+      WHERE roll.day IN (SELECT day FROM shown) AND ${WAS_DUE}
       GROUP BY roll.day, enrollment.person_id
     )
     SELECT day, count(*) FILTER (WHERE NOT is_away)::int AS here, count(*)::int AS "of"
@@ -156,10 +155,7 @@ export const seeSchoolDay = defineSchoolRead({
       counted: new Set(rolls.map(({ classId }) => classId)).size,
       days: days.map(({ day, here, of }) => ({ day: toIsoDay(day), here, of })),
       today,
-      untaken: untaken.toSorted(
-        (a, b) =>
-          a.className.localeCompare(b.className, undefined, { numeric: true }) || a.slot - b.slot,
-      ),
+      untaken: untaken.toSorted((a, b) => byClassName(a.className, b.className) || a.slot - b.slot),
     };
   },
   target: ({ schoolId }) => ({ school: schoolId }),

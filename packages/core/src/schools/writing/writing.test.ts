@@ -7,7 +7,7 @@ import {
 import { checkStudentDanger } from "@zoonk/ai/tasks/schools/student-danger";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { endOfPlan } from "../_test-utils/plan-end";
+import { endPlan } from "../_test-utils/plan-end";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -169,13 +169,6 @@ const countOwed = (rowId: string, kind = "readWriting") =>
 
 const watch = (rowId: string, tries = 1) =>
   watchWords({ rowId, schoolId: world.home.schoolId, tries });
-
-function endPlan(daysAgo: number) {
-  return db
-    .update(tables.subscriptions)
-    .set({ periodEnd: endOfPlan(daysAgo) })
-    .where(eq(tables.subscriptions.referenceId, world.townId));
-}
 
 describe("a text a student hands in", () => {
   beforeAll(async () => {
@@ -599,10 +592,10 @@ describe("a text a student hands in", () => {
   it("asks no model once the plan is over, for a text that was already waiting", async () => {
     const { assignmentId } = await give();
     const { workId } = await send(assignmentId);
-    await endPlan(31);
+    await endPlan([world.townId], 31);
 
     await Promise.all([readFirst(workId), watch(workId)]);
-    await endPlan(-200);
+    await endPlan([world.townId], -200);
 
     expect(readStudentWriting).not.toHaveBeenCalled();
     expect(checkStudentDanger).not.toHaveBeenCalled();

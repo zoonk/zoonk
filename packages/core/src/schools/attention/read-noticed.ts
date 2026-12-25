@@ -5,6 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readAttendanceCounts } from "../attendance/count-attendance";
+import { EXPECTED, IS_AWAY, WAS_DUE } from "../attendance/days-away";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { findScale, haveOneScale } from "../marks/book-cell";
 import { closedTermSchema } from "../marks/closed-term";
@@ -60,13 +61,10 @@ async function readDays(db: SchoolsDb, { ids, today }: { ids: string[]; today: s
       HAVING count(DISTINCT roll.day) >= ${FEWEST_DAYS_AWAY}
     ), days AS (
       SELECT enrollment.person_id, roll.day,
-        bool_and(mark.meaning IS NOT NULL AND mark.meaning IN ('excused', 'unexcused')) AS is_away
-      FROM attendance_rolls roll
-        CROSS JOIN LATERAL unnest(roll.expected) AS due(id)
-        JOIN enrollments enrollment ON enrollment.id = due.id
-        LEFT JOIN attendance_marks mark ON mark.roll_id = roll.id AND mark.enrollment_id = due.id
+        ${IS_AWAY} AS is_away
+      FROM ${EXPECTED}
       WHERE roll.day >= ${from}::date AND enrollment.person_id IN (SELECT person_id FROM candidates)
-        AND mark.meaning IS DISTINCT FROM 'notExpected'
+        AND ${WAS_DUE}
       GROUP BY enrollment.person_id, roll.day
     )
     SELECT person_id AS "personId", array_agg(is_away ORDER BY day) AS away,

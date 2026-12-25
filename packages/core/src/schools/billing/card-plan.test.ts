@@ -6,6 +6,7 @@ import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
+import { stripe } from "../../_test-utils/stripe-client-here";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -21,12 +22,8 @@ import { readBill } from "./read-bill";
 import { handleSchoolEvent, tendSchoolBill } from "./sync-card-plan";
 import type Stripe from "stripe";
 
-const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
-
 // Stripe is an external service; what we save of it is real.
-vi.mock("@zoonk/auth/stripe/client", () => ({
-  stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
-}));
+vi.mock("@zoonk/auth/stripe/client", () => import("../../_test-utils/stripe-client-here"));
 
 vi.mock("./ask-bill", () => import("../../_test-utils/ask-bill-here"));
 

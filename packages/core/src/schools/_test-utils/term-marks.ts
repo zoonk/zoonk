@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { vi } from "vitest";
 import { changeSchool } from "../access/run-school-capability";
 import { closeTerm } from "../marks/close-term";
 import { type YearRules } from "../places/year-schema";
@@ -68,6 +69,13 @@ export async function writeColumns(
   });
 
   return made.map(({ id }) => id);
+}
+
+/** Moves a frozen clock to the last day of the school's year, and says the year's rules. */
+export async function goToYearEnd(school: OneSchool): Promise<YearRules> {
+  const { rules } = await school.within((db) => readYear(db, school.yearId));
+  vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
+  return rules;
 }
 
 /** Days when attendance was taken by the class, and how many of them each named student missed. */
@@ -143,4 +151,38 @@ export async function closeTerms({
       throw new Error(`Term ${termKey} of ${subject} didn't close: ${JSON.stringify(answer)}`);
     }
   }
+}
+
+/** What each of these students got in a term of math, with no marks behind it. Open when nobody closed it. */
+export function writeResults(
+  school: OneSchool,
+  {
+    className,
+    closedAt,
+    students,
+    termKey,
+    value,
+  }: {
+    className: string;
+    closedAt: Date | null;
+    students: readonly SeededName[];
+    termKey: string;
+    value: number;
+  },
+) {
+  return school.within((db) =>
+    db
+      .insert(tables.termResults)
+      .values(
+        students.map((name) => ({
+          calculated: { gradeKey: className.slice(0, 1), parts: [], value },
+          classId: school.classId(className),
+          classSubjectId: school.subjectId(className, "math"),
+          closedAt,
+          enrollmentId: school.enrollmentId(name),
+          present: [],
+          termKey,
+        })),
+      ),
+  );
 }

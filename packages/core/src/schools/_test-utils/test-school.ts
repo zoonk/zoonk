@@ -9,6 +9,7 @@ import { seePile } from "../tests/see-pile";
 import { seeTest } from "../tests/see-test";
 import { makeOneSchool } from "./one-school";
 import { signInWithSchoolSession } from "./sign-in";
+import { CHOICES, toWheelContent } from "./wheel-question";
 
 type Name = readonly [string, string];
 
@@ -30,29 +31,9 @@ export async function ready<Data>(
   return data;
 }
 
-const CHOICES = ["a cart", "a kite", "a drum", "a bell"];
-
-/** Four answers with this one right. */
-export function toOptions(right: number) {
-  return CHOICES.map((text, index) => ({
-    isCorrect: index === right,
-    misconception: null,
-    reason: "It has wheels.",
-    text,
-  }));
-}
-
 async function makeBankItem({ right, skillId }: { right: number; skillId: string }) {
   const { id } = await itemFixture({
-    content: {
-      context: null,
-      fixedOrder: false,
-      image: null,
-      options: toOptions(right),
-      question: "Which one rolls?",
-      select: 1,
-      visual: null,
-    },
+    content: toWheelContent({ right }),
     format: "multipleChoice",
     skillId,
     stage: "youngTeens",

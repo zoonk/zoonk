@@ -1,6 +1,7 @@
 import "server-only";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { byClassName } from "../classes/class-order";
 import { listTeaching } from "../teaching/list-teaching";
 import { type TestToTake, seeTestToTake } from "./own-test";
 import { type OwnTest, listOwnTests } from "./own-tests";
@@ -67,8 +68,7 @@ export async function getClassesForTest(assignmentId: string): Promise<ClassForT
     )
     .toSorted(
       (a, b) =>
-        Number(isOfGrade(b)) - Number(isOfGrade(a)) ||
-        a.className.localeCompare(b.className, undefined, { numeric: true }),
+        Number(isOfGrade(b)) - Number(isOfGrade(a)) || byClassName(a.className, b.className),
     );
 
   // A class of several grades comes once for each.

@@ -1,5 +1,5 @@
 import "server-only";
-import { type WorkAnswer, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Work, type WorkAnswer, eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -13,8 +13,7 @@ import { findLatestTry } from "../work/work-decision";
 import { endTry } from "./end-try";
 import { readTest } from "./hold-test";
 import { findNextFirst, showOpen, testAnswerSchema } from "./own-questions";
-import { findOwnTestState } from "./own-state";
-import { findOwnTest, toVariant } from "./own-test";
+import { findOwnTest, readOwnTries, toVariant } from "./own-test";
 import {
   type TestClock,
   isTimeUp,
@@ -42,15 +41,9 @@ export const startTest = defineSchoolChange({
   isOwnWork: true,
   name: "startTest",
   output: startedSchema,
-  run: async ({ actor, db, now, school, target }, { assignmentId }) => {
-    const own = await findOwnTest({
-      assignmentId,
-      classId: target.classId,
-      db,
-      now,
-      personId: actor.personId,
-      school,
-    });
+  run: async (given, { assignmentId }) => {
+    const { db, now } = given;
+    const own = await findOwnTest(given, assignmentId);
 
     if (!own) {
       return refuse("notForYou");
@@ -62,12 +55,8 @@ export const startTest = defineSchoolChange({
       return refuse("yearClosed");
     }
 
-    const works = await db.query.works.findMany({
-      where: { assignmentId, enrollmentId: student.id },
-    });
-
     const { row, rules } = test;
-    const state = findOwnTestState({ now, rules, test: row, works });
+    const { state, works } = await readOwnTries({ db, now, student, test });
 
     if (state !== "open") {
       return refuse(state);
@@ -140,6 +129,25 @@ function toOver(now: Date) {
   return { isOver: true, leftMs: 0, next: null, now: now.toISOString() };
 }
 
+/** Ends a try whose time ran out while its page was asking for something else. */
+async function endLate({ db, now, work }: { db: SchoolsDb; now: Date; work: Work }) {
+  await endTry({ db, finishedAt: work.endsAt ?? now, workId: work.id });
+  return { after: {}, before: null, output: toOver(now) };
+}
+
+async function saveClock(
+  db: SchoolsDb,
+  { clock, workId }: { clock: TestClock; workId: string },
+): Promise<void> {
+  foundRow(
+    await db
+      .update(tables.works)
+      .set(toSaved(clock))
+      .where(eq(tables.works.id, workId))
+      .returning({ id: tables.works.id }),
+  );
+}
+
 function toBeat({ endsAt }: TestClock, now: Date) {
   return {
     isOver: false,
@@ -162,17 +170,10 @@ export const beatTest = defineSchoolChange({
     const { clock, isOver, work } = await holdRunning({ db, now, workId });
 
     if (isOver) {
-      await endTry({ db, finishedAt: work.endsAt ?? now, workId });
-      return { after: {}, before: null, output: toOver(now) };
+      return endLate({ db, now, work });
     }
 
-    foundRow(
-      await db
-        .update(tables.works)
-        .set(toSaved(clock))
-        .where(eq(tables.works.id, workId))
-        .returning({ id: tables.works.id }),
-    );
+    await saveClock(db, { clock, workId });
 
     return { after: {}, before: null, output: toBeat(clock, now) };
   },
@@ -207,8 +208,7 @@ export const answerTest = defineSchoolChange({
     const { assignment, clock, isOver, work } = await holdRunning({ db, now, workId });
 
     if (isOver) {
-      await endTry({ db, finishedAt: work.endsAt ?? now, workId });
-      return { after: {}, before: null, output: toOver(now) };
+      return endLate({ db, now, work });
     }
 
     const test = await readTest(db, assignment.id);
@@ -259,13 +259,7 @@ export const answerTest = defineSchoolChange({
       return refuse("otherQuestion");
     }
 
-    foundRow(
-      await db
-        .update(tables.works)
-        .set(toSaved(clock))
-        .where(eq(tables.works.id, workId))
-        .returning({ id: tables.works.id }),
-    );
+    await saveClock(db, { clock, workId });
 
     const beat = toBeat(clock, now);
 

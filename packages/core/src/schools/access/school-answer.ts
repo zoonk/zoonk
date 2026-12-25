@@ -9,6 +9,18 @@ export type SchoolAnswer<Data> =
   | { name?: string; now?: unknown; reason: string; status: "refused" }
   | { status: "held" | "notFound" | "secondStepNeeded" | "signedOut" };
 
+/** Goes on from what an answer has. One with nothing in it, or that isn't ready, is the answer. */
+export async function withData<Data, Made>(
+  answer: SchoolAnswer<Data | null>,
+  goOn: (data: Data) => Promise<SchoolAnswer<Made | null>>,
+): Promise<SchoolAnswer<Made | null>> {
+  if (answer.status !== "ready") {
+    return answer;
+  }
+
+  return answer.data === null ? { data: null, status: "ready" } : goOn(answer.data);
+}
+
 export type Outcome = SchoolAnswer<unknown>;
 
 export const NOT_FOUND: Outcome = { status: "notFound" };

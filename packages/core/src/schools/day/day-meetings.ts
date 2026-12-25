@@ -1,5 +1,6 @@
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { getTaken } from "../attendance/roll-slots";
+import { byClassName } from "../classes/class-order";
 import { toMinutes } from "../day/clock-time";
 import { type Localized } from "../places/place-schema";
 import { listMeetings } from "./class-meets";
@@ -122,7 +123,7 @@ export function makeDayMeetings(taught: readonly TaughtSubject[]) {
     ).toSorted(
       (a, b) =>
         (a.startsAt ?? LAST).localeCompare(b.startsAt ?? LAST) ||
-        a.className.localeCompare(b.className, undefined, { numeric: true }),
+        byClassName(a.className, b.className),
     );
 
   return {

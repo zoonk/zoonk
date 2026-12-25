@@ -14,6 +14,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getRoleAccess } from "../access/roles";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { type FoundTarget } from "../access/targets";
 import { deleteSchoolFiles, getSchoolFolder } from "../data/school-files";
 import { liveRole } from "../roles/role-rules";
 import { holdSession, lockSession, placeSchema } from "../teaching/plan-place";
@@ -82,6 +83,15 @@ async function readOwnBoards({
     own.some((role) => role.classSubjectId === null || role.classSubjectId === classSubjectId);
 }
 
+/** Whether one day's board is theirs, to see its photos and take one out. */
+async function isOwnBoard({
+  target: { classId, classSubjectId },
+  ...asking
+}: Omit<Asking, "classId"> & { target: Pick<FoundTarget, "classId" | "classSubjectId"> }) {
+  const isOwn = await readOwnBoards({ ...asking, classId, isForLeaders: true });
+  return isOwn(classSubjectId);
+}
+
 /**
  * One more photo of what was on the board. `storeBoardPhoto` asks for it, and stores the photo where this says. The
  * device names each, so one sent twice is one. Where no student gets in nobody would see it, so none is kept.
@@ -140,13 +150,8 @@ export const removeBoardPhoto = defineSchoolChange({
   input: oneOf,
   name: "removeBoardPhoto",
   output: photosSchema,
-  run: async (
-    { actor, db, now, school, target: { classId, classSubjectId } },
-    { name, sessionId },
-  ) => {
-    const isOwn = await readOwnBoards({ actor, classId, db, isForLeaders: true, now, school });
-
-    if (!isOwn(classSubjectId)) {
+  run: async ({ actor, db, now, school, target }, { name, sessionId }) => {
+    if (!(await isOwnBoard({ actor, db, now, school, target }))) {
       return refuse("notTheirs");
     }
 
@@ -179,11 +184,8 @@ export const seeBoardPhoto = defineSchoolRead({
   input: oneOf,
   name: "seeBoardPhoto",
   output: z.object({ pathname: z.string().nullable() }),
-  run: async (
-    { actor, db, now, school, target: { classId, classSubjectId } },
-    { name, sessionId },
-  ) => {
-    const isOwn = await readOwnBoards({ actor, classId, db, isForLeaders: true, now, school });
+  run: async ({ actor, db, now, school, target }, { name, sessionId }) => {
+    const isOwn = await isOwnBoard({ actor, db, now, school, target });
 
     const { photoUrls, state } = foundRow(
       await db.query.classSessions.findFirst({
@@ -197,7 +199,7 @@ export const seeBoardPhoto = defineSchoolRead({
 
     return {
       pathname:
-        isOut && isOwn(classSubjectId)
+        isOut && isOwn
           ? (photoUrls.find((pathname) => getWorkFileName(pathname) === name) ?? null)
           : null,
     };

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
-import { loadCurriculum } from "../curricula/load-curriculum";
 import { listGradeItems } from "../library/shared-items";
 import { classAt } from "./math-teacher";
 import { type makeOneSchool } from "./one-school";
+import { loadTestCurriculum } from "./test-curriculum";
 
 /** A curriculum nobody has written from, with this many items in grade 6 math, all about writing or none. */
 export async function makeCurriculum({
@@ -19,36 +19,15 @@ export async function makeCurriculum({
 } = {}) {
   const curriculum = randomUUID();
 
-  await loadCurriculum({
-    framework: {
-      credit: null,
-      id: curriculum,
-      language: "en",
-      license: null,
-      name: "Test curriculum",
-      place,
-      publisher: curriculum,
-      source: null,
-      textUse,
-      validFrom: null,
-      validTo: null,
-      version: "1",
-    },
+  await loadTestCurriculum({
+    curriculum,
+    isWriting,
     items: Array.from({ length: items }, (_, order) => ({
       code: null,
-      grades: ["6"],
       id: `${curriculum}.${order}`,
-      isWriting,
-      kind: "standard",
-      order,
-      otherCodes: [],
-      parent: null,
-      replacedBy: null,
-      shortTitle: `Item ${order + 1}`,
-      subjects: ["math"],
-      teachable: true,
-      text: `What item ${order + 1} asks`,
     })),
+    place,
+    textUse,
   });
 
   const listed = await listGradeItems({ curriculum, gradeKey: "6", subjectKey: "math" });

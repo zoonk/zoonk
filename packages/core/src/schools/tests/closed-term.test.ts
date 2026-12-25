@@ -2,18 +2,13 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
+import { toMathTeacher } from "../_test-utils/math-teacher";
 import { signInToSchool } from "../_test-utils/sign-in";
-import { closeTerms, writeColumns, writeDays } from "../_test-utils/term-marks";
-import {
-  ANA,
-  BO,
-  CY,
-  type TestSchool,
-  makeTestSchool,
-  ready,
-  toOptions,
-} from "../_test-utils/test-school";
+import { closeTerms, goToYearEnd, writeColumns, writeDays } from "../_test-utils/term-marks";
+import { ANA, BO, CY, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
+import { findRight, toOptions } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { closeTerm, shareTerm } from "../marks/close-term";
 import { addMarkColumn } from "../marks/columns";
@@ -64,24 +59,10 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     forbidAi();
     teacher = await userFixture({ name: "Grace Lin" });
 
-    school = await makeTestSchool({
-      staff: [
-        {
-          email: teacher.email,
-          name: ["Grace", "Lin"],
-          place: { inClass: "6A", subject: "math" },
-          role: "teacher",
-        },
-      ],
-    });
+    school = await makeTestSchool({ staff: [toMathTeacher(teacher.email)] });
 
     classSubjectId = school.subjectId("6A", "math");
-    // Only the clock moves: what the database waits for goes on.
-    vi.useFakeTimers({ now: new Date(`${TEST_DAY}T15:00:00Z`), toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    freezeClock(new Date(`${TEST_DAY}T15:00:00Z`));
   });
 
   const addColumn = async (assignmentId: string) => {
@@ -150,8 +131,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
       );
     }
 
-    const { rules } = await school.within((client) => readYear(client, school.yearId));
-    vi.setSystemTime(new Date(`${rules.ends}T12:00:00Z`));
+    const rules = await goToYearEnd(school);
 
     await writeDays({
       className: "6A",
@@ -395,12 +375,7 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
     const answer = async (workId: string, place: number) => {
       const { questions, versions } = await readContent(assignmentId);
       const { choices = [], questionId = "" } = versions.A?.[place] ?? {};
-      const question = questions.find(({ id }) => id === questionId);
-
-      const right =
-        question?.format === "multipleChoice"
-          ? question.content.options.findIndex(({ isCorrect }) => isCorrect)
-          : -1;
+      const right = findRight(questions, questionId);
 
       return ready(
         changeSchool(answerTest, {

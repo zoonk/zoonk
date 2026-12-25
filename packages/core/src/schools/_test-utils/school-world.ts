@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { recordSecondStep } from "../access/second-step";
 import {
   seededClassId,
   seededEnrollmentId,
@@ -18,8 +17,9 @@ import { type GivenPlace, giveSchoolLesson, writeSchoolCourse } from "./seeded-l
 import {
   type Account,
   type Identity,
-  addSession,
+  asAccount,
   asSomeone,
+  identifyAccount,
   signInToSchool,
   signInWithSchoolSession,
   signOutOfSchool,
@@ -302,10 +302,7 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
       return { account: null, request, sessionId: null };
     }
 
-    const account = accounts[persona];
-    const sessionId = await addSession(account);
-    await recordSecondStep({ sessionId, userId: account.id });
-    return { account, request: new Headers(), sessionId };
+    return identifyAccount(accounts[persona]);
   }
 
   return {
@@ -317,12 +314,8 @@ export async function makeSchoolWorld({ life }: Pick<SeededSchool, "life"> = {})
       return asSomeone(await identity, act);
     },
     /** Runs as whoever opened the practice space, past their second step. */
-    asPracticePrincipal: async <T>(act: () => Promise<T>): Promise<T> => {
-      const account = accounts.practicePrincipal;
-      const sessionId = await addSession(account);
-      await recordSecondStep({ sessionId, userId: account.id });
-      return asSomeone({ account, request: new Headers(), sessionId }, act);
-    },
+    asPracticePrincipal: <T>(act: () => Promise<T>): Promise<T> =>
+      asAccount(accounts.practicePrincipal, act),
     course,
     /** The mother's copy of a message about the child, and the address she got it with. */
     deliveryId,

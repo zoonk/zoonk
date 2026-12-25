@@ -7,7 +7,7 @@ import { sendEmail } from "@zoonk/mailer";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory, storedAt } from "../../_test-utils/blob-uploads";
-import { endOfPlan } from "../_test-utils/plan-end";
+import { endPlan } from "../_test-utils/plan-end";
 import { type SchoolWorld, type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
 import { startCase } from "../absences/hold-absence";
 import { type SchoolsDb } from "../access/in-schools";
@@ -617,10 +617,7 @@ describe("records whose time is over", () => {
 
     expect(dataTables).toStrictEqual(expect.arrayContaining(["school_people", "school_messages"]));
 
-    await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: endOfPlan(121) })
-      .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
+    await endPlan([schoolId, world.townId], 121);
 
     await expect(tendClosedSchool({ schoolId })).resolves.toStrictEqual({ is: "told" });
     await expect(tendClosedSchool({ schoolId })).resolves.toStrictEqual({ is: "waiting" });
@@ -674,10 +671,7 @@ describe("records whose time is over", () => {
         .values({ askedBy: "A court", personId, until: new Date("2099-01-01"), why: "A case" });
     });
 
-    await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: endOfPlan(121) })
-      .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
+    await endPlan([schoolId, world.townId], 121);
 
     await tendClosedSchool({ schoolId });
     const later = new Date(Date.now() + 15 * MS_PER_DAY);
@@ -697,10 +691,7 @@ describe("records whose time is over", () => {
   it("aren't deleted from a school whose next plan is agreed, and can be read until it starts", async () => {
     const { schoolId } = world.home;
 
-    await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: endOfPlan(121) })
-      .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
+    await endPlan([schoolId, world.townId], 121);
 
     await expect(tendClosedSchool({ schoolId })).resolves.toStrictEqual({ is: "told" });
 
@@ -729,17 +720,9 @@ describe("records whose time is over", () => {
   it("aren't deleted from a school that came back in its last days", async () => {
     const { schoolId } = world.home;
 
-    const setEnd = (periodEnd: Date) =>
-      db
-        .update(tables.subscriptions)
-        .set({ periodEnd })
-        .where(matching.subscriptions({ referenceId: { in: [schoolId, world.townId] } }));
-
-    await setEnd(endOfPlan(121));
-
+    await endPlan([schoolId, world.townId], 121);
     await tendClosedSchool({ schoolId });
-
-    await setEnd(new Date(Date.now() + 300 * MS_PER_DAY));
+    await endPlan([schoolId, world.townId], -300);
 
     const later = new Date(Date.now() + 15 * MS_PER_DAY);
 

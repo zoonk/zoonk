@@ -7,6 +7,7 @@ import { type SchoolActor, defineSchoolChange, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { readClassRules } from "../classes/class-rules";
 import { getSubjectCourse } from "../classes/class-shape";
 import { liveRole } from "../roles/role-rules";
 import { pickCurrentYear } from "../years/current-year";
@@ -157,14 +158,7 @@ export const giveCourseToClass = defineSchoolChange({
   name: "giveCourseToClass",
   output: z.object({ giftId: uuidSchema() }),
   run: async ({ actor, db, loaded, now }, { classId, ...given }) => {
-    const { gradeKeys, yearId } = foundRow(
-      await db.query.schoolClasses.findFirst({
-        columns: { gradeKeys: true, yearId: true },
-        where: { id: classId },
-      }),
-    );
-
-    const { rules } = await readYear(db, yearId);
+    const { gradeKeys, rules } = await readClassRules(db, classId);
 
     if (!gradeKeys.includes(given.grade) || !fitsGrade({ course: loaded, given, rules })) {
       return refuse("notFound");

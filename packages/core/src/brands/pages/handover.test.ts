@@ -24,6 +24,7 @@ import { actorOf, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
+import { stripe } from "../../_test-utils/stripe-client-here";
 import { getCourseCacheTag } from "../../cache/tags";
 import { searchCatalog } from "../../catalog/search-catalog";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
@@ -53,14 +54,10 @@ import { settleClaimDispute } from "./claim-disputes";
 import { listUndoableDisputes, sweepHandovers, undoHandover } from "./handovers";
 import { listBrandPages } from "./manage";
 
-const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
-
 // Stripe is an external service; the ledger it's checked against is real.
 vi.mock("../billing/ask-billing", () => import("../../_test-utils/ask-billing-here"));
 
-vi.mock("@zoonk/auth/stripe/client", () => ({
-  stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
-}));
+vi.mock("@zoonk/auth/stripe/client", () => import("../../_test-utils/stripe-client-here"));
 
 vi.mock("../../staff/staff-write-approval", () => ({
   approveStaffWrite: vi.fn(async () => ({ status: "ready", userId: null })),

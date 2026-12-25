@@ -7,6 +7,7 @@ import { getSchoolDay, openOn, pickPlaceNow } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { getFullName, getInitials } from "../day/shown-name";
+import { nameWriters } from "../notes/name-writers";
 import { listNoteKinds } from "../notes/note-kinds";
 import { ASKED, HURT, WHY, WROTE } from "./ask-reasons";
 import { listHelpers } from "./helpers";
@@ -85,22 +86,15 @@ async function readSeriousNotes({
     where: { id: { in: [...ids] } },
   });
 
-  const writers = await db.query.schoolPeople.findMany({
-    where: { id: { in: notes.flatMap(({ writtenById }) => writtenById ?? []) } },
-  });
-
+  const nameOf = await nameWriters(db, notes);
   const kinds = listNoteKinds(school.settings);
 
-  return notes.map(({ id, kind: key, words, writtenById }) => {
-    const writer = writers.find((one) => one.id === writtenById);
-
-    return {
-      id,
-      kind: { key, name: kinds.find((one) => one.key === key)?.name ?? null },
-      words: words && unseal(words),
-      writtenBy: writer ? getFullName(writer) : null,
-    };
-  });
+  return notes.map(({ id, kind: key, words, writtenById }) => ({
+    id,
+    kind: { key, name: kinds.find((one) => one.key === key)?.name ?? null },
+    words: words && unseal(words),
+    writtenBy: (writtenById && nameOf.get(writtenById)) ?? null,
+  }));
 }
 
 /** Who asked. Opened with a press, and each opening is written down for the people the school named. */

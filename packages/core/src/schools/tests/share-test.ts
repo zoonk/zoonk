@@ -44,9 +44,6 @@ export const takeBackTest = defineSchoolChange({
   input: ofTest,
   name: "takeBackTest",
   output: z.object({}),
-  run: async ({ db, now }, shared) => {
-    await takeBackResults({ db, now, shared });
-    return { after: { shared: false }, before: { shared: true }, output: {} };
-  },
+  run: ({ db, now }, shared) => takeBackResults({ db, now, shared }),
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });

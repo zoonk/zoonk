@@ -25,6 +25,7 @@ import { loadToPlay } from "./load-to-play";
 import { makeVersion } from "./make-version";
 import { isOldEnough } from "./old-enough";
 import { copyBankQuestions } from "./practice-questions";
+import { readAssignment } from "./read-assignment";
 import { toJson } from "./to-json";
 import { WHOLE_CLASS_RULES } from "./whole-class";
 
@@ -291,11 +292,9 @@ export const takeBackWork = defineSchoolChange({
     // Held, so a student who opens it at this moment waits to find it gone.
     await db.execute(sql`SELECT id FROM assignments WHERE id = ${assignmentId}::uuid FOR UPDATE`);
 
-    const { classSubject, classSubjectId, givenById, kind, title } = foundRow(
-      await db.query.assignments.findFirst({
-        where: { id: assignmentId },
-        with: { classSubject: { with: { schoolClass: { with: { year: true } } } } },
-      }),
+    const { classSubject, classSubjectId, givenById, kind, title } = await readAssignment(
+      db,
+      assignmentId,
     );
 
     if (classSubject.schoolClass.year.state !== "open") {
