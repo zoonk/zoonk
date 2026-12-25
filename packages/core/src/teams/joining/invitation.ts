@@ -14,7 +14,10 @@ import { countEarlier } from "../work/count-earlier";
 import { findInviter } from "./_utils/find-inviter";
 import { readAccount } from "./_utils/read-account";
 import { type Waiting, readWhatWaits } from "./_utils/read-what-waits";
+import { type Joined, toJoined } from "./ask-to-join";
 import { digestToken } from "./tokens";
+
+type Accepted = Extract<Joined, { status: "in" | "waits" }>;
 
 /** A mail scanner opens links too, so opening it changes nothing. */
 export type Invitation =
@@ -26,14 +29,11 @@ export type Invitation =
       waits: Waiting[];
       who: { by: string | null; team: string | null } | null;
     }
-  | { address: string; status: "in" }
+  | Accepted
   /** Used, late, or never one. The same for all three. */
   | { status: "ended" };
 
-export type UsedInvitation =
-  | { address: string; status: "in" }
-  | { status: "ended" | "waits" }
-  | { status: "signIn" };
+export type UsedInvitation = Accepted | { status: "ended" | "signIn" };
 
 async function findInvited(token: string, now: Date) {
   return everyCompanyDb(db)
@@ -61,17 +61,32 @@ async function findInvited(token: string, now: Date) {
 
 type Invited = NonNullable<Awaited<ReturnType<typeof findInvited>>>;
 
-async function findOwn(token: string): Promise<string | null> {
+/** Theirs already, though its first day or the plan may still be ahead. */
+async function findOwn(token: string): Promise<Accepted | null> {
   const account = await readAccount();
 
   const person = account
     ? await everyCompanyDb(db).query.teamsPeople.findFirst({
         where: { inviteDigest: digestToken(token), leftOn: { isNull: true }, userId: account.id },
-        with: { company: { columns: { address: true } } },
+        with: {
+          company: { columns: { address: true } },
+          stays: {
+            columns: { id: true },
+            limit: 1,
+            orderBy: { id: "asc" },
+            where: { toDay: { isNull: true } },
+          },
+        },
       })
     : null;
 
-  return person?.company.address ?? null;
+  if (!person) {
+    return null;
+  }
+
+  return person.approvedAt && person.stays.length > 0
+    ? { address: person.company.address, status: "in" }
+    : { companyId: person.organizationId, status: "waits" };
 }
 
 async function findWho({ groups, id: personId, organizationId }: Invited) {
@@ -93,8 +108,7 @@ export async function readInvitation(token: string): Promise<Invitation> {
   const person = await findInvited(token, new Date());
 
   if (!person) {
-    const address = await findOwn(token);
-    return address ? { address, status: "in" } : { status: "ended" };
+    return (await findOwn(token)) ?? { status: "ended" };
   }
 
   const [account, waits, { logo, name }] = await Promise.all([
@@ -163,7 +177,7 @@ export async function acceptInvitation(
     return { status: "signIn" };
   }
 
-  const { company, id: personId, organizationId } = invited;
+  const { id: personId, organizationId } = invited;
 
   const used = await db.transaction(async (tx): Promise<UsedInvitation> => {
     if (await settle(tx, organizationId)) {
@@ -178,7 +192,8 @@ export async function acceptInvitation(
     });
 
     if (mine) {
-      return { address: company.address, status: "in" };
+      const opened = await openStay(tx, { now, organizationId, personId: mine.id });
+      return toJoined(tx, { opened, organizationId });
     }
 
     const count =
@@ -204,7 +219,7 @@ export async function acceptInvitation(
 
     await countEarlier(tx, { now, organizationId, personId, userId });
     const opened = await openStay(tx, { now, organizationId, personId });
-    return opened === "opened" ? { address: company.address, status: "in" } : { status: "waits" };
+    return toJoined(tx, { opened, organizationId });
   });
 
   revalidateCacheTags([getTeamsTag(organizationId), getUserSessionCacheTag(userId)]);

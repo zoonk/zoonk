@@ -175,7 +175,10 @@ describe("opening a company", () => {
       .set({ banExpires: new Date("2999-01-01"), banned: true })
       .where(eq(tables.users.id, owner.id));
 
-    await expect(ask(colleague.id)).resolves.toStrictEqual({ status: "waits" });
+    await expect(ask(colleague.id)).resolves.toStrictEqual({
+      companyId: organizationId,
+      status: "waits",
+    });
 
     // Closed, since nobody else ran it.
     await deleteAccount(owner.id);
@@ -200,7 +203,10 @@ describe("opening a company", () => {
       closings: [expect.any(Date), expect.any(Date)],
     });
 
-    await expect(ask(former.id)).resolves.toStrictEqual({ status: "waits" });
+    await expect(ask(former.id)).resolves.toStrictEqual({
+      companyId: organizationId,
+      status: "waits",
+    });
 
     const asked = await query.teamsPeople.findMany({
       columns: { role: true, userId: true },
@@ -226,11 +232,12 @@ describe("opening a company", () => {
 
     expect(asked).toHaveLength(2);
     expect(asked).toContainEqual({ address, status: "in" });
-    expect(asked).toContainEqual({ status: "waits" });
 
     const { closings, organizationId } = foundRow(
       await everyCompanyDb(db).query.teamsCompanies.findFirst({ where: { address } }),
     );
+
+    expect(asked).toContainEqual({ companyId: organizationId, status: "waits" });
 
     expect(closings).toHaveLength(2);
 

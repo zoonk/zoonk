@@ -1,7 +1,7 @@
 import { InvitationScreen } from "@/components/join/invitation-screen";
 import { LinkEnded } from "@/components/join/link-ended";
 import { StepPage } from "@/components/steps/step-page";
-import { MY_COMPANY_PATH, getCompanyPath } from "@/lib/company-paths";
+import { MY_COMPANY_PATH, getCompanyPath, getWaitingPath } from "@/lib/company-paths";
 import { readInvitation } from "@zoonk/core/teams/joining/invitation";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname, redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -26,6 +26,10 @@ async function Invitation({ params }: Pick<Props, "params">) {
 
   if (invitation.status === "in") {
     return redirect({ href: getCompanyPath(invitation.address), locale });
+  }
+
+  if (invitation.status === "waits") {
+    return redirect({ href: getWaitingPath(invitation.companyId), locale });
   }
 
   if (invitation.status === "ended") {

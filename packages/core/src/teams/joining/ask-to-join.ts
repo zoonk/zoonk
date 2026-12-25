@@ -31,7 +31,8 @@ const ASKED_TODAY = "joining";
  */
 export type Joined =
   | { address: string; status: "in" }
-  | { status: "ended" | "nameNeeded" | "unauthorized" | "waits" };
+  | { companyId: string; status: "waits" }
+  | { status: "ended" | "nameNeeded" | "unauthorized" };
 
 type Asking = {
   account: Account;
@@ -44,17 +45,21 @@ type Asking = {
   organizationId: string;
 };
 
-async function toJoined(
+export async function toJoined(
   tx: TransactionClient,
   { opened, organizationId }: { opened: OpenedStay; organizationId: string },
-): Promise<Joined> {
+): Promise<Extract<Joined, { status: "in" | "waits" }>> {
+  if (opened !== "opened") {
+    return { companyId: organizationId, status: "waits" };
+  }
+
   const { address } = foundRow(
     await systemDb(tx, organizationId).query.teamsCompanies.findFirst({
       columns: { address: true },
     }),
   );
 
-  return opened === "opened" ? { address, status: "in" } : { status: "waits" };
+  return { address, status: "in" };
 }
 
 /** They get in without a yes: the company named them itself. */
@@ -153,7 +158,7 @@ async function join(
     personIds: await findWhoAnswers(client, groupId),
   });
 
-  return { status: "waits" };
+  return { companyId: organizationId, status: "waits" };
 }
 
 function changed(organizationId: string, account: Account) {

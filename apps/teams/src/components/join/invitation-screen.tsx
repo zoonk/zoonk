@@ -4,7 +4,7 @@ import { GivenIcon } from "@/components/given/given-icon";
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { acceptInvitationAction } from "@/lib/actions/start-actions";
-import { FIRST_PATH, WAITING_PATH, getCompanyPath } from "@/lib/company-paths";
+import { FIRST_PATH, getCompanyPath, getWaitingPath } from "@/lib/company-paths";
 import { getFirstName } from "@/lib/first-name";
 import { type Invitation } from "@zoonk/core/teams/joining/invitation";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -61,7 +61,7 @@ export function InvitationScreen({
       if (used?.status === "in") {
         router.replace(getCompanyPath(used.address, FIRST_PATH));
       } else if (used?.status === "waits") {
-        router.replace(WAITING_PATH);
+        router.replace(getWaitingPath(used.companyId));
       } else if (used?.status === "signIn") {
         globalThis.location.assign(loginHref);
       } else if (used?.status === "ended") {

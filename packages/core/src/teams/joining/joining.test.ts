@@ -154,10 +154,12 @@ describe("a link in a group chat", () => {
       });
 
       await expect(joinWithLink({ locale: "en", name: "Sam", token })).resolves.toStrictEqual({
+        companyId: world.organizationId,
         status: "waits",
       });
 
       await expect(joinWithLink({ locale: "en", name: "Sam", token })).resolves.toStrictEqual({
+        companyId: world.organizationId,
         status: "waits",
       });
 
@@ -252,7 +254,7 @@ describe("a link in a group chat", () => {
 
     await expect(
       signedInAs(pretender.id, () => joinWithLink({ locale: "en", name: "Noah Fischer", token })),
-    ).resolves.toStrictEqual({ status: "waits" });
+    ).resolves.toStrictEqual({ companyId: world.organizationId, status: "waits" });
   });
 
   it("lets whoever leads a team answer for that team alone", async () => {
@@ -422,12 +424,24 @@ describe("an invitation", () => {
     const { token } = await invite(world, { firstDay: new Date("2099-01-04") });
     const noah = await userFixture();
 
-    await expect(signedInAs(noah.id, () => acceptInvitation(token, "en"))).resolves.toStrictEqual({
-      status: "waits",
-    });
+    const waits = { companyId: world.organizationId, status: "waits" };
+
+    await expect(signedInAs(noah.id, () => acceptInvitation(token, "en"))).resolves.toStrictEqual(
+      waits,
+    );
+
+    // Opened again, the same invitation still leads to the wait, never into a company that's closed to them.
+    await expect(signedInAs(noah.id, () => readInvitation(token))).resolves.toStrictEqual(waits);
+
+    const again = await invite(world);
+
+    await expect(
+      signedInAs(noah.id, () => acceptInvitation(again.token, "en")),
+    ).resolves.toStrictEqual(waits);
 
     await expect(signedInAs(noah.id, () => getMyCompanies())).resolves.toMatchObject({
       companies: [],
+      waiting: [{ id: world.organizationId, waitsFor: { for: "day" } }],
     });
   });
 });

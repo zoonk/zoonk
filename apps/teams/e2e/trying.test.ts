@@ -33,19 +33,44 @@ async function typeInBox(page: Page, words: string): Promise<void> {
   await page.getByRole("button", { name: "See it" }).first().click();
 }
 
+/** They work at one company, which is the last they used, and wait for a yes from another. */
+async function workElsewhere(page: Page, person: { email: string; name: string }): Promise<void> {
+  const [works, waits] = await Promise.all([
+    openTwoTeams([{ ...person, role: "learns" }]),
+    openTwoTeams([]),
+  ]);
+
+  const user = foundRow(await db.query.users.findFirst({ where: { email: person.email } }));
+
+  await db
+    .insert(tables.teamsPeople)
+    .values({ name: person.name, organizationId: waits.organizationId, userId: user.id });
+
+  await page.goto(`/c/${works.address}`);
+
+  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+}
+
 async function joinBy({
   baseURL,
   context,
+  isElsewhere = false,
   link,
   name,
 }: {
   baseURL: string | undefined;
   context: BrowserContext;
+  isElsewhere?: boolean;
   link: string;
   name: string;
 }): Promise<Page> {
-  await signInNewPerson({ baseURL, context, name });
+  const email = await signInNewPerson({ baseURL, context, name });
   const page = await context.newPage();
+
+  if (isElsewhere) {
+    await workElsewhere(page, { email, name });
+  }
+
   await page.goto(new URL(link).pathname);
   await page.getByRole("button", { name: "Ask to join" }).click();
 
@@ -165,7 +190,18 @@ test("an owner answers a customer first, then has it in their group chat and see
 
   await expect(page.getByText("Whoever opens your link shows up here")).toBeVisible();
 
-  const beto = await joinBy({ baseURL, context: phones[0], link, name: "Beto Lima" });
+  const beto = await joinBy({
+    baseURL,
+    context: phones[0],
+    isElsewhere: true,
+    link,
+    name: "Beto Lima",
+  });
+
+  await expect(
+    beto.getByRole("heading", { name: `Waiting for a yes from ${company}` }),
+  ).toBeVisible();
+
   await joinBy({ baseURL, context: phones[1], link, name: "Lia Torres" });
 
   // Neither page is loaded again: whoever asks shows up, and whoever is let in gets in.
@@ -176,6 +212,10 @@ test("an owner answers a customer first, then has it in their group chat and see
   await expect(beto.getByRole("heading", { name: "The sofa arrived torn" })).toBeVisible();
 
   const address = new URL(page.url()).pathname.split("/")[2] ?? "";
+
+  // Not the one Beto used last, nor another one that still has to say yes.
+  await expect(beto).toHaveURL(new RegExp(`/c/${address}$`, "u"));
+
   await page.goto(`/c/${address}/results`);
 
   await expect(page.getByRole("link", { name: /The sofa arrived torn/u })).toContainText("0 of 2");
@@ -234,7 +274,9 @@ test("a visitor past the day's chats is told so, and has the same one with a col
   await expect(page.getByRole("heading", { name: "Your colleague scans this" })).toBeVisible();
 });
 
-async function openTwoTeams(people: { email: string; name: string; role: "owns" | "writes" }[]) {
+async function openTwoTeams(
+  people: { email: string; name: string; role: "learns" | "owns" | "writes" }[],
+) {
   const address = `finch-${uniqueTag()}`;
   const joined = new Date("2026-03-02");
 
