@@ -1,5 +1,5 @@
 import "server-only";
-import { type Work, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Work, type WorkAnswer, eq, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -181,7 +181,7 @@ export const beatTest = defineSchoolChange({
 });
 
 /**
- * One answer, which can change until it's handed in, and the last one said counts, whichever arrives last: at or
+ * One answer, or none once they cleared it, which can change until it's handed in, and the last one said counts, whichever arrives last: at or
  * before the moment of the one that's here, it changes nothing. Nothing says whether it's right. One that comes after the time and a minute's grace ends the test with what
  * was saved.
  */
@@ -189,7 +189,7 @@ export const answerTest = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({
-    answer: testAnswerSchema,
+    answer: testAnswerSchema.nullable(),
     /** When they said it, by the server's clock as their page last heard it. */
     at: z.iso.datetime(),
     durationMs: z.int().min(0),
@@ -219,6 +219,7 @@ export const answerTest = defineSchoolChange({
 
     const { isFirst } = test.rules;
     const saidAt = isFirst ? now : toMoment({ at, now, startedAt: work.startedAt });
+    let replaced: WorkAnswer[] = [];
 
     if (isFirst) {
       const said = await db.query.workAnswers.findMany({ where: { workId } });
@@ -230,9 +231,10 @@ export const answerTest = defineSchoolChange({
     } else if (await hasSaidSince(db, { questionId, saidAt, workId })) {
       return { after: {}, before: null, output: toBeat(clock, now) };
     } else {
-      await db
+      replaced = await db
         .delete(tables.workAnswers)
-        .where(matching.workAnswers({ questionKey: questionId, workId }));
+        .where(matching.workAnswers({ questionKey: questionId, workId }))
+        .returning();
     }
 
     const [recorded] = await answerQuestions({
@@ -249,6 +251,7 @@ export const answerTest = defineSchoolChange({
       ],
       assignmentId: assignment.id,
       db,
+      replaced,
       timeZone: school.timeZone,
     });
 

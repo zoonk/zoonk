@@ -7,8 +7,8 @@ import SwiftUI
 /// and its bar shows the name only once this title scrolls under it. A title built from its
 /// words (a `String` or a `LocalizedStringResource`) keeps each word whole: where its longest word
 /// is wider than the line, as at the largest text sizes, the title steps down a text size at a time
-/// until that word fits.
-struct PageHeader<Trailing: View>: View {
+/// until that word fits. A page about one person leads its title with their `mark`.
+struct PageHeader<Mark: View, Trailing: View>: View {
   let title: Text
   let titleWords: String?
   var chip: Chip?
@@ -18,6 +18,7 @@ struct PageHeader<Trailing: View>: View {
   var keepsChipRoom = false
   var supporting: Text?
   var facts: [String] = []
+  let mark: Mark
   @ViewBuilder let trailing: Trailing
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -28,10 +29,9 @@ struct PageHeader<Trailing: View>: View {
     TypeStyle.pageTitle.uiFont(dynamicTypeSize, legibility: legibility).capHeight
   }
 
-  init(
-    _ title: some PageTitleSource, chip: Chip? = nil, position: Text? = nil,
-    keepsChipRoom: Bool = false, supporting: Text? = nil, facts: [String] = [],
-    @ViewBuilder trailing: () -> Trailing
+  private init(
+    _ title: some PageTitleSource, chip: Chip?, position: Text?, keepsChipRoom: Bool,
+    supporting: Text?, facts: [String], mark: Mark, trailing: () -> Trailing
   ) {
     self.title = title.pageTitleText
     self.titleWords = title.pageTitleWords
@@ -40,6 +40,7 @@ struct PageHeader<Trailing: View>: View {
     self.keepsChipRoom = keepsChipRoom
     self.supporting = supporting
     self.facts = facts
+    self.mark = mark
     self.trailing = trailing()
   }
 
@@ -56,6 +57,12 @@ struct PageHeader<Trailing: View>: View {
       }
 
       AccessibilityStack(alignment: .firstTextBaseline, spacing: 12) {
+        // An empty one would still take the stack's spacing.
+        if Mark.self != EmptyView.self {
+          mark
+            .centeredOnCaps(titleCapHeight)
+        }
+
         title
           .typeStyle(.pageTitle)
           .layoutBlock(.heading, text: title)
@@ -106,7 +113,30 @@ struct PageHeader<Trailing: View>: View {
   }
 }
 
+extension PageHeader where Mark == EmptyView {
+  init(
+    _ title: some PageTitleSource, chip: Chip? = nil, position: Text? = nil,
+    keepsChipRoom: Bool = false, supporting: Text? = nil, facts: [String] = [],
+    @ViewBuilder trailing: () -> Trailing
+  ) {
+    self.init(
+      title, chip: chip, position: position, keepsChipRoom: keepsChipRoom,
+      supporting: supporting, facts: facts, mark: EmptyView(), trailing: trailing)
+  }
+}
+
 extension PageHeader where Trailing == EmptyView {
+  init(_ title: some PageTitleSource, mark: Mark) {
+    self.init(
+      title, chip: nil, position: nil, keepsChipRoom: false, supporting: nil, facts: [],
+      mark: mark
+    ) {
+      EmptyView()
+    }
+  }
+}
+
+extension PageHeader where Mark == EmptyView, Trailing == EmptyView {
   init(
     _ title: some PageTitleSource, chip: Chip? = nil, position: Text? = nil,
     keepsChipRoom: Bool = false, supporting: Text? = nil, facts: [String] = []

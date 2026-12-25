@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.conversation.criterionGloss
-import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.conversation.taskActivity
 import com.zoonk.android.feature.conversation.taskMinutes
 import com.zoonk.android.feature.conversation.taskRoleLabel
@@ -52,6 +51,7 @@ import com.zoonk.android.ui.components.listRowWordsStart
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.api.models.SpeakingPaper
 import com.zoonk.api.models.SpeakingPaperTask
 import java.util.UUID

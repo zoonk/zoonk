@@ -15,10 +15,16 @@ export type HeldWork = {
 
 /**
  * One student's work, held until the transaction ends: two tabs, a double tap and an answer that arrives
- * with Finish take turns. Refused once the year is closed: what it holds is the year's record.
+ * with Finish take turns. What was given is held first, as whoever changes it for a class does. Refused once the
+ * year is closed: what it holds is the year's record.
  */
 export async function holdWork(db: ReadsOf<"assignments" | "works">, workId: string) {
-  await db.execute(sql`SELECT id FROM works WHERE id = ${workId}::uuid FOR UPDATE`);
+  await db.execute(sql`
+    WITH given AS (
+      SELECT id FROM assignments
+      WHERE id = (SELECT assignment_id FROM works WHERE id = ${workId}::uuid) FOR SHARE
+    ) SELECT id FROM works WHERE id = ${workId}::uuid AND assignment_id = (SELECT id FROM given) FOR UPDATE`);
+
   const work = await db.query.works.findFirst({ where: { id: workId } });
 
   if (!work) {
