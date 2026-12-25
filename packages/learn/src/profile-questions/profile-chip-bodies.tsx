@@ -160,7 +160,7 @@ export function ChipBody(props: BodyProps & { chip: ChipQuestion; label: string 
 
 type SingleChoiceProps = BodyProps & { declineAsSkip: boolean; label: string };
 
-function SingleChoiceBody(props: SingleChoiceProps & { jobField?: React.ReactNode }) {
+export function SingleChoiceBody(props: SingleChoiceProps & { jobField?: React.ReactNode }) {
   const { draft, question } = props;
   const exclusiveLabels = useExclusiveLabels();
   const picker = usePicker(props);
@@ -207,10 +207,6 @@ export function WorkBody(props: SingleChoiceProps & { jobPrefill: string | null 
   );
 
   return <SingleChoiceBody {...props} jobField={jobField} />;
-}
-
-export function AddressFormBody(props: SingleChoiceProps) {
-  return <SingleChoiceBody {...props} />;
 }
 
 export function StudiesBody(props: BodyProps & { label: string }) {

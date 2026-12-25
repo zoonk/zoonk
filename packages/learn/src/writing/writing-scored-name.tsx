@@ -98,17 +98,9 @@ export function useScoresWidth() {
 }
 
 /** Where a criterion stands, on one line under its name: its meter and points, or its level. */
-export function CriterionStanding({
-  className,
-  level,
-  score,
-}: {
-  className?: string;
-  level: WritingLevel;
-  score: Score | null;
-}) {
+export function CriterionStanding({ level, score }: { level: WritingLevel; score: Score | null }) {
   return (
-    <span className={cn("flex h-5 items-center gap-3", className)}>
+    <span className="flex h-5 items-center gap-3">
       {score ? (
         <>
           <ScoreMeter {...score} />

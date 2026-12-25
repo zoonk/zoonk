@@ -235,7 +235,6 @@ function MapClassRegions({
   visual: MapVisual;
 }) {
   const locale = useAppLocale();
-  const format = useFormatNumber();
 
   return (
     <ul aria-label={label} className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm @2xs:grid-cols-2">
@@ -244,10 +243,7 @@ function MapClassRegions({
           <span className="min-w-0">{entry.name}</span>
           {entry.value !== null && (
             <span className="text-foreground tabular-nums">
-              {format(entry.value, {
-                maximumFractionDigits: writtenFractionDigits(entry.value),
-                unit: visual.unit ?? undefined,
-              })}
+              <RegionValue entry={entry} visual={visual} />
             </span>
           )}
         </li>

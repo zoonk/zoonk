@@ -1,7 +1,7 @@
 "use client";
 
 import { type BodyProps } from "./profile-body-parts";
-import { AddressFormBody, ChipBody, StudiesBody, WorkBody } from "./profile-chip-bodies";
+import { ChipBody, SingleChoiceBody, StudiesBody, WorkBody } from "./profile-chip-bodies";
 import { type ProfileQuestionPlace } from "./profile-draft";
 import { ConditionsBody, SupportBody } from "./profile-row-bodies";
 
@@ -32,7 +32,7 @@ export function ProfileQuestionBody({
     case "learningSupport":
       return <SupportBody {...props} label={label} />;
     case "addressForm":
-      return <AddressFormBody {...props} declineAsSkip={declineAsSkip} label={label} />;
+      return <SingleChoiceBody {...props} declineAsSkip={declineAsSkip} label={label} />;
     case "tools":
     case "watch":
     case "listen":
