@@ -253,6 +253,15 @@ function toFullName({ familyName, givenName }: { familyName: string | null; give
   return normalizeString([givenName, familyName].filter(Boolean).join(" "));
 }
 
+const OWNER = {
+  columns: { familyName: true, givenName: true, id: true, mergedIntoId: true },
+} as const;
+
+/** The record they sign in with, when the school once had two of them. */
+function toKeptId({ id, mergedIntoId }: Pick<SchoolPerson, "id" | "mergedIntoId">): string {
+  return mergedIntoId ?? id;
+}
+
 /** An adult whose name and phone the school has is the one it has, be they a parent, a teacher or both. */
 export async function findAdults({
   adults,
@@ -272,22 +281,22 @@ export async function findAdults({
   const known = await db.query.contacts.findMany({
     columns: { address: true },
     where: { address: { in: [...addresses] } },
-    with: { person: { columns: { familyName: true, givenName: true, id: true } } },
+    with: { person: OWNER },
   });
 
   const owners = new Map(
-    known.map(({ address, person }) => [`${toFullName(person)} ${address}`, person.id]),
+    known.map(({ address, person }) => [`${toFullName(person)} ${address}`, toKeptId(person)]),
   );
 
   // With no phone in the list, the same name beside the same child is the same parent.
   const parents = await db.query.guardians.findMany({
     columns: { childId: true },
     where: { childId: { in: students.map(({ id }) => id).filter((id) => isUuid(id)) } },
-    with: { adult: { columns: { familyName: true, givenName: true, id: true } } },
+    with: { adult: OWNER },
   });
 
   for (const { adult, childId } of parents) {
-    owners.set(`${toFullName(adult)} ${childId}`, adult.id);
+    owners.set(`${toFullName(adult)} ${childId}`, toKeptId(adult));
   }
 
   const childrenOf = Map.groupBy(

@@ -389,6 +389,52 @@ describe("bringing a school's people", () => {
     ]);
   });
 
+  it("gives a new child to the record a parent signs in with, when they once had two", async () => {
+    const save = async (list: string) => {
+      const importId = await bring(schoolId, list);
+      await changeSchool(saveImport, { importId, schoolId });
+    };
+
+    const contact = { address: "+5511987654321", channel: "text" as const };
+
+    const keptId = await workInSchool(schoolId, async ({ db: client }) => {
+      const kept = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({ familyName: "Lima", givenName: "Rosa", searchName: "rosa lima" })
+          .returning(),
+      );
+
+      const other = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({
+            familyName: "Lima",
+            givenName: "Rosa",
+            mergedIntoId: kept.id,
+            searchName: "rosa lima",
+          })
+          .returning(),
+      );
+
+      await client.insert(tables.contacts).values({ ...contact, personId: kept.id });
+      await client.insert(tables.contacts).values({ ...contact, personId: other.id });
+      return kept.id;
+    });
+
+    await save("Nome,Turma,Mãe,Telefone da mãe\nBia Lima,6A,Rosa Lima,11 98765-4321");
+
+    const adultIds = await inSchools({ read: [schoolId] }, async (client) => {
+      const links = await client.query.guardians.findMany({
+        where: { child: { givenName: "Bia" } },
+      });
+
+      return links.map(({ adultId }) => adultId);
+    });
+
+    expect(adultIds).toStrictEqual([keptId]);
+  });
+
   it("is closed to a teacher of the school", async () => {
     const importId = await bring(schoolId, "Nome,Turma\nAna Lima,6A");
     const teacher = await userFixture({ name: "Marina Alves" });
