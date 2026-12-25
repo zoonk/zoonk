@@ -1,13 +1,13 @@
 import "server-only";
 import { type BrandPeriod, type Filter, type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { getContractMonth } from "../../../companies/money/contract-month";
-import { type ContractRun } from "../../../companies/money/contract-runs";
 import {
   findLivePlan,
   getPlanMonth,
   readContractRuns,
 } from "../../../companies/money/find-live-plan";
 import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
+import { type ContractRun } from "../../../contracts/contract-runs";
 import { findBrandSubscription } from "../../sites/subscription";
 import { type BillTerms, readBillTerms } from "./bill-terms";
 
@@ -117,18 +117,14 @@ function listRunMonths({
 }
 
 /**
- * Every month its contracts had until now, so one whose first day already passed when our team gave it, or that
- * began and ended while our hourly job was down, is charged for all its days.
+ * Every month a Teams company's contracts had until now, so one whose first day already passed when our team
+ * gave it, or that began and ended while our hourly job was down, is charged for all its days.
  */
 export async function openContractMonths(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<void> {
-  const { currency, planName, product, timeZone } = await readBillTerms(tx, organizationId);
-
-  if (product !== "teams") {
-    return;
-  }
+  const { currency, planName, timeZone } = await readBillTerms(tx, organizationId);
 
   const [runs, opened] = await Promise.all([
     readContractRuns(tx, { organizationId, planName }),
@@ -210,10 +206,20 @@ export function getLimitRoom({ period, terms: { fixedMicros, limitMicros } }: Ro
         period.reservedMicros;
 }
 
-/** The same of our own ceiling, over every month until the first bill is paid; null without one. */
-export function getCeilingRoom({ period, terms: { ceiling } }: Room): bigint | null {
+/**
+ * The same of our own ceiling, over every month until the first bill is paid; null without one. `last` is of
+ * where even dated and begun work stops.
+ */
+export function getCeilingRoom(
+  { period, terms: { ceiling } }: Room,
+  { last = false }: { last?: boolean } = {},
+): bigint | null {
   return (
-    ceiling && ceiling.micros - ceiling.usedBefore - period.settledMicros - period.reservedMicros
+    ceiling &&
+    (last ? ceiling.lastMicros : ceiling.micros) -
+      ceiling.usedBefore -
+      period.settledMicros -
+      period.reservedMicros
   );
 }
 

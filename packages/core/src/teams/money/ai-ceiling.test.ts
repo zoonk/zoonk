@@ -90,6 +90,46 @@ describe("a company whose card never paid", () => {
     await expect(chat(organizationId)).resolves.toMatchObject({ status: "held" });
   });
 
+  it("starts nothing past twice that, not even what has a date or was begun, however many ask at once", async () => {
+    const { organizationId } = await payingTeam();
+    await spend(organizationId, 90);
+
+    // Calls that failed are on no bill, and still cost us.
+    await db
+      .insert(tables.aiCalls)
+      .values({
+        contentScope: "private",
+        costUsd: 9.75,
+        failed: true,
+        latencyMs: 10,
+        model: "openai/gpt-6-sol",
+        payerOrganizationId: organizationId,
+        promptVersion: "1",
+        provider: "openai",
+        requestedModel: "openai/gpt-6-sol",
+        runId: randomUUID(),
+        task: "lesson-content",
+      });
+
+    const asked = await Promise.all([
+      chat(organizationId, { mustStart: true }),
+      chat(organizationId, { started: true }),
+      chat(organizationId, { mustStart: true }),
+    ]);
+
+    expect(asked.map(({ status }) => status).toSorted()).toStrictEqual(["held", "held", "paused"]);
+  });
+
+  it("grows with who came in, up to $500", async () => {
+    const company = await payingTeam();
+    const { organizationId } = company;
+    await addPeople(company, { count: 230 });
+
+    await expect(readShownCeiling(db, { now: new Date(), organizationId })).resolves.toMatchObject({
+      ceilingCents: 50_000,
+    });
+  });
+
   it("shares one ceiling among the companies one person opened, a deleted one included, until each pays", async () => {
     const opener = await userFixture();
 

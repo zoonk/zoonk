@@ -6,10 +6,12 @@ import { describe, expect, it } from "vitest";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor, signInStaffWithPasskey, withApproval } from "../_test-utils/staff-approval";
 import { endContract, recordContractPayment } from "./change-contract";
-import { type PlanFamily, claimPlanDays, findPlansOnDays } from "./claim-plan-days";
+import { claimPlanDays, findPlansOnDays } from "./claim-plan-days";
 import { type ContractInput } from "./contract-terms";
 import { readHeldPlans } from "./find-plans";
 import { giveContract } from "./give-contract";
+import { type PlanFamily } from "./plan-days";
+import { settleContracts } from "./settle-contracts";
 
 const TIME_ZONE = "America/Sao_Paulo";
 
@@ -96,7 +98,7 @@ async function plansAt(id: string, moment: string, headId = id) {
       startsAt,
     },
     family,
-    plans: await readHeldPlans({ organizationIds: family.memberIds, product: "schools" }),
+    plans: await readHeldPlans({ family, product: "schools" }),
   });
 }
 
@@ -180,7 +182,7 @@ describe("a plan given by contract", () => {
     await expect(plansAt(second, on, picked.headId)).resolves.toStrictEqual([]);
   });
 
-  it("says which plan it would stop, then stops it the day before and drops what's no longer owed", async () => {
+  it("says which plan it takes the place of, and only does when it begins", async () => {
     const family = await makeFamily(1);
     const [place = ""] = family.placeIds;
 
@@ -205,15 +207,60 @@ describe("a plan given by contract", () => {
       { referenceId: family.headId },
     ]);
 
-    const kept = foundRow(
-      await db.query.organizationContracts.findFirst({
-        where: { organizationId: place },
-        with: { payments: { orderBy: { dueOn: "asc" } } },
+    const readFirst = async () => {
+      const contract = foundRow(
+        await db.query.organizationContracts.findFirst({
+          where: { organizationId: place },
+          with: { payments: { orderBy: { dueOn: "asc" } } },
+        }),
+      );
+
+      return [contract.endsOn, contract.payments.at(-1)?.dueOn];
+    };
+
+    const settleAt = (moment: string) =>
+      db.transaction((tx) =>
+        settleContracts(tx, {
+          family,
+          now: new Date(moment),
+          product: "schools",
+          timeZone: TIME_ZONE,
+        }),
+      );
+
+    await settleAt("2097-06-14T12:00:00Z");
+
+    await expect(readFirst()).resolves.toStrictEqual([
+      new Date("2098-01-31"),
+      new Date("2098-01-31"),
+    ]);
+
+    await settleAt("2097-06-15T12:00:00Z");
+
+    await expect(readFirst()).resolves.toStrictEqual([
+      new Date("2097-06-14"),
+      new Date("2097-05-31"),
+    ]);
+  });
+
+  it("leaves alone one agreed before it for later days", async () => {
+    const family = await makeFamily(0);
+    const { headId } = family;
+    const sooner = { ...agreed().terms, endsOn: "2097-01-20", startsOn: "2097-01-05" };
+
+    await signAndGive({ family, sent: agreed() });
+    await signAndGive({ family, sent: agreed({ terms: sooner }) });
+
+    await db.transaction((tx) =>
+      settleContracts(tx, {
+        family,
+        now: new Date("2097-01-10T12:00:00Z"),
+        product: "schools",
+        timeZone: TIME_ZONE,
       }),
     );
 
-    expect(kept).toMatchObject({ endsOn: new Date("2097-06-14"), people: 900, state: "agreed" });
-    expect(kept.payments.at(-1)?.dueOn).toStrictEqual(new Date("2097-05-31"));
+    await expect(plansAt(headId, "2098-01-31T12:00:00Z")).resolves.toHaveLength(1);
   });
 
   it("answers the request they made, and never one from somebody else", async () => {
@@ -391,7 +438,14 @@ describe("a plan given by contract", () => {
 
     const endOn = (lastDay: string) =>
       withApproval(key, (approval) =>
-        endContract({ approval, contractId, lastDay, timeZone: TIME_ZONE, why: "They asked" }),
+        endContract({
+          approval,
+          contractId,
+          family,
+          lastDay,
+          product: "schools",
+          why: "They asked",
+        }),
       );
 
     const listDue = async () => {
@@ -426,8 +480,9 @@ describe("a plan given by contract", () => {
         endContract({
           approval,
           contractId,
+          family,
           lastDay,
-          timeZone: TIME_ZONE,
+          product: "schools",
           why: "The school closed",
         }),
       );

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, type TransactionClient, matching, sql, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, matching, sql, sum, tables } from "@zoonk/db";
 import { MICROS_PER_DOLLAR } from "../../../brands/billing/_utils/bill-amounts";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 import { findOpeners, listUnpaidOpened } from "./opened-by";
@@ -15,7 +15,21 @@ import { findOpeners, listUnpaidOpened } from "./opened-by";
 const CEILING_DOLLARS = 50;
 const CEILING_DOLLARS_EACH = 2;
 
+/** However many came in, since accounts can be made up too. */
+const CEILING_DOLLARS_MOST = 500;
+
+/**
+ * What has a date and what somebody began go on past the ceiling, for anybody who came in and for lessons nobody
+ * wrote yet, so they need an end too. Past this many times the ceiling nothing starts. What's on goes on.
+ */
+const LAST_TIMES = 2;
+
 export type AiCeiling = {
+  /**
+   * The same as `micros`, of what even dated and begun work stops at. What failed is on no bill and we still pay
+   * for it, so it counts here.
+   */
+  lastMicros: bigint;
   /**
    * In dollars, as AI is counted: what's left of a shared one for this company, its own use included. Nobody who
    * runs it learns what whoever opened it does in others.
@@ -71,8 +85,29 @@ type Used = { reservedMicros: bigint; settledMicros: bigint };
 
 function sumUsed(months: readonly Used[]): bigint {
   return months.reduce(
-    (sum, { reservedMicros, settledMicros }) => sum + reservedMicros + settledMicros,
+    (all, { reservedMicros, settledMicros }) => all + reservedMicros + settledMicros,
     0n,
+  );
+}
+
+async function readFailedMicros(
+  db: TransactionClient,
+  organizationIds: string[],
+): Promise<Map<string | null, bigint>> {
+  const sums = await db
+    .select({
+      dollars: sum(tables.aiCalls.costUsd).mapWith(Number),
+      organizationId: tables.aiCalls.payerOrganizationId,
+    })
+    .from(tables.aiCalls)
+    .where(matching.aiCalls({ failed: true, payerOrganizationId: { in: organizationIds } }))
+    .groupBy(tables.aiCalls.payerOrganizationId);
+
+  return new Map(
+    sums.map(({ dollars, organizationId }) => [
+      organizationId,
+      BigInt(Math.ceil((dollars ?? 0) * MICROS_PER_DOLLAR)),
+    ]),
   );
 }
 
@@ -105,8 +140,9 @@ export async function readAiCeilings(
     ...new Set([...others].flatMap(([id, more]) => (more.length > 0 ? [id, ...more] : []))),
   ];
 
-  const [countCameIn, months] = await Promise.all([
+  const [countCameIn, failed, months] = await Promise.all([
     readCameIn(db, { sharing, single }),
+    readFailedMicros(db, [...single, ...sharing]),
     db.query.brandPeriods.findMany({
       columns: { organizationId: true, reservedMicros: true, settledMicros: true },
       orderBy: { startsAt: "desc" },
@@ -119,10 +155,18 @@ export async function readAiCeilings(
   return new Map(
     ids.map((id) => {
       const shares = others.get(id) ?? [];
-      const dollars = CEILING_DOLLARS + CEILING_DOLLARS_EACH * countCameIn([id, ...shares]);
+
+      const dollars = Math.min(
+        CEILING_DOLLARS_MOST,
+        CEILING_DOLLARS + CEILING_DOLLARS_EACH * countCameIn([id, ...shares]),
+      );
+
       const usedByOthers = sumUsed(shares.flatMap((other) => monthsOf.get(other) ?? []));
 
+      const failedMicros = [id, ...shares].reduce((all, one) => all + (failed.get(one) ?? 0n), 0n);
+
       const ceiling: AiCeiling = {
+        lastMicros: BigInt(LAST_TIMES * dollars * MICROS_PER_DOLLAR) - usedByOthers - failedMicros,
         micros: BigInt(dollars * MICROS_PER_DOLLAR) - usedByOthers,
         openedById: openers.get(id) ?? null,
         // The last one is what whoever asks adds.

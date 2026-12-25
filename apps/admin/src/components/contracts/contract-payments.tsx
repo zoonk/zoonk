@@ -32,11 +32,12 @@ function PaymentState({
     return <StateMark state="completed">Paid {formatDay(paidOn)}</StateMark>;
   }
 
-  if (amount === 0) {
+  const late = daysBetweenIsoDays({ from: toIsoDay(dueOn), to: today });
+
+  // Nothing is late when there's nothing to pay, or nobody knows how much yet.
+  if (amount === 0 || (amount === null && late > 0)) {
     return null;
   }
-
-  const late = daysBetweenIsoDays({ from: toIsoDay(dueOn), to: today });
 
   if (late > 0) {
     return <StateMark state="past_due">{formatCount(late, "day")} late</StateMark>;

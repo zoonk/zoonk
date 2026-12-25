@@ -61,7 +61,8 @@ export function MonthCard({ currency }: { currency: BillCurrency }) {
         <Line price={price(amounts.team)}>
           {alone
             ? t({
-                description: "On an example bill: one person with no team, who pays nothing.",
+                description:
+                  "On an example bill: one person with no team, who has no monthly price.",
                 message: "Alone",
               })
             : `${people} × ${price(person)}`}

@@ -1,8 +1,12 @@
 import { type Subscription } from "@zoonk/db";
 
+/** A company alone, or a network with its schools: whoever's plans could meet. */
+export type PlanFamily = { headId: string; memberIds: readonly string[] };
+
 type StoredPlan = Pick<
   Subscription,
   | "cancelAt"
+  | "canceledAt"
   | "endedAt"
   | "id"
   | "periodEnd"
@@ -11,7 +15,7 @@ type StoredPlan = Pick<
   | "provider"
   | "referenceId"
   | "status"
-> & { contract: { coveredIds: string[] } | null };
+> & { contract: { coveredIds: string[]; givenById: string | null } | null };
 
 export type HeldPlan = {
   /** Which of the signer's own it covers. Empty means all of them. */
@@ -29,6 +33,7 @@ export type HeldPlan = {
 export const HELD_PLAN_FIELDS = {
   columns: {
     cancelAt: true,
+    canceledAt: true,
     endedAt: true,
     id: true,
     periodEnd: true,
@@ -38,8 +43,26 @@ export const HELD_PLAN_FIELDS = {
     referenceId: true,
     status: true,
   },
-  with: { contract: { columns: { coveredIds: true } } },
+  with: { contract: { columns: { coveredIds: true, givenById: true } } },
 } as const;
+
+type Coverage = Pick<HeldPlan, "coveredIds" | "referenceId">;
+
+export function listCovered(
+  { coveredIds, referenceId }: Coverage,
+  family: PlanFamily,
+): readonly string[] {
+  if (coveredIds.length > 0) {
+    return coveredIds;
+  }
+
+  return referenceId === family.headId ? family.memberIds : [referenceId];
+}
+
+export function coverTheSame(a: Coverage, b: Coverage, family: PlanFamily): boolean {
+  const covered = new Set(listCovered(a, family));
+  return listCovered(b, family).some((id) => covered.has(id));
+}
 
 /** A card's row isn't a plan until its first payment goes through. */
 const NEVER_PAID = new Set(["incomplete", "incomplete_expired"]);

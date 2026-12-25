@@ -14,6 +14,7 @@ import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCents, toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
 import { countAiOwed } from "../../../companies/money/count-ai-owed";
+import { listContractDays } from "../../../contracts/contract-runs";
 import { toMonthPeople } from "./charge-people";
 import { type CompanyPlan, getChargedDays, listCompanyPlans } from "./plan-days";
 import { type MonthStay, listStays, listTeamsBillSettings } from "./teams-bill-settings";
@@ -54,7 +55,7 @@ function splitKinds(sums: readonly { cents: number; work: BrandChargeWork }[], t
 type AiSum = { micros: bigint; work: BrandChargeWork | null };
 
 type Contract = Pick<OrganizationContract, "aiInside" | "aiInsideUpTo"> & {
-  payments: Pick<ContractPayment, "amount" | "dueOn" | "extra">[];
+  payments: Pick<ContractPayment, "amount" | "dueOn" | "extra" | "paidOn">[];
 };
 
 type Days = ReturnType<typeof getChargedDays>;
@@ -79,10 +80,14 @@ function countThere({
   ).length;
 }
 
-/** What months added is already on them, so an installment is the rest of its payment. */
-function sumFixed(contract: Contract | null, { charged }: Days): number {
+/**
+ * What months added is already on them, so an installment is the rest of its payment. One that came before a
+ * contract was cut short was for later, and is on its last bill.
+ */
+function sumFixed(contract: Contract | null, { charged, isLast }: Days): number {
   const due = contract?.payments.filter(
-    ({ dueOn }) => dueOn >= charged.from && dueOn <= charged.to,
+    ({ dueOn, paidOn }) =>
+      dueOn >= charged.from && (dueOn <= charged.to || (isLast && paidOn !== null)),
   );
 
   return (due ?? []).reduce(
@@ -190,7 +195,7 @@ export async function readTeamMonths(
     tx.query.organizationContracts.findMany({
       columns: { aiInside: true, aiInsideUpTo: true, subscriptionId: true },
       where: { subscriptionId: { in: [...subscriptionIds] } },
-      with: { payments: { columns: { amount: true, dueOn: true, extra: true } } },
+      with: { payments: { columns: { amount: true, dueOn: true, extra: true, paidOn: true } } },
     }),
   ]);
 
@@ -221,4 +226,48 @@ export async function readTeamMonths(
 
     return month.totalCents > 0 || days.charged.from <= days.charged.to ? [month] : [];
   });
+}
+
+/** What came for a contract that never started, which has no month to be on: a bill of the day it came. */
+export async function readPaidBeforeStart(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<TeamMonth[]> {
+  const contracts = await tx.query.organizationContracts.findMany({
+    where: { organizationId, product: "teams", state: "agreed" },
+    with: {
+      payments: { where: { amount: { isNotNull: true }, paidOn: { isNotNull: true } } },
+      subscription: { columns: {}, with: { brandPeriods: { columns: { id: true }, limit: 1 } } },
+    },
+  });
+
+  const started = new Set(listContractDays(contracts).map(({ id }) => id));
+
+  return contracts
+    .filter(
+      ({ subscription, subscriptionId }) =>
+        subscriptionId !== null &&
+        !started.has(subscriptionId) &&
+        subscription?.brandPeriods.length === 0,
+    )
+    .flatMap(({ currency, payments }) =>
+      payments.flatMap(({ amount, id, paidOn }) =>
+        paidOn
+          ? [
+              {
+                ai: { cents: 0, kinds: null, owedCents: 0 },
+                closedDays: null,
+                currency: (currency ?? DEFAULT_CURRENCY).toLowerCase(),
+                firstDay: paidOn,
+                fixedCents: Number(amount),
+                id,
+                lastDay: paidOn,
+                people: { cents: 0, count: 0 },
+                personCents: null,
+                totalCents: Number(amount),
+              },
+            ]
+          : [],
+      ),
+    );
 }

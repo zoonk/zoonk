@@ -37,7 +37,8 @@ export async function addToPayments(
 ): Promise<void> {
   await lockContract(tx, contractId);
 
-  // Months are counted in order, so one from before with no amount was for an end that was taken back.
+  // One without an amount from before this day was for a month cut by the last day that was agreed, which the
+  // contract went on past. That whole month is counted now.
   await tx
     .delete(tables.contractPayments)
     .where(

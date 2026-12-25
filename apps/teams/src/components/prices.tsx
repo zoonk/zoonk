@@ -159,7 +159,7 @@ export function Prices({ currency, first = false }: { currency: BillCurrency; fi
         >
           {t.rich({
             description:
-              "Over the prices: one person alone pays nothing, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.",
+              "Over the prices: one person alone tries it for free, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.",
             message: "Start free. <em>{price} a person when your team joins.</em>",
             values: { em, price: formatPrice(TEAM_PRICES[currency].person, currency, locale) },
           })}

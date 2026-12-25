@@ -33,6 +33,11 @@ export const end =
   async ({ endContract }: PlanWorld) =>
     expect(endContract(name, lastDay)).resolves.toStrictEqual({ status: "done" });
 
+export const refuseToEnd =
+  (name: string, lastDay: string) =>
+  async ({ endContract }: PlanWorld) =>
+    expect(endContract(name, lastDay)).resolves.toStrictEqual({ status: "invalid" });
+
 export const receive = (name: string, dueOn: string) => async (world: PlanWorld) =>
   expect(world.receive(name, dueOn)).resolves.toStrictEqual({ status: "done" });
 
@@ -41,7 +46,7 @@ export const spend = (micros: number) => (world: PlanWorld) => world.spendOnAi(m
 
 const sum = (amounts: readonly number[]) => amounts.reduce((total, amount) => total + amount, 0);
 
-function listDays(ranges: Way["open"]): string[] {
+export function listDays(ranges: Way["open"]): string[] {
   return ranges.flatMap(([from, to]) => {
     const days: string[] = [];
 
@@ -120,17 +125,24 @@ export async function checkWay(
   stripe: { client: Record<string, unknown> },
 ): Promise<void> {
   const world = await walk(way, stripe);
+  const asked = await checkBills(world, listDays(way.open));
 
+  expect({
+    card: asked.card,
+    payments: asked.payments.map(({ cents, contract, dueOn }) => [contract, dueOn, cents]),
+  }).toStrictEqual({ card: way.card ?? [], payments: way.payments ?? [] });
+}
+
+/** Once everything is over: the page, the ledger and what was asked for are one, and so are the days on them. */
+export async function checkBills(world: PlanWorld, days: readonly string[]) {
   const [asked, ledger, { bills }] = await Promise.all([
     world.readAsked(),
     world.readLedger(),
     world.readBill(),
   ]);
 
-  expect({
-    card: asked.card,
-    payments: asked.payments.map(({ cents, contract, dueOn }) => [contract, dueOn, cents]),
-  }).toStrictEqual({ card: way.card ?? [], payments: way.payments ?? [] });
+  // An amount nobody knows can't be paid, and would be late forever.
+  expect(asked.payments.filter(({ cents }) => cents === null)).toStrictEqual([]);
 
   // The ledger owes what was added to payments and what the card's invoices say, and nothing else.
   expect(ledger).toStrictEqual({ card: sum(asked.card), contracts: asked.extra });
@@ -139,17 +151,28 @@ export async function checkWay(
     sum([...asked.card, ...asked.payments.map(({ cents }) => cents ?? 0)]),
   );
 
-  const billed = bills.flatMap(({ closedDays, firstDay, lastDay }) => {
-    const days = listDays([[toIsoDay(firstDay), toIsoDay(lastDay)]]);
+  // What came for a contract that never started is on a bill of its own, which is for no day.
+  const months = bills.filter(({ id }) => !asked.payments.some((payment) => payment.id === id));
 
-    const [from, to] = [closedDays?.firstDay, closedDays?.lastDay].map(
-      (day) => day && toIsoDay(day),
-    );
+  // A contract from a day that passed can have all the days of the plan before, whose AI still has a bill.
+  const hasNoDay = ({ firstDay, id, lastDay, people }: (typeof months)[number]) =>
+    people.cents === 0 &&
+    firstDay.getTime() === lastDay.getTime() &&
+    months.some((one) => one.id !== id && one.firstDay <= firstDay && one.lastDay >= lastDay);
 
-    return days.filter((day) => !from || !to || day < from || day > to);
-  });
+  const billed = months
+    .filter((month) => !hasNoDay(month))
+    .flatMap(({ closedDays, firstDay, lastDay }) => {
+      const own = listDays([[toIsoDay(firstDay), toIsoDay(lastDay)]]);
 
-  expect(billed.toSorted()).toStrictEqual(listDays(way.open));
+      const [from, to] = [closedDays?.firstDay, closedDays?.lastDay].map(
+        (day) => day && toIsoDay(day),
+      );
+
+      return own.filter((day) => !from || !to || day < from || day > to);
+    });
+
+  expect(billed.toSorted()).toStrictEqual(days);
 
   await expect(
     db.$count(
@@ -157,4 +180,6 @@ export async function checkWay(
       matching.brandPeriods({ billedAt: { isNull: true }, organizationId: world.organizationId }),
     ),
   ).resolves.toBe(0);
+
+  return asked;
 }

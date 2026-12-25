@@ -5,30 +5,12 @@ import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
 import { LabeledField } from "@/components/contracts/labeled-field";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Input } from "@zoonk/ui/components/input";
-import { Textarea } from "@zoonk/ui/components/textarea";
 import { BanIcon, GaugeIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { declineRequestAction } from "./_actions/decline-request";
 import { endPlanAction } from "./_actions/end-plan";
 import { liftCeilingAction } from "./_actions/lift-ceiling";
-
-function WhyField({ required }: { required: boolean }) {
-  const [why, setWhy] = useState("");
-
-  return (
-    <LabeledField label={required ? "Why" : "Why (optional)"}>
-      {(id) => (
-        <Textarea
-          id={id}
-          name="why"
-          onChange={(event) => setWhy(event.target.value)}
-          required={required}
-          value={why}
-        />
-      )}
-    </LabeledField>
-  );
-}
+import { WhyField } from "./why-field";
 
 export function TeamMenu({
   name,
@@ -42,7 +24,7 @@ export function TeamMenu({
   requestId: string | null;
   /** It never paid a bill, so ours holds its AI. */
   hasCeiling: boolean;
-  running: { endsOn: string; id: string } | null;
+  running: { id: string; latestEnd: string | null } | null;
   companyId: string | null;
   today: string;
 }) {
@@ -106,8 +88,7 @@ export function TeamMenu({
           {(id) => (
             <Input
               id={id}
-              // One that went on past its last day has only today or later.
-              max={running && running.endsOn >= today ? running.endsOn : undefined}
+              max={running?.latestEnd ?? undefined}
               min={today}
               name="lastDay"
               onChange={(event) => setLastDay(event.target.value)}

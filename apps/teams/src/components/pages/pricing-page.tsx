@@ -19,7 +19,7 @@ export async function getPricingMetadata(currency: BillCurrency): Promise<Metada
     description: t({
       description: "The teams' prices page in search results. {person} is a price, such as $5.",
       message:
-        "{person} a month for each person, plus new lessons and practice, at a price you see first. Every Zoonk course and mandatory course included. By yourself, you pay nothing.",
+        "{person} a month for each person, plus new lessons and practice, at a price you see first. Every Zoonk course and mandatory course included. Trying it by yourself is free.",
       values: { person: formatPrice(TEAM_PRICES[currency].person, currency, locale) },
     }),
     href: "/pricing",
@@ -41,7 +41,7 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
       answer: t({
         description: "Answers “Who counts as a person?”",
         message:
-          "Everyone you add, from the day you add them to the day you take them out. By yourself, you pay nothing.",
+          "Everyone you add, from the day you add them to the day you take them out. By yourself, there’s no monthly price, and trying it is free.",
       }),
       question: t({
         description: "A company asking which people it pays for.",

@@ -8,6 +8,7 @@ import {
   listContractNeeds,
   pickContract,
 } from "../../contracts/contract-needs";
+import { findRunAhead, isRunningAt, listContractDays } from "../../contracts/contract-runs";
 
 /** `alone`: they made a course and nobody else is in, so it's worth a call. */
 export type TeamsNeed =
@@ -70,36 +71,38 @@ const NEED_ORDER: TeamsNeed["kind"][] = [
   "alone",
 ];
 
-/**
- * The one it's on, as access has it: the last that began, unless our team ended it. Nothing closes on its last
- * day, so it still runs while the next one is only agreed.
- */
+/** The one it's on, as access has it, or else the next to start. */
 export function pickTeamsContract<Contract extends StoredTeamsContract>(
   contracts: readonly Contract[],
   today: string,
 ): Contract | null {
-  const day = new Date(today);
-
-  const last = contracts
-    .filter(
-      ({ endsOn, startsOn, state }) =>
-        state === "agreed" && startsOn && endsOn && startsOn <= day && endsOn >= startsOn,
-    )
-    .toSorted((a, b) => Number(b.startsOn) - Number(a.startsOn))[0];
-
-  return last && getTeamsStage(last, today) !== "ended" ? last : pickContract(contracts, today);
+  const run = findRunAhead(listContractDays(contracts), new Date(today));
+  return run?.contract ?? pickContract(contracts, today);
 }
 
-/** One our team didn't end still runs after its last day. */
-export function getTeamsStage(contract: StoredTeamsContract, today: string): ContractStage {
-  const stage = getContractStage(contract, today);
+/** One our team didn't end still runs after its last day, until another takes its place. */
+export function listTeamsStages(
+  contracts: readonly StoredTeamsContract[],
+  today: string,
+): Map<string, ContractStage> {
+  const runs = new Map(listContractDays(contracts).map((run) => [run.contract.id, run]));
+  const day = new Date(today);
 
-  // Another one that takes its place writes no reason.
-  if (stage !== "ended" || contract.endedWhy) {
-    return stage;
-  }
+  return new Map(
+    contracts.map((contract) => {
+      const run = runs.get(contract.id);
 
-  return contract.price === null ? "trial" : "active";
+      if (run && isRunningAt(run, day)) {
+        return [contract.id, contract.price === null ? "trial" : "active"];
+      }
+
+      if (contract.state === "agreed" && !run) {
+        return [contract.id, "neverStarted"];
+      }
+
+      return [contract.id, getContractStage(contract, today)];
+    }),
+  );
 }
 
 function getCardStage({ endedAt, status }: TeamsCard): ContractStage {
@@ -108,18 +111,20 @@ function getCardStage({ endedAt, status }: TeamsCard): ContractStage {
 
 function toPlan({
   card,
-  contract,
+  contracts,
   today,
 }: {
   card: TeamsCard | undefined;
-  contract: StoredTeamsContract | null;
+  contracts: readonly StoredTeamsContract[];
   today: string;
 }): Pick<TeamsCustomer, "endsOn" | "payHow" | "stage"> {
+  const contract = pickTeamsContract(contracts, today);
+
   if (contract) {
     return {
       endsOn: contract.endsOn,
       payHow: contract.payHow,
-      stage: getTeamsStage(contract, today),
+      stage: listTeamsStages(contracts, today).get(contract.id) ?? "none",
     };
   }
 
@@ -156,7 +161,7 @@ export function toTeamsCustomer({
 }): TeamsCustomer {
   const { ceiling, people, timeZone, trainings, ...shown } = company;
   const today = getIsoDay({ now, timeZone });
-  const plan = toPlan({ card, contract: pickTeamsContract(contracts, today), today });
+  const plan = toPlan({ card, contracts, today });
 
   const needs: TeamsNeed[] = [
     ...listContractNeeds({ contracts, people, today }),

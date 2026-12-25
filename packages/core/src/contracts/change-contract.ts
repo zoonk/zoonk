@@ -1,7 +1,8 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { type ContractProduct, db, eq, matching, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
@@ -10,26 +11,38 @@ import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
 import { lockContract } from "./contract-payments";
 import { contractFactsSchema, contractFileSchema } from "./contract-terms";
+import { readAgreedPlans } from "./find-plans";
+import { type PlanFamily } from "./plan-days";
+import { settleContracts } from "./settle-contracts";
 import { shortenContract, toDay } from "./shorten-contract";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
 
-/** `goesOn` is for a product whose contracts run until our team ends them, which one past its last day still does. */
+/**
+ * One that didn't start yet never does, and whatever it was going to take the place of goes on as it was agreed.
+ * One that another already took the place of is over, so there's nothing to end.
+ *
+ * `goesOn` is for a product whose contracts run until our team ends them, which one past its last day still does.
+ */
 export async function endContract({
   approval,
   contractId,
+  family,
   goesOn,
   lastDay,
-  timeZone,
+  product,
   why,
 }: {
   approval?: PasskeyAssertion;
   contractId: string;
+  family: PlanFamily & { timeZone: string };
   goesOn?: boolean;
   lastDay: string;
-  timeZone: string;
+  product: ContractProduct;
   why: string;
 }): Promise<Changed | StaffWriteHold> {
+  const { timeZone } = family;
+
   const gate = await approveStaffWrite({
     approval,
     write: { contractId, kind: "endContract", lastDay, timeZone, why },
@@ -42,7 +55,12 @@ export async function endContract({
   const contract = isUuid(contractId)
     ? await db.query.organizationContracts.findFirst({
         columns: { subscriptionId: true },
-        where: { id: contractId, state: "agreed" },
+        where: {
+          id: contractId,
+          organizationId: { in: [...family.memberIds] },
+          product,
+          state: "agreed",
+        },
       })
     : null;
 
@@ -60,8 +78,29 @@ export async function endContract({
     return { status: "invalid" };
   }
 
-  const isShorter = await db.transaction((tx) =>
-    shortenContract({
+  return db.transaction(async (tx) => {
+    const now = new Date();
+    // What began took the others' place for good, before this changes it.
+    await settleContracts(tx, { family, now, product, timeZone });
+    const { runs } = await readAgreedPlans({ db: tx, family, product });
+    const run = runs.find(({ id }) => id === subscriptionId);
+
+    if (!run || (run.endsAt !== null && run.endsAt <= now)) {
+      return { status: "notFound" };
+    }
+
+    const isPastItsDays = run.plan.untilAt !== null && run.plan.untilAt <= now;
+
+    // It stops when the next one starts, and a later day would give it that one's days.
+    if (
+      isPastItsDays &&
+      run.endsAt &&
+      toDay(lastDay) >= getDateInTimeZone({ date: run.endsAt, timeZone })
+    ) {
+      return { status: "invalid" };
+    }
+
+    const isShorter = await shortenContract({
       goesOn,
       lastDay,
       staffId: gate.userId,
@@ -69,10 +108,10 @@ export async function endContract({
       timeZone,
       tx,
       why: why.trim(),
-    }),
-  );
+    });
 
-  return { status: isShorter ? "done" : "invalid" };
+    return { status: isShorter ? "done" : "invalid" };
+  });
 }
 
 export async function changeContractFacts({
