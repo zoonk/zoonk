@@ -15,7 +15,6 @@ fun GainMeter(
     before: Float,
     gained: Float,
     modifier: Modifier = Modifier,
-    contentDescription: String? = null,
 ) {
     val had = before.coerceIn(0f, 1f)
     val gain = gained.coerceIn(0f, 1f - had)
@@ -29,7 +28,6 @@ fun GainMeter(
             MeterPart(MeterPart.Fill.Track, rest).takeIf { rest > 0f },
         ),
         modifier,
-        contentDescription = contentDescription,
     )
 }
 

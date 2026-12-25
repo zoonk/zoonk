@@ -18,8 +18,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.zoonk
@@ -40,7 +38,7 @@ enum class BatterySize(
 /**
  * Main's `EnergyBattery`: Energy as a battery on its side that fills in amber, as wide as [modifier]
  * makes it. [share] and [from] run 0 to 1: with [from], the charge it gained fills in once, cell by
- * cell, where the screen celebrates. Decorative unless it has a [label].
+ * cell, where the screen celebrates.
  */
 @Composable
 fun EnergyBattery(
@@ -48,7 +46,6 @@ fun EnergyBattery(
     modifier: Modifier = Modifier,
     size: BatterySize = BatterySize.Mark,
     from: Float? = null,
-    label: String? = null,
 ) {
     val full = share.coerceIn(0f, 1f)
     val before = from?.coerceIn(0f, full) ?: full
@@ -66,7 +63,7 @@ fun EnergyBattery(
     Canvas(
         modifier
             .aspectRatio(BOX_WIDTH / BOX_HEIGHT)
-            .then(if (label == null) Modifier.clearAndSetSemantics {} else Modifier.semantics { contentDescription = label }),
+            .clearAndSetSemantics {},
     ) {
         val fit = this.size.width / BOX_WIDTH
         val rtl = layoutDirection == LayoutDirection.Rtl

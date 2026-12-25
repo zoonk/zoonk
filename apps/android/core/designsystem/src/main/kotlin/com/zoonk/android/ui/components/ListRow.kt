@@ -56,30 +56,11 @@ import com.zoonk.android.ui.theme.zoonkType
 import kotlin.math.roundToInt
 
 /**
- * Main's `ListRow`, as every list draws its rows: a mark, the title (`ListRowTitle`) over its
- * description, and mono data at its end (`ListRowTrailing`), 11dp above and below the words and at
- * least 48dp tall. [highlighted] is the learner's place, on `muted` with `lg` corners reaching 10dp
- * past the words, as main's, or on [highlightColor] where the list's own surface is already `muted` (search's results), in
- * [highlightShape] where a list rounds its rows more; a row with [expanded] opens what's under it, TalkBack hearing whether
- * it's open after [stateDescription]. [meta] (numbers, a date, the Plus mark) ends the row and
- * moves below its words when the words would get too little room. [trailing] is a control at the row's end,
- * such as a switch or a button (main's `SettingRow`). [leading] is a mark at least a line tall, or a
- * larger picture (an avatar). A [busy] row's end (its chevron, or its [meta] without one) turns
- * into a spinner while it works ([BusyContent]); a row that isn't [enabled] dims, and with
- * [focusableWhenDisabled], as one waiting on another control's request, keeps its focus. Rows reach the list's edges and inset
- * their own content by [LIST_ITEM_INSET]; a nested row moves its mark and words in by [indent], so its highlight still
- * spans the list. [lead] puts a number or date on the first line; the value
- * and end stay centered on the row. A row that opens a page ends with main's chevron; one
- * that acts in place (a "Show more", logging out) passes [chevron] `false`, and one whose [trailing]
- * is a value rather than a control passes `true`; a row that can't open in a list whose other rows end with
- * a glyph passes [chevronSpace], so its value ends where theirs do (main's `ListRowChevronSpace`). [onLongClick] opens what else a tappable row offers,
- * such as a menu, which TalkBack names with [onLongClickLabel]. The mark is centered on the words beside one
- * or two lines (the title however it wraps, a value moved under it, each description) and on the first line
- * beside three or more (E5); a text lead is always on the first. A [footer] runs under the row's first line, from where
- * its words start to its end, past its value and its end control, which stay on that line: Today's next block holds
- * what it settles in the learner's question, its subject and its test there, as main's next row does. Each of the
- * footer's children is a line of its own, [FOOTER_GAP] apart, and counts toward E5's lines. A headline set larger than
- * `titleSmall` passes its style as [headlineStyle], so a mark on the first line sits on a line of its size.
+ * The mark is centered on the words beside one or two lines, and on the first line beside three or more (E5), where
+ * each of [footer]'s children counts as a line. A headline larger than `titleSmall` passes its [headlineStyle], so a
+ * mark on the first line sits on a line of its size. A row that acts in place passes [chevron] `false`, one whose
+ * [trailing] is a value rather than a control passes `true`, and one that can't open among rows that end with a glyph
+ * passes [chevronSpace], so its value ends where theirs do.
  */
 @Composable
 fun ListRow(
@@ -366,7 +347,6 @@ internal fun EndGlyph(
 /** A [ListRow] `headlineBasis` that keeps the title whole on its line, moving the value under it when both don't fit. */
 val WHOLE_HEADLINE = Dp.Infinity
 
-/** Where a row's words start, past its mark, for what opens under a row to line up with them. */
 @Composable
 fun listRowWordsStart(): Dp = LIST_ITEM_INSET + rowMarkSize() + LEADING_GAP
 
@@ -400,15 +380,6 @@ fun MarkedLine(
     )
 }
 
-/**
- * A row's mark, title, value and descriptions, placed as E5 and E6 say. The value sits at the end, past
- * [VALUE_GAP], so a list's values keep one column however its titles wrap, and moves under the title only
- * when the title would get less than [headlineBasis] (or what it needs) or the words are narrower than
- * [STACKED_REMS], as main's title row wraps. Beside one or two lines (the title however it wraps, a value moved under it, each description)
- * the mark is centered on the words; beside three or more, or as a text lead ([leadingOnFirstLine]), it is
- * centered on the first line, a line as tall as [firstLine]'s at this text size. A value beside the words
- * sits on the row's center.
- */
 @Composable
 private fun RowContent(
     parts: RowParts,
@@ -477,10 +448,6 @@ private fun RowContent(
     }
 }
 
-/**
- * What a row's words hold, counted as E5 counts lines: the title (wrapped or not), a value moved under it,
- * each description and each line of its footer. Its layouts write it while they measure, before the mark is placed.
- */
 private class RowParts {
     var stacked = false
     var descriptions = 0
@@ -488,11 +455,6 @@ private class RowParts {
     val lines get() = 1 + (if (stacked) 1 else 0) + descriptions + footerLines
 }
 
-/**
- * A row's descriptions, one under another and 1dp under the title, counted for [RowParts]; none take no room.
- * A child is drawn when it has a size, so a caller's sized content counts; a blank string never gets here
- * ([listRowDescription] omits it), and a zero-width one measures no width.
- */
 @Composable
 private fun Descriptions(
     parts: RowParts,
@@ -567,10 +529,8 @@ private fun Modifier.clipDrawing(shape: Shape): Modifier =
         onDrawWithContent { clipPath(path) { this@onDrawWithContent.drawContent() } }
     }
 
-/** Main's 16dp slot for a row's end glyph, empty on a row that keeps the column ([chevronSpace]). */
 private val END_SLOT = 16.dp
 
-/** Main's `gap-3` between a row's title and the value at its end. */
 private val VALUE_GAP = 12.dp
 
 /**
@@ -581,16 +541,12 @@ private val REM = 16.sp
 private const val TITLE_BASIS_REMS = 6
 private const val STACKED_REMS = 11
 
-/** E5: beside three lines or more, a row's mark goes with the first. */
 private const val THREE_LINES = 3
 
-/** Between a row's first line and its [ListRow] footer, and between the footer's own lines. */
 private val FOOTER_GAP = 8.dp
 
-/** Main's `gap-3` between a row's mark and its words. */
 private val LEADING_GAP = 12.dp
 
-/** How far a mark sits toward the row's start from its slot, so its ink lines up with the words on that edge. */
 private val MARK_NUDGE = 2.dp
 
 /**
@@ -610,7 +566,6 @@ private fun Modifier.glyphNudge(
 /** Main's `min-h-11` row, raised to Android's 48dp touch target. */
 private val MIN_HEIGHT = 48.dp
 
-/** How far the learner's row's `muted` reaches past the words, and how far it stays off the hairlines. */
 private val HIGHLIGHT_OUTSET = 10.dp
 private val HIGHLIGHT_INSET = 2.dp
 

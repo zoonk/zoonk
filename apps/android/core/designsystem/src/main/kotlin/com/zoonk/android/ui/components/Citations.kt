@@ -3,7 +3,6 @@ package com.zoonk.android.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -58,14 +57,10 @@ fun SourcesChip(
                 action =
                     url?.let {
                         {
-                            TextButton(onClick = { openWebPage(context, it) }) {
-                                LinkLabel(stringResource(R.string.citation_open_source))
-                                Icon(
-                                    painterResource(R.drawable.ic_open_in_new),
-                                    contentDescription = null,
-                                    modifier = Modifier.padding(start = 6.dp).size(16.dp),
-                                )
-                            }
+                            TextButton(
+                                onClick = { openWebPage(context, it) },
+                                trailingIcon = { ButtonIcon(R.drawable.ic_open_in_new) },
+                            ) { LinkLabel(stringResource(R.string.citation_open_source)) }
                         }
                     },
             ) {

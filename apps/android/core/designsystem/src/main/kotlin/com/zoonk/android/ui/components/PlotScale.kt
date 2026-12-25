@@ -47,13 +47,12 @@ fun niceTicks(
 fun niceDomain(
     values: List<Double>,
     includeZero: Boolean = true,
-    count: Int = DEFAULT_TICK_COUNT,
 ): ClosedFloatingPointRange<Double> {
     val anchors = values.filter(Double::isFinite) + if (includeZero) listOf(0.0) else emptyList()
     val low = anchors.minOrNull() ?: return 0.0..1.0
     val high = anchors.max()
     if (low == high) return if (includeZero) 0.0..1.0 else padFlat(low)
-    val step = niceStep(high - low, count)
+    val step = niceStep(high - low, DEFAULT_TICK_COUNT)
     val start = floor(cleanFloat(low / step)) * step
     val end = ceil(cleanFloat(high / step)) * step
     // Rounding out to a whole step can pass the largest number a double holds.

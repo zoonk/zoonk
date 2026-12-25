@@ -113,12 +113,10 @@ fun MonthReadout(
     text: String,
     year: String,
     month: String,
-    modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.headlineSmall,
-    textAlign: TextAlign? = null,
 ) {
     val unit = unitStyle(style).copy(fontWeight = FontWeight.Medium)
-    Text(text = monthReadout(text, year, month, unit), modifier = modifier, style = readoutStyle(style), textAlign = textAlign)
+    Text(text = monthReadout(text, year, month, unit), style = readoutStyle(style))
 }
 
 /**

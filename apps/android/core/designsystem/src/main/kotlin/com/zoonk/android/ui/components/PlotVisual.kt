@@ -98,7 +98,7 @@ internal fun PlotVisual(
                 AxisCaption(placeChartUnit(visual.yUnit, visual.yLabel).label, reading.axes)
                 Box {
                     Canvas(Modifier.fillMaxWidth().height(with(density) { (PLOT_HEIGHT * drawing.scale * density.density).toDp() })) {
-                        drawPlot(drawing, marks, surface, grid, rule)
+                        scale(drawing.scale, pivot = Offset.Zero) { drawLayout(drawing, marks, surface, grid, rule) }
                     }
                     Column(Modifier.matchParentSize()) {
                         reading.parts.forEach { part ->
@@ -272,16 +272,6 @@ private class PlotDrawing(
         text: String,
         style: TextStyle,
     ) = measurer.measure(text, style.copy(textDirection = TextDirection.Content), density = density, layoutDirection = LayoutDirection.Ltr)
-}
-
-private fun DrawScope.drawPlot(
-    drawing: PlotDrawing,
-    marks: List<SeriesMark>,
-    surface: Color,
-    grid: Color,
-    rule: Color,
-) {
-    scale(drawing.scale, pivot = Offset.Zero) { drawLayout(drawing, marks, surface, grid, rule) }
 }
 
 private fun DrawScope.drawLayout(

@@ -45,7 +45,6 @@ import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.PhaseStatus
-import com.zoonk.android.data.isStopped
 import com.zoonk.android.data.progress
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
@@ -64,7 +63,6 @@ fun GenerationWait(
     /** When the wait began ([System.currentTimeMillis]), so a screen that takes over another's wait goes on from its bar. */
     since: Long? = null,
     share: Float? = null,
-    barHasMainAction: Boolean = false,
     focusRetry: Boolean = false,
     header: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -73,24 +71,12 @@ fun GenerationWait(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (run.status == GenerationRun.Status.Failed) {
-            val stoppedPlan = run.isStopped && kind == GenerationKind.Curriculum && header != null
-            if (stoppedPlan) {
-                Column(Modifier.semantics { liveRegion = LiveRegionMode.Assertive }, content = requireNotNull(header))
-                if (barHasMainAction && onRetry != null) {
-                    OutlinedButton(
-                        onClick = onRetry,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.generation_try_again)) }
-                }
-            } else {
-                GenerationFailureNotice(
-                    run.failure ?: GenerationFailure.Generation,
-                    onRetry,
-                    modifier = if (focusRetry) Modifier.focusOnShow() else Modifier,
-                    barHasMainAction = barHasMainAction,
-                    standalone = kind != GenerationKind.Lesson,
-                )
-            }
+            GenerationFailureNotice(
+                run.failure ?: GenerationFailure.Generation,
+                onRetry,
+                modifier = if (focusRetry) Modifier.focusOnShow() else Modifier,
+                standalone = kind != GenerationKind.Lesson,
+            )
         } else {
             header?.invoke(this)
             val progress = kind.progress(run)
@@ -234,11 +220,7 @@ fun GenerationProgressBar(
 }
 
 /** A bar that has started shows a little fill, never past what its first step's part can hold while it runs. */
-private fun startedShare(weights: List<Int>): Float {
-    val total = weights.sumOf { it.coerceAtLeast(0) }
-    val first = weights.firstOrNull()?.coerceAtLeast(0) ?: 0
-    return if (total == 0) 0f else minOf(STARTED_SHARE, first.toFloat() / total * RUNNING_PART_CAP)
-}
+private fun startedShare(weights: List<Int>): Float = minOf(STARTED_SHARE, weights.first().toFloat() / weights.sum() * RUNNING_PART_CAP)
 
 /** Main's `WritingWait`: [hint] says what happens once it's written, so a failed run leaves it out. */
 @Composable
@@ -448,7 +430,7 @@ internal fun phaseFills(
 ): List<Float> {
     val reported = statuses.any { it != PhaseStatus.Pending }
     val started = statuses.mapIndexed { index, status -> if (index == 0 && !reported) PhaseStatus.Active else status }
-    val sizes = weights.map { it.coerceAtLeast(0).toFloat() }
+    val sizes = weights.map { it.toFloat() }
     if (share < 1f && statuses.all { it == PhaseStatus.Completed }) {
         val reached = share * sizes.sum()
         return sizes.mapIndexed { index, size ->
