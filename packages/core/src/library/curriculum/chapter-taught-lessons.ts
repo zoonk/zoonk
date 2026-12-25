@@ -1,5 +1,5 @@
 import "server-only";
-import { CourseLevel, type TransactionClient, db } from "@zoonk/db";
+import { CourseLevel, type TransactionClient, asc, db } from "@zoonk/db";
 import { type SkillCourses, pickSkillPlaces } from "../../plans/_utils/skill-courses";
 import { type PlannerLesson } from "../../plans/path/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
@@ -50,6 +50,7 @@ export async function loadChapterTaughtLessons({
 
   const rows = await client.query.chapterSkills.findMany({
     columns: { skillId: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
     where: { AND: [getBankChapterFilter(bank)], chapter: visible, skillId: { in: [...skillIds] } },
     with: {
       chapter: {
@@ -57,7 +58,7 @@ export async function loadChapterTaughtLessons({
         with: {
           courses: {
             columns: { courseId: true, level: true, position: true },
-            orderBy: { createdAt: "asc" },
+            orderBy: (row) => [asc(row.createdAt), asc(row.courseId)],
           },
           lessons: {
             columns: { position: true },
