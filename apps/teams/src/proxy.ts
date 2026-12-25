@@ -1,4 +1,5 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
+import { dropLocaleCookie } from "@zoonk/learner-web/i18n/drop-locale-cookie";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { countryToCurrency } from "@zoonk/utils/currency";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -8,8 +9,8 @@ import { type NextRequest, NextResponse } from "next/server";
 import { MY_COMPANY_PATH } from "./lib/company-paths";
 import { OTHER_CURRENCIES, SITE_PATHS, getCurrencyPath } from "./lib/site-paths";
 
-/** Each public page names its own alternates, and only `rememberLocale` saves a language. */
-const localize = createMiddleware({ ...routing, alternateLinks: false, localeCookie: false });
+/** Each public page names its own alternates. */
+const localize = createMiddleware({ ...routing, alternateLinks: false });
 
 /** `/en/…` stays as it's written, so a reader who picked English isn't sent to their browser's language. */
 const localizeExplicit = createMiddleware({
@@ -54,6 +55,7 @@ export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const explicit = pathname === DEFAULT_PREFIX || pathname.startsWith(`${DEFAULT_PREFIX}/`);
   const response = (explicit ? localizeExplicit : localize)(request);
+  dropLocaleCookie(response);
 
   // The cookie is only a hint; the page it leads to checks the session itself.
   if (HOME_PATH.test(pathname) && hasSessionCookie(request.cookies)) {
@@ -108,11 +110,11 @@ export const config = {
       has: [{ key: "next-action", type: "header" }],
       source: "/:locale(en|es|pt|fr|de|it|ja|ko|tr|pl)?/c/:path+",
     },
-    // Nobody picked a language yet, and the browser's isn't English.
+    // Nobody picked a language yet, and the browser's first isn't English, or has a weight to compare.
     {
       missing: [
         { key: "ZOONK_LOCALE", type: "cookie", value: "en|es|pt|fr|de|it|ja|ko|tr|pl" },
-        { key: "accept-language", type: "header", value: "en.*" },
+        { key: "accept-language", type: "header", value: "en(?:-\\w+)*(?:,.*)?" },
       ],
       source: "/c/:path+",
     },
