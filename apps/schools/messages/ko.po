@@ -114,6 +114,7 @@ msgstr "{name} 학생의 학교생활"
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
+#: src/components/diary/export-attendance.tsx
 #: src/components/history/use-history-words.ts
 #: src/components/roles/use-area-names.ts
 #: src/components/search/use-class-tasks.ts
@@ -148,6 +149,7 @@ msgid "{count, plural, one {# day of attendance to finish} other {# days of atte
 msgstr "{count, plural, other {출석 기록이 끝나지 않은 날 #일}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+#: src/components/diary/export-attendance.tsx
 #: src/components/marks/no-papers.tsx
 msgctxt "9ZgaME"
 msgid "Nothing to print yet"
@@ -2016,6 +2018,10 @@ msgstr "어디 있는지 몰라요"
 #. A family said their child comes later.
 #: src/components/absences/absence-list.tsx
 #: src/components/absences/family-said.tsx
+#: src/components/attendance/attendance-face.tsx
+#: src/components/attendance/picked-student.tsx
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
 msgctxt "Sv67YB"
 msgid "Coming later"
 msgstr "나중에 와요"
@@ -2681,6 +2687,7 @@ msgstr "{low}~{high} 사이로 거의 그대로예요"
 
 #: src/components/ask/use-answer-words.ts
 #: src/components/classes/names-field.tsx
+#: src/components/history/history-rows.tsx
 #: src/components/setup/class-doubts.tsx
 #: src/components/today/late-changes.tsx
 #: src/components/today/use-waiting-lines.ts
@@ -3143,6 +3150,12 @@ msgstr "가정에 메시지 쓰기"
 msgctxt "99OdS3"
 msgid "Planning"
 msgstr "수업 계획"
+
+#. [button] Saves a class's students as a spreadsheet.
+#: src/components/class/export-students.tsx
+msgctxt "MLwrXm"
+msgid "Download the list"
+msgstr "명단 다운로드"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
@@ -4382,6 +4395,11 @@ msgid "This phone can’t read it aloud"
 msgstr "이 휴대전화에서는 소리 내어 읽어 드릴 수 없습니다"
 
 #: src/components/family/said-away.tsx
+msgctxt "yS5T5w"
+msgid "Won’t be at school"
+msgstr "학교에 못 갑니다"
+
+#: src/components/family/said-away.tsx
 #: src/components/family/tell-absence.tsx
 msgctxt "DnYDk5"
 msgid "The school knows"
@@ -4424,20 +4442,32 @@ msgid "That file didn’t get through. Try again."
 msgstr "파일을 보내지 못했습니다. 다시 시도해 주세요."
 
 #: src/components/family/tell-absence.tsx
+msgctxt "9Pc6TP"
+msgid "This day is still open under Not here. Settle it there."
+msgstr "이 날은 아직 ‘결석’에서 확인 중이에요. 거기에서 처리하세요."
+
+#: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
 msgid "The school asked you about this day. Answer their message."
 msgstr "학교에서 이날에 대해 여쭤봤습니다. 그 메시지에 답해 주세요."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "4Vhk6r"
+msgid "The school already knows about that day."
+msgstr "학교에서 그날 일을 이미 알고 있어요."
 
 #: src/components/family/tell-absence.tsx
 msgctxt "aXBYV-"
 msgid "There’s no school on those days."
 msgstr "그날은 학교가 쉽니다."
 
-#. [button] A family says ahead that their child will be away from school.
+#. [button] Says ahead that a child won't come to school, or comes later.
 #: src/components/family/tell-absence.tsx
-msgctxt "yS5T5w"
-msgid "Won’t be at school"
-msgstr "학교에 못 갑니다"
+#: src/components/history/use-family-history-words.ts
+#: src/components/search/use-class-tasks.ts
+msgctxt "4frEyZ"
+msgid "Away or late"
+msgstr "결석·지각 알림"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "GBlpYx"
@@ -4450,6 +4480,16 @@ msgstr "학교에 알리기"
 msgctxt "iEhh6m"
 msgid "Why"
 msgstr "이유"
+
+#. The day a child comes in late to school.
+#. Over a column of dates.
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/meetings.tsx
+#: src/components/tests/test-when.tsx
+#: src/lib/records/record-words.ts
+msgctxt "7pXrnq"
+msgid "Day"
+msgstr "날짜"
 
 #. The day a child's absence starts.
 #. The hour the meetings start.
@@ -5144,11 +5184,6 @@ msgid "Family added a phone or email"
 msgstr "가정에서 연락처 추가"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "H_YQqw"
-msgid "Family said they’ll be away"
-msgstr "가정에서 결석 알림"
-
-#: src/components/history/use-family-history-words.ts
 msgctxt "RWtxgN"
 msgid "Answered a family’s request"
 msgstr "가정의 요청에 답함"
@@ -5229,9 +5264,9 @@ msgid "Family stopped messages"
 msgstr "가정에서 메시지 중지"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "bqANlW"
-msgid "Family said they’ll come after all"
-msgstr "가정에서 결석 알림을 취소"
+msgctxt "wXv70a"
+msgid "Coming after all"
+msgstr "학교에 오기로 했어요"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"
@@ -5748,6 +5783,16 @@ msgid "Records can be deleted again"
 msgstr "기록 삭제 다시 허용"
 
 #: src/components/history/use-records-history-words.ts
+msgctxt "cOTQAp"
+msgid "Attendance downloaded"
+msgstr "출석 다운로드"
+
+#: src/components/history/use-records-history-words.ts
+msgctxt "wzNBTp"
+msgid "List of students downloaded"
+msgstr "학생 명단 다운로드"
+
+#: src/components/history/use-records-history-words.ts
 msgctxt "CEd3eP"
 msgid "A student’s records deleted"
 msgstr "학생 기록 삭제"
@@ -5771,6 +5816,13 @@ msgstr "건강 메모 삭제"
 msgctxt "gR3ILF"
 msgid "Health note"
 msgstr "건강 메모"
+
+#: src/components/history/use-records-history-words.ts
+#: src/components/people/person-facts.tsx
+#: src/lib/records/record-words.ts
+msgctxt "Nn2lXt"
+msgid "Home address"
+msgstr "집 주소"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "MnVv6u"
@@ -6947,14 +6999,6 @@ msgstr "이제 가정에서 시간을 고를 수 있어요"
 msgctxt "VDcGjk"
 msgid "Talk with families"
 msgstr "보호자 상담"
-
-#. Over a column of dates.
-#: src/components/messages/meetings.tsx
-#: src/components/tests/test-when.tsx
-#: src/lib/records/record-words.ts
-msgctxt "7pXrnq"
-msgid "Day"
-msgstr "날짜"
 
 #: src/components/messages/meetings.tsx
 msgctxt "Bscrmf"
@@ -8525,6 +8569,12 @@ msgctxt "VAqLVa"
 msgid "Which student?"
 msgstr "어느 학생인가요?"
 
+#. Until when someone has a role at a school. It can be left empty.
+#: src/components/roles/give-role.tsx
+msgctxt "3fyL_c"
+msgid "Last day, if it ends"
+msgstr "마지막 날(정해져 있으면)"
+
 #. What a role may do with part of a school's records.
 #. Opens the page where a school's trial starts.
 #: src/components/roles/level-choice.tsx
@@ -8585,6 +8635,12 @@ msgstr "사람과 가정"
 msgctxt "6lRIsB"
 msgid "The school"
 msgstr "학교 운영"
+
+#. The last day someone has a role at a school.
+#: src/components/roles/role-people.tsx
+msgctxt "AoZ6rD"
+msgid "Until {day}"
+msgstr "{day}까지"
 
 #: src/components/roles/role-people.tsx
 msgctxt "xSarup"
@@ -8727,6 +8783,11 @@ msgstr "학생을 고르세요."
 msgctxt "-_-ZTE"
 msgid "You can’t give what you don’t have."
 msgstr "내게 없는 권한은 줄 수 없어요."
+
+#: src/components/roles/use-role-problems.ts
+msgctxt "6DalYN"
+msgid "Pick a last day from today on."
+msgstr "마지막 날은 오늘부터 고르세요."
 
 #: src/components/roles/use-role-problems.ts
 msgctxt "wJngOA"
@@ -9185,6 +9246,12 @@ msgstr "전체 질문, 질문하기, 퀴즈, 투표, 설문, 답 카드, 카드 
 msgctxt "HsTSRy"
 msgid "take attendance, roll call, register, absent, absence, missing, late, tardy, present, came, correct attendance"
 msgstr "출석, 출석부, 출결, 출석 부르기, 출석체크, 결석, 지각, 조퇴, 결과, 안 온 학생, 출석 수정, 인정결석, 병결"
+
+#. [search-words] What a school's office types when a family calls to say their child won't come to school or comes later. Not shown: list the words people really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-class-words.ts
+msgctxt "ouqaZW"
+msgid "won’t be at school, not coming, will be absent, away, sick, ill, sick today, stays home, called in sick, coming later, running late, doctor’s appointment"
+msgstr "학교 못 가요, 오늘 못 와요, 안 와요, 결석, 결석 예정, 결석 신고, 결석 연락, 아파요, 아픔, 병결, 열, 감기, 집에서 쉬어요, 전화 왔어요, 늦게 와요, 늦어요, 지각, 병원, 진료, 치과"
 
 #. [search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts

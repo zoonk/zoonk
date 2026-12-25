@@ -114,6 +114,7 @@ msgstr "{name} okulda nasıl?"
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
+#: src/components/diary/export-attendance.tsx
 #: src/components/history/use-history-words.ts
 #: src/components/roles/use-area-names.ts
 #: src/components/search/use-class-tasks.ts
@@ -148,6 +149,7 @@ msgid "{count, plural, one {# day of attendance to finish} other {# days of atte
 msgstr "{count, plural, one {# günün yoklaması eksik} other {# günün yoklaması eksik}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+#: src/components/diary/export-attendance.tsx
 #: src/components/marks/no-papers.tsx
 msgctxt "9ZgaME"
 msgid "Nothing to print yet"
@@ -2016,6 +2018,10 @@ msgstr "Nerede olduğunu kimse bilmiyor"
 #. A family said their child comes later.
 #: src/components/absences/absence-list.tsx
 #: src/components/absences/family-said.tsx
+#: src/components/attendance/attendance-face.tsx
+#: src/components/attendance/picked-student.tsx
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
 msgctxt "Sv67YB"
 msgid "Coming later"
 msgstr "Daha sonra gelecek"
@@ -2681,6 +2687,7 @@ msgstr "{low} ile {high} arasında kaldı"
 
 #: src/components/ask/use-answer-words.ts
 #: src/components/classes/names-field.tsx
+#: src/components/history/history-rows.tsx
 #: src/components/setup/class-doubts.tsx
 #: src/components/today/late-changes.tsx
 #: src/components/today/use-waiting-lines.ts
@@ -3143,6 +3150,12 @@ msgstr "Ailelere yaz"
 msgctxt "99OdS3"
 msgid "Planning"
 msgstr "Plan"
+
+#. [button] Saves a class's students as a spreadsheet.
+#: src/components/class/export-students.tsx
+msgctxt "MLwrXm"
+msgid "Download the list"
+msgstr "Listeyi indir"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
@@ -4382,6 +4395,11 @@ msgid "This phone can’t read it aloud"
 msgstr "Bu telefon sesli okuyamıyor"
 
 #: src/components/family/said-away.tsx
+msgctxt "yS5T5w"
+msgid "Won’t be at school"
+msgstr "Okula gelemeyecek"
+
+#: src/components/family/said-away.tsx
 #: src/components/family/tell-absence.tsx
 msgctxt "DnYDk5"
 msgid "The school knows"
@@ -4424,20 +4442,32 @@ msgid "That file didn’t get through. Try again."
 msgstr "Dosya gönderilemedi. Tekrar deneyin."
 
 #: src/components/family/tell-absence.tsx
+msgctxt "9Pc6TP"
+msgid "This day is still open under Not here. Settle it there."
+msgstr "Bu gün, Bugün gelmeyenler bölümünde hâlâ açık. Oradan sonuçlandırın."
+
+#: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
 msgid "The school asked you about this day. Answer their message."
 msgstr "Okul size bu günü sordu. Mesajına cevap verin."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "4Vhk6r"
+msgid "The school already knows about that day."
+msgstr "Okulun o günden zaten haberi var."
 
 #: src/components/family/tell-absence.tsx
 msgctxt "aXBYV-"
 msgid "There’s no school on those days."
 msgstr "O günlerde okul yok."
 
-#. [button] A family says ahead that their child will be away from school.
+#. [button] Says ahead that a child won't come to school, or comes later.
 #: src/components/family/tell-absence.tsx
-msgctxt "yS5T5w"
-msgid "Won’t be at school"
-msgstr "Okula gelemeyecek"
+#: src/components/history/use-family-history-words.ts
+#: src/components/search/use-class-tasks.ts
+msgctxt "4frEyZ"
+msgid "Away or late"
+msgstr "Gelmeyecek veya geç kalacak"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "GBlpYx"
@@ -4450,6 +4480,16 @@ msgstr "Okula bildir"
 msgctxt "iEhh6m"
 msgid "Why"
 msgstr "Neden"
+
+#. The day a child comes in late to school.
+#. Over a column of dates.
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/meetings.tsx
+#: src/components/tests/test-when.tsx
+#: src/lib/records/record-words.ts
+msgctxt "7pXrnq"
+msgid "Day"
+msgstr "Gün"
 
 #. The day a child's absence starts.
 #. The hour the meetings start.
@@ -5144,11 +5184,6 @@ msgid "Family added a phone or email"
 msgstr "Aile telefon ya da e-posta ekledi"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "H_YQqw"
-msgid "Family said they’ll be away"
-msgstr "Aile, çocuğun gelemeyeceğini bildirdi"
-
-#: src/components/history/use-family-history-words.ts
 msgctxt "RWtxgN"
 msgid "Answered a family’s request"
 msgstr "Ailenin isteğine cevap verildi"
@@ -5229,9 +5264,9 @@ msgid "Family stopped messages"
 msgstr "Aile mesajları durdurdu"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "bqANlW"
-msgid "Family said they’ll come after all"
-msgstr "Aile, çocuğun geleceğini bildirdi"
+msgctxt "wXv70a"
+msgid "Coming after all"
+msgstr "Gelecekmiş"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"
@@ -5748,6 +5783,16 @@ msgid "Records can be deleted again"
 msgstr "Kayıtlar yeniden silinebilir"
 
 #: src/components/history/use-records-history-words.ts
+msgctxt "cOTQAp"
+msgid "Attendance downloaded"
+msgstr "Yoklama indirildi"
+
+#: src/components/history/use-records-history-words.ts
+msgctxt "wzNBTp"
+msgid "List of students downloaded"
+msgstr "Öğrenci listesi indirildi"
+
+#: src/components/history/use-records-history-words.ts
 msgctxt "CEd3eP"
 msgid "A student’s records deleted"
 msgstr "Bir öğrencinin kayıtları silindi"
@@ -5771,6 +5816,13 @@ msgstr "Sağlık bilgisi kaldırıldı"
 msgctxt "gR3ILF"
 msgid "Health note"
 msgstr "Sağlık bilgisi"
+
+#: src/components/history/use-records-history-words.ts
+#: src/components/people/person-facts.tsx
+#: src/lib/records/record-words.ts
+msgctxt "Nn2lXt"
+msgid "Home address"
+msgstr "Ev adresi"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "MnVv6u"
@@ -6947,14 +6999,6 @@ msgstr "Aileler artık saat seçebilir"
 msgctxt "VDcGjk"
 msgid "Talk with families"
 msgstr "Ailelerle görüşme"
-
-#. Over a column of dates.
-#: src/components/messages/meetings.tsx
-#: src/components/tests/test-when.tsx
-#: src/lib/records/record-words.ts
-msgctxt "7pXrnq"
-msgid "Day"
-msgstr "Gün"
 
 #: src/components/messages/meetings.tsx
 msgctxt "Bscrmf"
@@ -8525,6 +8569,12 @@ msgctxt "VAqLVa"
 msgid "Which student?"
 msgstr "Hangi öğrenci?"
 
+#. Until when someone has a role at a school. It can be left empty.
+#: src/components/roles/give-role.tsx
+msgctxt "3fyL_c"
+msgid "Last day, if it ends"
+msgstr "Son gün, varsa"
+
 #. What a role may do with part of a school's records.
 #. Opens the page where a school's trial starts.
 #: src/components/roles/level-choice.tsx
@@ -8585,6 +8635,12 @@ msgstr "Kişiler ve aileler"
 msgctxt "6lRIsB"
 msgid "The school"
 msgstr "Okul"
+
+#. The last day someone has a role at a school.
+#: src/components/roles/role-people.tsx
+msgctxt "AoZ6rD"
+msgid "Until {day}"
+msgstr "Son gün: {day}"
 
 #: src/components/roles/role-people.tsx
 msgctxt "xSarup"
@@ -8727,6 +8783,11 @@ msgstr "Öğrenci seçin."
 msgctxt "-_-ZTE"
 msgid "You can’t give what you don’t have."
 msgstr "Kendinizde olmayan bir yetkiyi veremezsiniz."
+
+#: src/components/roles/use-role-problems.ts
+msgctxt "6DalYN"
+msgid "Pick a last day from today on."
+msgstr "Bugün veya daha sonraki bir son gün seçin."
 
 #: src/components/roles/use-role-problems.ts
 msgctxt "wJngOA"
@@ -9185,6 +9246,12 @@ msgstr "sınıfa soru, sor, hızlı soru, anket, oylama, cevap kartları, kart k
 msgctxt "HsTSRy"
 msgid "take attendance, roll call, register, absent, absence, missing, late, tardy, present, came, correct attendance"
 msgstr "yoklama, yoklama al, devam, devamsızlık, devamsizlik, gelmeyen, gelmedi, yok yazıldı, geç kalan, geç geldi, geç kaldı, özürlü, izinli, mazeret, rapor, yoklama düzelt"
+
+#. [search-words] What a school's office types when a family calls to say their child won't come to school or comes later. Not shown: list the words people really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-class-words.ts
+msgctxt "ouqaZW"
+msgid "won’t be at school, not coming, will be absent, away, sick, ill, sick today, stays home, called in sick, coming later, running late, doctor’s appointment"
+msgstr "okula gelmeyecek, gelmeyecek, bugün gelmiyor, gelemiyor, devamsız, devamsızlık, devamsizlik, hasta, hastalandı, ateşi var, evde kalacak, annesi aradı, geç gelecek, geç kalacak, daha sonra gelecek, izinli, randevu, doktor, hastane, dişçi"
 
 #. [search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts

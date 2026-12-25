@@ -114,6 +114,7 @@ msgstr "Jak {name} radzi sobie w szkole"
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
+#: src/components/diary/export-attendance.tsx
 #: src/components/history/use-history-words.ts
 #: src/components/roles/use-area-names.ts
 #: src/components/search/use-class-tasks.ts
@@ -148,6 +149,7 @@ msgid "{count, plural, one {# day of attendance to finish} other {# days of atte
 msgstr "{count, plural, one {# dzień z nieuzupełnioną obecnością} few {# dni z nieuzupełnioną obecnością} many {# dni z nieuzupełnioną obecnością} other {# dnia z nieuzupełnioną obecnością}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+#: src/components/diary/export-attendance.tsx
 #: src/components/marks/no-papers.tsx
 msgctxt "9ZgaME"
 msgid "Nothing to print yet"
@@ -2016,6 +2018,10 @@ msgstr "Nikt nie wie, gdzie jest dziecko"
 #. A family said their child comes later.
 #: src/components/absences/absence-list.tsx
 #: src/components/absences/family-said.tsx
+#: src/components/attendance/attendance-face.tsx
+#: src/components/attendance/picked-student.tsx
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
 msgctxt "Sv67YB"
 msgid "Coming later"
 msgstr "Będzie później"
@@ -2681,6 +2687,7 @@ msgstr "Cały czas między {low} a {high}"
 
 #: src/components/ask/use-answer-words.ts
 #: src/components/classes/names-field.tsx
+#: src/components/history/history-rows.tsx
 #: src/components/setup/class-doubts.tsx
 #: src/components/today/late-changes.tsx
 #: src/components/today/use-waiting-lines.ts
@@ -3143,6 +3150,12 @@ msgstr "Napisz do rodzin"
 msgctxt "99OdS3"
 msgid "Planning"
 msgstr "Planowanie"
+
+#. [button] Saves a class's students as a spreadsheet.
+#: src/components/class/export-students.tsx
+msgctxt "MLwrXm"
+msgid "Download the list"
+msgstr "Pobierz listę"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
@@ -4382,6 +4395,11 @@ msgid "This phone can’t read it aloud"
 msgstr "Ten telefon nie potrafi czytać na głos"
 
 #: src/components/family/said-away.tsx
+msgctxt "yS5T5w"
+msgid "Won’t be at school"
+msgstr "Zgłoś nieobecność"
+
+#: src/components/family/said-away.tsx
 #: src/components/family/tell-absence.tsx
 msgctxt "DnYDk5"
 msgid "The school knows"
@@ -4424,20 +4442,32 @@ msgid "That file didn’t get through. Try again."
 msgstr "Plik nie dotarł. Proszę spróbować ponownie."
 
 #: src/components/family/tell-absence.tsx
+msgctxt "9Pc6TP"
+msgid "This day is still open under Not here. Settle it there."
+msgstr "Ten dzień jest jeszcze otwarty w sekcji Nieobecni. Wyjaśnij go tam."
+
+#: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
 msgid "The school asked you about this day. Answer their message."
 msgstr "Szkoła już pytała o ten dzień. Proszę odpowiedzieć na wiadomość."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "4Vhk6r"
+msgid "The school already knows about that day."
+msgstr "Szkoła już wie o tym dniu."
 
 #: src/components/family/tell-absence.tsx
 msgctxt "aXBYV-"
 msgid "There’s no school on those days."
 msgstr "W te dni nie ma zajęć."
 
-#. [button] A family says ahead that their child will be away from school.
+#. [button] Says ahead that a child won't come to school, or comes later.
 #: src/components/family/tell-absence.tsx
-msgctxt "yS5T5w"
-msgid "Won’t be at school"
-msgstr "Zgłoś nieobecność"
+#: src/components/history/use-family-history-words.ts
+#: src/components/search/use-class-tasks.ts
+msgctxt "4frEyZ"
+msgid "Away or late"
+msgstr "Nieobecność lub spóźnienie"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "GBlpYx"
@@ -4450,6 +4480,16 @@ msgstr "Powiadom szkołę"
 msgctxt "iEhh6m"
 msgid "Why"
 msgstr "Dlaczego"
+
+#. The day a child comes in late to school.
+#. Over a column of dates.
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/meetings.tsx
+#: src/components/tests/test-when.tsx
+#: src/lib/records/record-words.ts
+msgctxt "7pXrnq"
+msgid "Day"
+msgstr "Dzień"
 
 #. The day a child's absence starts.
 #. The hour the meetings start.
@@ -5144,11 +5184,6 @@ msgid "Family added a phone or email"
 msgstr "Rodzina dodała telefon lub e-mail"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "H_YQqw"
-msgid "Family said they’ll be away"
-msgstr "Rodzina zgłosiła nieobecność"
-
-#: src/components/history/use-family-history-words.ts
 msgctxt "RWtxgN"
 msgid "Answered a family’s request"
 msgstr "Odpowiedziano na prośbę rodziny"
@@ -5229,9 +5264,9 @@ msgid "Family stopped messages"
 msgstr "Rodzina wyłączyła wiadomości"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "bqANlW"
-msgid "Family said they’ll come after all"
-msgstr "Rodzina odwołała nieobecność"
+msgctxt "wXv70a"
+msgid "Coming after all"
+msgstr "Jednak przyjdzie"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"
@@ -5748,6 +5783,16 @@ msgid "Records can be deleted again"
 msgstr "Dane można znów usunąć"
 
 #: src/components/history/use-records-history-words.ts
+msgctxt "cOTQAp"
+msgid "Attendance downloaded"
+msgstr "Pobrano frekwencję"
+
+#: src/components/history/use-records-history-words.ts
+msgctxt "wzNBTp"
+msgid "List of students downloaded"
+msgstr "Pobrano listę uczniów"
+
+#: src/components/history/use-records-history-words.ts
 msgctxt "CEd3eP"
 msgid "A student’s records deleted"
 msgstr "Usunięto dane ucznia"
@@ -5771,6 +5816,13 @@ msgstr "Usunięto informację o zdrowiu"
 msgctxt "gR3ILF"
 msgid "Health note"
 msgstr "Informacja o zdrowiu"
+
+#: src/components/history/use-records-history-words.ts
+#: src/components/people/person-facts.tsx
+#: src/lib/records/record-words.ts
+msgctxt "Nn2lXt"
+msgid "Home address"
+msgstr "Adres domowy"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "MnVv6u"
@@ -6947,14 +6999,6 @@ msgstr "Rodziny mogą już wybrać termin"
 msgctxt "VDcGjk"
 msgid "Talk with families"
 msgstr "Rozmowy z rodzinami"
-
-#. Over a column of dates.
-#: src/components/messages/meetings.tsx
-#: src/components/tests/test-when.tsx
-#: src/lib/records/record-words.ts
-msgctxt "7pXrnq"
-msgid "Day"
-msgstr "Dzień"
 
 #: src/components/messages/meetings.tsx
 msgctxt "Bscrmf"
@@ -8525,6 +8569,12 @@ msgctxt "VAqLVa"
 msgid "Which student?"
 msgstr "Który uczeń?"
 
+#. Until when someone has a role at a school. It can be left empty.
+#: src/components/roles/give-role.tsx
+msgctxt "3fyL_c"
+msgid "Last day, if it ends"
+msgstr "Ostatni dzień, jeśli się kończy"
+
 #. What a role may do with part of a school's records.
 #. Opens the page where a school's trial starts.
 #: src/components/roles/level-choice.tsx
@@ -8585,6 +8635,12 @@ msgstr "Osoby i rodziny"
 msgctxt "6lRIsB"
 msgid "The school"
 msgstr "Szkoła"
+
+#. The last day someone has a role at a school.
+#: src/components/roles/role-people.tsx
+msgctxt "AoZ6rD"
+msgid "Until {day}"
+msgstr "Do {day}"
 
 #: src/components/roles/role-people.tsx
 msgctxt "xSarup"
@@ -8727,6 +8783,11 @@ msgstr "Wybierz ucznia."
 msgctxt "-_-ZTE"
 msgid "You can’t give what you don’t have."
 msgstr "Nie możesz dać czegoś, czego nie masz."
+
+#: src/components/roles/use-role-problems.ts
+msgctxt "6DalYN"
+msgid "Pick a last day from today on."
+msgstr "Wybierz ostatni dzień: dzisiaj albo później."
 
 #: src/components/roles/use-role-problems.ts
 msgctxt "wJngOA"
@@ -9185,6 +9246,12 @@ msgstr "zapytaj klasę, pytanie klasy, szybkie pytanie, odpytywanie, ankieta, g�
 msgctxt "HsTSRy"
 msgid "take attendance, roll call, register, absent, absence, missing, late, tardy, present, came, correct attendance"
 msgstr "obecność, sprawdź obecność, sprawdzić obecność, lista obecności, frekwencja, nieobecność, nieobecny, nieobecna, spóźnienie, spóźniony, spóźniona, usprawiedliwienie, usprawiedliwić, zwolnienie, popraw obecność, dziennik"
+
+#. [search-words] What a school's office types when a family calls to say their child won't come to school or comes later. Not shown: list the words people really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-class-words.ts
+msgctxt "ouqaZW"
+msgid "won’t be at school, not coming, will be absent, away, sick, ill, sick today, stays home, called in sick, coming later, running late, doctor’s appointment"
+msgstr "nie przyjdzie, nie będzie, nie będzie dzisiaj, nieobecność, nieobecny, nieobecna, zgłosić nieobecność, chory, chora, choroba, gorączka, zostaje w domu, mama dzwoniła, przyjdzie później, spóźni się, spóźnienie, wizyta u lekarza, lekarz, dentysta"
 
 #. [search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts

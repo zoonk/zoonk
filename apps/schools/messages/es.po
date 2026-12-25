@@ -114,6 +114,7 @@ msgstr "Cómo va {name}"
 #: src/app/[lang]/(app)/classes/[classId]/attendance/page.tsx
 #: src/components/ask/use-answer-words.ts
 #: src/components/class/class-menu.tsx
+#: src/components/diary/export-attendance.tsx
 #: src/components/history/use-history-words.ts
 #: src/components/roles/use-area-names.ts
 #: src/components/search/use-class-tasks.ts
@@ -148,6 +149,7 @@ msgid "{count, plural, one {# day of attendance to finish} other {# days of atte
 msgstr "{count, plural, one {# día con la lista sin terminar} other {# días con la lista sin terminar}}"
 
 #: src/app/[lang]/(app)/classes/[classId]/diary/page.tsx
+#: src/components/diary/export-attendance.tsx
 #: src/components/marks/no-papers.tsx
 msgctxt "9ZgaME"
 msgid "Nothing to print yet"
@@ -2016,6 +2018,10 @@ msgstr "Nadie sabe dónde está"
 #. A family said their child comes later.
 #: src/components/absences/absence-list.tsx
 #: src/components/absences/family-said.tsx
+#: src/components/attendance/attendance-face.tsx
+#: src/components/attendance/picked-student.tsx
+#: src/components/family/said-away.tsx
+#: src/components/family/tell-absence.tsx
 msgctxt "Sv67YB"
 msgid "Coming later"
 msgstr "Llega más tarde"
@@ -2681,6 +2687,7 @@ msgstr "Se mantuvo entre {low} y {high}"
 
 #: src/components/ask/use-answer-words.ts
 #: src/components/classes/names-field.tsx
+#: src/components/history/history-rows.tsx
 #: src/components/setup/class-doubts.tsx
 #: src/components/today/late-changes.tsx
 #: src/components/today/use-waiting-lines.ts
@@ -3143,6 +3150,12 @@ msgstr "Escribir a las familias"
 msgctxt "99OdS3"
 msgid "Planning"
 msgstr "Plan"
+
+#. [button] Saves a class's students as a spreadsheet.
+#: src/components/class/export-students.tsx
+msgctxt "MLwrXm"
+msgid "Download the list"
+msgstr "Descargar la lista"
 
 #: src/components/class/stuck-group.tsx
 msgctxt "p-u32v"
@@ -4382,6 +4395,11 @@ msgid "This phone can’t read it aloud"
 msgstr "Este teléfono no puede leerlo en voz alta"
 
 #: src/components/family/said-away.tsx
+msgctxt "yS5T5w"
+msgid "Won’t be at school"
+msgstr "No va a ir a la escuela"
+
+#: src/components/family/said-away.tsx
 #: src/components/family/tell-absence.tsx
 msgctxt "DnYDk5"
 msgid "The school knows"
@@ -4424,20 +4442,32 @@ msgid "That file didn’t get through. Try again."
 msgstr "Ese archivo no se envió. Inténtelo de nuevo."
 
 #: src/components/family/tell-absence.tsx
+msgctxt "9Pc6TP"
+msgid "This day is still open under Not here. Settle it there."
+msgstr "Ese día sigue pendiente en Ausentes. Resuélvelo ahí."
+
+#: src/components/family/tell-absence.tsx
 msgctxt "53_2tS"
 msgid "The school asked you about this day. Answer their message."
 msgstr "La escuela le preguntó por ese día. Responda ese mensaje."
+
+#: src/components/family/tell-absence.tsx
+msgctxt "4Vhk6r"
+msgid "The school already knows about that day."
+msgstr "La escuela ya sabe de ese día."
 
 #: src/components/family/tell-absence.tsx
 msgctxt "aXBYV-"
 msgid "There’s no school on those days."
 msgstr "Esos días no hay clases."
 
-#. [button] A family says ahead that their child will be away from school.
+#. [button] Says ahead that a child won't come to school, or comes later.
 #: src/components/family/tell-absence.tsx
-msgctxt "yS5T5w"
-msgid "Won’t be at school"
-msgstr "No va a ir a la escuela"
+#: src/components/history/use-family-history-words.ts
+#: src/components/search/use-class-tasks.ts
+msgctxt "4frEyZ"
+msgid "Away or late"
+msgstr "Falta o llega tarde"
 
 #: src/components/family/tell-absence.tsx
 msgctxt "GBlpYx"
@@ -4450,6 +4480,16 @@ msgstr "Avisar a la escuela"
 msgctxt "iEhh6m"
 msgid "Why"
 msgstr "Por qué"
+
+#. The day a child comes in late to school.
+#. Over a column of dates.
+#: src/components/family/tell-absence.tsx
+#: src/components/messages/meetings.tsx
+#: src/components/tests/test-when.tsx
+#: src/lib/records/record-words.ts
+msgctxt "7pXrnq"
+msgid "Day"
+msgstr "Día"
 
 #. The day a child's absence starts.
 #. The hour the meetings start.
@@ -5144,11 +5184,6 @@ msgid "Family added a phone or email"
 msgstr "La familia agregó un teléfono o correo"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "H_YQqw"
-msgid "Family said they’ll be away"
-msgstr "La familia avisó que va a faltar"
-
-#: src/components/history/use-family-history-words.ts
 msgctxt "RWtxgN"
 msgid "Answered a family’s request"
 msgstr "Pedido de una familia respondido"
@@ -5229,9 +5264,9 @@ msgid "Family stopped messages"
 msgstr "La familia dejó de recibir mensajes"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "bqANlW"
-msgid "Family said they’ll come after all"
-msgstr "La familia avisó que sí va a venir"
+msgctxt "wXv70a"
+msgid "Coming after all"
+msgstr "Sí va a la escuela"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "cSp7km"
@@ -5748,6 +5783,16 @@ msgid "Records can be deleted again"
 msgstr "Los datos ya se pueden eliminar"
 
 #: src/components/history/use-records-history-words.ts
+msgctxt "cOTQAp"
+msgid "Attendance downloaded"
+msgstr "Asistencia descargada"
+
+#: src/components/history/use-records-history-words.ts
+msgctxt "wzNBTp"
+msgid "List of students downloaded"
+msgstr "Lista de estudiantes descargada"
+
+#: src/components/history/use-records-history-words.ts
 msgctxt "CEd3eP"
 msgid "A student’s records deleted"
 msgstr "Datos de un estudiante eliminados"
@@ -5771,6 +5816,13 @@ msgstr "Anotación de salud quitada"
 msgctxt "gR3ILF"
 msgid "Health note"
 msgstr "Anotación de salud"
+
+#: src/components/history/use-records-history-words.ts
+#: src/components/people/person-facts.tsx
+#: src/lib/records/record-words.ts
+msgctxt "Nn2lXt"
+msgid "Home address"
+msgstr "Dirección"
 
 #: src/components/history/use-records-history-words.ts
 msgctxt "MnVv6u"
@@ -6947,14 +6999,6 @@ msgstr "Las familias ya pueden elegir una hora"
 msgctxt "VDcGjk"
 msgid "Talk with families"
 msgstr "Hablar con las familias"
-
-#. Over a column of dates.
-#: src/components/messages/meetings.tsx
-#: src/components/tests/test-when.tsx
-#: src/lib/records/record-words.ts
-msgctxt "7pXrnq"
-msgid "Day"
-msgstr "Día"
 
 #: src/components/messages/meetings.tsx
 msgctxt "Bscrmf"
@@ -8525,6 +8569,12 @@ msgctxt "VAqLVa"
 msgid "Which student?"
 msgstr "¿Qué estudiante?"
 
+#. Until when someone has a role at a school. It can be left empty.
+#: src/components/roles/give-role.tsx
+msgctxt "3fyL_c"
+msgid "Last day, if it ends"
+msgstr "Último día, si termina"
+
 #. What a role may do with part of a school's records.
 #. Opens the page where a school's trial starts.
 #: src/components/roles/level-choice.tsx
@@ -8585,6 +8635,12 @@ msgstr "Personas y familias"
 msgctxt "6lRIsB"
 msgid "The school"
 msgstr "La escuela"
+
+#. The last day someone has a role at a school.
+#: src/components/roles/role-people.tsx
+msgctxt "AoZ6rD"
+msgid "Until {day}"
+msgstr "Hasta el {day}"
 
 #: src/components/roles/role-people.tsx
 msgctxt "xSarup"
@@ -8727,6 +8783,11 @@ msgstr "Elige un estudiante."
 msgctxt "-_-ZTE"
 msgid "You can’t give what you don’t have."
 msgstr "No puedes dar lo que no tienes."
+
+#: src/components/roles/use-role-problems.ts
+msgctxt "6DalYN"
+msgid "Pick a last day from today on."
+msgstr "Elige un último día a partir de hoy."
 
 #: src/components/roles/use-role-problems.ts
 msgctxt "wJngOA"
@@ -9185,6 +9246,12 @@ msgstr "preguntar grupo, pregunta rápida, preguntas rápidas, encuesta, votaci�
 msgctxt "HsTSRy"
 msgid "take attendance, roll call, register, absent, absence, missing, late, tardy, present, came, correct attendance"
 msgstr "pasar lista, tomar lista, tomar asistencia, asistencia, registro, faltó, falta, faltas, ausente, ausencia, inasistencia, tarde, tardanza, retardo, retraso, presente, vino, justificar, justificante, corregir asistencia"
+
+#. [search-words] What a school's office types when a family calls to say their child won't come to school or comes later. Not shown: list the words people really use in this language, with commas between them, and leave out small words such as “the”.
+#: src/components/search/use-class-words.ts
+msgctxt "ouqaZW"
+msgid "won’t be at school, not coming, will be absent, away, sick, ill, sick today, stays home, called in sick, coming later, running late, doctor’s appointment"
+msgstr "no va a la escuela, no viene, no viene hoy, va a faltar, avisar falta, falta, inasistencia, enfermo, enferma, está enfermo, se queda en casa, llamó la mamá, llega más tarde, llega tarde, retraso, cita médica, doctor, dentista"
 
 #. [search-words] What people at a school type to find the page where a teacher writes the comments of report cards. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.
 #: src/components/search/use-class-words.ts
