@@ -7,8 +7,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { getPracticePicks } from "../library/exams/practice-picks";
-import { LIBRARY_BANK } from "../library/items/question-bank";
-import { loadPracticeItems } from "./_utils/load-practice";
+import { loadLibraryPractice } from "./_test-utils/library-practice";
 
 const NOW = new Date("2026-11-28T12:00:00Z");
 const citation = { passage: "…", sourceId: "notice" };
@@ -26,38 +25,16 @@ async function bankFixture() {
   return { chooseTwo, onePick, selectAll, skill, user };
 }
 
-function loadPractice({
-  picks,
-  skillId,
-  userId,
-}: {
-  picks: ReturnType<typeof getPracticePicks>;
-  skillId: string;
-  userId: string;
-}) {
-  return loadPracticeItems({
-    bank: LIBRARY_BANK,
-    difficultyBias: "standard",
-    examBlueprintId: null,
-    excludeItemIds: new Set(),
-    field: null,
-    includeUnstudied: true,
-    maxMinutes: 30,
-    now: NOW,
-    picks,
-    skillIds: [skillId],
-    typed: false,
-    userId,
-  });
-}
-
 describe("practice picks", () => {
   it("never asks a learner to pick several options outside an exam that asks it", async () => {
     const { onePick, skill, user } = await bankFixture();
 
-    const practice = await loadPractice({
+    const practice = await loadLibraryPractice({
+      includeUnstudied: true,
+      maxMinutes: 30,
+      now: NOW,
       picks: getPracticePicks({ goal: LEARN_GOAL, structure: null }),
-      skillId: skill.id,
+      skillIds: [skill.id],
       userId: user.id,
     });
 
@@ -81,9 +58,12 @@ describe("practice picks", () => {
       pastOptions: null,
     };
 
-    const practice = await loadPractice({
+    const practice = await loadLibraryPractice({
+      includeUnstudied: true,
+      maxMinutes: 30,
+      now: NOW,
       picks: getPracticePicks({ goal: { details: null, kind: "exam" }, structure }),
-      skillId: skill.id,
+      skillIds: [skill.id],
       userId: user.id,
     });
 
@@ -106,9 +86,12 @@ describe("practice picks", () => {
       }),
     ]);
 
-    const practice = await loadPractice({
+    const practice = await loadLibraryPractice({
+      includeUnstudied: true,
+      maxMinutes: 30,
+      now: NOW,
       picks: getPracticePicks({ goal: LEARN_GOAL, structure: null }),
-      skillId: skill.id,
+      skillIds: [skill.id],
       userId: user.id,
     });
 

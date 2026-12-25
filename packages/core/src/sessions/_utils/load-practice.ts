@@ -13,36 +13,30 @@ import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { type AreaShare } from "../../plans/_utils/exam-subject-shares";
 import { type DifficultyBias } from "../../plans/path/plan-state";
 import { PRACTICE_MINUTES_PER_QUESTION } from "../block-minutes";
-import { mixCourseStartPractice } from "./course-start-practice";
-import { NO_PRACTICE_CLAIMS, type PracticeClaims } from "./practice-claims";
 import { listAskedSets, takePracticeQuestions } from "./practice-sets";
 import {
   type PracticeItem,
-  compareDayPractice,
+  comparePractice,
   listPracticeUnits,
   takeClosingPractice,
 } from "./practice-units";
 import { getPracticeItemFilter } from "./session-items";
-
-const FOCUS_TURNS = 2;
 
 /** Recent answers test short-term recognition, so wait a full day before repeating them in practice. */
 const RECENTLY_ANSWERED_MS = MS_PER_DAY;
 
 /** What a question on the topic is worth: its share of the exam times the chance it's missed now; an unfixed mistake counts as not knowing it. */
 function getPracticeWeight({
-  focused,
   missed,
   recall,
   share,
 }: {
-  focused: boolean;
   missed: boolean;
   recall: number;
   share: number;
 }): number {
   const gap = missed ? 1 : 1 - recall;
-  return share * gap * (focused ? FOCUS_TURNS : 1);
+  return share * gap;
 }
 
 /** An area's share goes to the topics it can practice now, so a sparse bank doesn't shrink it; topics without one get the average. */
@@ -66,59 +60,13 @@ function getShareOf({
   };
 }
 
-function orderPracticeSkills({
-  claims,
-  firstSkillIds,
-  focusSkillIds,
-  skills,
-}: {
-  claims: PracticeClaims;
-  firstSkillIds: ReadonlySet<string>;
-  focusSkillIds: ReadonlySet<string>;
-  skills: readonly { skillId: string; weight: number }[];
-}): string[] {
-  const isFirst = (skillId: string) => Number(firstSkillIds.has(skillId));
-  const isFocused = (skillId: string) => Number(focusSkillIds.has(skillId));
-
-  // Rotate claims awaiting confirmation; studied skills must remain ordered by what a question earns.
-  const getLastAsked = (skillId: string) =>
-    claims.first.has(skillId) || claims.last.has(skillId)
-      ? (claims.lastAsked.get(skillId) ?? 0)
-      : 0;
-
-  const getTurn = (skillId: string) => {
-    if (claims.first.has(skillId)) {
-      return 0;
-    }
-
-    return claims.last.has(skillId) ? 2 : 1;
-  };
-
-  return skills
-    .toSorted(
-      (a, b) =>
-        isFirst(b.skillId) - isFirst(a.skillId) ||
-        isFocused(b.skillId) - isFocused(a.skillId) ||
-        getTurn(a.skillId) - getTurn(b.skillId) ||
-        getLastAsked(a.skillId) - getLastAsked(b.skillId) ||
-        b.weight - a.weight,
-    )
-    .map((row) => row.skillId);
-}
-
-/**
- * Never repeats an answer from the last day, unless `closesBlock`; review days prioritize unseen
- * questions and repeat only misses.
- */
+/** Never repeats an answer from the last day, unless `closesBlock`. */
 export async function loadPracticeItems({
   bank: questionBank,
-  claims = NO_PRACTICE_CLAIMS,
   difficultyBias,
   everySkill = false,
   includeUnstudied = everySkill,
   examBlueprintId,
-  firstSkillIds = new Set(),
-  focusSkillIds = new Set(),
   excludeItemIds,
   field,
   closesBlock = false,
@@ -126,7 +74,6 @@ export async function loadPracticeItems({
   maxMinutes,
   now,
   picks,
-  repeatOnlyMissed = false,
   skillIds,
   skillAreaShares = null,
   tx = prisma,
@@ -134,16 +81,10 @@ export async function loadPracticeItems({
   userId,
 }: {
   bank: QuestionBank;
-  /** Include unconfirmed claims even when their lessons are absent from the plan. */
-  claims?: PracticeClaims;
   difficultyBias: DifficultyBias;
   /** Ask every goal topic, studied or not, one whole group each before any second one, past `maxMinutes` when the topics need it. */
   everySkill?: boolean;
   includeUnstudied?: boolean;
-  /** Reserve priority practice for subjects whose written lessons are not ready. */
-  firstSkillIds?: ReadonlySet<string>;
-  /** Focused topics get two turns for every other topic's one on review days. */
-  focusSkillIds?: ReadonlySet<string>;
   examBlueprintId: string | null;
   excludeItemIds: ReadonlySet<string>;
   /** The goal's field (work and career goals): its questions come first, other fields' never. */
@@ -158,8 +99,6 @@ export async function loadPracticeItems({
   maxMinutes: number;
   now: Date;
   picks: readonly OptionSelect[];
-  /** Prefer unseen questions and repeat only previously missed ones. */
-  repeatOnlyMissed?: boolean;
   skillIds: readonly string[];
   /** Each topic's area share of the exam (`getSkillAreaShares`); null weighs every area the same. */
   skillAreaShares?: ReadonlyMap<string, AreaShare> | null;
@@ -167,8 +106,7 @@ export async function loadPracticeItems({
   typed: boolean;
   userId: string;
 }): Promise<PracticeItem[]> {
-  const claimed = new Set([...claims.first, ...claims.last]);
-  const pool = [...new Set([...skillIds, ...claimed, ...firstSkillIds])];
+  const pool = [...new Set(skillIds)];
 
   const [studied, mistakes] = await readDatabaseFacts(
     tx,
@@ -184,11 +122,7 @@ export async function loadPracticeItems({
   const studiedBySkill = new Map(studied.map((row) => [row.skillId, row]));
   const missed = new Set(mistakes.map((mistake) => mistake.skillId));
 
-  const unstudied = pool.filter(
-    (skillId) =>
-      (includeUnstudied || claimed.has(skillId) || firstSkillIds.has(skillId)) &&
-      !studiedBySkill.has(skillId),
-  );
+  const unstudied = pool.filter((skillId) => includeUnstudied && !studiedBySkill.has(skillId));
 
   const candidates = [...unstudied, ...pool.filter((skillId) => studiedBySkill.has(skillId))];
 
@@ -220,14 +154,10 @@ export async function loadPracticeItems({
   const [lastAnswers, answeredRight] = await readDatabaseFacts(
     tx,
     () => loadLastAnswers({ itemIds, tx, userId }),
-    () =>
-      repeatOnlyMissed || closesBlock
-        ? loadRightAnswers({ itemIds, tx, userId })
-        : new Set<string>(),
+    () => (closesBlock ? loadRightAnswers({ itemIds, tx, userId }) : new Set<string>()),
   );
 
-  const canAsk = (itemId: string) =>
-    !excludeItemIds.has(itemId) && !(repeatOnlyMissed && answeredRight.has(itemId));
+  const canAsk = (itemId: string) => !excludeItemIds.has(itemId);
 
   const isRecent = (itemId: string) =>
     (lastAnswers.get(itemId)?.getTime() ?? 0) > now.getTime() - RECENTLY_ANSWERED_MS;
@@ -244,38 +174,34 @@ export async function loadPracticeItems({
 
   const shareOf = getShareOf({ askable, skillAreaShares });
 
-  const weighed = candidates.map((skillId) => {
-    const memory = studiedBySkill.get(skillId);
+  const weighed = candidates
+    .map((skillId) => {
+      const memory = studiedBySkill.get(skillId);
 
-    const weight = getPracticeWeight({
-      focused: focusSkillIds.has(skillId),
-      missed: missed.has(skillId),
-      recall: memory ? (getSkillRetrievability({ memory, now }) ?? 0) : 0,
-      share: shareOf(skillId),
-    });
+      const weight = getPracticeWeight({
+        missed: missed.has(skillId),
+        recall: memory ? (getSkillRetrievability({ memory, now }) ?? 0) : 0,
+        share: shareOf(skillId),
+      });
 
-    return { skillId, weight };
-  });
+      return { skillId, weight };
+    })
+    .toSorted((a, b) => b.weight - a.weight);
 
-  const ordered = orderPracticeSkills({ claims, firstSkillIds, focusSkillIds, skills: weighed });
-  const weightOf = new Map(weighed.map((skill) => [skill.skillId, skill.weight]));
-  const rules = { difficultyBias, examBlueprintId, field, repeatOnlyMissed };
-
-  // Unconfirmed claims need one question, not a whole set; listening recordings are indivisible.
-  const isOneOf = (skillId: string) => claimed.has(skillId) && !everySkill;
-
+  const ordered = weighed.map((skill) => skill.skillId);
+  const rules = { difficultyBias, examBlueprintId, field };
   const bank = { items, lastAnswers, listeningSkillIds, ordered };
 
   const perSkill = ordered.map((skillId) =>
-    listPracticeUnits({ bank, isAsked, isOne: isOneOf(skillId), sets: askedSets, skillId })
-      .toSorted((a, b) => compareDayPractice({ a, b, ...rules }))
-      .slice(0, isOneOf(skillId) ? 1 : undefined),
+    listPracticeUnits({ bank, isAsked, sets: askedSets, skillId }).toSorted((a, b) =>
+      comparePractice({ a, b, ...rules }),
+    ),
   );
 
   const units = interleaveByWeight(
     perSkill.map((skillUnits, index) => ({
       items: skillUnits,
-      weight: weightOf.get(ordered[index] ?? "") ?? 0,
+      weight: weighed[index]?.weight ?? 0,
     })),
   );
 
@@ -285,13 +211,7 @@ export async function loadPracticeItems({
 
   const room = Math.max(Math.floor(maxMinutes / PRACTICE_MINUTES_PER_QUESTION), coverage);
 
-  const practice = mixCourseStartPractice({
-    courseStarts: claims.courseStarts ?? [],
-    prerequisites: claims.prerequisites,
-    room,
-    studied: new Set(studiedBySkill.keys()),
-    units,
-  });
+  const practice = units.flatMap((unit) => unit.questions);
 
   return closesBlock
     ? takeClosingPractice({ answeredRight, bank, canAsk, isRecent, practice, room, sets })

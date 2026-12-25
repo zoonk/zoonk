@@ -34,23 +34,14 @@ export function takePracticeQuestions<T extends { setId?: string | null }>({
 
 /** A set spanning skills belongs to its first ordered skill only, preventing duplicate playback. */
 export function toSetUnits({
-  isOne,
-  listeningSkillIds,
   ordered,
   sets,
   skillId,
 }: {
-  /** Single-question confirmations exclude sets except indivisible listening recordings. */
-  isOne: boolean;
-  listeningSkillIds: ReadonlySet<string>;
   ordered: readonly string[];
   sets: readonly ItemSetPick[];
   skillId: string;
 }) {
-  if (isOne && !listeningSkillIds.has(skillId)) {
-    return [];
-  }
-
   return sets
     .filter((set) => ordered.find((id) => set.skillIds.includes(id)) === skillId)
     .map((set) => ({
