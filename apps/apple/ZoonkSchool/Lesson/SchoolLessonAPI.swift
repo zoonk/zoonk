@@ -134,8 +134,10 @@ struct SchoolLessonAPI {
           headers: .init(idempotencyKey: $1),
           body: .json(
             .init(
-              workId: completion.runID, lessonId: given.lessonID, version: given.version,
-              skippedWritingStepIds: completion.skippedWritingStepIDs))
+              skippedWritingStepIds: completion.skippedWritingStepIDs,
+              unplayableStepIds: completion.unplayableStepIDs.isEmpty
+                ? nil : completion.unplayableStepIDs,
+              workId: completion.runID, lessonId: given.lessonID, version: given.version))
         ).ok.body.json.data.finished
       }
 
