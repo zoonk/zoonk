@@ -112,11 +112,9 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object AboutYou : AppRoute
 
-    /** [fromToday]: asked by Today's row, so it offers Skip and its answer leads back there. */
     @Serializable
     data class ProfileQuestionEdit(
         val question: String,
-        val fromToday: Boolean = false,
     ) : AppRoute
 
     @Serializable

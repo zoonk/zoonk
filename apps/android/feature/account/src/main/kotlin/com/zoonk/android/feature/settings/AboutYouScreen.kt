@@ -81,7 +81,6 @@ import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TextItemRow
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -428,7 +427,6 @@ fun ProfileQuestionScreen(
     app: AppContainer,
     navigator: AppNavigator,
     store: ProfileQuestionsStore = app.profileQuestions,
-    fromToday: Boolean = false,
 ) {
     val state by store.questions.collectShown()
     val fresh =
@@ -466,17 +464,9 @@ fun ProfileQuestionScreen(
                         )
                     }
                     TaskActions { main ->
-                        if (fromToday) {
-                            // As in the setup, Skip is the answer that declines.
-                            TextButton(
-                                onClick = { editor.skip(question.id) },
-                                busy = editor.saving && editor.skipping,
-                                enabled = !editor.saving && editor.source == question,
-                            ) { Text(stringResource(R.string.onboarding_skip)) }
-                        }
                         Button(
                             onClick = { editor.save(question.id) },
-                            busy = editor.saving && !editor.skipping,
+                            busy = editor.saving,
                             enabled =
                                 canEdit && editor.canSave() && !editor.saving &&
                                     editor.source == question,
@@ -508,7 +498,6 @@ fun ProfileQuestionScreen(
                             editor.draft,
                             editor::change,
                             enabled = canEdit && !editor.saving && editor.source == question,
-                            declineAsSkip = fromToday,
                         )
                     }
                 }
@@ -542,15 +531,6 @@ internal class ProfileQuestionViewModel(
     private var edited = saved != null
     var saving by mutableStateOf(false)
         private set
-
-    var skipping by mutableStateOf(false)
-        private set
-
-    /** Declines the question, so Today doesn't ask it again. */
-    fun skip(question: ProfileQuestion) {
-        if (saving || source?.id != question) return
-        send(ProfileDraft(declined = true), question, skip = true)
-    }
 
     /** This visit to the question: what its save leads to shows only on it. */
     val visit = Visit()
@@ -586,16 +566,14 @@ internal class ProfileQuestionViewModel(
         if (saving || source?.id != question || !canSave()) return
         val submitted = draft.submitted(source)
         val answer = if (submitted.empty(question)) submitted.copy(declined = true) else submitted
-        send(answer, question, skip = false)
+        send(answer, question)
     }
 
     private fun send(
         answer: ProfileDraft,
         question: ProfileQuestion,
-        skip: Boolean,
     ) {
         saving = true
-        skipping = skip
         failure.clear()
         val started = visit.number
         viewModelScope.launch {

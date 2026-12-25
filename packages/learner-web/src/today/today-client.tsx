@@ -30,7 +30,6 @@ import { useRefreshOnPlanChange } from "../lib/learn/use-refresh-on-plan-change"
 import { getLessonAgainHref } from "../lib/lessons/lesson-origin";
 import { getMenu } from "../lib/menu";
 import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
-import { getTodayQuestionHref } from "../lib/profile/today-question";
 import { readLessonReadiness } from "../lib/session/read-lesson-readiness";
 import { readWeeklyRecap } from "../lib/session/read-weekly-recap";
 import { answerHere, openingHere } from "../lib/session/tap-answer";
@@ -260,7 +259,6 @@ export function TodayClient({
           mistakesHref: "/mistakes",
           open: (stop) => toStopOpen({ start: taps.start, stop, today }),
           prepare: taps.prepare,
-          profileQuestionHref: getTodayQuestionHref,
           readLesson: readLessonReadiness,
           readWeeklyRecap: company
             ? undefined

@@ -5,7 +5,6 @@ import {
   type ProfileQuestionView,
 } from "@zoonk/core/profile/questions/profile-question-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
@@ -22,14 +21,7 @@ import {
 } from "../_components/page";
 import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
 import { useChangeSaveFailed } from "../_components/save-error";
-import { usePendingSender } from "../_utils/use-pending-sender";
-import {
-  type ProfileQuestion,
-  declineProfileQuestion,
-  toProfileDraft,
-  toProfileInput,
-  toSentDraft,
-} from "./profile-draft";
+import { type ProfileQuestion, toProfileDraft, toProfileInput, toSentDraft } from "./profile-draft";
 import { ProfileQuestionBody } from "./profile-question-body";
 import { useProfileQuestionDescription, useProfileQuestionTitle } from "./profile-question-copy";
 
@@ -84,11 +76,9 @@ export function AboutYouQuestionSkeleton({
 }
 
 export function AboutYouQuestionScreen({
-  canSkip = false,
   onSave,
   question,
 }: {
-  canSkip?: boolean;
   /** Resolves whether it saved; the host leaves the page once it has. */
   onSave: (input: ProfileAnswerInput) => Promise<boolean>;
   question: ProfileQuestionView;
@@ -98,16 +88,11 @@ export function AboutYouQuestionScreen({
   const [draft, setDraft] = useState(() => toProfileDraft(question));
   const saveFailed = useChangeSaveFailed();
   const [isPending, startTransition] = useTransition();
-  const [sender, setSender] = usePendingSender<"save" | "skip">(isPending);
   const formId = useId();
 
-  // As in onboarding, Skip is the answer that declines, so no option says the same.
-  const from = canSkip ? "onboarding" : "settings";
-  const input = toProfileInput({ draft, from, question });
+  const input = toProfileInput({ draft, from: "settings", question });
 
-  const send = (by: "save" | "skip", answer: ProfileAnswerInput) => {
-    setSender(by);
-
+  const send = (answer: ProfileAnswerInput) => {
     startTransition(async () => {
       const { data: saved } = await safeAsync(() => onSave(answer));
 
@@ -132,14 +117,14 @@ export function AboutYouQuestionScreen({
           // The screen keeps its state after saving, so it shows what was saved.
           setDraft(toSentDraft({ draft, question }));
 
-          send("save", input);
+          send(input);
         }}
       >
         <QuestionHeader question={question.id} />
 
         <ProfileQuestionBody
           draft={draft}
-          from={from}
+          from="settings"
           label={title}
           onChange={setDraft}
           question={question}
@@ -148,25 +133,7 @@ export function AboutYouQuestionScreen({
 
       <BottomBar>
         <BottomBarActions>
-          {canSkip && (
-            <Button
-              busy={sender === "skip"}
-              className="text-muted-foreground"
-              disabled={isPending}
-              focusableWhenDisabled
-              onClick={() => send("skip", declineProfileQuestion(question.id))}
-              size="xl"
-              variant="ghost"
-            >
-              {t("Skip")}
-            </Button>
-          )}
-          <EnterButton
-            busy={sender === "save"}
-            disabled={!input || isPending}
-            form={formId}
-            type="submit"
-          >
+          <EnterButton busy={isPending} disabled={!input || isPending} form={formId} type="submit">
             {t("Save")}
           </EnterButton>
         </BottomBarActions>
