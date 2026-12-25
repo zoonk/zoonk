@@ -16,20 +16,19 @@ import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components
 import { PageTab, PageTabs, PageTabsGroup } from "../_components/page-tabs";
 import { BookmarkHint } from "../saves/bookmark-hint";
 import { LearnPageBar } from "../shell/learn-bar";
-import { MIND_MAP_TABS, type MindMapTab, buildStudyHref } from "./_utils/mind-map-urls";
+import {
+  MIND_MAP_TABS,
+  type MindMapTab,
+  buildMindMapsHref,
+  buildStudyHref,
+} from "./_utils/mind-map-urls";
 import {
   type MindMapsPage,
   countTabs,
   groupBySubject,
   splitChapters,
 } from "./_utils/mind-maps-page";
-import {
-  type MindMapsPageTab,
-  PAGE_TABS,
-  YOURS_TAB,
-  type YoursTab,
-  buildPageTabHref,
-} from "./_utils/mind-maps-tabs";
+import { type MindMapsPageTab, PAGE_TABS, YOURS_TAB, type YoursTab } from "./_utils/mind-maps-tabs";
 import { type MindMapLibraryActions } from "./mind-map-actions";
 import { MindMapIndex } from "./mind-map-index";
 import {
@@ -44,14 +43,6 @@ import { NotMadeYet, useShownStop } from "./not-made-yet";
 import { MindMapsTitle, OwnMindMapsList } from "./own-mind-maps-list";
 import { toSavedMapKey } from "./use-mind-map-saves";
 import { type MindMapsLibrary, useMindMapsLibrary } from "./use-mind-maps-library";
-
-export type { MindMapLimit } from "../_components/help-limit-notice";
-export { type MindMapsPageTab, type YoursTab, readMindMapsPageTab } from "./_utils/mind-maps-tabs";
-export type {
-  MindMapActions,
-  MindMapLibraryActions,
-  MindMapRequestOutcome,
-} from "./mind-map-actions";
 
 export type MindMapsHrefs = { back: string; page: string; study: string };
 
@@ -227,7 +218,7 @@ function useTabLabels(): Record<MindMapsPageTab, string> {
  * predate the learner's taps and undo them.
  */
 function showTab(tab: MindMapsPageTab) {
-  globalThis.history.pushState(null, "", buildPageTabHref({ page: "", tab }));
+  globalThis.history.pushState(null, "", buildMindMapsHref({ page: "", tab }));
 }
 
 export function MindMapsScreen({
@@ -306,7 +297,7 @@ export function MindMapsScreen({
             <PageTab
               count={counts[name]}
               current={name === current}
-              href={buildPageTabHref({ page: hrefs.page, tab: name })}
+              href={buildMindMapsHref({ page: hrefs.page, tab: name })}
               key={name}
               onSelect={() => showTab(name)}
             >
