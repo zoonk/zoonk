@@ -27,7 +27,7 @@ import {
   toHeldBackDraft,
   toProvenance,
 } from "./_utils/published-versions";
-import { stageFixedVersion } from "./_utils/stage-fixed-version";
+import { isStagedFrom, stageFixedVersion } from "./_utils/stage-fixed-version";
 import { toReviewedLesson } from "./lesson-code-checks";
 import {
   recordDraftChecks,
@@ -41,14 +41,14 @@ import { wasFlagged } from "./lesson-review-problems";
 
 export type PublishedLessonOutcome =
   | { status: "passed" | "replaced" }
-  /** `lesson` is what this call staged, to cite; absent when an earlier call staged the fix. */
+  /** `lesson` is what was staged, to cite; absent when another run staged the fix. */
   | { lesson?: WrittenLesson; savedAt: number; status: "republished"; version: number }
   | { draft: HeldBackDraft & { repairBase: string }; status: "heldBack" };
 
 /** A step run again after staging its fix answers with that fix instead of writing another. */
-async function readStagedFix(lessonId: string): Promise<PublishedLessonOutcome | null> {
+async function readStagedFix(lessonId: string) {
   const staged = await readStagedLessonVersion(lessonId);
-  return staged && { ...staged, status: "republished" };
+  return staged && { ...staged, status: "republished" as const };
 }
 
 /** Internal workflow bridge; not an app authorization boundary. */
@@ -261,7 +261,9 @@ export async function stagePublishedDraft({
   const staged = await readStagedFix(state.context.lessonId);
 
   if (staged) {
-    return staged;
+    return (await isStagedFrom({ state, version: staged.version }))
+      ? { ...staged, lesson: state.version.lesson }
+      : staged;
   }
 
   return state.repairBase ? stageFixedVersion({ checked, state }) : { status: "replaced" };

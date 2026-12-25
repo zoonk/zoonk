@@ -3,6 +3,19 @@ import { type CheckedVersion, toScreensToSave } from "../../lessons/_utils/check
 import { stageLessonVersion } from "../../lessons/_utils/save-lesson-content";
 import { type PublishedDraftState, keepPictures, loadVersionSteps } from "./published-versions";
 
+/** Whether the staged version is this draft, saved by an earlier try of the same step. */
+export async function isStagedFrom({
+  state,
+  version,
+}: {
+  state: PublishedDraftState;
+  version: number;
+}): Promise<boolean> {
+  const steps = await loadVersionSteps({ lessonId: state.context.lessonId, version });
+  const runIds = new Set(state.version.provenanceByScreen.map(({ runId }) => runId));
+  return steps.every(({ runId }) => runIds.has(runId));
+}
+
 export async function stageFixedVersion({
   checked,
   state,
