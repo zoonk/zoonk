@@ -1,6 +1,6 @@
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { askHelp } from "@zoonk/core/teams/lessons/ask-help";
-import { readBody } from "@zoonk/learner-web/lib/http/read-body";
+import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { z } from "zod";
 
@@ -27,7 +27,7 @@ function toRefusal(reason: string): Response {
 
 /** Nobody keeps the answer. */
 export async function POST(request: Request): Promise<Response> {
-  const body = await readBody(request, bodySchema);
+  const body = await readPostedBody(request, bodySchema);
 
   if (body instanceof Response) {
     return body;

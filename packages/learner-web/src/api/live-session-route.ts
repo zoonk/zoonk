@@ -3,7 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { postAsLearner } from "../lib/api/learner-api";
 import { isSameOriginRequest } from "../lib/http/is-same-origin-request";
-import { readBody } from "../lib/http/read-body";
+import { readPostedBody } from "../lib/http/read-posted-body";
 
 const pathSchema = z.object({ connectionId: uuidSchema(), conversationId: uuidSchema() });
 
@@ -16,7 +16,7 @@ type LiveSessionContext = { params: Promise<{ connectionId: string; conversation
 export async function POST(request: Request, context: LiveSessionContext) {
   const [path, body] = await Promise.all([
     context.params.then((params) => pathSchema.safeParse(params)),
-    readBody(request, liveCallSdpInputSchema),
+    readPostedBody(request, liveCallSdpInputSchema),
   ]);
 
   if (body instanceof Response) {

@@ -2,7 +2,7 @@ import { type PracticeEvent } from "@/lib/practice-events";
 import { answerLine } from "@zoonk/core/practice/answer-line";
 import { practiceLineInput } from "@zoonk/core/practice/claim-line";
 import { hearLine } from "@zoonk/core/practice/hear-line";
-import { readBody } from "@zoonk/learner-web/lib/http/read-body";
+import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
 import { reportFailure } from "@zoonk/utils/logger";
 import { after } from "next/server";
 import { z } from "zod";
@@ -47,7 +47,7 @@ function toEvents({
 const HEADERS = { "Cache-Control": "no-store", "Content-Type": "application/x-ndjson" };
 
 export async function POST(request: Request): Promise<Response> {
-  const body = await readBody(request, bodySchema);
+  const body = await readPostedBody(request, bodySchema);
 
   if (body instanceof Response) {
     return body;

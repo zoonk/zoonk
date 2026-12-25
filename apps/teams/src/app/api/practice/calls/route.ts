@@ -8,7 +8,7 @@ import {
   type ConnectedPracticeCall,
   connectPracticeCall,
 } from "@zoonk/core/practice/call/connect-call";
-import { readBody } from "@zoonk/learner-web/lib/http/read-body";
+import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -29,7 +29,7 @@ function toRefusal({ status }: Refused): ConnectedCall {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const body = await readBody(request, bodySchema);
+  const body = await readPostedBody(request, bodySchema);
 
   if (body instanceof Response) {
     return body;

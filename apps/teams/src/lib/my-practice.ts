@@ -31,7 +31,7 @@ export async function getSituation({
 }
 
 /** For the pages of one conversation, whose address may name the work it's for. */
-export async function openSituation({
+export async function getSituationToPractice({
   params,
   searchParams,
 }: {

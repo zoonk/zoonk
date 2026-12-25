@@ -1,12 +1,12 @@
 import { answerCall, refuseCall } from "@/lib/practice-call-request";
 import { callDoorInput, openCallDoor } from "@zoonk/core/practice/call/hear-call-line";
-import { readBody } from "@zoonk/learner-web/lib/http/read-body";
+import { readPostedBody } from "@zoonk/learner-web/lib/http/read-posted-body";
 
 export async function POST(
   request: Request,
   { params }: RouteContext<"/api/practice/calls/[connection]/door">,
 ): Promise<Response> {
-  const body = await readBody(request, callDoorInput.omit({ connectionId: true }));
+  const body = await readPostedBody(request, callDoorInput.omit({ connectionId: true }));
 
   if (body instanceof Response) {
     return body;

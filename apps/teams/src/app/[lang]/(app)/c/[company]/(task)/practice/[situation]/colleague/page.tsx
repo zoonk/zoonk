@@ -1,6 +1,6 @@
 import { ColleagueChoice } from "@/components/practice/colleague-choice";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
-import { openSituation } from "@/lib/my-practice";
+import { getSituationToPractice } from "@/lib/my-practice";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Choice(props: Props) {
-  const { company, situation, situationId, workId } = await openSituation(props);
+  const { company, situation, situationId, workId } = await getSituationToPractice(props);
 
   return (
     <ColleagueChoice

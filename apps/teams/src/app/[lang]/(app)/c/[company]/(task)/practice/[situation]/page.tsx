@@ -1,7 +1,7 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
 import { SituationScreen } from "@/components/practice/situation-screen";
-import { openSituation } from "@/lib/my-practice";
+import { getSituationToPractice } from "@/lib/my-practice";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Situation(props: Props) {
-  const { company, situation, situationId, workId } = await openSituation(props);
+  const { company, situation, situationId, workId } = await getSituationToPractice(props);
 
   return (
     <FreshVisit>
