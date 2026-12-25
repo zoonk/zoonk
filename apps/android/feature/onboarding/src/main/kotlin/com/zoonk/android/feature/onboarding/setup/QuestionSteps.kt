@@ -59,6 +59,7 @@ import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyPicker
 import com.zoonk.android.ui.characters.customBuddyName
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.DateLeafSize
@@ -530,25 +531,27 @@ internal fun ColumnScope.DateStep(
         LaunchedEffect(presses) {
             presses.interactions.collect { if (it is PressInteraction.Release) picking = true }
         }
-        OutlinedTextField(
-            state = readOnlyFieldState(shown),
-            modifier =
-                Modifier.fillMaxWidth().clearAndSetSemantics {
-                    contentDescription = listOf(label, shown).filter(String::isNotEmpty).joinToString(", ")
-                    role = Role.Button
-                    onClick {
-                        picking = true
-                        true
-                    }
-                },
-            readOnly = true,
-            label = label,
-            trailingIcon = { Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = null) },
-            interactionSource = presses,
-        )
-        if (passed) InlineFailure(stringResource(R.string.onboarding_date_passed))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                state = readOnlyFieldState(shown),
+                modifier =
+                    Modifier.fillMaxWidth().clearAndSetSemantics {
+                        contentDescription = listOf(label, shown).filter(String::isNotEmpty).joinToString(", ")
+                        role = Role.Button
+                        onClick {
+                            picking = true
+                            true
+                        }
+                    },
+                readOnly = true,
+                label = label,
+                trailingIcon = { Icon(painterResource(R.drawable.ic_calendar_month), contentDescription = null) },
+                interactionSource = presses,
+            )
+            if (passed) InlineFailure(stringResource(R.string.onboarding_date_passed))
+        }
         if (picked != null) {
-            TextButton(onClick = { date = null }, enabled = !pending) {
+            TextButton(onClick = { date = null }, enabled = !pending, edge = ButtonEdge.Start) {
                 Text(stringResource(R.string.onboarding_date_remove))
             }
         }
