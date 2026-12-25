@@ -48,6 +48,7 @@ function ListeningTranscript({
   );
 }
 
+/** What the exam says about the part shows only in a mock: practice needs just the recording. */
 export function ListeningStimulus({
   mock = null,
   set,
@@ -61,7 +62,7 @@ export function ListeningStimulus({
 
   return (
     <div className="flex flex-col gap-3">
-      {set.task && <p className="text-muted-foreground text-sm">{set.task}</p>}
+      {mock && set.task && <p className="text-muted-foreground text-sm">{set.task}</p>}
 
       <ListeningPlayer
         durationMs={set.audio.durationMs}

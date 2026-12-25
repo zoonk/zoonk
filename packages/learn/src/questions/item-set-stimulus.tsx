@@ -38,16 +38,11 @@ function SetPlace({ set }: { set: ItemSetView }) {
   return <Eyebrow>{label}</Eyebrow>;
 }
 
-type RecordingProps = {
-  mock?: ServedPlays | null;
-  place?: boolean;
-  transcript?: ListeningSetView["transcript"];
-};
+type RecordingProps = { mock?: ServedPlays | null; transcript?: ListeningSetView["transcript"] };
 
 function SetRecording({
   listening,
   mock = null,
-  place = true,
   set,
   transcript = null,
 }: RecordingProps & { listening: ListeningSetView; set: ItemSetView }) {
@@ -55,7 +50,7 @@ function SetRecording({
 
   return (
     <section aria-label={set.title ?? t("Recording")} className="flex flex-col gap-3">
-      {place && <SetPlace set={set} />}
+      {mock && <SetPlace set={set} />}
       <ListeningStimulus mock={mock} set={transcript ? { ...listening, transcript } : listening} />
     </section>
   );

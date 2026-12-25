@@ -470,7 +470,7 @@ private struct CheckpointReviewRows: View {
   var body: some View {
     ForEach(recordings, id: \.id) { set in
       ItemSetStimulusView(
-        set: set, showsPlace: false, askedIn: load.checkpoint.blockId,
+        set: set, askedIn: load.checkpoint.blockId,
         transcript: state.transcripts[set.id])
     }
 

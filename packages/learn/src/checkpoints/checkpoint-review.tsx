@@ -176,12 +176,7 @@ function ReviewRecordings() {
   ];
 
   return sets.map((set) => (
-    <ItemSetStimulus
-      key={set.id}
-      place={false}
-      set={set}
-      transcript={duel.state.transcripts[set.id] ?? null}
-    />
+    <ItemSetStimulus key={set.id} set={set} transcript={duel.state.transcripts[set.id] ?? null} />
   ));
 }
 

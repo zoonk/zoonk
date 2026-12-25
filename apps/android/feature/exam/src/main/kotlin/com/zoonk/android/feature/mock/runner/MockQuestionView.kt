@@ -65,6 +65,7 @@ import com.zoonk.android.feature.questions.PickRule
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.ServedPlays
+import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TrueFalseQuestion
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.TypedAnswerField
@@ -271,11 +272,14 @@ internal fun MockRecording(
     val set = question.question.set ?: return
     val listening = set.listening ?: return
 
-    ListeningStimulus(
-        listening = listening,
-        speech = speech,
-        mock = ServedPlays(limit = listening.plays, played = run.played(set.id)) { viewModel.play(set.id) },
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SetPlace(set)
+        ListeningStimulus(
+            listening = listening,
+            speech = speech,
+            mock = ServedPlays(limit = listening.plays, played = run.played(set.id)) { viewModel.play(set.id) },
+        )
+    }
 }
 
 /** A cell of the answer sheet: blank, answered, marked not sure or the one on screen, never by color alone. */

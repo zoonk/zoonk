@@ -32,7 +32,6 @@ import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
 import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ListeningStimulus
-import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TranscriptLine
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.trueFalseLabel
@@ -235,7 +234,7 @@ fun RunLoadFailed(
 }
 
 /**
- * Main's `SetRecording`: a recording its set's questions are about, with its [transcript] once that may show. A caller that goes
+ * Main's `SetRecording` in practice: a recording its set's questions are about, with its [transcript] once that may show. A caller that goes
  * on to the set's next question keys it by the set, so it keeps playing while the learner answers along.
  */
 @Composable
@@ -243,16 +242,9 @@ fun ListeningSet(
     set: ItemSet,
     app: AppContainer,
     transcript: List<TranscriptLine>? = null,
-    placed: Boolean = true,
 ) {
     val listening = set.listening ?: return
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (placed) SetPlace(set)
-        ListeningStimulus(
-            listening = if (transcript == null) listening else listening.copy(transcript = transcript),
-            speech = app.speech,
-        )
-    }
+    ListeningStimulus(listening = if (transcript == null) listening else listening.copy(transcript = transcript), speech = app.speech)
 }
 
 /** What a question already answered was about, its recording free to hear again: a mock's review and the mistakes notebook. */

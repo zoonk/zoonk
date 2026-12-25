@@ -7,7 +7,6 @@ import SwiftUI
 struct ItemSetStimulusView: View {
   let set: PracticeItemSet
   var continued = false
-  var showsPlace = true
   /// The block, mock or round a recording is asked in, so asking it again elsewhere starts over.
   var askedIn: String?
   var transcript: [PracticeTranscriptLine]?
@@ -17,7 +16,7 @@ struct ItemSetStimulusView: View {
   var body: some View {
     if let listening = set.listening {
       VStack(alignment: .leading, spacing: 12) {
-        if showsPlace { SetPlace(set: set) }
+        if mock != nil { SetPlace(set: set) }
         ListeningPlayerView(
           listening: listening,
           key: [askedIn, set.id].compactMap(\.self).joined(separator: ":"),
@@ -304,8 +303,8 @@ struct ServedPlays {
   let record: @MainActor () async -> Bool
 }
 
-/// Main's `ListeningPlayer`: plays, pauses and goes on from there. In a mock, a play runs to its end
-/// and asking past the limit says why it can't.
+/// Main's `ListeningStimulus` and `ListeningPlayer`: plays, pauses and goes on from there. In a mock,
+/// a play runs to its end, asking past the limit says why it can't, and the exam's own words show.
 private struct ListeningPlayerView: View {
   let listening: PracticeItemSet.Listening
   let key: String
@@ -316,7 +315,7 @@ private struct ListeningPlayerView: View {
     let isPlaying = recordings.playing == key
 
     VStack(alignment: .leading, spacing: 12) {
-      if let task = listening.task {
+      if mock != nil, let task = listening.task {
         LessonTextBlocks(task).typeStyle(.note).foregroundStyle(.mutedForeground)
       }
 

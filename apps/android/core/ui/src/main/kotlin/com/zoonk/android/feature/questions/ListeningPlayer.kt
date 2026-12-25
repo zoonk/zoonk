@@ -54,7 +54,7 @@ class ServedPlays(
     val record: suspend () -> Boolean,
 )
 
-/** Main's `ListeningStimulus`: a recording with what its exam says about it, and its transcript once it may show. */
+/** Main's `ListeningStimulus`: a recording and its transcript, once that may show. What the exam says about it shows only in a mock. */
 @Composable
 fun ListeningStimulus(
     listening: ItemSet.Listening,
@@ -65,7 +65,10 @@ fun ListeningStimulus(
     val audio = listening.audio ?: return
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        listening.task?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
+        listening.task
+            ?.takeIf {
+                mock != null
+            }?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
 
         ListeningPlayer(url = audio.url, totalMs = audio.durationMs ?: 0, title = listening.title, speech = speech, mock = mock)
 

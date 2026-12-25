@@ -724,7 +724,6 @@ private fun Review(
                         set,
                         app = app,
                         transcript = duel.state.transcripts[set.id],
-                        placed = false,
                     )
                 }
             }
