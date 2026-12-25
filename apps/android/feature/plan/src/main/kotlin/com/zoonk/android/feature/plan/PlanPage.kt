@@ -398,6 +398,29 @@ internal fun PlanContent(
     val withoutDrawer = LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer
     val lessonsRow = links.hasLessons && withoutDrawer
     val mindMapsRow = links.hasMindMaps && withoutDrawer
+    val summary =
+        @Composable { suggested: (@Composable () -> Unit)? ->
+            PlanSummary(
+                page,
+                standing,
+                links,
+                standingOpened,
+                onAudience = adjustAudience,
+                onExamDate = onExamDate,
+                suggestion = suggested,
+            )
+        }
+    val more =
+        @Composable {
+            MoreSection(
+                links::open,
+                lessons = lessonsRow,
+                mindMaps = mindMapsRow,
+                exam = withoutDrawer && links.hasExam,
+                brands = withoutDrawer,
+                tests = focusTest,
+            )
+        }
     val list = rememberLazyListState()
     val main =
         @Composable { asideBeside: Boolean ->
@@ -470,15 +493,7 @@ internal fun PlanContent(
                         }
                         if (!asideBeside) {
                             item(key = "summary", contentType = "summary") {
-                                PlanSummary(
-                                    page,
-                                    standing,
-                                    links,
-                                    standingOpened,
-                                    onAudience = adjustAudience,
-                                    onExamDate = onExamDate,
-                                    suggestion = if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null,
-                                )
+                                summary(if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null)
                             }
                         }
                         if (!page.plan.pendingRedos.isNullOrEmpty()) {
@@ -507,14 +522,7 @@ internal fun PlanContent(
                         }
                         if (!asideBeside) {
                             item(key = "more", contentType = "more") {
-                                MoreSection(
-                                    links::open,
-                                    lessons = lessonsRow,
-                                    mindMaps = mindMapsRow,
-                                    exam = withoutDrawer && links.hasExam,
-                                    brands = withoutDrawer,
-                                    tests = focusTest,
-                                )
+                                more()
                             }
                         }
                         barNoteInPage(noteRoom)
@@ -545,23 +553,8 @@ internal fun PlanContent(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
                     verticalArrangement = Arrangement.spacedBy(32.dp),
                 ) {
-                    PlanSummary(
-                        page,
-                        standing,
-                        links,
-                        standingOpened,
-                        onAudience = adjustAudience,
-                        onExamDate = onExamDate,
-                        suggestion = if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null,
-                    )
-                    MoreSection(
-                        links::open,
-                        lessons = lessonsRow,
-                        mindMaps = mindMapsRow,
-                        exam = withoutDrawer && links.hasExam,
-                        brands = withoutDrawer,
-                        tests = focusTest,
-                    )
+                    summary(if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null)
+                    more()
                 }
             }
         },
