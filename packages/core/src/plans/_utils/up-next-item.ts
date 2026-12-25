@@ -7,37 +7,13 @@ export type UpNextCandidate = Pick<PlanItem, "chapterId" | "kind" | "lessonId" |
 
 export type ActiveLearnBlock = { lessonId: string | null; planItemId: string | null };
 
-function chooseNextItem<Item extends Pick<PlanItem, "kind">>({
-  first,
-  written,
-  writtenIsLater,
-}: {
-  first: Item | undefined;
-  written: Item | undefined;
-  writtenIsLater: boolean;
-}): Item | undefined {
-  return written && (!writtenIsLater || written.kind === "lesson") ? written : first;
-}
-
-function findNextItem<Item extends Omit<UpNextCandidate, "id">>(
-  items: readonly Item[],
-): Item | undefined {
-  const todo = items.filter((item) => item.status === "todo");
-  const [first] = todo;
-  const written = todo.find((item) => !isWritingItem(item));
-
-  return chooseNextItem({ first, written, writtenIsLater: written !== first });
-}
-
 function listStartedItems<Item extends UpNextCandidate>({
-  items,
+  todo,
   activeBlocks,
 }: {
-  items: readonly Item[];
+  todo: readonly Item[];
   activeBlocks: readonly ActiveLearnBlock[];
 }): Item[] {
-  const todo = items.filter((item) => LEARN_KINDS.has(item.kind) && item.status === "todo");
-
   return activeBlocks.flatMap((block) => {
     const item =
       todo.find((candidate) => block.planItemId !== null && candidate.id === block.planItemId) ??
@@ -54,8 +30,9 @@ export function findUpNextItem<Item extends UpNextCandidate>({
   items: readonly Item[];
   activeBlocks: readonly ActiveLearnBlock[];
 }): Item | undefined {
-  const learn = items.filter((item) => LEARN_KINDS.has(item.kind));
-  const [started] = listStartedItems({ activeBlocks, items: learn });
+  const todo = items.filter((item) => LEARN_KINDS.has(item.kind) && item.status === "todo");
+  const [started] = listStartedItems({ activeBlocks, todo });
+  const written = todo.find((item) => !isWritingItem(item));
 
-  return started ?? findNextItem(learn);
+  return started ?? (written?.kind === "lesson" ? written : todo[0]);
 }

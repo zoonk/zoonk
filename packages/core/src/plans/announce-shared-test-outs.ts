@@ -26,10 +26,6 @@ export async function announceSharedTestOuts({
     },
   });
 
-  if (plans.length === 0) {
-    return;
-  }
-
   await Promise.all(
     plans.map((plan) =>
       unlessPlanConflict(() =>

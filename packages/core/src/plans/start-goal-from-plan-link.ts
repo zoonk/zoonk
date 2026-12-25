@@ -3,7 +3,7 @@ import { getContentLocale } from "@zoonk/utils/locale";
 import "server-only";
 import { findActiveGoalId, loadGoalViews } from "../goals/_utils/goal-view";
 import { type GoalRefusal, createPathGoals } from "../goals/create-goals";
-import { type GoalDraft, type GoalPathView, type GoalView } from "../goals/goal-contract";
+import { type GoalDraft, type GoalPathView } from "../goals/goal-contract";
 import { findInstrumentChoice } from "../goals/match-instrument";
 import { instrumentIdSchema } from "../library/instruments/play-contract";
 import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
@@ -12,10 +12,10 @@ import { getLinkSubject, type loadLinkedPlan } from "./_utils/linked-plan";
 import { copyLinkedPlan, loadWordedLinkedPlan } from "./copy-linked-plan";
 import { type PathLinkStartInput, pathLinkStartInputSchema } from "./plan-link-contract";
 
-type PlanLinkStartResult<View = GoalView> =
-  | { goal: View; status: "created" | "existing" | "owner" }
+export type PathLinkStartResult =
+  | { goal: GoalPathView; status: "created" | "existing" | "owner" }
   | { refusals: GoalRefusal[]; status: "refused" }
-  | { status: "invalidReference" | "notFound" | "titleRequired" | "unauthorized" };
+  | { status: "invalidReference" | "notExam" | "notFound" | "titleRequired" | "unauthorized" };
 
 async function getOwnGoalView({ goalId, userId }: { goalId: string; userId: string }) {
   const [goal, activeGoalId] = await Promise.all([
@@ -26,12 +26,6 @@ async function getOwnGoalView({ goalId, userId }: { goalId: string; userId: stri
   const [view] = await loadGoalViews({ activeGoalId, goals: [goal] });
   return view;
 }
-
-/**
- * Copies only the plan's structure: the owner's answers, dates, pace and progress stay theirs.
- * Guests can start one too.
- */
-export type PathLinkStartResult = PlanLinkStartResult<GoalPathView> | { status: "notExam" };
 
 function createLinkedGoal({
   input,
@@ -130,6 +124,10 @@ async function startLinkedGoal({
   return goal ? { goal, status: created.status } : { status: "notFound" };
 }
 
+/**
+ * Copies only the plan's structure: the owner's answers, dates, pace and progress stay theirs.
+ * Guests can start one too.
+ */
 export function startGoalFromPathLink({
   input,
   planId,

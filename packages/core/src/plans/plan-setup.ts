@@ -39,34 +39,22 @@ function toSetupOrder(tasks: readonly PlanSetupTask[]): PlanSetupTask[] {
   return SETUP_ORDER.filter((task) => tasks.includes(task));
 }
 
-async function runOwedTask({
+export async function runPlanSetupTask({
   goalId,
-  run,
   task,
 }: {
   goalId: string;
-  run: () => Promise<void>;
   task: PlanSetupTask;
 }): Promise<void> {
   if (!(await isPlanSetupTaskOwed({ goalId, task }))) {
     return;
   }
 
-  await run().catch((error: unknown) => {
+  await SETUP_TASKS[task](goalId).catch((error: unknown) => {
     if (!(error instanceof PlanSetupTaskEndedError)) {
       throw error;
     }
   });
-}
-
-export function runPlanSetupTask({
-  goalId,
-  task,
-}: {
-  goalId: string;
-  task: PlanSetupTask;
-}): Promise<void> {
-  return runOwedTask({ goalId, run: () => SETUP_TASKS[task](goalId), task });
 }
 
 export async function listPlanSetupTasks(goalId: string): Promise<PlanSetupTask[]> {

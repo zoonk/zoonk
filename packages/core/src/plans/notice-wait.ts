@@ -52,14 +52,6 @@ export function getNoticeWaitEnd(now: Date): Date {
   return new Date(now.getTime() + NOTICE_WAIT_MS);
 }
 
-async function revalidateGoalPlan(goalId: string) {
-  const goal = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
-
-  if (goal) {
-    revalidatePlanTags(goal.userId);
-  }
-}
-
 export async function claimNoticeLanding({
   goalId,
   now = new Date(),
@@ -121,6 +113,6 @@ export async function endNoticeWait(goalId: string): Promise<void> {
   );
 
   if (count > 0) {
-    await revalidateGoalPlan(goalId);
+    revalidatePlanTags(goal.userId);
   }
 }
