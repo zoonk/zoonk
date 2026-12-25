@@ -26,14 +26,13 @@ import {
   done,
   findLesson,
   planStage,
-  reviewPublishedStage,
   reviewStage,
   skipped,
   writeStage,
 } from "./_utils/lesson-activity-stages";
 import { readLessonRepairBase } from "./_utils/lesson-repair-base";
 import { loadPublishedLessonInputs } from "./_utils/lesson-writing-inputs";
-import { ACTIVITY_REJECTION_PREFIX, type ActivityFinding } from "./_utils/review-activities";
+import { type ActivityFinding } from "./_utils/review-activities";
 import { type WrittenActivity, type writeActivities } from "./_utils/written-activities";
 import { CURRENT_STEPS, readStagedLessonVersion } from "./lesson-versions";
 
@@ -95,7 +94,6 @@ export type LessonActivitiesDraftState = { costUsd: number } & (
       written: Awaited<ReturnType<typeof writeActivities>>["written"];
     } & Source)
   | ({ stage: "review"; plan: Plan; activities: WrittenActivity[] } & Source)
-  | ({ stage: "reviewPublished"; skipReason: string } & Source)
   | LanguageDraftState
   | LanguageTipDraftState
   | {
@@ -233,21 +231,6 @@ async function start(
       (path.path === "language" && draftsLanguageAgain(draft)));
 
   if (isSavedDraft(draft) && !draftAgain) {
-    if (
-      path.path === "lesson" &&
-      draft.status === "skipped" &&
-      draft.findings === undefined &&
-      draft.reason.includes(ACTIVITY_REJECTION_PREFIX)
-    ) {
-      return {
-        costUsd: 0,
-        key: path.key,
-        lessonId,
-        skipReason: draft.reason,
-        stage: "reviewPublished",
-      };
-    }
-
     return done({ costUsd: 0, key: path.key, kind, lessonId, outcome: draft });
   }
 
@@ -286,8 +269,6 @@ export function advanceLessonActivitiesDraft({
       return checkStage(state);
     case "review":
       return reviewStage(state, analytics);
-    case "reviewPublished":
-      return reviewPublishedStage(state, analytics);
     case "languageWrite":
       return writeLanguageDraft({ analytics, state });
     case "languageCheck":

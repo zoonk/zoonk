@@ -70,17 +70,15 @@ export async function listRemovedPictures(now = new Date()): Promise<RemovedPict
  * the lesson's picture steps draw it, and counts the try. Two runs never both claim a screen.
  */
 export async function reopenRemovedPictures({
-  now = new Date(),
   stepIds,
 }: {
-  now?: Date;
   stepIds: readonly string[];
 }): Promise<string[]> {
   const claimed = await Promise.all(
     stepIds.map(async (id) => {
       const { count } = await prisma.step.updateMany({
         data: { pictureRedraws: { increment: 1 }, pictureRemovedAt: null },
-        where: { ...owesRedraw(now), id },
+        where: { ...owesRedraw(new Date()), id },
       });
 
       return count > 0 ? id : null;
