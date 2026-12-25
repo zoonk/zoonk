@@ -75,8 +75,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.zIndex
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.CodeLastLineEnd
-import com.zoonk.android.ui.components.CodeWords
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
@@ -683,8 +681,7 @@ fun CodeBlock(
 /**
  * Code inside something the learner presses or reads in one line, such as an answer option (main's
  * `CodeSnippet`): no panel and no line numbers, every line wrapped, its extra rows indented after an
- * arrow, as a block marks them under its numbers. It says
- * where its last line ends, so an option's tag can end that line when it leaves room.
+ * arrow, as a block marks them under its numbers.
  */
 @Composable
 fun CodeSnippet(
@@ -695,7 +692,7 @@ fun CodeSnippet(
 ) {
     val lines = rememberHighlightedCode(code, language)
     val spoken = rememberSpokenCode()
-    val snippet = modifier.fillMaxWidth().then(CodeWords).clearAndSetSemantics { text = AnnotatedString(spoken.snippet(code)) }
+    val snippet = modifier.fillMaxWidth().clearAndSetSemantics { text = AnnotatedString(spoken.snippet(code)) }
 
     ProvideLayoutDirection(LayoutDirection.Ltr) {
         if (maxLines != Int.MAX_VALUE) {
@@ -724,9 +721,8 @@ fun CodeSnippet(
             modifier = snippet,
         ) { measurables, constraints ->
             val rows = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-            val lastLineEnd = measurables.lastOrNull()?.maxIntrinsicWidth(constraints.maxHeight) ?: 0
             val width = max(constraints.minWidth, rows.maxOfOrNull { it.width } ?: 0)
-            layout(width, rows.sumOf { it.height }, mapOf(CodeLastLineEnd to lastLineEnd)) {
+            layout(width, rows.sumOf { it.height }) {
                 var y = 0
                 rows.forEach { row ->
                     row.placeRelative(0, y)
