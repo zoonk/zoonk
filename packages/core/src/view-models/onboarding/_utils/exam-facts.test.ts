@@ -5,6 +5,7 @@ import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decis
 import { db, tables } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../library/exams/empty-blueprint-content";
 import { buildExamIdentityKey } from "../../../library/exams/exam-identity";
 import {
   type ExamLookup,
@@ -101,8 +102,7 @@ async function storedExam({
 
   const blueprint = await examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: [
         {
           citation,
@@ -119,10 +119,6 @@ async function storedExam({
           startTime: null,
         })),
       ],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
       year,
     },
     identityKey: buildExamIdentityKey({ country: "BR", name, ownerId: null, role }),

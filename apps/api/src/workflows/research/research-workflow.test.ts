@@ -51,6 +51,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook } from "workflow";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { followWithOutdatedSummary, readFollowerDetails } from "../_test-utils/focus-test-follower";
@@ -1460,14 +1461,9 @@ describe(researchWorkflow, () => {
 
     const lastEdition = await examBlueprintFixture({
       edition: {
-        check: null,
-        citations: [],
-        dates: [],
-        noticeUrl: null,
-        questionCount: null,
+        ...EMPTY_BLUEPRINT_CONTENT.edition,
         sourceHash: "last-edition",
         sourceIds: [annexSource.id],
-        timeZone: null,
         year: 2024,
       },
       examDate: new Date(Date.now() - 300 * 86_400_000),

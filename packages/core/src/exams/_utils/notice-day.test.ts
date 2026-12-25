@@ -5,6 +5,7 @@ import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { NOTICE_SOURCE } from "../../plans/plan-change-contract";
 import { loadNoticeDates, loadNoticeDay } from "./notice-day";
@@ -15,13 +16,8 @@ const TODAY = "2026-10-08";
 function notice({ days, year }: { days: string[]; year: number }) {
   return {
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: days.map((date) => ({ citation, date, kind: "exam", label: "Exam", startTime: null })),
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
       year,
     },
     ownerId: null,

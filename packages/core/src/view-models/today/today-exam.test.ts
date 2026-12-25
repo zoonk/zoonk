@@ -6,6 +6,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { reportExamResult } from "../../exams/results/report-exam-result";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { pathGoalFixture, pick, settleItems } from "../../stops/_test-utils/path-goal";
 import { expectStudy, playLesson, startedStop } from "../../stops/_test-utils/play-stop";
 import { getToday } from "./get-today";
@@ -17,12 +18,9 @@ async function examGoal() {
 
   const blueprint = await examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: [{ citation, date: "2026-11-08", kind: "exam", label: "Day 1", startTime: "13:30" }],
-      noticeUrl: null,
       questionCount: 180,
-      sourceHash: null,
       timeZone: "UTC",
       year: 2026,
     },

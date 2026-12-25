@@ -1,3 +1,5 @@
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
+
 const DEFAULT_YEAR = 2020;
 
 export function examDay(date: string) {
@@ -18,13 +20,8 @@ export function examEdition({
   year?: number;
 }) {
   return {
-    check: null,
-    citations: [],
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     dates: days.map((date) => examDay(date)),
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
-    timeZone: null,
     year,
     ...overrides,
   };

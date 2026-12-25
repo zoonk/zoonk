@@ -27,6 +27,7 @@ import { storeWebSource } from "../sources/web-sources";
 import { blueprintStructure } from "./_test-utils/exam-structure";
 import { examEditionSchema } from "./blueprint-contract";
 import { checkFreshness } from "./check-freshness";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 
 const NOW = new Date("2026-09-26T12:00:00.000Z");
 
@@ -62,13 +63,9 @@ async function examWithLearner({
 
   const blueprint = await examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
-      dates: [],
-      noticeUrl: null,
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       questionCount: 50,
       sourceHash: source.contentHash,
-      timeZone: null,
       year: 2026,
     },
     examDate,

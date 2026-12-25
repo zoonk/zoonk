@@ -65,6 +65,7 @@ import { z } from "zod";
 import { loadPlacementPlan } from "../../../../../packages/core/src/learner/_utils/goal-skill-graph";
 import { loadPlacementState } from "../../../../../packages/core/src/learner/placement/_utils/load-placement-state";
 import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { workflowWriteMock } from "../../../mocks/workflow";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
@@ -394,13 +395,8 @@ function inDays(days: number): string {
 
 function examDayEdition(date: string) {
   return {
-    check: null,
-    citations: [],
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     dates: [{ citation, date, kind: "exam", label: "Exam day", startTime: null }],
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
-    timeZone: null,
     year: Number(date.slice(0, 4)),
   };
 }

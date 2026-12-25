@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { getPlanExamDays } from "../../exams/_utils/plan-exam-days";
 import { examEditionSchema } from "./blueprint-contract";
+import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 import { getExamDaysLookupForAdmin } from "./exam-days-lookup-view";
 import { findExamDaysLookup, recordExamDays } from "./record-exam-days";
 
@@ -40,9 +41,8 @@ function findingOn(status: "draft" | "lastSitting" | "official", day: typeof DAY
 
 function edition(days: string[]) {
   return {
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     annexHashes: {},
-    check: null,
-    citations: [],
     dates: days.map((date) => ({
       citation: { passage: "", sourceId: "notice" },
       date,
@@ -50,10 +50,6 @@ function edition(days: string[]) {
       label: "Физика",
       startTime: null,
     })),
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
-    timeZone: null,
     year: 2027,
   };
 }

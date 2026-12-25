@@ -23,6 +23,7 @@ import { CGU } from "../../exams/mocks/_test-utils/cgu-written";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { placementItemBank } from "../../learner/_test-utils/placement-tap-items";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { EGE_ROW, EGE_WORDS } from "../../library/exams/words/_test-utils/ege-exam";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { changeGoalPath } from "../../plans/change-goal-plan";
@@ -96,13 +97,8 @@ async function signedInExamLearner({
     await Promise.all([
       examBlueprintFixture({
         edition: {
-          check: null,
-          citations: [],
-          dates: [],
+          ...EMPTY_BLUEPRINT_CONTENT.edition,
           noticeUrl: "https://example.com/edital.pdf",
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
           year: 2026,
         },
         structure: noticeStructure(mock),

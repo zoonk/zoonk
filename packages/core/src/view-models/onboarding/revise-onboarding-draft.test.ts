@@ -6,6 +6,7 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { getTargetDateBounds } from "../../plans/target-date-bounds";
 import { isInputRangeError } from "../../plans/target-date-range";
@@ -20,16 +21,11 @@ async function createExam() {
 
   const blueprint = await examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: [
         { citation, date: "2099-11-08", kind: "exam", label: "Day 1", startTime: null },
         { citation, date: "2099-11-15", kind: "exam", label: "Day 2", startTime: null },
       ],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
       year: 2099,
     },
     identityKey: buildExamIdentityKey({ country: "BR", name: examName, ownerId: null, role: null }),

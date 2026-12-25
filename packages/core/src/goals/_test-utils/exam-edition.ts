@@ -1,7 +1,8 @@
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
+
 export function examEdition(date: string) {
   return {
-    check: null,
-    citations: [],
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     dates: [
       {
         citation: { passage: "Exam day", sourceId: "notice" },
@@ -11,9 +12,6 @@ export function examEdition(date: string) {
         startTime: null,
       },
     ],
-    noticeUrl: null,
-    questionCount: null,
-    sourceHash: null,
     timeZone: "UTC",
     year: 2020,
   };

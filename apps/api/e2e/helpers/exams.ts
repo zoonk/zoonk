@@ -12,6 +12,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { blueprintStructure } from "../../../../packages/core/src/library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { anytimeMockResponseSchema } from "../../src/lib/openapi/schemas/mocks";
 import { readBody } from "./response";
 
@@ -27,12 +28,9 @@ export function isoDayFromToday(days: number): string {
 
 export function examEdition(examDay: string) {
   return {
-    check: null,
-    citations: [],
+    ...EMPTY_BLUEPRINT_CONTENT.edition,
     dates: [{ citation, date: examDay, kind: "exam", label: "Day 1", startTime: "08:00" }],
-    noticeUrl: null,
     questionCount: 12,
-    sourceHash: null,
     timeZone: "America/Sao_Paulo",
     year: 2026,
   };

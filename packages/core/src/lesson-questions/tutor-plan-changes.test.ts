@@ -17,6 +17,7 @@ import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
+import { EMPTY_BLUEPRINT_CONTENT } from "../library/exams/empty-blueprint-content";
 import {
   mockDecision,
   mockSearchTerms,
@@ -538,8 +539,7 @@ describe("plan changes the buddy proposes", () => {
     const [blueprint, library] = await Promise.all([
       examBlueprintFixture({
         edition: {
-          check: null,
-          citations: [],
+          ...EMPTY_BLUEPRINT_CONTENT.edition,
           dates: [
             {
               citation,
@@ -552,8 +552,6 @@ describe("plan changes the buddy proposes", () => {
           ],
           noticeUrl: "https://exam.test/notice.pdf",
           questionCount: 80,
-          sourceHash: null,
-          timeZone: null,
           year: 2020,
         },
         name: "Bar exam",
@@ -651,15 +649,10 @@ describe("plan changes the buddy proposes", () => {
     const [material, library] = await Promise.all([
       examBlueprintFixture({
         edition: {
-          check: null,
-          citations: [],
+          ...EMPTY_BLUEPRINT_CONTENT.edition,
           dates: [
             { citation, date: "2020-10-02", kind: "exam", label: "Biology test", startTime: null },
           ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
           year: 2020,
         },
         name: "Biology test",

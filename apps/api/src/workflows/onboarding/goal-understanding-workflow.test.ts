@@ -14,6 +14,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
@@ -65,13 +66,8 @@ async function storedExam(examName: string, { label = "Day 1", language = "en" }
 
   const blueprint = await examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: [{ citation, date: "2099-11-08", kind: "exam", label, startTime: null }],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
       year: 2099,
     },
     identityKey: buildExamIdentityKey({ country: "BR", name: examName, ownerId: null, role: null }),

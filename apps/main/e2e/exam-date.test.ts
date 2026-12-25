@@ -15,6 +15,7 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../packages/core/src/library/exams/empty-blueprint-content";
 import { expect, test } from "./fixtures";
 
 const citation = { passage: "", sourceId: "notice" };
@@ -22,13 +23,8 @@ const citation = { passage: "", sourceId: "notice" };
 function noticeFixture(day: string) {
   return examBlueprintFixture({
     edition: {
-      check: null,
-      citations: [],
+      ...EMPTY_BLUEPRINT_CONTENT.edition,
       dates: [{ citation, date: day, kind: "exam", label: "Exam", startTime: null }],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: null,
-      timeZone: null,
       year: Number(day.slice(0, 4)),
     },
     name: "ENEM",

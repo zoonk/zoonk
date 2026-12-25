@@ -20,6 +20,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { startUploadReading } from "../research/read-upload-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
 
@@ -528,8 +529,7 @@ describe(goalUnderstandingWorkflow, () => {
     const storedBarExam = (date: string) =>
       examBlueprintFixture({
         edition: {
-          check: null,
-          citations: [],
+          ...EMPTY_BLUEPRINT_CONTENT.edition,
           dates: [
             {
               citation: { passage: "The exam takes place on", sourceId: source.id },
@@ -539,10 +539,6 @@ describe(goalUnderstandingWorkflow, () => {
               startTime: null,
             },
           ],
-          noticeUrl: null,
-          questionCount: null,
-          sourceHash: null,
-          timeZone: null,
           year: 2027,
         },
         name: `County Bar Exam ${town}`,
