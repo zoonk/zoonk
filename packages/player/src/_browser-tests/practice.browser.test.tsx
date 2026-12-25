@@ -1,4 +1,5 @@
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
 import {
   activityContentFixtures,
@@ -45,6 +46,22 @@ function resumePractice(
   });
 
   renderLessonPlayer({ adapters, lesson, place, resume });
+}
+
+function savedSpeech(
+  stepId: string,
+  reading: Omit<Extract<ActivityReadings, { kind: "speak" }>, "kind">,
+) {
+  const { transcript } = reading;
+
+  const saved = runAnswer({
+    answer: { answer: { kind: "assignment", pairs: { transcript } }, kind: "activity" },
+    isCorrect: false,
+    stepId,
+  });
+
+  saved.result = { ...saved.result, checked: false, readings: { ...reading, kind: "speak" } };
+  return saved;
 }
 
 describe("Hands-on practice", () => {
@@ -283,17 +300,7 @@ describe("Hands-on practice", () => {
       quote: "share a calendar",
     };
 
-    const saved = runAnswer({
-      answer: { answer: { kind: "assignment", pairs: { transcript } }, kind: "activity" },
-      isCorrect: false,
-      stepId: step.id,
-    });
-
-    saved.result = {
-      ...saved.result,
-      checked: false,
-      readings: { feedback, kind: "speak", transcript },
-    };
+    const saved = savedSpeech(step.id, { feedback, transcript });
 
     resumePractice(buildLesson([step, teachingStep("check")]), saved);
 
@@ -310,13 +317,7 @@ describe("Hands-on practice", () => {
     const transcript = "We could share a calendar.";
     const place = lessonPlace({ stepId: step.id, view: "debrief" });
 
-    const saved = runAnswer({
-      answer: { answer: { kind: "assignment", pairs: { transcript } }, kind: "activity" },
-      isCorrect: false,
-      stepId: step.id,
-    });
-
-    saved.result = { ...saved.result, checked: false, readings: { kind: "speak", transcript } };
+    const saved = savedSpeech(step.id, { transcript });
 
     const adapters = buildAdapters(lesson, {
       checkStep: async () => ({
