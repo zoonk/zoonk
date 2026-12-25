@@ -432,7 +432,6 @@ private struct DiagramSpotStyle: ButtonStyle {
   }
 }
 
-/// Main's `LabeledDiagramExplain`: why each name the learner mixed up belongs on the other spot.
 private struct LabeledDiagramExplain: View {
   let mixUps: [LabeledDiagramFields.SpotMixUp]
 

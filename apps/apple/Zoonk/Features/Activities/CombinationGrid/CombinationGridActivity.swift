@@ -275,7 +275,6 @@ private struct CombinationGridCanvas: View {
     )
   }
 
-  /// What the caption says before the check or after it.
   private func caption(checked: Bool) -> String? {
     let total = fill.count
 

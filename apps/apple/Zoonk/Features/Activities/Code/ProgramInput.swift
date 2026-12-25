@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The box's small label, as the output's cells label theirs.
 private struct ProgramInputLabel: View {
   var body: some View {
     Text("Input", tableName: "ActivitiesCode", comment: "Label over the lines a program reads")
@@ -103,7 +102,6 @@ struct ProgramInputField: View {
   let canReset: Bool
   let isFocused: FocusState<Bool>.Binding
   let reset: () -> Void
-  /// The line a hint points at.
   let focusedLine: Int?
 
   @Environment(\.colorSchemeContrast) private var contrast
@@ -167,7 +165,6 @@ struct ProgramInputField: View {
 }
 
 extension View {
-  /// A hint's mark on the line it points at.
   func codeFocus(_ active: Bool) -> some View {
     padding(.horizontal, 6)
       .background(active ? Color.vizHighlightSoft : .clear, in: .rect(cornerRadius: Radius.sm))

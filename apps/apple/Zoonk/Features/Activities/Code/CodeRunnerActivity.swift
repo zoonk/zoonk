@@ -288,7 +288,6 @@ private struct CodeRunnerCanvas: View {
 
   private var isStale: Bool { editorRun.isStale }
 
-  /// The lines the field holds.
   private var typedInput: [String] {
     inputText.map(ProgramInput.lines) ?? fields.inputLines
   }
@@ -820,7 +819,6 @@ private struct CodeRunnerOutput: View {
     .announcesStatus(outputAnnouncement)
   }
 
-  /// A divider between them runs down beside a row and across under a stacked cell.
   @ViewBuilder
   private func cells(_ difference: CodeOutputDifference?) -> some View {
     cell(status: status) {

@@ -283,7 +283,6 @@ private struct ExplorerMapLayout: Layout {
   }
 }
 
-/// The map with its sea, streets, inset frames and the pins' true spots.
 private struct MapShapes: View {
   let naming: MapNaming
 
@@ -415,9 +414,7 @@ private struct MapLabels: View {
 }
 
 extension BaseMapGeometry.Tone {
-  /// Main's `viz-accent`, the pins' color.
   static var pin: Color { .vizAccent }
-  /// Main's `viz-secondary-soft`, the sea around a map.
   static var water: Color { .vizSecondarySoft }
 
   var fill: Color {
@@ -431,7 +428,6 @@ extension BaseMapGeometry.Tone {
   }
 }
 
-/// Mirrors main's `use-base-map-words`.
 private func streetPositions(_ path: Path) -> [CGPoint] {
   var start: CGPoint?
   path.cgPath.applyWithBlock { pointer in

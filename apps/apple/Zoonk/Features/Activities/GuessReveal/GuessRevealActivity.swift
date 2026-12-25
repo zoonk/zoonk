@@ -70,8 +70,6 @@ private struct GuessRevealCanvas: View {
   }
 }
 
-/// Main's `GuessRevealExplain`: how far the guess was, how the real value is worked out, and what
-/// to take from it.
 private struct GuessRevealExplain: View {
   let fields: GuessRevealFields
   let guess: Double?

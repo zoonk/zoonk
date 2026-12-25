@@ -262,7 +262,6 @@ struct CodeSnippetBar: View {
   }
 }
 
-/// Main's snippet key: a `secondary` fill, as tall as a touch target.
 private struct SnippetKeyStyle: ButtonStyle {
   @Environment(\.isEnabled) private var isEnabled
 

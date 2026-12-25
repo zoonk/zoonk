@@ -694,8 +694,6 @@ private struct ExpectedSQLResult: View {
   }
 }
 
-/// Main's `SqlPlaygroundExplain`: the rows the query had to return, the mistakes that miss them,
-/// and a query that works.
 private struct SQLPlaygroundExplain: View {
   let fields: SQLPlaygroundFields
   let result: SQLResult?
