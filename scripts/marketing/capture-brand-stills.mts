@@ -15,7 +15,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { CAST, PIECES } from "../../apps/brands/src/lib/pieces.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
-import { type Theme, openScreen, save } from "./still-capture.mts";
+import { type Theme, openScreen, runJobs, save, sorted } from "./still-capture.mts";
 
 const ROOT = resolve(import.meta.dirname, "../../apps/brands");
 const MAIN_CAST = resolve(import.meta.dirname, "../../apps/main/public/marketing/cast");
@@ -43,10 +43,6 @@ const { values } = parseArgs({
     piece: { multiple: true, type: "string" },
   },
 });
-
-function sorted<Value>(record: Record<string, Value>): Record<string, Value> {
-  return Object.fromEntries(Object.entries(record).toSorted(([a], [b]) => a.localeCompare(b)));
-}
 
 async function capture({
   size,
@@ -126,14 +122,7 @@ async function main() {
 
   const jobs = [...screens, ...shareCards];
 
-  await Promise.all(
-    Array.from({ length: AT_ONCE }, async () => {
-      for (let job = jobs.shift(); job; job = jobs.shift()) {
-        // oxlint-disable-next-line no-await-in-loop -- A fixed number of browser pages at once.
-        await job();
-      }
-    }),
-  );
+  await runJobs({ atOnce: AT_ONCE, jobs, run: (job) => job() });
 
   await browser.close();
 

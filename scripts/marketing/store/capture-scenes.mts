@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
-import { DARK_PIECE_SURFACE, type Theme, loadCapture } from "../still-capture.mts";
+import { DARK_PIECE_SURFACE, type Theme, blurFocus, loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { pick } from "./capture-demos.mts";
@@ -52,22 +52,27 @@ export async function settle(page: Page) {
 
   await page.waitForTimeout(700);
 }
+
+export async function nameTwoLayers(page: Page) {
+  const layers = await page.locator("[data-store-scene]").getAttribute("data-layers");
+
+  const labels = z
+    .array(z.string())
+    .length(2)
+    .parse(JSON.parse(layers ?? "[]"));
+
+  for (const label of labels) {
+    await pick(page, label);
+  }
+}
+
 async function interact(page: Page, name: string) {
   if (name === "duelWide") {
     await page.getByRole("radio").first().click();
   }
 
   if (name === "earth") {
-    const labels = z
-      .array(z.string())
-      .length(2)
-      .parse(
-        JSON.parse((await page.locator("[data-store-scene]").getAttribute("data-layers")) ?? "[]"),
-      );
-
-    for (const label of labels) {
-      await pick(page, label);
-    }
+    await nameTwoLayers(page);
   }
 
   const sql = page.locator("[data-slot=activity-code-editor] textarea");
@@ -79,11 +84,7 @@ async function interact(page: Page, name: string) {
     await page.locator("[data-slot=question-main-action]:visible").click();
   }
 
-  await page.evaluate(() => {
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
-  });
+  await blurFocus(page);
 
   await page.mouse.move(0, 0);
   await page.waitForTimeout(350);

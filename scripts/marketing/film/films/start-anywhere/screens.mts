@@ -6,7 +6,8 @@
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { type Browser, type Page, chromium } from "@playwright/test";
-import { type Lang, frame, openPhone } from "../../../social/pieces.mts";
+import { check } from "../../../social/lesson-steps.mts";
+import { type Lang, frame, openPhone, slots } from "../../../social/pieces.mts";
 import { pick } from "../../../store/capture-demos.mts";
 import { SLIDE, SWING } from "./moves.mts";
 import { EXAM, REPLY, STORY } from "./words.mts";
@@ -38,7 +39,6 @@ type Screen = {
   view: string | Record<Lang, string>;
 };
 
-const slots = (...names: string[]) => names.map((name) => `[data-slot=${name}]`).join(",");
 const verdict = { show: slots("verdict-header") };
 
 /** Names a part of a screen that has no `data-slot` of its own. Runs in the page. */
@@ -76,11 +76,6 @@ async function rewrite(page: Page, from: string, to: string) {
   await words.evaluate((node, text) => {
     node.textContent = text;
   }, to);
-}
-
-async function check(page: Page) {
-  await page.locator("[data-slot=question-main-action]:visible").first().click();
-  await page.waitForTimeout(VERDICT_MS);
 }
 
 const screens: Screen[] = [
