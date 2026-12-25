@@ -111,6 +111,18 @@ const WAYS: Way[] = [
   },
   {
     card: [1000],
+    name: "had canceled its card before a contract that's taken back: it's still canceled",
+    open: [["2027-01-01", "2027-01-30"]],
+    steps: [
+      ["2027-01-01", card],
+      ["2027-01-03", ({ cancelCard }) => cancelCard()],
+      ["2027-01-05", give("a", { from: "2027-01-21", to: "2027-12-31" })],
+      ["2027-01-10", end("a", "2027-01-10")],
+    ],
+    until: "2027-03-05",
+  },
+  {
+    card: [1000],
     name: "ends its contract and pays by card days later",
     open: [
       ["2027-01-01", "2027-01-10"],
