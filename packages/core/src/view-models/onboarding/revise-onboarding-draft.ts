@@ -17,10 +17,7 @@ import { invalidateReleasedSetup, releaseInWrite } from "./_utils/release-setup"
 import { reviseUnderstanding } from "./_utils/revise-understanding";
 import { getLearnerToday } from "./_utils/understanding-view";
 import { type OnboardingDraftView } from "./onboarding-contract";
-import {
-  type OnboardingDraftEdit,
-  type PathOnboardingDraftEdit,
-} from "./onboarding-draft-edit-contract";
+import { type OnboardingDraftEdit } from "./onboarding-draft-edit-contract";
 
 export type ReviseOnboardingDraftResult =
   | { draft: OnboardingDraftView; status: "revised" }
@@ -154,7 +151,7 @@ async function reviseDraft({
 
 export async function revisePathOnboardingDraft(input: {
   draftId: string;
-  edit: PathOnboardingDraftEdit;
+  edit: OnboardingDraftEdit;
 }) {
   const result = await reviseDraft({ ...input });
   return "draft" in result ? { ...result, draft: toPathDraftView(result.draft) } : result;

@@ -1,19 +1,15 @@
 "use client";
 
 import { isProfileQuestion } from "@zoonk/core/profile/questions/profile-question-rules";
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onboarding-steps";
+import {
+  type OnboardingStep,
+  type OnboardingView,
+} from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
 import { useProfileQuestionTitle } from "../profile-questions/profile-question-copy";
 
 /** A step as the way back to it names it; with no step, the goal its setup started from. */
-export function useStepLabel({
-  step,
-  view,
-}: {
-  step?: PathOnboardingStep;
-  view: PathOnboardingView;
-}) {
+export function useStepLabel({ step, view }: { step?: OnboardingStep; view: OnboardingView }) {
   const t = useExtracted();
   const profile = useProfileQuestionTitle(step && isProfileQuestion(step) ? step : "work");
 

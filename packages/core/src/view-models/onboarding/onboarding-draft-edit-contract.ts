@@ -110,10 +110,8 @@ const goalEditOptions = [
     .strict(),
 ] as const;
 
-export type OnboardingDraftEdit = PathOnboardingDraftEdit;
-
 export const pathOnboardingDraftEditSchema = z
   .discriminatedUnion("field", goalEditOptions)
   .meta({ id: "PathOnboardingDraftEdit" });
 
-export type PathOnboardingDraftEdit = z.infer<typeof pathOnboardingDraftEditSchema>;
+export type OnboardingDraftEdit = z.infer<typeof pathOnboardingDraftEditSchema>;

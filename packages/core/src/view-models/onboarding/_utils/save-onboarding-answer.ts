@@ -3,7 +3,6 @@ import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { readExamPicks } from "../../../exams/choices/exam-choices";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { refreshTestSummary } from "../../../learner/placement/_utils/test-sitting";
@@ -21,7 +20,6 @@ import {
   type GoalAnswerInput,
   getCountryAnswerData,
   getDetailChanges,
-  hasGoalAnswer,
   isInvalidGoalAnswer,
   withoutReplacedAnswer,
 } from "./onboarding-answer-details";
@@ -54,7 +52,6 @@ async function wordSubmittedSubjects({
   return { ...input, knownSubjects: input.knownSubjects.map((subject) => word(subject)) };
 }
 
-/** `onlyIfMissing` saves nothing when the goal already holds an answer to the question. */
 /** Answering a question that shapes the plan takes back putting them off for lesson 1. */
 function getAnswerData(answer: GoalAnswerInput) {
   return {
@@ -71,11 +68,9 @@ async function settleAnswer({ current, tx }: { current: Goal; tx: TransactionCli
 export async function saveAnswerInputs({
   goal,
   input,
-  onlyIfMissing = false,
 }: {
   goal: Goal;
   input: GoalAnswerInput;
-  onlyIfMissing?: boolean;
 }): Promise<OnboardingAnswerWrite & { goalIds: string[] }> {
   if (isInvalidGoalAnswer({ current: goal, input })) {
     return { goalIds: [goal.id], status: "invalid" };
@@ -98,12 +93,6 @@ export async function saveAnswerInputs({
 
       if (isInvalidGoalAnswer({ current, input: answer })) {
         return unchanged({ status: "invalid" });
-      }
-
-      const picked = readExamPicks(current.plan?.settings).examChoices;
-
-      if (onlyIfMissing && hasGoalAnswer({ current, input: answer, picked })) {
-        return unchanged({ status: "saved" });
       }
 
       const details = isJsonObject(current.details) ? current.details : {};
@@ -169,7 +158,6 @@ export async function saveAnswerInputs({
           }),
         },
         input: answer,
-        own: true,
         tx,
       });
 

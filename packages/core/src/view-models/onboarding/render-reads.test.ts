@@ -8,26 +8,14 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getLessonFit } from "./get-lesson-fit";
 import { getPathOnboarding } from "./get-onboarding";
-import { getOnboardingDraft, getPathOnboardingDraft } from "./get-onboarding-draft";
+import { getPathOnboardingDraft } from "./get-onboarding-draft";
 import { getOnboardingResume } from "./get-onboarding-resume";
+import { onboardingAnswerInputSchema } from "./onboarding-contract";
+import { onboardingViewSchema } from "./onboarding-view-schema";
 import { pathOnboardingDraftViewSchema } from "./onboarding-view-schemas";
-import {
-  pathOnboardingAnswerInputSchema,
-  pathOnboardingViewSchema,
-} from "./path-onboarding-contract";
 import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
 
 describe("onboarding supporting reads", () => {
-  it("reads a saved draft without writing", async () => {
-    const user = await userFixture();
-    const draft = await onboardingDraftFixture({ userId: user.id });
-    mockSession(user.id);
-    const counts = await countDatabaseStatements(() => getOnboardingDraft({ draftId: draft.id }));
-
-    expect(counts.writes).toBe(0);
-    expect(counts.result.status).toBe("ready");
-  });
-
   it("reads old cards as path drafts and accepts exam dates only on exam goals", async () => {
     const user = await userFixture();
 
@@ -120,7 +108,7 @@ describe("onboarding supporting reads", () => {
       status: "ready",
     });
 
-    const input = pathOnboardingAnswerInputSchema.parse({ question: "targetDate" });
+    const input = onboardingAnswerInputSchema.parse({ question: "targetDate" });
 
     await expect(answerPathOnboardingQuestion({ goalId: goal.id, input })).resolves.toMatchObject({
       status: "saved",
@@ -134,9 +122,7 @@ describe("onboarding supporting reads", () => {
 
     expect(result).toMatchObject({ onboarding: { goal: { examDate: null } }, status: "ready" });
 
-    const onboarding = pathOnboardingViewSchema.parse(
-      result.status === "ready" && result.onboarding,
-    );
+    const onboarding = onboardingViewSchema.parse(result.status === "ready" && result.onboarding);
 
     expect(onboarding.steps).not.toContain("targetDate");
     expect(onboarding.steps).not.toContain("schedule");

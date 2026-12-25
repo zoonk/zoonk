@@ -7,7 +7,7 @@ import { profileQuestionError } from "@/lib/profile-question-errors";
 import { readBody, readPathParams, readQueryParams } from "@/lib/request-input";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { pathOnboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
+import { onboardingAnswerInputSchema } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -16,7 +16,7 @@ async function createOnboardingAnswer(
   context: RouteContext<"/v1/goals/[goalId]/onboarding/answers">,
 ) {
   const [body, path] = await Promise.all([
-    readBody(request, pathOnboardingAnswerInputSchema),
+    readBody(request, onboardingAnswerInputSchema),
     readPathParams(context, goalPathParamsSchema),
   ]);
 

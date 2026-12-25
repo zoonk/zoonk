@@ -16,9 +16,9 @@ import {
   ONBOARDING_QUESTIONS,
   type OnboardingFirstLesson,
   type OnboardingView,
-  onboardingPlacementSchema,
 } from "./onboarding-contract";
 import { onboardingGuideSchema } from "./onboarding-guide-contract";
+import { onboardingPlacementSchema } from "./onboarding-placement-contract";
 
 const planReadinessSchema = z.object({ readingNotice: z.boolean(), ready: z.boolean() });
 

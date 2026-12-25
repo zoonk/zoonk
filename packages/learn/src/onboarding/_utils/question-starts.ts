@@ -1,4 +1,4 @@
-import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { readLevelChoice, toLevelChoice } from "../steps/level-choices";
 import { findGivenAnswer } from "./answered-step";
@@ -8,7 +8,7 @@ import { readExamTargetAnswer, readKnownSubjects, readReason } from "./onboardin
  * What a setup question opens on: the learner's latest answer to it this visit, saved or not, else
  * the answer saved on the goal, so Back and a reload both show what they chose.
  */
-type Start = { given: readonly OnboardingAnswer[]; view: PathOnboardingView };
+type Start = { given: readonly OnboardingAnswer[]; view: OnboardingView };
 
 export function startReason({ given, view }: Start) {
   const reason = findGivenAnswer(given, "reason");

@@ -70,4 +70,4 @@ export const onboardingQuerySchema = z
   .strict()
   .meta({ id: "OnboardingQuery" });
 
-export { pathOnboardingViewSchema as onboardingResponseSchema } from "@zoonk/core/view-models/onboarding/path-onboarding-contract";
+export { onboardingViewSchema as onboardingResponseSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";

@@ -15,7 +15,7 @@ import {
   moveLanguageGoalToExam,
 } from "../../exams/move-language-goal";
 import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
-import { type GoalPathView, type GoalView } from "../../goals/goal-contract";
+import { type GoalView } from "../../goals/goal-contract";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../../learner/placement/background-placement";
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
@@ -29,7 +29,6 @@ import { type GoalAnswerInput } from "./_utils/onboarding-answer-details";
 import { readOnboardingPlacementEvent } from "./_utils/onboarding-placement-event";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 import { type OnboardingAnswerInput } from "./onboarding-contract";
-import { type PathOnboardingAnswerInput } from "./path-onboarding-contract";
 
 /**
  * A saved answer says which goal onboarding goes on with: `movedTo` is the exam goal a language
@@ -109,12 +108,6 @@ function trackAnswer({
   }
 }
 
-/**
- * Re-plans a goal after the learner's answer was saved. Until the time answer, the plan isn't saved
- * again: the time answer re-plans from every answer. It settles every goal typed with this one, so
- * sending it again after a lost reply still settles a goal whose shared time the first send already
- * wrote.
- */
 async function settleGoalAnswer({
   goal,
   input,
@@ -226,7 +219,7 @@ type SavedAnswer = Extract<OnboardingAnswerResult, { status: "saved" }> & {
 };
 
 /** Requires an owned goal. The answer comes back with the missions it finished, a moved goal's included. */
-async function saveOnboardingQuestion({
+export async function answerPathOnboardingQuestion({
   goalId,
   input,
   locale = "en",
@@ -252,20 +245,4 @@ async function saveOnboardingQuestion({
   });
 
   return { ...result, onboardingMissions };
-}
-
-export type { PathOnboardingAnswerInput } from "./path-onboarding-contract";
-
-export async function answerPathOnboardingQuestion({
-  input,
-  ...request
-}: Omit<AnswerRequest, "input"> & { input: PathOnboardingAnswerInput }): Promise<
-  | Exclude<OnboardingAnswerResult, { status: "saved" | "dayTooShort" }>
-  | {
-      movedTo: GoalPathView | null;
-      onboardingMissions: OnboardingMissionsView | null;
-      status: "saved";
-    }
-> {
-  return saveOnboardingQuestion({ ...request, input });
 }
