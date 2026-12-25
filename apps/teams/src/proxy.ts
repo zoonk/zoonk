@@ -111,7 +111,9 @@ export const config = {
       source: "/:locale(en|es|pt|fr|de|it|ja|ko|tr|pl)?/c/:path+",
     },
     // Nobody picked a language yet, and the browser's first isn't English, or has a weight to compare.
+    // Chrome names none in what a page still sends while somebody leaves it, and none means English here too.
     {
+      has: [{ key: "accept-language", type: "header" }],
       missing: [
         { key: "ZOONK_LOCALE", type: "cookie", value: "en|es|pt|fr|de|it|ja|ko|tr|pl" },
         { key: "accept-language", type: "header", value: "en(?:-\\w+)*(?:,.*)?" },
