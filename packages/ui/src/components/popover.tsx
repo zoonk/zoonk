@@ -43,7 +43,6 @@ function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
 function PopoverContent({
   className,
   align = "center",
-  alignOffset = 0,
   anchor,
   backdrop = true,
   collisionAvoidance,
@@ -53,7 +52,7 @@ function PopoverContent({
 }: PopoverPrimitive.Popup.Props &
   Pick<
     PopoverPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "anchor" | "collisionAvoidance" | "side" | "sideOffset"
+    "align" | "anchor" | "collisionAvoidance" | "side" | "sideOffset"
   > & {
     /** The backdrop takes the click that closes the popover; without it, the click also lands. */
     backdrop?: boolean;
@@ -63,7 +62,6 @@ function PopoverContent({
       {backdrop ? <PopoverPrimitive.Backdrop className="fixed inset-0" /> : null}
       <PopoverPositioner
         align={align}
-        alignOffset={alignOffset}
         anchor={anchor}
         className="isolate z-50"
         collisionAvoidance={collisionAvoidance}
