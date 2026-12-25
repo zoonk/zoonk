@@ -10,7 +10,6 @@ import {
   toContentAnalytics,
 } from "@zoonk/core/library/generation/content-analytics";
 import { EVERYONE } from "@zoonk/core/library/private-to";
-import { safeAsync } from "@zoonk/utils/error";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";
 import { screenMockSet } from "../../goals/steps/mock-set-overlap";
 
@@ -61,8 +60,7 @@ export async function preparePartSet(input: PartStepInput): Promise<string | nul
   }
 
   const first = await writePartSetStep(input);
-  const second = first === "flawed" ? await safeAsync(() => writePartSetStep(input)) : null;
-  const written = second ? second.data : first;
+  const written = first === "flawed" ? await writePartSetStep(input) : first;
   const valid = written === "flawed" ? null : written;
 
   const set =

@@ -23,7 +23,6 @@ const PROVENANCE = generatedProvenance({ generatedAt: new Date() });
 
 function checkScreen(skillId: string, sourceId: string | null = null): LessonScreenToSave {
   return {
-    citation: null,
     content: {
       basis: null,
       options: [
