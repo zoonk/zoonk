@@ -18,10 +18,6 @@ const ICON_SIZE = "1024x1024";
 /** Bump it when the style changes, so icons drawn before can be found and redrawn. */
 export const LESSON_ICON_STYLE_VERSION = 2;
 
-function buildIconPrompt({ input }: { input: string }): string {
-  return stylePrompt.replace("{{SUBJECT}}", () => input);
-}
-
 export type LessonIconImageParams = {
   need: Pick<IconNeed, "description" | "name">;
   analytics?: AiGenerationContext;
@@ -43,7 +39,7 @@ export async function generateLessonIconImage({
   quality = DEFAULT_QUALITY,
   useFallback = true,
 }: LessonIconImageParams) {
-  const prompt = buildIconPrompt({ input: `${need.name}: ${need.description}` });
+  const prompt = stylePrompt.replace("{{SUBJECT}}", () => `${need.name}: ${need.description}`);
 
   const { provenance, result } = await runImageTaskGeneration({
     analytics,

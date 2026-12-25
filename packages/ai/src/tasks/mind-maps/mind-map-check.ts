@@ -15,19 +15,10 @@ import { type MindMapStructure, listMindMapTexts } from "./mind-map-schema";
 import { compareMindMapText } from "./mind-map-text";
 
 /**
- * The mind-map-check eval (17 Dec 2026, 35 drawings in all ten languages × 2 runs, at no reasoning).
- * On the English, Portuguese and Spanish drawings Gemini 3.8 Flash made production's call (keep,
- * redraw or drop) rightly on 28 of 30 reads and reported 50 of 58 wrong words with none flagged
- * wrongly, at $1.20 per 1k on flex; Gemini 4 Hydrogen got 30 and 54 at $9.77, since it reasons even
- * at none and has no flex tier. Both read the French, German and Italian maps clean, as they are.
- * Where letters carry marks or the script isn't Latin, Flash falls behind: on the Polish and Turkish
- * drawings it reported 11 of 26 wrong words and flagged 10 right ones where Hydrogen reported 22 and
- * flagged none, and on the Korean map it missed "원저" for "원자". GPT-6.1 Terra reported 40 of the
- * 58, Gemini Decision 2 46 with 4 right words flagged, and Gemini 3.5 Flash Lite writes accented
- * letters as HTML entities ("aacute"), flagging 27 right words. On the Japanese, Korean, Polish and
- * Turkish drawings (21 Dec 2026, 2 runs), Gemini Helium made the same calls as Hydrogen on every
- * read, missed one more of the wrong words and flagged one right word on a map it failed anyway, at
- * $5.14 per 1k against $9.43 over all 35 drawings and 3.2 s p50 against 6.4 s.
+ * In the `mind-map-check` eval (17 Dec 2026), Gemini 3.8 Flash made the right call on 28 of 30 English,
+ * Portuguese and Spanish reads and flagged no right word, at an eighth of Hydrogen's price. It misreads
+ * letters that carry marks or aren't Latin, so `MARK_READER_LOCALES` go to Helium, which matched
+ * Hydrogen there (21 Dec 2026).
  */
 const defaultModel = "google/gemini-3.8-flash";
 const defaultReasoning: Reasoning = "none";
@@ -52,28 +43,11 @@ function chooseReader({ language, model }: { language: string; model?: string })
  * "Idée"; 2 of about 40 reads of French, Spanish, Portuguese, German and Italian maps, 17 Dec 2026),
  * which would fail a right picture, so such a reading throws and its step reads the picture again.
  */
-const LINE_SPACING: ReadonlySet<string> = new Set(["\t", "\n", "\r"]);
-const FIRST_PRINTABLE_CODE = 32;
-const DELETE_CODE = 127;
-
-function hasControlCharacter(line: string): boolean {
-  for (let index = 0; index < line.length; index += 1) {
-    const code = line.codePointAt(index) ?? 0;
-
-    if (
-      (code < FIRST_PRINTABLE_CODE && !LINE_SPACING.has(line.charAt(index))) ||
-      code === DELETE_CODE
-    ) {
-      return true;
-    }
-  }
-
-  return false;
-}
+const CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/u;
 
 const schema = z.object({
   lines: z.array(
-    z.string().refine((line) => !hasControlCharacter(line), "A line has a control character."),
+    z.string().refine((line) => !CONTROL_CHARACTER.test(line), "A line has a control character."),
   ),
 });
 
@@ -98,10 +72,7 @@ export type MindMapCheckParams = {
   model?: string;
   reasoning?: Reasoning;
   useFallback?: boolean;
-  /**
-   * `soon` when someone waits for the check to see the picture. Hydrogen was no faster on the
-   * priority tier (a p50 of 6.9 seconds against 6.2, at $0.019 against $0.010 a check, 16 Dec 2026).
-   */
+  /** `soon` when someone waits for the check to see the picture. */
   wait?: Extract<CallWait, "later" | "soon">;
 };
 

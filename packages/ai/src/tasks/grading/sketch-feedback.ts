@@ -21,7 +21,6 @@ export async function inspectSketch({
   relations,
   model = "openai/gpt-6-luna",
   reasoning,
-  useFallback = false,
 }: {
   abortSignal?: AbortSignal;
   analytics?: AiGenerationContext;
@@ -30,13 +29,12 @@ export async function inspectSketch({
   relations: string[];
   model?: string;
   reasoning?: Reasoning;
-  useFallback?: boolean;
 }) {
   const providerOptions = buildProviderOptions({
     fallbackModels: [],
     model,
     serviceTier: taskServiceTier("sketch-feedback"),
-    useFallback,
+    useFallback: false,
   });
 
   const userPrompt = [prompt, ...relations.map((item, index) => `${index + 1}. ${item}`)].join(
