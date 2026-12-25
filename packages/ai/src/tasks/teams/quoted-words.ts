@@ -219,9 +219,12 @@ function joinNumbers(text: string): string {
     );
 }
 
-/** "2,000.00", "2.000" and "2000" are one number, and so are "9:00" and "9". */
+/** "2,000.00", "2.000" and "2000" are one number, and so are "9:00" and "9", or "02" and "2". */
 function toDigits(number: string): string {
-  return number.replace(/[.,:]00$/u, "").replaceAll(/\D/gu, "");
+  return number
+    .replace(/[.,:]00$/u, "")
+    .replace(/^0+(?=\d)/u, "")
+    .replaceAll(/\D/gu, "");
 }
 
 type Written = { after: string; before: string; number: string };
