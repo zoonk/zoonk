@@ -25,7 +25,7 @@ final class PlanStore {
   private var stageDisclosures: [String: [Int: StageDisclosure]] = [:]
   /// The path's folds of stages (a finished run, the far ones) the learner opened, by goal.
   private var pathFolds: [String: Set<String>] = [:]
-  /// What the learner paged to, put off or ticked among a plan's suggestions, kept the same way, for
+  /// What the learner paged to or ticked among a plan's suggestions, kept the same way, for
   /// the session that did it.
   private var suggestionStates: [SuggestionKey: SuggestionState] = [:]
 
@@ -37,7 +37,6 @@ final class PlanStore {
   struct SuggestionState {
     /// The options ticked of each choice whose candidates take several, by its group.
     var choiceDrafts: [String: [String]] = [:]
-    var dismissed: Set<PlanSlotItem> = []
     var position = 0
   }
 

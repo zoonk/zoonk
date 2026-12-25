@@ -80,7 +80,6 @@ private struct BeltColumns: Layout {
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
     let widest = sizes.map(\.width).max() ?? 0
-    // Every name keeps a few points from the next one.
     let ideal = (widest + 4) * Double(max(count - 1, 0)) + max(widest, beltWidth)
 
     return CGSize(width: proposal.width ?? ideal, height: sizes.map(\.height).max() ?? 0)

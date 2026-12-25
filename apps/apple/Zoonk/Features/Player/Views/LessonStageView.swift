@@ -859,23 +859,9 @@ private struct LessonNotice: View {
     } else {
       switch state.notice {
       case .answerNotSaved:
-        Label {
-          Text(LessonPlayerState.Notice.answerNotSaved.line)
-        } icon: {
-          Image(systemName: "icloud.slash")
-        }
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .waitsForAnswer(state.phase == .playing)
+        waiting(.answerNotSaved, systemImage: "icloud.slash")
       case .pictureReady:
-        Label {
-          Text(LessonPlayerState.Notice.pictureReady.line)
-        } icon: {
-          Image(systemName: "photo")
-        }
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .waitsForAnswer(state.phase == .playing)
+        waiting(.pictureReady, systemImage: "photo")
       case .writingSkipped:
         skipped(.writingSkipped, systemImage: "pencil.slash")
       case .speakingSkipped:
@@ -884,6 +870,17 @@ private struct LessonNotice: View {
         EmptyView()
       }
     }
+  }
+
+  private func waiting(_ notice: LessonPlayerState.Notice, systemImage: String) -> some View {
+    Label {
+      Text(notice.line)
+    } icon: {
+      Image(systemName: systemImage)
+    }
+    .typeStyle(.note)
+    .foregroundStyle(.mutedForeground)
+    .waitsForAnswer(state.phase == .playing)
   }
 
   private func skipped(_ notice: LessonPlayerState.Notice, systemImage: String) -> some View {

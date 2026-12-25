@@ -47,7 +47,6 @@ enum QuestionBlockPhase: Equatable {
 
 /// A wrong answer cancels a right one.
 struct NetTally: Equatable {
-  var blank: Int
   var first: Bool
   var right: Int
   var scope: PracticeTrueFalseLabels?
@@ -56,10 +55,8 @@ struct NetTally: Equatable {
   var net: Int { right - wrong }
 }
 
-/// Where a block's say-it plays among its questions (after them), and its answer once given.
+/// A block's say-it, which plays after its questions, and whether its answer was right once given.
 struct SayItSlot: Equatable {
-  let index: Int
-  /// Whether it was right, once answered.
   var answer: Bool?
 }
 
@@ -68,7 +65,6 @@ struct SayItSlot: Equatable {
 struct QuestionBlockState: Equatable {
   private(set) var saveFailures = 0
   private(set) var answers: [String: PracticeAnsweredMark] = [:]
-  private(set) var hyperdrive = 1
   private(set) var index: Int
   private(set) var phase: QuestionBlockPhase
   private(set) var sayIt: SayItSlot?
@@ -80,33 +76,23 @@ struct QuestionBlockState: Equatable {
     let total = questions.count + (sayIt == nil ? 0 : 1)
     let first =
       (0..<total).first { position in
-        sayIt?.index == position
-          ? sayIt?.answer == nil
-          : Self.question(at: position, in: questions, sayIt: sayIt)?.answered == nil
+        questions.indices.contains(position)
+          ? questions[position].answered == nil
+          : sayIt?.answer == nil
       } ?? total
     index = first
     phase = first >= total ? .finishReady : .answering
   }
 
-  /// The say-it's slot holds no question, and the questions after it move one on.
-  private static func question(
-    at position: Int, in questions: [PracticeQuestion], sayIt: SayItSlot?
-  ) -> PracticeQuestion? {
-    if let sayIt, position == sayIt.index {
-      return nil
-    }
-
-    let shifted = sayIt.map { position > $0.index ? position - 1 : position } ?? position
-    return questions.indices.contains(shifted) ? questions[shifted] : nil
+  /// The say-it's slot holds no question.
+  private func asked(at position: Int) -> PracticeQuestion? {
+    questions.indices.contains(position) ? questions[position] : nil
   }
 
-  var question: PracticeQuestion? {
-    Self.question(at: index, in: questions, sayIt: sayIt)
-  }
+  var question: PracticeQuestion? { asked(at: index) }
 
-  /// The say-it is in view, waiting for its answer.
   var isSayingIt: Bool {
-    sayIt?.index == index && phase == .answering
+    sayIt != nil && index == questions.count && phase == .answering
   }
 
   var total: Int { questions.count + (sayIt == nil ? 0 : 1) }
@@ -118,7 +104,6 @@ struct QuestionBlockState: Equatable {
   mutating func answered(_ answer: PracticeAnswer, feedback: PracticeFeedback, itemId: String) {
     saveFailures = 0
     answers[itemId] = PracticeAnsweredMark(blank: feedback.blank, isCorrect: feedback.isCorrect)
-    hyperdrive = feedback.hyperdrive.level
     phase = .feedback(answer: answer, feedback: feedback)
   }
 
@@ -138,7 +123,6 @@ struct QuestionBlockState: Equatable {
     phase = index >= total ? .finishing : .answering
   }
 
-  /// Ends the say-it's slot with its answer and goes on.
   mutating func saidIt(isCorrect: Bool) {
     sayIt?.answer = isCorrect
     next()
@@ -160,7 +144,7 @@ struct QuestionBlockState: Equatable {
 
   var segments: [TaskSegment] {
     (0..<total).map { position in
-      guard let question = Self.question(at: position, in: questions, sayIt: sayIt) else {
+      guard let question = asked(at: position) else {
         guard let said = sayIt?.answer else {
           return position == index ? .current : .ahead
         }
@@ -188,8 +172,8 @@ struct QuestionBlockState: Equatable {
     let right = graded.filter(\.isCorrect).count
     let blank = graded.filter { !$0.isCorrect && $0.blank }.count
     return NetTally(
-      blank: blank, first: scored.first?.itemId == question.itemId,
-      right: right, scope: scored.count == questions.count ? nil : detail.trueFalseLabels,
+      first: scored.first?.itemId == question.itemId, right: right,
+      scope: scored.count == questions.count ? nil : detail.trueFalseLabels,
       wrong: graded.count - right - blank)
   }
 }

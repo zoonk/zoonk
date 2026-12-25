@@ -71,7 +71,7 @@ struct LessonsMeter: View {
     .accessibilityValue(
       Text(
         verbatim: [
-          place, minutes > 0 ? planDurationText(minutes: Double(minutes)) : nil,
+          place, minutes > 0 ? studyDuration(minutes: minutes) : nil,
         ].compactMap(\.self).joinedFacts())
     )
     .layoutBlock(.graphic)
@@ -98,7 +98,7 @@ struct LessonsMeter: View {
   @ViewBuilder
   private func minutesLine(_ minutes: Int) -> some View {
     if minutes > 0 {
-      Text(verbatim: planDurationText(minutes: Double(minutes)))
+      Text(verbatim: studyDuration(minutes: minutes))
         .foregroundStyle(.mutedForeground)
     }
   }

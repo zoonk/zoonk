@@ -67,14 +67,14 @@ final class PlanStoreTests: XCTestCase {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
 
-    let applied = await editor.change([.difficultyBias("easier")], sentence: "Lessons made easier.")
+    let applied = await editor.change([.fullCourse(true)], sentence: "Goes past the exam.")
     XCTAssertTrue(applied)
-    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Lessons made easier."))
+    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Goes past the exam."))
 
     await editor.undo()
     XCTAssertEqual(editor.latest, .undone)
     let calls = await api.calls
-    XCTAssertEqual(calls.changes, [[.difficultyBias("easier")]])
+    XCTAssertEqual(calls.changes, [[.fullCourse(true)]])
     XCTAssertEqual(calls.undone, ["change-1"])
   }
 
@@ -98,13 +98,13 @@ final class PlanStoreTests: XCTestCase {
   func testFailedChangeKeepsTheLatestAndFlagsIt() async {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-    await editor.change([.difficultyBias("easier")], sentence: "Lessons made easier.")
+    await editor.change([.fullCourse(true)], sentence: "Goes past the exam.")
 
     await api.setChangeError(APIError.network)
-    await editor.change([.difficultyBias("harder")], sentence: "Other")
+    await editor.change([.fullCourse(false)], sentence: "Other")
 
     XCTAssertTrue(editor.failed)
-    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Lessons made easier."))
+    XCTAssertEqual(editor.latest, .applied(.stub, sentence: "Goes past the exam."))
   }
 
   func testFailedChangeAsksWhetherThePlanChangedAnyway() async {
@@ -114,7 +114,7 @@ final class PlanStoreTests: XCTestCase {
     await plan.load()
 
     await api.setChangeError(APIError.network)
-    await PlanEditor(goalId: "goal", store: store).change([.difficultyBias("easier")], sentence: "")
+    await PlanEditor(goalId: "goal", store: store).change([.fullCourse(true)], sentence: "")
     await plan.load()
 
     let calls = await api.calls
@@ -132,7 +132,7 @@ final class PlanStoreTests: XCTestCase {
   func testUndoThePlanMovedPastSaysSoInsteadOfAFailedSave() async {
     let api = PlanAPIStub()
     let editor = PlanEditor(goalId: "goal", store: makeStore(api: api))
-    await editor.change([.difficultyBias("easier")], sentence: "Lessons made easier.")
+    await editor.change([.fullCourse(true)], sentence: "Goes past the exam.")
 
     await api.setUndoes(false)
     await editor.undo()
@@ -140,7 +140,7 @@ final class PlanStoreTests: XCTestCase {
     XCTAssertFalse(editor.failed)
     XCTAssertTrue(editor.undoRefused)
     XCTAssertEqual(
-      editor.latest, .applied(AppliedPlanChange.stub.withoutUndo, sentence: "Lessons made easier."))
+      editor.latest, .applied(AppliedPlanChange.stub.withoutUndo, sentence: "Goes past the exam."))
   }
 
   func testExpiredSessionSignsOutInsteadOfSaving() async {
@@ -150,7 +150,7 @@ final class PlanStoreTests: XCTestCase {
     let editor = PlanEditor(goalId: "goal", store: store)
 
     await api.setChangeError(APIError.unauthorized)
-    await editor.change([.difficultyBias("easier")], sentence: "")
+    await editor.change([.fullCourse(true)], sentence: "")
 
     XCTAssertFalse(editor.failed)
     XCTAssertNil(editor.latest)
@@ -165,17 +165,17 @@ final class PlanStoreTests: XCTestCase {
     await plan.load()
     let editor = PlanEditor(goalId: "goal", store: store)
 
-    editor.run { await editor.change([.difficultyBias("easier")], sentence: "") }
+    editor.run { await editor.change([.fullCourse(true)], sentence: "") }
     try await api.waitForHeldCall()
     editor.cancel()
     await api.releaseHeldCall()
     // The next change waits for it to save.
-    _ = await store.change(goalId: "goal", edits: [.difficultyBias("harder")])
+    _ = await store.change(goalId: "goal", edits: [.fullCourse(false)])
     await api.setChanged(true)
     await plan.load()
 
     let calls = await api.calls
-    XCTAssertEqual(calls.changes, [[.difficultyBias("easier")], [.difficultyBias("harder")]])
+    XCTAssertEqual(calls.changes, [[.fullCourse(true)], [.fullCourse(false)]])
     XCTAssertEqual(plan.value?.plan.planId, "plan-2", "the plan reads what the change made")
     XCTAssertNil(editor.latest, "a closed sheet shows nothing of it")
   }
@@ -185,15 +185,15 @@ final class PlanStoreTests: XCTestCase {
     await api.hold(.change)
     let store = makeStore(api: api)
 
-    let first = Task { await store.change(goalId: "goal", edits: [.difficultyBias("easier")]) }
+    let first = Task { await store.change(goalId: "goal", edits: [.fullCourse(true)]) }
     try await api.waitForHeldCall()
     // Released once the second change is made and waiting.
     Task { await api.releaseHeldCall() }
-    let second = await store.change(goalId: "goal", edits: [.difficultyBias("harder")])
+    let second = await store.change(goalId: "goal", edits: [.fullCourse(false)])
     let firstSaved = await first.value
 
     let calls = await api.calls
-    XCTAssertEqual(calls.changes, [[.difficultyBias("easier")], [.difficultyBias("harder")]])
+    XCTAssertEqual(calls.changes, [[.fullCourse(true)], [.fullCourse(false)]])
     guard case .done = firstSaved, case .done = second else {
       return XCTFail("both changes save")
     }
@@ -206,7 +206,7 @@ final class PlanStoreTests: XCTestCase {
     await plan.load()
     await api.setChangeOutcome(.invalid)
 
-    await PlanEditor(goalId: "goal", store: store).change([.difficultyBias("easier")], sentence: "")
+    await PlanEditor(goalId: "goal", store: store).change([.fullCourse(true)], sentence: "")
     await api.setChanged(true)
     await plan.load()
 
@@ -350,12 +350,12 @@ final class PlanStoreTests: XCTestCase {
     let earlier = PlanStore.SuggestionKey(
       owner: AuthenticatedSession(bearerToken: "earlier-session"), goalId: "goal")
 
-    store.setSuggestionState(earlier) { $0.dismissed.insert(.finished) }
+    store.setSuggestionState(earlier) { $0.position = 1 }
 
-    XCTAssertEqual(store.suggestionState(goalId: "goal").dismissed, [])
+    XCTAssertEqual(store.suggestionState(goalId: "goal").position, 0)
 
-    store.setSuggestionState(store.suggestionKey(goalId: "goal")) { $0.dismissed.insert(.finished) }
-    XCTAssertEqual(store.suggestionState(goalId: "goal").dismissed, [.finished])
+    store.setSuggestionState(store.suggestionKey(goalId: "goal")) { $0.position = 1 }
+    XCTAssertEqual(store.suggestionState(goalId: "goal").position, 1)
   }
 
   private func makeStore(

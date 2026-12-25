@@ -277,7 +277,7 @@ struct CheckpointScreen: View {
       let answer = draft?.complete, state?.isPending == false, state?.feedback == nil
     else { return }
 
-    state?.confirm()
+    state?.sending()
     let durationMs = Int(Date.now.timeIntervalSince(shownAt) * 1000)
 
     switch await practice.write(
@@ -291,8 +291,7 @@ struct CheckpointScreen: View {
     case .done(.answered(let feedback)):
       state?.answered(
         answer, isCorrect: feedback.isCorrect, itemId: question.itemId,
-        reinforcementLessons: feedback.reinforcementLessons, transcript: feedback.transcript,
-        setId: question.set?.id)
+        transcript: feedback.transcript, setId: question.set?.id)
     case .done(.alreadyAnswered), .done(.blockNotActive):
       await read()
     case .refused, .failed:
@@ -320,7 +319,7 @@ struct CheckpointScreen: View {
   private func finish() async {
     guard case .loaded(let loaded) = load else { return }
 
-    state?.finishing()
+    state?.sending()
 
     switch await practice.write(
       .finished,

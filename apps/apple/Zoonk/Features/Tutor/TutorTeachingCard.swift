@@ -28,7 +28,7 @@ struct TutorTeachingCard: View {
             .environment(decisions.preview(for: figure.id))
             .frame(minHeight: change.form == .table ? 184 : nil, alignment: .top)
         } else if figure.status == .ready, figure.content != nil {
-          Text.cantShowYet
+          Text(.cantShowYet)
             .typeStyle(.body)
         } else {
           drawing

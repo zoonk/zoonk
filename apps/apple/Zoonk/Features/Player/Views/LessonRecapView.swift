@@ -19,7 +19,7 @@ struct LessonRecapView: View {
             "From the lesson", tableName: "Player",
             comment: "Heading of the panel that recaps the lesson, not a button.")
 
-          if let title {
+          if let title = recap.title {
             LessonRichText(title)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)
@@ -30,8 +30,6 @@ struct LessonRecapView: View {
       }
     }
   }
-
-  private var title: String? { recap.title }
 }
 
 struct LessonRecapSection: View {

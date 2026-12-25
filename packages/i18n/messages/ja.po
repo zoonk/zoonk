@@ -226,10 +226,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, other {記述式の問題が#問未回答です。}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "考え中ですか？相棒が別の方法で説明できます。"
-
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
 msgid "{arg1} wins"
@@ -365,19 +361,10 @@ msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
 msgstr "{arg1}番：{arg2}、正解"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "相棒に質問する"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1}：{arg2}（{arg3}）から{arg4}（{arg5}）まで"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "少し難しい問題ですね。相棒に別の説明をしてもらえます。"
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"

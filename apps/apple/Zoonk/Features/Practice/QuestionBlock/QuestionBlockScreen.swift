@@ -14,15 +14,6 @@ struct QuestionBlockScreen: View {
   @State private var playing: PlayingSetKey.Playing?
   @State private var finished: Components.Schemas.StudyBlockCompletion?
 
-  init(
-    sessionId: String, blockId: String,
-    onFinished: ((Components.Schemas.StudyBlockCompletion) -> Void)? = nil
-  ) {
-    self.sessionId = sessionId
-    self.blockId = blockId
-    self.onFinished = onFinished
-  }
-
   var body: some View {
     NavigationStack {
       Group {

@@ -1622,9 +1622,6 @@
     "Plan options" : {
       "comment" : "Spoken label of the Plan's … menu"
     },
-    "Plan updated" : {
-      "comment" : "Title once a plan suggestion is applied"
-    },
     "planChangeSeveralAdded" : {
       "comment" : "[topic-list] Says several topics or subjects joined the plan, named as a list",
       "extractionState" : "extracted_with_value",

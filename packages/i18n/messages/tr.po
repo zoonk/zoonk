@@ -226,10 +226,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {# yazılı sorunun cevabı boş.} other {# yazılı sorunun cevabı boş.}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "Biraz daha zamana mı ihtiyacın var? Ders arkadaşın başka bir şekilde açıklayabilir."
-
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
 msgid "{arg1} wins"
@@ -365,19 +361,10 @@ msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
 msgstr "{arg1} numaralı nokta: {arg2}, doğru"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "Ders arkadaşınla konuş"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1}: {arg2} ({arg3}) ile {arg4} ({arg5}) arası"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "Bu soru biraz zor. Arkadaşın başka bir şekilde anlatabilir."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"

@@ -349,9 +349,6 @@ struct LessonPlayerAPI: Sendable {
       return .completed(
         LessonCompletionSummary(
           brainPower: block?.brainPower ?? completion.brainPower,
-          totalBrainPower: completion.totalBrainPower,
-          correctCount: completion.correctCount, incorrectCount: completion.incorrectCount,
-          energyDelta: completion.energyDelta,
           isFirstCompletion: completion.isFirstCompletion,
           day: day, block: block,
           finishedChapter: completion.finishedChapter?.value1,

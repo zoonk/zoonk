@@ -227,7 +227,7 @@ let contractReaders: [String: ContractReader] = [
   "getCheckpoint": { try await PracticeAPI(clients: $0).checkpoint(token: "t", blockId: "1") },
   "getChallenge": { try await PracticeAPI(clients: $0).challenge(token: "t", planItemId: "1") },
   "createChallengeGeneration": {
-    try await PracticeAPI(clients: $0).writeChallenge(token: "t", planItemId: "1")
+    try await PracticeAPI(clients: $0).writeChallenge(token: "t", planItemId: "1") as Any
   },
   "getCurrentUserMistakePractice": {
     try await PracticeAPI(clients: $0).mistakePractice(token: "t", goalId: "1", scope: .notebook)

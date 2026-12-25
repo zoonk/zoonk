@@ -226,10 +226,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {# domanda aperta è senza risposta.} many {# risposte scritte sono vuote.} other {# risposte scritte sono vuote.}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "Ci stai pensando? Puoi chiedere al tuo socio una spiegazione diversa."
-
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
 msgid "{arg1} wins"
@@ -365,19 +361,10 @@ msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
 msgstr "Punto {arg1}: {arg2}, risposta corretta"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "Chiedi al tuo socio"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1} da {arg2} ({arg3}) a {arg4} ({arg5})"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "Questa è difficile. Il tuo socio può spiegartela in un altro modo."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"

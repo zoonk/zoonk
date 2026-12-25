@@ -226,10 +226,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {Hay # pregunta escrita en blanco.} many {Hay # respuestas escritas en blanco.} other {Hay # respuestas escritas en blanco.}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "¿Necesitas más tiempo? Tu compa puede explicarlo de otra manera."
-
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
 msgid "{arg1} wins"
@@ -365,19 +361,10 @@ msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
 msgstr "Punto {arg1}: {arg2}, correcto"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "Preguntar a tu compa"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1} de {arg2} ({arg3}) a {arg4} ({arg5})"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "Esta pregunta es complicada. Tu compa puede explicarlo de otra manera."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"

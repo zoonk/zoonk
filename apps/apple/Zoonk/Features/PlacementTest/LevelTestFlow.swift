@@ -67,8 +67,6 @@ struct LevelTestFlow: View {
   var onTestOut: ((String) -> Void)?
   /// Onboarding's: the learner's own language, which the result offers to switch the app to.
   var appLanguage: String?
-  /// Onboarding's first lesson by its name, where it's known.
-  var firstLesson: String?
   /// Onboarding's "First lesson".
   var onFirstLesson: (() async throws -> Void)?
   var onOnboardingDone: ((String?) async throws -> Void)?

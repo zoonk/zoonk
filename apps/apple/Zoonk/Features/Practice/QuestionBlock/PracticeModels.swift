@@ -1,6 +1,5 @@
 import Foundation
 
-/// Graded on the server; questions never come with the answer.
 enum PracticeItemFormat: String, Decodable, Sendable {
   case matchPairs
   case multipleChoice
@@ -206,7 +205,6 @@ struct PracticeDrill: Hashable, OmittableAPIContent, Sendable {
   /// A rule several of the learner's mistakes share, taught in place of the lesson's own ideas.
   struct Rule: Hashable, Sendable, Decodable {
     let contrast: [Contrast]
-    let id: String
   }
 
   struct Lesson: Hashable, Sendable, Decodable {
@@ -250,7 +248,6 @@ struct PracticeNumericUnit: Hashable, Sendable, Decodable {
 /// Formats only fill the fields they use.
 struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var answered: PracticeAnsweredMark?
-  var area: String?
   var capsuleKey: String?
   var isBankQuestion: Bool { capsuleKey != "wordMeanings" }
   var citation: PracticeCitation?
@@ -272,7 +269,6 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var right: [String]
   var select: PracticeSelect
   var set: PracticeItemSet?
-  var skillId: String?
   var unit: PracticeNumericUnit?
   var visual: LessonVisual?
 
@@ -281,8 +277,8 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var checksEachPair: Bool { format == .matchPairs && key != nil }
 
   private enum CodingKeys: String, CodingKey {
-    case answered, area, capsuleKey, citation, context, drill, entry, format, image, itemId, key
-    case left, mistakeId, options, question, quoted, right, select, set, skillId, unit, visual
+    case answered, capsuleKey, citation, context, drill, entry, format, image, itemId, key
+    case left, mistakeId, options, question, quoted, right, select, set, unit, visual
   }
 
   init(
@@ -302,7 +298,6 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     answered = try container.decodeIfPresent(PracticeAnsweredMark.self, forKey: .answered)
-    area = try container.decodeIfPresent(String.self, forKey: .area)
     capsuleKey = try container.decodeIfPresent(String.self, forKey: .capsuleKey)
     citation = try container.decodeIfPresent(PracticeCitation.self, forKey: .citation)
     context = try container.decodeIfPresent(String.self, forKey: .context)
@@ -320,7 +315,6 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
     right = try container.decodeIfPresent([String].self, forKey: .right) ?? []
     select = try container.decodeIfPresent(PracticeSelect.self, forKey: .select) ?? .one
     set = try container.decodeIfPresent(PracticeItemSet.self, forKey: .set)
-    skillId = try container.decodeIfPresent(String.self, forKey: .skillId)
     unit = try container.decodeIfPresent(PracticeNumericUnit.self, forKey: .unit)
     visual = try container.decodeIfPresent(LessonVisual.self, forKey: .visual)
 
@@ -331,7 +325,6 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
 
 struct PracticeFeedback: Hashable, Sendable, Decodable {
   struct Hyperdrive: Hashable, Sendable, Decodable {
-    let level: Int
     let streak: Int
   }
 
@@ -344,7 +337,6 @@ struct PracticeFeedback: Hashable, Sendable, Decodable {
   var hyperdrive: Hyperdrive
   var isCorrect: Bool
   var mistakeFixed: Bool
-  var reinforcementLessons: Int?
   var savedToNotebook: Bool
   var transcript: [PracticeTranscriptLine]?
   var trap: String?
@@ -363,8 +355,6 @@ struct PracticeBlockCheckpoint: Hashable, Sendable, Decodable {
   enum Kind: String, Decodable, Sendable { case boss, finalBoss, weekly }
 
   let kind: Kind
-  let passMark: Int
-  let rematch: Bool
 }
 
 struct PracticeBlock: Hashable, Sendable, Decodable {
@@ -372,18 +362,12 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 
   let capsules: [PracticeCapsule]
   let checkpoint: PracticeBlockCheckpoint?
-  let estimatedMinutes: Int
   let fullReview: Bool
   let id: String
   let kind: Kind
   let mistakesOnly: Bool
   let netScored: Bool
-  let questions: Int
-  let status: Status
   let title: String?
-  let topics: [String]
-
-  enum Status: String, Decodable, Sendable { case active, completed, skipped }
 }
 
 extension PracticeBlock {
@@ -418,7 +402,6 @@ extension PracticeBlock {
   }
 }
 
-/// Questions never come with their answers.
 struct QuestionBlockDetail: Hashable, Sendable, Decodable {
   var block: PracticeBlock
   /// False in checkpoints: a duel without hints.
@@ -451,38 +434,13 @@ struct StudySayIt: Hashable, Sendable, Decodable {
   }
 }
 
-struct PracticeReached: Hashable, Sendable, Decodable {
-  struct Level: Hashable, Sendable, Decodable {
-    /// The learner's Brain Power at the crossing, the day's bonus included.
-    let brainPower: Int
-    let color: String
-    let level: Int
-  }
-
-  var energy: Int?
-  var level: Level?
-
-  static let nothing = PracticeReached(energy: nil, level: nil)
-
-  /// Each count of a run reaches its own; the run's end celebrates the highest of them.
-  func merged(with other: PracticeReached) -> PracticeReached {
-    PracticeReached(
-      energy: [energy, other.energy].compactMap(\.self).max(),
-      level: [level, other.level].compactMap(\.self).max { $0.level < $1.level })
-  }
-}
-
 /// Re-reads a generated payload as a practice model. The generator writes one nested type per
 /// place a schema is inlined (a block's question, a checkpoint's, a drill's), all with the same
 /// JSON, so each practice model decodes from that JSON once instead of mapping every copy.
 enum PracticeJSON {
-  static func recode<Value: Decodable>(_ payload: some Encodable, as type: Value.Type) throws
-    -> Value
+  static func recode<Value: Decodable>(_ payload: some Encodable, as type: Value.Type = Value.self)
+    throws -> Value
   {
     try JSONDecoder().decode(type, from: JSONEncoder().encode(payload))
-  }
-
-  static func recode<Value: Decodable>(_ payload: some Encodable) throws -> Value {
-    try recode(payload, as: Value.self)
   }
 }

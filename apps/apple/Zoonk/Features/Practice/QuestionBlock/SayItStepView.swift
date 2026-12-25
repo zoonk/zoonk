@@ -251,7 +251,6 @@ struct SayItStepView: View {
       onCheckingChanged: { busy in speechChecking = busy })
   }
 
-  /// A spoken answer's grade, shown as the lesson shows it.
   private func resolveSpoken(_ verdict: SpokenAnswerVerdict) {
     var result = LessonStepResult(
       isCorrect: verdict.isCorrect, answerText: verdict.transcript, correctAnswer: nil,

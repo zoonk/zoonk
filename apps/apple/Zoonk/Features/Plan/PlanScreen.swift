@@ -545,7 +545,7 @@ struct PlanContext {
   var isPaused: Bool { goal.status == .paused }
 }
 
-/// One opening of the Plan's suggestion: whatever changes a field (put off, paged past, a refresh
+/// One opening of the Plan's suggestion: whatever changes a field (paged past, a refresh
 /// that shows another, another goal, the editor opened) ends what the opening asked for. Nothing
 /// else does: the rest of the plan can change under it.
 struct SuggestionOpening: Equatable {

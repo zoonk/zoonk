@@ -7,7 +7,6 @@ enum PracticeAPIError: Error, Equatable, Sendable {
   case invalid(code: String?)
   case limit(HelpLimit)
   case plusRequired
-  case preparing
 
   /// Main's `requestQuestionWriting`: Plus required only when the refusal says `PLUS_REQUIRED`;
   /// every other 402, 403 or 429 is the learner's help limit.
@@ -18,12 +17,6 @@ enum PracticeAPIError: Error, Equatable, Sendable {
   var helpLimit: HelpLimit? {
     if case .limit(let limit) = self { limit } else { nil }
   }
-}
-
-enum PracticeGenerationStart: Equatable {
-  case generating(generationId: String?)
-  case nothingToSkip
-  case ready
 }
 
 enum StudyAnswerOutcome: Equatable {
@@ -123,7 +116,6 @@ struct MistakePracticeGrade: Equatable {
   var fixed: Bool
   var fixedMistakeIds: [String]
   var isCorrect: Bool
-  var reached: PracticeReached
   var trap: String?
   /// Right on the day of the miss: it counts, and fixes the entry only on a later day.
   var requiresLaterDay = false
@@ -292,7 +284,7 @@ struct PracticeAPI: Sendable {
               submitted: try entry.submitted.map {
                 .init(
                   answer: try PracticeJSON.recode($0.answer),
-                  grade: try MistakePracticeGrade($0.feedback))
+                  grade: MistakePracticeGrade($0.feedback))
               },
               tutorAvailable: entry.tutorAvailable,
               missedQuestion: entry.snapshot.question)
@@ -371,7 +363,7 @@ struct PracticeAPI: Sendable {
       switch try await client.createMistakePracticeAnswer(
         path: .init(mistakeId: mistakeId), body: .json(body))
       {
-      case .ok(let response): return try MistakePracticeGrade(response.body.json)
+      case .ok(let response): return MistakePracticeGrade(try response.body.json)
       case .unauthorized: throw APIError.unauthorized
       case .notFound, .unprocessableContent: throw APIError.notFound
       default: throw APIError.unavailable
@@ -506,15 +498,15 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  func writeChallenge(token: String, planItemId: String) async throws -> PracticeGenerationStart {
+  /// The run that writes its questions; nil once they're ready.
+  func writeChallenge(token: String, planItemId: String) async throws -> String? {
     try await clients.perform(token: token) { client in
       switch try await client.createChallengeGeneration(path: .init(planItemId: planItemId)) {
       case .ok(let response):
         let generation = try response.body.json
-        return generation.status == .ready
-          ? .ready : .generating(generationId: generation.generationId)
+        return generation.status == .ready ? nil : generation.generationId
       case .accepted(let response):
-        return .generating(generationId: try response.body.json.generationId)
+        return try response.body.json.generationId
       case .code402(let response):
         throw PracticeAPIError(
           writingRefused: voiceRefusal(status: 402, error: try? response.body.json))
@@ -681,15 +673,14 @@ private struct LessonMistakeAnswer: Encodable {
 }
 
 extension MistakePracticeGrade {
-  init(_ grade: Components.Schemas.MistakePracticeFeedback) throws {
+  init(_ grade: Components.Schemas.MistakePracticeFeedback) {
     self.init(
       answerId: grade.answerId,
       correctAnswer: grade.formattedAnswer.map(PracticeAnswer.text)
         ?? (try? PracticeJSON.recode(grade.correctAnswer)),
       explanation: grade.explanation, fixed: grade.fixed, fixedMistakeIds: grade.fixedMistakeIds,
       isCorrect: grade.isCorrect,
-      reached: try PracticeJSON.recode(grade.reached), trap: grade.trap,
-      requiresLaterDay: grade.requiresLaterDay,
+      trap: grade.trap, requiresLaterDay: grade.requiresLaterDay,
       lessonResult: grade.lessonResult.map { LessonStepResult($0.value1) },
       workedSteps: grade.workedSteps)
   }
