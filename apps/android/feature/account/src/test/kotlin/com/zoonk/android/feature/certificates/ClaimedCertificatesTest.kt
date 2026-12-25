@@ -18,11 +18,9 @@ import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
-import com.zoonk.api.models.CertificateImageUrls
 import com.zoonk.api.models.OwnedCertificate
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -31,7 +29,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.net.URI
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
@@ -41,7 +38,7 @@ class ClaimedCertificatesTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val api = HeldCertificates(unseenCertificate())
+    private val api = HeldCertificates(ownedCertificate(CODE, title = "ENEM", locked = true))
 
     @Test
     fun aClaimedCertificateIsAcknowledgedOnlyOnceItShows() {
@@ -88,39 +85,6 @@ private class HeldCertificates(
         session: AuthenticatedSession,
         goalId: UUID,
     ) = listOf(certificate)
-}
-
-private fun unseenCertificate(): OwnedCertificate {
-    val picture = "https://www.zoonk.com/en/c/$CODE/image"
-    return OwnedCertificate(
-        canDo = emptyList(),
-        category = null,
-        code = CODE,
-        completedOn = LocalDate(2026, 11, 3),
-        courseId = null,
-        courseLevel = null,
-        kind = OwnedCertificate.Kind.COURSE,
-        language = "en",
-        lessonsStudied = 12,
-        lessonsTestedOut = 0,
-        level = null,
-        minutes = 240,
-        recipientName = "Ana Souza",
-        targetLanguage = null,
-        title = "ENEM",
-        topics = emptyList(),
-        locked = true,
-        shownAt = null,
-        imageUrls =
-            CertificateImageUrls(
-                link = URI("$picture/link.png"),
-                post = URI("$picture/post.png"),
-                print = URI("$picture/print.png"),
-                screen = URI("$picture/screen.png"),
-            ),
-        linkedInUrl = URI("https://www.linkedin.com/profile/add"),
-        url = URI("https://www.zoonk.com/c/$CODE"),
-    )
 }
 
 private const val CODE = "K7QF2M9XHD4P"

@@ -1,5 +1,8 @@
 package com.zoonk.android.feature.reminders
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
@@ -25,9 +28,11 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 private val ana = AuthenticatedSession("ana", "token-a", "local-a")
 private val bia = AuthenticatedSession("bia", "token-b", "local-b")
@@ -49,6 +54,7 @@ private class FakeReminderApi(
 ) : StudyReminderApi {
     val calls = mutableListOf<String>()
     var refuse: String? = null
+    var selectGate: CompletableDeferred<Unit>? = null
 
     override suspend fun reminder(session: AuthenticatedSession) = saved
 
@@ -72,6 +78,7 @@ private class FakeReminderApi(
         phone: StudyReminderPhone,
     ): StudyReminder {
         calls += "select ${phone.token} ${phone.label} ${phone.platform.value} ${phone.locale.value}"
+        selectGate?.await()
         if (refuse == "select") throw ApiException(ApiError.Network)
         saved = saved.copy(push = saved.push.copy(phone = StudyReminderPushPhone(phone.label, phone.platform, phone.token)))
         return saved
@@ -96,6 +103,7 @@ private class FakePush(
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
 class StudyReminderStoreTest {
     private val api = FakeReminderApi()
     private val sessions = FakeSession(ana)
@@ -187,5 +195,50 @@ class StudyReminderStoreTest {
             api.saved = reminder(phone = "fid-1", pushOn = true)
             store(FakePush(token = "fid-1")).follow("fid-2")
             assertEquals(listOf("select fid-2 Pixel 9 android pt"), api.calls)
+        }
+
+    @Test
+    fun `turning push off while this phone is being selected keeps it off`() =
+        runTest {
+            val selected = CompletableDeferred<Unit>()
+            api.selectGate = selected
+            val store = store(FakePush())
+
+            val enabling = async { store.turnOnPush() }
+            runCurrent()
+            store.update(pushOn = false)
+            selected.complete(Unit)
+            enabling.await()
+
+            assertFalse("Last action was Push off; requests: ${api.calls}", api.saved.push.on)
+        }
+
+    @Test
+    fun `a new token that didn't save is sent again at the next registration`() =
+        runTest {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            context
+                .getSharedPreferences("push", Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .commit()
+            val push = FirebasePush(context, backgroundScope)
+            push.save("fid-old")
+            api.saved = reminder(phone = "fid-old", pushOn = true)
+            val store = store(push)
+
+            // What ReminderMessagingService.onRegistered does with each callback.
+            api.refuse = "select"
+            store.follow("fid-new")
+            assertEquals("A failed upload keeps the token the server has, so the next callback tries again", "fid-old", push.token)
+            api.refuse = null
+            store.follow("fid-new")
+
+            assertEquals(
+                "fid-new",
+                api.saved.push.phone
+                    ?.token,
+            )
+            assertEquals("fid-new", push.token)
         }
 }
