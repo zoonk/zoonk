@@ -198,7 +198,6 @@ function writeUntilPublished({ input, workflowRunId }: LessonRun): Promise<Lesso
   });
 }
 
-/** Whichever step failed, whoever follows the run hears it at once instead of polling for it. */
 async function endFailed({ input, workflowRunId }: LessonRun): Promise<void> {
   const { analytics, lessonId, remedial } = input;
 

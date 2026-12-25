@@ -11,7 +11,6 @@ import { type GoalSkillGraph } from "./save-goal-skills";
 
 type GraphSkill = GoalSkillGraph["skills"][number];
 
-/** A skill that may repeat one of its earlier siblings in other words. */
 export type TwinQuestion = { siblings: GraphSkill[]; skill: GraphSkill };
 
 /** A skill's key and the key of the earlier skill it repeats. */

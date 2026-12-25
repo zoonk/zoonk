@@ -13,7 +13,6 @@ export type GoalWithNext = {
 };
 
 export type ReminderMessage = Omit<GoalWithNext, "started"> & {
-  /** The learner's local day, counted in whole days, which the wording rotates by. */
   day: number;
   situation: ReminderSituation;
 };
@@ -26,7 +25,6 @@ function getSituation({ daysToExam, started }: GoalWithNext): ReminderSituation 
   return daysToExam === null ? "next" : "exam";
 }
 
-/** Names what comes next in the first goal. */
 export function pickReminderMessage({
   goals,
   localDate,

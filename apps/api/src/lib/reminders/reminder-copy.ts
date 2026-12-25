@@ -5,7 +5,6 @@ export type ReminderText = { body: string; title: string };
 
 type NextStop = ReminderMessage["next"];
 
-/** Takes turns by day, so the wording changes from one day to the next. */
 function pick<Variant>(variants: readonly [Variant, ...Variant[]], day: number): Variant {
   return variants[day % variants.length] ?? variants[0];
 }

@@ -13,7 +13,6 @@ const MIN_FOCUS_CHOICES = 2;
 /** Small differences in answer evidence must not reverse a system-owned focus. */
 const FOCUS_CHANGE_MARGIN = 0.1;
 
-/** Answers of "I don't know yet" in a row that send the `manyUnknown` hint. */
 export const UNKNOWN_STREAK = 3;
 
 export type SittingKind = "continuation" | "first";
