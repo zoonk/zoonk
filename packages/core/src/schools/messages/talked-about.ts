@@ -61,8 +61,6 @@ export function readGotTalks({ got, now }: { got: readonly GotCopy[]; now: Date 
   live: GotTalk[];
   talks: GotTalk[];
 } {
-  const letter = got.find(({ delivery }) => isLetter(delivery.message))?.delivery;
-
   const byTalk = Map.groupBy(got, ({ delivery: { childIds, message, messageId } }) =>
     [message.threadId ?? messageId, ...childIds.toSorted()].join(","),
   );
@@ -71,9 +69,10 @@ export function readGotTalks({ got, now }: { got: readonly GotCopy[]; now: Date 
     copies.some((copy) => isMissing(copy)) ||
     isUnanswered(copies) ||
     copies.some(({ lastWordAt }) => lastWordAt !== null && isWithin(lastWordAt, TALK_DAYS, now)) ||
-    (letter !== undefined &&
-      isWithin(letter.message.createdAt, LETTER_DAYS, now) &&
-      copies.some(({ delivery }) => delivery.messageId === letter.messageId));
+    copies.some(
+      ({ delivery: { message } }) =>
+        isLetter(message) && isWithin(message.createdAt, LETTER_DAYS, now),
+    );
 
   const talks = [...byTalk.values()].map((copies) => ({ copies }));
   const live = talks.filter((talk) => isLive(talk));

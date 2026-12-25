@@ -331,6 +331,30 @@ describe("a mother with a child in each of two schools", { timeout: 60_000 }, ()
       expect(texts.writtenBack).toHaveLength(2);
     });
 
+    it("asks which when both schools wrote to every family that day", async () => {
+      for (const school of [river, hill]) {
+        // oxlint-disable-next-line no-await-in-loop -- One is signed in at a time.
+        await school.signIn();
+
+        // oxlint-disable-next-line no-await-in-loop -- As above.
+        await changeSchool(sendMessage, {
+          asks: null,
+          classId: school.classId("6A"),
+          personIds: null,
+          words: "There's a trip on Friday.",
+        });
+
+        vi.setSystemTime(Date.now() + 60_000);
+        // oxlint-disable-next-line no-await-in-loop -- As above.
+        await runSchoolWork(school.schoolId);
+      }
+
+      await say("SM1", "She can't go");
+
+      await expect(listReplies()).resolves.toStrictEqual([]);
+      expect(texts.writtenBack).toHaveLength(1);
+    });
+
     it("counts a text whose sending nobody confirmed as one it may be about", async () => {
       await ask(river, ANA);
       texts.next(phone, "diesAfter");
