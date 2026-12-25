@@ -1,10 +1,6 @@
 import SwiftUI
 
-/// A thematic map in a lesson or a question, main's `MapVisualView`. Each listed region takes its
-/// class's color and the legend reads lowest first. A region tap shows its value; a legend tap
-/// leaves that class alone in color, with its regions spoken inline and listed when enlarged.
-/// In a question a tall map sits beside its legend so the options stay in view. Without its drawing
-/// the legend lists every class's regions.
+/// In a question a tall map sits beside its legend so the options stay in view.
 struct LessonMapFigure: View {
   let map: LessonMapVisual
   var isQuestion = false
@@ -128,9 +124,6 @@ struct LessonMapModel {
   static let tallAspect = 0.85
 
   private static let ramp: [Color] = [.vizStep1, .vizStep2, .vizStep3, .vizStep4, .vizStep5]
-  private static let series: [Color] = [
-    .vizAccent, .vizSecondary, .vizHighlight, .vizSeries4, .vizSeries5, .vizSeries6,
-  ]
 
   init(map: LessonMapVisual) {
     self.map = map
@@ -166,7 +159,7 @@ struct LessonMapModel {
       let steps = steps(count: count)
       return (0..<count).map { ramp[steps[min($0, steps.count - 1)] - 1] }
     case .categories:
-      return (0..<count).map { series[$0 % series.count] }
+      return (0..<count).map { LessonSeriesMark($0).tone }
     }
   }
 
@@ -201,7 +194,6 @@ struct LessonMapModel {
     crop.height / max(crop.width, 1) >= Self.tallAspect
   }
 
-  /// Choosing what's already chosen clears it.
   static func toggled(_ selection: LessonMapSelection?, to next: LessonMapSelection?)
     -> LessonMapSelection?
   {
@@ -273,7 +265,6 @@ private struct LessonMapDrawing: View {
   }
 }
 
-/// The map at 58% of the width and the legend beside it, centered on each other.
 private struct MapBesideLegend: Layout {
   private let share = 0.58
   private let spacing = 12.0
@@ -388,7 +379,6 @@ struct LessonMapSwatch: View {
   }
 }
 
-/// Under the legend: the tapped region's value, or the chosen class's regions.
 struct LessonMapDetail: View {
   let model: LessonMapModel
   let selection: LessonMapSelection?
@@ -417,7 +407,6 @@ struct LessonMapDetail: View {
   }
 }
 
-/// A class's regions in two columns, alphabetical, each with its value when the map has values.
 struct LessonMapRegionRows: View {
   let model: LessonMapModel
   let entry: LessonMapModel.Entry
@@ -449,7 +438,6 @@ struct LessonMapRegionRows: View {
   }
 }
 
-/// Every class open, for a map whose drawing didn't load.
 private struct LessonMapClassList: View {
   let model: LessonMapModel
 
@@ -471,8 +459,6 @@ private struct LessonMapClassList: View {
   }
 }
 
-/// The map full screen: pinch, pan and the zoom buttons, with the legend and the readout pinned
-/// under it and the same taps.
 struct LessonMapEnlarged: View {
   let model: LessonMapModel
   let geometry: BaseMapGeometry
