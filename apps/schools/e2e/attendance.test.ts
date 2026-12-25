@@ -8,8 +8,22 @@ import { signInAgain } from "./account";
 import { holdUpCards } from "./hold-up-cards";
 import { signInTeacher } from "./teacher";
 
-/** Opens the app, and again with no signal once the phone has what it needs for that. */
-async function loseSignal({
+/** A teacher with a class to take attendance of, and what the school has of it so far. */
+async function signInToTakeAttendance(device: Parameters<typeof signInTeacher>[0]) {
+  const teacher = await signInTeacher(device);
+
+  return {
+    ...teacher,
+    listMarks: () =>
+      asSchool(teacher.schoolId, (client) => client.query.attendanceMarks.findMany()),
+  };
+}
+
+/**
+ * Opens the app, and again with no signal once the phone has what it needs for that, and marks one
+ * student as missing.
+ */
+async function markOffline({
   context,
   now,
   page,
@@ -42,6 +56,8 @@ async function loseSignal({
   }
 
   await page.reload();
+  await page.getByRole("link", { name: "Take attendance" }).click();
+  await page.getByRole("checkbox", { name: "Student 2" }).click();
 }
 
 test("attendance taken with no signal stays on the phone and reaches the school by itself", async ({
@@ -49,12 +65,8 @@ test("attendance taken with no signal stays on the phone and reaches the school 
   context,
   page,
 }) => {
-  const { schoolId } = await signInTeacher({ baseURL, context });
-  const listMarks = () => asSchool(schoolId, (client) => client.query.attendanceMarks.findMany());
-
-  await loseSignal({ context, page });
-  await page.getByRole("link", { name: "Take attendance" }).click();
-  await page.getByRole("checkbox", { name: "Student 2" }).click();
+  const { listMarks } = await signInToTakeAttendance({ baseURL, context });
+  await markOffline({ context, page });
   await page.getByRole("button", { name: "Done" }).click();
 
   await expect(page.getByText("Saved on this device")).toBeVisible();
@@ -73,12 +85,8 @@ test("a teacher's taps stay when the signal comes back in the middle of them", a
   context,
   page,
 }) => {
-  const { schoolId } = await signInTeacher({ baseURL, context });
-  const listMarks = () => asSchool(schoolId, (client) => client.query.attendanceMarks.findMany());
-
-  await loseSignal({ context, page });
-  await page.getByRole("link", { name: "Take attendance" }).click();
-  await page.getByRole("checkbox", { name: "Student 2" }).click();
+  const { listMarks } = await signInToTakeAttendance({ baseURL, context });
+  await markOffline({ context, page });
   await context.setOffline(false);
   await page.evaluate(() => fetch("/api/release", { cache: "no-store" }).then(() => null));
 
@@ -97,9 +105,7 @@ test("a phone with no signal the next morning takes that day's attendance, and n
   await signInTeacher({ baseURL, context });
   const now = new Date(Date.now() + MS_PER_DAY);
 
-  await loseSignal({ context, now, page });
-  await page.getByRole("link", { name: "Take attendance" }).click();
-  await page.getByRole("checkbox", { name: "Student 2" }).click();
+  await markOffline({ context, now, page });
   await page.getByRole("button", { name: "Done" }).click();
 
   await expect(page.getByText("2 of 3")).toBeVisible();
@@ -118,8 +124,7 @@ test("attendance that isn't sent outlives its teacher logging out, and goes once
   context,
   page,
 }) => {
-  const { classId, email, schoolId } = await signInTeacher({ baseURL, context });
-  const listMarks = () => asSchool(schoolId, (client) => client.query.attendanceMarks.findMany());
+  const { classId, email, listMarks } = await signInToTakeAttendance({ baseURL, context });
 
   await page.route("**/api/attendance", (route) => route.abort());
   await page.goto(`/classes/${classId}/attendance`);
@@ -149,8 +154,10 @@ test("a class holds up its cards, and only whoever has none up is missing", asyn
   context,
   page,
 }) => {
-  const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context });
-  const listMarks = () => asSchool(schoolId, (client) => client.query.attendanceMarks.findMany());
+  const { classId, enrollments, listMarks, schoolId } = await signInToTakeAttendance({
+    baseURL,
+    context,
+  });
 
   await db.update(tables.schools).set({ place: "GB" }).where(eq(tables.schools.id, schoolId));
 

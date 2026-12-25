@@ -1,9 +1,8 @@
 import { chromium } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
-import { signInStudent } from "./student";
-import { signInMathTeacher, signInTeacher } from "./teacher";
+import { openTablet } from "./student";
+import { giveForAnyDay, giveWork, signInMathTeacher, signInTeacher } from "./teacher";
 
 const TEXT =
   "We put one plant in the light and one in a box. Both got the same water. The one in the light grew six leaves.";
@@ -26,23 +25,17 @@ test("a text is read point by point, and the student sees what their teacher sen
   context,
   page,
 }) => {
-  const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
-  const { personId = "" } = enrollments[0] ?? {};
+  const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
 
-  await page.goto(`/classes/${classId}/give?make=writing`);
+  await page.goto(`/classes/${schoolClass.classId}/give?make=writing`);
   await page.getByRole("textbox", { name: "Title" }).fill("Two plants");
   await page.getByText("Explanation", { exact: true }).click();
 
   await expect(page.getByText("The why", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Any day" }).click();
-  await page.getByRole("button", { name: "Give it" }).click();
+  await giveForAnyDay(page, "Two plants");
 
-  await expect(page.getByRole("link", { name: "Two plants" })).toBeVisible();
-
-  const tablet = await browser.newContext({ baseURL });
-  await signInStudent({ baseURL, context: tablet, personId, schoolId });
-  const student = await tablet.newPage();
+  const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
   await student.goto("/today");
   await student.getByRole("link", { name: "Start" }).click();
   await student.getByRole("textbox", { name: "Your answer" }).fill(TEXT);
@@ -99,16 +92,9 @@ test("something to write goes from the library to a student, with what to read f
   context,
   page,
 }) => {
-  const { enrollments, itemId, schoolId } = await signInMathTeacher({
-    baseURL,
-    context,
-    isWriting: true,
-    students: 1,
-  });
+  const schoolClass = await signInMathTeacher({ baseURL, context, isWriting: true, students: 1 });
 
-  const { personId = "" } = enrollments[0] ?? {};
-
-  await page.goto(`/library/${itemId}`);
+  await page.goto(`/library/${schoolClass.itemId}`);
   await page.getByRole("link", { name: /One recess or two\?/u }).click();
   await page.getByRole("link", { name: /^Give it to/u }).click();
 
@@ -118,14 +104,9 @@ test("something to write goes from the library to a student, with what to read f
   await expect(page.getByRole("button", { name: "Opinion", pressed: true })).toBeVisible();
 
   await page.getByRole("textbox", { name: "What to do" }).fill("Write to Ms. Adeyemi.");
-  await page.getByRole("button", { name: "Any day" }).click();
-  await page.getByRole("button", { name: "Give it" }).click();
+  await giveForAnyDay(page, "One recess or two?");
 
-  await expect(page.getByRole("link", { name: "One recess or two?" })).toBeVisible();
-
-  const tablet = await browser.newContext({ baseURL });
-  await signInStudent({ baseURL, context: tablet, personId, schoolId });
-  const student = await tablet.newPage();
+  const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
   await student.goto("/today");
   await student.getByRole("link", { name: "Start" }).click();
 
@@ -140,33 +121,12 @@ test("a child reads aloud, and hears nothing bad when the device can't hear them
   context,
   page,
 }) => {
-  const { classId, enrollments, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
-  const { personId = "" } = enrollments[0] ?? {};
+  const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
 
-  const assignmentId = await asSchool(schoolId, async (client) => {
-    const { id: classSubjectId } = foundRow(
-      await client.query.classSubjects.findFirst({ where: { classId } }),
-    );
-
-    const teacher = foundRow(
-      await client.query.schoolPeople.findFirst({ where: { givenName: "Grace" } }),
-    );
-
-    const { id } = foundRow(
-      await client
-        .insert(tables.assignments)
-        .values({
-          classId,
-          classSubjectId,
-          content: { author: null, language: "en", text: TO_READ, title: "Stones" },
-          givenById: teacher.id,
-          kind: "readAloud",
-          title: "Stones",
-        })
-        .returning(),
-    );
-
-    return id;
+  const assignmentId = await giveWork(schoolClass, {
+    content: { author: null, language: "en", text: TO_READ, title: "Stones" },
+    kind: "readAloud",
+    title: "Stones",
   });
 
   // A browser of its own, whose microphone is a tone and whose permission is already given.
@@ -174,10 +134,8 @@ test("a child reads aloud, and hears nothing bad when the device can't hear them
     args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
   });
 
-  const tablet = await listening.newContext({ baseURL });
-  await signInStudent({ baseURL, context: tablet, personId, schoolId });
-  await allowListening(schoolId);
-  const student = await tablet.newPage();
+  const { student, tablet } = await openTablet({ baseURL, browser: listening, schoolClass });
+  await allowListening(schoolClass.schoolId);
   await student.goto(`/read/${assignmentId}`);
 
   const heard = student.waitForResponse((response) =>

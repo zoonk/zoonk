@@ -22,9 +22,19 @@ const COUNSELOR = { name: ["Nadia", "Yoon"], role: "counselor" } as const;
 const WRONG_TRIES = 5;
 const HOUR_MS = 3_600_000;
 
-/** What a teacher writes on the board, and the pictures each child was shown. */
-async function openKeys(page: Page, classId: string) {
-  await page.goto(`/classes/${classId}/keys`);
+/** A new school's class: what its teacher writes on the board, and the pictures each child was shown. */
+async function openKeys(page: Page, device: Omit<Parameters<typeof signInNewPerson>[0], "name">) {
+  const { email } = await signInNewPerson({ ...device, name: "Dana Cole" });
+  const key = uniqueTag();
+
+  await makeSchool({
+    classes: CLASSES,
+    key,
+    name: "Riverbend School",
+    staff: [{ email, name: ["Dana", "Cole"], role: "principal" }, COUNSELOR],
+  });
+
+  await page.goto(`/classes/${seededClassId(key, "6A")}/keys`);
   await page.getByRole("button", { name: "Make a code for the board" }).click();
   const onBoard = await page.getByText(/^\w{3}-\w{3}$/u).innerText();
   await page.getByRole("button", { exact: true, name: "Show their pictures" }).click();
@@ -76,17 +86,7 @@ test("two children take turns on one tablet, and the second finds nothing of the
   context,
   page: teacher,
 }) => {
-  const { email } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
-  const key = uniqueTag();
-
-  await makeSchool({
-    classes: CLASSES,
-    key,
-    name: "Riverbend School",
-    staff: [{ email, name: ["Dana", "Cole"], role: "principal" }, COUNSELOR],
-  });
-
-  const { ava, ben, code } = await openKeys(teacher, seededClassId(key, "6A"));
+  const { ava, ben, code } = await openKeys(teacher, { baseURL, context });
   const tablet = await openTablet(browser, baseURL);
   const { page } = tablet;
 
@@ -132,17 +132,7 @@ test("five wrong tries send a child to their teacher, whose Today says who canâ€
   context,
   page: teacher,
 }) => {
-  const { email } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
-  const key = uniqueTag();
-
-  await makeSchool({
-    classes: CLASSES,
-    key,
-    name: "Riverbend School",
-    staff: [{ email, name: ["Dana", "Cole"], role: "principal" }, COUNSELOR],
-  });
-
-  const { ava, code } = await openKeys(teacher, seededClassId(key, "6A"));
+  const { ava, code } = await openKeys(teacher, { baseURL, context });
   const wrong = ava.map(() => (ava[0] === "Cat" ? "Sun" : "Cat"));
   const tablet = await openTablet(browser, baseURL);
   const { page } = tablet;
