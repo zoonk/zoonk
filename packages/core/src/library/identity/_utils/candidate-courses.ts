@@ -3,6 +3,18 @@ type ChapterCourses = {
   courses: { course: { title: string } }[];
 };
 
+export const CHAPTER_COURSES_SELECT = {
+  orderBy: { createdAt: "asc" },
+  select: {
+    chapter: {
+      select: {
+        courses: { orderBy: { createdAt: "asc" }, select: { course: { select: { title: true } } } },
+        homeCourse: { select: { title: true } },
+      },
+    },
+  },
+} as const;
+
 function unique(titles: readonly (string | undefined)[]): string[] {
   return [...new Set(titles.filter((title): title is string => Boolean(title)))];
 }

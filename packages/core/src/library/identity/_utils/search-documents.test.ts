@@ -1,4 +1,4 @@
-import { type Sql, prisma, sql } from "@zoonk/db";
+import { prisma, sql } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import {
   CHAPTER_DOCUMENT,
@@ -11,18 +11,12 @@ import {
 } from "./search-documents";
 import { type IndexedDocument, toIndexedMatchesSql, toTermMatchesSql } from "./text-search-sql";
 
-async function explainTermSearch({
-  document,
-  filters = sql`TRUE`,
-}: {
-  document: IndexedDocument;
-  filters?: Sql;
-}) {
+async function explainTermSearch(document: IndexedDocument) {
   const matches = toTermMatchesSql({
     language: "en",
     queries: ["(percent & discount)"],
     select: (query) =>
-      sql`SELECT ${document.alias}.id FROM ${toIndexedMatchesSql({ document, query })} WHERE ${filters}`,
+      sql`SELECT ${document.alias}.id FROM ${toIndexedMatchesSql({ document, query })}`,
   });
 
   const [, plan] = await prisma.$transaction([
@@ -43,6 +37,6 @@ describe("search documents", () => {
     { document: EXAM_BLUEPRINT_DOCUMENT, index: "exam_blueprints_search_idx" },
     { document: MIND_MAP_DOCUMENT, index: "mind_maps_search_idx" },
   ])("searches $index instead of reading every row", async ({ document, index }) => {
-    await expect(explainTermSearch({ document })).resolves.toContain(index);
+    await expect(explainTermSearch(document)).resolves.toContain(index);
   });
 });

@@ -18,7 +18,7 @@ import { getContentCountryScope } from "../../content-country";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../../instruments/contract";
 import { QUICK_LESSON_KEY_SQL_PATTERN } from "../../quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_IDENTITY_PATTERN } from "../../second-takes/second-take-identity";
-import { listChaptersCourses } from "../_utils/candidate-courses";
+import { CHAPTER_COURSES_SELECT, listChaptersCourses } from "../_utils/candidate-courses";
 import {
   isInRequestScope,
   toSameLanguageUseSql,
@@ -242,20 +242,7 @@ export async function loadLessonCandidates(
 ): Promise<LibraryIdentityCandidate[]> {
   const lessons = await prisma.lesson.findMany({
     include: {
-      chapters: {
-        orderBy: { createdAt: "asc" },
-        select: {
-          chapter: {
-            select: {
-              courses: {
-                orderBy: { createdAt: "asc" },
-                select: { course: { select: { title: true } } },
-              },
-              homeCourse: { select: { title: true } },
-            },
-          },
-        },
-      },
+      chapters: CHAPTER_COURSES_SELECT,
       skills: { include: { skill: { select: { name: true } } } },
     },
     omit: { spec: true, summary: true },
