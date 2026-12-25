@@ -246,14 +246,14 @@ struct ZoonkSchoolUITests {
     defer { app.terminate() }
     try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 30))
 
-    app.open(try #require(URL(string: "https://schools.zoonk.com/card#held")))
+    try openCard()
     let asks = app.staticTexts["Log Grace Lin out so a student can log in?"]
     try #require(asks.waitForExistence(timeout: 10))
     look("card-adult-here")
     try press("Stay logged in")
     #expect(app.tabBars.buttons["Classes"].waitForExistence(timeout: 10))
 
-    app.open(try #require(URL(string: "https://schools.zoonk.com/card#held")))
+    try openCard()
     try #require(asks.waitForExistence(timeout: 10))
     try press("Log out")
     #expect(app.tabBars.buttons["Subjects"].waitForExistence(timeout: 10))
@@ -289,8 +289,15 @@ struct ZoonkSchoolUITests {
     // They teach nothing there, so its classes aren't theirs to open.
     #expect(app.buttons["Oakfield Primary"].waitForExistence(timeout: 10))
     #expect(app.tabBars.buttons["Classes"].waitForNonExistence(timeout: 10))
-    #expect(app.tabBars.buttons["Messages"].exists)
+    #expect(app.tabBars.buttons["Messages"].waitForExistence(timeout: 10))
     look("other-school")
+  }
+
+  /// Closes the app first, or XCTest waits for the copy that was open and loses the next test's app.
+  private func openCard() throws {
+    let card = try #require(URL(string: "https://schools.zoonk.com/card#held"))
+    app.terminate()
+    app.open(card)
   }
 
   /// What the API answers somebody from this folder.
