@@ -302,12 +302,21 @@ private struct TimedTask<Content: View>: View {
   let endsAt: Date?
   let signing: SigningChoice
   @ViewBuilder let content: Content
+  @Environment(\.scenePhase) private var scenePhase
   @State private var left: Duration?
 
+  /// The school's clock waits for a device that's locked or in another app, so nothing ends there.
+  private struct Shown: Hashable {
+    let endsAt: Date?
+    let isSeen: Bool
+  }
+
   var body: some View {
+    let shown = Shown(endsAt: endsAt, isSeen: scenePhase != .background)
+
     StudyTask(title: clock, titleName: timeLeft, signing: signing) { content }
-      .task(id: endsAt) {
-        while !Task.isCancelled {
+      .task(id: shown) {
+        while shown.isSeen, !Task.isCancelled {
           left = run.left
           guard let left else { return }
           guard left > .zero else { return run.timeUp() }

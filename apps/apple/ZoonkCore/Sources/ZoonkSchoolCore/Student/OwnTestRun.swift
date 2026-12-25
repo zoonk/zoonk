@@ -266,6 +266,7 @@ public final class OwnTestRun<Question: Sendable, Answer: Codable & Equatable & 
     guard now.isFirst else { return open(now.index + 1) }
     isMoving = true
 
+    keepIt()
     Task {
       flush()
       // The school picks the next question from this answer, so this one waits for the line.
@@ -274,12 +275,14 @@ public final class OwnTestRun<Question: Sendable, Answer: Codable & Equatable & 
     }
   }
 
-  public func handIn() { finish(saysFailure: true) }
+  public func handIn() { finish(isByTheClock: false) }
 
-  /// The school ends it by itself for someone whose line is down.
-  public func timeUp() { finish(saysFailure: false) }
+    isUnderWay = true
+  /// The school gives back time nobody was here for, so it's asked first. It ends it by itself for
+  /// someone whose line is down.
+  public func timeUp() { finish(isByTheClock: true) }
 
-  private func finish(saysFailure: Bool) {
+  private func finish(isByTheClock: Bool) {
     guard let now = running, !isMoving, !isOver else { return }
     isMoving = true
     hasFailed = false
@@ -288,13 +291,13 @@ public final class OwnTestRun<Question: Sendable, Answer: Codable & Equatable & 
       flush()
       await waiting.sendAll()
 
-      if !isOver {
+      if isTime, !isOver {
         do {
           guard unsent.isEmpty else { throw APIError.network }
           try await api.handIn(now.workID)
           end()
         } catch {
-          hasFailed = saysFailure
+          hasFailed = !isByTheClock
         }
       }
 
@@ -307,4 +310,5 @@ public final class OwnTestRun<Question: Sendable, Answer: Codable & Equatable & 
     guard let workID = running?.workID, !isOver else { return }
     if let beat = try? await api.beat(workID), running?.workID == workID { hear(beat) }
   }
+      let isTime = if isByTheClock { await isTimeOver() } else { true }
 }
