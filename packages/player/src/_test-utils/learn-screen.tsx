@@ -4,7 +4,15 @@ import { render } from "./render";
 
 export const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   analytics: { track: vi.fn() },
-  linkComponent: ({ children, href, ...props }) => (
+  linkComponent: ({
+    children,
+    href,
+    lessonWritten: _lessonWritten,
+    onNavigate: _onNavigate,
+    prefetch: _prefetch,
+    scroll: _scroll,
+    ...props
+  }) => (
     <a href={href} {...props}>
       {children}
     </a>
