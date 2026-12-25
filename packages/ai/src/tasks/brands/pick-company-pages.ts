@@ -1,11 +1,9 @@
 import "server-only";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./pick-company-pages.prompt.md";
 
 /** In its eval, the only one of three cheap models that took no page about something else, in about a second. */
@@ -47,30 +45,19 @@ export async function pickCompanyPages({
   const systemPrompt = promptTemplate.replace("{{LIMIT}}", String(limit));
   const userPrompt = formatUntrustedInput({ NEED: need, PAGES: formatPages(pages) });
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions: buildProviderOptions({
-            fallbackModels,
-            model,
-            serviceTier: taskServiceTier("pick-company-pages"),
-            useFallback,
-          }),
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("pick-company-pages"),
     systemPrompt,
     task: "pick-company-pages",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   const known = result.output.pages.filter((page) => page >= 1 && page <= pages.length);
 

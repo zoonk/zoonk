@@ -1,13 +1,11 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import promptTemplate from "./describe-brand.prompt.md";
 
 const defaultModel = "anthropic/claude-haiku-5.5";
@@ -45,32 +43,19 @@ export async function describeBrand({
 
   const userPrompt = formatUntrustedInput({ DOMAIN: domain, PAGES: pages });
 
-  const providerOptions = buildProviderOptions({
-    fallbackModels,
-    model,
-    serviceTier: taskServiceTier("describe-brand"),
-    useFallback,
-  });
-
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema }),
-          prompt: userPrompt,
-          providerOptions,
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("describe-brand"),
     systemPrompt,
     task: "describe-brand",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   const data: BrandDescription = {
     line: toPlainLine(result.output.line),
