@@ -1,11 +1,8 @@
-import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getMock } from "@zoonk/core/exams/mocks/get-mock";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
-import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
@@ -17,6 +14,7 @@ import { getAnswersHref } from "../lib/essays/answers-href";
 import { getTutorViewer } from "../lib/learn/tutor-viewer";
 import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
 import { getSessionBlockReturn } from "../lib/session/session-block-return";
+import { tagStudyRead } from "../lib/session/tag-study-read";
 import { MockClient } from "./mock-client";
 import { MockSkeleton } from "./mock-skeleton";
 
@@ -34,11 +32,7 @@ export async function getMockMetadata(): Promise<Metadata> {
 async function loadMock(blockId: string) {
   "use cache: private";
 
-  const session = await getLearnerSession();
-
-  if (session) {
-    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
-  }
+  await tagStudyRead();
 
   return getMock(blockId);
 }

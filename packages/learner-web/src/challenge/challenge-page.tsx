@@ -1,11 +1,8 @@
-import { getGoalsCacheTag, getUserProgressCacheTag } from "@zoonk/core/cache/tags";
 import { getChallenge } from "@zoonk/core/checkpoints/get-challenge";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
-import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getString } from "@zoonk/utils/json";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
@@ -15,6 +12,7 @@ import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
 import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
 import { readStopSkip } from "../lib/session/read-stop-skip";
+import { tagStudyRead } from "../lib/session/tag-study-read";
 import { ChallengeClient } from "./challenge-client";
 import { ChallengeSkeleton } from "./challenge-skeleton";
 
@@ -29,11 +27,7 @@ export async function getChallengeMetadata(): Promise<Metadata> {
 async function loadChallenge(planItemId: string) {
   "use cache: private";
 
-  const session = await getLearnerSession();
-
-  if (session) {
-    cacheTag(getUserProgressCacheTag(session.user.id), getGoalsCacheTag(session.user.id));
-  }
+  await tagStudyRead();
 
   return getChallenge({ input: {}, planItemId });
 }
