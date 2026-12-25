@@ -1,7 +1,7 @@
 const MINUTES_PER_HOUR = 60;
 const QUARTER_HOUR = 15;
 
-function toMinutes(time: string): number {
+export function toMinutes(time: string): number {
   const [hours = 0, minutes = 0] = time.split(":").map(Number);
   return hours * MINUTES_PER_HOUR + minutes;
 }

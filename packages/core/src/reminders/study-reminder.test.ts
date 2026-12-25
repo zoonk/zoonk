@@ -158,6 +158,57 @@ describe("study reminder settings", () => {
 
     await expect(getStudyReminder()).resolves.toMatchObject({ quiet: false });
   });
+
+  it.each(["deleted", "expired"] as const)(
+    "turning push back on restarts the 7 quiet days after the phone's session is %s",
+    async (state) => {
+      const user = await userFixture();
+      const device = phone();
+
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));
+      const first = await signIn({ user });
+      await selectStudyReminderPhone(device);
+      await updateStudyReminder({ locale: "en", pushOn: true });
+
+      if (state === "deleted") {
+        await prisma.session.delete({ where: { id: first.id } });
+      } else {
+        await prisma.session.update({
+          data: { expiresAt: new Date("2026-10-02T12:00:00Z") },
+          where: { id: first.id },
+        });
+      }
+
+      vi.setSystemTime(new Date("2026-11-07T12:00:00Z"));
+      await signIn({ user });
+
+      await expect(updateStudyReminder({ locale: "en", pushOn: true })).resolves.toStrictEqual({
+        status: "phoneRequired",
+      });
+
+      await selectStudyReminderPhone(device);
+
+      await expect(updateStudyReminder({ locale: "en", pushOn: true })).resolves.toMatchObject({
+        reminder: { push: { on: true }, quiet: false },
+        status: "updated",
+      });
+
+      await expect(
+        prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+      ).resolves.toMatchObject({ enabledAt: new Date("2026-11-07T12:00:00Z") });
+
+      vi.setSystemTime(new Date("2026-11-15T12:00:00Z"));
+
+      await expect(selectStudyReminderPhone(phone())).resolves.toMatchObject({
+        reminder: { quiet: true },
+      });
+
+      await expect(
+        prisma.studyReminder.findUniqueOrThrow({ where: { userId: user.id } }),
+      ).resolves.toMatchObject({ enabledAt: new Date("2026-11-07T12:00:00Z") });
+    },
+  );
 });
 
 describe(getStudyReminderForAdmin, () => {
