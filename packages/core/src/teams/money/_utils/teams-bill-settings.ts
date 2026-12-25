@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandPeriod, type TransactionClient, asc, matching, tables } from "@zoonk/db";
+import { type BrandPeriod, type TransactionClient, asc, matching, sql, tables } from "@zoonk/db";
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 
@@ -13,11 +13,10 @@ export function listTeamsBillSettings(db: TransactionClient, organizationIds: re
       callsOn: true,
       chatsOn: true,
       closedAt: true,
+      closings: true,
       country: true,
       currency: true,
       helpOn: true,
-      lastClosedAt: true,
-      lastOpenedAt: true,
       organizationId: true,
       timeZone: true,
     },
@@ -34,6 +33,10 @@ export async function fixTeamsCurrency(
     .set({ currency })
     .where(matching.teamsCompanies({ currency: { isNull: true } }));
 }
+
+/** The moment it closes, or opens again: only where `closedAt` says that it changes. */
+export const addClosing = (now: Date) =>
+  sql`array_append(${tables.teamsCompanies.closings}, ${now.toISOString()}::timestamp(3))`;
 
 /** A moment is never further than this from the start of its own day, wherever the company is. */
 const DAYS_AWAY = 2;

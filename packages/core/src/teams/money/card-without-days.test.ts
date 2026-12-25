@@ -180,6 +180,22 @@ describe("a card that has no day, or not all of them", () => {
     expect(fake.rows.items).toHaveLength(0);
   });
 
+  it("stopped the first time the company closed, though Stripe only hears after the second", async () => {
+    const world = await makeWorld();
+    await world.payByCard();
+    await world.failStripe(Number.POSITIVE_INFINITY);
+    await world.close();
+    await world.open();
+
+    world.at(NEXT_DAY);
+    await world.close();
+    await world.failStripe(0);
+    await world.passHour();
+
+    // A day of the month's 31, for two people at $5.
+    await expect(world.readBill()).resolves.toMatchObject({ bills: [{ totalCents: 32 }] });
+  });
+
   it("isn't replaced by a contract while the company is closed", async () => {
     const world = await makeWorld();
     await world.close();

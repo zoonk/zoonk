@@ -12,6 +12,7 @@ import { readPlans } from "../../contracts/read-plans";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../access/teams-answer";
+import { addClosing } from "../money/_utils/teams-bill-settings";
 import { authorizePayer } from "../money/change-plan";
 
 export const seeClosing = defineTeamsRead({
@@ -58,7 +59,7 @@ const markClosed = defineTeamsChange({
 
     await client
       .update(tables.teamsCompanies)
-      .set({ closedAt: now, lastClosedAt: now })
+      .set({ closedAt: now, closings: addClosing(now) })
       .where(matching.teamsCompanies({ closedAt: { isNull: true } }));
 
     return { after: null, before: null, output: {} };
@@ -75,7 +76,7 @@ export const openAgain = defineTeamsChange({
   run: async ({ db: client, now }) => {
     await client
       .update(tables.teamsCompanies)
-      .set({ closedAt: null, lastOpenedAt: now })
+      .set({ closedAt: null, closings: addClosing(now) })
       .where(matching.teamsCompanies({ closedAt: { isNotNull: true } }));
 
     return { after: null, before: null, output: {} };

@@ -61,11 +61,10 @@ export const teamsCompanies = pgTable(
     /** Everything can still be read after it, and nothing new starts. */
     closedAt: timestamp("closed_at", { precision: 3 }),
     /**
-     * The last time it closed, which ended every plan it had then, and the last time it opened again, which erases
-     * nothing: `closedAt` alone says whether it's closed now.
+     * Each time it closed, which ended every plan it had then, and each time it opened again, one after the other.
+     * Nothing is ever taken out of it: `closedAt` alone says whether it's closed now.
      */
-    lastClosedAt: timestamp("last_closed_at", { precision: 3 }),
-    lastOpenedAt: timestamp("last_opened_at", { precision: 3 }),
+    closings: timestamp({ precision: 3 }).array().notNull().default([]),
     color: varchar({ length: 7 }),
     country: varchar({ length: 2 }).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),

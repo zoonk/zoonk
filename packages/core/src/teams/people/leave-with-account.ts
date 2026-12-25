@@ -5,6 +5,7 @@ import { lockPlanDays } from "../../contracts/held-plans";
 import { writeZoonkHistory } from "../access/history";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
+import { addClosing } from "../money/_utils/teams-bill-settings";
 import { lockCompany } from "./_utils/lock-company";
 
 /** Let in and there now, as whoever presses anything has to be. */
@@ -84,7 +85,7 @@ async function closeOwnerless(
 
   const closed = await systemDb(tx, organizationId)
     .update(tables.teamsCompanies)
-    .set({ closedAt: now, lastClosedAt: now })
+    .set({ closedAt: now, closings: addClosing(now) })
     .where(matching.teamsCompanies({ closedAt: { isNull: true } }));
 
   if (closed.rowCount) {

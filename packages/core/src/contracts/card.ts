@@ -3,7 +3,7 @@ import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { type Pause, isPausedAt } from "../companies/money/card-pause";
 import { type Contract } from "./contract";
-import { type Calendar } from "./read-contracts";
+import { type Calendar, type Closing } from "./read-contracts";
 
 export const CARD_COLUMNS = {
   cancelAt: true,
@@ -95,14 +95,9 @@ function findEarliest(...days: readonly (Date | null)[]): Date | null {
   return known.length > 0 ? earliest(...known) : null;
 }
 
-type Closing = NonNullable<Calendar["closing"]>;
-
 /** Paid after the company closed and before it opened again, as on a page left open. */
-function isShut(startedAt: Date, { closedAt, openedAt }: Closing): boolean {
-  return (
-    startedAt >= closedAt && (openedAt === null || openedAt < closedAt || startedAt < openedAt)
-  );
-}
+const isShut = (startedAt: Date, { closedAt, openedAt }: Closing) =>
+  startedAt >= closedAt && (openedAt === null || startedAt < openedAt);
 
 /**
  * A contract has its days whole, so a card is over the day before the first one that starts after it, and one paid
@@ -132,13 +127,13 @@ function findTaken(startsOn: Date | null, contracts: readonly Days[]): Date | nu
 function describeCard(
   card: StoredCard,
   {
-    closing,
+    closings,
     contracts,
     earlier,
     now,
     toDay,
   }: {
-    closing: Closing | null;
+    closings: readonly Closing[];
     contracts: readonly Days[];
     earlier: readonly Card[];
     now: Date;
@@ -150,11 +145,12 @@ function describeCard(
   const ownDay = findLastDay(card, toDay);
 
   const hasNone =
-    isSecond(card, earlier, toDay) || (closing && startedAt && isShut(startedAt, closing));
+    isSecond(card, earlier, toDay) ||
+    (startedAt && closings.some((closing) => isShut(startedAt, closing)));
 
-  // Closing ends every plan at that moment, and opening again erases nothing.
-  const closedAt =
-    closing && (!startedAt || startedAt < closing.closedAt) ? closing.closedAt : null;
+  // The first closing since ended it at that moment, and opening again erases nothing.
+  const closing = closings.find((one) => !startedAt || startedAt < one.closedAt);
+  const closedAt = closing?.closedAt ?? null;
 
   const lastDay = findEarliest(ownDay, closedAt && toDay(closedAt));
   const taken = hasNone ? addDays(bought ?? toDay(now), -1) : findTaken(bought, contracts);
@@ -192,7 +188,7 @@ export function describeCards(
 
   for (const card of inTurn) {
     const { referenceId } = card;
-    const { closing, timeZone } = calendarOf(referenceId);
+    const { closings, timeZone } = calendarOf(referenceId);
 
     const own = contracts.flatMap(({ organizationId, state, ...contract }) =>
       organizationId === referenceId && state === "agreed" && contract.startsOn
@@ -202,7 +198,7 @@ export function describeCards(
 
     described.push(
       describeCard(card, {
-        closing,
+        closings,
         contracts: own,
         earlier: described.filter((one) => one.referenceId === referenceId),
         now,

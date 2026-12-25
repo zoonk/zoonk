@@ -166,3 +166,9 @@ export async function closeAndOpen(turn: Turn, change: string): Promise<void> {
 
   await open(turn);
 }
+
+/** Another day, before Stripe heard of the first time: every plan ended then, so it changes nothing. */
+export async function closeAgain(turn: Turn): Promise<void> {
+  await close(turn);
+  await open(turn);
+}

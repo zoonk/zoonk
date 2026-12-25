@@ -3,16 +3,21 @@ import { type ContractProduct, type Filter, type TransactionClient, db, desc } f
 import { listTeamsBillSettings } from "../teams/money/_utils/teams-bill-settings";
 import { type Contract, describeContracts } from "./contract";
 
-/** What a customer's days follow: the calendar they're counted on, and the last time it closed. */
-export type Calendar = {
-  closing: { closedAt: Date; openedAt: Date | null } | null;
-  timeZone: string;
-};
+export type Closing = { closedAt: Date; openedAt: Date | null };
 
-const OPEN: Calendar = { closing: null, timeZone: "UTC" };
+/** What a customer's days follow: the calendar they're counted on, and each time it closed, the first one first. */
+export type Calendar = { closings: Closing[]; timeZone: string };
+
+const OPEN: Calendar = { closings: [], timeZone: "UTC" };
 
 /** A company of Teams that was deleted, or that nothing of ours knows, has no day of anything. */
-const GONE: Calendar = { closing: { closedAt: new Date(0), openedAt: null }, timeZone: "UTC" };
+const GONE: Calendar = { closings: [{ closedAt: new Date(0), openedAt: null }], timeZone: "UTC" };
+
+/** It's written as moments, in turn: closed, opened, closed. */
+const toClosings = (moments: readonly Date[]): Closing[] =>
+  moments.flatMap((closedAt, index) =>
+    index % 2 === 0 ? [{ closedAt, openedAt: moments[index + 1] ?? null }] : [],
+  );
 
 export async function readCalendars(
   client: TransactionClient,
@@ -25,12 +30,10 @@ export async function readCalendars(
   const companies = await listTeamsBillSettings(client, organizationIds);
 
   const calendars = new Map(
-    companies.map(
-      ({ lastClosedAt: closedAt, lastOpenedAt: openedAt, organizationId, timeZone }) => [
-        organizationId,
-        { closing: closedAt && { closedAt, openedAt }, timeZone },
-      ],
-    ),
+    companies.map(({ closings, organizationId, timeZone }) => [
+      organizationId,
+      { closings: toClosings(closings), timeZone },
+    ]),
   );
 
   return (id) => (id && calendars.get(id)) || GONE;

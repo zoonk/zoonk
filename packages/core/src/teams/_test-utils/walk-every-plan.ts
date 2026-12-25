@@ -14,6 +14,7 @@ import {
   type Turn,
   agree,
   cancelCard,
+  closeAgain,
   closeAndOpen,
   endPlan,
   keepCard,
@@ -255,7 +256,7 @@ function findLastDay({ isSilent, it, model }: Turn): string {
 
 /** Everything is over the day after, whatever Stripe heard, and then it answers and sends its last invoice. */
 async function finish(turn: Turn): Promise<void> {
-  const { model, world } = turn;
+  const { it, model, world } = turn;
   const { today } = model;
   const next = model.getNext();
   const running = model.getRunning();
@@ -270,6 +271,11 @@ async function finish(turn: Turn): Promise<void> {
   }
 
   await passUntil(turn, after(today, 1));
+
+  if (typeof it.change === "string" && it.change.endsWith("open again")) {
+    await closeAgain(turn);
+  }
+
   answer(turn);
   await runHour(turn, { hasJob: true });
 
