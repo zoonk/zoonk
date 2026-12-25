@@ -11,8 +11,6 @@ import systemPrompt from "./source-change-notice.prompt.md";
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
-/** The limit the prompt asks for, with room for a model that runs a little over. */
-
 const schema = z.object({ message: z.string() });
 
 export type SourceChangeNoticeParams = {

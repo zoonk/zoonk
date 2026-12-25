@@ -32,8 +32,6 @@ import { formatMemory, formatToday } from "./plan-prompt-format";
 const defaultModel = "google/gemini-3.5-flash-lite";
 const fallbackModels = ["anthropic/claude-haiku-5.5", "openai/gpt-6-luna"] as const;
 
-export { type PlanEditTopic } from "./plan-edit-topics";
-
 export const PLAN_EDIT_KINDS = [
   "setTargetDate",
   "focusAreas",

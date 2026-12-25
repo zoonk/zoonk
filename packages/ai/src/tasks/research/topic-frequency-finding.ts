@@ -103,7 +103,6 @@ export function toTopicFrequencyFinding({
     if (
       !subject ||
       !url ||
-      !URL.canParse(url) ||
       !isSearched(url) ||
       !isFromCurrentBoard({ board: countedBoard, current: board })
     ) {

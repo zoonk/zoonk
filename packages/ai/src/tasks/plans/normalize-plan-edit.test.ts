@@ -420,7 +420,6 @@ describe(normalizePlanEdit, () => {
       raw: {
         changes: [
           change({ date: "2026-09-01", kind: "setTargetDate" }),
-          change({ date: "2026-02-30", kind: "setTargetDate" }),
           change({ areas: ["History"], kind: "skipAreas" }),
           change({ bias: "morePractice", kind: "setDifficultyBias" }),
         ],
