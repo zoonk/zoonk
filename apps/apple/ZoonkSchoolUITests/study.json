@@ -1,6 +1,6 @@
 {
   "door": "school",
-  "now": "2026-12-24T22:11:32Z",
+  "now": "2026-12-25T02:36:55Z",
   "answers": [
     {
       "operation": "askForPerson",
@@ -41,33 +41,105 @@
       }
     },
     {
-      "operation": "handInTest",
-      "sent": { "workId": "01a2aa1c-020c-7235-b8f9-bdf42fdfe4e8" },
-      "body": { "data": {} }
+      "operation": "startTest",
+      "sent": { "assignmentId": "" },
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [{ "message": "Invalid UUID", "path": ["assignmentId"] }],
+          "message": "Invalid request"
+        }
+      }
     },
     {
       "operation": "seeTestToTake",
-      "sent": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
-      "after": "handInTest",
+      "sent": { "assignmentId": "" },
+      "after": "startTest",
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [{ "message": "Invalid UUID", "path": ["assignmentId"] }],
+          "message": "Invalid request"
+        }
+      }
+    },
+    {
+      "operation": "seeTestToTake",
+      "sent": { "assignmentId": "" },
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [{ "message": "Invalid UUID", "path": ["assignmentId"] }],
+          "message": "Invalid request"
+        }
+      }
+    },
+    {
+      "operation": "takeBackHandIn",
+      "sent": { "workId": "01a2ab0e-f462-7d51-b978-c6923acb3780" },
+      "body": { "data": { "workId": "01a2ab0e-f462-7d51-b978-c6923acb3780" } }
+    },
+    {
+      "operation": "seeHandIn",
+      "sent": { "assignmentId": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a" },
+      "after": "takeBackHandIn",
       "body": {
         "data": {
-          "isAgain": true,
-          "isFirst": false,
-          "isLarge": false,
-          "minutes": 30,
-          "now": "2026-12-24T22:11:32.300Z",
-          "open": null,
-          "questions": 10,
-          "seesResults": false,
-          "signed": null,
-          "state": "done",
-          "title": "Ratios check"
+          "accepts": ["photo", "text", "voice", "file"],
+          "files": [],
+          "isYearOpen": true,
+          "languages": ["en"],
+          "prompt": "Draw your street to scale. Say how you chose the scale.",
+          "readFor": null,
+          "reply": null,
+          "state": "open",
+          "subjectKey": "math",
+          "subjectName": { "en": "Mathematics", "es": "Matemáticas" },
+          "text": "One centimeter is ten meters, so the whole street fits on the page.",
+          "texts": [],
+          "title": "Your street to scale",
+          "workId": "01a2ab0e-f462-7d51-b978-c6923acb3780"
+        }
+      }
+    },
+    {
+      "operation": "keepDraft",
+      "body": { "data": { "workId": "01a2ab0e-f462-7d51-b978-c6923acb3780" } }
+    },
+    {
+      "operation": "handIn",
+      "sent": { "assignmentId": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a" },
+      "body": { "data": { "workId": "01a2ab0e-f462-7d51-b978-c6923acb3780", "isToRead": false } }
+    },
+    {
+      "operation": "seeHandIn",
+      "sent": { "assignmentId": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a" },
+      "after": "handIn",
+      "body": {
+        "data": {
+          "accepts": ["photo", "text", "voice", "file"],
+          "files": [],
+          "isYearOpen": true,
+          "languages": ["en"],
+          "prompt": "Draw your street to scale. Say how you chose the scale.",
+          "readFor": null,
+          "reply": null,
+          "state": "handedIn",
+          "subjectKey": "math",
+          "subjectName": { "en": "Mathematics", "es": "Matemáticas" },
+          "text": "One centimeter is ten meters, so the whole street fits on the page.",
+          "texts": [],
+          "title": "Your street to scale",
+          "workId": "01a2ab0e-f462-7d51-b978-c6923acb3780"
         }
       }
     },
     {
       "operation": "openMyDay",
-      "after": "handInTest",
+      "after": "handIn",
       "body": {
         "data": {
           "catchUp": null,
@@ -125,24 +197,6 @@
                 "name": { "en": "Science", "es": "Ciencias" }
               },
               "title": "Two plants"
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": true,
-              "key": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
-              },
-              "title": "Your street to scale"
             }
           ],
           "isInClass": false,
@@ -194,736 +248,6 @@
     },
     {
       "operation": "openMySubjects",
-      "after": "handInTest",
-      "body": {
-        "data": {
-          "languages": ["en"],
-          "subjects": [
-            {
-              "id": "6a69be74-632b-734f-8767-c1656aa11477",
-              "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "share": 0
-            },
-            {
-              "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-              "key": "english",
-              "name": { "en": "English language arts", "es": "Inglés" },
-              "share": null
-            },
-            {
-              "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-              "key": "science",
-              "name": { "en": "Science", "es": "Ciencias" },
-              "share": null
-            }
-          ]
-        }
-      }
-    },
-    {
-      "operation": "openMySubject",
-      "sent": { "classSubjectId": "6a69be74-632b-734f-8767-c1656aa11477" },
-      "after": "handInTest",
-      "body": {
-        "data": {
-          "finishedCourseId": null,
-          "languages": ["en"],
-          "others": [
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": true,
-              "key": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
-              },
-              "title": "Your street to scale",
-              "isDone": false
-            },
-            {
-              "dueOn": "2026-12-28",
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
-              "kind": "practice",
-              "minutes": null,
-              "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
-              },
-              "title": "Find equal ratios",
-              "isDone": true
-            }
-          ],
-          "subject": {
-            "id": "6a69be74-632b-734f-8767-c1656aa11477",
-            "key": "math",
-            "name": { "en": "Mathematics", "es": "Matemáticas" }
-          },
-          "units": [
-            {
-              "id": "8f2e48b1-89ae-8cff-8374-0dc298732acf",
-              "lessons": [
-                {
-                  "item": {
-                    "dueOn": null,
-                    "hasWords": false,
-                    "isAgain": false,
-                    "isMissed": false,
-                    "isOpen": true,
-                    "isStarted": false,
-                    "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
-                    "kind": "lesson",
-                    "minutes": 5,
-                    "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
-                    "subject": {
-                      "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                      "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
-                    },
-                    "title": "Paint that matches"
-                  },
-                  "key": "6925802f-526e-89db-8db9-5be51201e481",
-                  "state": "next",
-                  "title": "Paint that matches"
-                },
-                {
-                  "item": {
-                    "dueOn": null,
-                    "hasWords": false,
-                    "isAgain": false,
-                    "isMissed": false,
-                    "isOpen": true,
-                    "isStarted": false,
-                    "key": "6a69be74-632b-734f-8767-c1656aa11477:3110304c-7de9-8942-88d5-5c457f083c50",
-                    "kind": "lesson",
-                    "minutes": 4,
-                    "opens": {
-                      "classSubjectId": "6a69be74-632b-734f-8767-c1656aa11477",
-                      "courseId": "7c113ccb-ec9a-82f3-8451-f841af1358a5",
-                      "lessonId": "3110304c-7de9-8942-88d5-5c457f083c50"
-                    },
-                    "subject": {
-                      "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                      "key": "math",
-                      "name": { "en": "Mathematics", "es": "Matemáticas" }
-                    },
-                    "title": "A recipe for the whole class picnic"
-                  },
-                  "key": "3110304c-7de9-8942-88d5-5c457f083c50",
-                  "state": "open",
-                  "title": "A recipe for the whole class picnic"
-                }
-              ],
-              "title": "Mixes and recipes"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "operation": "startTest",
-      "sent": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
-      "body": { "data": { "workId": "01a2aa1c-020c-7235-b8f9-bdf42fdfe4e8" } }
-    },
-    {
-      "operation": "seeTestToTake",
-      "sent": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
-      "after": "startTest",
-      "body": {
-        "data": {
-          "isAgain": false,
-          "isFirst": false,
-          "isLarge": false,
-          "minutes": 30,
-          "now": "2026-12-24T22:11:31.991Z",
-          "open": {
-            "leftMs": 1799974,
-            "questions": [
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": 1,
-                "unit": null,
-                "context": null,
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "multipleChoice",
-                "options": ["4 lemons in 5 cups", "3 lemons in 2 cups", "4 lemons in 6 cups"],
-                "question": "Which jug tastes the same as 2 lemons in 3 cups of water?",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6c-7be2-91ad-7261cfe4159b",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              },
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": 1,
-                "unit": null,
-                "context": "A green is 3 cups of blue to 5 cups of yellow.",
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "multipleChoice",
-                "options": ["5 cups", "8 cups", "10 cups"],
-                "question": "How much yellow goes with 6 cups of blue?",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6d-74b5-b72d-2f3178d23f5f",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              },
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": 1,
-                "unit": null,
-                "context": null,
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "multipleChoice",
-                "options": ["$16", "$18", "$24", "$40"],
-                "question": "5 notebooks cost $8. What do 15 cost?",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6c-7abe-bf2e-f03da3beb690",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              },
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": 1,
-                "unit": null,
-                "context": "Drink A has 3 spoons of sugar in 4 cups. Drink B has 5 spoons in 8 cups.",
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "multipleChoice",
-                "options": ["Drink A", "They’re the same", "Drink B"],
-                "question": "Which drink is sweeter?",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6d-78a8-8eca-ee28f6b16834",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              },
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": 1,
-                "unit": null,
-                "context": "A big bowl has 12 cups of oats and 8 cups of nuts.",
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "multipleChoice",
-                "options": [
-                  "3 cups of oats and 2 of nuts",
-                  "8 cups of oats and 4 of nuts",
-                  "6 cups of oats and 2 of nuts"
-                ],
-                "question": "Which is the same mix, in a smaller bowl?",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6d-71fb-a1f8-244da98eac1e",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              },
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": 1,
-                "unit": null,
-                "context": null,
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "multipleChoice",
-                "options": ["8", "18", "20"],
-                "question": "A class has 2 girls for every 3 boys. There are 12 boys. How many students are there?",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6d-75a3-922a-07e15683f789",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              },
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": 1,
-                "unit": null,
-                "context": null,
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "multipleChoice",
-                "options": ["24 km", "27 km", "33 km"],
-                "question": "Ana rides 18 km in 45 minutes. At that speed, how far does she get in an hour?",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6d-7db6-9638-36515bed35b7",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              },
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": 1,
-                "unit": null,
-                "context": null,
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "multipleChoice",
-                "options": ["4 seconds", "9 seconds", "11 seconds"],
-                "question": "4 steps take 3 seconds. How long do 12 steps take?",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6c-7983-972f-f703356e6cc6",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              },
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": 1,
-                "unit": null,
-                "context": null,
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "multipleChoice",
-                "options": [
-                  "7 of mango to 10 of milk",
-                  "3 of mango to 4 of milk",
-                  "2 of mango to 5 of milk",
-                  "1 of mango to 2 of milk"
-                ],
-                "question": "Which mix has the most mango?",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6d-7d8c-b8c5-8811bcf846f6",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              },
-              {
-                "entry": null,
-                "key": null,
-                "left": null,
-                "right": null,
-                "select": null,
-                "unit": null,
-                "context": null,
-                "image": null,
-                "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
-                "visual": null,
-                "format": "trueFalse",
-                "options": null,
-                "question": "If you add 2 cups of juice and 2 of water to 3 of juice and 5 of water, it tastes the same.",
-                "citation": null,
-                "points": 1,
-                "questionId": "01a2aa1b-fa6d-726d-9091-0e970bd04255",
-                "set": null,
-                "own": null,
-                "saidAt": null
-              }
-            ],
-            "workId": "01a2aa1c-020c-7235-b8f9-bdf42fdfe4e8"
-          },
-          "questions": 10,
-          "seesResults": false,
-          "signed": null,
-          "state": "open",
-          "title": "Ratios check"
-        }
-      }
-    },
-    {
-      "operation": "beatTest",
-      "sent": { "workId": "01a2aa1c-020c-7235-b8f9-bdf42fdfe4e8" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799951,
-          "next": null,
-          "now": "2026-12-24T22:11:32.014Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6c-7be2-91ad-7261cfe4159b" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799935,
-          "next": null,
-          "now": "2026-12-24T22:11:32.030Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6d-74b5-b72d-2f3178d23f5f" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799906,
-          "next": null,
-          "now": "2026-12-24T22:11:32.059Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6c-7abe-bf2e-f03da3beb690" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799880,
-          "next": null,
-          "now": "2026-12-24T22:11:32.085Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6d-78a8-8eca-ee28f6b16834" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799853,
-          "next": null,
-          "now": "2026-12-24T22:11:32.112Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6d-71fb-a1f8-244da98eac1e" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799828,
-          "next": null,
-          "now": "2026-12-24T22:11:32.137Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6d-75a3-922a-07e15683f789" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799803,
-          "next": null,
-          "now": "2026-12-24T22:11:32.162Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6d-7db6-9638-36515bed35b7" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799782,
-          "next": null,
-          "now": "2026-12-24T22:11:32.183Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6c-7983-972f-f703356e6cc6" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799761,
-          "next": null,
-          "now": "2026-12-24T22:11:32.204Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6d-7d8c-b8c5-8811bcf846f6" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799735,
-          "next": null,
-          "now": "2026-12-24T22:11:32.230Z"
-        }
-      }
-    },
-    {
-      "operation": "answerTest",
-      "sent": { "questionId": "01a2aa1b-fa6d-726d-9091-0e970bd04255" },
-      "body": {
-        "data": {
-          "isOver": false,
-          "leftMs": 1799708,
-          "next": null,
-          "now": "2026-12-24T22:11:32.257Z"
-        }
-      }
-    },
-    {
-      "operation": "seeTestToTake",
-      "sent": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
-      "body": {
-        "data": {
-          "isAgain": false,
-          "isFirst": false,
-          "isLarge": false,
-          "minutes": 30,
-          "now": "2026-12-24T22:11:31.941Z",
-          "open": null,
-          "questions": 10,
-          "seesResults": false,
-          "signed": null,
-          "state": "open",
-          "title": "Ratios check"
-        }
-      }
-    },
-    {
-      "operation": "takeBackHandIn",
-      "sent": { "workId": "01a2aa1c-00eb-7c98-a292-4b8464fcc24e" },
-      "body": { "data": { "workId": "01a2aa1c-00eb-7c98-a292-4b8464fcc24e" } }
-    },
-    {
-      "operation": "seeHandIn",
-      "sent": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
-      "after": "takeBackHandIn",
-      "body": {
-        "data": {
-          "accepts": ["photo", "text", "voice", "file"],
-          "files": [],
-          "isYearOpen": true,
-          "languages": ["en"],
-          "prompt": "Draw your street to scale. Say how you chose the scale.",
-          "readFor": null,
-          "reply": null,
-          "state": "open",
-          "subjectKey": "math",
-          "subjectName": { "en": "Mathematics", "es": "Matemáticas" },
-          "text": "One centimeter is ten meters, so the whole street fits on the page.",
-          "texts": [],
-          "title": "Your street to scale",
-          "workId": "01a2aa1c-00eb-7c98-a292-4b8464fcc24e"
-        }
-      }
-    },
-    {
-      "operation": "keepDraft",
-      "body": { "data": { "workId": "01a2aa1c-00eb-7c98-a292-4b8464fcc24e" } }
-    },
-    {
-      "operation": "handIn",
-      "sent": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
-      "body": { "data": { "workId": "01a2aa1c-00eb-7c98-a292-4b8464fcc24e", "isToRead": false } }
-    },
-    {
-      "operation": "seeHandIn",
-      "sent": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
-      "after": "handIn",
-      "body": {
-        "data": {
-          "accepts": ["photo", "text", "voice", "file"],
-          "files": [],
-          "isYearOpen": true,
-          "languages": ["en"],
-          "prompt": "Draw your street to scale. Say how you chose the scale.",
-          "readFor": null,
-          "reply": null,
-          "state": "handedIn",
-          "subjectKey": "math",
-          "subjectName": { "en": "Mathematics", "es": "Matemáticas" },
-          "text": "One centimeter is ten meters, so the whole street fits on the page.",
-          "texts": [],
-          "title": "Your street to scale",
-          "workId": "01a2aa1c-00eb-7c98-a292-4b8464fcc24e"
-        }
-      }
-    },
-    {
-      "operation": "openMyDay",
-      "after": "handIn",
-      "body": {
-        "data": {
-          "catchUp": null,
-          "due": [
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": true,
-              "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
-              },
-              "title": "The bridge of roots"
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
-              "kind": "lesson",
-              "minutes": 5,
-              "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
-              },
-              "title": "Paint that matches"
-            },
-            {
-              "dueOn": null,
-              "hasWords": true,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
-              },
-              "title": "Your street"
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
-              },
-              "title": "Two plants"
-            }
-          ],
-          "isInClass": false,
-          "next": [],
-          "replies": [
-            {
-              "dueOn": "2026-12-31",
-              "hasWords": true,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
-              },
-              "title": "A plant in the dark"
-            }
-          ],
-          "tests": [],
-          "top": {
-            "dueOn": null,
-            "hasWords": false,
-            "isAgain": false,
-            "isMissed": false,
-            "isOpen": true,
-            "isStarted": false,
-            "key": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c",
-            "kind": "test",
-            "minutes": null,
-            "opens": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
-            "subject": {
-              "id": "6a69be74-632b-734f-8767-c1656aa11477",
-              "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" }
-            },
-            "title": "Ratios check"
-          },
-          "goal": { "share": 1 },
-          "languages": ["en"],
-          "today": "2026-12-24"
-        }
-      }
-    },
-    {
-      "operation": "openMySubjects",
       "after": "handIn",
       "body": {
         "data": {
@@ -967,29 +291,10 @@
               "isMissed": false,
               "isOpen": true,
               "isStarted": false,
-              "key": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c",
-              "kind": "test",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
-              },
-              "title": "Ratios check",
-              "isDone": false
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f",
+              "key": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a",
               "kind": "file",
               "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
+              "opens": { "assignmentId": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a" },
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
@@ -1102,11 +407,11 @@
               "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
               "visual": null,
               "format": "multipleChoice",
-              "options": ["4 lemons in 5 cups", "4 lemons in 6 cups", "3 lemons in 2 cups"],
+              "options": ["4 lemons in 6 cups", "3 lemons in 2 cups", "4 lemons in 5 cups"],
               "question": "Which jug tastes the same as 2 lemons in 3 cups of water?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e997-7a09-89ce-a989176e021e",
+              "questionId": "01a2ab0e-d44f-7eaa-8138-2e09b9e95f64",
               "set": null,
               "answered": null
             },
@@ -1126,7 +431,7 @@
               "question": "How much yellow goes with 6 cups of blue?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e997-7c8e-8b68-f42c4e78de26",
+              "questionId": "01a2ab0e-d44f-7879-83cb-34e8caead9d9",
               "set": null,
               "answered": null
             },
@@ -1144,13 +449,13 @@
               "format": "multipleChoice",
               "options": [
                 "6 cups of oats and 2 of nuts",
-                "8 cups of oats and 4 of nuts",
-                "3 cups of oats and 2 of nuts"
+                "3 cups of oats and 2 of nuts",
+                "8 cups of oats and 4 of nuts"
               ],
               "question": "Which is the same mix, in a smaller bowl?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e997-75b6-865a-10ddc3d1b014",
+              "questionId": "01a2ab0e-d44f-7fd6-9a41-b7694c393e92",
               "set": null,
               "answered": null
             },
@@ -1166,11 +471,11 @@
               "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
               "visual": null,
               "format": "multipleChoice",
-              "options": ["Drink B", "They’re the same", "Drink A"],
+              "options": ["They’re the same", "Drink A", "Drink B"],
               "question": "Which drink is sweeter?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e997-7e46-bf94-e4ad03d56745",
+              "questionId": "01a2ab0e-d44f-7b49-9669-30057b277ef9",
               "set": null,
               "answered": null
             },
@@ -1190,7 +495,7 @@
               "question": "5 notebooks cost $8. What do 15 cost?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e997-7600-8cb4-777f2975db56",
+              "questionId": "01a2ab0e-d44f-7ff8-8680-350f4414c332",
               "set": null,
               "answered": null
             },
@@ -1210,7 +515,7 @@
               "question": "2 red for 3 blue is the same mix as 4 red for 6 blue.",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-786c-9556-f573d59e2432",
+              "questionId": "01a2ab0e-d44f-7043-990b-729c6559a30f",
               "set": null,
               "answered": null
             },
@@ -1230,7 +535,7 @@
               "question": "4 steps take 3 seconds. How long do 12 steps take?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-7df2-8d0e-e7fe82c63558",
+              "questionId": "01a2ab0e-d44f-76ff-bb26-1e4074d0604e",
               "set": null,
               "answered": null
             },
@@ -1250,7 +555,7 @@
               "question": "On a map, 2 cm is 5 km. How far is 7 cm?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-7301-85ae-d6fcef5f4740",
+              "questionId": "01a2ab0e-d450-761a-bc35-118bd6e7c679",
               "set": null,
               "answered": null
             },
@@ -1270,7 +575,7 @@
               "question": "If you add 2 cups of juice and 2 of water to 3 of juice and 5 of water, it tastes the same.",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-7314-be8b-77b6a89fde6d",
+              "questionId": "01a2ab0e-d450-7159-9d60-a92c9c84e44d",
               "set": null,
               "answered": null
             },
@@ -1290,7 +595,7 @@
               "question": "A class has 2 girls for every 3 boys. There are 12 boys. How many students are there?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-7693-b7bf-91988777b24d",
+              "questionId": "01a2ab0e-d450-7076-860a-8e0d3a680565",
               "set": null,
               "answered": null
             },
@@ -1310,7 +615,7 @@
               "question": "Ana rides 18 km in 45 minutes. At that speed, how far does she get in an hour?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-7164-8835-edbc2999524f",
+              "questionId": "01a2ab0e-d450-74ed-87ff-beb94278a0a7",
               "set": null,
               "answered": null
             },
@@ -1327,15 +632,15 @@
               "visual": null,
               "format": "multipleChoice",
               "options": [
+                "1 of mango to 2 of milk",
                 "7 of mango to 10 of milk",
                 "2 of mango to 5 of milk",
-                "3 of mango to 4 of milk",
-                "1 of mango to 2 of milk"
+                "3 of mango to 4 of milk"
               ],
               "question": "Which mix has the most mango?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-7deb-b596-a476783c6c69",
+              "questionId": "01a2ab0e-d450-71de-8587-ceafa7b5de52",
               "set": null,
               "answered": null
             },
@@ -1355,7 +660,7 @@
               "question": "A salad for 4 people takes 6 tomatoes. How many tomatoes make it for 8?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-77bf-a39c-e4c436a4d788",
+              "questionId": "01a2ab0e-d450-7441-a0ed-afdca94029ef",
               "set": null,
               "answered": null
             },
@@ -1375,7 +680,7 @@
               "question": "Pancakes for 4 people take 2 cups of milk. How much milk makes them for 6?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-7d5e-90f7-2b1691922da9",
+              "questionId": "01a2ab0e-d450-7d7e-847a-a3f2c6dd296b",
               "set": null,
               "answered": null
             },
@@ -1395,7 +700,7 @@
               "question": "Soup for 2 people takes 3 carrots. How many carrots make it for 10?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e998-7c05-8299-12f026996dee",
+              "questionId": "01a2ab0e-d450-7ac7-a379-3d05de069ea0",
               "set": null,
               "answered": null
             },
@@ -1415,7 +720,7 @@
               "visual": null,
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-7aff-8939-987a3192e8ac",
+              "questionId": "01a2ab0e-d452-7816-b12d-82b122df2191",
               "set": null,
               "answered": null
             },
@@ -1435,7 +740,7 @@
               "question": "A box holds 6 eggs. How many eggs are in 4 boxes?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-756b-9aaa-c288dfeb21f7",
+              "questionId": "01a2ab0e-d452-7591-8a87-33794e513033",
               "set": null,
               "answered": null
             },
@@ -1455,7 +760,7 @@
               "question": "8 times which number is 56?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-7b15-9daa-c2694b8335dc",
+              "questionId": "01a2ab0e-d452-7ef3-866c-b77fb6472486",
               "set": null,
               "answered": null
             },
@@ -1475,7 +780,7 @@
               "question": "108 chairs stand in rows of 9. How many rows are there?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-71e8-9c83-7cc8812ffc40",
+              "questionId": "01a2ab0e-d452-7024-ace2-43f2e5a8e866",
               "set": null,
               "answered": null
             },
@@ -1491,11 +796,11 @@
               "skillId": "b2dc095d-b64e-8291-8056-4ce38abe15ef",
               "visual": null,
               "format": "multipleChoice",
-              "options": ["5/3", "5/8", "3/8"],
+              "options": ["3/8", "5/8", "5/3"],
               "question": "A pizza has 8 slices and 3 are eaten. What part is left?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-756d-bdab-5f9e1cd95afb",
+              "questionId": "01a2ab0e-d452-7a0f-9f1a-30c58bc2dea4",
               "set": null,
               "answered": null
             },
@@ -1515,7 +820,7 @@
               "question": "A third of 24 students walk to school. How many walk?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-7017-b9af-c680ad19d850",
+              "questionId": "01a2ab0e-d452-7d4b-b454-b1aa62082635",
               "set": null,
               "answered": null
             },
@@ -1535,7 +840,7 @@
               "question": "Amara read 12 books, which is 3/4 of the shelf. How many books are on the shelf?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-7716-be36-b5168d9c76af",
+              "questionId": "01a2ab0e-d452-73a8-8084-fea6a4a79a3a",
               "set": null,
               "answered": null
             },
@@ -1555,7 +860,7 @@
               "question": "A pencil case costs $1.55. What do 2 cost?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-70b3-9e0e-7af39b12fad3",
+              "questionId": "01a2ab0e-d452-7051-b0cc-2a439564e1bb",
               "set": null,
               "answered": null
             },
@@ -1575,7 +880,7 @@
               "question": "Bao pays for a $3.75 sandwich with $5. How much change comes back?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-77d3-897b-a1e7a637df1b",
+              "questionId": "01a2ab0e-d452-708e-b56f-b64f62b541f1",
               "set": null,
               "answered": null
             },
@@ -1595,7 +900,7 @@
               "question": "6 oranges cost $4.20. What does one cost?",
               "citation": null,
               "points": 1,
-              "questionId": "01a2aa1b-e999-7162-ae5f-5d2021a7e40d",
+              "questionId": "01a2ab0e-d452-7799-8853-c79f072cd0e9",
               "set": null,
               "answered": null
             }
@@ -1609,24 +914,24 @@
     {
       "operation": "startPractice",
       "sent": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
-      "body": { "data": { "workId": "01a2aa1b-fe18-7296-abdf-7d2c40169efb" } }
+      "body": { "data": { "workId": "01a2ab0e-ef8c-70e0-bda6-5f2d8099234f" } }
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e997-7a09-89ce-a989176e021e" },
+      "sent": { "questionId": "01a2ab0e-d44f-7eaa-8138-2e09b9e95f64" },
       "body": {
         "data": {
           "feedback": {
             "blank": false,
             "hyperdrive": { "level": 1, "streak": 0 },
-            "isCorrect": false,
+            "isCorrect": true,
             "mistakeFixed": false,
             "reinforcementLessons": null,
             "savedToNotebook": false,
             "transcript": null,
             "trap": null,
-            "correctAnswer": { "selectedIndex": 1 },
-            "explanation": "Two more of each isn’t the same: 2 more cups is too little water for 2 more lemons. Both doubled, so every lemon still gets the same water.",
+            "correctAnswer": { "selectedIndex": 0 },
+            "explanation": "Both doubled, so every lemon still gets the same water.",
             "workedSteps": []
           }
         }
@@ -1634,7 +939,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e997-7c8e-8b68-f42c4e78de26" },
+      "sent": { "questionId": "01a2ab0e-d44f-7879-83cb-34e8caead9d9" },
       "body": {
         "data": {
           "feedback": {
@@ -1655,7 +960,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e997-75b6-865a-10ddc3d1b014" },
+      "sent": { "questionId": "01a2ab0e-d44f-7fd6-9a41-b7694c393e92" },
       "body": {
         "data": {
           "feedback": {
@@ -1667,7 +972,7 @@
             "savedToNotebook": false,
             "transcript": null,
             "trap": null,
-            "correctAnswer": { "selectedIndex": 2 },
+            "correctAnswer": { "selectedIndex": 1 },
             "explanation": "Oats were halved and nuts divided by 4, so it has fewer nuts in each bite. Both are divided by 4, so each bite is the same.",
             "workedSteps": []
           }
@@ -1676,7 +981,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e997-7e46-bf94-e4ad03d56745" },
+      "sent": { "questionId": "01a2ab0e-d44f-7b49-9669-30057b277ef9" },
       "body": {
         "data": {
           "feedback": {
@@ -1688,8 +993,8 @@
             "savedToNotebook": false,
             "transcript": null,
             "trap": null,
-            "correctAnswer": { "selectedIndex": 2 },
-            "explanation": "It has more sugar, but also twice the water. For the same 8 cups, A has 6 spoons. For 8 cups, A would have 6 spoons, and B has only 5.",
+            "correctAnswer": { "selectedIndex": 1 },
+            "explanation": "Double A and you get 6 spoons in 8 cups. B has 5. For 8 cups, A would have 6 spoons, and B has only 5.",
             "workedSteps": []
           }
         }
@@ -1697,7 +1002,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e997-7600-8cb4-777f2975db56" },
+      "sent": { "questionId": "01a2ab0e-d44f-7ff8-8680-350f4414c332" },
       "body": {
         "data": {
           "feedback": {
@@ -1718,7 +1023,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-786c-9556-f573d59e2432" },
+      "sent": { "questionId": "01a2ab0e-d44f-7043-990b-729c6559a30f" },
       "body": {
         "data": {
           "feedback": {
@@ -1739,7 +1044,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-7df2-8d0e-e7fe82c63558" },
+      "sent": { "questionId": "01a2ab0e-d44f-76ff-bb26-1e4074d0604e" },
       "body": {
         "data": {
           "feedback": {
@@ -1760,7 +1065,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-7301-85ae-d6fcef5f4740" },
+      "sent": { "questionId": "01a2ab0e-d450-761a-bc35-118bd6e7c679" },
       "body": {
         "data": {
           "feedback": {
@@ -1781,7 +1086,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-7314-be8b-77b6a89fde6d" },
+      "sent": { "questionId": "01a2ab0e-d450-7159-9d60-a92c9c84e44d" },
       "body": {
         "data": {
           "feedback": {
@@ -1802,7 +1107,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-7693-b7bf-91988777b24d" },
+      "sent": { "questionId": "01a2ab0e-d450-7076-860a-8e0d3a680565" },
       "body": {
         "data": {
           "feedback": {
@@ -1823,7 +1128,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-7164-8835-edbc2999524f" },
+      "sent": { "questionId": "01a2ab0e-d450-74ed-87ff-beb94278a0a7" },
       "body": {
         "data": {
           "feedback": {
@@ -1844,7 +1149,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-7deb-b596-a476783c6c69" },
+      "sent": { "questionId": "01a2ab0e-d450-71de-8587-ceafa7b5de52" },
       "body": {
         "data": {
           "feedback": {
@@ -1856,8 +1161,8 @@
             "savedToNotebook": false,
             "transcript": null,
             "trap": null,
-            "correctAnswer": { "selectedIndex": 2 },
-            "explanation": "It has more mango, but for 20 of milk it’s 14. For 20 of milk, it has 15 of mango.",
+            "correctAnswer": { "selectedIndex": 3 },
+            "explanation": "For 20 of milk, it’s 10. For 20 of milk, it has 15 of mango.",
             "workedSteps": []
           }
         }
@@ -1865,7 +1170,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-77bf-a39c-e4c436a4d788" },
+      "sent": { "questionId": "01a2ab0e-d450-7441-a0ed-afdca94029ef" },
       "body": {
         "data": {
           "feedback": {
@@ -1886,7 +1191,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-7d5e-90f7-2b1691922da9" },
+      "sent": { "questionId": "01a2ab0e-d450-7d7e-847a-a3f2c6dd296b" },
       "body": {
         "data": {
           "feedback": {
@@ -1907,7 +1212,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e998-7c05-8299-12f026996dee" },
+      "sent": { "questionId": "01a2ab0e-d450-7ac7-a379-3d05de069ea0" },
       "body": {
         "data": {
           "feedback": {
@@ -1928,7 +1233,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-7aff-8939-987a3192e8ac" },
+      "sent": { "questionId": "01a2ab0e-d452-7816-b12d-82b122df2191" },
       "body": {
         "data": {
           "feedback": {
@@ -1950,7 +1255,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-756b-9aaa-c288dfeb21f7" },
+      "sent": { "questionId": "01a2ab0e-d452-7591-8a87-33794e513033" },
       "body": {
         "data": {
           "feedback": {
@@ -1971,7 +1276,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-7b15-9daa-c2694b8335dc" },
+      "sent": { "questionId": "01a2ab0e-d452-7ef3-866c-b77fb6472486" },
       "body": {
         "data": {
           "feedback": {
@@ -1992,7 +1297,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-71e8-9c83-7cc8812ffc40" },
+      "sent": { "questionId": "01a2ab0e-d452-7024-ace2-43f2e5a8e866" },
       "body": {
         "data": {
           "feedback": {
@@ -2013,7 +1318,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-756d-bdab-5f9e1cd95afb" },
+      "sent": { "questionId": "01a2ab0e-d452-7a0f-9f1a-30c58bc2dea4" },
       "body": {
         "data": {
           "feedback": {
@@ -2026,7 +1331,7 @@
             "transcript": null,
             "trap": null,
             "correctAnswer": { "selectedIndex": 1 },
-            "explanation": "It compares the two parts. The whole is all 8 slices. 5 of the 8 slices are left.",
+            "explanation": "That's what was eaten. 5 of the 8 slices are left.",
             "workedSteps": []
           }
         }
@@ -2034,7 +1339,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-7017-b9af-c680ad19d850" },
+      "sent": { "questionId": "01a2ab0e-d452-7d4b-b454-b1aa62082635" },
       "body": {
         "data": {
           "feedback": {
@@ -2055,7 +1360,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-7716-be36-b5168d9c76af" },
+      "sent": { "questionId": "01a2ab0e-d452-73a8-8084-fea6a4a79a3a" },
       "body": {
         "data": {
           "feedback": {
@@ -2076,7 +1381,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-70b3-9e0e-7af39b12fad3" },
+      "sent": { "questionId": "01a2ab0e-d452-7051-b0cc-2a439564e1bb" },
       "body": {
         "data": {
           "feedback": {
@@ -2097,7 +1402,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-77d3-897b-a1e7a637df1b" },
+      "sent": { "questionId": "01a2ab0e-d452-708e-b56f-b64f62b541f1" },
       "body": {
         "data": {
           "feedback": {
@@ -2118,7 +1423,7 @@
     },
     {
       "operation": "answerPractice",
-      "sent": { "questionId": "01a2aa1b-e999-7162-ae5f-5d2021a7e40d" },
+      "sent": { "questionId": "01a2ab0e-d452-7799-8853-c79f072cd0e9" },
       "body": {
         "data": {
           "feedback": {
@@ -2139,8 +1444,8 @@
     },
     {
       "operation": "finishPractice",
-      "sent": { "workId": "01a2aa1b-fe18-7296-abdf-7d2c40169efb" },
-      "body": { "data": { "finished": { "right": 4, "waiting": 0, "wrong": 21 } } }
+      "sent": { "workId": "01a2ab0e-ef8c-70e0-bda6-5f2d8099234f" },
+      "body": { "data": { "finished": { "right": 5, "waiting": 0, "wrong": 20 } } }
     },
     {
       "operation": "openMyDay",
@@ -2166,24 +1471,6 @@
                 "name": { "en": "English language arts", "es": "Inglés" }
               },
               "title": "The bridge of roots"
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
-              "kind": "lesson",
-              "minutes": 5,
-              "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
-              },
-              "title": "Paint that matches"
             },
             {
               "dueOn": null,
@@ -2228,10 +1515,10 @@
               "isMissed": false,
               "isOpen": true,
               "isStarted": false,
-              "key": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f",
+              "key": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a",
               "kind": "file",
               "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
+              "opens": { "assignmentId": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a" },
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
@@ -2270,16 +1557,16 @@
             "isMissed": false,
             "isOpen": true,
             "isStarted": false,
-            "key": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c",
-            "kind": "test",
-            "minutes": null,
-            "opens": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
+            "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
+            "kind": "lesson",
+            "minutes": 5,
+            "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
             "subject": {
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
-            "title": "Ratios check"
+            "title": "Paint that matches"
           },
           "goal": { "share": 1 },
           "languages": ["en"],
@@ -2332,29 +1619,10 @@
               "isMissed": false,
               "isOpen": true,
               "isStarted": false,
-              "key": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c",
-              "kind": "test",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
-              },
-              "title": "Ratios check",
-              "isDone": false
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f",
+              "key": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a",
               "kind": "file",
               "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
+              "opens": { "assignmentId": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a" },
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
@@ -2460,6 +1728,7 @@
         "data": {
           "accountId": null,
           "buddy": { "kind": "noodle", "name": "Noodle" },
+          "email": null,
           "kind": "student",
           "name": "Ava Moss",
           "schools": [
@@ -2487,6 +1756,7 @@
         "data": {
           "accountId": null,
           "buddy": null,
+          "email": null,
           "kind": "student",
           "name": "Ava Moss",
           "schools": [
@@ -2552,24 +1822,6 @@
             },
             {
               "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
-              "kind": "lesson",
-              "minutes": 5,
-              "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
-              },
-              "title": "Paint that matches"
-            },
-            {
-              "dueOn": null,
               "hasWords": true,
               "isAgain": false,
               "isMissed": false,
@@ -2611,10 +1863,10 @@
               "isMissed": false,
               "isOpen": true,
               "isStarted": false,
-              "key": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f",
+              "key": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a",
               "kind": "file",
               "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
+              "opens": { "assignmentId": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a" },
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
@@ -2653,16 +1905,16 @@
             "isMissed": false,
             "isOpen": true,
             "isStarted": false,
-            "key": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c",
-            "kind": "test",
-            "minutes": null,
-            "opens": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
+            "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
+            "kind": "lesson",
+            "minutes": 5,
+            "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
             "subject": {
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
               "name": { "en": "Mathematics", "es": "Matemáticas" }
             },
-            "title": "Ratios check"
+            "title": "Paint that matches"
           },
           "goal": { "share": 1 },
           "languages": ["en"],
@@ -2713,29 +1965,10 @@
               "isMissed": false,
               "isOpen": true,
               "isStarted": false,
-              "key": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c",
-              "kind": "test",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-fa75-70f2-aae5-7791b563cb9c" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" }
-              },
-              "title": "Ratios check",
-              "isDone": false
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f",
+              "key": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a",
               "kind": "file",
               "minutes": null,
-              "opens": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
+              "opens": { "assignmentId": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a" },
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
@@ -3006,7 +2239,7 @@
         "data": {
           "certificates": [
             {
-              "code": "2CDB11880980",
+              "code": "4DFF59536717",
               "completedOn": "2026-11-03",
               "language": "en",
               "title": "Python for beginners"
@@ -3299,11 +2532,11 @@
                 "question": "Which jug tastes the same as 2 lemons in 3 cups of water?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7c18-9e16-3c25b0dd87a5",
+                "questionId": "01a2ab0e-d5c9-70fa-ac83-e9bf0b9ed26c",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7c18-9e16-3c25b0dd87a5",
+              "id": "01a2ab0e-d5c9-70fa-ac83-e9bf0b9ed26c",
               "outOf": 1,
               "points": 1,
               "right": "4 lemons in 6 cups",
@@ -3329,11 +2562,11 @@
                 "question": "How much yellow goes with 6 cups of blue?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-75c0-9f20-e3f9df765549",
+                "questionId": "01a2ab0e-d5c9-7b57-81de-8616f75ce48c",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-75c0-9f20-e3f9df765549",
+              "id": "01a2ab0e-d5c9-7b57-81de-8616f75ce48c",
               "outOf": 1,
               "points": 1,
               "right": "10 cups",
@@ -3356,18 +2589,18 @@
                 "visual": null,
                 "format": "multipleChoice",
                 "options": [
-                  "8 cups of oats and 4 of nuts",
                   "3 cups of oats and 2 of nuts",
+                  "8 cups of oats and 4 of nuts",
                   "6 cups of oats and 2 of nuts"
                 ],
                 "question": "Which is the same mix, in a smaller bowl?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-77df-ba49-ba2966d0f47c",
+                "questionId": "01a2ab0e-d5c9-786c-b3d2-a8b779fe470b",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-77df-ba49-ba2966d0f47c",
+              "id": "01a2ab0e-d5c9-786c-b3d2-a8b779fe470b",
               "outOf": 1,
               "points": 1,
               "right": "3 cups of oats and 2 of nuts",
@@ -3389,15 +2622,15 @@
                 "skillId": "d806e963-cf54-855e-8592-0cc61a59ece1",
                 "visual": null,
                 "format": "multipleChoice",
-                "options": ["Drink A", "They’re the same", "Drink B"],
+                "options": ["Drink B", "They’re the same", "Drink A"],
                 "question": "Which drink is sweeter?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-70dc-a73f-f68f6b30f830",
+                "questionId": "01a2ab0e-d5c9-7730-9520-2da6b5dab6fc",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-70dc-a73f-f68f6b30f830",
+              "id": "01a2ab0e-d5c9-7730-9520-2da6b5dab6fc",
               "outOf": 1,
               "points": 1,
               "right": "Drink A",
@@ -3423,11 +2656,11 @@
                 "question": "5 notebooks cost $8. What do 15 cost?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-770b-8aaf-eb059c81409e",
+                "questionId": "01a2ab0e-d5c9-7430-8c9e-b9c80681bf48",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-770b-8aaf-eb059c81409e",
+              "id": "01a2ab0e-d5c9-7430-8c9e-b9c80681bf48",
               "outOf": 1,
               "points": 1,
               "right": "$24",
@@ -3453,11 +2686,11 @@
                 "question": "2 red for 3 blue is the same mix as 4 red for 6 blue.",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7442-b21e-f147d80dc688",
+                "questionId": "01a2ab0e-d5c9-753c-b114-5313075595ea",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7442-b21e-f147d80dc688",
+              "id": "01a2ab0e-d5c9-753c-b114-5313075595ea",
               "outOf": 1,
               "points": 0,
               "right": "true",
@@ -3483,11 +2716,11 @@
                 "question": "4 steps take 3 seconds. How long do 12 steps take?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7a7d-bbd8-aad1021c4525",
+                "questionId": "01a2ab0e-d5c9-764e-bb28-02a605be97b1",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7a7d-bbd8-aad1021c4525",
+              "id": "01a2ab0e-d5c9-764e-bb28-02a605be97b1",
               "outOf": 1,
               "points": 1,
               "right": "9 seconds",
@@ -3513,11 +2746,11 @@
                 "question": "On a map, 2 cm is 5 km. How far is 7 cm?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7ce1-b7ef-a996522cc275",
+                "questionId": "01a2ab0e-d5c9-7cf6-a84e-0c70174f4766",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7ce1-b7ef-a996522cc275",
+              "id": "01a2ab0e-d5c9-7cf6-a84e-0c70174f4766",
               "outOf": 1,
               "points": 1,
               "right": "17.5 km",
@@ -3543,11 +2776,11 @@
                 "question": "If you add 2 cups of juice and 2 of water to 3 of juice and 5 of water, it tastes the same.",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7d3b-8a7b-c524e39c5ee3",
+                "questionId": "01a2ab0e-d5c9-7199-89c0-41a30d78ae4b",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7d3b-8a7b-c524e39c5ee3",
+              "id": "01a2ab0e-d5c9-7199-89c0-41a30d78ae4b",
               "outOf": 1,
               "points": 0,
               "right": "false",
@@ -3573,11 +2806,11 @@
                 "question": "A class has 2 girls for every 3 boys. There are 12 boys. How many students are there?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-72fd-8368-aa3fbade9b6e",
+                "questionId": "01a2ab0e-d5c9-765a-bad9-8d1a872d0be5",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-72fd-8368-aa3fbade9b6e",
+              "id": "01a2ab0e-d5c9-765a-bad9-8d1a872d0be5",
               "outOf": 1,
               "points": 1,
               "right": "20",
@@ -3603,11 +2836,11 @@
                 "question": "Ana rides 18 km in 45 minutes. At that speed, how far does she get in an hour?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-79da-a27e-f821ccd7cd70",
+                "questionId": "01a2ab0e-d5c9-761a-9936-60de2315ccd5",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-79da-a27e-f821ccd7cd70",
+              "id": "01a2ab0e-d5c9-761a-9936-60de2315ccd5",
               "outOf": 1,
               "points": 1,
               "right": "24 km",
@@ -3630,19 +2863,19 @@
                 "visual": null,
                 "format": "multipleChoice",
                 "options": [
-                  "7 of mango to 10 of milk",
                   "1 of mango to 2 of milk",
-                  "2 of mango to 5 of milk",
-                  "3 of mango to 4 of milk"
+                  "7 of mango to 10 of milk",
+                  "3 of mango to 4 of milk",
+                  "2 of mango to 5 of milk"
                 ],
                 "question": "Which mix has the most mango?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7ae4-8c84-fb7bb6567896",
+                "questionId": "01a2ab0e-d5c9-7bd1-9614-40d119548de8",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7ae4-8c84-fb7bb6567896",
+              "id": "01a2ab0e-d5c9-7bd1-9614-40d119548de8",
               "outOf": 1,
               "points": 1,
               "right": "3 of mango to 4 of milk",
@@ -3668,11 +2901,11 @@
                 "question": "A salad for 4 people takes 6 tomatoes. How many tomatoes make it for 8?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7408-ad4e-3d222b347dd4",
+                "questionId": "01a2ab0e-d5c9-7ced-b1e1-cc760c39a84c",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7408-ad4e-3d222b347dd4",
+              "id": "01a2ab0e-d5c9-7ced-b1e1-cc760c39a84c",
               "outOf": 1,
               "points": 1,
               "right": "12 tomatoes",
@@ -3698,11 +2931,11 @@
                 "question": "Pancakes for 4 people take 2 cups of milk. How much milk makes them for 6?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7cc9-8f58-85480eaaa1ad",
+                "questionId": "01a2ab0e-d5c9-77e0-a123-8c109f517a71",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7cc9-8f58-85480eaaa1ad",
+              "id": "01a2ab0e-d5c9-77e0-a123-8c109f517a71",
               "outOf": 1,
               "points": 1,
               "right": "3 cups",
@@ -3728,11 +2961,11 @@
                 "question": "Soup for 2 people takes 3 carrots. How many carrots make it for 10?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7977-b41b-02cd2da961a9",
+                "questionId": "01a2ab0e-d5c9-700c-a78d-6862873ca4ad",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7977-b41b-02cd2da961a9",
+              "id": "01a2ab0e-d5c9-700c-a78d-6862873ca4ad",
               "outOf": 1,
               "points": 1,
               "right": "15 carrots",
@@ -3758,11 +2991,11 @@
                 "visual": null,
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7246-ae2b-d5fcc1228197",
+                "questionId": "01a2ab0e-d5c9-7d3f-ba64-e83c68a675ef",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7246-ae2b-d5fcc1228197",
+              "id": "01a2ab0e-d5c9-7d3f-ba64-e83c68a675ef",
               "outOf": 1,
               "points": 0,
               "right": "9",
@@ -3788,11 +3021,11 @@
                 "question": "A box holds 6 eggs. How many eggs are in 4 boxes?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7af8-a90d-47fc8073f317",
+                "questionId": "01a2ab0e-d5c9-77ba-b1d0-f8d0af076ae3",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7af8-a90d-47fc8073f317",
+              "id": "01a2ab0e-d5c9-77ba-b1d0-f8d0af076ae3",
               "outOf": 1,
               "points": 1,
               "right": "24",
@@ -3818,11 +3051,11 @@
                 "question": "8 times which number is 56?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7813-a581-646362e0827e",
+                "questionId": "01a2ab0e-d5c9-7363-b098-b25b7a3e572f",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7813-a581-646362e0827e",
+              "id": "01a2ab0e-d5c9-7363-b098-b25b7a3e572f",
               "outOf": 1,
               "points": 1,
               "right": "7",
@@ -3848,11 +3081,11 @@
                 "question": "108 chairs stand in rows of 9. How many rows are there?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-762f-955e-da8b6b98f4fa",
+                "questionId": "01a2ab0e-d5c9-7892-9e99-7d8bcca47bd3",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-762f-955e-da8b6b98f4fa",
+              "id": "01a2ab0e-d5c9-7892-9e99-7d8bcca47bd3",
               "outOf": 1,
               "points": 1,
               "right": "12",
@@ -3874,15 +3107,15 @@
                 "skillId": "b2dc095d-b64e-8291-8056-4ce38abe15ef",
                 "visual": null,
                 "format": "multipleChoice",
-                "options": ["3/8", "5/8", "5/3"],
+                "options": ["3/8", "5/3", "5/8"],
                 "question": "A pizza has 8 slices and 3 are eaten. What part is left?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-726b-ba01-de321a38ecd0",
+                "questionId": "01a2ab0e-d5c9-77ce-b4f5-f5bcb81e56d6",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-726b-ba01-de321a38ecd0",
+              "id": "01a2ab0e-d5c9-77ce-b4f5-f5bcb81e56d6",
               "outOf": 1,
               "points": 1,
               "right": "5/8",
@@ -3908,11 +3141,11 @@
                 "question": "A third of 24 students walk to school. How many walk?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-75d3-a60e-738c12b1aa43",
+                "questionId": "01a2ab0e-d5c9-71af-8cf7-90dc925a475b",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-75d3-a60e-738c12b1aa43",
+              "id": "01a2ab0e-d5c9-71af-8cf7-90dc925a475b",
               "outOf": 1,
               "points": 1,
               "right": "8",
@@ -3938,11 +3171,11 @@
                 "question": "Amara read 12 books, which is 3/4 of the shelf. How many books are on the shelf?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7c45-8d0f-b2559b1c6f44",
+                "questionId": "01a2ab0e-d5c9-7a2c-aa28-c44204d33858",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7c45-8d0f-b2559b1c6f44",
+              "id": "01a2ab0e-d5c9-7a2c-aa28-c44204d33858",
               "outOf": 1,
               "points": 1,
               "right": "16",
@@ -3968,11 +3201,11 @@
                 "question": "A pencil case costs $1.55. What do 2 cost?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7958-be4c-11a4963e5eb1",
+                "questionId": "01a2ab0e-d5c9-73e8-a0d5-ae66b3c4b52b",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7958-be4c-11a4963e5eb1",
+              "id": "01a2ab0e-d5c9-73e8-a0d5-ae66b3c4b52b",
               "outOf": 1,
               "points": 1,
               "right": "$3.10",
@@ -3998,11 +3231,11 @@
                 "question": "Bao pays for a $3.75 sandwich with $5. How much change comes back?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-7390-a5f5-20b8d05e4c2f",
+                "questionId": "01a2ab0e-d5c9-79b1-90f7-ae1e788c58c8",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-7390-a5f5-20b8d05e4c2f",
+              "id": "01a2ab0e-d5c9-79b1-90f7-ae1e788c58c8",
               "outOf": 1,
               "points": 1,
               "right": "$1.25",
@@ -4028,11 +3261,11 @@
                 "question": "6 oranges cost $4.20. What does one cost?",
                 "citation": null,
                 "points": 1,
-                "questionId": "01a2aa1b-ea76-771a-b868-c291aade7c31",
+                "questionId": "01a2ab0e-d5c9-70f8-9165-44a38236cd3d",
                 "set": null
               },
               "everyoneGot": false,
-              "id": "01a2aa1b-ea76-771a-b868-c291aade7c31",
+              "id": "01a2ab0e-d5c9-70f8-9165-44a38236cd3d",
               "outOf": 1,
               "points": 1,
               "right": "$0.70",
@@ -4081,7 +3314,7 @@
           "text": "The one in the dark grew long and thin. Then it fell over.",
           "texts": [],
           "title": "A plant in the dark",
-          "workId": "01a2aa1b-fb23-7132-8541-7080f9fcd171"
+          "workId": "01a2ab0e-ea7a-7886-a1de-1a1f8acf61ab"
         }
       }
     },
@@ -4108,7 +3341,7 @@
           "text": "There is a red door on my street and a dog that barks at bikes.",
           "texts": [],
           "title": "Your street",
-          "workId": "01a2aa1b-fb6e-73a4-94d3-ed74297e0c24"
+          "workId": "01a2ab0e-eb00-7537-ab90-5dd2dca39380"
         }
       }
     },
@@ -4157,7 +3390,7 @@
     },
     {
       "operation": "seeHandIn",
-      "sent": { "assignmentId": "01a2aa1b-f9eb-7cd8-9d8a-da215426250f" },
+      "sent": { "assignmentId": "01a2ab0e-e9e8-7704-8e8f-c770a6bb4d2a" },
       "body": {
         "data": {
           "accepts": ["photo", "text", "voice", "file"],
@@ -4230,8 +3463,8 @@
       "sent": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
       "body": {
         "data": {
-          "attemptId": "71b65e99-67d1-4607-a3d2-ef5c8a7969b5",
-          "workId": "01a2aa1b-fda7-708f-83e1-3e50d60f8f80"
+          "attemptId": "7fad509a-5608-4863-abc8-973b2dfd8504",
+          "workId": "01a2ab0e-eed9-7c8a-9b71-764ed4d5e1f7"
         }
       }
     }
