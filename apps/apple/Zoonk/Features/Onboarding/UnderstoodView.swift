@@ -135,10 +135,6 @@ struct ReadDraftView: View {
   }
 
   var body: some View {
-    outcome
-  }
-
-  @ViewBuilder private var outcome: some View {
     switch draft.understanding?.value1 {
     case .PathGoalUnderstandingUnknown: EmptyView()
     case .PathGoalUnderstandingGoals(let understood):
@@ -318,25 +314,21 @@ private struct UnderstoodCard: View {
   @State private var editingMaterial = false
   @State private var replacement = MaterialComposer()
   @State private var editing: FieldEdit?
-  @State private var choosingVariety: VarietyChoice?
-  @State private var choosingCountry: VarietyChoice?
-  @State private var choosingFocus: VarietyChoice?
-  @State private var choosingAim: VarietyChoice?
-  @State private var choosingPurpose: VarietyChoice?
-  @State private var choosingInstrument: VarietyChoice?
+  @State private var choosing: FieldEdit?
   @State private var countryAsked: Set<Int> = []
   @State private var edit = RowEdit()
 
-  private struct FieldEdit: Equatable {
+  private struct FieldEdit: Hashable, Identifiable {
     let goal: Int
     let field: UnderstoodField
+
+    var id: Self { self }
   }
 
-  private struct VarietyChoice: Identifiable {
-    let goal: Int
-
-    var id: Int { goal }
-  }
+  /// Picked in a sheet. A target score is too, once its row has aims to pick from.
+  private static let sheetFields: Set<UnderstoodField> = [
+    .targetRegion, .contentCountry, .languageFocus, .instrument, .purpose,
+  ]
 
   var body: some View {
     ZoonkList {
@@ -363,18 +355,10 @@ private struct UnderstoodCard: View {
                   guard !isCreating, !rewriting, editing == nil else { return }
                   replacement = MaterialComposer(items: draft.materialToKeep)
                   editingMaterial = true
-                } else if row.field == .targetRegion {
-                  choosingVariety = isEditing ? VarietyChoice(goal: index) : nil
-                } else if row.field == .contentCountry {
-                  choosingCountry = isEditing ? VarietyChoice(goal: index) : nil
-                } else if row.field == .languageFocus {
-                  choosingFocus = isEditing ? VarietyChoice(goal: index) : nil
-                } else if row.field == .instrument {
-                  choosingInstrument = isEditing ? VarietyChoice(goal: index) : nil
-                } else if row.field == .purpose {
-                  choosingPurpose = isEditing ? VarietyChoice(goal: index) : nil
-                } else if !row.aimChoices.isEmpty {
-                  choosingAim = isEditing ? VarietyChoice(goal: index) : nil
+                } else if let field = row.field,
+                  Self.sheetFields.contains(field) || !row.aimChoices.isEmpty
+                {
+                  choosing = isEditing ? FieldEdit(goal: index, field: field) : nil
                 } else {
                   editing = isEditing ? row.field.map { FieldEdit(goal: index, field: $0) } : nil
                 }
@@ -436,52 +420,57 @@ private struct UnderstoodCard: View {
         onRewrite(.material(replacement.items))
       }
     }
-    .sheet(item: $choosingCountry) { choice in
-      countryPicker(goal: choice.goal)
-    }
-    .sheet(item: $choosingFocus) { choice in
-      if let focus = rows(goal: choice.goal).first(where: { $0.field == .languageFocus })?.focus {
+    .sheet(item: $choosing, content: choices)
+  }
+
+  @ViewBuilder
+  private func choices(_ choice: FieldEdit) -> some View {
+    let goal = choice.goal
+
+    switch choice.field {
+    case .contentCountry:
+      countryPicker(goal: goal)
+    case .languageFocus:
+      if let focus = rows(goal: goal).first(where: { $0.field == .languageFocus })?.focus {
         LanguageFocusChoicesSheet(
           focus: focus.value, callsRequirePlus: focus.callsRequirePlus
         ) { picked in
-          await save(field: .languageFocus, goal: choice.goal, value: picked.rawValue)
+          await save(field: .languageFocus, goal: goal, value: picked.rawValue)
         }
         .zoonkSheet()
       }
-    }
-    .sheet(item: $choosingPurpose) { choice in
+    case .purpose:
       PurposeChoicesSheet(
-        purpose: rows(goal: choice.goal).first(where: { $0.field == .purpose })?.editValue.flatMap(
+        purpose: rows(goal: goal).first(where: { $0.field == .purpose })?.editValue.flatMap(
           GoalPurpose.init(rawValue:))
       ) { picked in
-        await save(field: .purpose, goal: choice.goal, value: picked.rawValue)
+        await save(field: .purpose, goal: goal, value: picked.rawValue)
       }
       .zoonkSheet()
-    }
-    .sheet(item: $choosingInstrument) { choice in
+    case .instrument:
       InstrumentChoicesSheet(
-        choices: understood.goals[choice.goal].instrumentChoices.pickable,
-        current: rows(goal: choice.goal).first { $0.field == .instrument }?.instrument
+        choices: understood.goals[goal].instrumentChoices.pickable,
+        current: rows(goal: goal).first { $0.field == .instrument }?.instrument
       ) { picked in
-        await save(field: .instrument, goal: choice.goal, value: picked.id.rawValue)
+        await save(field: .instrument, goal: goal, value: picked.id.rawValue)
       }
       .zoonkSheet()
-    }
-    .sheet(item: $choosingAim) { choice in
-      if let languageAim = languageAim(goal: choice.goal) {
+    case .targetScore:
+      if let languageAim = languageAim(goal: goal) {
         AimChoicesSheet(languageAim: languageAim) { aim in
-          await save(field: .targetScore, goal: choice.goal, value: aim)
+          await save(field: .targetScore, goal: goal, value: aim)
         }
         .zoonkSheet()
       }
-    }
-    .sheet(item: $choosingVariety) { choice in
-      if let variety = variety(goal: choice.goal) {
+    case .targetRegion:
+      if let variety = variety(goal: goal) {
         LanguageVarietySheet(variety: variety) { region in
-          await save(field: .targetRegion, goal: choice.goal, value: region)
+          await save(field: .targetRegion, goal: goal, value: region)
         }
         .zoonkSheet()
       }
+    default:
+      EmptyView()
     }
   }
 
@@ -883,12 +872,8 @@ private struct UnderstoodRowView: View {
       .disabled(isSaving)
 
       if failed {
-        FailureLine(
-          message: LocalizedStringResource(
-            "That didn’t save. Try again.", table: "Onboarding",
-            comment: "A change couldn't be saved")
-        )
-        .typeStyle(.note)
+        FailureLine(message: TestCopy.saveFailure)
+          .typeStyle(.note)
       }
     }
   }
@@ -904,98 +889,94 @@ private struct UnderstoodRowView: View {
   }
 
   private var fact: some View {
-    Group {
-      HStack(alignment: .firstTextBaseline) {
-        VStack(alignment: .leading, spacing: 4) {
-          Text(row.label)
-            .typeStyle(.note)
-            .foregroundStyle(.mutedForeground)
+    HStack(alignment: .firstTextBaseline) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(row.label)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
 
-          // Material that's all gone leaves only its note.
-          if !row.value.isEmpty || !row.valueFacts.isEmpty {
-            HStack(alignment: .firstTextBaseline) {
-              if let instrument = row.instrument {
-                InstrumentMark(instrument: instrument)
-                  .alignmentGuide(.firstTextBaseline) { $0[.bottom] - $0.height * 0.2 }
-              }
+        // Material that's all gone leaves only its note.
+        if !row.value.isEmpty {
+          HStack(alignment: .firstTextBaseline) {
+            if let instrument = row.instrument {
+              InstrumentMark(instrument: instrument)
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - $0.height * 0.2 }
+            }
 
-              Group {
-                if row.valueFacts.isEmpty { Text(row.value) } else { FactSegments(row.valueFacts) }
-              }
+            Text(row.value)
               .typeWeight(.medium)
-              if let badge = row.badge {
-                Text(badge)
-                  .typeStyle(.meta)
-                  .foregroundStyle(.mutedForeground)
-              }
+            if let badge = row.badge {
+              Text(badge)
+                .typeStyle(.meta)
+                .foregroundStyle(.mutedForeground)
             }
-          }
-
-          if !row.noteFacts.isEmpty {
-            FactSegments(row.noteFacts)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          } else if let note = row.note, row.editsMaterial {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-              Image(systemName: "exclamationmark.triangle")
-                .accessibilityHidden(true)
-              Text(note)
-            }
-            .typeStyle(.note)
-            .foregroundStyle(.warningText)
-          } else if let note = row.note {
-            Text(note)
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-          }
-
-          if let source = row.source {
-            Link(destination: source.url) {
-              Label {
-                Text(
-                  "Source: \(source.name)", tableName: "Onboarding",
-                  comment: "Where an official fact comes from, a link to it"
-                )
-                .softLink()
-              } icon: {
-                Image(systemName: "arrow.up.right")
-              }
-              .labelStyle(SourceLinkLabelStyle())
-              .typeStyle(.note)
-            }
-            .foregroundStyle(.mutedForeground)
           }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
 
-        if row.canEdit {
-          Button {
-            onEdit(true)
-          } label: {
+        if !row.noteFacts.isEmpty {
+          FactSegments(row.noteFacts)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+        } else if let note = row.note, row.editsMaterial {
+          HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "exclamationmark.triangle")
+              .accessibilityHidden(true)
+            Text(note)
+          }
+          .typeStyle(.note)
+          .foregroundStyle(.warningText)
+        } else if let note = row.note {
+          Text(note)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+        }
+
+        if let source = row.source {
+          Link(destination: source.url) {
             Label {
               Text(
-                "Edit \(String(localized: row.label))", tableName: "Onboarding",
-                comment: "Fixes one understood fact; names the fact")
+                "Source: \(source.name)", tableName: "Onboarding",
+                comment: "Where an official fact comes from, a link to it"
+              )
+              .softLink()
             } icon: {
-              // Main's: a row picked from a list opens it with a chevron; any other is fixed.
-              Image(systemName: row.picksFromList ? "chevron.down" : "pencil")
+              Image(systemName: "arrow.up.right")
             }
-            .labelStyle(.iconOnly)
+            .labelStyle(SourceLinkLabelStyle())
+            .typeStyle(.note)
           }
-          .buttonStyle(.borderless)
           .foregroundStyle(.mutedForeground)
         }
       }
-      .accessibilityElement(children: .combine)
-      .accessibilityActions {
-        if row.canEdit {
-          Button {
-            onEdit(true)
-          } label: {
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      if row.canEdit {
+        Button {
+          onEdit(true)
+        } label: {
+          Label {
             Text(
               "Edit \(String(localized: row.label))", tableName: "Onboarding",
               comment: "Fixes one understood fact; names the fact")
+          } icon: {
+            // Main's: a row picked from a list opens it with a chevron; any other is fixed.
+            Image(systemName: row.picksFromList ? "chevron.down" : "pencil")
           }
+          .labelStyle(.iconOnly)
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.mutedForeground)
+      }
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityActions {
+      if row.canEdit {
+        Button {
+          onEdit(true)
+        } label: {
+          Text(
+            "Edit \(String(localized: row.label))", tableName: "Onboarding",
+            comment: "Fixes one understood fact; names the fact")
         }
       }
     }
@@ -1061,12 +1042,8 @@ private struct RowEditor: View {
       }
 
       if failed {
-        FailureLine(
-          message: LocalizedStringResource(
-            "That didn’t save. Try again.", table: "Onboarding",
-            comment: "A change couldn't be saved")
-        )
-        .typeStyle(.note)
+        FailureLine(message: TestCopy.saveFailure)
+          .typeStyle(.note)
       }
     }
     .onAppear(perform: start)

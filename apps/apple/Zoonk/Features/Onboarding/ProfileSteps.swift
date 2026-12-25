@@ -54,7 +54,7 @@ struct ProfileQuestionSections: View {
   @ViewBuilder private var work: some View {
     Section {
       ForEach(view.options, id: \.id) { option in
-        ProfileRow(label: Text(option.label), isOn: draft.picks == [option.id]) {
+        ChoiceRow(Text(option.label), isPicked: draft.picks == [option.id]) {
           draft.toggle(option.id)
         }
 
@@ -81,22 +81,22 @@ struct ProfileQuestionSections: View {
         }
       }
 
-      declineRow(.ratherNotSay)
+      declineRow
     }
   }
 
   private var addressForm: some View {
     Section {
       ForEach(view.options, id: \.id) { option in
-        ProfileRow(
-          label: Text(option.label), detail: option.description.map { Text($0) },
-          isOn: draft.picks == [option.id]
+        ChoiceRow(
+          Text(option.label), detail: option.description.map { Text($0) },
+          isPicked: draft.picks == [option.id]
         ) {
           draft.toggle(option.id)
         }
       }
 
-      declineRow(.ratherNotSay)
+      declineRow
     }
   }
 
@@ -188,9 +188,9 @@ struct ProfileQuestionSections: View {
   @ViewBuilder private var conditions: some View {
     Section {
       ForEach(view.options, id: \.id) { option in
-        ProfileRow(
-          label: Text(option.label), detail: option.description.map { Text($0) }, picks: .several,
-          isOn: draft.picks.contains(option.id)
+        ChoiceRow(
+          Text(option.label), detail: option.description.map { Text($0) }, picks: .several,
+          isPicked: draft.picks.contains(option.id)
         ) {
           draft.toggle(option.id)
           asksOther =
@@ -255,11 +255,10 @@ struct ProfileQuestionSections: View {
 
   /// Onboarding declines through its Skip, so only Settings shows the row: on a pick-one question
   /// it's the only way to take a pick back. A question with several picks declines by saving none.
-  @ViewBuilder
-  private func declineRow(_ decline: ProfileDraft.Decline) -> some View {
+  @ViewBuilder private var declineRow: some View {
     if !context.skipDeclines {
-      ProfileRow(label: ProfileCopy.decline(view.id, decline), isOn: draft.decline == decline) {
-        draft.toggle(decline)
+      ChoiceRow(ProfileCopy.ratherNotSay, isPicked: draft.isDeclinedByRow) {
+        draft.toggleDeclinedByRow()
       }
     }
   }
@@ -335,19 +334,6 @@ private struct ToolField: View {
   }
 }
 
-/// A selection row: its label, an optional line under it, and a check once picked.
-private struct ProfileRow: View {
-  let label: Text
-  var detail: Text?
-  var picks: ChoiceMark.Kind = .one
-  let isOn: Bool
-  let action: () -> Void
-
-  var body: some View {
-    ChoiceRow(label, detail: detail, picks: picks, isPicked: isOn, action: action)
-  }
-}
-
 /// The screens' copy. Option labels come from core, in the learner's language.
 enum ProfileCopy {
   static func title(_ question: ProfileQuestion) -> Text {
@@ -415,11 +401,8 @@ enum ProfileCopy {
     }
   }
 
-  static func decline(_ question: ProfileQuestion, _ decline: ProfileDraft.Decline) -> Text {
-    switch decline {
-    case .ratherNotSay:
-      Text("I’d rather not say", tableName: "AboutYou", comment: "Declines an About you question")
-    }
+  static var ratherNotSay: Text {
+    Text("I’d rather not say", tableName: "AboutYou", comment: "Declines an About you question")
   }
 
   static func favoritesLabel(_ question: ProfileQuestion) -> Text {
@@ -476,24 +459,12 @@ enum ProfileCopy {
 struct ProfileStep: View {
   let question: ProfileQuestionView
   let context: ProfileScreenContext
+  @State var draft: ProfileDraft
   let onAnswer: ([String: Any]) -> Void
   /// What Continue sent, for Back to reopen while it saves; Skip sends none.
   let onSent: (ProfileDraft?) -> Void
 
   @Environment(\.isSavingAnswer) private var isSaving
-  @State private var draft: ProfileDraft
-
-  init(
-    question: ProfileQuestionView, context: ProfileScreenContext, draft: ProfileDraft,
-    onAnswer: @escaping ([String: Any]) -> Void,
-    onSent: @escaping (ProfileDraft?) -> Void
-  ) {
-    self.question = question
-    self.context = context
-    self.onAnswer = onAnswer
-    self.onSent = onSent
-    _draft = State(initialValue: draft)
-  }
 
   var body: some View {
     let hasAnswer = !draft.isEmpty && draft.isComplete
@@ -513,8 +484,7 @@ struct ProfileStep: View {
     } buttons: {
       StepButtons(
         canContinue: hasAnswer,
-        skipLabel: question.id == .addressForm
-          ? ProfileCopy.decline(question.id, .ratherNotSay) : nil,
+        skipLabel: question.id == .addressForm ? ProfileCopy.ratherNotSay : nil,
         skipIcon: question.id == .addressForm ? .skip : nil,
         onContinue: continueWithAnswer
       ) {

@@ -333,9 +333,7 @@ private struct GoalStartFlow: View {
       // has them under its page.
       .onChange(of: shownDraft.map(questionsBehind), initial: true) { _, behind in
         guard let behind, !behind.isEmpty, path == [.draft] else { return }
-        var instantly = Transaction()
-        instantly.disablesAnimations = true
-        withTransaction(instantly) { path = behind + [.draft] }
+        withTransaction(\.disablesAnimations, true) { path = behind + [.draft] }
       }
       .onDisappear {
         composer.leave()
@@ -474,9 +472,7 @@ private struct GoalStartFlow: View {
       if next.count > path.count, next.starts(with: path.dropLast()) {
         path = next
       } else {
-        var instantly = Transaction()
-        instantly.disablesAnimations = true
-        withTransaction(instantly) { path = next }
+        withTransaction(\.disablesAnimations, true) { path = next }
       }
     }
   }
@@ -535,9 +531,7 @@ private struct GoalStartFlow: View {
     guard let shown = shownDraft else { return }
     let goal = SentGoal(draft: shown, keeping: composer.items, revision: revision)
     edit(goal)
-    var instantly = Transaction()
-    instantly.disablesAnimations = true
-    withTransaction(instantly) { path = [.draft] }
+    withTransaction(\.disablesAnimations, true) { path = [.draft] }
     send(goal.words, intent: goal.intent)
   }
 

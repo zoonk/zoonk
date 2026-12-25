@@ -995,7 +995,7 @@ enum PlanDate {
     return calendar
   }()
 
-  static func date(_ isoDate: String) -> Date? {
+  static func date(_ isoDate: String, calendar: Calendar = PlanDate.calendar) -> Date? {
     let parts = isoDate.split(separator: "-").compactMap { Int($0) }
 
     guard parts.count == 3 else {

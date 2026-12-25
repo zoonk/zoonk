@@ -1,12 +1,8 @@
 import SwiftUI
 
-/// What main's wide layout shows beside an onboarding screen once there's a goal: the plan so far.
-enum OnboardingAside {
-  case planSoFar([PlanFact])
-}
-
 extension EnvironmentValues {
-  @Entry var onboardingAside: OnboardingAside?
+  /// The plan so far, beside a step in main's wide layout; nil until there's a goal.
+  @Entry var onboardingAside: [PlanFact]?
 }
 
 extension View {
@@ -28,11 +24,8 @@ private struct OnboardingColumn<Lead: View>: ViewModifier {
 
   func body(content: Content) -> some View {
     OnboardingPaneColumn(isAvailable: aside != nil) {
-      switch aside {
-      case .planSoFar(let facts)?:
-        PlanSoFar(facts: facts, lead: lead)
-      case nil:
-        EmptyView()
+      if let aside {
+        PlanSoFar(facts: aside, lead: lead)
       }
     } content: { _ in
       content

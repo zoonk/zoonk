@@ -238,14 +238,12 @@ struct PlacementQuestionScreen<Media: View>: View {
   /// The sizes of the test's sections in order, where it has them.
   var groups: [Int] = []
   let question: PracticeQuestion
-  var askedIn: String?
   var labels = PracticeTrueFalseLabels.trueFalse
   var second: QuestionSecondAction?
   let isSaving: Bool
   let failures: Int
   var heldAnswer: PracticeAnswer?
   var retry: (() -> Void)?
-  var saveFailure: LocalizedStringResource?
   /// Said over the ways out behind ✕, when stopping is worth suggesting.
   var stopHint: LocalizedStringResource?
   /// What ✕ reports while this question shows.
@@ -276,10 +274,6 @@ struct PlacementQuestionScreen<Media: View>: View {
       asked.stimulus
     } response: {
       asked.response
-
-      if let saveFailure, !isSaving {
-        FailureLine(message: saveFailure)
-      }
 
       if failures > 0, !isSaving {
         if let retry {
@@ -339,7 +333,7 @@ struct PlacementQuestionScreen<Media: View>: View {
 
   private var asked: PracticeQuestionView {
     PracticeQuestionView(
-      question: question, labels: labels, isLocked: locked, askedIn: askedIn,
+      question: question, labels: labels, isLocked: locked,
       draft: retry == nil ? $draft : .constant(heldAnswer?.isDontKnow == true ? nil : heldAnswer)
     ) {
       answer in
@@ -347,34 +341,5 @@ struct PlacementQuestionScreen<Media: View>: View {
       submission = .confirm
       onAnswer(answer)
     }
-  }
-}
-
-extension PlacementQuestionScreen where Media == EmptyView {
-  init(
-    subject: String,
-    number: Int,
-    total: Int,
-    question: PracticeQuestion,
-    askedIn: String? = nil,
-    labels: PracticeTrueFalseLabels,
-    isSaving: Bool,
-    failures: Int,
-    heldAnswer: PracticeAnswer? = nil,
-    retry: (() -> Void)? = nil,
-    saveFailure: LocalizedStringResource? = nil,
-    stopHint: LocalizedStringResource? = nil,
-    context: AnalyticsEvent.TestContext? = nil,
-    onReport: @escaping () -> Void,
-    onAnswer: @escaping (PracticeAnswer) -> Void,
-    onStop: (() -> Void)?
-  ) {
-    self.init(
-      subject: subject, number: number, total: total, question: question, askedIn: askedIn,
-      labels: labels, isSaving: isSaving, failures: failures, heldAnswer: heldAnswer, retry: retry,
-      saveFailure: saveFailure,
-      stopHint: stopHint, context: context, onReport: onReport, onAnswer: onAnswer,
-      onStop: onStop, media: { EmptyView() }
-    )
   }
 }

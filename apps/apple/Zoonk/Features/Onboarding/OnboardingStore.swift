@@ -7,8 +7,6 @@ import Observation
 final class OnboardingStore {
   private(set) var sentGoal: SentGoal?
   let resume: Resource<OnboardingResume>
-  /// What each goal run's stream said of its deck: ready (its id), or nil once the run ended its
-  /// deck step without one. A ready onboarding read wins; a writing one may be older.
 
   @ObservationIgnored private let api: OnboardingAPI
   @ObservationIgnored private let cache: AppCache

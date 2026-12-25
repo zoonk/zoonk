@@ -16,7 +16,8 @@ final class PlacementTestRenderTests: XCTestCase {
     let window = try show(
       PlacementQuestionScreen(
         subject: "Cooking", number: 1, total: 12, question: question, labels: .trueFalse,
-        isSaving: false, failures: 0, onReport: {}, onAnswer: { submitted.append($0) }, onStop: {}
+        isSaving: false, failures: 0, onReport: {}, onAnswer: { submitted.append($0) }, onStop: {},
+        media: { EmptyView() }
       )
       .environment(AppRouter())
       .zoonkStyles())

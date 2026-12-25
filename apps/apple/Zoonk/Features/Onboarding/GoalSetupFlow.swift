@@ -97,7 +97,6 @@ final class GoalSetupFlow {
     sendNext()
   }
 
-  /// A touch began on setup's screen.
   func touched(
     at beganAt: ContinuousClock.Instant = .now, receivedAt: ContinuousClock.Instant? = nil
   ) {
@@ -325,13 +324,9 @@ enum SecondTap {
   static let pressLength = Duration.seconds(2)
 
   static func isTouchPress(
-    receivedAt: ContinuousClock.Instant?, at now: ContinuousClock.Instant
+    receivedAt: ContinuousClock.Instant, at now: ContinuousClock.Instant
   ) -> Bool {
-    guard let receivedAt else {
-      return false
-    }
-
-    return now - receivedAt < pressLength
+    now - receivedAt < pressLength
   }
 }
 

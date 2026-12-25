@@ -205,7 +205,6 @@ private struct ListeningMessage: View {
   let question: LevelTest.Question
   let owner: AnyHashable
   let onRetry: () -> Void
-  /// The message played to its end.
   let onHeard: () -> Void
 
   @Environment(VoiceServices.self) private var voice
