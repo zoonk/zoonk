@@ -4,7 +4,7 @@ import {
   findOfficialSources,
 } from "@zoonk/ai/tasks/research/find-official-sources";
 import { classifyUploadVisibility } from "@zoonk/ai/tasks/research/upload-visibility";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
@@ -87,7 +87,7 @@ describe(sourceVisibilityWorkflow, () => {
     ]);
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({
       ownerId: null,
       title: NOTICE_TITLE,
@@ -107,7 +107,7 @@ describe(sourceVisibilityWorkflow, () => {
     ).resolves.toStrictEqual({ status: "private" });
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ ownerId: user.id, visibility: "private" });
   });
 
@@ -142,7 +142,7 @@ describe(sourceVisibilityWorkflow, () => {
     ).resolves.toStrictEqual({ merged: false, sourceId: source.id, status: "shared" });
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ url: NOTICE_URL, visibility: "public" });
   });
 
@@ -157,7 +157,7 @@ describe(sourceVisibilityWorkflow, () => {
     expect(findOfficialSources).not.toHaveBeenCalled();
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ visibility: "private" });
   });
 
@@ -187,7 +187,7 @@ describe(sourceVisibilityWorkflow, () => {
     ).resolves.toStrictEqual({ status: "private" });
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: source.id } }),
+      db.query.sources.findFirst({ where: { id: source.id } }).then(foundRow),
     ).resolves.toMatchObject({ ownerId: user.id, visibility: "private" });
   });
 

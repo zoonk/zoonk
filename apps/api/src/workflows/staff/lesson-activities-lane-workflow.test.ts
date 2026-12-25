@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { advanceLessonActivity } from "@zoonk/core/staff/lesson-activity-runs";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -15,20 +15,24 @@ vi.mock(import("@zoonk/core/staff/lesson-activity-runs"), async (original) => {
 async function jobFixture(lessonIds: string[]) {
   const proposer = await userFixture({ role: "admin" });
 
-  return prisma.staffJob.create({
-    data: {
-      endedAt: new Date(),
-      items: { create: lessonIds.map((targetId, position) => ({ position, targetId })) },
-      key: randomUUID(),
-      proposerId: proposer.id,
-    },
-  });
+  const job = foundRow(
+    await db
+      .insert(tables.staffJobs)
+      .values({ endedAt: new Date(), key: randomUUID(), proposerId: proposer.id })
+      .returning(),
+  );
+
+  await db
+    .insert(tables.staffJobItems)
+    .values(lessonIds.map((targetId, position) => ({ jobId: job.id, position, targetId })));
+
+  return job;
 }
 
 function itemsOf(jobId: string) {
-  return prisma.staffJobItem.findMany({
+  return db.query.staffJobItems.findMany({
+    columns: { reason: true, status: true, targetId: true },
     orderBy: { position: "asc" },
-    select: { reason: true, status: true, targetId: true },
     where: { jobId },
   });
 }
@@ -65,10 +69,10 @@ describe(lessonActivitiesLaneWorkflow, () => {
     const [held, next] = [randomUUID(), randomUUID()];
     const job = await jobFixture([held, next]);
 
-    await prisma.staffJobItem.update({
-      data: { lane: 3, status: "running" },
-      where: { jobId_targetId: { jobId: job.id, targetId: held } },
-    });
+    await db
+      .update(tables.staffJobItems)
+      .set({ lane: 3, status: "running" })
+      .where(matching.staffJobItems({ jobId: job.id, targetId: held }));
 
     await lessonActivitiesLaneWorkflow({ jobId: job.id, lane: 3 });
 

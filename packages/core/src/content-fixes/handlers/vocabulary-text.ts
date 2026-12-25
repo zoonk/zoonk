@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type Filter, type TransactionClient } from "@zoonk/db";
 import {
   computedRomanizationRule,
   computesRomanization,
@@ -78,15 +78,18 @@ async function findSameText(
   }: { id: string; model: VocabularyModel; row: VocabularyRow; text: string },
 ): Promise<string | null> {
   const where = {
-    id: { not: id },
+    id: { ne: id },
     organizationId: row.organizationId,
     targetLanguage: row.targetLanguage,
-  };
+  } satisfies Filter<"words">;
 
   const found =
     model === "Word"
-      ? await db.word.findFirst({ select: { id: true }, where: { ...where, word: text } })
-      : await db.sentence.findFirst({ select: { id: true }, where: { ...where, sentence: text } });
+      ? await db.query.words.findFirst({ columns: { id: true }, where: { ...where, word: text } })
+      : await db.query.sentences.findFirst({
+          columns: { id: true },
+          where: { ...where, sentence: text },
+        });
 
   return found?.id ?? null;
 }

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -125,7 +125,7 @@ describe("written evidence", () => {
         await loadWritingEvidence({
           examBlueprintId: null,
           skillIds: new Set(ids),
-          tx: prisma,
+          tx: db,
           userId: user.id,
         }),
       );
@@ -144,11 +144,11 @@ describe("written evidence", () => {
     }
 
     const { conditions, grade } = writtenAnswerSchema.parse(last.answer);
-    await creditWrittenSkills({ attemptId: last.id, conditions, grade, item: second, tx: prisma });
+    await creditWrittenSkills({ attemptId: last.id, conditions, grade, item: second, tx: db });
 
     await expect(
-      prisma.learnerSkill.findMany({
-        select: { skillId: true, state: true },
+      db.query.learnerSkills.findMany({
+        columns: { skillId: true, state: true },
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ skillId: survivor.id, state: "mastered" }]);

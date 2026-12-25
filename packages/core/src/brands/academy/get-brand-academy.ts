@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { type BrandRefusal } from "../_utils/brand-actor";
@@ -20,27 +20,24 @@ export type BrandAcademy = TeamAcademy & {
 };
 
 async function findWaiting(organizationId: string): Promise<string[]> {
-  const proposed = await prisma.contentFix.findMany({
-    distinct: ["unitId"],
-    select: { unitId: true },
-    where: { organizationId, status: "proposed" },
-  });
+  const proposed = await db
+    .selectDistinct({ unitId: tables.contentFixes.unitId })
+    .from(tables.contentFixes)
+    .where(matching.contentFixes({ organizationId, status: "proposed" }));
 
   const unitIds = { in: proposed.map(({ unitId }) => unitId) };
 
   const courses =
     proposed.length > 0
-      ? await prisma.course.findMany({
-          select: { id: true },
+      ? await db.query.courses.findMany({
+          columns: { id: true },
           where: {
             OR: [
               { id: unitIds },
-              { courseChapters: { some: { chapterId: unitIds } } },
-              {
-                courseChapters: { some: { chapter: { lessons: { some: { lessonId: unitIds } } } } },
-              },
+              { courseChapters: { chapterId: unitIds } },
+              { courseChapters: { chapter: { lessons: { lessonId: unitIds } } } },
             ],
-            academyCourse: { isNot: null },
+            academyCourse: true,
             organizationId,
           },
         })
@@ -67,18 +64,21 @@ export async function getBrandAcademy({
   const { organizationId } = reader;
   cacheTag(siteTag(organizationId));
 
-  const { brandPages, brandSite, products } = await prisma.organization.findUniqueOrThrow({
-    select: {
-      brandPages: { select: { language: true } },
-      brandSite: { select: { color: true, languages: true } },
-      products: {
-        orderBy: { id: "asc" },
-        select: { id: true, name: true },
-        where: { archivedAt: null },
+  const { brandPages, brandSite, products } = foundRow(
+    await db.query.organizations.findFirst({
+      columns: {},
+      where: { id: organizationId },
+      with: {
+        brandPages: { columns: { language: true } },
+        brandSite: { columns: { color: true, languages: true } },
+        products: {
+          columns: { id: true, name: true },
+          orderBy: { id: "asc" },
+          where: { archivedAt: { isNull: true } },
+        },
       },
-    },
-    where: { id: organizationId },
-  });
+    }),
+  );
 
   const offered = brandSite?.languages ?? [];
   const languages = offered.filter((code) => brandPages.some((page) => page.language === code));

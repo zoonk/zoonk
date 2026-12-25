@@ -7,7 +7,7 @@ import { generateSourceResearchPlan } from "@zoonk/ai/tasks/research/source-rese
 import { uploadImage } from "@zoonk/core/images/upload-image";
 import { checkFreshness } from "@zoonk/core/library/exams/check-freshness";
 import { findOrCreateProductCourse } from "@zoonk/core/library/products/product-course";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -248,14 +248,16 @@ describe("product research", () => {
       status: "ready",
     });
 
-    const brand = await prisma.organization.findUniqueOrThrow({
-      include: {
-        products: {
-          include: { docsSource: true, releases: true, releasesSource: true, websiteSource: true },
+    const brand = foundRow(
+      await db.query.organizations.findFirst({
+        where: { domain: site.brand },
+        with: {
+          products: {
+            with: { docsSource: true, releases: true, releasesSource: true, websiteSource: true },
+          },
         },
-      },
-      where: { domain: site.brand },
-    });
+      }),
+    );
 
     const [product] = brand.products;
 
@@ -288,13 +290,17 @@ describe("product research", () => {
       `https://${site.product}/releases`,
     ]);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       productCheckedAt: expect.any(Date),
       productId: product?.id,
       productReleaseId: null,
     });
 
-    await expect(prisma.learnerSource.count({ where: { userId: goal.userId } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.learnerSources, eq(tables.learnerSources.userId, goal.userId)),
+    ).resolves.toBe(0);
   });
 
   it("saves nothing while the releases page fails, so a later learner researches it again", async () => {
@@ -315,15 +321,20 @@ describe("product research", () => {
     );
 
     await expect(researchWorkflow({ goalId: first.id })).rejects.toThrow("503");
-    await expect(prisma.organization.count({ where: { domain: site.brand } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.organizations, eq(tables.organizations.domain, site.brand)),
+    ).resolves.toBe(0);
 
     servePages({ site });
     await researchWorkflow({ goalId: later.id });
 
-    const product = await prisma.product.findFirstOrThrow({
-      include: { releasesSource: true },
-      where: { organization: { domain: site.brand } },
-    });
+    const product = foundRow(
+      await db.query.products.findFirst({
+        where: { organization: { domain: site.brand } },
+        with: { releasesSource: true },
+      }),
+    );
 
     expect(product.releasesSource?.url).toBe(releasesUrl);
   });
@@ -372,10 +383,12 @@ describe("product research", () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    const product = await prisma.product.findFirstOrThrow({
-      include: { releases: true },
-      where: { normalizedName: "orbitnotes", organizationId: brand.id },
-    });
+    const product = foundRow(
+      await db.query.products.findFirst({
+        where: { normalizedName: "orbitnotes", organizationId: brand.id },
+        with: { releases: true },
+      }),
+    );
 
     expect(product.releases.map((release) => [release.name, release.releasedAt])).toStrictEqual([
       ["Orbit Notes 5.1", new Date("2025-11-02T00:00:00.000Z")],
@@ -430,12 +443,14 @@ describe("product research", () => {
 
       const [run] = await Promise.allSettled([researchWorkflow({ goalId: goal.id })]);
 
-      const product = await prisma.product.findFirstOrThrow({
-        include: { releases: { orderBy: { name: "asc" } } },
-        where: { organization: { domain: site.brand } },
-      });
+      const product = foundRow(
+        await db.query.products.findFirst({
+          where: { organization: { domain: site.brand } },
+          with: { releases: { orderBy: { name: "asc" } } },
+        }),
+      );
 
-      const linked = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const linked = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
       return { linked, product, status: run.status };
     }
 
@@ -499,7 +514,7 @@ describe("product research", () => {
 
       await readReleases(product.id);
 
-      const releases = await prisma.productRelease.findMany({
+      const releases = await db.query.productReleases.findMany({
         orderBy: { name: "asc" },
         where: { productId: product.id },
       });
@@ -543,9 +558,9 @@ describe("product research", () => {
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({ status: "ready" });
 
-    const product = await prisma.product.findFirstOrThrow({
-      where: { organization: { domain: site.brand } },
-    });
+    const product = foundRow(
+      await db.query.products.findFirst({ where: { organization: { domain: site.brand } } }),
+    );
 
     expect(product).toMatchObject({ docsSourceId: expect.any(String), releasesSourceId: null });
 
@@ -581,16 +596,17 @@ describe("product research", () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    const named = await prisma.productRelease.findFirstOrThrow({
-      where: { name: "Orbit Notes 13", product: { organization: { domain: site.brand } } },
-    });
+    const named = foundRow(
+      await db.query.productReleases.findFirst({
+        where: { name: "Orbit Notes 13", product: { organization: { domain: site.brand } } },
+      }),
+    );
 
     expect(named.releasedAt).toBeNull();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      productId: named.productId,
-      productReleaseId: named.id,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ productId: named.productId, productReleaseId: named.id });
   });
 
   it("never stores a page that redirects off the official sites", async () => {
@@ -612,7 +628,7 @@ describe("product research", () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    await expect(prisma.source.count({ where: { url: elsewhere } })).resolves.toBe(0);
+    await expect(db.$count(tables.sources, eq(tables.sources.url, elsewhere))).resolves.toBe(0);
 
     expect(
       vi.mocked(readProductPages).mock.calls[0]?.[0].pages.map((page) => page.url),
@@ -658,12 +674,12 @@ describe("product research", () => {
     expect(readProductPages).not.toHaveBeenCalled();
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: releasesSource.id } }),
+      db.query.sources.findFirst({ where: { id: releasesSource.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentHash: "old-hash" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      productId: product.id,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ productId: product.id });
   });
 
   it("finds a named release under the product's verified code host", async () => {
@@ -712,14 +728,15 @@ describe("product research", () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    const named = await prisma.productRelease.findFirstOrThrow({
-      where: { name: "Orbit Notes 13", productId: product.id },
-    });
+    const named = foundRow(
+      await db.query.productReleases.findFirst({
+        where: { name: "Orbit Notes 13", productId: product.id },
+      }),
+    );
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      productId: product.id,
-      productReleaseId: named.id,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ productId: product.id, productReleaseId: named.id });
   });
 
   it("links a known, fresh product with no search, fetch or reading", async () => {
@@ -733,10 +750,9 @@ describe("product research", () => {
     expect(readProductPages).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      productCheckedAt: expect.any(Date),
-      productId: product.id,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ productCheckedAt: expect.any(Date), productId: product.id });
   });
 
   it("pins a goal to the older release its learner named", async () => {
@@ -764,10 +780,9 @@ describe("product research", () => {
 
     expect(findProductPages).not.toHaveBeenCalled();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      productId: product.id,
-      productReleaseId: older.id,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ productId: product.id, productReleaseId: older.id });
   });
 
   it("reads a stale product's releases page again only when its hash moved", async () => {
@@ -806,18 +821,27 @@ describe("product research", () => {
     expect(readProductPages).toHaveBeenCalledOnce();
     expect(vi.mocked(readProductPages).mock.calls[0]?.[0].known).toBe(true);
 
-    const refreshed = await prisma.source.findUniqueOrThrow({ where: { id: releasesSource.id } });
+    const refreshed = foundRow(
+      await db.query.sources.findFirst({ where: { id: releasesSource.id } }),
+    );
 
     await expect(
-      prisma.product.findUniqueOrThrow({ where: { id: product.id } }),
+      db.query.products.findFirst({ where: { id: product.id } }).then(foundRow),
     ).resolves.toMatchObject({ releasesHash: refreshed.contentHash });
 
     await expect(
-      prisma.productRelease.findMany({ select: { name: true }, where: { productId: product.id } }),
+      db.query.productReleases.findMany({
+        columns: { name: true },
+        where: { productId: product.id },
+      }),
     ).resolves.toStrictEqual([{ name: "Orbit Notes 5" }]);
 
     // A week later the page is the same: the saved releases came from it, so nothing is read.
-    await prisma.source.update({ data: { fetchedAt: stale }, where: { id: releasesSource.id } });
+    await db
+      .update(tables.sources)
+      .set({ fetchedAt: stale })
+      .where(eq(tables.sources.id, releasesSource.id));
+
     vi.mocked(readProductPages).mockClear();
     const second = await productGoal();
 
@@ -852,9 +876,9 @@ describe("product research", () => {
 
     expect(findProductPages).not.toHaveBeenCalled();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      productId: expect.any(String),
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ productId: expect.any(String) });
   });
 
   it("ties a page on the brand's domain the brand-page judgment finds is the brand's own", async () => {
@@ -871,10 +895,12 @@ describe("product research", () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    const brand = await prisma.organization.findUniqueOrThrow({
-      include: { products: true },
-      where: { domain: site.brand },
-    });
+    const brand = foundRow(
+      await db.query.organizations.findFirst({
+        where: { domain: site.brand },
+        with: { products: true },
+      }),
+    );
 
     expect(brand.website).toBe(`https://${site.brand}/`);
 
@@ -922,9 +948,9 @@ describe("product research", () => {
       expect.objectContaining({ unreachable: [site.brand] }),
     );
 
-    const product = await prisma.product.findFirstOrThrow({
-      where: { organization: { domain: site.brand } },
-    });
+    const product = foundRow(
+      await db.query.products.findFirst({ where: { organization: { domain: site.brand } } }),
+    );
 
     expect(product.website).toBe(`https://developer.${site.brand}/orbit`);
   });
@@ -950,9 +976,9 @@ describe("product research", () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    const product = await prisma.product.findFirstOrThrow({
-      where: { organization: { domain: site.brand } },
-    });
+    const product = foundRow(
+      await db.query.products.findFirst({ where: { organization: { domain: site.brand } } }),
+    );
 
     expect(product.docsSourceId).toBeNull();
   });
@@ -974,7 +1000,10 @@ describe("product research", () => {
     });
 
     await expect(researchWorkflow({ goalId: goal.id })).rejects.toThrow("provider is down");
-    await expect(prisma.organization.count({ where: { domain: site.brand } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.organizations, eq(tables.organizations.domain, site.brand)),
+    ).resolves.toBe(0);
   });
 
   it("saves nothing when the brand's site doesn't link back to the product's", async () => {
@@ -991,12 +1020,14 @@ describe("product research", () => {
     });
 
     expect(readProductPages).not.toHaveBeenCalled();
-    await expect(prisma.organization.count({ where: { domain: site.brand } })).resolves.toBe(0);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      productCheckedAt: expect.any(Date),
-      productId: null,
-    });
+    await expect(
+      db.$count(tables.organizations, eq(tables.organizations.domain, site.brand)),
+    ).resolves.toBe(0);
+
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ productCheckedAt: expect.any(Date), productId: null });
   });
 
   it("saves nothing when the reading finds no brand, such as a foundation's project", async () => {
@@ -1011,7 +1042,9 @@ describe("product research", () => {
       status: "needsUpload",
     });
 
-    await expect(prisma.organization.count({ where: { domain: site.brand } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.organizations, eq(tables.organizations.domain, site.brand)),
+    ).resolves.toBe(0);
   });
 
   it("links a goal started from a product's course without planning or searching", async () => {
@@ -1030,10 +1063,9 @@ describe("product research", () => {
 
     expect(generateSourceResearchPlan).not.toHaveBeenCalled();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      productCheckedAt: expect.any(Date),
-      productId: product.id,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ productCheckedAt: expect.any(Date), productId: product.id });
   });
 
   it("plans from what the learner typed, so a release the title leaves out still reaches the plan", async () => {
@@ -1106,9 +1138,8 @@ describe("product research", () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      productCheckedAt: expect.any(Date),
-      productId: null,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ productCheckedAt: expect.any(Date), productId: null });
   });
 });

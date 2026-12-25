@@ -39,7 +39,7 @@ Do not write React component unit tests or add tests for `admin`, `evals`, or `b
 - A date column holds a calendar day. Build relative target dates with `daysAfterLearnerToday` or use a fixed test clock and an explicit date. CI runs at the real clock, so a test about a day or week boundary sets that instant itself.
 - A test sets every device or browser setting it reads (the text size, reduced motion, the sounds setting, the time zone, a saved default): a run that takes the machine's own passes on one and fails on the next.
 - Parallelize independent fixture creation. Tests must work in any order; release contexts and other owned resources, and clean up test-owned state when isolation requires it.
-- Do not mock Prisma, `@zoonk/db`, repositories, or other persistence APIs for data behavior. Mock only an unavoidable external/platform boundary or a failure that cannot safely be produced with the real dependency, and explain why beside the mock.
+- Do not mock `@zoonk/db`, repositories, or other persistence APIs for data behavior. Mock only an unavoidable external/platform boundary or a failure that cannot safely be produced with the real dependency, and explain why beside the mock.
 
 ## Running tests
 

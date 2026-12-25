@@ -36,7 +36,7 @@ import {
   toExamWords,
 } from "@zoonk/core/library/exams/words/exam-words";
 import { toExamText } from "@zoonk/core/library/exams/words/learner-exam";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   examBlueprintFixture,
@@ -279,7 +279,7 @@ describe(researchWorkflow, () => {
     const reconcile = vi
       .spyOn(noticeReconcile, "reconcileExamNotice")
       .mockImplementation(async () => {
-        const linked = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+        const linked = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
         observed.linkedBlueprintId = linked.examBlueprintId;
         throw new Error("Graph writer exhausted its workflow retries");
       });
@@ -294,7 +294,7 @@ describe(researchWorkflow, () => {
         result.status === "ready" ? result.examBlueprintId : null,
       );
 
-      const linked = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const linked = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
       expect(linked.examBlueprintId).toBe(
         result.status === "ready" ? result.examBlueprintId : null,
@@ -322,9 +322,9 @@ describe(researchWorkflow, () => {
     const reconcile = vi
       .spyOn(noticeReconcile, "reconcileExamNotice")
       .mockImplementation(async ({ examBlueprintId }) => {
-        const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-          where: { id: examBlueprintId },
-        });
+        const blueprint = foundRow(
+          await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+        );
 
         observed.pastQuestions = examStructureSchema.parse(blueprint.structure).pastQuestions;
       });
@@ -390,10 +390,12 @@ describe(researchWorkflow, () => {
 
     expect(findOfficialSources).toHaveBeenCalledOnce();
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      include: { source: true },
-      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({
+        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        with: { source: true },
+      }),
+    );
 
     expect(result).toMatchObject({ examBlueprintId: blueprint.id });
     expect(plan.board).toBeNull();
@@ -429,7 +431,7 @@ describe(researchWorkflow, () => {
       serviceTier: "priority",
     });
 
-    const linked = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const linked = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     expect(linked).toMatchObject({
       details: {
@@ -488,9 +490,11 @@ describe(researchWorkflow, () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({
+        where: { identityKey: sharedExamKey(plan), language: "pt" },
+      }),
+    );
 
     const written = examStructureSchema
       .parse(blueprint.structure)
@@ -507,7 +511,7 @@ describe(researchWorkflow, () => {
     const linkedAtCall: (string | null)[] = [];
 
     vi.mocked(translateExamWords).mockImplementation(async ({ lines }) => {
-      const current = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+      const current = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
       linkedAtCall.push(current.examBlueprintId);
 
       return taskResult({
@@ -517,10 +521,12 @@ describe(researchWorkflow, () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      include: { words: true },
-      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({
+        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        with: { words: true },
+      }),
+    );
 
     const [kept] = blueprint.words;
     const words = toExamWords(kept?.words);
@@ -536,9 +542,9 @@ describe(researchWorkflow, () => {
       [],
     );
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      examBlueprintId: blueprint.id,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ examBlueprintId: blueprint.id });
   });
 
   it("looks up how many questions each subject got in the latest edition when the notice names none", async () => {
@@ -563,9 +569,9 @@ describe(researchWorkflow, () => {
       subjects: extraction.subjects.map((subject) => subject.name),
     });
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      where: { id: examBlueprintId ?? "" },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId ?? "" } }),
+    );
 
     expect(examStructureSchema.parse(blueprint.structure).pastQuestions).toMatchObject({
       edition: "TCDF 2023",
@@ -608,9 +614,9 @@ describe(researchWorkflow, () => {
         .map((subject) => [subject.name]),
     );
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      where: { id: examBlueprintId ?? "" },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId ?? "" } }),
+    );
 
     expect(examStructureSchema.parse(blueprint.structure).pastTopicFrequency).toMatchObject({
       subjects: [
@@ -679,9 +685,9 @@ describe(researchWorkflow, () => {
         .mock.calls.map(([input]) => input.subjects.map((subject) => subject.name)),
     ).toStrictEqual([[failing]]);
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      where: { id: examBlueprintId },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+    );
 
     expect(
       examStructureSchema
@@ -724,10 +730,12 @@ describe(researchWorkflow, () => {
     expect(texts.length).toBeGreaterThan(0);
     expect(texts.every((length) => length >= 200)).toBe(true);
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      include: { source: true },
-      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({
+        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        with: { source: true },
+      }),
+    );
 
     expect(blueprint.source?.url).toContain("132841120D");
   });
@@ -876,10 +884,12 @@ describe(researchWorkflow, () => {
 
     expect(urls).toStrictEqual(allBlocked ? [readableCopy.url] : [readableCopy.url, newsPage.url]);
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      include: { source: true },
-      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({
+        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        with: { source: true },
+      }),
+    );
 
     expect(blueprint.source?.url).toBe(readableCopy.url);
     expect(examStructureSchema.parse(blueprint.structure).subjects.length).toBeGreaterThan(0);
@@ -1029,9 +1039,9 @@ describe(researchWorkflow, () => {
 
     const identityKey = sharedExamKey(plan);
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({
-      where: { languageIdentity: { identityKey, language: "pt" } },
-    });
+    const stored = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { identityKey, language: "pt" } }),
+    );
 
     expect(examEditionSchema.parse(stored.edition).check).toMatchObject({
       problems: [{ kind: "missingSubject", name: "Gestão de Contratos" }],
@@ -1049,10 +1059,10 @@ describe(researchWorkflow, () => {
     const [first, second] = await Promise.all([examGoal(), examGoal()]);
     const { plan } = await replayTcdfResearch();
 
-    await prisma.goal.updateMany({
-      data: { details: { targetPosition: "auditor de controle externo" } },
-      where: { id: { in: [first.goal.id, second.goal.id] } },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { targetPosition: "auditor de controle externo" } })
+      .where(matching.goals({ id: { in: [first.goal.id, second.goal.id] } }));
 
     const blueprint = await examBlueprintFixture({
       examDate: new Date(Date.now() + 30 * 86_400_000),
@@ -1083,7 +1093,7 @@ describe(researchWorkflow, () => {
     );
 
     await expect(
-      prisma.targetCutoff.findMany({ where: { examBlueprintId: blueprint.id } }),
+      db.query.targetCutoffs.findMany({ where: { examBlueprintId: blueprint.id } }),
     ).resolves.toMatchObject([
       { edition: "TCDF 2021", maxScore: 100, score: 78.5, sourceUrl: source.url, status: "found" },
     ]);
@@ -1105,14 +1115,14 @@ describe(researchWorkflow, () => {
     });
 
     await Promise.all([
-      prisma.goal.update({
-        data: { details: { institution: "UnB", targetCourse: "Direito" } },
-        where: { id: first.goal.id },
-      }),
-      prisma.goal.update({
-        data: { details: { institution: "unb", targetCourse: "direito" } },
-        where: { id: second.goal.id },
-      }),
+      db
+        .update(tables.goals)
+        .set({ details: { institution: "UnB", targetCourse: "Direito" } })
+        .where(eq(tables.goals.id, first.goal.id)),
+      db
+        .update(tables.goals)
+        .set({ details: { institution: "unb", targetCourse: "direito" } })
+        .where(eq(tables.goals.id, second.goal.id)),
     ]);
 
     const blueprint = await examBlueprintFixture({
@@ -1136,13 +1146,13 @@ describe(researchWorkflow, () => {
     );
 
     await researchWorkflow({ goalId: first.goal.id });
-    await prisma.user.delete({ where: { id: first.user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, first.user.id));
     await researchWorkflow({ goalId: second.goal.id });
 
     expect(findCourseWeights).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.examCourseWeights.findMany({ where: { examBlueprintId: blueprint.id } }),
+      db.query.examCourseWeights.findMany({ where: { examBlueprintId: blueprint.id } }),
     ).resolves.toMatchObject([
       {
         edition: "SISU 2026",
@@ -1153,7 +1163,7 @@ describe(researchWorkflow, () => {
     ]);
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: second.goal.id } }),
+      db.query.goals.findFirst({ where: { id: second.goal.id } }).then(foundRow),
     ).resolves.toMatchObject({
       details: {
         courseWeights: {
@@ -1200,7 +1210,9 @@ describe(researchWorkflow, () => {
 
     await researchWorkflow({ goalId: goal.id });
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+    const stored = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
+    );
 
     expect(examStructureSchema.parse(stored.structure).pastOptions).toMatchObject({
       options: 5,
@@ -1239,9 +1251,9 @@ describe(researchWorkflow, () => {
 
     expect(findOfficialSources).not.toHaveBeenCalled();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      examBlueprintId: blueprint.id,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ examBlueprintId: blueprint.id });
   });
 
   it("researches the exam itself when the run it joined fails, instead of failing with it", async () => {
@@ -1314,7 +1326,9 @@ describe(researchWorkflow, () => {
 
     expect(extractExamBlueprint).not.toHaveBeenCalled();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       examBlueprintId: null,
       researchRunId: expect.any(String),
       researchUploadReason: "noOfficialSource",
@@ -1343,10 +1357,9 @@ describe(researchWorkflow, () => {
 
     expect(findOfficialSources).toHaveBeenCalledOnce();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      examBlueprintId: lastEdition.id,
-      researchUploadReason: null,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ examBlueprintId: lastEdition.id, researchUploadReason: null });
   });
 
   it("reads a passed edition's notice again without telling its learners about that old edition", async () => {
@@ -1380,7 +1393,10 @@ describe(researchWorkflow, () => {
     expect(generateSourceChangeNotice).not.toHaveBeenCalled();
 
     await expect(
-      prisma.sourceChangeNotice.count({ where: { examBlueprintId: lastEdition.id } }),
+      db.$count(
+        tables.sourceChangeNotices,
+        eq(tables.sourceChangeNotices.examBlueprintId, lastEdition.id),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -1407,7 +1423,7 @@ describe(researchWorkflow, () => {
     });
 
     await expect(
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: lastEdition.id } }),
+      db.query.examBlueprints.findFirst({ where: { id: lastEdition.id } }).then(foundRow),
     ).resolves.toMatchObject({ board: "Cebraspe" });
   });
 
@@ -1476,7 +1492,9 @@ describe(researchWorkflow, () => {
 
     expect(extractExamBlueprint).toHaveBeenCalledOnce();
 
-    const stored = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: lastEdition.id } });
+    const stored = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: lastEdition.id } }),
+    );
 
     expect(examEditionSchema.parse(stored.edition).sourceIds).toContain(annexSource.id);
   });
@@ -1495,9 +1513,11 @@ describe(researchWorkflow, () => {
 
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({ status: "ready" });
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({
+        where: { identityKey: sharedExamKey(plan), language: "pt" },
+      }),
+    );
 
     const structure = examStructureSchema.parse(blueprint.structure);
 
@@ -1517,10 +1537,10 @@ describe(researchWorkflow, () => {
     const { goal, user } = await examGoal();
     await replayTcdfResearch();
 
-    await prisma.goal.update({
-      data: { researchUploadReason: "noOfficialSource" },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ researchUploadReason: "noOfficialSource" })
+      .where(eq(tables.goals.id, goal.id));
 
     const upload = await privateNotice(user.id);
 
@@ -1533,10 +1553,9 @@ describe(researchWorkflow, () => {
       hook: { token: `goal-rebuild:${goal.id}` },
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      examBlueprintId: expect.any(String),
-      researchUploadReason: null,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ examBlueprintId: expect.any(String), researchUploadReason: null });
   });
 
   it("keeps a published file a learner uploads from changing the exam other learners share", async () => {
@@ -1563,8 +1582,8 @@ describe(researchWorkflow, () => {
     const result = await researchWorkflow({ goalId: goal.id, sourceIds: [upload.id] });
 
     const [kept, own] = await Promise.all([
-      prisma.examBlueprint.findUniqueOrThrow({ where: { id: shared.id } }),
-      prisma.examBlueprint.findFirstOrThrow({ where: { goals: { some: { id: goal.id } } } }),
+      db.query.examBlueprints.findFirst({ where: { id: shared.id } }).then(foundRow),
+      db.query.examBlueprints.findFirst({ where: { goals: { id: goal.id } } }).then(foundRow),
     ]);
 
     expect(result).toMatchObject({ status: "ready" });
@@ -1576,7 +1595,7 @@ describe(researchWorkflow, () => {
     const { goal, user } = await examGoal();
     const { extraction } = await replayTcdfResearch();
     const account = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id));
 
     const upload = await sourceFixture({
       extractedText: await readFixture("tcdf-2026-notice.txt"),
@@ -1595,7 +1614,7 @@ describe(researchWorkflow, () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await expect(
-      prisma.examBlueprint.findFirstOrThrow({ where: { goals: { some: { id: goal.id } } } }),
+      db.query.examBlueprints.findFirst({ where: { goals: { id: goal.id } } }).then(foundRow),
     ).resolves.toMatchObject({ ownerId: account.id });
   });
 
@@ -1605,7 +1624,10 @@ describe(researchWorkflow, () => {
 
     const notice = await examBlueprintFixture({ language: "pt", name: "Prova de Biologia" });
 
-    await prisma.goal.update({ data: { examBlueprintId: notice.id }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ examBlueprintId: notice.id })
+      .where(eq(tables.goals.id, goal.id));
 
     vi.mocked(generateExamResearchPlan).mockResolvedValue(taskResult({ ...plan, classTest: true }));
 
@@ -1617,10 +1639,9 @@ describe(researchWorkflow, () => {
     expect(findOfficialSources).not.toHaveBeenCalled();
     expect(extractExamBlueprint).not.toHaveBeenCalled();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      examBlueprintId: null,
-      researchUploadReason: "classMaterial",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ examBlueprintId: null, researchUploadReason: "classMaterial" });
   });
 
   it("asks the learner for the notice when its reading keeps failing, instead of leaving their plan without it", async () => {
@@ -1635,9 +1656,9 @@ describe(researchWorkflow, () => {
       status: "needsUpload",
     });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      researchUploadReason: "unverified",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ researchUploadReason: "unverified" });
   });
 
   it("never builds a shared notice from a curriculum that only lists what to study", async () => {
@@ -1671,12 +1692,12 @@ describe(researchWorkflow, () => {
 
     await expect(
       Promise.all([
-        prisma.examBlueprint.findUnique({
-          where: { languageIdentity: { identityKey: sharedExamKey(plan), language: "pt" } },
+        db.query.examBlueprints.findFirst({
+          where: { identityKey: sharedExamKey(plan), language: "pt" },
         }),
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ]),
-    ).resolves.toMatchObject([null, { researchUploadReason: "unverified" }]);
+    ).resolves.toMatchObject([undefined, { researchUploadReason: "unverified" }]);
   });
 
   it("reads the material a learner gave at onboarding instead of asking for it again", async () => {
@@ -1700,9 +1721,9 @@ describe(researchWorkflow, () => {
 
     expect(vi.mocked(extractExamBlueprint).mock.calls[0]?.[0].serviceTier).toBe("priority");
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      researchUploadReason: null,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ researchUploadReason: null });
   });
 
   it("plans from a learner's notes whose subjects the fact check refuses", async () => {
@@ -1721,11 +1742,13 @@ describe(researchWorkflow, () => {
       status: "ready",
     });
 
-    const { examBlueprintId } = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const { examBlueprintId } = foundRow(
+      await db.query.goals.findFirst({ where: { id: goal.id } }),
+    );
 
-    const blueprint = await prisma.examBlueprint.findUniqueOrThrow({
-      where: { id: examBlueprintId! },
-    });
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId! } }),
+    );
 
     const structure = examStructureSchema.parse(blueprint.structure);
 
@@ -1771,10 +1794,10 @@ describe(researchWorkflow, () => {
     const { goal } = await examGoal();
     await replayTcdfResearch();
 
-    await prisma.goal.update({
-      data: { details: { materialIntent: "exam" } },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { materialIntent: "exam" } })
+      .where(eq(tables.goals.id, goal.id));
 
     await researchWorkflow({ goalId: goal.id });
 
@@ -1802,17 +1825,15 @@ describe(researchWorkflow, () => {
     expect(start).not.toHaveBeenCalled();
 
     await expect(
-      prisma.examBlueprint.findUnique({
+      db.query.examBlueprints.findFirst({
         where: {
-          languageIdentity: {
-            identityKey: buildExamIdentityKey({
-              country: plan.country,
-              name: plan.name,
-              ownerId: user.id,
-              role: plan.role,
-            }),
-            language: "pt",
-          },
+          identityKey: buildExamIdentityKey({
+            country: plan.country,
+            name: plan.name,
+            ownerId: user.id,
+            role: plan.role,
+          }),
+          language: "pt",
         },
       }),
     ).resolves.toMatchObject({
@@ -1904,9 +1925,9 @@ describe("research for goals that aren't exams", () => {
 
     expect(vi.mocked(findOfficialSources).mock.calls[0]?.[0]).toMatchObject({ topic: "syllabus" });
 
-    const links = await prisma.goalSource.findMany({
-      include: { source: true },
+    const links = await db.query.goalSources.findMany({
       where: { goalId: goal.id },
+      with: { source: true },
     });
 
     expect(links).toHaveLength(2);
@@ -2010,11 +2031,11 @@ describe("research for goals that aren't exams", () => {
     expect(findOfficialSources).not.toHaveBeenCalled();
 
     await expect(
-      prisma.goalSource.findFirst({ where: { goalId: goal.id, sourceId: stored.id } }),
+      db.query.goalSources.findFirst({ where: { goalId: goal.id, sourceId: stored.id } }),
     ).resolves.toMatchObject({ origin: "research" });
 
     await expect(
-      prisma.source.findUniqueOrThrow({ where: { id: stored.id } }),
+      db.query.sources.findFirst({ where: { id: stored.id } }).then(foundRow),
     ).resolves.toMatchObject({ nextCheckAt: expect.any(Date) });
   });
 });

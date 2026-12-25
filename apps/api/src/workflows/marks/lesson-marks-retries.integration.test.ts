@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { uploadImage } from "@zoonk/core/images/upload-image";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -66,8 +66,10 @@ describe("lesson marks durability", () => {
     ).toStrictEqual([first, second, second].toSorted());
 
     const [step, icons] = await Promise.all([
-      prisma.step.findFirstOrThrow({ select: { marks: true }, where: { lessonId: lesson.id } }),
-      prisma.lessonIcon.findMany({ where: { name: { in: [first, second] } } }),
+      db.query.steps
+        .findFirst({ columns: { marks: true }, where: { lessonId: lesson.id } })
+        .then(foundRow),
+      db.query.lessonIcons.findMany({ where: { name: { in: [first, second] } } }),
     ]);
 
     expect(icons.map((icon) => icon.status)).toStrictEqual(["completed", "completed"]);

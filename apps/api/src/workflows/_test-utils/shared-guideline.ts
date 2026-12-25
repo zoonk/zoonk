@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type SourceToLookUp } from "@zoonk/core/library/sources/source-lookup-identity";
 import { recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -42,13 +42,13 @@ export async function sharedLessonGuideline(guideline: SourceToLookUp) {
   await recordSourceLookup({ source: guideline, sourceId: old.id });
 
   await Promise.all([
-    prisma.sourceLookup.updateMany({
-      data: { checkedAt: new Date(Date.now() - DAYS_SINCE_CHECK * MS_PER_DAY) },
-      where: { sourceId: old.id },
-    }),
-    prisma.lessonSource.create({
-      data: { articles: [], lessonId: lesson.id, searchTerms: [], sourceId: old.id },
-    }),
+    db
+      .update(tables.sourceLookups)
+      .set({ checkedAt: new Date(Date.now() - DAYS_SINCE_CHECK * MS_PER_DAY) })
+      .where(eq(tables.sourceLookups.sourceId, old.id)),
+    db
+      .insert(tables.lessonSources)
+      .values({ articles: [], lessonId: lesson.id, searchTerms: [], sourceId: old.id }),
   ]);
 
   return { lesson, old };

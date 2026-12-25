@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { getPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { type LibraryLessonCompletion } from "../contract";
@@ -28,10 +28,15 @@ export async function findOwedPlanReveal({
   lessonId: string;
   userId: string;
 }): Promise<LibraryLessonCompletion["planReveal"]> {
-  const goals = await prisma.goal.findMany({
+  const goals = await db.query.goals.findMany({
+    columns: { displayName: true, id: true, questionsLaterAt: true },
     orderBy: { createdAt: "desc" },
-    select: { displayName: true, id: true, questionsLaterAt: true },
-    where: { openingLessonId: lessonId, planRevealedAt: null, status: "active", userId },
+    where: {
+      openingLessonId: lessonId,
+      planRevealedAt: { isNull: true },
+      status: "active",
+      userId,
+    },
   });
 
   const goal = goals.find(({ id }) => id === goalId) ?? goals[0];

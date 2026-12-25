@@ -1,5 +1,5 @@
-import { prisma } from "@zoonk/db";
-import { writeSeedLibrary } from "@zoonk/db/prisma/seed";
+import { db } from "@zoonk/db";
+import { writeSeedLibrary } from "@zoonk/db/seed";
 import { clearLeftOpenLiveCalls, resetGuestSpend } from "@zoonk/testing/fixtures/usage";
 import { getAiOrganization } from "./fixtures/orgs";
 
@@ -9,7 +9,7 @@ import { getAiOrganization } from "./fixtures/orgs";
  * full demo learner roster.
  */
 export async function prepareE2EData(): Promise<void> {
-  await writeSeedLibrary(prisma);
+  await writeSeedLibrary(db);
 
   await Promise.all([getAiOrganization(), resetGuestSpend(), clearLeftOpenLiveCalls()]);
 }

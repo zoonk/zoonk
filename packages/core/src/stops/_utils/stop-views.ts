@@ -40,8 +40,8 @@ async function loadLessons({
 }): Promise<Map<string, StopLesson>> {
   const rows =
     lessonIds.length > 0
-      ? await client.lesson.findMany({
-          select: {
+      ? await client.query.lessons.findMany({
+          columns: {
             contentRunId: true,
             contentStatus: true,
             description: true,
@@ -79,8 +79,8 @@ async function loadProgress({
 
   const answered =
     itemIds.length > 0
-      ? await context.client.attempt.findMany({
-          select: { id: true, itemId: true },
+      ? await context.client.query.attempts.findMany({
+          columns: { id: true, itemId: true },
           where: {
             OR: getAnswerTargets(block.payload, itemIds),
             studySessionId: block.sessionId,

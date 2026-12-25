@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { after } from "next/server";
@@ -18,7 +18,7 @@ export function trackOnboardingProgress({
 }): void {
   after(async () => {
     await safeAsync(async () => {
-      const goal = await prisma.goal.findUnique({ where: { id: goalId } });
+      const goal = await db.query.goals.findFirst({ where: { id: goalId } });
 
       if (!goal) {
         return;

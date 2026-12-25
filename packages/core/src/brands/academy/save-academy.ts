@@ -1,6 +1,14 @@
 import "server-only";
 import { randomUUIDv7 } from "node:crypto";
-import { type AcademyCourseKind, type TransactionClient } from "@zoonk/db";
+import {
+  type AcademyCourseKind,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  max,
+  tables,
+} from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
@@ -24,7 +32,7 @@ async function readShelves(
   tx: TransactionClient,
   { language, organizationId }: Page,
 ): Promise<Map<string, string>> {
-  const titles = await tx.academyShelfTitle.findMany({
+  const titles = await tx.query.academyShelfTitles.findMany({
     orderBy: { shelf: { position: "asc" } },
     where: { language, shelf: { organizationId } },
   });
@@ -36,11 +44,16 @@ async function addShelf(
   tx: TransactionClient,
   { language, organizationId, title }: Page & { title: string },
 ): Promise<string> {
-  const position = await tx.academyShelf.count({ where: { organizationId } });
+  const position = await tx.$count(
+    tables.academyShelves,
+    eq(tables.academyShelves.organizationId, organizationId),
+  );
 
-  const shelf = await tx.academyShelf.create({
-    data: { organizationId, position, titles: { create: { language, title } } },
-  });
+  const shelf = foundRow(
+    await tx.insert(tables.academyShelves).values({ organizationId, position }).returning(),
+  );
+
+  await tx.insert(tables.academyShelfTitles).values({ language, shelfId: shelf.id, title });
 
   return shelf.id;
 }
@@ -67,9 +80,14 @@ async function keepPlaces(
   groups: readonly (Omit<AcademyGroup, "courses" | "start"> & { courses: ClaimedCourse[] })[],
 ): Promise<AcademyGroup[]> {
   const placed = await Promise.all(
-    groups.map(({ kind, shelfId }) =>
-      tx.academyCourse.aggregate({ _max: { position: true }, where: { kind, shelfId } }),
-    ),
+    groups.map(async ({ kind, shelfId }) => {
+      const [last] = await tx
+        .select({ position: max(tables.academyCourses.position) })
+        .from(tables.academyCourses)
+        .where(matching.academyCourses({ kind, shelfId }));
+
+      return last?.position ?? -1;
+    }),
   );
 
   return groups.map((group, index) => {
@@ -81,7 +99,7 @@ async function keepPlaces(
     return {
       ...group,
       courses: group.courses.map((course) => ({ ...course, id: randomUUIDv7() })),
-      start: (placed[index]?._max.position ?? -1) + 1 + before,
+      start: (placed[index] ?? -1) + 1 + before,
     };
   });
 }
@@ -120,15 +138,24 @@ export async function openAcademy(
   ]);
 
   if (promise) {
-    await tx.brandPage.updateMany({
-      data: { line: promise, ...(example && { example }) },
-      where: { ...page, editedAt: null, ...(hasNew ? {} : { line: null }) },
-    });
+    await tx
+      .update(tables.brandPages)
+      .set({ line: promise, ...(example && { example }) })
+      .where(
+        matching.brandPages({
+          ...page,
+          editedAt: { isNull: true },
+          ...(hasNew ? {} : { line: { isNull: true } }),
+        }),
+      );
   }
 
   // A company that fixed its line before anything was written has no example of its own yet.
   if (example) {
-    await tx.brandPage.updateMany({ data: { example }, where: { ...page, example: "" } });
+    await tx
+      .update(tables.brandPages)
+      .set({ example })
+      .where(matching.brandPages({ ...page, example: "" }));
   }
 
   return groups;
@@ -139,17 +166,17 @@ async function answerQuestions(
   tx: TransactionClient,
   { courseIds, language }: { courseIds: readonly string[]; language: string },
 ): Promise<void> {
-  const answers = await tx.academyCourse.findMany({
-    where: { asked: { courseId: null, language }, courseId: { in: [...courseIds] } },
+  const answers = await tx.query.academyCourses.findMany({
+    where: { asked: { courseId: { isNull: true }, language }, courseId: { in: [...courseIds] } },
   });
 
   await Promise.all(
     answers.flatMap(({ askedId, courseId }) =>
       askedId
-        ? tx.brandProblem.updateMany({
-            data: { answerable: true, courseId },
-            where: { courseId: null, id: askedId },
-          })
+        ? tx
+            .update(tables.brandProblems)
+            .set({ answerable: true, courseId })
+            .where(matching.brandProblems({ courseId: { isNull: true }, id: askedId }))
         : [],
     ),
   );
@@ -188,40 +215,41 @@ export async function saveAcademyGroup(
     const productId = products.get(product);
 
     // oxlint-disable-next-line no-await-in-loop -- Each course's address has to see the one before it.
-    const existing = await tx.course.findUnique({ where: { id } });
+    const existing = await tx.query.courses.findFirst({ where: { id } });
 
     if (existing) {
       saved.push({ courseId: id, picture });
     } else if (productId) {
       // oxlint-disable-next-line no-await-in-loop -- Each course's address has to see the one before it.
-      await tx.course.create({
-        data: {
-          ...home,
-          ...toProvenanceData(provenance),
-          academyCourse: {
-            create: {
-              askedId: question === null ? null : (questionIds[question - 1] ?? null),
-              kind,
-              language,
-              line,
-              plan: lessons,
-              position: start + index,
-              productId,
-              shelfId,
-            },
-          },
-          description: line,
-          id,
-          isPublished: false,
-          language,
-          normalizedTitle: normalizeString(title),
-          outlineStatus: "pending",
-          // oxlint-disable-next-line no-await-in-loop -- Each course's address has to see the one before it.
-          slug: await getAvailableCourseSlug(tx, { home, language, title }),
-          title,
-          visibility: "public",
-        },
+      await tx.insert(tables.courses).values({
+        ...home,
+        ...toProvenanceData(provenance),
+        description: line,
+        id,
+        isPublished: false,
+        language,
+        normalizedTitle: normalizeString(title),
+        outlineStatus: "pending",
+        // oxlint-disable-next-line no-await-in-loop -- Each course's address has to see the one before it.
+        slug: await getAvailableCourseSlug(tx, { home, language, title }),
+        title,
+        visibility: "public",
       });
+
+      // oxlint-disable-next-line no-await-in-loop -- It belongs to the course above.
+      await tx
+        .insert(tables.academyCourses)
+        .values({
+          askedId: question === null ? null : (questionIds[question - 1] ?? null),
+          courseId: id,
+          kind,
+          language,
+          line,
+          plan: lessons,
+          position: start + index,
+          productId,
+          shelfId,
+        });
 
       saved.push({ courseId: id, picture });
     }
@@ -235,7 +263,8 @@ export async function saveAcademyGroup(
   const isList =
     kind === "howTo" &&
     productId !== undefined &&
-    (await tx.academyCourse.count({ where: { kind, productId } })) >= OWN_LIST_COURSES;
+    (await tx.$count(tables.academyCourses, matching.academyCourses({ kind, productId }))) >=
+      OWN_LIST_COURSES;
 
   return isList ? [] : saved;
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type ItemFormat, prisma } from "@zoonk/db";
+import { type Filter, type ItemFormat, db, matching, tables } from "@zoonk/db";
 import { type MockTypedPart } from "../mock-left-out";
 import { getFormatFilter } from "./mock-candidates";
 
@@ -8,21 +8,18 @@ const TYPED_PARTS: Partial<Record<ItemFormat, MockTypedPart>> = {
   typed: "shortAnswer",
 };
 
-async function listTypedParts(
-  where: { examBlueprintId: string; mockOnly: true; retiredAt: null } | { id: { in: string[] } },
-): Promise<MockTypedPart[]> {
-  const rows = await prisma.item.findMany({
-    distinct: ["format"],
-    select: { format: true },
-    where: { AND: [where, getFormatFilter(["numeric", "typed"])] },
-  });
+async function listTypedParts(where: Filter<"items">): Promise<MockTypedPart[]> {
+  const rows = await db
+    .selectDistinct({ format: tables.items.format })
+    .from(tables.items)
+    .where(matching.items({ AND: [where, getFormatFilter(["numeric", "typed"])] }));
 
   return rows.flatMap((row) => TYPED_PARTS[row.format] ?? []);
 }
 
 export function loadBankTypedParts(examBlueprintId: string | null): Promise<MockTypedPart[]> {
   return examBlueprintId
-    ? listTypedParts({ examBlueprintId, mockOnly: true, retiredAt: null })
+    ? listTypedParts({ examBlueprintId, mockOnly: true, retiredAt: { isNull: true } })
     : Promise.resolve([]);
 }
 

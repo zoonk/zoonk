@@ -4,7 +4,7 @@ import {
   type StudySession,
   type StudySessionBlock,
   type TransactionClient,
-  prisma,
+  db,
 } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -18,7 +18,7 @@ export async function withoutReviewedSkills({
   now,
   session,
   timeZone,
-  tx = prisma,
+  tx = db,
 }: {
   answeredItemIds?: ReadonlySet<string | null>;
   block: StudySessionBlock;
@@ -42,8 +42,8 @@ export async function withoutReviewedSkills({
   const today = getDateInTimeZone({ date: now, timeZone });
 
   const [answers, questions] = await Promise.all([
-    tx.attempt.findMany({
-      select: { itemId: true, skillId: true, studySessionId: true },
+    tx.query.attempts.findMany({
+      columns: { itemId: true, skillId: true, studySessionId: true },
       where: {
         OR: [
           ...(answeredItemIds ? [] : [{ fromLesson: false, studySessionId: session.id }]),
@@ -55,16 +55,16 @@ export async function withoutReviewedSkills({
                 timeZone,
               }),
             },
-            studySession: { goalId: { not: session.goalId } },
+            studySession: { goalId: session.goalId ? { ne: session.goalId } : { isNotNull: true } },
           },
         ],
-        skillId: { in: skillIds },
+        skillId: { in: [...skillIds] },
         userId: session.userId,
       },
     }),
     items ??
-      tx.item.findMany({
-        select: { id: true, skillId: true },
+      tx.query.items.findMany({
+        columns: { id: true, skillId: true },
         where: { id: { in: payload.capsules.flatMap((capsule) => capsule.itemIds) } },
       }),
   ]);

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,8 +34,14 @@ async function practiceDay(difficultyBias: DifficultyBias) {
   );
 
   await Promise.all([
-    prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
-    prisma.plan.update({ data: { settings: { difficultyBias } }, where: { id: plan.id } }),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, foundRow(planItems[0]).id)),
+    db
+      .update(tables.plans)
+      .set({ settings: { difficultyBias } })
+      .where(eq(tables.plans.id, plan.id)),
     dueSkillFixture({ due: daysAgo(-10), skillId, userId: user.id }),
   ]);
 

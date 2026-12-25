@@ -1,6 +1,12 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { reportAuthEvent } from "./auth-events";
+import {
+  type VerifiedAppleAuthorization,
+  deleteAttemptSessions,
+  throwAfterAppleRevocation,
+  throwAfterSessionCleanup,
+} from "./native-apple-cleanup";
 import { getAppleClient } from "./native-apple-client";
 import { type NativeAppleCredentials } from "./native-apple-contract";
 import { type NativeAppleSession, isNativeAppleSession } from "./native-apple-response";
@@ -13,11 +19,7 @@ import {
   signInWithExistingAppleAccount,
   signInWithNativeAppleAccount,
 } from "./native-apple-session";
-import {
-  type AppleAuthorization,
-  exchangeNativeAppleAuthorizationCode,
-  revokeAppleToken,
-} from "./providers/apple-rest";
+import { exchangeNativeAppleAuthorizationCode, revokeAppleToken } from "./providers/apple-rest";
 import { verifyNativeAppleIdentityToken } from "./providers/apple-token";
 
 export { AppleAuthorizationError } from "./providers/apple-rest";
@@ -32,99 +34,10 @@ export class NativeAppleAccountError extends Error {
 
 type AppleSessionCreator = (credentials: NativeAppleCredentials) => Promise<NativeAppleAuthAttempt>;
 
-type VerifiedAppleAuthorization = {
-  authorization: AppleAuthorization;
-  clientIdentifier: string;
-  issuer: string;
-  subject: string;
-};
-
 async function getExactAppleAccount({ subject }: { subject: string }) {
-  return prisma.account.findUnique({
-    where: { providerId_accountId: { accountId: subject, providerId: "apple" } },
-  });
-}
-
-async function throwAfterAppleRevocation({
-  authorization,
-  clientIdentifier,
-  error,
-}: VerifiedAppleAuthorization & { error: unknown }): Promise<never> {
-  try {
-    await revokeAppleToken({
-      clientIdentifier,
-      token: authorization.refreshToken,
-      tokenType: "refresh_token",
-    });
-  } catch (revocationError) {
-    throw new AggregateError(
-      [error, revocationError],
-      "Apple authorization cleanup failed after native sign-in",
-      { cause: revocationError },
-    );
-  }
-
-  throw error;
-}
-
-/**
- * Better Auth publishes the user and its Apple account as it creates them, and another sign-in may
- * use them at once, so a failed attempt takes back only its own sessions; the account stays.
- */
-async function deleteAttemptSessions({
-  changes,
-  responseSessionToken,
-}: {
-  changes: NativeAppleAuthChanges;
-  responseSessionToken?: string;
-}) {
-  const sessionTokens = [
-    ...new Set(
-      [changes.sessionToken, responseSessionToken].filter((token): token is string =>
-        Boolean(token),
-      ),
-    ),
-  ];
-
-  if (sessionTokens.length > 0) {
-    await prisma.session.deleteMany({ where: { token: { in: sessionTokens } } });
-  }
-}
-
-async function throwAfterSessionCleanup({
-  authorization,
-  changes,
-  clientIdentifier,
-  error,
-  responseSessionToken,
-}: VerifiedAppleAuthorization & {
-  changes: NativeAppleAuthChanges;
-  error: unknown;
-  responseSessionToken?: string;
-}): Promise<never> {
-  // oxlint-disable-next-line zoonk/no-silent-catch -- Every cleanup failure is thrown below with the original error.
-  const cleanupResults = await Promise.allSettled([
-    deleteAttemptSessions({ changes, responseSessionToken }),
-    revokeAppleToken({
-      clientIdentifier,
-      token: authorization.refreshToken,
-      tokenType: "refresh_token",
-    }),
-  ]);
-
-  const cleanupErrors = cleanupResults
-    .filter((result): result is PromiseRejectedResult => result.status === "rejected")
-    .map((result) => result.reason as unknown);
-
-  if (cleanupErrors.length > 0) {
-    throw new AggregateError(
-      [error, ...cleanupErrors],
-      "Native Apple session and authorization cleanup failed",
-      { cause: error },
-    );
-  }
-
-  throw error;
+  return db.query.accounts
+    .findFirst({ where: { accountId: subject, providerId: "apple" } })
+    .then((row) => row ?? null);
 }
 
 async function exchangeVerifiedAuthorization(
@@ -256,17 +169,20 @@ async function persistAppleAuthorization({
   verifiedAuthorization: VerifiedAppleAuthorization;
 }) {
   try {
-    await prisma.account.update({
-      data: {
-        accessToken: verifiedAuthorization.authorization.accessToken,
-        accessTokenExpiresAt: new Date(
-          Date.now() + verifiedAuthorization.authorization.expiresIn * 1000,
-        ),
-        idToken: verifiedAuthorization.authorization.idToken,
-        refreshToken: verifiedAuthorization.authorization.refreshToken,
-      },
-      where: { id: accountId },
-    });
+    foundRow(
+      await db
+        .update(tables.accounts)
+        .set({
+          accessToken: verifiedAuthorization.authorization.accessToken,
+          accessTokenExpiresAt: new Date(
+            Date.now() + verifiedAuthorization.authorization.expiresIn * 1000,
+          ),
+          idToken: verifiedAuthorization.authorization.idToken,
+          refreshToken: verifiedAuthorization.authorization.refreshToken,
+        })
+        .where(eq(tables.accounts.id, accountId))
+        .returning({ id: tables.accounts.id }),
+    );
     // oxlint-disable-next-line zoonk/no-silent-catch -- throwAfterSessionCleanup rethrows once the attempt's session is gone.
   } catch (error) {
     return throwAfterSessionCleanup({

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { createLearner } from "./_test-utils/learner-data";
 import { linkGuestAccount } from "./link-guest-account";
@@ -12,19 +12,26 @@ describe("guest linking from another of the guest's devices", () => {
     ]);
 
     const [phoneGuestSession, tabletGuestSession, tabletAccountSession] = await Promise.all([
-      prisma.session.create({
-        data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: guestId },
-      }),
-      prisma.session.create({
-        data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: guestId },
-      }),
-      prisma.session.create({
-        data: { expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: accountId },
-      }),
+      db
+        .insert(tables.sessions)
+        .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: guestId })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.sessions)
+        .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: guestId })
+        .returning()
+        .then(foundRow),
+      db
+        .insert(tables.sessions)
+        .values({ expiresAt: new Date("2099-01-01"), token: randomUUID(), userId: accountId })
+        .returning()
+        .then(foundRow),
     ]);
 
-    await prisma.studyReminder.create({
-      data: {
+    await db
+      .insert(tables.studyReminders)
+      .values({
         locale: "en",
         pushLabel: "Phone 1",
         pushOn: true,
@@ -33,8 +40,7 @@ describe("guest linking from another of the guest's devices", () => {
         pushToken: randomUUID(),
         time: "19:00",
         userId: guestId,
-      },
-    });
+      });
 
     await linkGuestAccount({
       account: { id: accountId },
@@ -44,11 +50,11 @@ describe("guest linking from another of the guest's devices", () => {
     });
 
     await expect(
-      prisma.session.findUnique({ where: { id: phoneGuestSession.id } }),
-    ).resolves.toBeNull();
+      db.query.sessions.findFirst({ where: { id: phoneGuestSession.id } }),
+    ).resolves.toBeUndefined();
 
     await expect(
-      prisma.studyReminder.findUniqueOrThrow({ where: { userId: accountId } }),
+      db.query.studyReminders.findFirst({ where: { userId: accountId } }).then(foundRow),
     ).resolves.toMatchObject({ pushSessionId: null });
   });
 });

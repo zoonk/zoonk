@@ -1,4 +1,5 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type ExamSpeakingSetup, findExamSpeakingSetup } from "./_utils/exam-speaking-setup";
 import { drawSpeakingPhoto } from "./_utils/speaking-photos";
@@ -97,6 +98,6 @@ export async function saveExamTask({
   const card = { ...toExamTaskConversation({ ...setup, written }), id: conversationId };
 
   await writeLearnerChange({ userId: input.userId }, (tx) =>
-    tx.languageConversation.createMany({ data: [card], skipDuplicates: true }),
+    tx.insert(tables.languageConversations).values([card]).onConflictDoNothing(),
   );
 }

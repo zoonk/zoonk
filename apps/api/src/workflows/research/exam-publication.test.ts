@@ -6,7 +6,7 @@ import {
 } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   examBlueprintFixture,
@@ -37,9 +37,9 @@ describe(publishWithExamWords, () => {
 
     const key = { examBlueprintId: exam.id, language: "en" };
 
-    await prisma.examBlueprintWords.create({
-      data: { ...key, registered: true, words: EGE_WORDS },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ ...key, registered: true, words: EGE_WORDS });
 
     vi.mocked(translateExamWords).mockResolvedValue(
       taskResult({ words: { "Основной период": "Main sitting" } }),
@@ -120,10 +120,9 @@ describe(publishWithExamWords, () => {
     try {
       await found.promise;
 
-      const stored = await prisma.examBlueprint.findUniqueOrThrow({
-        include: { words: true },
-        where: { id: exam.id },
-      });
+      const stored = foundRow(
+        await db.query.examBlueprints.findFirst({ where: { id: exam.id }, with: { words: true } }),
+      );
 
       expect(stored.words).toMatchObject([{ language: "en" }]);
       expect(stored.structure).not.toHaveProperty("pastQuestions");
@@ -168,7 +167,7 @@ describe(publishWithExamWords, () => {
     try {
       await allStarted.promise;
 
-      await expect(prisma.user.count()).resolves.toStrictEqual(expect.any(Number));
+      await expect(db.$count(tables.users)).resolves.toStrictEqual(expect.any(Number));
     } finally {
       release.resolve(null);
       await Promise.all(runs);
@@ -181,9 +180,9 @@ describe(publishWithExamWords, () => {
       name: "Новый экзамен",
     });
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId, language: "en", wordedAt: new Date(), words: EGE_WORDS },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId, language: "en", wordedAt: new Date(), words: EGE_WORDS });
 
     vi.mocked(translateExamWords).mockResolvedValue(
       taskResult({ words: { "Новый экзамен": "New exam" } }),
@@ -206,9 +205,9 @@ describe(publishWithExamWords, () => {
       ["en", "ja"].map(async (language) => {
         await goalFixture({ examBlueprintId: exam.id, kind: "exam", language, userId: user.id });
 
-        await prisma.examBlueprintWords.create({
-          data: { examBlueprintId: exam.id, language, wordedAt: new Date(), words: EGE_WORDS },
-        });
+        await db
+          .insert(tables.examBlueprintWords)
+          .values({ examBlueprintId: exam.id, language, wordedAt: new Date(), words: EGE_WORDS });
       }),
     );
 
@@ -259,14 +258,14 @@ describe(publishWithExamWords, () => {
 
     const tick = new Date();
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: exam.id, language: "en", wordedAt: tick, words: EGE_WORDS },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: exam.id, language: "en", wordedAt: tick, words: EGE_WORDS });
 
-    await prisma.examBlueprint.update({
-      data: { name: "Новый экзамен", updatedAt: tick },
-      where: { id: exam.id },
-    });
+    await db
+      .update(tables.examBlueprints)
+      .set({ name: "Новый экзамен", updatedAt: tick })
+      .where(eq(tables.examBlueprints.id, exam.id));
 
     await expect(listOwedExamWords(null)).resolves.toContainEqual({
       examBlueprintId: exam.id,
@@ -277,9 +276,14 @@ describe(publishWithExamWords, () => {
   it("leaves a legacy language cached until a learner uses it", async () => {
     const exam = await examBlueprintFixture(EGE_ROW);
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: exam.id, language: "en", registered: false, words: { ЕГЭ: "EGE" } },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({
+        examBlueprintId: exam.id,
+        language: "en",
+        registered: false,
+        words: { ЕГЭ: "EGE" },
+      });
 
     await publishWithExamWords(
       (deferred) =>
@@ -311,7 +315,9 @@ describe(publishWithExamWords, () => {
     ).not.toContain("ЕГЭ");
 
     await expect(
-      prisma.examBlueprintWords.findFirst({ where: { examBlueprintId: exam.id, language: "en" } }),
+      db.query.examBlueprintWords.findFirst({
+        where: { examBlueprintId: exam.id, language: "en" },
+      }),
     ).resolves.toMatchObject({ registered: true, words: { ЕГЭ: "EGE" } });
   });
 
@@ -320,9 +326,9 @@ describe(publishWithExamWords, () => {
     const [{ id: userId }, source] = await Promise.all([userFixture(), sourceFixture()]);
     await goalFixture({ examBlueprintId: exam.id, language: "en", userId });
 
-    await prisma.examBlueprintWords.create({
-      data: { examBlueprintId: exam.id, language: "en", wordedAt: new Date(), words: EGE_WORDS },
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values({ examBlueprintId: exam.id, language: "en", wordedAt: new Date(), words: EGE_WORDS });
 
     await sourceChangeNoticeFixture({
       examBlueprintId: exam.id,
@@ -349,6 +355,12 @@ describe(publishWithExamWords, () => {
     ).rejects.toThrow("Unsupported");
 
     expect(translateExamWords).not.toHaveBeenCalled();
-    await expect(prisma.examBlueprintWords.count({ where: { examBlueprintId } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(
+        tables.examBlueprintWords,
+        eq(tables.examBlueprintWords.examBlueprintId, examBlueprintId),
+      ),
+    ).resolves.toBe(0);
   });
 });

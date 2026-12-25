@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { compareBoards } from "@zoonk/utils/exam-boards";
 import { type BlueprintContent } from "./blueprint-contract";
 import { type BlueprintChange, mergeBlueprintContent } from "./blueprint-diff";
@@ -55,9 +55,9 @@ async function listReadDocuments({
     return next.edition.sourceIds;
   }
 
-  const kept = await prisma.source.findMany({
-    select: { id: true },
-    where: { id: { in: recorded }, url: { in: [...notDownloaded] } },
+  const kept = await db.query.sources.findMany({
+    columns: { id: true },
+    where: { id: { in: [...recorded] }, url: { in: [...notDownloaded] } },
   });
 
   return [...new Set([...(next.edition.sourceIds ?? []), ...kept.map((source) => source.id)])];

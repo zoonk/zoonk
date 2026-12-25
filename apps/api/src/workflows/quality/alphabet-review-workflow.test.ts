@@ -7,7 +7,7 @@ import {
   generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { safeAsync } from "@zoonk/utils/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -52,15 +52,15 @@ function fixX(changes: Partial<AlphabetLessonContent["letters"][number]>) {
 }
 
 function readSteps(lessonId: string) {
-  return prisma.step.findMany({
-    orderBy: [{ version: "asc" }, { position: "asc" }],
+  return db.query.steps.findMany({
+    orderBy: (row) => [asc(row.version), asc(row.position)],
     where: { lessonId },
   });
 }
 
 async function expectSetAside(lessonId: string) {
   const [lesson, steps] = await Promise.all([
-    prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+    db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
     readSteps(lessonId),
   ]);
 
@@ -118,10 +118,10 @@ describe(alphabetReviewWorkflow, () => {
           }
 
           if (outcome === "lost") {
-            await prisma.lesson.update({
-              data: { contentRunId: randomUUID() },
-              where: { id: input.lessonId },
-            });
+            await db
+              .update(tables.lessons)
+              .set({ contentRunId: randomUUID() })
+              .where(eq(tables.lessons.id, input.lessonId));
           } else {
             await publish(input);
           }
@@ -177,10 +177,10 @@ describe(alphabetReviewWorkflow, () => {
           );
 
           if (outcome === "committed") {
-            await prisma.step.updateMany({
-              data: { retiredAt: new Date() },
-              where: { lessonId, version: 2 },
-            });
+            await db
+              .update(tables.steps)
+              .set({ retiredAt: new Date() })
+              .where(matching.steps({ lessonId, version: 2 }));
 
             throw new Error("Result lost");
           }
@@ -209,7 +209,7 @@ describe(alphabetReviewWorkflow, () => {
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("passed");
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ where: { lessonId, phase: "firstReview" } }),
+      db.query.lessonQualityDecisions.findMany({ where: { lessonId, phase: "firstReview" } }),
     ).resolves.toMatchObject([{ outcome: "passed", reviewerRunId: expect.any(String) }]);
 
     expect(checkLessonQuality).toHaveBeenCalledExactlyOnceWith(
@@ -276,7 +276,7 @@ describe(alphabetReviewWorkflow, () => {
     ]);
 
     const [lesson, steps] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
       readSteps(lessonId),
     ]);
 
@@ -317,14 +317,14 @@ describe(alphabetReviewWorkflow, () => {
       .mockResolvedValue(review([]));
 
     vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) => {
-      await prisma.step.update({ data: { content: corrected }, where: { id: card.id } });
+      await db.update(tables.steps).set({ content: corrected }).where(eq(tables.steps.id, card.id));
       return taskResult(lesson, "openai/gpt-6-luna");
     });
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("replaced");
 
     const [lesson, steps] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
       readSteps(lessonId),
     ]);
 
@@ -356,7 +356,7 @@ describe(alphabetReviewWorkflow, () => {
     expect(voiceClipWithModel).not.toHaveBeenCalled();
 
     const [lesson, steps] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+      db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
       readSteps(lessonId),
     ]);
 

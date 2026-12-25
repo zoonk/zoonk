@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
@@ -54,7 +54,7 @@ export async function readRequest(requestId: string) {
 
   await io();
 
-  const row = await prisma.verification.findFirst({
+  const row = await db.query.verifications.findFirst({
     where: { expiresAt: { gt: new Date() }, identifier: requestIdentifier(requestId) },
   });
 
@@ -70,10 +70,13 @@ export async function moveRequest(
 ) {
   const value = JSON.stringify({ ...request, ...next });
 
-  const { count } = await prisma.verification.updateMany({
-    data: { value },
-    where: { id: row.id, value: row.value },
-  });
+  const count =
+    (
+      await db
+        .update(tables.verifications)
+        .set({ value })
+        .where(matching.verifications({ id: row.id, value: row.value }))
+    ).rowCount ?? 0;
 
   return count === 1 ? { request: { ...request, ...next }, row: { ...row, value } } : null;
 }

@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 
 /** Each test owns one IP bucket, including repeated runs on the same lane database. */
@@ -23,7 +23,7 @@ test("the 61st guest attempt is blocked without creating an account", async ({
   const key = `${headers["x-forwarded-for"]}|/sign-in/anonymous`;
 
   // Seeds the counter one short of the limit instead of creating 59 accounts.
-  await prisma.rateLimit.create({ data: { count: 59, key, lastRequest: BigInt(Date.now()) } });
+  await db.insert(tables.rateLimits).values({ count: 59, key, lastRequest: BigInt(Date.now()) });
 
   try {
     const allowed = await request.post("/v1/auth/sign-in/anonymous", {
@@ -46,15 +46,15 @@ test("the 61st guest attempt is blocked without creating an account", async ({
       expect(Number(blocked.headers()["x-retry-after"])).toBeLessThanOrEqual(60);
       expect(blocked.headers()["set-cookie"]).toBeUndefined();
 
-      expect(await prisma.session.count({ where: { ipAddress: headers["x-forwarded-for"] } })).toBe(
-        1,
-      );
+      expect(
+        await db.$count(tables.sessions, eq(tables.sessions.ipAddress, headers["x-forwarded-for"])),
+      ).toBe(1);
 
-      expect(await prisma.rateLimit.findUnique({ where: { key } })).toMatchObject({ count: 60 });
+      expect(await db.query.rateLimits.findFirst({ where: { key } })).toMatchObject({ count: 60 });
     } finally {
-      await prisma.user.delete({ where: { id: body.user.id } });
+      await db.delete(tables.users).where(eq(tables.users.id, body.user.id));
     }
   } finally {
-    await prisma.rateLimit.deleteMany({ where: { key } });
+    await db.delete(tables.rateLimits).where(eq(tables.rateLimits.key, key));
   }
 });

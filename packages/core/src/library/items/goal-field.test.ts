@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type WorkFieldResult, classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,7 +31,7 @@ async function goalWith(details: Record<string, unknown>) {
 }
 
 async function readDetails(goalId: string) {
-  const goal = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const goal = foundRow(await db.query.goals.findFirst({ where: { id: goalId } }));
   return goal.details as Record<string, unknown>;
 }
 
@@ -69,17 +69,17 @@ describe(resolveGoalField, () => {
     const plan = await planFixture({ goalId: goal.id });
     mockField("retail");
     await resolveGoalField({ goalId: goal.id });
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     const details = await readDetails(goal.id);
 
-    await prisma.goal.update({
-      data: { details: { ...details, role: "Retail manager" } },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { ...details, role: "Retail manager" } })
+      .where(eq(tables.goals.id, goal.id));
 
     mockField("retail");
     await resolveGoalField({ goalId: goal.id });
-    const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const after = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(after.inputVersion).toBe(before.inputVersion);
     expect(after.inputVersion).toBe(plan.inputVersion + 1);
@@ -92,10 +92,10 @@ describe(resolveGoalField, () => {
 
     const details = await readDetails(goal.id);
 
-    await prisma.goal.update({
-      data: { details: { ...details, role: "Paralegal" } },
-      where: { id: goal.id },
-    });
+    await db
+      .update(tables.goals)
+      .set({ details: { ...details, role: "Paralegal" } })
+      .where(eq(tables.goals.id, goal.id));
 
     mockField("law");
 

@@ -1,5 +1,5 @@
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { normalizeString } from "@zoonk/utils/string";
@@ -40,8 +40,9 @@ function structure(title: string) {
 async function createPublicMap(title: string) {
   const now = new Date();
 
-  return prisma.mindMap.create({
-    data: {
+  return db
+    .insert(tables.mindMaps)
+    .values({
       generatedAt: now,
       identityKey: normalizeString(title),
       imageCheckedAt: now,
@@ -57,8 +58,9 @@ async function createPublicMap(title: string) {
       thumbnailUrl: PICTURE,
       title,
       visibility: "public",
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function makeMap(page: Page, words: string) {
@@ -81,10 +83,13 @@ test.describe("Mind map maker", () => {
 
     const id = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
-    const row = await prisma.learnerMindMap.findUniqueOrThrow({
-      select: { user: { select: { isAnonymous: true } }, words: true },
-      where: { id },
-    });
+    const row = foundRow(
+      await db.query.learnerMindMaps.findFirst({
+        columns: { words: true },
+        where: { id },
+        with: { user: { columns: { isAnonymous: true } } },
+      }),
+    );
 
     expect(row).toEqual({ user: { isAnonymous: true }, words });
 
@@ -160,10 +165,9 @@ test.describe("Mind map maker", () => {
     const id = new URL(page.url()).pathname.split("/").at(-1) ?? "";
 
     await expect(
-      prisma.learnerMindMap.findUniqueOrThrow({
-        select: { sourceIds: true, words: true },
-        where: { id },
-      }),
+      db.query.learnerMindMaps
+        .findFirst({ columns: { sourceIds: true, words: true }, where: { id } })
+        .then(foundRow),
     ).resolves.toEqual({ sourceIds: [], words });
   });
 
@@ -215,7 +219,10 @@ test.describe("Mind map maker", () => {
     await page.getByRole("button", { name: "Make my map" }).click();
 
     await expect(page).toHaveURL(MAP_PAGE);
-    await expect(prisma.learnerMindMap.count({ where: { words } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.learnerMindMaps, eq(tables.learnerMindMaps.words, words)),
+    ).resolves.toBe(1);
   });
 
   test("a public map saved by a visitor shows as saved when they come back, and a second press removes it", async ({
@@ -230,7 +237,10 @@ test.describe("Mind map maker", () => {
     await save.click();
 
     await expect(page.getByText("Saved to your mind maps.")).toBeVisible();
-    await expect(prisma.learnerMindMap.count({ where: { mindMapId: map.id } })).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.learnerMindMaps, eq(tables.learnerMindMaps.mindMapId, map.id)),
+    ).resolves.toBe(1);
 
     await page.reload();
 
@@ -242,9 +252,10 @@ test.describe("Mind map maker", () => {
 
     await expect
       .poll(() =>
-        prisma.learnerMindMap.count({
-          where: { mindMapId: map.id, status: { in: ["reading", "linked"] } },
-        }),
+        db.$count(
+          tables.learnerMindMaps,
+          matching.learnerMindMaps({ mindMapId: map.id, status: { in: ["reading", "linked"] } }),
+        ),
       )
       .toBe(0);
 

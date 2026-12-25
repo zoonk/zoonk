@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
@@ -51,9 +51,9 @@ describe("a foundation the frame's own course teaches", () => {
       chapterSkillFixture({ chapterId: physicsPlace.chapter.id, skillId: applied.id }),
       lessonSkillFixture({ lessonId: physicsPlace.lessons[0]!.id, skillId: foundation.id }),
       lessonSkillFixture({ lessonId: otherPlace.lessons[0]!.id, skillId: foundation.id }),
-      prisma.skillPrerequisite.create({
-        data: { prerequisiteId: foundation.id, skillId: applied.id },
-      }),
+      db
+        .insert(tables.skillPrerequisites)
+        .values({ prerequisiteId: foundation.id, skillId: applied.id }),
     ]);
 
     const [library, plannedInFrame] = await Promise.all([

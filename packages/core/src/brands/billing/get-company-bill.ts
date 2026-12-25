@@ -1,7 +1,16 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
-import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
+import {
+  type BrandPeriod,
+  type Subscription,
+  count,
+  db,
+  eq,
+  matching,
+  sum,
+  tables,
+} from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
@@ -13,7 +22,7 @@ import { type CompanyInvoice, type CompanyMonth, type CompanyPlanStatus } from "
 import { isCompanyFull } from "./full-bills";
 import { listWaitingRewrites } from "./hold-approved-rewrite";
 
-function toPlanStatus(subscription: Subscription | null): CompanyPlanStatus {
+function toPlanStatus(subscription: Subscription | undefined): CompanyPlanStatus {
   if (!subscription) {
     return { status: "none" };
   }
@@ -37,21 +46,18 @@ function toPlanStatus(subscription: Subscription | null): CompanyPlanStatus {
 /** Edits whose pictures or audio wait, and lessons whose rewrite does. */
 async function countWaiting(organizationId: string): Promise<CompanyMonth["waiting"]> {
   const [changes, flagged, approved] = await Promise.all([
-    prisma.contentFix.count({
-      where: {
-        mediaOwedAt: { not: null },
+    db.$count(
+      tables.contentFixes,
+      matching.contentFixes({
+        mediaOwedAt: { isNotNull: true },
         mediaUnconfirmed: false,
         organizationId,
         status: "proposed",
-      },
-    }),
-    prisma.lesson.findMany({
-      select: { id: true },
-      where: {
-        contentStatus: "completed",
-        organizationId,
-        reviewFlags: { some: { status: "open" } },
-      },
+      }),
+    ),
+    db.query.lessons.findMany({
+      columns: { id: true },
+      where: { contentStatus: "completed", organizationId, reviewFlags: { status: "open" } },
     }),
     listWaitingRewrites(organizationId),
   ]);
@@ -63,31 +69,35 @@ async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise
   const { organizationId } = period;
 
   const [sums, newLessons, limitReached] = await Promise.all([
-    prisma.brandCharge.groupBy({
-      _count: { id: true },
-      _sum: { amountMicros: true },
-      by: ["kind"],
-      where: { periodId: period.id },
-    }),
-    prisma.brandHold.count({
-      where: {
+    db
+      .select({
+        charges: count(),
+        kind: tables.brandCharges.kind,
+        micros: sum(tables.brandCharges.amountMicros),
+      })
+      .from(tables.brandCharges)
+      .where(eq(tables.brandCharges.periodId, period.id))
+      .groupBy(tables.brandCharges.kind),
+    db.$count(
+      tables.brandHolds,
+      matching.brandHolds({
         periodId: period.id,
         settledMicros: { gt: 0 },
-        workKey: { startsWith: toWorkKey("lesson", "") },
-      },
-    }),
+        workKey: { like: `${toWorkKey("lesson", "")}%` },
+      }),
+    ),
     isCompanyFull(organizationId),
   ]);
 
   const ai = sums.find(({ kind }) => kind === "ai");
   const lesson = sums.find(({ kind }) => kind === "lesson");
-  const aiCents = toCents(BigInt(ai?._sum.amountMicros ?? 0));
-  const lessonCents = toCents(BigInt(lesson?._sum.amountMicros ?? 0));
+  const aiCents = toCents(BigInt(ai?.micros ?? 0));
+  const lessonCents = toCents(BigInt(lesson?.micros ?? 0));
 
   return {
     aiCents,
     endsAt: period.endsAt.toISOString(),
-    finishedLessons: lesson?._count.id ?? 0,
+    finishedLessons: lesson?.charges ?? 0,
     lessonCents,
     limitCents: limitMicros === null ? null : toCents(limitMicros),
     limitReached,
@@ -114,22 +124,22 @@ export async function getCompanyBill({ organizationId }: { organizationId?: stri
   cacheTag(brandTeamTag(actor.organizationId));
 
   const [subscription, period, site] = await Promise.all([
-    prisma.subscription.findFirst({
-      orderBy: [{ endedAt: { nulls: "first", sort: "desc" } }, { id: "desc" }],
+    db.query.subscriptions.findFirst({
+      orderBy: (row, { desc, sql }) => [sql`${row.endedAt} desc nulls first`, desc(row.id)],
       where: { plan: COMPANY_PLAN.name, provider: "stripe", referenceId: actor.organizationId },
     }),
-    prisma.brandPeriod.findFirst({
+    db.query.brandPeriods.findFirst({
       orderBy: { startsAt: "desc" },
       where: { organizationId: actor.organizationId },
     }),
-    prisma.brandSite.findUnique({
-      select: { monthlyLimitMicros: true },
+    db.query.brandSites.findFirst({
+      columns: { monthlyLimitMicros: true },
       where: { organizationId: actor.organizationId },
     }),
   ]);
 
   return {
-    month: period && (await toMonth(period, site?.monthlyLimitMicros ?? null)),
+    month: period ? await toMonth(period, site?.monthlyLimitMicros ?? null) : null,
     plan: toPlanStatus(subscription),
     status: "ready",
   };

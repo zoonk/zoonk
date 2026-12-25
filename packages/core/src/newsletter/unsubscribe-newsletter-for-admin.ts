@@ -1,6 +1,6 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getNewsletterCacheTag } from "../cache/tags";
@@ -28,8 +28,8 @@ export async function unsubscribeNewsletterForAdmin({
     return { status: "notFound" };
   }
 
-  const subscriber = await prisma.newsletterSubscriber.findUnique({
-    select: { userId: true },
+  const subscriber = await db.query.newsletterSubscribers.findFirst({
+    columns: { userId: true },
     where: { id: subscriberId },
   });
 
@@ -37,10 +37,10 @@ export async function unsubscribeNewsletterForAdmin({
     return { status: "notFound" };
   }
 
-  await prisma.newsletterSubscriber.updateMany({
-    data: { unsubscribedAt: new Date() },
-    where: { id: subscriberId, unsubscribedAt: null },
-  });
+  await db
+    .update(tables.newsletterSubscribers)
+    .set({ unsubscribedAt: new Date() })
+    .where(matching.newsletterSubscribers({ id: subscriberId, unsubscribedAt: { isNull: true } }));
 
   if (subscriber.userId) {
     revalidateCacheTags([getNewsletterCacheTag(subscriber.userId)]);

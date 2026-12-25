@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, asc, desc, jsonAt, sameAs } from "@zoonk/db";
 import {
   type LearnerExamBlueprint,
   loadLearnerBlueprint,
@@ -70,9 +70,10 @@ async function loadWritingContext({
   userId: string;
 }) {
   if (!goal) {
-    const stored = await tx.goal.findFirst({
-      select: { examBlueprint: true, language: true, plan: { select: { settings: true } } },
+    const stored = await tx.query.goals.findFirst({
+      columns: { language: true },
       where: { id: goalId, kind: "exam", userId },
+      with: { examBlueprint: true, plan: { columns: { settings: true } } },
     });
 
     return stored && toLearnerExamGoal(stored, tx);
@@ -90,7 +91,10 @@ async function loadWritingContext({
         )
       : goal.examBlueprint;
 
-  const plan = await tx.plan.findUnique({ select: { settings: true }, where: { goalId: goal.id } });
+  const plan = await tx.query.plans.findFirst({
+    columns: { settings: true },
+    where: { goalId: goal.id },
+  });
 
   return { examBlueprint, language: goal.language, plan };
 }
@@ -125,32 +129,38 @@ export async function loadUnseenWritingPrompts({
     ]),
   );
 
-  if (tasks.size === 0) {
+  if (tasks.size === 0 || requests?.length === 0) {
     return [];
   }
 
-  const items = await tx.item.findMany({
-    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-    select: { content: true, format: true, id: true },
+  const items = await tx.query.items.findMany({
+    columns: { content: true, format: true, id: true },
+    orderBy: (row) => [desc(row.createdAt), asc(row.id)],
     where: {
-      OR: requests?.map(({ taskKey }) => ({
-        content: { equals: taskKey, path: ["writing", "taskKey"] },
-      })),
-      attempts: { none: { userId } },
+      ...(requests && {
+        OR: requests.map(({ taskKey }) => ({
+          RAW: (row) => jsonAt(row.content, ["writing", "taskKey"]).eq(taskKey),
+        })),
+      }),
+      NOT: { attempts: { userId } },
       examBlueprintId: blueprint.id,
-      field: null,
+      field: { isNull: true },
       format: "essay",
       language: goal.language,
-      organizationId: null,
-      retiredAt: null,
-      setId: null,
-      skill: { ownerId: blueprint.ownerId, visibility: blueprint.visibility },
+      organizationId: { isNull: true },
+      retiredAt: { isNull: true },
+      setId: { isNull: true },
+      skill: { ownerId: sameAs(blueprint.ownerId), visibility: blueprint.visibility },
     },
   });
 
-  const exposures = await tx.writingAdmission.findMany({
-    select: { itemIds: true },
-    where: { itemIds: { hasSome: items.map(({ id }) => id) }, userId },
+  if (items.length === 0) {
+    return [];
+  }
+
+  const exposures = await tx.query.writingAdmissions.findMany({
+    columns: { itemIds: true },
+    where: { itemIds: { arrayOverlaps: items.map(({ id }) => id) }, userId },
   });
 
   const used = new Set(exposures.flatMap(({ itemIds }) => itemIds));

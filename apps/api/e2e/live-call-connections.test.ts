@@ -3,7 +3,7 @@ import {
   languageConversationSetupSchema,
   liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { LIVE_CALL_SDP_OFFER, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { TEST_LIVE_SDP_ANSWER } from "../../../packages/e2e/src/live-call-providers";
@@ -71,7 +71,7 @@ test("a call is its learner's alone: it reserves, takes one offer and ends howev
     await expect(statusOf(stranger.api.post(endPath))).resolves.toBe(404);
 
     const connection = () =>
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } });
+      db.query.liveCallConnections.findFirst({ where: { id: setup.connectionId } }).then(foundRow);
 
     await expect(connection()).resolves.toMatchObject({ state: "live" });
 

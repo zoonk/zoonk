@@ -1,7 +1,7 @@
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { listOwedExamWords } from "@zoonk/core/library/exams/words/ensure-exam-words";
 import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   examBlueprintFixture,
@@ -59,20 +59,24 @@ describe("a refused exam wording", () => {
       }),
     ).rejects.toThrow();
 
-    const failed = await prisma.examBlueprintWords.findUniqueOrThrow({
-      where: { blueprintLanguage: { examBlueprintId: first, language: "en" } },
-    });
+    const failed = foundRow(
+      await db.query.examBlueprintWords.findFirst({
+        where: { examBlueprintId: first, language: "en" },
+      }),
+    );
 
-    await prisma.examBlueprintWords.createMany({
-      data: exams
-        .slice(1, -1)
-        .map((examBlueprintId) => ({
-          examBlueprintId,
-          language: "en",
-          wordingFailedAt: failed.wordingFailedAt,
-          wordingInput: failed.wordingInput,
-        })),
-    });
+    await db
+      .insert(tables.examBlueprintWords)
+      .values(
+        exams
+          .slice(1, -1)
+          .map((examBlueprintId) => ({
+            examBlueprintId,
+            language: "en",
+            wordingFailedAt: failed.wordingFailedAt,
+            wordingInput: failed.wordingInput,
+          })),
+      );
 
     const page = await listOwedExamWords(cursor);
 
@@ -140,10 +144,10 @@ describe("a refused exam wording", () => {
           sourceId: source.id,
         });
       } else {
-        await prisma.examBlueprintWords.update({
-          data: { wordingFailedAt: new Date(Date.now() - 86_400_001) },
-          where: { blueprintLanguage: key },
-        });
+        await db
+          .update(tables.examBlueprintWords)
+          .set({ wordingFailedAt: new Date(Date.now() - 86_400_001) })
+          .where(matching.examBlueprintWords({ ...key }));
       }
 
       await expect(listOwedExamWords(null)).resolves.toContainEqual(key);

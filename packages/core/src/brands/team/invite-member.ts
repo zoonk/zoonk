@@ -1,6 +1,6 @@
 import "server-only";
 import { sendTeamInvitation } from "@zoonk/auth/team-invitation-email";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { z } from "zod";
@@ -14,7 +14,7 @@ import { type BrandRole } from "./roles";
 const inputSchema = z.strictObject({ email: z.string().trim().toLowerCase().pipe(z.email()) });
 
 async function isMember({
-  db = prisma,
+  db: client = db,
   email,
   organizationId,
 }: {
@@ -22,12 +22,12 @@ async function isMember({
   email: string;
   organizationId: string;
 }) {
-  const member = await db.member.findFirst({
-    select: { id: true },
+  const member = await client.query.members.findFirst({
+    columns: { id: true },
     where: { organizationId, user: { email } },
   });
 
-  return member !== null;
+  return member !== undefined;
 }
 
 /** Inviting an address again replaces its earlier invitation, so only the newest email works. */
@@ -39,21 +39,33 @@ async function invite(actor: BrandActor, { email, role }: { email: string; role:
       return { problem: "alreadyMember", status: "refused" } as const;
     }
 
-    await tx.invitation.deleteMany({ where: { email, organizationId, status: "pending" } });
+    await tx
+      .delete(tables.invitations)
+      .where(matching.invitations({ email, organizationId, status: "pending" }));
 
-    const invitation = await tx.invitation.create({
-      data: {
-        email,
-        expiresAt: new Date(Date.now() + MS_PER_WEEK),
-        inviterId: userId,
-        organizationId,
-        role,
-      },
-      include: {
-        organization: { select: { name: true } },
-        user: { select: { email: true, name: true } },
-      },
-    });
+    const { id } = foundRow(
+      await tx
+        .insert(tables.invitations)
+        .values({
+          email,
+          expiresAt: new Date(Date.now() + MS_PER_WEEK),
+          inviterId: userId,
+          organizationId,
+          role,
+        })
+        .returning({ id: tables.invitations.id }),
+    );
+
+    const invitation = foundRow(
+      await tx.query.invitations.findFirst({
+        columns: { id: true },
+        where: { id },
+        with: {
+          organization: { columns: { name: true } },
+          user: { columns: { email: true, name: true } },
+        },
+      }),
+    );
 
     return { invitation, status: "invited" } as const;
   });

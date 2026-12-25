@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, asc, db } from "@zoonk/db";
 import { type InstrumentId } from "../../library/instruments/play-contract";
 import { type PathItem } from "../../plans/path/path-item";
 import {
@@ -37,9 +37,9 @@ function pickEach(skills: readonly PlaySkill[]): PickedPart[] {
 async function loadDueSkillIds({ facts, goal: { userId } }: PlayDay): Promise<string[]> {
   const horizon = getReviewHorizon({ localDate: facts.today, timeZone: facts.timeZone });
 
-  const due = await prisma.learnerSkill.findMany({
-    orderBy: [{ due: "asc" }, { skillId: "asc" }],
-    select: { skillId: true },
+  const due = await db.query.learnerSkills.findMany({
+    columns: { skillId: true },
+    orderBy: (row) => [asc(row.due), asc(row.skillId)],
     where: {
       due: { lt: horizon.until },
       lastReviewedAt: { lt: horizon.todayStart },
@@ -149,7 +149,7 @@ export async function planPlayStop({
 
   const [picked, title] = await Promise.all([
     pickStopParts({ goal, instrument, stop }),
-    loadBlockTitle({ block, client: prisma, facts }),
+    loadBlockTitle({ block, client: db, facts }),
   ]);
 
   const set = buildPlaySet({ instrument, language: goal.language, picked });

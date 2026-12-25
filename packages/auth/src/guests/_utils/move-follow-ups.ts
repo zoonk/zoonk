@@ -1,3 +1,4 @@
+import { sql } from "@zoonk/db";
 import { type GuestLinkContext } from "./merge-keyed-rows";
 
 /**
@@ -14,7 +15,8 @@ export async function moveFollowUps({
   transaction,
   userId,
 }: GuestLinkContext): Promise<boolean> {
-  const moved = await transaction.$queryRaw<{ owed: boolean }[]>`
+  const moved = (
+    await transaction.execute<{ owed: boolean }>(sql`
     WITH guest_rows AS (
       DELETE FROM follow_ups
       WHERE user_id = ${guestUserId}::uuid
@@ -49,7 +51,8 @@ export async function moveFollowUps({
       revision = follow_ups.revision + 1
     WHERE EXCLUDED.failed_at IS NULL
     RETURNING follow_ups.failed_at IS NULL AS owed
-  `;
+  `)
+  ).rows;
 
   return moved.some((row) => row.owed);
 }

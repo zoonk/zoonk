@@ -2,7 +2,7 @@ import "server-only";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
 import { checkScenarioText } from "@zoonk/ai/tasks/language/scenario-text";
 import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-mock-scenario";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { toProvenanceData } from "../../../library/_utils/library-rows";
 import { type ScenarioUnit } from "../call-writing-contract";
@@ -59,11 +59,17 @@ export async function writeUnitScenario({
   const content = checkedScenario(data);
   const saved = { content, ...toProvenanceData(provenance) };
 
-  await prisma.conversationScenario.upsert({
-    create: { ...saved, chapterId: unit.id, level, targetRegion },
-    update: saved,
-    where: { chapterLevelRegion: { chapterId: unit.id, level, targetRegion } },
-  });
+  await db
+    .insert(tables.conversationScenarios)
+    .values({ ...saved, chapterId: unit.id, level, targetRegion })
+    .onConflictDoUpdate({
+      set: saved,
+      target: [
+        tables.conversationScenarios.chapterId,
+        tables.conversationScenarios.level,
+        tables.conversationScenarios.targetRegion,
+      ],
+    });
 }
 
 export async function getSpeakingMockScenario({

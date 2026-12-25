@@ -1,5 +1,5 @@
 import "server-only";
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, db, eq, foundRow, tables } from "@zoonk/db";
 
 export function takesNumericAnswers(skill: Pick<Skill, "isQuantitative">): boolean {
   return skill.isQuantitative !== false;
@@ -19,5 +19,11 @@ export async function recordNumericWrite({
     return;
   }
 
-  await prisma.skill.update({ data: { isQuantitative: created > 0 }, where: { id: skillId } });
+  foundRow(
+    await db
+      .update(tables.skills)
+      .set({ isQuantitative: created > 0 })
+      .where(eq(tables.skills.id, skillId))
+      .returning({ id: tables.skills.id }),
+  );
 }

@@ -1,0 +1,103 @@
+import { db, foundRow } from "@zoonk/db";
+import { getAcademy } from "../brands/academy/get-academy";
+import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
+import { type CompanyWorld } from "./company-world";
+
+/** What people can see of a company's content, without ids or dates, to compare before and after. */
+export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "organizationId">) {
+  const [shown, organization, courses, products, documents, openings, items, problems] =
+    await Promise.all([
+      getAcademy({ language: "en", organizationId }),
+      db.query.organizations
+        .findFirst({
+          columns: { name: true },
+          where: { id: organizationId },
+          with: {
+            brandPages: {
+              columns: { example: true, line: true, productLines: true },
+              orderBy: { language: "asc" },
+            },
+            brandSite: { columns: { color: true, languages: true } },
+          },
+        })
+        .then(foundRow),
+      db.query.courses.findMany({
+        columns: { title: true },
+        orderBy: { title: "asc" },
+        where: { archivedAt: { isNull: true }, isPublished: true, organizationId },
+        with: {
+          courseChapters: {
+            columns: {},
+            orderBy: { position: "asc" },
+            with: {
+              chapter: {
+                columns: { title: true },
+                with: {
+                  lessons: {
+                    columns: {},
+                    orderBy: { position: "asc" },
+                    with: {
+                      lesson: {
+                        columns: { title: true },
+                        with: {
+                          skills: {
+                            columns: {},
+                            orderBy: { skillId: "asc" },
+                            with: { skill: { columns: { description: true, name: true } } },
+                          },
+                          steps: {
+                            columns: { content: true, mediaAssetId: true },
+                            orderBy: { position: "asc" },
+                            where: CURRENT_STEPS,
+                            with: {
+                              answerExplanations: { columns: { explanation: true } },
+                              sharedTutorAnswers: { columns: { answer: true, suggestion: true } },
+                              tutorFigures: { columns: { content: true, form: true } },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                  mindMap: { columns: { imageUrl: true, structure: true } },
+                },
+              },
+            },
+          },
+        },
+      }),
+      db.query.products.findMany({
+        columns: { description: true, name: true },
+        orderBy: { name: "asc" },
+        where: { archivedAt: { isNull: true }, organizationId },
+      }),
+      db.query.brandDocuments.findMany({
+        columns: { title: true },
+        orderBy: { title: "asc" },
+        where: { archivedAt: { isNull: true }, organizationId },
+      }),
+      db.query.brandOpenings.findMany({
+        columns: { title: true },
+        orderBy: { title: "asc" },
+        where: { organizationId, status: "open" },
+      }),
+      db.query.items.findMany({
+        columns: { content: true },
+        orderBy: { id: "asc" },
+        where: { organizationId, retiredAt: { isNull: true } },
+      }),
+      db.query.brandProblems.findMany({
+        columns: { title: true },
+        orderBy: { title: "asc" },
+        where: { NOT: { course: { archivedAt: { isNotNull: true } } }, organizationId },
+        with: { mergedInto: { columns: { title: true } } },
+      }),
+    ]);
+
+  const onPage = shown.shelves.map(({ courses: listed, title }) => ({
+    courses: listed.map((course) => [course.title, course.line, course.lessons]),
+    title,
+  }));
+
+  return { courses, documents, items, onPage, openings, organization, problems, products };
+}

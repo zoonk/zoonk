@@ -1,6 +1,6 @@
 import "server-only";
 import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
@@ -33,14 +33,14 @@ export async function endBrandConnection({
   }
 
   if (isCli) {
-    const where = { clientId, userId };
+    const where = { clientId, userId } satisfies Filter<"oauthAccessTokens">;
 
-    await prisma.$transaction([
-      prisma.oauthAccessToken.deleteMany({ where }),
-      prisma.oauthRefreshToken.deleteMany({ where }),
-    ]);
+    await db.transaction(async (tx) => {
+      await tx.delete(tables.oauthAccessTokens).where(matching.oauthAccessTokens(where));
+      await tx.delete(tables.oauthRefreshTokens).where(matching.oauthRefreshTokens(where));
+    });
   } else {
-    await prisma.$transaction((tx) =>
+    await db.transaction((tx) =>
       endConnections(tx, { clientId, organizationId: actor.organizationId, userId }),
     );
   }

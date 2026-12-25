@@ -3,7 +3,7 @@ import {
   type ExamDescription,
   decideExamIdentity,
 } from "@zoonk/ai/tasks/research/exam-identity-decision";
-import { type ExamBlueprint, prisma, sql } from "@zoonk/db";
+import { type ExamBlueprint, db, sql } from "@zoonk/db";
 import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { EXAM_BLUEPRINT_DOCUMENT } from "../identity/_utils/search-documents";
@@ -47,7 +47,7 @@ async function searchExamBlueprints({
     search,
   });
 
-  const blueprints = await prisma.examBlueprint.findMany({ where: { id: { in: ids } } });
+  const blueprints = await db.query.examBlueprints.findMany({ where: { id: { in: [...ids] } } });
   const ranked = orderByIds(ids, blueprints);
 
   return acrossLanguages ? inLanguageWhereStored({ blueprints: ranked, language }) : ranked;
@@ -73,11 +73,11 @@ async function inLanguageWhereStored({
 
   const copies =
     elsewhere.length > 0
-      ? await prisma.examBlueprint.findMany({
+      ? await db.query.examBlueprints.findMany({
           where: {
             identityKey: { in: elsewhere.map((blueprint) => blueprint.identityKey) },
             language: own,
-            ownerId: null,
+            ownerId: { isNull: true },
             visibility: "public",
           },
         })
@@ -127,7 +127,9 @@ export async function searchSameExam({
   }
 
   if (acrossLanguages && request.country) {
-    const [match] = await prisma.$queryRaw<{ id: string }[]>`
+    const {
+      rows: [match],
+    } = await db.execute<{ id: string }>(sql`
       SELECT b.id FROM exam_blueprints b
       LEFT JOIN exam_blueprint_words w ON w.exam_blueprint_id=b.id AND w.language=${getBaseLanguage(request.language)}
       WHERE b.country=${request.country} AND b.visibility='public' AND b.owner_id IS NULL
@@ -135,11 +137,11 @@ export async function searchSameExam({
           lower(trim(coalesce(w.words ->> b.name, b.name)))=lower(trim(${request.name}::text))
           AND lower(trim(coalesce(w.words ->> b.role, b.role, '')))=lower(trim(${request.role ?? ""}::text))
         ))
-      ORDER BY b.language=${getBaseLanguage(request.language)} DESC, b.updated_at DESC, b.id LIMIT 1`;
+      ORDER BY b.language=${getBaseLanguage(request.language)} DESC, b.updated_at DESC, b.id LIMIT 1`);
 
     if (match) {
-      const blueprint = await prisma.examBlueprint.findUnique({ where: { id: match.id } });
-      return { blueprint, status: "settled" };
+      const blueprint = await db.query.examBlueprints.findFirst({ where: { id: match.id } });
+      return { blueprint: blueprint ?? null, status: "settled" };
     }
   }
 
@@ -173,7 +175,7 @@ async function keepLinkedCopy({
     return blueprint;
   }
 
-  const linked = await prisma.examBlueprint.findUnique({ where: { id: linkedBlueprintId } });
+  const linked = await db.query.examBlueprints.findFirst({ where: { id: linkedBlueprintId } });
 
   const isSameExam =
     linked?.identityKey === blueprint.identityKey &&

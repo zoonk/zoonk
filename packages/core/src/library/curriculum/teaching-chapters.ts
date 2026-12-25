@@ -1,6 +1,6 @@
 import "server-only";
 import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
-import { type CourseLevel, prisma } from "@zoonk/db";
+import { type CourseLevel, db, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
 import { libraryRowsFor } from "../_utils/library-visibility";
@@ -26,24 +26,29 @@ export async function loadBandChapters({
 }): Promise<BandChapter[]> {
   const visible = libraryRowsFor(readers);
 
-  const placements = await prisma.courseChapter.findMany({
+  const placements = await db.query.courseChapters.findMany({
+    columns: { chapterId: true },
     orderBy: { position: "asc" },
-    select: {
+    where: { chapter: visible, courseId, level },
+    with: {
       chapter: {
-        select: {
-          goalSkills: { select: { skillId: true } },
+        columns: { title: true, tools: true },
+        with: {
+          goalSkills: { columns: { skillId: true } },
           lessons: {
+            columns: {},
             orderBy: { position: "asc" },
-            select: { lesson: { select: { skills: { select: { skillId: true } }, title: true } } },
-            where: { lesson: { ...visible, setAsideAt: null } },
+            where: { lesson: { ...visible, setAsideAt: { isNull: true } } },
+            with: {
+              lesson: {
+                columns: { title: true },
+                with: { skills: { columns: { skillId: true } } },
+              },
+            },
           },
-          title: true,
-          tools: true,
         },
       },
-      chapterId: true,
     },
-    where: { chapter: visible, courseId, level },
   });
 
   const usable = placements.filter((at) => withToolChapters || !needsTool(at.chapter.tools));
@@ -123,14 +128,15 @@ export async function tagTeachingChapters({
   }
 
   // One order for every writer: two courses tagging the same chapters would deadlock otherwise.
-  await prisma.chapterSkill.createMany({
-    data: tags
-      .flatMap(({ chapterId, skillIds }) => skillIds.map((skillId) => ({ chapterId, skillId })))
-      .toSorted((left, right) =>
-        `${left.skillId}${left.chapterId}`.localeCompare(`${right.skillId}${right.chapterId}`),
-      ),
-    skipDuplicates: true,
-  });
+  const rows = tags
+    .flatMap(({ chapterId, skillIds }) => skillIds.map((skillId) => ({ chapterId, skillId })))
+    .toSorted((left, right) =>
+      `${left.skillId}${left.chapterId}`.localeCompare(`${right.skillId}${right.chapterId}`),
+    );
+
+  if (rows.length > 0) {
+    await db.insert(tables.chapterSkills).values(rows).onConflictDoNothing();
+  }
 
   revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { normalizeSpeechText } from "./speech-clip-contract";
 import { getSpeechClipKey } from "./speech-clip-key";
@@ -20,8 +20,8 @@ export async function listUnvoicedTexts({
   const normalized = texts.map((text) => normalizeSpeechText(text));
   const keys = new Map(normalized.map((text) => [getSpeechClipKey({ language, text }), text]));
 
-  const stored = await prisma.mediaAsset.findMany({
-    select: { reuseKey: true },
+  const stored = await db.query.mediaAssets.findMany({
+    columns: { reuseKey: true },
     where: { reuseKey: { in: [...keys.keys()] } },
   });
 

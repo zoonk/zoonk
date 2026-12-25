@@ -1,5 +1,14 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type Goal,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { type GoalAudienceChoice } from "@zoonk/db/enums";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -17,8 +26,10 @@ export function getAudienceRebuildTarget(input: unknown): GoalAudienceChoice | u
 
 function goalRebuildKey(goal: Pick<Goal, "id" | "userId">) {
   return {
-    userKindKey: { key: goal.id, kind: "rebuildGoalCurriculum" as const, userId: goal.userId },
-  };
+    key: goal.id,
+    kind: "rebuildGoalCurriculum",
+    userId: goal.userId,
+  } satisfies Filter<"followUps">;
 }
 
 function includesOtherChanges(input: unknown): boolean {
@@ -48,14 +59,14 @@ export function getGoalRebuildRefusal(input: unknown): RebuildRefusal | null {
 }
 
 export async function readGoalRebuildRequest({
-  db,
+  db: client,
   goal,
 }: {
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
 }) {
-  const owed = await db.followUp.findUnique({
-    select: { failedAt: true, input: true },
+  const owed = await client.query.followUps.findFirst({
+    columns: { failedAt: true, input: true },
     where: goalRebuildKey(goal),
   });
 
@@ -73,7 +84,7 @@ export async function readGoalRebuildRequest({
 async function oweRebuild({
   audience,
   otherChanges,
-  db,
+  db: client,
   goal,
 }: {
   audience?: GoalAudienceChoice;
@@ -82,7 +93,7 @@ async function oweRebuild({
   goal: Pick<Goal, "id" | "userId">;
 }): Promise<void> {
   await oweFollowUps({
-    db,
+    db: client,
     followUps: [
       {
         input: {
@@ -97,37 +108,42 @@ async function oweRebuild({
 }
 
 export async function oweGoalCurriculumRebuild({
-  db,
+  db: client,
   goal,
 }: {
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
 }): Promise<void> {
-  const pending = await readGoalRebuildRequest({ db, goal });
+  const pending = await readGoalRebuildRequest({ db: client, goal });
 
-  await oweRebuild({ audience: pending?.audience, db, goal, otherChanges: true });
+  await oweRebuild({ audience: pending?.audience, db: client, goal, otherChanges: true });
 }
 
 /** Runs under the learner lock. Clearing the audience keeps rebuilds owed for other changes. */
 export async function setGoalRebuildAudience({
   audience,
-  db,
+  db: client,
   goal,
 }: {
   audience?: GoalAudienceChoice;
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
 }): Promise<boolean> {
-  const pending = await readGoalRebuildRequest({ db, goal });
+  const pending = await readGoalRebuildRequest({ db: client, goal });
 
   if (audience === pending?.audience && !(audience && pending?.failed)) {
     return false;
   }
 
   if (audience || pending?.otherChanges) {
-    await oweRebuild({ audience, db, goal, otherChanges: pending?.otherChanges ?? false });
+    await oweRebuild({ audience, db: client, goal, otherChanges: pending?.otherChanges ?? false });
   } else {
-    await db.followUp.delete({ where: goalRebuildKey(goal) });
+    foundRow(
+      await client
+        .delete(tables.followUps)
+        .where(matching.followUps(goalRebuildKey(goal)))
+        .returning({ id: tables.followUps.id }),
+    );
   }
 
   return audience !== undefined;
@@ -143,7 +159,7 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
     { userId: goal.userId },
     async (tx) => {
       const where = goalRebuildKey(goal);
-      const owed = await tx.followUp.findUnique({ where });
+      const owed = await tx.query.followUps.findFirst({ where });
 
       if (!owed || !owed.failedAt) {
         return unchanged(owed ? { id: owed.id, revision: owed.revision } : null);
@@ -156,7 +172,7 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
         otherChanges: includesOtherChanges(owed.input),
       });
 
-      const retried = await tx.followUp.findUniqueOrThrow({ where });
+      const retried = foundRow(await tx.query.followUps.findFirst({ where }));
       return { id: retried.id, revision: retried.revision };
     },
   );
@@ -170,7 +186,7 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
 
 /** False once the ask was done, failed or replaced by a newer one, so its run has nothing to do. */
 export async function isGoalRebuildOwed({
-  db = prisma,
+  db: client = db,
   followUp,
   goalId,
 }: {
@@ -179,22 +195,23 @@ export async function isGoalRebuildOwed({
   goalId: string;
 }): Promise<boolean> {
   return (
-    (await db.followUp.count({
-      where: {
-        failedAt: null,
+    (await client.$count(
+      tables.followUps,
+      matching.followUps({
+        failedAt: { isNull: true },
         id: followUp.id,
         key: goalId,
         kind: "rebuildGoalCurriculum",
         revision: followUp.revision,
-      },
-    })) > 0
+      }),
+    )) > 0
   );
 }
 
 /** A newer ask replaces the input, so only this revision can claim its own saved graph. */
 export async function recordGoalRebuildSaved({
   audience,
-  db = prisma,
+  db: client = db,
   followUp,
   goalId,
 }: {
@@ -203,15 +220,17 @@ export async function recordGoalRebuildSaved({
   followUp: GoalRebuildFollowUp;
   goalId: string;
 }): Promise<void> {
-  await db.followUp.updateMany({
-    data: { input: { ...(audience && { audience }), goalId, graphSaved: true } },
-    where: {
-      id: followUp.id,
-      key: goalId,
-      kind: "rebuildGoalCurriculum",
-      revision: followUp.revision,
-    },
-  });
+  await client
+    .update(tables.followUps)
+    .set({ input: { ...(audience && { audience }), goalId, graphSaved: true } })
+    .where(
+      matching.followUps({
+        id: followUp.id,
+        key: goalId,
+        kind: "rebuildGoalCurriculum",
+        revision: followUp.revision,
+      }),
+    );
 }
 
 /** Internal workflow bridge: terminal cleanup is guarded by the ask's exact revision and run. */
@@ -227,8 +246,8 @@ export async function finishGoalRebuild({
   goalId: string;
 }): Promise<void> {
   const [row, plan] = await Promise.all([
-    prisma.followUp.findUnique({ where: { id: followUp.id } }),
-    prisma.plan.findUnique({ select: { id: true }, where: { goalId } }),
+    db.query.followUps.findFirst({ where: { id: followUp.id } }),
+    db.query.plans.findFirst({ columns: { id: true }, where: { goalId } }),
   ]);
 
   if (!row || row.kind !== "rebuildGoalCurriculum" || row.key !== goalId) {
@@ -238,16 +257,17 @@ export async function finishGoalRebuild({
   const changed = await writeLearnerChange(
     { lockPlanIds: plan ? [plan.id] : [], userId: row.userId },
     async (tx) => {
-      const current = await tx.followUp.findUnique({ where: { id: row.id } });
+      const current = await tx.query.followUps.findFirst({ where: { id: row.id } });
 
       if (current?.revision !== followUp.revision) {
         return unchanged(false);
       }
 
       const saved = plan
-        ? await tx.plan.findUnique({
-            select: { goal: { select: { generationRunId: true, planRevealedAt: true } } },
+        ? await tx.query.plans.findFirst({
+            columns: {},
             where: { id: plan.id },
+            with: { goal: { columns: { generationRunId: true, planRevealedAt: true } } },
           })
         : null;
 
@@ -255,20 +275,37 @@ export async function finishGoalRebuild({
       const ownFailure = failed && saved?.goal.generationRunId === generationId;
 
       if (ownFailure && saved.goal.planRevealedAt === null) {
-        await tx.plan.updateMany({ data: { buildFailedAt: failedAt }, where: { goalId } });
+        await tx
+          .update(tables.plans)
+          .set({ buildFailedAt: failedAt })
+          .where(eq(tables.plans.goalId, goalId));
       }
 
       const graphSaved = goalRebuildGraphWasSaved(current.input);
 
       if (ownFailure && !graphSaved) {
-        await tx.followUp.update({ data: { failedAt }, where: { id: row.id } });
+        foundRow(
+          await tx
+            .update(tables.followUps)
+            .set({ failedAt })
+            .where(eq(tables.followUps.id, row.id))
+            .returning({ id: tables.followUps.id }),
+        );
 
         // A run that broke before its graph gave the learner nothing, so its retry is covered again.
-        await tx.usageRecord.deleteMany({
-          where: { kind: "assist", targetId: getCoveredRebuildTarget(goalId), userId: row.userId },
-        });
+        await tx
+          .delete(tables.usageRecords)
+          .where(
+            matching.usageRecords({
+              kind: "assist",
+              targetId: getCoveredRebuildTarget(goalId),
+              userId: row.userId,
+            }),
+          );
       } else {
-        await tx.followUp.deleteMany({ where: { id: row.id, revision: followUp.revision } });
+        await tx
+          .delete(tables.followUps)
+          .where(matching.followUps({ id: row.id, revision: followUp.revision }));
       }
 
       return true;
@@ -287,8 +324,8 @@ export async function finishGoalRebuild({
 export async function findGoalResearch(
   goalId: string,
 ): Promise<{ owed: boolean; runId: string | null }> {
-  const goal = await prisma.goal.findUnique({
-    select: { researchRunId: true, userId: true },
+  const goal = await db.query.goals.findFirst({
+    columns: { researchRunId: true, userId: true },
     where: { id: goalId },
   });
 
@@ -296,9 +333,15 @@ export async function findGoalResearch(
     return { owed: false, runId: null };
   }
 
-  const owed = await prisma.followUp.count({
-    where: { failedAt: null, key: goalId, kind: "researchGoal", userId: goal.userId },
-  });
+  const owed = await db.$count(
+    tables.followUps,
+    matching.followUps({
+      failedAt: { isNull: true },
+      key: goalId,
+      kind: "researchGoal",
+      userId: goal.userId,
+    }),
+  );
 
   return { owed: owed > 0, runId: goal.researchRunId };
 }

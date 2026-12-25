@@ -3,7 +3,7 @@ import { writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { replaceSourceEdition } from "@zoonk/core/library/sources/replace-source-edition";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, itemSetFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -64,7 +64,7 @@ async function flagLawChange(sourceId: string): Promise<string[]> {
   });
 
   assert(notice, "The owed change should get its notice.");
-  const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: notice.id } });
+  const flags = await db.query.contentReviewFlags.findMany({ where: { noticeId: notice.id } });
   return flags.map((flag) => flag.id);
 }
 
@@ -159,9 +159,9 @@ describe(flaggedContentWorkflow, () => {
     });
 
     const [pulled, rewritten, drillFlag] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.item.findUniqueOrThrow({ where: { id: drill.id } }),
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: drill.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
+      db.query.items.findFirst({ where: { id: drill.id } }).then(foundRow),
+      db.query.contentReviewFlags.findFirst({ where: { itemId: drill.id } }).then(foundRow),
     ]);
 
     expect(pulled.contentStatus).toBe("failed");
@@ -187,9 +187,12 @@ describe(flaggedContentWorkflow, () => {
 
         const notice = await sourceChangeNoticeFixture({ sourceId: source.id });
 
-        const flag = await prisma.contentReviewFlag.create({
-          data: { lessonId: lesson.id, noticeId: notice.id },
-        });
+        const flag = foundRow(
+          await db
+            .insert(tables.contentReviewFlags)
+            .values({ lessonId: lesson.id, noticeId: notice.id })
+            .returning(),
+        );
 
         return { flagId: flag.id, lessonId: lesson.id };
       }),
@@ -201,7 +204,9 @@ describe(flaggedContentWorkflow, () => {
       flaggedContentWorkflow({ flagIds: flagged.map(({ flagId }) => flagId) }),
     ).resolves.toMatchObject({ lessonsPulled: [rewritten] });
 
-    const hold = await prisma.brandHold.findFirstOrThrow({ where: { lessonId: rewritten } });
+    const hold = foundRow(
+      await db.query.brandHolds.findFirst({ where: { lessonId: foundRow(rewritten) } }),
+    );
 
     expect(start).toHaveBeenCalledExactlyOnceWith(
       lessonContentWorkflow,
@@ -209,9 +214,9 @@ describe(flaggedContentWorkflow, () => {
       expect.anything(),
     );
 
-    await expect(prisma.lesson.findUnique({ where: { id: waiting } })).resolves.toMatchObject({
-      contentStatus: "completed",
-    });
+    await expect(
+      db.query.lessons.findFirst({ where: { id: foundRow(waiting) } }),
+    ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 
   it("keeps a drill flagged when its rewrite fails, and still rewrites the other article's drills", async () => {
@@ -256,9 +261,13 @@ describe(flaggedContentWorkflow, () => {
     });
 
     const [rewrittenFlag, failedFlag, failedDrill] = await Promise.all([
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: rewritten?.id } }),
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: failed?.id } }),
-      prisma.item.findUniqueOrThrow({ where: { id: failed?.id } }),
+      db.query.contentReviewFlags
+        .findFirst({ where: { itemId: foundRow(rewritten).id } })
+        .then(foundRow),
+      db.query.contentReviewFlags
+        .findFirst({ where: { itemId: foundRow(failed).id } })
+        .then(foundRow),
+      db.query.items.findFirst({ where: { id: foundRow(failed).id } }).then(foundRow),
     ]);
 
     expect(rewrittenFlag.status).toBe("rewritten");
@@ -304,7 +313,7 @@ describe(flaggedContentWorkflow, () => {
     expect(generateStatuteDrills).not.toHaveBeenCalled();
 
     await expect(
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: drill.id } }),
+      db.query.contentReviewFlags.findFirst({ where: { itemId: drill.id } }).then(foundRow),
     ).resolves.toMatchObject({ rewriteFailedAt: null, status: "open" });
   });
 
@@ -333,7 +342,10 @@ describe(flaggedContentWorkflow, () => {
     );
 
     const { noticeId } = await replaceGuideline({ next, old });
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: noticeId ?? "" } });
+
+    const flags = await db.query.contentReviewFlags.findMany({
+      where: { noticeId: noticeId ?? "" },
+    });
 
     vi.mocked(writeItemSet).mockResolvedValueOnce(
       taskResult({
@@ -399,17 +411,18 @@ describe(flaggedContentWorkflow, () => {
     expect(generateLessonLaws).not.toHaveBeenCalled();
 
     const [retired, written] = await Promise.all([
-      prisma.item.findMany({ where: { id: { in: flagged.map((item) => item.id) } } }),
-      prisma.item.findMany({ where: { setId: { not: set.id }, sourceId: next.id } }),
+      db.query.items.findMany({ where: { id: { in: flagged.map((item) => item.id) } } }),
+      db.query.items.findMany({ where: { setId: { ne: set.id }, sourceId: next.id } }),
     ]);
 
     expect(retired.every((item) => item.retiredAt !== null)).toBe(true);
     expect(written.length).toBeGreaterThan(0);
 
     await expect(
-      prisma.contentReviewFlag.count({
-        where: { id: { in: flags.map((flag) => flag.id) }, status: "open" },
-      }),
+      db.$count(
+        tables.contentReviewFlags,
+        matching.contentReviewFlags({ id: { in: flags.map((flag) => flag.id) }, status: "open" }),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -431,7 +444,10 @@ describe(flaggedContentWorkflow, () => {
     });
 
     const { noticeId } = await replaceGuideline({ next, old });
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: noticeId ?? "" } });
+
+    const flags = await db.query.contentReviewFlags.findMany({
+      where: { noticeId: noticeId ?? "" },
+    });
 
     await expect(
       flaggedContentWorkflow({ flagIds: flags.map((flag) => flag.id) }),
@@ -441,7 +457,7 @@ describe(flaggedContentWorkflow, () => {
     expect(generateLessonLaws).not.toHaveBeenCalled();
 
     await expect(
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: item.id } }),
+      db.query.contentReviewFlags.findFirst({ where: { itemId: item.id } }).then(foundRow),
     ).resolves.toMatchObject({ rewriteFailedAt: expect.any(Date), status: "open" });
   });
 
@@ -459,18 +475,21 @@ describe(flaggedContentWorkflow, () => {
     });
 
     const { noticeId } = await replaceGuideline({ next, old });
-    const flags = await prisma.contentReviewFlag.findMany({ where: { noticeId: noticeId ?? "" } });
+
+    const flags = await db.query.contentReviewFlags.findMany({
+      where: { noticeId: noticeId ?? "" },
+    });
 
     await expect(
       flaggedContentWorkflow({ flagIds: flags.map((flag) => flag.id) }),
     ).resolves.toMatchObject({ itemsRewritten: 1 });
 
-    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
-      retiredAt: expect.any(Date),
-    });
+    await expect(
+      db.query.items.findFirst({ where: { id: item.id } }).then(foundRow),
+    ).resolves.toMatchObject({ retiredAt: expect.any(Date) });
 
     await expect(
-      prisma.contentReviewFlag.findFirstOrThrow({ where: { itemId: item.id } }),
+      db.query.contentReviewFlags.findFirst({ where: { itemId: item.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "rewritten" });
   });
 });

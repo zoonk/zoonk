@@ -1,6 +1,6 @@
 import { type SkillLevelsParams, classifySkillLevels } from "@zoonk/ai/tasks/language/skill-levels";
 import { tagSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -23,9 +23,9 @@ function mockLevels({ skipped = [] }: { skipped?: string[] } = {}) {
 }
 
 function readSkills(ids: readonly string[]) {
-  return prisma.skill.findMany({
+  return db.query.skills.findMany({
+    columns: { cefrAttempts: true, cefrLevel: true, id: true, mainMode: true },
     orderBy: { id: "asc" },
-    select: { cefrAttempts: true, cefrLevel: true, id: true, mainMode: true },
     where: { id: { in: [...ids] } },
   });
 }

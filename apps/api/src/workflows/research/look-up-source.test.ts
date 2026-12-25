@@ -11,7 +11,7 @@ import {
   type SourceToLookUp,
   toSourceLookupKey,
 } from "@zoonk/core/library/sources/source-lookup-identity";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { taskResult } from "../_test-utils/recorded-outputs";
@@ -45,7 +45,7 @@ function findAndServe(documents: FoundSourceDocument[]) {
 }
 
 function findLookup(source: SourceToLookUp) {
-  return prisma.sourceLookup.findUnique({ where: { lookupKey: toSourceLookupKey(source) } });
+  return db.query.sourceLookups.findFirst({ where: { ...toSourceLookupKey(source) } });
 }
 
 describe(lookUpSource, () => {
@@ -90,7 +90,7 @@ describe(lookUpSource, () => {
 
     const [lookup, link] = await Promise.all([
       findLookup(shared),
-      prisma.lessonSource.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      db.query.lessonSources.findFirst({ where: { lessonId: lesson.id } }).then(foundRow),
     ]);
 
     expect(link.sourceId).toBe(old.id);
@@ -118,10 +118,13 @@ describe(lookUpSource, () => {
 
     const [lookup, stored] = await Promise.all([
       findLookup(own),
-      prisma.source.count({ where: { url: { startsWith: "https://guideline-copies.example/" } } }),
+      db.$count(
+        tables.sources,
+        matching.sources({ url: { like: "https://guideline-copies.example/%" } }),
+      ),
     ]);
 
-    expect(lookup).toBeNull();
+    expect(lookup).toBeUndefined();
     expect(stored).toBe(0);
     expect(findOfficialSources).not.toHaveBeenCalled();
   });
@@ -135,7 +138,7 @@ describe(lookUpSource, () => {
 
     const [lookup, source] = await Promise.all([
       findLookup(shared),
-      prisma.source.findUniqueOrThrow({ where: { id: sourceId ?? "" } }),
+      db.query.sources.findFirst({ where: { id: sourceId ?? "" } }).then(foundRow),
     ]);
 
     expect(source.url).toBe(address);
@@ -177,8 +180,8 @@ describe(lookUpSource, () => {
 
     const [lookup, source, stored] = await Promise.all([
       findLookup(own),
-      prisma.source.findUniqueOrThrow({ where: { id: sourceId ?? "" } }),
-      prisma.source.count({ where: { url: copy } }),
+      db.query.sources.findFirst({ where: { id: sourceId ?? "" } }).then(foundRow),
+      db.$count(tables.sources, eq(tables.sources.url, copy)),
     ]);
 
     expect(source.url).toBe(official);

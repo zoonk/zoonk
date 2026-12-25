@@ -9,7 +9,7 @@ import { generateSourceChangeNotice } from "@zoonk/ai/tasks/research/source-chan
 import { SOURCE_READ_VERSION } from "@zoonk/core/library/sources/source-contract";
 import { type SourceToLookUp } from "@zoonk/core/library/sources/source-lookup-identity";
 import { readSourceLookup, recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -113,7 +113,10 @@ describe(sourceLookupWorkflow, () => {
     await sourceLookupWorkflow({ source: law });
 
     const lookup = await readSourceLookup(law);
-    const source = await prisma.source.findUniqueOrThrow({ where: { id: lookup?.sourceId ?? "" } });
+
+    const source = foundRow(
+      await db.query.sources.findFirst({ where: { id: lookup?.sourceId ?? "" } }),
+    );
 
     expect(source).toMatchObject({
       extractedText: LAW_TEXT,
@@ -147,7 +150,10 @@ describe(sourceLookupWorkflow, () => {
     await sourceLookupWorkflow({ source: law });
 
     const lookup = await readSourceLookup(law);
-    const source = await prisma.source.findUniqueOrThrow({ where: { id: lookup?.sourceId ?? "" } });
+
+    const source = foundRow(
+      await db.query.sources.findFirst({ where: { id: lookup?.sourceId ?? "" } }),
+    );
 
     expect(source.url).toBe(official.url);
   });
@@ -237,8 +243,8 @@ describe(sourceLookupWorkflow, () => {
     const lookup = await readSourceLookup(guideline);
 
     const [replaced, link] = await Promise.all([
-      prisma.source.findUniqueOrThrow({ where: { id: old.id } }),
-      prisma.lessonSource.findFirstOrThrow({ where: { lessonId: lesson.id } }),
+      db.query.sources.findFirst({ where: { id: old.id } }).then(foundRow),
+      db.query.lessonSources.findFirst({ where: { lessonId: lesson.id } }).then(foundRow),
     ]);
 
     expect(lookup?.sourceId).not.toBe(old.id);
@@ -262,10 +268,10 @@ describe(sourceLookupWorkflow, () => {
 
     await recordSourceLookup({ source: guideline, sourceId: old.id });
 
-    await prisma.sourceLookup.updateMany({
-      data: { checkedAt: new Date(Date.now() - 31 * 86_400_000) },
-      where: { sourceId: old.id },
-    });
+    await db
+      .update(tables.sourceLookups)
+      .set({ checkedAt: new Date(Date.now() - 31 * 86_400_000) })
+      .where(eq(tables.sourceLookups.sourceId, old.id));
 
     findAddresses([]);
 

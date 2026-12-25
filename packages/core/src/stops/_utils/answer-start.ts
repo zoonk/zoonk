@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { type GoalNext, type GoalStop } from "../goal-next-contract";
 import { type StartStopInput, type StartStopResult } from "../stop-action-contract";
 import { buildGoalNext, loadGoalNext } from "./goal-agenda";
@@ -42,7 +42,7 @@ async function findStartedStop({
   const target = findStopTarget({ facts, stopKey });
 
   return target.kind === "path"
-    ? toPathStopView({ ...target, client: prisma, facts, goal, now })
+    ? toPathStopView({ ...target, client: db, facts, goal, now })
     : null;
 }
 
@@ -61,14 +61,14 @@ export async function answerStarted({
 
   const [facts, block] = await Promise.all([
     loadPathFacts({ goal, now, readBlueprint, timeZone }),
-    prisma.studySessionBlock.findUnique({ where: { id: started.blockId } }),
+    db.query.studySessionBlocks.findFirst({ where: { id: started.blockId } }),
   ]);
 
   if (!facts) {
     return { status: "notFound" };
   }
 
-  const next = await buildGoalNext({ client: prisma, facts, goal, now, readBlueprint });
+  const next = await buildGoalNext({ client: db, facts, goal, now, readBlueprint });
   const stop = await findStartedStop({ facts, goal, next, now, stopKey });
 
   return block && stop

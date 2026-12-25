@@ -5,7 +5,7 @@ import {
   isLearnerLookUp,
   isPlanLookUp,
 } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { findAnsweringGoal } from "./_utils/answering-question";
@@ -21,8 +21,8 @@ import { type LinkScope } from "./_utils/plan-day-context";
 type Lookup = { area: string | null; goal: Goal; query: string | null };
 
 async function loadLinkScope(questionId: string): Promise<LinkScope> {
-  const question = await prisma.lessonQuestion.findUnique({
-    select: { contextSnapshot: true },
+  const question = await db.query.lessonQuestions.findFirst({
+    columns: { contextSnapshot: true },
     where: { id: questionId },
   });
 

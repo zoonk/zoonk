@@ -40,7 +40,7 @@ function LessonState({ lesson }: { lesson: ListedLibraryLesson }) {
 
 async function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
   const timeZone = await getAdminTimeZone();
-  const chapters = lesson._count.chapters;
+  const chapters = lesson.totals.chapters;
 
   return (
     <AdminTableRow>
@@ -65,7 +65,7 @@ async function LessonRow({ lesson }: { lesson: ListedLibraryLesson }) {
       <TableCell>
         <LessonState lesson={lesson} />
       </TableCell>
-      <AdminTableCount count={lesson._count.steps} one="screen" />
+      <AdminTableCount count={lesson.totals.steps} one="screen" />
       <TableCell>{formatDate(lesson.updatedAt, { timeZone })}</TableCell>
     </AdminTableRow>
   );
