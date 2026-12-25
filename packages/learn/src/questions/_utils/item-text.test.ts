@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseItemLine, parseItemText } from "./item-text";
 
-const NO_BREAK_SPACE = "\u00A0";
-
 function text(value: string) {
   return [{ kind: "text", text: value }];
 }
@@ -80,7 +78,7 @@ describe(parseItemText, () => {
     ]);
   });
 
-  it("reads emphasis in paragraphs and cells, and keeps amounts on one line", () => {
+  it("reads emphasis in paragraphs and cells", () => {
     expect(
       parseItemText(
         "Cada valor vale **10 mil viagens**.\n\n| Grupo | Aluguel |\n|---|---|\n| *A* | R$ 1.200,00 |",
@@ -100,7 +98,7 @@ describe(parseItemText, () => {
         align: [null, null],
         header: [text("Grupo"), text("Aluguel")],
         kind: "table",
-        rows: [[[{ kind: "italic", text: "A" }], text(`R$${NO_BREAK_SPACE}1.200,00`)]],
+        rows: [[[{ kind: "italic", text: "A" }], text("R$ 1.200,00")]],
       },
     ]);
   });
@@ -118,11 +116,11 @@ describe("emphasis across a paragraph's lines", () => {
 });
 
 describe(parseItemLine, () => {
-  it("reads a command on one line with its emphasis and amounts kept together", () => {
+  it("reads a command on one line with its emphasis", () => {
     expect(parseItemLine("Quanto custa\n o *pacote* de 96,00 € ou 40 %?")).toStrictEqual([
       { kind: "text", text: "Quanto custa o " },
       { kind: "italic", text: "pacote" },
-      { kind: "text", text: ` de 96,00${NO_BREAK_SPACE}€ ou 40${NO_BREAK_SPACE}%?` },
+      { kind: "text", text: " de 96,00 € ou 40 %?" },
     ]);
   });
 
@@ -150,7 +148,7 @@ describe("math in item text", () => {
             { kind: "text", text: "Simplify " },
             { kind: "math", text: "x^4 y" },
           ],
-          text(`when the bill is R$${NO_BREAK_SPACE}12.`),
+          text("when the bill is R$ 12."),
         ],
       },
     ]);

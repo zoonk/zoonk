@@ -166,10 +166,10 @@ function parseTextLines(lines: readonly string[]): RichBlock[] {
 }
 
 /** A code block or a table that starts on this line, with the line after it. */
-function readBlockAt(
+export function readBlockAt(
   lines: readonly string[],
   index: number,
-): { block: RichBlock; end: number } | null {
+): { block: Extract<RichBlock, { kind: "code" | "table" }>; end: number } | null {
   const fence = readCodeFence(lines, index);
 
   if (fence) {
@@ -217,7 +217,7 @@ function toShownText(segments: readonly RichInlineSegment[]): string {
   return segments.map((segment) => segment.text).join("");
 }
 
-function canSplit(segment: RichInlineSegment): boolean {
+export function isProse(segment: RichInlineSegment): boolean {
   return segment.kind === "text" || segment.kind === "bold" || segment.kind === "italic";
 }
 
@@ -237,7 +237,7 @@ function markSegment({
     return [segment];
   }
 
-  if (!canSplit(segment)) {
+  if (!isProse(segment)) {
     return [{ ...segment, marked: true }];
   }
 

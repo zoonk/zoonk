@@ -176,7 +176,7 @@ export function PlacementResult({
 }) {
   const t = useExtracted();
   const sentences = useSkippedLessonsSentences();
-  const { button, pending: undoing, undone } = useResultUndo(undo);
+  const { button, pending: undoing, undone } = useResultUndo({ ...undo, quiet: true });
   const startName = useStartName(result);
   const { course, lessonsSkipped } = result;
   const nextLesson = undone ? null : result.nextLesson;

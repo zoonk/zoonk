@@ -79,7 +79,13 @@ export function LevelResult({
   const label = useLevelLabel();
   const languageName = useLanguageNameInSentence();
   const { skipped, back } = useSkippedLessonsSentences();
-  const { button, pending, undone } = useResultUndo({ changeId: result?.changeId, onUndo });
+
+  const { button, pending, undone } = useResultUndo({
+    changeId: result?.changeId,
+    onUndo,
+    quiet: true,
+  });
+
   const lessons = result?.lessonsSkipped ?? 0;
   const skippedNow = undone ? 0 : lessons;
   const nextLesson = undone ? null : result?.nextLesson;
