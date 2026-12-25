@@ -157,7 +157,7 @@ async function writePlacementQuestions({
   const { workflowRunId } = getWorkflowMetadata();
 
   await prepareFocusTestItems({ analytics, goalId: input.goalId, workflowRunId });
-  await writeClaimQuestions({ analytics, input });
+  await settle("claimQuestions", [writeClaimQuestions({ analytics, input })]);
 }
 
 async function prepareLessons({
