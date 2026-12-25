@@ -231,11 +231,14 @@ function SkipAllDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("Skip every mission?")}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t("Daily missions start tomorrow instead.")}
-          </AlertDialogDescription>
+          {failed ? (
+            <ChangeSaveError />
+          ) : (
+            <AlertDialogDescription>
+              {t("Daily missions start tomorrow instead.")}
+            </AlertDialogDescription>
+          )}
         </AlertDialogHeader>
-        {failed && <ChangeSaveError />}
         <AlertDialogFooter>
           <AlertDialogCancel>{t("Cancel")}</AlertDialogCancel>
           <AlertDialogAction
