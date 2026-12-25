@@ -20,7 +20,6 @@ import com.zoonk.api.models.PlayableLibraryStepActivityMinTolerance
 import com.zoonk.api.models.PlayableLibraryStepCheckContent
 import com.zoonk.api.models.PlayableLibraryStepCheckContentOptionsInner
 import com.zoonk.api.models.PlayableLibraryStepExplanationContent
-import com.zoonk.api.models.PlayableLibraryStepExplanationContentTip
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuess
 import com.zoonk.api.models.PlayableLibraryStepHookContentGuessOptionsInner
 import com.zoonk.api.models.PlayableLibraryStepHookContentText
@@ -42,7 +41,6 @@ typealias CheckStepContent = PlayableLibraryStepCheckContent
 typealias CheckOption = PlayableLibraryStepCheckContentOptionsInner
 typealias ExplanationStepContent = PlayableLibraryStepExplanationContent
 
-typealias GrammarTip = PlayableLibraryStepExplanationContentTip
 typealias GrammarTipStep = LanguageUnitGrammarTipsInnerTipStepsInner
 typealias GuessHook = PlayableLibraryStepHookContentGuess
 typealias GuessOption = PlayableLibraryStepHookContentGuessOptionsInner

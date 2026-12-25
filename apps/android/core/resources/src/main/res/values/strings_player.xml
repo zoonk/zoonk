@@ -146,8 +146,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_slowly">Slowly</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->
     <string name="player_done">Done</string>
-    <!-- [completion-status] Indicates that a generation run has finished. -->
-    <string name="player_generation_done">Done</string>
     <string name="player_drawing_picture">Drawing the picture…</string>
     <!-- Under the title of a lesson screen the installed app can't show: skipping it with Continue isn't a mistake. -->
     <string name="player_unsupported_description">It won’t count against you.</string>
