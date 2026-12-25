@@ -270,16 +270,21 @@ describe(readLessonLaws, () => {
         }),
     );
 
+    // The first one's lookup goes on until the other asks too, however late it reads that nobody has looked yet.
+    const bothAsked = Promise.withResolvers<null>();
+
     getStartMock().mockImplementation(async (_workflow, _args, options) => {
       const token = options?.hook?.token ?? "";
       const holder = holders.get(token);
 
       if (holder) {
+        bothAsked.resolve(null);
         throw new HookConflictError(token, holder);
       }
 
       const runId = `law-run-${holders.size}`;
       holders.set(token, runId);
+      await bothAsked.promise;
       await sourceLookupWorkflow({ source: toLookup(law) });
 
       finished.add(runId);
