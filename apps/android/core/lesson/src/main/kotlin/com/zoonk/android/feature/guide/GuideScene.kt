@@ -8,7 +8,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.api.models.GuideBlock
 import com.zoonk.api.models.GuideTool
 
