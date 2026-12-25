@@ -5,7 +5,7 @@ import { type LawLessonsCommand, runLawLessons } from "./law-lessons.ts";
 const row = (id: string, place: string, language: string, contentStatus = "pending") => ({
   contentStatus,
   id,
-  identityKey: `teams-law:ladders:${place}`,
+  identityKey: `teams-law:us-ladders:${place}`,
   language,
   title: `${place} in ${language}`,
 });
@@ -15,6 +15,8 @@ const ROWS = [
   row("en-2", "2", "en"),
   row("es-1", "1", "es"),
   row("en-1", "1", "en", "completed"),
+  { ...row("food-1", "1", "en"), identityKey: "teams-law:us-food:1" },
+  { ...row("gb-1", "1", "en"), identityKey: "teams-law:gb-ladders:1" },
 ];
 
 function lessonsApi() {
@@ -44,20 +46,17 @@ function lessonsApi() {
   return { proposals, send };
 }
 
-const packed = JSON.stringify([
-  {
-    card: "ladders",
-    language: "en",
-    lessons: ["1", "2", "check"].map((place) => ({
-      identityKey: `teams-law:ladders:${place}`,
-      screens: [place],
-    })),
-  },
-]);
+const packed = (card: string, places: string[], language = "en") => ({
+  card,
+  language,
+  lessons: places.map((place) => ({ identityKey: `teams-law:${card}:${place}`, screens: [place] })),
+});
 
-async function run(command: LawLessonsCommand) {
+const LADDERS = packed("us-ladders", ["1", "2", "check"]);
+
+async function run(command: LawLessonsCommand, courses = [LADDERS]) {
   const { proposals, send } = lessonsApi();
-  const answer = await runLawLessons({ command, core: () => packed, send });
+  const answer = await runLawLessons({ command, core: () => JSON.stringify(courses), send });
   return { answer, proposals };
 }
 
@@ -74,8 +73,10 @@ describe(runLawLessons, () => {
 
     expect(answer).toMatchObject({
       courses: [
+        { card: "gb-ladders" },
+        { card: "us-food" },
         {
-          card: "ladders",
+          card: "us-ladders",
           language: "en",
           lessons: [
             { id: "en-1", isWritten: true },
@@ -100,6 +101,31 @@ describe(runLawLessons, () => {
 
     expect(again.proposals).toMatchObject([
       { fixes: [fix("en-1", "1", 3), fix("en-2", "2", 0), fix("en-check", "check", 0)] },
+    ]);
+  });
+
+  it("asks for one approval for each place in each language", async () => {
+    const { proposals } = await run(
+      { action: "send", again: true, name: "lawLessons", path: "." },
+      [
+        LADDERS,
+        packed("gb-ladders", ["1"]),
+        packed("us-food", ["1"]),
+        packed("us-ladders", ["1"], "es"),
+      ],
+    );
+
+    expect(proposals).toMatchObject([
+      {
+        fixes: [
+          fix("en-1", "1", 3),
+          fix("en-2", "2", 0),
+          fix("en-check", "check", 0),
+          fix("food-1", "1", 0),
+        ],
+      },
+      { fixes: [fix("gb-1", "1", 0)] },
+      { fixes: [{ changes: [{ id: "es-1" }] }] },
     ]);
   });
 
