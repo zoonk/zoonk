@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type TeamsPerson, db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { get } from "../_test-utils/ask-teams";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeTeams } from "../access/run-teams-capability";
@@ -9,7 +10,7 @@ import { getMyCompanies } from "../company/my-companies";
 import { approvePeople, declinePeople } from "./answer-people";
 import { joinWithLink, readJoinLink } from "./ask-to-join";
 import { acceptInvitation, readInvitation } from "./invitation";
-import { makeJoinLink } from "./join-links";
+import { listJoinLinks, makeJoinLink } from "./join-links";
 import { digestToken, newToken } from "./tokens";
 
 vi.mock("@zoonk/auth/proven-email-session", () => ({
@@ -56,7 +57,35 @@ async function makeLink(world: TeamsWorld, maxPeople = 20) {
 
 const NAMES = ["Ana", "Bea", "Caio", "Dan", "Eva", "Fay", "Gil", "Hal", "Ida", "Jon"];
 
+async function join(name: string, token: string): Promise<string> {
+  const { id } = await userFixture({ name });
+  await signedInAs(id, () => joinWithLink({ locale: "en", name, token }));
+  return id;
+}
+
 describe("a link in a group chat", () => {
+  it("says how many came by it, to whoever runs the company, and never who", async () => {
+    const [world, other] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
+    await Promise.all([givePlan(world), givePlan(other)]);
+    const [token, elsewhere] = [await makeLink(world), await makeLink(other)];
+    await makeLink(world);
+
+    const gone = await join("Ana", token);
+    await join("Bea", token);
+    await join("Caio", token);
+    await join("Dan", elsewhere);
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ leftOn: new Date("2026-03-02") })
+      .where(eq(tables.teamsPeople.userId, gone));
+
+    const list = await get(world, { capability: listJoinLinks, sent: {} });
+
+    expect(list.map(({ joined }) => joined)).toStrictEqual([0, 2]);
+    expect(JSON.stringify(list)).not.toMatch(/Ana|Bea|Caio|Dan/u);
+  });
+
   it("brings ten people in the same second, who all wait for one yes", async () => {
     const world = await makeTeamsWorld();
     await givePlan(world);

@@ -64,21 +64,20 @@ export const listJoinLinks = defineTeamsRead({
   ),
   reach: "company",
   run: async ({ db, now }) => {
-    const links = await db.query.teamsLinks.findMany({
-      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-      where: { endsAt: { gt: now }, kind: "join", stoppedAt: { isNull: true } },
-      with: {
-        brought: { columns: { id: true }, where: { leftOn: { isNull: true } } },
-        group: { columns: { name: true } },
-        madeBy: { columns: { id: true, name: true } },
-      },
-    });
+    const [links, joined] = await Promise.all([
+      db.query.teamsLinks.findMany({
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+        where: { endsAt: { gt: now }, kind: "join", stoppedAt: { isNull: true } },
+        with: { group: { columns: { name: true } }, madeBy: { columns: { id: true, name: true } } },
+      }),
+      db.countByLink(),
+    ]);
 
-    return links.map(({ brought, endsAt, group, id, madeBy, maxPeople }) => ({
+    return links.map(({ endsAt, group, id, madeBy, maxPeople }) => ({
       endsAt,
       group: group?.name ?? null,
       id,
-      joined: brought.length,
+      joined: joined.get(id) ?? 0,
       madeBy: madeBy?.name ?? null,
       maxPeople,
     }));
