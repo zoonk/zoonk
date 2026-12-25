@@ -1,10 +1,15 @@
 /** Vercel builds on the Node 26 its project setting names, so pnpm skips downloading devEngines' runtime. */
 export const BUILD_ENV = { PNPM_CONFIG_RUNTIME: "false", ZOONK_TRIM_BUILD_CACHE: "1" };
 
+/**
+ * `fromNothing`: continuing from an older saved build with much new code keeps both in memory, which took more than
+ * the 8 GB of Vercel's Standard machine. These two build from nothing each time, in the same memory as their release.
+ */
 export const PROJECTS = [
   {
     app: "api",
     database: true,
+    fromNothing: false,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_API");
     },
@@ -15,6 +20,7 @@ export const PROJECTS = [
   {
     app: "main",
     database: true,
+    fromNothing: false,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_MAIN");
     },
@@ -25,6 +31,7 @@ export const PROJECTS = [
   {
     app: "admin",
     database: true,
+    fromNothing: false,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_ADMIN");
     },
@@ -35,6 +42,7 @@ export const PROJECTS = [
   {
     app: "brands",
     database: false,
+    fromNothing: false,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_BRANDS");
     },
@@ -45,6 +53,7 @@ export const PROJECTS = [
   {
     app: "sites",
     database: true,
+    fromNothing: true,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_SITES");
     },
@@ -55,6 +64,7 @@ export const PROJECTS = [
   {
     app: "teams",
     database: true,
+    fromNothing: true,
     get id() {
       return requiredEnv("VERCEL_PROJECT_ID_TEAMS");
     },

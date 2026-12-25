@@ -105,7 +105,9 @@ export function createLearnerNextConfig({
       prerenderEarlyExit: false,
       requestInsights: true,
       turbopackCjsTreeShaking: true,
-      turbopackFileSystemCacheForBuild: !isThrowawayBuild,
+      // Vercel builds Sites and Teams from nothing (`fromNothing` in `scripts/deploy/config.mts`), so none would read it.
+      turbopackFileSystemCacheForBuild:
+        !isThrowawayBuild && (app === "main" || !process.env.VERCEL),
       turbopackRustReactCompiler: true,
       typedEnv: true,
       // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as
