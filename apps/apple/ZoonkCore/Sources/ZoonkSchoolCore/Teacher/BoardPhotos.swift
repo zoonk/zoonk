@@ -16,17 +16,15 @@ public final class BoardPhotos {
   /// One couldn't be read, here or at the school.
   public private(set) var isUnusable = false
   private var sent: Set<UUID> = []
-  private var goingID: UUID?
+  private var left: Set<UUID> = []
 
   public init() {}
 
   public var canAdd: Bool { photos.count < PickedFile.mostFiles }
 
-  /// What went out already is taken out where the class was taught, and one on its way may be there
-  /// before it could be stopped.
-  public func canRemove(_ photo: Photo) -> Bool {
-    !sent.contains(photo.id) && photo.id != goingID
-  }
+  /// The school may have one that left, even with no answer to say so, and it's taken out where the
+  /// class was taught.
+  public func canRemove(_ photo: Photo) -> Bool { !left.contains(photo.id) }
 
   public func add(_ picked: PickedFile) {
     guard case .ready(let file) = picked else {
@@ -46,10 +44,9 @@ public final class BoardPhotos {
   /// the school can't use goes, and any other is sent by the next try.
   public func send(_ write: (Photo) async throws -> Void) async throws {
     isUnusable = false
-    defer { goingID = nil }
 
     while let photo = photos.first(where: { !sent.contains($0.id) }) {
-      goingID = photo.id
+      left.insert(photo.id)
 
       do {
         try await write(photo)

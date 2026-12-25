@@ -25,7 +25,10 @@ internal class BoardPhoto(
     val file: FileToSend,
 ) {
     val id: UUID = UUID.randomUUID()
-    var isSent by mutableStateOf(false)
+    var isSent = false
+
+    /** The school may have it, even with no answer to say so, and it's taken out where the class was taught. */
+    var hasLeft by mutableStateOf(false)
 }
 
 /** What a teacher says of the class that's ending. */
@@ -101,6 +104,7 @@ internal class HowItWentViewModel(
         started: Int,
     ): Boolean {
         photos.filterNot { it.isSent }.forEach { photo ->
+            photo.hasLeft = true
             when (val sent = store.sendBoardPhoto(meeting, photo.id, photo.file)) {
                 is MutationResult.Done -> {
                     photo.isSent = true

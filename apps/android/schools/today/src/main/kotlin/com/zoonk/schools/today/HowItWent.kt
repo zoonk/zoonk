@@ -112,7 +112,7 @@ private fun PickPhotos(model: HowItWentViewModel) {
                 val label = stringResource(R.string.school_work_photo, index + 1)
                 Box(tile) {
                     AsyncImage(photo.file.bytes, label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    if (!photo.isSent) RemoveTile(label, Modifier.align(Alignment.TopEnd)) { model.remove(photo) }
+                    if (!photo.hasLeft) RemoveTile(label, Modifier.align(Alignment.TopEnd)) { model.remove(photo) }
                 }
             }
         }

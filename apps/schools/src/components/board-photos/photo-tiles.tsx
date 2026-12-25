@@ -71,7 +71,7 @@ export function BoardTiles({
 
 /** The camera, then what it took, none of it sent yet. */
 export function PickPhotos({
-  board: { add, photos, remove, sentIds },
+  board: { add, leftIds, photos, remove },
 }: {
   board: ReturnType<typeof useBoardPhotos>;
 }) {
@@ -99,7 +99,7 @@ export function PickPhotos({
                 return () => URL.revokeObjectURL(src);
               }}
             />
-            {!sentIds.includes(id) && <RemovePhoto name={label} onRemove={() => remove(id)} />}
+            {!leftIds.includes(id) && <RemovePhoto name={label} onRemove={() => remove(id)} />}
           </li>
         );
       })}

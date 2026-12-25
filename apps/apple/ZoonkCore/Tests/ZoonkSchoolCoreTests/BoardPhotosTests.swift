@@ -40,7 +40,7 @@ struct BoardPhotosTests {
     #expect(board.photos.map(\.file.name) == ["right"])
   }
 
-  @Test func oneOnItsWayCantBeTakenOutAsIfItNeverLeft() async throws {
+  @Test func oneThatLeftCantBeTakenOutAsIfItNeverDid() async throws {
     let board = BoardPhotos()
     board.add(photo("left"))
     board.add(photo("right"))
@@ -50,6 +50,17 @@ struct BoardPhotosTests {
       #expect(board.photos.contains { $0.id == going.id })
       if let next = board.photos.last, next.id != going.id { board.remove(next) }
     }
+    #expect(board.photos.map(\.file.name) == ["left"])
+  }
+
+  @Test func oneWhoseAnswerWasLostStaysSinceTheSchoolMayHaveIt() async throws {
+    let board = BoardPhotos()
+    board.add(photo("left"))
+
+    await #expect(throws: APIError.network) {
+      try await board.send { _ in throw APIError.network }
+    }
+    try board.remove(#require(board.photos.first))
     #expect(board.photos.map(\.file.name) == ["left"])
   }
 }
