@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -78,7 +77,6 @@ import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -97,13 +95,11 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMomentDay
-import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.FreePlan
 import com.zoonk.api.models.MeSubscription
@@ -645,7 +641,6 @@ internal fun PlanColumns(
     }
 }
 
-/** Main's PlusPlan: Play's price for each billing period and the way to buy it. */
 @Composable
 private fun plusPlanRows(
     offers: LoadState<PlusOffers>,
@@ -734,7 +729,6 @@ private fun plusPlanRows(
     )
 }
 
-/** A plan's name, with what the plan lets the learner choose (Plus's billing period) under it. */
 @Composable
 internal fun PlanNameRow(
     name: String,
@@ -829,7 +823,6 @@ private fun PurchaseMessage(purchase: PurchaseState) {
     )
 }
 
-/** Main's PlusBenefits. */
 @Composable
 fun PlusBenefits(modifier: Modifier = Modifier) {
     PlanIncludes(
@@ -848,7 +841,6 @@ internal val PLUS_BENEFITS =
         R.string.subscription_benefit_certificates,
     )
 
-/** Main's PlanIncludes: a plan's lead line, then what it includes. */
 @Composable
 internal fun PlanIncludes(
     summary: String,

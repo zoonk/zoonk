@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -34,10 +33,7 @@ import kotlinx.datetime.toJavaLocalDate
  * reads main's hidden caption: the score, then each week.
  */
 @Composable
-internal fun ScoreChart(
-    score: CurrentUserScoreResponseScore,
-    modifier: Modifier = Modifier,
-) {
+internal fun ScoreChart(score: CurrentUserScoreResponseScore) {
     if (score.dataPoints.size < 2) return StatsLine(stringResource(R.string.stats_trend_after_two_weeks))
 
     val locale = currentLocale()

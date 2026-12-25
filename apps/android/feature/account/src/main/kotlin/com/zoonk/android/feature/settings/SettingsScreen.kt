@@ -3,14 +3,10 @@ package com.zoonk.android.feature.settings
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,9 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -81,108 +75,95 @@ fun SettingsScreen(
         val reminder = app.reminders.reminder.accountSetting(session)
         val questions = app.profileQuestions.questions.accountSetting(session)
         val sayings = app.sayings.sayings.accountSetting(session)
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(
-                modifier =
-                    Modifier.settingsColumn(),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-            ) {
-                PageTitleRow(stringResource(R.string.account_menu_settings), Modifier.padding(horizontal = LIST_ITEM_INSET))
-                if (session == SessionState.Unavailable) {
-                    AccountUnavailableNotice(app, Modifier.padding(horizontal = LIST_ITEM_INSET), inBar = false)
-                } else if (account != null) {
-                    ListRow(
-                        headline = {
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                AccountAvatar(account, size = 36.dp)
-                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                    Text(account.name.ifBlank { account.email })
-                                    Text(
-                                        account.email,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                }
+        SettingsColumn(padding, spacing = 24.dp) {
+            PageTitleRow(stringResource(R.string.account_menu_settings), Modifier.padding(horizontal = LIST_ITEM_INSET))
+            if (session == SessionState.Unavailable) {
+                AccountUnavailableNotice(app, Modifier.padding(horizontal = LIST_ITEM_INSET), inBar = false)
+            } else if (account != null) {
+                ListRow(
+                    headline = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            AccountAvatar(account, size = 36.dp)
+                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                Text(account.name.ifBlank { account.email })
+                                Text(
+                                    account.email,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
                             }
-                        },
-                        modifier = Modifier.semantics { selected = navigator.currentRoute == AppRoute.Profile },
-                        highlighted = navigator.currentRoute == AppRoute.Profile,
-                        onClick = { open(AppRoute.Profile) },
-                    )
-                } else if (session.isResolved) {
-                    AccountRows(guest = signedIn != null) { navigator.open(AppRoute.Login) }
-                }
-
-                val current = navigator.currentRoute
-                val look = learner.value?.buddy?.look()
-                val aboutYou = questions.value?.let { view -> sayings.value?.let { countAboutYouAnswers(view, it.sayings) } }
-                PageGroup(
-                    listOf(
-                        SettingsPage(
-                            stringResource(R.string.settings_preferences),
-                            AppRoute.Preferences,
-                            current,
-                            R.drawable.ic_tune,
-                            value = look?.let { { Buddy(it, Modifier.size(28.dp), crop = BuddyCrop.Face) } },
-                        ),
-                        SettingsPage(
-                            stringResource(R.string.reminders_title),
-                            AppRoute.Reminders,
-                            current,
-                            R.drawable.ic_notifications,
-                            value = reminder.value?.let { { RemindersValue(it.email.on || it.push.on, it.time) } },
-                        ),
-                        SettingsPage(
-                            stringResource(R.string.profile_questions_title),
-                            AppRoute.AboutYou,
-                            current,
-                            R.drawable.ic_person,
-                            selected = current == AppRoute.AboutYou || current is AppRoute.ProfileQuestionEdit,
-                            value = aboutYou?.let { (answered, total) -> { AboutYouValue(answered, total) } },
-                        ),
-                        SettingsPage(stringResource(R.string.settings_privacy), AppRoute.PrivacySettings, current, R.drawable.ic_shield),
-                    ).filter { session.isResolved || it.route == AppRoute.Preferences },
-                    open,
+                        }
+                    },
+                    modifier = Modifier.semantics { selected = navigator.currentRoute == AppRoute.Profile },
+                    highlighted = navigator.currentRoute == AppRoute.Profile,
+                    onClick = { open(AppRoute.Profile) },
                 )
+            } else if (session.isResolved) {
+                AccountRows(guest = signedIn != null) { navigator.open(AppRoute.Login) }
+            }
 
-                val plus = account != null && learner.value?.tier == LearnerSummary.Tier.PLUS
-                PageGroup(
-                    listOf(
-                        SettingsPage(
-                            stringResource(R.string.account_menu_subscription),
-                            AppRoute.Subscription,
-                            current,
-                            R.drawable.ic_auto_awesome,
-                            value = if (plus) ({ Text(stringResource(R.string.subscription_plus)) }) else null,
-                        ),
-                        SettingsPage(stringResource(R.string.account_menu_help), AppRoute.Help, current, R.drawable.ic_support),
-                        SettingsPage(stringResource(R.string.settings_licenses), AppRoute.Licenses, current, R.drawable.ic_description),
-                    ).filterNot { !session.isResolved && it.route == AppRoute.Subscription },
-                    open,
-                )
+            val current = navigator.currentRoute
+            val look = learner.value?.buddy?.look()
+            val aboutYou = questions.value?.let { view -> sayings.value?.let { countAboutYouAnswers(view, it.sayings) } }
+            PageGroup(
+                listOf(
+                    SettingsPage(
+                        stringResource(R.string.settings_preferences),
+                        AppRoute.Preferences,
+                        current,
+                        R.drawable.ic_tune,
+                        value = look?.let { { Buddy(it, Modifier.size(28.dp), crop = BuddyCrop.Face) } },
+                    ),
+                    SettingsPage(
+                        stringResource(R.string.reminders_title),
+                        AppRoute.Reminders,
+                        current,
+                        R.drawable.ic_notifications,
+                        value = reminder.value?.let { { RemindersValue(it.email.on || it.push.on, it.time) } },
+                    ),
+                    SettingsPage(
+                        stringResource(R.string.profile_questions_title),
+                        AppRoute.AboutYou,
+                        current,
+                        R.drawable.ic_person,
+                        selected = current == AppRoute.AboutYou || current is AppRoute.ProfileQuestionEdit,
+                        value = aboutYou?.let { (answered, total) -> { AboutYouValue(answered, total) } },
+                    ),
+                    SettingsPage(stringResource(R.string.settings_privacy), AppRoute.PrivacySettings, current, R.drawable.ic_shield),
+                ).filter { session.isResolved || it.route == AppRoute.Preferences },
+                open,
+            )
 
-                if (account != null) {
-                    ListRow(
-                        headline = { Text(stringResource(R.string.account_menu_log_out)) },
-                        leading = { MarkIcon(R.drawable.ic_logout, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                        onClick = {
-                            app.scope.launch {
-                                when (app.sessions.signOut()) {
-                                    SignOutResult.SignedOut -> navigator.closeSection()
-                                    is SignOutResult.Failed -> app.snackbars.show(R.string.account_sign_out_failed)
-                                }
+            val plus = account != null && learner.value?.tier == LearnerSummary.Tier.PLUS
+            PageGroup(
+                listOf(
+                    SettingsPage(
+                        stringResource(R.string.account_menu_subscription),
+                        AppRoute.Subscription,
+                        current,
+                        R.drawable.ic_auto_awesome,
+                        value = if (plus) ({ Text(stringResource(R.string.subscription_plus)) }) else null,
+                    ),
+                    SettingsPage(stringResource(R.string.account_menu_help), AppRoute.Help, current, R.drawable.ic_support),
+                    SettingsPage(stringResource(R.string.settings_licenses), AppRoute.Licenses, current, R.drawable.ic_description),
+                ).filterNot { !session.isResolved && it.route == AppRoute.Subscription },
+                open,
+            )
+
+            if (account != null) {
+                ListRow(
+                    headline = { Text(stringResource(R.string.account_menu_log_out)) },
+                    leading = { MarkIcon(R.drawable.ic_logout, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    onClick = {
+                        app.scope.launch {
+                            when (app.sessions.signOut()) {
+                                SignOutResult.SignedOut -> navigator.closeSection()
+                                is SignOutResult.Failed -> app.snackbars.show(R.string.account_sign_out_failed)
                             }
-                        },
-                        chevron = false,
-                    )
-                }
+                        }
+                    },
+                    chevron = false,
+                )
             }
         }
     }
@@ -196,7 +177,6 @@ internal fun RemindersValue(
     Text(if (on) reminderTime(time) else stringResource(R.string.settings_reminders_off), style = MaterialTheme.zoonkType.data)
 }
 
-/** Main's `AboutYouValue`: how many About you questions have an answer, such as "4 of 11". */
 @Composable
 internal fun AboutYouValue(
     answered: Int,
@@ -211,7 +191,6 @@ internal fun AboutYouValue(
 @Composable
 private fun formatCount(count: Int): String = NumberFormat.getIntegerInstance(currentLocale()).format(count)
 
-/** A page in the hub with its [mark], and its [value] drawn at its end; [selected] while it's the one shown beside the hub. */
 internal class SettingsPage(
     val title: String,
     val route: AppRoute,
@@ -249,7 +228,6 @@ private fun AccountRow(
     )
 }
 
-/** Main's `SettingsGroup`: its pages with hairlines between them, gone beside the page shown. */
 @Composable
 internal fun PageGroup(
     pages: List<SettingsPage>,
@@ -263,10 +241,6 @@ internal fun PageGroup(
     }
 }
 
-/**
- * A settings page in the hub (main's `SettingsGroup` row): its mark, its name, and at its end what
- * it holds drawn (the buddy, the switch, a ring, a count). The page shown beside the hub is the highlighted row.
- */
 @Composable
 private fun PageRow(
     page: SettingsPage,

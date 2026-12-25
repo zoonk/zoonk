@@ -108,7 +108,7 @@ internal fun metricPercent(
     locale: Locale,
 ) = formatPercent(value / PERCENT, locale, maximumFractionDigits = 1)
 
-private fun whole(
+internal fun whole(
     value: Long,
     locale: Locale,
 ) = formatNumber(value.toDouble(), locale, maximumFractionDigits = 0)
@@ -146,8 +146,6 @@ private fun <T : Any> Beside(
     }
 }
 
-// Overview
-
 @Composable
 internal fun StatsOverview(context: StatsContext) {
     val progress =
@@ -171,13 +169,6 @@ internal fun StatsOverview(context: StatsContext) {
 
 /** Main's: any study day or a level counts, so a learner who has studied sees their stats. */
 internal fun CurrentUserProgressResponse?.studied(): Boolean = this != null && (activity.learningDays > 0 || level != null)
-
-@Composable
-private fun DaysStudied(days: Long) {
-    Readout(
-        pluralStringResource(R.plurals.stats_days_studied_count, days.toInt(), whole(days, currentLocale())),
-    )
-}
 
 /**
  * Main's `StatRow`: a stat's mark, its name and its value, opening its page. Each row measures something
@@ -205,6 +196,14 @@ private fun StatRow(
         },
         chevron = true,
     )
+}
+
+@Composable
+private fun StatIcon(
+    @DrawableRes icon: Int,
+    tint: Color,
+) {
+    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(STAT_ICON), tint = tint)
 }
 
 @Composable
@@ -253,14 +252,7 @@ private fun DaysStudiedRow(
         title = stringResource(R.string.stats_days_studied),
         value = learningDays.takeIf { it > 0 }?.let { whole(it, currentLocale()) },
         onClick = onClick,
-        mark = {
-            Icon(
-                painterResource(R.drawable.ic_event_available),
-                contentDescription = null,
-                modifier = Modifier.size(STAT_ICON),
-                tint = MaterialTheme.colorScheme.tertiary,
-            )
-        },
+        mark = { StatIcon(R.drawable.ic_event_available, MaterialTheme.colorScheme.tertiary) },
     )
 }
 
@@ -273,14 +265,7 @@ private fun RightAnswersRow(
         title = stringResource(R.string.stats_score),
         value = score?.let { metricPercent(it, currentLocale()) },
         onClick = onClick,
-        mark = {
-            Icon(
-                painterResource(R.drawable.ic_check_circle),
-                contentDescription = null,
-                modifier = Modifier.size(STAT_ICON),
-                tint = MaterialTheme.colorScheme.tertiary,
-            )
-        },
+        mark = { StatIcon(R.drawable.ic_check_circle, MaterialTheme.colorScheme.tertiary) },
     )
 }
 
@@ -310,18 +295,9 @@ private fun BestDayRow(
                 }
             },
         onClick = onClick,
-        mark = {
-            Icon(
-                painterResource(R.drawable.ic_crown),
-                contentDescription = null,
-                modifier = Modifier.size(STAT_ICON),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
+        mark = { StatIcon(R.drawable.ic_crown, MaterialTheme.colorScheme.onSurfaceVariant) },
     )
 }
-
-// Level
 
 @Composable
 internal fun LevelPage(context: StatsContext) {
@@ -427,8 +403,6 @@ private fun NextStep(
     }
 }
 
-// Energy
-
 @Composable
 internal fun EnergyPage(context: StatsContext) {
     val locale = currentLocale()
@@ -450,8 +424,6 @@ internal fun EnergyPage(context: StatsContext) {
     }
 }
 
-// Activity
-
 @Composable
 internal fun ActivityPage(context: StatsContext) {
     val locale = currentLocale()
@@ -463,8 +435,9 @@ internal fun ActivityPage(context: StatsContext) {
 
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            DaysStudied(activity.learningDays)
-            ActivityCalendar(activity, context.inspector)
+            val days = activity.learningDays
+            Readout(pluralStringResource(R.plurals.stats_days_studied_count, days.toInt(), whole(days, locale)))
+            YearCalendar(activityDays(activity.days), context.inspector)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -505,28 +478,6 @@ private fun activityDays(days: List<CurrentUserActivityResponseActivityDaysInner
             value = if (lessons > 0) factsLine(time, lessonCount) else stringResource(R.string.stats_no_study),
         )
     }
-}
-
-@Composable
-private fun ActivityCalendar(
-    activity: CurrentUserActivityResponseActivity,
-    inspector: ChartInspector,
-) {
-    val locale = currentLocale()
-
-    YearCalendar(
-        yearTitle = stringResource(R.string.stats_past_year),
-        recentTitle = stringResource(R.string.stats_past_6_months),
-        days = activityDays(activity.days),
-        shades = ACTIVITY_SHADES,
-        color = MaterialTheme.colorScheme.tertiary,
-        low = stringResource(R.string.stats_less),
-        high = stringResource(R.string.stats_more),
-        summary = { studied, months ->
-            pluralStringResource(R.plurals.stats_calendar_activity_summary, studied, whole(studied.toLong(), locale), months)
-        },
-        inspector = inspector,
-    )
 }
 
 /**
@@ -654,8 +605,6 @@ private fun EnergyChart(
     }
 }
 
-// Score
-
 @Composable
 internal fun ScorePage(context: StatsContext) {
     val locale = currentLocale()
@@ -680,8 +629,6 @@ internal fun ScorePage(context: StatsContext) {
         ScoreChart(score)
     }
 }
-
-// Patterns
 
 @Composable
 internal fun PatternsPage(context: StatsContext) {

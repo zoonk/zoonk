@@ -134,13 +134,8 @@ internal fun PatternChart(
             }
         }
 
-        legend?.let { PatternLegend(it) }
+        legend?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
     }
-}
-
-@Composable
-internal fun PatternLegend(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

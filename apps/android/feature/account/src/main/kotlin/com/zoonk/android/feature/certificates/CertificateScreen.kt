@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.certificates
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +55,6 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DetailRow
-import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.OutlinedButton
@@ -237,7 +233,6 @@ private fun DetailColumn(
     )
 }
 
-/** Main's `CertificateNotFound`. */
 @Composable
 private fun CertificateNotFound(onGoHome: () -> Unit) {
     BeforeFold { beforeFold ->
@@ -259,7 +254,6 @@ private fun CertificateNotFound(onGoHome: () -> Unit) {
 /** Word joiners after the slashes and non-breaking hyphens keep the example link on one line. */
 private const val EXAMPLE_LINK = "zoonk.com/\u2060c/\u2060K7QF\u20112M9X\u2011HD4P"
 
-/** Main's `CertificateIntro`. */
 @Composable
 private fun CertificateIntro(certificate: OwnedCertificate) {
     Column {
@@ -401,7 +395,7 @@ private fun CertificateActionLayout(
 
 /**
  * Main's `CertificateDetails`, the picture's text equivalent: the name with Change, what was done,
- * the ID and the link with Copy. A locked one shows what was done, without the ID or the link.
+ * the ID and the link with Copy.
  */
 @Composable
 private fun CertificateDetails(
@@ -411,7 +405,7 @@ private fun CertificateDetails(
     modifier: Modifier = Modifier,
 ) {
     val recipient = certificate.recipientName
-    val url = certificate.url.takeUnless { certificate.locked }
+    val url = certificate.url
 
     Column(modifier) {
         Text(
@@ -486,11 +480,7 @@ private fun certificateFacts(certificate: OwnedCertificate): List<CertificateFac
                 mono = true,
             )
         },
-        if (certificate.locked) {
-            null
-        } else {
-            CertificateFact(stringResource(R.string.certificates_detail_id), formatCertificateCode(certificate.code), mono = true)
-        },
+        CertificateFact(stringResource(R.string.certificates_detail_id), formatCertificateCode(certificate.code), mono = true),
     )
 }
 

@@ -67,35 +67,27 @@ import com.zoonk.api.models.CurrentUserProgressResponse
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-/** What a stats page needs from the frame: its own pane's room (medium and up, and that with the list beside it) and a way to its sibling pages. */
+/** What a stats page needs from the frame: its own pane's room (medium and up) and a way to its sibling pages. */
 internal class StatsContext(
-    val app: AppContainer,
     val navigator: AppNavigator,
     val stats: StatsStore,
     val wide: Boolean,
-    val expanded: Boolean,
     val inspector: ChartInspector,
 ) {
     fun open(page: StatsPage) = navigator.open(page.route)
 }
 
-/**
- * Main's stats layout: the page's name in the bar and over its content, with the line that says how its number moves. On phones the
- * overview's tiles lead to each page, as on main; where the page splits into panes (expanded widths,
- * an unfolded book foldable) the section's list sits beside the page, and the page lays out by the
- * room its own pane has. Pull to refresh reads every read the page shows again.
- */
+/** The section's list sits beside the page where the window splits into panes. */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun StatsScreen(
     page: StatsPage,
     app: AppContainer,
     navigator: AppNavigator,
-    stats: StatsStore = app.stats,
 ) {
     val inspector = remember { ChartInspector() }
 
-    val empty = statsEmpty(page, stats)
+    val empty = statsEmpty(page, app.stats)
 
     PageScaffold(
         onBack = { navigator.back() },
@@ -128,7 +120,7 @@ fun StatsScreen(
                     AnimatedPane {
                         BoxWithConstraints {
                             val wide = maxWidth >= WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND.dp
-                            StatsPageArea(page, StatsContext(app, navigator, stats, wide, expanded = listBeside && wide, inspector))
+                            StatsPageArea(page, StatsContext(navigator, app.stats, wide, inspector))
                         }
                     }
                 },
@@ -217,10 +209,9 @@ private fun StatsPageContent(
 private fun StatsNavList(
     page: StatsPage,
     navigator: AppNavigator,
-    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier
+        Modifier
             .verticalScroll(rememberScrollState())
             .padding(horizontal = pageListMargin(), vertical = 12.dp)
             .selectableGroup()
