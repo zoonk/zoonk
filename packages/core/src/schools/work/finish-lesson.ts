@@ -41,6 +41,12 @@ function toFinished({
   };
 }
 
+/**
+ * Kinds of screen that came after the oldest app in the stores (`apps/store-builds.json`), which can't show them.
+ * An app says which ones it left out and a lesson is a student's record, so only these are taken at its word.
+ */
+const KINDS_OLD_APPS_LACK: ReadonlySet<string> = new Set();
+
 /** What one try did, once every screen that asks something was answered. Null while one still waits. */
 export function tallyLessonTry({
   answers,
@@ -60,7 +66,9 @@ export function tallyLessonTry({
     runStartedAt: openedAt,
     screens,
     skippedWritingStepIds,
-    unplayableStepIds,
+    unplayableStepIds: screens.steps
+      .filter(({ id, kind }) => unplayableStepIds?.includes(id) && KINDS_OLD_APPS_LACK.has(kind))
+      .map(({ id }) => id),
   });
 
   if (!toFinish) {
