@@ -6,11 +6,11 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.data.summary
+import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.requirement
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.PathGoalExamCountry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -24,35 +24,10 @@ class LearnerAccessTest {
     private fun goal(
         kind: LearnerSummaryGoal.Kind,
         status: LearnerSummaryGoal.Status = LearnerSummaryGoal.Status.ACTIVE,
-    ) = LearnerSummaryGoal(
-        audience = null,
-        company = null,
-        courseChapterId = null,
-        courseId = null,
-        courseLevel = null,
-        id = UUID.randomUUID(),
-        isActive = status == LearnerSummaryGoal.Status.ACTIVE,
-        isSettingUp = false,
-        kind = kind,
-        language = "en",
-        languageFlag = null,
-        regionChoices = emptyList(),
-        readingScript = null,
-        scriptChoices = emptyList(),
-        rebuild = LearnerSummaryGoal.Rebuild.NONE,
-        contentCountry = null,
-        countryDependent = false,
-        examCountry = null,
-        examplesCountry = null,
-        languageCountry = PathGoalExamCountry("US", "United States"),
-        suggested = emptyList(),
-        status = status,
-        examDate = null,
-        targetLanguage = null,
-        targetRegion = null,
-        title = "Goal",
-        displayName = "Goal",
-    )
+    ) = learnerSummary(kind.value)
+        .goals
+        .single()
+        .copy(id = UUID.randomUUID(), isActive = status == LearnerSummaryGoal.Status.ACTIVE, status = status)
 
     @Test
     fun theSessionDecidesBeforeTheSummaryIsRead() {

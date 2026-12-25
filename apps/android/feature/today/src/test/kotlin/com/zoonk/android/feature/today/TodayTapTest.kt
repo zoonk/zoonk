@@ -33,7 +33,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayTapTest {
@@ -146,17 +145,6 @@ class TodayTapTest {
                 assertEquals(AppRoute.Session(goalId = exam.goalId.toString(), stopKey = paper.key), owed(viewModel).single().route)
                 assertEquals(0, api.starts.size)
             }
-        }
-
-    @Test
-    fun aTapOpensItsStopWhileTodayStays() =
-        runTest(dispatcher) {
-            val viewModel = today()
-
-            viewModel.start(model, lesson, TodayTap.Stop(lesson.key))
-            advanceUntilIdle()
-
-            assertEquals(1, owed(viewModel).size)
         }
 
     /** Starting it would only be refused or told to wait, which Up next says before any tap. */

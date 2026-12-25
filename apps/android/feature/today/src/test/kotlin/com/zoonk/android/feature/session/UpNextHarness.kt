@@ -11,8 +11,6 @@ import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.feature.mock.MockPaperWait
 import com.zoonk.android.feature.today.FakeTodayApi
 import com.zoonk.android.feature.today.TodayStore
-import com.zoonk.android.feature.wait.TryLessons
-import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.LessonReadiness
@@ -22,7 +20,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flow
-import java.util.UUID
 
 /** Up next on a fake server, which answers readiness as [readiness] says. */
 internal class UpNextHarness(
@@ -38,8 +35,6 @@ internal class UpNextHarness(
     val cache = AppCache(signIn, scope)
     private val stops = GoalStopStore(api, cache, TodayStore(FakeTodayApi(emptyList()), cache, scope, { "UTC" })) { "UTC" }
 
-    /** Lessons to try while the goal's lesson 1 is written. */
-    var lessons: TryLessons? = null
     val viewModel =
         UpNextViewModel(
             stops,
@@ -49,12 +44,10 @@ internal class UpNextHarness(
             mockPaper = { paper, _ -> MockPaperWait(paper, { generations }) { mockWriting() } },
         )
     val skips = StopSkipViewModel(stops, EventTracker {})
-    lateinit var navigator: AppNavigator
 
     @Composable
     fun Screen(shown: ShownStop) {
-        navigator = rememberAppNavigator()
-        UpNextScreen(shown, viewModel, skips, navigator, AppSnackbars(), lessonsFor = { _, _ -> lessons })
+        UpNextScreen(shown, viewModel, skips, rememberAppNavigator(), AppSnackbars())
     }
 
     companion object {
@@ -84,8 +77,5 @@ internal class UpNextHarness(
             name: String,
             next: GoalNextView = requireNotNull(goalNext(name).toView()),
         ) = ShownStop(TODAY_GOAL, next, next.next!!)
-
-        /** The set while its next lesson is written, with the day's Review free to do meanwhile. */
-        fun withReview(next: GoalNextView.Study): GoalNextView.Study = next.copy(review = studyNext("review-next").review)
     }
 }

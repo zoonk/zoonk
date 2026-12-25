@@ -1,6 +1,5 @@
 package com.zoonk.android.ui.components
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -18,9 +17,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
-import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.MeUser
-import com.zoonk.api.models.PathGoalExamCountry
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +26,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -51,43 +47,13 @@ class LetterMarkTest {
         val folder = System.getProperty("zoonk.shots").orEmpty()
         assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
         RuntimeEnvironment.setFontScale(2f)
-        val goal =
-            LearnerSummaryGoal(
-                audience = null,
-                company = null,
-                courseChapterId = null,
-                courseId = null,
-                courseLevel = null,
-                id = UUID.randomUUID(),
-                isActive = true,
-                isSettingUp = false,
-                kind = LearnerSummaryGoal.Kind.EXAM,
-                language = "en",
-                languageFlag = null,
-                regionChoices = emptyList(),
-                readingScript = null,
-                scriptChoices = emptyList(),
-                rebuild = LearnerSummaryGoal.Rebuild.NONE,
-                contentCountry = null,
-                countryDependent = false,
-                examCountry = null,
-                examplesCountry = null,
-                languageCountry = PathGoalExamCountry("US", "United States"),
-                suggested = emptyList(),
-                status = LearnerSummaryGoal.Status.ACTIVE,
-                examDate = null,
-                targetLanguage = null,
-                targetRegion = null,
-                title = "ENEM",
-                displayName = "ENEM",
-            )
         compose.setContent {
             ZoonkTheme {
                 TopAppBar(
                     title = {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            GoalMark(goal.displayName)
-                            Text(goal.displayName)
+                            GoalMark("ENEM")
+                            Text("ENEM")
                         }
                     },
                     actions = { IconButton(onClick = {}) { AccountAvatar(user, size = 32.dp) } },
