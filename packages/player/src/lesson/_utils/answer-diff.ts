@@ -1,6 +1,6 @@
 import { alignAnswerWords } from "@zoonk/core/player/contracts/align-answer-words";
 import { type AnswerDiffPart } from "@zoonk/learn/_components/answer-diff-parts";
-import { joinUnchanged, narrowUnspaced } from "@zoonk/learn/_utils/narrow-unspaced";
+import { isUnspaced, joinUnchanged, narrowUnspaced } from "@zoonk/learn/_utils/narrow-unspaced";
 
 const EDGE_PUNCTUATION = /^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu;
 
@@ -141,6 +141,51 @@ function isKept(wrong: string, right: string): boolean {
   return right === wrong || right === "";
 }
 
+const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
+
+/** Whether the text runs on across `index`, inside a word of a script that puts spaces between words. */
+function isInsideWord(text: string, index: number): boolean {
+  const before = text.slice(0, index).at(-1) ?? "";
+  const after = text.slice(index)[0] ?? "";
+
+  return [before, after].every((char) => WORD_CHARACTER.test(char) && !isUnspaced(char));
+}
+
+const CONTRACTION = /^['’]\p{L}/u;
+
+/**
+ * The first place `wrong` stands on its own, not as the start of a contraction ("you" in "you're"),
+ * or the first at all when it's only ever part of a word.
+ */
+function findWrong({
+  answer,
+  from,
+  wrong,
+}: {
+  answer: string;
+  from: number;
+  wrong: string;
+}): number {
+  const first = answer.indexOf(wrong, from);
+  let start = first;
+
+  while (start !== -1) {
+    const end = start + wrong.length;
+
+    if (
+      !isInsideWord(answer, start) &&
+      !isInsideWord(answer, end) &&
+      !CONTRACTION.test(answer.slice(end))
+    ) {
+      return start;
+    }
+
+    start = answer.indexOf(wrong, start + 1);
+  }
+
+  return first;
+}
+
 function placeEach({
   answer,
   corrections,
@@ -156,7 +201,7 @@ function placeEach({
     return [{ kind: "same", text: answer.slice(from) }];
   }
 
-  const start = correction.wrong ? answer.indexOf(correction.wrong, from) : -1;
+  const start = correction.wrong ? findWrong({ answer, from, wrong: correction.wrong }) : -1;
 
   const rest =
     start === -1

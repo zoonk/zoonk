@@ -2865,6 +2865,10 @@ msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "Questo nome utente è già in uso."
 
+msgctxt "lhVyqD"
+msgid "This map can’t be shown. Continue to the next screen."
+msgstr "Non è possibile mostrare questa mappa. Passa alla schermata successiva."
+
 #. Title when a lesson cannot be loaded.
 msgctxt "li5mHH"
 msgid "Lesson unavailable"

@@ -285,7 +285,7 @@ extension TutorFailure {
     case .gone:
       return LimitWords(
         line: LocalizedStringResource(
-          "This lesson is no longer available.", table: "Tutor"))
+          "This conversation is no longer available.", table: "Tutor"))
     case .invalid:
       return LimitWords(
         line: LocalizedStringResource(

@@ -31,6 +31,8 @@ import com.zoonk.android.feature.activities.code.ScriptedCodeRuns
 import com.zoonk.android.feature.activities.code.ScriptedSandbox
 import com.zoonk.android.feature.activities.code.patternAnswer
 import com.zoonk.android.feature.activities.code.sandboxJson
+import com.zoonk.android.feature.maps.FixtureBaseMaps
+import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.player.EXITS
 import com.zoonk.android.feature.player.FakeLessonPlayerApi
 import com.zoonk.android.feature.player.LESSON_ID
@@ -294,6 +296,7 @@ class ActivityScreenshots {
             ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 CompositionLocalProvider(
                     LocalSnackbarHostState provides SnackbarHostState(),
+                    LocalBaseMaps provides FixtureBaseMaps,
                     LocalCodeSandbox provides sandbox,
                     LocalCodeRuns provides codeRuns,
                 ) {
