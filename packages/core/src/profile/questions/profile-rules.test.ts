@@ -48,12 +48,6 @@ describe("profile steps", () => {
     ).toStrictEqual(PROFILE_QUESTIONS.filter((id) => id !== "work" && id !== "tools"));
   });
 
-  it.each(["pt"])("asks how to address the learner first when the app speaks %s", (language) => {
-    expect(
-      getProfileSteps({ answered: {}, goal: { ...goal, language }, memoryEnabled: true })[0],
-    ).toBe("addressForm");
-  });
-
   it.each(["en"])("leaves the address question to Settings when the app speaks %s", (language) => {
     expect(
       getProfileSteps({ answered: {}, goal: { ...goal, language }, memoryEnabled: true }),

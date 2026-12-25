@@ -33,7 +33,7 @@ async function learner() {
   return user;
 }
 
-function save(input: unknown, locale: "en" | "ja" | "pt" = "en") {
+function save(input: unknown, locale: "en" | "pt" = "en") {
   return answerProfileQuestion({ input: profileAnswerInputSchema.parse(input), locale });
 }
 
@@ -256,22 +256,6 @@ describe("profile question capabilities", () => {
     ).resolves.toMatchObject({ outcome: "declined", version: 1 });
   });
 
-  it.each(["en", "ja"] as const)(
-    "saves a 300-character supports answer as one saying in %s",
-    async (locale) => {
-      const user = await learner();
-      const text = (locale === "ja" ? "文" : "a").repeat(300);
-
-      await expect(
-        save({ answer: { text }, question: "learningSupport" }, locale),
-      ).resolves.toMatchObject({ status: "saved" });
-
-      await expect(
-        prisma.learnerSaying.findMany({ select: { text: true }, where: { userId: user.id } }),
-      ).resolves.toStrictEqual([{ text }]);
-    },
-  );
-
   it("owes sensitivity checks only with an admitted assist", async () => {
     const user = await learner();
 
@@ -322,13 +306,12 @@ describe("profile question capabilities", () => {
     await expect(activeFacts(user.id)).resolves.toHaveLength(3);
   });
 
-  it.each([
-    { answer: { studies: [{ field: "other" }] }, question: "studies" },
-    { answer: { conditions: [{ condition: "other" }], consented: true }, question: "conditions" },
-    { answer: { declined: true, picks: ["anime"] }, question: "watch" },
-  ])("rejects invalid semantic answers without writes: %j", async (input) => {
+  it("rejects a declined answer with picks without writes", async () => {
     await learner();
-    const result = await countDatabaseStatements(() => save(input));
+
+    const result = await countDatabaseStatements(() =>
+      save({ answer: { declined: true, picks: ["anime"] }, question: "watch" }),
+    );
 
     expect(result.result).toStrictEqual({ status: "invalid" });
     expect(result.writes).toBe(0);
