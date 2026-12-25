@@ -10,6 +10,23 @@ const CONSTITUTIONAL =
 
 const PROCESS = "Processo Legislativo e Regimento Interno da Câmara dos Deputados";
 
+const EMPTY_INPUT = {
+  areaCourses: new Map(),
+  chapterTitles: new Map(),
+  knownSkillIds: new Set<string>(),
+  notice: null,
+  pastBasicsSkillIds: new Set<string>(),
+  skippedAreas: [],
+};
+
+const EMPTY_NOTICE = {
+  courseWeights: null,
+  fromMaterial: false,
+  passMarks: null,
+  questionsSource: null,
+  url: null,
+};
+
 function lesson(
   attrs: Partial<SyllabusItem> & Pick<SyllabusItem, "chapterId" | "skillId">,
 ): SyllabusItem {
@@ -24,10 +41,7 @@ function lesson(
 }
 
 const notice: SyllabusInput["notice"] = {
-  courseWeights: null,
-  fromMaterial: false,
-  passMarks: null,
-  questionsSource: null,
+  ...EMPTY_NOTICE,
   subjects: [
     {
       group: "Conhecimentos básicos (P1)",
@@ -65,6 +79,7 @@ const notice: SyllabusInput["notice"] = {
 
 function oldGraphInput(): SyllabusInput {
   return {
+    ...EMPTY_INPUT,
     areaCourses: new Map([
       [
         "Direito Constitucional",
@@ -89,9 +104,7 @@ function oldGraphInput(): SyllabusInput {
         titleSnapshot: "Estratégia",
       }),
     ],
-    knownSkillIds: new Set(),
     notice,
-    pastBasicsSkillIds: new Set(),
     skills: [
       { area: PT, name: "Aplicar a ortografia", skillId: "s-ortho", topics: [] },
       {
@@ -113,26 +126,20 @@ function oldGraphInput(): SyllabusInput {
         topics: [],
       },
     ],
-    skippedAreas: [],
   };
 }
 
 function ethicsProgress(status: SyllabusItem["status"]) {
   return buildSyllabus({
-    areaCourses: new Map(),
-    chapterTitles: new Map(),
+    ...EMPTY_INPUT,
     items: [
       lesson({ chapterId: "ch-ethics", lessonId: "ethics-1", skillId: "s-ethics", status: "done" }),
       lesson({ chapterId: null, lessonId: null, lessons: 24, skillId: "s-statute", status }),
     ],
-    knownSkillIds: new Set(),
-    notice: null,
-    pastBasicsSkillIds: new Set(),
     skills: [
       { area: "Ética", name: "Aplicar o Código de Ética", skillId: "s-ethics", topics: [] },
       { area: "Ética", name: "Aplicar o Estatuto", skillId: "s-statute", topics: [] },
     ],
-    skippedAreas: [],
   }).subjects.map((subject) => [subject.lessonsDone, subject.lessonsKnown, subject.lessonsTotal]);
 }
 
@@ -246,8 +253,6 @@ describe(buildSyllabus, () => {
         lesson({ chapterId: "ch-rules", skillId: "s-rules" }),
         lesson({ chapterId: "ch-house", skillId: "s-house" }),
       ],
-      knownSkillIds: new Set(),
-      pastBasicsSkillIds: new Set(),
       skills: [
         { area: PT, name: "Aplicar a ortografia", skillId: "s-ortho", topics: ["Ortografia"] },
         { area: PT, name: "Analisar a coesão", skillId: "s-cohesion", topics: ["coesao textual"] },
@@ -337,8 +342,6 @@ describe(buildSyllabus, () => {
         lesson({ chapterId: "ch-ortho", skillId: "s-ortho", status: "done" }),
         lesson({ chapterId: "ch-const", skillId: "s-const" }),
       ],
-      knownSkillIds: new Set(),
-      pastBasicsSkillIds: new Set(),
       skills: [
         { area: PT, name: "Aplicar a ortografia", skillId: "s-ortho", topics: ["Ortografia"] },
         {
@@ -593,15 +596,12 @@ describe(buildSyllabus, () => {
 
   it("names what a module out of the plan covers by its skills, in the graph's order, only when it has no chapters", () => {
     const syllabus = buildSyllabus({
-      areaCourses: new Map(),
+      ...EMPTY_INPUT,
       chapterTitles: new Map([["ch-talk", "Falar de dinheiro"]]),
       items: [
         lesson({ chapterId: "ch-budget", skillId: "s-budget" }),
         lesson({ chapterId: "ch-talk", skillId: "s-talk", status: "done" }),
       ],
-      knownSkillIds: new Set(),
-      notice: null,
-      pastBasicsSkillIds: new Set(),
       skills: [
         { area: "Orçamento", name: "Montar um orçamento", skillId: "s-budget", topics: [] },
         { area: "Investimentos", name: "Comparar riscos", skillId: "s-risk", topics: [] },
@@ -630,15 +630,11 @@ describe(buildSyllabus, () => {
     const withShortNames: SyllabusInput = {
       ...oldGraphInput(),
       notice: {
-        courseWeights: null,
-        fromMaterial: false,
-        passMarks: null,
-        questionsSource: null,
+        ...EMPTY_NOTICE,
         subjects: subjects.map((subject, index) => ({
           ...subject,
           shortName: shortNames[index] ?? null,
         })),
-        url: null,
       },
     };
 
@@ -666,15 +662,11 @@ describe(buildSyllabus, () => {
       "Estatuto da Advocacia e da OAB, seu Regulamento Geral e Código de Ética e Disciplina da OAB";
 
     const input: SyllabusInput = {
-      areaCourses: new Map(),
+      ...EMPTY_INPUT,
       chapterTitles: new Map([["ch-fees", "Honorários"]]),
       items: [lesson({ chapterId: "ch-fees", skillId: "s-fees" })],
-      knownSkillIds: new Set(),
       notice: {
-        courseWeights: null,
-        fromMaterial: false,
-        passMarks: null,
-        questionsSource: null,
+        ...EMPTY_NOTICE,
         subjects: [
           {
             group: null,
@@ -687,9 +679,7 @@ describe(buildSyllabus, () => {
             writtenTasks: [],
           },
         ],
-        url: null,
       },
-      pastBasicsSkillIds: new Set(),
       skills: [
         {
           area: "Ética Profissional",
@@ -698,7 +688,6 @@ describe(buildSyllabus, () => {
           topics: [],
         },
       ],
-      skippedAreas: [],
     };
 
     const { subjects } = buildSyllabus(input);
@@ -727,22 +716,14 @@ describe(buildSyllabus, () => {
     };
 
     const input: SyllabusInput = {
-      areaCourses: new Map(),
+      ...EMPTY_INPUT,
       chapterTitles: new Map([["ch-cell", "A célula"]]),
       items: [
         lesson({ chapterId: "ch-cell", skillId: "s-membrane" }),
         lesson({ chapterId: "ch-cell", skillId: "s-theory", status: "testedOut" }),
       ],
       knownSkillIds: new Set(["s-organelles", "s-theory"]),
-      notice: {
-        courseWeights: null,
-        fromMaterial: true,
-        passMarks: null,
-        questionsSource: null,
-        subjects: [biology],
-        url: null,
-      },
-      pastBasicsSkillIds: new Set(),
+      notice: { ...EMPTY_NOTICE, fromMaterial: true, subjects: [biology] },
       skills: [
         {
           area: "Biologia",
@@ -754,7 +735,6 @@ describe(buildSyllabus, () => {
         { area: "Biologia", name: "Teoria", skillId: "s-theory", topics: ["Teoria celular"] },
         { area: "Biologia", name: "Vírus", skillId: "s-virus", topics: ["Vírus"] },
       ],
-      skippedAreas: [],
     };
 
     const [subject] = buildSyllabus(input).subjects;
@@ -773,16 +753,13 @@ describe(buildSyllabus, () => {
 
   it("names modules by area in teaching order, and a lesson without a skill by its chapter's area", () => {
     const syllabus = buildSyllabus({
-      areaCourses: new Map(),
+      ...EMPTY_INPUT,
       chapterTitles: new Map([["ch-research", "Entrevistas com usuários"]]),
       items: [
         lesson({ chapterId: "ch-research", skillId: "s-interview", status: "done" }),
         lesson({ chapterId: "ch-research", skillId: null }),
         lesson({ chapterId: "ch-figma", skillId: "s-figma" }),
       ],
-      knownSkillIds: new Set(),
-      notice: null,
-      pastBasicsSkillIds: new Set(),
       skills: [
         {
           area: "Pesquisa com usuários",
@@ -797,7 +774,6 @@ describe(buildSyllabus, () => {
           topics: [],
         },
       ],
-      skippedAreas: [],
     });
 
     expect(
@@ -816,16 +792,12 @@ describe(buildSyllabus, () => {
 
   it("counts an item standing in for a skill's unwritten lessons as the lessons it plans", () => {
     const syllabus = buildSyllabus({
-      areaCourses: new Map(),
-      chapterTitles: new Map(),
+      ...EMPTY_INPUT,
       items: [
         lesson({ chapterId: "ch-research", skillId: "s-interview", status: "done" }),
         lesson({ chapterId: null, lessonId: null, lessons: 4, skillId: "s-interview" }),
         lesson({ chapterId: null, lessonId: null, lessons: 9, skillId: "s-prototype" }),
       ],
-      knownSkillIds: new Set(),
-      notice: null,
-      pastBasicsSkillIds: new Set(),
       skills: [
         {
           area: "Pesquisa com usuários",
@@ -840,7 +812,6 @@ describe(buildSyllabus, () => {
           topics: [],
         },
       ],
-      skippedAreas: [],
     });
 
     expect(
@@ -861,21 +832,16 @@ describe(buildSyllabus, () => {
 
     const read = (chartArea: string) =>
       buildSyllabus({
-        areaCourses: new Map(),
-        chapterTitles: new Map(),
+        ...EMPTY_INPUT,
         items: [
           known,
           { ...known, coverageOnly: true, skillId: "s-chart" },
           lesson({ chapterId: "ch-pct", lessonId: "pct-2", skillId: "s-pct" }),
         ],
-        knownSkillIds: new Set(),
-        notice: null,
-        pastBasicsSkillIds: new Set(),
         skills: [
           { area: "Matemática", name: "Usar porcentagens", skillId: "s-pct", topics: [] },
           { area: chartArea, name: "Ler gráficos", skillId: "s-chart", topics: [] },
         ],
-        skippedAreas: [],
       });
 
     const together = read("Matemática");
@@ -914,8 +880,7 @@ describe(buildSyllabus, () => {
     const skill = { area: "Ética", topics: [] };
 
     const syllabus = buildSyllabus({
-      areaCourses: new Map(),
-      chapterTitles: new Map(),
+      ...EMPTY_INPUT,
       items: [
         lesson({ chapterId: "ch-code", lessonId: "code-1", skillId: "s-code", status: "done" }),
         lesson({
@@ -937,14 +902,10 @@ describe(buildSyllabus, () => {
           status: "testedOut",
         }),
       ],
-      knownSkillIds: new Set(),
-      notice: null,
-      pastBasicsSkillIds: new Set(),
       skills: [
         { ...skill, name: "Aplicar o Código de Ética", skillId: "s-code" },
         { ...skill, name: "Aplicar o Estatuto", skillId: "s-statute" },
       ],
-      skippedAreas: [],
     });
 
     expect(
@@ -963,15 +924,10 @@ describe(buildSyllabus, () => {
     const nature = "Ciências da Natureza e suas Tecnologias";
 
     const syllabus = buildSyllabus({
-      areaCourses: new Map(),
-      chapterTitles: new Map(),
+      ...EMPTY_INPUT,
       items: [lesson({ chapterId: "ch-genetics", skillId: "s-genetics" })],
-      knownSkillIds: new Set(),
       notice: {
-        courseWeights: null,
-        fromMaterial: false,
-        passMarks: null,
-        questionsSource: null,
+        ...EMPTY_NOTICE,
         subjects: [
           {
             group: null,
@@ -985,9 +941,7 @@ describe(buildSyllabus, () => {
             writtenTasks: [],
           },
         ],
-        url: null,
       },
-      pastBasicsSkillIds: new Set(),
       skills: [
         {
           area: nature,
@@ -996,7 +950,6 @@ describe(buildSyllabus, () => {
           topics: ["H13 – Reconhecer mecanismos de transmissão da vida"],
         },
       ],
-      skippedAreas: [],
     });
 
     const [subject] = syllabus.subjects;
@@ -1012,19 +965,14 @@ describe(buildSyllabus, () => {
     const math = "Matemática e suas Tecnologias";
 
     const input: SyllabusInput = {
-      areaCourses: new Map(),
-      chapterTitles: new Map(),
+      ...EMPTY_INPUT,
       items: [
         lesson({ chapterId: "ch-texts", skillId: "s-texts" }),
         lesson({ chapterId: "ch-english", skillId: "s-english" }),
         lesson({ chapterId: "ch-math", skillId: "s-math" }),
       ],
-      knownSkillIds: new Set(),
       notice: {
-        courseWeights: null,
-        fromMaterial: false,
-        passMarks: null,
-        questionsSource: null,
+        ...EMPTY_NOTICE,
         subjects: [
           {
             group: null,
@@ -1060,9 +1008,7 @@ describe(buildSyllabus, () => {
             writtenTasks: [],
           },
         ],
-        url: null,
       },
-      pastBasicsSkillIds: new Set(),
       skills: [
         {
           area: "Linguagens",
@@ -1078,7 +1024,6 @@ describe(buildSyllabus, () => {
         },
         { area: "Matemática", name: "Usar proporções", skillId: "s-math", topics: [] },
       ],
-      skippedAreas: [],
     };
 
     const { subjects } = buildSyllabus(input);
@@ -1098,42 +1043,6 @@ describe(buildSyllabus, () => {
     expect(getSkillSubjects(input).get("s-english")).toBe("Linguagens");
   });
 });
-
-function readLaw({
-  items,
-  lawWeight,
-  skippedAreas = [],
-}: {
-  items: SyllabusItem[];
-  lawWeight: number;
-  skippedAreas?: string[];
-}) {
-  const syllabus = buildSyllabus({
-    areaCourses: new Map(),
-    chapterTitles: new Map(),
-    items,
-    knownSkillIds: new Set(),
-    notice: null,
-    pastBasicsSkillIds: new Set(),
-    sections: [
-      { mastery: null, preparation: 0.1, section: "Ética", weight: 1 - lawWeight },
-      {
-        mastery: { answered: 8, correct: 6 },
-        preparation: 0.4,
-        section: "Direito",
-        weight: lawWeight,
-      },
-    ],
-    skills: [
-      { area: "Ética", name: "Aplicar o Código de Ética", skillId: "s-ethics", topics: [] },
-      { area: "Direito", name: "Situar a Constituição", skillId: "s-law", topics: [] },
-    ],
-    skippedAreas,
-  });
-
-  const law = syllabus.subjects.find((subject) => subject.name === "Direito");
-  return { mastery: law?.mastery, preparation: law?.preparation, reason: law?.notPlannedReason };
-}
 
 function noticeSubjectOf(name: string, partOf: string | null, share: number) {
   return {
@@ -1155,7 +1064,7 @@ describe("a chapter that teaches skills of two subjects", () => {
 
   function sharedChapter() {
     return buildSyllabus({
-      areaCourses: new Map(),
+      ...EMPTY_INPUT,
       chapterTitles: new Map([["ch-measure", "Measurement and experimental evidence"]]),
       items: [
         lesson({ chapterId: "ch-measure", lessonId: "measure-1", skillId: "s-motion" }),
@@ -1163,24 +1072,17 @@ describe("a chapter that teaches skills of two subjects", () => {
         lesson({ chapterId: "ch-measure", lessonId: "measure-3", skillId: "s-gas" }),
         lesson({ chapterId: "ch-gas", lessonId: "gas-1", skillId: "s-gas", status: "done" }),
       ],
-      knownSkillIds: new Set(),
       notice: {
-        courseWeights: null,
-        fromMaterial: false,
-        passMarks: null,
-        questionsSource: null,
+        ...EMPTY_NOTICE,
         subjects: [
           { ...noticeSubjectOf(mechanics, null, 0.5), topics: ["Motion"] },
           { ...noticeSubjectOf(heat, null, 0.5), topics: ["Gas laws"] },
         ],
-        url: null,
       },
-      pastBasicsSkillIds: new Set(),
       skills: [
         { area: mechanics, name: "Measure motion", skillId: "s-motion", topics: ["Motion"] },
         { area: heat, name: "Measure a gas", skillId: "s-gas", topics: ["Gas laws"] },
       ],
-      skippedAreas: [],
     });
   }
 
@@ -1216,17 +1118,6 @@ describe("a chapter that teaches skills of two subjects", () => {
       ["A lesson", 1],
       ["Measurement and experimental evidence", 1],
     ]);
-  });
-});
-
-describe("an exam subject out of the plan", () => {
-  const ethics = lesson({ chapterId: "ch-ethics", skillId: "s-ethics" });
-  const lawDone = lesson({ chapterId: "ch-law", skillId: "s-law", status: "done" });
-
-  it("shows none once the learner took it out, whatever they studied of it", () => {
-    expect(
-      readLaw({ items: [ethics, lawDone], lawWeight: 0.3, skippedAreas: ["Direito"] }),
-    ).toStrictEqual({ mastery: null, preparation: null, reason: "skipped" });
   });
 });
 

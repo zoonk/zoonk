@@ -1,4 +1,5 @@
-import { type SyllabusSubject, type SyllabusView } from "./syllabus-types";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
+import { type SyllabusSubject } from "./syllabus-types";
 
 export type SyllabusSectionSubject = Omit<SyllabusSubject, "chapters" | "topics"> & {
   topicCount: number;

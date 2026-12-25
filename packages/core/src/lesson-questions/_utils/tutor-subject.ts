@@ -7,7 +7,7 @@ import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { opensHere } from "../../library/_utils/opens-here";
 import { itemsReadableBy } from "../../library/items/question-bank";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
-import { type PathSyllabusView } from "../../view-models/syllabus/syllabus-contract";
+import { type SyllabusSubject } from "../../view-models/syllabus/syllabus-contract";
 import { type TutorTarget } from "../contract";
 import { type CallSubject } from "./call-subject";
 import { type LibraryQuestionLesson, getLessonQuestionAccess } from "./question-access";
@@ -17,12 +17,7 @@ export type TutorSubject =
   | { chapterId: string; kind: "chapter"; language: string; targetLanguage: string | null }
   | { conversationId: string; goal: Goal; kind: "plan"; language: string }
   | { item: { id: string; language: string }; kind: "item"; language: string }
-  | {
-      goal: Goal;
-      kind: "subject";
-      language: string;
-      syllabusSubject: PathSyllabusView["subjects"][number];
-    }
+  | { goal: Goal; kind: "subject"; language: string; syllabusSubject: SyllabusSubject }
   | {
       blockId: string | null;
       goalId: string | null;
