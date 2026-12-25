@@ -105,16 +105,13 @@ export const config = {
       ],
       source: "/:locale(en|es|pt|fr|de|it|ja|ko|tr|pl)?/c/:path+",
     },
-    // A Server Action answers in the language the proxy names.
-    {
-      has: [{ key: "next-action", type: "header" }],
-      source: "/:locale(en|es|pt|fr|de|it|ja|ko|tr|pl)?/c/:path+",
-    },
     // Nobody picked a language yet, and the browser's first isn't English, or has a weight to compare.
     // Chrome names none in what a page still sends while somebody leaves it, and none means English here too.
     {
       has: [{ key: "accept-language", type: "header" }],
       missing: [
+        // What a page saves is already in its language, and none of its actions asks which.
+        { key: "next-action", type: "header" },
         { key: "ZOONK_LOCALE", type: "cookie", value: "en|es|pt|fr|de|it|ja|ko|tr|pl" },
         { key: "accept-language", type: "header", value: "en(?:-\\w+)*(?:,.*)?" },
       ],

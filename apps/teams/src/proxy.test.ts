@@ -12,7 +12,7 @@ describe("What the proxy skips", () => {
   it("names every language, wherever it lists them", () => {
     const lists = [...written.matchAll(/\b(?:[a-z]{2}\|){2,}[a-z]{2}\b/gu)].map(([list]) => list);
 
-    expect(lists).toHaveLength(4);
+    expect(lists).toHaveLength(3);
 
     for (const list of lists) {
       expect(list.split("|").toSorted()).toStrictEqual(SUPPORTED_LOCALES.toSorted());
