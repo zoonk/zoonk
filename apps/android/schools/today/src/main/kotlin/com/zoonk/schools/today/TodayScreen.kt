@@ -29,6 +29,7 @@ import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.TodayStore
@@ -45,12 +46,14 @@ fun TodayScreen(
     attendance: AttendanceStore,
     navigator: SchoolNavigator,
     family: FamilyOnToday,
+    /** A student's, which their own module draws. */
+    studentDay: @Composable ColumnScope.(OpenMyDayOutput) -> Unit,
 ) {
     val who = LocalPeopleHere.current.current?.who ?: return
     TabRootScaffold { padding ->
         val modifier = Modifier.padding(padding)
         when (who.kind) {
-            WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier) { StudentDay(it) }
+            WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier, studentDay)
 
             WhoAmIOutput.Kind.FAMILY -> OwnDay(store.family, modifier) { FamilyDay(it, who.schools, family, isOnly = true) }
 

@@ -27,14 +27,11 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
-import com.zoonk.android.feature.player.engine.CompletionStatus
-import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.count
-import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.feature.subscription.LessonAllowance
 import com.zoonk.android.feature.subscription.LogInAction
@@ -53,7 +50,6 @@ import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
-import com.zoonk.android.ui.components.SavingProgressTitle
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -62,8 +58,6 @@ import com.zoonk.android.ui.components.freeLessonReady
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.rememberSecondsLeft
 import com.zoonk.android.ui.components.stillReviewLine
-import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -266,54 +260,6 @@ private fun SlowDown(
 }
 
 @Composable
-fun LessonCompletionView(
-    state: LessonPlayerState,
-    onReportSaveFailure: () -> Unit = {},
-) {
-    val completion = state.completion ?: return
-    val title =
-        when (completion.status) {
-            CompletionStatus.Ready -> R.string.player_nothing_left_title
-            CompletionStatus.Failed -> R.string.player_lesson_not_saved
-            else -> R.string.player_saving_progress
-        }
-
-    ResultPages(
-        withMoment = false,
-        columnModifier = Modifier.taskColumn(),
-        done = {
-            Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (completion.status == CompletionStatus.Saving) {
-                    SavingProgressTitle()
-                } else {
-                    StepTitle(stringResource(title))
-                }
-                when (completion.status) {
-                    CompletionStatus.Ready -> {
-                        Text(
-                            stringResource(R.string.player_nothing_left_description),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-
-                    CompletionStatus.Failed -> {
-                        SaveErrorText(
-                            failures = completion.saveFailures,
-                            textStyle = MaterialTheme.typography.bodyLarge,
-                            onReport = onReportSaveFailure,
-                        )
-                    }
-
-                    else -> {}
-                }
-            }
-        },
-        next = {},
-    )
-}
-
-@Composable
 internal fun LessonReadouts(state: LessonPlayerState) {
     val result = state.completion?.result ?: return
     val segments = state.screen().segments
@@ -323,41 +269,6 @@ internal fun LessonReadouts(state: LessonPlayerState) {
     val brainPower = block?.brainPower ?: result.brainPower
 
     MomentReadouts(brainPower, score = MomentScore(answered, correct))
-}
-
-internal fun completionMainAction(
-    state: LessonPlayerState,
-    viewModel: LessonPlayerViewModel,
-): (() -> Unit)? =
-    when (state.completion?.status) {
-        CompletionStatus.Ready, CompletionStatus.Failed -> {
-            { viewModel.dispatch(LessonAction.CompletionRetried) }
-        }
-
-        else -> {
-            null
-        }
-    }
-
-@Composable
-fun CompletionActions(
-    state: LessonPlayerState,
-    viewModel: LessonPlayerViewModel,
-) {
-    val status = state.completion?.status ?: return
-    val main = completionMainAction(state, viewModel)
-    val label =
-        when (status) {
-            CompletionStatus.Ready -> R.string.player_finish
-            CompletionStatus.Failed -> R.string.player_try_again
-            else -> R.string.player_action_continue
-        }
-
-    TaskActions { width ->
-        Button(onClick = { main?.invoke() }, busy = status == CompletionStatus.Saving, enabled = main != null, modifier = width) {
-            Text(stringResource(label))
-        }
-    }
 }
 
 /** Where a guest's lesson sits: its course and its place in its chapter (main's `GuestLessonFit`). */

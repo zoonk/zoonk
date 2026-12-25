@@ -25,6 +25,8 @@ import java.net.HttpURLConnection.HTTP_BAD_REQUEST
 class PrivateImages(
     apiBaseUrl: HttpUrl,
     val loader: ImageLoader,
+    /** Paths under the API whose files are somebody's own, which only their session opens. */
+    privateFolders: List<String> = listOf("files"),
 ) {
     private val files =
         apiBaseUrl
@@ -40,8 +42,10 @@ class PrivateImages(
             .build()
             .toString()
 
+    private val privatePaths = privateFolders.map { "${apiBaseUrl.encodedPath}$it/" }
+
     fun isPrivate(url: HttpUrl): Boolean =
-        url.scheme == files.scheme && url.host == files.host && url.port == files.port && url.encodedPath.startsWith(files.encodedPath)
+        url.scheme == files.scheme && url.host == files.host && url.port == files.port && privatePaths.any(url.encodedPath::startsWith)
 
     fun request(
         context: Context,

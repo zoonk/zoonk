@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- A student's card; asked on the screen that reads it. -->
+    <!-- A student's card, and the photo of a page to hand in; asked on the screen that needs it. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- An answer said aloud; asked on the first tap. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

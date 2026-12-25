@@ -25,6 +25,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.scaffold.LocalTabRootBar
 import com.zoonk.android.ui.scaffold.TabRootBar
+import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.attendance.WhichIsRight
 import com.zoonk.schools.data.FamilyProof
 import com.zoonk.schools.data.SchoolSessionState
@@ -36,7 +37,11 @@ import com.zoonk.schools.enter.SecondStepSheet
 import com.zoonk.schools.family.LinkedMessageScreen
 import com.zoonk.schools.family.ReportPage
 import com.zoonk.schools.navigation.rememberSchoolNavigator
+import com.zoonk.schools.student.buddy.BuddySheet
+import com.zoonk.schools.student.buddy.StudentFace
+import com.zoonk.schools.student.study.StudentMenuItems
 import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.initialsOf
 
 /**
  * The app for whoever is signed in, or the way in. A person's screens are keyed by their session, so when a phone changes hands
@@ -183,15 +188,37 @@ private fun PersonApp(
     val asksSecondStep by app.secondStep.isAsked.collectAsStateWithLifecycle()
     val leaving = rememberLeaving(app, signedIn.person.session)
     var isHelpOpen by rememberSaveable(signedIn.person.session.localId) { mutableStateOf(false) }
-    val bar =
-        remember(app, signedIn, leaving) {
-            TabRootBar(
-                title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
-                actions = { AccountMenu(signedIn.person, onHelp = { isHelpOpen = true }, onLogOut = leaving::sendThenLeave) },
-            )
-        }
     OnlyFor(signedIn.person.session.localId) {
         val navigator = rememberSchoolNavigator()
+        var isPickingBuddy by rememberSaveable { mutableStateOf(false) }
+        val isStudent = signedIn.person.kind == WhoAmIOutput.Kind.STUDENT
+        val bar =
+            remember(app, signedIn, leaving, navigator) {
+                TabRootBar(
+                    title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
+                    actions = {
+                        if (isStudent) {
+                            AccountMenu(
+                                signedIn.person,
+                                onLogOut = leaving::sendThenLeave,
+                                face = { size ->
+                                    StudentFace(
+                                        initialsOf(
+                                            signedIn.person.who.name
+                                                .orEmpty(),
+                                        ),
+                                        size,
+                                    )
+                                },
+                            ) { close -> StudentMenuItems(navigator, close) { isPickingBuddy = true } }
+                        } else {
+                            AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->
+                                if (signedIn.person.who.email != null) HelpItem(close) { isHelpOpen = true }
+                            }
+                        }
+                    },
+                )
+            }
         LaunchedEffect(childToOpen) {
             if (childToOpen == null) return@LaunchedEffect
             if (signedIn.person.who.schools
@@ -205,6 +232,7 @@ private fun PersonApp(
         CompositionLocalProvider(LocalTabRootBar provides bar, LocalPeopleHere provides signedIn.here) {
             SchoolShell(navigator, placesOf(signedIn.here), entries)
             WhichIsRight(app.attendance)
+            if (isPickingBuddy) BuddySheet(app, onClose = { isPickingBuddy = false })
         }
     }
     signedIn.person.who.email?.takeIf { isHelpOpen }?.let { email ->

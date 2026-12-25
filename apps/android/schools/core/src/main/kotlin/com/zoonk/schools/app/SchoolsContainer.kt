@@ -1,12 +1,19 @@
 package com.zoonk.schools.app
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.app.AppSnackbars
+import com.zoonk.android.data.ApiClients
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.ClientVersion
+import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.DraftsChange
+import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.data.SealedFile
 import com.zoonk.android.data.SealedFolder
@@ -14,26 +21,46 @@ import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.imageLoader
 import com.zoonk.android.data.networkAvailable
 import com.zoonk.android.data.reachesLocalApi
+import com.zoonk.android.feature.activities.code.CodeRunUpdate
+import com.zoonk.android.feature.activities.code.CodeRuns
+import com.zoonk.android.feature.activities.code.CodeSandbox
 import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.feature.audio.ExoAudioOutput
 import com.zoonk.android.feature.audio.Sounds
+import com.zoonk.android.feature.audio.SpeechPlayer
+import com.zoonk.android.feature.audio.SpeechState
+import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.feedback.FeedbackSender
+import com.zoonk.android.feature.maps.BaseMapStore
+import com.zoonk.android.feature.maps.LiveBaseMapApi
+import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.ClassesStore
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.data.FamilyStore
+import com.zoonk.schools.data.GivenLessonStore
 import com.zoonk.schools.data.KeptDay
+import com.zoonk.schools.data.KeptOwnDay
 import com.zoonk.schools.data.KeptThings
 import com.zoonk.schools.data.LinkedMessage
 import com.zoonk.schools.data.LiveAttendanceApi
 import com.zoonk.schools.data.LiveFamilyApi
 import com.zoonk.schools.data.LiveFamilyMessagesApi
+import com.zoonk.schools.data.LiveGivenLessonApi
 import com.zoonk.schools.data.LiveHelpApi
+import com.zoonk.schools.data.LiveOwnTestApi
+import com.zoonk.schools.data.LiveOwnWorkApi
+import com.zoonk.schools.data.LivePracticeApi
+import com.zoonk.schools.data.LiveReadingApi
 import com.zoonk.schools.data.LiveSchoolSessionApi
 import com.zoonk.schools.data.LiveTalksApi
 import com.zoonk.schools.data.LiveTodayApi
 import com.zoonk.schools.data.LiveWaysIn
 import com.zoonk.schools.data.NOTHING_SENT
+import com.zoonk.schools.data.OwnTestStore
+import com.zoonk.schools.data.OwnWorkStore
+import com.zoonk.schools.data.PracticeStore
+import com.zoonk.schools.data.ReadingStore
 import com.zoonk.schools.data.RollKind
 import com.zoonk.schools.data.RoomKind
 import com.zoonk.schools.data.RoomPlace
@@ -44,14 +71,18 @@ import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.SealedKeptFiles
 import com.zoonk.schools.data.SealedPeople
 import com.zoonk.schools.data.SecondStep
+import com.zoonk.schools.data.ServerClock
 import com.zoonk.schools.data.SheetKind
+import com.zoonk.schools.data.StudentStore
 import com.zoonk.schools.data.TalksStore
+import com.zoonk.schools.data.TestAnswerKind
 import com.zoonk.schools.data.TestsStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.data.WaitingChanges
 import com.zoonk.schools.data.WaysIn
 import com.zoonk.schools.data.WritingStore
 import com.zoonk.schools.data.daysAt
+import com.zoonk.schools.files.OpenedFiles
 import com.zoonk.schools.files.PaperFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,11 +90,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import java.io.File
 import java.io.IOException
 import java.time.Instant
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 
 /** Everything that lives as long as the app, wired once. A session's end reaches each part that holds something of a person's. */
@@ -84,17 +119,22 @@ class SchoolsContainer(
         }
     private val api = SchoolsClients(apiRoot, http, secondStep)
     val papers = PaperFiles(context)
-    val images = PrivateImages(api.baseUrl, imageLoader(context, api.http))
+    val images = PrivateImages(api.baseUrl, imageLoader(context, http), listOf("files", "schools/work-files", "schools/message-files"))
 
     val sessions: SchoolSessions =
         SchoolSessions(
             api = LiveSchoolSessionApi(api),
             file = SealedPeople(context),
             scope = scope,
-            onChange = { cache.followSession() },
+            onChange = {
+                cache.followSession()
+                followDrafts()
+            },
             onLeft = {
                 images.forget(it)
                 papers.forget()
+                voices.forget(it)
+                openedFiles.forget(it)
                 scope.launch { forgetCopies(it.accountId) }
             },
         )
@@ -116,12 +156,43 @@ class SchoolsContainer(
     /** One sound at a time, for the whole app. */
     val sound: AudioOutput = ExoAudioOutput(context)
 
+    /** What somebody wrote and the school doesn't have yet, sealed and theirs alone. */
+    private val draftFiles = File(context.noBackupFilesDir, "drafts")
+    val drafts = DraftStore(context, draftFiles, DRAFTS_SEAL, scope)
+
+    val students = StudentStore(api, cache)
+    private val maps = BaseMapStore(cache, LiveBaseMapApi(ApiClients(apiRoot, api.http)))
+    val lessons = GivenLessonStore(LiveGivenLessonApi(api, maps), cache)
+    val ownWork = OwnWorkStore(LiveOwnWorkApi(api), cache, api.baseUrl)
+    val openedFiles = OpenedFiles(context, api.http, images::isPrivate, sessions)
+    val readings = ReadingStore(LiveReadingApi(api), cache)
+    val practices = PracticeStore(LivePracticeApi(api, maps), cache)
+    val todayChoices = TodayChoices(drafts)
+    val codeSandbox = CodeSandbox(context, scope)
+
+    /** No lesson at a school has a program our servers would run. */
+    val codeRuns = CodeRuns { _, _, _, _ -> flowOf(CodeRunUpdate.Ended(MutationResult.Failed(ApiError.Unavailable))) }
+
+    /** A lesson's recordings. Nothing a student writes is sent to be voiced. */
+    private val voices = VoiceFiles(File(context.cacheDir, "voices"), api.http, images::isPrivate, sessions)
+    val speech =
+        SpeechPlayer(
+            clips = { _, _, _, _ -> throw ApiException(ApiError.Unavailable) },
+            files = voices,
+            output = sound,
+            sessions = sessions,
+            scope = scope,
+        )
+    val sounds = Sounds(context, isTalking = { speech.playback.value?.state in listOf(SpeechState.Loading, SpeechState.Playing) })
+
     private val attendanceApi = LiveAttendanceApi(api)
     private val rollKind: RollKind =
         RollKind(attendanceApi) { input, saved ->
             attendance.settle(input, saved)
             scope.launch { keptDay.renew(isChanged = true) }
         }
+    private val ownTestApi = LiveOwnTestApi(api, maps)
+    private val testAnswerKind: TestAnswerKind = TestAnswerKind(ownTestApi) { workId, beat -> ownTests.hear(workId, beat) }
 
     private val roomKind = RoomKind(api)
     private val sheetKind: SheetKind = SheetKind(api, onSaved = { tests.settle() })
@@ -129,12 +200,14 @@ class SchoolsContainer(
     private val kept: KeptThings = KeptThings(SealedKeptFiles(SealedFolder(context, "kept", KEPT_SEAL)))
     val waiting: WaitingChanges =
         WaitingChanges(
-            kinds = listOf(rollKind, roomKind, sheetKind),
+            kinds = listOf(rollKind, roomKind, sheetKind, testAnswerKind),
             kept,
             sessions,
             scope,
             onWaiting = { SendWaitingJob.follow(context, it) },
         )
+    val ownTests: OwnTestStore = OwnTestStore(ownTestApi, cache, kept, waiting, testAnswerKind, ServerClock(SystemClock::elapsedRealtime))
+    private val keptOwnDay = KeptOwnDay(kept, sessions, today)
     private val keptDay: KeptDay =
         KeptDay(
             { session -> api.ask(session) { tasks.openKeptDay(NOTHING_SENT) }.data },
@@ -157,16 +230,22 @@ class SchoolsContainer(
     val room: RoomStore = RoomStore(api, cache, kept, waiting, roomKind, scope, keptDay::dayOf)
 
     val tests: TestsStore = TestsStore(api, cache, kept, waiting, sheetKind)
-    val sounds = Sounds(context, isTalking = { false })
 
     init {
         scope.launch(Dispatchers.IO) { papers.forget() }
         scope.launch { waiting.load() }
+        scope.launch { keptOwnDay.follow() }
+        lessons.places.reconnect(drafts, networkAvailable(context))
         scope.launch {
+            withContext(Dispatchers.IO) {
+                draftFiles.forgetOld()
+                openedFiles.forgetAll()
+            }
             sessions.restore()
             launch {
                 sessions.state.map { sessions.current }.distinctUntilChanged().collectLatest {
                     waiting.send()
+                    keptOwnDay.restore()
                     keptDay.restore()
                     keptDay.renew()
                 }
@@ -188,6 +267,11 @@ class SchoolsContainer(
         }
     }
 
+    /** Whoever is on the screens has their own open. */
+    private fun followDrafts() {
+        scope.launch { drafts.follow { DraftsChange(next = sessions.current?.accountId) } }
+    }
+
     private suspend fun forgetCopies(accountId: String) =
         try {
             kept.forgetCopiesOf(accountId)
@@ -206,5 +290,17 @@ class SchoolsContainer(
                 preferences = "zoonk_school_kept_keyset",
                 associatedData = "zoonk-school-kept",
             )
+
+        val DRAFTS_SEAL =
+            SealedFile.Seal(
+                masterKey = "android-keystore://zoonk_school_drafts_key",
+                keyset = "drafts_keyset",
+                preferences = "zoonk_school_drafts_keyset",
+                associatedData = "zoonk-school-drafts",
+            )
     }
 }
+
+/** Whoever left, logging out too, has two days to come back to what they wrote, as with everything a phone keeps. */
+private fun File.forgetOld() =
+    listFiles().orEmpty().filter { it.lastModified() < System.currentTimeMillis() - 2.days.inWholeMilliseconds }.forEach { it.delete() }

@@ -3,7 +3,6 @@ package com.zoonk.schools.family
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import android.speech.tts.Voice
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -24,11 +23,11 @@ import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.feature.audio.PlaybackEnd
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.schools.R
+import com.zoonk.schools.audio.offlineVoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import java.util.Locale
 import kotlin.coroutines.resume
 import com.zoonk.android.R as ZoonkR
 
@@ -102,18 +101,6 @@ internal class ReadAloud(
                     if (waiting.isActive) waiting.resume(speech)
                 }
         }
-    }
-
-    /** One that isn't on the phone sends the words to somebody's server, and these name a child. */
-    private fun TextToSpeech.offlineVoice(language: String): Voice? {
-        val wanted = Locale.forLanguageTag(language).language
-        val here =
-            voices.orEmpty().filter {
-                it.locale.language == wanted &&
-                    !it.isNetworkConnectionRequired &&
-                    TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features
-            }
-        return here.firstOrNull { it == defaultVoice } ?: here.maxByOrNull { it.quality }
     }
 
     /** False when the phone gave up halfway. */

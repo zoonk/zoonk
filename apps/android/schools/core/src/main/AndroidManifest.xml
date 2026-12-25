@@ -3,6 +3,12 @@
     <!-- What was done with no signal is still sent after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- A voice handed in, and a text read aloud. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <application>
         <service
             android:name="com.zoonk.schools.app.SendWaitingJob"
