@@ -93,6 +93,8 @@ const REASONS: Record<string, string> = {
   "schools/core FamilyStore.change(write)": "Private: the store's own write.",
   "schools/core OwnTestStore.note(change)":
     "Private: the store's own change to what the phone keeps of a test.",
+  "schools/core OwnWorkStore.keepDraft(onKept)":
+    "HandInViewModel's own note of what the school has, which the draft on the phone needs after its page is gone; it touches no frame.",
   "schools/core OwnWorkStore.kept(change)": "Private: the store's own change to its cached work.",
   "schools/core PracticeStore.kept(change)":
     "Private: the store's own change to its cached practice.",
