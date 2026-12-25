@@ -5,14 +5,8 @@ import { toStepMarks } from "./step-marks";
 const icon = { smallUrl: "https://example.com/icon-96.webp", url: "https://example.com/icon.webp" };
 
 describe(toStepMarks, () => {
-  const [dnaId, copierId] = [randomUUID(), randomUUID()];
-  const copier = { ...icon, url: "https://example.com/copier.webp" };
-
-  const icons = new Map([
-    [dnaId, icon],
-    [copierId, copier],
-  ]);
-
+  const dnaId = randomUUID();
+  const icons = new Map([[dnaId, icon]]);
   const ideas = [{ iconId: dnaId }, { iconId: null }];
   const saved = { example: null, iconPending: false, ideaIndex: 0, underline: null };
 

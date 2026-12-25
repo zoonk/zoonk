@@ -281,17 +281,8 @@ describe(storeWebSource, () => {
 
 describe(refreshWebSource, () => {
   it("reports unchanged when only the page's markup changed", async () => {
-    const url = `https://example.gov.br/${randomUUID()}`;
     servePage(noticePage({ questions: 50, token: "a" }));
-
-    const source = await storeWebSource({
-      kind: "official",
-      language: "pt",
-      publisher: null,
-      title: "Edital",
-      topic: "exam",
-      url,
-    });
+    const source = await storeWebSource({ ...EDITAL, topic: "exam", url: newUrl() });
 
     const examDate = new Date("2028-04-10T00:00:00Z");
     await prisma.source.update({ data: { validUntil: examDate }, where: { id: source.id } });
@@ -308,12 +299,8 @@ describe(refreshWebSource, () => {
     servePage(noticePage({ questions: 50, token: "a" }));
 
     const [exam, law] = await Promise.all([
-      storeWebSource({ ...EDITAL, topic: "exam", url: `https://example.gov.br/${randomUUID()}` }),
-      storeWebSource({
-        ...EDITAL,
-        topic: "regulation",
-        url: `https://example.gov.br/${randomUUID()}`,
-      }),
+      storeWebSource({ ...EDITAL, topic: "exam", url: newUrl() }),
+      storeWebSource({ ...EDITAL, topic: "regulation", url: newUrl() }),
     ]);
 
     servePage(noticePage({ questions: 60, token: "d" }));

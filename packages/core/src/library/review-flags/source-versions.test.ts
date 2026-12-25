@@ -14,7 +14,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { assert, describe, expect, it, vi } from "vitest";
-import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import {
@@ -409,49 +409,44 @@ describe("content written while its source changes", () => {
       summary: { ideas: [], shape: "hub" },
     });
 
-    const held = Promise.withResolvers<number>();
-    const released = Promise.withResolvers<null>();
+    const noticing = holdLock({
+      beforeCommit: async (tx) => {
+        const { contentHash } = await tx.source.update({
+          data: { contentHash: `hash-${randomUUID()}` },
+          where: { id: guidance.id },
+        });
 
-    const noticing = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM sources WHERE id = ${guidance.id}::uuid FOR NO KEY UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-      held.resolve(backend?.pid ?? 0);
-      await released.promise;
-
-      const { contentHash } = await tx.source.update({
-        data: { contentHash: `hash-${randomUUID()}` },
-        where: { id: guidance.id },
-      });
-
-      return createSourceChangeNotice({
-        data: {
-          contentHash,
-          examBlueprintId: null,
-          fields: ["text"],
-          generatedAt: new Date(),
-          language: "en",
-          message: "The source changed.",
-          model: "test/model",
-          previousHash: guidance.contentHash,
-          promptVersion: "v1",
-          runId: "r1",
-          sourceId: guidance.id,
-        },
-        tx,
-      });
+        await createSourceChangeNotice({
+          data: {
+            contentHash,
+            examBlueprintId: null,
+            fields: ["text"],
+            generatedAt: new Date(),
+            language: "en",
+            message: "The source changed.",
+            model: "test/model",
+            previousHash: guidance.contentHash,
+            promptVersion: "v1",
+            runId: "r1",
+            sourceId: guidance.id,
+          },
+          tx,
+        });
+      },
+      lock: (tx) =>
+        tx.$queryRaw`SELECT id FROM sources WHERE id = ${guidance.id}::uuid FOR NO KEY UPDATE`,
     });
 
-    noticing.catch((error: unknown) => held.reject(error));
-    const pid = await held.promise;
+    const pid = await noticing.pid;
     const publishing = publishStagedLessonVersion({ lessonId: lesson.id, version: version ?? 0 });
 
     try {
       await waitForBlockedStatement(pid, /FOR SHARE/u);
     } finally {
-      released.resolve(null);
+      noticing.release();
     }
 
-    const settled = await Promise.allSettled([noticing, publishing]);
+    const settled = await Promise.allSettled([noticing.done, publishing]);
 
     expect(settled.map((result) => result.status)).toStrictEqual(["fulfilled", "fulfilled"]);
     await expect(listOpenFlags({ lessonId: lesson.id })).resolves.toHaveLength(1);

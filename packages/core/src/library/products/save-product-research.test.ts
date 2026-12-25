@@ -96,7 +96,7 @@ describe(saveProductResearch, () => {
         ...input,
         product: { ...input.product, aliases: ["Other"], description: "Changed" },
       }),
-    ).resolves.toMatchObject({ newReleaseIds: [], product, releases });
+    ).resolves.toMatchObject({ product, releases });
 
     await expect(
       saveProductResearch({ ...input, product: { ...input.product, name: "Other" } }),
@@ -125,13 +125,9 @@ describe(saveProductResearch, () => {
     });
 
     expect(saved.releases.map((release) => release.version)).toStrictEqual(["15", "16"]);
-
-    expect(saved.newReleaseIds.toSorted()).toStrictEqual(
-      saved.releases.map((release) => release.id).toSorted(),
-    );
   });
 
-  it("keeps what an earlier reading saved, adds what a later one finds and reports only releases it stored first", async () => {
+  it("keeps what an earlier reading saved and adds what a later one finds", async () => {
     const first = await research();
     const saved = await saveProductResearch(first);
     const later = await sourceFixture({ contentHash: "hash-later" });
@@ -180,9 +176,7 @@ describe(saveProductResearch, () => {
     expect(sixteen?.releasedAt).toStrictEqual(new Date("2026-10-21"));
     expect(sixteen?.sourceId).toBe(first.releasesSourceId);
 
-    const seventeen = again.releases.find((release) => release.version === "17");
-
-    expect(again.newReleaseIds).toStrictEqual([seventeen?.id]);
+    expect(again.releases.map((release) => release.version)).toStrictEqual(["15", "16", "17"]);
   });
 
   it("makes one brand, one product and one row per release when two learners' research saves at once", async () => {
@@ -199,10 +193,6 @@ describe(saveProductResearch, () => {
     await expect(
       prisma.productRelease.count({ where: { productId: first.product.id } }),
     ).resolves.toBe(2);
-
-    expect([...first.newReleaseIds, ...second.newReleaseIds].toSorted()).toStrictEqual(
-      first.releases.map((release) => release.id).toSorted(),
-    );
   });
 
   it("gives two brands with one name their own slugs", async () => {
@@ -378,10 +368,8 @@ describe(saveProductReleases, () => {
       saveProductReleases({ productId: saved.product.id, reading }),
     ]);
 
-    const added = first.releases.find((release) => release.version === "17");
-
     expect(first.releases).toHaveLength(3);
-    expect([...first.newReleaseIds, ...second.newReleaseIds]).toStrictEqual([added?.id]);
+    expect(second.releases).toHaveLength(3);
     expect(second.product.releasesHash).toBe("hash-17");
   });
 

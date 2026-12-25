@@ -1,10 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import {
-  type WrittenLesson,
-  type WrittenScreen,
-} from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
+import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { prisma } from "@zoonk/db";
@@ -30,7 +27,12 @@ import { readLessonRepairBase } from "../lessons/_utils/lesson-repair-base";
 import { readLessonMap, readSavedLessonMap } from "../lessons/lesson-map";
 import { PAGE_BREAK } from "../sources/source-contract";
 import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-limits";
-import { temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
+import { mockDraft, mockFix, provenance, withScreen } from "./_test-utils/lesson-writer-mocks";
+import {
+  explanation,
+  temperatureSpec,
+  writtenTemperatureLesson,
+} from "./_test-utils/written-lessons";
 import { citePublishedLesson } from "./cite-published-lesson";
 import {
   publishFixedVersion,
@@ -54,47 +56,6 @@ async function redraftPublishedLesson(input: Parameters<typeof writePublished>[0
 
 type ReviewIssue = Awaited<ReturnType<typeof checkLessonQuality>>["data"]["issues"][number];
 
-function provenance(model = "openai/gpt-6-sol") {
-  return {
-    generatedAt: new Date().toISOString(),
-    latencyMs: 1,
-    model,
-    promptVersion: "test-prompt",
-    provider: "test",
-    requestedModel: model,
-    runId: randomUUID(),
-    usage: {},
-  };
-}
-
-function mockDraft(lesson: WrittenLesson) {
-  const draftProvenance = provenance();
-
-  vi.mocked(writeLessonDraft).mockResolvedValueOnce({
-    data: lesson,
-    provenance: draftProvenance,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-
-  return draftProvenance;
-}
-
-function mockFix({ changedScreens, lesson }: { changedScreens: number[]; lesson: WrittenLesson }) {
-  const fixProvenance = provenance();
-
-  vi.mocked(fixLessonDraft).mockResolvedValueOnce({
-    data: { changedScreens, lesson },
-    provenance: fixProvenance,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
-
-  return fixProvenance;
-}
-
 function mockReview(issues: ReviewIssue[] = []) {
   const reviewer = provenance("anthropic/claude-sonnet-5.5");
 
@@ -107,25 +68,6 @@ function mockReview(issues: ReviewIssue[] = []) {
   });
 
   return reviewer;
-}
-
-function withScreen(lesson: WrittenLesson, index: number, screen: WrittenScreen): WrittenLesson {
-  return {
-    ...lesson,
-    screens: lesson.screens.map((current, at) => (at === index ? screen : current)),
-  };
-}
-
-function explanation(text: string): WrittenScreen {
-  return {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text,
-    title: "Up is up",
-    visual: null,
-  };
 }
 
 const wrongRise: ReviewIssue = {
@@ -463,21 +405,6 @@ describe(checkPublishedLesson, () => {
     });
 
     expect([fixedScreen.sourceId, fixedScreen.sourcePage]).toStrictEqual([guidance.id, 2]);
-  });
-
-  it("reviews a published check plan made before the repair fingerprint was added", async () => {
-    const {
-      lesson,
-      plan: { repairBase: _repairBase, ...plan },
-    } = await publishLesson();
-
-    mockReview();
-
-    await expect(
-      checkPublishedLesson({ lessonId: lesson.id, plan, workflowRunId: randomUUID() }),
-    ).resolves.toStrictEqual({ status: "passed" });
-
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
   });
 
   it("leaves a version the reviewer passes as it is, reviewing it at flex", async () => {

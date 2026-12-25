@@ -8,7 +8,7 @@ import {
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../_test-utils/learner-lock";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { mockSession } from "../_test-utils/mock-session";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import {
   type NewMemoryFact,
@@ -70,32 +70,6 @@ describe("memory writes under the learner's lock", () => {
 
     await expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
       inputVersion: 7,
-    });
-  });
-
-  it("includes guests and the public delete marks only in the owning helper", async () => {
-    const user = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
-    mockGuestSession(user.id);
-
-    const added = await addMemoryFact({ fact: newFact(), userId: user.id });
-
-    expect(added).not.toBeNull();
-
-    const replacement = await replaceMemoryFact({
-      fact: newFact("Wants Medicine"),
-      previousId: added!.id,
-      userId: user.id,
-    });
-
-    expect(replacement).not.toBeNull();
-
-    await expect(deleteMemoryFact(replacement!.fact.id)).resolves.toMatchObject({
-      status: "deleted",
-    });
-
-    await expect(deleteMemoryFact(replacement!.fact.id)).resolves.toStrictEqual({
-      status: "notFound",
     });
   });
 

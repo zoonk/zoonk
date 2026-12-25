@@ -4,7 +4,7 @@ import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { approvalFor, signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { mergeSkillForAdmin } from "./merge-skill";
 
@@ -43,17 +43,11 @@ describe("a merge's inputs while it waits", () => {
       ),
     );
 
-    const held = Promise.withResolvers<number>();
-    const resume = Promise.withResolvers<null>();
-
-    const gate = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM skills WHERE id = ${incoming.id}::uuid FOR UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-      held.resolve(backend!.pid);
-      await resume.promise;
+    const gate = holdLock({
+      lock: (tx) => tx.$queryRaw`SELECT id FROM skills WHERE id = ${incoming.id}::uuid FOR UPDATE`,
     });
 
-    const pid = await held.promise;
+    const pid = await gate.pid;
 
     const first = mergeSkillForAdmin({
       approval: incomingApproval,
@@ -62,7 +56,6 @@ describe("a merge's inputs while it waits", () => {
     });
 
     const writes: Promise<unknown>[] = [first];
-    let stage = "incoming merge source lock";
 
     try {
       await waitForBlockedStatement(pid, /(?:FROM skills|UPDATE "public"\."skills")/u);
@@ -75,18 +68,10 @@ describe("a merge's inputs while it waits", () => {
         }),
       );
 
-      stage = "second writer plan lock";
       await waitForBlockedStatement(pid, /FROM plans AS plan[\s\S]*FOR UPDATE/u);
-    } catch (error) {
-      const activity = await prisma.$queryRaw`
-          SELECT pid, query, wait_event_type, wait_event, pg_blocking_pids(pid) AS blockers
-          FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()
-        `;
-
-      throw new Error(`${stage}: ${JSON.stringify(activity)}`, { cause: error });
     } finally {
-      resume.resolve(null);
-      await Promise.all([gate, ...writes]);
+      gate.release();
+      await Promise.all([gate.done, ...writes]);
     }
 
     await expect(first).resolves.toMatchObject({ status: "merged" });

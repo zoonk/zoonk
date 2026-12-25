@@ -29,11 +29,6 @@ vi.mock(import("@zoonk/ai/tasks/language/language-lesson-tip"), async (original)
   generateLanguageLessonTip: vi.fn(),
 }));
 
-vi.mock(import("@zoonk/ai/tasks/language/language-lesson-check"), async (original) => ({
-  ...(await original()),
-  checkLanguageLesson: vi.fn(),
-}));
-
 const TIP = languageLessonDraft().tip;
 
 const PREVIOUS = {

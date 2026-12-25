@@ -1,6 +1,11 @@
 import { type WrittenScreen } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { describe, expect, it } from "vitest";
-import { hubMap, temperatureSpec, writtenTemperatureLesson } from "./_test-utils/written-lessons";
+import {
+  explanation,
+  hubMap,
+  temperatureSpec,
+  writtenTemperatureLesson,
+} from "./_test-utils/written-lessons";
 import { repairScreenText, repairWrittenLesson } from "./lesson-repairs";
 
 function check(options: { isCorrect: boolean; text: string }[]): WrittenScreen {
@@ -19,16 +24,6 @@ function check(options: { isCorrect: boolean; text: string }[]): WrittenScreen {
 const spec = temperatureSpec();
 
 function quoteAfterRepair({ quote, text, title }: { quote: string; text: string; title: string }) {
-  const explanation: WrittenScreen = {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
-    text,
-    title,
-    visual: null,
-  };
-
   const question: WrittenScreen = {
     basis: { quote, screen: 1 },
     context: null,
@@ -47,7 +42,10 @@ function quoteAfterRepair({ quote, text, title }: { quote: string; text: string;
 
   const [, repaired] = repairWrittenLesson({
     language: "en",
-    lesson: { screens: [explanation, question], summary: hubMap(["One idea."]) },
+    lesson: {
+      screens: [{ ...explanation(text), title }, question],
+      summary: hubMap(["One idea."]),
+    },
     spec,
   }).screens;
 
@@ -66,24 +64,16 @@ describe(repairWrittenLesson, () => {
     (example) => {
       const { everydayExample, kept } = example;
 
-      const explanation: WrittenScreen = {
-        everydayExample,
-        explore: null,
-        image: null,
-        kind: "explanation",
-        text: "Adding puts amounts together.",
-        title: "Adding",
-        visual: null,
-      };
+      const screen = { ...explanation("Adding puts amounts together."), everydayExample };
 
       const { screens } = repairWrittenLesson({
         language: "en",
-        lesson: { screens: [explanation], summary: hubMap(["One idea."]) },
+        lesson: { screens: [screen], summary: hubMap(["One idea."]) },
         spec,
       });
 
       expect(screens).toStrictEqual([
-        { ...explanation, everydayExample: kept ? everydayExample : null },
+        { ...screen, everydayExample: kept ? everydayExample : null },
       ]);
     },
   );
@@ -200,15 +190,9 @@ describe(repairWrittenLesson, () => {
   it("moves a minus written after the money mark in text, tables, activities and the quote that cites it, keeping the amount", () => {
     const sentence = "The balance ends at $ -12,34 after the refund.";
 
-    const explanation: WrittenScreen = {
-      everydayExample: null,
-      explore: null,
-      image: null,
-      kind: "explanation",
-      text: `${sentence}\n\n| Item | Amount |\n|---|---:|\n| Balance | $ -12,34 |`,
-      title: "A negative balance",
-      visual: null,
-    };
+    const balance = explanation(
+      `${sentence}\n\n| Item | Amount |\n|---|---:|\n| Balance | $ -12,34 |`,
+    );
 
     const activity: WrittenScreen = {
       content: JSON.stringify({ check: { options: [{ text: "$ -12,34" }] } }),
@@ -234,7 +218,7 @@ describe(repairWrittenLesson, () => {
 
     const [text, play, question] = repairWrittenLesson({
       language: "en",
-      lesson: { screens: [explanation, activity, quoted], summary: hubMap(["One idea."]) },
+      lesson: { screens: [balance, activity, quoted], summary: hubMap(["One idea."]) },
       spec,
     }).screens;
 
@@ -287,19 +271,14 @@ describe(repairWrittenLesson, () => {
   it("keeps code in a screen's text as written while repairing its words", () => {
     const code = ["```python", 'print("$-5")', "```"];
 
-    const explanation: WrittenScreen = {
-      everydayExample: null,
-      explore: null,
-      image: null,
-      kind: "explanation",
-      text: ["The balance is $-5 and `<div>` holds it. **Run this:", ...code].join("\n"),
+    const screen = {
+      ...explanation(["The balance is $-5 and `<div>` holds it. **Run this:", ...code].join("\n")),
       title: "What does `<div>` hold?",
-      visual: null,
     };
 
     const [repaired] = repairWrittenLesson({
       language: "en",
-      lesson: { screens: [explanation], summary: hubMap(["Money in code stays code."]) },
+      lesson: { screens: [screen], summary: hubMap(["Money in code stays code."]) },
       spec,
     }).screens;
 
@@ -425,9 +404,9 @@ describe(repairWrittenLesson, () => {
     };
 
     const drawn = { alt: "A heart with four chambers.", prompt: heart };
-    const [hook, explanation] = lesson.screens;
+    const [hook, idea] = lesson.screens;
 
-    if (hook?.kind !== "hookText" || explanation?.kind !== "explanation") {
+    if (hook?.kind !== "hookText" || idea?.kind !== "explanation") {
       throw new Error("The lesson opens on a scene and an explanation.");
     }
 
@@ -435,7 +414,7 @@ describe(repairWrittenLesson, () => {
       ...lesson,
       screens: [
         { ...hook, image: drawn },
-        { ...explanation, image: { alt: "Another heart.", prompt: "A heart" } },
+        { ...idea, image: { alt: "Another heart.", prompt: "A heart" } },
         ...lesson.screens.slice(2),
       ],
     };

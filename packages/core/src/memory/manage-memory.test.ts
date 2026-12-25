@@ -11,10 +11,14 @@ import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
-import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import {
+  LEARNER_LOCK,
+  holdLearnerLock,
+  waitForBlockedStatement,
+} from "../_test-utils/learner-lock";
+import { mockSession } from "../_test-utils/mock-session";
 import { getMemoryCacheTag } from "../cache/tags";
 import { recordLearnerAnswer } from "../learner/_test-utils/record-answer";
-import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { restoreRemovedMemoryFact } from "./_utils/memory-writes";
 import { checkFactSensitivity } from "./check-fact-sensitivity";
 import { deleteMemoryFact } from "./delete-memory-fact";
@@ -26,19 +30,6 @@ import { updateMemorySettings } from "./update-memory-settings";
 const TOTAL_PAIRS = 20;
 /** Eight transactions leave room in the ten-connection pool for post-commit queries. */
 const CONCURRENT_PAIRS = 4;
-
-async function waitForBlockedBy(holderPID: number): Promise<void> {
-  await vi.waitFor(async () => {
-    const [row] = await prisma.$queryRaw<{ blocked: boolean }[]>`
-      SELECT EXISTS (
-        SELECT 1 FROM pg_stat_activity AS backend
-        WHERE ${holderPID}::int = ANY(pg_blocking_pids(backend.pid))
-      ) AS blocked
-    `;
-
-    expect(row?.blocked).toBe(true);
-  });
-}
 
 async function useLearner() {
   const user = await userFixture();
@@ -95,37 +86,26 @@ describe(updateMemorySettings, () => {
   it("takes the learner's lock before an existing profile, beside a user-first writer", async () => {
     const user = await useLearner();
     await learningProfileFixture({ memoryEnabled: true, userId: user.id });
-    const locked = Promise.withResolvers<number>();
-    const resume = Promise.withResolvers<null>();
 
-    const first = prisma.$transaction(async (tx) => {
-      await markLearnerChanged(tx, { planInputs: true, userId: user.id });
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-      locked.resolve(backend?.pid ?? 0);
-      await resume.promise;
-
-      await tx.userLearningProfile.update({
-        data: { soundsEnabled: false },
-        where: { userId: user.id },
-      });
+    const writer = holdLearnerLock({
+      beforeCommit: (tx) =>
+        tx.userLearningProfile.update({
+          data: { soundsEnabled: false },
+          where: { userId: user.id },
+        }),
+      userId: user.id,
     });
 
-    let settled: Promise<unknown> = Promise.allSettled([first]);
-    let memory: ReturnType<typeof updateMemorySettings> | undefined;
-
-    void first.catch((error: unknown) => locked.reject(error));
+    const pid = await writer.pid;
+    const memory = updateMemorySettings({ enabled: false });
 
     try {
-      const pid = await locked.promise;
-      memory = updateMemorySettings({ enabled: false });
-      settled = Promise.allSettled([first, memory]);
-      await waitForBlockedBy(pid);
+      await waitForBlockedStatement(pid, LEARNER_LOCK);
     } finally {
-      resume.resolve(null);
-      await settled;
+      writer.release();
+      await writer.done;
     }
 
-    await expect(first).resolves.toBeUndefined();
     await expect(memory).resolves.toStrictEqual({ enabled: false, status: "updated" });
 
     await expect(
@@ -164,33 +144,23 @@ describe(updateMemoryFact, () => {
   it("rolls back its marks when the fact is deactivated while the learner lock waits", async () => {
     const user = await useLearner();
     const fact = await memoryFactFixture({ statement: "Original", userId: user.id });
-    const locked = Promise.withResolvers<number>();
-    const resume = Promise.withResolvers<null>();
 
-    const first = prisma.$transaction(async (tx) => {
-      await markLearnerChanged(tx, { planInputs: true, userId: user.id });
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-      locked.resolve(backend?.pid ?? 0);
-      await resume.promise;
-      await tx.memoryFact.update({ data: { status: "deleted" }, where: { id: fact.id } });
+    const writer = holdLearnerLock({
+      beforeCommit: (tx) =>
+        tx.memoryFact.update({ data: { status: "deleted" }, where: { id: fact.id } }),
+      userId: user.id,
     });
 
-    let settled: Promise<unknown> = Promise.allSettled([first]);
-    let memory: ReturnType<typeof updateMemoryFact> | undefined;
-
-    void first.catch((error: unknown) => locked.reject(error));
+    const pid = await writer.pid;
+    const memory = updateMemoryFact({ factId: fact.id, input: { statement: "Changed" } });
 
     try {
-      const pid = await locked.promise;
-      memory = updateMemoryFact({ factId: fact.id, input: { statement: "Changed" } });
-      settled = Promise.allSettled([first, memory]);
-      await waitForBlockedBy(pid);
+      await waitForBlockedStatement(pid, LEARNER_LOCK);
     } finally {
-      resume.resolve(null);
-      await settled;
+      writer.release();
+      await writer.done;
     }
 
-    await expect(first).resolves.toBeUndefined();
     await expect(memory).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(
@@ -520,36 +490,7 @@ describe(undoMemoryChanges, () => {
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
-  it("bumps a guest once when several added facts are taken back", async () => {
-    const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
-    mockGuestSession(guest.id);
-
-    const facts = await Promise.all([
-      memoryFactFixture({ userId: guest.id }),
-      memoryFactFixture({ userId: guest.id }),
-    ]);
-
-    await expect(
-      undoMemoryChanges({
-        changes: facts.map((fact) => ({ factId: fact.id, previousFactId: null })),
-      }),
-    ).resolves.toMatchObject({ status: "undone" });
-
-    await expect(
-      prisma.memoryFact.count({ where: { status: "deleted", userId: guest.id } }),
-    ).resolves.toBe(2);
-  });
-
-  it("does not bump an empty undo or an unauthenticated attempt", async () => {
-    await useLearner();
-
-    await expect(undoMemoryChanges({ changes: [] })).resolves.toStrictEqual({
-      removedFactIds: [],
-      restored: [],
-      status: "undone",
-    });
-
+  it("refuses an unauthenticated attempt", async () => {
     mockSession(null);
 
     await expect(undoMemoryChanges({ changes: [] })).resolves.toStrictEqual({

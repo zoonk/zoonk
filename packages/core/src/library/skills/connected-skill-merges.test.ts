@@ -1,7 +1,7 @@
 import { prisma, sql } from "@zoonk/db";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
-import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { approvalFor, signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { addSkillsPrerequisites } from "./create-skill";
 import { mergeSkillForAdmin } from "./merge-skill";
@@ -44,20 +44,14 @@ describe("concurrent merges joined by a prerequisite", () => {
         OR (NEW.skill_id = '${first.id}' AND NEW.prerequisite_id = '${secondSurvivor.id}'))
       EXECUTE FUNCTION ${trigger}()`);
 
-      const held = Promise.withResolvers<number>();
-      const resume = Promise.withResolvers<null>();
-
-      const gate = prisma.$transaction(async (tx) => {
-        await tx.$queryRaw(
-          sql`SELECT pg_advisory_xact_lock(${GATE_NAMESPACE}::int, hashtext(${key}))::text`,
-        );
-
-        const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-        held.resolve(backend!.pid);
-        await resume.promise;
+      const gate = holdLock({
+        lock: (tx) =>
+          tx.$queryRaw(
+            sql`SELECT pg_advisory_xact_lock(${GATE_NAMESPACE}::int, hashtext(${key}))::text`,
+          ),
       });
 
-      const pid = await held.promise;
+      const pid = await gate.pid;
 
       const outcomes = Promise.allSettled([
         mergeSkillForAdmin({
@@ -79,8 +73,8 @@ describe("concurrent merges joined by a prerequisite", () => {
           2,
         );
       } finally {
-        resume.resolve(null);
-        await Promise.all([gate, outcomes]);
+        gate.release();
+        await Promise.all([gate.done, outcomes]);
       }
 
       const results = await outcomes;
@@ -129,20 +123,14 @@ describe("concurrent prerequisite writes with new endpoints", () => {
           OR (NEW.skill_id = '${b!.id}' AND NEW.prerequisite_id = '${x!.id}'))
         EXECUTE FUNCTION ${trigger}()`);
 
-      const held = Promise.withResolvers<number>();
-      const resume = Promise.withResolvers<null>();
-
-      const gate = prisma.$transaction(async (tx) => {
-        await tx.$queryRaw(
-          sql`SELECT pg_advisory_xact_lock(${GATE_NAMESPACE}::int, hashtext(${key}))::text`,
-        );
-
-        const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-        held.resolve(backend!.pid);
-        await resume.promise;
+      const gate = holdLock({
+        lock: (tx) =>
+          tx.$queryRaw(
+            sql`SELECT pg_advisory_xact_lock(${GATE_NAMESPACE}::int, hashtext(${key}))::text`,
+          ),
       });
 
-      const pid = await held.promise;
+      const pid = await gate.pid;
 
       const outcomes = Promise.allSettled([
         addSkillsPrerequisites(new Map([[a!.id, [x!.id, b!.id]]])),
@@ -156,8 +144,8 @@ describe("concurrent prerequisite writes with new endpoints", () => {
           2,
         );
       } finally {
-        resume.resolve(null);
-        await Promise.all([gate, outcomes]);
+        gate.release();
+        await Promise.all([gate.done, outcomes]);
       }
 
       const results = await outcomes;
