@@ -1,7 +1,7 @@
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { logWarning } from "@zoonk/utils/logger";
 import { StreamProviderError, streamText, tool } from "ai";
-import { MockLanguageModelV4 } from "ai/test";
+import { MockLanguageModelV4, convertArrayToReadableStream } from "ai/test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createAnswerStream } from "./answer-stream";
@@ -62,67 +62,33 @@ function modelCallingStuckTool() {
   });
 }
 
-/** The first call's stream fails with OpenAI's 503 before any word; the next one answers. */
-function modelOverloadedOnce() {
-  let calls = 0;
-
-  return new MockLanguageModelV4({
-    doStream: async () => {
-      calls += 1;
-      const overloaded = calls === 1;
-
-      return {
-        stream: new ReadableStream({
-          start(controller) {
-            if (overloaded) {
-              controller.enqueue({
-                error: new StreamProviderError({ message: "Overloaded", statusCode: 503 }),
-                type: "error",
-              });
-            } else {
-              controller.enqueue({ id: "answer", type: "text-start" });
-              controller.enqueue({ delta: "Hello", id: "answer", type: "text-delta" });
-              controller.enqueue({ id: "answer", type: "text-end" });
-
-              controller.enqueue({
-                finishReason: { raw: "stop", unified: "stop" },
-                type: "finish",
-                usage: USAGE,
-              });
-            }
-
-            controller.close();
-          },
-        }),
-      };
-    },
-  });
+/** OpenAI's 503, sent as the stream starts, before any word. */
+function overloaded() {
+  return {
+    stream: convertArrayToReadableStream([
+      {
+        error: new StreamProviderError({ message: "Overloaded", statusCode: 503 }),
+        type: "error" as const,
+      },
+    ]),
+  };
 }
 
-/** Every call's stream fails with a 503 before any word. */
-function modelAlwaysOverloaded() {
-  const calls = { count: 0 };
+function modelOverloadedOnce() {
+  const answered = {
+    stream: convertArrayToReadableStream([
+      { id: "answer", type: "text-start" as const },
+      { delta: "Hello", id: "answer", type: "text-delta" as const },
+      { id: "answer", type: "text-end" as const },
+      {
+        finishReason: { raw: "stop", unified: "stop" as const },
+        type: "finish" as const,
+        usage: USAGE,
+      },
+    ]),
+  };
 
-  const model = new MockLanguageModelV4({
-    doStream: async () => {
-      calls.count += 1;
-
-      return {
-        stream: new ReadableStream({
-          start(controller) {
-            controller.enqueue({
-              error: new StreamProviderError({ message: "Overloaded", statusCode: 503 }),
-              type: "error",
-            });
-
-            controller.close();
-          },
-        }),
-      };
-    },
-  });
-
-  return { calls, model };
+  return new MockLanguageModelV4({ doStream: [overloaded(), answered] });
 }
 
 async function readToEnd(stream: { fullStream: AsyncIterable<{ type: string }> }) {
@@ -173,14 +139,14 @@ describe(createAnswerStream, () => {
 
   it("stops asking an overloaded provider after the SDK's own retries", async () => {
     vi.useFakeTimers();
-    const { calls, model } = modelAlwaysOverloaded();
+    const model = new MockLanguageModelV4({ doStream: async () => overloaded() });
     const answer = createAnswerStream({ task: "goal-tutor" });
     const parts = readToEnd(streamText({ ...answer.options, model, prompt: "Hi" }));
 
     await vi.runAllTimersAsync();
     await parts;
 
-    expect(calls.count).toBe(3);
+    expect(model.doStreamCalls).toHaveLength(3);
   });
 
   it("ends a model that stops sending, after the words it sent", async () => {
