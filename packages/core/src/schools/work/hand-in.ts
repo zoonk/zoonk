@@ -129,6 +129,21 @@ export const keepDraft = defineSchoolChange({
 
 const withFiles = ownWork.extend({ files: z.array(shownFileSchema) });
 
+async function saveFiles(
+  db: SelfInClass["db"],
+  { fileUrls, workId }: { fileUrls: string[]; workId: string },
+): Promise<z.output<typeof withFiles>> {
+  foundRow(
+    await db
+      .update(tables.works)
+      .set({ fileUrls })
+      .where(eq(tables.works.id, workId))
+      .returning({ id: tables.works.id }),
+  );
+
+  return { files: toShownFiles({ fileUrls }), workId };
+}
+
 /** What a student adds. `storeOwnWorkFile` asks for it, and stores the file where this says. */
 export const addWorkFile = defineSchoolChange({
   area: "learning",
@@ -142,16 +157,9 @@ export const addWorkFile = defineSchoolChange({
     const { task, work } = await holdOwnTry(given, assignmentId);
     const claimed = claimFile({ accepts: task.accepts, ending, schoolId: school.id, work });
 
-    const { fileUrls } = foundRow(
-      await db
-        .update(tables.works)
-        .set({ fileUrls: [...work.fileUrls, claimed.pathname] })
-        .where(eq(tables.works.id, work.id))
-        .returning(),
-    );
-
-    const output = { claimed, files: toShownFiles({ fileUrls }), workId: work.id };
-    return { after: {}, before: null, output };
+    const fileUrls = [...work.fileUrls, claimed.pathname];
+    const saved = await saveFiles(db, { fileUrls, workId: work.id });
+    return { after: {}, before: null, output: { ...saved, claimed } };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
@@ -186,15 +194,7 @@ export const removeWorkFile = defineSchoolChange({
       schoolId: school.id,
     });
 
-    foundRow(
-      await db
-        .update(tables.works)
-        .set({ fileUrls })
-        .where(eq(tables.works.id, work.id))
-        .returning({ id: tables.works.id }),
-    );
-
-    const output = { files: toShownFiles({ fileUrls }), workId: work.id };
+    const output = await saveFiles(db, { fileUrls, workId: work.id });
     return { after: {}, before: null, output };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
