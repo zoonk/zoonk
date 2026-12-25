@@ -3,6 +3,7 @@ import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-co
 import { type GuideTurn } from "@zoonk/core/library/activities/guide/guide-contract";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { commands, page } from "vitest/browser";
+import { atViewport } from "../_test-utils/browser-viewport";
 import { practiceStep } from "../_test-utils/practice-steps";
 import { buildAdapters, renderLessonPlayer, startedRun } from "../_test-utils/render-lesson-player";
 import { stepResult } from "../lesson/_test-utils/lesson-steps";
@@ -12,6 +13,10 @@ import { teachingStep } from "../preview/preview-steps";
 
 function button(name: string | RegExp) {
   return page.getByRole("button", { name });
+}
+
+function verdictText() {
+  return document.querySelector("[data-slot=verdict-bar]")?.textContent;
 }
 
 const savePlace = async (_input: LessonPlaceInput) => ({ status: "updated" as const });
@@ -93,6 +98,20 @@ describe("a practice left half way", () => {
 
     await expect.element(button("Wait")).toBeVisible();
     await expect.element(button("Water it")).toBeVisible();
+  });
+
+  it("names the answer it gives a learner stuck on a phone, where the answers leave", async () => {
+    const plants = practiceStep("plants");
+    const guide = { ...plants.guide, help: { nudgeAfterMs: 0, showAfterMs: 0 } };
+
+    await atViewport({ height: 844, width: 390 }, async () => {
+      renderLessonPlayer({ lesson: buildLesson([{ ...plants, guide }]) });
+
+      await button(/^Continue/u).click();
+      await button("Show me").click();
+
+      await expect.poll(verdictText).toMatch(/Here’s the answer.*Wait.*The soil is still damp/u);
+    });
   });
 
   it("isn't gone back to once it's finished, when the lesson opens again", async () => {

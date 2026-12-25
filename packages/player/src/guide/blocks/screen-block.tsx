@@ -4,7 +4,7 @@ import { type BlockOf } from "./guide-block";
 export function ScreenBlock({ block }: { block: BlockOf<"screen"> }) {
   return (
     <div
-      className="bg-muted min-h-27 w-full rounded-xl px-3.5 pt-2.5 pb-3"
+      className="bg-muted min-h-28 w-full rounded-xl px-3.5 pt-2.5 pb-3"
       data-slot="guide-screen"
     >
       {block.label && (

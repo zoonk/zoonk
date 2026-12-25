@@ -122,7 +122,7 @@ export function findPracticeProblems({
     return [];
   }
 
-  const screens = readPracticeScreens(content, turns);
+  const screens = readPracticeScreens({ content, language }, turns);
 
   const read = screens.flatMap(({ ask, shown, tell, turn }) => [
     ask,

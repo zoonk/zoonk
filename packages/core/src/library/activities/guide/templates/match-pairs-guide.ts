@@ -29,7 +29,7 @@ export const matchPairsGuide: GuideBuilder<"matchPairs"> = ({ content, order }) 
           ).map(({ id, left, right, why }) => ({
             id,
             isCorrect: id === pair.id,
-            line: id === pair.id ? (why ?? null) : `${left} → ${right}`,
+            line: (id === pair.id && why) || `${left} → ${right}`,
             text: right,
           })),
         ),

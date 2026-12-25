@@ -28,7 +28,7 @@ function Gap({
       className={cn(
         "inline-block min-w-16 border-b-2 text-center indent-0",
         isWrong ? "border-destructive" : "border-viz-accent",
-        text !== null && "rounded-t-sm",
+        text !== null && "rounded-t-meter",
         text !== null && (isWrong ? "bg-destructive/9" : "bg-viz-accent-soft"),
       )}
       data-slot="guide-gap"
@@ -88,13 +88,13 @@ function Program({
 }: Pick<Code, "label" | "language" | "lines"> & { laterAt: (index: number) => Later }) {
   return (
     <CodeFrame
-      className="lg:text-reading text-sm leading-7"
+      className="sm:text-reading text-sm leading-7"
       label={label ?? language}
       lines={lines.map((line) => line.text)}
     >
       {lines.map((line, index) => (
         <CodeLine
-          className={cn(line.state === "dim" && "opacity-55")}
+          className={cn(line.state === "dim" && "opacity-60")}
           indent={codeIndent(line.text)}
           // oxlint-disable-next-line react/no-array-index-key -- Two lines can read the same; a line's place is its identity.
           key={index}
