@@ -25,8 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.goalcontent.LinkTarget
-import com.zoonk.android.feature.goalcontent.annotate
+import com.zoonk.android.feature.goalcontent.linked
 import com.zoonk.android.feature.goalcontent.sourceHost
 import com.zoonk.android.feature.plan.formatPlanDate
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -305,7 +304,7 @@ private fun CutoffRow(
 
     ScoringRow(R.drawable.ic_target, stringResource(R.string.exam_cutoff_title, score)) {
         LinkText(
-            annotate(source, site to LinkTarget(cutoff.source.url)),
+            linked(source, site, cutoff.source.url),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )

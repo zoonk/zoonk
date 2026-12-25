@@ -52,8 +52,7 @@ class ScriptedSandbox(
     companion object {
         private const val LOADED = """{"type":"loaded"}"""
 
-        fun printed(output: String): JsonElement =
-            sandboxJson.encodeToJsonElement(ProgramRun(error = null, errorOutput = "", output = output, stop = ProgramStop.Done))
+        fun printed(output: String): JsonElement = sandboxJson.encodeToJsonElement(ProgramRun.printed(output))
 
         /** A `testRegex` reply worked out with Kotlin's engine, which agrees with JavaScript's on simple patterns. */
         private fun regexTested(request: JsonObject): JsonElement {

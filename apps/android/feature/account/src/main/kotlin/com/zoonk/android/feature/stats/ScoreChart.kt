@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -71,7 +72,7 @@ internal fun ScoreChart(score: CurrentUserScoreResponseScore) {
     val axisLabels =
         remember(measurer, labelStyle, axis, locale) { axis.map { measurer.measure(formatDate(it, locale, DateStyle.Day), labelStyle) } }
 
-    Canvas(modifier.fillMaxWidth().height(CHART_HEIGHT).semantics { contentDescription = summary }) {
+    Canvas(Modifier.fillMaxWidth().height(CHART_HEIGHT).semantics { contentDescription = summary }) {
         val gap = 8.dp.toPx()
         val labelHeight = axisLabels.maxOf { it.size.height }
         val left = (ticks.maxOf { it.size.width } + gap)

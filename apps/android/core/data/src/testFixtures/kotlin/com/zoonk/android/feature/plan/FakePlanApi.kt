@@ -209,9 +209,7 @@ class FakePlanApi : PlanApi {
         session: AuthenticatedSession,
         goalId: UUID,
         operations: List<PlanOp>,
-    ): PathPlanChangePreview {
-        return preview
-    }
+    ): PathPlanChangePreview = preview
 
     override suspend fun decide(
         session: AuthenticatedSession,
