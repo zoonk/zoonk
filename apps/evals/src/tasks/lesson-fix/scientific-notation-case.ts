@@ -1,5 +1,13 @@
 import { type OptionalCountry } from "@/lib/types";
 import { type FixLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
+import {
+  answerOption,
+  check,
+  explanation,
+  hookGuess,
+  hookText,
+  workedExample,
+} from "../lesson-quality-check/written-screens";
 import { screen } from "../lesson-writer/plan-screen";
 
 export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
@@ -31,44 +39,26 @@ export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
   language: "en",
   lesson: {
     screens: [
-      {
-        image: null,
-        kind: "hookText",
+      hookText({
         text: "A physics book lists the width of an atom as about 0.0000000001 m. That's nine zeros after the decimal point before you reach the 1. How could you write that number without all those zeros?",
-        visual: null,
-      },
-      {
-        everydayExample: null,
-        explore: null,
-        image: null,
-        kind: "explanation",
+      }),
+      explanation({
         text: String.raw`You can write 4,200,000 as $4.2 \times 10^6$, because $10^6$ is 1,000,000. The front number must be at least 1 and less than 10. This is called **scientific notation**.`,
         title: "Big numbers, written short",
-        visual: null,
-      },
-      {
-        image: null,
-        kind: "hookGuess",
+      }),
+      hookGuess({
         options: [
           { isCorrect: false, text: String.raw`The $7 \times 10^{-8}$ m scratch` },
           { isCorrect: true, text: String.raw`The $2 \times 10^{-7}$ m scratch` },
         ],
         question: String.raw`Two scratches on a microscope lens measure $7 \times 10^{-8}$ m and $2 \times 10^{-7}$ m long. Which scratch is longer?`,
         reveal: String.raw`The longer scratch is the one that measures $2 \times 10^{-7}$ m.`,
-        visual: null,
-      },
-      {
-        everydayExample: null,
-        explore: null,
-        image: null,
-        kind: "explanation",
+      }),
+      explanation({
         text: String.raw`$2 \times 10^{-7}$ m is 0.0000002 m. $7 \times 10^{-8}$ m is only 0.00000007 m. The power of ten decides first: −7 is bigger than −8, so $10^{-7}$ is bigger than $10^{-8}$.`,
         title: "Check the power first",
-        visual: null,
-      },
-      {
-        image: null,
-        kind: "workedExample",
+      }),
+      workedExample({
         problem: String.raw`Which is longer: $3.2 \times 10^0$ m or $3.8 \times 10^0$ m?`,
         result: String.raw`$3.8 \times 10^0$ m, which is 3.8 m, is the longer length.`,
         steps: [
@@ -76,43 +66,34 @@ export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
           { math: "3.8 > 3.2", text: "The powers match, so compare the front numbers." },
         ],
         title: "When the powers match",
-        visual: null,
-      },
-      {
+      }),
+      check({
         basis: { quote: "The powers match, so compare the front numbers.", screen: 5 },
         context: String.raw`Two dust grains measure $4.12 \times 10^{-6}$ m and $4.9 \times 10^{-6}$ m across.`,
-        image: null,
-        kind: "check",
         options: [
-          {
+          answerOption({
             isCorrect: true,
-            picture: null,
             reason:
               "The powers match, so 4.9 and 4.12 decide. Think of 4.9 as 4.90, which is bigger than 4.12.",
             text: String.raw`The $4.9 \times 10^{-6}$ m grain`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason:
               "More digits don't make a number bigger. 4.12 is less than 4.90, so this grain is narrower.",
             text: String.raw`The $4.12 \times 10^{-6}$ m grain`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason:
               "Matching powers don't mean matching sizes. With the same power, the front numbers decide, and 4.9 is bigger.",
             text: "Both grains are the same width",
-          },
+          }),
         ],
         question: "Which grain is wider?",
         standsAlone: true,
-        visual: null,
-      },
-      {
-        image: null,
-        kind: "workedExample",
+      }),
+      workedExample({
         problem: "Write 58,000 m in scientific notation.",
         result: String.raw`58,000 m is $5.8 \times 10^4$ m.`,
         steps: [
@@ -130,49 +111,39 @@ export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
           },
         ],
         title: "Writing a big number",
-        visual: null,
-      },
-      {
+      }),
+      check({
         basis: { quote: "Count the places the decimal point moved left.", screen: 7 },
         context: "A satellite circles about 7,200,000 m from the center of Earth.",
-        image: null,
-        kind: "check",
         options: [
-          {
+          answerOption({
             isCorrect: true,
-            picture: null,
             reason: "The decimal point moves 6 places left to land after the 7, so the power is 6.",
             text: String.raw`$7.2 \times 10^6$ m`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason:
               "That counts the 5 written zeros. The point also moves past the 2, so it moves 6 places.",
             text: String.raw`$7.2 \times 10^5$ m`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason:
               "7,200,000 has 7 digits, but the point only moves 6 places to land after the 7.",
             text: String.raw`$7.2 \times 10^7$ m`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason:
               "This equals 7,200,000, but 72 isn't less than 10. The front number must be at least 1 and less than 10.",
             text: String.raw`$72 \times 10^5$ m`,
-          },
+          }),
         ],
         question: "How do you write that distance in scientific notation?",
         standsAlone: true,
-        visual: null,
-      },
-      {
-        image: null,
-        kind: "workedExample",
+      }),
+      workedExample({
         problem: "Write 0.000406 m in scientific notation.",
         result: String.raw`0.000406 m is $4.06 \times 10^{-4}$ m.`,
         steps: [
@@ -190,84 +161,68 @@ export const RECORDED_SCIENTIFIC_NOTATION_FIX = {
           },
         ],
         title: "Writing a tiny number",
-        visual: null,
-      },
-      {
+      }),
+      check({
         basis: { quote: "Count the places the decimal point moved right.", screen: 9 },
         context: "A strand of hair measures 0.0000702 m across.",
-        image: null,
-        kind: "check",
         options: [
-          {
+          answerOption({
             isCorrect: true,
-            picture: null,
             reason:
               "The point moves 5 places right to land after the 7. A negative power shrinks 7.02 back to the tiny width.",
             text: String.raw`$7.02 \times 10^{-5}$ m`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason: "A positive power would make 702,000 m. A tiny number needs a negative power.",
             text: String.raw`$7.02 \times 10^{5}$ m`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason:
               "That counts the 4 zeros after the point. The point also has to move past the 7, so it moves 5 places.",
             text: String.raw`$7.02 \times 10^{-4}$ m`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason:
               "That drops the zero inside 702. The inside zero stays, so the front number is 7.02.",
             text: String.raw`$7.2 \times 10^{-5}$ m`,
-          },
+          }),
         ],
         question: "How do you write that width in scientific notation?",
         standsAlone: true,
-        visual: null,
-      },
-      {
-        basis: null,
+      }),
+      check({
         context:
           "You're writing a card for the Adler Planetarium in Chicago. It shows an atom's width, 0.0000000001 m, and Earth's average distance from the Sun, 149,600,000,000 m.",
-        image: null,
-        kind: "check",
         options: [
-          {
+          answerOption({
             isCorrect: true,
-            picture: null,
             reason:
               "From 149,600,000,000, the decimal point moves 11 places left to land after the 1.",
             text: String.raw`Earth–Sun distance: $1.496 \times 10^{11}$ m`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason:
               "That counts only the 8 zeros. The point also moves past the 4, 9 and 6, which makes 11 places.",
             text: String.raw`Earth–Sun distance: $1.496 \times 10^{8}$ m`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason: String.raw`The 1 comes after nine zeros, but the point moves 10 places to reach it. So the atom is $1 \times 10^{-10}$ m.`,
             text: String.raw`Atom width: $1 \times 10^{-9}$ m`,
-          },
-          {
+          }),
+          answerOption({
             isCorrect: false,
-            picture: null,
             reason: String.raw`The atom is $1 \times 10^{-10}$ m, and −11 is smaller than −10. So the particle is smaller, even with its bigger front number.`,
             text: String.raw`A particle $8 \times 10^{-11}$ m wide is bigger than the atom`,
-          },
+          }),
         ],
         question: "Which line belongs on the card?",
         standsAlone: true,
-        visual: null,
-      },
+      }),
     ],
     summary: {
       ideas: [

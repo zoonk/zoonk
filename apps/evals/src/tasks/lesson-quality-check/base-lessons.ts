@@ -4,6 +4,16 @@ import { LESSON_SPECS } from "../lesson-writer/lesson-specs";
 import { screen } from "../lesson-writer/plan-screen";
 import { VISUAL_LESSON_SPECS } from "../lesson-writer/visual-lesson-specs";
 import { openOnScene } from "./scene-first";
+import {
+  answerOption,
+  check,
+  explanation,
+  hookGuess,
+  hookText,
+  mathCheck,
+  typedAnswer,
+  workedExample,
+} from "./written-screens";
 
 type BaseLesson = {
   chapterTitle: string;
@@ -22,26 +32,14 @@ const RECORDED = {
     language: "en",
     lesson: {
       screens: [
-        {
-          image: null,
-          kind: "hookText",
+        hookText({
           text: "Pointed arches, ribbed vaults and flying buttresses helped Gothic churches grow taller and admit more light. A doorway's shape can suggest its style, even when a later building imitates it. What can a doorway's shape tell you?",
-          visual: null,
-        },
-        {
-          everydayExample: null,
-          explore: null,
-          image: null,
-          kind: "explanation",
+        }),
+        explanation({
           text: "A round arch in thick walls with small openings points to **Romanesque**. A pointed arch on thin columns, reaching upward, points to **Gothic**. Twisting columns, sweeping curves and rich decoration point to **Baroque**. Start with the arch’s shape, then check the details around it.",
           title: "Look at the arch first",
-          visual: null,
-        },
-        {
-          basis: null,
-          context: null,
-          image: null,
-          kind: "check",
+        }),
+        check({
           options: [
             {
               isCorrect: false,
@@ -79,41 +77,33 @@ const RECORDED = {
           ],
           question: "Which doorway is Gothic?",
           standsAlone: true,
-          visual: null,
-        },
-        {
-          basis: null,
+        }),
+        check({
           context:
             "Ana visits a church in Lisbon. Its doorway has a round arch set in thick walls.",
-          image: null,
-          kind: "check",
           options: [
-            {
+            answerOption({
               isCorrect: true,
-              picture: null,
               reason:
                 "You used both visible clues. A round arch set in thick walls fits a Romanesque doorway.",
               text: "Romanesque: the round arch and thick walls fit.",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason:
                 "You may connect Gothic with old churches, but age alone does not identify the doorway. Look for a pointed arch and thin columns instead.",
               text: "Gothic: the church is old.",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason:
                 "You may notice that a round arch curves, but Baroque doorways stand out for sweeping decorative curves, often with twisting columns.",
               text: "Baroque: the arch is curved.",
-            },
+            }),
           ],
           question: "Which style does the doorway most likely show, and why?",
           standsAlone: true,
-          visual: null,
-        },
+        }),
       ],
       summary: {
         ideas: [
@@ -142,13 +132,12 @@ const RECORDED = {
     language: "pt",
     lesson: {
       screens: [
-        {
+        hookGuess({
           image: {
             alt: "Uma seta aponta para o núcleo, cercado pela região onde o elétron pode ser encontrado.",
             prompt:
               "Ilustração didática simples: núcleo no centro, região difusa ao redor indicando onde o elétron pode ser encontrado e seta apontando para o núcleo com o rótulo «atração». Sem desenhar uma órbita.",
           },
-          kind: "hookGuess",
           options: [
             { isCorrect: false, text: "Porque gira rápido como um planeta." },
             { isCorrect: true, text: "Porque concentrá-lo tanto exige energia." },
@@ -158,135 +147,102 @@ const RECORDED = {
             "O núcleo atrai o elétron. Sem valer ponto: por que ele não termina espremido no núcleo?",
           reveal:
             "O núcleo atrai o elétron, mas espremê-lo num espaço minúsculo exige energia. A atração não decide tudo sozinha.",
-          visual: null,
-        },
-        {
-          everydayExample: null,
-          explore: null,
+        }),
+        explanation({
           image: {
             alt: "Uma órbita de bolinha aparece riscada ao lado de uma região difusa chamada nuvem eletrônica.",
             prompt:
               "Comparação lado a lado: à esquerda, bolinha em órbita desenhada como trilha ao redor de um núcleo, com um X sobre a trilha; à direita, região difusa ao redor do núcleo com o rótulo «nuvem eletrônica».",
           },
-          kind: "explanation",
           text: "Imagine procurar o elétron ao redor do núcleo. Em vez de uma bolinha seguindo uma trilha, você encontra uma região onde ele pode aparecer. Essa região se chama **nuvem eletrônica**. Ela não é uma trilha nem uma nuvem de matéria comum.",
           title: "Não é uma órbita",
-          visual: null,
-        },
-        {
-          everydayExample: null,
-          explore: null,
+        }),
+        explanation({
           image: {
             alt: "A nuvem espalhada é comparada a uma nuvem comprimida, cuja compressão exige energia.",
             prompt:
               "Duas versões do mesmo átomo: à esquerda, nuvem eletrônica espalhada ao redor do núcleo; à direita, nuvem muito comprimida junto ao núcleo, com seta e rótulo «comprimir exige energia». Sem mola.",
           },
-          kind: "explanation",
           text: "O núcleo atrai o elétron para perto. Mas concentrar sua nuvem num espaço minúsculo exige mais energia. Pense em tentar confinar algo que resiste a ficar espremido: apertar tem um custo. Isso é só uma comparação; não existe uma mola dentro do átomo.",
           title: "Apertar exige energia",
-          visual: null,
-        },
-        {
-          basis: null,
+        }),
+        check({
           context: "O núcleo atrai o elétron para perto.",
-          image: null,
-          kind: "check",
           options: [
-            {
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason:
                 "Essa imagem parece explicar por que ele não cai, mas trata o elétron como uma bolinha em órbita. Ela não descreve sua nuvem.",
               text: "Porque ele gira rápido como um planeta.",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: true,
-              picture: null,
               reason:
                 "Você precisa considerar tanto a atração pelo núcleo quanto a energia necessária para confinar o elétron.",
               text: "Porque concentrar sua nuvem demais exige energia.",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason:
                 "Pode parecer que a atração precisa parar, mas ela continua. O custo de concentrar o elétron é que impede essa explicação simples.",
               text: "Porque o núcleo deixa de atraí-lo quando chega perto.",
-            },
+            }),
           ],
           question: "Por que essa atração não basta para deixá-lo espremido no núcleo?",
           standsAlone: true,
-          visual: null,
-        },
-        {
-          everydayExample: null,
-          explore: null,
+        }),
+        explanation({
           image: {
             alt: "Uma nuvem ocupa uma região ao redor do núcleo, em vez de se concentrar num ponto central.",
             prompt:
               "Núcleo cercado por uma nuvem eletrônica de tamanho definido. Ao lado, um ponto minúsculo sobre o núcleo marcado «concentração excessiva», em contraste com a nuvem ao redor.",
           },
-          kind: "explanation",
           text: "O arranjo mais estável leva em conta duas coisas: o núcleo atrai o elétron, e confiná-lo demais custa energia. Por isso, mesmo no estado de menor energia, a nuvem ocupa uma região ao redor do núcleo. O elétron não fica espremido num ponto.",
           title: "O arranjo mais estável",
-          visual: null,
-        },
-        {
-          basis: null,
+        }),
+        check({
           context: "Alguém diz: «O elétron não cai porque o núcleo o empurra para longe».",
-          image: null,
-          kind: "check",
           options: [
-            {
+            answerOption({
               isCorrect: true,
-              picture: null,
               reason:
                 "Você corrige o sentido da atração e considera o custo de confinar o elétron.",
               text: "O núcleo atrai o elétron, mas concentrá-lo demais exige energia.",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason:
                 "Você acerta que há atração, mas volta à imagem de uma bolinha em órbita. O elétron ocupa uma nuvem, não uma trilha.",
               text: "O núcleo atrai o elétron, que escapa por girar como um planeta.",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason:
                 "A frase erra ao dizer que o núcleo empurra. Isso não significa que não exista atração.",
               text: "O núcleo não atrai nem empurra o elétron.",
-            },
+            }),
           ],
           question: "Qual é o erro nessa frase?",
           standsAlone: true,
-          visual: null,
-        },
-        {
-          basis: null,
+        }),
+        check({
           context:
             "Uma simulação comprime a nuvem de um elétron numa região cada vez menor ao redor do núcleo.",
-          image: null,
-          kind: "check",
           options: [
-            {
+            answerOption({
               isCorrect: true,
-              picture: null,
               reason: "Concentrar o elétron exige energia.",
               text: "Aumenta",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason: "A atração pelo núcleo não elimina o custo de confinar o elétron.",
               text: "Diminui",
-            },
+            }),
           ],
           question: "O que acontece com a energia necessária para esse confinamento?",
           standsAlone: true,
-          visual: null,
-        },
+        }),
       ],
       summary: {
         ideas: [
@@ -316,9 +272,7 @@ const RECORDED = {
     language: "pt",
     lesson: {
       screens: [
-        {
-          image: null,
-          kind: "hookGuess",
+        hookGuess({
           options: [
             { isCorrect: false, text: "Aumenta" },
             { isCorrect: false, text: "Diminui" },
@@ -329,74 +283,54 @@ const RECORDED = {
             "Uma gráfica recebe um pedido maior e contrata mais gente. O prazo aumenta ou diminui? Dê seu palpite.",
           reveal:
             "Depende. Um pedido maior exige mais tempo, mas mais gente pode reduzir o tempo. Você precisa comparar as duas mudanças.",
-          visual: null,
-        },
-        {
-          basis: null,
+        }),
+        check({
           context:
             "Na gráfica, todos trabalham no mesmo ritmo. Compare cada mudança separadamente.",
-          image: null,
-          kind: "check",
           options: [
-            {
+            answerOption({
               isCorrect: true,
-              picture: null,
               reason:
                 "Com o pedido fixo, o dobro de gente divide o tempo pela metade. Com a equipe fixa, o dobro de trabalho exige o dobro de tempo.",
               text: "Cai pela metade; depois dobra.",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason:
                 "É tentador pensar que qualquer aumento aumenta o prazo. Mas uma equipe maior termina o mesmo pedido mais rápido.",
               text: "Dobra nos dois casos.",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason:
                 "Uma equipe maior reduz o prazo, mas um pedido maior aumenta o tempo quando você mantém a equipe.",
               text: "Cai pela metade nos dois casos.",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason:
                 "Você trocou os efeitos: mais gente acelera o trabalho, enquanto mais trabalho leva mais tempo.",
               text: "Dobra; depois cai pela metade.",
-            },
+            }),
           ],
           question:
             "O que acontece com o prazo ao dobrar a equipe para o mesmo pedido? E ao dobrar o pedido com a mesma equipe?",
           standsAlone: true,
-          visual: null,
-        },
-        {
-          everydayExample: null,
-          explore: null,
+        }),
+        explanation({
           image: {
             alt: "Com a mesma roupa, mais secadoras levam menos tempo; com as mesmas secadoras, mais roupa leva mais tempo.",
             prompt:
               "Duas cenas de uma lavanderia. Mesma roupa: 2 secadoras levam mais tempo que 4. Mesmas secadoras: 1 cesto de roupa leva menos tempo que 2. Rótulos: 'roupa fixa', 'secadoras fixas', 'menos tempo', 'mais tempo'.",
           },
-          kind: "explanation",
           text: "Olhe a lavanderia. Para a mesma roupa, mais secadoras significam menos tempo: é uma relação **inversa**. Com as mesmas secadoras, mais roupa significa mais tempo: é uma relação **direta**. Diga sempre o que fica fixo.",
           title: "O que fica fixo?",
-          visual: null,
-        },
-        {
-          everydayExample: null,
-          explore: null,
-          image: null,
-          kind: "explanation",
+        }),
+        explanation({
           text: "Para o mesmo muro, uma equipe de 4 pessoas leva 6 dias. Se ela dobra para 8 pessoas, o prazo cai pela metade. Calcular um valor mudando só uma grandeza, com a obra fixa, é uma **regra de três simples**. Aqui, equipe e tempo têm relação inversa.",
           title: "Uma mudança por vez",
-          visual: null,
-        },
-        {
-          image: null,
-          kind: "workedExample",
+        }),
+        workedExample({
           problem:
             "Quatro trabalhadores terminam um muro em 6 dias. No mesmo ritmo, quantos dias 8 trabalhadores levam para terminar o mesmo muro?",
           result: "Oito trabalhadores terminam o muro em 3 dias.",
@@ -412,16 +346,12 @@ const RECORDED = {
             },
           ],
           title: "Mais gente, menos dias",
-          visual: null,
-        },
-        {
-          basis: null,
+        }),
+        mathCheck({
           context:
             "{impressoras} impressoras fazem {etiquetas} etiquetas em {horas} horas, no mesmo ritmo.",
           correctReason:
             "Com {impressoras} impressoras fixas, o tempo cresce na mesma razão que a produção: de {etiquetas} para {meta} etiquetas. O prazo total é {result} horas.",
-          image: null,
-          kind: "mathCheck",
           math: {
             answer: 5,
             commonMistakes: [
@@ -461,19 +391,12 @@ const RECORDED = {
           },
           question:
             "Mantendo as mesmas impressoras, quanto tempo elas levam para fazer {meta} etiquetas?",
-        },
-        {
-          everydayExample: null,
-          explore: null,
-          image: null,
-          kind: "explanation",
+        }),
+        explanation({
           text: "Agora imagine um pedido maior feito por mais impressoras. Mais etiquetas aumentam o tempo; mais impressoras o reduzem. Isso é uma **regra de três composta**: parta do tempo inicial, multiplique pela razão entre as quantidades de etiquetas e pela razão inversa entre os números de impressoras.",
           title: "Duas mudanças juntas",
-          visual: null,
-        },
-        {
-          image: null,
-          kind: "workedExample",
+        }),
+        workedExample({
           problem:
             "Três impressoras fazem 240 etiquetas em 4 horas. No mesmo ritmo, quanto tempo 5 impressoras levam para fazer 600 etiquetas?",
           result: "Cinco impressoras fazem as 600 etiquetas em 6 horas.",
@@ -493,16 +416,12 @@ const RECORDED = {
             },
           ],
           title: "Pedido maior, mais impressoras",
-          visual: null,
-        },
-        {
-          basis: null,
+        }),
+        mathCheck({
           context:
             "{maquinasAntigas} máquinas fazem {pecasAntigas} peças em {horas} horas, no mesmo ritmo.",
           correctReason:
             "Você multiplica o tempo pela razão entre {pecasNovas} e {pecasAntigas} peças e pela razão inversa entre {maquinasNovas} e {maquinasAntigas} máquinas. O resultado é {result} horas.",
-          image: null,
-          kind: "mathCheck",
           math: {
             answer: 4,
             commonMistakes: [
@@ -546,15 +465,12 @@ const RECORDED = {
             ],
           },
           question: "Quanto tempo {maquinasNovas} máquinas levam para fazer {pecasNovas} peças?",
-        },
-        {
-          basis: null,
+        }),
+        mathCheck({
           context:
             "Na padaria do bairro, {fornosAntigos} fornos iguais assam {paesAntigos} pães em {horas} horas, no mesmo ritmo.",
           correctReason:
             "Na padaria, mais pães aumentam o tempo na mesma razão, enquanto mais fornos o reduzem na razão inversa. O novo prazo é {result} horas.",
-          image: null,
-          kind: "mathCheck",
           math: {
             answer: 5,
             commonMistakes: [
@@ -597,7 +513,7 @@ const RECORDED = {
             ],
           },
           question: "Quanto tempo {fornosNovos} fornos levam para assar {paesNovos} pães?",
-        },
+        }),
       ],
       summary: {
         ideas: [
@@ -626,9 +542,7 @@ const RECORDED = {
     language: "en",
     lesson: {
       screens: [
-        {
-          image: null,
-          kind: "hookGuess",
+        hookGuess({
           options: [
             { isCorrect: true, text: "2 °C" },
             { isCorrect: false, text: "8 °C" },
@@ -636,23 +550,16 @@ const RECORDED = {
           ],
           question: "It's −3 °C at dawn and it warms up 5 degrees. What does the thermometer show?",
           reveal: "It shows 2 °C.",
-          visual: null,
-        },
-        {
-          everydayExample: null,
-          explore: null,
+        }),
+        explanation({
           image: {
             alt: "A thermometer with an arrow going up past zero.",
             prompt: "A thermometer from −5 °C to 5 °C with an arrow going up past zero.",
           },
-          kind: "explanation",
           text: "A rise always moves **up** the thermometer. From −3 °C, going up 3 degrees takes you to zero.",
           title: "Up is up, even below zero",
-          visual: null,
-        },
-        {
-          image: null,
-          kind: "workedExample",
+        }),
+        workedExample({
           problem: "It's −3 °C and the temperature rises 5 degrees. What's the new temperature?",
           result: "It's 2 °C: two degrees above zero.",
           steps: [
@@ -660,14 +567,11 @@ const RECORDED = {
             { math: "0 + 2 = 2", text: "Two degrees of the rise are left, so keep going up." },
           ],
           title: "From −3 °C, up 5 degrees",
-          visual: null,
-        },
-        {
+        }),
+        mathCheck({
           basis: { quote: "A rise always moves **up** the thermometer.", screen: 2 },
           context: null,
           correctReason: "You start at {start} °C and move {rise} degrees up.",
-          image: null,
-          kind: "mathCheck",
           math: {
             answer: 3,
             commonMistakes: [
@@ -698,62 +602,47 @@ const RECORDED = {
           },
           question:
             "At 6 am it was {start} °C. By noon it warmed up {rise} degrees. What's the temperature now?",
-        },
-        {
-          everydayExample: null,
-          explore: null,
-          image: null,
-          kind: "explanation",
+        }),
+        explanation({
           text: "Zero is just a mark on the way up. Count the degrees to zero, then the degrees after it.",
           title: "Zero is a stop, not a wall",
-          visual: null,
-        },
+        }),
         {
           content:
             '{"check": {"answer": 5, "explanation": "−3 + 8 = 5, so it\'s 5 °C at noon.", "kind": "numeric", "question": "What\'s the temperature at noon?", "tolerance": {"kind": "absolute", "value": 0.01}, "unit": "°C"}, "fields": {"label": "Temperature", "max": 7, "min": -5, "moves": [{"by": 3}, {"by": 5}], "start": -3, "step": 1, "unit": "°C"}, "prompt": "At 7 am it\'s −3 °C. By noon it\'s 8 degrees warmer. Move the dot."}',
           kind: "activity",
           template: "numberLine",
         },
-        {
+        typedAnswer({
           acceptedAnswers: ["2", "2 °C"],
           basis: { quote: "From −3 °C, going up 3 degrees takes you to zero.", screen: 2 },
-          context: null,
           keyPoints: ["The final temperature is 2 °C"],
-          kind: "typedAnswer",
           question: "It warms up 5 degrees from −3 °C. What is the final temperature in °C?",
           sampleAnswer: "2 °C",
-          visual: null,
-        },
-        {
-          basis: null,
+        }),
+        check({
           context:
             "It's −6 °C on a winter morning in Chicago, and the forecast says it will warm up 9 degrees.",
-          image: null,
-          kind: "check",
           options: [
-            {
+            answerOption({
               isCorrect: true,
-              picture: null,
               reason: "Six degrees reach zero and three more go above it.",
               text: "3 °C",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason: "That's what you get by moving down 9 degrees instead of up.",
               text: "−15 °C",
-            },
-            {
+            }),
+            answerOption({
               isCorrect: false,
-              picture: null,
               reason: "You added the numbers without their signs: the start is below zero.",
               text: "15 °C",
-            },
+            }),
           ],
           question: "What will the thermometer show?",
           standsAlone: true,
-          visual: null,
-        },
+        }),
       ],
       summary: {
         ideas: [
@@ -846,16 +735,14 @@ export const BASE_LESSONS = {
       picture:
         "Bianca, adulta, assiste no celular a um vídeo com o desenho clássico de um átomo: núcleo no centro e elétrons em trilhas, como planetas.",
     },
-    scene: {
+    scene: hookText({
       image: {
         alt: "Bianca olha no celular o desenho de um átomo com elétrons em trilhas ao redor do núcleo.",
         prompt:
           "Bianca, adulta, assiste no celular a um vídeo com o desenho clássico de um átomo: núcleo no centro e elétrons em trilhas, como planetas.",
       },
-      kind: "hookText",
       text: "Bianca vê num vídeo o átomo desenhado como um sistema solar, com elétrons girando em trilhas. Um comentário diz que esse desenho está errado. Onde está o erro?",
-      visual: null,
-    },
+    }),
   }),
   regra: openOnScene(RECORDED.regra, {
     order: [2, 0, 3, 1, 4, 5, 6, 7, 8, 9],
@@ -877,15 +764,13 @@ export const BASE_LESSONS = {
       order: [1, 0, 3, 2, 4, 5, 6, 7, 8, 9],
       picture: "Uma gráfica de bairro com pilhas de etiquetas e quatro funcionários nas máquinas.",
     },
-    scene: {
+    scene: hookText({
       image: {
         alt: "Uma gráfica de bairro com pilhas de etiquetas e quatro funcionários nas máquinas.",
         prompt: "Uma gráfica de bairro com pilhas de etiquetas e quatro funcionários nas máquinas.",
       },
-      kind: "hookText",
       text: "Na gráfica do bairro, um pedido de etiquetas dobra de tamanho no mesmo dia em que dois funcionários novos começam. O dono promete ao cliente o prazo de sempre. Ele pode prometer isso?",
-      visual: null,
-    },
+    }),
   }),
   temperature: openOnScene(RECORDED.temperature, {
     order: [1, 0, 2, 3, 4, 5, 6, 7],
@@ -895,14 +780,12 @@ export const BASE_LESSONS = {
       order: [1, 0, 2, 3, 4, 5, 6, 7],
       picture: "A frosty window at dawn with an outdoor thermometer reading −3 °C.",
     },
-    scene: {
+    scene: hookText({
       image: {
         alt: "A frosty window at dawn with an outdoor thermometer reading −3 °C.",
         prompt: "A frosty window at dawn with an outdoor thermometer reading −3 °C.",
       },
-      kind: "hookText",
       text: "At dawn the thermometer outside Maya's window reads −3 °C. The forecast says 5 degrees warmer by noon, so she leaves her coat at home. Was that a good call?",
-      visual: null,
-    },
+    }),
   }),
 } satisfies Record<string, BaseLesson>;

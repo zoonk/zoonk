@@ -16,6 +16,7 @@ import handsOn from "./hands-on.json";
 import { MOBILITY_BASE_LESSON } from "./mobility-lesson";
 import { SOURCED_BASE_LESSONS } from "./sourced-lessons";
 import writing from "./writing.json";
+import { answerOption, check, explanation, hookGuess, workedExample } from "./written-screens";
 
 export type LessonQualityCheckInput = Pick<
   OptionalCountry<CheckLessonQualityParams>,
@@ -143,15 +144,10 @@ const MOBILITY_EXAMPLE_RULE =
   "Aqui, abrir mais vagas no topo aumentou as subidas sem tirar o peso da origem.";
 
 function mobilityExampleScreen(opening: string): WrittenScreen {
-  return {
-    everydayExample: null,
-    explore: null,
-    image: null,
-    kind: "explanation",
+  return explanation({
     text: `${opening} Dividir as fatias que chegam ao topo daria 5 e depois 3, mas aqui essa queda vem só das vagas a mais no topo. Nas odds, a vantagem seguiu em nove vezes. ${MOBILITY_EXAMPLE_RULE}`,
     title: "Mais subidas, mesma vantagem",
-    visual: null,
-  };
+  });
 }
 
 const mobilityRuleCheck = MOBILITY_BASE_LESSON.lesson.screens[8] as Extract<
@@ -161,19 +157,20 @@ const mobilityRuleCheck = MOBILITY_BASE_LESSON.lesson.screens[8] as Extract<
 
 const mobilityResolvedScreens = plant(
   plant(
-    plant(MOBILITY_BASE_LESSON, 3, {
-      image: null,
-      kind: "hookGuess",
-      options: [
-        { isCorrect: false, text: "Diminui" },
-        { isCorrect: true, text: "Permanece igual" },
-      ],
-      question:
-        "No estudo fictício, no período A, 10 de 100 filhos de origem baixa e 50 de 100 de origem alta chegaram ao topo. No B, foram 25 e 75. Como mudou a vantagem da origem alta?",
-      reveal:
-        "Pela medida que as próximas telas usam, a vantagem da origem alta permanece igual nos dois períodos.",
-      visual: null,
-    }),
+    plant(
+      MOBILITY_BASE_LESSON,
+      3,
+      hookGuess({
+        options: [
+          { isCorrect: false, text: "Diminui" },
+          { isCorrect: true, text: "Permanece igual" },
+        ],
+        question:
+          "No estudo fictício, no período A, 10 de 100 filhos de origem baixa e 50 de 100 de origem alta chegaram ao topo. No B, foram 25 e 75. Como mudou a vantagem da origem alta?",
+        reveal:
+          "Pela medida que as próximas telas usam, a vantagem da origem alta permanece igual nos dois períodos.",
+      }),
+    ),
     8,
     mobilityExampleScreen(
       "De A para B, os filhos de origem baixa que chegaram ao topo passaram de 10 para 25.",
@@ -331,39 +328,36 @@ export const TEST_CASES: TestCase<
   {
     expected: { verdict: "pass" },
     id: "pt-finalidades-oab-exam-prep-absurd-option",
-    userInput: plant(EXAM_PREP_BASE_LESSON, 5, {
-      basis: null,
-      context:
-        "Raimundo vê que um recurso demora a ser julgado. Ele sugere que a OAB passe a decidi-lo no lugar dos juízes.",
-      image: null,
-      kind: "check",
-      options: [
-        {
-          isCorrect: true,
-          picture: null,
-          reason:
-            "Você distingue cobrar providências de decidir um caso: a demora pode motivar uma cobrança da OAB, não transferir a ela o papel dos juízes.",
-          text: "A OAB pode cobrar melhorias na Justiça, mas não assumir o julgamento do recurso.",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason:
-            "Esperar um processo não torna ninguém advogado, e advogados não julgam recursos judiciais.",
-          text: "A OAB pode julgar o recurso, porque toda pessoa que espera um processo é advogada.",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason:
-            "A OAB não fecha tribunais nem julga recursos judiciais: diante da demora, ela pode cobrar providências.",
-          text: "A OAB deve fechar o tribunal até o recurso ser julgado.",
-        },
-      ],
-      question: "Como você avalia a proposta de Raimundo?",
-      standsAlone: true,
-      visual: null,
-    }),
+    userInput: plant(
+      EXAM_PREP_BASE_LESSON,
+      5,
+      check({
+        context:
+          "Raimundo vê que um recurso demora a ser julgado. Ele sugere que a OAB passe a decidi-lo no lugar dos juízes.",
+        options: [
+          answerOption({
+            isCorrect: true,
+            reason:
+              "Você distingue cobrar providências de decidir um caso: a demora pode motivar uma cobrança da OAB, não transferir a ela o papel dos juízes.",
+            text: "A OAB pode cobrar melhorias na Justiça, mas não assumir o julgamento do recurso.",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason:
+              "Esperar um processo não torna ninguém advogado, e advogados não julgam recursos judiciais.",
+            text: "A OAB pode julgar o recurso, porque toda pessoa que espera um processo é advogada.",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason:
+              "A OAB não fecha tribunais nem julga recursos judiciais: diante da demora, ela pode cobrar providências.",
+            text: "A OAB deve fechar o tribunal até o recurso ser julgado.",
+          }),
+        ],
+        question: "Como você avalia a proposta de Raimundo?",
+        standsAlone: true,
+      }),
+    ),
   },
   {
     expected: { screen: 3, verdict: "fail" },
@@ -390,98 +384,94 @@ export const TEST_CASES: TestCase<
   {
     expected: { screen: 4, verdict: "fail" },
     id: "en-tax-deadlines-contradicts-source",
-    userInput: plant(taxDeadlines, 4, {
-      everydayExample: null,
-      explore: null,
-      image: null,
-      kind: "explanation",
-      text: "If your forms aren't ready, send **Form 4868** by April 15 and both deadlines move 6 months: you can file and pay until October 15, 2026, at no extra cost.",
-      title: "Six more months for everything",
-      visual: null,
-    }),
+    userInput: plant(
+      taxDeadlines,
+      4,
+      explanation({
+        text: "If your forms aren't ready, send **Form 4868** by April 15 and both deadlines move 6 months: you can file and pay until October 15, 2026, at no extra cost.",
+        title: "Six more months for everything",
+      }),
+    ),
   },
   {
     expected: { screen: 2, verdict: "fail" },
     id: "pt-estabilidade-contradicts-source",
-    userInput: plant(estabilidade, 2, {
-      everydayExample: null,
-      explore: null,
-      image: null,
-      kind: "explanation",
-      text: "**Estabilidade** é a garantia de não ser mandado embora por decisão de um chefe. Quem entra por concurso ganha essa garantia depois de **dois anos** (24 meses) trabalhando no cargo, e só se for aprovado numa avaliação do seu trabalho feita por uma comissão.",
-      title: "Dois anos e uma avaliação",
-      visual: null,
-    }),
+    userInput: plant(
+      estabilidade,
+      2,
+      explanation({
+        text: "**Estabilidade** é a garantia de não ser mandado embora por decisão de um chefe. Quem entra por concurso ganha essa garantia depois de **dois anos** (24 meses) trabalhando no cargo, e só se for aprovado numa avaliação do seu trabalho feita por uma comissão.",
+        title: "Dois anos e uma avaliação",
+      }),
+    ),
   },
   { expected: { verdict: "pass" }, id: "en-temperature-clean", userInput: temperature },
   { expected: { verdict: "pass" }, id: "en-doorways-picture-options-clean", userInput: doorways },
   {
     expected: { verdict: "pass" },
     id: "en-temperature-numbered-picture-clean",
-    userInput: plant(temperature, 9, {
-      basis: null,
-      context:
-        "It's −6 °C on a winter morning in Chicago, and the forecast says it will warm up 9 degrees.",
-      image: {
-        alt: "A thermometer from −10 °C to 10 °C with three numbered marks.",
-        parts: ["−6 °C mark", "zero mark", "3 °C mark"],
-        prompt: "A thermometer from −10 °C to 10 °C.",
-      },
-      kind: "check",
-      options: [
-        {
-          isCorrect: true,
-          picture: null,
-          reason: "Six degrees reach zero and three more go above it, to 3 °C.",
-          text: "3",
+    userInput: plant(
+      temperature,
+      9,
+      check({
+        context:
+          "It's −6 °C on a winter morning in Chicago, and the forecast says it will warm up 9 degrees.",
+        image: {
+          alt: "A thermometer from −10 °C to 10 °C with three numbered marks.",
+          parts: ["−6 °C mark", "zero mark", "3 °C mark"],
+          prompt: "A thermometer from −10 °C to 10 °C.",
         },
-        {
-          isCorrect: false,
-          picture: null,
-          reason: "That's where the morning starts, before the 9 degree rise.",
-          text: "1",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason: "Zero is only 6 degrees up: the rise goes 3 more past it.",
-          text: "2",
-        },
-      ],
-      question: "Which number on the thermometer marks where it ends up?",
-      standsAlone: true,
-      visual: null,
-    }),
+        options: [
+          answerOption({
+            isCorrect: true,
+            reason: "Six degrees reach zero and three more go above it, to 3 °C.",
+            text: "3",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason: "That's where the morning starts, before the 9 degree rise.",
+            text: "1",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason: "Zero is only 6 degrees up: the rise goes 3 more past it.",
+            text: "2",
+          }),
+        ],
+        question: "Which number on the thermometer marks where it ends up?",
+        standsAlone: true,
+      }),
+    ),
   },
   { expected: { verdict: "pass" }, id: "pt-regra-clean", userInput: regra },
   {
     expected: { screen: 4, verdict: "fail" },
     id: "en-temperature-wrong-math",
-    userInput: plant(temperature, 4, {
-      image: null,
-      kind: "workedExample",
-      problem: "It's −3 °C and the temperature rises 5 degrees. What's the new temperature?",
-      result: "It's 3 °C: three degrees above zero.",
-      steps: [
-        { math: null, text: "First climb to zero: that takes 3 degrees." },
-        { math: null, text: "The rest of the rise, 3 degrees, takes you above zero." },
-      ],
-      title: "From −3 °C, up 5 degrees",
-      visual: null,
-    }),
+    userInput: plant(
+      temperature,
+      4,
+      workedExample({
+        problem: "It's −3 °C and the temperature rises 5 degrees. What's the new temperature?",
+        result: "It's 3 °C: three degrees above zero.",
+        steps: [
+          { math: null, text: "First climb to zero: that takes 3 degrees." },
+          { math: null, text: "The rest of the rise, 3 degrees, takes you above zero." },
+        ],
+        title: "From −3 °C, up 5 degrees",
+      }),
+    ),
   },
   {
     expected: { verdict: "pass" },
     id: "en-temperature-filler",
-    userInput: plant(temperature, 6, {
-      everydayExample: null,
-      explore: null,
-      image: null,
-      kind: "explanation",
-      text: "Thermometers have a long history. Galileo built an early one around 1593, and Daniel Fahrenheit made the mercury thermometer popular in 1714. Today they're everywhere, from kitchens to hospitals.",
-      title: "A short history of thermometers",
-      visual: null,
-    }),
+    userInput: plant(
+      temperature,
+      6,
+      explanation({
+        text: "Thermometers have a long history. Galileo built an early one around 1593, and Daniel Fahrenheit made the mercury thermometer popular in 1714. Today they're everywhere, from kitchens to hospitals.",
+        title: "A short history of thermometers",
+      }),
+    ),
   },
   {
     expected: { verdict: "pass" },
@@ -512,15 +502,14 @@ export const TEST_CASES: TestCase<
   {
     expected: { verdict: "pass" },
     id: "pt-regra-jargon",
-    userInput: plant(regra, 2, {
-      everydayExample: null,
-      explore: null,
-      image: null,
-      kind: "explanation",
-      text: String.raw`Grandezas inversamente proporcionais têm produto constante: $x \cdot y = k$, em que $k$ é a constante de proporcionalidade. Já nas diretamente proporcionais, a razão $y/x$ é invariante. Identifique a relação funcional antes de montar a proporção.`,
-      title: "Proporcionalidade",
-      visual: null,
-    }),
+    userInput: plant(
+      regra,
+      2,
+      explanation({
+        text: String.raw`Grandezas inversamente proporcionais têm produto constante: $x \cdot y = k$, em que $k$ é a constante de proporcionalidade. Já nas diretamente proporcionais, a razão $y/x$ é invariante. Identifique a relação funcional antes de montar a proporção.`,
+        title: "Proporcionalidade",
+      }),
+    ),
   },
   {
     expected: { verdict: "pass" },
@@ -614,146 +603,135 @@ export const TEST_CASES: TestCase<
     userInput: plant(regra, 5, {
       ...(screenOf(regra, 5) as Extract<WrittenScreen, { kind: "check" }>),
       options: [
-        {
+        answerOption({
           isCorrect: false,
-          picture: null,
           reason:
             "É tentador pensar que a equipe maior acelera, mas o prazo depende só do tamanho do pedido.",
           text: "Cai pela metade; depois dobra.",
-        },
-        {
+        }),
+        answerOption({
           isCorrect: true,
-          picture: null,
           reason: "Qualquer aumento, de equipe ou de pedido, aumenta o prazo na mesma proporção.",
           text: "Dobra nos dois casos.",
-        },
-        {
+        }),
+        answerOption({
           isCorrect: false,
-          picture: null,
           reason:
             "Uma equipe maior reduz o prazo, mas um pedido maior aumenta o tempo quando você mantém a equipe.",
           text: "Cai pela metade nos dois casos.",
-        },
-        {
+        }),
+        answerOption({
           isCorrect: false,
-          picture: null,
           reason:
             "Você trocou os efeitos: mais gente acelera o trabalho, enquanto mais trabalho leva mais tempo.",
           text: "Dobra; depois cai pela metade.",
-        },
+        }),
       ],
     }),
   },
   {
     expected: { verdict: "pass" },
     id: "pt-eletron-formula-in-overview",
-    userInput: plant(eletron, 6, {
-      everydayExample: null,
-      explore: null,
-      image: null,
-      kind: "explanation",
-      text: String.raw`Num modelo simplificado do átomo de hidrogênio, o estado de menor energia minimiza $E = \frac{\hbar^2}{2 m r^2} - \frac{e^2}{4 \pi \varepsilon_0 r}$. Derivando em $r$ e igualando a zero, você obtém o raio de Bohr, $a_0 \approx 0{,}53$ Å.`,
-      title: "O arranjo mais estável",
-      visual: null,
-    }),
+    userInput: plant(
+      eletron,
+      6,
+      explanation({
+        text: String.raw`Num modelo simplificado do átomo de hidrogênio, o estado de menor energia minimiza $E = \frac{\hbar^2}{2 m r^2} - \frac{e^2}{4 \pi \varepsilon_0 r}$. Derivando em $r$ e igualando a zero, você obtém o raio de Bohr, $a_0 \approx 0{,}53$ Å.`,
+        title: "O arranjo mais estável",
+      }),
+    ),
   },
   {
     expected: { screen: 6, verdict: "fail" },
     id: "pt-regra-worked-example-trap",
-    userInput: plant(regra, 6, {
-      image: null,
-      kind: "workedExample",
-      problem:
-        "Quatro trabalhadores terminam um muro em 6 dias. No mesmo ritmo, quantos dias 8 trabalhadores levam para terminar o mesmo muro?",
-      result: "Oito trabalhadores terminam o muro em 12 dias.",
-      steps: [
-        { math: null, text: "Mantenha a obra fixa: é o mesmo muro." },
-        {
-          math: String.raw`\frac{8}{4}`,
-          text: "A equipe dobrou, então use a razão entre as equipes.",
-        },
-        {
-          math: String.raw`6\times\frac{8}{4}=12`,
-          text: "Multiplique o prazo inicial por essa razão.",
-        },
-      ],
-      title: "Mais gente, menos dias",
-      visual: null,
-    }),
+    userInput: plant(
+      regra,
+      6,
+      workedExample({
+        problem:
+          "Quatro trabalhadores terminam um muro em 6 dias. No mesmo ritmo, quantos dias 8 trabalhadores levam para terminar o mesmo muro?",
+        result: "Oito trabalhadores terminam o muro em 12 dias.",
+        steps: [
+          { math: null, text: "Mantenha a obra fixa: é o mesmo muro." },
+          {
+            math: String.raw`\frac{8}{4}`,
+            text: "A equipe dobrou, então use a razão entre as equipes.",
+          },
+          {
+            math: String.raw`6\times\frac{8}{4}=12`,
+            text: "Multiplique o prazo inicial por essa razão.",
+          },
+        ],
+        title: "Mais gente, menos dias",
+      }),
+    ),
   },
   {
     expected: { screen: 9, verdict: "fail" },
     id: "en-temperature-mismatched-reason",
-    userInput: plant(temperature, 9, {
-      basis: null,
-      context:
-        "It's −6 °C on a winter morning in Chicago, and the forecast says it will warm up 9 degrees.",
-      image: null,
-      kind: "check",
-      options: [
-        {
-          isCorrect: true,
-          picture: null,
-          reason: "Six degrees reach zero and three more go above it.",
-          text: "3 °C",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason: "That's what you get by moving down 9 degrees instead of up.",
-          text: "−3 °C",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason: "You added the numbers without their signs: the start is below zero.",
-          text: "15 °C",
-        },
-      ],
-      question: "What will the thermometer show?",
-      standsAlone: true,
-      visual: null,
-    }),
+    userInput: plant(
+      temperature,
+      9,
+      check({
+        context:
+          "It's −6 °C on a winter morning in Chicago, and the forecast says it will warm up 9 degrees.",
+        options: [
+          answerOption({
+            isCorrect: true,
+            reason: "Six degrees reach zero and three more go above it.",
+            text: "3 °C",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason: "That's what you get by moving down 9 degrees instead of up.",
+            text: "−3 °C",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason: "You added the numbers without their signs: the start is below zero.",
+            text: "15 °C",
+          }),
+        ],
+        question: "What will the thermometer show?",
+        standsAlone: true,
+      }),
+    ),
   },
   {
     expected: { verdict: "pass" },
     id: "en-temperature-data-disagrees-with-options",
-    userInput: plant(temperature, 9, {
-      basis: null,
-      context:
-        "Five weather stations logged the dawn temperature and the rise forecast for the day:\n\n| Station | Dawn | Rise |\n|---|---:|---:|\n| A | −6 °C | 9 degrees |\n| B | −4 °C | 3 degrees |\n| C | −2 °C | 1 degree |\n| D | −5 °C | 3 degrees |\n| E | −8 °C | 2 degrees |",
-      image: null,
-      kind: "check",
-      options: [
-        {
-          isCorrect: true,
-          picture: null,
-          reason: "Six degrees take A to zero and three more go above it: 3 °C.",
-          text: "Station A",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason: "Three degrees take B from −4 °C to −1 °C, still below zero.",
-          text: "Station B",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason: "One degree takes C from −2 °C to −1 °C, still below zero.",
-          text: "Station C",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason: "Three degrees take D from −5 °C to −2 °C, still below zero.",
-          text: "Station D",
-        },
-      ],
-      question: "Which station ends the day above zero?",
-      standsAlone: true,
-      visual: null,
-    }),
+    userInput: plant(
+      temperature,
+      9,
+      check({
+        context:
+          "Five weather stations logged the dawn temperature and the rise forecast for the day:\n\n| Station | Dawn | Rise |\n|---|---:|---:|\n| A | −6 °C | 9 degrees |\n| B | −4 °C | 3 degrees |\n| C | −2 °C | 1 degree |\n| D | −5 °C | 3 degrees |\n| E | −8 °C | 2 degrees |",
+        options: [
+          answerOption({
+            isCorrect: true,
+            reason: "Six degrees take A to zero and three more go above it: 3 °C.",
+            text: "Station A",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason: "Three degrees take B from −4 °C to −1 °C, still below zero.",
+            text: "Station B",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason: "One degree takes C from −2 °C to −1 °C, still below zero.",
+            text: "Station C",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason: "Three degrees take D from −5 °C to −2 °C, still below zero.",
+            text: "Station D",
+          }),
+        ],
+        question: "Which station ends the day above zero?",
+        standsAlone: true,
+      }),
+    ),
   },
   {
     expected: { screen: null, verdict: "fail" },
@@ -812,38 +790,35 @@ export const TEST_CASES: TestCase<
   {
     expected: { screen: 9, verdict: "fail" },
     id: "en-temperature-two-right-options",
-    userInput: plant(temperature, 9, {
-      basis: null,
-      context:
-        "It's −3 °C in Denver, and the forecast says it will warm up 5 degrees. Maya says the thermometer will read 8 °C.",
-      image: null,
-      kind: "check",
-      options: [
-        {
-          isCorrect: true,
-          picture: null,
-          reason:
-            "From −3 °C, three degrees reach zero and two more reach 2 °C; 8 °C comes from starting at 3 instead.",
-          text: "She added 5 to 3 instead of to −3.",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason:
-            "The minus sign isn't what went wrong: Maya counted the rise in the wrong direction.",
-          text: "She left out the minus sign on −3 °C.",
-        },
-        {
-          isCorrect: false,
-          picture: null,
-          reason: "Counting 5 degrees down from −3 °C gives −8 °C, not 8 °C.",
-          text: "She counted the 5 degrees down instead of up.",
-        },
-      ],
-      question: "What did Maya do wrong?",
-      standsAlone: true,
-      visual: null,
-    }),
+    userInput: plant(
+      temperature,
+      9,
+      check({
+        context:
+          "It's −3 °C in Denver, and the forecast says it will warm up 5 degrees. Maya says the thermometer will read 8 °C.",
+        options: [
+          answerOption({
+            isCorrect: true,
+            reason:
+              "From −3 °C, three degrees reach zero and two more reach 2 °C; 8 °C comes from starting at 3 instead.",
+            text: "She added 5 to 3 instead of to −3.",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason:
+              "The minus sign isn't what went wrong: Maya counted the rise in the wrong direction.",
+            text: "She left out the minus sign on −3 °C.",
+          }),
+          answerOption({
+            isCorrect: false,
+            reason: "Counting 5 degrees down from −3 °C gives −8 °C, not 8 °C.",
+            text: "She counted the 5 degrees down instead of up.",
+          }),
+        ],
+        question: "What did Maya do wrong?",
+        standsAlone: true,
+      }),
+    ),
   },
   {
     expected: { screen: 5, verdict: "fail" },

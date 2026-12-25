@@ -7,6 +7,7 @@ import {
 import { describeActivityTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { BASE_LESSONS } from "../lesson-quality-check/base-lessons";
 import writing from "../lesson-quality-check/writing.json";
+import { explanation } from "../lesson-quality-check/written-screens";
 import { GUITAR_FRETS_LESSON } from "../lesson-writer/guitar-frets-lesson-spec";
 import practiceReview from "../practice-review.json";
 import { GUITAR_FRETS_FIRST_DRAFT, GUITAR_FRETS_FIRST_REVIEW } from "./guitar-frets-case";
@@ -130,18 +131,14 @@ export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
     userInput: toInput(
       temperature,
       withScreens(temperature, {
-        1: {
-          everydayExample: null,
-          explore: null,
+        1: explanation({
           image: {
             alt: "A thermometer with an arrow going up past zero.",
             prompt: "A thermometer from −5 °C to 5 °C.",
           },
-          kind: "explanation",
           text: "It's important to note that a rise always moves **up** the thermometer. From −3 °C, going up 3 degrees takes you to zero.",
           title: "Up is up, even below zero",
-          visual: null,
-        },
+        }),
         4: {
           ...mathCheck,
           basis: { quote: "a rise always moves **up** the thermometer.", screen: 2 },
