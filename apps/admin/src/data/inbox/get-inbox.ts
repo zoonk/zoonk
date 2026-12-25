@@ -1,8 +1,9 @@
 import "server-only";
+import { WAITING_STAFF_FIXES } from "@/data/content-fixes/_utils/staff-fixes";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { countClaimDisputes } from "@zoonk/core/brands/pages/claim-disputes";
 import { listDisputedTakesForAdmin } from "@zoonk/core/spoken-takes/disputed-takes-admin";
-import { count, db, eq, foundRow, isNull, min, tables } from "@zoonk/db";
+import { count, db, eq, foundRow, isNull, matching, min, tables } from "@zoonk/db";
 
 type InboxQueue = { count: number; oldest: Date | null };
 
@@ -31,7 +32,7 @@ export async function getInbox() {
     db
       .select({ count: count(), oldest: min(tables.contentFixes.createdAt) })
       .from(tables.contentFixes)
-      .where(eq(tables.contentFixes.status, "proposed"))
+      .where(matching.contentFixes(WAITING_STAFF_FIXES))
       .then(foundRow),
     db
       .select({ count: count(), oldest: min(tables.contentReviewFlags.createdAt) })
