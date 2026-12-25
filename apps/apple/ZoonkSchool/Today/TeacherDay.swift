@@ -129,7 +129,7 @@ struct TeacherDay: View {
         SubjectGlyph(subject: SchoolSubject.color(of: meeting.subjectKey))
       }
     } trailing: {
-      HStack(spacing: 8) {
+      AccessibilityStack(alignment: .center, spacing: 8, stackedSpacing: 4) {
         if today.meetings.contains(where: { $0 != meeting && $0.times.overlaps(meeting.times) }) {
           Image(systemName: "exclamationmark.circle")
             .accessibilityLabel(Text("Same time as another class", tableName: "Today"))
@@ -270,10 +270,9 @@ private struct ClassCard: View {
 
 private struct NoInternet: View {
   var body: some View {
-    Label {
+    HStack(spacing: 8) {
+      Image(systemName: "icloud.slash").accessibilityHidden(true)
       Text("No internet", tableName: "Today")
-    } icon: {
-      Image(systemName: "icloud.slash")
     }
     .typeStyle(.body)
     .foregroundStyle(.mutedForeground)

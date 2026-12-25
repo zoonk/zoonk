@@ -108,14 +108,15 @@ private struct Writing: View {
       }
 
       Section {
-        ChipChoices(title: Text("What do you need back?", tableName: "Teacher")) {
-          ForEach(MessageDraft.Asks.allCases, id: \.self) { asks in
-            chip(Text(asks.words), draft.asks == asks) { draft.asks = asks }
+        VStack(alignment: .leading, spacing: 20) {
+          ChipChoices(title: Text("What do you need back?", tableName: "Teacher")) {
+            ForEach(MessageDraft.Asks.allCases, id: \.self) { asks in
+              chip(Text(asks.words), draft.asks == asks) { draft.asks = asks }
+            }
           }
+          if draft.asks == .choice { AnswerFields(answers: $draft.answers) }
         }
         .listBlock()
-
-        if draft.asks == .choice { AnswerFields(answers: $draft.answers).listBlock() }
       }
 
       if recipients != nil { Delivery(draft: draft) }

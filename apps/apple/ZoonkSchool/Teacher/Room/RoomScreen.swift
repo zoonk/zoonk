@@ -111,7 +111,9 @@ private struct RoomStart: View {
           }
           .listBlock()
         }
+      }
 
+      Section {
         if !isTest, room.skills.count > 1 {
           FlowLayout(spacing: 8) {
             ForEach(choices(room.skills)) { skill in
@@ -126,11 +128,16 @@ private struct RoomStart: View {
           .accessibilityLabel(Text("Skills", tableName: "Teacher"))
           .listBlock()
         }
+      }
 
-        if let set = room.set {
-          PageHeader(set.title).listBlock()
+      if let set = room.set {
+        Section { PageHeader(set.title).listBlock() }
+
+        Section {
           if !isRace { questions(isTest ? set.questions : Array(set.questions.prefix(Self.shown))) }
+        }
 
+        Section {
           if !isTest {
             FlowLayout(spacing: 8) {
               way(
@@ -146,9 +153,11 @@ private struct RoomStart: View {
             }
             .listBlock()
           }
+        }
 
-          if isRace { PickTeams(students: room.here, teams: $teams).listBlock() }
+        Section { if isRace { PickTeams(students: room.here, teams: $teams).listBlock() } }
 
+        Section {
           if room.offersCards, !isTest {
             FlowLayout(spacing: 8) {
               way(
@@ -164,9 +173,11 @@ private struct RoomStart: View {
             }
             .listBlock()
           }
+        }
 
-          if usesCards { HoldCard().listBlock() }
-        } else {
+        Section { if usesCards { HoldCard().listBlock() } }
+      } else {
+        Section {
           Text(
             "Pick a course for this class first. Its questions show up here.", tableName: "Teacher"
           )

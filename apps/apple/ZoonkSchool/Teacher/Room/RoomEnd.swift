@@ -9,15 +9,18 @@ struct RoomEnd: View {
 
   var body: some View {
     ZoonkList {
-      Section {
-        PageHeader(run.set.title).listBlock()
-        if store.isWaiting(run) { SavedOnDevice().listBlock() }
-        if run.isRace { RaceTrack(places: run.places, isOver: true).listBlock() }
+      Section { PageHeader(run.set.title).listBlock() }
+      Section { if store.isWaiting(run) { SavedOnDevice().listBlock() } }
+      Section { if run.isRace { RaceTrack(places: run.places, isOver: true).listBlock() } }
 
+      Section {
         if !run.isTest, !run.countsTables {
-          ForEach(run.asked.filter(\.isShown)) { asked in
-            if let question = run.find(asked.id) { result(asked, question) }
+          VStack(alignment: .leading, spacing: 20) {
+            ForEach(run.asked.filter(\.isShown)) { asked in
+              if let question = run.find(asked.id) { result(asked, question) }
+            }
           }
+          .listBlock()
         }
       }
     }
@@ -59,6 +62,5 @@ struct RoomEnd: View {
       }
     }
     .accessibilityElement(children: .combine)
-    .listBlock()
   }
 }

@@ -15,7 +15,7 @@ struct StartWriting: View {
       let classes = dependencies.teacher.classes.lists[school.id]
 
       if classes.value?.classes.isEmpty != true {
-        HStack(spacing: 8) {
+        FlowLayout(spacing: 8) {
           meetingsButton(at: school)
           writeMenu(classes.value, at: school)
         }

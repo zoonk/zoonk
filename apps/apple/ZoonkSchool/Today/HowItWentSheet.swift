@@ -37,20 +37,24 @@ private struct HowItWentSheet: View {
         BarNote(LocalizedStringResource("That didn’t save. Try again.", table: "Today"))
       }
     ) {
-      TapChips {
-        chip(Text("We had class", tableName: "Today"), .taught)
-        if !meeting.plans.isEmpty {
-          chip(
-            Text(
-              "We didn’t finish", tableName: "Today",
-              comment: "The class happened and there's more of its topic to teach."), .started)
+      Section {
+        TapChips {
+          chip(Text("We had class", tableName: "Today"), .taught)
+          if !meeting.plans.isEmpty {
+            chip(
+              Text(
+                "We didn’t finish", tableName: "Today",
+                comment: "The class happened and there's more of its topic to teach."), .started)
+          }
+          chip(Text("No class today", tableName: "Today"), .skipped)
         }
-        chip(Text("No class today", tableName: "Today"), .skipped)
-      }
-      .listBlock()
-
-      WritingField(text: $note, limit: Self.mostWords, prompt: next)
         .listBlock()
+      }
+
+      Section {
+        WritingField(text: $note, limit: Self.mostWords, prompt: next)
+          .listBlock()
+      }
     } footer: {
       BusyButton(isBusy: change.running != nil, action: save) {
         Text("Save", tableName: "Today")

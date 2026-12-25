@@ -72,7 +72,9 @@ private struct RollView: View {
           if roll.isOpen { count }
         }
         .listBlock()
+      }
 
+      Section {
         if roll.slots.count > 1 {
           // Which lesson, or which part of the day.
           PickChips(
@@ -81,7 +83,9 @@ private struct RollView: View {
           ) { model.open(day: roll.day, slot: $0) }
           .listBlock()
         }
+      }
 
+      Section {
         if base.waiting?.wasTried == true { SavedOnDevice().listBlock() }
       }
 
@@ -158,6 +162,7 @@ private struct RollView: View {
     .fullScreenCover(isPresented: $isReadingCards) {
       RollCards(roll: roll) { model.keepCards($0, over: base) }
         .zoonkStyles()
+        .presentationBackground(Color(.background))
     }
     .sheet(isPresented: $isSayingWhy) {
       if let picked {

@@ -3,6 +3,45 @@
   "now": "2026-12-24T20:35:30Z",
   "answers": [
     {
+      "operation": "whoAmI",
+      "body": {
+        "data": {
+          "accountId": "01a2a9c4-04af-751b-a950-035b1897370e",
+          "buddy": null,
+          "kind": "adult",
+          "name": "Grace Lin",
+          "schools": [
+            {
+              "areas": {
+                "attendance": "change",
+                "classes": "see",
+                "contacts": "see",
+                "keys": "change",
+                "learning": "see",
+                "marks": "change",
+                "messages": "change",
+                "notes": "change",
+                "people": "see",
+                "teaching": "change",
+                "work": "change"
+              },
+              "color": "#1d4ed8",
+              "crestUrl": null,
+              "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "isFamily": false,
+              "keepsRecords": true,
+              "kind": "school",
+              "name": "Riverbend School",
+              "personId": "5b9e50f3-031b-7417-80c0-11cb3f001997",
+              "place": "US-OR",
+              "roles": [{ "name": null, "role": "teacher" }],
+              "timeZone": "Etc/GMT+10"
+            }
+          ]
+        }
+      }
+    },
+    {
       "operation": "takeAttendance",
       "body": {
         "data": {
@@ -147,45 +186,6 @@
               "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
               "className": "6A",
               "count": 7
-            }
-          ]
-        }
-      }
-    },
-    {
-      "operation": "whoAmI",
-      "body": {
-        "data": {
-          "accountId": "01a2a9c4-04af-751b-a950-035b1897370e",
-          "buddy": null,
-          "kind": "adult",
-          "name": "Grace Lin",
-          "schools": [
-            {
-              "areas": {
-                "attendance": "change",
-                "classes": "see",
-                "contacts": "see",
-                "keys": "change",
-                "learning": "see",
-                "marks": "change",
-                "messages": "change",
-                "notes": "change",
-                "people": "see",
-                "teaching": "change",
-                "work": "change"
-              },
-              "color": "#1d4ed8",
-              "crestUrl": null,
-              "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
-              "isFamily": false,
-              "keepsRecords": true,
-              "kind": "school",
-              "name": "Riverbend School",
-              "personId": "5b9e50f3-031b-7417-80c0-11cb3f001997",
-              "place": "US-OR",
-              "roles": [{ "name": null, "role": "teacher" }],
-              "timeZone": "Etc/GMT+10"
             }
           ]
         }

@@ -99,7 +99,9 @@ private struct SentPage: View {
     ZoonkList {
       Section {
         PageHeader(sent.title).listBlock()
+      }
 
+      Section {
         VStack(alignment: .leading, spacing: 12) {
           Text(verbatim: sent.words)
             .typeStyle(.message)
@@ -111,8 +113,10 @@ private struct SentPage: View {
           }
         }
         .listBlock()
+      }
 
-        counts
+      if !sent.choices.isEmpty || sent.kind == "file" || sent.kind == "tells" {
+        Section { VStack(spacing: 16) { counts }.listBlock() }
       }
 
       // Whom it didn't get to comes first: somebody has to tell them another way.
@@ -186,7 +190,6 @@ private struct AnswerCount: View {
         .accessibilityHidden(true)
     }
     .accessibilityElement(children: .combine)
-    .listBlock()
   }
 }
 

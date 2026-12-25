@@ -71,12 +71,16 @@ private struct AskedView: View {
           hands: run.usesCards || run.isRace || asked.isShown ? nil : asked.hands
         ) { counting = Counting(id: $0, most: run.room.here.count) }
         .listBlock()
+      }
 
+      Section {
         if asked.isShown, run.countsTables {
           TableHands(run: run) { counting = Counting(id: $0, most: run.teams[$0].count) }
             .listBlock()
         }
+      }
 
+      Section {
         if asked.isShown, run.isRace { RaceTrack(places: run.places).listBlock() }
       }
     }
@@ -139,6 +143,8 @@ private struct AskedView: View {
 private struct CountSheet: View {
   @Environment(\.dismiss) private var dismiss
 
+  @ScaledMetric(relativeTo: .largeTitle) private var width = 56.0
+
   let title: Text
   let count: Int?
   let most: Int
@@ -146,7 +152,7 @@ private struct CountSheet: View {
 
   var body: some View {
     DetailsSheet(title: title) {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 8)], spacing: 8) {
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: 8)], spacing: 8) {
         ForEach(0...most, id: \.self) { number in
           Button {
             pick(number)

@@ -119,8 +119,11 @@ private struct SeenClassPage: View {
         }
         .listBlock()
 
-        if let work { TestsToRead(page: page, read: work) }
+      }
 
+      Section { if let work { TestsToRead(page: page, read: work) } }
+
+      Section {
         if worked.count > 1, let subjectID {
           PickChips(
             worked.map {
@@ -131,7 +134,9 @@ private struct SeenClassPage: View {
           ) { pickedID = $0 }
           .listBlock()
         }
+      }
 
+      Section {
         if let read, case .failed = read.state { PartNotRead(read: read).listBlock() }
 
         if let learning, !stuck.isEmpty {
@@ -238,10 +243,9 @@ private struct Stuck: View {
       let choice = group.choice
 
       VStack(alignment: .leading, spacing: 12) {
-        HStack(spacing: -8) {
-          ForEach(people.prefix(Self.mostFaces), id: \.personId) {
-            Face(initials: $0.name.initials)
-          }
+        // As many as the largest text leaves room for.
+        ViewThatFits(in: .horizontal) {
+          ForEach((1...Self.mostFaces).reversed(), id: \.self) { faces($0) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
@@ -275,6 +279,12 @@ private struct Stuck: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .overlay { RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(Color(.border)) }
       .accessibilityElement(children: .contain)
+    }
+  }
+
+  private func faces(_ most: Int) -> some View {
+    HStack(spacing: -8) {
+      ForEach(people.prefix(most), id: \.personId) { Face(initials: $0.name.initials) }
     }
   }
 }

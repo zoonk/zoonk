@@ -119,37 +119,43 @@ private struct QuickNote: View {
     let more = Text("Say more", tableName: "Teacher")
 
     DetailsSheet(title: Text(verbatim: about.name), note: note) {
-      ChipChoices(title: Text("What happened?", tableName: "Teacher")) {
-        ForEach(about.kinds) { one in
-          ToggleChip(isOn: one == kind, kind: .one) {
-            kind = one
-          } label: {
-            Text(verbatim: one.name)
+      Section {
+        ChipChoices(title: Text("What happened?", tableName: "Teacher")) {
+          ForEach(about.kinds) { one in
+            ToggleChip(isOn: one == kind, kind: .one) {
+              kind = one
+            } label: {
+              Text(verbatim: one.name)
+            }
           }
         }
-      }
-      .listBlock()
-
-      WritingField(text: $words, limit: Self.mostWords, prompt: more)
         .listBlock()
-
-      ChipChoices(title: Text("Who can read it", tableName: "Teacher")) {
-        ToggleChip(isOn: !familySees, kind: .one) {
-          familySees = false
-        } label: {
-          Text(
-            "Their teachers", tableName: "Teacher",
-            comment: "Who can read a note about a student: only the people who teach them.")
-        }
-        ToggleChip(isOn: familySees, kind: .one) {
-          familySees = true
-        } label: {
-          Text(
-            "Their family too", tableName: "Teacher",
-            comment: "Who can read a note about a student: their teachers and their family.")
-        }
       }
-      .listBlock()
+
+      Section {
+        WritingField(text: $words, limit: Self.mostWords, prompt: more)
+          .listBlock()
+      }
+
+      Section {
+        ChipChoices(title: Text("Who can read it", tableName: "Teacher")) {
+          ToggleChip(isOn: !familySees, kind: .one) {
+            familySees = false
+          } label: {
+            Text(
+              "Their teachers", tableName: "Teacher",
+              comment: "Who can read a note about a student: only the people who teach them.")
+          }
+          ToggleChip(isOn: familySees, kind: .one) {
+            familySees = true
+          } label: {
+            Text(
+              "Their family too", tableName: "Teacher",
+              comment: "Who can read a note about a student: their teachers and their family.")
+          }
+        }
+        .listBlock()
+      }
     } footer: {
       BusyButton(isBusy: change.running != nil, action: save) {
         Text("Save", tableName: "Teacher")

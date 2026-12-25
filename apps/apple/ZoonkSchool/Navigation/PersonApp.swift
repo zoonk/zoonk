@@ -92,6 +92,8 @@ private struct SchoolLayer: ViewModifier {
           .environment(router)
           .environment(\.isTaskScreen, true)
           .zoonkStyles()
+          // Without one of its own, a sheet closing over a task takes the task's background with it.
+          .presentationBackground(Color(.background))
       }
       .sheet(item: router.sheet(over: depth)) { sheet in
         sheet.screen

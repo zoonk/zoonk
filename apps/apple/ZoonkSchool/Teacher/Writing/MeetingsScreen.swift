@@ -69,8 +69,9 @@ private struct MeetingsScreen: View {
     return ZoonkList {
       Section {
         PageHeader(title).listBlock()
-        offerButton(isFirst: times.isEmpty).listBlock()
       }
+
+      Section { offerButton(isFirst: times.isEmpty).listBlock() }
 
       ForEach(days.keys.sorted(), id: \.self) { day in
         Section {
@@ -164,69 +165,79 @@ private struct OfferTimes: View {
     let chosen = classID ?? classes.first?.id
 
     DetailsSheet(title: Text("Talk with families", tableName: "Teacher"), note: note) {
-      if classes.count > 1 {
-        Picker(
-          selection: Binding {
-            chosen
-          } set: {
-            classID = $0
+      Section {
+        if classes.count > 1 {
+          Picker(
+            selection: Binding {
+              chosen
+            } set: {
+              classID = $0
+            }
+          ) {
+            ForEach(classes, id: \.id) { Text(verbatim: $0.name).tag(String?.some($0.id)) }
+          } label: {
+            Text("Class", tableName: "Teacher")
           }
-        ) {
-          ForEach(classes, id: \.id) { Text(verbatim: $0.name).tag(String?.some($0.id)) }
-        } label: {
-          Text("Class", tableName: "Teacher")
+          .listBlock()
+        }
+      }
+
+      Section {
+        VStack(alignment: .leading, spacing: 12) {
+          DatePicker(
+            selection: $day, in: firstDay...firstDay.addingTimeInterval(365 * 24 * 60 * 60),
+            displayedComponents: .date
+          ) { Text("Day", tableName: "Teacher") }
+          DatePicker(selection: $starts, displayedComponents: .hourAndMinute) {
+            Text("Starts", tableName: "Teacher", comment: "The hour the meetings start.")
+          }
+          DatePicker(selection: $ends, displayedComponents: .hourAndMinute) {
+            Text("Ends", tableName: "Teacher", comment: "The hour the meetings end.")
+          }
+        }
+        // A school's day and its hours are its own, wherever its teacher is.
+        .environment(\.timeZone, .gmt)
+        .typeStyle(.rowTitle)
+        .listBlock()
+      }
+
+      Section {
+        ChipChoices(title: Text("Each talk", tableName: "Teacher")) {
+          ForEach(Self.lengths, id: \.self) { length in
+            ToggleChip(isOn: length == minutes, kind: .one) {
+              minutes = length
+            } label: {
+              Text(verbatim: PlanDate.exactDuration(seconds: length * 60))
+            }
+          }
         }
         .listBlock()
       }
 
-      VStack(alignment: .leading, spacing: 12) {
-        DatePicker(
-          selection: $day, in: firstDay...firstDay.addingTimeInterval(365 * 24 * 60 * 60),
-          displayedComponents: .date
-        ) { Text("Day", tableName: "Teacher") }
-        DatePicker(selection: $starts, displayedComponents: .hourAndMinute) {
-          Text("Starts", tableName: "Teacher", comment: "The hour the meetings start.")
-        }
-        DatePicker(selection: $ends, displayedComponents: .hourAndMinute) {
-          Text("Ends", tableName: "Teacher", comment: "The hour the meetings end.")
-        }
-      }
-      // A school's day and its hours are its own, wherever its teacher is.
-      .environment(\.timeZone, .gmt)
-      .typeStyle(.rowTitle)
-      .listBlock()
-
-      ChipChoices(title: Text("Each talk", tableName: "Teacher")) {
-        ForEach(Self.lengths, id: \.self) { length in
-          ToggleChip(isOn: length == minutes, kind: .one) {
-            minutes = length
-          } label: {
-            Text(verbatim: PlanDate.exactDuration(seconds: length * 60))
+      Section {
+        ChipChoices(title: Text("How", tableName: "Teacher", comment: "How a meeting happens.")) {
+          ForEach(Way.allCases, id: \.self) { one in
+            ToggleChip(isOn: one == way, kind: .one) {
+              way = one
+            } label: {
+              words(for: one)
+            }
           }
         }
-      }
-      .listBlock()
-
-      ChipChoices(title: Text("How", tableName: "Teacher", comment: "How a meeting happens.")) {
-        ForEach(Way.allCases, id: \.self) { one in
-          ToggleChip(isOn: one == way, kind: .one) {
-            way = one
-          } label: {
-            words(for: one)
-          }
-        }
-      }
-      .listBlock()
-
-      if way != .phone {
-        LineField(
-          text: $place,
-          title: way == .video
-            ? Text("Video link", tableName: "Teacher") : Text("Room", tableName: "Teacher"),
-          limit: Self.mostLetters, capitalization: way == .video ? .never : .sentences,
-          keyboard: way == .video ? .URL : .default
-        )
         .listBlock()
+      }
+
+      Section {
+        if way != .phone {
+          LineField(
+            text: $place,
+            title: way == .video
+              ? Text("Video link", tableName: "Teacher") : Text("Room", tableName: "Teacher"),
+            limit: Self.mostLetters, capitalization: way == .video ? .never : .sentences,
+            keyboard: way == .video ? .URL : .default
+          )
+          .listBlock()
+        }
       }
     } footer: {
       BusyButton(isBusy: offering.running != nil) {
