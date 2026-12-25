@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Beep" : {
+      "comment" : "Name of the robot study buddy"
+    },
+    "Noodle" : {
+      "comment" : "Playful name of the brain-with-legs study buddy; each language has its own"
+    },
+    "Otto" : {
+      "comment" : "Name of the octopus study buddy"
+    },
+    "Zu" : {
+      "comment" : "Name of the alien study buddy"
+    }
+  },
+  "version" : "1.0"
+}

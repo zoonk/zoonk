@@ -40,7 +40,8 @@ private struct FirstCard: View {
       if let buddy = sessions.current?.who.buddy, order.now != nil || day.catchUp != nil {
         OwnBuddy(buddy: buddy, height: Self.buddyHeight)
           .padding(.trailing, 20)
-          .offset(y: -Self.buddyHeight)
+          // Its own shadow is under its feet, and touches the card.
+          .offset(y: 4 - Self.buddyHeight)
       }
     }
   }

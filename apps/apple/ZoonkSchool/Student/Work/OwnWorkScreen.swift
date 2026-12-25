@@ -113,8 +113,10 @@ extension HandInFlow.Trouble {
     case .otherKind:
       LocalizedStringResource("That kind of file can’t be handed in", table: "Study")
     case .tooBig:
-      LocalizedStringResource("That file is too big. The most is 4 MB.", table: "Study")
-    case .tooMany: LocalizedStringResource("10 files is the most", table: "Study")
+      LocalizedStringResource(
+        "That file is too big. The most is \(PickedFile.mostMegabytes) MB.", table: "Study")
+    case .tooMany:
+      LocalizedStringResource("\(PickedFile.mostFiles) files is the most", table: "Study")
     }
   }
 }
@@ -137,31 +139,35 @@ private struct HandInSections: View {
     }
 
     Section {
-      if !work.prompt.isEmpty {
-        Text(verbatim: work.prompt)
-          .typeStyle(.reading)
-          .listBlock()
-      }
-
-      if !work.texts.isEmpty {
-        TextsFirst(texts: work.texts, startsOpen: flow.isOpen && work.text.isEmpty)
-      }
-      if flow.isOpen, let points = work.readFor, !points.isEmpty { ReadFor(points: points) }
-      if task.state == .handedIn { WithTeacher() }
-
-      if task.asksText, !isInReply {
-        if flow.isOpen {
-          WrittenAnswer(flow: flow)
-        } else if !task.text.isEmpty {
-          Text(verbatim: task.text)
+      Group {
+        if !work.prompt.isEmpty {
+          Text(verbatim: work.prompt)
             .typeStyle(.reading)
-            .textSelection(.enabled)
             .listBlock()
         }
-      }
 
-      if flow.isOpen, let note = flow.pageNote { PageNoteLine(note: note) }
-      WorkFiles(accepts: work.accepts, task: task, flow: flow, recorder: recorder, way: $way)
+        if !work.texts.isEmpty {
+          TextsFirst(texts: work.texts, startsOpen: flow.isOpen && work.text.isEmpty)
+        }
+        if flow.isOpen, let points = work.readFor, !points.isEmpty { ReadFor(points: points) }
+        if task.state == .handedIn { WithTeacher() }
+
+        if task.asksText, !isInReply {
+          if flow.isOpen {
+            WrittenAnswer(flow: flow)
+          } else if !task.text.isEmpty {
+            Text(verbatim: task.text)
+              .typeStyle(.reading)
+              .textSelection(.enabled)
+              .listBlock()
+          }
+        }
+
+        if flow.isOpen, let note = flow.pageNote { PageNoteLine(note: note) }
+        WorkFiles(accepts: work.accepts, task: task, flow: flow, recorder: recorder, way: $way)
+      }
+      // They're the parts of one page, not rows of a list.
+      .listRowSeparator(.hidden)
     }
   }
 }

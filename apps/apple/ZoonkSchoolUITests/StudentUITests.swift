@@ -15,10 +15,11 @@ struct StudentUITests {
     try press("Start")
     try find("30 min")
     try press("Start")
-    try press("True")
+    let questions = try questions()
+    try press(questions[0].firstChoice)
     try press("Next")
-    try find("Which is the same mix, in a smaller bowl?")
-    try press("6 cups of oats and 2 of nuts")
+    try find(questions[1].words)
+    try press(questions[1].firstChoice)
     try find("No connection. Your answers are safe here until it’s back.")
     app.terminate()
 
@@ -27,7 +28,7 @@ struct StudentUITests {
         "answerTest", "beatTest", "handInTest", "openMyDay", "seeTestToTake", "startTest", "whoAmI",
       ]))
     try press("Start", within: 30)
-    try find("Which mix has the most mango?")
+    try find(questions[2].words)
     app.terminate()
 
     // Nobody stays on the device for the next test.
@@ -54,12 +55,31 @@ struct StudentUITests {
     operations.map { ["operation": $0, "status": 0] }
   }
 
-  /// `first` come before what the school answered.
-  private func start(first: [[String: Any]]) throws {
+  /// The test's questions, in the order the school asked them.
+  private func questions() throws -> [(words: String, firstChoice: String)] {
+    let answers = try #require(try study()["answers"] as? [[String: Any]])
+    let asked = answers.lazy.filter { $0["operation"] as? String == "seeTestToTake" }
+      .compactMap { ($0["body"] as? [String: Any])?["data"] as? [String: Any] }
+      .compactMap { ($0["open"] as? [String: Any])?["questions"] as? [[String: Any]] }.first
+
+    return try #require(asked).map {
+      (
+        words: $0["question"] as? String ?? "",
+        firstChoice: ($0["options"] as? [String])?.first ?? "True"
+      )
+    }
+  }
+
+  private func study() throws -> [String: Any] {
     let file = try #require(
       Bundle(for: StudentToken.self).url(forResource: "study", withExtension: "json"))
-    var stored = try #require(
+    return try #require(
       JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+  }
+
+  /// `first` come before what the school answered.
+  private func start(first: [[String: Any]]) throws {
+    var stored = try study()
     let theirs = try #require(stored["answers"] as? [[String: Any]])
     stored["answers"] = first + theirs
     app.launchEnvironment["ZOONK_STORED_PERSON"] = String(

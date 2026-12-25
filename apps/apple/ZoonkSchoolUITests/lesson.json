@@ -343,7 +343,10 @@
       "operation": "seeNextLesson",
       "body": {
         "data": {
-          "lesson": { "id": "6925802f-526e-89db-8db9-5be51201e481", "title": "Paint that matches" }
+          "lesson": {
+            "id": "3110304c-7de9-8942-88d5-5c457f083c50",
+            "title": "A recipe for the whole class picnic"
+          }
         }
       }
     }
