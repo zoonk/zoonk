@@ -12,6 +12,7 @@ type Check = { command: string; name: string };
 const FIXES: Check[] = [
   { command: "node scripts/check/export-lists.mts", name: "package exports" },
   { command: "pnpm openapi:generate", name: "API contracts" },
+  { command: "pnpm characters", name: "iOS and Android character acts" },
   { command: "pnpm i18n:extract", name: "web catalogs" },
   { command: "pnpm --filter @zoonk/i18n i18n:spacing", name: "translation spacing" },
   { command: "pnpm format:fix", name: "format" },
