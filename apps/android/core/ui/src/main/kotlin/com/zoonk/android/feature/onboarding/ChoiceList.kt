@@ -11,7 +11,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -127,6 +131,37 @@ fun <T> ChoiceList(
             }
         }
     }
+}
+
+/**
+ * A row's own edit: a pick shows and stays busy while it saves, and picking [value] again only calls [onDismiss].
+ */
+@Composable
+fun SavingChoiceList(
+    choices: List<Choice<String>>,
+    value: String?,
+    label: String,
+    pending: Boolean,
+    onDismiss: () -> Unit,
+    onPick: (String) -> Unit,
+) {
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val saving = picked.takeIf { pending }
+    ChoiceList(
+        choices = choices,
+        value = saving ?: value,
+        label = label,
+        readOnly = pending,
+        busyValue = saving,
+        onChange = {
+            if (it == value) {
+                onDismiss()
+            } else {
+                picked = it
+                onPick(it)
+            }
+        },
+    )
 }
 
 /**

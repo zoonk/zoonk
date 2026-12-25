@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
+import com.zoonk.android.feature.onboarding.SavingChoiceList
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.varietyNameInSentence
@@ -64,7 +65,6 @@ fun VarietySheet(
     val title = stringResource(R.string.onboarding_variety_title)
     val locale = currentLocale()
     val note = varietyNote(LocalResources.current, locale, variety.language, variety.region, variety.taughtRegion)
-    var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val choices =
         listOf(Choice(NO_REGION, stringResource(R.string.onboarding_variety_none))) +
             variety.choices.map { Choice(it.code, it.name) }
@@ -87,20 +87,13 @@ fun VarietySheet(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        ChoiceList(
+        SavingChoiceList(
             choices = choices,
             value = variety.region ?: NO_REGION,
             label = title,
-            readOnly = pending,
-            busyValue = picked.takeIf { pending },
-            onChange = {
-                if (it == (variety.region ?: NO_REGION)) {
-                    onDismiss()
-                } else {
-                    picked = it
-                    onPick(it.ifEmpty { null })
-                }
-            },
+            pending = pending,
+            onDismiss = onDismiss,
+            onPick = { onPick(it.ifEmpty { null }) },
         )
     }
 }

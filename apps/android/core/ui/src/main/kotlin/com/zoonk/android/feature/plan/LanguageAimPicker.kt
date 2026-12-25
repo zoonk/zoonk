@@ -4,14 +4,10 @@ import android.content.res.Resources
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
-import com.zoonk.android.feature.onboarding.ChoiceList
+import com.zoonk.android.feature.onboarding.SavingChoiceList
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.languageName
@@ -51,10 +47,9 @@ fun LanguageAimSheet(
     failed: Boolean = false,
     label: String? = null,
 ) {
-    var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val title = stringResource(R.string.onboarding_aim_picker_title)
     TitledSheet(title, onDismiss) {
-        ChoiceList(
+        SavingChoiceList(
             choices =
                 choices.map { choice ->
                     Choice(
@@ -68,16 +63,9 @@ fun LanguageAimSheet(
                 },
             value = aim,
             label = title,
-            readOnly = pending,
-            busyValue = picked.takeIf { pending },
-            onChange = {
-                if (it == aim) {
-                    onDismiss()
-                } else {
-                    picked = it
-                    onPick(it)
-                }
-            },
+            pending = pending,
+            onDismiss = onDismiss,
+            onPick = onPick,
         )
         if (failed) Text(stringResource(R.string.onboarding_save_failed), color = MaterialTheme.colorScheme.error)
     }
