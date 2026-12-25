@@ -279,7 +279,5 @@ describe(markPlansChanged, () => {
     expect([one, two, three, other].map((row) => versions.get(row.id))).toStrictEqual([1, 1, 1, 0]);
 
     await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [] }));
-
-    expect(other.id).not.toBe(one.id);
   });
 });

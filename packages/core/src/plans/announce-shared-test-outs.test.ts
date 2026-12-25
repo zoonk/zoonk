@@ -19,20 +19,35 @@ import { decidePathChange } from "./path/decide-path-change";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
+async function setup() {
+  freezeClock();
+  vi.setSystemTime(NOW);
+  const user = await userFixture();
+  const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 2 }] });
+
+  const [source, other] = await Promise.all([
+    unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
+    unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
+  ]);
+
+  await createGoalPath({ goalId: source.goal.id, graph: library.graph });
+  await createGoalPath({ goalId: other.goal.id, graph: library.graph });
+  const { items } = await loadGoalPlan(source.goal.id);
+
+  const input = {
+    goalId: source.goal.id,
+    items,
+    knownSkillIds: new Set([library.skills[0]?.id ?? ""]),
+    testedOutAt: NOW,
+    timeZone: "UTC",
+  };
+
+  return { input, library, other, source, user };
+}
+
 describe("shared test-out notices", () => {
   it("recovers a committed skip on retry while preserving the entire shown day", async () => {
-    freezeClock();
-    vi.setSystemTime(NOW);
-    const user = await userFixture();
-    const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 2 }] });
-
-    const [source, other] = await Promise.all([
-      unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
-      unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
-    ]);
-
-    await createGoalPath({ goalId: source.goal.id, graph: library.graph });
-    await createGoalPath({ goalId: other.goal.id, graph: library.graph });
+    const { input, library, other, user } = await setup();
 
     const day = await studySessionFixture({ goalId: other.goal.id, userId: user.id });
 
@@ -60,17 +75,6 @@ describe("shared test-out notices", () => {
         sessionId: day.id,
       }),
     ]);
-
-    const { items } = await loadGoalPlan(source.goal.id);
-
-    const input = {
-      followToday: false,
-      goalId: source.goal.id,
-      items,
-      knownSkillIds: new Set([library.skills[0]?.id ?? ""]),
-      testedOutAt: NOW,
-      timeZone: "UTC",
-    };
 
     await writeLearnerChange({ planInputs: true, userId: user.id }, (tx) =>
       testOutKnownPlanItems(tx, input),
@@ -127,29 +131,11 @@ describe("shared test-out notices", () => {
   });
 
   it("still announces the test-out goal's own skip while another goal's plan is busy", async () => {
-    freezeClock();
-    vi.setSystemTime(NOW);
-    const user = await userFixture();
-    const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 2 }] });
-
-    const [source, other] = await Promise.all([
-      unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
-      unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
-    ]);
-
-    await createGoalPath({ goalId: source.goal.id, graph: library.graph });
-    await createGoalPath({ goalId: other.goal.id, graph: library.graph });
-    const { items } = await loadGoalPlan(source.goal.id);
+    const { input, other, source } = await setup();
     const stop = new AbortController();
     const marking = markPlanInputsUntil({ planId: other.plan.id, signal: stop.signal });
 
-    const testOut = markPlanItemsTestedOut({
-      goalId: source.goal.id,
-      items,
-      knownSkillIds: new Set([library.skills[0]?.id ?? ""]),
-      testedOutAt: NOW,
-      timeZone: "UTC",
-    });
+    const testOut = markPlanItemsTestedOut(input);
 
     try {
       await expect(testOut).resolves.toMatchObject({ changeId: expect.any(String) });
@@ -165,28 +151,7 @@ describe("shared test-out notices", () => {
   });
 
   it("does not announce a shared test-out after its goal was archived", async () => {
-    freezeClock();
-    vi.setSystemTime(NOW);
-    const user = await userFixture();
-    const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 2 }] });
-
-    const [source, other] = await Promise.all([
-      unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
-      unplannedGoalFixture({ settings: { startDate: "2020-09-28" }, userId: user.id }),
-    ]);
-
-    await createGoalPath({ goalId: source.goal.id, graph: library.graph });
-    await createGoalPath({ goalId: other.goal.id, graph: library.graph });
-    const { items } = await loadGoalPlan(source.goal.id);
-
-    const input = {
-      followToday: false,
-      goalId: source.goal.id,
-      items,
-      knownSkillIds: new Set([library.skills[0]?.id ?? ""]),
-      testedOutAt: NOW,
-      timeZone: "UTC",
-    };
+    const { input, other, user } = await setup();
 
     await writeLearnerChange({ planInputs: true, userId: user.id }, (tx) =>
       testOutKnownPlanItems(tx, input),
