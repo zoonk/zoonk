@@ -1,6 +1,13 @@
 import SwiftUI
 
 /// A checkpoint keeps the right answer until the duel ends.
+extension PracticeItemResult {
+  init(answer: PracticeAnswer, feedback: some QuestionFeedback) {
+    self.init(
+      answer: answer, correctAnswer: feedback.correctAnswer, isCorrect: feedback.isCorrect)
+  }
+}
+
 struct PracticeItemResult: Equatable {
   let answer: PracticeAnswer
   let correctAnswer: PracticeAnswer?

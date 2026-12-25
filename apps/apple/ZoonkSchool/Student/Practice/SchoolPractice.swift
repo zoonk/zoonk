@@ -34,7 +34,7 @@ struct SignedPages: Hashable, Sendable {
 }
 
 /// How an answer went.
-struct SchoolFeedback: Hashable, Sendable, Decodable {
+struct SchoolFeedback: QuestionFeedback, Hashable, Sendable, Decodable {
   let blank: Bool
   let correctAnswer: PracticeAnswer?
   let formattedAnswer: String?

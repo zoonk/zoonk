@@ -59,7 +59,7 @@ struct SchoolsClient: Sendable {
     let request = HTTPRequest(method: .get, scheme: nil, authority: nil, path: "/schools/\(path)")
 
     do {
-      let (response, body) = try await SchoolDoorMiddleware(session: session).intercept(
+      let (response, body) = try await HeaderFieldsMiddleware.school(session).intercept(
         request, body: nil, baseURL: baseURL.appending(path: "v1"), operationID: "file"
       ) { [transport] in
         try await transport.send($0, body: $1, baseURL: $2, operationID: "file")
@@ -97,7 +97,7 @@ struct SchoolsClient: Sendable {
       transport: transport,
       middlewares: [
         SchoolAnswerMiddleware(isSignedIn: session != nil), LostConnectionMiddleware(),
-        SchoolDoorMiddleware(session: session), BaseMapMiddleware(requests: baseMaps),
+        HeaderFieldsMiddleware.school(session), BaseMapMiddleware(requests: baseMaps),
       ])
 
     do {
@@ -134,29 +134,22 @@ private struct PatientTransport: ClientTransport {
   }
 }
 
-private struct SchoolDoorMiddleware: ClientMiddleware {
+extension HeaderFieldsMiddleware {
   private static let messageLink = HTTPField.Name("x-zoonk-message-link")!
   private static let schoolSession = HTTPField.Name("x-zoonk-school-session")!
 
-  let session: AuthenticatedSession?
+  /// Who's at the schools' door. Two at once is nobody.
+  fileprivate static func school(_ session: AuthenticatedSession?) -> Self {
+    var fields: HTTPFields = [.acceptLanguage: Bundle.main.preferredLocalizations.first ?? "en"]
 
-  func intercept(
-    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String,
-    next:
-      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    var request = request
-    request.headerFields[.acceptLanguage] = Bundle.main.preferredLocalizations.first ?? "en"
-
-    // Two at once is nobody.
     switch session?.door {
-    case .account: request.headerFields[.authorization] = session.map { "Bearer \($0.bearerToken)" }
-    case .message: request.headerFields[Self.messageLink] = session?.bearerToken
-    case .school: request.headerFields[Self.schoolSession] = session?.bearerToken
+    case .account: fields[.authorization] = session.map { "Bearer \($0.bearerToken)" }
+    case .message: fields[messageLink] = session?.bearerToken
+    case .school: fields[schoolSession] = session?.bearerToken
     case nil: break
     }
 
-    return try await next(request, body, baseURL)
+    return Self(fields: fields)
   }
 }
 
@@ -170,8 +163,7 @@ private struct LostConnectionMiddleware: ClientMiddleware {
 
   func intercept(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String,
-    next:
-      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
+    next: NextMiddleware
   ) async throws -> (HTTPResponse, HTTPBody?) {
     do {
       return try await next(request, body, baseURL)
@@ -189,19 +181,15 @@ private struct LostConnectionMiddleware: ClientMiddleware {
 }
 
 /// Reads what isn't a plain yes once, for every operation.
-private struct SchoolAnswerMiddleware: ClientMiddleware {
+private struct SchoolAnswerMiddleware: AnswerMiddleware {
   let isSignedIn: Bool
 
-  func intercept(
-    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String,
-    next:
-      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    let (response, answer) = try await next(request, body, baseURL)
-
+  func incoming(_ response: HTTPResponse, _ body: HTTPBody?, to operationID: String) async throws
+    -> (HTTPResponse, HTTPBody?)
+  {
     switch response.status.code {
     case 202: throw HeldForOffice()
-    case ..<400: return (response, answer)
+    case ..<400: return (response, body)
     case 401 where isSignedIn: throw APIError.unauthorized
     case 404: throw APIError.notFound
     default: break
@@ -209,7 +197,7 @@ private struct SchoolAnswerMiddleware: ClientMiddleware {
 
     var refusal: SchoolRefusal?
 
-    if let answer, let data = try? await Data(collecting: answer, upTo: 1_000_000) {
+    if let body, let data = try? await Data(collecting: body, upTo: 1_000_000) {
       refusal = try? JSONDecoder().decode(SchoolRefusal.self, from: data)
     }
 

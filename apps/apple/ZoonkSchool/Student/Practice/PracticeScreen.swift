@@ -147,9 +147,7 @@ private struct PlayedPractice: View {
     PracticeQuestionView(
       question: question, labels: Self.labels,
       result: feedback.map {
-        PracticeItemResult(
-          answer: $0.answer, correctAnswer: $0.feedback.correctAnswer,
-          isCorrect: $0.feedback.isCorrect)
+        PracticeItemResult(answer: $0.answer, feedback: $0.feedback)
       },
       isLocked: !run.acceptsAnswer, continuesSet: continuesSet, askedIn: practice.title,
       transcript: feedback?.feedback.transcript, draft: $run.draft,
@@ -170,11 +168,7 @@ private struct PlayedPractice: View {
     guard let (answer, feedback) = feedback, let question else { return nil }
 
     return CheckedQuestion(
-      answer: answer, question: question, labels: Self.labels, isCorrect: feedback.isCorrect,
-      blank: feedback.blank,
-      correctAnswer: feedback.formattedAnswer.map(PracticeAnswer.text) ?? feedback.correctAnswer,
-      explanation: feedback.explanation,
-      workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
+      answer: answer, question: question, labels: Self.labels, feedback: feedback)
   }
 
   private var segments: [TaskSegment] {

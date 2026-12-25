@@ -95,33 +95,26 @@ extension FailedRequests {
 }
 
 /// Passes the refusal's body on, for the feature to read its code.
-struct RefusalMiddleware: ClientMiddleware {
+struct RefusalMiddleware: AnswerMiddleware {
   let failures: FailedRequests
 
-  func intercept(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String,
-    next:
-      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    let (response, responseBody) = try await next(request, body, baseURL)
-
+  func incoming(_ response: HTTPResponse, _ body: HTTPBody?, to operationID: String) async throws
+    -> (HTTPResponse, HTTPBody?)
+  {
     guard response.status.code >= 400, response.status != .unauthorized,
       response.status != .notFound
     else {
-      return (response, responseBody)
+      return (response, body)
     }
 
     var refusal = FailedRequest(operation: operationID, status: response.status.code)
     defer { failures.heard(refusal) }
 
-    guard let responseBody else {
+    guard let body else {
       return (response, nil)
     }
 
-    let data = try await Data(collecting: responseBody, upTo: .max)
+    let data = try await Data(collecting: body, upTo: .max)
     let answer = try? JSONDecoder().decode(Components.Schemas._Error.self, from: data)
     refusal.code = answer?.error.code
 

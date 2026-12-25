@@ -1,5 +1,29 @@
 import SwiftUI
 
+/// How an answer to a question went, as each app's API says it.
+protocol QuestionFeedback {
+  var blank: Bool { get }
+  var correctAnswer: PracticeAnswer? { get }
+  var explanation: String? { get }
+  var formattedAnswer: String? { get }
+  var isCorrect: Bool { get }
+  var workedSteps: [String] { get }
+}
+
+extension CheckedQuestion {
+  init(
+    answer: PracticeAnswer, question: PracticeQuestion, labels: PracticeTrueFalseLabels,
+    feedback: some QuestionFeedback
+  ) {
+    self.init(
+      answer: answer, question: question, labels: labels, isCorrect: feedback.isCorrect,
+      blank: feedback.blank,
+      correctAnswer: feedback.formattedAnswer.map(PracticeAnswer.text) ?? feedback.correctAnswer,
+      explanation: feedback.explanation,
+      workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
+  }
+}
+
 struct CheckedQuestion {
   let answer: PracticeAnswer
   let question: PracticeQuestion

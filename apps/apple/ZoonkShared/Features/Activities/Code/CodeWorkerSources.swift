@@ -239,6 +239,7 @@ enum CodeWorkerSources {
       return { $zoonk: "object", entries: Object.keys(value).map((key) => [key, inner(value[key])]), name };
     }
 
+    // copied-on-purpose: Swift can't import the player's worker, and this one reads WebKit's errors.
     function send(stream, args) {
       if (!state.finished) {
         post({ args: args.map((arg) => toCloneable(arg, 0, [])), id: state.id, stream, type: "log" });

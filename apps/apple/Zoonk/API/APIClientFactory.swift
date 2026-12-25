@@ -71,7 +71,7 @@ struct APIClientFactory {
       configuration: .init(dateTranscoder: .iso8601WithFractionalSeconds),
       transport: transport,
       middlewares: [
-        RefusalMiddleware(failures: .shared), APIRequestMiddleware(token: token),
+        RefusalMiddleware(failures: .shared), HeaderFieldsMiddleware.learner(token: token),
         BaseMapMiddleware(requests: baseMaps),
       ]
         + (keys.isEmpty ? [] : [ExplicitNullMiddleware(keys: keys)])
@@ -101,7 +101,7 @@ struct APIClientFactory {
       let (response, body) = try await RefusalMiddleware(failures: .shared).intercept(
         request, body: nil, baseURL: serverURL, operationID: operationID
       ) { [transport] request, body, baseURL in
-        try await APIRequestMiddleware(token: token).intercept(
+        try await HeaderFieldsMiddleware.learner(token: token).intercept(
           request, body: body, baseURL: baseURL, operationID: operationID
         ) { request, body, baseURL in
           try await transport.send(request, body: body, baseURL: baseURL, operationID: operationID)

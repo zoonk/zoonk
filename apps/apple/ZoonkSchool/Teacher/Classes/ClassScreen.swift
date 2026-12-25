@@ -242,7 +242,7 @@ private struct Stuck: View {
     if let group = learning.group {
       let choice = group.choice
 
-      VStack(alignment: .leading, spacing: 12) {
+      CardFace {
         // As many as the largest text leaves room for.
         ViewThatFits(in: .horizontal) {
           ForEach((1...Self.mostFaces).reversed(), id: \.self) { faces($0) }
@@ -275,10 +275,6 @@ private struct Stuck: View {
           .foregroundStyle(.mutedForeground)
         }
       }
-      .padding(20)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .overlay { RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(Color(.border)) }
-      .accessibilityElement(children: .contain)
     }
   }
 

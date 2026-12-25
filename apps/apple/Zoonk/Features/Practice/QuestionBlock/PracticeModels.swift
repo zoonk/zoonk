@@ -5,7 +5,7 @@ enum AnswerSender: Sendable {
   case check, notSure
 }
 
-struct PracticeFeedback: Hashable, Sendable, Decodable {
+struct PracticeFeedback: QuestionFeedback, Hashable, Sendable, Decodable {
   struct Hyperdrive: Hashable, Sendable, Decodable {
     let streak: Int
   }
