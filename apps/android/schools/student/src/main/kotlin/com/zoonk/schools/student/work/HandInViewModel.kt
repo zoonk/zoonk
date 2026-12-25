@@ -82,7 +82,7 @@ internal class HandInViewModel(
     private val assignmentId: String,
     private val store: OwnWorkStore,
     drafts: DraftStore,
-    sessions: SessionSource,
+    private val sessions: SessionSource,
 ) : ViewModel() {
     val visit = Visit()
     val trouble = visit.outcome<HandInTrouble>()
@@ -111,6 +111,8 @@ internal class HandInViewModel(
         private set
     var isMicrophoneOff by mutableStateOf(false)
 
+    /** Whoever opened the page. */
+    private val owner = sessions.current?.accountId
     private val draft = sessions.current?.let { drafts.open(it, "handIn.$assignmentId", UnsavedText.serializer()) }
     private val paste = PasteWatch()
 
@@ -164,6 +166,8 @@ internal class HandInViewModel(
 
     private suspend fun <T> send(write: suspend (UnsavedText, Boolean) -> MutationResult<T>): Pair<String, MutationResult<T>> {
         val sent = UnsavedText(written, known)
+        // One that waited its turn never goes out as the next student on this phone.
+        if (sessions.current?.accountId != owner) return sent.text to MutationResult.Obsolete
         val pastes = paste.pastes
         known = known.take(MOST_KNOWN - 1) + sent.text
         val answer = write(sent, paste.hasPasted)

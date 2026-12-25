@@ -24,6 +24,7 @@ import com.zoonk.schools.data.OwnWorkStore
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.who
 import com.zoonk.schools.files.FileToSend
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -36,6 +37,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -65,6 +67,12 @@ private class FakeOwnWork : OwnWorkApi {
     /** What they send gets there, and nobody hears so. */
     var losesReplies = false
 
+    /** Holds each save on its way until it's completed. */
+    var line: CompletableDeferred<Unit>? = null
+
+    /** Whose saves came. */
+    val savedBy = mutableListOf<String>()
+
     /** Runs while a save is on its way back. */
     var whenAsked: () -> Unit = {}
 
@@ -93,6 +101,8 @@ private class FakeOwnWork : OwnWorkApi {
         over: List<String>,
         pasted: Boolean,
     ): String {
+        savedBy += session.accountId
+        line?.await()
         if (isOffline) throw ApiException(ApiError.Network)
         if (isHandedIn) throw refused("handedIn", now = task())
         if (knows(text, over)) {
@@ -152,6 +162,7 @@ class HandInViewModelTest {
     @get:Rule
     val folder = TemporaryFolder()
     private val api = FakeOwnWork()
+    private lateinit var sessions: SchoolSessions
 
     @Before
     fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -161,8 +172,8 @@ class HandInViewModelTest {
 
     private fun phone(use: suspend TestScope.(open: suspend (read: String?) -> HandInViewModel) -> Unit) =
         runTest(UnconfinedTestDispatcher()) {
-            val people = FakeSessionApi(mutableMapOf("ana" to who("student", "Ana", "a")))
-            val sessions = SchoolSessions(people, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
+            val people = FakeSessionApi(mutableMapOf("ana" to who("student", "Ana", "a"), "bia" to who("student", "Bia", "b")))
+            sessions = SchoolSessions(people, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
             sessions.open(NewSession("ana", SessionKind.School))
             val drafts = DraftStore(folder.root, backgroundScope, io = UnconfinedTestDispatcher(testScheduler))
             drafts.follow { DraftsChange(next = sessions.current?.accountId) }
@@ -293,5 +304,23 @@ class HandInViewModelTest {
             advanceTimeBy(2_000)
             assertEquals("$NEWER\n\nOh.", model.text.text.toString())
             assertEquals(api.text, model.text.text.toString())
+        }
+
+    @Test
+    fun `a save that waited its turn never goes out as the next student`() =
+        phone { open ->
+            val model = open(OLD)
+            val ana = sessions.current!!.accountId
+            api.text = OLD
+            val line = CompletableDeferred<Unit>()
+            api.line = line
+            type(model, "$OLD Oh.", wait = 2_000)
+            type(model, "$OLD Oh no.", wait = 2_000)
+
+            sessions.open(NewSession("bia", SessionKind.School))
+            assertNotEquals(ana, sessions.current!!.accountId)
+            line.complete(Unit)
+            advanceTimeBy(5_000)
+            assertEquals(listOf(ana), api.savedBy)
         }
 }
