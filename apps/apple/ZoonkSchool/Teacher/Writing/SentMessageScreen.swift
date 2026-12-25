@@ -130,7 +130,7 @@ private struct SentPage: View {
         } header: {
           SectionTitle(
             Text(
-              "\(Image(systemName: "exclamationmark.triangle")) Tell them another way (\(lost.count + sent.withoutAdult.count))",
+              "\(Text(Image(systemName: "exclamationmark.triangle")).foregroundStyle(Color(.warning))) Tell them another way (\(lost.count + sent.withoutAdult.count))",
               tableName: "Teacher",
               comment:
                 "Families a message couldn't get to, so the school calls or writes on paper. The first variable is a warning mark and the second how many."
