@@ -5,11 +5,10 @@ import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/ne
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
+import { PHASE_PRODUCTION_SERVER } from "next/constants";
 import { writeSiteSheetSources } from "./site-sheet";
 import exampleMapPictures from "./src/lib/public/examples/mind-maps/pictures.json" with { type: "json" };
 import { MARKDOWN_SITE } from "./src/lib/public/markdown-site";
-
-writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
 
 const localePrefixes = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`];
 
@@ -138,7 +137,7 @@ const nextConfig: NextConfig = {
 
 const withMDX = createMDX();
 
-export default withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
+const config = withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",
@@ -146,3 +145,12 @@ export default withSentryConfig(learner.withNextIntl(withMDX(nextConfig)), {
   silent: true,
   widenClientFileUpload: true,
 });
+
+/** The sheet is compiled by then, and reading the app's code again held up the first request. */
+export default function getConfig(phase: string) {
+  if (phase !== PHASE_PRODUCTION_SERVER) {
+    writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
+  }
+
+  return config;
+}
