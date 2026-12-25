@@ -127,10 +127,11 @@ enum DistributionModel {
     let span = domain.upperBound - domain.lowerBound
     let top = Int(log10(span).rounded(.down))
 
-    let candidates = (0..<5).flatMap { index in
-      [5.0, 2, 1].map { $0 * pow(10, Double(top - index)) }
+    let candidates: [Double] = (0..<5).flatMap { index -> [Double] in
+      let power: Double = pow(10, Double(top - index))
+      return [5 * power, 2 * power, power]
     }
-    .filter { span / $0 >= 20 && span / $0 <= 1000 }
+    .filter { (20...1000).contains(span / $0) }
 
     let required = [fields.target.from, fields.target.to]
     let preferred =
