@@ -9,7 +9,7 @@ import { matchNoticeAreas } from "../../exams/_utils/match-areas";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
 import { insertGraphSkills, toFreeKeys } from "./insert-graph-skills";
 import { settleGraph } from "./settle-exam-graph";
-import { estimateTopicLessons, toTopicSkillName } from "./uncovered-topic-skill";
+import { estimateTopicLessons } from "./uncovered-topic-skill";
 
 type Coverage = Awaited<ReturnType<typeof checkCoverage>>["data"];
 
@@ -311,7 +311,7 @@ function coverRemainingTopics({
       description: topic,
       estimatedLessons: estimate(subject) ?? 1,
       examWeight: getSubjectWeight({ graph, subject }),
-      name: toTopicSkillName(topic),
+      name: topic,
       prerequisites: [],
       topics: [topic],
     })),

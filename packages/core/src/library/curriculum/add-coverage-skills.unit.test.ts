@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { applyGraphCoverage } from "./add-coverage-skills";
 import { needsCoverageCheck } from "./needs-coverage-check";
 import { type GoalSkillGraph } from "./save-goal-skills";
-import { toTopicSkillName } from "./uncovered-topic-skill";
 
 function skill(overrides: Partial<GoalSkillGraph["skills"][number]> & { key: string }) {
   return {
@@ -60,24 +59,11 @@ function missing(overrides: {
 function addCoverageSkills({
   graph: checked,
   missing: found,
-}: {
-  graph: GoalSkillGraph;
-  missing: ReturnType<typeof missing>[];
-}) {
-  return applyGraphCoverage({
-    coverage: { examWeights: [], missing: found, placements: [] },
-    graph: checked,
-  }).graph;
-}
-
-function addCoverageSkillsTo({
-  graph: checked,
-  missing: found,
   outline,
 }: {
   graph: GoalSkillGraph;
   missing: ReturnType<typeof missing>[];
-  outline: ExamOutline;
+  outline?: ExamOutline;
 }) {
   return applyGraphCoverage({
     coverage: { examWeights: [], missing: found, placements: [] },
@@ -303,7 +289,7 @@ describe(applyGraphCoverage, () => {
 
     expect(covered.skills.find((item) => item.key === "coverage-3")).toMatchObject({
       examWeight: 4,
-      name: "Crase",
+      name: "3 Crase",
     });
 
     expect(needsCoverageCheck({ graph: covered, outline: OUTLINE, references: [] })).toBe(false);
@@ -327,7 +313,7 @@ describe(applyGraphCoverage, () => {
 
     const english = skill({ area: "Língua Inglesa", course: "pt", key: "english" });
 
-    const covered = addCoverageSkillsTo({
+    const covered = addCoverageSkills({
       graph: { ...examGraph, skills: [...examGraph.skills, english] },
       missing: [
         missing({
@@ -369,7 +355,7 @@ describe(applyGraphCoverage, () => {
       ].flatMap((subject) => (subject ? [subject] : [])),
     };
 
-    const covered = addCoverageSkillsTo({
+    const covered = addCoverageSkills({
       graph: examGraph,
       missing: [
         missing({
@@ -531,7 +517,7 @@ describe("sizing a notice topic no skill teaches", () => {
     expect(skills.find((item) => item.topics.includes("5 Pontuação"))).toMatchObject({
       area: "Língua Portuguesa",
       estimatedLessons: 6,
-      name: "Pontuação",
+      name: "5 Pontuação",
     });
   });
 
@@ -570,19 +556,8 @@ describe("sizing a notice topic no skill teaches", () => {
     ).toMatchObject({
       area: "Física",
       estimatedLessons: 8,
-      name: "Leis da termodinâmica",
+      name: "A. Leis da termodinâmica (e.g., entropia e calor)",
       namedFromTopic: true,
     });
-  });
-});
-
-describe(toTopicSkillName, () => {
-  it.each([
-    ["1.2 Estado, governo e administração", "Estado, governo e administração"],
-    ["A. Thermodynamic laws (e.g., the first law)", "Thermodynamic laws"],
-    ["IV - Controle externo", "Controle externo"],
-    ["A Constituição de 1988", "A Constituição de 1988"],
-  ])("names %j as %j", (topic, name) => {
-    expect(toTopicSkillName(topic)).toBe(name);
   });
 });
