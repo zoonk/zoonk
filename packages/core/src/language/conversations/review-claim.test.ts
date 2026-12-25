@@ -39,6 +39,15 @@ const FEEDBACK = {
   strength: null,
 };
 
+/** The review names each quote's line; what a call keeps doesn't. */
+const REVIEW = {
+  ...FEEDBACK,
+  corrections: FEEDBACK.corrections.map((correction) => ({
+    ...correction,
+    occurrences: correction.occurrences.map((occurrence) => ({ ...occurrence, line: 2 })),
+  })),
+};
+
 const TURNS = [
   { speaker: "character" as const, text: "Hi! Are you calling about the apartment?" },
   { speaker: "learner" as const, text: "It is available?" },
@@ -126,7 +135,7 @@ describe("a completed call's review", () => {
   beforeEach(async () => {
     vi.mocked(writeConversationFeedback)
       .mockClear()
-      .mockResolvedValue(modelAnswer({ ...FEEDBACK, understood: 1 }));
+      .mockResolvedValue(modelAnswer({ ...REVIEW, understood: 1 }));
   });
 
   afterEach(cleanupTestCalls);

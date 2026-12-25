@@ -65,11 +65,13 @@ export async function loadUnitWords(lessonIds: string[]): Promise<LanguageUnitVi
   return { count: words.length, sample: words.slice(0, WORD_SAMPLE_SIZE) };
 }
 
-/** Includes open mistakes across all contexts on the unit's screens or taught skills. */
+/** Includes open mistakes across all contexts on the unit's screens or taught skills, or in its calls. */
 export async function loadUnitMistakes({
+  chapterId,
   goal,
   lessonIds,
 }: {
+  chapterId: string;
   /** The learner's goal in the language, or the learner alone without one. */
   goal: { organizationId?: string | null; userId: string };
   lessonIds: string[];
@@ -90,6 +92,7 @@ export async function loadUnitMistakes({
           OR: [
             { step: { lessonId: { in: lessonIds } } },
             { skillId: { in: skills.map((skill) => skill.skillId) } },
+            { conversation: { chapterId } },
           ],
         },
         mistakesOf(goal),

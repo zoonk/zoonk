@@ -121,9 +121,10 @@ export async function loadFinished({
       loadMockEssayViews({ areas, mock: owned.mock }),
       settled
         ? loadPracticeEntries({
+            goal: null,
             mockId: owned.mock.id,
-            owner: { userId: owned.userId },
             skillIds: null,
+            userId: owned.userId,
           })
         : [],
     ]);

@@ -34,8 +34,9 @@ Each correction:
 
 - `why`: 1 or 2 short sentences in {{LEARNER_LANGUAGE}} with the rule, so they can avoid it next time.{{#bilingual}} When {{LEARNER_LANGUAGE}} explains the mistake, say how (for a Brazilian reader learning English, "In Portuguese you say 'moro aqui desde 2020', but English needs 'I've lived here since 2020'", written in {{LEARNER_LANGUAGE}}).{{/bilingual}}
 - `occurrences`: each place it happened, in the order said:
+  - `line`: the number of the `LEARNER` line `said` starts on.
   - `said`: the learner's words, copied exactly from the transcript: only the few words that show this mistake ("more cheap", "since two years"), never the whole sentence when a part shows it. Two mistakes in one sentence are two corrections, each quoting its own words, so no two corrections show the same line. It may run across pieces of one sentence split over lines.
-  - `better`: those words said correctly in {{TARGET_LANGUAGE}}, changing only what's wrong, so the learner sees their own words fixed ("cheaper" for "more cheap", "estoy cansado" for "soy cansado").
+  - `better`: those words said correctly in {{TARGET_LANGUAGE}}, changing only what's wrong, so the learner sees their own words fixed ("cheaper" for "more cheap", "estoy cansado" for "soy cansado"). It takes the place of `said` in their sentence, so the sentence reads right with it there: when words between two others have to move, quote them all in `said`, and never write "..." for words you left out.
 
 {{#bilingual}}When the learner said something in {{LEARNER_LANGUAGE}}, a correction gives the {{TARGET_LANGUAGE}} way to say it: `said` is their words as written, `better` the {{TARGET_LANGUAGE}} version.{{/bilingual}} An empty list only when every sentence was correct.
 
@@ -72,6 +73,6 @@ How many of the learner's answers to the character a listener would understand, 
 
 - `communication`
 - `strength`, or `null`
-- `corrections`: each with `why` and `occurrences` (each with `said` and `better`)
+- `corrections`: each with `why` and `occurrences` (each with `line`, `said` and `better`)
 - `pronunciation`: each with `heard`, `word`, `respelling`, `tip`
 - `understood`
