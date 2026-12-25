@@ -2940,10 +2940,6 @@ msgctxt "ngz1pL"
 msgid "{arg1} and {arg2}: single bond."
 msgstr "{arg1} und {arg2}: Einfachbindung."
 
-msgctxt "nkxo2M"
-msgid "This lesson is no longer available."
-msgstr "Diese Lektion ist nicht mehr verfügbar."
-
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
 msgid "Once you build your plan, we prepare this course’s lessons, starting from what you already know."

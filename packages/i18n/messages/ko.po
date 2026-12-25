@@ -2940,10 +2940,6 @@ msgctxt "ngz1pL"
 msgid "{arg1} and {arg2}: single bond."
 msgstr "{arg1}와(과) {arg2}: 단일 결합이에요."
 
-msgctxt "nkxo2M"
-msgid "This lesson is no longer available."
-msgstr "이 레슨은 더 이상 이용할 수 없어요."
-
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
 msgid "Once you build your plan, we prepare this course’s lessons, starting from what you already know."
