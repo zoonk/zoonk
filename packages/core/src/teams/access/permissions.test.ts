@@ -5,7 +5,7 @@ import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { OWN_CAPABILITIES, TEAMS_CAPABILITIES, innerOwn } from "../_test-utils/capabilities";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { OWN_CASES } from "../_test-utils/own-cases";
-import { type Secret, hideSecrets } from "../_test-utils/secrets";
+import { type Secret, hideSecrets, markOtherCompany } from "../_test-utils/secrets";
 import { signedInAs } from "../_test-utils/sign-in";
 import {
   PERSONAS,
@@ -81,7 +81,7 @@ describe("who can do what at a company", () => {
     const hidden = await Promise.all([
       hideSecrets(world, { lead: "leo", of: "nina" }),
       hideSecrets(world, { lead: "elena", of: "carla" }),
-      hideSecrets(stranger, { lead: null, of: "nina" }),
+      markOtherCompany(stranger),
     ]);
 
     secrets.push(...hidden.flat());
