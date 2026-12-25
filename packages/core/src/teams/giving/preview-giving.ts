@@ -7,7 +7,7 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
-import { findLanguagesOnTheirWay } from "../languages/language-on-its-way";
+import { findLanguagesOnTheirWay, findNotReadyYet } from "../languages/language-on-its-way";
 import { byName } from "../people/_utils/by-name";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { type GivenThing, givenThingSchema, givenToSchema } from "./_utils/give-contract";
@@ -138,6 +138,8 @@ export const previewGiving = defineTeamsRead({
   needs: "leads",
   output: z.object({
     currency: z.string(),
+    /** False while the first lessons of one of Zoonk's courses are written. People get it after. */
+    isReady: z.boolean(),
     languages: z.array(languageSchema),
     lessonsToWrite: z.int().nullable(),
     people: z.int(),
@@ -169,8 +171,15 @@ export const previewGiving = defineTeamsRead({
     const main = company.languages[0] ?? "en";
     const readers = Map.groupBy(people, ({ language }) => language ?? main);
 
+    const notReady = await findNotReadyYet(
+      db,
+      editions.map(({ trainingId }) => trainingId),
+    );
+
+    const isReady = notReady.size === 0;
+
     const ready = new Set(
-      editions.filter(({ readyAt }) => readyAt).map(({ language }) => language),
+      editions.filter(({ readyAt }) => readyAt || !isReady).map(({ language }) => language),
     );
 
     const beingWritten = await findLanguagesOnTheirWay(db, {
@@ -200,6 +209,7 @@ export const previewGiving = defineTeamsRead({
 
     return {
       currency: company.currency ?? getBillCurrency(company.country),
+      isReady,
       languages,
       lessonsToWrite: languages.some(({ state }) => state === "missing")
         ? await countToWrite(actor, editions)

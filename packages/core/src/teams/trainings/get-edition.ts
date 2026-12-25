@@ -10,9 +10,8 @@ import { type TeachableCourse, findTeachableCourses } from "./find-teachable-cou
 export type Edition = Pick<TeamsEdition, "chapterIds" | "courseId" | "id" | "language"> & {
   /** Whose rows hold it: ours for a law's course the company didn't change. */
   organizationId: string;
-  lessons: TeachableCourse["lessons"];
   title: string | null;
-};
+} & Pick<TeachableCourse, "chapters" | "isCatalog" | "lessons">;
 
 type Asked = { language: string | null; trainingId: string };
 
@@ -186,8 +185,10 @@ export async function getEditions(
     return course
       ? {
           chapterIds: one.edition.chapterIds,
+          chapters: course.chapters,
           courseId: one.edition.courseId,
           id: one.edition.id,
+          isCatalog: course.isCatalog,
           language: one.edition.language,
           lessons: course.lessons,
           organizationId: one.organizationId,

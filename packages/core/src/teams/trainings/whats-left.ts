@@ -7,6 +7,8 @@ import { isUnchecked, readBrief } from "./brief";
 import { type TeachableLesson, findTeachableCourse } from "./find-teachable-course";
 
 export type WhatsLeft = {
+  /** Whoever gets one of Zoonk's courses begins before its last lesson is written. */
+  isCatalog: boolean;
   isEmpty: boolean;
   /** Every open point is what a law asks, and none is the company's own. */
   isLaw: boolean;
@@ -74,6 +76,7 @@ export async function findWhatsLeft(
   });
 
   return {
+    isCatalog: course?.isCatalog ?? false,
     isEmpty: lessons.length === 0,
     isLaw: openPoints.length > 0 && openPoints.every((point) => isLawPoint(point)),
     isUnchecked: edition !== undefined && isUnchecked(brief, edition.courseId),
@@ -89,6 +92,12 @@ export async function findWhatsLeft(
     waiting: waiting.length,
     waitingToWrite: waiting.filter(({ isWritten }) => !isWritten).length,
   };
+}
+
+/** People get it once its first lessons are written, so it can be given before. */
+export async function isCatalogCourse(tx: TransactionClient, asked: Asked): Promise<boolean> {
+  const left = await findWhatsLeft(tx, asked);
+  return left?.isCatalog === true;
 }
 
 export type NotYet =
@@ -135,7 +144,7 @@ export async function findGivingProblem(
 
   const left = await findWhatsLeft(tx, { organizationId, trainingId });
 
-  if (!left || left.isEmpty || left.unwritten.length > 0) {
+  if (!left || left.isEmpty || (left.unwritten.length > 0 && !left.isCatalog)) {
     return "unwritten";
   }
 

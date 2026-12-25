@@ -1,5 +1,5 @@
 import "server-only";
-import { getListedCourseWhere, prisma } from "@zoonk/db";
+import { type TransactionClient, getListedCourseWhere, prisma } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { toTerms } from "../../library/sources/material-pages";
@@ -82,6 +82,19 @@ function toChapter({
         },
       ]
     : [];
+}
+
+export async function listGivableChapterIds(
+  db: Pick<TransactionClient, "courseChapter">,
+  courseId: string,
+): Promise<string[]> {
+  const placed = await db.courseChapter.findMany({
+    orderBy: [{ level: "asc" }, { position: "asc" }],
+    select: { chapterId: true },
+    where: { chapter: GIVEN, courseId },
+  });
+
+  return placed.map(({ chapterId }) => chapterId);
 }
 
 const FROM_A_COURSE = 2;

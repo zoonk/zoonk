@@ -1,12 +1,31 @@
+import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { findPayer, requestCourseWriting, requestWriting } from "../writing/request-writing";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
-import { findTeachableCourse } from "./find-teachable-course";
+import {
+  type TeachableCourse,
+  findTeachableCourse,
+  listFirstLessons,
+} from "./find-teachable-course";
 import { lockTraining } from "./lock-training";
+
+/** Of one of Zoonk's, what people get to first and what couldn't be written. The rest waits for whoever gets there. */
+async function listAsked(tx: TransactionClient, course: TeachableCourse | null): Promise<string[]> {
+  const lessonIds = course?.lessons.flatMap(({ id, isTest }) => (isTest ? [] : [id])) ?? [];
+
+  if (!course?.isCatalog) {
+    return lessonIds;
+  }
+
+  const first = new Set(listFirstLessons(course).map(({ id }) => id));
+  const states = await getLessonGenerationStates(lessonIds, tx);
+  return lessonIds.filter((id) => first.has(id) || states.get(id)?.status === "failed");
+}
 
 export const writeWhatFailed = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -24,7 +43,7 @@ export const writeWhatFailed = defineTeamsChange({
 
     const { courseId } = edition;
     const course = await findTeachableCourse(tx, { ...edition, organizationId });
-    const lessonIds = course?.lessons.flatMap(({ id, isTest }) => (isTest ? [] : [id])) ?? [];
+    const lessonIds = await listAsked(tx, course);
     const waiting = await listWaitingLessons(tx, { lessonIds, organizationId });
     const test = course?.isOwn ? await findCourseTest(tx, edition) : null;
     const payer = await findPayer(tx, { now, organizationId, trainingId });

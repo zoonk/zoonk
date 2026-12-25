@@ -9,6 +9,7 @@ export const TEAMS_OWN_MODELS = [
   "PracticeRun",
   "TeamsOwnAnswer",
   "TeamsOwnPart",
+  "TeamsSavedLesson",
 ] as const;
 
 export type TeamsOwnModel = (typeof TEAMS_OWN_MODELS)[number];
