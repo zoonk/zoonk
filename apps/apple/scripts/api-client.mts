@@ -196,25 +196,21 @@ export function ensureApiClient({
   cacheBaseDirectory = apiClientCacheDirectory,
   configPath = defaultPaths().configPath,
   contractPath = defaultPaths().contractPath,
-  deterministicTimes,
   environment = process.env,
   generate,
   generatedDirectory = defaultPaths().generatedDirectory,
   generatorDirectory = defaultPaths().generatorDirectory,
   stampPath = defaultPaths().stampPath,
-  toolBaseDirectory = apiClientToolDirectory,
   xcodeBuild,
 }: {
   cacheBaseDirectory?: string;
   configPath?: string;
   contractPath?: string;
-  deterministicTimes?: boolean;
   environment?: Record<string, string | undefined>;
   generate?: GenerateCallback;
   generatedDirectory?: string;
   generatorDirectory?: string;
   stampPath?: string;
-  toolBaseDirectory?: string;
   xcodeBuild?: string;
 } = {}): EnsureApiClientResult {
   const buildVersion = xcodeBuild ?? readXcodeBuildVersion() ?? "unknown";
@@ -222,7 +218,7 @@ export function ensureApiClient({
   const documentBytes = readAppleContract(contractPath);
   const configBytes = readFileSync(configPath);
   const inputHash = computeApiClientHash({ configBytes, documentBytes, toolHash });
-  const useDeterministicTimes = deterministicTimes ?? Boolean(environment.CI);
+  const useDeterministicTimes = Boolean(environment.CI);
   keepContractForTests({ documentBytes, stampPath });
 
   if (!useDeterministicTimes && isCheckoutUpToDate({ generatedDirectory, inputHash, stampPath })) {
@@ -237,7 +233,7 @@ export function ensureApiClient({
   const cacheEntryDirectory = path.join(cacheBaseDirectory, inputHash);
   const cacheGeneratedDirectory = path.join(cacheEntryDirectory, "Generated");
   const readyFile = path.join(cacheEntryDirectory, API_CLIENT_READY_FILE);
-  const toolReadyFile = path.join(toolBaseDirectory, toolHash, API_CLIENT_READY_FILE);
+  const toolReadyFile = path.join(apiClientToolDirectory, toolHash, API_CLIENT_READY_FILE);
 
   mkdirSync(cacheBaseDirectory, { recursive: true });
   const cacheLock = openExclusiveLock({ lockPath: `${cacheEntryDirectory}.lock` });
@@ -254,7 +250,6 @@ export function ensureApiClient({
         environment,
         ...(generate ? { generate } : {}),
         generatorDirectory,
-        toolBaseDirectory,
         toolHash,
       });
     }

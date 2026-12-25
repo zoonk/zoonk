@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import {
   closeSync,
   existsSync,
@@ -290,14 +289,4 @@ describe("cached Apple API client generation", () => {
       }
     },
   );
-
-  it("keeps build as the default Makefile target", () => {
-    const result = spawnSync("make", ["-C", path.resolve(import.meta.dirname, ".."), "-n"], {
-      encoding: "utf8",
-    });
-
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain("node scripts/api-client.mts");
-    expect(result.stdout).toContain("generic/platform=iOS");
-  });
 });

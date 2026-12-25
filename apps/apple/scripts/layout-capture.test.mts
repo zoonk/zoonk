@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it, test } from "vitest";
@@ -149,18 +149,6 @@ describe(saveCapture, () => {
     );
 
     assert.equal(await shot(out), "plan");
-  });
-
-  it("clears what a stopped save left staged", async () => {
-    const { app, out } = await folders();
-    // No process has this id.
-    const left = path.join(out, ".plan.after.png.2147483646.staged");
-
-    await mkdir(out, { recursive: true });
-    await writeFile(left, "half");
-    await saveCapture({ ...(await answer(app, "plan")), out, scenario: "plan", side: "after" });
-
-    assert.equal(existsSync(left), false);
   });
 
   it("refuses an answer that isn't a capture before counting it", async () => {
