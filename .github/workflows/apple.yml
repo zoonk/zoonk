@@ -142,14 +142,16 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
-      # A Mac takes about 20 seconds to write every file, and half of them are results the evals saved.
+      # Almost half the files are results the evals saved, and a Mac is slow to write them. The filter
+      # keeps Git from fetching the rest in a second, slower download.
       - &checkout
         name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          filter: blob:limit=100m
           sparse-checkout: |
             /*
-            !/apps/evals/*/
+            !/apps/evals/eval-results/
           sparse-checkout-cone-mode: false
       - *xcode
 
