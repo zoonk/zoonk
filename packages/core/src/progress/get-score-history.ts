@@ -35,14 +35,6 @@ type CurrentUserScoreHistoryResource =
   | { isAuthenticated: false }
   | { isAuthenticated: true; score: ScoreHistoryResource | null };
 
-function toDatedAnswerCounts(row: DatedAnswerCounts): DatedAnswerCounts {
-  return {
-    correctAnswers: row.correctAnswers,
-    date: row.date,
-    incorrectAnswers: row.incorrectAnswers,
-  };
-}
-
 function buildScoreHistory({
   endDate,
   rows,
@@ -63,7 +55,7 @@ function buildScoreHistory({
   return { ...performance, dataPoints, periodEnd: endDate, periodStart: startDate };
 }
 
-async function findScoreHistoryRows({
+function findScoreHistoryRows({
   endDate,
   startDate,
   userId,
@@ -72,12 +64,10 @@ async function findScoreHistoryRows({
   startDate: Date;
   userId: string;
 }): Promise<DatedAnswerCounts[]> {
-  const rows = await prisma.dailyProgress.findMany({
+  return prisma.dailyProgress.findMany({
     orderBy: { date: "asc" },
     where: { date: { gte: startDate, lte: endDate }, userId },
   });
-
-  return rows.map((row) => toDatedAnswerCounts(row));
 }
 
 async function getCurrentUserScoreHistoryResource({

@@ -14,10 +14,6 @@ function getDateDifference({ endDate, startDate }: { endDate: Date; startDate: D
   return Math.round((endDate.getTime() - startDate.getTime()) / MS_PER_DAY);
 }
 
-function sortEnergyCursors(cursors: EnergyCursor[]): EnergyCursor[] {
-  return cursors.toSorted((first, second) => first.date.getTime() - second.date.getTime());
-}
-
 /** The next stored cursor is authoritative; gap projection must not include its date. */
 function getMissingDayCount({ cursor, endDate }: { cursor: EnergyCursor; endDate: Date }): number {
   return Math.max(0, getDateDifference({ endDate, startDate: cursor.date }) - 1);
@@ -166,10 +162,9 @@ export function projectEnergyTimeline({
 }: {
   cursors: EnergyCursor[];
   targetDate: Date;
-  visibleStartDate?: Date;
+  visibleStartDate: Date;
 }): EnergyTimelineProjection {
-  const orderedCursors = sortEnergyCursors(cursors);
-  const latestCursor = orderedCursors.at(-1);
+  const latestCursor = cursors.at(-1);
 
   if (!latestCursor) {
     return { averageEnergy: null, visibleDays: [] };
@@ -177,13 +172,15 @@ export function projectEnergyTimeline({
 
   const targetProjection = projectCurrentEnergy({ cursor: latestCursor, targetDate });
   const effectiveTargetDate = targetProjection.effectiveDate;
-  const segments = buildEnergyTimelineSegments({ cursors: orderedCursors, effectiveTargetDate });
+  const segments = buildEnergyTimelineSegments({ cursors, effectiveTargetDate });
 
   const timelineSummary = summarizeEnergyTimeline(segments);
 
-  const visibleDays = visibleStartDate
-    ? buildVisibleEnergyDays({ segments, visibleEndDate: targetDate, visibleStartDate })
-    : [];
+  const visibleDays = buildVisibleEnergyDays({
+    segments,
+    visibleEndDate: targetDate,
+    visibleStartDate,
+  });
 
   return { averageEnergy: timelineSummary.energySum / timelineSummary.dayCount, visibleDays };
 }

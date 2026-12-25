@@ -37,7 +37,7 @@ function ledgerRow({
 }
 
 describe(getScorePatterns, () => {
-  it("returns every observed group with counts and strongest score-volume rankings", async () => {
+  it("returns every group with counts and strongest score-volume rankings", async () => {
     const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
     mockSession(user.id);
     mockScoreDate(new Date("2026-01-31T23:59:59.999Z"));
@@ -126,12 +126,17 @@ describe(getScorePatterns, () => {
       { correctAnswers: 1, dayOfWeek: 0, incorrectAnswers: 1, score: 50, totalAnswers: 2 },
       { correctAnswers: 9, dayOfWeek: 1, incorrectAnswers: 3, score: 75, totalAnswers: 12 },
       { correctAnswers: 1, dayOfWeek: 2, incorrectAnswers: 0, score: 100, totalAnswers: 1 },
+      { correctAnswers: 0, dayOfWeek: 3, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 4, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 5, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 6, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
     ]);
 
     expect(result?.times).toStrictEqual([
       { correctAnswers: 1, incorrectAnswers: 0, period: 0, score: 100, totalAnswers: 1 },
       { correctAnswers: 9, incorrectAnswers: 3, period: 1, score: 75, totalAnswers: 12 },
       { correctAnswers: 1, incorrectAnswers: 1, period: 2, score: 50, totalAnswers: 2 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 3, score: 0, totalAnswers: 0 },
     ]);
 
     expect(result?.strongestWeekday).toStrictEqual(result?.weekdays[1]);
@@ -213,12 +218,19 @@ describe(getScorePatterns, () => {
     const result = await getScorePatterns();
 
     expect(result?.weekdays).toStrictEqual([
+      { correctAnswers: 0, dayOfWeek: 0, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
       { correctAnswers: 2, dayOfWeek: 1, incorrectAnswers: 0, score: 100, totalAnswers: 2 },
+      { correctAnswers: 0, dayOfWeek: 2, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 3, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 4, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, dayOfWeek: 5, incorrectAnswers: 0, score: 0, totalAnswers: 0 },
       { correctAnswers: 3, dayOfWeek: 6, incorrectAnswers: 0, score: 100, totalAnswers: 3 },
     ]);
 
     expect(result?.times).toStrictEqual([
       { correctAnswers: 1, incorrectAnswers: 1, period: 0, score: 50, totalAnswers: 2 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 1, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 2, score: 0, totalAnswers: 0 },
       { correctAnswers: 3, incorrectAnswers: 0, period: 3, score: 100, totalAnswers: 3 },
     ]);
 
@@ -248,7 +260,10 @@ describe(getScorePatterns, () => {
     const result = await getScorePatterns();
 
     expect(result?.times).toStrictEqual([
+      { correctAnswers: 0, incorrectAnswers: 0, period: 0, score: 0, totalAnswers: 0 },
       { correctAnswers: 3, incorrectAnswers: 1, period: 1, score: 75, totalAnswers: 4 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 2, score: 0, totalAnswers: 0 },
+      { correctAnswers: 0, incorrectAnswers: 0, period: 3, score: 0, totalAnswers: 0 },
     ]);
   });
 });

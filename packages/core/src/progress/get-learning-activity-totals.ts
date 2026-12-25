@@ -1,15 +1,11 @@
 import "server-only";
+import { prisma } from "@zoonk/db";
 import {
   type ProgressHistoryOptions,
   readLifetimeDailyProgress,
 } from "./_utils/daily-progress-rows";
 import { getProgressSession } from "./_utils/progress-cache";
-import {
-  getTotalLearningDays,
-  getTotalLearningTime,
-  getTotalLessonsCompleted,
-  isLearningDay,
-} from "./progress-metrics";
+import { LEARNING_DAY_WHERE, isLearningDay } from "./progress-metrics";
 
 export type LearningActivityTotals = {
   learningDays: number;
@@ -31,16 +27,18 @@ async function findLearningActivityTotals({
     };
   }
 
-  const [learningDays, learningTime, lessonsCompleted] = await Promise.all([
-    getTotalLearningDays({ userId }),
-    getTotalLearningTime({ userId }),
-    getTotalLessonsCompleted({ userId }),
+  const [learningDays, { _sum: sums }] = await Promise.all([
+    prisma.dailyProgress.count({ where: { ...LEARNING_DAY_WHERE, userId } }),
+    prisma.dailyProgress.aggregate({
+      _sum: { lessonsCompleted: true, timeSpentSeconds: true },
+      where: { userId },
+    }),
   ]);
 
   return {
-    learningDays: learningDays.learningDays,
-    totalLearningSeconds: learningTime.totalLearningSeconds,
-    totalLessonCompletions: lessonsCompleted.totalLessonCompletions,
+    learningDays,
+    totalLearningSeconds: sums.timeSpentSeconds ?? 0,
+    totalLessonCompletions: sums.lessonsCompleted ?? 0,
   };
 }
 

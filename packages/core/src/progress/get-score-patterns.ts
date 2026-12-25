@@ -48,6 +48,7 @@ type AnswerTotals = { correctAnswers: number; incorrectAnswers: number };
 const TIME_PERIOD_COUNT = 4;
 const HOURS_PER_TIME_PERIOD = 6;
 
+/** Missing categories have zero answer counts, which is not a measured zero-percent score. */
 const EMPTY_SCORE_PERFORMANCE: ScorePerformance = {
   correctAnswers: 0,
   incorrectAnswers: 0,
@@ -55,13 +56,21 @@ const EMPTY_SCORE_PERFORMANCE: ScorePerformance = {
   totalAnswers: 0,
 };
 
-function toWeekdayScorePerformance(row: WeekdayScoreRow): WeekdayScorePattern | null {
+function toWeekdayScorePattern({
+  dayOfWeek,
+  rows,
+}: {
+  dayOfWeek: number;
+  rows: WeekdayScoreRow[];
+}): WeekdayScorePattern {
+  const row = rows.find((candidate) => candidate.dayOfWeek === dayOfWeek);
+
   const performance = getScorePerformance({
-    correctAnswers: row._sum.correctAnswers ?? 0,
-    incorrectAnswers: row._sum.incorrectAnswers ?? 0,
+    correctAnswers: row?._sum.correctAnswers ?? 0,
+    incorrectAnswers: row?._sum.incorrectAnswers ?? 0,
   });
 
-  return performance ? { ...performance, dayOfWeek: row.dayOfWeek } : null;
+  return { ...(performance ?? EMPTY_SCORE_PERFORMANCE), dayOfWeek };
 }
 
 function getPeriodAnswerTotals({
@@ -88,20 +97,10 @@ function toTimeScorePattern({
 }: {
   period: number;
   rows: HourScoreRow[];
-}): TimeScorePattern | null {
+}): TimeScorePattern {
   const performance = getScorePerformance(getPeriodAnswerTotals({ period, rows }));
 
-  return performance ? { ...performance, period } : null;
-}
-
-function getTimeScorePatterns(rows: HourScoreRow[]): TimeScorePattern[] {
-  return getObservedPerformance(
-    Array.from({ length: TIME_PERIOD_COUNT }, (_, period) => toTimeScorePattern({ period, rows })),
-  );
-}
-
-function getObservedPerformance<T>(rows: (T | null)[]): T[] {
-  return rows.filter((row) => row !== null);
+  return { ...(performance ?? EMPTY_SCORE_PERFORMANCE), period };
 }
 
 function weekdayDailyTotals({
@@ -168,11 +167,15 @@ async function queryScorePatterns({
     }),
   ]);
 
-  const weekdays = getObservedPerformance(weekdayRows.map((row) => toWeekdayScorePerformance(row)));
+  const weekdays = Array.from({ length: DAYS_PER_WEEK }, (_, dayOfWeek) =>
+    toWeekdayScorePattern({ dayOfWeek, rows: weekdayRows }),
+  );
 
-  const times = getTimeScorePatterns(hourRows);
+  const times = Array.from({ length: TIME_PERIOD_COUNT }, (_, period) =>
+    toTimeScorePattern({ period, rows: hourRows }),
+  );
 
-  if (weekdays.length === 0 && times.length === 0) {
+  if ([...weekdays, ...times].every((pattern) => pattern.totalAnswers === 0)) {
     return null;
   }
 
@@ -190,7 +193,6 @@ async function queryScorePatterns({
   };
 }
 
-/** Returns only observed groups in the current 90-day window. */
 export async function getScorePatterns({
   history,
 }: ProgressHistoryOptions = {}): Promise<ScorePatternsData | null> {
@@ -213,46 +215,6 @@ export async function getScorePatterns({
   return queryScorePatterns({ ...dateRange, history, userId: session.user.id });
 }
 
-function getCompleteWeekdayPattern({
-  dayOfWeek,
-  patterns,
-}: {
-  dayOfWeek: number;
-  patterns: WeekdayScorePattern[];
-}): WeekdayScorePattern {
-  return (
-    patterns.find((pattern) => pattern.dayOfWeek === dayOfWeek) ?? {
-      ...EMPTY_SCORE_PERFORMANCE,
-      dayOfWeek,
-    }
-  );
-}
-
-function getCompleteTimePattern({
-  patterns,
-  period,
-}: {
-  patterns: TimeScorePattern[];
-  period: number;
-}): TimeScorePattern {
-  return (
-    patterns.find((pattern) => pattern.period === period) ?? { ...EMPTY_SCORE_PERFORMANCE, period }
-  );
-}
-
-/** Missing categories have zero answer counts, which is not a measured zero-percent score. */
-function completeScorePatterns(patterns: ScorePatternsData): ScorePatternsData {
-  const weekdays = Array.from({ length: DAYS_PER_WEEK }, (_, dayOfWeek) =>
-    getCompleteWeekdayPattern({ dayOfWeek, patterns: patterns.weekdays }),
-  );
-
-  const times = Array.from({ length: TIME_PERIOD_COUNT }, (_, period) =>
-    getCompleteTimePattern({ patterns: patterns.times, period }),
-  );
-
-  return { ...patterns, times, weekdays };
-}
-
 /** Outer null means unauthenticated; patterns=null means no observed answers. */
 export async function getCurrentUserScorePatterns({
   history,
@@ -268,5 +230,5 @@ export async function getCurrentUserScorePatterns({
     return null;
   }
 
-  return { patterns: patterns ? completeScorePatterns(patterns) : null };
+  return { patterns };
 }

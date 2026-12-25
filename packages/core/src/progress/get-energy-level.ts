@@ -1,5 +1,4 @@
 import "server-only";
-import { getProgressSession } from "./_utils/progress-cache";
 import { type EnergyLevelData, projectPersistedEnergy } from "./energy";
 import { getRequestProgressDateContext } from "./get-request-date-context";
 import { getUserProgress } from "./get-user-progress";
@@ -12,7 +11,6 @@ export async function getEnergyLevel(timeZone?: string): Promise<EnergyLevelData
   const [progress, dateContext] = await Promise.all([
     getUserProgress(),
     getRequestProgressDateContext(timeZone),
-    getProgressSession(),
   ]);
 
   if (!hasUserLearningProgress(progress)) {
