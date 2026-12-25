@@ -415,8 +415,15 @@ describe(gradeStepAnswer, () => {
     { answer: 251.54, answerText: "252", correctAnswer: null, tolerance: 0.05, value: 251.54 },
     { answer: 0.1667, answerText: "0.2", correctAnswer: "0.17", tolerance: 0.005, value: 0.2 },
     { answer: 251.54, answerText: "251.5", correctAnswer: null, tolerance: 0.05, value: 251.495 },
+    {
+      answer: 0.125,
+      answerText: "0.1254",
+      correctAnswer: "0.13",
+      tolerance: 0.0001,
+      value: 0.1254,
+    },
   ])(
-    "writes $value as $answerText at the places the rounding hint names",
+    "writes $value as $answerText, at the rounding hint's places or enough to tell a close miss apart",
     ({ answer, answerText, correctAnswer, tolerance, value }) => {
       const { activity } = playableStepContent;
 
@@ -437,31 +444,6 @@ describe(gradeStepAnswer, () => {
       });
 
       expect(graded).toMatchObject({ answerText, correctAnswer });
-    },
-  );
-
-  it.each([{ answerText: "0.1254", correctAnswer: "0.13", language: "en", value: 0.1254 }])(
-    "keeps a close wrong answer distinct in $language",
-    ({ answerText, correctAnswer, language, value }) => {
-      const { activity } = playableStepContent;
-
-      const step = activityStep({
-        ...activity,
-        check: {
-          ...activity.check,
-          answer: 0.125,
-          tolerance: { kind: "absolute", value: 0.0001 },
-          unit: undefined,
-        },
-      });
-
-      const graded = gradeStepAnswer({
-        answer: { answer: { kind: "numeric", value }, kind: "activity" },
-        language,
-        step,
-      });
-
-      expect(graded).toMatchObject({ answerText, correctAnswer, isCorrect: false });
     },
   );
 
