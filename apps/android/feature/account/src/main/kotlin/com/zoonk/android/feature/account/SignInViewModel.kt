@@ -229,13 +229,7 @@ class SignInViewModel(
         }
         viewModelScope.launch {
             try {
-                val result =
-                    try {
-                        sessions.completeAppleSignIn(callback)
-                    } catch (e: IOException) {
-                        failure = AccountFailure.SignIn
-                        return@launch
-                    }
+                val result = sessions.completeAppleSignIn(callback)
                 val error = callback.error
                 when {
                     error == APPLE_USER_CANCELED -> {}

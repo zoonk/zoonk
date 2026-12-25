@@ -7,6 +7,7 @@ import android.icu.text.NumberFormat
 import android.icu.text.PluralRules
 import android.icu.util.Currency
 import android.icu.util.ULocale
+import java.math.MathContext
 import java.math.RoundingMode
 import java.util.Locale
 import kotlin.math.abs
@@ -102,28 +103,59 @@ fun formatMoney(
     return withSign(text, value, locale, signed)
 }
 
-/** A number answer with its unit, as main's `formatMathAnswer` writes it: money in its currency, tiny values to two significant digits. */
+/**
+ * A number answer with its unit, as main's `formatMathAnswer` writes it: money in its currency. A [typed] number keeps every
+ * digit; a calculated one, such as a fraction's value, shows a rounded answer when it's long.
+ */
 fun formatMathAnswer(
     value: Double,
     locale: Locale,
     unit: String? = null,
+    typed: Boolean = true,
 ): String {
-    currencyFor(unit)?.let { return formatMoney(value, it, locale, maximumFractionDigits = MONEY_FRACTION_DIGITS) }
+    val amount = if (typed) value else mathValue(value)
+    moneyUnit(unit)?.let { money ->
+        val cents = if (amount == floor(amount)) 0 else MONEY_FRACTION_DIGITS
+        val written =
+            formatMoney(amount, money.currency, locale, maximumFractionDigits = MAX_FRACTION_DIGITS, minimumFractionDigits = cents)
+        return if (money.rest.isEmpty()) written else "$written ${money.rest}"
+    }
 
-    val size = abs(value)
     val format =
         (NumberFormat.getInstance(ULocale.forLocale(locale)) as DecimalFormat).apply {
-            if (size > 0 && size < SMALL_VALUE) {
-                setSignificantDigitsUsed(true)
-                maximumSignificantDigits = SMALL_VALUE_SIGNIFICANT_DIGITS
-            } else {
-                maximumFractionDigits = MONEY_FRACTION_DIGITS
-            }
-            roundingMode = BigDecimal.ROUND_HALF_UP
+            setSignificantDigitsUsed(true)
+            minimumSignificantDigits = 1
+            maximumSignificantDigits = ROUND_TRIP_DIGITS
         }
-    val number = withSign(format.format(size), value, locale)
-    return withUnit(number, unit)
+    return withUnit(withSign(format.format(abs(amount)), amount, locale), unit)
 }
+
+/** Utils' `mathValue`: a short number stays as it is; a longer calculation shows a rounded answer the learner could enter. */
+private fun mathValue(value: Double): Double {
+    if (value == floor(value)) return value
+    val leadingZeros = max(0, -floor(log10(abs(value))).toInt() - 1)
+    if (decimalPlaces(value) <= leadingZeros + EXACT_DECIMALS) return value
+    val places = min(MAX_FRACTION_DIGITS, leadingZeros + MONEY_FRACTION_DIGITS)
+    val rounded = JvmDecimal(value).setScale(places, RoundingMode.HALF_UP).toDouble()
+    return if (isRoundedAnswer(value, rounded)) rounded else JvmDecimal(value).round(MathContext(DRAW_PRECISION)).toDouble()
+}
+
+/** Utils' `isRoundedAnswer`: a number rounded no further than half its last place from [expected], and not so far it loses the value. */
+fun isRoundedAnswer(
+    expected: Double,
+    value: Double,
+): Boolean {
+    if (JvmDecimal.valueOf(value).stripTrailingZeros().precision() < MIN_SIGNIFICANT_DIGITS) return false
+    val halfPlace = HALF_A_PLACE * TEN.pow(-decimalPlaces(value))
+    return abs(value - expected) <= halfPlace * (1 + FLOAT_SLACK)
+}
+
+private fun decimalPlaces(value: Double): Int =
+    JvmDecimal
+        .valueOf(abs(value))
+        .stripTrailingZeros()
+        .scale()
+        .coerceAtLeast(0)
 
 /** The ISO code for a unit that is money ("R$", "€", "USD"), null for any other unit. */
 fun currencyFor(unit: String?): String? {
@@ -238,8 +270,12 @@ private val ISO_CODE = Regex("^[A-Z]{3}$")
 private val ATTACHED_UNITS = setOf("%", "°", "‰")
 
 private const val DEFAULT_FRACTION_DIGITS = 2
-private const val SMALL_VALUE = 0.01
-private const val SMALL_VALUE_SIGNIFICANT_DIGITS = 2
+private const val EXACT_DECIMALS = 6
+private const val DRAW_PRECISION = 12
+private const val ROUND_TRIP_DIGITS = 17
+private const val MIN_SIGNIFICANT_DIGITS = 2
+private const val HALF_A_PLACE = 0.5
+private const val FLOAT_SLACK = 1e-9
 private const val SMALL_SIGNIFICANT_DIGITS = 3
 private const val MONEY_FRACTION_DIGITS = 2
 private const val WHOLE_MONEY_FROM = 1_000.0

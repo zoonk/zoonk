@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.openWebPage
@@ -97,6 +98,7 @@ fun CertificateScreen(
 ) {
     val resource = app.certificates.certificates
     val state by resource.collectShown()
+    val fresh by resource.freshState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val wanted = normalizeCertificateCode(code)
     val certificate = state.value?.find { it.code == wanted }
@@ -136,11 +138,12 @@ fun CertificateScreen(
                     Certificate(app, certificate, actions)
                 }
 
-                state is LoadState.Failed -> {
+                state is LoadState.Failed || fresh is LoadState.Failed -> {
                     LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
                 }
 
-                state is LoadState.Loaded || state == LoadState.Empty -> {
+                // A list read before the certificate was earned lacks it, so only a fresh one says it isn't there.
+                fresh is LoadState.Loaded -> {
                     CertificateNotFound(onGoHome = { navigator.showRoot(AppTab.Today) })
                 }
 

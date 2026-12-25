@@ -30,6 +30,14 @@ function joinWords(parts: AnswerDiffPart[], kind: AnswerDiffPart["kind"]): strin
     .join(" ");
 }
 
+/** The punctuation at a run's ends belongs to its first and last words, so a mark that stands alone stays in the run. */
+function splitRun(text: string): { lead: string; right: string; trail: string } {
+  const words = toWords(text);
+  const { lead } = splitEdges(words.at(0) ?? "");
+  const { trail } = splitEdges(words.at(-1) ?? "");
+  return { lead, right: text.slice(lead.length, text.length - trail.length), trail };
+}
+
 type Stretch =
   | { kind: "same"; text: string }
   | { kind: "changed"; lead: string; right: string; trail: string; wrong: string };
@@ -37,7 +45,8 @@ type Stretch =
 /**
  * Words of one kind in a row become one stretch, and inside a changed stretch the learner's words
  * come first, then what belongs there, as a correction reads. The punctuation at a changed
- * stretch's ends is the right sentence's and stays out of what is struck and what is fixed.
+ * stretch's ends is the right sentence's and stays out of what is struck and what is fixed, unless
+ * it stands alone, as French writes " !".
  */
 function toStretches(parts: AnswerDiffPart[]): Stretch[] {
   const runs: AnswerDiffPart[][] = [];
@@ -57,14 +66,10 @@ function toStretches(parts: AnswerDiffPart[]): Stretch[] {
       return { kind: "same", text: joinWords(run, "same") };
     }
 
-    const right = splitEdges(joinWords(run, "right"));
-
     return {
       kind: "changed",
-      lead: right.lead,
-      right: right.core,
-      trail: right.trail,
-      wrong: splitEdges(joinWords(run, "wrong")).core,
+      ...splitRun(joinWords(run, "right")),
+      wrong: splitRun(joinWords(run, "wrong")).right,
     };
   });
 }

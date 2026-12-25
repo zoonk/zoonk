@@ -59,6 +59,7 @@ import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
+import com.zoonk.android.feature.practice.listeningQuestions
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
@@ -320,6 +321,17 @@ internal fun DuelPlay(
     ) { part, _, asideShown ->
         when {
             question != null -> {
+                question.set?.takeIf { part.showsScreen && it.listening != null }?.let { set ->
+                    key(set.id) {
+                        ListeningSet(
+                            set,
+                            askedIn = read.checkpoint.blockId.toString(),
+                            app = app,
+                            questions = listeningQuestions(read.questions, question),
+                            transcript = state.transcripts[set.id],
+                        )
+                    }
+                }
                 key(question.itemId) { QuestionCard(read, state, question, viewModel, part) }
             }
 
@@ -346,10 +358,7 @@ private fun QuestionCard(
 ) {
     val feedback = state.feedback?.takeIf { it.itemId == question.itemId }
 
-    if (part.showsScreen) {
-        question.set?.takeIf { it.listening != null }?.let { ListeningSet(it) }
-        ItemSupport(question)
-    }
+    if (part.showsScreen) ItemSupport(question)
     // A wrong pick never reveals the right one until the end.
     QuestionAnswer(
         question = question,
@@ -707,6 +716,24 @@ private fun Review(
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )
+        duel.read.questions
+            .filter { it.itemId in duel.state.verdicts }
+            .mapNotNull { it.set }
+            .filter { it.listening != null }
+            .distinctBy { it.id }
+            .forEach { set ->
+                Box(Modifier.padding(top = 16.dp)) {
+                    ListeningSet(
+                        set,
+                        askedIn =
+                            duel.read.checkpoint.blockId
+                                .toString(),
+                        app = app,
+                        transcript = duel.state.transcripts[set.id],
+                        placed = false,
+                    )
+                }
+            }
         answers.forEachIndexed { index, answer ->
             val question = duel.read.questions.firstOrNull { it.itemId == answer.itemId.toString() } ?: return@forEachIndexed
             if (index > 0) HorizontalDivider()

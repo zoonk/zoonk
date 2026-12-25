@@ -45,7 +45,7 @@ const dateProblemSchema = z
   .nullable()
   .meta({
     description:
-      "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: always for `passed` and `today`, which no plan can be made for, and for `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned",
+      "Why the goal's date can't be planned as it stands, so the `targetDate` screen asks again: `noSitting` until the learner answers (`closest` holds the nearest dates to pick). Null when the date can be planned, and also when it passed or is today: `steps` asks for `targetDate` again then, and the app says why from the date itself",
   });
 
 export const onboardingFirstLessonSchema = z

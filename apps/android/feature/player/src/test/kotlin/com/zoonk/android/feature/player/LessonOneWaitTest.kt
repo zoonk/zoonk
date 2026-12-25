@@ -83,7 +83,7 @@ class LessonOneWaitTest {
         compose.setContent {
             ZoonkTheme {
                 LessonWaitingScreen(OUTLINE, viewModel, EXITS, readLesson = {
-                }, lessons = TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache, session), play = {}))
+                }, lessons = TryLessons(ReadyLessonStore(FakeReadyLessonApi(), cache), play = {}))
                 LaunchedEffect(viewModel) { viewModel.followReadiness() }
             }
         }

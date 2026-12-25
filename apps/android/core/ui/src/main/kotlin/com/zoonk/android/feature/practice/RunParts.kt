@@ -27,9 +27,14 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
+import com.zoonk.android.feature.questions.ListeningQuestions
+import com.zoonk.android.feature.questions.ListeningStimulus
+import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.SetPlace
+import com.zoonk.android.feature.questions.TranscriptLine
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.Button
@@ -230,20 +235,44 @@ fun RunLoadFailed(
     TaskScaffold(onClose = onClose) { padding -> LoadFailedMessage(onRetry, Modifier.padding(padding)) }
 }
 
-/** A recording set's place and task; its player comes with the listening milestone. */
+/**
+ * Main's `SetRecording`: a recording its set's questions are about, played before they're answered. [askedIn] keeps its plays
+ * apart from those of another task that asks it, and [transcript] shows what it said once it may. A caller that goes on to the
+ * set's next question keys it by the set, so it keeps playing while the learner answers along, as in the exam.
+ */
 @Composable
-fun ListeningSet(set: ItemSet) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SetPlace(set)
-        set.listening?.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        set.listening?.task?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+fun ListeningSet(
+    set: ItemSet,
+    askedIn: String,
+    app: AppContainer,
+    practice: Boolean = false,
+    questions: ListeningQuestions? = null,
+    transcript: List<TranscriptLine>? = null,
+    placed: Boolean = true,
+) {
+    val listening = set.listening ?: return
+    val session = app.sessions.current ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (placed) SetPlace(set)
+        ListeningStimulus(
+            listening = if (transcript == null) listening else listening.copy(transcript = transcript),
+            playsKey = "$askedIn:${set.id}",
+            session = session,
+            speech = app.speech,
+            plays = app.listeningPlays,
+            practice = practice,
+            questions = questions,
+        )
     }
+}
+
+/** The questions a run asks about [question]'s recording, to read before it plays. */
+fun listeningQuestions(
+    questions: List<Question>,
+    question: Question,
+): ListeningQuestions {
+    val onRecording = questions.filter { it.set?.id == question.set?.id }
+    return ListeningQuestions(onRecording.indexOfFirst { it.itemId == question.itemId }, onRecording.map { it.question })
 }
 
 /** [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. */

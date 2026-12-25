@@ -419,8 +419,8 @@ class AppContainer private constructor(
 
     val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api, baseMaps), cache, timeZone)
     val mistakes = MistakesStore(LiveMistakesApi(api, baseMaps), cache, timeZone)
-    val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api, baseMaps), cache, sessions, timeZone)
-    val completedLessons = CompletedLessonsStore(LiveCompletedLessonsApi(api), cache, sessions)
+    val mistakesNotebook = MistakesNotebookStore(LiveNotebookApi(api, baseMaps), cache, timeZone)
+    val completedLessons = CompletedLessonsStore(LiveCompletedLessonsApi(api), cache)
     val savedLessons = SavedLessonsStore(LiveSavedLessonsApi(api, missionMoments), cache, completedLessons)
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
@@ -429,7 +429,7 @@ class AppContainer private constructor(
     val essays = EssayStore(LiveEssayApi(api), cache, drafts, timeZone)
 
     val buddy = BuddyStore(api, cache, timeZone, learnerSummary.summary, scope, isForeground)
-    val collection = CollectionStore(LiveCollectionApi(api), cache, sessions, learningProfile::setBuddyGlasses)
+    val collection = CollectionStore(LiveCollectionApi(api), cache, learningProfile::setBuddyGlasses)
 
     /** Who the shell shows screens to, which its gates read. */
     val learnerAccess: StateFlow<LearnerAccess> =
@@ -447,7 +447,7 @@ class AppContainer private constructor(
     }
 
     val catalog = CatalogStore(LiveCatalogApi(api), cache)
-    val readyLessons = ReadyLessonStore(LiveReadyLessonApi(api), cache, sessions)
+    val readyLessons = ReadyLessonStore(LiveReadyLessonApi(api), cache)
     val countries = CountryStore(LiveCountryApi(api), cache)
     val codeLanguages = CodeLanguageStore(LiveCodeLanguageApi(api), cache, scope)
     val stats = StatsStore(LiveStatsApi(api), cache)

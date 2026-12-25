@@ -114,7 +114,7 @@ class GoalSetupFlowTest {
     private fun show() {
         val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
         val plans = PlanStore(planApi, cache)
-        val lessons = TryLessons(ReadyLessonStore(lessonApi, cache, session), play = {}, goalId = GOAL_ID)
+        val lessons = TryLessons(ReadyLessonStore(lessonApi, cache), play = {}, goalId = GOAL_ID)
         rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(LocalSetupDrafts provides drafts) {
