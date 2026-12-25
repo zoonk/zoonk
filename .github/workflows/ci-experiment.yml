@@ -238,7 +238,7 @@ jobs:
           grep -hE "elapsed" "$RUNNER_TEMP/compiled.txt" | cut -c1-200 | tail -3 || true
 
   workflow-lab:
-    if: contains(github.event.head_commit.message, 'five at once lab')
+    if: contains(github.event.head_commit.message, 'four at once lab')
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 25
     strategy:
@@ -259,10 +259,11 @@ jobs:
         run: |
           lscpu | grep "Model name"; pnpm --filter @zoonk/db db:setup:test
           cpu() { awk '/^cpu /{print $2+$3+$4+$7+$8, $5+$6}' /proc/stat; }
-          for turn in 1 2 3; do
+          for turn in 1 2; do
+            sync; echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
             read -r b0 i0 < <(cpu); start=$(date +%s)
-            (cd apps/api && pnpm exec vitest run --config vitest.workflow.config.mts --reporter=default --reporter=json --outputFile=/tmp/out.json > /tmp/out.txt 2>&1) && result=passed || result=failed
-            read -r b1 i1 < <(cpu); echo "== turn $turn: $(( $(date +%s) - start ))s, $result, processor busy $(( 100*(b1-b0)/((b1-b0)+(i1-i0)) ))%"
+            (cd apps/api && pnpm exec vitest run --config vitest.workflow.config.mts --maxWorkers=${{ matrix.runner > 2 && 5 || 4 }} --reporter=default --reporter=json --outputFile=/tmp/out.json > /tmp/out.txt 2>&1) && result=passed || result=failed
+            read -r b1 i1 < <(cpu); echo "== ${{ matrix.runner > 2 && 5 || 4 }} at once, turn $turn: $(( $(date +%s) - start ))s, $result, processor busy $(( 100*(b1-b0)/((b1-b0)+(i1-i0)) ))%"
             grep -E "      Tests |FAIL|Error:|imeout" /tmp/out.txt | cut -c1-220 | head -20
             python3 -c "import json;t=sorted(((a.get('duration') or 0)/1000,a['title'][:70],f['name'].split('/')[-1]) for f in json.load(open('/tmp/out.json'))['testResults'] for a in f['assertionResults'])[::-1];[print('   %.1f %s | %s'%x) for x in t[:7]]"
           done
