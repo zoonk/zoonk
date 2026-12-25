@@ -12,7 +12,6 @@ public struct RhythmTapperFields: Decodable, Hashable, Sendable {
     pattern.enumerated().compactMap { $1 == "x" ? $0 : nil }
   }
 
-  /// How long one step of the grid lasts, in milliseconds.
   public var stepMs: Double {
     60_000 / Double(tempo) / Double(stepsPerBeat)
   }
@@ -63,11 +62,6 @@ public enum Rhythm {
   /// 60 bpm: a tap half a second late still sits nearer its own click than the next one.
   public static let calibrationIntervalMs = 1000.0
 
-  /// JavaScript's `Math.round`: halves go up, so -2.5 is -2.
-  public static func jsRound(_ value: Double) -> Double {
-    (value + 0.5).rounded(.down)
-  }
-
   public static func median(_ values: [Double]) -> Double {
     let sorted = values.sorted()
 
@@ -103,7 +97,7 @@ public enum Rhythm {
       return nil
     }
 
-    let delay = jsRound(median(offsets))
+    let delay = ChartsMath.jsRound(median(offsets))
     return deviceDelayRange.contains(delay) ? delay : nil
   }
 
@@ -178,7 +172,7 @@ public enum Rhythm {
         return HitResult(offsetMs: nil, status: .missed)
       }
 
-      let offset = jsRound(tap - time - shift)
+      let offset = ChartsMath.jsRound(tap - time - shift)
       let status: TapStatus =
         abs(offset) <= toleranceMs ? .onTime : offset < 0 ? .early : .late
 

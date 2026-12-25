@@ -43,7 +43,6 @@ public enum MusicNotes {
     return characters.isEmpty
   }
 
-  /// The note's pitch class, 0 for C up to 11 for B, or nil when it isn't a note.
   public static func pitchClass(_ note: String) -> Int? {
     guard isNote(note), let letter = note.first,
       let base = chromaticLetters.firstIndex(of: letter)
@@ -161,7 +160,6 @@ public enum MusicNotes {
     return nil
   }
 
-  /// Whether a pitch class is a black key on the piano (its plain name needs a sharp).
   public static func isBlackKey(_ pitch: Int) -> Bool {
     sharpNames[mod(pitch, octave)].count > 1
   }

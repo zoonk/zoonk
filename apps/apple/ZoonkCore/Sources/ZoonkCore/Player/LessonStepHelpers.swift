@@ -1,8 +1,7 @@
 import Foundation
 
-/// Mirrors main's `getGivenMode` and `getAnswerMode`: a spoken screen is said or listened to, never
-/// typed. One that can be neither now (`cantAnswer`) is left out of a lesson. An answer an older app
-/// typed (`typed`) still shows the way it was given.
+/// A spoken screen is said or listened to, never typed: `typed` shows an answer an older app saved.
+/// A screen that can be neither now (`cantAnswer`) is left out of a lesson.
 public enum SpokenAnswerMode: Equatable, Sendable {
   case speak
   case listen
@@ -89,8 +88,7 @@ extension LessonStep {
       == .cantAnswer
   }
 
-  /// The prompt this screen plays. Main's `ListeningInstead`: a spoken screen answered by listening
-  /// is a listening screen.
+  /// The prompt this screen plays: a spoken screen answered by listening is a listening screen.
   public func shownPromptAudio(spokenMode: SpokenAnswerMode?, cantListen: Bool) -> URL? {
     switch content {
     case .spokenAnswer(_, let listening?):

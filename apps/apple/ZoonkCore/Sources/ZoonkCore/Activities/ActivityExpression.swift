@@ -6,10 +6,6 @@ import Foundation
 public enum ActivityExpression {
   private static let maxLength = 300
   private static let maxDepth = 32
-  // ECMAScript's whitespace and line terminators.
-  public static let whitespace = CharacterSet(
-    charactersIn: "\t\n\u{B}\u{C}\r \u{A0}\u{1680}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}\u{FEFF}"
-  ).union(CharacterSet(charactersIn: "\u{2000}"..."\u{200A}"))
 
   /// Core's `withoutRoundingError`: no double is exactly 0.1 or π, so (0.1 + 0.2) − 0.3 leaves
   /// 5.6e-17 and sin(π) 1.2e-16 where the answer is 0. A sum within one unit in the last place of
@@ -131,7 +127,7 @@ public enum ActivityExpression {
       let found: [Token]
       let end: String.Index
 
-      if whitespace.contains(scalar) {
+      if ProgramOutput.javaScriptSpace.contains(scalar) {
         found = []
         end = next
       } else if let match = rest.prefixMatch(

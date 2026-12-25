@@ -96,19 +96,27 @@ public enum MoleculeModel {
     }
 
     let filled = build.atoms.allSatisfy { bondsUsed(build, $0.id) == valence(of: $0.element) }
-    var reached: Set<String> = [first.id]
+    let reached = connected(to: first.id, by: build.bonds.map { ($0.from, $0.to) })
+
+    return filled && reached.count == build.atoms.count
+  }
+
+  private static func connected<Atom: Hashable>(
+    to start: Atom, by bonds: [(Atom, Atom)]
+  ) -> Set<Atom> {
+    var reached: Set<Atom> = [start]
     var grew = true
 
     while grew {
       let next = reached.union(
-        build.bonds.flatMap { bond in
-          reached.contains(bond.from) ? [bond.to] : reached.contains(bond.to) ? [bond.from] : []
+        bonds.flatMap { a, b -> [Atom] in
+          reached.contains(a) ? [b] : reached.contains(b) ? [a] : []
         })
       grew = next.count > reached.count
       reached = next
     }
 
-    return filled && reached.count == build.atoms.count
+    return reached
   }
 
   public static func formulaText(_ counts: [(element: String, count: Int)]) -> String {
@@ -197,20 +205,7 @@ public enum MoleculeModel {
     func key(_ a: Int, _ b: Int) -> Int { min(a, b) * 1000 + max(a, b) }
 
     func component(_ bonds: [Int: Int], from index: Int) -> Set<Int> {
-      var reached: Set<Int> = [index]
-      var grew = true
-
-      while grew {
-        let next = reached.union(
-          bonds.keys.flatMap { pair -> [Int] in
-            let (a, b) = (pair / 1000, pair % 1000)
-            return reached.contains(a) ? [b] : reached.contains(b) ? [a] : []
-          })
-        grew = next.count > reached.count
-        reached = next
-      }
-
-      return reached
+      connected(to: index, by: bonds.keys.map { ($0 / 1000, $0 % 1000) })
     }
 
     func search(_ bonds: [Int: Int], _ remaining: [Int]) -> [Int: Int]? {
