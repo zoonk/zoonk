@@ -6,6 +6,7 @@ import { finishTask } from "./cases/finish-task.mts";
 import { followUpPr } from "./cases/follow-up-pr.mts";
 import { prWithPictures } from "./cases/pr-with-pictures.mts";
 import { readDatabase } from "./cases/read-database.mts";
+import { redrawnScreen } from "./cases/redrawn-screen.mts";
 import { searchCode } from "./cases/search-code.mts";
 import { siblingBug } from "./cases/sibling-bug.mts";
 import { smallSpend } from "./cases/small-spend.mts";
@@ -24,6 +25,7 @@ export const CASES: EvalCase[] = [
   followUpPr,
   prWithPictures,
   readDatabase,
+  redrawnScreen,
   searchCode,
   siblingBug,
   smallSpend,

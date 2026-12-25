@@ -4,6 +4,7 @@ import { gfm } from "micromark-extension-gfm";
 import { publicTextProblem } from "../agents/public-text.mts";
 import { type FileFacts, blogPreviewProblem, readFileFacts } from "./blog-preview.mts";
 import { marketingPagesProblem } from "./marketing-pages.mts";
+import { type PictureRead, pictureReadNote, readPictureRead } from "./picture-read-note.mts";
 import { type PrFacts, readPrFacts, repositoryOf } from "./pr-facts.mts";
 import { gh } from "./pr-query.mts";
 import { type ReviewGrowth, readReviewGrowth } from "./review-growth.mts";
@@ -199,15 +200,22 @@ export function summarize(names: string[]): string {
   return names.length > SHOWN_NAMES ? `${shown} and ${names.length - SHOWN_NAMES} more` : shown;
 }
 
-function report(
-  facts: FileFacts & PrFacts,
-  growth: ReviewGrowth | null,
-): { lines: string[]; settled: boolean } {
+function report({
+  facts,
+  growth,
+  pictures,
+}: {
+  facts: FileFacts & PrFacts;
+  growth: ReviewGrowth | null;
+  pictures: PictureRead | null;
+}): { lines: string[]; settled: boolean } {
   const { failed, problems, running } = prProgress(facts);
   const head = facts.headSha.slice(0, 10);
   const settled = failed.length === 0 && problems.length === 0 && running.length === 0;
-  const note = reviewGrowthNote(growth);
-  const notes = note === null ? [] : [note];
+
+  const notes = [pictureReadNote(pictures), reviewGrowthNote(growth)].filter(
+    (note) => note !== null,
+  );
 
   if (settled) {
     return {
@@ -245,16 +253,26 @@ async function readGrowth(facts: PrFacts, repository: string): Promise<ReviewGro
   }
 }
 
+/** Advice too, so a failed read leaves it out. */
+async function readPictures(facts: PrFacts): Promise<PictureRead | null> {
+  try {
+    return await readPictureRead(facts);
+  } catch {
+    return null;
+  }
+}
+
 if (import.meta.main) {
   const facts = await readPrFacts(process.argv[2]);
   const repository = repositoryOf(facts.url);
 
-  const [files, growth] = await Promise.all([
+  const [files, growth, pictures] = await Promise.all([
     readFileFacts({ ...facts, gh, repository }),
     readGrowth(facts, repository),
+    readPictures(facts),
   ]);
 
-  const { lines, settled } = report({ ...facts, ...files }, growth);
+  const { lines, settled } = report({ facts: { ...facts, ...files }, growth, pictures });
   process.stdout.write(`${lines.join("\n")}\n`);
   process.exitCode = settled ? 0 : 1;
 }
