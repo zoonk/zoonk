@@ -23,7 +23,6 @@ async function makeTeam(people: readonly Person[]) {
     // oxlint-disable-next-line no-await-in-loop -- One after the other, as they came.
     const userId = hasAccount ? (await userFixture()).id : null;
 
-    // oxlint-disable-next-line no-await-in-loop -- The same.
     const { id: personId } = foundRow(
       // oxlint-disable-next-line no-await-in-loop -- The same.
       await client

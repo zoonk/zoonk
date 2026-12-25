@@ -3,27 +3,17 @@
   "version": "10",
   "dialect": "postgres",
   "id": "d70a4630-519b-4c47-a015-fffeaa275e8c",
-  "prevIds": [
-    "e3241481-8cae-45c1-8dd5-9855adc5278f"
-  ],
+  "prevIds": ["e3241481-8cae-45c1-8dd5-9855adc5278f"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "brand_periods",
-        "unpaid_since"
-      ],
+      "statementTarget": ["column", "public", "brand_periods", "unpaid_since"],
       "writes": [
         "s|col|public.brand_periods.unpaid_since",
         "n|col|public.brand_periods.unpaid_since",
         "e|col|public.brand_periods.unpaid_since"
       ],
-      "reads": [
-        "n|tbl|public.brand_periods",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.brand_periods", "n|sch|public"]
     }
   ],
   "deltas": [
