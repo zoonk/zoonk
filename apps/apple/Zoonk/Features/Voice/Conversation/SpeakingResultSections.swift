@@ -57,7 +57,7 @@ struct ExamSpeakingSteps {
 
     if let focus = graded.first(where: { $0.criterion.key == feedback.focus }) {
       steps.append(
-        ResultStep(id: "focus") {
+        ResultStep(id: "focus", title: SpeakingWords.workOnThisFirst) {
           SpeakingFocusStep(
             name: speakingCriterionName(focus.criterion.key, officialName: focus.criterion.name),
             evidence: focus.grade.evidence, tip: focus.grade.tip)
@@ -250,7 +250,7 @@ struct SpeakingMockSteps {
 
     if !mock.grades.isEmpty {
       steps.append(
-        ResultStep(id: "criteria") {
+        ResultStep(id: "criteria", title: SpeakingWords.byCriterion) {
           SpeakingMockCriteriaStep(
             expected: mock.expected, grades: mock.grades,
             typed: conversation.result?.spokenSeconds == 0)
@@ -259,7 +259,7 @@ struct SpeakingMockSteps {
 
     if let focus = mock.grades.first(where: { $0.key == mock.focus }) {
       steps.append(
-        ResultStep(id: "focus") {
+        ResultStep(id: "focus", title: SpeakingWords.workOnThisFirst) {
           SpeakingFocusStep(
             name: speakingCriterionName(focus.key, officialName: nil), evidence: focus.evidence,
             tip: focus.tip)
@@ -457,7 +457,9 @@ private enum SpeakingWords {
 /// Main's `useEstimateText`: the API reads the grade on its scale; this only formats it.
 enum SpeakingEstimateText {
   static func text(_ estimate: Components.Schemas.SpeakingEstimate) -> String {
-    let number = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...2)).locale(
+    let number = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...2)).rounded(
+      rule: ActivityNumberFormat.halfUp
+    ).locale(
       .appLanguage)
 
     switch estimate {

@@ -494,19 +494,14 @@ private struct ExamResultSection: View {
   }
 
   private var savedLine: String? {
-    guard form.saved || exam.result != nil else {
+    guard saving.outcome != false, form.saved != nil || exam.result != nil else {
       return nil
     }
 
-    if let value = exam.result?.score, !form.saved || parsedScore == nil {
+    // What was just sent, until the page's own result is read again.
+    if let score = form.saved.map(\.score) ?? exam.result?.score {
       return String(
-        localized: "Result saved: \(MockLabels.number(value)). Thank you for telling us.",
-        table: "Exam", comment: "A reported result")
-    }
-
-    if form.saved, let parsedScore {
-      return String(
-        localized: "Result saved: \(MockLabels.number(parsedScore)). Thank you for telling us.",
+        localized: "Result saved: \(MockLabels.number(score)). Thank you for telling us.",
         table: "Exam", comment: "A reported result")
     }
 
@@ -618,7 +613,7 @@ private struct ExamResultSection: View {
         return
       }
 
-      form.saved = true
+      form.saved = input
       if let savedLine {
         announcePolitely(savedLine)
       }
@@ -636,8 +631,9 @@ private struct ExamResultForm {
   var score = ""
   var maxScore = ""
   var passed = Passed.unknown
-  /// Describes the data, so it stays on the next visit.
-  var saved = false
+  /// The result last saved, never what's being typed. It describes the data, so it stays on the
+  /// next visit.
+  var saved: ExamResultInput?
 }
 
 private struct ExamMocksSection: View {
@@ -944,7 +940,7 @@ private struct ExamMapSubjectRow: View {
         comment: "[assessment-count] The number of questions in an exam or a mock exam.")
     } else if let share = subject.share, share > 0 {
       Text(
-        "\(share.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) of the exam",
+        "\(share.formatted(.share())) of the exam",
         tableName: "Exam", comment: "A subject's weight")
     }
   }
@@ -1132,7 +1128,7 @@ private struct ExamScoringSheet: View {
         wrongAnswerCost(penalty),
         String(
           localized:
-            "Answer only when you’re more than \(breakEven.formatted(.percent.precision(.fractionLength(0)).locale(.appLanguage))) sure.",
+            "Answer only when you’re more than \(breakEven.formatted(.share())) sure.",
           table: "Exam", comment: "When answering pays")
       )
     case .irt:
@@ -1194,6 +1190,6 @@ func wrongAnswerCost(_ penalty: Double) -> String {
       localized: "A wrong answer cancels a right one", table: "Exam", comment: "Net scoring")
     : String(
       localized:
-        "A wrong answer costs \(penalty.formatted(.percent.precision(.fractionLength(0...2)).locale(.appLanguage))) of a right one",
+        "A wrong answer costs \(penalty.formatted(.share(digits: 2))) of a right one",
       table: "Exam", comment: "Net scoring with a partial penalty")
 }

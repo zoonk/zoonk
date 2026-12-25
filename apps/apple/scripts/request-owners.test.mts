@@ -62,8 +62,8 @@ const OWNERS: Record<string, string> = {
     "The unit page, which holds its PaneSplit.",
   "Features/GoalContent/SubjectScreen.swift: cadenceChange, restoring":
     "The subject page, which holds its PaneSplit; the notice and the writing cadence drawn in a pane only borrow them.",
-  "Features/MindMaps/LinkedMindMapScreen.swift: saving":
-    "A linked map's toolbar, outside its page, which has no split.",
+  "Features/MindMaps/LinkedMindMapScreen.swift: maker, saving":
+    "A linked map's page and its actions, a task with no split; closing it is leaving the map.",
   "Features/MindMaps/MindMapMaker.swift: maker":
     "The New map sheet, which the router presents above any pane: closing it is leaving.",
   "Features/MindMaps/MindMapsScreen.swift: maker":

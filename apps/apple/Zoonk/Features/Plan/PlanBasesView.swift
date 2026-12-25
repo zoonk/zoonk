@@ -134,6 +134,10 @@ struct PlanBasesView: View {
             PlanEffectDiff(effect: previewed.effect)
           }
 
+          if let refusal = editor.refusal {
+            Text(refusal)
+          }
+
           BusyButton(isBusy: editor.isSaving) {
             saving = Task { await save(changed) }
           } label: {
@@ -150,6 +154,11 @@ struct PlanBasesView: View {
     )
     .toolbarTitleDisplayMode(.inline)
     .loads(store.basesAdvice(goalId: goal.id), refreshable: false, retriesAFailure: true)
+    .saveFailedAlert(
+      isPresented: Binding(get: { editor.failed }, set: { editor.failed = $0 })
+    )
+    .announcesStatus(editor.refusal)
+    .onChange(of: choices, initial: true) { editor.forgetUnsaved() }
     .onDisappear { saving?.cancel() }
     .task(
       id: PreviewKey(

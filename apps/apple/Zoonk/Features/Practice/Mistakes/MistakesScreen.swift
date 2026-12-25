@@ -5,6 +5,10 @@ struct MistakesScreen: View {
   @Environment(\.practiceHooks) private var hooks
   @Environment(LearnerSummaryStore.self) private var summary
   @State private var lesson = NotebookLesson()
+  /// Each list's next page, whose failure belongs to the list that asked.
+  @State private var more: [MistakeListStatus: VisitRequest<APIError>] = [
+    .open: VisitRequest(), .fixed: VisitRequest(), .unavailable: VisitRequest(),
+  ]
   @State private var status = MistakeListStatus.open
 
   private var goalId: String? { summary.summary.value?.activeGoalID }
@@ -17,7 +21,7 @@ struct MistakesScreen: View {
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
         listTitle(fixed: true, counts: fixed.value?.counts)
-        MistakeListSections(resource: fixed, goalId: goalId, status: .fixed)
+        sections(fixed, status: .fixed)
       }
       .loads(fixed)
       .reportsMoreBelow()
@@ -45,7 +49,7 @@ struct MistakesScreen: View {
             selection: selection, includesFixed: !isBeside, includesUnavailable: hasUnavailable)
         }
 
-        MistakeListSections(resource: shown, goalId: goalId, status: selection)
+        sections(shown, status: selection)
       }
       .loads(selection == .open ? [open] : [open, shown])
     }
@@ -76,7 +80,19 @@ struct MistakesScreen: View {
         localized: "Mistakes notebook", table: "Practice")
     )
     .environment(lesson)
-    .onVisitEnd { lesson.leave() }
+    .onVisitEnd {
+      lesson.leave()
+      more.values.forEach { $0.leave() }
+    }
+  }
+
+  @ViewBuilder
+  private func sections(
+    _ resource: Resource<Components.Schemas.MistakeList>, status: MistakeListStatus
+  ) -> some View {
+    if let more = more[status] {
+      MistakeListSections(resource: resource, more: more, goalId: goalId, status: status)
+    }
   }
 
   private var title: LocalizedStringResource {
@@ -260,10 +276,10 @@ private final class NotebookLesson {
 private struct MistakeListSections: View {
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
-  @State private var isLoadingMore = false
   @State private var opened: [MistakeListStatus: Set<String>] = [:]
 
   let resource: Resource<Components.Schemas.MistakeList>
+  let more: VisitRequest<APIError>
   let goalId: String?
   let status: MistakeListStatus
 
@@ -329,8 +345,15 @@ private struct MistakeListSections: View {
 
       if list.pagination.hasMore {
         Section {
-          BusyButton(isBusy: isLoadingMore, isRow: true) {
-            Task { await loadMore() }
+          if more.outcome != nil {
+            FailureLine(
+              message: LocalizedStringResource(
+                "That didn’t load. Try again.", table: "Practice",
+                comment: "The list's next page didn't load"))
+          }
+
+          BusyButton(isBusy: more.isRunning, isRow: true) {
+            more.run { await loadMore() }
           } label: {
             Text(
               "Show more", tableName: "Practice",
@@ -428,16 +451,13 @@ private struct MistakeListSections: View {
   }
 
   /// Appends the next page, unless the list was read again while the page loaded.
-  private func loadMore() async {
+  private func loadMore() async -> APIError? {
     let resource = resource
     guard let cursor = resource.value?.pagination.nextCursor,
       let identity = session.authenticatedSession
-    else { return }
+    else { return nil }
 
-    isLoadingMore = true
-    defer { isLoadingMore = false }
-
-    _ = await resource.addPage {
+    return await resource.addPage(expiring: identity) {
       try await practice.api.mistakes(
         token: identity.bearerToken, goalId: goalId, status: status, cursor: cursor)
     } append: { current, next in
