@@ -260,7 +260,7 @@ test.describe("A lesson that isn't written yet", () => {
     await page.context().close();
   });
 
-  test("keeps Try again when a writer stops and follows the new run on retry", async ({
+  test("stops asking once its writer is gone, keeps Try again and follows the new run on retry", async ({
     browser,
   }) => {
     const { lesson, user } = await createStudySet({ written: false });
@@ -272,30 +272,16 @@ test.describe("A lesson that isn't written yet", () => {
     });
 
     const page = await openAs(browser, user);
-    const readiness = `**/v1/library/lessons/${lesson.id}/readiness`;
+    const reads: string[] = [];
 
-    await page.route(`**/v1/generations/${runId}/events**`, () => {
-      // Closing the stream would interrupt the first readiness check and start another one.
+    page.on("request", (sent) => {
+      if (sent.method() === "GET" && sent.url().endsWith(`/lessons/${lesson.id}/readiness`)) {
+        reads.push(sent.url());
+      }
     });
 
-    await page.route(readiness, (route) => route.abort());
-
-    await page.route(
-      readiness,
-      async (route) => {
-        await prisma.lesson.update({ data: { contentStatus: "failed" }, where: { id: lesson.id } });
-
-        await route.continue();
-      },
-      { times: 1 },
-    );
-
-    await Promise.all([
-      page.waitForEvent("requestfailed", (request) =>
-        request.url().endsWith(`/lessons/${lesson.id}/readiness`),
-      ),
-      page.goto(`/session?stop=lesson:${lesson.id}&generation=${runId}`),
-    ]);
+    await page.clock.install();
+    await page.goto(`/session?stop=lesson:${lesson.id}&generation=${runId}`);
 
     const retry = page.getByRole("button", { name: "Try again" });
 
@@ -304,7 +290,11 @@ test.describe("A lesson that isn't written yet", () => {
     ).toBeVisible();
 
     await expectHydrated(retry);
-    await page.unroute(readiness);
+    const answered = reads.length;
+    await page.clock.runFor(60_000);
+
+    expect(reads).toHaveLength(answered);
+
     await retry.click();
 
     await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();

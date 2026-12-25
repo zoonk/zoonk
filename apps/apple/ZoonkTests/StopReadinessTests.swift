@@ -19,6 +19,9 @@ final class StopReadinessTests: XCTestCase {
     XCTAssertEqual(readiness(lesson, read: read(lesson, .ready)), .ready)
     XCTAssertEqual(readiness(lesson, read: read(lesson, .failed)), .failed)
     XCTAssertEqual(
+      readiness(lesson, read: read(lesson, .notStarted)), .failed,
+      "Its run is gone, so waiting on would never end")
+    XCTAssertEqual(
       readiness(lesson, read: LessonRead(lessonID: "another", status: .ready, setAside: false)),
       .writing, "Another lesson's read says nothing of this one")
   }
@@ -27,6 +30,9 @@ final class StopReadinessTests: XCTestCase {
     let lesson = try XCTUnwrap(try StudyFixtures.study("first-block").next)
 
     XCTAssertEqual(readiness(lesson, writing: .writing(.lesson, run: nil)), .writing)
+    XCTAssertEqual(
+      readiness(lesson, read: read(lesson, .notStarted), writing: .writing(.lesson, run: "run-1")),
+      .failed)
     XCTAssertEqual(readiness(lesson, writing: .setAside), .setAside)
     XCTAssertEqual(
       readiness(lesson, read: read(lesson, .ready), writing: .refused(.notFound)),

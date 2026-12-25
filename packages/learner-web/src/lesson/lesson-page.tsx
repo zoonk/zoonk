@@ -29,8 +29,6 @@ import {
   readLessonOrigin,
 } from "../lib/lessons/lesson-origin";
 import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
-import { readLessonWritingRequest } from "../lib/lessons/lesson-writing-href";
-import { type LessonRequest } from "../lib/lessons/use-lesson-writing";
 import { readLessonOpening } from "../lib/session/lesson-opening";
 import { readStopSkip } from "../lib/session/read-stop-skip";
 import {
@@ -80,14 +78,12 @@ function readPlayerQuery(query: Awaited<Props["searchParams"]>) {
 function LessonWithoutScreens({
   goalId,
   inSession,
-  initialRequest,
   origin,
   result,
   waiting,
 }: {
   goalId: string | null;
   inSession: boolean;
-  initialRequest: LessonRequest;
   origin: LessonOrigin | null;
   result: Exclude<PlayableLibraryLessonResult, { status: "ready" }>;
   waiting: Awaited<ReturnType<typeof loadWaiting>>;
@@ -100,7 +96,6 @@ function LessonWithoutScreens({
     <LessonWaitingView
       goalId={goalId}
       inSession={inSession}
-      initialRequest={initialRequest}
       lesson={result.lesson}
       origin={origin?.path ?? null}
       readyLessons={waiting.readyLessons}
@@ -214,7 +209,6 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
         <LessonWithoutScreens
           goalId={goalId}
           inSession={inSession}
-          initialRequest={readLessonWritingRequest(query)}
           origin={origin}
           result={result}
           waiting={waiting}

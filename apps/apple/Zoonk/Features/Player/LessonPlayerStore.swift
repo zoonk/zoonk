@@ -848,8 +848,10 @@ final class LessonPlayerStore {
       return
     }
 
+    let shown = screen
     let lesson = await readiness(outline.id, identity: identity)
-    guard isCurrent(identity) else { return }
+    // A tap made during the read is newer than it.
+    guard isCurrent(identity), screen == shown else { return }
 
     alternative = lesson?.alternative?.value1
 
@@ -866,12 +868,24 @@ final class LessonPlayerStore {
     case .ready: await load(refresh: true)
     case .failed where lesson?.setAside == true: screen = .waiting(outline, .setAside)
     case .failed, .unrecognized: screen = .waiting(outline, .failed)
-    case .notStarted, nil: screen = .waiting(outline, .notStarted)
+    case .notStarted, nil:
+      if shown == .waiting(outline, .failed) { return }
+      screen = .waiting(outline, .notStarted)
     }
 
     if case .waiting(_, .writing) = screen {
       await followWriting(outline, run: lesson?.generationId, identity: identity)
     }
+  }
+
+  /// As the learner comes back to a lesson that couldn't be written, which another device may be
+  /// writing by now.
+  func readFailedWritingAgain() async {
+    guard case .waiting(let outline, .failed) = screen else {
+      return
+    }
+
+    await showWaiting(outline, identity: identity, refreshed: false)
   }
 
   /// Once a written lesson's wait moves on.
@@ -928,9 +942,10 @@ final class LessonPlayerStore {
     switch lesson?.status {
     case .ready where holdsWritten: screen = .waiting(outline, .written)
     case .ready: await load(refresh: true)
-    case .failed, .unrecognized, nil: screen = .waiting(outline, .failed)
-    // The follow returns only once no run writes it.
-    case .generating, .notStarted: screen = .waiting(outline, .notStarted)
+    case .failed where lesson?.setAside == true: screen = .waiting(outline, .setAside)
+    // The follow returns only once no run writes it, so whatever else it says, it wasn't written.
+    case .failed, .generating, .notStarted, .unrecognized, nil:
+      screen = .waiting(outline, .failed)
     }
   }
 

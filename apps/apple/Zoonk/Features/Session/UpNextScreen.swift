@@ -6,6 +6,7 @@ struct UpNextScreen: View {
   @Environment(PlanStore.self) private var plans
   @Environment(StudySessionStore.self) private var store
   @Environment(TodayStore.self) private var today
+  @Environment(\.scenePhase) private var scenePhase
 
   let goalID: String
   let read: StudyNext
@@ -24,6 +25,8 @@ struct UpNextScreen: View {
   @State private var undoSkip = VisitRequest<Bool>()
   /// Taps that left a stop waiting here, so a retry the same run answers follows it again.
   @State private var waits = 0
+  /// Times the learner came back to the app to a lesson that couldn't be written.
+  @State private var returns = 0
   @State private var lessonRead: LessonRead?
   @State private var writingSteps: StopSteps?
   @State private var ended: EndedRun?
@@ -81,9 +84,13 @@ struct UpNextScreen: View {
     }
     .taskThroughPush(
       id: FollowedStop(
-        key: stop.key, writing: writing(stop), waits: waits, connections: connections)
+        key: stop.key, writing: writing(stop), waits: waits, returns: returns,
+        connections: connections)
     ) {
       await follow(stop)
+    }
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active, readiness == .failed { returns += 1 }
     }
     .onChange(of: isWriting, initial: true) { _, writing in
       if writing { waitedFor = stop.key }
@@ -562,10 +569,13 @@ struct UpNextScreen: View {
     }
   }
 
-  /// Only while something says the lesson isn't written, until it is. One its checks set aside is
-  /// never written, so it isn't read again.
+  /// Only while something says the lesson isn't written, until an answer names no run writing it.
+  /// Nothing but a tap changes that answer, so one that failed is read again only as the learner
+  /// comes back to the app, when another device may have tried again.
   private func followLesson(_ stop: GoalStop, lessonID: String) async {
-    while readiness(stop) == .writing || readiness(stop) == .failed {
+    guard readiness(stop) == .writing || readiness(stop) == .failed else { return }
+
+    while true {
       if let readiness = await store.lessonReadiness(lessonID: lessonID), !Task.isCancelled {
         show(readiness, of: lessonID)
 
@@ -579,7 +589,10 @@ struct UpNextScreen: View {
         }
       }
 
-      guard readiness(stop) == .writing || readiness(stop) == .failed else {
+      switch readiness(stop) {
+      case .writing: break
+      case .failed: return
+      case .ready, .refused, .setAside:
         store.lessonChanged()
         return
       }
@@ -631,6 +644,7 @@ private struct FollowedStop: Equatable {
   let key: String
   let writing: StopWriting?
   let waits: Int
+  let returns: Int
   let connections: Int
 }
 

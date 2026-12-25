@@ -103,13 +103,22 @@ final class StudySessionStore {
   private func read(
     _ readiness: (_ token: String) async throws -> Components.Schemas.LessonReadiness
   ) async -> Components.Schemas.LessonReadiness? {
-    guard let owner = cache.session.authenticatedSession,
-      let lesson = try? await readiness(owner.bearerToken),
-      owner == cache.session.authenticatedSession
-    else {
+    guard let owner = cache.session.authenticatedSession else {
       return nil
     }
 
-    return lesson
+    do {
+      let lesson = try await readiness(owner.bearerToken)
+      return owner == cache.session.authenticatedSession ? lesson : nil
+    } catch APIError.unauthorized {
+      await cache.session.expire(owner)
+      return nil
+    } catch APIError.notFound {
+      // A lesson that's gone is one nothing writes, so nobody waits on it.
+      return Components.Schemas.LessonReadiness(
+        alternative: nil, generationId: nil, setAside: false, status: .notStarted)
+    } catch {
+      return nil
+    }
   }
 }

@@ -6,7 +6,7 @@ import { type ComponentProps, useEffect, useRef, useState, useTransition } from 
 import { preloadLessonPlayer } from "../../explain/lesson-player-code";
 import { Link, useRouter } from "../../i18n/navigation";
 import { ensureGuestSession } from "../../lib/guest/ensure-guest-session";
-import { getLessonWritingHref } from "../../lib/lessons/lesson-writing-href";
+import { handOverLessonWriting } from "../../lib/lessons/lesson-writing-handoff";
 import { askToWriteLesson } from "../../lib/lessons/lesson-writing-request";
 import { answerHere, openingAsGuest } from "../../lib/session/tap-answer";
 import { preloadToday } from "../../today/today-client-code";
@@ -74,7 +74,7 @@ export function LearningLink({
 
       if (typeof asked === "object") {
         startTransition(() =>
-          router.push(getLessonWritingHref({ answer: asked.answer, lessonId })),
+          router.push(handOverLessonWriting({ answer: asked.answer, lessonId })),
         );
       }
     } finally {

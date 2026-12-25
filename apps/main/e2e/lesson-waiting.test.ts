@@ -11,7 +11,6 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { expect, test } from "./fixtures";
-import { followRun } from "./generation-run";
 import { confirmLessonWriter } from "./lesson-writer";
 import { openAs } from "./study-flow";
 
@@ -59,6 +58,19 @@ function countPageReads(page: Page, lessonId: string) {
       headers.rsc &&
       !headers["next-router-prefetch"]
     ) {
+      reads.push(sent.url());
+    }
+  });
+
+  return reads;
+}
+
+/** Each time the page asks whether the lesson is written. */
+function countReadinessReads(page: Page, lessonId: string) {
+  const reads: string[] = [];
+
+  page.on("request", (sent) => {
+    if (sent.method() === "GET" && sent.url().endsWith(`/lessons/${lessonId}/readiness`)) {
       reads.push(sent.url());
     }
   });
@@ -224,35 +236,34 @@ test.describe("A lesson still being written", () => {
     await page.context().close();
   });
 
-  test("a run that fails says so with a ready lesson instead, and writing it again follows the new run", async ({
+  test("a run that writes nothing offers another try without asking on, and writing it again follows the new run", async ({
     browser,
   }) => {
     const { unwritten, user, written } = await createWaitingLearner();
     const page = await openAs(browser, user);
+    const reads = countReadinessReads(page, unwritten.id);
+
+    const stoppedRun = `e2e-lesson-${randomUUID()}`;
+    const retriedRun = `e2e-lesson-${randomUUID()}`;
+    const writing = [lessonStep("planLesson", "completed"), lessonStep("writeLesson", "started")];
 
     const asked = await answerLessonWriting(page, [
-      {
-        events: [lessonStep("planLesson", "started"), lessonStep("workflowError", "error")],
-        id: `e2e-lesson-${randomUUID()}`,
-      },
-      {
-        events: [
-          lessonStep("planLesson", "started"),
-          lessonStep("planLesson", "completed"),
-          lessonStep("writeLesson", "started"),
-        ],
-        id: `e2e-lesson-${randomUUID()}`,
-      },
+      { events: [lessonStep("workflowError", "error")], id: stoppedRun },
+      { events: writing, id: retriedRun },
     ]);
 
+    await confirmLessonWriter({ lessonId: unwritten.id, page, runId: null });
+
+    await page.clock.install();
     await page.goto(`/learn/${unwritten.id}`);
-    const start = page.getByRole("button", { name: "Prepare" });
-    await start.click();
+    await page.getByRole("button", { name: "Prepare" }).click();
 
     const stopped = page.getByRole("heading", {
       level: 1,
       name: "We couldn’t get this lesson ready",
     });
+
+    const progress = page.getByRole("status").filter({ hasText: "Writing the lesson" });
 
     await expect(stopped).toBeVisible();
 
@@ -261,70 +272,47 @@ test.describe("A lesson still being written", () => {
       new RegExp(`/learn/${written.id}$`, "u"),
     );
 
+    const answered = reads.length;
+    await page.clock.runFor(60_000);
+
+    expect(reads).toHaveLength(answered);
+
+    await confirmLessonWriter({ lessonId: unwritten.id, page, runId: retriedRun });
     await page.getByRole("button", { name: "Try again" }).click();
 
-    await expect(page.getByRole("status").filter({ hasText: "Writing the lesson" })).toBeAttached();
-
+    await expect(progress).toBeAttached();
     await expect(stopped).toBeHidden();
     expect(asked).toHaveLength(2);
 
     await page.context().close();
   });
 
-  test("an old run named in the link that finished without writing the lesson stops on Try again instead of reloading the page", async ({
+  test("a link that names an old run offers the lesson, signed in or not, and waits for nothing", async ({
     browser,
+    page: visitor,
   }) => {
     const { unwritten, user } = await createWaitingLearner();
-    const page = await openAs(browser, user);
-    const oldRunId = `e2e-lesson-${randomUUID()}`;
-    const pageReads = countPageReads(page, unwritten.id);
+    const learner = await openAs(browser, user);
 
-    await followRun({
-      events: [
-        lessonStep("planLesson", "started"),
-        lessonStep("planLesson", "completed"),
-        lessonStep("writeLesson", "started"),
-        lessonStep("writeLesson", "completed"),
-        lessonStep("lessonReady", "completed"),
-      ],
-      page,
-      runId: oldRunId,
-      status: "completed",
-    });
+    await Promise.all(
+      [learner, visitor].map(async (page) => {
+        const reads = countReadinessReads(page, unwritten.id);
 
-    await confirmLessonWriter({ lessonId: unwritten.id, page, runId: null });
+        await page.clock.install();
+        await page.goto(`/learn/${unwritten.id}?generation=e2e-lesson-${randomUUID()}`);
 
-    const asked = await answerLessonWriting(page, [
-      { events: [lessonStep("planLesson", "started")], id: `e2e-lesson-${randomUUID()}` },
-    ]);
+        await expect(page.getByRole("button", { name: "Prepare" })).toBeVisible();
 
-    await page.clock.install();
-    await page.goto(`/learn/${unwritten.id}?generation=${oldRunId}`);
+        await page.clock.runFor(60_000);
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: "We couldn’t get this lesson ready" }),
-    ).toBeVisible();
+        expect(reads.length).toBeLessThanOrEqual(page === learner ? 1 : 0);
+      }),
+    );
 
-    // One read may follow readiness turning to failed; a loop reads again every two seconds.
-    await page.clock.runFor(10_000);
-
-    expect(pageReads.length).toBeLessThanOrEqual(1);
-    expect(asked).toStrictEqual([]);
-
-    await page.getByRole("button", { name: "Try again" }).click();
-
-    await expect(
-      page.getByRole("status").filter({ hasText: "Planning the lesson" }),
-    ).toBeAttached();
-
-    await expect.poll(() => asked).toHaveLength(1);
-
-    await page.context().close();
+    await learner.context().close();
   });
 
-  test("a set-aside lesson opened from an old run's link says so and stops reading it", async ({
-    browser,
-  }) => {
+  test("a set-aside lesson says so and isn't read again", async ({ browser }) => {
     const { unwritten, user } = await createWaitingLearner();
 
     await prisma.lesson.update({
@@ -336,7 +324,7 @@ test.describe("A lesson still being written", () => {
     const pageReads = countPageReads(page, unwritten.id);
 
     await page.clock.install();
-    await page.goto(`/learn/${unwritten.id}?generation=e2e-lesson-${randomUUID()}`);
+    await page.goto(`/learn/${unwritten.id}`);
 
     await expect(page.getByText("This lesson isn’t available")).toBeVisible();
 

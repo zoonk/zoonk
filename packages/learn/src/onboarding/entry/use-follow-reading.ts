@@ -1,7 +1,7 @@
 "use client";
 
 import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contract";
-import { useEffect, useEffectEvent } from "react";
+import { useOnReturn } from "../../_utils/use-on-return";
 import { usePoll } from "../../_utils/use-poll";
 import { type AttachedSource, type GoalAttachActions } from "../onboarding-actions";
 
@@ -60,14 +60,5 @@ export function useFollowReading({
     startNow: false,
   });
 
-  const checkAgain = useEffectEvent(() => {
-    if (document.visibilityState === "visible") {
-      restart();
-    }
-  });
-
-  useEffect(() => {
-    document.addEventListener("visibilitychange", checkAgain);
-    return () => document.removeEventListener("visibilitychange", checkAgain);
-  }, []);
+  useOnReturn(restart);
 }
